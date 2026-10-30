@@ -1,0 +1,5 @@
+[messages]
+incoming = "Incoming attack"
+movement = "Move to position"
+followup = "Follow-up attack"
+move = "Move to the northeast cell"

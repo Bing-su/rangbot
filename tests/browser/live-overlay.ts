@@ -1,0 +1,38 @@
+/* oxlint-disable no-magic-numbers -- The synthetic encounter has one trigger. */
+import { mount } from "svelte";
+
+import App from "../../src/app.svelte";
+import content from "../../src/engine/content";
+import dynamic from "../../src/engine/fixtures/dynamic";
+import example from "../../src/engine/fixtures/example";
+import english from "../../src/engine/fixtures/example.en.toml?raw";
+import korean from "../../src/engine/fixtures/example.ko.toml?raw";
+import scene from "../../src/engine/fixtures/scene";
+import createI18n from "../../src/i18n";
+
+const target = document.getElementById("app"),
+  catalogs = { en: english, ko: korean },
+  liveCatalogs = {
+    en: `${english}\nsceneDescription = "Center circle; triangle left, image right"\ndirectionUnknown = "Direction unknown"\nmoveLeft = "Move left"\nmoveRight = "Move right"`,
+    ko: `${korean}\nsceneDescription = "중앙 원, 왼쪽 삼각형, 오른쪽 이미지"\ndirectionUnknown = "방향 알 수 없음"\nmoveLeft = "왼쪽으로"\nmoveRight = "오른쪽으로"`,
+  },
+  sceneEncounter = {
+    ...example,
+    triggers: [{ ...example.triggers[0], instruction: scene, messageKey: "sceneDescription" }],
+  };
+let liveEncounter: unknown = sceneEncounter;
+if (new URLSearchParams(globalThis.location.search).has("dynamic")) {
+  liveEncounter = dynamic;
+}
+if (target === null) {
+  throw new Error("Test root not found");
+}
+mount(App, {
+  props: {
+    contentI18n: await content.createI18n("en", catalogs),
+    i18n: await createI18n("en"),
+    liveEncounter,
+    liveI18n: await content.createI18n("en", liveCatalogs),
+  },
+  target,
+});

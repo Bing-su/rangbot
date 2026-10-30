@@ -1,0 +1,12 @@
+[
+  {
+    "sourceId": "act-1",
+    "sequence": 1,
+    "elapsedMs": 0,
+    "kind": "log",
+    "imported": false,
+    "line": "01|2026-10-30T12:00:00.1234567+09:00|123|예시 \"A\"|0123456789abcdef"
+  },
+  { "sourceId": "act-1", "sequence": 2, "elapsedMs": 1, "kind": "tick" },
+  { "sourceId": "act-1", "sequence": 3, "elapsedMs": 2, "kind": "sourceLost" }
+]

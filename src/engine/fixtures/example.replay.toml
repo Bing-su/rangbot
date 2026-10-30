@@ -1,0 +1,22 @@
+# Synthetic inputs: these are not recorded game events.
+[[events]]
+kind = "log"
+elapsedMs = 0
+sequence = 1
+line = "[12:00:00.000] Territory 01:123:Example"
+
+[[events]]
+kind = "log"
+elapsedMs = 0
+sequence = 2
+line = "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Test:40000001:Boss:1.00:0:0:0:0"
+
+[[events]]
+kind = "tick"
+elapsedMs = 1000
+sequence = 3
+
+[[events]]
+kind = "sourceLost"
+elapsedMs = 2000
+sequence = 4

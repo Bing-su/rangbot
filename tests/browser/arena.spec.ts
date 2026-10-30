@@ -1,0 +1,148 @@
+/* oxlint-disable no-magic-numbers -- Pixel coordinates and RGBA values verify the rendered grid. */
+import { expect, test } from "@playwright/test";
+
+test("shows the text equivalent and highlights the northeast cell", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html");
+  const canvas = page.locator("canvas"),
+    pixels = await canvas.evaluate((element) => {
+      if (!(element instanceof HTMLCanvasElement)) {
+        throw new Error("Expected a canvas");
+      }
+      const context = element.getContext("2d"),
+        scale = element.width / 112;
+      if (context === null) {
+        throw new Error("Canvas unavailable");
+      }
+      return [
+        [...context.getImageData(78 * scale, 30 * scale, 1, 1).data],
+        [...context.getImageData(30 * scale, 30 * scale, 1, 1).data],
+      ];
+    });
+  await expect(page.getByText("Move to the northeast cell")).toBeVisible();
+  await expect(canvas).toHaveAttribute("aria-hidden", "true");
+  expect(pixels).toEqual([
+    [134, 212, 187, 255],
+    [37, 55, 62, 255],
+  ]);
+});
+
+test("renders northeast correctly when north points right", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html?orientation=right");
+  const pixels = await page.locator("canvas").evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) {
+      throw new Error("Expected a canvas");
+    }
+    const context = element.getContext("2d"),
+      scale = element.width / 112;
+    if (context === null) {
+      throw new Error("Canvas unavailable");
+    }
+    return [
+      [...context.getImageData(78 * scale, 78 * scale, 1, 1).data],
+      [...context.getImageData(78 * scale, 30 * scale, 1, 1).data],
+      [...context.getImageData(96 * scale, 0, 16 * scale, 112 * scale).data].some(
+        (value, index) => index % 4 === 3 && value > 0,
+      ),
+    ];
+  });
+  expect(pixels).toEqual([[134, 212, 187, 255], [37, 55, 62, 255], true]);
+  await expect(page.getByText("Move to the northeast cell")).toBeVisible();
+});
+
+test("redraws for a changed display scale", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html");
+  await page.evaluate(() => {
+    Object.defineProperty(globalThis, "devicePixelRatio", { configurable: true, value: 2 });
+    globalThis.dispatchEvent(new Event("resize"));
+  });
+  await expect(page.locator("canvas")).toHaveAttribute("width", "224");
+  const pixel = await page.locator("canvas").evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) {
+      throw new Error("Expected a canvas");
+    }
+    const context = element.getContext("2d");
+    if (context === null) {
+      throw new Error("Canvas unavailable");
+    }
+    return [...context.getImageData(156, 60, 1, 1).data];
+  });
+  expect(pixel).toEqual([134, 212, 187, 255]);
+});
+
+test("renders a scene with mixed shapes and a local image", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html?scene=1");
+  const canvas = page.locator("canvas");
+  await expect
+    .poll(() =>
+      canvas.evaluate((element) => {
+        if (!(element instanceof HTMLCanvasElement)) {
+          throw new Error("Expected a canvas");
+        }
+        const context = element.getContext("2d");
+        if (context === null) {
+          throw new Error("Canvas unavailable");
+        }
+        return [...context.getImageData(56, 56, 1, 1).data];
+      }),
+    )
+    .toEqual([134, 212, 187, 255]);
+  await expect(page.getByText("Instruction image failed")).toHaveCount(0);
+  // Sample the remaining elements after the asynchronous image has decoded.
+  // oxlint-disable-next-line one-var
+  const colors = await canvas.evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) {
+      throw new Error("Expected a canvas");
+    }
+    const context = element.getContext("2d");
+    if (context === null) {
+      throw new Error("Canvas unavailable");
+    }
+    return [
+      [...context.getImageData(56, 11, 1, 1).data],
+      [...context.getImageData(22, 84, 1, 1).data],
+      [...context.getImageData(90, 90, 1, 1).data],
+    ];
+  });
+  expect(colors[0]).toEqual([255, 221, 0, 255]);
+  expect(colors[1]).toEqual([255, 0, 0, 255]);
+  expect(colors[2]).not.toEqual([37, 55, 62, 255]);
+});
+
+test("keeps the text equivalent when an image cannot be decoded", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html?broken=1");
+  await expect(page.getByText("Center circle; triangle left, image right")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Instruction image failed");
+});
+
+test("draws semantic safe and danger markers and a directional path", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html?semantic=1");
+  const canvas = page.locator("canvas");
+  await expect
+    .poll(() =>
+      canvas.evaluate((element) => {
+        if (!(element instanceof HTMLCanvasElement)) {
+          throw new Error("Expected a canvas");
+        }
+        const context = element.getContext("2d");
+        if (context === null) {
+          throw new Error("Canvas unavailable");
+        }
+        return [...context.getImageData(56, 56, 1, 1).data];
+      }),
+    )
+    .toEqual([239, 68, 68, 255]);
+  await expect(page.getByText("Move left; avoid the center")).toBeVisible();
+  // Check the semantic destination after the diagram has drawn.
+  // oxlint-disable-next-line one-var
+  const pixels = await canvas.evaluate((element) => {
+    if (!(element instanceof HTMLCanvasElement)) {
+      throw new Error("Expected a canvas");
+    }
+    const context = element.getContext("2d");
+    if (context === null) {
+      throw new Error("Canvas unavailable");
+    }
+    return [...context.getImageData(22, 33, 1, 1).data];
+  });
+  expect(pixels).toEqual([134, 212, 187, 255]);
+});
