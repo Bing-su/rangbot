@@ -12,6 +12,7 @@
     "check:dotnet": "dotnet build Cactbot3.slnx && dotnet format Cactbot3.slnx --verify-no-changes && dotnet run --project tests/host/HostChecks.csproj && dotnet format tests/host/HostChecks.csproj --verify-no-changes"
   },
   "dependencies": {
+    "@bgotink/kdl": "^0.4.1",
     "gustave": "^1.7.0",
     "i18next": "^26.5.11",
     "smol-toml": "^1.9.1",

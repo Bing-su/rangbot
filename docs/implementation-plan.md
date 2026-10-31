@@ -1,6 +1,6 @@
 # Implementation plan
 
-Status: in progress. The repository has a portable engine, a synthetic browser preview, and an experimental ACT/WebView2/overlay spike. A diagnostic build displayed the preview and counted live callbacks in Windows ACT; an initial borderless-game overlay and click-through check passed. Input contents and wider host behavior remain unverified, and there is no supported live plugin or encounter yet. The [overlay design](overlay-design.md) records the selected visual direction.
+Status: in progress. The repository has a portable engine, a synthetic browser preview, and an experimental ACT/WebView2/overlay spike that feeds selected live inputs into the engine. A diagnostic build counted live callbacks and passed an initial borderless-game overlay and click-through check; a later Summerford test build reportedly displayed its timeline and delayed alert. Wider host behavior and input coverage remain unverified, and there is no supported live plugin or encounter yet. The [overlay design](overlay-design.md) records the selected visual direction.
 
 The [input and host audit](input-audit.md) records the current source evidence and the Windows observations still needed before selecting live encounter coverage.
 
@@ -10,17 +10,19 @@ The [host research](host-research.md) compares existing ACT plugins and records 
 
 ## Goal and scope
 
-| Area      | First release                                                                                                                                                                 |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Host      | A Windows ACT plugin with settings embedded in its ACT tab and an independently hosted in-game overlay. OverlayPlugin is not required.                                        |
-| Input     | ACT and the FFXIV ACT plugin; support for each input and region must be established by actual observations.                                                                   |
-| Raidboss  | A vertical timeline and configurable text, sound, speech, image, and illustrated alerts. Alerts do not display time to execution.                                             |
-| Content   | Project-owned TypeScript triggers and timelines, with authoring and replay-based verification. Selectively migrate existing content with provenance and license information.  |
-| Languages | Korean and English management UI; separate management, log-parser, and content-display languages. Preserve available translations when migrating content.                     |
-| Settings  | GUI configuration, preview, connection status, recent-alert diagnostics, and preservation of saved settings.                                                                  |
-| Later     | Jobs, Eureka, oopsy, a user-facing replay player, and external display-module installation. Existing user-trigger compatibility and a visual trigger editor are not required. |
+| Area      | First release                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Host      | A Windows ACT plugin with settings embedded in its ACT tab and an independently hosted in-game overlay. OverlayPlugin is not required.                                               |
+| Input     | ACT and the FFXIV ACT plugin; support for each input and region must be established by actual observations.                                                                          |
+| Raidboss  | A vertical timeline and configurable text, sound, speech, image, and illustrated alerts. Alerts do not display time to execution.                                                    |
+| Content   | Project-owned TypeScript triggers and KDL timeline rows, with authoring and replay-based verification. Selectively migrate existing content with provenance and license information. |
+| Languages | Korean and English management UI; separate management, log-parser, and content-display languages. Preserve available translations when migrating content.                            |
+| Settings  | GUI configuration, preview, connection status, recent-alert diagnostics, and preservation of saved settings.                                                                         |
+| Later     | Jobs, Eureka, oopsy, a user-facing replay player, and external display-module installation. Existing user-trigger compatibility and a visual trigger editor are not required.        |
 
 The first release needs an explicit published list of supported encounters, languages, regions, and game/plugin versions; it must not imply complete cactbot coverage. Select representative encounters and set the release coverage target after the input audit.
+
+The long-term input goal is to independently implement **all event formats provided by OverlayPlugin**, including their meaningful fields and behavior, for the new project's own engine. Inventory both numbered log lines and non-log event messages against a pinned source revision; update the inventory as the baseline changes. The first release remains raidboss-first and may cover a documented subset while the rest is developed. This is an event-coverage goal, not a requirement to implement OverlayPlugin's third-party overlay protocol, plugin APIs, or compatibility with third-party overlays. Existing user-trigger compatibility is also not required.
 
 ## Host and module boundaries
 
@@ -48,17 +50,19 @@ recorded test input -> the same session and content engine
 
 Use TypeScript for the engine, content, and Svelte UI; use C# for the ACT integration. Use Zod for untrusted TypeScript boundaries and gustave where executable function contracts add value. The C# side validates messages and settings it accepts independently; shared fixtures verify agreement across the boundary.
 
-The ACT plugin receives a native tab from `IActPluginV1.InitPlugin` ([ACT API](https://advancedcombattracker.com/apidoc/html/M_Advanced_Combat_Tracker_IActPluginV1_InitPlugin.htm)). Embedding Svelte in that tab and displaying a transparent game overlay are separate technical problems. WebView2 in WinForms is a candidate for the settings tab ([Microsoft documentation](https://learn.microsoft.com/en-us/microsoft-edge/webview2/get-started/winforms)); the overlay renderer, process arrangement, IPC mechanism, and ACT-compatible target framework remain unchosen until the host spike passes. The current `net10.0` scaffold does not establish ACT load compatibility.
+The ACT plugin receives a native tab from `IActPluginV1.InitPlugin` ([ACT API](https://advancedcombattracker.com/apidoc/html/M_Advanced_Combat_Tracker_IActPluginV1_InitPlugin.htm)). The experimental host uses WebView2 in that tab and a separate WinForms window for the overlay. The web app renders frames and sends them to the host through WebView2 messages. The spike targets .NET Framework 4.8 and has loaded in the user's ACT installation; that observation does not establish compatibility with other setups or make it a release architecture. See [the host spike](windows-host-spike.md) for the observed behavior and remaining Windows checks.
 
 ## Data and content strategy
 
 1. Inventory the representative encounters' logs, player and party state, combatants, timers, and host requests. For every required item, record the producing component, observed format, region and version, ordering, and failure behavior.
-2. Separate FFXIV-plugin log lines from events originally supplied by OverlayPlugin. For example, the [log guide](https://github.com/OverlayPlugin/cactbot/blob/main/docs/LogGuide.md) identifies additional OverlayPlugin line types; ACT log subscription alone does not prove these are available. Test actual data without OverlayPlugin installed and choose a supported replacement or explicitly exclude dependent content.
+2. Separate FFXIV-plugin log lines from events originally supplied by OverlayPlugin. For example, the [log guide](https://github.com/OverlayPlugin/cactbot/blob/main/docs/LogGuide.md) identifies additional OverlayPlugin line types; ACT log subscription alone does not prove these are available. Independently implement replacement sources for all inventoried event formats, prioritizing raidboss and reporting any not yet available as incomplete. Verify actual data without OverlayPlugin installed.
 3. Define a small typed input/output contract from observed data. Include an explicit source-loss/reset event, unknown values, and a monotonic session sequence; keep original timestamps for diagnostics.
 4. Author a new test encounter and migrate one representative existing encounter. Inventory its source files, dependencies, translations, assets, and license notices; keep the migrated content in this repository without vendoring or requiring the upstream repository at build time.
 5. Require fixture logs and expected outputs for migrated mechanics. Expand coverage encounter by encounter, including the 3×3 instruction when a suitable real input is available.
 
 Existing TypeScript callbacks may depend on original helpers or host calls. Decide per encounter whether to rewrite them or implement narrowly scoped compatibility; do not assume automatic conversion or original user-trigger compatibility.
+
+For each original event format, record its fields, units, ordering, source, regional and game-version dependencies, and unavailable-state behavior. Normalize independently obtained inputs into an internal event contract and provide a mapping for content such as btimeline YAML; preserve original-format field meanings even if the internal representation differs. Never substitute ACT encounter state for local game combat or infer absent fields. Test parsed and network forms where applicable, field mapping, duplicate and malformed inputs, version mismatch and source loss with fixtures; verify real behavior on Windows for each supported environment. The event inventory and completion state belong in the [input audit](input-audit.md).
 
 ## Internationalization from the start
 
@@ -88,7 +92,7 @@ Use i18next for localization and TOML for human-authored translation catalogs an
 | 5. Content and authoring     | Ship one newly authored test encounter and migrate representative existing content; document the authoring workflow and test fixtures.                  | Contributors can add a TypeScript trigger and timeline, run verification, and identify unsupported dependencies without editing the engine. Provenance and licenses are present.                                |
 | 6. Release                   | Add installation, version compatibility, diagnostics, safe update/rollback, and the agreed supported-content inventory.                                 | A clean Windows machine can install and use the plugin without development tools; upgrade, failure recovery, disable/re-enable, and actual game behavior are recorded.                                          |
 
-Phase 1 is a go/no-go gate: do not claim host feasibility or proceed to a release architecture based only on ordinary browser tests. Work on pure engine fixtures may proceed independently while Windows access is unavailable.
+Phase 1 remains a release gate: the initial Windows observations establish that the spike can load and display the test overlay in one environment, but do not satisfy every listed check. Do not claim general host compatibility from ordinary browser tests. Work on pure engine fixtures may proceed independently while Windows access is unavailable.
 
 ## Verification and acceptance
 

@@ -17,6 +17,30 @@ const time = "2026-10-30T12:00:00.0000000+09:00",
   };
 
 describe("head-marker triggers", () => {
+  it("does not treat null actor identifiers as the local player", () => {
+    const entered = session.step(session.create(encounter), {
+        elapsedMs: 0,
+        kind: "log",
+        line: zone,
+        sequence: 1,
+      }),
+      identified = session.step(entered, { elapsedMs: 1, kind: "log", line: player, sequence: 2 }),
+      missing = session.step(identified, {
+        elapsedMs: 2,
+        kind: "log",
+        line: `02|${time}|E0000000||${checksum}`,
+        sequence: 3,
+      }),
+      target = session.step(missing, {
+        elapsedMs: 3,
+        kind: "log",
+        line: marker("E0000000"),
+        sequence: 4,
+      });
+    expect(missing.playerId).toBeUndefined();
+    expect(missing.cleared).toBe(true);
+    expect(target.alerts).toEqual([]);
+  });
   it("requires a known player and matches by ID", () => {
     const entered = session.step(session.create(encounter), {
         elapsedMs: 0,
@@ -42,10 +66,17 @@ describe("head-marker triggers", () => {
         kind: "log",
         line: marker("10000001"),
         sequence: 5,
+      }),
+      parsed = session.step(own, {
+        elapsedMs: 5,
+        kind: "log",
+        line: "[12:00:00.000] TargetIcon 1B:10000001:Player:0000:0000:00A9:0000:0000:0000",
+        sequence: 6,
       });
     expect(unknown.alerts).toEqual([]);
     expect(other.alerts).toEqual([]);
     expect(own.alerts).toEqual([{ dueMs: 4, instruction: undefined, messageKey: "spread" }]);
+    expect(parsed.alerts).toEqual([{ dueMs: 5, instruction: undefined, messageKey: "spread" }]);
   });
 
   it("forgets identity on source loss and zone change", () => {

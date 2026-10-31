@@ -4,12 +4,47 @@ import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import wireFixture from "../../tests/fixtures/ordered-input.json";
+import testEncounter from "./candidates/test";
 import example from "./fixtures/example";
 import fixture from "./fixtures/example.replay.toml?raw";
 import replay from "./replay";
 import session from "./session";
 
 describe("encounter replay", () => {
+  it("replays language-sensitive triggers with the selected log language", () => {
+    const events = [
+        { elapsedMs: 0, kind: "log", line: "[12:00:00.000] Territory 01:86:Zone", sequence: 1 },
+        {
+          elapsedMs: 1,
+          kind: "log",
+          line: "[12:00:00.000] ChatLog 00:0038::cactbot lang",
+          sequence: 2,
+        },
+      ],
+      plain = replay.run(testEncounter, events, { logLanguage: "ko" }),
+      ordered = replay.runOrdered(
+        testEncounter,
+        "source",
+        events.map((event) => ({ ...event, imported: false, sourceId: "source" })),
+        { logLanguage: "ko" },
+      );
+    expect(plain.current.alerts[0]?.values).toEqual({ language: "ko" });
+    expect(ordered.current.session.alerts[0]?.values).toEqual({ language: "ko" });
+    expect(() => replay.run(testEncounter, events, { logLanguage: "" })).toThrow();
+  });
+
+  it("changes session context without changing its previous state", () => {
+    const previous = session.create(testEncounter),
+      updated = session.setContext(previous, { logLanguage: "ko" });
+    expect(previous.context.logLanguage).toBe("unknown");
+    expect(updated.context.logLanguage).toBe("ko");
+    expect(Object.isFrozen(updated.context)).toBe(true);
+    expect(Object.isFrozen(updated.context.options)).toBe(true);
+    expect(() =>
+      session.setContext(previous, { logLanguage: "en", options: { example: "a".repeat(257) } }),
+    ).toThrow();
+    expect(() => session.setContext(previous, { logLanguage: "" })).toThrow();
+  });
   it("replays the shared host protocol through the ordered adapter", () => {
     const first = replay.runOrdered(example, "act-1", wireFixture),
       second = replay.runOrdered(example, "act-1", wireFixture),

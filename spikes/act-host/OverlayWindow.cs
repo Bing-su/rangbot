@@ -1,6 +1,8 @@
+using System;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
+using Cactbot3.Host;
 
 namespace Cactbot3.ActSpike;
 
@@ -11,6 +13,7 @@ internal sealed class OverlayWindow : Form
     private const int ToolWindow = 0x80;
     private const int NoActivate = 0x08000000;
     private Image? frame;
+    private bool positioning;
 
     public OverlayWindow()
     {
@@ -31,8 +34,78 @@ internal sealed class OverlayWindow : Form
         get
         {
             CreateParams parameters = base.CreateParams;
-            parameters.ExStyle |= TransparentInput | ToolWindow | NoActivate;
+            parameters.ExStyle |= ToolWindow | NoActivate;
+            if (!positioning)
+            {
+                parameters.ExStyle |= TransparentInput;
+            }
             return parameters;
+        }
+    }
+
+    public void SetPositioning(bool enabled)
+    {
+        if (positioning == enabled)
+        {
+            return;
+        }
+        positioning = enabled;
+        RecreateHandle();
+        Invalidate();
+    }
+
+    public bool TryRestorePosition(int left, int top)
+    {
+        if (positioning)
+        {
+            return false;
+        }
+        Rectangle candidate = new(left, top, Width, Height);
+        foreach (Screen screen in Screen.AllScreens)
+        {
+            if (OverlayPosition.IsVisible(candidate, screen.WorkingArea))
+            {
+                Location = candidate.Location;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public bool TrySetScale(string value)
+    {
+        try
+        {
+            if (!OverlayScale.TryGetSize(value, out Size size))
+            {
+                return false;
+            }
+            Rectangle candidate = new(Location, size);
+            foreach (Screen screen in Screen.AllScreens)
+            {
+                if (OverlayPosition.IsVisible(candidate, screen.WorkingArea))
+                {
+                    ClientSize = size;
+                    Invalidate();
+                    return true;
+                }
+            }
+            return false;
+        }
+        catch (Exception)
+        {
+            // Screen changes must not disconnect the input stream.
+            return false;
+        }
+    }
+
+    protected override void WndProc(ref Message message)
+    {
+        base.WndProc(ref message);
+        if (positioning && message.Msg == 0x84 && message.Result == (IntPtr)1)
+        {
+            // Treat the visible positioning surface as a title bar so Windows handles dragging.
+            message.Result = (IntPtr)2;
         }
     }
 
@@ -54,6 +127,10 @@ internal sealed class OverlayWindow : Form
     protected override void OnPaint(PaintEventArgs args)
     {
         base.OnPaint(args);
+        if (positioning)
+        {
+            args.Graphics.FillRectangle(Brushes.LightGray, ClientRectangle);
+        }
         if (frame is not null)
         {
             args.Graphics.DrawImage(frame, ClientRectangle);

@@ -4,6 +4,19 @@ import { describe, expect, it } from "vite-plus/test";
 import timeline from "./timeline";
 
 describe("timeline", () => {
+  it("keeps duration entries visible until the active interval ends", () => {
+    const initial = timeline.create([{ durationMs: 10_000, id: "cast", offsetMs: 10_000 }]),
+      synced = timeline.synchronize(initial, 0, 0);
+    expect(timeline.upcoming(synced, 9999, 1)).toEqual([{ id: "cast", remainingMs: 1 }]);
+    expect(timeline.upcoming(synced, 10_000, 1)).toEqual([
+      { active: true, id: "cast", progress: 0, remainingMs: 10_000 },
+    ]);
+    expect(timeline.upcoming(synced, 15_000, 1)).toEqual([
+      { active: true, id: "cast", progress: 0.5, remainingMs: 5000 },
+    ]);
+    expect(timeline.upcoming(synced, 20_001, 1)).toEqual([]);
+    expect(() => timeline.create([{ durationMs: 0, id: "cast", offsetMs: 1 }])).toThrow();
+  });
   it("synchronizes against an anchor and orders remaining entries", () => {
     const initial = timeline.create([
         { id: "later", offsetMs: 9000 },

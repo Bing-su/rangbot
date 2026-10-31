@@ -1,18 +1,37 @@
 import content from "./content";
 import session from "./session";
 
-const verify = async (encounter: unknown, catalogs: { en: string; ko: string }) => {
+const inspect = async (encounter: unknown, catalogs: { en: string; ko: string }) => {
     const current = session.create(encounter),
       i18n = await content.createI18n("en", catalogs),
       keys = new Set([
-        ...current.timeline.entries.map((entry) => entry.id),
+        ...current.timeline.entries
+          .filter((entry) => entry.hidden !== true)
+          .map((entry) => entry.id),
         ...current.encounter.triggers.map((trigger) => trigger.messageKey),
         ...current.encounter.triggers.flatMap((trigger) => trigger.messageKeys),
         ...current.encounter.headMarkers.map((trigger) => trigger.messageKey),
         ...current.encounter.chatTriggers.map((trigger) => trigger.messageKey),
+        ...current.encounter.proximityWatches.map((trigger) => trigger.messageKey),
+        ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),
+        ...[
+          ...current.encounter.triggers,
+          ...current.encounter.headMarkers,
+          ...current.encounter.chatTriggers,
+          ...current.encounter.timelineTriggers,
+        ]
+          .map((trigger) => trigger.speechKey)
+          .filter((key): key is string => key !== undefined),
       ]);
-    return [...keys].filter((key) => content.translate(i18n, key).kind === "missing");
+    return {
+      en: [...keys].filter((key) => i18n.getResource("en", "translation", key) === undefined),
+      ko: [...keys].filter((key) => i18n.getResource("ko", "translation", key) === undefined),
+    };
   },
-  verifyContent = { verify };
+  verify = async (encounter: unknown, catalogs: { en: string; ko: string }) => {
+    const result = await inspect(encounter, catalogs);
+    return result.en;
+  },
+  verifyContent = { inspect, verify };
 
 export default verifyContent;

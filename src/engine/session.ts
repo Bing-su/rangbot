@@ -1,6 +1,9 @@
 import { z } from "zod";
 
+import triggerOptions from "../trigger-options";
+import chatRuleSchema from "./chat-rule-schema";
 import instructionSchema from "./instruction";
+import jobRole from "./job-role";
 import parseLine from "./parsed-log";
 import timeline from "./timeline";
 
@@ -15,29 +18,87 @@ type GameLogEvent = Extract<
   Extract<ReturnType<typeof parseLine>, { kind: "event" }>["event"],
   { kind: "gameLog" }
 >;
+type AbilityEvent = Extract<
+  Extract<ReturnType<typeof parseLine>, { kind: "event" }>["event"],
+  { kind: "ability" }
+>;
+type TriggerContext = Readonly<{ logLanguage: string; options: Readonly<Record<string, string>> }>;
+type PlayerState = Readonly<{
+  job: number | undefined;
+  name: string | undefined;
+  partyIds: readonly string[] | undefined;
+  playerId: string | undefined;
+}>;
+interface Alert {
+  display?: boolean | undefined;
+  dueMs: number;
+  durationMs?: number | undefined;
+  instruction: z.infer<typeof instructionSchema> | undefined;
+  messageKey: string;
+  severity?: z.infer<typeof severitySchema> | undefined;
+  sound?: z.infer<typeof soundSchema> | undefined;
+  speechKey?: string | undefined;
+  values?: Record<string, number | string> | undefined;
+}
 
-const identifier = z
+const maximumLogLanguageLength = 32,
+  maximumCombatantNameLength = 128,
+  maximumProximityDistance = 1000,
+  maximumProximityWatches = 16,
+  maximumWatchDurationMs = 60_000,
+  sequenceIncrement = 1,
+  maximumTerritoryIdLength = 8,
+  maximumValueKeyLength = 64,
+  maximumValueLength = 256,
+  maximumValues = 16,
+  identifier = z
     .string()
     .regex(/^[0-9a-f]+$/i)
     .transform((value) => value.toUpperCase()),
+  zoneIdentifier = identifier.transform((value) => value.replace(/^0+(?=.)/, "")),
   milliseconds = z.number().int().nonnegative(),
+  severitySchema = z.enum(["info", "alert", "alarm"]),
+  soundSchema = z.enum(["powerUp"]),
+  contextSchema = z.strictObject({
+    logLanguage: z.string().nonempty().max(maximumLogLanguageLength),
+    options: triggerOptions.default({}),
+  }),
+  valuesSchema = z
+    .record(
+      z.string().nonempty().max(maximumValueKeyLength),
+      z.union([z.string().max(maximumValueLength), z.number().finite()]),
+    )
+    .refine((value) => Object.keys(value).length <= maximumValues),
   resolvedAlertSchema = z.strictObject({
     instruction: instructionSchema.optional(),
     messageKey: z.string().nonempty(),
+    values: valuesSchema.optional(),
   }),
   triggerSchema = z
     .strictObject({
-      abilityId: identifier,
+      abilityId: identifier.optional(),
       condition: z
         .custom<(event: CastEvent) => boolean>((value) => typeof value === "function")
         .optional(),
+      consumeFlag: z.boolean().optional(),
       delayMs: milliseconds,
+      durationMs: milliseconds.positive().optional(),
       instruction: instructionSchema.optional(),
       messageKey: z.string().nonempty(),
       messageKeys: z.array(z.string().nonempty()).default([]),
+      requiresFlag: z.string().nonempty().max(maximumValueKeyLength).optional(),
       resolve: z
         .custom<(event: CastEvent) => unknown>((value) => typeof value === "function")
         .optional(),
+      severity: severitySchema.optional(),
+      sound: soundSchema.optional(),
+      speechKey: z.string().nonempty().optional(),
+    })
+    .refine((trigger) => trigger.abilityId !== undefined || trigger.requiresFlag !== undefined, {
+      message: "A cast trigger needs an ability ID or a flag",
+    })
+    .refine((trigger) => trigger.consumeFlag !== true || trigger.requiresFlag !== undefined, {
+      message: "A consuming trigger needs a flag",
     })
     .refine((trigger) => trigger.resolve === undefined || trigger.instruction === undefined, {
       message: "A trigger must use either a fixed instruction or a resolver",
@@ -49,29 +110,124 @@ const identifier = z
   }),
   headMarkerSchema = z.strictObject({
     delayMs: milliseconds,
+    durationMs: milliseconds.positive().optional(),
     markerId: identifier,
     messageKey: z.string().nonempty(),
+    severity: severitySchema.optional(),
+    sound: soundSchema.optional(),
+    speechKey: z.string().nonempty().optional(),
     target: z.enum(["self", "any"]),
   }),
-  chatMatch = { code: identifier, text: z.string().nonempty() },
-  chatSyncSchema = z.strictObject({ ...chatMatch, offsetMs: milliseconds }),
-  chatTriggerSchema = z.strictObject({
+  chatMatch = {
+    ...chatRuleSchema.shape,
+    mode: chatRuleSchema.shape.mode.default("exact"),
+  },
+  chatSyncSchema = z.strictObject({
     ...chatMatch,
-    delayMs: milliseconds,
+    offsetMs: milliseconds,
+    windowAfterMs: milliseconds.optional(),
+  }),
+  chatResetSchema = z.strictObject(chatMatch),
+  chatActionSchema = z.strictObject({
+    ...chatMatch,
+    setFlag: z.string().nonempty().max(maximumValueKeyLength),
+  }),
+  chatResyncSchema = z.strictObject({
+    ...chatMatch,
+    offsetMs: milliseconds,
+    windowMs: milliseconds,
+  }),
+  chatJumpSchema = z.strictObject({
+    ...chatMatch,
+    offsetMs: milliseconds,
+    targetMs: milliseconds,
+    windowAfterMs: milliseconds,
+    windowBeforeMs: milliseconds,
+  }),
+  chatTriggerSchema = z
+    .strictObject({
+      ...chatMatch,
+      counterKey: z.string().nonempty().optional(),
+      delayMs: milliseconds,
+      display: z.boolean().optional(),
+      durationMs: milliseconds.positive().optional(),
+      messageKey: z.string().nonempty(),
+      resolve: z
+        .custom<
+          (context: TriggerContext, event: Readonly<GameLogEvent>, player: PlayerState) => unknown
+        >((value) => typeof value === "function")
+        .optional(),
+      severity: severitySchema.optional(),
+      sound: soundSchema.optional(),
+      speechKey: z.string().nonempty().optional(),
+      suppressMs: milliseconds.optional(),
+      suppressionKey: z.string().nonempty().optional(),
+    })
+    .refine(
+      (trigger) =>
+        trigger.display !== false || trigger.speechKey !== undefined || trigger.sound !== undefined,
+      {
+        message: "An invisible trigger must request audio",
+      },
+    )
+    .refine((trigger) => trigger.counterKey === undefined || trigger.resolve === undefined, {
+      message: "A counter trigger cannot also resolve values",
+    }),
+  timelineTriggerSchema = z
+    .strictObject({
+      beforeMs: milliseconds,
+      delayMs: milliseconds.optional(),
+      display: z.boolean().optional(),
+      durationMs: milliseconds.positive().optional(),
+      elapsedValueKey: z.string().nonempty().max(maximumValueKeyLength).optional(),
+      entryId: z.string().nonempty(),
+      messageKey: z.string().nonempty(),
+      severity: severitySchema.optional(),
+      sound: soundSchema.optional(),
+      speechKey: z.string().nonempty().optional(),
+      waitMs: milliseconds.positive().optional(),
+    })
+    .refine(
+      (trigger) =>
+        trigger.display !== false || trigger.speechKey !== undefined || trigger.sound !== undefined,
+      { message: "An invisible trigger must request audio" },
+    )
+    .refine(
+      (trigger) => (trigger.waitMs === undefined) === (trigger.elapsedValueKey === undefined),
+      {
+        message: "A measured wait requires both waitMs and elapsedValueKey",
+      },
+    ),
+  proximityWatchSchema = z.strictObject({
+    ...chatMatch,
+    distance: z.number().finite().positive().max(maximumProximityDistance),
     messageKey: z.string().nonempty(),
+    targetNames: z.strictObject({
+      en: z.string().nonempty().max(maximumCombatantNameLength),
+      ko: z.string().nonempty().max(maximumCombatantNameLength),
+    }),
+    timeoutMs: milliseconds.positive().max(maximumWatchDurationMs),
   }),
   encounterSchema = z.strictObject({
+    abilityResyncs: z.array(resyncSchema).default([]),
+    chatActions: z.array(chatActionSchema).default([]),
+    chatJumps: z.array(chatJumpSchema).default([]),
+    chatResets: z.array(chatResetSchema).default([]),
+    chatResyncs: z.array(chatResyncSchema).default([]),
     chatSync: z.array(chatSyncSchema).default([]),
     chatTriggers: z.array(chatTriggerSchema).default([]),
     entries: z.unknown(),
     headMarkers: z.array(headMarkerSchema).default([]),
+    proximityWatches: z.array(proximityWatchSchema).max(maximumProximityWatches).default([]),
     resyncs: z.array(resyncSchema).default([]),
+    syncAbilityExecutionId: identifier.optional(),
     syncAbilityId: identifier.optional(),
-    // No cast anchor implies no synchronization offset.
+    // Both cast and execution anchors use this offset.
     // oxlint-disable-next-line no-magic-numbers
     syncOffsetMs: milliseconds.default(0),
+    timelineTriggers: z.array(timelineTriggerSchema).default([]),
     triggers: z.array(triggerSchema).default([]),
-    zoneId: identifier,
+    zoneId: zoneIdentifier,
   }),
   inputSchema = z.discriminatedUnion("kind", [
     z.strictObject({
@@ -87,30 +243,121 @@ const identifier = z
     }),
     z.strictObject({ elapsedMs: milliseconds, kind: z.literal("tick"), sequence: milliseconds }),
     z.strictObject({ elapsedMs: milliseconds, kind: z.literal("reset"), sequence: milliseconds }),
+    z.strictObject({
+      distance: z.number().finite().nonnegative(),
+      elapsedMs: milliseconds,
+      kind: z.literal("proximity"),
+      sequence: milliseconds,
+      watchId: milliseconds.positive(),
+    }),
+    z.strictObject({
+      elapsedMs: milliseconds,
+      kind: z.literal("zoneSnapshot"),
+      sequence: milliseconds,
+      zoneId: identifier.refine(
+        (value) => value.length <= maximumTerritoryIdLength && !/^0+$/.test(value),
+      ),
+    }),
   ]),
-  create = (input: unknown) => {
-    const encounter = encounterSchema.parse(input);
+  createContext = (input: unknown): TriggerContext => {
+    const parsed = contextSchema.parse(input);
+    return Object.freeze({ ...parsed, options: Object.freeze(parsed.options) });
+  },
+  create = (input: unknown, inputContext: unknown = { logLanguage: "unknown" }) => {
+    const encounter = encounterSchema.parse(input),
+      currentTimeline = timeline.create(encounter.entries);
+    for (const trigger of encounter.timelineTriggers) {
+      const entries = currentTimeline.entries.filter((entry) => entry.id === trigger.entryId);
+      // oxlint-disable-next-line no-magic-numbers
+      if (entries.length === 0 || entries.some((entry) => entry.offsetMs < trigger.beforeMs)) {
+        throw new Error("Timeline trigger references an invalid entry or lead time");
+      }
+    }
     return {
-      alerts: [] as {
-        dueMs: number;
-        instruction: z.infer<typeof instructionSchema> | undefined;
-        messageKey: string;
+      alerts: [] as Alert[],
+      cleared: false,
+      context: createContext(inputContext),
+      counters: new Map<string, number>(),
+      deferred: [] as {
+        alert: Alert;
+        elapsedValueKey: string;
+        startedMs?: number | undefined;
+        waitMs: number;
       }[],
       elapsedMs: 0,
       encounter,
-      pending: [] as {
-        dueMs: number;
-        instruction: z.infer<typeof instructionSchema> | undefined;
-        messageKey: string;
-      }[],
+      flags: new Set<string>(),
+      initialZonePending: true,
+      job: undefined as number | undefined,
+      partyIds: undefined as readonly string[] | undefined,
+      pending: [] as Alert[],
       playerId: undefined as string | undefined,
+      playerName: undefined as string | undefined,
+      proximityWatch: undefined as
+        | {
+            distance: number;
+            expiresMs: number;
+            messageKey: string;
+            startedMs: number;
+            targetName: string;
+            watchId: number;
+          }
+        | undefined,
+      role: undefined as ReturnType<typeof jobRole>,
       sequence: undefined as number | undefined,
-      timeline: timeline.create(encounter.entries),
+      suppression: new Map<string, number>(),
+      timeline: currentTimeline,
+      timelineFired: [] as string[],
       zoneId: undefined as string | undefined,
     };
   },
-  matchResync = (session: ReturnType<typeof create>, abilityId: string, origin: number) => {
-    const matches = session.encounter.resyncs.filter((anchor) => {
+  // Keep the delivered alert fields explicit at each scheduling site.
+  // oxlint-disable-next-line max-params, max-statements
+  createAlert = (
+    dueMs: number,
+    instruction: z.infer<typeof instructionSchema> | undefined,
+    messageKey: string,
+    cue: {
+      display?: boolean | undefined;
+      durationMs?: number | undefined;
+      severity?: z.infer<typeof severitySchema> | undefined;
+      sound?: z.infer<typeof soundSchema> | undefined;
+      speechKey?: string | undefined;
+    },
+  ) => {
+    const alert: ReturnType<typeof create>["alerts"][number] = { dueMs, instruction, messageKey };
+    if (cue.durationMs !== undefined) {
+      if (!Number.isSafeInteger(dueMs + cue.durationMs)) {
+        throw new RangeError("Alert expiration is outside the safe integer range");
+      }
+      alert.durationMs = cue.durationMs;
+    }
+    if (cue.display === false) {
+      alert.display = false;
+    }
+    if (cue.severity !== undefined) {
+      alert.severity = cue.severity;
+    }
+    if (cue.sound !== undefined) {
+      alert.sound = cue.sound;
+    }
+    if (cue.speechKey !== undefined) {
+      alert.speechKey = cue.speechKey;
+    }
+    return alert;
+  },
+  matchResync = (
+    session: ReturnType<typeof create>,
+    abilityId: string,
+    anchors: z.output<typeof resyncSchema>[],
+  ) => {
+    const origin = session.timeline.originMs;
+    if (origin === undefined) {
+      return session.timeline;
+    }
+    // Match only after confirming the timeline has an origin.
+    // oxlint-disable-next-line one-var
+    const matches = anchors.filter((anchor) => {
         if (anchor.abilityId !== abilityId) {
           return false;
         }
@@ -129,20 +376,17 @@ const identifier = z
     }
     return session.timeline;
   },
-  resynchronize = (session: ReturnType<typeof create>, abilityId: string) => {
-    const origin = session.timeline.originMs;
-    if (origin === undefined) {
-      return session.timeline;
-    }
-    return matchResync(session, abilityId, origin);
-  },
   resolveTrigger = (trigger: z.output<typeof triggerSchema>, event: CastEvent) => {
     if (trigger.resolve === undefined) {
-      return { instruction: trigger.instruction, messageKey: trigger.messageKey };
+      return {
+        instruction: trigger.instruction,
+        messageKey: trigger.messageKey,
+        values: undefined,
+      };
     }
     const result = trigger.resolve(event);
     if (result === undefined) {
-      return { instruction: undefined, messageKey: trigger.messageKey };
+      return { instruction: undefined, messageKey: trigger.messageKey, values: undefined };
     }
     // Validate resolver output before it can reach either presentation.
     // oxlint-disable-next-line one-var
@@ -153,29 +397,55 @@ const identifier = z
     ) {
       throw new Error("Resolved message key was not declared");
     }
-    return { instruction: resolved.instruction, messageKey: resolved.messageKey };
+    return {
+      instruction: resolved.instruction,
+      messageKey: resolved.messageKey,
+      values: resolved.values,
+    };
   },
+  entryAvailable = (
+    entry: ReturnType<typeof timeline.create>["entries"][number],
+    session: ReturnType<typeof create>,
+  ) =>
+    (entry.requiresPlayer !== true || session.playerName !== undefined) &&
+    (entry.roles === undefined ||
+      (session.role !== undefined && entry.roles.includes(session.role))),
+  // Cast triggers may consume an armed flag, so evaluate them in declaration order.
+  // oxlint-disable-next-line max-statements
   applyCast = (session: ReturnType<typeof create>, cast: CastEvent): ReturnType<typeof create> => {
     const abilityId = cast.abilityId.toUpperCase(),
       immutableCast = Object.freeze(cast),
-      pending = session.encounter.triggers
-        .filter(
-          (trigger) =>
-            trigger.abilityId === abilityId &&
-            (trigger.condition === undefined ||
-              z.boolean().parse(trigger.condition(immutableCast))),
-        )
-        .map((trigger) => {
-          const dueMs = session.elapsedMs + trigger.delayMs;
-          if (!Number.isSafeInteger(dueMs)) {
-            throw new RangeError("Alert time is outside the safe integer range");
-          }
-          // Resolve only after the delivery time has been validated.
-          // oxlint-disable-next-line one-var
-          const { instruction, messageKey } = resolveTrigger(trigger, immutableCast);
-          return { dueMs, instruction, messageKey };
-        }),
-      updated = { ...session, pending: [...session.pending, ...pending] };
+      flags = new Set(session.flags),
+      pending: Alert[] = [];
+    for (const trigger of session.encounter.triggers) {
+      if (
+        (trigger.abilityId !== undefined && trigger.abilityId !== abilityId) ||
+        (trigger.requiresFlag !== undefined && !flags.has(trigger.requiresFlag)) ||
+        (trigger.condition !== undefined && !z.boolean().parse(trigger.condition(immutableCast)))
+      ) {
+        // Nonmatching triggers leave the flag armed.
+        // oxlint-disable-next-line no-continue
+        continue;
+      }
+      const dueMs = session.elapsedMs + trigger.delayMs;
+      if (!Number.isSafeInteger(dueMs)) {
+        throw new RangeError("Alert time is outside the safe integer range");
+      }
+      // Resolve only after the delivery time has been validated.
+      // oxlint-disable-next-line one-var
+      const resolved = resolveTrigger(trigger, immutableCast),
+        alert = createAlert(dueMs, resolved.instruction, resolved.messageKey, trigger);
+      if (resolved.values !== undefined) {
+        alert.values = resolved.values;
+      }
+      pending.push(alert);
+      if (trigger.consumeFlag === true && trigger.requiresFlag !== undefined) {
+        flags.delete(trigger.requiresFlag);
+      }
+    }
+    // Construct the next session after all matching triggers have passed validation.
+    // oxlint-disable-next-line one-var
+    const updated = { ...session, flags, pending: [...session.pending, ...pending] };
     if (
       session.timeline.originMs === undefined &&
       session.encounter.syncAbilityId !== undefined &&
@@ -190,7 +460,35 @@ const identifier = z
         ),
       };
     }
-    return { ...updated, timeline: resynchronize(session, abilityId) };
+    return { ...updated, timeline: matchResync(session, abilityId, session.encounter.resyncs) };
+  },
+  applyAbility = (
+    session: ReturnType<typeof create>,
+    ability: AbilityEvent,
+  ): ReturnType<typeof create> => {
+    // Only the first target represents the shared action for synchronization.
+    // oxlint-disable-next-line no-magic-numbers
+    if (ability.targetIndex !== 0) {
+      return session;
+    }
+    const abilityId = ability.abilityId.toUpperCase();
+    if (
+      session.timeline.originMs === undefined &&
+      abilityId === session.encounter.syncAbilityExecutionId
+    ) {
+      return {
+        ...session,
+        timeline: timeline.synchronize(
+          session.timeline,
+          session.encounter.syncOffsetMs,
+          session.elapsedMs,
+        ),
+      };
+    }
+    return {
+      ...session,
+      timeline: matchResync(session, abilityId, session.encounter.abilityResyncs),
+    };
   },
   applyHeadMarker = (
     session: ReturnType<typeof create>,
@@ -208,32 +506,260 @@ const identifier = z
         if (!Number.isSafeInteger(dueMs)) {
           throw new RangeError("Alert time is outside the safe integer range");
         }
-        return { dueMs, instruction: undefined, messageKey: trigger.messageKey };
+        return createAlert(dueMs, undefined, trigger.messageKey, trigger);
       });
     return { ...session, pending: [...session.pending, ...pending] };
   },
-  applyGameLog = (
+  rearmTimeline = (session: ReturnType<typeof create>, targetMs: number) => {
+    const rearmed = new Set(
+      session.encounter.timelineTriggers.flatMap((trigger, triggerIndex) =>
+        session.timeline.entries.flatMap((entry, entryIndex) => {
+          if (entry.id === trigger.entryId && entry.offsetMs - trigger.beforeMs >= targetMs) {
+            return [`${triggerIndex}:${entryIndex}`];
+          }
+          return [];
+        }),
+      ),
+    );
+    return session.timelineFired.filter((key) => !rearmed.has(key));
+  },
+  resolveChat = (
+    trigger: z.output<typeof chatTriggerSchema>,
     session: ReturnType<typeof create>,
     log: GameLogEvent,
-  ): ReturnType<typeof create> => {
-    const matches = (entry: { code: string; text: string }) =>
-        entry.code === log.code.toUpperCase() && entry.text === log.text,
-      [sync, secondSync] = session.encounter.chatSync.filter(matches),
-      pending = session.encounter.chatTriggers.filter(matches).map((trigger) => {
+  ) => {
+    if (trigger.resolve === undefined) {
+      return { matched: true as const, values: undefined };
+    }
+    const player = Object.freeze({
+        job: session.job,
+        name: session.playerName,
+        partyIds: session.partyIds,
+        playerId: session.playerId,
+      }),
+      result = trigger.resolve(session.context, Object.freeze(log), player);
+    if (result === undefined) {
+      return { matched: false as const, values: undefined };
+    }
+    return { matched: true as const, values: valuesSchema.parse(result) };
+  },
+  // Validate and schedule matching triggers without mutating the previous session.
+  // oxlint-disable-next-line max-statements
+  scheduleChat = (
+    session: ReturnType<typeof create>,
+    matches: (entry: z.output<typeof chatTriggerSchema>) => boolean,
+    log: GameLogEvent,
+  ) => {
+    const suppression = new Map(session.suppression),
+      counters = new Map(session.counters),
+      pending: ReturnType<typeof create>["pending"] = [];
+    for (const trigger of session.encounter.chatTriggers.filter(matches)) {
+      const key = trigger.suppressionKey ?? trigger.messageKey,
+        previous = suppression.get(key);
+      if (
+        trigger.suppressMs === undefined ||
+        previous === undefined ||
+        session.elapsedMs - previous >= trigger.suppressMs
+      ) {
+        const resolved = resolveChat(trigger, session, log);
+        if (!resolved.matched) {
+          // A resolver may deliberately decline an event.
+          // oxlint-disable-next-line no-continue
+          continue;
+        }
+        // Calculate only after the resolver accepts the event.
+        // oxlint-disable-next-line one-var
         const dueMs = session.elapsedMs + trigger.delayMs;
         if (!Number.isSafeInteger(dueMs)) {
           throw new RangeError("Alert time is outside the safe integer range");
         }
-        return { dueMs, instruction: undefined, messageKey: trigger.messageKey };
-      });
-    let nextTimeline = session.timeline;
-    if (secondSync !== undefined) {
+        if (trigger.suppressMs !== undefined) {
+          suppression.set(key, session.elapsedMs);
+        }
+        // Construct the alert after validating its due time.
+        // oxlint-disable-next-line one-var
+        const alert = createAlert(dueMs, undefined, trigger.messageKey, trigger);
+        if (trigger.counterKey !== undefined) {
+          // Each matching event increments its named counter once.
+          // oxlint-disable-next-line no-magic-numbers
+          const count = (counters.get(trigger.counterKey) ?? 0) + 1;
+          if (!Number.isSafeInteger(count)) {
+            throw new RangeError("Trigger count is outside the safe integer range");
+          }
+          counters.set(trigger.counterKey, count);
+          pending.push({ ...alert, values: { count } });
+        } else if (resolved.values !== undefined) {
+          pending.push({ ...alert, values: resolved.values });
+        } else {
+          pending.push(alert);
+        }
+      }
+    }
+    return { counters, pending, suppression };
+  },
+  // One chat event can select one anchor, while independently scheduling chat triggers.
+  // oxlint-disable-next-line max-statements
+  applyGameLog = (
+    session: ReturnType<typeof create>,
+    log: GameLogEvent,
+  ): ReturnType<typeof create> => {
+    const matches = (entry: {
+        code: string;
+        mode: "exact" | "prefix" | "suffix";
+        text: string;
+      }) => {
+        if (entry.code !== log.code.toUpperCase()) {
+          return false;
+        }
+        if (entry.mode === "suffix") {
+          return log.text.endsWith(entry.text);
+        }
+        if (entry.mode === "prefix") {
+          return log.text.startsWith(entry.text);
+        }
+        return entry.text === log.text;
+      },
+      origin = session.timeline.originMs,
+      [sync, secondSync] = session.encounter.chatSync.filter((anchor) => {
+        if (!matches(anchor)) {
+          return false;
+        }
+        if (anchor.windowAfterMs === undefined || origin === undefined) {
+          return true;
+        }
+        const difference = anchor.offsetMs - session.elapsedMs + origin;
+        if (!Number.isSafeInteger(difference)) {
+          throw new RangeError("Synchronization time is outside the safe integer range");
+        }
+        // The opening emote only re-synchronizes at or just after zero.
+        // oxlint-disable-next-line no-magic-numbers
+        return difference <= 0 && difference >= -anchor.windowAfterMs;
+      }),
+      [reset, secondReset] = session.encounter.chatResets.filter(matches),
+      matchingResyncs = session.encounter.chatResyncs.filter((anchor) => {
+        if (!matches(anchor) || origin === undefined) {
+          return false;
+        }
+        const difference = anchor.offsetMs - session.elapsedMs + origin;
+        if (!Number.isSafeInteger(difference)) {
+          throw new RangeError("Synchronization time is outside the safe integer range");
+        }
+        return Math.abs(difference) <= anchor.windowMs;
+      }),
+      [resync, secondResync] = matchingResyncs,
+      matchingJumps = session.encounter.chatJumps.filter((anchor) => {
+        if (!matches(anchor) || origin === undefined) {
+          return false;
+        }
+        const difference = anchor.offsetMs - session.elapsedMs + origin;
+        if (!Number.isSafeInteger(difference)) {
+          throw new RangeError("Synchronization time is outside the safe integer range");
+        }
+        return difference <= anchor.windowBeforeMs && difference >= -anchor.windowAfterMs;
+      }),
+      [jump, secondJump] = matchingJumps,
+      scheduled = scheduleChat(session, matches, log),
+      matchingWatches = session.encounter.proximityWatches.filter(matches);
+    let nextTimeline = session.timeline,
+      { timelineFired } = session;
+    if (
+      secondSync !== undefined ||
+      secondReset !== undefined ||
+      secondResync !== undefined ||
+      secondJump !== undefined ||
+      matchingWatches.length > sequenceIncrement ||
+      (sync !== undefined && (resync !== undefined || jump !== undefined || reset !== undefined)) ||
+      (resync !== undefined && (jump !== undefined || reset !== undefined)) ||
+      (jump !== undefined && reset !== undefined)
+    ) {
       throw new Error("Ambiguous game log synchronization");
     }
     if (sync !== undefined) {
       nextTimeline = timeline.synchronize(session.timeline, sync.offsetMs, session.elapsedMs);
     }
-    return { ...session, pending: [...session.pending, ...pending], timeline: nextTimeline };
+    if (resync !== undefined) {
+      nextTimeline = timeline.synchronize(session.timeline, resync.offsetMs, session.elapsedMs);
+    }
+    if (jump !== undefined) {
+      nextTimeline = timeline.synchronize(session.timeline, jump.targetMs, session.elapsedMs);
+      timelineFired = rearmTimeline(session, jump.targetMs);
+    }
+    if (reset !== undefined) {
+      return {
+        ...session,
+        cleared: true,
+        counters: new Map(),
+        deferred: [],
+        flags: new Set(),
+        pending: [],
+        proximityWatch: undefined,
+        suppression: new Map(),
+        timeline: timeline.reset(session.timeline),
+        timelineFired: [],
+      };
+    }
+    // Resolve the one matching watch after checking for ambiguous rules.
+    // oxlint-disable-next-line one-var
+    const [watch] = matchingWatches;
+    // oxlint-disable-next-line one-var
+    let { proximityWatch } = session;
+    if (watch !== undefined && session.sequence !== undefined) {
+      const expiresMs = session.elapsedMs + watch.timeoutMs,
+        watchId = session.sequence + sequenceIncrement;
+      if (!Number.isSafeInteger(expiresMs) || !Number.isSafeInteger(watchId)) {
+        throw new RangeError("Proximity watch expiration is outside the safe integer range");
+      }
+      // The chosen log language determines the game-world target name.
+      let targetName = watch.targetNames.en;
+      if (session.context.logLanguage === "ko") {
+        targetName = watch.targetNames.ko;
+      }
+      proximityWatch = {
+        distance: watch.distance,
+        expiresMs,
+        messageKey: watch.messageKey,
+        startedMs: session.elapsedMs,
+        targetName,
+        watchId,
+      };
+    }
+    return {
+      ...session,
+      counters: scheduled.counters,
+      flags: new Set([
+        ...session.flags,
+        ...session.encounter.chatActions.filter(matches).map((action) => action.setFlag),
+      ]),
+      pending: [...session.pending, ...scheduled.pending],
+      proximityWatch,
+      suppression: scheduled.suppression,
+      timeline: nextTimeline,
+      timelineFired,
+    };
+  },
+  updateZone = (session: ReturnType<typeof create>, value: string): ReturnType<typeof create> => {
+    const zoneId = zoneIdentifier.parse(value);
+    if (zoneId === session.zoneId) {
+      return session;
+    }
+    return {
+      ...session,
+      cleared: true,
+      counters: new Map(),
+      deferred: [],
+      flags: new Set(),
+      job: undefined,
+      partyIds: undefined,
+      pending: [],
+      playerId: undefined,
+      playerName: undefined,
+      proximityWatch: undefined,
+      role: undefined,
+      suppression: new Map(),
+      timeline: timeline.reset(session.timeline),
+      timelineFired: [],
+      zoneId,
+    };
   },
   // Each supported input kind has different session effects.
   // oxlint-disable-next-line max-statements
@@ -243,19 +769,63 @@ const identifier = z
       throw new Error("Invalid supported ACT log line");
     }
     if (parsed.kind === "event" && parsed.event.kind === "zone") {
-      const zoneId = parsed.event.zoneId.toUpperCase();
-      if (zoneId !== session.zoneId) {
-        return {
-          ...session,
-          pending: [],
-          playerId: undefined,
-          timeline: timeline.reset(session.timeline),
-          zoneId,
-        };
-      }
+      return {
+        ...updateZone(session, parsed.event.zoneId),
+        cleared: true,
+        initialZonePending: false,
+        job: undefined,
+        partyIds: undefined,
+        playerId: undefined,
+        playerName: undefined,
+        proximityWatch: undefined,
+        role: undefined,
+      };
     }
     if (parsed.kind === "event" && parsed.event.kind === "player") {
-      return { ...session, playerId: parsed.event.playerId.toUpperCase() };
+      const rawId = parsed.event.playerId.toUpperCase(),
+        missingPlayer = /^0+$/.test(rawId) || /^0*E0000000$/.test(rawId);
+      let playerId: string | undefined = rawId,
+        playerName = parsed.event.name || undefined;
+      if (missingPlayer) {
+        playerId = undefined;
+        playerName = undefined;
+      }
+      if (missingPlayer || (session.playerId !== undefined && session.playerId !== playerId)) {
+        return {
+          ...session,
+          cleared: true,
+          counters: new Map(),
+          deferred: [],
+          flags: new Set(),
+          job: undefined,
+          partyIds: undefined,
+          pending: [],
+          playerId,
+          playerName,
+          proximityWatch: undefined,
+          role: undefined,
+          suppression: new Map(),
+          timeline: timeline.reset(session.timeline),
+          timelineFired: [],
+        };
+      }
+      if (session.playerId !== playerId) {
+        return {
+          ...session,
+          job: undefined,
+          playerId,
+          playerName,
+          proximityWatch: undefined,
+          role: undefined,
+        };
+      }
+      return { ...session, playerName };
+    }
+    if (parsed.kind === "event" && parsed.event.kind === "playerStats") {
+      return { ...session, job: parsed.event.job, role: jobRole(parsed.event.job) };
+    }
+    if (parsed.kind === "event" && parsed.event.kind === "party" && session.zoneId !== undefined) {
+      return { ...session, partyIds: Object.freeze(parsed.event.members) };
     }
     if (
       parsed.kind === "event" &&
@@ -278,46 +848,224 @@ const identifier = z
     ) {
       return applyCast(session, parsed.event);
     }
+    if (
+      parsed.kind === "event" &&
+      parsed.event.kind === "ability" &&
+      session.zoneId === session.encounter.zoneId
+    ) {
+      return applyAbility(session, parsed.event);
+    }
     return session;
   },
-  deliver = (session: ReturnType<typeof create>): ReturnType<typeof create> => {
-    const due = session.pending.filter((alert) => alert.dueMs <= session.elapsedMs);
+  // A timeline update must process each matching occurrence and preserve fired identities.
+  // oxlint-disable-next-line max-statements
+  deliver = (
+    session: ReturnType<typeof create>,
+    previous: ReturnType<typeof create>,
+  ): ReturnType<typeof create> => {
+    const due = session.pending.filter((alert) => alert.dueMs <= session.elapsedMs),
+      pending = session.pending.filter((alert) => alert.dueMs > session.elapsedMs),
+      deferred = [...session.deferred],
+      fired = new Set(session.timelineFired),
+      origin = session.timeline.originMs;
+    if (origin !== undefined) {
+      for (const [triggerIndex, trigger] of session.encounter.timelineTriggers.entries()) {
+        for (const [entryIndex, entry] of session.timeline.entries.entries()) {
+          if (entry.id === trigger.entryId && entryAvailable(entry, session)) {
+            const key = `${triggerIndex}:${entryIndex}`,
+              dueMs = origin + entry.offsetMs - trigger.beforeMs,
+              originChanged = origin !== previous.timeline.originMs;
+            if (!Number.isSafeInteger(dueMs)) {
+              throw new RangeError("Timeline alert time is outside the safe integer range");
+            }
+            if (!fired.has(key) && dueMs <= session.elapsedMs) {
+              fired.add(key);
+              if (
+                (!originChanged && dueMs > previous.elapsedMs) ||
+                (originChanged && dueMs === session.elapsedMs)
+              ) {
+                let scheduledMs = dueMs;
+                if (trigger.delayMs !== undefined) {
+                  scheduledMs = session.elapsedMs + trigger.delayMs;
+                }
+                if (!Number.isSafeInteger(scheduledMs)) {
+                  throw new RangeError("Alert time is outside the safe integer range");
+                }
+                // Build the alert after validating its scheduled time.
+                // oxlint-disable-next-line one-var
+                let alert = createAlert(scheduledMs, undefined, trigger.messageKey, trigger);
+                if (entry.requiresPlayer === true && session.playerName !== undefined) {
+                  alert = { ...alert, values: { player: session.playerName } };
+                }
+                if (trigger.waitMs !== undefined && trigger.elapsedValueKey !== undefined) {
+                  deferred.push({
+                    alert,
+                    elapsedValueKey: trigger.elapsedValueKey,
+                    waitMs: trigger.waitMs,
+                  });
+                } else if (scheduledMs <= session.elapsedMs) {
+                  due.push(alert);
+                } else {
+                  pending.push(alert);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    // Measure the wait from the clock value at which its delayed work starts.
+    // oxlint-disable-next-line one-var
+    const remaining: typeof deferred = [];
+    for (const item of deferred) {
+      if (item.startedMs === undefined && item.alert.dueMs <= session.elapsedMs) {
+        remaining.push({ ...item, startedMs: session.elapsedMs });
+      } else if (
+        item.startedMs !== undefined &&
+        session.elapsedMs - item.startedMs >= item.waitMs
+      ) {
+        const alert = createAlert(
+          session.elapsedMs,
+          item.alert.instruction,
+          item.alert.messageKey,
+          item.alert,
+        );
+        due.push({
+          ...alert,
+          values: {
+            ...item.alert.values,
+            [item.elapsedValueKey]: session.elapsedMs - item.startedMs,
+          },
+        });
+      } else {
+        remaining.push(item);
+      }
+    }
     // The filtered array is new, so sorting does not change the prior session.
     due.sort((left, right) => left.dueMs - right.dueMs);
     return {
       ...session,
       alerts: due,
-      pending: session.pending.filter((alert) => alert.dueMs > session.elapsedMs),
+      deferred: remaining,
+      pending,
+      timelineFired: [...fired],
     };
   },
+  // Input kinds have distinct reset and delivery semantics.
+  // oxlint-disable-next-line max-statements
   step = (session: ReturnType<typeof create>, input: unknown): ReturnType<typeof create> => {
     const event = inputSchema.parse(input),
-      current = { ...session, alerts: [], elapsedMs: event.elapsedMs, sequence: event.sequence };
+      current = {
+        ...session,
+        alerts: [],
+        cleared: false,
+        elapsedMs: event.elapsedMs,
+        sequence: event.sequence,
+      };
     if (
       event.elapsedMs < session.elapsedMs ||
       (session.sequence !== undefined && event.sequence <= session.sequence)
     ) {
       throw new RangeError("Session input is out of order");
     }
+    if (
+      current.proximityWatch !== undefined &&
+      event.elapsedMs > current.proximityWatch.expiresMs
+    ) {
+      current.proximityWatch = undefined;
+    }
     if (event.kind === "sourceLost") {
       return {
         ...current,
+        cleared: true,
+        counters: new Map(),
+        deferred: [],
+        flags: new Set(),
+        initialZonePending: false,
+        job: undefined,
+        partyIds: undefined,
         pending: [],
         playerId: undefined,
+        playerName: undefined,
+        proximityWatch: undefined,
+        role: undefined,
+        suppression: new Map(),
         timeline: timeline.reset(session.timeline),
+        timelineFired: [],
         zoneId: undefined,
       };
     }
     if (event.kind === "reset") {
-      return { ...current, pending: [], timeline: timeline.reset(session.timeline) };
+      return {
+        ...current,
+        cleared: true,
+        counters: new Map(),
+        deferred: [],
+        flags: new Set(),
+        pending: [],
+        proximityWatch: undefined,
+        suppression: new Map(),
+        timeline: timeline.reset(session.timeline),
+        timelineFired: [],
+      };
     }
     if (event.kind === "log") {
-      return deliver(applyLog(current, event.line));
+      return deliver(applyLog(current, event.line), session);
     }
-    return deliver(current);
+    if (event.kind === "zoneSnapshot") {
+      if (!current.initialZonePending) {
+        return deliver(current, session);
+      }
+      return deliver({ ...updateZone(current, event.zoneId), initialZonePending: false }, session);
+    }
+    if (event.kind === "proximity") {
+      const watch = current.proximityWatch;
+      if (
+        watch === undefined ||
+        watch.watchId !== event.watchId ||
+        event.distance >= watch.distance
+      ) {
+        return deliver(current, session);
+      }
+      // Construct the alert only after matching the active watch.
+      // oxlint-disable-next-line one-var
+      const alert = createAlert(current.elapsedMs, undefined, watch.messageKey, {
+        severity: "info",
+      });
+      return deliver(
+        { ...current, pending: [...current.pending, alert], proximityWatch: undefined },
+        session,
+      );
+    }
+    return deliver(current, session);
   },
-  upcoming = (session: ReturnType<typeof create>, limit: number) =>
-    timeline.upcoming(session.timeline, session.elapsedMs, limit),
-  session = { create, step, upcoming };
+  upcoming = (
+    session: ReturnType<typeof create>,
+    limit: number,
+  ): (ReturnType<typeof timeline.upcoming>[number] & {
+    values?: Record<string, string> | undefined;
+  })[] =>
+    timeline
+      .upcoming(
+        {
+          ...session.timeline,
+          entries: session.timeline.entries.filter((entry) => entryAvailable(entry, session)),
+        },
+        session.elapsedMs,
+        limit,
+      )
+      // Keep timeline query results immutable while adding player-specific values.
+      // oxlint-disable-next-line oxc/no-map-spread
+      .map((entry) => {
+        if (entry.requiresPlayer === true && session.playerName !== undefined) {
+          return { ...entry, values: { player: session.playerName } };
+        }
+        return entry;
+      }),
+  setContext = (session: ReturnType<typeof create>, context: unknown) => ({
+    ...session,
+    context: createContext(context),
+  }),
+  session = { create, setContext, step, upcoming };
 
 export default session;

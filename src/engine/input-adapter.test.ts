@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import wireFixture from "../../tests/fixtures/ordered-input.json";
+import proximityFixture from "../../tests/fixtures/proximity-input.json";
+import zoneSnapshotFixture from "../../tests/fixtures/zone-snapshot.json";
 import example from "./fixtures/example";
 import adapter from "./input-adapter";
 import session from "./session";
@@ -11,6 +13,99 @@ const zone = "01|2026-10-30T12:00:00.1234567+09:00|123|Example|0123456789abcdef"
     "20|2026-10-30T12:00:01.1234567+09:00|40000001|Boss|ABCD|Attack|E0000000||1.50|0|0|0|0|0123456789abcdef";
 
 describe("ordered input adapter", () => {
+  it("accepts a shared proximity measurement without starting an unsolicited watch", () => {
+    const result = adapter.step(adapter.create(example, "act-1"), proximityFixture);
+    expect(result.state.session.proximityWatch).toBeUndefined();
+    expect(result.state.session.alerts).toEqual([]);
+    expect(result.state.session.sequence).toBe(1);
+  });
+  it("accepts the same initial-zone wire fixture produced by the C# host", () => {
+    const entered = adapter.step(adapter.create(example, "act-1"), zoneSnapshotFixture);
+    expect(entered.state.session.zoneId).toBe("86");
+  });
+  it("ignores an initial snapshot that arrives after input loss or a zone record", () => {
+    const first = adapter.step(adapter.create(example, "act-1"), {
+        elapsedMs: 0,
+        kind: "tick",
+        sequence: 1,
+        sourceId: "act-1",
+      }),
+      gap = adapter.step(first.state, {
+        elapsedMs: 1,
+        kind: "tick",
+        sequence: 3,
+        sourceId: "act-1",
+      }),
+      stale = adapter.step(gap.state, {
+        elapsedMs: 2,
+        kind: "zoneSnapshot",
+        sequence: 4,
+        sourceId: "act-1",
+        zoneId: "123",
+      }),
+      recovered = adapter.step(stale.state, {
+        elapsedMs: 3,
+        imported: false,
+        kind: "log",
+        line: zone,
+        sequence: 5,
+        sourceId: "act-1",
+      }),
+      obsolete = adapter.step(recovered.state, {
+        elapsedMs: 4,
+        kind: "zoneSnapshot",
+        sequence: 6,
+        sourceId: "act-1",
+        zoneId: "86",
+      });
+    expect(stale.state.session.zoneId).toBeUndefined();
+    expect(obsolete.state.session.zoneId).toBe("123");
+  });
+  it("selects a zone from an ordered snapshot and rejects one after a gap", () => {
+    const entered = adapter.step(adapter.create({ ...example, zoneId: "000123" }, "act-1"), {
+        elapsedMs: 0,
+        kind: "zoneSnapshot",
+        sequence: 1,
+        sourceId: "act-1",
+        zoneId: "000123",
+      }),
+      active = adapter.step(entered.state, {
+        elapsedMs: 100,
+        imported: false,
+        kind: "log",
+        line: cast,
+        sequence: 2,
+        sourceId: "act-1",
+      }),
+      repeated = adapter.step(active.state, {
+        elapsedMs: 101,
+        imported: false,
+        kind: "log",
+        line: zone.replace("|123|", "|000123|"),
+        sequence: 3,
+        sourceId: "act-1",
+      }),
+      gap = adapter.step(repeated.state, {
+        elapsedMs: 102,
+        kind: "zoneSnapshot",
+        sequence: 5,
+        sourceId: "act-1",
+        zoneId: "123",
+      });
+    expect(entered.state.session.zoneId).toBe("123");
+    expect(repeated.state.session.timeline.originMs).toBe(active.state.session.timeline.originMs);
+    expect(gap.outcome).toBe("discontinuity");
+    expect(gap.state.session.zoneId).toBeUndefined();
+    expect(() =>
+      adapter.step(entered.state, {
+        elapsedMs: 1,
+        kind: "zoneSnapshot",
+        sequence: 2,
+        sourceId: "act-1",
+        zoneId: "0",
+      }),
+    ).toThrow();
+  });
   it("accepts the same wire fixture used by the C# host checks", () => {
     const first = adapter.step(adapter.create(example, "act-1"), wireFixture[0]),
       second = adapter.step(first.state, wireFixture[1]),

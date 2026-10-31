@@ -24,6 +24,15 @@ let liveEncounter: unknown = sceneEncounter;
 if (new URLSearchParams(globalThis.location.search).has("dynamic")) {
   liveEncounter = dynamic;
 }
+if (new URLSearchParams(globalThis.location.search).has("crowded")) {
+  liveEncounter = {
+    ...sceneEncounter,
+    entries: Array.from({ length: 6 }, (_item, index) => ({
+      id: "incoming",
+      offsetMs: 10_000 + index * 1000,
+    })),
+  };
+}
 if (target === null) {
   throw new Error("Test root not found");
 }

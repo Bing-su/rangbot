@@ -1,0 +1,19 @@
+// Offsets are milliseconds; keys refer to the Summerford translation catalogs.
+version 1
+entry 3000 key="almagest" { roles "healer"; }
+entry 6000 key="angryDummy"
+entry 10000 key="longCastbar" durationMs=10000
+entry 15000 key="finalSting"
+entry 18000 key="pentacleSac" { roles "dps"; }
+entry 25000 key="superTankbuster" { roles "tank" "healer"; }
+entry 30000 key="dummyStandsStill"
+entry 40000 key="death" hidden=#true
+entry 40000 key="deathToPlayer" requiresPlayer=#true
+entry 102000 key="two"
+entry 103000 key="three"
+entry 104000 key="four"
+entry 106000 key="six"
+entry 110000 key="ten"
+entry 115000 key="fifteen"
+entry 118000 key="forceJumpThree"
+entry 120000 key="invisible"

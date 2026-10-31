@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import additionalLog from "./additional-log";
+import partyLog from "./party-log";
 
 const timestamp = String.raw`\[(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}\]`,
   zonePattern = new RegExp(
@@ -11,6 +12,18 @@ const timestamp = String.raw`\[(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}\]`,
   ),
   echoPattern = new RegExp(
     `^(?<time>${timestamp}) ChatLog 00:(?<code>[0-9a-fA-F]+):[^:]*:(?<text>.*)$`,
+  ),
+  playerStatsPattern = new RegExp(
+    `^(?<time>${timestamp}) PlayerStats 0C:(?<job>[^:]+)(?::[^:]*){17}(?:$|:)`,
+  ),
+  playerPattern = new RegExp(
+    `^(?<time>${timestamp}) ChangePrimaryPlayer 02:(?<playerId>[0-9a-fA-F]+):(?<name>[^:]*)(?:$|:)`,
+  ),
+  markerPattern = new RegExp(
+    `^(?<time>${timestamp}) TargetIcon 1B:(?<targetId>[0-9a-fA-F]+):(?<target>[^:]*):[^:]*:[^:]*:(?<markerId>[0-9a-fA-F]+)(?::[^:]*){3}(?:$|:)`,
+  ),
+  abilityPattern = new RegExp(
+    `^(?<time>${timestamp}) (?:ActionEffect 15|AOEActionEffect 16):(?<sourceId>[0-9a-fA-F]+):(?<source>[^:]*):(?<abilityId>[0-9a-fA-F]+):(?<ability>(?:[^:]|: )*?):(?<targetId>[0-9a-fA-F]+):(?<target>[^:]*)(?::[^:]*){36}:(?<actionSequence>[^:]*):(?<targetIndex>[^:]*):(?<targetCount>[^:]*)(?:$|:)`,
   ),
   duration = z
     .string()
@@ -106,15 +119,33 @@ const toResult = (input: unknown): ParseResult => {
   },
   // Parsed variants share the timestamp envelope but have separate fields.
   // oxlint-disable-next-line max-statements
-  parseParsedLine = (line: string): ParseResult | ReturnType<typeof additionalLog.parse> => {
+  parseParsedLine = (
+    line: string,
+  ): ParseResult | ReturnType<typeof additionalLog.parse> | ReturnType<typeof partyLog.parse> => {
     const zone = zonePattern.exec(line),
       cast = castPattern.exec(line),
-      echo = echoPattern.exec(line);
+      echo = echoPattern.exec(line),
+      playerStats = playerStatsPattern.exec(line),
+      player = playerPattern.exec(line),
+      marker = markerPattern.exec(line),
+      ability = abilityPattern.exec(line);
     if (zone !== null) {
       return toResult({ ...zone.groups, kind: "zone" });
     }
     if (cast !== null) {
       return toResult({ ...cast.groups, kind: "cast" });
+    }
+    if (ability !== null) {
+      return additionalLog.parseAbility({ ...ability.groups, kind: "ability" });
+    }
+    if (playerStats !== null) {
+      return additionalLog.parsePlayerStats({ ...playerStats.groups, kind: "playerStats" });
+    }
+    if (player !== null) {
+      return additionalLog.parsePlayer({ ...player.groups, kind: "player" });
+    }
+    if (marker !== null) {
+      return additionalLog.parseMarker({ ...marker.groups, kind: "headMarker" });
     }
     if (echo !== null && echo.groups !== undefined) {
       const code = z
@@ -125,19 +156,28 @@ const toResult = (input: unknown): ParseResult => {
         text = z.string().parse(echo.groups.text);
       return { event: { code, kind: "gameLog", text, time }, kind: "event" };
     }
-    if (/^\[[^\]]*\] (?:Territory 01|StartsCasting 14):/.test(line)) {
+    if (
+      /^\[[^\]]*\] (?:Territory 01|StartsCasting 14|ActionEffect 15|AOEActionEffect 16|PlayerStats 0C|ChangePrimaryPlayer 02|TargetIcon 1B):/.test(
+        line,
+      )
+    ) {
       return { kind: "invalid" };
     }
     return { kind: "ignored" };
   },
-  parseLine = (line: string): ParseResult | ReturnType<typeof additionalLog.parse> => {
+  parseLine = (
+    line: string,
+  ): ParseResult | ReturnType<typeof additionalLog.parse> | ReturnType<typeof partyLog.parse> => {
+    if (line.startsWith("11|") || /^\[[^\]]*\] PartyList 0B:/.test(line)) {
+      return partyLog.parse(line);
+    }
     if (line.startsWith("01|")) {
       return parseNetworkZone(line);
     }
     if (line.startsWith("20|")) {
       return parseNetworkCast(line);
     }
-    if (["00|", "02|", "21|", "22|", "27|"].some((prefix) => line.startsWith(prefix))) {
+    if (["00|", "02|", "12|", "21|", "22|", "27|"].some((prefix) => line.startsWith(prefix))) {
       return additionalLog.parse(line);
     }
     return parseParsedLine(line);

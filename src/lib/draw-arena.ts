@@ -43,9 +43,15 @@ const size = 112,
     context.textBaseline = "middle";
     context.fillText(northLabel, position[0], position[1]);
   },
-  drawArena = (canvas: HTMLCanvasElement, instruction: ArenaInstruction, northLabel: string) => {
-    const scale = window.devicePixelRatio || 1,
-      context = canvas.getContext("2d");
+  // Allow the overlay to request enough pixels for its selected window scale.
+  // oxlint-disable-next-line max-params
+  drawArena = (
+    canvas: HTMLCanvasElement,
+    instruction: ArenaInstruction,
+    northLabel: string,
+    scale = window.devicePixelRatio || 1,
+  ) => {
+    const context = canvas.getContext("2d");
     if (context === null) {
       throw new Error("Canvas is unavailable");
     }

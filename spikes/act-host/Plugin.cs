@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
@@ -18,7 +19,9 @@ internal sealed class Host : IActPluginV1, IDisposable
     private readonly string directory;
     private readonly object countGate = new();
     private readonly object streamGate = new();
+    private readonly Stopwatch subscriptionClock = Stopwatch.StartNew();
     private InputBuffer? input;
+    private ChatFilter? chatFilter;
     private Stopwatch? inputClock;
     private string? inputSource;
     private long overlaySequence;
@@ -36,6 +39,19 @@ internal sealed class Host : IActPluginV1, IDisposable
     private long networkCast;
     private long parsedZone;
     private long parsedCast;
+    private long zoneRevision;
+    private long startGeneration;
+    private long snapshotRevision;
+    private long snapshotNextAttempt;
+    private bool initialZoneResolved;
+    private Task<string?>? snapshotTask;
+    private Task<double?>? proximityTask;
+    private long nextProximityAttempt;
+    private FfxivProcessSubscription? processSubscription;
+    private object? processPlugin;
+    private long processSubscriptionRevision;
+    private long nextSubscriptionAttempt;
+    private bool zoneObserved;
 
     public Host(string directory)
     {
@@ -90,10 +106,19 @@ internal sealed class Host : IActPluginV1, IDisposable
     /// <summary>Releases ACT subscriptions and UI resources.</summary>
     public void Dispose()
     {
+        FfxivProcessSubscription? oldSubscription;
         lock (streamGate)
         {
+            startGeneration++;
+            processSubscriptionRevision++;
+            oldSubscription = processSubscription;
+            processSubscription = null;
+            processPlugin = null;
+            zoneObserved = false;
             input = null;
+            chatFilter = null;
         }
+        oldSubscription?.Dispose();
         if (act is not null)
         {
             act.OnLogLineRead -= CountLine;
@@ -126,14 +151,55 @@ internal sealed class Host : IActPluginV1, IDisposable
 
     private void CountLine(bool isImport, LogLineEventArgs args)
     {
-        LogShape shape = LogShapeClassifier.Classify(args.logLine);
-        lock (countGate)
+        if (isImport)
         {
-            if (isImport)
+            lock (countGate)
             {
                 importedLines++;
-                return;
             }
+            return;
+        }
+        LogShape shape;
+        lock (streamGate)
+        {
+            shape = LogShapeClassifier.Classify(args.logLine, chatFilter);
+            if (args.logLine is null || shape == LogShape.NetworkZone || shape == LogShape.ParsedZone)
+            {
+                zoneRevision++;
+            }
+            if (shape != LogShape.Other || args.logLine is null)
+            {
+                try
+                {
+                    if (args.logLine is null)
+                    {
+                        input?.AddSourceLost();
+                        zoneObserved = false;
+                    }
+                    else
+                    {
+                        bool accepted = input?.AddLog(false, args.logLine) == true;
+                        if (shape == LogShape.NetworkZone || shape == LogShape.ParsedZone)
+                        {
+                            zoneObserved = accepted;
+                        }
+                        else if (!accepted && input is not null)
+                        {
+                            zoneObserved = false;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // A stopped heartbeat invalidates the page's session without exposing log content.
+                    input = null;
+                    chatFilter = null;
+                    zoneObserved = false;
+                }
+            }
+        }
+        lock (countGate)
+        {
             liveLines++;
             switch (shape)
             {
@@ -151,28 +217,6 @@ internal sealed class Host : IActPluginV1, IDisposable
                     break;
                 default:
                     break;
-            }
-        }
-        if (shape != LogShape.Other || args.logLine is null)
-        {
-            lock (streamGate)
-            {
-                try
-                {
-                    if (args.logLine is null)
-                    {
-                        input?.AddSourceLost();
-                    }
-                    else
-                    {
-                        input?.AddLog(isImport, args.logLine);
-                    }
-                }
-                catch (Exception)
-                {
-                    // A stopped heartbeat invalidates the page's session without exposing log content.
-                    input = null;
-                }
             }
         }
     }
@@ -194,9 +238,13 @@ internal sealed class Host : IActPluginV1, IDisposable
                 {
                     lock (streamGate)
                     {
+                        startGeneration++;
                         input = null;
+                        chatFilter = null;
+                        zoneObserved = false;
                     }
                     ClearOverlay();
+                    overlay?.SetPositioning(false);
                     RestrictNavigation(null, args);
                 };
                 view.CoreWebView2.WebMessageReceived += ReceiveMessage;
@@ -204,9 +252,13 @@ internal sealed class Host : IActPluginV1, IDisposable
                 {
                     lock (streamGate)
                     {
+                        startGeneration++;
                         input = null;
+                        chatFilter = null;
+                        zoneObserved = false;
                     }
                     ClearOverlay();
+                    overlay?.SetPositioning(false);
                 };
                 view.CoreWebView2.NewWindowRequested += BlockNewWindow;
                 view.CoreWebView2.NavigationCompleted += (_, args) =>
@@ -216,7 +268,7 @@ internal sealed class Host : IActPluginV1, IDisposable
                         status.Text = "WebView2 navigation failed: " + args.WebErrorStatus;
                     }
                 };
-                view.Source = new Uri("https://cactbot3.example/index.html?test=1");
+                view.Source = new Uri("https://cactbot3.example/index.html?auto=1");
             }
         }
         catch (Exception error)
@@ -239,6 +291,35 @@ internal sealed class Host : IActPluginV1, IDisposable
         try
         {
             string message = args.TryGetWebMessageAsString();
+            const string scalePrefix = "cactbot3:scale:";
+            if (message.StartsWith(scalePrefix, StringComparison.Ordinal))
+            {
+                bool ok = overlay is not null && overlay.TrySetScale(message.Substring(scalePrefix.Length));
+                core.PostWebMessageAsJson(ok ? "{\"kind\":\"scaleStatus\",\"ok\":true}" : "{\"kind\":\"scaleStatus\",\"ok\":false}");
+                return;
+            }
+            const string restorePrefix = "cactbot3:position:set:";
+            if (message.StartsWith(restorePrefix, StringComparison.Ordinal))
+            {
+                bool ok = RestorePosition(message.Substring(restorePrefix.Length));
+                core.PostWebMessageAsJson(ok ? "{\"kind\":\"positionRestore\",\"ok\":true}" : "{\"kind\":\"positionRestore\",\"ok\":false}");
+                return;
+            }
+            if (message == "cactbot3:position:on" || message == "cactbot3:position:off")
+            {
+                bool enabled = message == "cactbot3:position:on";
+                overlay?.SetPositioning(enabled);
+                if (!enabled && overlay is not null)
+                {
+                    Point position = overlay.Location;
+                    core.PostWebMessageAsJson(OverlayPosition.ToStatusJson(position.X, position.Y));
+                }
+                else
+                {
+                    core.PostWebMessageAsJson(enabled ? "{\"kind\":\"positionStatus\",\"enabled\":true}" : "{\"kind\":\"positionStatus\",\"enabled\":false}");
+                }
+                return;
+            }
             if (message.StartsWith("cactbot3:overlay:", StringComparison.Ordinal))
             {
                 bool applied = ApplyOverlay(message.Substring("cactbot3:overlay:".Length));
@@ -250,8 +331,33 @@ internal sealed class Host : IActPluginV1, IDisposable
                 ClearOverlay();
                 return;
             }
-            if (message != "cactbot3:start")
+            const string proximityPrefix = "cactbot3:proximity:";
+            if (message.StartsWith(proximityPrefix, StringComparison.Ordinal))
             {
+                ProximityRequest? request = ProximityRequest.Parse(message.Substring(proximityPrefix.Length));
+                if (request is not null)
+                {
+                    _ = QueryProximityAsync(request);
+                }
+                return;
+            }
+            const string startPrefix = "cactbot3:start:";
+            if (!message.StartsWith(startPrefix, StringComparison.Ordinal))
+            {
+                return;
+            }
+            ChatFilter? nextFilter = ChatFilter.Parse(message.Substring(startPrefix.Length));
+            if (nextFilter is null)
+            {
+                lock (streamGate)
+                {
+                    startGeneration++;
+                    input = null;
+                    chatFilter = null;
+                    zoneObserved = false;
+                }
+                ClearOverlay();
+                core.PostWebMessageAsJson("{\"kind\":\"inputConfigError\"}");
                 return;
             }
             string sourceId = Guid.NewGuid().ToString("N", CultureInfo.InvariantCulture);
@@ -259,7 +365,14 @@ internal sealed class Host : IActPluginV1, IDisposable
             ClearOverlay();
             lock (streamGate)
             {
+                startGeneration++;
+                snapshotRevision = zoneRevision;
+                snapshotNextAttempt = 0;
+                initialZoneResolved = false;
+                zoneObserved = false;
+                nextProximityAttempt = 0;
                 input = null;
+                chatFilter = nextFilter;
                 core.PostWebMessageAsJson("{\"kind\":\"inputStarted\",\"sourceId\":\"" + sourceId + "\"}");
                 input = new InputBuffer(sourceId, 2048, 16384, () => clock.ElapsedMilliseconds);
                 inputClock = clock;
@@ -267,6 +380,8 @@ internal sealed class Host : IActPluginV1, IDisposable
                 overlaySequence = 0;
                 lastSentSequence = 0;
             }
+            CheckProcessSubscription();
+            TryInitialZone();
         }
         catch (ArgumentException)
         {
@@ -276,8 +391,243 @@ internal sealed class Host : IActPluginV1, IDisposable
         {
             lock (streamGate)
             {
+                startGeneration++;
                 input = null;
+                chatFilter = null;
+                zoneObserved = false;
             }
+        }
+    }
+
+    private void TryInitialZone()
+    {
+        long generation;
+        long revision;
+        lock (streamGate)
+        {
+            if (input is null || inputClock is null || input.HasLostInput || initialZoneResolved
+                || snapshotRevision != zoneRevision || inputClock.ElapsedMilliseconds < snapshotNextAttempt)
+            {
+                return;
+            }
+            snapshotNextAttempt = inputClock.ElapsedMilliseconds + 1000;
+            generation = startGeneration;
+            revision = snapshotRevision;
+        }
+        _ = AddInitialZoneAsync(generation, revision);
+    }
+
+    private async Task AddInitialZoneAsync(long generation, long revision)
+    {
+        try
+        {
+            if ((snapshotTask is not null && !snapshotTask.IsCompleted)
+                || (proximityTask is not null && !proximityTask.IsCompleted))
+            {
+                return;
+            }
+            object? plugin = FindFfxivPlugin();
+            if (plugin is null)
+            {
+                return;
+            }
+            Task<string?> task = Task.Run(() => FfxivSnapshot.TryGetTerritory(plugin));
+            lock (streamGate)
+            {
+                snapshotTask = task;
+            }
+            if (await Task.WhenAny(task, Task.Delay(500)) != task)
+            {
+                return;
+            }
+            string? zone = await task;
+            lock (streamGate)
+            {
+                if (zone is not null && generation == startGeneration && revision == zoneRevision
+                    && ReferenceEquals(snapshotTask, task) && !initialZoneResolved
+                    && input is not null && !input.HasLostInput)
+                {
+                    input.AddZoneSnapshot(zone);
+                    initialZoneResolved = true;
+                    zoneObserved = !input.HasLostInput;
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // A failed optional snapshot leaves normal ACT log input running.
+        }
+    }
+
+    private object? FindFfxivPlugin()
+    {
+        object? plugin = null;
+        if (act is not null)
+        {
+            foreach (ActPluginData entry in act.ActPlugins)
+            {
+                if (entry.pluginObj is not null && entry.pluginFile is not null
+                    && entry.pluginFile.Name.StartsWith("FFXIV_ACT_Plugin", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (plugin is not null)
+                    {
+                        return null;
+                    }
+                    plugin = entry.pluginObj;
+                }
+            }
+        }
+        return plugin;
+    }
+
+    private void CheckProcessSubscription()
+    {
+        try
+        {
+            object? plugin = FindFfxivPlugin();
+            FfxivProcessSubscription? previous = null;
+            lock (streamGate)
+            {
+                if (processPlugin is not null && !ReferenceEquals(plugin, processPlugin))
+                {
+                    processSubscriptionRevision++;
+                    previous = processSubscription;
+                    processSubscription = null;
+                    processPlugin = null;
+                    InvalidateGameSource();
+                }
+            }
+            previous?.Dispose();
+            if (plugin is null || processSubscription is not null || subscriptionClock.ElapsedMilliseconds < nextSubscriptionAttempt)
+            {
+                return;
+            }
+            nextSubscriptionAttempt = subscriptionClock.ElapsedMilliseconds + 1000;
+            long revision;
+            lock (streamGate)
+            {
+                revision = ++processSubscriptionRevision;
+            }
+            FfxivProcessSubscription? created = FfxivProcessSubscription.TryCreate(plugin, _ => OnGameProcessChanged(revision));
+            lock (streamGate)
+            {
+                if (created is not null && revision == processSubscriptionRevision)
+                {
+                    processPlugin = plugin;
+                    processSubscription = created;
+                    return;
+                }
+            }
+            created?.Dispose();
+        }
+        catch (Exception)
+        {
+            // Missing process notifications leave the normal log stream available.
+        }
+    }
+
+    private void OnGameProcessChanged(long revision)
+    {
+        lock (streamGate)
+        {
+            if (revision == processSubscriptionRevision)
+            {
+                InvalidateGameSource();
+            }
+        }
+    }
+
+    private void InvalidateGameSource()
+    {
+        zoneRevision++;
+        if (!zoneObserved && input is not null && !input.HasLostInput && !initialZoneResolved)
+        {
+            // A game starting before the first zone should allow a fresh initial query.
+            snapshotRevision = zoneRevision;
+        }
+        if (zoneObserved)
+        {
+            try
+            {
+                input?.AddSourceLost();
+            }
+            catch (Exception)
+            {
+                input = null;
+                chatFilter = null;
+            }
+            zoneObserved = false;
+        }
+    }
+
+    private async Task QueryProximityAsync(ProximityRequest request)
+    {
+        try
+        {
+            InputBuffer captured;
+            long generation;
+            long revision;
+            long lossRevision;
+            lock (streamGate)
+            {
+                if (input is null || inputClock is null || request.SourceId != inputSource
+                    || request.WatchId > lastSentSequence + 1 || inputClock.ElapsedMilliseconds < nextProximityAttempt
+                    || (proximityTask is not null && !proximityTask.IsCompleted)
+                    || (snapshotTask is not null && !snapshotTask.IsCompleted))
+                {
+                    return;
+                }
+                nextProximityAttempt = inputClock.ElapsedMilliseconds + 1000;
+                captured = input;
+                generation = startGeneration;
+                revision = zoneRevision;
+                lossRevision = captured.LossRevision;
+            }
+            object? plugin = FindFfxivPlugin();
+            if (plugin is null)
+            {
+                return;
+            }
+            Task<double?> task = Task.Run(() => FfxivProximity.TryGetDistance(plugin, request.TargetName, request.ZoneId));
+            lock (streamGate)
+            {
+                proximityTask = task;
+            }
+            if (await Task.WhenAny(task, Task.Delay(500)) != task)
+            {
+                return;
+            }
+            double? distance = await task;
+            lock (streamGate)
+            {
+                if (distance is double value && generation == startGeneration && revision == zoneRevision
+                    && ReferenceEquals(input, captured) && ReferenceEquals(proximityTask, task)
+                    && captured.LossRevision == lossRevision)
+                {
+                    captured.AddProximity(request.WatchId, value);
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // Unavailable combatant data must not interrupt the input stream.
+        }
+    }
+
+    private bool RestorePosition(string value)
+    {
+        try
+        {
+            string[] coordinates = value.Split(',');
+            return coordinates.Length == 2
+                && int.TryParse(coordinates[0], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int left)
+                && int.TryParse(coordinates[1], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int top)
+                && overlay is not null && overlay.TryRestorePosition(left, top);
+        }
+        catch (Exception)
+        {
+            // An unavailable display must not disconnect the live input stream.
+            return false;
         }
     }
 
@@ -337,6 +687,8 @@ internal sealed class Host : IActPluginV1, IDisposable
 
     private void UpdateCounts(object? sender, EventArgs args)
     {
+        CheckProcessSubscription();
+        TryInitialZone();
         if (counter is not null)
         {
             long live;

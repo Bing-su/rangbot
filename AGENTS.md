@@ -12,7 +12,7 @@
 - Use the project's shadcn-svelte components for interactive controls instead of raw HTML controls. Add a library component when needed; if none fits, use an accessible native control or a focused custom component. Use semantic HTML for structure and Canvas for drawing where appropriate.
 - Keep shadcn-generated files under `src/lib/shadcn`; lint excludes this directory, while formatting and Svelte checks still apply. Keep project-authored code outside it.
 - Design user-facing text for localization. Keep UI language, combat-content language, and game-log language independent.
-- Use i18next for translations and TOML for human-authored structured data, such as translation catalogs and content metadata. Keep formats required by tools or external protocols, such as `package.json` and IPC JSON, unchanged.
+- Use i18next and TOML for translation catalogs and content metadata. Author timeline rows in KDL as described in `docs/content-authoring.md`; use TypeScript for trigger logic. Keep formats required by tools or external protocols, such as `package.json` and IPC JSON, unchanged.
 
 ## Tools and checks
 

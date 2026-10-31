@@ -1,6 +1,33 @@
 /* oxlint-disable no-magic-numbers -- Pixel coordinates and RGBA values verify the rendered grid. */
 import { expect, test } from "@playwright/test";
 
+test("draws a sector across zero degrees alongside a safe marker", async ({ page }) => {
+  await page.goto("/tests/browser/arena.html?sector=1");
+  await expect(page.getByText("Avoid the upper sector; move down")).toBeVisible();
+  await expect
+    .poll(() =>
+      page.locator("canvas").evaluate((element) => {
+        if (!(element instanceof HTMLCanvasElement)) {
+          throw new Error("Expected a canvas");
+        }
+        const context = element.getContext("2d");
+        if (context === null) {
+          throw new Error("Canvas unavailable");
+        }
+        return [
+          [...context.getImageData(56, 30, 1, 1).data],
+          [...context.getImageData(56, 90, 1, 1).data],
+          [...context.getImageData(25, 56, 1, 1).data],
+        ];
+      }),
+    )
+    .toEqual([
+      [239, 68, 68, 255],
+      [134, 212, 187, 255],
+      [0, 0, 0, 0],
+    ]);
+});
+
 test("shows the text equivalent and highlights the northeast cell", async ({ page }) => {
   await page.goto("/tests/browser/arena.html");
   const canvas = page.locator("canvas"),
@@ -145,4 +172,23 @@ test("draws semantic safe and danger markers and a directional path", async ({ p
     return [...context.getImageData(22, 33, 1, 1).data];
   });
   expect(pixels).toEqual([134, 212, 187, 255]);
+});
+
+test("draws labeled markers with a text equivalent", async ({ page }) => {
+  await page.addInitScript(() => {
+    const painted: string[] = [],
+      // Invoke the original method with the active canvas context.
+      // oxlint-disable-next-line typescript/unbound-method
+      original = CanvasRenderingContext2D.prototype.fillText;
+    Reflect.set(globalThis, "markerLabels", painted);
+    CanvasRenderingContext2D.prototype.fillText = function fillText(text, ...args) {
+      painted.push(text);
+      return original.call(this, text, ...args);
+    };
+  });
+  await page.goto("/tests/browser/arena.html?labels=1");
+  await expect(page.getByText("Go to A; avoid 12")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "markerLabels"))))
+    .toBe("A,12");
 });

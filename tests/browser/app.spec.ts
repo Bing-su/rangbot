@@ -154,6 +154,50 @@ test("accepts valid experimental host counts and ignores invalid messages", asyn
   await expect(page.getByText("Experimental ACT host: 5 live, 2 imported lines")).toBeVisible();
 });
 
+test("requests positioning and reflects the host's lock state", async ({ page }) => {
+  await page.addInitScript(() => {
+    const messages: string[] = [];
+    Reflect.set(globalThis, "positionMessages", messages);
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: (message: string) => messages.push(message),
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.evaluate(
+    (data) => globalThis.dispatchEvent(new MessageEvent("message", { data })),
+    spikeCounts,
+  );
+  await page.getByRole("button", { name: "Move overlay" }).click();
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "positionMessages"))))
+    .toContain("cactbot3:position:on");
+  await page.evaluate(() =>
+    globalThis.dispatchEvent(
+      new MessageEvent("message", { data: { enabled: true, kind: "positionStatus" } }),
+    ),
+  );
+  await page.getByRole("button", { name: "Finish positioning" }).click();
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "positionMessages"))))
+    .toContain("cactbot3:position:off");
+  await page.evaluate(() =>
+    globalThis.dispatchEvent(
+      new MessageEvent("message", { data: { enabled: false, kind: "positionStatus" } }),
+    ),
+  );
+  await expect(page.getByRole("button", { name: "Move overlay" })).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
+
 // This integration scenario checks the ordering and failure boundary as a whole.
 // oxlint-disable-next-line max-statements
 test("processes live inputs, skips imports, and clears alerts on loss", async ({ page }) => {
@@ -226,6 +270,7 @@ test("processes live inputs, skips imports, and clears alerts on loss", async ({
     )
     .not.toBe(englishFrame);
   await send({ elapsedMs: 6003, kind: "tick", sequence: 7, sourceId });
+  await expect(page.getByText("Input continuity lost; session cleared.")).toBeVisible();
   await expect(page.getByText("Look for Wave")).toHaveCount(0);
   await expect
     .poll(() =>
@@ -249,6 +294,77 @@ test("processes live inputs, skips imports, and clears alerts on loss", async ({
     sequence: 10,
     sourceId,
   });
+  await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
+  await expect(page.getByText("Input processing failed.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Recent diagnostics" })).not.toContainText("20|bad");
+});
+
+test("reports when live input is in a different zone", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: () => {},
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.evaluate(() => {
+    globalThis.dispatchEvent(
+      new MessageEvent("message", { data: { kind: "inputStarted", sourceId: "act-1" } }),
+    );
+    globalThis.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          elapsedMs: 0,
+          imported: false,
+          kind: "log",
+          line: "01|2026-10-30T12:00:00+09:00|123|Example|0123456789abcdef",
+          sequence: 1,
+          sourceId: "act-1",
+        },
+      }),
+    );
+  });
+  await expect(page.getByText("Connected; waiting to enter the target zone.")).toBeVisible();
+  await page.evaluate(() => {
+    globalThis.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          elapsedMs: 1,
+          imported: false,
+          kind: "log",
+          line: "01|2026-10-30T12:00:00+09:00|353|Example|0123456789abcdef",
+          sequence: 2,
+          sourceId: "act-1",
+        },
+      }),
+    );
+  });
+  await expect(page.getByText("Connected; waiting for a matching alert.")).toBeVisible();
+});
+
+test("reports a connection request that receives no response", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: () => {},
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.clock.fastForward(4000);
+  await expect(page.getByText("Input heartbeat timed out; session cleared.")).toBeVisible();
   await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
 });
 
@@ -277,6 +393,73 @@ test("fails closed when the host heartbeat stops", async ({ page }) => {
   await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
 });
 
+// Exercise the timeout and new-source handshake together.
+// oxlint-disable-next-line max-statements
+test("reconnects after a delayed host resumes without restoring stale state", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const messages: string[] = [];
+    Reflect.set(globalThis, "reconnectMessages", messages);
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: (message: string) => messages.push(message),
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  const send = async (data: unknown) =>
+    page.evaluate(
+      (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+      data,
+    );
+  await send({ kind: "inputStarted", sourceId: "old" });
+  await expect(page.getByText("Connecting input.")).toBeVisible();
+  await expect(page.getByText("Input connected.")).toHaveCount(1);
+  await send({
+    elapsedMs: 0,
+    imported: false,
+    kind: "log",
+    line: "01|2026-10-30T12:00:00+09:00|353|Example|0123456789abcdef",
+    sequence: 1,
+    sourceId: "old",
+  });
+  await page.clock.fastForward(4000);
+  await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
+  await expect(page.getByText("Input heartbeat timed out; session cleared.")).toBeVisible();
+  await send(spikeCounts);
+  await expect(page.getByText("Reconnecting input.")).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const messages: unknown = Reflect.get(globalThis, "reconnectMessages");
+        if (Array.isArray(messages)) {
+          return messages.filter(
+            (message: unknown) =>
+              typeof message === "string" && message.startsWith("cactbot3:start:"),
+          ).length;
+        }
+        return 0;
+      }),
+    )
+    .toBe(2);
+  await page.clock.fastForward(3000);
+  await send(spikeCounts);
+  await page.clock.fastForward(250);
+  await expect(page.getByText("Input heartbeat timed out; session cleared.")).toHaveCount(2);
+  await send(spikeCounts);
+  await send({ kind: "inputStarted", sourceId: "new" });
+  await expect(page.getByText("Input connected.")).toHaveCount(2);
+  await expect(
+    page.getByRole("list", { name: "Recent diagnostics" }).locator("li").first(),
+  ).toContainText("Input connected.");
+  await expect(page.getByText("Connected; waiting for a new zone record.")).toBeVisible();
+});
+
 test("reports overlay decoding failure and recovery", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(globalThis, "chrome", {
@@ -296,10 +479,12 @@ test("reports overlay decoding failure and recovery", async ({ page }) => {
     ),
   );
   await expect(page.getByText("Could not update the game overlay.")).toBeVisible();
+  await expect(page.getByText("Could not update the overlay.")).toBeVisible();
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", { data: { kind: "overlayStatus", ok: true } }),
     ),
   );
   await expect(page.getByText("Could not update the game overlay.")).toHaveCount(0);
+  await expect(page.getByText("Could not update the overlay.")).toBeVisible();
 });

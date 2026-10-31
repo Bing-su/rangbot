@@ -17,17 +17,17 @@ public enum LogShape
     ParsedZone,
     /// <summary>The line resembles a parsed cast record.</summary>
     ParsedCast,
-    /// <summary>The line begins with a network player, ability, or head-marker record.</summary>
+    /// <summary>The line is a candidate player, party, ability, or head-marker record.</summary>
     NetworkEncounter,
-    /// <summary>A specifically permitted test echo record.</summary>
-    NetworkTestEcho,
+    /// <summary>A GameLog record matching an active encounter rule.</summary>
+    MatchedGameLog,
 }
 
 /// <summary>Classifies prefixes without retaining or validating log content.</summary>
 public static class LogShapeClassifier
 {
     /// <summary>Returns a candidate shape; the full line still requires parsing.</summary>
-    public static LogShape Classify(string? line)
+    public static LogShape Classify(string? line, ChatFilter? filter = null)
     {
         if (line is null)
         {
@@ -36,11 +36,9 @@ public static class LogShapeClassifier
         if (line.StartsWith("00|", StringComparison.Ordinal))
         {
             string[] fields = line.Split('|');
-            if (fields.Length == 6 && fields[2] == "0038"
-                && (fields[4] == "testNetRegexTimeline" || fields[4] == "cactbot test trigger countdown"
-                    || fields[4] == "cactbot 트리거 카운트다운 테스트"))
+            if (fields.Length == 6 && filter is not null && filter.Matches(fields[2], fields[4]))
             {
-                return LogShape.NetworkTestEcho;
+                return LogShape.MatchedGameLog;
             }
             return LogShape.Other;
         }
@@ -52,7 +50,7 @@ public static class LogShapeClassifier
         {
             return LogShape.NetworkCast;
         }
-        if (line.StartsWith("02|", StringComparison.Ordinal) || line.StartsWith("21|", StringComparison.Ordinal)
+        if (line.StartsWith("02|", StringComparison.Ordinal) || line.StartsWith("11|", StringComparison.Ordinal) || line.StartsWith("12|", StringComparison.Ordinal) || line.StartsWith("21|", StringComparison.Ordinal)
             || line.StartsWith("22|", StringComparison.Ordinal) || line.StartsWith("27|", StringComparison.Ordinal))
         {
             return LogShape.NetworkEncounter;
@@ -60,14 +58,16 @@ public static class LogShapeClassifier
         if (line.Length > 0 && line[0] == '[')
         {
             int closingBracket = line.IndexOf(']');
-            const string echoPrefix = "] ChatLog 00:0038::";
-            if (closingBracket >= 0 && line.IndexOf(echoPrefix, StringComparison.Ordinal) == closingBracket)
+            const string chatPrefix = "] ChatLog 00:";
+            if (closingBracket >= 0 && filter is not null && line.IndexOf(chatPrefix, StringComparison.Ordinal) == closingBracket)
             {
-                string text = line.Substring(closingBracket + echoPrefix.Length);
-                if (text == "testNetRegexTimeline" || text == "cactbot test trigger countdown"
-                    || text == "cactbot 트리거 카운트다운 테스트")
+                int codeStart = closingBracket + chatPrefix.Length;
+                int codeEnd = line.IndexOf(':', codeStart);
+                int nameEnd = codeEnd < 0 ? -1 : line.IndexOf(':', codeEnd + 1);
+                if (codeEnd >= 0 && nameEnd >= 0
+                    && filter.Matches(line.Substring(codeStart, codeEnd - codeStart), line.Substring(nameEnd + 1)))
                 {
-                    return LogShape.NetworkTestEcho;
+                    return LogShape.MatchedGameLog;
                 }
             }
             if (closingBracket >= 0 && line.IndexOf("] Territory 01:", StringComparison.Ordinal) == closingBracket)
@@ -77,6 +77,15 @@ public static class LogShapeClassifier
             if (closingBracket >= 0 && line.IndexOf("] StartsCasting 14:", StringComparison.Ordinal) == closingBracket)
             {
                 return LogShape.ParsedCast;
+            }
+            if (closingBracket >= 0 && (line.IndexOf("] ActionEffect 15:", StringComparison.Ordinal) == closingBracket
+                || line.IndexOf("] AOEActionEffect 16:", StringComparison.Ordinal) == closingBracket
+                || line.IndexOf("] PlayerStats 0C:", StringComparison.Ordinal) == closingBracket
+                || line.IndexOf("] PartyList 0B:", StringComparison.Ordinal) == closingBracket
+                || line.IndexOf("] TargetIcon 1B:", StringComparison.Ordinal) == closingBracket
+                || line.IndexOf("] ChangePrimaryPlayer 02:", StringComparison.Ordinal) == closingBracket))
+            {
+                return LogShape.NetworkEncounter;
             }
         }
         return LogShape.Other;

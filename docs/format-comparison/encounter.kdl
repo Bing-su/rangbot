@@ -1,0 +1,45 @@
+// E3N excerpt: seconds and ability executions follow the cited historical timeline.
+version 1
+source "e3n-excerpt"
+entry 12.5 key="tidalRoar" {
+  sync "ability" "3FC4" source="Leviathan" before=13 after=5
+}
+entry 23.5 key="ripCurrent" {
+  sync "ability" "3FC6" source="Leviathan"
+}
+entry 37.7 key="temporaryCurrent" {
+  sync "ability" "3FCD" "3FCE" source="Leviathan"
+}
+entry 47.0 key="drenchingPulse" {
+  sync "ability" "3FC8" source="Leviathan"
+}
+entry 51.1 key="monsterWave" {
+  sync "ability" "3FCA" source="Leviathan"
+}
+entry 55.1 key="freakWave" {
+  sync "ability" "3FCB" source="Leviathan"
+}
+entry 60.2 key="temporaryCurrent" {
+  sync "ability" "3FCD" "3FCE" source="Leviathan"
+}
+entry 70.4 key="tidalRoar" {
+  sync "ability" "3FC4" source="Leviathan" before=30 after=30
+}
+entry 216.7 key="maelstrom" duration=30 {
+  sync "ability" "3FD8" source="Leviathan" before=216.7 after=2.5
+}
+entry 222.0 key="sync" hidden=#true {
+  sync "ability" "3F7E" source="Leviathan"
+}
+
+// Fictional examples below are authoring probes, not E3N mechanics.
+branch "fictional-choice" unknown="show-alternatives" {
+  choice "left" on="AAAA" key="moveLeft"
+  choice "right" on="BBBB" key="moveRight"
+}
+repeat "fictional-repeat" every=20 until="phaseEnd" {
+  entry 5 key="pulse"
+}
+entry 15 key="fictionalDisabledSync" {
+  sync "ability" "CCCC" source="Example" enabled=#false reason="unverified"
+}

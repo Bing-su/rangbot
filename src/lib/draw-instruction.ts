@@ -1,7 +1,9 @@
-import type session from "../engine/session";
+import type { z } from "zod";
+
+import type instruction from "../engine/instruction";
 import drawArena from "./draw-arena";
 
-type Instruction = NonNullable<ReturnType<typeof session.create>["alerts"][number]["instruction"]>;
+type Instruction = z.infer<typeof instruction>;
 type Element = Extract<Instruction, { kind: "canvasScene" }>["elements"][number];
 
 /* oxlint-disable no-magic-numbers -- Scene coordinates use a normalized 112px square. */
@@ -89,6 +91,26 @@ const size = 112,
         context.fill();
         break;
       }
+      case "sector": {
+        const start = (element.startDegrees * Math.PI) / 180 - Math.PI / 2;
+        let end = (element.endDegrees * Math.PI) / 180 - Math.PI / 2;
+        if (end <= start) {
+          end += Math.PI * 2;
+        }
+        context.fillStyle = roleColors[element.role];
+        context.beginPath();
+        context.moveTo(element.center.x * size, element.center.y * size);
+        context.arc(
+          element.center.x * size,
+          element.center.y * size,
+          element.radius * size,
+          start,
+          end,
+        );
+        context.closePath();
+        context.fill();
+        break;
+      }
       case "image": {
         if (image === undefined) {
           throw new Error("Instruction image unavailable");
@@ -113,6 +135,18 @@ const size = 112,
           Math.PI * 2,
         );
         context.fill();
+        if (element.label !== undefined) {
+          context.fillStyle = "#0f172a";
+          context.font = `700 ${Math.min(18, element.radius * size)}px sans-serif`;
+          context.textAlign = "center";
+          context.textBaseline = "middle";
+          context.fillText(
+            element.label,
+            element.position.x * size,
+            element.position.y * size,
+            element.radius * size * 1.6,
+          );
+        }
         break;
       }
       case "path": {
@@ -151,14 +185,15 @@ const size = 112,
     }
   },
   // A scene is committed only after all of its local images decode.
-  // oxlint-disable-next-line max-statements
+  // oxlint-disable-next-line max-statements, max-params
   drawInstruction = async (
     canvas: HTMLCanvasElement,
     instruction: Instruction,
     northLabel: string,
+    pixelRatio = globalThis.devicePixelRatio || 1,
   ) => {
     if (instruction.kind === "arenaGrid3x3") {
-      drawArena(canvas, instruction, northLabel);
+      drawArena(canvas, instruction, northLabel, pixelRatio);
       return;
     }
     const images = await Promise.all(
@@ -169,7 +204,7 @@ const size = 112,
           return undefined;
         }),
       ),
-      scale = globalThis.devicePixelRatio || 1,
+      scale = pixelRatio,
       context = canvas.getContext("2d");
     if (context === null) {
       throw new Error("Canvas is unavailable");

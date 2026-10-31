@@ -5,7 +5,23 @@ const id = z.string().regex(/^[0-9a-f]+$/i),
   checksum = z.string().regex(/^(?:[0-9a-f]{16}|[0-9a-f]{32})$/i),
   count = z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().nonnegative()),
   base = { time: z.iso.datetime({ offset: true }) },
-  player = z.strictObject({ ...base, kind: z.literal("player"), playerId: id }),
+  player = z.strictObject({
+    ...base,
+    kind: z.literal("player"),
+    name: z.string().max(128),
+    playerId: id,
+  }),
+  parsedPlayer = player.extend({
+    time: z.string().regex(/^\[(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}\]$/),
+  }),
+  playerStats = z.strictObject({
+    ...base,
+    job: count.pipe(z.number().max(255)),
+    kind: z.literal("playerStats"),
+  }),
+  parsedPlayerStats = playerStats.extend({
+    time: z.string().regex(/^\[(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}\]$/),
+  }),
   gameLog = z.strictObject({ ...base, code: id, kind: z.literal("gameLog"), text: z.string() }),
   marker = z.strictObject({
     ...base,
@@ -13,6 +29,9 @@ const id = z.string().regex(/^[0-9a-f]+$/i),
     markerId: id,
     target: z.string(),
     targetId: id,
+  }),
+  parsedMarker = marker.extend({
+    time: z.string().regex(/^\[(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}\]$/),
   }),
   ability = z.strictObject({
     ...base,
@@ -27,7 +46,10 @@ const id = z.string().regex(/^[0-9a-f]+$/i),
     targetId: id,
     targetIndex: count,
   }),
-  event = z.discriminatedUnion("kind", [player, marker, ability, gameLog]);
+  parsedAbility = ability.extend({
+    time: z.string().regex(/^\[(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d\.\d{3}\]$/),
+  }),
+  event = z.discriminatedUnion("kind", [player, playerStats, marker, ability, gameLog]);
 
 type AdditionalResult = { kind: "event"; event: z.output<typeof event> } | { kind: "invalid" };
 
@@ -44,7 +66,9 @@ const parse = (line: string): AdditionalResult => {
     if (type === "00" && fields.length === 6) {
       raw = { code: fields[2], kind: "gameLog", text: fields[4], time };
     } else if (type === "02" && fields.length === 5) {
-      raw = { kind: "player", playerId: fields[2], time };
+      raw = { kind: "player", name: fields[3], playerId: fields[2], time };
+    } else if (type === "12" && fields.length === 21) {
+      raw = { job: fields[2], kind: "playerStats", time };
     } else if (type === "27" && fields.length >= 9) {
       raw = {
         kind: "headMarker",
@@ -76,6 +100,34 @@ const parse = (line: string): AdditionalResult => {
     }
     return { event: parsed.data, kind: "event" };
   },
-  additionalLog = { parse };
+  parseAbility = (input: unknown): AdditionalResult => {
+    const result = parsedAbility.safeParse(input);
+    if (!result.success) {
+      return { kind: "invalid" };
+    }
+    return { event: result.data, kind: "event" };
+  },
+  parsePlayerStats = (input: unknown) => {
+    const result = parsedPlayerStats.safeParse(input);
+    if (!result.success) {
+      return { kind: "invalid" as const };
+    }
+    return { event: result.data, kind: "event" as const };
+  },
+  parsePlayer = (input: unknown) => {
+    const result = parsedPlayer.safeParse(input);
+    if (!result.success) {
+      return { kind: "invalid" as const };
+    }
+    return { event: result.data, kind: "event" as const };
+  },
+  parseMarker = (input: unknown) => {
+    const result = parsedMarker.safeParse(input);
+    if (!result.success) {
+      return { kind: "invalid" as const };
+    }
+    return { event: result.data, kind: "event" as const };
+  },
+  additionalLog = { parse, parseAbility, parseMarker, parsePlayer, parsePlayerStats };
 
 export default additionalLog;

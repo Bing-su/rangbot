@@ -21,10 +21,11 @@ const messages = z.record(z.string().nonempty(), z.string().nonempty()),
   translateContent = (
     instance: Awaited<ReturnType<typeof createContentI18n>>,
     key: string,
-    options: { language?: string; values?: Record<string, number | string> } = {},
+    options: { language?: string; values?: Record<string, number | string> | undefined } = {},
   ) => {
     const language = options.language ?? instance.language,
-      values = options.values ?? {};
+      // Nested translations may mutate replacement values, so copy them first.
+      values = { ...options.values };
     if (instance.exists(key, { lng: language })) {
       const result = instance.t(key, { lng: language, replace: values, returnDetails: true });
       return { kind: "translated" as const, language: result.usedLng, text: result.res };

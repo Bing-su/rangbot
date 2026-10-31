@@ -11,6 +11,7 @@ const coordinate = z.number().min(0).max(1),
     z.strictObject({ kind: z.literal("arena"), north }),
   ]),
   role = z.enum(["safe", "danger", "neutral"]),
+  angle = z.number().min(0).lt(360),
   element = z.discriminatedUnion("kind", [
     z.strictObject({
       color,
@@ -29,7 +30,34 @@ const coordinate = z.number().min(0).max(1),
     }),
     z.strictObject({ color, from: point, kind: z.literal("line"), to: point, width: positive }),
     z.strictObject({ color, kind: z.literal("polygon"), points: z.array(point).min(3).max(32) }),
-    z.strictObject({ kind: z.literal("marker"), position: point, radius: positive, role }),
+    z
+      .strictObject({
+        center: point,
+        endDegrees: angle,
+        kind: z.literal("sector"),
+        radius: positive,
+        role,
+        startDegrees: angle,
+      })
+      .refine(
+        (sector) => sector.startDegrees !== sector.endDegrees,
+        "A sector needs a nonzero sweep",
+      ),
+    z
+      .strictObject({
+        kind: z.literal("marker"),
+        label: z
+          .string()
+          .regex(/^[A-Za-z0-9]{1,3}$/)
+          .optional(),
+        position: point,
+        radius: positive,
+        role,
+      })
+      .refine(
+        (marker) => marker.label === undefined || marker.radius >= 0.09,
+        "A labeled marker needs enough space for its label",
+      ),
     z
       .strictObject({
         kind: z.literal("path"),

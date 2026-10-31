@@ -5,8 +5,8 @@ import session from "./session";
 
 const sequenceStep = 1,
   source = z.string().nonempty(),
-  create = (encounter: unknown, sourceId: unknown) => ({
-    session: session.create(encounter),
+  create = (encounter: unknown, sourceId: unknown, context?: unknown) => ({
+    session: session.create(encounter, context),
     sourceId: source.parse(sourceId),
   }),
   advance = <Outcome extends "processed" | "skippedImport" | "discontinuity">(
@@ -28,6 +28,23 @@ const sequenceStep = 1,
         kind: "log",
         line: event.line,
         sequence: event.sequence,
+      });
+    }
+    if (event.kind === "zoneSnapshot") {
+      return advance(state, "processed", {
+        elapsedMs: event.elapsedMs,
+        kind: event.kind,
+        sequence: event.sequence,
+        zoneId: event.zoneId,
+      });
+    }
+    if (event.kind === "proximity") {
+      return advance(state, "processed", {
+        distance: event.distance,
+        elapsedMs: event.elapsedMs,
+        kind: event.kind,
+        sequence: event.sequence,
+        watchId: event.watchId,
       });
     }
     return advance(state, "processed", {

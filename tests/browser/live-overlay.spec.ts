@@ -84,6 +84,39 @@ test("renders a live timeline and canvas instruction and clears them after loss"
     size: [380, 440],
     timeline: [226, 232, 240, 255],
   });
+  await page
+    .getByRole("group", { name: "Overlay style" })
+    .getByRole("button", { name: "Dark" })
+    .click();
+  await expect
+    .poll(async () =>
+      page.evaluate(async () => {
+        const messages: unknown = Reflect.get(globalThis, "overlayMessages");
+        if (!Array.isArray(messages)) {
+          return [];
+        }
+        const latest = String(messages.at(-1));
+        if (!latest.startsWith("cactbot3:overlay:")) {
+          return [];
+        }
+        const payload: unknown = JSON.parse(latest.slice("cactbot3:overlay:".length));
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          typeof Reflect.get(payload, "image") !== "string"
+        ) {
+          return [];
+        }
+        const image = new Image(),
+          canvas = document.createElement("canvas"),
+          context = canvas.getContext("2d");
+        image.src = `data:image/png;base64,${String(Reflect.get(payload, "image"))}`;
+        await image.decode();
+        context?.drawImage(image, 0, 0);
+        return [...(context?.getImageData(8, 10, 1, 1).data ?? [])];
+      }),
+    )
+    .toEqual([41, 55, 69, 255]);
   await page.locator("#overlay-frame").screenshot({ path: testInfo.outputPath("overlay.png") });
   await send({ elapsedMs: 1001, kind: "sourceLost", sequence: 4, sourceId });
   await expect
@@ -97,6 +130,105 @@ test("renders a live timeline and canvas instruction and clears them after loss"
       }),
     )
     .toBe('cactbot3:overlay:{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"}');
+});
+
+test("renders the selected overlay scale at matching resolution", async ({ page }) => {
+  await page.addInitScript(() => {
+    const messages: string[] = [],
+      diagramSizes: number[] = [],
+      // Capture the source canvas without changing the actual drawing.
+      // oxlint-disable-next-line typescript/unbound-method
+      originalDrawImage = CanvasRenderingContext2D.prototype.drawImage;
+    Reflect.set(globalThis, "scaledFrames", messages);
+    Reflect.set(globalThis, "diagramSizes", diagramSizes);
+    Reflect.set(
+      CanvasRenderingContext2D.prototype,
+      "drawImage",
+      function drawImage(
+        this: CanvasRenderingContext2D,
+        source: CanvasImageSource,
+        ...args: number[]
+      ) {
+        if (source instanceof HTMLCanvasElement) {
+          diagramSizes.push(source.width);
+        }
+        Reflect.apply(originalDrawImage, this, [source, ...args]);
+      },
+    );
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: (message: string) => messages.push(message),
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/tests/browser/live-overlay.html");
+  const sourceId = "scaled-fixture",
+    send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      );
+  await send({ kind: "inputStarted", sourceId });
+  await send({
+    elapsedMs: 0,
+    imported: false,
+    kind: "log",
+    line: "[12:00:00.000] Territory 01:123:Example",
+    sequence: 1,
+    sourceId,
+  });
+  await send({
+    elapsedMs: 0,
+    imported: false,
+    kind: "log",
+    line: syntheticCast(1),
+    sequence: 2,
+    sourceId,
+  });
+  await send({ elapsedMs: 1000, kind: "tick", sequence: 3, sourceId });
+  await page
+    .getByRole("group", { name: "Game overlay size" })
+    .getByRole("button", { name: "125%" })
+    .click();
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const messages: unknown = Reflect.get(globalThis, "scaledFrames");
+        if (!Array.isArray(messages)) {
+          return [];
+        }
+        let frame: unknown = undefined;
+        for (const message of messages as unknown[]) {
+          if (typeof message === "string" && message.startsWith("cactbot3:overlay:")) {
+            frame = message;
+          }
+        }
+        if (typeof frame !== "string") {
+          return [];
+        }
+        const payload: unknown = JSON.parse(frame.slice("cactbot3:overlay:".length));
+        if (
+          typeof payload !== "object" ||
+          payload === null ||
+          typeof Reflect.get(payload, "image") !== "string"
+        ) {
+          return [];
+        }
+        const image = new Image();
+        image.src = `data:image/png;base64,${String(Reflect.get(payload, "image"))}`;
+        await image.decode();
+        return [image.width, image.height];
+      }),
+    )
+    .toEqual([475, 550]);
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "diagramSizes"))))
+    .toContain("140");
 });
 
 test("does not publish an image that finishes decoding after source loss", async ({ page }) => {
@@ -253,7 +385,232 @@ test("sends the event-selected direction and matching image to the overlay", asy
     canvas.width = image.width;
     canvas.height = image.height;
     context.drawImage(image, 0, 0);
-    return [...context.getImageData(100, 70, 1, 1).data];
+    return [
+      [...context.getImageData(32, 70, 1, 1).data],
+      [...context.getImageData(100, 212, 1, 1).data],
+    ];
   });
-  expect(colors).toEqual([134, 212, 187, 255]);
+  expect(colors).toEqual([
+    [134, 212, 187, 255],
+    [134, 212, 187, 255],
+  ]);
+});
+
+test("shows simultaneous live alerts and clears them on source loss", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: () => {},
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/tests/browser/live-overlay.html?dynamic=1");
+  const sourceId = "fixture",
+    send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      );
+  await send({ kind: "inputStarted", sourceId });
+  await send({
+    elapsedMs: 0,
+    imported: false,
+    kind: "log",
+    line: "[12:00:00.000] Territory 01:123:Example",
+    sequence: 1,
+    sourceId,
+  });
+  await send({
+    elapsedMs: 1,
+    imported: false,
+    kind: "log",
+    line: syntheticCast(3),
+    sequence: 2,
+    sourceId,
+  });
+  await send({
+    elapsedMs: 1,
+    imported: false,
+    kind: "log",
+    line: syntheticCast(5),
+    sequence: 3,
+    sourceId,
+  });
+  await send({ elapsedMs: 1001, kind: "tick", sequence: 4, sourceId });
+  await expect(page.getByText("Move left", { exact: true })).toBeVisible();
+  await expect(page.getByText("Move right", { exact: true })).toBeVisible();
+  await send({ elapsedMs: 1002, kind: "sourceLost", sequence: 5, sourceId });
+  await expect(page.getByText("Move left", { exact: true })).not.toBeVisible();
+  await expect(page.getByText("Move right", { exact: true })).not.toBeVisible();
+});
+
+test("summarizes alerts that do not fit the fixed overlay", async ({ page }) => {
+  await page.addInitScript(() => {
+    // Keep the original method so the test can observe real canvas painting.
+    const painted: string[] = [],
+      // oxlint-disable-next-line typescript/unbound-method
+      original = CanvasRenderingContext2D.prototype.fillText;
+    Reflect.set(globalThis, "paintedLabels", painted);
+    CanvasRenderingContext2D.prototype.fillText = function fillText(text, ...args) {
+      painted.push(text);
+      return original.call(this, text, ...args);
+    };
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: () => {},
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/tests/browser/live-overlay.html?dynamic=1");
+  const sourceId = "fixture",
+    send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      );
+  await send({ kind: "inputStarted", sourceId });
+  await send({
+    elapsedMs: 0,
+    imported: false,
+    kind: "log",
+    line: "[12:00:00.000] Territory 01:123:Example",
+    sequence: 1,
+    sourceId,
+  });
+  for (let index = 0; index < 5; index++) {
+    // Preserve the input sequence while sending each event.
+    // oxlint-disable-next-line no-await-in-loop
+    await send({
+      elapsedMs: 1,
+      imported: false,
+      kind: "log",
+      line: syntheticCast(3),
+      sequence: index + 2,
+      sourceId,
+    });
+  }
+  await send({ elapsedMs: 1001, kind: "tick", sequence: 7, sourceId });
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "paintedLabels"))))
+    .toContain("+2 more alerts");
+});
+
+test("keeps a diagram readable when timeline rows and alerts compete for space", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const sizes: number[] = [],
+      labels: string[] = [],
+      rowHeights: number[] = [],
+      // Intercept painting while preserving the real renderer.
+      {
+        // oxlint-disable-next-line typescript/unbound-method
+        drawImage,
+        // oxlint-disable-next-line typescript/unbound-method
+        fillRect: originalFillRect,
+        // oxlint-disable-next-line typescript/unbound-method
+        fillText: originalFillText,
+      } = CanvasRenderingContext2D.prototype;
+    Reflect.set(globalThis, "crowdedSizes", sizes);
+    Reflect.set(globalThis, "crowdedLabels", labels);
+    Reflect.set(globalThis, "rowHeights", rowHeights);
+    // Canvas fillRect takes four coordinates by definition.
+    // oxlint-disable-next-line max-params
+    CanvasRenderingContext2D.prototype.fillRect = function fillRect(left, top, width, height) {
+      if (width === 368) {
+        rowHeights.push(height);
+      }
+      originalFillRect.call(this, left, top, width, height);
+    };
+    Reflect.set(
+      CanvasRenderingContext2D.prototype,
+      "drawImage",
+      function captureImage(
+        this: CanvasRenderingContext2D,
+        source: CanvasImageSource,
+        ...args: number[]
+      ) {
+        if (source instanceof HTMLCanvasElement && args[2] !== undefined) {
+          sizes.push(args[2]);
+        }
+        Reflect.apply(drawImage, this, [source, ...args]);
+      },
+    );
+    CanvasRenderingContext2D.prototype.fillText = function fillText(text, ...args) {
+      labels.push(text);
+      return originalFillText.call(this, text, ...args);
+    };
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: () => {},
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/tests/browser/live-overlay.html?crowded=1");
+  const sourceId = "crowded",
+    send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      );
+  await send({ kind: "inputStarted", sourceId });
+  await send({
+    elapsedMs: 0,
+    imported: false,
+    kind: "log",
+    line: "[12:00:00.000] Territory 01:123:Example",
+    sequence: 1,
+    sourceId,
+  });
+  for (let index = 0; index < 3; index++) {
+    // Send casts in order so all three diagrams arrive at the same tick.
+    // oxlint-disable-next-line no-await-in-loop
+    await send({
+      elapsedMs: 0,
+      imported: false,
+      kind: "log",
+      line: syntheticCast(1),
+      sequence: index + 2,
+      sourceId,
+    });
+  }
+  await send({ elapsedMs: 1000, kind: "tick", sequence: 5, sourceId });
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "crowdedLabels"))))
+    .toContain("+2 more alerts");
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const sizes: unknown = Reflect.get(globalThis, "crowdedSizes");
+        if (!Array.isArray(sizes)) {
+          return 0;
+        }
+        return Math.max(
+          ...sizes.filter((size: unknown): size is number => typeof size === "number"),
+        );
+      }),
+    )
+    .toBeGreaterThanOrEqual(70);
+  await page
+    .getByRole("group", { name: "Overlay timeline density" })
+    .getByRole("button", { name: "Compact" })
+    .click();
+  await expect
+    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "rowHeights"))))
+    .toContain("24");
 });

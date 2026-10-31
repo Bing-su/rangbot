@@ -3,6 +3,339 @@ import { describe, expect, it } from "vite-plus/test";
 
 import session from "./session";
 
+const parsedAbility = (index: number) =>
+  `[23:52:29.585] ActionEffect 15:10000001:Player:406F:Action:40000001:Dummy:722003:858E0000:1B:406F8000:0:0:0:0:0:0:0:0:0:0:0:0:44:44:0:10000:::253.56:-214.08:105.98:-2.43:206712:206712:10000:10000:::245.39:-238.26:111.49:0.42:002118CF:${index}:2:00::01:406F:406F:0.600:8D5A`;
+
+describe("timeline triggers", () => {
+  it("rejects timeline triggers with neither visible nor audible output", () => {
+    expect(() =>
+      session.create({
+        entries: [{ id: "event", offsetMs: 1000 }],
+        timelineTriggers: [{ beforeMs: 0, display: false, entryId: "event", messageKey: "event" }],
+        zoneId: "86",
+      }),
+    ).toThrow(/invisible trigger/);
+  });
+  it("rejects a measured wait without its value key", () => {
+    expect(() =>
+      session.create({
+        entries: [{ id: "cast", offsetMs: 1000 }],
+        timelineTriggers: [{ beforeMs: 0, entryId: "cast", messageKey: "elapsed", waitMs: 1000 }],
+        zoneId: "326",
+      }),
+    ).toThrow(/measured wait/);
+  });
+  it("rejects zero display duration and unsafe expiration times", () => {
+    const encounter = {
+        chatTriggers: [{ code: "38", delayMs: 0, durationMs: 0, messageKey: "a", text: "go" }],
+        entries: [],
+        zoneId: "326",
+      },
+      valid = session.create({
+        ...encounter,
+        chatTriggers: [{ ...encounter.chatTriggers[0], durationMs: 2 }],
+      }),
+      entered = session.step(valid, {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      });
+    expect(() => session.create(encounter)).toThrow();
+    expect(() =>
+      session.step(entered, {
+        elapsedMs: Number.MAX_SAFE_INTEGER,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::go",
+        sequence: 2,
+      }),
+    ).toThrow(/expiration/);
+  });
+  it("rearms only the timeline alerts reached again by an explicit backward jump", () => {
+    const encounter = {
+        chatJumps: [
+          {
+            code: "38",
+            offsetMs: 5000,
+            targetMs: 2000,
+            text: "jump",
+            windowAfterMs: 0,
+            windowBeforeMs: 0,
+          },
+        ],
+        chatSync: [{ code: "38", offsetMs: 0, text: "start" }],
+        entries: [
+          { id: "once", offsetMs: 1000 },
+          { id: "loop", offsetMs: 3000 },
+        ],
+        timelineTriggers: [
+          { beforeMs: 0, entryId: "once", messageKey: "once" },
+          { beforeMs: 0, entryId: "loop", messageKey: "loop" },
+        ],
+        zoneId: "326",
+      },
+      entered = session.step(session.create(encounter), {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      }),
+      started = session.step(entered, {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::start",
+        sequence: 2,
+      }),
+      first = session.step(started, { elapsedMs: 3000, kind: "tick", sequence: 3 }),
+      jumped = session.step(first, {
+        elapsedMs: 5000,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::jump",
+        sequence: 4,
+      }),
+      repeated = session.step(jumped, { elapsedMs: 6000, kind: "tick", sequence: 5 });
+    expect(first.alerts.map((alert) => alert.messageKey)).toEqual(["once", "loop"]);
+    expect(repeated.alerts.map((alert) => alert.messageKey)).toEqual(["loop"]);
+  });
+  it("rejects unknown entries and lead times before the timeline begins", () => {
+    const encounter = {
+      entries: [{ id: "mechanic", offsetMs: 6000 }],
+      timelineTriggers: [{ beforeMs: 2000, entryId: "missing", messageKey: "stack" }],
+      zoneId: "326",
+    };
+    expect(() => session.create(encounter)).toThrow(/invalid entry/);
+    expect(() =>
+      session.create({
+        ...encounter,
+        timelineTriggers: [{ beforeMs: 7000, entryId: "mechanic", messageKey: "stack" }],
+      }),
+    ).toThrow(/lead time/);
+  });
+  it("fires timeline alerts once across resync, and rearms them on a new pull", () => {
+    const initial = session.create({
+        entries: [{ id: "mechanic", offsetMs: 6000 }],
+        resyncs: [{ abilityId: "ABC", offsetMs: 5000, windowMs: 2000 }],
+        syncAbilityId: "F63",
+        syncOffsetMs: 0,
+        timelineTriggers: [{ beforeMs: 2000, entryId: "mechanic", messageKey: "stack" }],
+        zoneId: "326",
+      }),
+      zone = "[12:00:00.000] Territory 01:326:Zone",
+      opening = "[12:00:00.000] StartsCasting 14:40024FC4:Boss:F63:Open:40024FC4:Boss:4.70:0:0:0:0",
+      anchor =
+        "[12:00:00.000] StartsCasting 14:40024FC4:Boss:ABC:Anchor:40024FC4:Boss:4.70:0:0:0:0",
+      entered = session.step(initial, { elapsedMs: 0, kind: "log", line: zone, sequence: 1 }),
+      synced = session.step(entered, {
+        elapsedMs: 1000,
+        kind: "log",
+        line: opening,
+        sequence: 2,
+      }),
+      before = session.step(synced, { elapsedMs: 4999, kind: "tick", sequence: 3 }),
+      due = session.step(before, { elapsedMs: 5000, kind: "tick", sequence: 4 }),
+      back = session.step(due, { elapsedMs: 7000, kind: "log", line: anchor, sequence: 5 }),
+      repeated = session.step(back, { elapsedMs: 8000, kind: "tick", sequence: 6 }),
+      reset = session.step(repeated, { elapsedMs: 9000, kind: "reset", sequence: 7 }),
+      restarted = session.step(reset, {
+        elapsedMs: 10_000,
+        kind: "log",
+        line: opening,
+        sequence: 8,
+      }),
+      nextPull = session.step(restarted, { elapsedMs: 14_000, kind: "tick", sequence: 9 });
+    expect(before.alerts).toEqual([]);
+    expect(due.alerts).toEqual([{ dueMs: 5000, instruction: undefined, messageKey: "stack" }]);
+    expect(back.alerts).toEqual([]);
+    expect(repeated.alerts).toEqual([]);
+    expect(nextPull.alerts).toEqual([
+      { dueMs: 14_000, instruction: undefined, messageKey: "stack" },
+    ]);
+  });
+
+  it("does not emit timeline alerts skipped by a resync", () => {
+    const initial = session.create({
+        entries: [{ id: "mechanic", offsetMs: 6000 }],
+        resyncs: [{ abilityId: "ABC", offsetMs: 5000, windowMs: 3000 }],
+        syncAbilityId: "F63",
+        syncOffsetMs: 0,
+        timelineTriggers: [{ beforeMs: 2000, entryId: "mechanic", messageKey: "stack" }],
+        zoneId: "326",
+      }),
+      entered = session.step(initial, {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      }),
+      synced = session.step(entered, {
+        elapsedMs: 1000,
+        kind: "log",
+        line: "[12:00:00.000] StartsCasting 14:40024FC4:Boss:F63:Open:40024FC4:Boss:4.70:0:0:0:0",
+        sequence: 2,
+      }),
+      jumped = session.step(synced, {
+        elapsedMs: 4000,
+        kind: "log",
+        line: "[12:00:00.000] StartsCasting 14:40024FC4:Boss:ABC:Anchor:40024FC4:Boss:4.70:0:0:0:0",
+        sequence: 3,
+      }),
+      next = session.step(jumped, { elapsedMs: 5000, kind: "tick", sequence: 4 });
+    expect(jumped.alerts).toEqual([]);
+    expect(next.alerts).toEqual([]);
+  });
+});
+describe("ability-execution synchronization", () => {
+  it("resynchronizes execution anchors only within their configured window", () => {
+    const encounter = {
+        abilityResyncs: [{ abilityId: "406F", offsetMs: 5000, windowMs: 1000 }],
+        chatSync: [{ code: "38", offsetMs: 0, text: "start" }],
+        entries: [{ id: "next", offsetMs: 9000 }],
+        zoneId: "326",
+      },
+      entered = session.step(session.create(encounter), {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      }),
+      started = session.step(entered, {
+        elapsedMs: 1000,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::start",
+        sequence: 2,
+      }),
+      early = session.step(started, {
+        elapsedMs: 4999,
+        kind: "log",
+        line: parsedAbility(0),
+        sequence: 3,
+      }),
+      valid = session.step(early, {
+        elapsedMs: 5000,
+        kind: "log",
+        line: parsedAbility(0),
+        sequence: 4,
+      }),
+      other = session.step(valid, {
+        elapsedMs: 5500,
+        kind: "log",
+        line: parsedAbility(1),
+        sequence: 5,
+      });
+    expect(early.timeline.originMs).toBe(1000);
+    expect(valid.timeline.originMs).toBe(0);
+    expect(other.timeline.originMs).toBe(0);
+  });
+  it("uses the first target of an ability, not its cast or later targets", () => {
+    const encounter = {
+        entries: [{ id: "next", offsetMs: 5000 }],
+        syncAbilityExecutionId: "406F",
+        zoneId: "326",
+      },
+      entered = session.step(session.create(encounter), {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      }),
+      cast = session.step(entered, {
+        elapsedMs: 1000,
+        kind: "log",
+        line: "[12:00:00.000] StartsCasting 14:10000001:Player:406F:Action:40000001:Dummy:1.00:0:0:0:0",
+        sequence: 2,
+      }),
+      other = session.step(cast, {
+        elapsedMs: 2000,
+        kind: "log",
+        line: parsedAbility(1),
+        sequence: 3,
+      }),
+      executed = session.step(other, {
+        elapsedMs: 3000,
+        kind: "log",
+        line: parsedAbility(0),
+        sequence: 4,
+      });
+    expect(session.upcoming(cast, 1)).toEqual([]);
+    expect(session.upcoming(other, 1)).toEqual([]);
+    expect(session.upcoming(executed, 1)).toEqual([{ id: "next", remainingMs: 5000 }]);
+  });
+});
+
+describe("chat trigger resolvers", () => {
+  it("does not run a suppressed resolver and provides a frozen context", () => {
+    const calls: string[] = [],
+      encounter = {
+        chatTriggers: [
+          {
+            code: "38",
+            delayMs: 0,
+            messageKey: "test",
+            resolve: (context: { logLanguage: string }) => {
+              calls.push(context.logLanguage);
+              return { language: context.logLanguage };
+            },
+            suppressMs: 5000,
+            text: "test",
+          },
+        ],
+        entries: [],
+        zoneId: "326",
+      },
+      entered = session.step(session.create(encounter, { logLanguage: "ko" }), {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      }),
+      first = session.step(entered, {
+        elapsedMs: 1,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::test",
+        sequence: 2,
+      }),
+      second = session.step(first, {
+        elapsedMs: 2,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::test",
+        sequence: 3,
+      });
+    expect(Object.isFrozen(first.context)).toBe(true);
+    expect(calls).toEqual(["ko"]);
+    expect(second.alerts).toEqual([]);
+  });
+  it("validates resolver values and keeps the prior state on failure", () => {
+    const encounter = {
+        chatTriggers: [
+          {
+            code: "38",
+            delayMs: 0,
+            messageKey: "test",
+            resolve: () => ({ bad: { nested: true } }),
+            text: "test",
+          },
+        ],
+        entries: [],
+        zoneId: "326",
+      },
+      entered = session.step(session.create(encounter), {
+        elapsedMs: 0,
+        kind: "log",
+        line: "[12:00:00.000] Territory 01:326:Zone",
+        sequence: 1,
+      });
+    expect(() =>
+      session.step(entered, {
+        elapsedMs: 1,
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:38::test",
+        sequence: 2,
+      }),
+    ).toThrow();
+    expect(entered.sequence).toBe(1);
+    expect(entered.pending).toEqual([]);
+  });
+});
 describe("encounter session", () => {
   it("replays network-format zone and cast events through the same session", () => {
     const initial = session.create({

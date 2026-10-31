@@ -62,8 +62,8 @@ public sealed class OverlayMessage
 
     private static bool IsFrame(byte[] data)
     {
-        byte[] header = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 1, 124, 0, 0, 1, 184];
-        if (data.Length < header.Length || data.Length > 200_000)
+        byte[] header = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82];
+        if (data.Length < header.Length + 8 || data.Length > 200_000)
         {
             return false;
         }
@@ -74,6 +74,11 @@ public sealed class OverlayMessage
                 return false;
             }
         }
-        return true;
+        uint width = ReadUInt32(data, 16);
+        uint height = ReadUInt32(data, 20);
+        return OverlayScale.IsSupportedSize(width, height);
     }
+
+    private static uint ReadUInt32(byte[] data, int offset) =>
+        ((uint)data[offset] << 24) | ((uint)data[offset + 1] << 16) | ((uint)data[offset + 2] << 8) | data[offset + 3];
 }
