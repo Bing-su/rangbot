@@ -1,8 +1,9 @@
 import drawInstruction from "./draw-instruction";
 import type OverlayFrame from "./overlay-frame";
 import presentation from "./overlay-presentation";
+import timelineLayout from "./timeline-layout";
 
-/* oxlint-disable no-magic-numbers -- These values describe the fixed 380×440 overlay canvas. */
+// These values describe the fixed 380×440 overlay canvas.
 // Wrapping needs to measure each character against the current canvas font.
 // oxlint-disable-next-line max-statements
 const lines = (context: CanvasRenderingContext2D, text: string, width: number) => {
@@ -34,38 +35,15 @@ const lines = (context: CanvasRenderingContext2D, text: string, width: number) =
     canvas.height = (440 * overlay.scale) / 100;
     context.scale(overlay.scale / 100, overlay.scale / 100);
     context.clearRect(0, 0, 380, 440);
-    let rowHeight = 38,
-      fontSize = 16;
-    if (overlay.timelineDensity === "compact") {
-      rowHeight = 28;
+    let rowHeight = 28,
       fontSize = 14;
+    if (overlay.timelineDensity === "compact") {
+      rowHeight = 24;
+      fontSize = 12;
     }
-    if (overlay.timeline.length > 0) {
-      context.fillStyle = palette.background;
-      context.fillRect(0, 0, 380, overlay.timeline.length * rowHeight + 12);
-      context.font = `600 ${fontSize}px sans-serif`;
-      context.textBaseline = "middle";
-      // Paint the background, progress and text in order for each timeline row.
-      // oxlint-disable-next-line max-statements
-      overlay.timeline.forEach((entry, index) => {
-        const top = 6 + index * rowHeight;
-        context.fillStyle = palette.row;
-        context.fillRect(6, top, 368, rowHeight - 4);
-        if (entry.progress !== undefined) {
-          context.fillStyle = palette.progress;
-          context.fillRect(6, top + rowHeight - 7, 368 * entry.progress, 3);
-        }
-        context.fillStyle = palette.foreground;
-        context.textAlign = "left";
-        context.fillText(entry.label, 16, top + (rowHeight - 4) / 2, 275);
-        context.textAlign = "right";
-        context.fillText(entry.remaining, 362, top + (rowHeight - 4) / 2, 62);
-      });
-    }
+    // Reserve current alerts before future events, e.g. four text alerts need 180px.
     // oxlint-disable-next-line one-var
-    const alertTop = overlay.timeline.length * rowHeight + 22,
-      maxAlerts = 4,
-      available = 440 - alertTop,
+    const maxAlerts = 4,
       textHeight = 45,
       graphicHeight = 100,
       visible = overlay.alerts.slice(0, maxAlerts),
@@ -75,7 +53,7 @@ const lines = (context: CanvasRenderingContext2D, text: string, width: number) =
         }
         return textHeight;
       };
-    // Count overflow after the visible row budget is established.
+    // Include the overflow row in both the height and count budgets.
     // oxlint-disable-next-line one-var
     let hidden = overlay.alerts.length - visible.length;
     while (visible.length > 0) {
@@ -85,20 +63,46 @@ const lines = (context: CanvasRenderingContext2D, text: string, width: number) =
         requiredHeight += textHeight;
         requiredRows++;
       }
-      if (requiredHeight <= available && requiredRows <= maxAlerts) {
+      if (requiredHeight <= 418 && requiredRows <= maxAlerts) {
         break;
       }
       visible.pop();
       hidden++;
     }
     if (hidden > 0) {
-      // Reserve a row for the number of alerts that do not fit.
       visible.push({ instruction: undefined, text: overlay.overflowLabel(hidden) });
     }
     // oxlint-disable-next-line one-var
-    const extraHeight =
-      Math.max(0, available - visible.reduce((total, alert) => total + minimumHeight(alert), 0)) /
-      Math.max(1, visible.length);
+    const reserved = visible.reduce((total, alert) => total + minimumHeight(alert), 0),
+      budget = Math.min(timelineLayout.maximumHeight, 440 - 22 - reserved),
+      timeline = overlay.timeline.slice(0, Math.floor(budget / rowHeight));
+    if (timeline.length > 0) {
+      context.fillStyle = palette.background;
+      context.fillRect(0, 0, 256, timeline.length * rowHeight + 12);
+      context.font = `600 ${fontSize}px sans-serif`;
+      context.textBaseline = "middle";
+      // Paint the background, progress and text in order for each timeline row.
+      // oxlint-disable-next-line max-statements
+      timeline.forEach((entry, index) => {
+        const top = 6 + index * rowHeight,
+          fill = timelineLayout.fraction(entry);
+        context.fillStyle = palette.row;
+        context.fillRect(6, top, 244, rowHeight - 2);
+        if (fill !== undefined) {
+          context.fillStyle = palette.progress;
+          context.fillRect(6, top, 244 * fill, rowHeight - 2);
+        }
+        context.fillStyle = palette.foreground;
+        context.textAlign = "left";
+        context.fillText(entry.label, 12, top + (rowHeight - 2) / 2, 172);
+        context.textAlign = "right";
+        context.fillText(entry.remaining, 244, top + (rowHeight - 2) / 2, 54);
+      });
+    }
+    // oxlint-disable-next-line one-var
+    const alertTop = timeline.length * rowHeight + 22,
+      available = 440 - alertTop,
+      extraHeight = Math.max(0, available - reserved) / Math.max(1, visible.length);
     // Advance the drawing cursor after calculating the row budget.
     // oxlint-disable-next-line one-var
     let top = alertTop;

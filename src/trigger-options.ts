@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 // Keep encounter options bounded before they enter settings or a trigger resolver.
-/* oxlint-disable no-magic-numbers -- These limits bound persisted and in-memory content settings. */
+// These limits bound persisted and in-memory content settings.
 const triggerOptions = z
   .record(
     z

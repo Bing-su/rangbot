@@ -1,0 +1,16 @@
+// Overlapping regex choices are deliberately invalid at runtime; they must stop the live session.
+timeline 1 "Ambiguous host fixture" {
+    start "GameLog" code="0038" line="start-structured"
+    phase "opening" {
+        enter "GameLog" code="0038" line="start-structured"
+        event "opening" 2 name="Opening attack"
+        branch "collision" open=0 close=3 {
+            option "one" {
+                when "StartsUsing" { regex "id" "A.*"; }
+            }
+            option "two" {
+                when "StartsUsing" { regex "id" ".*B"; }
+            }
+        }
+    }
+}

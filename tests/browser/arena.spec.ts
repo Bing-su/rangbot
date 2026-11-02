@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Pixel coordinates and RGBA values verify the rendered grid. */
+// Pixel coordinates and RGBA values verify the rendered grid.
 import { expect, test } from "@playwright/test";
 
 test("draws a sector across zero degrees alongside a safe marker", async ({ page }) => {

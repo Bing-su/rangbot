@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Fixed event times and sequences make ordering and resets explicit. */
+// Fixed event times and sequences make ordering and resets explicit.
 import { describe, expect, it } from "vite-plus/test";
 
 import session from "./session";

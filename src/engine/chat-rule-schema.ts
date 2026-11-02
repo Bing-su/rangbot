@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- These bounds match the host's input-filter contract. */
+// These bounds match the host's input-filter contract.
 import { z } from "zod";
 
 const chatRuleSchema = z.strictObject({

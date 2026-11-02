@@ -1,8 +1,8 @@
-/* oxlint-disable no-magic-numbers -- The test exceeds the host's fixed string limit. */
+// The test exceeds the host's fixed string limit.
 import { describe, expect, it } from "vite-plus/test";
 
 import sharedRules from "../../tests/fixtures/chat-rules.json";
-import testEncounter from "./candidates/test";
+import testEncounter from "../content/encounters/00-misc/summerford-test/encounter";
 import chatRules from "./chat-rules";
 
 describe("active encounter chat rules", () => {

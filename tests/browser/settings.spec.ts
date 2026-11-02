@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Pixel coordinates and colors verify the rendered preview. */
+/* oxlint-disable one-var -- Pixel coordinates and colors verify the rendered preview. */
 import { expect, test } from "@playwright/test";
 
 test("reports an unavailable overlay preview", async ({ page }) => {
@@ -145,6 +145,38 @@ test("preserves unsupported settings even when the user changes a preference", a
     .getByRole("button", { name: "한국어" })
     .click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("cactbot3.settings"))).toBe(raw);
+});
+
+test("preserves corrupt settings while keyboard choices remain usable", async ({ page }) => {
+  const raw = "[broken";
+  await page.addInitScript((original) => localStorage.setItem("cactbot3.settings", original), raw);
+  await page.goto("/");
+  const choice = page
+    .getByRole("group", { name: "Interface language" })
+    .getByRole("button", { name: "한국어" });
+  await choice.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cactbot3.settings"))).toBe(raw);
+});
+
+test("keeps previously saved settings when a later write fails", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Mute speech" }).click();
+  const saved = await page.evaluate(() => localStorage.getItem("cactbot3.settings"));
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error("Quota exceeded");
+    };
+  });
+  await page.getByRole("button", { name: "Enable speech" }).click();
+  await expect(page.getByRole("button", { name: "Mute speech" })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("cactbot3.settings")))
+    .toBe(saved);
+  await expect(
+    page.getByText("Settings could not be loaded or saved. Changes may not persist."),
+  ).toBeVisible();
 });
 
 test("reports storage write failures while retaining the active choice", async ({ page }) => {

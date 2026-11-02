@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, max-statements -- The host fixture uses explicit source checkpoints. */
+/* oxlint-disable max-statements -- The host fixture uses explicit source checkpoints. */
 import { expect, test } from "@playwright/test";
 
 test("speaks a fresh localized test response once and cancels on mute and source loss", async ({

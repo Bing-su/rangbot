@@ -1,5 +1,5 @@
 // IDs follow the historical cactbot job table; unknown jobs must not select role-specific content.
-/* oxlint-disable no-magic-numbers -- Job IDs are defined by the input protocol. */
+// Job IDs are defined by the input protocol.
 const tanks = new Set([1, 3, 19, 21, 32, 37]),
   healers = new Set([6, 24, 28, 33, 40]),
   damage = new Set([

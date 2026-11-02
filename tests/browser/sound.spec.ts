@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- The fixture uses explicit synthetic input times. */
+// The fixture uses explicit synthetic input times.
 import { expect, test } from "@playwright/test";
 
 // Exercise playback, muting, and persistence in one live session.

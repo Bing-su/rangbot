@@ -1,0 +1,15 @@
+// Pinned source timeline coordinates minus BAFB at 791.1s; predictions are not collector completeness.
+timeline 1 "Dancing Mad Black Hole pilot" {
+    start "Ability" id="BAFB"
+    event "blackHole" 0.0 name="Black Hole" { sync 0.0 "Ability" id="BAFB"; }
+    event "nothingness1" 7.1 name="Nothingness 1" { sync 7.1 "Ability" id="BAFC"; }
+    event "nothingness2" 14.2 name="Nothingness 2" { sync 14.2 "Ability" id="BAFC"; }
+    event "nothingness3" 37.6 name="Nothingness 3" { sync 37.6 "Ability" id="BAFC"; }
+    event "nothingness4" 42.7 name="Nothingness 4" { sync 42.7 "Ability" id="BAFC"; }
+    event "nothingness5" 47.8 name="Nothingness 5" { sync 47.8 "Ability" id="BAFC"; }
+    event "nothingness6" 71.9 name="Nothingness 6" { sync 71.9 "Ability" id="BAFC"; }
+    event "nothingness7" 77.0 name="Nothingness 7" { sync 77.0 "Ability" id="BAFC"; }
+    event "nothingness8" 82.1 name="Nothingness 8" { sync 82.1 "Ability" id="BAFC"; }
+    event "nothingness9" 105.5 name="Nothingness 9" { sync 105.5 "Ability" id="BAFC"; }
+    event "nothingness10" 112.7 name="Nothingness 10" { sync 112.7 "Ability" id="BAFC"; }
+}

@@ -1,0 +1,1105 @@
+[source]
+repository = "https://github.com/Bing-su/cactbot2"
+revision = "e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b"
+timeline = "ui/raidboss/data/06-ew/trial/hydaelyn-ex.txt"
+timeline_sha256 = "7445c66fc78ed33b82aa01343f35c5cd6143326105a32c398b6b91a09416b0a9"
+translations = "ui/raidboss/data/06-ew/trial/hydaelyn-ex.ts"
+translations_sha256 = "86e20e10054581dfdff04d535e39d8ddc4d468767e2f948dd4bcdbe36c4c1f2e"
+license = "Apache-2.0"
+status = "authoring-and-design-example"
+
+[[event]]
+id = "opening-sync-1"
+name = "--sync--"
+line = 13
+source_seconds = 11
+origin_seconds = 0
+offset_seconds = 11
+
+[[event]]
+id = "opening-heros-s-radiance-1"
+name = "Heros's Radiance"
+line = 14
+source_seconds = 16
+origin_seconds = 0
+offset_seconds = 16
+
+[[event]]
+id = "opening-shining-saber-1"
+name = "Shining Saber"
+line = 15
+source_seconds = 26.1
+origin_seconds = 0
+offset_seconds = 26.1
+
+[[event]]
+id = "opening-crystallize-1"
+name = "Crystallize"
+line = 18
+source_seconds = 35.6
+origin_seconds = 0
+offset_seconds = 35.6
+
+[[event]]
+id = "holy-first-highest-holy-1"
+name = "Highest Holy"
+line = 30
+source_seconds = 144.8
+origin_seconds = 144.8
+offset_seconds = 0
+
+[[event]]
+id = "holy-first-sync-1"
+name = "--sync--"
+line = 31
+source_seconds = 147.9
+origin_seconds = 144.8
+offset_seconds = 3.1
+
+[[event]]
+id = "holy-first-crystalline-water-iii-1"
+name = "Crystalline Water III"
+line = 32
+source_seconds = 148.8
+origin_seconds = 144.8
+offset_seconds = 4
+
+[[event]]
+id = "holy-first-magos-s-radiance-1"
+name = "Magos's Radiance"
+line = 33
+source_seconds = 156.4
+origin_seconds = 144.8
+offset_seconds = 11.6
+
+[[event]]
+id = "holy-first-aureole-lateral-aureole-1"
+name = "Aureole/Lateral Aureole"
+line = 34
+source_seconds = 166.6
+origin_seconds = 144.8
+offset_seconds = 21.8
+
+[[event]]
+id = "holy-first-crystallize-1"
+name = "Crystallize"
+line = 35
+source_seconds = 175.7
+origin_seconds = 144.8
+offset_seconds = 30.9
+
+[[event]]
+id = "holy-first-anthelion-1"
+name = "Anthelion"
+line = 36
+source_seconds = 184.9
+origin_seconds = 144.8
+offset_seconds = 40.1
+
+[[event]]
+id = "holy-first-sync-2"
+name = "--sync--"
+line = 37
+source_seconds = 188
+origin_seconds = 144.8
+offset_seconds = 43.2
+
+[[event]]
+id = "holy-first-crystalline-blizzard-iii-1"
+name = "Crystalline Blizzard III"
+line = 38
+source_seconds = 188.9
+origin_seconds = 144.8
+offset_seconds = 44.1
+
+[[event]]
+id = "holy-first-mousa-s-scorn-1"
+name = "Mousa's Scorn"
+line = 39
+source_seconds = 197.1
+origin_seconds = 144.8
+offset_seconds = 52.3
+
+[[event]]
+id = "anthelion-first-anthelion-1"
+name = "Anthelion"
+line = 50
+source_seconds = 242.9
+origin_seconds = 242.9
+offset_seconds = 0
+
+[[event]]
+id = "anthelion-first-sync-1"
+name = "--sync--"
+line = 51
+source_seconds = 246
+origin_seconds = 242.9
+offset_seconds = 3.1
+
+[[event]]
+id = "anthelion-first-crystalline-water-iii-1"
+name = "Crystalline Water III"
+line = 52
+source_seconds = 246.9
+origin_seconds = 242.9
+offset_seconds = 4
+
+[[event]]
+id = "anthelion-first-mousa-s-scorn-1"
+name = "Mousa's Scorn"
+line = 53
+source_seconds = 255.1
+origin_seconds = 242.9
+offset_seconds = 12.2
+
+[[event]]
+id = "anthelion-first-aureole-lateral-aureole-1"
+name = "Aureole/Lateral Aureole"
+line = 54
+source_seconds = 265.3
+origin_seconds = 242.9
+offset_seconds = 22.4
+
+[[event]]
+id = "anthelion-first-crystallize-1"
+name = "Crystallize"
+line = 55
+source_seconds = 276.1
+origin_seconds = 242.9
+offset_seconds = 33.2
+
+[[event]]
+id = "anthelion-first-highest-holy-1"
+name = "Highest Holy"
+line = 56
+source_seconds = 285.3
+origin_seconds = 242.9
+offset_seconds = 42.4
+
+[[event]]
+id = "anthelion-first-sync-2"
+name = "--sync--"
+line = 57
+source_seconds = 288.4
+origin_seconds = 242.9
+offset_seconds = 45.5
+
+[[event]]
+id = "anthelion-first-crystalline-blizzard-iii-1"
+name = "Crystalline Blizzard III"
+line = 58
+source_seconds = 289.2
+origin_seconds = 242.9
+offset_seconds = 46.3
+
+[[event]]
+id = "anthelion-first-magos-s-radiance-1"
+name = "Magos's Radiance"
+line = 59
+source_seconds = 296.9
+origin_seconds = 242.9
+offset_seconds = 54
+
+[[event]]
+id = "opening-merge-aureole-lateral-aureole-1"
+name = "Aureole/Lateral Aureole"
+line = 63
+source_seconds = 307.1
+origin_seconds = 307.1
+offset_seconds = 0
+
+[[event]]
+id = "opening-merge-crystallize-1"
+name = "Crystallize"
+line = 64
+source_seconds = 316.4
+origin_seconds = 307.1
+offset_seconds = 9.3
+
+[[event]]
+id = "opening-merge-equinox-1"
+name = "Equinox"
+line = 65
+source_seconds = 325.6
+origin_seconds = 307.1
+offset_seconds = 18.5
+
+[[event]]
+id = "opening-merge-sync-1"
+name = "--sync--"
+line = 66
+source_seconds = 328.7
+origin_seconds = 307.1
+offset_seconds = 21.6
+
+[[event]]
+id = "opening-merge-crystalline-water-stone-iii-1"
+name = "Crystalline Water/Stone III"
+line = 67
+source_seconds = 329.6
+origin_seconds = 307.1
+offset_seconds = 22.5
+
+[[event]]
+id = "opening-merge-untargetable-1"
+name = "--untargetable--"
+line = 68
+source_seconds = 331.7
+origin_seconds = 307.1
+offset_seconds = 24.6
+
+[[event]]
+id = "crystals-sync-1"
+name = "--sync--"
+line = 72
+source_seconds = 336.2
+origin_seconds = 336.2
+offset_seconds = 0
+
+[[event]]
+id = "crystals-pure-crystal-1"
+name = "Pure Crystal"
+line = 73
+source_seconds = 344.3
+origin_seconds = 336.2
+offset_seconds = 8.1
+
+[[event]]
+id = "crystals-targetable-1"
+name = "--targetable--"
+line = 74
+source_seconds = 344.3
+origin_seconds = 336.2
+offset_seconds = 8.1
+
+[[event]]
+id = "lightwaves-exodus-1"
+name = "Exodus"
+line = 76
+source_seconds = 1433.6
+origin_seconds = 1433.6
+offset_seconds = 0
+
+[[event]]
+id = "lightwaves-exodus-2"
+name = "Exodus"
+line = 77
+source_seconds = 1448.4
+origin_seconds = 1433.6
+offset_seconds = 14.8
+
+[[event]]
+id = "lightwaves-targetable-1"
+name = "--targetable--"
+line = 78
+source_seconds = 1453.7
+origin_seconds = 1433.6
+offset_seconds = 20.1
+
+[[event]]
+id = "lightwaves-halo-1"
+name = "Halo"
+line = 79
+source_seconds = 1468.8
+origin_seconds = 1433.6
+offset_seconds = 35.2
+
+[[event]]
+id = "lightwaves-lightwave-1"
+name = "Lightwave"
+line = 83
+source_seconds = 1476.9
+origin_seconds = 1433.6
+offset_seconds = 43.3
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-1"
+name = "Light of the Crystal"
+line = 84
+source_seconds = 1488.7
+origin_seconds = 1433.6
+offset_seconds = 55.1
+
+[[event]]
+id = "lightwaves-top-middle-1"
+name = "--top-middle--"
+line = 85
+source_seconds = 1490.7
+origin_seconds = 1433.6
+offset_seconds = 57.1
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-2"
+name = "Light of the Crystal"
+line = 86
+source_seconds = 1490.8
+origin_seconds = 1433.6
+offset_seconds = 57.2
+
+[[event]]
+id = "lightwaves-infralateral-arc-x3-1"
+name = "Infralateral Arc x3"
+line = 87
+source_seconds = 1496.6
+origin_seconds = 1433.6
+offset_seconds = 63
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-3"
+name = "Light of the Crystal"
+line = 88
+source_seconds = 1497.8
+origin_seconds = 1433.6
+offset_seconds = 64.2
+
+[[event]]
+id = "lightwaves-lightwave-2"
+name = "Lightwave"
+line = 91
+source_seconds = 1505.8
+origin_seconds = 1433.6
+offset_seconds = 72.2
+
+[[event]]
+id = "lightwaves-top-middle-2"
+name = "--top-middle--"
+line = 92
+source_seconds = 1509
+origin_seconds = 1433.6
+offset_seconds = 75.4
+
+[[event]]
+id = "lightwaves-heros-s-glory-1"
+name = "Heros's Glory"
+line = 93
+source_seconds = 1515.4
+origin_seconds = 1433.6
+offset_seconds = 81.8
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-4"
+name = "Light of the Crystal"
+line = 94
+source_seconds = 1520.5
+origin_seconds = 1433.6
+offset_seconds = 86.9
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-5"
+name = "Light of the Crystal"
+line = 95
+source_seconds = 1523.9
+origin_seconds = 1433.6
+offset_seconds = 90.3
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-6"
+name = "Light of the Crystal"
+line = 96
+source_seconds = 1527.1
+origin_seconds = 1433.6
+offset_seconds = 93.5
+
+[[event]]
+id = "lightwaves-top-middle-3"
+name = "--top-middle--"
+line = 97
+source_seconds = 1528.7
+origin_seconds = 1433.6
+offset_seconds = 95.1
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-7"
+name = "Light of the Crystal"
+line = 98
+source_seconds = 1529.9
+origin_seconds = 1433.6
+offset_seconds = 96.3
+
+[[event]]
+id = "lightwaves-heros-s-glory-2"
+name = "Heros's Glory"
+line = 99
+source_seconds = 1535.1
+origin_seconds = 1433.6
+offset_seconds = 101.5
+
+[[event]]
+id = "lightwaves-light-of-the-crystal-8"
+name = "Light of the Crystal"
+line = 100
+source_seconds = 1536.3
+origin_seconds = 1433.6
+offset_seconds = 102.7
+
+[[event]]
+id = "lightwaves-halo-2"
+name = "Halo"
+line = 101
+source_seconds = 1544.6
+origin_seconds = 1433.6
+offset_seconds = 111
+
+[[event]]
+id = "lightwaves-heros-s-sundering-1"
+name = "Heros's Sundering"
+line = 102
+source_seconds = 1555.7
+origin_seconds = 1433.6
+offset_seconds = 122.1
+
+[[event]]
+id = "lightwaves-shining-saber-1"
+name = "Shining Saber"
+line = 103
+source_seconds = 1565.8
+origin_seconds = 1433.6
+offset_seconds = 132.2
+
+[[event]]
+id = "parhelion-first-anthelion-1"
+name = "Anthelion"
+line = 118
+source_seconds = 1675.3
+origin_seconds = 1675.3
+offset_seconds = 0
+
+[[event]]
+id = "parhelion-first-mousa-s-scorn-1"
+name = "Mousa's Scorn"
+line = 119
+source_seconds = 1685.5
+origin_seconds = 1675.3
+offset_seconds = 10.2
+
+[[event]]
+id = "parhelion-first-middle-1"
+name = "--middle--"
+line = 120
+source_seconds = 1690.7
+origin_seconds = 1675.3
+offset_seconds = 15.4
+
+[[event]]
+id = "parhelion-first-parhelion-1"
+name = "Parhelion"
+line = 121
+source_seconds = 1697.2
+origin_seconds = 1675.3
+offset_seconds = 21.9
+
+[[event]]
+id = "parhelion-first-beacon-1-1"
+name = "Beacon 1"
+line = 122
+source_seconds = 1697.5
+origin_seconds = 1675.3
+offset_seconds = 22.2
+
+[[event]]
+id = "parhelion-first-beacon-2-1"
+name = "Beacon 2"
+line = 123
+source_seconds = 1699.1
+origin_seconds = 1675.3
+offset_seconds = 23.8
+
+[[event]]
+id = "parhelion-first-beacon-3-1"
+name = "Beacon 3"
+line = 124
+source_seconds = 1700.7
+origin_seconds = 1675.3
+offset_seconds = 25.4
+
+[[event]]
+id = "parhelion-first-crystallize-1"
+name = "Crystallize"
+line = 125
+source_seconds = 1706
+origin_seconds = 1675.3
+offset_seconds = 30.7
+
+[[event]]
+id = "parhelion-first-subparhelion-1"
+name = "Subparhelion"
+line = 126
+source_seconds = 1714.1
+origin_seconds = 1675.3
+offset_seconds = 38.8
+
+[[event]]
+id = "parhelion-first-crystalline-water-iii-1"
+name = "Crystalline Water III"
+line = 127
+source_seconds = 1716.1
+origin_seconds = 1675.3
+offset_seconds = 40.8
+
+[[event]]
+id = "parhelion-first-beacon-1-2"
+name = "Beacon 1"
+line = 128
+source_seconds = 1716.3
+origin_seconds = 1675.3
+offset_seconds = 41
+
+[[event]]
+id = "parhelion-first-sync-1"
+name = "--sync--"
+line = 129
+source_seconds = 1717.2
+origin_seconds = 1675.3
+offset_seconds = 41.9
+
+[[event]]
+id = "parhelion-first-beacon-2-2"
+name = "Beacon 2"
+line = 130
+source_seconds = 1717.9
+origin_seconds = 1675.3
+offset_seconds = 42.6
+
+[[event]]
+id = "parhelion-first-beacon-3-2"
+name = "Beacon 3"
+line = 131
+source_seconds = 1719.5
+origin_seconds = 1675.3
+offset_seconds = 44.2
+
+[[event]]
+id = "parhelion-first-aureole-lateral-aureole-1"
+name = "Aureole/Lateral Aureole"
+line = 132
+source_seconds = 1724.4
+origin_seconds = 1675.3
+offset_seconds = 49.1
+
+[[event]]
+id = "parhelion-first-highest-holy-1"
+name = "Highest Holy"
+line = 134
+source_seconds = 1733.5
+origin_seconds = 1675.3
+offset_seconds = 58.2
+
+[[event]]
+id = "parhelion-first-magos-s-radiance-1"
+name = "Magos's Radiance"
+line = 135
+source_seconds = 1743.6
+origin_seconds = 1675.3
+offset_seconds = 68.3
+
+[[event]]
+id = "parhelion-first-crystallize-2"
+name = "Crystallize"
+line = 136
+source_seconds = 1752.7
+origin_seconds = 1675.3
+offset_seconds = 77.4
+
+[[event]]
+id = "parhelion-first-top-middle-1"
+name = "--top-middle--"
+line = 137
+source_seconds = 1755.9
+origin_seconds = 1675.3
+offset_seconds = 80.6
+
+[[event]]
+id = "parhelion-first-parhelic-circle-1"
+name = "Parhelic Circle"
+line = 138
+source_seconds = 1763.5
+origin_seconds = 1675.3
+offset_seconds = 88.2
+
+[[event]]
+id = "parhelion-first-sync-2"
+name = "--sync--"
+line = 139
+source_seconds = 1764.3
+origin_seconds = 1675.3
+offset_seconds = 89
+
+[[event]]
+id = "parhelion-first-incandescence-1"
+name = "Incandescence"
+line = 140
+source_seconds = 1765.4
+origin_seconds = 1675.3
+offset_seconds = 90.1
+
+[[event]]
+id = "parhelion-first-sync-3"
+name = "--sync--"
+line = 141
+source_seconds = 1766.7
+origin_seconds = 1675.3
+offset_seconds = 91.4
+
+[[event]]
+id = "parhelion-first-crystalline-blizzard-iii-1"
+name = "Crystalline Blizzard III"
+line = 142
+source_seconds = 1768.9
+origin_seconds = 1675.3
+offset_seconds = 93.6
+
+[[event]]
+id = "parhelion-first-aureole-lateral-aureole-2"
+name = "Aureole/Lateral Aureole"
+line = 143
+source_seconds = 1774.7
+origin_seconds = 1675.3
+offset_seconds = 99.4
+
+[[event]]
+id = "parhelion-first-equinox-1"
+name = "Equinox"
+line = 144
+source_seconds = 1783.8
+origin_seconds = 1675.3
+offset_seconds = 108.5
+
+[[event]]
+id = "parhelion-first-middle-2"
+name = "--middle--"
+line = 145
+source_seconds = 1791
+origin_seconds = 1675.3
+offset_seconds = 115.7
+
+[[event]]
+id = "parhelion-first-radiant-halo-1"
+name = "Radiant Halo"
+line = 146
+source_seconds = 1797.6
+origin_seconds = 1675.3
+offset_seconds = 122.3
+
+[[event]]
+id = "circle-first-highest-holy-1"
+name = "Highest Holy"
+line = 156
+source_seconds = 1966.1
+origin_seconds = 1966.1
+offset_seconds = 0
+
+[[event]]
+id = "circle-first-magos-s-radiance-1"
+name = "Magos's Radiance"
+line = 157
+source_seconds = 1976.3
+origin_seconds = 1966.1
+offset_seconds = 10.2
+
+[[event]]
+id = "circle-first-crystallize-1"
+name = "Crystallize"
+line = 158
+source_seconds = 1985.4
+origin_seconds = 1966.1
+offset_seconds = 19.3
+
+[[event]]
+id = "circle-first-top-middle-1"
+name = "--top-middle--"
+line = 159
+source_seconds = 1988.6
+origin_seconds = 1966.1
+offset_seconds = 22.5
+
+[[event]]
+id = "circle-first-parhelic-circle-1"
+name = "Parhelic Circle"
+line = 160
+source_seconds = 1996.3
+origin_seconds = 1966.1
+offset_seconds = 30.2
+
+[[event]]
+id = "circle-first-sync-1"
+name = "--sync--"
+line = 161
+source_seconds = 1997.1
+origin_seconds = 1966.1
+offset_seconds = 31
+
+[[event]]
+id = "circle-first-incandescence-1"
+name = "Incandescence"
+line = 162
+source_seconds = 1998.2
+origin_seconds = 1966.1
+offset_seconds = 32.1
+
+[[event]]
+id = "circle-first-sync-2"
+name = "--sync--"
+line = 163
+source_seconds = 1999.5
+origin_seconds = 1966.1
+offset_seconds = 33.4
+
+[[event]]
+id = "circle-first-crystalline-blizzard-iii-1"
+name = "Crystalline Blizzard III"
+line = 164
+source_seconds = 2001.7
+origin_seconds = 1966.1
+offset_seconds = 35.6
+
+[[event]]
+id = "circle-first-aureole-lateral-aureole-1"
+name = "Aureole/Lateral Aureole"
+line = 165
+source_seconds = 2007.6
+origin_seconds = 1966.1
+offset_seconds = 41.5
+
+[[event]]
+id = "circle-first-anthelion-1"
+name = "Anthelion"
+line = 167
+source_seconds = 2016.7
+origin_seconds = 1966.1
+offset_seconds = 50.6
+
+[[event]]
+id = "circle-first-mousa-s-scorn-1"
+name = "Mousa's Scorn"
+line = 168
+source_seconds = 2026.9
+origin_seconds = 1966.1
+offset_seconds = 60.8
+
+[[event]]
+id = "circle-first-middle-1"
+name = "--middle--"
+line = 169
+source_seconds = 2032.1
+origin_seconds = 1966.1
+offset_seconds = 66
+
+[[event]]
+id = "circle-first-parhelion-1"
+name = "Parhelion"
+line = 170
+source_seconds = 2038.7
+origin_seconds = 1966.1
+offset_seconds = 72.6
+
+[[event]]
+id = "circle-first-beacon-1-1"
+name = "Beacon 1"
+line = 171
+source_seconds = 2039
+origin_seconds = 1966.1
+offset_seconds = 72.9
+
+[[event]]
+id = "circle-first-beacon-2-1"
+name = "Beacon 2"
+line = 172
+source_seconds = 2040.6
+origin_seconds = 1966.1
+offset_seconds = 74.5
+
+[[event]]
+id = "circle-first-beacon-3-1"
+name = "Beacon 3"
+line = 173
+source_seconds = 2042.2
+origin_seconds = 1966.1
+offset_seconds = 76.1
+
+[[event]]
+id = "circle-first-crystallize-2"
+name = "Crystallize"
+line = 174
+source_seconds = 2047.5
+origin_seconds = 1966.1
+offset_seconds = 81.4
+
+[[event]]
+id = "circle-first-subparhelion-1"
+name = "Subparhelion"
+line = 175
+source_seconds = 2055.6
+origin_seconds = 1966.1
+offset_seconds = 89.5
+
+[[event]]
+id = "circle-first-crystalline-water-iii-1"
+name = "Crystalline Water III"
+line = 176
+source_seconds = 2057.6
+origin_seconds = 1966.1
+offset_seconds = 91.5
+
+[[event]]
+id = "circle-first-beacon-1-2"
+name = "Beacon 1"
+line = 177
+source_seconds = 2057.8
+origin_seconds = 1966.1
+offset_seconds = 91.7
+
+[[event]]
+id = "circle-first-sync-3"
+name = "--sync--"
+line = 178
+source_seconds = 2058.7
+origin_seconds = 1966.1
+offset_seconds = 92.6
+
+[[event]]
+id = "circle-first-beacon-2-2"
+name = "Beacon 2"
+line = 179
+source_seconds = 2059.4
+origin_seconds = 1966.1
+offset_seconds = 93.3
+
+[[event]]
+id = "circle-first-beacon-3-2"
+name = "Beacon 3"
+line = 180
+source_seconds = 2061
+origin_seconds = 1966.1
+offset_seconds = 94.9
+
+[[event]]
+id = "circle-first-aureole-lateral-aureole-2"
+name = "Aureole/Lateral Aureole"
+line = 181
+source_seconds = 2065.8
+origin_seconds = 1966.1
+offset_seconds = 99.7
+
+[[event]]
+id = "circle-first-equinox-1"
+name = "Equinox"
+line = 182
+source_seconds = 2074.9
+origin_seconds = 1966.1
+offset_seconds = 108.8
+
+[[event]]
+id = "circle-first-top-middle-2"
+name = "--top-middle--"
+line = 183
+source_seconds = 2082.1
+origin_seconds = 1966.1
+offset_seconds = 116
+
+[[event]]
+id = "circle-first-radiant-halo-1"
+name = "Radiant Halo"
+line = 184
+source_seconds = 2088.6
+origin_seconds = 1966.1
+offset_seconds = 122.5
+
+[[event]]
+id = "lightwaves-merge-lightwave-1"
+name = "Lightwave"
+line = 194
+source_seconds = 2206.7
+origin_seconds = 2206.7
+offset_seconds = 0
+
+[[event]]
+id = "lightwaves-merge-echoes-x5-1"
+name = "Echoes x5"
+line = 195
+source_seconds = 2226.3
+origin_seconds = 2206.7
+offset_seconds = 19.6
+
+[[event]]
+id = "lightwaves-merge-bright-spectrum-1"
+name = "Bright Spectrum"
+line = 196
+source_seconds = 2234
+origin_seconds = 2206.7
+offset_seconds = 27.3
+
+[[event]]
+id = "lightwaves-merge-dichroic-spectrum-1"
+name = "Dichroic Spectrum"
+line = 197
+source_seconds = 2234
+origin_seconds = 2206.7
+offset_seconds = 27.3
+
+[[event]]
+id = "lightwaves-merge-crystallize-1"
+name = "Crystallize"
+line = 199
+source_seconds = 2246.3
+origin_seconds = 2206.7
+offset_seconds = 39.6
+
+[[event]]
+id = "lightwaves-merge-shining-saber-1"
+name = "Shining Saber"
+line = 200
+source_seconds = 2253.9
+origin_seconds = 2206.7
+offset_seconds = 47.2
+
+[[event]]
+id = "lightwaves-merge-crystalline-water-iii-1"
+name = "Crystalline Water III"
+line = 201
+source_seconds = 2258.2
+origin_seconds = 2206.7
+offset_seconds = 51.5
+
+[[event]]
+id = "lightwaves-merge-highest-holy-anthelion-1"
+name = "Highest Holy/Anthelion"
+line = 202
+source_seconds = 2263.2
+origin_seconds = 2206.7
+offset_seconds = 56.5
+
+[[event]]
+id = "lightwaves-merge-sync-1"
+name = "--sync--"
+line = 203
+source_seconds = 2266.3
+origin_seconds = 2206.7
+offset_seconds = 59.6
+
+[[event]]
+id = "lightwaves-merge-lightwave-2"
+name = "Lightwave"
+line = 206
+source_seconds = 2274.4
+origin_seconds = 2206.7
+offset_seconds = 67.7
+
+[[event]]
+id = "lightwaves-merge-echoes-x5-2"
+name = "Echoes x5"
+line = 207
+source_seconds = 2293.9
+origin_seconds = 2206.7
+offset_seconds = 87.2
+
+[[event]]
+id = "lightwaves-merge-bright-spectrum-2"
+name = "Bright Spectrum"
+line = 208
+source_seconds = 2301.8
+origin_seconds = 2206.7
+offset_seconds = 95.1
+
+[[event]]
+id = "lightwaves-merge-dichroic-spectrum-2"
+name = "Dichroic Spectrum"
+line = 209
+source_seconds = 2301.8
+origin_seconds = 2206.7
+offset_seconds = 95.1
+
+[[event]]
+id = "lightwaves-merge-crystallize-2"
+name = "Crystallize"
+line = 211
+source_seconds = 2314
+origin_seconds = 2206.7
+offset_seconds = 107.3
+
+[[event]]
+id = "lightwaves-merge-aureole-lateral-aureole-1"
+name = "Aureole/Lateral Aureole"
+line = 212
+source_seconds = 2321.7
+origin_seconds = 2206.7
+offset_seconds = 115
+
+[[event]]
+id = "lightwaves-merge-crystalline-blizzard-iii-1"
+name = "Crystalline Blizzard III"
+line = 213
+source_seconds = 2325.9
+origin_seconds = 2206.7
+offset_seconds = 119.2
+
+[[event]]
+id = "lightwaves-merge-highest-holy-anthelion-2"
+name = "Highest Holy/Anthelion"
+line = 214
+source_seconds = 2330.9
+origin_seconds = 2206.7
+offset_seconds = 124.2
+
+[[event]]
+id = "lightwaves-merge-sync-2"
+name = "--sync--"
+line = 215
+source_seconds = 2334
+origin_seconds = 2206.7
+offset_seconds = 127.3
+
+[[event]]
+id = "lightwaves-merge-crystallize-3"
+name = "Crystallize"
+line = 217
+source_seconds = 2342.1
+origin_seconds = 2206.7
+offset_seconds = 135.4
+
+[[event]]
+id = "lightwaves-merge-aureole-lateral-aureole-2"
+name = "Aureole/Lateral Aureole"
+line = 218
+source_seconds = 2350.3
+origin_seconds = 2206.7
+offset_seconds = 143.6
+
+[[event]]
+id = "lightwaves-merge-crystalline-stone-iii-1"
+name = "Crystalline Stone III"
+line = 219
+source_seconds = 2354.5
+origin_seconds = 2206.7
+offset_seconds = 147.8
+
+[[event]]
+id = "lightwaves-merge-equinox-1"
+name = "Equinox"
+line = 220
+source_seconds = 2359.5
+origin_seconds = 2206.7
+offset_seconds = 152.8
+
+[[event]]
+id = "lightwaves-merge-sync-3"
+name = "--sync--"
+line = 222
+source_seconds = 2362.6
+origin_seconds = 2206.7
+offset_seconds = 155.9
+
+[[event]]
+id = "lightwaves-merge-sync-4"
+name = "--sync--"
+line = 223
+source_seconds = 2369.7
+origin_seconds = 2206.7
+offset_seconds = 163
+
+[[event]]
+id = "lightwaves-merge-heros-s-radiance-enrage-1"
+name = "Heros's Radiance Enrage"
+line = 224
+source_seconds = 2379.7
+origin_seconds = 2206.7
+offset_seconds = 173

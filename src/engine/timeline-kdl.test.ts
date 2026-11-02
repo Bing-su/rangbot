@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import summerford from "./candidates/test";
+import summerford from "../content/encounters/00-misc/summerford-test/encounter";
 import timelineKdl from "./timeline-kdl";
 
 describe("KDL timeline", () => {

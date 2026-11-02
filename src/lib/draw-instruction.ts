@@ -6,7 +6,7 @@ import drawArena from "./draw-arena";
 type Instruction = z.infer<typeof instruction>;
 type Element = Extract<Instruction, { kind: "canvasScene" }>["elements"][number];
 
-/* oxlint-disable no-magic-numbers -- Scene coordinates use a normalized 112px square. */
+// Scene coordinates use a normalized 112px square.
 const size = 112,
   roleColors = { danger: "#ef4444", neutral: "#f8fafc", safe: "#86d4bb" } as const,
   imageCache = new Map<string, Promise<HTMLImageElement>>(),

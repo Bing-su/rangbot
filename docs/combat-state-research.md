@@ -1,0 +1,45 @@
+# Combat state and ECS research
+
+This note examines representative raidboss triggers and party utilities in [cactbot at `e79ea7f`](https://github.com/OverlayPlugin/cactbot/tree/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b). It records requirements for cactbot3, not a decision to adopt an entity-component-system (ECS) framework or a claim that all encounters have been surveyed.
+
+The [ECS library research](ecs-library-research.md) compares TypeScript candidates against these requirements.
+
+The [trigger architecture research](trigger-architecture-research.md) compares authoring approaches and event-transition models.
+
+The [ultimate encounter architecture decision](ultimate-architecture-decision.md) contains the selected design and complete trigger inventory. It supersedes the preliminary implementation recommendations in these research notes.
+
+## Encounter examples
+
+| Source                                                                                                                                                                         | Observed behavior                                                                                                                   | Implication                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [Dragonsong's Reprise](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/data/06-ew/ultimate/dragonsongs_reprise_ultimate.ts) | Tracks per-player markers and directions; queries a combatant's position after a short delay and checks the result.                 | Combine actor identity and observations with mechanic state; a live position query can fail or arrive after the triggering event. |
+| [The Omega Protocol](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/data/06-ew/ultimate/the_omega_protocol.ts)             | Tracks phases, markers, debuffs and tethers; Cannon Fodder combines party membership with player-specific debuffs to find partners. | Queries can combine membership, actor attributes and mechanic-specific state.                                                     |
+| [P12S](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/data/06-ew/raid/p12s.ts)                                             | Tracks tether targets and positions; Glaukopis selects different responses for the target, tanks, healers and blue mages.           | Preserve the job as well as its derived role, and combine both with encounter state.                                              |
+| [P10S Dividing Wings](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/data/06-ew/raid/p10s.ts)                              | Collects tether and marker targets, queries a wing's position, and evaluates a delayed response after further events have arrived.  | The state used when a delayed decision executes may differ from the state at scheduling time.                                     |
+
+The original [party tracker](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/resources/party.ts) rebuilds its indexes from `PartyChanged`, distinguishes the immediate party from the alliance, and offers ID, name, job and role lookups and localized member descriptions. Its [job utilities](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/resources/util.ts) derive roles, job categories and capabilities from jobs. These are examples of useful queries, not evidence that every source provides every field.
+
+## Current cactbot3 boundary
+
+| Area           | Current behavior                                                                                                            | Limit                                                                                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Party list     | [`party-log.ts`](../src/engine/party-log.ts) accepts at most 24 IDs in one PartyList record; the session retains those IDs. | This is a parser limit for that record, not a cap on encounter participants or observed combatants. It does not establish names, jobs or immediate-party membership. |
+| Jobs           | [`job-role.ts`](../src/engine/job-role.ts) maps known job IDs to tank, healer or DPS; unknown jobs yield no role.           | This does not itself supply every party member's job or the original utilities' finer categories.                                                                    |
+| Trigger timing | A cast resolver chooses its result when the cast arrives; delayed alerts are scheduled for later delivery.                  | A mechanic that evaluates accumulated state after a delay needs an extended contract.                                                                                |
+| Replay         | [`replay.ts`](../src/engine/replay.ts) feeds ordered inputs through the live session or input adapter.                      | A live combatant query can only be reproduced if its result or unavailability and timing are captured as input.                                                      |
+
+The [original log guide](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/docs/LogGuide.md) illustrates a PartyList record with up to 24 ID fields. The actual PartyList behavior and available membership information in each environment, including Eureka, remain to be verified. The [Baldesion Arsenal](https://eu.finalfantasyxiv.com/lodestone/topics/detail/95df41997b344e4804fdb639a7961a967392d9d0) admits up to 56 players. Party membership, encounter participants and observed combatants are different sets; observed combatants can also include enemies and mechanic objects. Do not infer a global combatant limit from either number.
+
+## Design implications
+
+**Inference:** a shared actor model is a useful candidate for high-end encounter support. ECS-style composition may express optional actor attributes and queries well, but these examples do not establish that an ECS framework is needed or faster.
+
+| Concern          | Candidate contract                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actors           | Identify observed actors by ID and retain available identity, job, position and other observations without inventing missing fields. Account for observation time and stale or unavailable data.              |
+| Relationships    | Represent immediate-party and alliance membership and actor-to-actor tethers separately from the set of all observed actors. Preserve only ordering and membership guarantees established by each source.     |
+| Mechanics        | Keep encounter phase, collected evidence, pending decisions and mechanic-specific state scoped to their actual lifetimes. Define cleanup on mechanic completion, wipe, zone change and source loss.           |
+| Time and effects | Specify whether a delayed decision reads state at scheduling or execution. Capture host query results, failures and their ordering as explicit inputs so replay and live processing use the same transitions. |
+| Presentation     | Derive role from a known job, keep job-specific distinctions, and localize player and job descriptions at the presentation boundary. Missing data must not select an invented role or destination.            |
+
+Compare a typed ID-keyed actor map with an ECS-style implementation using at least the Omega partner query, P12S role/job response, and P10S delayed collection. Test partial observations, updates, duplicate or reordered input, missing query results, resets and replay. Compare authoring clarity and state lifetimes first; measure sustained workload before making performance claims. No prototype, benchmark, or Windows validation was performed for this note.

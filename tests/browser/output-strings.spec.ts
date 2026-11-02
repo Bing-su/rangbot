@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, max-statements -- Fixed records exercise player and party interpolation. */
+/* oxlint-disable max-statements -- Fixed records exercise player and party interpolation. */
 import { expect, test } from "@playwright/test";
 
 test("shows the localized local party member in the output-string test", async ({ page }) => {

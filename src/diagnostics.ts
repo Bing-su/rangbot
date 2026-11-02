@@ -5,6 +5,8 @@ type DiagnosticKind =
   | "reconnecting"
   | "inputError"
   | "inputLost"
+  | "timelineUnresolved"
+  | "timelineSkipped"
   | "overlayError"
   | "proximityStarted"
   | "proximityExpired"
@@ -28,7 +30,12 @@ interface AlertEntry {
 const limit = 100,
   append = (entries: readonly DiagnosticEntry[], kind: DiagnosticKind, time: number) => {
     let level: DiagnosticEntry["level"] = "info";
-    if (kind === "timeout" || kind === "inputLost") {
+    if (
+      kind === "timeout" ||
+      kind === "inputLost" ||
+      kind === "timelineUnresolved" ||
+      kind === "timelineSkipped"
+    ) {
       level = "warning";
     }
     if (

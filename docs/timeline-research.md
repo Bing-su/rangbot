@@ -2,6 +2,8 @@
 
 This is a source review, not a compatibility claim or an approved file-format specification. The existing cactbot3 implementation is experimental; live ACT delivery and encounter accuracy still need Windows and game verification. The comparison uses the historical local cactbot checkout and the linked upstream documentation, which may differ by revision.
 
+The subsequent [timeline document contract](timeline-contract.md) adopts btimeline's `timeline 1` for lifecycle, phases, synchronization, branches and loops. Its typed reader and structural validation are implemented separately from the existing flat-row runtime; recommendations below record the earlier research.
+
 ## Evidence
 
 | Source                                                                                                                   | Observed design                                                                                                                                                                                                                                                      | Implication for cactbot3                                                                                                                                                                                                                         |

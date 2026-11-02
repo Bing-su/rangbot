@@ -1,12 +1,12 @@
-/* oxlint-disable no-magic-numbers -- Fixed synthetic replay times and event indices are intentional. */
+// Fixed synthetic replay times and event indices are intentional.
 import { parse } from "smol-toml";
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
 import wireFixture from "../../tests/fixtures/ordered-input.json";
-import testEncounter from "./candidates/test";
-import example from "./fixtures/example";
-import fixture from "./fixtures/example.replay.toml?raw";
+import testEncounter from "../content/encounters/00-misc/summerford-test/encounter";
+import example from "../content/encounters/00-misc/synthetic-example/encounter";
+import fixture from "../content/encounters/00-misc/synthetic-example/fixtures/replay.toml?raw";
 import replay from "./replay";
 import session from "./session";
 

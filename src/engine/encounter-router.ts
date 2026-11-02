@@ -12,9 +12,13 @@ const maximumEncounters = 64,
   emptyEncounter = { entries: [], zoneId: "0" },
   create = (input: unknown, sourceId: unknown, context?: unknown) => {
     const entries = definitions.parse(input).map(({ encounter, id }) => {
-        const validated = session.create(encounter, context);
+        const validated = session.create(encounter, context),
+          definition = { ...validated.encounter };
+        if (definition.timeline === undefined) {
+          definition.entries = validated.timeline.entries;
+        }
         return {
-          encounter: { ...validated.encounter, entries: validated.timeline.entries },
+          encounter: definition,
           id,
           zoneId: validated.encounter.zoneId,
         };

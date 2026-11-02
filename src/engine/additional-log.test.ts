@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Network fields follow the documented ACT record layout. */
+// Network fields follow the documented ACT record layout.
 import { describe, expect, it } from "vite-plus/test";
 
 import parseLine from "./parsed-log";

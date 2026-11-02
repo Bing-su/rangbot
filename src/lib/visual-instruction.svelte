@@ -1,5 +1,5 @@
 <script lang="ts">
-  /* oxlint-disable no-magic-numbers -- Canvas origin and render generation start at zero. */
+  // Canvas origin and render generation start at zero.
   import type session from "../engine/session";
   import drawInstruction from "./draw-instruction";
 

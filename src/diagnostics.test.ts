@@ -1,9 +1,12 @@
-/* oxlint-disable no-magic-numbers -- The test exercises the fixed history limit. */
+// The test exercises the fixed history limit.
 import { describe, expect, it } from "vite-plus/test";
 
 import diagnostics from "./diagnostics";
 
 describe("diagnostics", () => {
+  it.each(["timelineUnresolved", "timelineSkipped"] as const)("reports %s as a warning", (kind) => {
+    expect(diagnostics.append([], kind, 1)).toEqual([{ kind, level: "warning", time: 1 }]);
+  });
   it("bounds alert history to the most recent keys", () => {
     let alerts = diagnostics.appendAlert([], {
       display: true,

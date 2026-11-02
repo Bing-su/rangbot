@@ -30,6 +30,9 @@ export default defineConfig({
       "import/no-duplicates": "error",
       "import/no-mutable-exports": "error",
       "import/no-self-import": "error",
+      // Keep protocol/timing literals readable and allow separate type-only imports.
+      "no-duplicate-imports": "off",
+      "no-magic-numbers": "off",
       "no-nested-ternary": "error",
       "sort-imports": ["error", { ignoreDeclarationSort: true }],
       "typescript/no-explicit-any": "error",

@@ -5,7 +5,7 @@ type ArenaInstruction = Extract<
   { kind: "arenaGrid3x3" }
 >;
 
-/* oxlint-disable no-magic-numbers -- Coordinates describe a 112px diagram and its 3×3 grid. */
+// Coordinates describe a 112px diagram and its 3×3 grid.
 const size = 112,
   gridStart = 20,
   cellSize = 24,

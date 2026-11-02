@@ -1,8 +1,8 @@
-/* oxlint-disable no-magic-numbers, id-length -- The fixture uses normalized x/y coordinates. */
+/* oxlint-disable id-length -- The fixture uses normalized x/y coordinates. */
 import { mount } from "svelte";
 
-import dynamic from "../../src/engine/fixtures/dynamic";
-import scene from "../../src/engine/fixtures/scene";
+import dynamic from "../../src/content/encounters/00-misc/dynamic-instructions/encounter";
+import scene from "../../src/content/encounters/00-misc/synthetic-example/scene";
 import instructionSchema from "../../src/engine/instruction";
 import VisualInstruction from "../../src/lib/visual-instruction.svelte";
 

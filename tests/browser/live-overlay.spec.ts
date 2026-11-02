@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, max-statements, one-var -- This end-to-end fixture decodes a synthetic frame in input order. */
+/* oxlint-disable max-statements, one-var -- This end-to-end fixture decodes a synthetic frame in input order. */
 import { expect, test } from "@playwright/test";
 
 const syntheticCast = (seconds: number) =>
@@ -74,7 +74,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
     canvas.height = image.height;
     context.drawImage(image, 0, 0);
     return {
-      cell: [...context.getImageData(66, 207, 1, 1).data],
+      cell: [...context.getImageData(66, 177, 1, 1).data],
       size: [image.width, image.height],
       timeline: [...context.getImageData(8, 10, 1, 1).data],
     };
@@ -82,7 +82,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
   expect(pixels).toEqual({
     cell: [134, 212, 187, 255],
     size: [380, 440],
-    timeline: [226, 232, 240, 255],
+    timeline: [165, 216, 232, 255],
   });
   await page
     .getByRole("group", { name: "Overlay style" })
@@ -116,7 +116,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
         return [...(context?.getImageData(8, 10, 1, 1).data ?? [])];
       }),
     )
-    .toEqual([41, 55, 69, 255]);
+    .toEqual([21, 94, 117, 255]);
   await page.locator("#overlay-frame").screenshot({ path: testInfo.outputPath("overlay.png") });
   await send({ elapsedMs: 1001, kind: "sourceLost", sequence: 4, sourceId });
   await expect
@@ -527,7 +527,7 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
     // Canvas fillRect takes four coordinates by definition.
     // oxlint-disable-next-line max-params
     CanvasRenderingContext2D.prototype.fillRect = function fillRect(left, top, width, height) {
-      if (width === 368) {
+      if (width === 244) {
         rowHeights.push(height);
       }
       originalFillRect.call(this, left, top, width, height);
@@ -591,9 +591,6 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
   }
   await send({ elapsedMs: 1000, kind: "tick", sequence: 5, sourceId });
   await expect
-    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "crowdedLabels"))))
-    .toContain("+2 more alerts");
-  await expect
     .poll(() =>
       page.evaluate(() => {
         const sizes: unknown = Reflect.get(globalThis, "crowdedSizes");
@@ -606,11 +603,14 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
       }),
     )
     .toBeGreaterThanOrEqual(70);
+  expect(await page.evaluate(() => String(Reflect.get(globalThis, "crowdedLabels")))).not.toContain(
+    "more alerts",
+  );
   await page
     .getByRole("group", { name: "Overlay timeline density" })
     .getByRole("button", { name: "Compact" })
     .click();
   await expect
     .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "rowHeights"))))
-    .toContain("24");
+    .toContain("22");
 });

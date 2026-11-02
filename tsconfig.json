@@ -22,8 +22,10 @@
     "types": ["svelte", "vite/client"]
   },
   "include": [
+    "docs/examples/**/*.ts",
     "src/**/*.ts",
     "src/**/*.svelte",
+    "spikes/koota/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts",
     "playwright.config.ts"

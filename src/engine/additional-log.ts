@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Numeric positions are defined by the ACT network record format. */
+// Numeric positions are defined by the ACT network record format.
 import { z } from "zod";
 
 const id = z.string().regex(/^[0-9a-f]+$/i),

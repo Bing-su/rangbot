@@ -1,10 +1,10 @@
-/* oxlint-disable no-magic-numbers -- Fixed sequences and times make loss and replay behavior explicit. */
+// Fixed sequences and times make loss and replay behavior explicit.
 import { describe, expect, it } from "vite-plus/test";
 
 import wireFixture from "../../tests/fixtures/ordered-input.json";
 import proximityFixture from "../../tests/fixtures/proximity-input.json";
 import zoneSnapshotFixture from "../../tests/fixtures/zone-snapshot.json";
-import example from "./fixtures/example";
+import example from "../content/encounters/00-misc/synthetic-example/encounter";
 import adapter from "./input-adapter";
 import session from "./session";
 

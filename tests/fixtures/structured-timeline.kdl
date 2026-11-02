@@ -1,0 +1,31 @@
+// Fictional echo signals exercise the host path without claiming a supported game encounter.
+timeline 1 "Structured host fixture" {
+    start "GameLog" code="0038" line="start-structured"
+    wipe "GameLog" code="0038" line="wipe-structured"
+    event "root" 10 name="Fight checkpoint"
+    phase "opening" {
+        enter "GameLog" code="0038" line="start-structured"
+        event "opening" 2 name="Opening attack" duration=1
+        branch "order" open=3 close=5 {
+            option "left" {
+                when "GameLog" code="0038" line="left-structured"
+                event "left" 1 name="Left attack"
+            }
+            option "right" {
+                when "GameLog" code="0038" line="right-structured"
+                event "right" 1 name="Right attack"
+            }
+            merge {
+                when "GameLog" code="0038" line="merge-structured" at=6 before=0 after=2
+                event "merged" 0 name="Convergence" duration=1
+            }
+        }
+    }
+    phase "cycle" {
+        enter "GameLog" code="0038" line="cycle-structured" from="opening" at=8 before=2 after=3
+        loop "repeat" start=1 every=3 {
+            until "GameLog" code="0038" line="exit-structured" at=0
+            event "pulse" 1 name="Pulse"
+        }
+    }
+}

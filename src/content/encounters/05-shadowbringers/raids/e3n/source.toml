@@ -1,0 +1,406 @@
+[source]
+repository = "https://github.com/Bing-su/cactbot2"
+revision = "e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b"
+license = "Apache-2.0"
+timeline = "ui/raidboss/data/05-shb/raid/e3n.txt"
+timeline_sha256 = "5c73f2e8baef257d626425b82b837eae65f1a29b6a2d12e418d687d2e6267820"
+triggers = "ui/raidboss/data/05-shb/raid/e3n.ts"
+triggers_sha256 = "120cf253340e338c8ee8078b0028b8edc4dbca454ca88415b3c12f1cb73d2037"
+status = "synthetic-replay-only"
+fixtures = "synthetic; not recorded game data"
+initial_anchor = "First observed 3FC4 execution at timeline 12.5s; no inferred InCombat event"
+
+[[rows]]
+line = 9
+offset_ms = 12500
+key = "tidalRoar"
+
+[[rows]]
+line = 10
+offset_ms = 23500
+key = "ripCurrent"
+
+[[rows]]
+line = 11
+offset_ms = 37700
+key = "temporaryCurrent"
+
+[[rows]]
+line = 12
+offset_ms = 47000
+key = "drenchingPulse"
+
+[[rows]]
+line = 13
+offset_ms = 51100
+key = "monsterWave"
+
+[[rows]]
+line = 14
+offset_ms = 55100
+key = "freakWave"
+
+[[rows]]
+line = 15
+offset_ms = 60200
+key = "temporaryCurrent"
+
+[[rows]]
+line = 16
+offset_ms = 70400
+key = "tidalRoar"
+
+[[rows]]
+line = 17
+offset_ms = 77400
+key = "ripCurrent"
+
+[[rows]]
+line = 18
+offset_ms = 98700
+key = "tidalWave"
+
+[[rows]]
+line = 20
+offset_ms = 105600
+key = "underseaQuake"
+
+[[rows]]
+line = 21
+offset_ms = 114800
+key = "crashingPulse"
+
+[[rows]]
+line = 22
+offset_ms = 118900
+key = "monsterWave"
+
+[[rows]]
+line = 23
+offset_ms = 122900
+key = "killerWave"
+
+[[rows]]
+line = 24
+offset_ms = 128900
+key = "tidalRoar"
+
+[[rows]]
+line = 25
+offset_ms = 140000
+key = "temporaryCurrent"
+
+[[rows]]
+line = 26
+offset_ms = 162300
+key = "tsunami"
+
+[[rows]]
+line = 27
+offset_ms = 171900
+key = "surgingTsunami"
+
+[[rows]]
+line = 28
+offset_ms = 178900
+key = "smotheringTsunami"
+
+[[rows]]
+line = 29
+offset_ms = 184900
+key = "splashingTsunami"
+
+[[rows]]
+line = 30
+offset_ms = 185800
+key = "swirlingTsunami"
+
+[[rows]]
+line = 31
+offset_ms = 192800
+key = "surgingTsunami"
+
+[[rows]]
+line = 32
+offset_ms = 203500
+key = "tidalRoar"
+
+[[rows]]
+line = 34
+offset_ms = 216700
+key = "maelstrom"
+
+[[rows]]
+line = 35
+offset_ms = 218700
+key = "untargetable"
+
+[[rows]]
+line = 36
+offset_ms = 222000
+key = "sync"
+
+[[rows]]
+line = 37
+offset_ms = 226900
+key = "spinningDive1"
+
+[[rows]]
+line = 38
+offset_ms = 229100
+key = "sync"
+
+[[rows]]
+line = 39
+offset_ms = 234000
+key = "spinningDive2"
+
+[[rows]]
+line = 40
+offset_ms = 240400
+key = "targetable"
+
+[[rows]]
+line = 41
+offset_ms = 248400
+key = "tidalRoar"
+
+[[rows]]
+line = 42
+offset_ms = 255400
+key = "ripCurrent"
+
+[[rows]]
+line = 43
+offset_ms = 276800
+key = "tidalWave"
+
+[[rows]]
+line = 45
+offset_ms = 283800
+key = "underseaQuake"
+
+[[rows]]
+line = 46
+offset_ms = 293000
+key = "drenchingPulse"
+
+[[rows]]
+line = 47
+offset_ms = 297100
+key = "monsterWave"
+
+[[rows]]
+line = 48
+offset_ms = 301100
+key = "freakWave"
+
+[[rows]]
+line = 49
+offset_ms = 308200
+key = "temporaryCurrent1"
+
+[[rows]]
+line = 50
+offset_ms = 317300
+key = "temporaryCurrent2"
+
+[[rows]]
+line = 51
+offset_ms = 332500
+key = "tidalRoar"
+
+[[rows]]
+line = 52
+offset_ms = 338600
+key = "tidalRoar"
+
+[[rows]]
+line = 53
+offset_ms = 348800
+key = "ripCurrent"
+
+[[rows]]
+line = 54
+offset_ms = 360000
+key = "drenchingPulse"
+
+[[rows]]
+line = 55
+offset_ms = 364100
+key = "monsterWave"
+
+[[rows]]
+line = 56
+offset_ms = 368100
+key = "freakWave"
+
+[[rows]]
+line = 58
+offset_ms = 372100
+key = "underseaQuake"
+
+[[rows]]
+line = 59
+offset_ms = 386300
+key = "tsunami"
+
+[[rows]]
+line = 60
+offset_ms = 395900
+key = "surgingTsunami"
+
+[[rows]]
+line = 61
+offset_ms = 402900
+key = "smotheringTsunami"
+
+[[rows]]
+line = 62
+offset_ms = 408800
+key = "splashingTsunami"
+
+[[rows]]
+line = 63
+offset_ms = 409800
+key = "swirlingTsunami"
+
+[[rows]]
+line = 64
+offset_ms = 416800
+key = "surgingTsunami"
+
+[[rows]]
+line = 65
+offset_ms = 429400
+key = "temporaryCurrent1"
+
+[[rows]]
+line = 66
+offset_ms = 438400
+key = "temporaryCurrent2"
+
+[[rows]]
+line = 67
+offset_ms = 449400
+key = "ripCurrent"
+
+[[rows]]
+line = 68
+offset_ms = 455400
+key = "tidalRoar"
+
+[[rows]]
+line = 69
+offset_ms = 461400
+key = "tidalRoar"
+
+[[rows]]
+line = 71
+offset_ms = 476400
+key = "maelstrom"
+
+[[rows]]
+line = 72
+offset_ms = 478400
+key = "untargetable"
+
+[[rows]]
+line = 73
+offset_ms = 481400
+key = "sync"
+
+[[rows]]
+line = 74
+offset_ms = 486400
+key = "spinningDive1"
+
+[[rows]]
+line = 75
+offset_ms = 488400
+key = "sync"
+
+[[rows]]
+line = 76
+offset_ms = 493400
+key = "spinningDive2"
+
+[[rows]]
+line = 77
+offset_ms = 499900
+key = "targetable"
+
+[[rows]]
+line = 78
+offset_ms = 507900
+key = "tidalRoar"
+
+[[rows]]
+line = 79
+offset_ms = 515000
+key = "ripCurrent"
+
+[[rows]]
+line = 80
+offset_ms = 536400
+key = "tidalWave"
+
+[[rows]]
+line = 82
+offset_ms = 543400
+key = "underseaQuake"
+
+[[rows]]
+line = 83
+offset_ms = 552600
+key = "drenchingPulse"
+
+[[rows]]
+line = 84
+offset_ms = 556700
+key = "monsterWave"
+
+[[rows]]
+line = 85
+offset_ms = 560700
+key = "freakWave"
+
+[[rows]]
+line = 86
+offset_ms = 567800
+key = "temporaryCurrent"
+
+[[rows]]
+line = 87
+offset_ms = 576900
+key = "temporaryCurrent"
+
+[[rows]]
+line = 88
+offset_ms = 592100
+key = "tidalRoar"
+
+[[rows]]
+line = 89
+offset_ms = 598200
+key = "tidalRoar"
+
+[[rows]]
+line = 90
+offset_ms = 608400
+key = "ripCurrent"
+
+[[rows]]
+line = 91
+offset_ms = 619600
+key = "drenchingPulse"
+
+[[rows]]
+line = 92
+offset_ms = 623700
+key = "monsterWave"
+
+[[rows]]
+line = 93
+offset_ms = 627700
+key = "freakWave"

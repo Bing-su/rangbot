@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Field positions follow the ACT party record. */
+// Field positions follow the ACT party record.
 import { z } from "zod";
 
 const maximumPartySize = 24,

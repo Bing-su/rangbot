@@ -1,6 +1,5 @@
 import { parse } from "@bgotink/kdl";
 // Keep the type import separate as required by the TypeScript import rule.
-// oxlint-disable-next-line no-duplicate-imports
 import type { Node } from "@bgotink/kdl";
 import { z } from "zod";
 

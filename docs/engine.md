@@ -2,6 +2,12 @@
 
 These modules are portable building blocks used by the experimental ACT integration.
 
+The [timeline document contract](timeline-contract.md) adopts btimeline's structured `timeline 1` format. `src/engine/timeline-document.ts` provides its typed reader and scoped structural validation. The [portable structured executor](timeline-runtime.md) now drives synthetic replay and the Hydaelyn preview. The session selects flat entries or a supported structured KDL source. Document validation alone does not establish live input availability or encounter support.
+
+The [combat state research](combat-state-research.md) examines high-end encounter, party and job requirements and compares potential directions for actor state.
+
+The [combat-content translation contract](translation-contract.md) separates input-name matching from displayed messages, defines string/array aliases, and records the remaining common-catalog and validation work.
+
 `src/engine/input-adapter.ts` is a proposed ordered input boundary. Each message supplies a source ID, a strictly consecutive sequence, a monotonic elapsed time, and a live/imported log, zone snapshot, tick, reset, or source-loss signal. Imported log lines do not execute triggers. A sequence gap clears session state and discards the first message after the gap; the caller must obtain a fresh zone event before casts can be used again. Reordered messages, an unexpected source, malformed input, and backwards elapsed time are rejected. A new connection needs a new adapter; its first sequence establishes the starting checkpoint.
 
 An initial zone snapshot is accepted at most once per connection and only before a live zone record or source loss. Late snapshots still advance the input clock and sequence, but cannot restore stale territory after a discontinuity.
@@ -37,4 +43,4 @@ The Canvas component in `src/lib/visual-instruction.svelte` renders visual instr
 
 The preview can independently switch interface and content language for the current view. These choices are stored in the WebView profile; persistence across ACT restarts remains unverified. Content translation reports the language actually used, so a fallback message is marked with its resolved language rather than the requested one.
 
-The example under `src/engine/fixtures` is synthetic, not migrated game content. It pairs a TypeScript encounter definition with English and Korean TOML messages and a TOML event fixture; the replay tests verify deterministic state transitions and that selecting a display language does not change event matching. `replay.runOrdered` additionally replays the shared host-message fixture through the same input adapter, including its gap handling.
+The example under `src/content/encounters/00-misc/synthetic-example` is synthetic, not migrated game content. It pairs a TypeScript encounter definition with English and Korean TOML messages and a TOML event fixture; the replay tests verify deterministic state transitions and that selecting a display language does not change event matching. `replay.runOrdered` additionally replays the shared host-message fixture through the same input adapter, including its gap handling.

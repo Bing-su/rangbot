@@ -2,14 +2,35 @@
 
 This document records the agreed direction for the in-game overlay and its settings. It is a design target, not a claim that these features are implemented.
 
-| Surface          | Direction                                                                                                                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| In-game timeline | A compact vertical list of upcoming mechanics, with icons, names, remaining times, and subdued progress bars. Show several events at once.  |
-| In-game alerts   | A separate, understated image and text alert. Do not display a countdown or imply that the alert time equals the mechanic's execution time. |
-| Settings         | A light interface embedded in ACT's cactbot3 plugin tab, with a large preview and controls. It does not depend on OverlayPlugin.            |
-| Branding         | Use the name `cactbot3` as text; do not add a logo or mascot.                                                                               |
+| Surface          | Direction                                                                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In-game timeline | A small panel of upcoming mechanics with names, numeric seconds and full row-height remaining-time fills. Keep a readable font and derive visible rows from the available height. |
+| In-game alerts   | A separate, understated image and text alert. Do not display a countdown or imply that the alert time equals the mechanic's execution time.                                       |
+| Settings         | A light interface embedded in ACT's cactbot3 plugin tab, with a large preview and controls. It does not depend on OverlayPlugin.                                                  |
+| Branding         | Use the name `cactbot3` as text; do not add a logo or mascot.                                                                                                                     |
 
 Keep the overlay readable without obscuring the encounter. Position and size should be adjustable, and the settings layout should adapt to smaller ACT windows.
+
+## Compact branching timeline
+
+The selected direction is the compact, unbranded Hydaelyn study. The DOM panel uses a maximum 320px content budget, 22px rows and 12px text. Panel width stays 340px before and after a choice, constrained by the available viewport. Three or more alternatives, or a narrow viewport, stack beneath the same choice group. Both columns lose distant rows together as the pixel budget tightens; there is no fixed 22-event target.
+
+| Information                   | Presentation                                                                                              |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Confirmed upcoming occurrence | Label and numeric remaining seconds over a full-height fill; the fill shrinks on a shared 60-second scale |
+| Active duration               | Remaining duration over a shrinking fill, separate from its original due time                             |
+| Unselected option             | Neutral rows with offsets under a fork icon; no countdown fill                                            |
+| Unobserved merge              | Neutral rows with offsets under a merge icon; no invented merge time                                      |
+| Selected path                 | Collapse alternative columns while preserving panel width                                                 |
+| Long labels                   | Preserve the complete accessible label and native title; truncate visually to protect the numeric column  |
+
+The application includes an interactive **Hydaelyn branching timeline** authoring preview. Its controls select one of the two source paths, simulate a merge observation, and play or pause the clock. It reads the converted KDL and the English/Korean catalogs, rather than a separately maintained mock row list. The clock stops before an unobserved choice or merge. These fixture controls do not register a live encounter or implement the full KDL executor.
+
+Scope separators show fork/merge icons instead of visible translated text or parenthesized units. Existing localized labels are retained only as accessible names.
+
+Time columns contain numbers only, with no `초` or `s` suffix. Numbers use locale-aware formatting directly; timeline formatting does not require a translation-catalog entry for the unit.
+
+Existing live flat timelines use the same remaining-time calculation and compact bar treatment in DOM and Canvas. The host frame remains 380×440 to preserve the transport contract and alert area; the timeline paints only 256px of that width. Canvas takes the nearest rows that fit after reserving alert space. Windows/game readability, DPI and live branch execution still need separate validation.
 
 ## Illustrated instructions
 

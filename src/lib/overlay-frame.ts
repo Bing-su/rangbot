@@ -13,7 +13,12 @@ interface OverlayFrame {
   overflowLabel: (count: number) => string;
   scale: number;
   style: z.infer<typeof presentation.style>;
-  timeline: readonly { label: string; progress?: number | undefined; remaining: string }[];
+  timeline: readonly {
+    label: string;
+    progress?: number | undefined;
+    remaining: string;
+    remainingMs?: number | undefined;
+  }[];
   timelineDensity: "comfortable" | "compact";
 }
 

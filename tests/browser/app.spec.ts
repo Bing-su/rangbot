@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- The fixture has three visible timeline entries. */
+// The fixture has three visible timeline entries.
 import { expect, test } from "@playwright/test";
 
 import spikeCounts from "../fixtures/spike-counts.json" with { type: "json" };
@@ -17,7 +17,7 @@ test("opens the application", async ({ page }) => {
   ).toHaveCount(3);
   await expect(
     page.getByRole("list", { name: "Timeline preview" }).getByRole("listitem"),
-  ).toHaveText(["Incoming attack 10s", "Move to position 18s", "Follow-up attack 26s"]);
+  ).toHaveText(["Incoming attack 10", "Move to position 18", "Follow-up attack 26"]);
 });
 
 test("replays and restarts the example encounter", async ({ page }) => {
@@ -27,14 +27,14 @@ test("replays and restarts the example encounter", async ({ page }) => {
   await expect(page.getByText("Move to the northeast cell")).toBeVisible();
   await expect(
     page.getByRole("list", { name: "Timeline preview" }).getByRole("listitem").first(),
-  ).toHaveText("Incoming attack 9s");
+  ).toHaveText("Incoming attack 9");
   await page.clock.fastForward(4000);
   await expect(page.getByText("Waiting for the example alert.")).toBeVisible();
   await page.getByRole("button", { name: "Restart preview" }).click();
   await expect(page.getByText("Waiting for the example alert.")).toBeVisible();
   await expect(
     page.getByRole("list", { name: "Timeline preview" }).getByRole("listitem").first(),
-  ).toHaveText("Incoming attack 10s");
+  ).toHaveText("Incoming attack 10");
 });
 
 test("renders the preview in Korean", async ({ page }) => {
@@ -47,7 +47,7 @@ test("renders the preview in Korean", async ({ page }) => {
   ).toHaveCount(3);
   await expect(
     page.getByRole("list", { name: "타임라인 미리보기" }).getByRole("listitem"),
-  ).toHaveText(["공격 예정 10초", "위치 이동 18초", "후속 공격 26초"]);
+  ).toHaveText(["공격 예정 10", "위치 이동 18", "후속 공격 26"]);
   await page.clock.fastForward(1000);
   await expect(page.getByText("북동쪽 칸으로 이동")).toBeVisible();
 });
@@ -63,7 +63,7 @@ test("changes interface and content languages independently", async ({ page }) =
     expect(page.locator("html")).toHaveAttribute("lang", "ko"),
     expect(
       page.getByRole("list", { name: "타임라인 미리보기" }).getByRole("listitem").first(),
-    ).toHaveText("Incoming attack 10초"),
+    ).toHaveText("Incoming attack 10"),
   ]);
   await expect(page.getByText("Incoming attack")).toHaveAttribute("lang", "en");
   await page
@@ -107,8 +107,8 @@ test("can restart the example after the timeline finishes", async ({ page }) => 
 test("shows multiple occurrences of the same mechanic", async ({ page }) => {
   await page.goto("/tests/browser/timeline.html");
   await expect(page.getByRole("list", { name: "Timeline" }).getByRole("listitem")).toHaveText([
-    "Repeated attack 10s",
-    "Repeated attack 20s",
+    "Repeated attack 10",
+    "Repeated attack 20",
   ]);
 });
 

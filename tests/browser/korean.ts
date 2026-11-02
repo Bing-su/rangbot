@@ -1,11 +1,11 @@
 import { mount } from "svelte";
 
 import App from "../../src/app.svelte";
-import e3nEnglish from "../../src/engine/candidates/e3n.en.toml?raw";
-import e3nKorean from "../../src/engine/candidates/e3n.ko.toml?raw";
+import english from "../../src/content/encounters/00-misc/synthetic-example/en.toml?raw";
+import korean from "../../src/content/encounters/00-misc/synthetic-example/ko.toml?raw";
+import e3nEnglish from "../../src/content/encounters/05-shadowbringers/raids/e3n/en.toml?raw";
+import e3nKorean from "../../src/content/encounters/05-shadowbringers/raids/e3n/ko.toml?raw";
 import content from "../../src/engine/content";
-import english from "../../src/engine/fixtures/example.en.toml?raw";
-import korean from "../../src/engine/fixtures/example.ko.toml?raw";
 import createI18n from "../../src/i18n";
 
 // Match the application styles when inspecting translated content.

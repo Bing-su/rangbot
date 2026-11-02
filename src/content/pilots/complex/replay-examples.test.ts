@@ -1,0 +1,27 @@
+import { expect, it } from "vite-plus/test";
+
+import pilot from "../../../engine/mechanic-pilot";
+import helloWorld from "./hello-world";
+import examples from "./replay-examples";
+
+it.each(examples)("replays the short author example: $name", ({ input, expected }) => {
+  const module = helloWorld.create({ language: "en", playerId: "P1" }),
+    frames = pilot.run(module, input);
+  expect(frames.at(-1)?.alerts).toEqual({ [expected.id]: expected });
+  expect(frames.flatMap((frame) => frame.trace).filter((entry) => entry.stage === "error")).toEqual(
+    [],
+  );
+  expect(pilot.run(module, input)).toEqual(frames);
+});
+
+it("cancels a short example's pending decision on reset", () => {
+  const module = helloWorld.create({ language: "en", playerId: "P1" }),
+    [, example] = examples,
+    frames = pilot.run(module, [
+      ...example.input.slice(0, -1),
+      { atMs: 100, event: { kind: "reset" } },
+      { atMs: 500, event: { kind: "tick" } },
+    ]);
+  expect(frames.at(-1)?.alerts).toEqual({});
+  expect(frames.at(-1)?.tasks).toEqual([]);
+});

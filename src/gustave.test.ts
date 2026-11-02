@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, one-var -- Literal cases and separate fixtures make contract failures clear. */
+/* oxlint-disable one-var -- Literal cases and separate fixtures make contract failures clear. */
 import { spec } from "gustave";
 import { describe, expect, it } from "vite-plus/test";
 

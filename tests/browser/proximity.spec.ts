@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, max-statements -- Fixed checkpoints exercise one watch and its response. */
+/* oxlint-disable max-statements -- Fixed checkpoints exercise one watch and its response. */
 import { expect, test } from "@playwright/test";
 
 test("requests a bounded dummy watch and displays a matching distance result", async ({ page }) => {

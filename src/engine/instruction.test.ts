@@ -1,7 +1,7 @@
-/* oxlint-disable id-length, no-magic-numbers -- Fixture coordinates intentionally test invalid bounds. */
+/* oxlint-disable id-length -- Fixture coordinates intentionally test invalid bounds. */
 import { describe, expect, it } from "vite-plus/test";
 
-import scene from "./fixtures/scene";
+import scene from "../content/encounters/00-misc/synthetic-example/scene";
 import instruction from "./instruction";
 
 const makeScene = (element: unknown) => ({

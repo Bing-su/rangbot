@@ -1,5 +1,5 @@
 <script lang="ts">
-  /* oxlint-disable no-magic-numbers, max-statements -- Publish only the current completed canvas frame. */
+  /* oxlint-disable max-statements -- Publish only the current completed canvas frame. */
   import drawOverlay from "./draw-overlay";
   import type OverlayFrame from "./overlay-frame";
 

@@ -12,6 +12,7 @@
 | Start the web development server                          | `bun run dev`                                   |
 | Build the web application                                 | `bun run build`                                 |
 | Run web tests                                             | `bun run test`                                  |
+| Verify bundled content and replay                         | `bun run check:content`                         |
 | Install the browser for Playwright                        | `bunx playwright install --only-shell chromium` |
 | Run browser tests                                         | `bun run test:browser`                          |
 | Check web formatting, lint, TypeScript, and Svelte        | `bun run check`                                 |
@@ -20,6 +21,8 @@
 | Format C# files                                           | `dotnet format Cactbot3.slnx`                   |
 
 Vite+ and its Vite alias must be upgraded together; keep the Vitest override aligned with `vp toolchain vitest`. The main C# solution contains the portable input buffer and diagnostics; it is not an ACT plugin. The separate ACT host spike targets .NET Framework 4.8; production host compatibility remains to be established.
+
+Browser fixture HTML files are Vite entry points, not standalone visualization documents. To inspect the structured fixture, run `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open [the server preview](http://127.0.0.1:4173/tests/browser/structured-timeline.html) in a browser. Direct file previews cannot perform the TypeScript/Svelte and raw KDL/TOML import transforms. Without the mocked host used by Playwright, the live section correctly waits for ACT input.
 
 ## Linux and Windows handoff
 
@@ -43,3 +46,5 @@ UI catalogs are human-authored TOML files in `src/locales`. They are parsed and 
 See [content authoring](content-authoring.md) for the synthetic encounter and replay workflow.
 
 See [settings data](settings.md) for the portable versioned settings contract, and [Windows ACT host spike](windows-host-spike.md) for the external ACT reference and host validation procedure.
+
+The [Windows validation and distribution handoff](windows-validation.md) includes the environment record, synthetic expected results, upgrade/rollback procedure and experimental packaging command. Its Windows-only observations remain pending.

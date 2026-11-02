@@ -17,6 +17,35 @@ const time = "2026-10-30T12:00:00.0000000+09:00",
   };
 
 describe("head-marker triggers", () => {
+  it("keeps an unknown target distinct from self and uses the supplied actor ID if its name is blank", () => {
+    const definition = {
+        ...encounter,
+        headMarkers: [
+          {
+            delayMs: 0,
+            markerId: "00A9",
+            messageKey: "other",
+            selfMessageKey: "self",
+            target: "any",
+          },
+        ],
+      },
+      initial = session.step(session.create(definition), {
+        elapsedMs: 0,
+        kind: "zoneSnapshot",
+        sequence: 1,
+        zoneId: "353",
+      }),
+      result = session.step(initial, {
+        elapsedMs: 1,
+        kind: "log",
+        line: `27|${time}|10000002||0000|0000|00A9|0000|0000|0000|${checksum}`,
+        sequence: 2,
+      });
+    expect(result.alerts).toEqual([
+      { dueMs: 1, instruction: undefined, messageKey: "other", values: { target: "10000002" } },
+    ]);
+  });
   it("does not treat null actor identifiers as the local player", () => {
     const entered = session.step(session.create(encounter), {
         elapsedMs: 0,

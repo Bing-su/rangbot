@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import e3n from "./candidates/e3n";
-import e3nEnglish from "./candidates/e3n.en.toml?raw";
-import e3nKorean from "./candidates/e3n.ko.toml?raw";
-import testEncounter from "./candidates/test";
-import testEnglish from "./candidates/test.en.toml?raw";
-import testKorean from "./candidates/test.ko.toml?raw";
-import dynamic from "./fixtures/dynamic";
-import example from "./fixtures/example";
-import english from "./fixtures/example.en.toml?raw";
-import korean from "./fixtures/example.ko.toml?raw";
+import dynamic from "../content/encounters/00-misc/dynamic-instructions/encounter";
+import testEnglish from "../content/encounters/00-misc/summerford-test/en.toml?raw";
+import testEncounter from "../content/encounters/00-misc/summerford-test/encounter";
+import testKorean from "../content/encounters/00-misc/summerford-test/ko.toml?raw";
+import english from "../content/encounters/00-misc/synthetic-example/en.toml?raw";
+import example from "../content/encounters/00-misc/synthetic-example/encounter";
+import korean from "../content/encounters/00-misc/synthetic-example/ko.toml?raw";
+import e3nEnglish from "../content/encounters/05-shadowbringers/raids/e3n/en.toml?raw";
+import e3n from "../content/encounters/05-shadowbringers/raids/e3n/encounter";
+import e3nKorean from "../content/encounters/05-shadowbringers/raids/e3n/ko.toml?raw";
 import verifyContent from "./verify-content";
 
 describe("content verification", () => {

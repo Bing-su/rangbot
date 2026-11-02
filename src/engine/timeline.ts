@@ -20,7 +20,7 @@ interface TimelineRow {
   readonly requiresPlayer?: true | undefined;
 }
 
-/* oxlint-disable no-magic-numbers -- Zero marks the due-time boundary and the start of the result slice. */
+// Zero marks the due-time boundary and the start of the result slice.
 const milliseconds = z.number().int().nonnegative(),
   entrySchema = z.strictObject({
     durationMs: milliseconds.positive().optional(),

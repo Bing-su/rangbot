@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- The full test path uses explicit synthetic inputs. */
+// The full test path uses explicit synthetic inputs.
 import { expect, test } from "@playwright/test";
 
 // Exercise the complete host, timeline, and alert sequence in one session.
@@ -84,9 +84,11 @@ test("drives the test timeline and delayed alert from echo records", async ({ pa
   // Evaluate the live region only after the synthetic response arrives.
   // oxlint-disable-next-line one-var
   const live = page.locator("section[aria-labelledby='live-title']");
-  await expect(live.getByText("1", { exact: true })).toBeVisible();
-  await expect(live.getByText("2", { exact: true })).toBeVisible();
-  await expect(live.getByText("3", { exact: true })).toBeVisible();
+  await expect(live.getByRole("paragraph").filter({ hasText: /^[123]$/ })).toHaveText([
+    "1",
+    "2",
+    "3",
+  ]);
   await expect(live.getByText("Alarm:", { exact: true })).toHaveClass(/sr-only/);
   await expect(live.getByText("Alert:", { exact: true })).toHaveClass(/sr-only/);
   await expect(live.getByText("Info:", { exact: true }).first()).toHaveClass(/sr-only/);

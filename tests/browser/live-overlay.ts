@@ -1,13 +1,13 @@
-/* oxlint-disable no-magic-numbers -- The synthetic encounter has one trigger. */
+// The synthetic encounter has one trigger.
 import { mount } from "svelte";
 
 import App from "../../src/app.svelte";
+import dynamic from "../../src/content/encounters/00-misc/dynamic-instructions/encounter";
+import english from "../../src/content/encounters/00-misc/synthetic-example/en.toml?raw";
+import example from "../../src/content/encounters/00-misc/synthetic-example/encounter";
+import korean from "../../src/content/encounters/00-misc/synthetic-example/ko.toml?raw";
+import scene from "../../src/content/encounters/00-misc/synthetic-example/scene";
 import content from "../../src/engine/content";
-import dynamic from "../../src/engine/fixtures/dynamic";
-import example from "../../src/engine/fixtures/example";
-import english from "../../src/engine/fixtures/example.en.toml?raw";
-import korean from "../../src/engine/fixtures/example.ko.toml?raw";
-import scene from "../../src/engine/fixtures/scene";
 import createI18n from "../../src/i18n";
 
 const target = document.getElementById("app"),

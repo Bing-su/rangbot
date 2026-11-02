@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Explicit checkpoints demonstrate encounter changes. */
+// Explicit checkpoints demonstrate encounter changes.
 import { describe, expect, it } from "vite-plus/test";
 
 import router from "./encounter-router";

@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, max-statements -- The fixture checks the complete session. */
+/* oxlint-disable max-statements -- The fixture checks the complete session. */
 import { expect, test } from "@playwright/test";
 
 test("changes the game-log language without losing the current session", async ({ page }) => {

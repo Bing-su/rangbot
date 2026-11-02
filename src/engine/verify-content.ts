@@ -1,5 +1,6 @@
 import content from "./content";
 import session from "./session";
+import timelinePlan from "./timeline-plan";
 
 const inspect = async (encounter: unknown, catalogs: { en: string; ko: string }) => {
     const current = session.create(encounter),
@@ -8,9 +9,17 @@ const inspect = async (encounter: unknown, catalogs: { en: string; ko: string })
         ...current.timeline.entries
           .filter((entry) => entry.hidden !== true)
           .map((entry) => entry.id),
+        // oxlint-disable-next-line no-ternary -- Structured definitions include inactive paths; never flatten their execution schedule.
+        ...(current.structured === undefined
+          ? []
+          : timelinePlan
+              .definitions(current.structured.frame.document)
+              .filter((event) => event.visible)
+              .map((event) => event.id)),
         ...current.encounter.triggers.map((trigger) => trigger.messageKey),
         ...current.encounter.triggers.flatMap((trigger) => trigger.messageKeys),
         ...current.encounter.headMarkers.map((trigger) => trigger.messageKey),
+        ...current.encounter.headMarkers.flatMap((trigger) => trigger.selfMessageKey ?? []),
         ...current.encounter.chatTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.proximityWatches.map((trigger) => trigger.messageKey),
         ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),

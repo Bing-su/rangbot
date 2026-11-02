@@ -2,14 +2,14 @@
   import type { i18n as I18n } from "i18next";
   import { onMount } from "svelte";
 
+  import summerford from "./content/encounters/00-misc/summerford-test";
+  import example from "./content/encounters/00-misc/synthetic-example/encounter";
+  import preview from "./content/encounters/00-misc/synthetic-example/preview";
+  import e3n from "./content/encounters/05-shadowbringers/raids/e3n";
   import diagnostics from "./diagnostics";
-  import e3n from "./engine/candidates/e3n";
-  import testEncounter from "./engine/candidates/test";
   import chatRules from "./engine/chat-rules";
   import content from "./engine/content";
   import encounterRouter from "./engine/encounter-router";
-  import example from "./engine/fixtures/example";
-  import preview from "./engine/fixtures/preview";
   import inputAdapter from "./engine/input-adapter";
   import session from "./engine/session";
   import hostSpike from "./host-spike";
@@ -18,6 +18,7 @@
   import { Button } from "./lib/shadcn/components/ui/button";
   import { Input } from "./lib/shadcn/components/ui/input";
   import TimelineList from "./lib/timeline-list.svelte";
+  import TimelineStudy from "./lib/timeline-study.svelte";
   import VisualInstruction from "./lib/visual-instruction.svelte";
   import scaleDefinition from "./overlay-scale";
   import settingsStore from "./settings-store";
@@ -78,15 +79,15 @@
     tickIntervalMs = 250,
     alertDurationMs = 4000,
     inputTimeoutMs = 3000,
-    timelineLimit = 6,
     overlayScales = scaleDefinition.values,
     {
       contentI18n,
       i18n,
       liveI18n,
-      liveEncounter = e3n,
+      liveEncounter = e3n.encounter,
       liveDescriptionKey = "app.liveDescription",
       liveAlternatives = [],
+      timelineCatalog,
     }: {
       contentI18n: I18n;
       i18n: I18n;
@@ -94,6 +95,7 @@
       liveEncounter?: unknown;
       liveDescriptionKey?: string;
       liveAlternatives?: { id: string; encounter: unknown; i18n: I18n; descriptionKey: string }[];
+      timelineCatalog?: I18n;
     } = $props(),
     primaryLiveContent = $derived({
       descriptionKey: liveDescriptionKey,
@@ -108,6 +110,7 @@
     activeUiLanguage = $derived(uiLanguage ?? i18n.language),
     activeContentLanguage = $derived(contentLanguage ?? contentI18n.language),
     uiTranslate = $derived(i18n.getFixedT(activeUiLanguage)),
+    timeNumbers = $derived(new Intl.NumberFormat(activeUiLanguage)),
     logLanguageLabel = $derived.by(() => {
       if (logLanguage === "unknown") {
         return uiTranslate("app.logLanguageUnknown");
@@ -361,7 +364,7 @@
       if (liveState === undefined) {
         return [];
       }
-      return session.upcoming(liveState.session, timelineLimit).map((entry) => {
+      return session.upcoming(liveState.session).map((entry) => {
         const translated = content.translate(activeLiveContent.i18n, entry.id, {
           language: activeContentLanguage,
           values: entry.values,
@@ -380,9 +383,8 @@
           label,
           lang,
           progress: entry.progress,
-          remaining: uiTranslate("app.remaining", {
-            seconds: Math.ceil(entry.remainingMs / millisecondsPerSecond),
-          }),
+          remaining: timeNumbers.format(Math.ceil(entry.remainingMs / millisecondsPerSecond)),
+          remainingMs: entry.remainingMs,
         };
       });
     }),
@@ -398,9 +400,8 @@
           label,
           lang,
           progress: entry.progress,
-          remaining: uiTranslate("app.remaining", {
-            seconds: Math.ceil(entry.remainingMs / millisecondsPerSecond),
-          }),
+          remaining: timeNumbers.format(Math.ceil(entry.remainingMs / millisecondsPerSecond)),
+          remainingMs: entry.remainingMs,
         };
       }),
     );
@@ -510,7 +511,8 @@
           try {
             const previousWatch = liveState.session.proximityWatch,
               next = encounterRouter.step(liveState, event),
-              nextWatch = next.state.session.proximityWatch;
+              nextWatch = next.state.session.proximityWatch,
+              timelineDiagnostics = next.state.session.structured?.frame.diagnostics ?? [];
             if (nextWatch !== undefined && nextWatch.watchId !== previousWatch?.watchId) {
               logDiagnostic("proximityStarted");
             }
@@ -529,6 +531,12 @@
             }
             if (next.outcome === "discontinuity" || event.kind === "sourceLost") {
               logDiagnostic("inputLost");
+            }
+            if (timelineDiagnostics.some((item) => item.kind === "unresolved")) {
+              logDiagnostic("timelineUnresolved");
+            }
+            if (timelineDiagnostics.some((item) => item.kind === "skipped")) {
+              logDiagnostic("timelineSkipped");
             }
             liveAlerts = [
               ...liveAlerts,
@@ -728,7 +736,7 @@
         })}
       </p>
     {/if}
-    {#if activeLiveContent.encounter === testEncounter && (liveState === undefined || liveState.session.zoneId === undefined || liveState.selectedId !== undefined)}
+    {#if activeLiveContent.encounter === summerford.encounter && (liveState === undefined || liveState.session.zoneId === undefined || liveState.selectedId !== undefined)}
       <label for="test-trigger-output">{uiTranslate("app.testConfigLabel")}</label>
       <Input
         id="test-trigger-output"
@@ -827,7 +835,8 @@
           .filter(() => overlayTimeline)
           .map((entry, index) => ({
             label: messageText(entry.id).label,
-            remaining: uiTranslate("app.remaining", { seconds: (index + 1) * 5 }),
+            remaining: timeNumbers.format((index + 1) * 5),
+            remainingMs: (index + 1) * 5000,
           })),
         timelineDensity,
       }}
@@ -999,6 +1008,18 @@
       </div>
     </div>
   </section>
+  {#if timelineCatalog !== undefined}
+    <section class="space-y-3" aria-labelledby="branch-preview-title">
+      <h2 id="branch-preview-title" class="text-lg font-semibold">
+        {uiTranslate("app.branchPreview")}
+      </h2>
+      <TimelineStudy
+        catalog={timelineCatalog}
+        language={activeContentLanguage}
+        translate={uiTranslate}
+      />
+    </section>
+  {/if}
   <section class="space-y-3" aria-labelledby="timeline-preview-title">
     <h2 id="timeline-preview-title" class="text-lg font-semibold">
       {uiTranslate("app.timelinePreview")}

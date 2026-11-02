@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, max-statements -- Each input makes the zone transitions explicit. */
+/* oxlint-disable max-statements -- Each input makes the zone transitions explicit. */
 import { expect, test } from "@playwright/test";
 
 test("switches live content and translations when the observed territory changes", async ({
@@ -39,7 +39,7 @@ test("switches live content and translations when the observed territory changes
   await log(3, "[12:00:00.000] Territory 01:353:Example");
   await expect(
     page.getByText(
-      "Partial E3N candidate; not verified for combat. If the zone is unknown, enter it after connecting.",
+      "E3N synthetic replay candidate; not verified for combat. The timeline starts at the first Tidal Roar execution.",
     ),
   ).toBeVisible();
   await expect(page.getByText("Angry Dummy", { exact: true })).not.toBeVisible();

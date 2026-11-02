@@ -4,45 +4,43 @@ import { mount } from "svelte";
 // oxlint-disable-next-line import/no-unassigned-import
 import "./lib/shadcn/styles.css";
 import App from "./app.svelte";
-import e3n from "./engine/candidates/e3n";
-import e3nEnglish from "./engine/candidates/e3n.en.toml?raw";
-import e3nKorean from "./engine/candidates/e3n.ko.toml?raw";
-import testEncounter from "./engine/candidates/test";
-import testEnglish from "./engine/candidates/test.en.toml?raw";
-import testKorean from "./engine/candidates/test.ko.toml?raw";
+import summerford from "./content/encounters/00-misc/summerford-test";
+import english from "./content/encounters/00-misc/synthetic-example/en.toml?raw";
+import korean from "./content/encounters/00-misc/synthetic-example/ko.toml?raw";
+import e3n from "./content/encounters/05-shadowbringers/raids/e3n";
+import timelineEnglish from "./content/encounters/06-endwalker/trials/hydaelyn-ex/en.toml?raw";
+import timelineKorean from "./content/encounters/06-endwalker/trials/hydaelyn-ex/ko.toml?raw";
+import registry from "./content/registry";
 import content from "./engine/content";
-import english from "./engine/fixtures/example.en.toml?raw";
-import korean from "./engine/fixtures/example.ko.toml?raw";
 import createI18n from "./i18n";
 
 const target = document.getElementById("app"),
   parameters = new URLSearchParams(globalThis.location.search),
   autoMode = parameters.has("auto"),
   testMode = parameters.has("test") || autoMode,
-  liveCatalogs = { en: e3nEnglish, ko: e3nKorean };
-let liveEncounter: unknown = undefined,
-  liveDescriptionKey = "app.liveDescription",
   liveAlternatives: {
     id: string;
     encounter: unknown;
     i18n: Awaited<ReturnType<typeof content.createI18n>>;
     descriptionKey: string;
   }[] = [];
+let selected: (typeof registry)[number] = e3n;
 if (testMode) {
-  liveEncounter = testEncounter;
-  liveDescriptionKey = "app.liveTestDescription";
-  liveCatalogs.en = testEnglish;
-  liveCatalogs.ko = testKorean;
+  selected = summerford;
 }
 if (autoMode) {
-  liveAlternatives = [
-    {
-      descriptionKey: "app.liveDescription",
-      encounter: e3n,
-      i18n: await content.createI18n("en", { en: e3nEnglish, ko: e3nKorean }),
-      id: "e3n",
-    },
-  ];
+  liveAlternatives.push(
+    ...(await Promise.all(
+      registry
+        .filter((entry) => entry.id !== selected.id)
+        .map(async (entry) => ({
+          descriptionKey: entry.descriptionKey,
+          encounter: entry.encounter,
+          i18n: await content.createI18n("en", entry.catalogs),
+          id: entry.id,
+        })),
+    )),
+  );
 }
 if (target === null) {
   throw new Error("Application root not found");
@@ -53,9 +51,10 @@ mount(App, {
     contentI18n: await content.createI18n("en", { en: english, ko: korean }),
     i18n: await createI18n("en"),
     liveAlternatives,
-    liveDescriptionKey,
-    liveEncounter,
-    liveI18n: await content.createI18n("en", liveCatalogs),
+    liveDescriptionKey: selected.descriptionKey,
+    liveEncounter: selected.encounter,
+    liveI18n: await content.createI18n("en", selected.catalogs),
+    timelineCatalog: await content.createI18n("en", { en: timelineEnglish, ko: timelineKorean }),
   },
   target,
 });

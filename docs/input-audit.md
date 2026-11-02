@@ -1,5 +1,7 @@
 # Input and host audit
 
+The [pinned input inventory](input-inventory.md) now enumerates 57 numbered log declarations, 20 consumer event declarations, and the independently pinned OverlayPlugin producer events. It records field indices, units, receive ordering, unsupported data, and E3N dependencies. Implementation and Windows observation remain separate statuses.
+
 The long-term target is independent support for every OverlayPlugin event format, including its relevant fields and semantics. This audit is a partial inventory, not a complete list or a claim of implementation. Third-party overlay/API compatibility is not required. Raidboss inputs are prioritized for the first release; other event formats remain planned rather than permanently excluded.
 
 The historical local cactbot checkout at `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b` documents OverlayPlugin log lines 256–274: `LineRegistration`, `MapEffect`, `FateDirector`, `CEDirector`, `InCombat`, `CombatantMemory`, `RSVData`, `StartsUsingExtra`, `AbilityExtra`, `ContentFinderSettings`, `NpcYell`, `BattleTalk2`, `Countdown`, `CountdownCancel`, `ActorMove`, `ActorSetPos`, `SpawnNpcExtra`, `ActorControlExtra` and `ActorControlSelfExtra`. This is a baseline to audit against the [Log Guide](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/docs/LogGuide.md); it is not necessarily the full set of OverlayPlugin event messages or later versions. Inventory the remaining message-based events and each format's fields, source and status before claiming complete coverage.
@@ -46,6 +48,6 @@ The original cactbot ACT event source subscribes to `OnLogLineRead` and distingu
 1. Run ACT with the FFXIV ACT plugin and without OverlayPlugin. Record ACT and FFXIV plugin versions, game region and log language, plugin load/disable behavior, and a consenting test encounter's observable input.
 2. Compare delivered live rows and snapshots to the inventory. Preserve receive order and source-loss boundaries; keep timestamps and mark unavailable fields rather than inventing state.
 3. Select one encounter whose requirements are supported by the observed inputs. Record its source revision, license, translations, and minimum fixture set before migration.
-4. Verify a 3×3 instruction with a synthetic fixture first. A real mechanic is supported only when its source events and orientation are independently observed and tested.
+4. Verify Canvas instructions with synthetic fixtures first, including their coordinate references and text alternatives. A real mechanic is supported only when its required source events and coordinate reference are independently observed and tested; a 3×3 arena grid is one example.
 
 The Windows plugin framework, transparent overlay rendering, settings hosting, IPC, and current regional reader behavior remain open host-spike questions. The portable `net10.0` scaffold is not evidence that ACT can load the plugin.

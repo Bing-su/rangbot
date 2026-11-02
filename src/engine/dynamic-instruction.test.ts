@@ -1,7 +1,7 @@
-/* oxlint-disable no-magic-numbers -- Synthetic times and sequence numbers are explicit. */
+// Synthetic times and sequence numbers are explicit.
 import { describe, expect, it } from "vite-plus/test";
 
-import dynamic from "./fixtures/dynamic";
+import dynamic from "../content/encounters/00-misc/dynamic-instructions/encounter";
 import session from "./session";
 
 const zone = "[12:00:00.000] Territory 01:123:Example",

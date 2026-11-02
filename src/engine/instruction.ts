@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers, id-length -- Normalized coordinates use conventional x/y and bounded sizes. */
+/* oxlint-disable id-length -- Normalized coordinates use conventional x/y and bounded sizes. */
 import { z } from "zod";
 
 const coordinate = z.number().min(0).max(1),

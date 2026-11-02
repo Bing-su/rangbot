@@ -1,4 +1,4 @@
-/* oxlint-disable no-magic-numbers -- Literal times make synchronization and ordering visible. */
+// Literal times make synchronization and ordering visible.
 import { describe, expect, it } from "vite-plus/test";
 
 import timeline from "./timeline";

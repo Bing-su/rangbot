@@ -1,13 +1,11 @@
-import { z } from "zod";
-
-import chatRuleSchema from "./chat-rule-schema";
+import chatRulesSchema from "./chat-rules-schema";
 import session from "./session";
 
-const maximumRules = 256,
-  rulesSchema = z.array(chatRuleSchema).max(maximumRules),
+const rulesSchema = chatRulesSchema,
   fromEncounters = (inputs: readonly unknown[]) => {
     const definitions = inputs.flatMap((input) => {
-        const { encounter } = session.create(input);
+        const current = session.create(input),
+          { encounter } = current;
         return [
           ...encounter.chatSync,
           ...encounter.chatActions,
@@ -16,6 +14,7 @@ const maximumRules = 256,
           ...encounter.chatJumps,
           ...encounter.chatTriggers,
           ...encounter.proximityWatches,
+          ...(current.structured?.chatRules ?? []),
         ];
       }),
       unique = new Map(

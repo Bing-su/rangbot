@@ -1,6 +1,6 @@
 # btimeline and cactbot3
 
-Scope update: the long-term goal is to independently implement every OverlayPlugin event format for the new engine, while third-party overlay/API compatibility is not required. Events are currently incomplete and must be verified, rather than treated as permanently excluded. Sharing btimeline YAML directly is a proposed direction discussed after this assessment; the offline-conversion recommendation below is historical and has not been implemented.
+Scope update (2026-11-02): cactbot3 now adopts btimeline's KDL 2 `timeline 1` as its target [timeline document contract](timeline-contract.md), with a typed reader and structural validation preceding runtime migration. The YAML and offline-conversion recommendations below are historical and superseded by that contract. The long-term goal remains to independently implement every OverlayPlugin event format for the new engine; third-party overlay/API compatibility is not required. Event coverage is incomplete and must be verified.
 
 This assessment compares the experimental cactbot3 engine with the locally available `btimeline` checkout and its [repository](https://github.com/Bing-su/btimeline). It is a source and report review; no generator, replay, Windows host or game test was run for this note. The local `btimeline` checkout was at `5c35650` with uncommitted implementation changes and an untracked evaluation report. Results described by that report apply to its recorded working tree and data, not necessarily the committed revision.
 
