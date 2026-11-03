@@ -1,5 +1,4 @@
 // Resolve the project alias correctly on Windows and Unix.
-// oxlint-disable-next-line import/no-nodejs-modules
 import { fileURLToPath } from "node:url";
 
 import { svelte } from "@sveltejs/vite-plugin-svelte";
@@ -12,7 +11,7 @@ export default defineConfig({
     categories: {
       correctness: "error",
       perf: "error",
-      style: "error",
+      restriction: "error",
       suspicious: "error",
     },
     env: { browser: true },
@@ -23,19 +22,40 @@ export default defineConfig({
       typeAware: true,
       typeCheck: true,
     },
-    plugins: ["typescript", "unicorn", "oxc", "import", "promise"],
+    plugins: ["typescript", "unicorn", "oxc", "import", "promise", "vitest"],
+    overrides: [
+      {
+        files: ["vite.config.ts", "svelte.config.js", "playwright.config.ts"],
+        // These tools load their configuration from the module's default export.
+        rules: { "import/no-default-export": "off" },
+      },
+    ],
     rules: {
       curly: ["error", "all"],
       "import/no-cycle": "error",
       "import/no-duplicates": "error",
       "import/no-mutable-exports": "error",
       "import/no-self-import": "error",
+      // Bound nesting and keep side effects separate so control flow is easy to follow.
+      "max-depth": ["error", 4],
+      "max-statements": ["error", 20],
+      "max-nested-callbacks": ["error", 4],
       // Keep protocol/timing literals readable and allow separate type-only imports.
       "no-duplicate-imports": "off",
       "no-magic-numbers": "off",
+      "no-multi-assign": "error",
       "no-nested-ternary": "error",
+      "no-sequences": ["error", { allowInParentheses: false }],
+      // Promise-returning functions must be async under typescript/promise-function-async.
+      "oxc/no-async-await": "off",
+      // The ES2022 target supports concise nullable reads and immutable object copies.
+      "oxc/no-optional-chaining": "off",
+      "oxc/no-rest-spread-properties": "off",
+      "no-undefined": "off",
       "sort-imports": ["error", { ignoreDeclarationSort: true }],
       "typescript/no-explicit-any": "error",
+      // Keep return annotations at module boundaries and infer straightforward local helpers.
+      "typescript/explicit-function-return-type": "off",
       "typescript/no-floating-promises": "error",
       "typescript/no-misused-promises": "error",
       "typescript/no-non-null-assertion": "error",
@@ -49,9 +69,16 @@ export default defineConfig({
       "typescript/restrict-template-expressions": "error",
       "typescript/strict-boolean-expressions": "error",
       "typescript/switch-exhaustiveness-check": "error",
+      "vitest/max-expects": ["error", { max: 8 }],
     },
   },
   plugins: [tailwindcss(), svelte()],
-  resolve: { alias: { $lib: fileURLToPath(new URL("src/lib", import.meta.url)) } },
+  resolve: {
+    alias: {
+      $lib: fileURLToPath(new URL("src/lib", import.meta.url)),
+      $project: fileURLToPath(new URL(".", import.meta.url)),
+      $src: fileURLToPath(new URL("src", import.meta.url)),
+    },
+  },
   test: { include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"] },
 });

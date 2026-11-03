@@ -1,0 +1,92 @@
+# Opcode source: OverlayPlugin 5b16a642351e588fc729f3ea9cf345cb0862f9d4
+# ActorControl, ActorControlSelf and Global/Korean ActorCast: Machina 9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98 (regional tables and structs).
+# Sizes reflect the producer structs selected for each region.
+
+[Global]
+build = "2026.10.16.0000.0000"
+
+[Global.packets]
+MapEffect4 = { opcode = 912, payload_bytes = 24 }
+MapEffect8 = { opcode = 292, payload_bytes = 44 }
+MapEffect12 = { opcode = 269, payload_bytes = 64 }
+CEDirector = { opcode = 847, payload_bytes = 16 }
+RSVData = { opcode = 372, payload_bytes = 1080 }
+NpcYell = { opcode = 864, payload_bytes = 32 }
+BattleTalk2 = { opcode = 997, payload_bytes = 40 }
+Countdown = { opcode = 587, payload_bytes = 64 }
+CountdownCancel = { opcode = 683, payload_bytes = 56 }
+ActorMove = { opcode = 310, payload_bytes = 16 }
+ActorSetPos = { opcode = 102, payload_bytes = 24 }
+ActorControl = { opcode = 0x229, payload_bytes = 24 }
+ActorControlSelf = { opcode = 0x101, payload_bytes = 32 }
+ActorCast = { opcode = 0x7f, payload_bytes = 32 }
+Ability1 = { opcode = 0x363, payload_bytes = 124 }
+Ability8 = { opcode = 0x262, payload_bytes = 636 }
+Ability16 = { opcode = 0x299, payload_bytes = 1212 }
+Ability24 = { opcode = 0x245, payload_bytes = 1788 }
+Ability32 = { opcode = 0x385, payload_bytes = 2364 }
+
+[TC]
+build = "2026.09.14.0000.0000"
+
+[TC.packets]
+MapEffect4 = { opcode = 549, payload_bytes = 24 }
+MapEffect8 = { opcode = 369, payload_bytes = 44 }
+MapEffect12 = { opcode = 345, payload_bytes = 64 }
+CEDirector = { opcode = 770, payload_bytes = 16 }
+RSVData = { opcode = 834, payload_bytes = 1080 }
+NpcYell = { opcode = 845, payload_bytes = 32 }
+BattleTalk2 = { opcode = 540, payload_bytes = 40 }
+Countdown = { opcode = 336, payload_bytes = 48 }
+CountdownCancel = { opcode = 743, payload_bytes = 40 }
+ActorMove = { opcode = 553, payload_bytes = 16 }
+ActorSetPos = { opcode = 633, payload_bytes = 24 }
+ActorControl = { opcode = 0x325, payload_bytes = 24 }
+ActorControlSelf = { opcode = 0x111, payload_bytes = 32 }
+
+[Chinese]
+build = "2026.10.06.0000.0000"
+
+[Chinese.packets]
+MapEffect4 = { opcode = 692, payload_bytes = 24 }
+MapEffect8 = { opcode = 803, payload_bytes = 44 }
+MapEffect12 = { opcode = 311, payload_bytes = 64 }
+CEDirector = { opcode = 522, payload_bytes = 16 }
+RSVData = { opcode = 274, payload_bytes = 1080 }
+NpcYell = { opcode = 101, payload_bytes = 32 }
+BattleTalk2 = { opcode = 162, payload_bytes = 40 }
+# The Chinese producer reads the prefixed countdown structs for this build.
+Countdown = { opcode = 420, payload_bytes = 64 }
+CountdownCancel = { opcode = 371, payload_bytes = 56 }
+ActorMove = { opcode = 535, payload_bytes = 16 }
+ActorSetPos = { opcode = 992, payload_bytes = 24 }
+ActorControl = { opcode = 0x198, payload_bytes = 24 }
+ActorControlSelf = { opcode = 0x1e6, payload_bytes = 32 }
+
+# The 7.57 Chinese dissector records a 624-byte NpcSpawn payload.
+NpcSpawn = { opcode = 0x114, payload_bytes = 624 }
+Ability1 = { opcode = 0xbd, payload_bytes = 120 }
+
+[Korean]
+build = "2026.10.06.0000.0000"
+
+[Korean.packets]
+MapEffect4 = { opcode = 692, payload_bytes = 24 }
+MapEffect8 = { opcode = 803, payload_bytes = 44 }
+MapEffect12 = { opcode = 311, payload_bytes = 64 }
+CEDirector = { opcode = 522, payload_bytes = 16 }
+RSVData = { opcode = 274, payload_bytes = 1080 }
+NpcYell = { opcode = 101, payload_bytes = 32 }
+BattleTalk2 = { opcode = 162, payload_bytes = 40 }
+Countdown = { opcode = 420, payload_bytes = 48 }
+CountdownCancel = { opcode = 371, payload_bytes = 40 }
+ActorMove = { opcode = 535, payload_bytes = 16 }
+ActorSetPos = { opcode = 992, payload_bytes = 24 }
+ActorControl = { opcode = 0x198, payload_bytes = 24 }
+ActorControlSelf = { opcode = 0x1e6, payload_bytes = 40 }
+ActorCast = { opcode = 0x301, payload_bytes = 32 }
+Ability1 = { opcode = 0xbd, payload_bytes = 124 }
+Ability8 = { opcode = 0x13f, payload_bytes = 636 }
+Ability16 = { opcode = 0x390, payload_bytes = 1212 }
+Ability24 = { opcode = 0x9e, payload_bytes = 1788 }
+Ability32 = { opcode = 0x276, payload_bytes = 2364 }

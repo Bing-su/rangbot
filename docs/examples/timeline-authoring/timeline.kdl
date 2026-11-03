@@ -19,6 +19,11 @@ timeline 1 "Timeline authoring example" {
         event "opening-anchor" 12.0 name="Hidden checkpoint" visible=#false {
             sync 12.0 "Ability" id="A002"
         }
+        // Predict the impact from the cast observation even if its phase time varies.
+        sequence "flare-cast" {
+            on "StartsUsing" id="A003"
+            event "flare-impact" 3.0 name="Flare impact"
+        }
         branch "cleave-order" open=15.0 close=20.0 {
             option "left-first" {
                 when "Ability" id="B001"
@@ -45,8 +50,6 @@ timeline 1 "Timeline authoring example" {
     phase "cycle" {
         enter "Ability" id="C000" from="opening" at=30.0 before=2.0 after=2.0
         loop "pulse-cycle" start=5.0 every=12.0 {
-            // Exit is watched on the parent phase clock, even before the body starts.
-            until "Ability" id="C0FF" at=29.0 before=2.0 after=3.0
             event "loop-pulse" 2.0 name="Pulse" duration=0.5 {
                 sync 2.0 "Ability" id="C001"
             }
@@ -64,10 +67,10 @@ timeline 1 "Timeline authoring example" {
                     event "cycle-stack" 1.0 name="Stack"
                 }
             }
-            on-exit {
-                // Exit offsets use the enclosing phase; no extra corrected clock is created.
-                event "cycle-recovery" 2.0 name="Recovery"
-            }
         }
+    }
+    phase "recovery" {
+        enter "Ability" id="C0FF" from="cycle" at=29.0 before=2.0 after=3.0
+        event "cycle-recovery" 2.0 name="Recovery"
     }
 }

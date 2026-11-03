@@ -1,0 +1,27 @@
+[
+  {
+    "sourceId": "overlay-fixture",
+    "sequence": 1,
+    "elapsedMs": 0,
+    "kind": "overlayEvent",
+    "imported": false,
+    "payload": "{\"type\":\"PartyChanged\",\"party\":[],\"partyInfo\":{\"allianceFlags\":0,\"memberCount\":0,\"partyId\":9223372036854775807,\"partyId_2\":-9223372036854775808,\"partyLeaderIndex\":0,\"currentPartyFlags\":0}}"
+  },
+  {
+    "sourceId": "overlay-fixture",
+    "sequence": 2,
+    "elapsedMs": 0,
+    "kind": "log",
+    "imported": false,
+    "line": "01|2026-11-03T12:00:00+09:00|123|Example|0123456789abcdef"
+  },
+  {
+    "sourceId": "overlay-fixture",
+    "sequence": 3,
+    "elapsedMs": 100,
+    "kind": "overlayEvent",
+    "imported": false,
+    "payload": "{\"type\":\"LogLine\",\"line\":[\"20\",\"2026-11-03T12:00:01+09:00\",\"40000001\",\"Boss\",\"ABCD\",\"Attack\",\"E0000000\",\"\",\"1.50\",\"0\",\"0\",\"0\",\"0\",\"0123456789abcdef\"],\"rawLine\":\"20|2026-11-03T12:00:01+09:00|40000001|Boss|ABCD|Attack|E0000000||1.50|0|0|0|0|0123456789abcdef\"}"
+  },
+  { "sourceId": "overlay-fixture", "sequence": 4, "elapsedMs": 1100, "kind": "tick" }
+]

@@ -44,4 +44,4 @@ pulseWarning = "곧 파동"`,
   },
 };
 
-export default fixture;
+export { fixture };

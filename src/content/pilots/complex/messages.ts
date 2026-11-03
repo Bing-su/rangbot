@@ -1,6 +1,6 @@
-import content from "../../../engine/content";
-import type { Alert, Match } from "../../../engine/mechanic-pilot";
-/* oxlint-disable max-params -- Keep alert ID, key, variables, and severity explicit at author call sites. */
+import { content } from "$src/engine/content";
+import type { Alert, Match } from "$src/engine/pilot/mechanic-pilot";
+
 import english from "./en.toml?raw";
 import korean from "./ko.toml?raw";
 import type { EventId, MessageArguments } from "./messages.generated";
@@ -33,6 +33,5 @@ const catalogs = { en: content.readCatalog(english), ko: content.readCatalog(kor
     kind: "timelineCue",
   }),
   messages = { alert, cue, unknown, word };
-// oxlint-disable-next-line import/no-named-export -- Authors share the independent content-language type.
 export type { Language };
-export default messages;
+export { messages };

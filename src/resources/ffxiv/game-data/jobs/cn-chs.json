@@ -1,0 +1,239 @@
+{
+  "edition": "cn",
+  "api": "https://boilmaster-chs.augenfrosch.dev/api",
+  "version": "5c744a8d8daafb25",
+  "language": "chs",
+  "schema": "exdschema@2:rev:e773c41a90aed788cf4c1c48469fa85618ef01fb",
+  "rows": [
+    {
+      "id": 0,
+      "name": "冒险者",
+      "role": 0
+    },
+    {
+      "id": 1,
+      "name": "剑术师",
+      "role": 1
+    },
+    {
+      "id": 2,
+      "name": "格斗家",
+      "role": 2
+    },
+    {
+      "id": 3,
+      "name": "斧术师",
+      "role": 1
+    },
+    {
+      "id": 4,
+      "name": "枪术师",
+      "role": 2
+    },
+    {
+      "id": 5,
+      "name": "弓箭手",
+      "role": 3
+    },
+    {
+      "id": 6,
+      "name": "幻术师",
+      "role": 4
+    },
+    {
+      "id": 7,
+      "name": "咒术师",
+      "role": 3
+    },
+    {
+      "id": 8,
+      "name": "刻木匠",
+      "role": 0
+    },
+    {
+      "id": 9,
+      "name": "锻铁匠",
+      "role": 0
+    },
+    {
+      "id": 10,
+      "name": "铸甲匠",
+      "role": 0
+    },
+    {
+      "id": 11,
+      "name": "雕金匠",
+      "role": 0
+    },
+    {
+      "id": 12,
+      "name": "制革匠",
+      "role": 0
+    },
+    {
+      "id": 13,
+      "name": "裁衣匠",
+      "role": 0
+    },
+    {
+      "id": 14,
+      "name": "炼金术士",
+      "role": 0
+    },
+    {
+      "id": 15,
+      "name": "烹调师",
+      "role": 0
+    },
+    {
+      "id": 16,
+      "name": "采矿工",
+      "role": 0
+    },
+    {
+      "id": 17,
+      "name": "园艺工",
+      "role": 0
+    },
+    {
+      "id": 18,
+      "name": "捕鱼人",
+      "role": 0
+    },
+    {
+      "id": 19,
+      "name": "骑士",
+      "role": 1
+    },
+    {
+      "id": 20,
+      "name": "武僧",
+      "role": 2
+    },
+    {
+      "id": 21,
+      "name": "战士",
+      "role": 1
+    },
+    {
+      "id": 22,
+      "name": "龙骑士",
+      "role": 2
+    },
+    {
+      "id": 23,
+      "name": "吟游诗人",
+      "role": 3
+    },
+    {
+      "id": 24,
+      "name": "白魔法师",
+      "role": 4
+    },
+    {
+      "id": 25,
+      "name": "黑魔法师",
+      "role": 3
+    },
+    {
+      "id": 26,
+      "name": "秘术师",
+      "role": 3
+    },
+    {
+      "id": 27,
+      "name": "召唤师",
+      "role": 3
+    },
+    {
+      "id": 28,
+      "name": "学者",
+      "role": 4
+    },
+    {
+      "id": 29,
+      "name": "双剑师",
+      "role": 2
+    },
+    {
+      "id": 30,
+      "name": "忍者",
+      "role": 2
+    },
+    {
+      "id": 31,
+      "name": "机工士",
+      "role": 3
+    },
+    {
+      "id": 32,
+      "name": "暗黑骑士",
+      "role": 1
+    },
+    {
+      "id": 33,
+      "name": "占星术士",
+      "role": 4
+    },
+    {
+      "id": 34,
+      "name": "武士",
+      "role": 2
+    },
+    {
+      "id": 35,
+      "name": "赤魔法师",
+      "role": 3
+    },
+    {
+      "id": 36,
+      "name": "青魔法师",
+      "role": 3
+    },
+    {
+      "id": 37,
+      "name": "绝枪战士",
+      "role": 1
+    },
+    {
+      "id": 38,
+      "name": "舞者",
+      "role": 3
+    },
+    {
+      "id": 39,
+      "name": "钐镰客",
+      "role": 2
+    },
+    {
+      "id": 40,
+      "name": "贤者",
+      "role": 4
+    },
+    {
+      "id": 41,
+      "name": "蝰蛇剑士",
+      "role": 2
+    },
+    {
+      "id": 42,
+      "name": "绘灵法师",
+      "role": 3
+    },
+    {
+      "id": 43,
+      "name": "驯兽师",
+      "role": 2
+    },
+    {
+      "id": 44,
+      "name": "",
+      "role": 0
+    },
+    {
+      "id": 45,
+      "name": "",
+      "role": 0
+    }
+  ]
+}

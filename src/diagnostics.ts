@@ -53,4 +53,4 @@ const limit = 100,
     [...entries, entry].slice(-limit),
   diagnostics = { append, appendAlert };
 
-export default diagnostics;
+export { diagnostics };

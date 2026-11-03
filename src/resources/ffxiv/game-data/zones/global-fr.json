@@ -1,0 +1,5169 @@
+{
+  "edition": "global",
+  "api": "https://v2.xivapi.com/api",
+  "version": "0874aee069e1e7c4",
+  "language": "fr",
+  "schema": "exdschema@2:rev:e773c41a90aed788cf4c1c48469fa85618ef01fb",
+  "rows": [
+    {
+      "id": 1,
+      "name": ""
+    },
+    {
+      "id": 2,
+      "name": ""
+    },
+    {
+      "id": 3,
+      "name": ""
+    },
+    {
+      "id": 4,
+      "name": ""
+    },
+    {
+      "id": 5,
+      "name": ""
+    },
+    {
+      "id": 6,
+      "name": ""
+    },
+    {
+      "id": 7,
+      "name": ""
+    },
+    {
+      "id": 8,
+      "name": ""
+    },
+    {
+      "id": 9,
+      "name": ""
+    },
+    {
+      "id": 10,
+      "name": ""
+    },
+    {
+      "id": 11,
+      "name": ""
+    },
+    {
+      "id": 12,
+      "name": ""
+    },
+    {
+      "id": 13,
+      "name": ""
+    },
+    {
+      "id": 14,
+      "name": ""
+    },
+    {
+      "id": 15,
+      "name": ""
+    },
+    {
+      "id": 16,
+      "name": ""
+    },
+    {
+      "id": 17,
+      "name": ""
+    },
+    {
+      "id": 18,
+      "name": ""
+    },
+    {
+      "id": 19,
+      "name": ""
+    },
+    {
+      "id": 20,
+      "name": ""
+    },
+    {
+      "id": 21,
+      "name": ""
+    },
+    {
+      "id": 22,
+      "name": ""
+    },
+    {
+      "id": 24,
+      "name": ""
+    },
+    {
+      "id": 25,
+      "name": ""
+    },
+    {
+      "id": 26,
+      "name": ""
+    },
+    {
+      "id": 27,
+      "name": ""
+    },
+    {
+      "id": 28,
+      "name": ""
+    },
+    {
+      "id": 29,
+      "name": ""
+    },
+    {
+      "id": 30,
+      "name": ""
+    },
+    {
+      "id": 31,
+      "name": ""
+    },
+    {
+      "id": 128,
+      "name": "Limsa Lominsa - Le Tillac"
+    },
+    {
+      "id": 129,
+      "name": "Limsa Lominsa - L'Entrepont"
+    },
+    {
+      "id": 130,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 131,
+      "name": "Ul'dah - Faubourg de Thal"
+    },
+    {
+      "id": 132,
+      "name": "Nouvelle Gridania"
+    },
+    {
+      "id": 133,
+      "name": "Vieille Gridania"
+    },
+    {
+      "id": 134,
+      "name": "Noscea centrale"
+    },
+    {
+      "id": 135,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 136,
+      "name": "Brumée"
+    },
+    {
+      "id": 137,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 138,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 139,
+      "name": "Haute-Noscea"
+    },
+    {
+      "id": 140,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 141,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 142,
+      "name": "Halatali"
+    },
+    {
+      "id": 143,
+      "name": ""
+    },
+    {
+      "id": 144,
+      "name": "Gold Saucer"
+    },
+    {
+      "id": 145,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 146,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 147,
+      "name": "Thanalan septentrional"
+    },
+    {
+      "id": 148,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 149,
+      "name": "Festin des loups"
+    },
+    {
+      "id": 150,
+      "name": ""
+    },
+    {
+      "id": 151,
+      "name": "Monde des Ténèbres"
+    },
+    {
+      "id": 152,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 153,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 154,
+      "name": "Forêt du nord"
+    },
+    {
+      "id": 155,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 156,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 157,
+      "name": ""
+    },
+    {
+      "id": 158,
+      "name": ""
+    },
+    {
+      "id": 159,
+      "name": "Palais du Vagabond"
+    },
+    {
+      "id": 160,
+      "name": "Phare de Sirius"
+    },
+    {
+      "id": 161,
+      "name": ""
+    },
+    {
+      "id": 162,
+      "name": ""
+    },
+    {
+      "id": 163,
+      "name": ""
+    },
+    {
+      "id": 164,
+      "name": ""
+    },
+    {
+      "id": 166,
+      "name": ""
+    },
+    {
+      "id": 167,
+      "name": "Château d'Amdapor"
+    },
+    {
+      "id": 168,
+      "name": ""
+    },
+    {
+      "id": 169,
+      "name": ""
+    },
+    {
+      "id": 170,
+      "name": ""
+    },
+    {
+      "id": 171,
+      "name": "Forteresse de Dzemael"
+    },
+    {
+      "id": 172,
+      "name": "Val d'Aurum"
+    },
+    {
+      "id": 174,
+      "name": "Dédale antique"
+    },
+    {
+      "id": 175,
+      "name": ""
+    },
+    {
+      "id": 176,
+      "name": "Geôle de Mordion"
+    },
+    {
+      "id": 177,
+      "name": "Auberge de L'Artimon"
+    },
+    {
+      "id": 178,
+      "name": "Le Sablier"
+    },
+    {
+      "id": 179,
+      "name": "Le Perchoir"
+    },
+    {
+      "id": 180,
+      "name": "Noscea extérieure"
+    },
+    {
+      "id": 181,
+      "name": "Limsa Lominsa"
+    },
+    {
+      "id": 182,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 183,
+      "name": "Nouvelle Gridania"
+    },
+    {
+      "id": 184,
+      "name": ""
+    },
+    {
+      "id": 185,
+      "name": ""
+    },
+    {
+      "id": 186,
+      "name": ""
+    },
+    {
+      "id": 187,
+      "name": ""
+    },
+    {
+      "id": 188,
+      "name": "Palais du Vagabond"
+    },
+    {
+      "id": 189,
+      "name": "Château d'Amdapor"
+    },
+    {
+      "id": 190,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 191,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 192,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 193,
+      "name": "Secteur central RCI-06"
+    },
+    {
+      "id": 194,
+      "name": "Réseau de régénération RCI-06"
+    },
+    {
+      "id": 195,
+      "name": "Pont principal RCI-06"
+    },
+    {
+      "id": 196,
+      "name": "Cœur de Bahamut"
+    },
+    {
+      "id": 197,
+      "name": ""
+    },
+    {
+      "id": 198,
+      "name": "Salon de l'Amiral"
+    },
+    {
+      "id": 199,
+      "name": ""
+    },
+    {
+      "id": 200,
+      "name": ""
+    },
+    {
+      "id": 201,
+      "name": ""
+    },
+    {
+      "id": 202,
+      "name": ""
+    },
+    {
+      "id": 203,
+      "name": ""
+    },
+    {
+      "id": 204,
+      "name": "Salle de commandement du Carquois"
+    },
+    {
+      "id": 205,
+      "name": "Chaire du Lotus"
+    },
+    {
+      "id": 206,
+      "name": ""
+    },
+    {
+      "id": 207,
+      "name": ""
+    },
+    {
+      "id": 208,
+      "name": ""
+    },
+    {
+      "id": 209,
+      "name": ""
+    },
+    {
+      "id": 210,
+      "name": "Hall d'argent"
+    },
+    {
+      "id": 211,
+      "name": ""
+    },
+    {
+      "id": 212,
+      "name": "Refuge des sables"
+    },
+    {
+      "id": 213,
+      "name": ""
+    },
+    {
+      "id": 214,
+      "name": "Noscea centrale"
+    },
+    {
+      "id": 215,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 216,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 217,
+      "name": ""
+    },
+    {
+      "id": 218,
+      "name": ""
+    },
+    {
+      "id": 219,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 220,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 221,
+      "name": "Haute-Noscea"
+    },
+    {
+      "id": 222,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 223,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 224,
+      "name": ""
+    },
+    {
+      "id": 225,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 226,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 227,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 228,
+      "name": "Forêt du nord"
+    },
+    {
+      "id": 229,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 230,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 231,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 232,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 233,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 234,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 235,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 236,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 237,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 238,
+      "name": "Vieille Gridania"
+    },
+    {
+      "id": 239,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 240,
+      "name": "Forêt du nord"
+    },
+    {
+      "id": 241,
+      "name": "Site impérial d'exploration supérieur"
+    },
+    {
+      "id": 242,
+      "name": "Site impérial d'exploration inférieur"
+    },
+    {
+      "id": 243,
+      "name": "Le Ragnarok"
+    },
+    {
+      "id": 244,
+      "name": "Cylindre propulseur du Ragnarok"
+    },
+    {
+      "id": 245,
+      "name": "Noyau central du Ragnarok"
+    },
+    {
+      "id": 246,
+      "name": "Pont principal RCI-04"
+    },
+    {
+      "id": 247,
+      "name": "Pont principal du Ragnarok"
+    },
+    {
+      "id": 248,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 249,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 250,
+      "name": "Jetée de l'Antre des loups"
+    },
+    {
+      "id": 251,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 252,
+      "name": "Noscea centrale"
+    },
+    {
+      "id": 253,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 254,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 255,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 256,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 257,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 258,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 259,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 260,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 261,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 262,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 263,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 264,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 265,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 266,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 267,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 268,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 269,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 270,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 271,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 272,
+      "name": "Noscea centrale"
+    },
+    {
+      "id": 273,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 274,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 275,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 276,
+      "name": "Salle des convocations"
+    },
+    {
+      "id": 277,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 278,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 279,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 280,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 281,
+      "name": "Briseur de marées"
+    },
+    {
+      "id": 282,
+      "name": "Maisonnette - Brumée"
+    },
+    {
+      "id": 283,
+      "name": "Pavillon - Brumée"
+    },
+    {
+      "id": 284,
+      "name": "Villa - Brumée"
+    },
+    {
+      "id": 285,
+      "name": "Noscea centrale"
+    },
+    {
+      "id": 286,
+      "name": "Mer de Rhotano"
+    },
+    {
+      "id": 287,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 288,
+      "name": "Mer de Rhotano"
+    },
+    {
+      "id": 289,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 290,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 291,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 292,
+      "name": "Cratère des tisons"
+    },
+    {
+      "id": 293,
+      "name": "Le Nombril"
+    },
+    {
+      "id": 294,
+      "name": "Hurlœil"
+    },
+    {
+      "id": 295,
+      "name": "Cratère des tisons"
+    },
+    {
+      "id": 296,
+      "name": "Le Nombril"
+    },
+    {
+      "id": 297,
+      "name": "Hurlœil"
+    },
+    {
+      "id": 298,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 299,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 300,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 301,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 302,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 303,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 304,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 305,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 306,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 307,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 308,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 309,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 310,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 311,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 312,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 313,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 314,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 315,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 316,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 317,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 318,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 319,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 320,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 321,
+      "name": "Forêt du nord"
+    },
+    {
+      "id": 322,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 323,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 324,
+      "name": "Forêt du nord"
+    },
+    {
+      "id": 325,
+      "name": "Noscea extérieure"
+    },
+    {
+      "id": 326,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 327,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 328,
+      "name": "Haute-Noscea"
+    },
+    {
+      "id": 329,
+      "name": "Palais du Vagabond"
+    },
+    {
+      "id": 330,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 331,
+      "name": "Hurlœil (abord)"
+    },
+    {
+      "id": 332,
+      "name": ""
+    },
+    {
+      "id": 333,
+      "name": ""
+    },
+    {
+      "id": 334,
+      "name": ""
+    },
+    {
+      "id": 335,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 336,
+      "name": ""
+    },
+    {
+      "id": 337,
+      "name": ""
+    },
+    {
+      "id": 338,
+      "name": "Sous-sol éorzéen"
+    },
+    {
+      "id": 339,
+      "name": "Brumée"
+    },
+    {
+      "id": 340,
+      "name": "Lavandière"
+    },
+    {
+      "id": 341,
+      "name": "La Coupe"
+    },
+    {
+      "id": 342,
+      "name": "Maisonnette - Lavandière"
+    },
+    {
+      "id": 343,
+      "name": "Pavillon - Lavandière"
+    },
+    {
+      "id": 344,
+      "name": "Villa - Lavandière"
+    },
+    {
+      "id": 345,
+      "name": "Maisonnette - La Coupe"
+    },
+    {
+      "id": 346,
+      "name": "Pavillon - La Coupe"
+    },
+    {
+      "id": 347,
+      "name": "Villa - La Coupe"
+    },
+    {
+      "id": 348,
+      "name": "Porta Decumana"
+    },
+    {
+      "id": 349,
+      "name": "Mines de Clochecuivre"
+    },
+    {
+      "id": 350,
+      "name": "Manoir des Haukke"
+    },
+    {
+      "id": 351,
+      "name": "Refuge des roches"
+    },
+    {
+      "id": 352,
+      "name": ""
+    },
+    {
+      "id": 353,
+      "name": "Pont Ohashi"
+    },
+    {
+      "id": 354,
+      "name": "Salle de bal de Titania"
+    },
+    {
+      "id": 355,
+      "name": "Ombrage du Météore"
+    },
+    {
+      "id": 356,
+      "name": "L'Écheveau"
+    },
+    {
+      "id": 357,
+      "name": "Secteur central RCI-03"
+    },
+    {
+      "id": 358,
+      "name": "Salle de contrôle RCI-03"
+    },
+    {
+      "id": 359,
+      "name": "Briseur de marées"
+    },
+    {
+      "id": 360,
+      "name": "Halatali"
+    },
+    {
+      "id": 361,
+      "name": "Île de Crèvecarène"
+    },
+    {
+      "id": 362,
+      "name": "Bivouac de Brayflox"
+    },
+    {
+      "id": 363,
+      "name": "Vestiges de la cité d'Amdapor"
+    },
+    {
+      "id": 364,
+      "name": "Lisière de ronces"
+    },
+    {
+      "id": 365,
+      "name": "Vigile de Pierre"
+    },
+    {
+      "id": 366,
+      "name": "Traversée du Griffon"
+    },
+    {
+      "id": 367,
+      "name": "Temple enseveli de Qarn"
+    },
+    {
+      "id": 368,
+      "name": "Le Saint affligé"
+    },
+    {
+      "id": 369,
+      "name": "Hall des Bestiarii"
+    },
+    {
+      "id": 370,
+      "name": "Premier pont RCI-03"
+    },
+    {
+      "id": 371,
+      "name": ""
+    },
+    {
+      "id": 372,
+      "name": "Tour de Syrcus"
+    },
+    {
+      "id": 373,
+      "name": "Hypogée de Tam-Tara"
+    },
+    {
+      "id": 374,
+      "name": "Arbre du jugement"
+    },
+    {
+      "id": 375,
+      "name": "Arbre du jugement"
+    },
+    {
+      "id": 376,
+      "name": "Ruines frontalières"
+    },
+    {
+      "id": 377,
+      "name": "Amphithéâtre d'Akh Afah"
+    },
+    {
+      "id": 378,
+      "name": "Amphithéâtre d'Akh Afah"
+    },
+    {
+      "id": 379,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 380,
+      "name": "Ombrage du Météore"
+    },
+    {
+      "id": 381,
+      "name": "L'Écheveau"
+    },
+    {
+      "id": 382,
+      "name": "Secteur central RCI-03"
+    },
+    {
+      "id": 383,
+      "name": "Salle de contrôle RCI-03"
+    },
+    {
+      "id": 384,
+      "name": "Chambre individuelle - Brumée"
+    },
+    {
+      "id": 385,
+      "name": "Chambre individuelle - Lavandière"
+    },
+    {
+      "id": 386,
+      "name": "Chambre individuelle - La Coupe"
+    },
+    {
+      "id": 387,
+      "name": "Sastasha"
+    },
+    {
+      "id": 388,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 389,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 390,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 391,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 392,
+      "name": "Sanctuaire des Douze"
+    },
+    {
+      "id": 393,
+      "name": "Sanctuaire des Douze"
+    },
+    {
+      "id": 394,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 395,
+      "name": "Salle de réception"
+    },
+    {
+      "id": 396,
+      "name": "Château d'Amdapor"
+    },
+    {
+      "id": 397,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 398,
+      "name": "Avant-pays dravanien"
+    },
+    {
+      "id": 399,
+      "name": "Arrière-pays dravanien"
+    },
+    {
+      "id": 400,
+      "name": "L'Écume des cieux de Dravania"
+    },
+    {
+      "id": 401,
+      "name": "L'Écume des cieux d'Abalathia"
+    },
+    {
+      "id": 402,
+      "name": "Azys Lla"
+    },
+    {
+      "id": 403,
+      "name": "Ala Mhigo"
+    },
+    {
+      "id": 404,
+      "name": "Limsa Lominsa - L'Entrepont"
+    },
+    {
+      "id": 405,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 406,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 407,
+      "name": "Mer de Rhotano"
+    },
+    {
+      "id": 408,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 409,
+      "name": "Limsa Lominsa - Le Tillac"
+    },
+    {
+      "id": 410,
+      "name": "Thanalan septentrional"
+    },
+    {
+      "id": 411,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 412,
+      "name": "Haute-Noscea"
+    },
+    {
+      "id": 413,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 414,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 415,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 416,
+      "name": ""
+    },
+    {
+      "id": 417,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 418,
+      "name": "Ishgard - L'Assise"
+    },
+    {
+      "id": 419,
+      "name": "Ishgard - Les Contreforts"
+    },
+    {
+      "id": 420,
+      "name": "Nalloncques"
+    },
+    {
+      "id": 421,
+      "name": ""
+    },
+    {
+      "id": 422,
+      "name": ""
+    },
+    {
+      "id": 423,
+      "name": "Atelier de compagnie - Brumée"
+    },
+    {
+      "id": 424,
+      "name": "Atelier de compagnie - La Coupe"
+    },
+    {
+      "id": 425,
+      "name": "Atelier de compagnie - Lavandière"
+    },
+    {
+      "id": 426,
+      "name": "La Chrysalide"
+    },
+    {
+      "id": 427,
+      "name": "Scolasticat Saint-Endalim"
+    },
+    {
+      "id": 428,
+      "name": "Siège du capitaine général"
+    },
+    {
+      "id": 429,
+      "name": "Les Neuf-Nuages"
+    },
+    {
+      "id": 430,
+      "name": "Le Continuum fractal"
+    },
+    {
+      "id": 431,
+      "name": "Rocher des tréfonds"
+    },
+    {
+      "id": 432,
+      "name": "Thok ast Thok"
+    },
+    {
+      "id": 433,
+      "name": "Manoir des Fortemps"
+    },
+    {
+      "id": 434,
+      "name": ""
+    },
+    {
+      "id": 435,
+      "name": ""
+    },
+    {
+      "id": 436,
+      "name": "L'Immensité bleue"
+    },
+    {
+      "id": 437,
+      "name": "Réacteur de singularité"
+    },
+    {
+      "id": 438,
+      "name": ""
+    },
+    {
+      "id": 439,
+      "name": "Carrière de Lesteplume"
+    },
+    {
+      "id": 440,
+      "name": "Salle des sentences"
+    },
+    {
+      "id": 441,
+      "name": ""
+    },
+    {
+      "id": 442,
+      "name": "Le Poing du Père"
+    },
+    {
+      "id": 443,
+      "name": "Le Poignet du Père"
+    },
+    {
+      "id": 444,
+      "name": "Le Bras du Père"
+    },
+    {
+      "id": 445,
+      "name": "Le Fardeau du Père"
+    },
+    {
+      "id": 446,
+      "name": "Thok ast Thok"
+    },
+    {
+      "id": 447,
+      "name": "L'Immensité bleue"
+    },
+    {
+      "id": 448,
+      "name": "Réacteur de singularité"
+    },
+    {
+      "id": 449,
+      "name": "Le Poing du Père"
+    },
+    {
+      "id": 450,
+      "name": "Le Poignet du Père"
+    },
+    {
+      "id": 451,
+      "name": "Le Bras du Père"
+    },
+    {
+      "id": 452,
+      "name": "Le Fardeau du Père"
+    },
+    {
+      "id": 453,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 454,
+      "name": "Haute-Noscea"
+    },
+    {
+      "id": 455,
+      "name": "L'Écume des cieux d'Abalathia"
+    },
+    {
+      "id": 456,
+      "name": "Salle des sentences"
+    },
+    {
+      "id": 457,
+      "name": "Amphithéâtre d'Akh Afah"
+    },
+    {
+      "id": 458,
+      "name": "Ishgard - L'Assise"
+    },
+    {
+      "id": 459,
+      "name": "Azys Lla"
+    },
+    {
+      "id": 460,
+      "name": "Halatali"
+    },
+    {
+      "id": 461,
+      "name": "L'Écume des cieux d'Abalathia"
+    },
+    {
+      "id": 462,
+      "name": "Salle des offrandes"
+    },
+    {
+      "id": 463,
+      "name": "Caverne de Matoya"
+    },
+    {
+      "id": 464,
+      "name": "Avant-pays dravanien"
+    },
+    {
+      "id": 465,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 466,
+      "name": "Haute-Noscea"
+    },
+    {
+      "id": 467,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 468,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 469,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 470,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 471,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 472,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 473,
+      "name": "Forêt du sud"
+    },
+    {
+      "id": 474,
+      "name": "Limsa Lominsa - Le Tillac"
+    },
+    {
+      "id": 475,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 476,
+      "name": "Arrière-pays dravanien"
+    },
+    {
+      "id": 477,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 478,
+      "name": "Idyllée"
+    },
+    {
+      "id": 479,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 480,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 481,
+      "name": "Avant-pays dravanien"
+    },
+    {
+      "id": 482,
+      "name": "Avant-pays dravanien"
+    },
+    {
+      "id": 483,
+      "name": "Thanalan septentrional"
+    },
+    {
+      "id": 484,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 485,
+      "name": "Arrière-pays dravanien"
+    },
+    {
+      "id": 486,
+      "name": "Noscea extérieure"
+    },
+    {
+      "id": 487,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 488,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 489,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 490,
+      "name": "Île de Crèvecarène"
+    },
+    {
+      "id": 491,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 492,
+      "name": "L'Écume des cieux d'Abalathia"
+    },
+    {
+      "id": 493,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 494,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 495,
+      "name": "Basse-Noscea"
+    },
+    {
+      "id": 496,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 497,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 498,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 499,
+      "name": "Ishgard - Les Contreforts"
+    },
+    {
+      "id": 500,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 501,
+      "name": "L'Écume des cieux de Dravania"
+    },
+    {
+      "id": 502,
+      "name": "Ruines frontalières"
+    },
+    {
+      "id": 503,
+      "name": "Arrière-pays dravanien"
+    },
+    {
+      "id": 504,
+      "name": "Salle des développeurs"
+    },
+    {
+      "id": 505,
+      "name": "Alexander"
+    },
+    {
+      "id": 506,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 507,
+      "name": "Cœur d'Azys Lla"
+    },
+    {
+      "id": 508,
+      "name": "Arche du néant"
+    },
+    {
+      "id": 509,
+      "name": "Temple d'Araya"
+    },
+    {
+      "id": 510,
+      "name": "Phare de Sirius"
+    },
+    {
+      "id": 511,
+      "name": "Arboretum Sainte-Mocianne"
+    },
+    {
+      "id": 512,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 513,
+      "name": "La Voûte"
+    },
+    {
+      "id": 514,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 515,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 516,
+      "name": ""
+    },
+    {
+      "id": 517,
+      "name": "Unité de contention S1P7"
+    },
+    {
+      "id": 518,
+      "name": ""
+    },
+    {
+      "id": 519,
+      "name": "Vestiges de la cité d'Amdapor"
+    },
+    {
+      "id": 520,
+      "name": "Le Poing du Fils"
+    },
+    {
+      "id": 521,
+      "name": "Le Poignet du Fils"
+    },
+    {
+      "id": 522,
+      "name": "Le Bras du Fils"
+    },
+    {
+      "id": 523,
+      "name": "Le Fardeau du Fils"
+    },
+    {
+      "id": 524,
+      "name": "Unité de contention S1P7"
+    },
+    {
+      "id": 525,
+      "name": ""
+    },
+    {
+      "id": 526,
+      "name": ""
+    },
+    {
+      "id": 527,
+      "name": ""
+    },
+    {
+      "id": 528,
+      "name": ""
+    },
+    {
+      "id": 529,
+      "name": "Le Poing du Fils"
+    },
+    {
+      "id": 530,
+      "name": "Le Poignet du Fils"
+    },
+    {
+      "id": 531,
+      "name": "Le Bras du Fils"
+    },
+    {
+      "id": 532,
+      "name": "Le Fardeau du Fils"
+    },
+    {
+      "id": 533,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 534,
+      "name": "Caserne de l'ordre des Deux Vipères"
+    },
+    {
+      "id": 535,
+      "name": "Caserne des Immortels"
+    },
+    {
+      "id": 536,
+      "name": "Caserne du Maelstrom"
+    },
+    {
+      "id": 537,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 538,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 539,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 540,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 541,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 542,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 543,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 544,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 545,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 546,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 547,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 548,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 549,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 550,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 551,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 552,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 553,
+      "name": "Alexander"
+    },
+    {
+      "id": 554,
+      "name": "Champs de la Gloire"
+    },
+    {
+      "id": 555,
+      "name": ""
+    },
+    {
+      "id": 556,
+      "name": "Cité défendue de Mhach"
+    },
+    {
+      "id": 557,
+      "name": "Île de Crèvecarène"
+    },
+    {
+      "id": 558,
+      "name": "Aquapole"
+    },
+    {
+      "id": 559,
+      "name": "Avancée de la Foi"
+    },
+    {
+      "id": 560,
+      "name": "Laboratoire de magismologie"
+    },
+    {
+      "id": 561,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 562,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 563,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 564,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 565,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 566,
+      "name": "Avancée de la Foi"
+    },
+    {
+      "id": 567,
+      "name": "Le Paddock"
+    },
+    {
+      "id": 568,
+      "name": "Cabine de Leofard"
+    },
+    {
+      "id": 569,
+      "name": "Avancée de la Foi"
+    },
+    {
+      "id": 570,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 571,
+      "name": "Manoir hanté"
+    },
+    {
+      "id": 572,
+      "name": ""
+    },
+    {
+      "id": 573,
+      "name": "Le Mât de hune (hall)"
+    },
+    {
+      "id": 574,
+      "name": "Plaine-aux-Lys (hall)"
+    },
+    {
+      "id": 575,
+      "name": "Le Souffle de la Sultane (hall)"
+    },
+    {
+      "id": 576,
+      "name": "Unité de contention P1P6"
+    },
+    {
+      "id": 577,
+      "name": "Unité de contention P1P6"
+    },
+    {
+      "id": 578,
+      "name": "Grande bibliothèque de Gubal"
+    },
+    {
+      "id": 579,
+      "name": "Arène Triple Triade"
+    },
+    {
+      "id": 580,
+      "name": "Les Yeux du Créateur"
+    },
+    {
+      "id": 581,
+      "name": "Le Souffle du Créateur"
+    },
+    {
+      "id": 582,
+      "name": "Le Cœur du Créateur"
+    },
+    {
+      "id": 583,
+      "name": "L'Âme du Créateur"
+    },
+    {
+      "id": 584,
+      "name": "Les Yeux du Créateur"
+    },
+    {
+      "id": 585,
+      "name": "Le Souffle du Créateur"
+    },
+    {
+      "id": 586,
+      "name": "Le Cœur du Créateur"
+    },
+    {
+      "id": 587,
+      "name": "L'Âme du Créateur"
+    },
+    {
+      "id": 588,
+      "name": "Le Cœur du Créateur"
+    },
+    {
+      "id": 589,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 590,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 591,
+      "name": "Square des chocobos"
+    },
+    {
+      "id": 592,
+      "name": "Cratère des tisons"
+    },
+    {
+      "id": 593,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 594,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 595,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 596,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 597,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 598,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 599,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 600,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 601,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 602,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 603,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 604,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 605,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 606,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 607,
+      "name": "Palais des morts"
+    },
+    {
+      "id": 608,
+      "name": "Le Mât de hune (appartement)"
+    },
+    {
+      "id": 609,
+      "name": "Plaine-aux-Lys (appartement)"
+    },
+    {
+      "id": 610,
+      "name": "Le Souffle de la Sultane (appartement)"
+    },
+    {
+      "id": 611,
+      "name": "Clinique pédiatrique de l'Académie médicale de Frondale"
+    },
+    {
+      "id": 612,
+      "name": "Les Marges"
+    },
+    {
+      "id": 613,
+      "name": "Mer de Rubis"
+    },
+    {
+      "id": 614,
+      "name": "Yanxia"
+    },
+    {
+      "id": 615,
+      "name": ""
+    },
+    {
+      "id": 616,
+      "name": ""
+    },
+    {
+      "id": 617,
+      "name": "Sohm Al"
+    },
+    {
+      "id": 618,
+      "name": ""
+    },
+    {
+      "id": 619,
+      "name": ""
+    },
+    {
+      "id": 620,
+      "name": "Les Pics"
+    },
+    {
+      "id": 621,
+      "name": "Les Lacs"
+    },
+    {
+      "id": 622,
+      "name": "Steppe d'Azim"
+    },
+    {
+      "id": 623,
+      "name": ""
+    },
+    {
+      "id": 624,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 625,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 626,
+      "name": ""
+    },
+    {
+      "id": 627,
+      "name": "Dun Scaith"
+    },
+    {
+      "id": 628,
+      "name": "Kugane"
+    },
+    {
+      "id": 629,
+      "name": "Auberge du Bokairo"
+    },
+    {
+      "id": 630,
+      "name": ""
+    },
+    {
+      "id": 631,
+      "name": ""
+    },
+    {
+      "id": 632,
+      "name": ""
+    },
+    {
+      "id": 633,
+      "name": "Ruines frontalières"
+    },
+    {
+      "id": 634,
+      "name": "Yanxia"
+    },
+    {
+      "id": 635,
+      "name": "L'Étendue de Rhalgr"
+    },
+    {
+      "id": 636,
+      "name": "Salle de contrôle d'Oméga"
+    },
+    {
+      "id": 637,
+      "name": "Unité de contention Z1P9"
+    },
+    {
+      "id": 638,
+      "name": "Unité de contention Z1P9"
+    },
+    {
+      "id": 639,
+      "name": "Salle d'accueil du Bazar de Rubis"
+    },
+    {
+      "id": 640,
+      "name": "Les Marges"
+    },
+    {
+      "id": 641,
+      "name": "Shirogane"
+    },
+    {
+      "id": 642,
+      "name": ""
+    },
+    {
+      "id": 643,
+      "name": ""
+    },
+    {
+      "id": 644,
+      "name": ""
+    },
+    {
+      "id": 645,
+      "name": ""
+    },
+    {
+      "id": 646,
+      "name": ""
+    },
+    {
+      "id": 647,
+      "name": "Les Marges"
+    },
+    {
+      "id": 648,
+      "name": "Les Marges"
+    },
+    {
+      "id": 649,
+      "name": "Maisonnette - Shirogane"
+    },
+    {
+      "id": 650,
+      "name": "Pavillon - Shirogane"
+    },
+    {
+      "id": 651,
+      "name": "Villa - Shirogane"
+    },
+    {
+      "id": 652,
+      "name": "Chambre individuelle - Shirogane"
+    },
+    {
+      "id": 653,
+      "name": "Atelier de compagnie - Shirogane"
+    },
+    {
+      "id": 654,
+      "name": "Kobai Goten (hall)"
+    },
+    {
+      "id": 655,
+      "name": "Kobai Goten (appartement)"
+    },
+    {
+      "id": 656,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 657,
+      "name": "Mer de Rubis"
+    },
+    {
+      "id": 658,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 659,
+      "name": "L'Étendue de Rhalgr"
+    },
+    {
+      "id": 660,
+      "name": ""
+    },
+    {
+      "id": 661,
+      "name": ""
+    },
+    {
+      "id": 662,
+      "name": "Château de Kugane"
+    },
+    {
+      "id": 663,
+      "name": "Temple du Poing"
+    },
+    {
+      "id": 664,
+      "name": "Kugane"
+    },
+    {
+      "id": 665,
+      "name": "Kugane"
+    },
+    {
+      "id": 666,
+      "name": "Ul'dah - Faubourg de Thal"
+    },
+    {
+      "id": 667,
+      "name": "Kugane"
+    },
+    {
+      "id": 668,
+      "name": "Thanalan oriental"
+    },
+    {
+      "id": 669,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 670,
+      "name": "Les Marges"
+    },
+    {
+      "id": 671,
+      "name": "Les Marges"
+    },
+    {
+      "id": 672,
+      "name": "Mor Dhona"
+    },
+    {
+      "id": 673,
+      "name": "Sohm Al"
+    },
+    {
+      "id": 674,
+      "name": "Crique aux tributs"
+    },
+    {
+      "id": 675,
+      "name": "Noscea occidentale"
+    },
+    {
+      "id": 676,
+      "name": "Grande bibliothèque de Gubal"
+    },
+    {
+      "id": 677,
+      "name": "Crique aux tributs"
+    },
+    {
+      "id": 678,
+      "name": "Les Marges"
+    },
+    {
+      "id": 679,
+      "name": "Aérodrome royal"
+    },
+    {
+      "id": 680,
+      "name": "Le Misère"
+    },
+    {
+      "id": 681,
+      "name": "Cercle des Intrépides"
+    },
+    {
+      "id": 682,
+      "name": "Quartier enclavé de Doma"
+    },
+    {
+      "id": 683,
+      "name": "Grand autel de Djanan Qhat"
+    },
+    {
+      "id": 684,
+      "name": "Les Lacs"
+    },
+    {
+      "id": 685,
+      "name": "Yanxia"
+    },
+    {
+      "id": 686,
+      "name": "Les Lacs"
+    },
+    {
+      "id": 687,
+      "name": "Les Lacs"
+    },
+    {
+      "id": 688,
+      "name": "Steppe d'Azim"
+    },
+    {
+      "id": 689,
+      "name": ""
+    },
+    {
+      "id": 690,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 691,
+      "name": "Deltastice v1.0"
+    },
+    {
+      "id": 692,
+      "name": "Deltastice v2.0"
+    },
+    {
+      "id": 693,
+      "name": "Deltastice v3.0"
+    },
+    {
+      "id": 694,
+      "name": "Deltastice v4.0"
+    },
+    {
+      "id": 695,
+      "name": "Deltastice v1.0"
+    },
+    {
+      "id": 696,
+      "name": "Deltastice v2.0"
+    },
+    {
+      "id": 697,
+      "name": "Deltastice v3.0"
+    },
+    {
+      "id": 698,
+      "name": "Deltastice v4.0"
+    },
+    {
+      "id": 699,
+      "name": "Hautes terres du Coerthas central"
+    },
+    {
+      "id": 700,
+      "name": "Ishgard - L'Assise"
+    },
+    {
+      "id": 701,
+      "name": "Rocher des tréfonds"
+    },
+    {
+      "id": 702,
+      "name": "Laboratoire de magismologie"
+    },
+    {
+      "id": 703,
+      "name": "Les Marges"
+    },
+    {
+      "id": 704,
+      "name": "Ombrage du Météore"
+    },
+    {
+      "id": 705,
+      "name": "Ul'dah - Faubourg de Thal"
+    },
+    {
+      "id": 706,
+      "name": "Ul'dah - Faubourg de Thal"
+    },
+    {
+      "id": 707,
+      "name": "Cité défendue de Mhach"
+    },
+    {
+      "id": 708,
+      "name": "Mer de Rhotano"
+    },
+    {
+      "id": 709,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 710,
+      "name": "Kugane"
+    },
+    {
+      "id": 711,
+      "name": "Mer de Rubis"
+    },
+    {
+      "id": 712,
+      "name": "Canaux perdus d'Uznair"
+    },
+    {
+      "id": 713,
+      "name": "Steppe d'Azim"
+    },
+    {
+      "id": 714,
+      "name": "Force de Bardam"
+    },
+    {
+      "id": 715,
+      "name": "L'Écume des cieux de Dravania"
+    },
+    {
+      "id": 716,
+      "name": "Les Pics"
+    },
+    {
+      "id": 717,
+      "name": "Jetée de l'Antre des loups"
+    },
+    {
+      "id": 718,
+      "name": "Steppe d'Azim"
+    },
+    {
+      "id": 719,
+      "name": "Émanation"
+    },
+    {
+      "id": 720,
+      "name": "Émanation"
+    },
+    {
+      "id": 721,
+      "name": "Château d'Amdapor"
+    },
+    {
+      "id": 722,
+      "name": "Vestiges de la cité d'Amdapor"
+    },
+    {
+      "id": 723,
+      "name": "Steppe d'Azim"
+    },
+    {
+      "id": 724,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 725,
+      "name": "Canaux perdus d'Uznair"
+    },
+    {
+      "id": 726,
+      "name": "Mer de Rubis"
+    },
+    {
+      "id": 727,
+      "name": "Ménagerie royale"
+    },
+    {
+      "id": 728,
+      "name": "Geôle de Mordion"
+    },
+    {
+      "id": 729,
+      "name": "Astragalos"
+    },
+    {
+      "id": 730,
+      "name": "Transparence"
+    },
+    {
+      "id": 731,
+      "name": ""
+    },
+    {
+      "id": 732,
+      "name": "Eurêka Anemos"
+    },
+    {
+      "id": 733,
+      "name": "Abîme infini de Bahamut"
+    },
+    {
+      "id": 734,
+      "name": "Cité royale de Rabanastre"
+    },
+    {
+      "id": 735,
+      "name": "Salle de répétition du Prima Vista"
+    },
+    {
+      "id": 736,
+      "name": "Pont du Prima Vista"
+    },
+    {
+      "id": 737,
+      "name": "Palais royal d'Ala Mhigo"
+    },
+    {
+      "id": 738,
+      "name": "Laboratoire impérial d'étude sur les Résonnants"
+    },
+    {
+      "id": 739,
+      "name": "Quartier enclavé de Doma"
+    },
+    {
+      "id": 740,
+      "name": "Ménagerie royale"
+    },
+    {
+      "id": 741,
+      "name": "Sanctuaire des Douze"
+    },
+    {
+      "id": 742,
+      "name": "Couvercle des enfers"
+    },
+    {
+      "id": 743,
+      "name": "Le Continuum fractal"
+    },
+    {
+      "id": 744,
+      "name": "Kienkan"
+    },
+    {
+      "id": 745,
+      "name": ""
+    },
+    {
+      "id": 746,
+      "name": "Clairière de Jade"
+    },
+    {
+      "id": 747,
+      "name": ""
+    },
+    {
+      "id": 748,
+      "name": "Sigmastice v1.0"
+    },
+    {
+      "id": 749,
+      "name": "Sigmastice v2.0"
+    },
+    {
+      "id": 750,
+      "name": "Sigmastice v3.0"
+    },
+    {
+      "id": 751,
+      "name": "Sigmastice v4.0"
+    },
+    {
+      "id": 752,
+      "name": "Sigmastice v1.0"
+    },
+    {
+      "id": 753,
+      "name": "Sigmastice v2.0"
+    },
+    {
+      "id": 754,
+      "name": "Sigmastice v3.0"
+    },
+    {
+      "id": 755,
+      "name": "Sigmastice v4.0"
+    },
+    {
+      "id": 756,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 757,
+      "name": "Mer de Rubis"
+    },
+    {
+      "id": 758,
+      "name": "Clairière de Jade"
+    },
+    {
+      "id": 759,
+      "name": "Quartier enclavé de Doma"
+    },
+    {
+      "id": 760,
+      "name": "Les Marges"
+    },
+    {
+      "id": 761,
+      "name": "Domaine du roi des cieux"
+    },
+    {
+      "id": 762,
+      "name": "Domaine du roi des cieux"
+    },
+    {
+      "id": 763,
+      "name": "Eurêka Pagos"
+    },
+    {
+      "id": 764,
+      "name": "Sanctuaire Reisen"
+    },
+    {
+      "id": 765,
+      "name": ""
+    },
+    {
+      "id": 766,
+      "name": ""
+    },
+    {
+      "id": 767,
+      "name": ""
+    },
+    {
+      "id": 768,
+      "name": "Compas de l'Hirondelle"
+    },
+    {
+      "id": 769,
+      "name": "L'Escarre"
+    },
+    {
+      "id": 770,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 771,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 772,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 773,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 774,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 775,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 776,
+      "name": "Le Phare de Ridorana"
+    },
+    {
+      "id": 777,
+      "name": "Fantasmagorie d'Ultima"
+    },
+    {
+      "id": 778,
+      "name": "Castrum Fluminis"
+    },
+    {
+      "id": 779,
+      "name": "Castrum Fluminis"
+    },
+    {
+      "id": 780,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 781,
+      "name": "Chemin du sanctuaire Reisen"
+    },
+    {
+      "id": 782,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 783,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 784,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 785,
+      "name": "Pilier des Cieux"
+    },
+    {
+      "id": 786,
+      "name": "Castrum Fluminis"
+    },
+    {
+      "id": 787,
+      "name": "Cataractes de Ridorana"
+    },
+    {
+      "id": 788,
+      "name": "Arboretum Sainte-Mocianne"
+    },
+    {
+      "id": 789,
+      "name": ""
+    },
+    {
+      "id": 790,
+      "name": "Ul'dah - Faubourg de Nald"
+    },
+    {
+      "id": 791,
+      "name": "Gorge dérobée"
+    },
+    {
+      "id": 792,
+      "name": "Chutes de Belah'dia"
+    },
+    {
+      "id": 793,
+      "name": ""
+    },
+    {
+      "id": 794,
+      "name": "Temple sacré d'Uznair"
+    },
+    {
+      "id": 795,
+      "name": "Eurêka Pyros"
+    },
+    {
+      "id": 796,
+      "name": "Ciel azur"
+    },
+    {
+      "id": 797,
+      "name": "Steppe d'Azim"
+    },
+    {
+      "id": 798,
+      "name": "Psistice v1.0"
+    },
+    {
+      "id": 799,
+      "name": "Psistice v2.0"
+    },
+    {
+      "id": 800,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 801,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 802,
+      "name": "Psistice v1.0"
+    },
+    {
+      "id": 803,
+      "name": "Psistice v2.0"
+    },
+    {
+      "id": 804,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 805,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 806,
+      "name": "Pont Ohashi"
+    },
+    {
+      "id": 807,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 808,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 809,
+      "name": "Manoir hanté"
+    },
+    {
+      "id": 810,
+      "name": "Fond des enfers"
+    },
+    {
+      "id": 811,
+      "name": "Fond des enfers"
+    },
+    {
+      "id": 812,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 813,
+      "name": "Grand-Lac"
+    },
+    {
+      "id": 814,
+      "name": "Kholusia"
+    },
+    {
+      "id": 815,
+      "name": "Amh Araeng"
+    },
+    {
+      "id": 816,
+      "name": "Il Mheg"
+    },
+    {
+      "id": 817,
+      "name": "Rak'tika"
+    },
+    {
+      "id": 818,
+      "name": "La Tempête"
+    },
+    {
+      "id": 819,
+      "name": "Cristarium"
+    },
+    {
+      "id": 820,
+      "name": "Eulmore"
+    },
+    {
+      "id": 821,
+      "name": "Dohn Mheg"
+    },
+    {
+      "id": 822,
+      "name": "Mont Gulg"
+    },
+    {
+      "id": 823,
+      "name": "Enchevêtrement des Qitari"
+    },
+    {
+      "id": 824,
+      "name": "Sanctuaire du Grand Serpent"
+    },
+    {
+      "id": 825,
+      "name": "Sanctuaire du Grand Serpent"
+    },
+    {
+      "id": 826,
+      "name": "Monastère d'Orbonne"
+    },
+    {
+      "id": 827,
+      "name": "Eurêka Hydatos"
+    },
+    {
+      "id": 828,
+      "name": "Salle de répétition du Prima Vista"
+    },
+    {
+      "id": 829,
+      "name": "Quartier général de l'Alliance"
+    },
+    {
+      "id": 830,
+      "name": "Les Ténèbres de Ghimlyt"
+    },
+    {
+      "id": 831,
+      "name": "Tables des Manderville"
+    },
+    {
+      "id": 832,
+      "name": "Gold Saucer"
+    },
+    {
+      "id": 833,
+      "name": "Hurlœil (abord)"
+    },
+    {
+      "id": 834,
+      "name": "Hurlœil"
+    },
+    {
+      "id": 835,
+      "name": ""
+    },
+    {
+      "id": 836,
+      "name": "Puits de Malikah"
+    },
+    {
+      "id": 837,
+      "name": "Holminster"
+    },
+    {
+      "id": 838,
+      "name": "Amaurote"
+    },
+    {
+      "id": 839,
+      "name": "Forêt de l'est"
+    },
+    {
+      "id": 840,
+      "name": "Macle de Syrcus"
+    },
+    {
+      "id": 841,
+      "name": "Akadaemia Anydre"
+    },
+    {
+      "id": 842,
+      "name": "Gorge de Syrcus"
+    },
+    {
+      "id": 843,
+      "name": "Les Pendants"
+    },
+    {
+      "id": 844,
+      "name": "L'Observatoire"
+    },
+    {
+      "id": 845,
+      "name": "Salle de bal de Titania"
+    },
+    {
+      "id": 846,
+      "name": "Couronne de l'Immaculé"
+    },
+    {
+      "id": 847,
+      "name": "Râle de l'Agonie"
+    },
+    {
+      "id": 848,
+      "name": "Couronne de l'Immaculé"
+    },
+    {
+      "id": 849,
+      "name": "Cœur d'Éden"
+    },
+    {
+      "id": 850,
+      "name": "Halo pinaculaire"
+    },
+    {
+      "id": 851,
+      "name": "Fosse de Nérée"
+    },
+    {
+      "id": 852,
+      "name": "Mont Atlas"
+    },
+    {
+      "id": 853,
+      "name": "Cœur d'Éden"
+    },
+    {
+      "id": 854,
+      "name": "Halo pinaculaire"
+    },
+    {
+      "id": 855,
+      "name": "Fosse de Nérée"
+    },
+    {
+      "id": 856,
+      "name": "Mont Atlas"
+    },
+    {
+      "id": 857,
+      "name": "Cœur d'Éden"
+    },
+    {
+      "id": 858,
+      "name": "Salle de bal de Titania"
+    },
+    {
+      "id": 859,
+      "name": "Confessionnal de Toupasa l'ancien"
+    },
+    {
+      "id": 860,
+      "name": "Amh Araeng"
+    },
+    {
+      "id": 861,
+      "name": "Grand-Lac"
+    },
+    {
+      "id": 862,
+      "name": "Grand-Lac"
+    },
+    {
+      "id": 863,
+      "name": "Eulmore"
+    },
+    {
+      "id": 864,
+      "name": "Kholusia"
+    },
+    {
+      "id": 865,
+      "name": "Vieille Gridania"
+    },
+    {
+      "id": 866,
+      "name": "Hautes terres du Coerthas occidental"
+    },
+    {
+      "id": 867,
+      "name": "Noscea orientale"
+    },
+    {
+      "id": 868,
+      "name": "Les Pics"
+    },
+    {
+      "id": 869,
+      "name": "Il Mheg"
+    },
+    {
+      "id": 870,
+      "name": "Kholusia"
+    },
+    {
+      "id": 871,
+      "name": "Rak'tika"
+    },
+    {
+      "id": 872,
+      "name": "Amh Araeng"
+    },
+    {
+      "id": 873,
+      "name": "Salle de bal de Titania"
+    },
+    {
+      "id": 874,
+      "name": "Rak'tika"
+    },
+    {
+      "id": 875,
+      "name": "Rak'tika"
+    },
+    {
+      "id": 876,
+      "name": "Mines des Nabaath"
+    },
+    {
+      "id": 877,
+      "name": "Grand-Lac"
+    },
+    {
+      "id": 878,
+      "name": "Le Grand Vide"
+    },
+    {
+      "id": 879,
+      "name": "Donjon hypogéen du Lyhe Ghiah"
+    },
+    {
+      "id": 880,
+      "name": "Couronne de l'Immaculé"
+    },
+    {
+      "id": 881,
+      "name": "Râle de l'Agonie"
+    },
+    {
+      "id": 882,
+      "name": "Réplique de l'usine désaffectée"
+    },
+    {
+      "id": 883,
+      "name": ""
+    },
+    {
+      "id": 884,
+      "name": "Cosmos coruscant"
+    },
+    {
+      "id": 885,
+      "name": "Râle de l'Agonie"
+    },
+    {
+      "id": 886,
+      "name": "Azurée"
+    },
+    {
+      "id": 887,
+      "name": "Univers différentiel"
+    },
+    {
+      "id": 888,
+      "name": "Onsal Hakair"
+    },
+    {
+      "id": 889,
+      "name": "Lyhe Mheg"
+    },
+    {
+      "id": 890,
+      "name": "Lyhe Mheg"
+    },
+    {
+      "id": 891,
+      "name": "Lyhe Mheg"
+    },
+    {
+      "id": 892,
+      "name": "Lyhe Mheg"
+    },
+    {
+      "id": 893,
+      "name": "Palais impérial"
+    },
+    {
+      "id": 894,
+      "name": "Lyhe Mheg"
+    },
+    {
+      "id": 895,
+      "name": "Entrée des ruines mécaniques"
+    },
+    {
+      "id": 896,
+      "name": "Réplique de l'usine désaffectée"
+    },
+    {
+      "id": 897,
+      "name": "Les Nuées de Brandons"
+    },
+    {
+      "id": 898,
+      "name": "Anamnesis Anydre"
+    },
+    {
+      "id": 899,
+      "name": "Cité croulante de Nym"
+    },
+    {
+      "id": 900,
+      "name": "L'Ambition"
+    },
+    {
+      "id": 901,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 902,
+      "name": "Plaine foudroyée de Gandof"
+    },
+    {
+      "id": 903,
+      "name": "Bassin cendreux"
+    },
+    {
+      "id": 904,
+      "name": "Pont supérieur d'Éden"
+    },
+    {
+      "id": 905,
+      "name": "Grand Glacier"
+    },
+    {
+      "id": 906,
+      "name": "Plaine foudroyée de Gandof"
+    },
+    {
+      "id": 907,
+      "name": "Bassin cendreux"
+    },
+    {
+      "id": 908,
+      "name": "Pont supérieur d'Éden"
+    },
+    {
+      "id": 909,
+      "name": "Grand Glacier"
+    },
+    {
+      "id": 910,
+      "name": ""
+    },
+    {
+      "id": 911,
+      "name": "Mémoire de Cid"
+    },
+    {
+      "id": 912,
+      "name": "Les Nuées de Brandons"
+    },
+    {
+      "id": 913,
+      "name": "Salle de contrôle"
+    },
+    {
+      "id": 914,
+      "name": "Antichambre de l'épreuve"
+    },
+    {
+      "id": 915,
+      "name": "Gangos"
+    },
+    {
+      "id": 916,
+      "name": "Traversée de Norvrandt"
+    },
+    {
+      "id": 917,
+      "name": "Base militaire des Pantins"
+    },
+    {
+      "id": 918,
+      "name": "Anamnesis Anydre"
+    },
+    {
+      "id": 919,
+      "name": "Rocasternes"
+    },
+    {
+      "id": 920,
+      "name": "Front sud de Bozja"
+    },
+    {
+      "id": 921,
+      "name": "Clinique pédiatrique de l'Académie médicale de Frondale"
+    },
+    {
+      "id": 922,
+      "name": "Le Trône du Sacrifice"
+    },
+    {
+      "id": 923,
+      "name": "Le Trône du Sacrifice"
+    },
+    {
+      "id": 924,
+      "name": "Jardin secret du Lyhe Ghiah"
+    },
+    {
+      "id": 925,
+      "name": "Large de Rocasternes"
+    },
+    {
+      "id": 926,
+      "name": "Large de Rocasternes"
+    },
+    {
+      "id": 927,
+      "name": ""
+    },
+    {
+      "id": 928,
+      "name": "Base militaire des Pantins"
+    },
+    {
+      "id": 929,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 930,
+      "name": ""
+    },
+    {
+      "id": 931,
+      "name": "Le Trône du Sacrifice"
+    },
+    {
+      "id": 932,
+      "name": "La Tempête"
+    },
+    {
+      "id": 933,
+      "name": "Atelier abandonné de Matoya"
+    },
+    {
+      "id": 934,
+      "name": "Cale sèche de Castrum Marinum"
+    },
+    {
+      "id": 935,
+      "name": "Cale sèche de Castrum Marinum"
+    },
+    {
+      "id": 936,
+      "name": "Delubrum Reginae"
+    },
+    {
+      "id": 937,
+      "name": "Delubrum Reginae"
+    },
+    {
+      "id": 938,
+      "name": "Paglth'an"
+    },
+    {
+      "id": 939,
+      "name": "Le Diadème"
+    },
+    {
+      "id": 940,
+      "name": "Arène Triple Triade"
+    },
+    {
+      "id": 941,
+      "name": "Arène Triple Triade"
+    },
+    {
+      "id": 942,
+      "name": "Sphère de l'absence"
+    },
+    {
+      "id": 943,
+      "name": "Château de Ganlag"
+    },
+    {
+      "id": 944,
+      "name": "Prison d'Eulmore"
+    },
+    {
+      "id": 945,
+      "name": "Jardin du désespoir"
+    },
+    {
+      "id": 946,
+      "name": "Sphère de l'absence"
+    },
+    {
+      "id": 947,
+      "name": "Château de Ganlag"
+    },
+    {
+      "id": 948,
+      "name": "Prison d'Eulmore"
+    },
+    {
+      "id": 949,
+      "name": "Jardin du désespoir"
+    },
+    {
+      "id": 950,
+      "name": "Ponton du Gardien-G"
+    },
+    {
+      "id": 951,
+      "name": "Ponton du Gardien-G"
+    },
+    {
+      "id": 952,
+      "name": "Tour de Zott"
+    },
+    {
+      "id": 953,
+      "name": ""
+    },
+    {
+      "id": 954,
+      "name": "Le Nombril"
+    },
+    {
+      "id": 955,
+      "name": "Vestiges oubliés"
+    },
+    {
+      "id": 956,
+      "name": "Le Labyrinthos"
+    },
+    {
+      "id": 957,
+      "name": "Thavnair"
+    },
+    {
+      "id": 958,
+      "name": "Garlemald"
+    },
+    {
+      "id": 959,
+      "name": "Mare Lamentorum"
+    },
+    {
+      "id": 960,
+      "name": "Ultima Thulé"
+    },
+    {
+      "id": 961,
+      "name": "Elpis"
+    },
+    {
+      "id": 962,
+      "name": "Vieille Sharlayan"
+    },
+    {
+      "id": 963,
+      "name": "Radz-at-Han"
+    },
+    {
+      "id": 964,
+      "name": "Vestiges oubliés"
+    },
+    {
+      "id": 965,
+      "name": "Le Grand Vide"
+    },
+    {
+      "id": 966,
+      "name": "Tour de la Contingence"
+    },
+    {
+      "id": 967,
+      "name": "Cale sèche de Castrum Marinum"
+    },
+    {
+      "id": 968,
+      "name": "Interstice du chant onirique"
+    },
+    {
+      "id": 969,
+      "name": "Tour de Babil"
+    },
+    {
+      "id": 970,
+      "name": "Vanaspati"
+    },
+    {
+      "id": 971,
+      "name": "Repaire des Lémures"
+    },
+    {
+      "id": 972,
+      "name": ""
+    },
+    {
+      "id": 973,
+      "name": "L'Issue aux Impasses"
+    },
+    {
+      "id": 974,
+      "name": "Hyperborée"
+    },
+    {
+      "id": 975,
+      "name": "Hauts plateaux de Zadnor"
+    },
+    {
+      "id": 976,
+      "name": "Risette-sur-lune"
+    },
+    {
+      "id": 977,
+      "name": "Ruines frontalières"
+    },
+    {
+      "id": 978,
+      "name": "Prisme de l'Aitia"
+    },
+    {
+      "id": 979,
+      "name": "Empyrée"
+    },
+    {
+      "id": 980,
+      "name": "Maisonnette - Empyrée"
+    },
+    {
+      "id": 981,
+      "name": "Pavillon - Empyrée"
+    },
+    {
+      "id": 982,
+      "name": "Villa - Empyrée"
+    },
+    {
+      "id": 983,
+      "name": "Chambre individuelle - Empyrée"
+    },
+    {
+      "id": 984,
+      "name": "Atelier de compagnie - Empyrée"
+    },
+    {
+      "id": 985,
+      "name": "Le Coin de l'Âtre (hall)"
+    },
+    {
+      "id": 986,
+      "name": "Rêve électrique de Stigma-4"
+    },
+    {
+      "id": 987,
+      "name": "Salon principal"
+    },
+    {
+      "id": 988,
+      "name": ""
+    },
+    {
+      "id": 989,
+      "name": ""
+    },
+    {
+      "id": 990,
+      "name": "Chambre à coucher"
+    },
+    {
+      "id": 991,
+      "name": "Ponton du Gardien-G"
+    },
+    {
+      "id": 992,
+      "name": "Prison lunaire"
+    },
+    {
+      "id": 993,
+      "name": "Prison lunaire"
+    },
+    {
+      "id": 994,
+      "name": "Banquet cauchemardesque"
+    },
+    {
+      "id": 995,
+      "name": "Cristal-mère"
+    },
+    {
+      "id": 996,
+      "name": "Cristal-mère"
+    },
+    {
+      "id": 997,
+      "name": "Orée de la fin"
+    },
+    {
+      "id": 998,
+      "name": "Orée de la fin"
+    },
+    {
+      "id": 999,
+      "name": "Le Coin de l'Âtre (appartement)"
+    },
+    {
+      "id": 1000,
+      "name": "Ludodrome"
+    },
+    {
+      "id": 1001,
+      "name": "Salle des opérations"
+    },
+    {
+      "id": 1002,
+      "name": "Limbes du Pandæmonium - Parvis"
+    },
+    {
+      "id": 1003,
+      "name": "Limbes du Pandæmonium - Parvis"
+    },
+    {
+      "id": 1004,
+      "name": "Limbes du Pandæmonium - Cloaque"
+    },
+    {
+      "id": 1005,
+      "name": "Limbes du Pandæmonium - Cloaque"
+    },
+    {
+      "id": 1006,
+      "name": "Limbes du Pandæmonium - Fournaise"
+    },
+    {
+      "id": 1007,
+      "name": "Limbes du Pandæmonium - Fournaise"
+    },
+    {
+      "id": 1008,
+      "name": "Limbes du Pandæmonium - Abîme"
+    },
+    {
+      "id": 1009,
+      "name": "Limbes du Pandæmonium - Abîme"
+    },
+    {
+      "id": 1010,
+      "name": "Magna Glacies"
+    },
+    {
+      "id": 1011,
+      "name": "Garlemald"
+    },
+    {
+      "id": 1012,
+      "name": "Magna Glacies"
+    },
+    {
+      "id": 1013,
+      "name": "Confins de l'univers"
+    },
+    {
+      "id": 1014,
+      "name": "Elpis"
+    },
+    {
+      "id": 1015,
+      "name": "Forêt centrale"
+    },
+    {
+      "id": 1016,
+      "name": "Sastasha"
+    },
+    {
+      "id": 1017,
+      "name": "Compas de l'Hirondelle"
+    },
+    {
+      "id": 1018,
+      "name": "La Voûte"
+    },
+    {
+      "id": 1019,
+      "name": "Les Pics"
+    },
+    {
+      "id": 1020,
+      "name": "Gouffre hurlant"
+    },
+    {
+      "id": 1021,
+      "name": "Vigile du Crépuscule"
+    },
+    {
+      "id": 1022,
+      "name": "Arboretum Sainte-Mocianne"
+    },
+    {
+      "id": 1023,
+      "name": "Avant-pays dravanien"
+    },
+    {
+      "id": 1024,
+      "name": "Porte des Dieux"
+    },
+    {
+      "id": 1025,
+      "name": "Limbes du Pandæmonium - Parvis"
+    },
+    {
+      "id": 1026,
+      "name": "Confins de l'univers"
+    },
+    {
+      "id": 1027,
+      "name": "Ultima Thulé"
+    },
+    {
+      "id": 1028,
+      "name": "Prison lunaire"
+    },
+    {
+      "id": 1029,
+      "name": "Orée de la fin"
+    },
+    {
+      "id": 1030,
+      "name": "Cristal-mère"
+    },
+    {
+      "id": 1031,
+      "name": "Le Propylée"
+    },
+    {
+      "id": 1032,
+      "name": "Le Palestre"
+    },
+    {
+      "id": 1033,
+      "name": "Le Cœur volcanique"
+    },
+    {
+      "id": 1034,
+      "name": "Le Petit Nuage"
+    },
+    {
+      "id": 1035,
+      "name": ""
+    },
+    {
+      "id": 1036,
+      "name": "Sastasha"
+    },
+    {
+      "id": 1037,
+      "name": "Hypogée de Tam-Tara"
+    },
+    {
+      "id": 1038,
+      "name": "Mines de Clochecuivre"
+    },
+    {
+      "id": 1039,
+      "name": "Mille Gueules de Toto-Rak"
+    },
+    {
+      "id": 1040,
+      "name": "Manoir des Haukke"
+    },
+    {
+      "id": 1041,
+      "name": "Bivouac de Brayflox"
+    },
+    {
+      "id": 1042,
+      "name": "Vigile de Pierre"
+    },
+    {
+      "id": 1043,
+      "name": "Castrum Meridianum"
+    },
+    {
+      "id": 1044,
+      "name": "Praetorium"
+    },
+    {
+      "id": 1045,
+      "name": "Cratère des tisons"
+    },
+    {
+      "id": 1046,
+      "name": "Le Nombril"
+    },
+    {
+      "id": 1047,
+      "name": "Hurlœil"
+    },
+    {
+      "id": 1048,
+      "name": "Porta Decumana"
+    },
+    {
+      "id": 1049,
+      "name": "Thanalan occidental"
+    },
+    {
+      "id": 1050,
+      "name": "Legs d'Alzadaal"
+    },
+    {
+      "id": 1051,
+      "name": "Tour de Babil"
+    },
+    {
+      "id": 1052,
+      "name": "Porta Decumana"
+    },
+    {
+      "id": 1053,
+      "name": "Porta Decumana"
+    },
+    {
+      "id": 1054,
+      "name": "Domaine divin - Aglaé"
+    },
+    {
+      "id": 1055,
+      "name": "Île sans nom"
+    },
+    {
+      "id": 1056,
+      "name": "Legs d'Alzadaal"
+    },
+    {
+      "id": 1057,
+      "name": "Archives interdites du Noumène"
+    },
+    {
+      "id": 1058,
+      "name": "Le Palestre"
+    },
+    {
+      "id": 1059,
+      "name": "Le Cœur volcanique"
+    },
+    {
+      "id": 1060,
+      "name": "Le Petit Nuage"
+    },
+    {
+      "id": 1061,
+      "name": "Omphalos"
+    },
+    {
+      "id": 1062,
+      "name": "Manteneige"
+    },
+    {
+      "id": 1063,
+      "name": "Gardien du lac"
+    },
+    {
+      "id": 1064,
+      "name": "Sohm Al"
+    },
+    {
+      "id": 1065,
+      "name": "L'Aire"
+    },
+    {
+      "id": 1066,
+      "name": "La Voûte"
+    },
+    {
+      "id": 1067,
+      "name": "Lisière de ronces"
+    },
+    {
+      "id": 1068,
+      "name": "Avancée de la Foi"
+    },
+    {
+      "id": 1069,
+      "name": "Canalisations sildiennes"
+    },
+    {
+      "id": 1070,
+      "name": "Château de Troïa"
+    },
+    {
+      "id": 1071,
+      "name": "Toison des tempêtes"
+    },
+    {
+      "id": 1072,
+      "name": "Toison des tempêtes"
+    },
+    {
+      "id": 1073,
+      "name": "Élysée"
+    },
+    {
+      "id": 1074,
+      "name": ""
+    },
+    {
+      "id": 1075,
+      "name": "Canalisations sildiennes annexes"
+    },
+    {
+      "id": 1076,
+      "name": "Canalisations sildiennes annexes"
+    },
+    {
+      "id": 1077,
+      "name": "Territoire de Zero"
+    },
+    {
+      "id": 1078,
+      "name": "Appartements du palais du Meghaduta"
+    },
+    {
+      "id": 1079,
+      "name": "Prisme de l'Aitia"
+    },
+    {
+      "id": 1080,
+      "name": ""
+    },
+    {
+      "id": 1081,
+      "name": "Bloc des créatures ex­trê­me­ment nocives"
+    },
+    {
+      "id": 1082,
+      "name": "Bloc des créatures ex­trê­me­ment nocives"
+    },
+    {
+      "id": 1083,
+      "name": "Bloc des organismes parasites"
+    },
+    {
+      "id": 1084,
+      "name": "Bloc des organismes parasites"
+    },
+    {
+      "id": 1085,
+      "name": "Bloc des créations arborescentes"
+    },
+    {
+      "id": 1086,
+      "name": "Bloc des créations arborescentes"
+    },
+    {
+      "id": 1087,
+      "name": "Laboratoire d'études des secrets du vivant"
+    },
+    {
+      "id": 1088,
+      "name": "Laboratoire d'études des secrets du vivant"
+    },
+    {
+      "id": 1089,
+      "name": "Château de Troïa"
+    },
+    {
+      "id": 1090,
+      "name": ""
+    },
+    {
+      "id": 1091,
+      "name": "Château de Troïa"
+    },
+    {
+      "id": 1092,
+      "name": "Toison des tempêtes"
+    },
+    {
+      "id": 1093,
+      "name": "Laboratoire d'études des secrets du vivant"
+    },
+    {
+      "id": 1094,
+      "name": "Demeure de la femme à tête de citrouille"
+    },
+    {
+      "id": 1095,
+      "name": "Mont du Supplice"
+    },
+    {
+      "id": 1096,
+      "name": "Mont du Supplice"
+    },
+    {
+      "id": 1097,
+      "name": "Lapis Manalis"
+    },
+    {
+      "id": 1098,
+      "name": "Sylve sylphe sibylline"
+    },
+    {
+      "id": 1099,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1100,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1101,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1102,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1103,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1104,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1105,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1106,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1107,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1108,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1109,
+      "name": "Grande bibliothèque de Gubal"
+    },
+    {
+      "id": 1110,
+      "name": "Laboratoire de magismologie"
+    },
+    {
+      "id": 1111,
+      "name": "L'Antitour"
+    },
+    {
+      "id": 1112,
+      "name": "Sohr Khai"
+    },
+    {
+      "id": 1113,
+      "name": "Xelphatol"
+    },
+    {
+      "id": 1114,
+      "name": "Muraille de Baelsar"
+    },
+    {
+      "id": 1115,
+      "name": "Tour de Babil"
+    },
+    {
+      "id": 1116,
+      "name": "Le Traquenard oriental"
+    },
+    {
+      "id": 1117,
+      "name": "Le Traquenard oriental"
+    },
+    {
+      "id": 1118,
+      "name": "Domaine divin - Euphrosyne"
+    },
+    {
+      "id": 1119,
+      "name": "Lapis Manalis"
+    },
+    {
+      "id": 1120,
+      "name": "Garlemald"
+    },
+    {
+      "id": 1121,
+      "name": ""
+    },
+    {
+      "id": 1122,
+      "name": "Fissure interdimensionnelle"
+    },
+    {
+      "id": 1123,
+      "name": "Elpis Gymnasion"
+    },
+    {
+      "id": 1124,
+      "name": "Eurêka Orthos"
+    },
+    {
+      "id": 1125,
+      "name": "Khadga"
+    },
+    {
+      "id": 1126,
+      "name": "Île de Haam"
+    },
+    {
+      "id": 1127,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 1128,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 1129,
+      "name": "La Louverie (The Fold)"
+    },
+    {
+      "id": 1130,
+      "name": ""
+    },
+    {
+      "id": 1131,
+      "name": ""
+    },
+    {
+      "id": 1132,
+      "name": ""
+    },
+    {
+      "id": 1133,
+      "name": ""
+    },
+    {
+      "id": 1134,
+      "name": ""
+    },
+    {
+      "id": 1135,
+      "name": ""
+    },
+    {
+      "id": 1136,
+      "name": "Temple d'Araya"
+    },
+    {
+      "id": 1137,
+      "name": "Mont Rokkon"
+    },
+    {
+      "id": 1138,
+      "name": "Les Sables sanglants"
+    },
+    {
+      "id": 1139,
+      "name": "Les Sables sanglants"
+    },
+    {
+      "id": 1140,
+      "name": "Hypercube de Golbez"
+    },
+    {
+      "id": 1141,
+      "name": "Hypercube de Golbez"
+    },
+    {
+      "id": 1142,
+      "name": "Mer du Chant des sirènes"
+    },
+    {
+      "id": 1143,
+      "name": "Force de Bardam"
+    },
+    {
+      "id": 1144,
+      "name": "Château de Doma"
+    },
+    {
+      "id": 1145,
+      "name": "Castrum Abania"
+    },
+    {
+      "id": 1146,
+      "name": "Ala Mhigo"
+    },
+    {
+      "id": 1147,
+      "name": "Nappe stagnante"
+    },
+    {
+      "id": 1148,
+      "name": "Nappe stagnante"
+    },
+    {
+      "id": 1149,
+      "name": "Maternité démoniaque"
+    },
+    {
+      "id": 1150,
+      "name": "Maternité démoniaque"
+    },
+    {
+      "id": 1151,
+      "name": "Prétoire des Quatorze"
+    },
+    {
+      "id": 1152,
+      "name": "Prétoire des Quatorze"
+    },
+    {
+      "id": 1153,
+      "name": "Trône divin"
+    },
+    {
+      "id": 1154,
+      "name": "Trône divin"
+    },
+    {
+      "id": 1155,
+      "name": "Mont Rokkon annexe"
+    },
+    {
+      "id": 1156,
+      "name": "Mont Rokkon annexe"
+    },
+    {
+      "id": 1157,
+      "name": ""
+    },
+    {
+      "id": 1158,
+      "name": "Maternité démoniaque"
+    },
+    {
+      "id": 1159,
+      "name": "Hypercube de Golbez"
+    },
+    {
+      "id": 1160,
+      "name": "Gare de Senatus"
+    },
+    {
+      "id": 1161,
+      "name": "Chambre d'Estinien"
+    },
+    {
+      "id": 1162,
+      "name": "Lune rouge"
+    },
+    {
+      "id": 1163,
+      "name": "L'Ambition"
+    },
+    {
+      "id": 1164,
+      "name": "Souterrain lunaire"
+    },
+    {
+      "id": 1165,
+      "name": "Blunderville"
+    },
+    {
+      "id": 1166,
+      "name": "Interstice du chant onirique"
+    },
+    {
+      "id": 1167,
+      "name": "Ihuykatumu"
+    },
+    {
+      "id": 1168,
+      "name": "Cœur de la lune rouge"
+    },
+    {
+      "id": 1169,
+      "name": "Cœur de la lune rouge"
+    },
+    {
+      "id": 1170,
+      "name": "Salle de l'Aurore"
+    },
+    {
+      "id": 1171,
+      "name": "Refuge des Cavernes célestes"
+    },
+    {
+      "id": 1172,
+      "name": "Cité engloutie de Skalla"
+    },
+    {
+      "id": 1173,
+      "name": "L'Escarre"
+    },
+    {
+      "id": 1174,
+      "name": "Les Ténèbres de Ghimlyt"
+    },
+    {
+      "id": 1175,
+      "name": ""
+    },
+    {
+      "id": 1176,
+      "name": "Île d'Aloalo"
+    },
+    {
+      "id": 1177,
+      "name": "Île de Haam"
+    },
+    {
+      "id": 1178,
+      "name": "Domaine divin - Thalie"
+    },
+    {
+      "id": 1179,
+      "name": "Île d'Aloalo annexe"
+    },
+    {
+      "id": 1180,
+      "name": "Île d'Aloalo annexe"
+    },
+    {
+      "id": 1181,
+      "name": "Cœur de la lune rouge"
+    },
+    {
+      "id": 1182,
+      "name": "Domaine divin - Thalie"
+    },
+    {
+      "id": 1183,
+      "name": "Temple d'Araya"
+    },
+    {
+      "id": 1184,
+      "name": "Souterrain lunaire"
+    },
+    {
+      "id": 1185,
+      "name": "Tuliyollal"
+    },
+    {
+      "id": 1186,
+      "name": "Solution Neuf"
+    },
+    {
+      "id": 1187,
+      "name": "Urqopacha"
+    },
+    {
+      "id": 1188,
+      "name": "Kozama'uka"
+    },
+    {
+      "id": 1189,
+      "name": "Yak T'el"
+    },
+    {
+      "id": 1190,
+      "name": "Shaaloani"
+    },
+    {
+      "id": 1191,
+      "name": "L'Hoirie recouvrée"
+    },
+    {
+      "id": 1192,
+      "name": "La Mémoire vivante"
+    },
+    {
+      "id": 1193,
+      "name": "Worqor Zormor"
+    },
+    {
+      "id": 1194,
+      "name": "Cénote des Cieux infinis"
+    },
+    {
+      "id": 1195,
+      "name": "Worqor Lar Dor"
+    },
+    {
+      "id": 1196,
+      "name": "Worqor Lar Dor"
+    },
+    {
+      "id": 1197,
+      "name": "Square du Blunderville"
+    },
+    {
+      "id": 1198,
+      "name": "L'Avant-garde"
+    },
+    {
+      "id": 1199,
+      "name": "Alexandrie"
+    },
+    {
+      "id": 1200,
+      "name": "Sommet de la Gardienne de l'Éternité"
+    },
+    {
+      "id": 1201,
+      "name": "Sommet de la Gardienne de l'Éternité"
+    },
+    {
+      "id": 1202,
+      "name": "Écliptique dimensionnelle"
+    },
+    {
+      "id": 1203,
+      "name": "Vallée des Pampas"
+    },
+    {
+      "id": 1204,
+      "name": "Parc-aux-Errants"
+    },
+    {
+      "id": 1205,
+      "name": "Cabines de Proue"
+    },
+    {
+      "id": 1206,
+      "name": "Pont du navire"
+    },
+    {
+      "id": 1207,
+      "name": "Le Repaire"
+    },
+    {
+      "id": 1208,
+      "name": "L'Origenèse"
+    },
+    {
+      "id": 1209,
+      "name": "Cénote Ja Ja Gural"
+    },
+    {
+      "id": 1210,
+      "name": "Salle de l'Aurore"
+    },
+    {
+      "id": 1211,
+      "name": "Yak T'el"
+    },
+    {
+      "id": 1212,
+      "name": "Yak T'el"
+    },
+    {
+      "id": 1213,
+      "name": "Solution Neuf"
+    },
+    {
+      "id": 1214,
+      "name": "L'Écume des cieux d'Abalathia"
+    },
+    {
+      "id": 1215,
+      "name": "Bivouac de Brayflox"
+    },
+    {
+      "id": 1216,
+      "name": "Force de Bardam"
+    },
+    {
+      "id": 1217,
+      "name": "Ala Mhigo"
+    },
+    {
+      "id": 1218,
+      "name": "Khadga"
+    },
+    {
+      "id": 1219,
+      "name": "L'Avant-garde"
+    },
+    {
+      "id": 1220,
+      "name": "Sommet de la Gardienne de l'Éternité"
+    },
+    {
+      "id": 1221,
+      "name": "Écliptique dimensionnelle"
+    },
+    {
+      "id": 1222,
+      "name": "Profondeurs du cénote des Cieux infinis"
+    },
+    {
+      "id": 1223,
+      "name": "Trois Queues"
+    },
+    {
+      "id": 1224,
+      "name": "Locaux de la Société de l'Arcadion"
+    },
+    {
+      "id": 1225,
+      "name": "Ring des Griffes félines"
+    },
+    {
+      "id": 1226,
+      "name": "Ring des Griffes félines"
+    },
+    {
+      "id": 1227,
+      "name": "Ring de l'Amour mielleux"
+    },
+    {
+      "id": 1228,
+      "name": "Ring de l'Amour mielleux"
+    },
+    {
+      "id": 1229,
+      "name": "Ring du Bombardement brutal"
+    },
+    {
+      "id": 1230,
+      "name": "Ring du Bombardement brutal"
+    },
+    {
+      "id": 1231,
+      "name": "Ring du Tonnerre terrifiant"
+    },
+    {
+      "id": 1232,
+      "name": "Ring du Tonnerre terrifiant"
+    },
+    {
+      "id": 1233,
+      "name": "Sous-sol du vieux manoir"
+    },
+    {
+      "id": 1234,
+      "name": "Palais au parfum onirique"
+    },
+    {
+      "id": 1235,
+      "name": "Thanalan central"
+    },
+    {
+      "id": 1236,
+      "name": "Thanalan méridional"
+    },
+    {
+      "id": 1237,
+      "name": "Sinus Ardorum"
+    },
+    {
+      "id": 1238,
+      "name": "Avenirs réécrits"
+    },
+    {
+      "id": 1239,
+      "name": ""
+    },
+    {
+      "id": 1240,
+      "name": ""
+    },
+    {
+      "id": 1241,
+      "name": "Sphère de l'absence"
+    },
+    {
+      "id": 1242,
+      "name": "Yuweyawata"
+    },
+    {
+      "id": 1243,
+      "name": "Écliptique dimensionnelle"
+    },
+    {
+      "id": 1244,
+      "name": "Shaaloani"
+    },
+    {
+      "id": 1245,
+      "name": "Halatali"
+    },
+    {
+      "id": 1246,
+      "name": "Traverse de Zorgor"
+    },
+    {
+      "id": 1247,
+      "name": "Marché des étoiles"
+    },
+    {
+      "id": 1248,
+      "name": "Jeuno - La première perambulation"
+    },
+    {
+      "id": 1249,
+      "name": ""
+    },
+    {
+      "id": 1250,
+      "name": ""
+    },
+    {
+      "id": 1251,
+      "name": ""
+    },
+    {
+      "id": 1252,
+      "name": "Île de Lunule méridionale"
+    },
+    {
+      "id": 1253,
+      "name": "Marché des étoiles"
+    },
+    {
+      "id": 1254,
+      "name": "Yuweyawata"
+    },
+    {
+      "id": 1255,
+      "name": "Salle d'audition des Affranchis"
+    },
+    {
+      "id": 1256,
+      "name": "Ring des Chorégraphies endiablées"
+    },
+    {
+      "id": 1257,
+      "name": "Ring des Chorégraphies endiablées"
+    },
+    {
+      "id": 1258,
+      "name": "Ring de l'Inspiration artistique"
+    },
+    {
+      "id": 1259,
+      "name": "Ring de l'Inspiration artistique"
+    },
+    {
+      "id": 1260,
+      "name": "Site de con­struc­tion du huitième étage"
+    },
+    {
+      "id": 1261,
+      "name": "Site de con­struc­tion du huitième étage"
+    },
+    {
+      "id": 1262,
+      "name": "Ring du Champion lupin"
+    },
+    {
+      "id": 1263,
+      "name": "Ring du Champion lupin"
+    },
+    {
+      "id": 1264,
+      "name": "Bas Jeuno"
+    },
+    {
+      "id": 1265,
+      "name": "Bas Jeuno"
+    },
+    {
+      "id": 1266,
+      "name": "Gardienne de l'Immémorial"
+    },
+    {
+      "id": 1267,
+      "name": "Temple enseveli de Qarn"
+    },
+    {
+      "id": 1268,
+      "name": "Salle de repos"
+    },
+    {
+      "id": 1269,
+      "name": "Ville fantôme"
+    },
+    {
+      "id": 1270,
+      "name": "Salle du trône séculaire"
+    },
+    {
+      "id": 1271,
+      "name": "Salle du trône séculaire"
+    },
+    {
+      "id": 1272,
+      "name": ""
+    },
+    {
+      "id": 1273,
+      "name": "Ruines frontalières"
+    },
+    {
+      "id": 1274,
+      "name": "Salle du trône séculaire"
+    },
+    {
+      "id": 1275,
+      "name": "Salle du trône séculaire"
+    },
+    {
+      "id": 1276,
+      "name": "Site de con­struc­tion du huitième étage"
+    },
+    {
+      "id": 1277,
+      "name": "Pont du navire"
+    },
+    {
+      "id": 1278,
+      "name": "Ville fantôme"
+    },
+    {
+      "id": 1279,
+      "name": "Coffre d'Oneiron"
+    },
+    {
+      "id": 1280,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1281,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1282,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1283,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1284,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1285,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1286,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1287,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1288,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1289,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1290,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1291,
+      "name": "Phaenna"
+    },
+    {
+      "id": 1292,
+      "name": "Mésoterminal"
+    },
+    {
+      "id": 1293,
+      "name": "Le Rivage redoutable"
+    },
+    {
+      "id": 1294,
+      "name": "Le Rivage redoutable"
+    },
+    {
+      "id": 1295,
+      "name": "Nécropole intemporelle"
+    },
+    {
+      "id": 1296,
+      "name": "Nécropole intemporelle"
+    },
+    {
+      "id": 1297,
+      "name": "Autel de Zirgorteh"
+    },
+    {
+      "id": 1298,
+      "name": "Pâtisserie de la Valention"
+    },
+    {
+      "id": 1299,
+      "name": "Division d'entreposage 10-29"
+    },
+    {
+      "id": 1300,
+      "name": "Plaines venteuses"
+    },
+    {
+      "id": 1301,
+      "name": "Plaines venteuses"
+    },
+    {
+      "id": 1302,
+      "name": ""
+    },
+    {
+      "id": 1303,
+      "name": "Gouffre hurlant"
+    },
+    {
+      "id": 1304,
+      "name": "San d'Oria - La deuxième perambulation"
+    },
+    {
+      "id": 1305,
+      "name": "Manoir hanté"
+    },
+    {
+      "id": 1306,
+      "name": "Plaines venteuses"
+    },
+    {
+      "id": 1307,
+      "name": "Voie ferroviaire"
+    },
+    {
+      "id": 1308,
+      "name": "Voie ferroviaire"
+    },
+    {
+      "id": 1309,
+      "name": "Marché des étoiles"
+    },
+    {
+      "id": 1310,
+      "name": "Oizys"
+    },
+    {
+      "id": 1311,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1312,
+      "name": "Nécropole intemporelle"
+    },
+    {
+      "id": 1313,
+      "name": "Worqor Chirteh"
+    },
+    {
+      "id": 1314,
+      "name": "Sillage brumeux"
+    },
+    {
+      "id": 1315,
+      "name": "Contes du Camelot"
+    },
+    {
+      "id": 1316,
+      "name": "Contes du Camelot"
+    },
+    {
+      "id": 1317,
+      "name": "Contes du Camelot annexes"
+    },
+    {
+      "id": 1318,
+      "name": ""
+    },
+    {
+      "id": 1319,
+      "name": "Auxesia"
+    },
+    {
+      "id": 1320,
+      "name": "Ring fatal"
+    },
+    {
+      "id": 1321,
+      "name": "Ring fatal"
+    },
+    {
+      "id": 1322,
+      "name": "Ring extrême"
+    },
+    {
+      "id": 1323,
+      "name": "Ring extrême"
+    },
+    {
+      "id": 1324,
+      "name": "Ring du champion"
+    },
+    {
+      "id": 1325,
+      "name": "Ring du champion"
+    },
+    {
+      "id": 1326,
+      "name": "Ring arcadien"
+    },
+    {
+      "id": 1327,
+      "name": "Ring arcadien"
+    },
+    {
+      "id": 1328,
+      "name": "Tréno"
+    },
+    {
+      "id": 1329,
+      "name": "Sous-sol de l'Institut Kanilokka"
+    },
+    {
+      "id": 1330,
+      "name": "Forteresse de Dzemael"
+    },
+    {
+      "id": 1331,
+      "name": "Val d'Aurum"
+    },
+    {
+      "id": 1332,
+      "name": "Tréno"
+    },
+    {
+      "id": 1333,
+      "name": "Sanctuaire des pèlerins"
+    },
+    {
+      "id": 1334,
+      "name": "Vestiges d'Alexandrie"
+    },
+    {
+      "id": 1335,
+      "name": "Gold Saucer"
+    },
+    {
+      "id": 1336,
+      "name": "Alentours du lac aux Nénuphars"
+    },
+    {
+      "id": 1337,
+      "name": "Appartements de la belle demoiselle"
+    },
+    {
+      "id": 1338,
+      "name": "Gare de Bendini"
+    },
+    {
+      "id": 1339,
+      "name": "1er plateau"
+    },
+    {
+      "id": 1340,
+      "name": "2e plateau"
+    },
+    {
+      "id": 1341,
+      "name": "3e plateau"
+    },
+    {
+      "id": 1342,
+      "name": "1er plateau expert"
+    },
+    {
+      "id": 1343,
+      "name": "2e plateau expert"
+    },
+    {
+      "id": 1344,
+      "name": "Trois Queues"
+    },
+    {
+      "id": 1345,
+      "name": "Le Clyteum"
+    },
+    {
+      "id": 1346,
+      "name": "Île de Lunule septentrionale"
+    },
+    {
+      "id": 1347,
+      "name": ""
+    },
+    {
+      "id": 1348,
+      "name": ""
+    },
+    {
+      "id": 1349,
+      "name": ""
+    },
+    {
+      "id": 1350,
+      "name": ""
+    },
+    {
+      "id": 1351,
+      "name": ""
+    },
+    {
+      "id": 1352,
+      "name": ""
+    },
+    {
+      "id": 1353,
+      "name": ""
+    },
+    {
+      "id": 1354,
+      "name": ""
+    },
+    {
+      "id": 1355,
+      "name": ""
+    },
+    {
+      "id": 1356,
+      "name": ""
+    },
+    {
+      "id": 1357,
+      "name": "La Bibliothèque Harmonia"
+    },
+    {
+      "id": 1358,
+      "name": "La Bibliothèque Harmonia"
+    },
+    {
+      "id": 1359,
+      "name": "Gold Saucer"
+    },
+    {
+      "id": 1360,
+      "name": "Square des clavistes"
+    },
+    {
+      "id": 1361,
+      "name": "Domaine du néant"
+    },
+    {
+      "id": 1362,
+      "name": "Domaine du néant"
+    },
+    {
+      "id": 1363,
+      "name": "Sigmastice v4.0"
+    },
+    {
+      "id": 1364,
+      "name": "Île flottante sans nom"
+    },
+    {
+      "id": 1365,
+      "name": "Île flottante sans nom"
+    },
+    {
+      "id": 1366,
+      "name": "Vigile du Crépuscule"
+    },
+    {
+      "id": 1367,
+      "name": "Palais aux Marées violettes"
+    },
+    {
+      "id": 1368,
+      "name": "Windurst - La troisième perambulation"
+    },
+    {
+      "id": 1369,
+      "name": "Cimetière désaffecté"
+    },
+    {
+      "id": 1370,
+      "name": "Cimetière désaffecté"
+    },
+    {
+      "id": 1371,
+      "name": "Île flottante sans nom"
+    },
+    {
+      "id": 1372,
+      "name": "Transparence"
+    },
+    {
+      "id": 1373,
+      "name": "Domaine du néant"
+    },
+    {
+      "id": 1374,
+      "name": ""
+    },
+    {
+      "id": 1375,
+      "name": ""
+    },
+    {
+      "id": 1376,
+      "name": ""
+    },
+    {
+      "id": 1377,
+      "name": ""
+    },
+    {
+      "id": 1378,
+      "name": ""
+    },
+    {
+      "id": 1379,
+      "name": ""
+    },
+    {
+      "id": 1380,
+      "name": ""
+    },
+    {
+      "id": 1381,
+      "name": ""
+    },
+    {
+      "id": 1382,
+      "name": ""
+    },
+    {
+      "id": 1383,
+      "name": ""
+    },
+    {
+      "id": 1384,
+      "name": "Marché des étoiles"
+    },
+    {
+      "id": 1385,
+      "name": ""
+    },
+    {
+      "id": 1386,
+      "name": ""
+    },
+    {
+      "id": 1387,
+      "name": ""
+    },
+    {
+      "id": 1388,
+      "name": ""
+    },
+    {
+      "id": 1389,
+      "name": ""
+    }
+  ]
+}

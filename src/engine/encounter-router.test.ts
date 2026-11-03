@@ -1,7 +1,9 @@
 // Explicit checkpoints demonstrate encounter changes.
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import router from "./encounter-router";
+import { router } from "./encounter-router";
+
+vi.setConfig({ testTimeout: 5000 });
 
 const definitions = [
     {
@@ -92,10 +94,12 @@ describe("encounter routing", () => {
   });
 
   it("rejects ambiguous territory or encounter IDs", () => {
-    expect(() => router.create([definitions[0], definitions[0]], sourceId)).toThrow();
+    expect(() => router.create([definitions[0], definitions[0]], sourceId)).toThrow(
+      "Encounter IDs and territory IDs must be unique and nonzero",
+    );
     expect(() =>
       router.create([{ encounter: { entries: [], zoneId: "0" }, id: "a" }], sourceId),
-    ).toThrow();
+    ).toThrow("Encounter IDs and territory IDs must be unique and nonzero");
   });
 
   it("owns the validated definitions after registration", () => {
@@ -104,7 +108,6 @@ describe("encounter routing", () => {
     encounter.zoneId = "353";
     encounter.entries[0] = { id: "changed", offsetMs: 2 };
     // Verify that later caller mutations do not change the registered encounter.
-    // oxlint-disable-next-line one-var
     const selected = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example"));
     expect(selected.state.selectedId).toBe("a");
     expect(selected.state.session.timeline.entries[0]?.id).toBe("one");
@@ -118,7 +121,7 @@ describe("encounter routing", () => {
         sequence: 1,
         sourceId,
         get zoneId() {
-          reads++;
+          reads += 1;
           if (reads === 1) {
             return "86";
           }

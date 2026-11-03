@@ -6,7 +6,11 @@ import { z } from "zod";
 const text = z.string().nonempty(),
   translation = z.union([text, z.tuple([text]).rest(text)]),
   dictionary = z.record(text, translation),
-  catalog = z.strictObject({ messages: dictionary, names: dictionary.default({}) }),
+  catalog = z.strictObject({
+    logText: dictionary.default({}),
+    messages: dictionary,
+    names: dictionary.default({}),
+  }),
   readCatalog = (source: string) => catalog.parse(parse(source)),
   // Sort a fresh array so reordered placeholders, e.g. target then direction, compare equally.
   parameters = (message: string) =>
@@ -17,29 +21,6 @@ const text = z.string().nonempty(),
         ),
       ),
     ].sort(),
-  inspectParameters = (catalogs: { en: string; ko: string }) => {
-    const english = readCatalog(catalogs.en),
-      korean = readCatalog(catalogs.ko),
-      baseline = displayDictionary(english.messages);
-    return Object.entries({ en: english, ko: korean }).flatMap(([locale, entries]) =>
-      Object.entries(entries.messages).flatMap(([key, value]) => {
-        const source = baseline[key];
-        if (source === undefined) {
-          return [];
-        }
-        // The first English alternative defines the interpolation contract.
-        // oxlint-disable-next-line one-var
-        const expected = parameters(source);
-        return [value].flat().flatMap((message, alternative) => {
-          const actual = parameters(message);
-          if (JSON.stringify(actual) === JSON.stringify(expected)) {
-            return [];
-          }
-          return [{ actual, alternative, expected, key, locale }];
-        });
-      }),
-    );
-  },
   displayDictionary = (entries: z.infer<typeof dictionary>) =>
     Object.fromEntries(
       Object.entries(entries).map(([key, value]) => {
@@ -51,6 +32,28 @@ const text = z.string().nonempty(),
       }),
     ),
   // Unknown log language checks declared names only; it does not infer a language or use display fallback.
+  inspectParameters = (catalogs: { en: string; ko: string }) => {
+    const english = readCatalog(catalogs.en),
+      korean = readCatalog(catalogs.ko),
+      baseline = displayDictionary(english.messages);
+    return Object.entries({ en: english, ko: korean }).flatMap(([locale, entries]) =>
+      Object.entries(entries.messages).flatMap(([key, value]) => {
+        const source = baseline[key];
+        if (source === undefined) {
+          return [];
+        }
+        // The first English alternative defines the interpolation contract.
+        const expected = parameters(source);
+        return [value].flat().flatMap((message, alternative) => {
+          const actual = parameters(message);
+          if (JSON.stringify(actual) === JSON.stringify(expected)) {
+            return [];
+          }
+          return [{ actual, alternative, expected, key, locale }];
+        });
+      }),
+    );
+  },
   matchesName = (
     catalogs: Readonly<Record<string, ReturnType<typeof readCatalog>>>,
     englishName: string,
@@ -145,4 +148,4 @@ const text = z.string().nonempty(),
     translate: translateContent,
   };
 
-export default content;
+export { content };

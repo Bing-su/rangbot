@@ -1,4 +1,4 @@
-# cactbot3
+# Rangbot
 
 An ACT raidboss project with its own overlay host, currently in development.
 

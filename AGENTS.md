@@ -1,5 +1,14 @@
 # Project instructions
 
+## Release policy
+
+- Before the first release, all project contract changes and breaking changes are allowed. Update affected callers, content, fixtures, tests and documentation together; prefer a coherent replacement over compatibility layers for unreleased APIs. Preserve external protocol meanings and existing user data.
+
+## Readability
+
+- Write all code, including types, tests and content declarations, so a human can understand, author and modify it directly. Prefer descriptive names, explicit control flow and small functions with clear responsibilities over clever expressions, dense chains or elaborate generic types. Use abstractions only when they make actual callers easier to read and write.
+- Keep lint rules as readability guardrails. Resolve violations by simplifying the code; use a narrowly scoped suppression with an intent comment only when it improves clarity. Passing lint alone does not establish readability.
+
 ## Design
 
 - Prefer functional programming: use pure functions and immutable data for domain logic. Isolate effects such as timers, I/O, rendering, and host communication at the edges. Use stateful objects where the platform or lifecycle requires them.

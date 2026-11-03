@@ -1,9 +1,9 @@
-/* oxlint-disable max-statements, no-ternary, one-var, max-params, unicorn/no-array-sort -- Independent source-derived stages use explicit contexts; only fresh player lists are sorted. */
+import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
+import type { Alert, Rule } from "$src/engine/pilot/mechanic-pilot";
+/* oxlint-disable unicorn/no-array-sort -- Independent source-derived stages use explicit contexts; only fresh player lists are sorted. */
 import { z } from "zod";
 
-import pilot from "../../../engine/mechanic-pilot";
-import type { Alert, Rule } from "../../../engine/mechanic-pilot";
-import messages from "./messages";
+import { messages } from "./messages";
 import type { Language } from "./messages";
 
 interface State {
@@ -76,6 +76,23 @@ const optionsSchema = z.strictObject({
     }
     return data.truths[short === data.firstShort ? 0 : 2];
   },
+  gaze = (data: State, options: Options, short: boolean): readonly Alert[] => {
+    const real = truth(data, short),
+      slot = short ? "shortShriek" : "longShriek",
+      players = Object.entries(data.effects)
+        .filter(([, effects]) => effects[slot] !== undefined)
+        .map(([player]) => player)
+        .sort();
+    if (real === undefined || players.length === 0) {
+      return [];
+    }
+    return [
+      messages.alert(`grand-cross/${slot}`, "gaze", {
+        action: messages.word(options.language, real ? "lookAway" : "lookAt"),
+        players: players.join(", "),
+      }),
+    ];
+  },
   personal = (data: State, options: Options, short: boolean, order: number): readonly Alert[] => {
     const own = data.effects[options.playerId] ?? {},
       prefix = short ? "short" : "long",
@@ -108,23 +125,6 @@ const optionsSchema = z.strictObject({
       alerts.push(...gaze(data, options, short));
     }
     return alerts;
-  },
-  gaze = (data: State, options: Options, short: boolean): readonly Alert[] => {
-    const real = truth(data, short),
-      slot = short ? "shortShriek" : "longShriek",
-      players = Object.entries(data.effects)
-        .filter(([, effects]) => effects[slot] !== undefined)
-        .map(([player]) => player)
-        .sort();
-    if (real === undefined || players.length === 0) {
-      return [];
-    }
-    return [
-      messages.alert(`grand-cross/${slot}`, "gaze", {
-        action: messages.word(options.language, real ? "lookAway" : "lookAt"),
-        players: players.join(", "),
-      }),
-    ];
   },
   laser = (data: State, options: Options, castId: string) => {
     const own = data.effects[options.playerId] ?? {},
@@ -443,4 +443,4 @@ const optionsSchema = z.strictObject({
   };
 
 const grandCross = { bucket, create, initial, laser, personal, truth };
-export default grandCross;
+export { grandCross };

@@ -63,4 +63,4 @@ const bindings = [
   },
 ] as const satisfies readonly CueRule[];
 
-export default bindings;
+export { bindings };

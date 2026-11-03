@@ -1,5 +1,4 @@
-/* oxlint-disable max-statements, id-length -- Fixture x/y fields mirror packets; explicit times are synthetic replay evidence. */
-import type { Event } from "../../../engine/mechanic-pilot";
+import type { Event } from "$src/engine/pilot/mechanic-pilot";
 
 type Observation = Readonly<{ atMs: number; event: Event }>;
 const party = [
@@ -137,6 +136,5 @@ const party = [
     { atMs: 90_000, event: { kind: "tick" } },
   ],
   fixtures = { blackHole, grandCross, helloWorld, party };
-// oxlint-disable-next-line import/no-named-export -- Replay consumers share the fixture observation contract.
 export type { Observation };
-export default fixtures;
+export { fixtures };

@@ -1,0 +1,382 @@
+[
+  {
+    "name": "GameLog",
+    "line": "00|2021-04-26T14:12:30.0000000-04:00|0839||You change to warrior.|d8c450105ea12854e26eb687579564df"
+  },
+  {
+    "name": "GameLog",
+    "line": "[14:12:30.000] ChatLog 00:0839::You change to warrior."
+  },
+  {
+    "name": "ChangeZone",
+    "line": "01|2021-04-26T14:13:17.9930000-04:00|326|Kugane Ohashi|b9f401c0aa0b8bc454b239b201abc1b8"
+  },
+  {
+    "name": "ChangeZone",
+    "line": "[14:13:17.993] Territory 01:326:Kugane Ohashi"
+  },
+  {
+    "name": "ChangedPlayer",
+    "line": "02|2021-04-26T14:11:31.0200000-04:00|10FF0001|Tini Poutini|5b0a5800460045f29db38676e0c3f79a"
+  },
+  {
+    "name": "ChangedPlayer",
+    "line": "[14:11:31.020] ChangePrimaryPlayer 02:10FF0001:Tini Poutini"
+  },
+  {
+    "name": "AddedCombatant",
+    "line": "03|2021-06-16T20:46:38.5450000-07:00|10FF0001|Tini Poutini|24|46|0000|28|Jenova|0|0|30460|30460|10000|10000|0|0|-0.76|15.896|0|-3.141593|c0e6f1c201e7285884fb6bf107c533ee"
+  },
+  {
+    "name": "AddedCombatant",
+    "line": "[20:46:38.545] AddCombatant 03:10FF0001:Tini Poutini:24:46:0000:28:Jenova:0:0:30460:30460:10000:10000:0:0:-0.76:15.896:0:-3.141593"
+  },
+  {
+    "name": "RemovedCombatant",
+    "line": "04|2021-07-23T23:01:27.5480000-07:00|10FF0001|Tini Poutini|05|1E|0000|35|Jenova|0|0|816|816|10000|10000|0|0|-66.24337|-292.0904|20.06466|1.789943|4fbfc851937873eacf94f1f69e0e2ba9"
+  },
+  {
+    "name": "RemovedCombatant",
+    "line": "[23:01:27.548] RemoveCombatant 04:10FF0001:Tini Poutini:05:1E:0000:35:Jenova:0:0:816:816:10000:10000:0:0:-66.24337:-292.0904:20.06466:1.789943"
+  },
+  {
+    "name": "PartyList",
+    "line": "[20:46:38.545] PartyList 0B:8:10FF0002:10FF0003:10FF0004:10FF0001:10FF0005:10FF0006:10FF0007:10FF0008"
+  },
+  {
+    "name": "PlayerStats",
+    "line": "12|2021-04-26T14:30:07.4910000-04:00|21|5456|326|6259|135|186|340|5456|380|3863|135|186|2628|1530|380|0|1260|4000174AE14AB6|3c03ce9ee4afccfaae74695376047054"
+  },
+  {
+    "name": "PlayerStats",
+    "line": "[14:30:07.491] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:4000174AE14AB6"
+  },
+  {
+    "name": "StartsUsing",
+    "line": "20|2021-07-27T12:47:23.1740000-04:00|40024FC4|The Manipulator|F63|Carnage|40024FC4|The Manipulator|4.70|-0.01531982|-13.86256|10.59466|-4.792213E-05|488abf3044202807c62fa32c2e36ee81"
+  },
+  {
+    "name": "StartsUsing",
+    "line": "[12:47:23.174] StartsCasting 14:40024FC4:The Manipulator:F63:Carnage:40024FC4:The Manipulator:4.70:-0.01531982:-13.86256:10.59466:-4.792213E-05"
+  },
+  {
+    "name": "Ability",
+    "line": "21|2021-07-27T12:48:22.4630000-04:00|40024FD1|Steam Bit|F67|Aetherochemical Laser|10FF0001|Tini Poutini|750003|4620000|1B|F678000|0|0|0|0|0|0|0|0|0|0|0|0|36022|36022|5200|10000|0|1000|1.846313|-12.31409|10.60608|-2.264526|16000|16000|8840|10000|0|1000|-9.079163|-14.02307|18.7095|1.416605|0000DE1F|0|1|10780275|Owning Player|01|F67|F67|0.600|12AB|5d60825d70bb46d7fcc8fc0339849e8e"
+  },
+  {
+    "name": "Ability",
+    "line": "[12:48:22.463] ActionEffect 15:40024FD1:Steam Bit:F67:Aetherochemical Laser:10FF0001:Tini Poutini:750003:4620000:1B:F678000:0:0:0:0:0:0:0:0:0:0:0:0:36022:36022:5200:10000:0:1000:1.846313:-12.31409:10.60608:-2.264526:16000:16000:8840:10000:0:1000:-9.079163:-14.02307:18.7095:1.416605:0000DE1F:0:1:10780275:Owning Player:01:F67:F67:0.600:12AB"
+  },
+  {
+    "name": "NetworkCancelAbility",
+    "line": "23|2021-07-27T13:04:38.7790000-04:00|10FF0002|Potato Chippy|408D|Veraero II|Cancelled|dbce3801c08020cb8ae7da9102034131"
+  },
+  {
+    "name": "NetworkCancelAbility",
+    "line": "[13:04:38.779] CancelAction 17:10FF0002:Potato Chippy:408D:Veraero II:Cancelled"
+  },
+  {
+    "name": "NetworkDoT",
+    "line": "24|2022-07-07T21:59:30.6210000-07:00|10FF0001|Tini Poutini|DoT|3C0|9920|32134|63300|10000|10000|||90.44|87.60|0.00|-3.07|4000F123|Shikigami of the Pyre|5|7328307|7439000|10000|10000|||99.78|104.81|0.00|2.95|549a72f2e53a9dea"
+  },
+  {
+    "name": "NetworkDoT",
+    "line": "[21:59:30.621] DoTHoT 18:10FF0001:Tini Poutini:DoT:3C0:9920:32134:63300:10000:10000:::90.44:87.60:0.00:-3.07:4000F123:Shikigami of the Pyre:5:7328307:7439000:10000:10000:::99.78:104.81:0.00:2.95"
+  },
+  {
+    "name": "WasDefeated",
+    "line": "25|2021-07-27T13:11:08.6990000-04:00|10FF0002|Potato Chippy|4000016E|Angra Mainyu|fd3760add061a5d2e23f63003cd7101d"
+  },
+  {
+    "name": "WasDefeated",
+    "line": "[13:11:08.699] Death 19:10FF0002:Potato Chippy:4000016E:Angra Mainyu"
+  },
+  {
+    "name": "GainsEffect",
+    "line": "26|2021-04-26T14:36:09.4340000-04:00|35|Physical Damage Up|15.00|400009D5|Dark General|400009D5|Dark General|00|48865|48865|cbcfac4df1554b8f59f343f017ebd793"
+  },
+  {
+    "name": "GainsEffect",
+    "line": "[14:36:09.434] StatusAdd 1A:35:Physical Damage Up:15.00:400009D5:Dark General:400009D5:Dark General:00:48865:48865"
+  },
+  {
+    "name": "HeadMarker",
+    "line": "27|2021-04-26T14:17:31.6980000-04:00|10FF0001|Tini Poutini|0000|A9B9|0057|0000|0000|0000|4fb326d8899ffbd4cbfeb29bbc3080f8"
+  },
+  {
+    "name": "HeadMarker",
+    "line": "[14:17:31.698] TargetIcon 1B:10FF0001:Tini Poutini:0000:A9B9:0057:0000:0000:0000"
+  },
+  {
+    "name": "NetworkRaidMarker",
+    "line": "28|2021-04-26T19:04:39.1920000-04:00|Delete|7|10FF0001|Tini Poutini|0|0|0|b714a8b5b34ea60f8bf9f480508dc427"
+  },
+  {
+    "name": "NetworkRaidMarker",
+    "line": "[19:04:39.192] WaymarkMarker 1C:Delete:7:10FF0001:Tini Poutini:0:0:0"
+  },
+  {
+    "name": "NetworkTargetMarker",
+    "line": "29|2021-06-10T20:15:15.1000000-04:00|Delete|0|10FF0001|Tini Poutini|4000641D||50460af5ff3f8ec9ad03e6953d3d1ba9"
+  },
+  {
+    "name": "NetworkTargetMarker",
+    "line": "[20:15:15.100] SignMarker 1D:Delete:0:10FF0001:Tini Poutini:4000641D:"
+  },
+  {
+    "name": "LosesEffect",
+    "line": "30|2021-04-26T14:38:09.6990000-04:00|13A|Inferno|0.00|400009FF|Ifrit-Egi|400009FD|Scylla|00|941742|4933|19164478551c91375dc13d0998365130"
+  },
+  {
+    "name": "LosesEffect",
+    "line": "[14:38:09.699] StatusRemove 1E:13A:Inferno:0.00:400009FF:Ifrit-Egi:400009FD:Scylla:00:941742:4933"
+  },
+  {
+    "name": "NetworkGauge",
+    "line": "31|2019-11-27T23:22:40.6960000-05:00|10FF0001|FA753019|FD37|E9A55201|7F47|f17ea56b26ff020d1c0580207f6f4673"
+  },
+  {
+    "name": "NetworkGauge",
+    "line": "[23:22:40.696] Gauge 1F:10FF0001:FA753019:FD37:E9A55201:7F47"
+  },
+  {
+    "name": "ActorControl",
+    "line": "33|2021-04-26T17:23:28.6780000-04:00|80034E6C|4000000F|B5D|00|00|00|f777621829447c53c82c9a24aa25348f"
+  },
+  {
+    "name": "ActorControl",
+    "line": "[17:23:28.678] Director 21:80034E6C:4000000F:B5D:00:00:00"
+  },
+  {
+    "name": "NameToggle",
+    "line": "34|2021-04-26T14:19:48.0400000-04:00|4001C51C|Dragon's Head|4001C51C|Dragon's Head|00|a7248aab1da528bf94faf2f4b1728fc3"
+  },
+  {
+    "name": "NameToggle",
+    "line": "[14:19:48.040] NameToggle 22:4001C51C:Dragon's Head:4001C51C:Dragon's Head:00"
+  },
+  {
+    "name": "Tether",
+    "line": "35|2021-04-26T17:27:07.0310000-04:00|40003202|Articulated Bit|10FF0001|Tini Poutini|0000|0000|0001|10029769|000F|0000|ad71d456437e6792f68b19dbef9507d5"
+  },
+  {
+    "name": "Tether",
+    "line": "[17:27:07.031] Tether 23:40003202:Articulated Bit:10FF0001:Tini Poutini:0000:0000:0001:10029769:000F:0000"
+  },
+  {
+    "name": "LimitBreak",
+    "line": "36|2021-04-26T14:20:09.6880000-04:00|6A90|3|88ce578cb8f05d74feb3a7fa155bedc5"
+  },
+  {
+    "name": "LimitBreak",
+    "line": "[14:20:09.688] LimitBreak 24:6A90:3"
+  },
+  {
+    "name": "NetworkEffectResult",
+    "line": "37|2023-10-31T10:08:51.4080000-07:00|10FF0001|Tini Poutini|0000003A|117941|117941|10000|10000|0||-660.17|-842.23|29.75|-1.61|1500|0|0|01|5B|0|0|10755CA3|19aff167ea86b371"
+  },
+  {
+    "name": "NetworkEffectResult",
+    "line": "[10:08:51.408] EffectResult 25:10FF0001:Tini Poutini:0000003A:117941:117941:10000:10000:0::-660.17:-842.23:29.75:-1.61:1500:0:0:01:5B:0:0:10755CA3"
+  },
+  {
+    "name": "StatusEffect",
+    "line": "38|2021-04-26T14:13:16.2760000-04:00|10FF0001|Tini Poutini|46504615|75407|75407|10000|10000|24|0|-645.238|-802.7854|8|1.091302|1500|3C|0|0A016D|41F00000|E0000000|1E016C|41F00000|E0000000|c1b3e1d63f03a265ffa85f1517c1501e"
+  },
+  {
+    "name": "StatusEffect",
+    "line": "[14:13:16.276] StatusList 26:10FF0001:Tini Poutini:46504615:75407:75407:10000:10000:24:0:-645.238:-802.7854:8:1.091302:1500:3C:0:0A016D:41F00000:E0000000:1E016C:41F00000:E0000000"
+  },
+  {
+    "name": "NetworkUpdateHP",
+    "line": "39|2021-04-26T14:12:38.5160000-04:00|10FF0001|Tini Poutini|178669|191948|10000|10000|0|0|-648.3234|-804.5252|8.570148|1.010669|7ebe348673aa2a11e4036274becabc81"
+  },
+  {
+    "name": "NetworkUpdateHP",
+    "line": "[14:12:38.516] UpdateHp 27:10FF0001:Tini Poutini:178669:191948:10000:10000:0:0:-648.3234:-804.5252:8.570148:1.010669"
+  },
+  {
+    "name": "Map",
+    "line": "40|2021-07-30T19:43:08.6270000-07:00|578|Norvrandt|The Copied Factory|Upper Stratum|ee5b5fc06ab4610ef6b4f030fc95c90c"
+  },
+  {
+    "name": "Map",
+    "line": "[19:43:08.627] ChangeMap 28:578:Norvrandt:The Copied Factory:Upper Stratum"
+  },
+  {
+    "name": "SystemLogMessage",
+    "line": "41|2021-11-21T10:38:40.0660000-08:00|00|901|619A9200|00|3C|c6fcd8a8b198a5da28b9cfe6a3f544f4"
+  },
+  {
+    "name": "SystemLogMessage",
+    "line": "[10:38:40.066] SystemLogMessage 29:00:901:619A9200:00:3C"
+  },
+  {
+    "name": "StatusList3",
+    "line": "42|2022-06-06T21:57:14.8920000+08:00|10FF0001|Tini Poutini|0A0168|41F00000|E0000000|14016A|41F00000|E0000000|29310030|44835452|10FF0001|4361fffcb50708dd"
+  },
+  {
+    "name": "StatusList3",
+    "line": "[21:57:14.892] StatusList3 2A:10FF0001:Tini Poutini:0A0168:41F00000:E0000000:14016A:41F00000:E0000000:29310030:44835452:10FF0001"
+  },
+  {
+    "name": "StatusEffectListForay3",
+    "line": "43|2026-07-31T19:22:41.7850000-05:00|10FF0001|Tini Poutini|00646428|107111|107111|10000|10000|0||906.17|906.98|259.99|-2.36|131082|0|E0000000|1083|0|E0000000|130214D3|0|10FF0001|13bdbd2997ee0fe0"
+  },
+  {
+    "name": "StatusEffectListForay3",
+    "line": "[19:22:41.785] StatusEffectListForay3 2B:10FF0001:Tini Poutini:00646428:107111:107111:10000:10000:0::906.17:906.98:259.99:-2.36:131082:0:E0000000:1083:0:E0000000:130214D3:0:10FF0001"
+  },
+  {
+    "name": "LineRegistration",
+    "line": "256|2022-10-02T10:15:31.5635165-07:00|257|OverlayPlugin|MapEffect|1|594b867ee2199369"
+  },
+  {
+    "name": "LineRegistration",
+    "line": "[10:15:31.563] 256 100:257:OverlayPlugin:MapEffect:1"
+  },
+  {
+    "name": "MapEffect",
+    "line": "257|2022-09-27T18:03:45.2834013-07:00|800375A9|00020001|09|F3|0000|de00c57494e85e79"
+  },
+  {
+    "name": "MapEffect",
+    "line": "[18:03:45.283] 257 101:800375A9:00020001:09:F3:0000"
+  },
+  {
+    "name": "FateDirector",
+    "line": "258|2022-09-19T17:25:59.5582137-07:00|Add|E601|000000DE|00000000|00000000|00000000|00000000|00000000|00000000|c7fd9f9aa7f56d4d"
+  },
+  {
+    "name": "FateDirector",
+    "line": "[17:25:59.558] 258 102:Add:E601:000000DE:00000000:00000000:00000000:00000000:00000000:00000000"
+  },
+  {
+    "name": "CEDirector",
+    "line": "259|2022-09-19T18:09:35.7012951-07:00|632912D5|0000|0000|07|01|02|00|00|7F|00|00|4965d513cc7a6dd3"
+  },
+  {
+    "name": "CEDirector",
+    "line": "[18:09:35.701] 259 103:632912D5:0000:0000:07:01:02:00:00:7F:00:00"
+  },
+  {
+    "name": "InCombat",
+    "line": "260|2023-01-03T10:17:15.8240000-08:00|0|0|1|1|7da9e0cfed11abfe"
+  },
+  {
+    "name": "InCombat",
+    "line": "[10:17:15.824] 260 104:0:0:1:1"
+  },
+  {
+    "name": "CombatantMemory",
+    "line": "261|2023-05-26T21:37:40.5600000-04:00|Add|40008953|BNpcID|3F5A|BNpcNameID|304E|CastTargetID|E0000000|CurrentMP|10000|CurrentWorldID|65535|Heading|-3.1416|Level|90|MaxHP|69200|MaxMP|10000|ModelStatus|18432|Name|Golbez's Shadow|NPCTargetID|E0000000|PosX|100.0000|PosY|100.0000|PosZ|0.0300|Radius|7.5000|Type|2|WorldID|65535|9d9028a8e087e4c3"
+  },
+  {
+    "name": "CombatantMemory",
+    "line": "[21:37:40.560] 261 105:Add:40008953:BNpcID:3F5A:BNpcNameID:304E:CastTargetID:E0000000:CurrentMP:10000:CurrentWorldID:65535:Heading:-3.1416:Level:90:MaxHP:69200:MaxMP:10000:ModelStatus:18432:Name:Golbez's Shadow:NPCTargetID:E0000000:PosX:100.0000:PosY:100.0000:PosZ:0.0300:Radius:7.5000:Type:2:WorldID:65535"
+  },
+  {
+    "name": "RSVData",
+    "line": "262|2023-04-21T23:24:05.8320000-04:00|en|0000001C|_rsv_32789_-1_1_0_1_SE2DC5B04_EE2DC5B04|Run: ****mi* (Omega Version)|34159b6f2093e889"
+  },
+  {
+    "name": "RSVData",
+    "line": "[23:24:05.832] 262 106:en:0000001C:_rsv_32789_-1_1_0_1_SE2DC5B04_EE2DC5B04:Run: ****mi* (Omega Version)"
+  },
+  {
+    "name": "StartsUsingExtra",
+    "line": "263|2023-11-02T20:53:52.1900000-04:00|10001234|0005|-98.697|-102.359|10.010|1.524|dd76513d3dd59f5a"
+  },
+  {
+    "name": "StartsUsingExtra",
+    "line": "[20:53:52.190] 263 107:10001234:0005:-98.697:-102.359:10.010:1.524"
+  },
+  {
+    "name": "AbilityExtra",
+    "line": "264|2023-11-04T17:53:45.2940000+01:00|4000619F|8BC0|00000664|0||||3.141|1234ABCD|fc680d77fb5897f1"
+  },
+  {
+    "name": "AbilityExtra",
+    "line": "[17:53:45.294] 264 108:4000619F:8BC0:00000664:0::::3.141:1234ABCD"
+  },
+  {
+    "name": "ContentFinderSettings",
+    "line": "265|2024-01-04T21:11:46.6810000-05:00|86|Middle La Noscea|False|0|0|0|0|0|00eaa235236e5121"
+  },
+  {
+    "name": "ContentFinderSettings",
+    "line": "[21:11:46.681] 265 109:86:Middle La Noscea:False:0:0:0:0:0"
+  },
+  {
+    "name": "NpcYell",
+    "line": "266|2024-02-29T15:15:40.5850000-08:00|4001F001|02D2|07AF|8f731e1760bdcfc9"
+  },
+  {
+    "name": "NpcYell",
+    "line": "[15:15:40.585] 266 10A:4001F001:02D2:07AF"
+  },
+  {
+    "name": "BattleTalk2",
+    "line": "267|2024-02-29T16:22:41.4210000-08:00|00000000|80034E2B|02CE|840C|5000|0|2|0|0|6f6ccb784c36e978"
+  },
+  {
+    "name": "BattleTalk2",
+    "line": "[16:22:41.421] 267 10B:00000000:80034E2B:02CE:840C:5000:0:2:0:0"
+  },
+  {
+    "name": "Countdown",
+    "line": "268|2024-02-29T15:19:48.6250000-08:00|10FF0001|0036|13|00|Tini Poutini|0ab734bdbcb55902"
+  },
+  {
+    "name": "Countdown",
+    "line": "[15:19:48.625] 268 10C:10FF0001:0036:13:00:Tini Poutini"
+  },
+  {
+    "name": "CountdownCancel",
+    "line": "269|2024-02-29T15:19:55.3490000-08:00|10FF0001|0036|Tini Poutini|e17efb9d120adea0"
+  },
+  {
+    "name": "CountdownCancel",
+    "line": "[15:19:55.349] 269 10D:10FF0001:0036:Tini Poutini"
+  },
+  {
+    "name": "ActorMove",
+    "line": "270|2024-03-02T13:14:37.0430000-08:00|4000F1D3|-2.2034|0002|0014|102.0539|118.1982|0.2136|4601ae28c0b481d8"
+  },
+  {
+    "name": "ActorMove",
+    "line": "[13:14:37.043] 270 10E:4000F1D3:-2.2034:0002:0014:102.0539:118.1982:0.2136"
+  },
+  {
+    "name": "ActorSetPos",
+    "line": "271|2024-03-02T13:20:50.9620000-08:00|4000F3B7|-2.3563|00|00|116.2635|116.2635|0.0000|e3fa606a5d0b5d57"
+  },
+  {
+    "name": "ActorSetPos",
+    "line": "[13:20:50.962] 271 10F:4000F3B7:-2.3563:00:00:116.2635:116.2635:0.0000"
+  },
+  {
+    "name": "SpawnNpcExtra",
+    "line": "272|2024-03-02T15:45:44.2260000-05:00|4000226B|E0000000|0000|01|89d2d9b95839548f"
+  },
+  {
+    "name": "SpawnNpcExtra",
+    "line": "[15:45:44.226] 272 110:4000226B:E0000000:0000:01"
+  },
+  {
+    "name": "ActorControlExtra",
+    "line": "273|2023-12-05T10:57:43.4770000-08:00|4000A145|003E|1|0|0|0|06e7eff4a949812c"
+  },
+  {
+    "name": "ActorControlExtra",
+    "line": "[10:57:43.477] 273 111:4000A145:003E:1:0:0:0"
+  },
+  {
+    "name": "ActorControlSelfExtra",
+    "line": "274|2024-01-10T19:28:37.5000000-05:00|10001234|020F|04D0|0|93E0|0|0|0|d274429622d0c27e"
+  },
+  {
+    "name": "ActorControlSelfExtra",
+    "line": "[19:28:37.500] 274 112:10001234:020F:04D0:0:93E0:0:0:0"
+  }
+]

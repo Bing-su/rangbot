@@ -1,6 +1,6 @@
 # Structured timeline runtime
 
-`src/engine/timeline-runtime.ts` is a portable, immutable executor for documents returned by `timelineDocument.read`. The shared session accepts an opt-in structured source and uses this executor for host input and ordered replay. Existing registered game candidates still use flat KDL; this integration does not certify a new live encounter.
+`src/engine/timeline/timeline-runtime.ts` is a portable, immutable executor for documents returned by `timelineDocument.read`. The shared session accepts an opt-in structured source and uses this executor for host input and ordered replay.
 
 | Boundary                     | Contract                                                                                                                                                                                                                                                                                                |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -25,15 +25,17 @@
 
 Branches support half-open selection windows, unresolved closure, shared-clock option/merge origins, latest-prior prerequisites and scope cancellation. Choices survive boss completion and phase re-entry, but reset with the fight. Zero-offset events activated at 1051 ms run after all signals in that batch even when their rounded marker is 1100 ms.
 
+A phase-local sequence starts at the raw timestamp of a matching `on` signal. One observation can start multiple sequences, once per sequence, unless phase or fight lifecycle control consumes it. Each execution gets its own clock and occurrence IDs. A new match replaces its previous schedule, and the same signal cannot also synchronize that execution. Sequence syncs compete with other eligible syncs under the normal ambiguity rules. Once all its events have been processed the sequence stops listening for sync. Phase closure cancels its outstanding work.
+
 Loops watch exits before starting. Each iteration owns an independent clock; corrections move later iteration origins without moving the parent phase or its exit windows. Parent-clock corrections move waiting loops but preserve running iteration origins. Missing finite exit windows report unresolved without manufacturing an exit. A second simultaneous body is blocked in document order and reported as a violation. Completed body scopes are removed; branch history remains until fight reset.
 
-| Verification                                 | Evidence                                                                                                                    |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `src/engine/timeline-runtime.test.ts`        | Lifecycle, phase transitions, synchronization, input validation and cancellation                                            |
-| `src/engine/timeline-branch-runtime.test.ts` | Selection, merging, prerequisites, precision and ambiguous control                                                          |
-| `src/engine/timeline-loop-runtime.test.ts`   | Published synthetic trace, sparse advancement, iteration correction, missing evidence, early exit, concurrency and rollback |
+| Verification                                          | Evidence                                                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `src/engine/timeline/timeline-runtime.test.ts`        | Lifecycle, phase transitions, synchronization, input validation and cancellation                                            |
+| `src/engine/timeline/timeline-branch-runtime.test.ts` | Selection, merging, prerequisites, precision and ambiguous control                                                          |
+| `src/engine/timeline/timeline-loop-runtime.test.ts`   | Published synthetic trace, sparse advancement, iteration correction, missing evidence, early exit, concurrency and rollback |
 
-Run `bun run test run src/engine/timeline-runtime.test.ts src/engine/timeline-branch-runtime.test.ts src/engine/timeline-loop-runtime.test.ts`. Fictional signals establish portable execution rules, not real encounter support.
+Run `bun run test run src/engine/timeline/timeline-runtime.test.ts src/engine/timeline/timeline-branch-runtime.test.ts src/engine/timeline/timeline-loop-runtime.test.ts`. Fictional signals establish portable execution rules, not real encounter support.
 
 ## Cue scheduling and display
 
@@ -45,17 +47,31 @@ Every occurrence emits its base event cue and each explicitly bound lead cue ind
 
 ## Selected parser profile
 
-`timelineInput.observation` maps validated events from the existing shared ACT parser. It preserves names and text literally, uppercases hexadecimal identifiers while retaining padding, and maps only target index zero of an action to shared timeline control. It returns no invented observations for party, zone or unavailable actor-state events. The owning session handles zone/reset/loss separately and preserves receive order on source-local elapsed time. Explicit normalized recordings retain their declared signal groups.
+Execution identity: shared typed events retain `Ability` (21 / ActionEffect) and `NetworkAOEAbility` (22 / AOEActionEffect) separately. The KDL `Ability` matcher intentionally accepts both at target index zero, matching the pinned cactbot helper's existing behavior. This is an explicit matching alias, not a reinterpretation of the source records as a new game-action category. See the [identity mapping](input-inventory.md#execution-record-identity).
 
-| Timeline signal          | Available fields                                 |
-| ------------------------ | ------------------------------------------------ |
-| `StartsUsing`, `Ability` | `id`, `sourceId`, `source`, `targetId`, `target` |
-| `HeadMarker`             | `id`, `targetId`, `target`                       |
-| `GameLog`                | `code`, `line`                                   |
+`timelineInput.observation` maps validated events from the existing shared ACT parser. It preserves names and text literally, uppercases hexadecimal identifiers while retaining padding, and maps only target index zero of an action to shared timeline control. It returns no invented observations for party or unavailable actor-state events. The owning session handles zone/reset/loss separately and preserves receive order on source-local elapsed time. Explicit normalized recordings retain their declared signal groups.
 
-`timelineInput.inspect(document)` walks every lifecycle, phase, alternative, merge, loop, exit and event-sync requirement. It reports unsupported kinds and fields rather than treating them as absent predicates. Exact literal GameLog subscriptions use the same bounded schema as the current host filter; regex, missing/unbounded chat requirements and excessive subscription lists remain unsupported. Any diagnostic suppresses the entire generated subscription list. An empty diagnostic list describes parser/profile capability only, not verified transport, region, lifecycle or game support. In particular, Hydaelyn still reports unavailable InCombat and ActorControl requirements.
+| Timeline signal                              | Available fields                                                                                                             |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `StartsUsing`, `Ability`, `Tether`           | `id`, `sourceId`, `source`, `targetId`, `target`                                                                             |
+| `WasDefeated`                                | `sourceId`, `source`, `targetId`, `target` (the defeated actor)                                                              |
+| `NetworkCancelAbility` (line 23)             | `id`, `name`, `reason`, `source`, and `sourceId`                                                                             |
+| `InCombat`                                   | `inACTCombat`, `inGameCombat`, each as `0` or `1`. Only numbered line 260 also carries `isACTChanged` and `isGameChanged`.   |
+| `ActorControl` (Director line 33)            | `instance`, `command`, `data0`, `data1`, `data2`, `data3` as hexadecimal strings                                             |
+| `ActorControlExtra`, `ActorControlSelfExtra` | `id`, `category`, `param1`–`param4` as uppercase hexadecimal. Only the self record carries `param5` and `param6`.            |
+| `ChangeZone`                                 | `id` (uppercase hexadecimal), `name`                                                                                         |
+| `MapEffect` (line 257)                       | `flags`, `location`, and `instance` when present, as uppercase hexadecimal                                                   |
+| `NpcYell` (line 266)                         | `npcId`, `npcNameId`, `npcYellId` as uppercase hexadecimal                                                                   |
+| `BattleTalk2` (line 267)                     | `instance`, `npcId`, `npcNameId`, and `instanceContentTextId` as uppercase hexadecimal. `displayMs` is decimal milliseconds. |
+| `Countdown`, `CountdownCancel`               | `id`, `worldId`, `name`. Countdown also carries decimal `countdownTime` in seconds and hexadecimal `result`.                 |
+| `HeadMarker`                                 | `id`, `targetId`, `target`                                                                                                   |
+| `GameLog`                                    | `code`, `line`                                                                                                               |
+
+`timelineInput.inspect(document)` walks every lifecycle, phase, alternative, merge, loop, exit and event-sync requirement. It reports unsupported kinds and fields rather than treating them as absent predicates. Exact literal GameLog subscriptions use the same bounded schema as the current host filter; regex, missing/unbounded chat requirements and excessive subscription lists remain unsupported. Any diagnostic suppresses the entire generated subscription list. An empty diagnostic list describes parser/profile capability only, not verified transport, region, lifecycle or game support.
 
 ## Regression boundaries
+
+Status profile update (2026-11-03): `GainsEffect` and `LosesEffect` map `effectId`, `sourceId`, `source`, `targetId`, `target` and `count`. Hexadecimal identifiers/parameters normalize to uppercase; names remain literal. Numeric duration and HP predicates are not exposed by this string-field profile. Gain duration/HP remain available in the shared typed event, while removal's opaque fields acquire no inferred meanings. Synthetic status controls establish parser/session behavior, not complete effect state or live transport support.
 
 | Reproduced boundary                                               | Required result                                                                                                         |
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
@@ -74,8 +90,20 @@ Every occurrence emits its base event cue and each explicitly bound lead cue ind
 | Clock/order            | Live and `replay.runOrdered` use one transaction per received source record, on source-local monotonic `elapsedMs`. Original log timestamps/text remain parser data; they do not supply a guessed date or reorder the received stream.                                                                                                                                 |
 | Equal timestamps       | Separate source records, including ticks, remain separate transactions even with equal elapsed milliseconds. A later record cannot retract an already delivered cue. Explicit normalized batches passed directly to `timelineRuntime.step` retain their all-signals-before-cues behavior. These two input boundaries do not establish btimeline recording equivalence. |
 | Delay and cancellation | Retain scope/occurrence identity with pending alerts. Compare logical delivery deadlines against cancellation times; closure wins at equal time. Earlier logical deliveries survive a later phase/iteration closure in a sparse tick. A root clear drops old-pull output.                                                                                              |
-| Lifecycle              | Explicit reset, loss, source gap, changed territory or invalidated player clears structured work. Duplicate territory notifications retain the timeline, matching the existing session contract. KDL start/wipe/finish control presentation clearing.                                                                                                                  |
+| Lifecycle              | Explicit reset, loss, source gap, changed territory or invalidated player clears structured work. A same-territory notification is available as ChangeZone. An authored zone-exit can clear the timeline on that notification.                                                                                                                                         |
 | Diagnostics            | Ambiguous control/sync and concurrent-loop violations fail the live session closed. Unresolved choices and skipped predictions appear as localized warnings, without raw names or log values.                                                                                                                                                                          |
 | Display/catalogs       | `session.upcoming` projects active structured scopes. Authoring verification checks labels in inactive alternatives and loop exits as well as all bound alert/speech keys.                                                                                                                                                                                             |
 
-`src/engine/timeline-session.test.ts` exercises this path through the real ordered adapter and encounter router. The browser fixture mounts the production app with fictional exact echoes and verifies subscription, live rows, delayed alerts, cancellation, localization and incomplete-evidence diagnostics. Windows/ACT and real-game behavior remain separate validation gates.
+`src/engine/timeline/timeline-session.test.ts` exercises this path through the real ordered adapter and encounter router. The browser fixture mounts the production app with fictional exact echoes and verifies subscription, live rows, delayed alerts, cancellation, localization and incomplete-evidence diagnostics. Windows/ACT and real-game behavior remain separate validation gates.
+
+The unmodified Sandoria KDL from btimeline `39f6308` was checked through the ordered session with synthetic ACT display records. An Omega `ActionEffect` (`AD2B`) entered the duo phase. A `Death` record selected the surviving boss, then its `StartsCasting` record started the forecast. A second `Death` record closed the survivor phase before the forecast was due.
+
+| Survivor | Starting cast | Forecast ID                        | Delay | Survivor defeat    |
+| -------- | ------------- | ---------------------------------- | ----- | ------------------ |
+| Ultima   | `AD09`        | `ultima-solo-mana-screen`          | 3.0 s | Forecast cancelled |
+| Ultima   | `AD08`        | `ultima-solo-energy-orb`           | 3.0 s | Forecast cancelled |
+| Omega    | `AD23`        | `omega-solo-trajectory-projection` | 3.5 s | Forecast cancelled |
+
+This check covers the two survivor transitions and the three sequence forecasts. Full encounter timing and live signal availability require recorded or live ACT evidence.
+
+If the host loses access to the game combat flag after a successful read, it emits `combatStateUnavailable` once. The session drops the cached combat observation and keeps the timeline running. The next readable pair of flags is published as a fresh line 260.

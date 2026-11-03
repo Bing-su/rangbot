@@ -1,0 +1,6 @@
+// Synthetic status controls verify transport and cancellation, not a real encounter lifecycle.
+timeline 1 "Status lifecycle" {
+    start "GainsEffect" effectId="D71" targetId="10000001"
+    wipe "LosesEffect" effectId="D71" targetId="10000001"
+    event "opening" 2 name="Opening attack"
+}

@@ -1,7 +1,9 @@
 // The test exercises the fixed history limit.
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import diagnostics from "./diagnostics";
+import { diagnostics } from "./diagnostics";
+
+vi.setConfig({ testTimeout: 5000 });
 
 describe("diagnostics", () => {
   it.each(["timelineUnresolved", "timelineSkipped"] as const)("reports %s as a warning", (kind) => {
@@ -14,7 +16,7 @@ describe("diagnostics", () => {
       severity: undefined,
       time: 0,
     });
-    for (let time = 1; time <= 100; time++) {
+    for (let time = 1; time <= 100; time += 1) {
       alerts = diagnostics.appendAlert(alerts, {
         display: true,
         key: "next",
@@ -28,7 +30,7 @@ describe("diagnostics", () => {
   });
   it("keeps only the latest entries with their time and level", () => {
     let entries = diagnostics.append([], "inputError", 0);
-    for (let time = 1; time <= 100; time++) {
+    for (let time = 1; time <= 100; time += 1) {
       entries = diagnostics.append(entries, "timeout", time);
     }
     expect(entries).toHaveLength(100);

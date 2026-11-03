@@ -1,0 +1,258 @@
+import examples from "$project/tests/fixtures/job-gauges.json";
+import { example as encounter } from "$project/tests/fixtures/synthetic-example/encounter";
+import { overlayEvent } from "$src/engine/overlay/overlay-event";
+import { replay } from "$src/engine/replay";
+import { world } from "$src/engine/world/world";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+import { jobGauge as gauge } from "./job-gauge";
+
+vi.setConfig({ testTimeout: 5000 });
+
+const bytes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  decode = (Job: number, RawData = bytes) =>
+    gauge.parse({ GaugeLayout: gauge.layout, Job, RawData });
+
+describe("current native job-gauge profile", () => {
+  it("covers every declared gauge, including all three newest job declarations", () => {
+    expect(gauge.definitions).toHaveLength(22);
+    expect(new Set(examples.map(({ Job }) => Job))).toEqual(
+      new Set(gauge.definitions.map(({ Job }) => Job)),
+    );
+  });
+
+  it.each(examples)(
+    "reads all $name fields from independent nonzero little-endian vectors",
+    ({ Job, name, fields }) => {
+      expect(decode(Job)).toEqual({
+        event: { GaugeLayout: gauge.layout, Job, RawData: bytes, fields, name },
+        kind: "event",
+      });
+    },
+  );
+
+  it("preserves signed values and source bit fields instead of applying gameplay caps", () => {
+    expect(decode(25, [0, 128, 253, 4, 255, 31, 0, 0])).toMatchObject({
+      event: {
+        fields: {
+          AstralSoulStacks: 7,
+          AstralStacks: 0,
+          ElementStance: -3,
+          EnochianActive: true,
+          EnochianTimer: -32_768,
+          ParadoxActive: true,
+          PolyglotStacks: 255,
+          UmbralStacks: 3,
+        },
+      },
+      kind: "event",
+    });
+    expect(decode(33, [101, 135, 1, 0, 0, 0, 0, 0])).toMatchObject({
+      event: {
+        fields: {
+          Card1: 5,
+          Card2: 6,
+          Card3: 7,
+          Cards: -30_875,
+          CurrentArcana: 8,
+          CurrentDraw: 1,
+        },
+      },
+    });
+    expect(decode(27, [255, 255, 0, 128, 23, 0, 139, 255])).toMatchObject({
+      event: {
+        fields: {
+          AetherFlags: 255,
+          AttunementCount: 34,
+          AttunementTimer: 32_768,
+          AttunementType: 3,
+          SummonTimer: 65_535,
+        },
+      },
+    });
+  });
+
+  it.each([0, 1, 2, 3, 4, 255])(
+    "preserves Dancer step ordering and its source bounds rule at %s",
+    (index) => {
+      const expected = [4, 2, 1, 3, 0, 0][[0, 1, 2, 3, 4, 255].indexOf(index)];
+      expect(decode(38, [1, 2, 4, 2, 1, 3, index, 0])).toMatchObject({
+        event: { fields: { CurrentStep: expected, DanceSteps: [4, 2, 1, 3], StepIndex: index } },
+      });
+    },
+  );
+
+  it("uses current Ninja, Bard, DarkKnight and Pictomancer spelling/offsets", () => {
+    const ninja = decode(30),
+      bard = decode(23),
+      dark = decode(32),
+      pict = decode(42, [50, 0, 5, 63, 48, 0, 0, 0]);
+    expect(ninja).toMatchObject({ event: { fields: { Kazematoi: 3, Ninki: 1 } } });
+    expect(bard).toMatchObject({ event: { fields: { RadiantFinaleCoda: 7, SongFlags: 8 } } });
+    expect(dark).toMatchObject({
+      event: { fields: { DarkArtsState: 2, DeliriumStep: 2569, ShadowTimer: 1541 } },
+    });
+    expect(pict).toMatchObject({
+      event: {
+        fields: {
+          LandscapeMotifDrawn: true,
+          MadeenPortraitReady: true,
+          MooglePortraitReady: true,
+          PalleteGauge: 50,
+          WeaponMotifDrawn: true,
+        },
+      },
+    });
+    if (ninja.kind !== "event" || pict.kind !== "event") {
+      throw new Error("Expected decoded gauges");
+    }
+    expect(ninja.event.fields).not.toHaveProperty("HutonTimer");
+    expect(pict.event.fields).not.toHaveProperty("PaletteGauge");
+  });
+
+  it.each([
+    [32, 10],
+    [41, 9],
+    [43, 9],
+  ])("reports insufficient capture bytes for job %s", (Job, requiredBytes) => {
+    expect(decode(Job, bytes.slice(0, 8))).toEqual({
+      kind: "unavailable",
+      reason: "truncated",
+      requiredBytes,
+    });
+    expect(decode(Job, bytes.slice(0, requiredBytes)).kind).toBe("event");
+  });
+
+  it("requires an identified layout and never reinterprets an opaque producer Data object", () => {
+    expect(
+      gauge.parse({ Data: { HutonTimer: 10_000, Ninki: 75 }, Job: 30, RawData: bytes.slice(0, 8) }),
+    ).toEqual({ kind: "unavailable", reason: "unidentified-layout" });
+    expect(gauge.parse({ GaugeLayout: "older-layout", Job: 30, RawData: bytes })).toEqual({
+      kind: "unavailable",
+      reason: "unidentified-layout",
+    });
+    expect(decode(0)).toEqual({ kind: "unavailable", reason: "unsupported-job" });
+    expect(decode(255)).toEqual({ kind: "unavailable", reason: "unsupported-job" });
+  });
+
+  it.each([
+    {},
+    { Job: "19", RawData: bytes },
+    { Job: 19, RawData: [256] },
+    { Job: 19, RawData: [-1] },
+    { Job: 19, RawData: [1.5] },
+    { Job: 19, RawData: Array<number>(73).fill(0) },
+  ])("rejects malformed captures", (input) => {
+    expect(gauge.parse({ GaugeLayout: gauge.layout, ...input }).kind).toBe("invalid");
+  });
+
+  it("retains reserved/trailing evidence and freezes decoded arrays without changing input", () => {
+    const input = [...bytes, 200],
+      result = decode(38, input);
+    if (result.kind !== "event") {
+      throw new Error("Missing Dancer capture");
+    }
+    expect(result.event.RawData).toEqual(input);
+    expect(Reflect.set(result.event.fields, "Feathers", 255)).toBe(false);
+    expect(Reflect.set(result.event.RawData, "0", 255)).toBe(false);
+    expect(Object.isFrozen(result.event.fields.DanceSteps)).toBe(true);
+    input[0] = 99;
+    expect(result.event.RawData[0]).toBe(1);
+  });
+
+  it("feeds an explicit current capture through ordered ingress while preserving Data and null state", () => {
+    const payload = JSON.stringify({
+        Data: null,
+        GaugeLayout: gauge.layout,
+        Job: 32,
+        RawData: bytes,
+        type: "JobGaugeChanged",
+      }),
+      input = {
+        elapsedMs: 0,
+        imported: false,
+        kind: "overlayEvent",
+        payload,
+        sequence: 1,
+        sourceId: "gauge-test",
+      },
+      result = replay.runOrdered(encounter, "gauge-test", [input]);
+    expect(result.current.session.message?.gauge).toEqual(decode(32));
+    expect(Object.isFrozen(result.current.session.message?.gauge)).toBe(true);
+    expect(result.current.session.message?.event).toMatchObject({
+      Data: null,
+      RawData: bytes,
+      type: "JobGaugeChanged",
+    });
+    expect(result.current.session.job).toBeUndefined();
+    expect(overlayEvent.parse(JSON.parse(payload) as unknown).kind).toBe("event");
+    expect(
+      overlayEvent.parse({ Data: null, Job: 32, RawData: bytes, type: "JobGaugeChanged" }).kind,
+    ).toBe("invalid");
+  });
+
+  it("retains incomplete or unidentified messages without claiming a usable current gauge", () => {
+    const payload = {
+        Data: { Ninki: 99 },
+        Job: 32,
+        RawData: bytes.slice(0, 8),
+        type: "JobGaugeChanged",
+      },
+      event = {
+        elapsedMs: 0,
+        imported: false,
+        kind: "overlayEvent",
+        payload: JSON.stringify(payload),
+        sequence: 1,
+        sourceId: "gauge-test",
+      },
+      unidentified = replay.runOrdered(encounter, "gauge-test", [event]),
+      truncated = replay.runOrdered(encounter, "gauge-test", [
+        { ...event, payload: JSON.stringify({ ...payload, GaugeLayout: gauge.layout }) },
+      ]);
+    expect(unidentified.current.session.message?.gauge).toEqual({
+      kind: "unavailable",
+      reason: "unidentified-layout",
+    });
+    expect(truncated.current.session.message?.gauge).toEqual({
+      kind: "unavailable",
+      reason: "truncated",
+      requiredBytes: 10,
+    });
+    expect(truncated.current.session.message?.event).toMatchObject(payload);
+    expect(truncated.current.session.alerts).toEqual([]);
+  });
+});
+
+it("retains the latest gauge layout decision after frame evidence clears", () => {
+  const sourceId = "gauge-test",
+    payload = { Data: null, Job: 32, RawData: bytes.slice(0, 8), type: "JobGaugeChanged" },
+    observations = [{ ...payload, GaugeLayout: gauge.layout, RawData: bytes }, payload].map(
+      (capture, index) => ({
+        elapsedMs: index,
+        imported: false,
+        kind: "overlayEvent",
+        payload: JSON.stringify(capture),
+        sequence: index + 1,
+        sourceId,
+      }),
+    ),
+    { frames, current } = replay.runOrdered(encounter, sourceId, [
+      ...observations,
+      { elapsedMs: 10, kind: "tick", sequence: 3, sourceId },
+      { elapsedMs: 11, kind: "jobGaugeUnavailable", sequence: 4, sourceId },
+      { ...observations[0], elapsedMs: 12, sequence: 5, sourceId },
+    ]),
+    first = frames[0]?.state.session,
+    tick = frames[2]?.state.session;
+  expect(first?.world.gauge?.decoded).toEqual(decode(32));
+  expect(tick?.message).toBeUndefined();
+  expect(tick?.world.gauge).toMatchObject({
+    decoded: { kind: "unavailable", reason: "unidentified-layout" },
+    elapsedMs: 1,
+    event: payload,
+    sequence: 2,
+  });
+  expect(frames[3]?.state.session.world.gauge).toBeUndefined();
+  expect(world.queries(current.session.world, 12).jobGauge()?.decoded).toEqual(decode(32));
+});

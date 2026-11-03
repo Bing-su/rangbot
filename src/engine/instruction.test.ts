@@ -1,8 +1,9 @@
-/* oxlint-disable id-length -- Fixture coordinates intentionally test invalid bounds. */
-import { describe, expect, it } from "vite-plus/test";
+import { scene } from "$project/tests/fixtures/synthetic-example/scene";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import scene from "../content/encounters/00-misc/synthetic-example/scene";
-import instruction from "./instruction";
+import { instructionSchema as instruction } from "./instruction";
+
+vi.setConfig({ testTimeout: 5000 });
 
 const makeScene = (element: unknown) => ({
   elements: [element],

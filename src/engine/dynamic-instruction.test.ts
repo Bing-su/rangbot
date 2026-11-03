@@ -1,8 +1,10 @@
+import { dynamic } from "$project/tests/fixtures/dynamic-instructions/encounter";
 // Synthetic times and sequence numbers are explicit.
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import dynamic from "../content/encounters/00-misc/dynamic-instructions/encounter";
-import session from "./session";
+import { session } from "./session/session";
+
+vi.setConfig({ testTimeout: 5000 });
 
 const zone = "[12:00:00.000] Territory 01:123:Example",
   cast = (seconds: number) =>
@@ -31,41 +33,27 @@ describe("event-derived visual alerts", () => {
     ]);
   });
 
-  it("rejects invalid output and undeclared message keys without changing the session", () => {
+  it.each([
+    { instruction: undefined, messageKey: "notDeclared" },
+    { instruction: { kind: "invalid" }, messageKey: "moveLeft" },
+  ])("isolates invalid cast output $messageKey", (output) => {
     const bad = {
         ...dynamic,
-        triggers: [{ ...dynamic.triggers[0], resolve: () => ({ messageKey: "notDeclared" }) }],
+        triggers: [{ ...dynamic.triggers[0], resolve: () => output }, ...dynamic.triggers],
       },
       entered = session.step(session.create(bad), {
         elapsedMs: 0,
         kind: "log",
         line: zone,
         sequence: 1,
-      });
-    expect(() =>
-      session.step(entered, { elapsedMs: 1, kind: "log", line: cast(3), sequence: 2 }),
-    ).toThrow(/not declared/);
+      }),
+      next = session.step(entered, { elapsedMs: 1, kind: "log", line: cast(3), sequence: 2 });
+    expect(next.sequence).toBe(2);
+    expect(next.contentFailures).toEqual([
+      { hook: "castResolve", messageKey: "directionUnknown", reason: "invalidResult" },
+    ]);
+    expect(next.pending).toMatchObject([{ messageKey: "moveLeft" }]);
     expect(entered.pending).toEqual([]);
     expect(entered.sequence).toBe(1);
-    // Verify invalid scene output separately from an undeclared message.
-    // oxlint-disable-next-line one-var
-    const malformed = {
-        ...dynamic,
-        triggers: [
-          {
-            ...dynamic.triggers[0],
-            resolve: () => ({ instruction: { kind: "invalid" }, messageKey: "moveLeft" }),
-          },
-        ],
-      },
-      malformedEntered = session.step(session.create(malformed), {
-        elapsedMs: 0,
-        kind: "log",
-        line: zone,
-        sequence: 1,
-      });
-    expect(() =>
-      session.step(malformedEntered, { elapsedMs: 1, kind: "log", line: cast(3), sequence: 2 }),
-    ).toThrow();
   });
 });

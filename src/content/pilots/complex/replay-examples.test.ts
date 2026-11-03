@@ -1,8 +1,10 @@
-import { expect, it } from "vite-plus/test";
+import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
+import { expect, it, vi } from "vite-plus/test";
 
-import pilot from "../../../engine/mechanic-pilot";
-import helloWorld from "./hello-world";
-import examples from "./replay-examples";
+import { helloWorld } from "./hello-world";
+import { examples } from "./replay-examples";
+
+vi.setConfig({ testTimeout: 5000 });
 
 it.each(examples)("replays the short author example: $name", ({ input, expected }) => {
   const module = helloWorld.create({ language: "en", playerId: "P1" }),

@@ -1,9 +1,8 @@
-/* oxlint-disable no-ternary -- These status IDs and millisecond offsets are pinned mechanic data. */
+import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
+import type { Context, Rule } from "$src/engine/pilot/mechanic-pilot";
 import { z } from "zod";
 
-import pilot from "../../../engine/mechanic-pilot";
-import type { Rule } from "../../../engine/mechanic-pilot";
-import messages from "./messages";
+import { messages } from "./messages";
 
 type Color = "red" | "blue";
 interface State {
@@ -18,7 +17,7 @@ interface State {
 
 const optionsSchema = z.strictObject({
     language: z.enum(["en", "ko"]),
-    playerId: pilot.actorIdSchema,
+    playerId: pilot.actorIdSchema.optional(),
   }),
   initial = (): State => ({
     count: 0,
@@ -30,6 +29,32 @@ const optionsSchema = z.strictObject({
   }),
   create = (raw: unknown) => {
     const { language, playerId } = optionsSchema.parse(raw),
+      // Standalone mechanic replays can supply an identity. Ordered host input observes it.
+      localPlayer = (world: Context<State>["world"]) => world.primaryPlayer()?.id ?? playerId,
+      isLocalTarget = ({ event, world }: Context<State>) =>
+        event.targetId !== undefined && event.targetId === localPlayer(world),
+      observedStatus = ({ event, world }: Context<State>, sequence?: number) => {
+        const { id, sourceId, targetId } = event;
+        if (id === undefined || sourceId === undefined || targetId === undefined) {
+          return undefined;
+        }
+        return world.statusEffect({ effectId: id, sourceId, targetId }, sequence);
+      },
+      captureApplication: NonNullable<Rule<State>["preRun"]> = (_data, context) => {
+        const status = observedStatus(context);
+        if (status?.kind === "active") {
+          return { sequence: status.observation.applicationSequence };
+        }
+        return undefined;
+      },
+      sameApplication = (context: Context<State>) => {
+        const { sequence } = context.capture;
+        if (typeof sequence === "number") {
+          return observedStatus(context, sequence)?.kind === "active";
+        }
+        // Standalone fixtures can specify a player without carrying ordered status evidence.
+        return playerId !== undefined && context.world.primaryPlayer() === undefined;
+      },
       rules: readonly Rule<State>[] = [
         {
           id: "hw-timeline-label",
@@ -130,15 +155,16 @@ const optionsSchema = z.strictObject({
           on: { id: ["D65", "DC6"], kind: "LosesEffect" },
           postRun: (data, { event }) => {
             if (event.targetId !== undefined) {
-              delete data.rot[event.targetId];
+              Reflect.deleteProperty(data.rot, event.targetId);
             }
           },
         },
         {
           id: "hw-tower",
           on: { id: "7B6F", kind: "StartsUsing" },
-          resolve: ({ data }) => {
-            const color = data.rot[playerId];
+          resolve: ({ data, world }) => {
+            const local = localPlayer(world),
+              color = local === undefined ? undefined : data.rot[local];
             if (color === undefined || data.color === undefined) {
               return messages.unknown(
                 `hello-world/tower/${data.count}`,
@@ -166,11 +192,11 @@ const optionsSchema = z.strictObject({
             data.rot = {};
             data.count += 1;
           },
-          resolve: ({ data }) => ({
+          resolve: ({ data, world }) => ({
             alerts: [
               messages.alert(
                 `hello-world/pass/${data.count}`,
-                data.rot[playerId] === undefined ? "getRotUnknown" : "passRot",
+                data.rot[localPlayer(world) ?? ""] === undefined ? "getRotUnknown" : "passRot",
                 {},
                 "info",
               ),
@@ -180,10 +206,13 @@ const optionsSchema = z.strictObject({
           suppressMs: 1000,
         },
         {
+          condition: isLocalTarget,
           delayMs: ({ event }) => (event.durationMs ?? 0) - 8750,
+          guard: sameApplication,
           id: "hw-tether-tower",
           key: ({ event }) => event.id ?? "",
-          on: { id: ["D71", "DAF"], kind: "GainsEffect", targetId: playerId },
+          on: { id: ["D71", "DAF"], kind: "GainsEffect" },
+          preRun: captureApplication,
           resolve: ({ data, event }) => {
             if (data.color === undefined) {
               return messages.unknown("hello-world/tether-tower", "defamation color unavailable");
@@ -218,12 +247,16 @@ const optionsSchema = z.strictObject({
           },
         },
         {
+          condition: isLocalTarget,
           delayMs: ({ event }) => (event.durationMs ?? 0) - 6000,
-          guard: ({ data }) => data.regression[playerId] !== undefined,
+          guard: (context) =>
+            sameApplication(context) &&
+            context.data.regression[context.event.targetId ?? ""] !== undefined,
           id: "hw-break",
-          on: { id: ["DC9", "DCA"], kind: "GainsEffect", targetId: playerId },
-          resolve: ({ data }) => {
-            const regression = data.regression[playerId];
+          on: { id: ["DC9", "DCA"], kind: "GainsEffect" },
+          preRun: captureApplication,
+          resolve: ({ data, event }) => {
+            const regression = data.regression[event.targetId ?? ""];
             if (
               (data.patchCount % 2 === 1 && regression === "local") ||
               (data.patchCount === 7 && regression === "remote")
@@ -238,11 +271,11 @@ const optionsSchema = z.strictObject({
           on: { id: ["DC9", "DCA"], kind: "LosesEffect" },
           postRun: (data, { event }) => {
             if (event.targetId !== undefined) {
-              delete data.regression[event.targetId];
+              Reflect.deleteProperty(data.regression, event.targetId);
             }
           },
-          resolve: ({ event }) => ({
-            retract: event.targetId === playerId ? ["hello-world/break"] : [],
+          resolve: (context) => ({
+            retract: isLocalTarget(context) ? ["hello-world/break"] : [],
           }),
         },
         {
@@ -260,17 +293,24 @@ const optionsSchema = z.strictObject({
           suppressMs: 1000,
         },
         {
+          condition: isLocalTarget,
           delayMs: ({ event }) => (event.durationMs ?? 0) - 3000,
-          guard: ({ data, event }) => data.rot[playerId] === (event.id === "D65" ? "blue" : "red"),
+          guard: (context) =>
+            sameApplication(context) &&
+            context.data.rot[context.event.targetId ?? ""] ===
+              (context.event.id === "D65" ? "blue" : "red"),
           id: "hw-spread",
-          on: { id: ["D65", "DC6"], kind: "GainsEffect", targetId: playerId },
-          postRun: (data) => {
-            delete data.rot[playerId];
+          on: { id: ["D65", "DC6"], kind: "GainsEffect" },
+          postRun: (data, { event }) => {
+            if (event.targetId !== undefined) {
+              Reflect.deleteProperty(data.rot, event.targetId);
+            }
           },
+          preRun: captureApplication,
           resolve: () => ({ alerts: [messages.alert("hello-world/spread", "spread", {}, "info")] }),
         },
       ];
-    return { initial: initial(), rules };
+    return { initial: initial(), resetOnPullEnd: true, rules };
   },
   helloWorld = { create, initial };
-export default helloWorld;
+export { helloWorld };

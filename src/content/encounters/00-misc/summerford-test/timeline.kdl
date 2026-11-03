@@ -1,19 +1,72 @@
-// Offsets are milliseconds; keys refer to the Summerford translation catalogs.
-version 1
-entry 3000 key="almagest" { roles "healer"; }
-entry 6000 key="angryDummy"
-entry 10000 key="longCastbar" durationMs=10000
-entry 15000 key="finalSting"
-entry 18000 key="pentacleSac" { roles "dps"; }
-entry 25000 key="superTankbuster" { roles "tank" "healer"; }
-entry 30000 key="dummyStandsStill"
-entry 40000 key="death" hidden=#true
-entry 40000 key="deathToPlayer" requiresPlayer=#true
-entry 102000 key="two"
-entry 103000 key="three"
-entry 104000 key="four"
-entry 106000 key="six"
-entry 110000 key="ten"
-entry 115000 key="fifteen"
-entry 118000 key="forceJumpThree"
-entry 120000 key="invisible"
+// Echo checkpoints exercise the portable executor in about sixteen seconds.
+timeline 1 "Summerford Farms Test" {
+    start "GameLog" code="0038" { field "line" "@logText:startTimeline"; }
+    start "GameLog" code="001D" { field "line" "@logText:bowToDummy"; }
+    start "Countdown" result="00"
+    wipe "GameLog" code="0038" { field "line" "@logText:resetTimeline"; }
+    wipe "GameLog" code="001D" { field "line" "@logText:farewellToDummy"; }
+    wipe "CountdownCancel"
+    boss-complete "GameLog" code="0038" from="cycle" {
+        field "line" "@logText:completePhase"
+    }
+    finish "GameLog" code="0038" { field "line" "@logText:finishTimeline"; }
+
+    // Root rows continue on the fight clock through phase changes.
+    event "angryDummy" 3 name="Angry Dummy"
+    event "almagest" 4 name="Almagest"
+    event "longCastbar" 5 name="Long Castbar" duration=3
+    event "finalSting" 10 name="Final Sting"
+    event "death" 12 name="Death" visible=#false
+    event "dummyStandsStill" 14 name="Dummy Stands Still" duration=1
+
+    phase "opening" {
+        enter "GameLog" code="0038" { field "line" "@logText:startTimeline"; }
+        enter "GameLog" code="001D" { field "line" "@logText:bowToDummy"; }
+        enter "Countdown" result="00"
+        event "openingSync" 2 name="Opening checkpoint" duration=1 {
+            sync 2 "GameLog" code="0038" before=1 after=2 {
+                field "line" "@logText:syncOpening"
+            }
+        }
+        sequence "reaction" {
+            on "GameLog" code="0038" { field "line" "@logText:showReaction"; }
+            event "reactionPulse" 0.5 name="Reaction pulse" duration=1
+        }
+        // The same scoped cue path exercises the original clap sound and psych speech.
+        sequence "clap" {
+            on "GameLog" code="001D" { field "line" "@logText:clapForDummy"; }
+            event "dummyClap" 0 name="Clap" visible=#false
+        }
+        sequence "psych" {
+            on "GameLog" code="001D" { field "line" "@logText:psychWithDummy"; }
+            event "dummyPsych" 0 name="Psych" visible=#false
+        }
+        branch "route" open=3 close=8 {
+            option "left" {
+                when "GameLog" code="0038" { field "line" "@logText:chooseLeft"; }
+                event "leftRoute" 0.5 name="Left route" duration=1
+            }
+            option "right" {
+                when "GameLog" code="0038" { field "line" "@logText:chooseRight"; }
+                event "rightRoute" 0.5 name="Right route" duration=1
+            }
+            merge {
+                when "GameLog" code="0038" at=6 before=1 after=3 {
+                    field "line" "@logText:mergeRoutes"
+                }
+                event "convergence" 0 name="Routes converge" duration=1
+            }
+        }
+    }
+    phase "cycle" {
+        enter "GameLog" code="0038" from="opening" at=9 before=2 after=4 {
+            field "line" "@logText:enterCycle"
+        }
+        loop "repeat" start=0 every=2 count=3 {
+            until "GameLog" code="0038" at=4 before=0 after=2 {
+                field "line" "@logText:exitCycle"
+            }
+            event "cyclePulse" 0.5 name="Cycle pulse" duration=1
+        }
+    }
+}

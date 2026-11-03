@@ -1,4 +1,3 @@
-/* oxlint-disable id-length -- Normalized coordinates use conventional x/y and bounded sizes. */
 import { z } from "zod";
 
 const coordinate = z.number().min(0).max(1),
@@ -100,4 +99,4 @@ const coordinate = z.number().min(0).max(1),
     }),
   ]);
 
-export default instructionSchema;
+export { instructionSchema };

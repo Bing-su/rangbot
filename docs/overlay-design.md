@@ -2,12 +2,14 @@
 
 This document records the agreed direction for the in-game overlay and its settings. It is a design target, not a claim that these features are implemented.
 
+Release scope update (2026-11-03): the current experimental app is not the final plugin UI. The [production UI workstream](implementation-plan.md#production-plugin-ui--initial-release-gate) requires complete ACT settings flows, setup/readiness, overlay customization, recovery and full-screen visual/accessibility/Windows verification before initial release. Preserve the selected visual direction below while designing the complete product experience; component-level approval does not constitute release approval.
+
 | Surface          | Direction                                                                                                                                                                         |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | In-game timeline | A small panel of upcoming mechanics with names, numeric seconds and full row-height remaining-time fills. Keep a readable font and derive visible rows from the available height. |
 | In-game alerts   | A separate, understated image and text alert. Do not display a countdown or imply that the alert time equals the mechanic's execution time.                                       |
-| Settings         | A light interface embedded in ACT's cactbot3 plugin tab, with a large preview and controls. It does not depend on OverlayPlugin.                                                  |
-| Branding         | Use the name `cactbot3` as text; do not add a logo or mascot.                                                                                                                     |
+| Settings         | A light interface embedded in ACT's Rangbot plugin tab, with a large preview and controls. It does not depend on OverlayPlugin.                                                   |
+| Branding         | Use the name `Rangbot` as text; do not add a logo or mascot.                                                                                                                      |
 
 Keep the overlay readable without obscuring the encounter. Position and size should be adjustable, and the settings layout should adapt to smaller ACT windows.
 

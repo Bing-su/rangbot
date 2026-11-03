@@ -32,7 +32,7 @@ top = 45
 "summerford.testTriggerOutput" = "Hello"
 ```
 
-`src/settings.ts` provides a pure codec. The experimental tab stores this TOML under `cactbot3.settings` in its WebView browser profile. A single storage operation writes a validated value; failures are reported in the tab. Invalid or unsupported data is never overwritten automatically, and preference changes remain in memory until the problem is resolved and the tab is reloaded. On restore, the host requires a 32×32 portion of the overlay to be visible in a current monitor's working area; unavailable positions are retained and reported. Game-log language is selected independently and defaults to unknown; changes apply to subsequent events without reconnecting. The storage location, persistence across ACT restarts, monitor behavior, and recovery workflow still require Windows verification.
+`src/settings/settings.ts` provides a pure codec. The experimental tab stores this TOML under `rangbot.settings` in its WebView browser profile. A single storage operation writes a validated value; failures are reported in the tab. Invalid or unsupported data is never overwritten automatically, and preference changes remain in memory until the problem is resolved and the tab is reloaded. On restore, the host requires a 32×32 portion of the overlay to be visible in a current monitor's working area; unavailable positions are retained and reported. Game-log language is selected independently and defaults to unknown; changes apply to subsequent events without reconnecting. The storage location, persistence across ACT restarts, monitor behavior, and recovery workflow still require Windows verification.
 
 Overlay timeline and alert visibility are independent. Hiding either section affects the game overlay; the ACT tab and audio continue to receive the live session.
 
@@ -42,4 +42,4 @@ The light and dark overlay styles use the same vertical layout and content. The 
 
 Overlay size can be set to 75%, 100%, 125%, or 150%. The host refuses a size if less than 32×32 pixels of the resulting window would be visible; the requested preference is retained and the error is shown. The frame is rendered at the selected size; embedded raster images can still look softer when enlarged. DPI and multi-monitor behavior require Windows verification.
 
-Trigger options are bounded string values keyed by encounter-qualified IDs. The Summerford test option is editable in its ACT tab and defaults to `Unset Option` until edited. Values are applied to subsequent events without restarting the input session.
+Trigger options are bounded string values keyed by encounter-qualified IDs. Previously stored trigger options remain readable. Values are applied to subsequent events without restarting the input session.

@@ -1,14 +1,12 @@
-/* oxlint-disable id-length -- The fixture uses normalized x/y coordinates. */
+import { dynamic } from "$project/tests/fixtures/dynamic-instructions/encounter";
+import { scene } from "$project/tests/fixtures/synthetic-example/scene";
+import { instructionSchema } from "$src/engine/instruction";
+import VisualInstruction from "$src/lib/overlay/visual-instruction.svelte";
 import { mount } from "svelte";
-
-import dynamic from "../../src/content/encounters/00-misc/dynamic-instructions/encounter";
-import scene from "../../src/content/encounters/00-misc/synthetic-example/scene";
-import instructionSchema from "../../src/engine/instruction";
-import VisualInstruction from "../../src/lib/visual-instruction.svelte";
 
 // Match the styles used by the application when inspecting the component.
 // oxlint-disable-next-line import/no-unassigned-import
-import "../../src/lib/shadcn/styles.css";
+import "$src/lib/shadcn/styles.css";
 
 const target = document.getElementById("app"),
   query = new URLSearchParams(globalThis.location.search),
@@ -23,7 +21,6 @@ if (target === null) {
   throw new Error("Test root not found");
 }
 // The orientation must be selected before validating the fixture.
-// oxlint-disable-next-line one-var
 let instruction = instructionSchema.parse({ column: 2, kind: "arenaGrid3x3", north, row }),
   text = "Move to the northeast cell";
 if (sceneMode) {
@@ -41,7 +38,7 @@ if (query.has("broken")) {
   text = "Center circle; triangle left, image right";
 }
 if (query.has("semantic")) {
-  const resolved = dynamic.triggers[0].resolve({ castSeconds: 3 });
+  const resolved = dynamic.triggers[0].resolve({ castTimeMs: 3000 });
   instruction = instructionSchema.parse(resolved?.instruction);
   text = "Move left; avoid the center";
 }

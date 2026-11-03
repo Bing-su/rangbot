@@ -1,0 +1,68 @@
+@import "@catppuccin/palette/css/catppuccin.css";
+
+/* Share component tokens across Catppuccin Latte and Mocha. */
+:root {
+  color-scheme: light;
+  --background: var(--ctp-latte-base);
+  --foreground: var(--ctp-latte-text);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--ctp-latte-crust);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--ctp-latte-mantle);
+  --muted-foreground: var(--ctp-latte-subtext1);
+  --accent: var(--secondary);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--ctp-latte-red);
+  --border: var(--ctp-latte-surface1);
+  --input: var(--ctp-latte-overlay2);
+  --ring: var(--ctp-latte-mauve);
+}
+
+/* Override the palette at the root so portalled controls inherit Mocha too. */
+:root.dark {
+  color-scheme: dark;
+  --background: var(--ctp-mocha-base);
+  --foreground: var(--ctp-mocha-text);
+  --secondary: var(--ctp-mocha-crust);
+  --muted: var(--ctp-mocha-mantle);
+  --muted-foreground: var(--ctp-mocha-subtext1);
+  --destructive: var(--ctp-mocha-red);
+  --border: var(--ctp-mocha-surface1);
+  --input: var(--ctp-mocha-overlay2);
+  --ring: var(--ctp-mocha-mauve);
+}
+
+/* Use one selected state for all settings toggles, including the log language. */
+[data-slot="button"][aria-pressed] {
+  border-color: var(--input);
+}
+
+[data-slot="button"][aria-pressed="true"] {
+  border-color: var(--ring);
+  background-color: var(--ring);
+  color: var(--primary-foreground);
+}
+
+[data-slot="button"][aria-pressed="true"]:hover {
+  background-color: color-mix(in srgb, var(--ring) 90%, var(--foreground));
+}
+
+[role="tab"][aria-selected="false"]:not(:hover) {
+  color: var(--muted-foreground);
+}
+
+[data-slot="button"]:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--ring);
+  color: var(--primary-foreground);
+}

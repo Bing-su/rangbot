@@ -1,0 +1,239 @@
+{
+  "edition": "global",
+  "api": "https://v2.xivapi.com/api",
+  "version": "0874aee069e1e7c4",
+  "language": "fr",
+  "schema": "exdschema@2:rev:e773c41a90aed788cf4c1c48469fa85618ef01fb",
+  "rows": [
+    {
+      "id": 0,
+      "name": "",
+      "role": 0
+    },
+    {
+      "id": 1,
+      "name": "gladiateur",
+      "role": 1
+    },
+    {
+      "id": 2,
+      "name": "pugiliste",
+      "role": 2
+    },
+    {
+      "id": 3,
+      "name": "maraudeur",
+      "role": 1
+    },
+    {
+      "id": 4,
+      "name": "maître d'hast",
+      "role": 2
+    },
+    {
+      "id": 5,
+      "name": "archer",
+      "role": 3
+    },
+    {
+      "id": 6,
+      "name": "élémentaliste",
+      "role": 4
+    },
+    {
+      "id": 7,
+      "name": "occultiste",
+      "role": 3
+    },
+    {
+      "id": 8,
+      "name": "menuisier",
+      "role": 0
+    },
+    {
+      "id": 9,
+      "name": "forgeron",
+      "role": 0
+    },
+    {
+      "id": 10,
+      "name": "armurier",
+      "role": 0
+    },
+    {
+      "id": 11,
+      "name": "orfèvre",
+      "role": 0
+    },
+    {
+      "id": 12,
+      "name": "tanneur",
+      "role": 0
+    },
+    {
+      "id": 13,
+      "name": "couturier",
+      "role": 0
+    },
+    {
+      "id": 14,
+      "name": "alchimiste",
+      "role": 0
+    },
+    {
+      "id": 15,
+      "name": "cuisinier",
+      "role": 0
+    },
+    {
+      "id": 16,
+      "name": "mineur",
+      "role": 0
+    },
+    {
+      "id": 17,
+      "name": "botaniste",
+      "role": 0
+    },
+    {
+      "id": 18,
+      "name": "pêcheur",
+      "role": 0
+    },
+    {
+      "id": 19,
+      "name": "paladin",
+      "role": 1
+    },
+    {
+      "id": 20,
+      "name": "moine",
+      "role": 2
+    },
+    {
+      "id": 21,
+      "name": "guerrier",
+      "role": 1
+    },
+    {
+      "id": 22,
+      "name": "chevalier dragon",
+      "role": 2
+    },
+    {
+      "id": 23,
+      "name": "barde",
+      "role": 3
+    },
+    {
+      "id": 24,
+      "name": "mage blanc",
+      "role": 4
+    },
+    {
+      "id": 25,
+      "name": "mage noir",
+      "role": 3
+    },
+    {
+      "id": 26,
+      "name": "arcaniste",
+      "role": 3
+    },
+    {
+      "id": 27,
+      "name": "invocateur",
+      "role": 3
+    },
+    {
+      "id": 28,
+      "name": "érudit",
+      "role": 4
+    },
+    {
+      "id": 29,
+      "name": "surineur",
+      "role": 2
+    },
+    {
+      "id": 30,
+      "name": "ninja",
+      "role": 2
+    },
+    {
+      "id": 31,
+      "name": "machiniste",
+      "role": 3
+    },
+    {
+      "id": 32,
+      "name": "chevalier noir",
+      "role": 1
+    },
+    {
+      "id": 33,
+      "name": "astromancien",
+      "role": 4
+    },
+    {
+      "id": 34,
+      "name": "samouraï",
+      "role": 2
+    },
+    {
+      "id": 35,
+      "name": "mage rouge",
+      "role": 3
+    },
+    {
+      "id": 36,
+      "name": "mage bleu",
+      "role": 3
+    },
+    {
+      "id": 37,
+      "name": "pistosabreur",
+      "role": 1
+    },
+    {
+      "id": 38,
+      "name": "danseur",
+      "role": 3
+    },
+    {
+      "id": 39,
+      "name": "faucheur",
+      "role": 2
+    },
+    {
+      "id": 40,
+      "name": "sage",
+      "role": 4
+    },
+    {
+      "id": 41,
+      "name": "rôdeur vipère",
+      "role": 2
+    },
+    {
+      "id": 42,
+      "name": "pictomancien",
+      "role": 3
+    },
+    {
+      "id": 43,
+      "name": "dresseur",
+      "role": 2
+    },
+    {
+      "id": 44,
+      "name": "",
+      "role": 0
+    },
+    {
+      "id": 45,
+      "name": "",
+      "role": 0
+    }
+  ]
+}

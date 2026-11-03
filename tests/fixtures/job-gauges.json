@@ -1,0 +1,201 @@
+[
+  {
+    "Job": 19,
+    "name": "Paladin",
+    "fields": { "OathGauge": 1, "ConfiteorComboTimer": 1027, "ConfiteorComboStep": 5 }
+  },
+  {
+    "Job": 20,
+    "name": "Monk",
+    "fields": {
+      "Chakra": 1,
+      "BeastChakra1": 2,
+      "BeastChakra2": 3,
+      "BeastChakra3": 4,
+      "BeastChakraStacks": 5,
+      "OpoOpoStacks": 1,
+      "RaptorStacks": 1,
+      "CoeurlStacks": 0,
+      "Nadi": 6,
+      "BlitzTimeRemaining": 2055
+    }
+  },
+  { "Job": 21, "name": "Warrior", "fields": { "BeastGauge": 1 } },
+  {
+    "Job": 22,
+    "name": "Dragoon",
+    "fields": { "LotdTimer": 513, "LotdState": 3, "EyeCount": 4, "FirstmindsFocusCount": 5 }
+  },
+  {
+    "Job": 23,
+    "name": "Bard",
+    "fields": {
+      "SongTimer": 513,
+      "Repertoire": 5,
+      "SoulVoice": 6,
+      "RadiantFinaleCoda": 7,
+      "SongFlags": 8
+    }
+  },
+  { "Job": 24, "name": "WhiteMage", "fields": { "LilyTimer": 1027, "Lily": 5, "BloodLily": 6 } },
+  {
+    "Job": 25,
+    "name": "BlackMage",
+    "fields": {
+      "EnochianTimer": 513,
+      "ElementStance": 3,
+      "UmbralHearts": 4,
+      "PolyglotStacks": 5,
+      "EnochianActive": false,
+      "ParadoxActive": true,
+      "AstralSoulStacks": 1,
+      "AstralStacks": 3,
+      "UmbralStacks": 0
+    }
+  },
+  {
+    "Job": 27,
+    "name": "Summoner",
+    "fields": {
+      "SummonTimer": 513,
+      "AttunementTimer": 1027,
+      "ReturnSummon": 5,
+      "ReturnSummonGlam": 6,
+      "AttunementType": 3,
+      "AttunementCount": 1,
+      "AetherFlags": 8
+    }
+  },
+  {
+    "Job": 28,
+    "name": "Scholar",
+    "fields": { "Aetherflow": 1, "FairyGauge": 2, "SeraphTimer": 1027, "DismissedFairy": 5 }
+  },
+  { "Job": 30, "name": "Ninja", "fields": { "Ninki": 1, "Kazematoi": 3 } },
+  {
+    "Job": 31,
+    "name": "Machinist",
+    "fields": {
+      "OverheatTimeRemaining": 513,
+      "SummonTimeRemaining": 1027,
+      "Heat": 5,
+      "Battery": 6,
+      "LastSummonBatteryPower": 7,
+      "TimerActive": 8
+    }
+  },
+  {
+    "Job": 32,
+    "name": "DarkKnight",
+    "fields": {
+      "Blood": 1,
+      "DarkArtsState": 2,
+      "DarksideTimer": 1027,
+      "ShadowTimer": 1541,
+      "DeliriumStep": 2569
+    }
+  },
+  {
+    "Job": 33,
+    "name": "Astrologian",
+    "fields": {
+      "Cards": 513,
+      "Card1": 1,
+      "Card2": 0,
+      "Card3": 2,
+      "CurrentArcana": 0,
+      "CurrentDraw": 3
+    }
+  },
+  {
+    "Job": 34,
+    "name": "Samurai",
+    "fields": { "Kaeshi": 3, "Kenki": 4, "MeditationStacks": 5, "SenFlags": 6 }
+  },
+  { "Job": 35, "name": "RedMage", "fields": { "WhiteMana": 1, "BlackMana": 2, "ManaStacks": 3 } },
+  {
+    "Job": 37,
+    "name": "Gunbreaker",
+    "fields": { "Ammo": 1, "MaxTimerDuration": 1027, "AmmoComboStep": 5 }
+  },
+  {
+    "Job": 38,
+    "name": "Dancer",
+    "fields": {
+      "Feathers": 1,
+      "Esprit": 2,
+      "DanceSteps": [3, 4, 5, 6],
+      "StepIndex": 7,
+      "CurrentStep": 0
+    }
+  },
+  {
+    "Job": 39,
+    "name": "Reaper",
+    "fields": {
+      "Soul": 1,
+      "Shroud": 2,
+      "EnshroudedTimeRemaining": 1027,
+      "LemureShroud": 5,
+      "VoidShroud": 6
+    }
+  },
+  {
+    "Job": 40,
+    "name": "Sage",
+    "fields": {
+      "AddersgallTimer": 513,
+      "Addersgall": 3,
+      "Addersting": 4,
+      "Eukrasia": 5,
+      "EukrasiaActive": true
+    }
+  },
+  {
+    "Job": 41,
+    "name": "Viper",
+    "fields": {
+      "RattlingCoilStacks": 1,
+      "AnguineTribute": 2,
+      "SerpentOffering": 3,
+      "DreadCombo": 4,
+      "ReawakenedTimer": 2055,
+      "SerpentComboState": 9,
+      "SerpentCombo": 2
+    }
+  },
+  {
+    "Job": 42,
+    "name": "Pictomancer",
+    "fields": {
+      "PalleteGauge": 1,
+      "Paint": 3,
+      "CanvasFlags": 4,
+      "CreatureFlags": 5,
+      "CreatureMotifDrawn": true,
+      "WeaponMotifDrawn": false,
+      "LandscapeMotifDrawn": false,
+      "MooglePortraitReady": false,
+      "MadeenPortraitReady": false
+    }
+  },
+  {
+    "Job": 43,
+    "name": "Beastmaster",
+    "fields": {
+      "TPGauge": 1,
+      "PetTPGauge": 2,
+      "PetTPAtLastUse": 3,
+      "ActiveBattlehorn": 4,
+      "InstinctualComboState": 5,
+      "CurrentAffinity": 6,
+      "ChainCount": 7,
+      "KinshipState": 8,
+      "KinshipBattlehorn": 8,
+      "KinshipClassification": 0,
+      "InstinctState": 9,
+      "NaturalInstinct": 1,
+      "MasteredInstinct": 2
+    }
+  }
+]

@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import createI18n from "./i18n";
+import { createI18n } from "./i18n";
 import englishCatalog from "./locales/en.toml?raw";
+
+vi.setConfig({ testTimeout: 5000 });
 
 describe("TOML translations", () => {
   it("uses the selected language and falls back to English", async () => {
@@ -24,7 +26,11 @@ describe("TOML translations", () => {
     const catalogs = { en: englishCatalog.replace("Development scaffold", "Ready"), ko: "[app]" },
       i18n = await createI18n("ko", catalogs);
     expect(i18n.t("app.status")).toBe("Ready");
-    await expect(createI18n("ko", { ...catalogs, en: "[app]" })).rejects.toThrow();
-    await expect(createI18n("ko", { ...catalogs, ko: '[app]\nstatus = ""' })).rejects.toThrow();
+    await expect(createI18n("ko", { ...catalogs, en: "[app]" })).rejects.toThrow(
+      "Invalid input: expected string, received undefined",
+    );
+    await expect(createI18n("ko", { ...catalogs, ko: '[app]\nstatus = ""' })).rejects.toThrow(
+      "Too small: expected string to have >=1 characters",
+    );
   });
 });

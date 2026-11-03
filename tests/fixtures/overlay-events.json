@@ -1,0 +1,81 @@
+[
+  {
+    "type": "LogLine",
+    "line": ["00", "2026-11-03T12:00:00+09:00", "0038", "", "echo", "0123456789abcdef"],
+    "rawLine": "00|2026-11-03T12:00:00+09:00|0038||echo|0123456789abcdef"
+  },
+  { "type": "ChangeZone", "zoneID": 291, "zoneName": "Fixture" },
+  {
+    "type": "ChangeMap",
+    "mapID": 1,
+    "regionName": "Region",
+    "placeName": "Place",
+    "placeNameSub": "Sub"
+  },
+  { "type": "ChangePrimaryPlayer", "charID": 268435457, "charName": "Player" },
+  { "type": "GameVersion", "gameVersion": null },
+  { "type": "OnlineStatusChanged", "target": 268435457, "rawStatus": 17, "status": "AFK" },
+  {
+    "type": "PartyChanged",
+    "party": [
+      {
+        "id": "10000001",
+        "name": "Player",
+        "worldId": 1,
+        "job": 19,
+        "level": 100,
+        "inParty": true,
+        "contentId": 0,
+        "flags": 1,
+        "objectId": 268435457,
+        "territoryType": 291,
+        "partyType": "Solo"
+      }
+    ],
+    "partyInfo": {
+      "allianceFlags": 0,
+      "memberCount": 1,
+      "partyId": 0,
+      "partyId_2": 0,
+      "partyLeaderIndex": 0,
+      "currentPartyFlags": 0
+    }
+  },
+  {
+    "type": "JobGaugeChanged",
+    "Job": 19,
+    "Data": { "OathGauge": 50 },
+    "RawData": [0, 0, 0, 0, 50, 0, 0, 0]
+  },
+  {
+    "type": "EnmityTargetData",
+    "Target": null,
+    "Focus": null,
+    "Hover": null,
+    "TargetOfTarget": null,
+    "Entries": null
+  },
+  { "type": "EnmityAggroList", "AggroList": null, "EnmityHudList": null },
+  {
+    "type": "TargetableEnemies",
+    "TargetableEnemyList": [
+      {
+        "ID": 1073741825,
+        "Name": "Boss",
+        "CurrentHP": 200,
+        "MaxHP": 200,
+        "IsEngaged": true,
+        "EffectiveDistance": 10
+      }
+    ]
+  },
+  { "type": "InCombat", "inACTCombat": true, "inGameCombat": false },
+  {
+    "type": "CombatData",
+    "Encounter": { "duration": "00:01", "dps": "1,234.5" },
+    "Combatant": { "Player": { "damage": "1,234", "name": "Player" } },
+    "isActive": "false"
+  },
+  { "type": "ImportedLogLines", "logLines": ["00|time|0038||echo"] },
+  { "type": "BroadcastMessage", "source": "fixture", "msg": { "nested": [1, true, "text"] } }
+]

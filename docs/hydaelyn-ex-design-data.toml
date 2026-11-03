@@ -1,4 +1,4 @@
-source = "src/content/encounters/06-endwalker/trials/hydaelyn-ex/timeline.kdl"
+source = "Historical Hydaelyn Extreme timeline study"
 bar_horizon_seconds = 60
 
 [before]

@@ -4,7 +4,7 @@ let current: HTMLAudioElement | undefined = undefined,
   generation = 0;
 
 const cancel = () => {
-    generation++;
+    generation += 1;
     if (current !== undefined) {
       current.pause();
       current = undefined;
@@ -29,6 +29,7 @@ const cancel = () => {
       }
     }
   },
-  sound = { cancel, play };
+  canPreview = () => current === undefined || current.paused || current.ended,
+  sound = { cancel, canPreview, play };
 
-export default sound;
+export { sound };

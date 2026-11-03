@@ -88,5 +88,4 @@ interface MessageArguments {
   west: Record<string, never>;
   wound: { color: string | number; status: string | number };
 }
-// oxlint-disable-next-line import/no-named-export -- Shared generated author contracts.
 export type { EventId, MessageArguments };

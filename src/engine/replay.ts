@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import inputAdapter from "./input-adapter";
-import session from "./session";
+import { inputAdapter } from "./input/input-adapter";
+import { session } from "./session/session";
 
 const run = (encounter: unknown, input: unknown, context?: unknown) => {
     const events = z.array(z.unknown()).parse(input),
@@ -14,7 +14,6 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     return { current, frames };
   },
   // Preserve the existing replay arguments while allowing an explicit session context.
-  // oxlint-disable-next-line max-params
   runOrdered = (encounter: unknown, sourceId: unknown, input: unknown, context?: unknown) => {
     const events = z.array(z.unknown()).parse(input),
       frames: ReturnType<typeof inputAdapter.step>[] = [];
@@ -28,4 +27,4 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
   },
   replay = { run, runOrdered };
 
-export default replay;
+export { replay };

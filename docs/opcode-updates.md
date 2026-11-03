@@ -1,0 +1,133 @@
+# Opcode update plan
+
+The independent packet reader targets Chinese, Global, Korean and Traditional Chinese (TC). Each region advances separately. The source of opcode assignments is the official [OverlayPlugin opcode table](https://github.com/OverlayPlugin/OverlayPlugin/blob/main/OverlayPlugin.Core/resources/opcodes.jsonc). Use the corresponding producer code to verify the packet layout.
+
+Both host builds embed the checked-in [opcode table](../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml). The baseline is [OverlayPlugin 5b16a64](https://github.com/OverlayPlugin/OverlayPlugin/tree/5b16a642351e588fc729f3ea9cf345cb0862f9d4), with Global build `2026.10.16.0000.0000`, Chinese and Korean build `2026.10.06.0000.0000`, and TC build `2026.09.14.0000.0000`. See the [ACT plugin guide](windows-act-plugin.md) for the implemented families and the [producer matrix](parser-matrix.md) for live verification status.
+
+## Manual edits
+
+Each TOML region table declares one exact game build. Its `packets` table maps packet names to an integer `opcode` and `payload_bytes`. Opcodes can use decimal or `0x` hexadecimal notation.
+
+1. Replace the `build` value for the affected region. Keep one active build per region. Shared builds require matching opcode assignments. Payload length distinguishes supported layout variants.
+2. Update each changed opcode and record the upstream revision or capture evidence in a comment. If the payload size or offsets change, update the C# decoder and packet fixtures alongside the table.
+3. Run `bun run check:dotnet` and rebuild the ACT host to embed the edited table. Update packet fixtures that pin values for the affected build. The loader rejects duplicate or missing mappings and sizes that disagree with the decoder.
+
+## Patch-day review
+
+Save `opcodes.jsonc` from a specific OverlayPlugin commit and run `bun run compare:opcodes <path-to-opcodes.jsonc>`. The command compares the local snapshot with the checked-in TOML for all four regions. It reports build, opcode, and known size differences, as well as packets missing from either table. For snapshots with multiple builds per region, it compares the exact local build when present. To review another build, keep only the intended build in that region of the comparison copy.
+
+- [ ] Record the upstream commit and verify the exact build reported by the game plugin.
+- [ ] Check packet size and offsets against the producer structs. A zero upstream size is unspecified. A reported size difference can reflect a known layout such as the Global and Chinese countdown prefix.
+- [ ] Review upstream-only and missing packets before editing the TOML. Leave unresolved mappings out of a release until verified.
+- [ ] Run portable host checks, rebuild the Windows host, and record live verification for the changed families before publishing.
+
+| Stage   | Action                                                                                                                                                                                                                                                                            | Acceptance evidence                                                                                                                                                         |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Detect  | On a regional game update, compare the reported build with the active profile. Watch upstream changes to `opcodes.jsonc` and the corresponding producer structs.                                                                                                                  | Record the affected region, exact build, upstream commit and changed packet names, opcodes, sizes and layouts.                                                              |
+| Prepare | Select the exact build entry and compare it with the active profile. Reconcile every changed layout with the producer for that region. Treat a zero size as unspecified. Resolve conflicting size or offset evidence with an observed packet before enabling the affected family. | Reviewable per-family diff with source paths, field offsets, expected length and provenance.                                                                                |
+| Test    | Check header and payload lengths, opcode collisions within the build, field mapping, malformed packets, and cross-build rejection. Keep synthetic fixtures for all supported builds.                                                                                              | Portable host checks, replay/engine regression checks and the .NET Framework host build pass.                                                                               |
+| Verify  | On Windows with OverlayPlugin removed, check the exact game and FFXIV_ACT_Plugin builds. Exercise changed producers, reconnect, and process replacement.                                                                                                                          | Captured packet metadata and expected numbered events match in ACT and at the engine boundary. Record build, region, plugin version, tested families and evidence location. |
+| Publish | Review and ship the validated profile in the host package. Update the support matrix for the affected region.                                                                                                                                                                     | A tagged package identifies the exact profile revision. Each region advertises only its verified build and producer coverage.                                               |
+
+## Profile delivery and failure handling
+
+- Review profile edits alongside decoder and fixture changes. Keep evidence for past versions in git history.
+- Keep profile updates reviewable and bundled. Add a repository-side comparison command that reads the pinned upstream table, filters the four supported regions, and reports build, opcode and size changes. CI validates the checked-in data and fixtures offline. Upstream changes can open a review task once monitoring is configured, with activation gated by the checks above.
+- Select the profile using the exact reported build from the subscribed plugin instance. Regions may share a build key when their opcode assignments agree and each payload length identifies a single decoder layout. Chinese and Korean countdowns share opcodes and use different payload lengths. Ambiguous mappings require verified region identity before activation. On an unknown build, expose packet collection as unavailable and continue the direct ACT log path. Invalidate the decoder and its state on process or connection replacement.
+- When an enabled profile proves incorrect, disable the affected family or withdraw the package and publish a corrected profile after verification. A previous package is usable only when its verified profile matches the running build.
+
+## Independent opcode discovery
+
+The long-term goal is to update all four regional profiles using Rangbot's own evidence. The host already receives packets from FFXIV_ACT_Plugin. The maintenance workflow must also be able to identify opcodes and verify layouts when OverlayPlugin's table or producer code is unavailable. FFXIV_ACT_Plugin remains the capture source for this plan.
+
+| Stage    | Work                                                                                                                                                                                                                                                                                       | Acceptance evidence                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Capture  | Add an opt-in diagnostic mode for the public `NetworkReceived` callback. Record the exact region, game build, FFXIV_ACT_Plugin version, message header, opcode, length, relative time and selected payload bytes around a controlled action. Bound the capture and keep full traces local. | Repeatable capture for all four regions with a script or checklist that describes the action and expected result.                             |
+| Identify | Compare repeated captures of the action with a baseline where it does not occur. Correlate packet candidates with observable events and verify which fields change under controlled inputs.                                                                                                | The candidate opcode and layout explain independent positive captures and reject unrelated packets. Record uncertainties by field and family. |
+| Promote  | Produce a profile and replay fixtures from verified evidence. Commit synthetic or sanitized fixtures and provenance for the restricted local captures. Apply the same review and Windows release checks as for an upstream-derived profile.                                                | A maintainer can reproduce and ship an update for each region from local captures and repository tools alone.                                 |
+
+For each family, track whether its evidence comes from a pinned upstream revision or an independent capture. An unresolved family stays unavailable for the new build until its opcode and layout are verified. This applies to both discovery paths.
+
+### Capture known packet families
+
+1. In Windows ACT, open **Rangbot → Diagnostics → Packet capture**. Verify the displayed game build and region. The inventory comes from the decoder catalog, so unobserved and unsupported families remain visible.
+2. Select the relevant families, choose **Capture selected**, then reproduce the action. The capture keeps matching opcodes even when their lengths differ. Each opcode reserves space for 64 matching and 16 mismatched packets, so frequent variants cannot consume another variant's quota.
+3. Choose **Stop and save capture** to write a local TSV file. Recording continues until you stop it or the source changes. Each opcode stops adding rows when its quotas are full. Canceling the save dialog retains the sample in memory.
+4. Keep the raw TSV local. Headers and payloads can contain player data. Each row includes elapsed time, opcode, original payload length, the 32-byte header and up to 2,364 payload bytes. The metadata distinguishes a region reported by the source from one inferred from a unique build profile.
+
+For new or remapped opcodes, use independently collected baseline and action traces. Keep them comparable by recording an idle baseline and repeating one controlled action in the same area. The ACT inventory selects known opcodes from an exact profile. The comparison commands also accept earlier full-stream TSV captures and older payload-prefix limits.
+
+Collect separate samples for activities that exercise each packet family. Use the table to track the evidence for each region and exact build.
+
+| Packet family                       | Capture to retain                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------- |
+| MapEffect4, MapEffect8, MapEffect12 | A separate encounter sample containing each batch size.                               |
+| CEDirector                          | A sample spanning an observed Critical Engagement state change.                       |
+| RSVData                             | A sample containing the full payload and the resulting RSV key/value observation.     |
+| NpcYell, BattleTalk2                | Samples spanning a known NPC yell and a known battle dialogue line.                   |
+| Countdown, CountdownCancel          | Samples for countdown starts of different lengths and a separate cancellation sample. |
+| ActorMove, ActorSetPos              | Samples spanning continuous actor movement and a discrete actor position update.      |
+
+### Compare captures locally
+
+```sh
+bun run compare:captures baseline.tsv countdown-1.tsv countdown-2.tsv
+```
+
+Use a nonempty baseline and at least two separate action captures from the same region, exact build and plugin version. Use comparable recording windows and check the reported sample counts. The comparison rejects identical packet evidence even if a capture was renamed, reformatted or assigned different relative timestamps. The command lists opcode and payload-length pairs that appear in every action capture and are absent from the baseline. Counts, first observation times and region-source labels follow the action-file order. Capture timestamps must be nondecreasing, and equal timestamps preserve packet order. The report omits raw header and payload bytes.
+
+For a countdown candidate, repeat with a different countdown length and vary one input at a time to identify the changing payload fields. Capture a cancellation separately. A candidate may be coincidental, and a real opcode may already occur in the baseline. Verify timing and offsets against independent captures before changing the profile.
+
+For single-entry MapEffect, capture an idle baseline and two separate bloom transitions in Zelenia Normal. The pinned OverlayPlugin table at `5b16a642` gives candidate opcodes 510 (Global), 422 (CN/KR), and 593 (TC). It lists 11 bytes for the first three regions and leaves TC unspecified. Its packed `MapEffect_v62` struct and the corresponding BossMod struct at `4707e49c` both occupy 16 bytes. Compare the actual payload lengths, then confirm the instance ID, two flag words and index against line 257. Keep the decoder disabled for this layout until the capture resolves the discrepancy.
+
+The Chinese 7.57 dissector independently maps opcode 422 to EnvironmentControl. Its reader agrees on the first 16 bytes and accepts longer payloads, so it establishes a minimum length. The exact payload length still needs a capture. [Opcode mapping](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua#L491) · [Layout reader](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_environment_control_gen.lua#L13)
+
+### Check coverage against the bundled profiles
+
+```sh
+bun run coverage:captures baseline.tsv countdown-1.tsv countdown-2.tsv
+```
+
+The command groups captures by declared region, exact game build and ACT plugin version. It lists each packet in the matching TOML profile and reports the best evidence across the group. When a group mixes packet-confirmed regions with operator labels or older captures, the last column shows coverage from the packet-confirmed subset. An unrecognized build is reported separately. The report contains no raw packet bytes.
+
+| Status            | Evidence                                                                      |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `complete`        | At least one sample contains the expected opcode, length, and entire payload. |
+| `truncated`       | An exact opcode and length was observed, with only a payload prefix retained. |
+| `length-mismatch` | The opcode was observed only at the other lengths listed in the report.       |
+| `unobserved`      | The expected opcode never appeared in the supplied samples.                   |
+
+A matching sample can still have an `also length-mismatch` suffix if other packets with the same opcode have different lengths. Coverage measures packet availability for inspection. Verify field meanings and decoded output separately before promoting a profile.
+
+### Replay a capture through the host decoder
+
+```sh
+bun run replay:captures countdown-1.tsv ko
+```
+
+Supply the game log locale (`en`, `fr`, `de`, `ja`, `cn`, `ko`, or `tc`) for records such as RSVData. The command uses the capture's region and exact build to select the bundled layout. It replays complete, matching packets in capture order through the same C# decoder used by ACT and writes numbered records and non-log JSON envelopes to standard output in capture order. The clock starts at local midnight and advances by the captured relative time. Standard error reports separate counts for unknown opcodes, mismatched lengths and truncated payloads, followed by the recorded region source. The host decoder separately reports how many submitted packets emitted at least one record and how many emitted none, with counts by opcode for the latter.
+
+Replay output can contain player names or game text. Keep it local and use sanitized or synthetic records for committed fixtures.
+
+`bun run check:dotnet` also verifies packet replay with a synthetic capture. It checks the decoded Countdown event and confirms that only the matching actor position triggers an alert at the captured time.
+
+## Implementation milestones
+
+`OnlineStatusChanged` and numbered line 273 share the pinned Machina `ActorControl` packet, now included in the bundled table. Online status reads category `0x01F8`, the IPC header actor ID and the first unsigned parameter. A controlled status change, such as toggling AFK, can identify candidate opcodes against an idle capture. Match the build and confirm the category and parameter before marking the regional assignment verified.
+
+The line 273 and 274 assignments come from the regional tables at [Machina 9b1c21d](https://github.com/ravahn/machina/tree/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers). Those tables agree with the existing build profiles for `ActorMove` and `ActorSetPos` in all four regions. The 24-byte ActorControl and 32-byte ActorControlSelf payload lengths come from the regional packed structs. Treat the correlation as source evidence until a matching live capture confirms the packet.
+
+Line 258 also uses `ActorControlSelf`. Live FATE progress tracking resets when ACT reports a territory record. Packet-only replay starts with an empty tracker and cannot reconstruct territory boundaries that were outside the capture.
+
+A Windows capture from FFXIV_ACT_Plugin 3.0.3.4 confirmed that Korean build `2026.10.06.0000.0000` delivers opcode `0x01E6` with a 40-byte payload in all 23 captured instances. Twenty-two carried FATE progress category `0x093C`. The decoder retains the existing field offsets and does not interpret the extra eight bytes. The 40-byte length is scoped to the Korean profile.
+
+Line 272 uses the Chinese 7.57 `NpcSpawn` opcode and 624-byte payload from the [Chinese packet dissector at efe84ed](https://github.com/zhyupe/FFXIV-Packet-Dissector/tree/efe84edc08a35857469ef60df9ac94e024a386bf/src). Its opcode agrees with the pinned Machina table. The extension field offsets follow the pinned OverlayPlugin reader. Other regions still require packet size evidence.
+
+Line 264 uses the Global and Korean Machina `ActionEffect` layouts for 1, 8, 16, 24, and 32 slots. The single-slot packet has no position. The Chinese 7.57 dissector reports four fewer bytes than the packed Machina structs and labels the position window as effect flags. The Chinese single-target profile uses the 120-byte size and the matching header offsets from the dissector. Chinese multi-target and TC still need separate size and field evidence.
+
+Line 263 uses the packed 32-byte Global and Korean `ActorCast` payloads from the same Machina revision. The Korean declaration uses a 16-bit rotation, while the Chinese and TC declarations use a float at the same offset. The current Chinese and Korean profiles share a build string. Capture replay selects the exact regional profile from the capture header, independently of the game log locale. Live input reads the region from Machina independently of locale. Without a region, it activates a profile only when the build identifies a single region. Chinese and TC cast rotation still requires validation.
+
+1. Done. Store the current assignments and expected sizes in the editable table, with exact build matching and fixture validation.
+2. The upstream comparison command, patch-day review checklist and ACT tab profile status are available. Per-family availability remains pending.
+3. Exercise an update for each region using a recorded or live Windows capture, then document the release and rollback steps.
+4. The bounded capture mode and local comparison command are available. Verify captures on Windows and prove independent discovery on controlled events before extending the evidence and fixtures to every supported packet family.

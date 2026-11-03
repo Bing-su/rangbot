@@ -1,23 +1,27 @@
-/* oxlint-disable one-var, max-params, no-continue, no-ternary, unicorn/max-nested-calls, id-length -- Fixture matrices keep expected decisions and packet field names next to their explicit clock boundaries. */
-import { describe, expect, it } from "vite-plus/test";
+import protocolExamples from "$project/tests/fixtures/protocol-log-examples.json";
+import { authoringTypes } from "$src/engine/authoring/authoring-types";
+import { content } from "$src/engine/content";
+import { logInput } from "$src/engine/log/log-input";
+import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
+import type { Frame } from "$src/engine/pilot/mechanic-pilot";
+import { pilotInput } from "$src/engine/pilot/pilot-input";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import authoringTypes from "../../../engine/authoring-types";
-import content from "../../../engine/content";
-import pilot from "../../../engine/mechanic-pilot";
-import type { Frame } from "../../../engine/mechanic-pilot";
-import blackHole from "./black-hole";
+import { blackHole } from "./black-hole";
 import blackHoleKdl from "./black-hole.kdl?raw";
 import english from "./en.toml?raw";
-import grandCross from "./grand-cross";
+import { grandCross } from "./grand-cross";
 import grandCrossKdl from "./grand-cross.kdl?raw";
-import helloWorld from "./hello-world";
+import { helloWorld } from "./hello-world";
 import helloWorldKdl from "./hello-world.kdl?raw";
 import korean from "./ko.toml?raw";
-import messages from "./messages";
+import { messages } from "./messages";
 // oxlint-disable-next-line import/default -- Vite's raw loader supplies the default string for this type-only module.
 import generated from "./messages.generated.ts?raw";
-import fixtures from "./replay-fixtures";
+import { fixtures } from "./replay-fixtures";
 import type { Observation } from "./replay-fixtures";
+
+vi.setConfig({ testTimeout: 5000 });
 
 const { run } = pilot,
   final = <Data>(frames: readonly Frame<Data>[]): Frame<Data> => {
@@ -36,6 +40,147 @@ const { run } = pilot,
     event: { durationMs, id, kind: "GainsEffect", targetId },
   }),
   tick = (atMs: number): Observation => ({ atMs, event: { kind: "tick" } });
+
+it.each([false, true])(
+  "requires the observed tether application at the reminder deadline (%s)",
+  (removed) => {
+    const sourceId = "tether-lifetime",
+      initial = pilotInput.create(
+        { entries: [], zoneId: "123" },
+        sourceId,
+        helloWorld.create({ language: "en" }),
+      ),
+      log = (previous: typeof initial, line: string, elapsedMs: number, sequence: number) =>
+        pilotInput.step(previous, {
+          elapsedMs,
+          imported: false,
+          kind: "log",
+          line,
+          sequence,
+          sourceId,
+        }),
+      entered = log(initial, "[12:00:00.000] Territory 01:123:Example", 0, 1),
+      player = log(entered, "[12:00:00.000] ChangePrimaryPlayer 02:10000001:Player", 1, 2),
+      gained = log(
+        player,
+        "[12:00:00.000] StatusAdd 1A:D71:Tether:10.00:40000001:Boss:10000001:Player:00:50000:60000",
+        2,
+        3,
+      ),
+      boundary = removed
+        ? log(
+            gained,
+            "[12:00:00.000] StatusRemove 1E:D71:Tether:0.00:40000001:Boss:10000001:Player:00:50000:60000",
+            1252,
+            4,
+          )
+        : gained,
+      delivered = pilotInput.step(boundary, {
+        elapsedMs: 1252,
+        kind: "tick",
+        sequence: removed ? 5 : 4,
+        sourceId,
+      });
+    expect(gained.pilot.tasks).toHaveLength(1);
+    expect(delivered.pilot.alerts["hello-world/tether-tower"]?.messageKey).toBe(
+      removed ? undefined : "unknown",
+    );
+  },
+);
+
+it("feeds parsed ACT observations into the Hello World pilot without renumbering", () => {
+  const playerId = "10000001",
+    sourceId = "act-fixture",
+    module = helloWorld.create({ language: "en", playerId });
+  let state = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, module);
+  const lines = [
+    "[12:00:00.000] StatusAdd 1A:d65:Rot:5.00:40000001:Boss:10000001:Player:00:50000:60000",
+    "[12:00:00.000] ChatLog 00:0038::unmapped observation",
+    "[12:00:00.000] StatusRemove 1E:D65:Rot:0.00:40000001:Boss:10000001:Player:00:50000:60000",
+  ];
+  const frames = lines.map((line, index) => {
+    state = pilotInput.step(state, {
+      elapsedMs: index,
+      imported: false,
+      kind: "log",
+      line,
+      sequence: index + 5,
+      sourceId,
+    });
+    return state.pilot;
+  });
+  expect(frames.map((item) => item.data.rot[playerId])).toEqual(["blue", "blue", undefined]);
+  expect(state.pilot).toMatchObject({ halted: false, sequence: 7 });
+  const gap = pilotInput.step(state, { elapsedMs: 4, kind: "tick", sequence: 9, sourceId });
+  expect(gap).toMatchObject({
+    input: { session: { inputKind: "sourceLost" } },
+    pilot: { halted: true },
+  });
+  const reentered = pilotInput.step(gap, {
+    elapsedMs: 5,
+    imported: false,
+    kind: "log",
+    line: "[12:00:00.000] Territory 01:123:Example",
+    sequence: 10,
+    sourceId,
+  });
+  expect(reentered.pilot).toMatchObject({ data: { rot: {} }, halted: false });
+});
+
+it("feeds parsed positions into Black Hole without filling blank coordinates", () => {
+  const sourceId = "act-fixture",
+    module = holes(),
+    lines = [
+      "[12:00:00.000] 271 10F:40000001:0:00:00:100:80:0",
+      "[12:00:00.000] AddCombatant 03:40000002:Black Hole:00:01:0000:00::0:0:1:1:0:0:0:0:100:80:0:0",
+      "[12:00:00.000] AddCombatant 03:40000003:Black Hole:00:01:0000:00::0:0:1:1:0:0:0:0::80:0:0",
+    ];
+  let frame = pilot.create(module.initial, sourceId);
+  for (const [index, line] of lines.entries()) {
+    const { parsed } = logInput.read(line);
+    if (parsed.kind !== "event") {
+      throw new Error("Invalid ACT fixture");
+    }
+    frame = pilot.stepLog(frame, module, {
+      atMs: index,
+      event: parsed.event,
+      sequence: index + 1,
+      sourceId,
+    });
+  }
+  expect(frame.data.headings).toEqual({ "40000001": 0 });
+  expect(frame.data.actors).toEqual({ "40000002": 0 });
+  expect(frame.halted).toBe(false);
+});
+
+it("runs the Hello World label from a session KDL cue", () => {
+  const sourceId = "act-fixture",
+    ability = protocolExamples.find(
+      ({ name, line }) => name === "Ability" && line.startsWith("21|"),
+    );
+  if (ability === undefined) {
+    throw new Error("Missing ACT ability fixture");
+  }
+  const initial = pilotInput.create({ timeline: helloWorldKdl, zoneId: "123" }, sourceId, top()),
+    entered = pilotInput.step(initial, {
+      elapsedMs: 0,
+      imported: false,
+      kind: "log",
+      line: "[12:00:00.000] Territory 01:123:Example",
+      sequence: 1,
+      sourceId,
+    }),
+    started = pilotInput.step(entered, {
+      elapsedMs: 1,
+      imported: false,
+      kind: "log",
+      line: ability.line.replace("|F67|", "|7B55|"),
+      sequence: 2,
+      sourceId,
+    });
+  expect(started.pilot.alerts["hello-world/timeline"]?.messageKey).toBe("helloWorld");
+  expect(started.pilot.sequence).toBe(2);
+});
 
 describe("complex mechanic authoring contracts", () => {
   it("generates event IDs and required variables from the actual bilingual KDL/TOML sources", () => {
@@ -69,7 +214,7 @@ describe("complex mechanic authoring contracts", () => {
     expect(many.alerts["grand-cross/timeline"]?.messageKey).toBe("raidwide");
   });
 
-  it("generates IDs inside phase/loop/on-exit scopes rather than silently omitting them", () => {
+  it("generates IDs inside loops and follow-up phases", () => {
     const nested = `timeline 1 "Nested" {
       phase "phase" {
         enter "Ability" id="A"
@@ -77,9 +222,9 @@ describe("complex mechanic authoring contracts", () => {
         loop "cycle" start=2.0 every=3.0 {
           until "Ability" id="F" at=10.0
           event "latent2" 1.0 name="Second"
-          on-exit { event "latent3" 1.0 name="Third"; }
         }
       }
+      phase "next" { enter "Ability" id="F" from="phase"; event "latent3" 1.0 name="Third"; }
     }`,
       result = authoringTypes.generate(english, korean, [nested]);
     expect(result).toContain('| "latent1"');
@@ -261,6 +406,81 @@ describe("Black Hole ten-stage assignment chain", () => {
         ]),
       );
     expect(result.alerts["black-hole/assignment/1"]?.values?.direction).toBe("North");
+  });
+
+  it.each(["RemovedCombatant", "AddedCombatant"] as const)(
+    "does not use a prior Black Hole position after %s without position",
+    (kind) => {
+      const prefix = fixtures.blackHole.filter(({ atMs }) => atMs < 200),
+        result = final(
+          run(holes(), [
+            ...prefix,
+            { atMs: 199, event: { actorId: "hole0", kind } },
+            { atMs: 200, event: { actorId: "hole0", id: "0054", kind: "SpawnNpcExtra" } },
+            tick(300),
+          ]),
+        );
+      expect(result.data.actors.hole0).toBeUndefined();
+      expect(result.data.tethers).toEqual([]);
+    },
+  );
+
+  it("recomputes north only from a teleport in the current boss lifetime", () => {
+    const teleport = {
+        actorId: "boss",
+        id: "0197",
+        kind: "ActorControlExtra",
+        param1: "1E44",
+      } as const,
+      frames = run(holes(), [
+        { atMs: 0, event: { durationMs: 0, id: "BAE5", kind: "StartsUsing", sourceId: "boss" } },
+        { atMs: 1, event: { actorId: "boss", heading: 0, kind: "ActorSetPos" } },
+        { atMs: 2, event: teleport },
+        tick(102),
+        { atMs: 200, event: teleport },
+        { atMs: 201, event: { actorId: "boss", kind: "AddedCombatant" } },
+        { atMs: 202, event: { actorId: "boss", heading: Math.PI / 2, kind: "ActorSetPos" } },
+        tick(300),
+        { atMs: 301, event: teleport },
+        tick(401),
+      ]);
+    expect(frames[4]?.data.north).toBe(0);
+    expect(frames[8]?.data.north).toBeUndefined();
+    expect(final(frames).data.north).toBe(3);
+  });
+
+  it("does not resolve an old tether against the replacement Black Hole position", () => {
+    const prefix = fixtures.blackHole.filter(({ atMs }) => atMs < 200),
+      result = final(
+        run(holes(), [
+          ...prefix,
+          { atMs: 200, event: { actorId: "hole0", id: "0054", kind: "SpawnNpcExtra" } },
+          { atMs: 201, event: { actorId: "hole0", kind: "RemovedCombatant" } },
+          {
+            atMs: 202,
+            event: { actorId: "hole0", kind: "AddedCombatant", name: "Black Hole", x: 120, y: 100 },
+          },
+          tick(300),
+        ]),
+      );
+    expect(result.data.actors.hole0).toBe(1);
+    expect(result.data.tethers).toEqual([]);
+  });
+
+  it("keeps delayed tethers and assignments inside their original round boundary", () => {
+    const prefix = fixtures.blackHole.filter(({ atMs }) => atMs < 200),
+      frames = run(holes(), [
+        ...prefix,
+        { atMs: 200, event: { actorId: "hole0", id: "0054", kind: "SpawnNpcExtra" } },
+        { atMs: 250, event: { id: "BAFC", kind: "Ability", sourceId: "Black Hole" } },
+        { atMs: 250, event: { actorId: "hole1", id: "0054", kind: "SpawnNpcExtra" } },
+        tick(300),
+        tick(350),
+      ]),
+      boundary = frames.at(-2);
+    expect(boundary?.data.tethers).toEqual([]);
+    expect(boundary?.alerts).toEqual({});
+    expect(final(frames).data.tethers).toEqual([1]);
   });
 });
 
@@ -516,7 +736,7 @@ describe("TOP P3 Hello World", () => {
 });
 
 // Compile-time author diagnostics must fail when an ID, key, or required variable drifts.
-const verifyTypes = () => {
+export const verifyTypes = (): void => {
   // @ts-expect-error Intent: misspelled timeline IDs must not typecheck.
   messages.cue("latent5");
   // @ts-expect-error Intent: a localized alert requires every declared variable.
@@ -526,4 +746,3 @@ const verifyTypes = () => {
   // @ts-expect-error Intent: catalog keys are a finite generated union.
   messages.alert("call", "missingMessage", {});
 };
-void verifyTypes;

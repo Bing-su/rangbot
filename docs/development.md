@@ -18,7 +18,7 @@
 | Check web formatting, lint, TypeScript, and Svelte        | `bun run check`                                 |
 | Format web files                                          | `bun run format`                                |
 | Build and check C# formatting, analyzers, and host buffer | `bun run check:dotnet`                          |
-| Format C# files                                           | `dotnet format Cactbot3.slnx`                   |
+| Format C# files                                           | `dotnet format Rangbot.slnx`                    |
 
 Vite+ and its Vite alias must be upgraded together; keep the Vitest override aligned with `vp toolchain vitest`. The main C# solution contains the portable input buffer and diagnostics; it is not an ACT plugin. The separate ACT host spike targets .NET Framework 4.8; production host compatibility remains to be established.
 
@@ -29,7 +29,7 @@ Browser fixture HTML files are Vite entry points, not standalone visualization d
 | Work                                                       | Where to continue                                  | Boundary                                                                                                                                                                                                                            |
 | ---------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Engine, parsing, replay, content, localization, browser UI | Linux or Windows                                   | Use the commands above and the [engine contracts](engine.md). Preview and replay are synthetic; the experimental ACT spike also feeds selected live inputs into the engine.                                                         |
-| ACT host implementation                                    | Either for source work; Windows for runtime checks | The spike needs an external ACT executable as `ActAssembly`. Its `net48` build and stub smoke test do not replace testing in ACT. See the [spike instructions](windows-host-spike.md).                                              |
+| ACT host implementation                                    | Either for source work; Windows for runtime checks | The plugin builds against the pinned ACT NuGet reference. Its `net48` build and stub smoke test do not replace testing in ACT. See the [ACT plugin instructions](windows-act-plugin.md).                                            |
 | Live input and game overlay                                | Windows with ACT and the game                      | Confirm callback contents and source, end-to-end delivery, lifecycle, display scaling, monitor behavior, and a clean environment without OverlayPlugin. The [input audit](input-audit.md) separates observed data from assumptions. |
 | Packaging and release                                      | Windows                                            | Verify installation, upgrades, retained settings, recovery, and compatibility on a clean machine before release.                                                                                                                    |
 
@@ -39,12 +39,24 @@ Git contains the source and synthetic fixtures; dependencies, build outputs, the
 
 Tailwind CSS and shadcn-svelte are configured for the web application. Add components as needed with `bunx shadcn-svelte add button` (replace `button` with the desired component). Generated files are kept in `src/lib/shadcn` and excluded from linting; they remain subject to formatting and Svelte type checks. Keep project-authored code outside that directory.
 
+## Utility libraries
+
+Use platform APIs for straightforward operations and named utility functions when they make actual callers easier to read. Import functions directly from the relevant es-toolkit entry point, for example `import { partition, uniqBy } from "es-toolkit/array"`; no project wrapper or chain API is needed. The lockfile records the installed version.
+
+| Library                                         | Decision                                                                                                                    | Repository use or boundary                                                                                            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [es-toolkit](https://es-toolkit.dev/usage.html) | Added 1.53.1 (MIT). Provides typed utilities and supports tree shaking.                                                     | `partition` separates due and future alerts; `uniqBy` deduplicates normalized chat subscriptions in first-seen order. |
+| [Remeda](https://remedajs.com/docs/)            | Evaluated; not added alongside es-toolkit. Its data-first/data-last and pipeline APIs overlap the current collection needs. | Prefer direct named functions for these callers; reconsider only for a concrete unmet need.                           |
+| Zod and Immer                                   | Already installed; keep their existing validation and immutable-transition roles.                                           | Utility helpers do not replace boundary validation or source-specific update rules.                                   |
+
+Keep event deduplication separate from collection helpers: identical log text does not prove duplicate game occurrences. Domain scheduling uses the runtime's logical clock; library debounce, throttle, delay and random helpers must not introduce ambient time or randomness into combat decisions. Review mutation, ordering, duplicate-key and special-property behavior at each call site before replacing protocol code. No performance improvement is claimed without repository measurements.
+
 ## Translations
 
 UI catalogs are human-authored TOML files in `src/locales`. They are parsed and validated before i18next initializes; English is the fallback language. Update the catalog schema in `src/i18n.ts` when adding messages. Project-owned structured content should use TOML where practical; keep formats required by external tools and protocols.
 
 See [content authoring](content-authoring.md) for the synthetic encounter and replay workflow.
 
-See [settings data](settings.md) for the portable versioned settings contract, and [Windows ACT host spike](windows-host-spike.md) for the external ACT reference and host validation procedure.
+See [settings data](settings.md) for the portable versioned settings contract, and [Windows ACT plugin](windows-act-plugin.md) for the external ACT reference and host validation procedure.
 
 The [Windows validation and distribution handoff](windows-validation.md) includes the environment record, synthetic expected results, upgrade/rollback procedure and experimental packaging command. Its Windows-only observations remain pending.

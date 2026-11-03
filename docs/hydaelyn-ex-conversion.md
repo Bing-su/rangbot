@@ -1,16 +1,16 @@
 # Hydaelyn Extreme: KDL conversion and display study
 
-This is a source-based authoring and design example, not a registered live encounter. The converted [KDL](../src/content/encounters/06-endwalker/trials/hydaelyn-ex/timeline.kdl) covers the complete authored Hydaelyn Extreme timeline, including both possible orders of each of its two branches and their shared follow-ups. It does not port combat triggers.
+This historical note describes the removed Hydaelyn Extreme timeline study. The conversion covered both possible orders of each of its two branches and their shared follow-ups.
 
-The application now exposes the opening branch as a working display preview: choose either route, simulate the merge, or play its countdown. The display runs synthetic observations through the portable KDL executor and projects its rows and uses the [compact panel rules](overlay-design.md#compact-branching-timeline), including a height-based row budget. The earlier static design data remains a record of its source checkpoints, not the runtime row limit.
+The former display preview exposed both opening routes, the merge, and a playable countdown. The display runs synthetic observations through the portable KDL executor and projects its rows and uses the [compact panel rules](overlay-design.md#compact-branching-timeline), including a height-based row budget. The earlier static design data remains a record of its source checkpoints, not the runtime row limit.
 
-| Artifact                                                                    | Purpose                                                                                  |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `src/content/encounters/06-endwalker/trials/hydaelyn-ex/timeline.kdl`       | 137 event definitions in three phases, two branches and two merges                       |
-| `src/content/encounters/06-endwalker/trials/hydaelyn-ex/en.toml`, `ko.toml` | Display labels keyed by event ID; English log-matching fields remain unchanged           |
-| `src/content/encounters/06-endwalker/trials/hydaelyn-ex/source.toml`        | Source revision, file hashes and source line/time/origin for every event                 |
-| `src/content/encounters/06-endwalker/trials/hydaelyn-ex/fixtures/*.json`    | Four synthetic normalized recordings covering the two-by-two route combinations          |
-| [Design data](hydaelyn-ex-design-data.toml)                                 | Exact labels, relative offsets and countdowns extracted from the KDL for the image study |
+| Artifact                                    | Purpose                                                                                  |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Former timeline document                    | 137 event definitions in three phases, two branches and two merges                       |
+| Former language catalogs                    | Display labels keyed by event ID; English log-matching fields remain unchanged           |
+| Former source manifest                      | Source revision, file hashes and source line/time/origin for every event                 |
+| Former route recordings                     | Four synthetic normalized recordings covering the two-by-two route combinations          |
+| [Design data](hydaelyn-ex-design-data.toml) | Exact labels, relative offsets and countdowns extracted from the KDL for the image study |
 
 The source is [Bing-su/cactbot2 at e79ea7f](https://github.com/Bing-su/cactbot2/tree/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b): [`hydaelyn-ex.txt`](https://github.com/Bing-su/cactbot2/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/data/06-ew/trial/hydaelyn-ex.txt) and the Korean `timelineReplace` section of [`hydaelyn-ex.ts`](https://github.com/Bing-su/cactbot2/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/data/06-ew/trial/hydaelyn-ex.ts). Both are Apache-2.0; the [license](licenses/cactbot-apache-2.0.txt) is retained in this repository. Changes are the structured KDL rewrite, event IDs, per-event catalogs, and synthetic/design fixtures. No real player logs are included.
 
@@ -53,7 +53,7 @@ Use the original labels (such as `지고의 홀리`, `맞무리해`, `크리스�
 
 | Check                                | Result                                                                                                                                       |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| cactbot3 reader                      | All 137 event definitions parse, including references and bounds                                                                             |
+| Rangbot reader                       | All 137 event definitions parse, including references and bounds                                                                             |
 | btimeline validator                  | Valid structure; its reported unchecked categories still apply                                                                               |
 | Four synthetic full-route recordings | Each produces one run, three phases, two choices, two merges and 99 event executions; no ambiguous, unresolved, violation or skipped records |
 | Source-row/catalog regression tests  | Assert route offsets, merge centers, source-map coverage, simultaneous rows, hidden anchors, duration and Korean bindings                    |
@@ -61,16 +61,10 @@ Use the original labels (such as `지고의 홀리`, `맞무리해`, `크리스�
 
 The recordings follow nominal source-relative timings. Their crystal interval is explicitly **synthetic 60 seconds** and is not an estimate for the game. They feed authored IDs and do not independently establish signal availability or correctness. Four route combinations cover these fixtures, not all possible timing deviations or failures.
 
-With the sibling btimeline checkout built, reproduce structure and replay checks from this repository:
-
-```sh
-../btimeline/target/debug/btimeline validate src/content/encounters/06-endwalker/trials/hydaelyn-ex/timeline.kdl
-../btimeline/target/debug/btimeline compare src/content/encounters/06-endwalker/trials/hydaelyn-ex/timeline.kdl src/content/encounters/06-endwalker/trials/hydaelyn-ex/fixtures/*.json --json
-bun run test src/content/encounters/06-endwalker/trials/hydaelyn-ex/timeline.test.ts
-```
+The original verification used the sibling btimeline checkout.
 
 ## Portable execution verification
 
-The four existing synthetic recordings now run through `timelineRuntime.step` in `replay.test.ts`, using original-time signal groups. Tests require every event in the chosen paths and common sections, distinct occurrence IDs, the expected two choices, the final enrage, deterministic repeated replay, and no ambiguous, skipped or unresolved diagnostics. These are authored timings and synthetic observations; they do not establish actual game timing or independent availability of InCombat/ActorControl inputs.
+The former tests ran four synthetic recordings through `timelineRuntime.step`, using original-time signal groups. Tests require every event in the chosen paths and common sections, distinct occurrence IDs, the expected two choices, the final enrage, deterministic repeated replay, and no ambiguous, skipped or unresolved diagnostics. These are authored timings and synthetic observations; they do not establish actual game timing or independent availability of InCombat/ActorControl inputs.
 
-The opening display preview uses this same executor for start, choice, merge and countdowns. Playwright verifies the existing choice/merge controls and screenshots. The full encounter remains outside live registration until its input and lifecycle requirements are independently available and verified.
+The former opening preview used the same executor for start, choice, merge and countdowns. Playwright verified the choice and merge controls.

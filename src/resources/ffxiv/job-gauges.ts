@@ -1,0 +1,223 @@
+// Layouts adapted from FFXIVClientStructs b69073ae (MIT); offsets exclude the eight-byte gauge vtable.
+// Preserve source spelling, including PalleteGauge; see docs/job-gauge-parsing.md for provenance and limits.
+const definitions = [
+  {
+    Job: 19,
+    name: "Paladin",
+    fields: {
+      OathGauge: ["u8", 0],
+      ConfiteorComboTimer: ["u16", 2],
+      ConfiteorComboStep: ["u8", 4],
+    },
+  },
+  {
+    Job: 20,
+    name: "Monk",
+    fields: {
+      Chakra: ["u8", 0],
+      BeastChakra1: ["u8", 1],
+      BeastChakra2: ["u8", 2],
+      BeastChakra3: ["u8", 3],
+      BeastChakraStacks: ["u8", 4],
+      OpoOpoStacks: ["bits", 4, 0, 2],
+      RaptorStacks: ["bits", 4, 2, 2],
+      CoeurlStacks: ["bits", 4, 4, 2],
+      Nadi: ["u8", 5],
+      BlitzTimeRemaining: ["u16", 6],
+    },
+  },
+  { Job: 21, name: "Warrior", fields: { BeastGauge: ["u8", 0] } },
+  {
+    Job: 22,
+    name: "Dragoon",
+    fields: {
+      LotdTimer: ["i16", 0],
+      LotdState: ["u8", 2],
+      EyeCount: ["u8", 3],
+      FirstmindsFocusCount: ["u8", 4],
+    },
+  },
+  {
+    Job: 23,
+    name: "Bard",
+    fields: {
+      SongTimer: ["u16", 0],
+      Repertoire: ["u8", 4],
+      SoulVoice: ["u8", 5],
+      RadiantFinaleCoda: ["u8", 6],
+      SongFlags: ["u8", 7],
+    },
+  },
+  {
+    Job: 24,
+    name: "WhiteMage",
+    fields: { LilyTimer: ["i16", 2], Lily: ["u8", 4], BloodLily: ["u8", 5] },
+  },
+  {
+    Job: 25,
+    name: "BlackMage",
+    fields: {
+      EnochianTimer: ["i16", 0],
+      ElementStance: ["i8", 2],
+      UmbralHearts: ["u8", 3],
+      PolyglotStacks: ["u8", 4],
+      EnochianActive: ["bool", 5, 0],
+      ParadoxActive: ["bool", 5, 1],
+      AstralSoulStacks: ["bits", 5, 2, 3],
+    },
+  },
+  {
+    Job: 27,
+    name: "Summoner",
+    fields: {
+      SummonTimer: ["u16", 0],
+      AttunementTimer: ["u16", 2],
+      ReturnSummon: ["u8", 4],
+      ReturnSummonGlam: ["u8", 5],
+      AttunementType: ["bits", 6, 0, 2],
+      AttunementCount: ["bits", 6, 2, 6],
+      AetherFlags: ["u8", 7],
+    },
+  },
+  {
+    Job: 28,
+    name: "Scholar",
+    fields: {
+      Aetherflow: ["u8", 0],
+      FairyGauge: ["u8", 1],
+      SeraphTimer: ["i16", 2],
+      DismissedFairy: ["u8", 4],
+    },
+  },
+  { Job: 30, name: "Ninja", fields: { Ninki: ["u8", 0], Kazematoi: ["u8", 2] } },
+  {
+    Job: 31,
+    name: "Machinist",
+    fields: {
+      OverheatTimeRemaining: ["i16", 0],
+      SummonTimeRemaining: ["i16", 2],
+      Heat: ["u8", 4],
+      Battery: ["u8", 5],
+      LastSummonBatteryPower: ["u8", 6],
+      TimerActive: ["u8", 7],
+    },
+  },
+  {
+    Job: 32,
+    name: "DarkKnight",
+    fields: {
+      Blood: ["u8", 0],
+      DarkArtsState: ["u8", 1],
+      DarksideTimer: ["u16", 2],
+      ShadowTimer: ["u16", 4],
+      DeliriumStep: ["u16", 8],
+    },
+  },
+  {
+    Job: 33,
+    name: "Astrologian",
+    fields: {
+      Cards: ["i16", 0],
+      Card1: ["bits16", 0, 0, 4],
+      Card2: ["bits16", 0, 4, 4],
+      Card3: ["bits16", 0, 8, 4],
+      CurrentArcana: ["bits16", 0, 12, 4],
+      CurrentDraw: ["u8", 2],
+    },
+  },
+  {
+    Job: 34,
+    name: "Samurai",
+    fields: {
+      Kaeshi: ["u8", 2],
+      Kenki: ["u8", 3],
+      MeditationStacks: ["u8", 4],
+      SenFlags: ["u8", 5],
+    },
+  },
+  {
+    Job: 35,
+    name: "RedMage",
+    fields: { WhiteMana: ["u8", 0], BlackMana: ["u8", 1], ManaStacks: ["u8", 2] },
+  },
+  {
+    Job: 37,
+    name: "Gunbreaker",
+    fields: { Ammo: ["u8", 0], MaxTimerDuration: ["i16", 2], AmmoComboStep: ["u8", 4] },
+  },
+  {
+    Job: 38,
+    name: "Dancer",
+    fields: {
+      Feathers: ["u8", 0],
+      Esprit: ["u8", 1],
+      DanceSteps: ["bytes", 2, 4],
+      StepIndex: ["u8", 6],
+    },
+  },
+  {
+    Job: 39,
+    name: "Reaper",
+    fields: {
+      Soul: ["u8", 0],
+      Shroud: ["u8", 1],
+      EnshroudedTimeRemaining: ["u16", 2],
+      LemureShroud: ["u8", 4],
+      VoidShroud: ["u8", 5],
+    },
+  },
+  {
+    Job: 40,
+    name: "Sage",
+    fields: {
+      AddersgallTimer: ["i16", 0],
+      Addersgall: ["u8", 2],
+      Addersting: ["u8", 3],
+      Eukrasia: ["u8", 4],
+    },
+  },
+  {
+    Job: 41,
+    name: "Viper",
+    fields: {
+      RattlingCoilStacks: ["u8", 0],
+      AnguineTribute: ["u8", 1],
+      SerpentOffering: ["u8", 2],
+      DreadCombo: ["u8", 3],
+      ReawakenedTimer: ["u16", 6],
+      SerpentComboState: ["u8", 8],
+      SerpentCombo: ["bits", 8, 2, 6],
+    },
+  },
+  {
+    Job: 42,
+    name: "Pictomancer",
+    fields: {
+      PalleteGauge: ["u8", 0],
+      Paint: ["u8", 2],
+      CanvasFlags: ["u8", 3],
+      CreatureFlags: ["u8", 4],
+    },
+  },
+  {
+    Job: 43,
+    name: "Beastmaster",
+    fields: {
+      TPGauge: ["u8", 0],
+      PetTPGauge: ["u8", 1],
+      PetTPAtLastUse: ["u8", 2],
+      ActiveBattlehorn: ["u8", 3],
+      InstinctualComboState: ["u8", 4],
+      CurrentAffinity: ["u8", 5],
+      ChainCount: ["u8", 6],
+      KinshipState: ["u8", 7],
+      KinshipBattlehorn: ["bits", 7, 0, 4],
+      KinshipClassification: ["bits", 7, 4, 4],
+      InstinctState: ["u8", 8],
+      NaturalInstinct: ["bits", 8, 0, 2],
+      MasteredInstinct: ["bits", 8, 2, 2],
+    },
+  },
+] as const;
+
+export { definitions };

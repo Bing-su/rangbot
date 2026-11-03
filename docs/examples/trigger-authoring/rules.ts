@@ -1,5 +1,5 @@
 // Durations and lead times are authored milliseconds.
-import sdk from "./profile";
+import { profile as sdk } from "./profile";
 import type { Rule } from "./profile";
 
 type State = ReturnType<typeof initialState>;
@@ -109,4 +109,4 @@ const { text } = sdk,
     ] as const,
   };
 
-export default encounter;
+export { encounter };

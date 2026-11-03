@@ -1,0 +1,239 @@
+{
+  "edition": "global",
+  "api": "https://v2.xivapi.com/api",
+  "version": "0874aee069e1e7c4",
+  "language": "de",
+  "schema": "exdschema@2:rev:e773c41a90aed788cf4c1c48469fa85618ef01fb",
+  "rows": [
+    {
+      "id": 0,
+      "name": "",
+      "role": 0
+    },
+    {
+      "id": 1,
+      "name": "Gladiator",
+      "role": 1
+    },
+    {
+      "id": 2,
+      "name": "Faustkämpfer",
+      "role": 2
+    },
+    {
+      "id": 3,
+      "name": "Marodeur",
+      "role": 1
+    },
+    {
+      "id": 4,
+      "name": "Pikenier",
+      "role": 2
+    },
+    {
+      "id": 5,
+      "name": "Waldläufer",
+      "role": 3
+    },
+    {
+      "id": 6,
+      "name": "Druide",
+      "role": 4
+    },
+    {
+      "id": 7,
+      "name": "Thaumaturg",
+      "role": 3
+    },
+    {
+      "id": 8,
+      "name": "Zimmerer",
+      "role": 0
+    },
+    {
+      "id": 9,
+      "name": "Grobschmied",
+      "role": 0
+    },
+    {
+      "id": 10,
+      "name": "Plattner",
+      "role": 0
+    },
+    {
+      "id": 11,
+      "name": "Goldschmied",
+      "role": 0
+    },
+    {
+      "id": 12,
+      "name": "Gerber",
+      "role": 0
+    },
+    {
+      "id": 13,
+      "name": "Weber",
+      "role": 0
+    },
+    {
+      "id": 14,
+      "name": "Alchemist",
+      "role": 0
+    },
+    {
+      "id": 15,
+      "name": "Gourmet",
+      "role": 0
+    },
+    {
+      "id": 16,
+      "name": "Minenarbeiter",
+      "role": 0
+    },
+    {
+      "id": 17,
+      "name": "Gärtner",
+      "role": 0
+    },
+    {
+      "id": 18,
+      "name": "Fischer",
+      "role": 0
+    },
+    {
+      "id": 19,
+      "name": "Paladin",
+      "role": 1
+    },
+    {
+      "id": 20,
+      "name": "Mönch",
+      "role": 2
+    },
+    {
+      "id": 21,
+      "name": "Krieger",
+      "role": 1
+    },
+    {
+      "id": 22,
+      "name": "Dragoon",
+      "role": 2
+    },
+    {
+      "id": 23,
+      "name": "Barde",
+      "role": 3
+    },
+    {
+      "id": 24,
+      "name": "Weißmagier",
+      "role": 4
+    },
+    {
+      "id": 25,
+      "name": "Schwarzmagier",
+      "role": 3
+    },
+    {
+      "id": 26,
+      "name": "Hermetiker",
+      "role": 3
+    },
+    {
+      "id": 27,
+      "name": "Beschwörer",
+      "role": 3
+    },
+    {
+      "id": 28,
+      "name": "Gelehrter",
+      "role": 4
+    },
+    {
+      "id": 29,
+      "name": "Schurke",
+      "role": 2
+    },
+    {
+      "id": 30,
+      "name": "Ninja",
+      "role": 2
+    },
+    {
+      "id": 31,
+      "name": "Maschinist",
+      "role": 3
+    },
+    {
+      "id": 32,
+      "name": "Dunkelritter",
+      "role": 1
+    },
+    {
+      "id": 33,
+      "name": "Astrologe",
+      "role": 4
+    },
+    {
+      "id": 34,
+      "name": "Samurai",
+      "role": 2
+    },
+    {
+      "id": 35,
+      "name": "Rotmagier",
+      "role": 3
+    },
+    {
+      "id": 36,
+      "name": "Blaumagier",
+      "role": 3
+    },
+    {
+      "id": 37,
+      "name": "Revolverklinge",
+      "role": 1
+    },
+    {
+      "id": 38,
+      "name": "Tänzer",
+      "role": 3
+    },
+    {
+      "id": 39,
+      "name": "Schnitter",
+      "role": 2
+    },
+    {
+      "id": 40,
+      "name": "Weiser",
+      "role": 4
+    },
+    {
+      "id": 41,
+      "name": "Viper",
+      "role": 2
+    },
+    {
+      "id": 42,
+      "name": "Piktomant",
+      "role": 3
+    },
+    {
+      "id": 43,
+      "name": "Bestienbändiger",
+      "role": 2
+    },
+    {
+      "id": 44,
+      "name": "",
+      "role": 0
+    },
+    {
+      "id": 45,
+      "name": "",
+      "role": 0
+    }
+  ]
+}

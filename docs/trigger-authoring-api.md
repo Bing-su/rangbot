@@ -2,7 +2,7 @@
 
 Status: **checked authoring-schema prototype**, 2026-11-02. Author trigger objects directly inside one ordered `triggers` array. Add or remove an array entry without declaring a separate variable and registering it again. There is no staged/build chain or separate advanced execution model. The [checked example module](examples/trigger-authoring/rules.ts) exports only its state factory and trigger array.
 
-The eventual event catalog still covers all OverlayPlugin logs. Current parser coverage does not restrict this schema. The [example SDK profile](examples/trigger-authoring/profile.ts) contains illustrative event/query types for checking declarations, not a live parser or the final catalog.
+The initial release requires the complete OverlayPlugin event catalog. The [example SDK profile](examples/trigger-authoring/profile.ts) now selects cast and status-effect fields from the actual shared log-event schemas; its timeline/query profile is still illustrative, and it is not the final catalog or a production executor. Status `count` is a hexadecimal effect parameter, not an inferred numeric stack count. Current producer availability is tracked separately in the input inventory.
 
 ## Start small
 
@@ -29,7 +29,7 @@ const encounter = {
     }),
   ],
 };
-export default encounter;
+export { encounter };
 ```
 
 `rule(...)` returns the object unchanged and checks event/state types; it does not register or execute it. The engine-facing value is an array of objects. A typed object using `satisfies Rule<...>` can be placed directly in the same array. Shared constants and helper functions are optional; no per-trigger variable or `examples = { ... }` aggregation is required. The checked module uses `as const` once on the array to retain fixture entry types, not a cast on every event or hook.
@@ -119,6 +119,6 @@ Run **`bun run check:content`** after editing content. It fails on the first fai
 
 The [short replay examples](../src/content/pilots/complex/replay-examples.ts) keep ordinary `input` arrays beside complete `expected` alerts. They demonstrate an immediate timeline label and a color decision after collecting four observations and waiting 500 ms. Their [test](../src/content/pilots/complex/replay-examples.test.ts) calls the existing pilot's `run`, which uses the same `step` boundary as the longer mechanic fixtures. It also checks cancellation and repeated replay. These are synthetic normalized inputs, not captured raw OverlayPlugin logs. No separate example registration object or replay language is needed.
 
-`bun run test run src/engine/trigger-authoring.test.ts` exercises pure hooks, retained input versus snapshots, query outcomes and output normalization. Existing source-derived mechanic replays remain the behavioral evidence.
+`bun run test run src/engine/authoring/trigger-authoring.test.ts` exercises pure hooks, retained input versus snapshots, query outcomes and output normalization. Existing source-derived mechanic replays remain the behavioral evidence.
 
 This change simplifies writing the schema. It does not extend the log parser or connect the prototype to the live registry/async executor. The [full execution contract](trigger-execution-contract.md) still governs scope ownership, replay, cancellation, query correlation and further capabilities; appropriate Zod validation is required at external data and commit interfaces.

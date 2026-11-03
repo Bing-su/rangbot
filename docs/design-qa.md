@@ -4,6 +4,8 @@ final result: passed
 
 Scope: the approved compact timeline component, its Hydaelyn authoring preview, and the existing live flat-timeline Canvas treatment. This does not approve live KDL execution or Windows/game compatibility.
 
+Release clarification (2026-11-03): this component review also does not approve the current experimental app as the distributable plugin UI. The [production UI workstream](implementation-plan.md#production-plugin-ui--initial-release-gate) remains required for complete settings/setup/recovery flows and release visual, accessibility and Windows checks.
+
 ## Evidence
 
 | Item                          | Evidence                                                                                                                                                                                                                                       |

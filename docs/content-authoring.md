@@ -4,13 +4,13 @@ The [trigger authoring proposal](trigger-authoring-design.md) designs a compact 
 
 The [complex trigger contract](trigger-execution-contract.md) adds the required scalar/multiple-value matching, message variables, staged condition/preRun/postRun behavior, keyed tasks and parallel mechanic ownership. Its revised schema remains a proposal; the current runtime API below is unchanged.
 
-The target timeline contract is now btimeline's KDL 2 `timeline 1`; see [the document contract](timeline-contract.md) for types, validation, execution rules and migration. `timelineDocument.read` validates that structured format without executing it. The flat `version 1` / `entry` workflow below remains the current runtime path until the session engine is migrated; the two formats are intentionally separate APIs.
+New structured timelines use btimeline’s KDL 2 `timeline 1`. The registry loads a sibling `timeline.kdl` and passes it to the shared session. See the [timeline contract](timeline-contract.md) for grammar and migration.
 
 The [timeline authoring design and example](timeline-authoring-design.md) connects the target KDL, proposed TypeScript cue bindings and English/Korean catalogs. Its example is structurally checked by `bun run check:content`; it is not registered as live content.
 
 ## Adopted content layout
 
-The content layout is **expansion → content category → encounter directory** under `src/content/encounters`. Keep each encounter's logic, timeline, translations, provenance, assets, and tests together so contributors can review its behavior and evidence in one place. Existing candidates and synthetic content now use this layout; shared engine code and engine contract tests remain in `src/engine`.
+The content layout is **expansion → content category → encounter directory** under `src/content/encounters`. Each directory contains the runtime inputs for one registered encounter. Keep reusable examples under `src/content/examples`, offline studies under `src/content/studies`, and content tests, fixtures, and source verification manifests under `tests/unit/content`. Record attribution in [Content provenance](content-provenance.md).
 
 | Directory            | Scope                                                        |
 | -------------------- | ------------------------------------------------------------ |
@@ -26,34 +26,15 @@ The content layout is **expansion → content category → encounter directory**
 Expansion prefixes follow the game's major version rather than a contiguous directory count. Do not create a `01-legacy` directory; version 1.x content is outside this layout. Evercold is the expansion following Dawntrail, announced for 2027; see the [official announcement](https://press.na.square-enix.com/en-US/SQUARE-ENIX-ANNOUNCES-EVERCOLD-LATEST-FINAL-FANTASY-XIV-EXPANSION-SET-). Release dates and available encounters do not determine whether a directory's content is supported.
 
 ```text
-src/content/
-├── encounters/
-│   ├── 00-misc/
-│   │   └── summerford-test/
-│   ├── 02-a-realm-reborn/
-│   ├── 03-heavensward/
-│   ├── 04-stormblood/
-│   ├── 05-shadowbringers/
-│   │   └── raids/
-│   │       └── e3n/
-│   ├── 06-endwalker/
-│   │   └── trials/
-│   │       └── hydaelyn-ex/
-│   │           ├── index.ts
-│   │           ├── encounter.ts
-│   │           ├── timeline.kdl
-│   │           ├── en.toml
-│   │           ├── ko.toml
-│   │           ├── source.toml
-│   │           ├── encounter.test.ts
-│   │           ├── fixtures/
-│   │           │   ├── route-a.json
-│   │           │   └── route-b.json
-│   │           └── assets/
-│   │               └── arena.webp
-│   ├── 07-dawntrail/
-│   └── 08-evercold/
-└── registry.ts
+src/content/encounters/
+└── 05-shadowbringers/
+    └── raids/
+        └── e3n/
+            ├── encounter.ts
+            ├── en.toml
+            ├── ko.toml
+            ├── timeline.kdl
+            └── assets/          # Optional, when the encounter uses assets
 ```
 
 | Category          | Content                          |
@@ -67,41 +48,81 @@ src/content/
 
 Use lowercase kebab-case names. Place content under the expansion that introduced it, and distinguish difficulties in the encounter directory name, such as `e3n` and `e3s`. Miscellaneous tests may live directly under `00-misc`. Create category and encounter directories only when they contain content; the tree is a layout contract, not an instruction to add empty directories or fabricate unreleased encounters.
 
-| Encounter file                   | Contract                                                                                                                                           |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.ts`                       | Live registration: stable ID, encounter definition, English/Korean catalogs, and UI description key; omit for offline-only studies                 |
-| `encounter.ts`                   | Encounter identity, input rules, trigger logic, alert delivery requests, and Canvas instructions                                                   |
-| `timeline.kdl`                   | Target `timeline 1` document: events, synchronization, phases, branches, and merges; execution still requires the engine migration described above |
-| `en.toml`, `ko.toml`             | Localized timeline labels, alerts, speech, and text alternatives for Canvas instructions                                                           |
-| `source.toml`                    | Provenance, pinned source revisions, and license references for migrated content                                                                   |
-| `encounter.test.ts`, `fixtures/` | Recorded or synthetic inputs and assertions for timeline, alerts, and reset behavior; identify synthetic evidence explicitly                       |
-| `assets/`                        | Encounter-specific images and other required assets; omit when unused                                                                              |
+| Encounter file       | Contract                                                                                      |
+| -------------------- | --------------------------------------------------------------------------------------------- |
+| `encounter.ts`       | Required. Exports the typed encounter identity and reaction rules.                            |
+| `en.toml`, `ko.toml` | Required. Localized timeline labels, alerts, speech, text alternatives, and log name aliases. |
+| `timeline.kdl`       | Optional. Authored schedule and, for structured timelines, synchronization and flow.          |
+| `assets/`            | Optional. Images or other resources referenced by the encounter.                              |
 
-Keep Canvas instructions in `encounter.ts` initially; split them into a sibling `instructions.ts` only when their complexity warrants it. Instructions compose shapes, images, markers, and paths with an explicit coordinate reference and translated text alternative; a 3×3 grid is one example. Image files in `assets/` must be converted to the validated embedded data form before entering the instruction contract; this layout does not enable filesystem or network image URLs.
+Canvas instructions use an explicit coordinate reference and a translated text alternative. Convert images in `assets/` to the validated embedded data form before passing them to the instruction contract.
 
-Each executable encounter exports its registration from a local `index.ts`, checked with `satisfies EncounterRegistration` from [`registration.ts`](../src/content/registration.ts). Import catalogs with `?raw`; see the [Summerford registration](../src/content/encounters/00-misc/summerford-test/index.ts) for an example. [`src/content/registry.ts`](../src/content/registry.ts) collects default exports with `import.meta.glob("./encounters/**/index.ts", { eager: true, import: "default" })` and validates all definitions and unique encounter/territory IDs through the engine router before selection. The glob generic describes trusted project modules; it does not validate external user content.
+### Encounter definition
 
-`src/main.ts` keeps E3N as the default candidate and Summerford as the test candidate; automatic host mode includes all discovered registrations. Adding an encounter index therefore requires no central import or list edit. Hydaelyn remains an unregistered offline timeline study without an `index.ts`, with `preview.ts`, preview/timeline tests, and four route fixtures in its encounter directory; it has no combat-trigger definition yet. Synthetic preview and Canvas examples live in `00-misc/synthetic-example` and `00-misc/dynamic-instructions` without live registration. Engine contracts, renderers, and shared UI remain outside `src/content`; content must not depend on the Windows host. Runtime loading of external user-authored files is not implemented. The tree above illustrates optional files for a complete encounter; empty expansion directories are not created.
+Export a single named `encounter` value checked with `satisfies EncounterDefinition`. Give it a stable `id`, the game's `zoneId`, and an optional ordered `triggers` array. Rule IDs are unique within the encounter. Omit `triggers` for a timeline that only displays rows. The registry validates the bundled definitions and catalogs before routing and associates each definition with its sibling `en.toml`, `ko.toml`, and optional `timeline.kdl`.
 
-## Current runtime authoring
+| Import target                                                   | Authoring contract                                                                                                                   |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `$src/content/authoring`                                        | Public types and authoring helpers as they become available. Use `import type` for types.                                            |
+| Sibling TOML and `timeline.kdl`                                 | The registry loads these files by convention. Use message keys and event IDs in rules.                                               |
+| Local `./assets/`                                               | Import only resources the encounter uses. Pass images through the public authoring API once asset-backed instructions are available. |
+| Other encounters, engine internals, host, UI, and test fixtures | Outside the authoring import boundary. Keep encounter-local helpers in `encounter.ts`.                                               |
 
-The example under `src/content/encounters/00-misc/synthetic-example` is synthetic and is not a supported game encounter. It demonstrates the current, deliberately limited authoring contract.
+The current public type supports fixed `timelineCue` rules with optional lead time and alert delivery settings. Log rules, typed mechanic state, and asset-backed instructions are future authoring capabilities described in the [trigger design](trigger-authoring-api.md). The engine owns timing, scope cancellation, and input processing. Put starts, resets, synchronization, branches, and repeats in KDL.
 
-| File                   | Purpose                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `encounter.ts`         | Zone ID, initial cast anchor, timeline entries, and cast-triggered alerts.                            |
-| `en.toml`, `ko.toml`   | Human-authored messages. Timeline entry IDs and alert message keys refer to `[messages]` keys.        |
-| `fixtures/replay.toml` | Ordered synthetic log, tick, and source-loss inputs with explicit elapsed times and sequence numbers. |
+The app loads all discovered registrations and can connect to the host with an empty registry. The acceptance pilot is available through `?pilot-test`. Runtime loading of external user-authored files is not implemented.
 
-To add content, create a TypeScript definition and TOML catalogs following the example. Write timeline rows in KDL following the Summerford candidate. Give each timeline entry an offset in milliseconds; define the initial synchronization cast and any later time-windowed resynchronizations in TypeScript. Add alert triggers with ability IDs, delays, and message keys. For a grid instruction, specify both the display-relative cell and the edge that points north, and write a text message that describes the same destination.
+## Summerford Farms test
 
-The experimental ACT tab obtains compiled candidates from [`src/content/registry.ts`](../src/content/registry.ts). Add an `index.ts` beside the encounter definition that exports its ID, definition, catalogs, and localized description key. The automatic host mode discovers it at build time; its encounter and territory IDs must be unique. Keep offline studies without an index until they are ready for live registration. Runtime loading of user-authored files is not implemented.
+Enter Middle La Noscea (territory `86`) and send the following echoes. Times are approximate seconds after starting. Run the tour again with the other route to see both alternatives. The fight-wide alerts include a stack warning, a speech-only cue, a timed castbar, a final-sting warning, and an alarm on a hidden event.
 
-The Summerford candidate now keeps its timeline rows in [KDL](../src/content/encounters/00-misc/summerford-test/timeline.kdl), imported as raw text and read through `timelineKdl.read`. A document starts with `version 1`; each `entry` takes an offset in milliseconds and a `key` for the message catalog. Optional properties are `durationMs`, `hidden`, and `requiresPlayer`; a `roles` child can list one or more combat roles. Duplicate properties, unknown fields and nodes, unsupported annotations, and invalid values are rejected. The KDL reader supports timeline rows only: synchronization, jumps, triggers, and dynamic logic remain in TypeScript. KDL branches and repeats in the format comparison are examples, not implemented functionality.
+| Time                         | English echo                        | Korean echo                                      | What to watch                                                                   |
+| ---------------------------- | ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 0 s                          | `/echo testNetRegexTimeline`        | `/echo 여름여울 타임라인 시작`                   | The fight starts and enters the opening phase.                                  |
+| 2 s                          | `/echo sf sync`                     | `/echo 여름여울 동기화`                          | The opening phase clock aligns to its 2-second checkpoint.                      |
+| 3 s                          | `/echo sf reaction`                 | `/echo 여름여울 반응`                            | An independent sequence adds a pulse after half a second.                       |
+| 4 s                          | `/echo sf left` or `/echo sf right` | `/echo 여름여울 왼쪽` or `/echo 여름여울 오른쪽` | Only the selected route executes.                                               |
+| 6 s                          | `/echo sf merge`                    | `/echo 여름여울 합류`                            | A shared row appears when the routes converge.                                  |
+| 9 s                          | `/echo sf cycle`                    | `/echo 여름여울 반복`                            | The cycle phase starts and pulses repeat every two seconds.                     |
+| 4 s after entering the cycle | `/echo sf exit`                     | `/echo 여름여울 반복 종료`                       | The loop exits after two pulses. Without this echo it runs at most three times. |
+| 15 s                         | `/echo sf complete`                 | `/echo 여름여울 구간 완료`                       | The cycle phase closes while the fight remains active.                          |
+| 16 s                         | `/echo sf finish`                   | `/echo 여름여울 시연 종료`                       | The fight ends and clears its timeline.                                         |
+
+Send `/echo testNetRegexTimelineReset` or `/echo 여름여울 타임라인 초기화` at any time to exercise the wipe path. See the [definition](../src/content/encounters/00-misc/summerford-test/encounter.ts) and [timeline](../src/content/encounters/00-misc/summerford-test/timeline.kdl).
+
+For the original dummy interaction test, enable emote messages in the game log and target the striking dummy.
+
+| Input                             | Expected result                                                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `/bow`                            | Start the timeline and enter the opening phase.                                                                                        |
+| `/clap` during the opening phase  | Play the chime and speak the localized clap line.                                                                                      |
+| `/psych` during the opening phase | Show an alert and speak its localized line.                                                                                            |
+| `/goodbye`                        | Clear the timeline and pending work.                                                                                                   |
+| `/countdown 5`                    | Start the same timeline when the input source supplies a successful countdown record. A countdown cancellation record clears the test. |
+
+The emote aliases use exact English and Korean log text with both punctuation variants. The compressed timeline also includes the original Almagest and Dummy Stands Still rows. Stateful emote counters, suppression, and runtime option examples are outside this fixed-cue test.
+
+### Localized log text
+
+Put exact input text such as echo commands or dialogue received through GameLog in each catalog's optional `[logText]` table. A value may be a string or a nonempty list of aliases. In a `GameLog` signal, reference the key with a sole `field "line" "@logText:startTimeline"` value. The registry requires the key in both catalogs and expands the reference to exact alternatives before validating the timeline and building host subscriptions. Both languages are accepted regardless of UI, content, or game-log language settings. Keep channel and any supported source conditions in KDL. Prefer stable event IDs when the input provides them. External KDL tools need the expanded text to replay these signals.
+
+## Legacy engine definitions and fixtures
+
+The [synthetic test fixture](../tests/fixtures/synthetic-example/encounter.ts) exercises the encounter definition contract. It demonstrates the current, deliberately limited authoring contract.
+
+| File                                                              | Purpose                                                                                               |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `encounter.ts`                                                    | Zone ID, initial cast anchor, timeline entries, and cast-triggered alerts.                            |
+| `en.toml`, `ko.toml`                                              | Human-authored messages. Timeline entry IDs and alert message keys refer to `[messages]` keys.        |
+| [Replay fixture](../tests/fixtures/synthetic-example/replay.toml) | Ordered synthetic log, tick, and source-loss inputs with explicit elapsed times and sequence numbers. |
+
+These fixtures exercise the lower-level session interface. Write timeline rows in KDL using the structured timeline schema. Give each timeline entry an offset in milliseconds; use the structured executor for new KDL timing controls. Add alert triggers with ability IDs, delays, and message keys. For a grid instruction, specify both the display-relative cell and the edge that points north, and write a text message that describes the same destination.
+
+The portable schedule uses `event "id" seconds name="English label"` inside `timeline 1`. Use `duration` for a row that stays active and `visible=#false` for a hidden row.
 
 A timeline entry may also specify a positive `durationMs`, for example `{ id: "longCastbar", offsetMs: 10_000, durationMs: 10_000 }`. At its offset, the upcoming row becomes an active row that counts down to the end and shows progress; it disappears after the duration. This is separate from a trigger's alert display duration.
 
-Set `hidden: true` on a timeline entry to omit its row while allowing its timeline triggers to fire. For example, the Summerford test hides the original `Death` row but still uses it to schedule its alarm.
+Set `hidden: true` on a timeline entry to omit its row while allowing its timeline triggers to fire. The structured equivalent is `visible=#false`, as used by the Summerford `death` event.
 
 A timeline trigger can specify `delayMs` to schedule its alert after matching. For a measured wait, add positive `waitMs` and an `elapsedValueKey`; the engine starts measuring when it processes the delayed work and supplies the actual elapsed milliseconds under that key when a later input reaches the wait. Ticks in a replay must include both boundaries. Reset, zone change, and source loss cancel pending work. This is a deterministic clock-driven primitive, not support for arbitrary asynchronous callbacks.
 
@@ -109,7 +130,7 @@ An entry may specify `roles: ["tank", "healer"]` to limit both the row and its t
 
 An entry may specify `requiresPlayer: true` to use `{{player}}` in its translated label and timeline alert. It is omitted until the local player name is known, and the name is cleared on zone change or source loss. The name is kept in session memory for presentation and is not written to settings or diagnostics.
 
-The partial [Summerford candidate](../src/content/encounters/00-misc/summerford-test/encounter.ts) demonstrates additional features. All times below are milliseconds and message keys refer to the encounter's TOML catalogs.
+All times below are milliseconds and message keys refer to the encounter's TOML catalogs.
 
 | Definition                                                | Meaning and constraint                                                                                                                                                                                                       |
 | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -122,7 +143,7 @@ The partial [Summerford candidate](../src/content/encounters/00-misc/summerford-
 
 The experimental host receives the registered encounters' deduplicated exact, prefix and suffix GameLog rules when the input session starts, and forwards only matching messages. Rules are bounded to 256 entries in total, 256 UTF-16 code units per text, and eight hexadecimal code digits; invalid rules fail the input session closed. The router selects one encounter per territory and rejects ambiguous registrations. Other parsed events, complete party details, and arbitrary user-supplied code loading are not yet supported. A reset, zone change, or source loss clears pending alerts, counters, and suppression state. Use fixture replay to verify a new definition before relying on it; the host filter protocol and territory switching still require Windows verification.
 
-A chat trigger may use a synchronous `resolve(context, event, player)` to produce a record of translation values or return `undefined` to skip the event. `context.logLanguage` is explicitly selected or `unknown`; it is never inferred from the display language. `context.options` contains bounded string preferences keyed by encounter-qualified IDs. The third argument has the currently known local player ID, name and job, and party IDs; unavailable values remain undefined. The resolver receives frozen objects, and values are validated before scheduling. `counterKey` and a resolver cannot be combined on one trigger. See the Summerford language, configuration, and output-string tests for examples.
+A chat trigger may use a synchronous `resolve(context, event, player)` to produce a record of translation values or return `undefined` to skip the event. `context.logLanguage` is explicitly selected or `unknown`; it is never inferred from the display language. `context.options` contains bounded string preferences keyed by encounter-qualified IDs. The third argument has the currently known local player ID, name and job, and party IDs; unavailable values remain undefined. The resolver receives frozen objects, and values are validated before scheduling. `counterKey` and a resolver cannot be combined on one trigger.
 
 ### Translation values and name aliases
 
@@ -149,17 +170,17 @@ move = ["북쪽으로 이동", "위쪽으로 이동"]
 
 Read catalogs once with `content.readCatalog(source)`. Use `content.translate(i18n, "Charge", { namespace: "names", language: "ko" })` to display `돌진`. To match a parsed name, use `content.matchesName(catalogs, "Charge", { candidate: event.source, logLanguage: context.logLanguage })`, where `catalogs` contains the parsed catalogs keyed by language. Both `돌진` and `충전` match Korean input. Missing keys and unsupported log languages do not match. For an explicitly `unknown` log language, the helper checks all supplied catalogs without changing or inferring the language; this preserves E3N's existing English/Korean source-name matching. Ability IDs and other trigger conditions still apply, since translated names need not be unique. These aliases are literal names, not regular expressions or full chat-log patterns.
 
-The [E3N definition](../src/content/encounters/05-shadowbringers/raids/e3n/encounter.ts) uses this helper for its source-name condition. Its translated names live in the encounter catalogs instead of the trigger code. Management UI catalogs keep their separate existing schema.
+Store translated source names in the encounter catalogs. Management UI catalogs keep their separate existing schema.
 
 When a TOML message nests another i18next translation, specify the nested `lng` in each language's template. Without that option, nested text can use the instance's default language instead of the requested content language. Dynamic nested keys must come from a bounded, validated set and have a catalog test.
 
 For a one-shot sequence, a `chatActions` rule may set a named flag. A cast trigger can declare `requiresFlag` and `consumeFlag: true`; it then fires for the first matching cast and clears the flag. A trigger without an ability ID must require a flag. Flags are cleared on reset, zone change, and source loss. This observes future cast-start logs only; it cannot query a combatant already casting.
 
-A `proximityWatches` rule can start an optional local-player proximity watch from a matching GameLog. Supply `targetNames` for English and Korean game-log languages, a positive `distance`, `timeoutMs`, and `messageKey`; see the Summerford test for an example. Unknown log language uses the English name. The host polls at most once per second, reports only distance, and emits an alert once when the nearest named target is strictly closer than the threshold. A new watch replaces the old one; reset, any zone record, a newly known or changed player ID, source loss, and timeout cancel it. Missing or incompatible combatant data produces no distance. These game-world coordinates are used only for distance and do not define screen-space instructions. Live plugin compatibility remains unverified.
+A `proximityWatches` rule can start an optional local-player proximity watch from a matching GameLog. Supply `targetNames` for English and Korean game-log languages, a positive `distance`, `timeoutMs`, and `messageKey`. Unknown log language uses the English name. The host polls at most once per second, reports only distance, and emits an alert once when the nearest named target is strictly closer than the threshold. A new watch replaces the old one; reset, any zone record, a newly known or changed player ID, source loss, and timeout cancel it. Missing or incompatible combatant data produces no distance. These game-world coordinates are used only for distance and do not define screen-space instructions. Live plugin compatibility remains unverified.
 
 Pass `{ logLanguage: "ko" }` as the optional context argument to `replay.run` or `replay.runOrdered` to reproduce language-dependent triggers; omitted context uses `unknown`.
 
-For other diagrams, use `instruction: { kind: "canvasScene", reference: { kind: "screen" }, elements: [...] }`. Elements are drawn in array order using normalized coordinates from 0 to 1, with the origin at the top left. Supported kinds are `rect`, `circle`, `line`, `polygon`, `sector`, `image`, semantic `marker`, and directional `path`; see [the synthetic scene](../src/content/encounters/00-misc/synthetic-example/scene.ts) and [dynamic example](../src/content/encounters/00-misc/dynamic-instructions/encounter.ts). Markers and paths use the roles `safe`, `danger`, or `neutral`, whose colors are selected by the renderer. Use `{ kind: "arena", north: "top" }` as the reference when the north edge is known; coordinates remain display-relative and are not rotated automatically. Colors are hexadecimal RGB or RGBA. Images must be embedded PNG, JPEG, or WebP data URLs, at most 100,000 characters and 2,048 pixels per side; network URLs are rejected. Scenes contain at most 32 elements. The translated alert must describe the instruction in text, and a missing or undecodable image is reported instead of guessed.
+For other diagrams, use `instruction: { kind: "canvasScene", reference: { kind: "screen" }, elements: [...] }`. Elements are drawn in array order using normalized coordinates from 0 to 1, with the origin at the top left. Supported kinds are `rect`, `circle`, `line`, `polygon`, `sector`, `image`, semantic `marker`, and directional `path`; see [the synthetic scene](../tests/fixtures/synthetic-example/scene.ts) and [dynamic example](../tests/fixtures/dynamic-instructions/encounter.ts). Markers and paths use the roles `safe`, `danger`, or `neutral`, whose colors are selected by the renderer. Use `{ kind: "arena", north: "top" }` as the reference when the north edge is known; coordinates remain display-relative and are not rotated automatically. Colors are hexadecimal RGB or RGBA. Images must be embedded PNG, JPEG, or WebP data URLs, at most 100,000 characters and 2,048 pixels per side; network URLs are rejected. Scenes contain at most 32 elements. The translated alert must describe the instruction in text, and a missing or undecodable image is reported instead of guessed.
 
 A semantic marker can carry a short symbol such as `label: "A"` or `label: "12"`. Labels accept one to three ASCII letters or digits and require a radius of at least 0.09; they are symbols rather than localized prose. Include the same meaning in the translated text alternative.
 
@@ -173,7 +194,7 @@ An optional synchronous `condition(event, context)` receives a read-only parsed 
 
 For example, a trigger may include `condition: (event: { castSeconds: number }) => event.castSeconds >= 3`. Actor instance IDs can change between encounters, so do not assume a captured source ID is permanent.
 
-A trigger may use a synchronous `resolve(event)` instead of a fixed `instruction`. It returns `{ messageKey, instruction, values }` for a known result or `undefined` for the trigger's default text-only `messageKey`. List all other possible keys in `messageKeys`; the content verifier checks them, and the engine rejects undeclared keys, invalid instructions, or invalid interpolation values. Resolution runs once using the matched cast, before any delay, so its result does not track later events. See [the synthetic example](../src/content/encounters/00-misc/dynamic-instructions/encounter.ts): its durations select directions only to demonstrate the API, not a real game mechanic. Resolvers run as trusted TypeScript and should be pure. Player-specific state, arbitrary accumulated encounter state and live actor positions are not available to them yet. Live ACT integration and event availability still require verification for each encounter.
+A trigger may use a synchronous `resolve(event)` instead of a fixed `instruction`. It returns `{ messageKey, instruction, values }` for a known result or `undefined` for the trigger's default text-only `messageKey`. List all other possible keys in `messageKeys`; the content verifier checks them, and the engine rejects undeclared keys, invalid instructions, or invalid interpolation values. Resolution runs once using the matched cast, before any delay, so its result does not track later events. See [the synthetic example](../tests/fixtures/dynamic-instructions/encounter.ts): its durations select directions only to demonstrate the API, not a real game mechanic. Resolvers run as trusted TypeScript and should be pure. Player-specific state, arbitrary accumulated encounter state and live actor positions are not available to them yet. Live ACT integration and event availability still require verification for each encounter.
 
 See [content provenance](content-provenance.md) for partially migrated historical candidates and their limitations.
 
@@ -181,18 +202,18 @@ See [content provenance](content-provenance.md) for partially migrated historica
 
 Run `bun run check:content` after editing content. It uses the existing Vite+ test runner and validates every registered encounter through `session.create`, both catalog key sets, parameter parity for every message alternative, encounter-specific behavior tests, and execution-window regression tests. Expected result: all listed tests pass with no missing translation arrays or mismatched parameter diagnostics. `bun run check` also checks TypeScript/Svelte and formatting; `bun run build` proves raw KDL/TOML imports bundle without access to the upstream checkout.
 
-| Step                    | Example / acceptance                                                                                                                                                                                                                                                                                                             |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create a directory      | `encounters/05-shadowbringers/raids/<encounter>/`; copy the synthetic-example's small definition and catalogs. Do not modify the engine for an already supported input.                                                                                                                                                          |
-| Declare the encounter   | `zoneId: "353"` is hexadecimal; cast triggers use IDs and explicit delays/severity. Put localized source-name aliases in `[names]`, separate from output `[messages]`.                                                                                                                                                           |
-| Add runtime rows        | Use flat `version 1` / `entry` KDL through `timelineKdl.read`, as in E3N. The richer `timeline 1` document remains validation/display-only. Do not claim its phases/branches execute in a live session.                                                                                                                          |
-| Add execution anchors   | E3N's `synchronization.toml` is parsed as data and validated by the session schema. `windowMs` is the before-window; optional `windowAfterMs` defaults to the same width. Optional `targetMs` jumps after matching and rearms timeline alerts at/after the destination. For example, E3N matches 543400ms and jumps to 283800ms. |
-| Check source conditions | `abilityCondition(event, context)` gates execution synchronization, including the initial anchor. Keep it pure and independent of display language. Only target index zero can synchronize. Cast-trigger conditions remain separate.                                                                                             |
-| Add targeted markers    | `target: "any"` supplies `values.target` from the input name or actor ID. Optional `selfMessageKey`/`selfSeverity` apply only with a known matching local ID; the verifier includes self-message keys. Use `target: "self"` when other targets must not alert.                                                                   |
-| Record provenance       | Include source revision, file paths/hashes, license, row mapping and explicit lifecycle differences. Keep original notices under docs/licenses. Source coverage does not imply live support.                                                                                                                                     |
-| Add replay evidence     | Store synthetic inputs and expected keys, clearly labelled synthetic; include delay boundaries, wrong sources, self/other/unknown identity, resets, region/zone changes, source loss and repeated replay. Use recorded redacted fixtures only with permission.                                                                   |
-| Opt into registration   | Add `index.ts` satisfying `EncounterRegistration`. The registry discovers it and tests territory uniqueness, session validation and both catalogs. No central list edit is needed.                                                                                                                                               |
-| Check presentation      | Run `bun run test:browser`; verify language independence, concurrent alerts and narrow width. Canvas instructions require text alternatives and orientation tests; missing images must retain text.                                                                                                                              |
+| Step                    | Example / acceptance                                                                                                                                                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create a directory      | `encounters/05-shadowbringers/raids/<encounter>/`; export a registration and import the catalogs. Do not modify the engine for an already supported input.                                                                                                     |
+| Declare the encounter   | `zoneId: "353"` is hexadecimal; cast triggers use IDs and explicit delays/severity. Put localized source-name aliases in `[names]`, separate from output `[messages]`.                                                                                         |
+| Add runtime rows        | Pass raw `timeline 1` KDL as `timeline` for structured execution.                                                                                                                                                                                              |
+| Add execution anchors   | Declare synchronization and lifecycle signals in the portable timeline document.                                                                                                                                                                               |
+| Check source conditions | `abilityCondition(event, context)` gates execution synchronization, including the initial anchor. Keep it pure and independent of display language. Only target index zero can synchronize. Cast-trigger conditions remain separate.                           |
+| Add targeted markers    | `target: "any"` supplies `values.target` from the input name or actor ID. Optional `selfMessageKey`/`selfSeverity` apply only with a known matching local ID; the verifier includes self-message keys. Use `target: "self"` when other targets must not alert. |
+| Record provenance       | Include source revision, file paths/hashes, license, row mapping and explicit lifecycle differences. Keep original notices under docs/licenses. Source coverage does not imply live support.                                                                   |
+| Add replay evidence     | Store synthetic inputs and expected keys, clearly labelled synthetic; include delay boundaries, wrong sources, self/other/unknown identity, resets, region/zone changes, source loss and repeated replay. Use recorded redacted fixtures only with permission. |
+| Opt into registration   | Add `index.ts` satisfying `EncounterRegistration`. The registry discovers it and tests territory uniqueness, session validation and both catalogs. No central list edit is needed.                                                                             |
+| Check presentation      | Run `bun run test:browser`; verify language independence, concurrent alerts and narrow width. Canvas instructions require text alternatives and orientation tests; missing images must retain text.                                                            |
 
 `content.inspectParameters({ en, ko })` returns `{ locale, key, alternative, expected, actual }` for each placeholder mismatch. No game values or raw messages are included. `content.translate` returns `kind: "missing"`, `reason: "parameters"`, the key/locale/namespace and missing parameter names when interpolation fails (including nested messages), rather than reporting unresolved text as successful output. Existing missing-key behavior and English fallback remain in force.
 
@@ -204,9 +225,11 @@ Run `bun run check:content` for the combined authoring checks: project types/lin
 
 For staged mechanics, see the [Black Hole / Grand Cross / Hello World authoring pilots](complex-mechanic-pilots.md). They include real source-derived TypeScript, KDL reference clocks, bilingual catalogs, generated key/variable types, normalized replay fixtures and explicit missing input dependencies. They are not live registry entries.
 
+Open the normal app with `?pilot-test` to exercise the Hello World and Hallowed Ground modules together using synthetic ordered input. The fixture uses territory `123` and English mechanic interpolation. Automatic game routing excludes this acceptance definition.
+
 | Field                                 | Example                                                                  |
 | ------------------------------------- | ------------------------------------------------------------------------ |
-| Encounter and source revision         | E3N, source.toml revision                                                |
+| Encounter and source revision         | Record the encounter and pinned upstream revision                        |
 | Required event / fields / units       | InCombat line 260, inGameCombat boolean                                  |
 | Intended behavior                     | Start timeline or cancel pending alerts on game combat end               |
 | Producer, game/plugin version, region | OverlayPlugin historical producer; independent host source unverified    |
@@ -218,17 +241,37 @@ Do not add a guessed ID, timing, coordinate or source-field value to make verifi
 
 ## Structured session sources
 
-The shared session accepts a structured KDL `timeline 1` source instead of flat `entries`:
+The following sibling `timeline.kdl` declares a short sequence in an active phase.
 
-```typescript
-// Fictional echo signals in the KDL select scopes; bind warnings to stable event IDs.
-const encounter = {
-  timeline: source,
-  timelineTriggers: [
-    { entryId: "opening", beforeMs: 1000, delayMs: 500, messageKey: "openingWarning" },
-  ],
-  zoneId: "123",
-};
+```kdl
+timeline 1 "Fictional training encounter" {
+    start "GameLog" code="0038" line="start-training"
+    phase "training" {
+        enter "GameLog" code="0038" line="start-training"
+        sequence "reaction" {
+            on "GameLog" code="0038" line="begin-reaction"
+            event "opening" 3.0 name="Training attack"
+        }
+    }
+}
 ```
 
-The [shared runtime contract](timeline-runtime.md#shared-session-and-host-integration) defines supported fields, received-record timing, subscription checks, cancellation and remaining trigger-stage limits. The [synthetic fixture](../tests/fixtures/structured-timeline.kdl) demonstrates a full branch/merge/loop source. Every required input must pass the selected parser profile, including inactive paths; the session rejects unsupported requirements instead of executing a subset. Hydaelyn's InCombat/ActorControl requirements still prevent live registration.
+Each `begin-reaction` echo in the active phase schedules the attack three seconds later. A repeated echo replaces the previous schedule. Bind the warning to the event ID so it follows the current execution.
+
+```typescript
+import type { EncounterDefinition } from "$src/content/authoring";
+
+export const encounter = {
+  id: "fictional-training",
+  zoneId: "123",
+  triggers: [
+    {
+      id: "opening-warning",
+      on: { kind: "timelineCue", eventId: "opening", beforeMs: 1000 },
+      alert: { delayMs: 500, messageKey: "openingWarning" },
+    },
+  ],
+} satisfies EncounterDefinition;
+```
+
+The [shared runtime contract](timeline-runtime.md#shared-session-and-host-integration) defines supported fields, received-record timing, subscription checks, cancellation and remaining trigger-stage limits. The [synthetic fixture](../tests/fixtures/structured-timeline.kdl) demonstrates a full branch/merge/loop source. Every required input must pass the selected parser profile, including inactive paths; the session rejects unsupported requirements instead of executing a subset. Windows ACT and real encounter timing remain to be verified.

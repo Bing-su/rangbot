@@ -1,11 +1,13 @@
+import english from "$project/tests/fixtures/synthetic-example/en.toml?raw";
+import { example } from "$project/tests/fixtures/synthetic-example/encounter";
+import korean from "$project/tests/fixtures/synthetic-example/ko.toml?raw";
 // Fixed times make the synthetic replay reproducible.
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import english from "../content/encounters/00-misc/synthetic-example/en.toml?raw";
-import example from "../content/encounters/00-misc/synthetic-example/encounter";
-import korean from "../content/encounters/00-misc/synthetic-example/ko.toml?raw";
-import content from "./content";
-import session from "./session";
+import { content } from "./content";
+import { session } from "./session/session";
+
+vi.setConfig({ testTimeout: 5000 });
 
 const aliasEnglish = `[messages]
 warning = ["Move {{place}}", "Alternate wording"]
@@ -83,41 +85,28 @@ describe("localized encounter replay", () => {
     '[messages]\n[names]\n"Charge" = []',
     '[messages]\n[names]\n"Charge" = ["돌진", ""]',
   ])("rejects empty or invalid translation alternatives: %s", async (invalid) => {
-    await expect(content.createI18n("ko", { en: aliasEnglish, ko: invalid })).rejects.toThrow();
+    await expect(content.createI18n("ko", { en: aliasEnglish, ko: invalid })).rejects.toThrow(
+      /(Invalid input|Too small)/,
+    );
   });
 
-  it("matches every name alternative without imposing uniqueness or display-language fallback", () => {
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "돌진", logLanguage: "ko" }),
-    ).toBe(true);
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "충전", logLanguage: "ko" }),
-    ).toBe(true);
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "Charge", logLanguage: "en" }),
-    ).toBe(true);
-    expect(
-      content.matchesName(aliasCatalogs, "Heavy Strike", { candidate: "강타", logLanguage: "ko" }),
-    ).toBe(true);
-    expect(
-      content.matchesName(aliasCatalogs, "Power Strike", { candidate: "강타", logLanguage: "ko" }),
-    ).toBe(true);
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "Charge", logLanguage: "ko" }),
-    ).toBe(false);
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "충전", logLanguage: "en" }),
-    ).toBe(false);
-    expect(
-      content.matchesName(aliasCatalogs, "Missing", { candidate: "Missing", logLanguage: "en" }),
-    ).toBe(false);
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "Charge", logLanguage: "fr" }),
-    ).toBe(false);
-    expect(
-      content.matchesName(aliasCatalogs, "Charge", { candidate: "충전", logLanguage: "unknown" }),
-    ).toBe(true);
-  });
+  it.each([
+    ["Charge", "돌진", "ko", true],
+    ["Charge", "충전", "ko", true],
+    ["Charge", "Charge", "en", true],
+    ["Heavy Strike", "강타", "ko", true],
+    ["Power Strike", "강타", "ko", true],
+    ["Charge", "Charge", "ko", false],
+    ["Charge", "충전", "en", false],
+    ["Missing", "Missing", "en", false],
+    ["Charge", "Charge", "fr", false],
+    ["Charge", "충전", "unknown", true],
+  ] as const)(
+    "matches %s against %s for log language %s (%s)",
+    (name, candidate, logLanguage, expected) => {
+      expect(content.matchesName(aliasCatalogs, name, { candidate, logLanguage })).toBe(expected);
+    },
+  );
 
   it("uses all aliases in trigger conditions independently of the display language", async () => {
     const i18n = await content.createI18n("en", { en: aliasEnglish, ko: aliasKorean }),
@@ -217,7 +206,7 @@ describe("localized encounter replay", () => {
     expect(content.translate(i18n, "unknown")).toStrictEqual({ key: "unknown", kind: "missing" });
     await expect(
       content.createI18n("ko", { en: english, ko: '[messages]\nmove = ""' }),
-    ).rejects.toThrow();
+    ).rejects.toThrow("Too small: expected string to have >=1 characters");
   });
 
   it("selects a content language without changing the i18n instance", async () => {

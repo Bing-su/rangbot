@@ -5,7 +5,7 @@ test("draws a sector across zero degrees alongside a safe marker", async ({ page
   await page.goto("/tests/browser/arena.html?sector=1");
   await expect(page.getByText("Avoid the upper sector; move down")).toBeVisible();
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.locator("canvas").evaluate((element) => {
         if (!(element instanceof HTMLCanvasElement)) {
           throw new Error("Expected a canvas");
@@ -100,7 +100,7 @@ test("renders a scene with mixed shapes and a local image", async ({ page }) => 
   await page.goto("/tests/browser/arena.html?scene=1");
   const canvas = page.locator("canvas");
   await expect
-    .poll(() =>
+    .poll(async () =>
       canvas.evaluate((element) => {
         if (!(element instanceof HTMLCanvasElement)) {
           throw new Error("Expected a canvas");
@@ -115,7 +115,6 @@ test("renders a scene with mixed shapes and a local image", async ({ page }) => 
     .toEqual([134, 212, 187, 255]);
   await expect(page.getByText("Instruction image failed")).toHaveCount(0);
   // Sample the remaining elements after the asynchronous image has decoded.
-  // oxlint-disable-next-line one-var
   const colors = await canvas.evaluate((element) => {
     if (!(element instanceof HTMLCanvasElement)) {
       throw new Error("Expected a canvas");
@@ -145,7 +144,7 @@ test("draws semantic safe and danger markers and a directional path", async ({ p
   await page.goto("/tests/browser/arena.html?semantic=1");
   const canvas = page.locator("canvas");
   await expect
-    .poll(() =>
+    .poll(async () =>
       canvas.evaluate((element) => {
         if (!(element instanceof HTMLCanvasElement)) {
           throw new Error("Expected a canvas");
@@ -160,7 +159,6 @@ test("draws semantic safe and danger markers and a directional path", async ({ p
     .toEqual([239, 68, 68, 255]);
   await expect(page.getByText("Move left; avoid the center")).toBeVisible();
   // Check the semantic destination after the diagram has drawn.
-  // oxlint-disable-next-line one-var
   const pixels = await canvas.evaluate((element) => {
     if (!(element instanceof HTMLCanvasElement)) {
       throw new Error("Expected a canvas");
@@ -189,6 +187,6 @@ test("draws labeled markers with a text equivalent", async ({ page }) => {
   await page.goto("/tests/browser/arena.html?labels=1");
   await expect(page.getByText("Go to A; avoid 12")).toBeVisible();
   await expect
-    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "markerLabels"))))
+    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "markerLabels"))))
     .toBe("A,12");
 });

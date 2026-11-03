@@ -22,6 +22,8 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+# The engine's log folder contains parser source, not captured logs.
+!/src/engine/log/
 
 # .NET Core
 project.lock.json

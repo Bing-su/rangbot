@@ -15,7 +15,7 @@ The [human-authored interface](trigger-authoring-api.md) uses one object per rul
 | Before/after behavior         | Provide `condition`, `preRun`, delayed decision, optional typed requests, `resolve` and `postRun`, plus distinct cancellation/failure handling. Hooks return data/state transitions, not hidden mutable host effects.                                 |
 | Complex state and concurrency | Support private mechanic state, nested stage/instance lifetimes, multiple simultaneous invocations, keyed collection, history, strategies, task replacement/cancellation and correlated asynchronous results.                                         |
 | One execution model           | Short rules, staged rules and full reducers share logical time, input normalization, scope identities, effects, diagnostics and replay. No separate callback-timer interpreter for simple content.                                                    |
-| Typed author tooling          | Generate and validate all KDL event-ID references, message keys and required interpolation variables across locales. Include branch/loop/merge/on-exit definitions and reject stale generated contracts.                                              |
+| Typed author tooling          | Generate and validate all KDL event-ID references, message keys and required interpolation variables across locales. Include phase/branch/loop/merge definitions and reject stale generated contracts.                                                |
 | Owned output updates          | Stable output IDs support upsert and explicit retraction. Corrections to an occurrence do not replay audio; a new semantic instruction owns a new occurrence ID. Scope invalidation cancels tasks and retracts its outputs.                           |
 | Causal traces                 | Expose logical time, owner/rule/invocation and stage outcomes: matching, admission/condition, collection, scheduling/coalescing, guard/query/resolve, commit/error/cancel. Make missing evidence diagnosable without guessing successful assignments. |
 | Assignment invariants         | Solvers declare their expected roster, valid slots/capacities, role/strategy constraints and evidence requirements. Report missing/duplicate/foreign players, contradictory evidence and invalid assignments before output.                           |
@@ -70,7 +70,7 @@ For KDL, `id="A001"` and `field "id" "A001"` are equivalent literal forms; `fiel
 
 Derive matchable field keys and their scalar types from the normalized event schemas and registered derived selectors. Do not maintain an eventId-only array branch or a hand-written list of fields allowed to use alternatives. The checked CueRule fragment intentionally models only timeline cues; it is not the generic matcher implementation.
 
-For a timeline rule, place `beforeMs` on the rule, e.g. `{ on: { kind: "timelineCue", eventId: [...] }, beforeMs: 1000, ... }`. Expand binding validation over every selected definition, including inactive alternatives and on-exit. Each matching occurrence has its own warning identity/deadline; matching two IDs does not merge their clocks or suppress one another.
+For a timeline rule, place `beforeMs` on the rule, e.g. `{ on: { kind: "timelineCue", eventId: [...] }, beforeMs: 1000, ... }`. Expand binding validation over every selected definition, including inactive alternatives and follow-up phases. Each matching occurrence has its own warning identity/deadline; matching two IDs does not merge their clocks or suppress one another.
 
 ## 2. Alert messages and variables
 

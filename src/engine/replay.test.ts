@@ -1,14 +1,29 @@
+import wireFixture from "$project/tests/fixtures/ordered-input.json";
+import { example } from "$project/tests/fixtures/synthetic-example/encounter";
+import fixture from "$project/tests/fixtures/synthetic-example/replay.toml?raw";
 // Fixed synthetic replay times and event indices are intentional.
 import { parse } from "smol-toml";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
-import wireFixture from "../../tests/fixtures/ordered-input.json";
-import testEncounter from "../content/encounters/00-misc/summerford-test/encounter";
-import example from "../content/encounters/00-misc/synthetic-example/encounter";
-import fixture from "../content/encounters/00-misc/synthetic-example/fixtures/replay.toml?raw";
-import replay from "./replay";
-import session from "./session";
+import { replay } from "./replay";
+import { session } from "./session/session";
+
+vi.setConfig({ testTimeout: 5000 });
+
+const testEncounter = {
+  entries: [],
+  zoneId: "86",
+  chatTriggers: [
+    {
+      code: "0038",
+      delayMs: 0,
+      messageKey: "language",
+      resolve: ({ logLanguage }: { logLanguage: string }) => ({ language: logLanguage }),
+      text: "cactbot lang",
+    },
+  ],
+};
 
 describe("encounter replay", () => {
   it("replays language-sensitive triggers with the selected log language", () => {
@@ -30,7 +45,9 @@ describe("encounter replay", () => {
       );
     expect(plain.current.alerts[0]?.values).toEqual({ language: "ko" });
     expect(ordered.current.session.alerts[0]?.values).toEqual({ language: "ko" });
-    expect(() => replay.run(testEncounter, events, { logLanguage: "" })).toThrow();
+    expect(() => replay.run(testEncounter, events, { logLanguage: "" })).toThrow(
+      "Too small: expected string to have >=1 characters",
+    );
   });
 
   it("changes session context without changing its previous state", () => {
@@ -42,8 +59,10 @@ describe("encounter replay", () => {
     expect(Object.isFrozen(updated.context.options)).toBe(true);
     expect(() =>
       session.setContext(previous, { logLanguage: "en", options: { example: "a".repeat(257) } }),
-    ).toThrow();
-    expect(() => session.setContext(previous, { logLanguage: "" })).toThrow();
+    ).toThrow("Too big: expected string to have <=256 characters");
+    expect(() => session.setContext(previous, { logLanguage: "" })).toThrow(
+      "Too small: expected string to have >=1 characters",
+    );
   });
   it("replays the shared host protocol through the ordered adapter", () => {
     const first = replay.runOrdered(example, "act-1", wireFixture),
@@ -87,12 +106,12 @@ describe("encounter replay", () => {
   });
 
   it("rejects invalid, malformed, and out-of-order replay input", () => {
-    expect(() => replay.run(example, {})).toThrow();
+    expect(() => replay.run(example, {})).toThrow("Invalid input: expected array, received object");
     expect(() =>
       replay.run(example, [
         { elapsedMs: 0, kind: "log", line: "[12:00:00.000] StartsCasting 14:missing", sequence: 1 },
       ]),
-    ).toThrow();
+    ).toThrow("Invalid supported ACT log line");
     expect(() =>
       replay.run(example, [
         { elapsedMs: 1, kind: "tick", sequence: 1 },

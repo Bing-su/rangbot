@@ -4,6 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "paths": {
+      "$project/*": ["./*"],
+      "$src/*": ["./src/*"],
       "$lib": ["./src/lib"],
       "$lib/*": ["./src/lib/*"]
     },
@@ -23,9 +25,9 @@
   },
   "include": [
     "docs/examples/**/*.ts",
+    "scripts/**/*.ts",
     "src/**/*.ts",
     "src/**/*.svelte",
-    "spikes/koota/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts",
     "playwright.config.ts"

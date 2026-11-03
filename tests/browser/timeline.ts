@@ -1,6 +1,5 @@
+import TimelineList from "$src/lib/timeline/timeline-list.svelte";
 import { mount } from "svelte";
-
-import TimelineList from "../../src/lib/timeline-list.svelte";
 
 const target = document.getElementById("app");
 if (target === null) {

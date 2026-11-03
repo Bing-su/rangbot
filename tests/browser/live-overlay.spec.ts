@@ -1,4 +1,3 @@
-/* oxlint-disable max-statements, one-var -- This end-to-end fixture decodes a synthetic frame in input order. */
 import { expect, test } from "@playwright/test";
 
 const syntheticCast = (seconds: number) =>
@@ -34,9 +33,10 @@ test("renders a live timeline and canvas instruction and clears them after loss"
   await send({ elapsedMs: 0, imported: false, kind: "log", line: zone, sequence: 1, sourceId });
   await send({ elapsedMs: 0, imported: false, kind: "log", line: cast, sequence: 2, sourceId });
   await send({ elapsedMs: 1000, kind: "tick", sequence: 3, sourceId });
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect(page.getByText("Center circle; triangle left, image right")).toBeVisible();
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.evaluate(() => {
         const messages: unknown = Reflect.get(globalThis, "overlayMessages");
         if (Array.isArray(messages)) {
@@ -52,7 +52,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
       throw new Error("No messages");
     }
     const latest = String(messages.at(-1)),
-      payload: unknown = JSON.parse(latest.slice("cactbot3:overlay:".length));
+      payload: unknown = JSON.parse(latest.slice("rangbot:overlay:".length));
     if (
       typeof payload !== "object" ||
       payload === null ||
@@ -84,6 +84,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
     size: [380, 440],
     timeline: [165, 216, 232, 255],
   });
+  await page.getByRole("tab", { name: "Settings" }).click();
   await page
     .getByRole("group", { name: "Overlay style" })
     .getByRole("button", { name: "Dark" })
@@ -96,10 +97,10 @@ test("renders a live timeline and canvas instruction and clears them after loss"
           return [];
         }
         const latest = String(messages.at(-1));
-        if (!latest.startsWith("cactbot3:overlay:")) {
+        if (!latest.startsWith("rangbot:overlay:")) {
           return [];
         }
-        const payload: unknown = JSON.parse(latest.slice("cactbot3:overlay:".length));
+        const payload: unknown = JSON.parse(latest.slice("rangbot:overlay:".length));
         if (
           typeof payload !== "object" ||
           payload === null ||
@@ -120,7 +121,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
   await page.locator("#overlay-frame").screenshot({ path: testInfo.outputPath("overlay.png") });
   await send({ elapsedMs: 1001, kind: "sourceLost", sequence: 4, sourceId });
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.evaluate(() => {
         const messages: unknown = Reflect.get(globalThis, "overlayMessages");
         if (Array.isArray(messages)) {
@@ -129,7 +130,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
         return "";
       }),
     )
-    .toBe('cactbot3:overlay:{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"}');
+    .toBe('rangbot:overlay:{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"}');
 });
 
 test("renders the selected overlay scale at matching resolution", async ({ page }) => {
@@ -196,7 +197,7 @@ test("renders the selected overlay scale at matching resolution", async ({ page 
     .getByRole("button", { name: "125%" })
     .click();
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.evaluate(async () => {
         const messages: unknown = Reflect.get(globalThis, "scaledFrames");
         if (!Array.isArray(messages)) {
@@ -204,14 +205,14 @@ test("renders the selected overlay scale at matching resolution", async ({ page 
         }
         let frame: unknown = undefined;
         for (const message of messages as unknown[]) {
-          if (typeof message === "string" && message.startsWith("cactbot3:overlay:")) {
+          if (typeof message === "string" && message.startsWith("rangbot:overlay:")) {
             frame = message;
           }
         }
         if (typeof frame !== "string") {
           return [];
         }
-        const payload: unknown = JSON.parse(frame.slice("cactbot3:overlay:".length));
+        const payload: unknown = JSON.parse(frame.slice("rangbot:overlay:".length));
         if (
           typeof payload !== "object" ||
           payload === null ||
@@ -227,7 +228,7 @@ test("renders the selected overlay scale at matching resolution", async ({ page 
     )
     .toEqual([475, 550]);
   await expect
-    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "diagramSizes"))))
+    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "diagramSizes"))))
     .toContain("140");
 });
 
@@ -235,13 +236,12 @@ test("does not publish an image that finishes decoding after source loss", async
   await page.addInitScript(() => {
     const messages: string[] = [];
     // A controllable promise simulates an image decoding after the input is lost.
-    // oxlint-disable-next-line one-var, promise/avoid-new
     const deferred = new Promise<void>((resolve) => {
       globalThis.addEventListener("finish-image", () => resolve());
     });
     Reflect.set(globalThis, "overlayMessages", messages);
     Reflect.set(globalThis, "finishImage", false);
-    HTMLImageElement.prototype.decode = () => {
+    HTMLImageElement.prototype.decode = async () => {
       Reflect.set(globalThis, "finishImage", true);
       return deferred;
     };
@@ -282,12 +282,12 @@ test("does not publish an image that finishes decoding after source loss", async
   });
   await send({ elapsedMs: 1000, kind: "tick", sequence: 3, sourceId });
   await expect
-    .poll(() => page.evaluate(() => Reflect.get(globalThis, "finishImage") === true))
+    .poll(async () => page.evaluate(() => Reflect.get(globalThis, "finishImage") === true))
     .toBe(true);
   await send({ elapsedMs: 1001, kind: "sourceLost", sequence: 4, sourceId });
   await page.evaluate(() => globalThis.dispatchEvent(new Event("finish-image")));
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.evaluate(() => {
         const messages: unknown = Reflect.get(globalThis, "overlayMessages");
         if (Array.isArray(messages)) {
@@ -296,7 +296,7 @@ test("does not publish an image that finishes decoding after source loss", async
         return "";
       }),
     )
-    .toBe('cactbot3:overlay:{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"}');
+    .toBe('rangbot:overlay:{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"}');
 });
 
 test("sends the event-selected direction and matching image to the overlay", async ({ page }) => {
@@ -339,6 +339,7 @@ test("sends the event-selected direction and matching image to the overlay", asy
     sourceId,
   });
   await send({ elapsedMs: 1001, kind: "tick", sequence: 3, sourceId });
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect(page.getByText("Move left", { exact: true })).toBeVisible();
   await send({
     elapsedMs: 1002,
@@ -351,7 +352,7 @@ test("sends the event-selected direction and matching image to the overlay", asy
   await send({ elapsedMs: 2002, kind: "tick", sequence: 5, sourceId });
   await expect(page.getByText("Move right", { exact: true })).toBeVisible();
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.evaluate(() => {
         const messages: unknown = Reflect.get(globalThis, "overlayMessages");
         if (Array.isArray(messages)) {
@@ -366,7 +367,7 @@ test("sends the event-selected direction and matching image to the overlay", asy
     if (!Array.isArray(messages)) {
       throw new Error("No messages");
     }
-    const payload: unknown = JSON.parse(String(messages.at(-1)).slice("cactbot3:overlay:".length));
+    const payload: unknown = JSON.parse(String(messages.at(-1)).slice("rangbot:overlay:".length));
     if (
       typeof payload !== "object" ||
       payload === null ||
@@ -403,7 +404,9 @@ test("shows simultaneous live alerts and clears them on source loss", async ({ p
       value: {
         webview: {
           addEventListener: globalThis.addEventListener.bind(globalThis),
-          postMessage: () => {},
+          postMessage: () => {
+            /* This fixture does not consume this callback. */
+          },
           removeEventListener: globalThis.removeEventListener.bind(globalThis),
         },
       },
@@ -442,6 +445,7 @@ test("shows simultaneous live alerts and clears them on source loss", async ({ p
     sourceId,
   });
   await send({ elapsedMs: 1001, kind: "tick", sequence: 4, sourceId });
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect(page.getByText("Move left", { exact: true })).toBeVisible();
   await expect(page.getByText("Move right", { exact: true })).toBeVisible();
   await send({ elapsedMs: 1002, kind: "sourceLost", sequence: 5, sourceId });
@@ -465,7 +469,9 @@ test("summarizes alerts that do not fit the fixed overlay", async ({ page }) => 
       value: {
         webview: {
           addEventListener: globalThis.addEventListener.bind(globalThis),
-          postMessage: () => {},
+          postMessage: () => {
+            /* This fixture does not consume this callback. */
+          },
           removeEventListener: globalThis.removeEventListener.bind(globalThis),
         },
       },
@@ -487,7 +493,7 @@ test("summarizes alerts that do not fit the fixed overlay", async ({ page }) => 
     sequence: 1,
     sourceId,
   });
-  for (let index = 0; index < 5; index++) {
+  for (let index = 0; index < 5; index += 1) {
     // Preserve the input sequence while sending each event.
     // oxlint-disable-next-line no-await-in-loop
     await send({
@@ -501,7 +507,7 @@ test("summarizes alerts that do not fit the fixed overlay", async ({ page }) => 
   }
   await send({ elapsedMs: 1001, kind: "tick", sequence: 7, sourceId });
   await expect
-    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "paintedLabels"))))
+    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "paintedLabels"))))
     .toContain("+2 more alerts");
 });
 
@@ -525,7 +531,6 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
     Reflect.set(globalThis, "crowdedLabels", labels);
     Reflect.set(globalThis, "rowHeights", rowHeights);
     // Canvas fillRect takes four coordinates by definition.
-    // oxlint-disable-next-line max-params
     CanvasRenderingContext2D.prototype.fillRect = function fillRect(left, top, width, height) {
       if (width === 244) {
         rowHeights.push(height);
@@ -555,7 +560,9 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
       value: {
         webview: {
           addEventListener: globalThis.addEventListener.bind(globalThis),
-          postMessage: () => {},
+          postMessage: () => {
+            /* This fixture does not consume this callback. */
+          },
           removeEventListener: globalThis.removeEventListener.bind(globalThis),
         },
       },
@@ -577,7 +584,7 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
     sequence: 1,
     sourceId,
   });
-  for (let index = 0; index < 3; index++) {
+  for (let index = 0; index < 3; index += 1) {
     // Send casts in order so all three diagrams arrive at the same tick.
     // oxlint-disable-next-line no-await-in-loop
     await send({
@@ -591,7 +598,7 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
   }
   await send({ elapsedMs: 1000, kind: "tick", sequence: 5, sourceId });
   await expect
-    .poll(() =>
+    .poll(async () =>
       page.evaluate(() => {
         const sizes: unknown = Reflect.get(globalThis, "crowdedSizes");
         if (!Array.isArray(sizes)) {
@@ -611,6 +618,6 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
     .getByRole("button", { name: "Compact" })
     .click();
   await expect
-    .poll(() => page.evaluate(() => String(Reflect.get(globalThis, "rowHeights"))))
+    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "rowHeights"))))
     .toContain("22");
 });
