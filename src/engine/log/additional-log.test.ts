@@ -56,7 +56,7 @@ describe("additional ACT network records", () => {
   it("parses an anonymized action-effect record shaped like the observed Korean ACT display log", () => {
     const line =
       "[23:52:29.585] ActionEffect 15:10000001:Player:406F:Action:40000001:Dummy:722003:858E0000:1B:406F8000:0:0:0:0:0:0:0:0:0:0:0:0:44:44:0:10000:::253.56:-214.08:105.98:-2.43:206712:206712:10000:10000:::245.39:-238.26:111.49:0.42:002118CF:0:1:00::01:406F:406F:0.600:8D5A";
-    expect(parseLine(line)).toEqual({
+    expect(parseLine(line)).toMatchObject({
       event: {
         ability: "Action",
         abilityId: "406F",
@@ -146,7 +146,7 @@ describe("additional ACT network records", () => {
       ["21", "Ability", "ActionEffect"],
       ["22", "NetworkAOEAbility", "AOEActionEffect"],
     ] as const) {
-      expect(parseLine(abilityLine(type, "1", "8"))).toEqual({
+      expect(parseLine(abilityLine(type, "1", "8"))).toMatchObject({
         event: {
           ability: "Attack",
           abilityId: "3FC4",

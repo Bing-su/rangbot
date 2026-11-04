@@ -1,4 +1,4 @@
-import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
+import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
 import { expect, it, vi } from "vite-plus/test";
 
 import { helloWorld } from "./hello-world";

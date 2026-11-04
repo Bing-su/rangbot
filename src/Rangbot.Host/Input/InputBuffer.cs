@@ -89,7 +89,7 @@ public sealed class InputBuffer
     }
 
     /// <summary>Captures one live or imported ACT log line.</summary>
-    /// <returns>False when the line was discarded and source loss was queued.</returns>
+    /// <returns>False when the source is lost, including when this line exceeds a bound.</returns>
     public bool AddLog(bool imported, string line)
     {
         if (line is null)
@@ -105,7 +105,7 @@ public sealed class InputBuffer
     }
 
     /// <summary>Captures a producer event as JSON text on the same source clock as logs and controls.</summary>
-    /// <returns>False when the configured text bound or queue capacity is exceeded and source loss is queued.</returns>
+    /// <returns>False when the source is lost, including when this event exceeds a bound.</returns>
     public bool AddOverlayEvent(bool imported, string payload)
     {
         if (payload is null)
@@ -122,7 +122,7 @@ public sealed class InputBuffer
     }
 
     /// <summary>Captures the build reported by the active game's repository.</summary>
-    /// <returns>False when the configured bounds require a source loss signal.</returns>
+    /// <returns>False when the source is lost, including when this event exceeds a bound.</returns>
     public bool AddGameVersion(string version)
     {
         if (string.IsNullOrWhiteSpace(version))
@@ -149,6 +149,10 @@ public sealed class InputBuffer
         string encoded = ImportedLogBatch.EncodeLine(line);
         lock (gate)
         {
+            if (hasLostInput)
+            {
+                return false;
+            }
             if (!importedLogs.FitsAlone(encoded))
             {
                 return Add("sourceLost", null, null);
@@ -256,6 +260,10 @@ public sealed class InputBuffer
     {
         lock (gate)
         {
+            if (hasLostInput)
+            {
+                return false;
+            }
             foreach (string line in combatants.Observe(time, clock(), inGameCombat, snapshot))
             {
                 if (!AddLog(false, line))
@@ -324,8 +332,23 @@ public sealed class InputBuffer
         Add("proximity", null, null, null, watchId, distance);
     }
 
+    internal bool AddPositionQueryResult(string payload) => Add("positionQueryResult", null, null, payload: payload);
+
     /// <summary>Discards unseen inputs and signals that the source is no longer continuous.</summary>
     public void AddSourceLost() => Add("sourceLost", null, null);
+
+    internal void RetrySourceLost(InputEvent item)
+    {
+        lock (gate)
+        {
+            // A failed transport post may retry the terminal record without advancing the sequence.
+            if (hasLostInput && item.Kind == "sourceLost" && item.SourceId == sourceId
+                && item.Sequence == sequence && pending.Count == 0)
+            {
+                pending.Enqueue(item);
+            }
+        }
+    }
 
     /// <summary>Requests a fight reset without discarding the known zone.</summary>
     public void AddReset() => Add("reset", null, null);
@@ -382,6 +405,11 @@ public sealed class InputBuffer
     {
         lock (gate)
         {
+            // A lost source can drain its terminal record but cannot issue more input.
+            if (hasLostInput)
+            {
+                return false;
+            }
             if (kind == "sourceLost")
             {
                 importedLogs.Clear();

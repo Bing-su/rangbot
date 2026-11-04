@@ -1,5 +1,5 @@
 import { content } from "$src/engine/content";
-import type { Alert, Match } from "$src/engine/pilot/mechanic-pilot";
+import type { Alert, Match } from "$src/engine/pilot/mechanic-contract";
 
 import english from "./en.toml?raw";
 import korean from "./ko.toml?raw";

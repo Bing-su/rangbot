@@ -49,6 +49,11 @@
 </script>
 
 <div role="img" aria-label={label}>
-  <canvas bind:this={canvas} aria-hidden="true" class="max-w-full rounded-md bg-slate-300"></canvas>
+  <canvas
+    bind:this={canvas}
+    aria-hidden="true"
+    style:width={`${presentation.scale * 2}px`}
+    class="h-auto max-w-full rounded-md bg-slate-300"
+  ></canvas>
 </div>
 {#if failed}<p role="status">{errorText}</p>{/if}

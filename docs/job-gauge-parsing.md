@@ -66,6 +66,6 @@ An independent producer can send the existing `overlayEvent` input with JSON tex
 }
 ```
 
-`GaugeLayout` is project-owned capture metadata. Only this exact identity permits an extended RawData window; unmarked producer messages retain their eight-byte shape. `overlay-event.ts` reuses the capture schema, and `overlay-input.ts` decodes its already-validated output once. The frame retains the original event/JSON and exposes the independent result as `session.message.gauge`. Data remains null in this example; it is not replaced with guessed or decoded values. Player job/party state is not inferred from this frame.
+`GaugeLayout` is project-owned capture metadata. Only this exact identity permits an extended RawData window; unmarked producer messages retain their eight-byte shape. `overlay-event.ts` reuses the capture schema, and `overlay-input.ts` decodes its already-validated output once. The frame retains the original event/JSON and exposes the independent result as `session.messages[0]?.gauge`. Data remains null in this example; it is not replaced with guessed or decoded values. Player job/party state is not inferred from this frame.
 
 Synthetic fixtures cover all declared fields with nonzero bytes, signed limits, endian order, packed bits, current offsets, required lengths, malformed captures, immutable evidence and ordered replay. Actual capture addresses, region/build selection, polling/change detection and Windows observations remain release blockers.

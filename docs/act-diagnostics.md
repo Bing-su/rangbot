@@ -69,6 +69,10 @@ Plugin Log shows time, level, source and a short message or stable code. Provide
 
 **Copy result** exports versioned JSON from the actual Windows run. Keep check IDs, sample IDs, codes and field names stable across languages. The UI and any future automation entry point consume the same result contract. An agent can use a check ID and its evidence to find the failing stage and rerun that check on Windows. The export excludes raw chat, player names and raw packet bytes by default. Raw bytes live in separately requested capture files.
 
+Each result's `recordedAt` is the UTC time at which it was collected or updated, including manual confirmations. Plugin Log orders results using that time; it does not represent the original time of every underlying host observation.
+
+Lifecycle results include whether the browser cleared on loss, whether the host observed game-process loss, and whether the observations refer to the same source. Reconnect evidence records whether game input reached a new source, whether it matches the host's active source, and the latest observed game-input sequence. The export omits source identifiers.
+
 An individual rerun has its own run ID and selection. The screen keeps the latest result for each group, and copying exports the latest run. Log links retain the run ID and check ID so a prior full run and a later rerun stay distinguishable.
 
 Example packet result. The values illustrate a length mismatch.
@@ -89,6 +93,7 @@ Example packet result. The values illustrate a length mismatch.
       "testId": "packets.decode.MapEffect4",
       "mode": "live",
       "status": "failed",
+      "recordedAt": "2026-11-03T12:00:01.000Z",
       "durationMs": 8,
       "stage": "decode",
       "code": "PACKET_LENGTH_MISMATCH",

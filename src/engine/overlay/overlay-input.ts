@@ -99,19 +99,27 @@ const freeze = (event: Event): Event => {
       }
     }
   },
-  fromLog = ({ parsed, record }: ReturnType<typeof logInput.read>): Message | undefined => {
+  fromLog = ({ parsed, record }: ReturnType<typeof logInput.read>): readonly Message[] => {
     const derived = fromObservation(parsed);
     // Display records lack the original pipe-delimited fields the LogLine producer supplies.
-    if (derived !== undefined || record?.format !== "network") {
-      return derived;
+    const messages = derived === undefined ? [] : [derived];
+    if (record?.format === "network") {
+      const event = Object.freeze({
+        line: record.raw.split("|"),
+        rawLine: record.raw,
+        type: "LogLine" as const,
+      });
+      Object.freeze(event.line);
+      const logLine = Object.freeze({ event, raw: JSON.stringify(event) });
+      if (derived?.event.type === "InCombat") {
+        // The combat producer writes line 260 before notifying its separate event subscribers.
+        messages.unshift(logLine);
+      } else {
+        // The optional event source sends zone, map and player events before LogLine.
+        messages.push(logLine);
+      }
     }
-    const event = Object.freeze({
-      line: record.raw.split("|"),
-      rawLine: record.raw,
-      type: "LogLine" as const,
-    });
-    Object.freeze(event.line);
-    return Object.freeze({ event, raw: JSON.stringify(event) });
+    return Object.freeze(messages);
   },
   overlayInput = { fromLog, fromObservation, read };
 

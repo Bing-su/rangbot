@@ -1,10 +1,10 @@
 import { actionDamage } from "$src/engine/log/action-damage";
 import type { LogEvent } from "$src/engine/log/log-event";
-
-import type { Event } from "./mechanic-pilot";
+import type { Event } from "$src/engine/pilot/mechanic-contract";
+import type { Immutable } from "immer";
 
 // Adapt canonical fields while the offline pilot still uses its older rule vocabulary.
-const pilotLogEvent = (event: LogEvent): Event | undefined => {
+const pilotLogEvent = (event: Immutable<LogEvent>): Event | undefined => {
   // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Unmigrated families have no pilot projection.
   switch (event.kind) {
     case "StartsUsing": {

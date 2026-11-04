@@ -22,11 +22,16 @@ const inspect = async (encounter: unknown, catalogs: { en: string; ko: string })
         ...current.encounter.chatTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.proximityWatches.map((trigger) => trigger.messageKey),
         ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),
+        ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert?.messageKey ?? []),
+        ...current.encounter.encounterLogRules.flatMap(({ outputMessages }) =>
+          Object.keys(outputMessages ?? {}),
+        ),
         ...[
           ...current.encounter.triggers,
           ...current.encounter.headMarkers,
           ...current.encounter.chatTriggers,
           ...current.encounter.timelineTriggers,
+          ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert ?? []),
         ]
           .map((trigger) => trigger.speechKey)
           .filter((key): key is string => key !== undefined),

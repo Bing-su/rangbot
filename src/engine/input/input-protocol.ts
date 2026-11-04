@@ -1,3 +1,4 @@
+import { positionQuery } from "$src/engine/input/position-query";
 import { z } from "zod";
 
 const counter = z.number().int().nonnegative(),
@@ -16,6 +17,7 @@ const counter = z.number().int().nonnegative(),
     common.extend({ kind: z.literal("jobGaugeUnavailable") }),
     common.extend({ kind: z.literal("partyRosterUnavailable") }),
     common.extend({ kind: z.literal("tick") }),
+    common.extend({ kind: z.literal("positionQueryResult"), ...positionQuery.reply }),
     common.extend({ kind: z.literal("reset") }),
     common.extend({
       distance: z.number().finite().nonnegative(),

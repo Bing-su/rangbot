@@ -6,6 +6,7 @@ import { router } from "$src/engine/encounter-router";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
+import { world } from "$src/engine/world/world";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -257,6 +258,50 @@ describe("structured timelines in ordered sessions", () => {
     expect(delivered.session.structured?.frame.running).toBe(true);
   });
 
+  it("keeps job receipt evidence until identity or source invalidation", () => {
+    const stats =
+        "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+      encounter = {
+        ...fixture.encounter,
+        encounterLogRules: [
+          {
+            alert: { messageKey: "jobObserved" },
+            condition: ({ world: observations }: { world: ReturnType<typeof world.queries> }) =>
+              observations.localJob(0).kind === "available",
+            id: "job-observed",
+            on: { eventKind: "playerStats" },
+            scope: "fight",
+          },
+        ],
+      },
+      { frames } = replay.runOrdered(encounter, sourceId, [
+        ...beginning,
+        log(3, 100, stats),
+        { kind: "reset", elapsedMs: 200, sequence: 4, sourceId },
+        log(5, 300, "[12:00:00.000] ChangePrimaryPlayer 02:10000001:First Player"),
+        log(6, 400, stats),
+        { kind: "sourceLost", elapsedMs: 500, sequence: 7, sourceId },
+      ]),
+      samples = frames
+        .slice(2)
+        .map(({ state }) =>
+          world.queries(state.session.world, state.session.elapsedMs).localJob(99),
+        );
+    expect(frames[2]?.state.session.alerts).toMatchObject([{ messageKey: "jobObserved" }]);
+    expect(frames[5]?.state.session.alerts).toEqual([]);
+    expect(samples).toMatchObject([
+      {
+        ageMs: 0,
+        kind: "available",
+        observation: { job: 21, kind: "log", role: "tank", sequence: 3 },
+      },
+      { ageMs: 100, kind: "stale", observation: { sequence: 3 } },
+      { kind: "unobserved" },
+      { ageMs: 0, kind: "available", observation: { sequence: 6 } },
+      { kind: "unobserved" },
+    ]);
+  });
+
   it("uses numbered game combat flags for lifecycle even when the ACT flags disagree", () => {
     const encounter = {
         ...fixture.encounter,
@@ -283,6 +328,20 @@ describe("structured timelines in ordered sessions", () => {
     ]);
     expect(frames[2]?.state.session.world.combat?.event.inGameCombat).toBe(true);
     expect(frames[3]?.state.session.world.combat).toBeUndefined();
+    const available = frames[2]?.state.session,
+      unavailable = frames[3]?.state.session;
+    expect(available && world.queries(available.world, 2200).combatState(200)).toMatchObject({
+      ageMs: 200,
+      kind: "available",
+      observation: { kind: "log", sequence: 3 },
+    });
+    expect(available && world.queries(available.world, 2200).combatState(199)).toMatchObject({
+      ageMs: 200,
+      kind: "stale",
+    });
+    expect(unavailable && world.queries(unavailable.world, 2200).combatState()).toEqual({
+      kind: "unobserved",
+    });
   });
 
   it.each([

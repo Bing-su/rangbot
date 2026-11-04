@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { scheduleChat } from "./session-chat-triggers";
 import { delivery } from "./session-delivery";
+import { applyEncounterLogRules } from "./session-encounter-log-rules";
 import { prepare } from "./session-input";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
@@ -364,6 +365,12 @@ const { create, createAlert, createContext } = sessionState,
     counters: new Map(),
     deferred: [],
     flags: new Set(),
+    logRuleState: new Map(),
+    logRuleTasks: [],
+    outputOwners: new Map(),
+    positionRequests: [],
+    fight: Object.freeze({}),
+    mechanicOwner: undefined,
     pending: [],
     proximityWatch: undefined,
     suppression: new Map(),
@@ -525,7 +532,12 @@ const { create, createAlert, createContext } = sessionState,
       return updatePlayer(session, event.playerId, event.name);
     }
     if (event.kind === "playerStats") {
-      return { ...session, job: event.job, role: jobRole(event.job) };
+      return {
+        ...session,
+        job: event.job,
+        role: jobRole(event.job),
+        world: world.observeLocalJob(session.world, event.job, input),
+      };
     }
     if (event.kind === "party" && session.zoneId !== undefined) {
       return { ...session, world: world.observePartyList(session.world, input, event.members) };
@@ -536,7 +548,7 @@ const { create, createAlert, createContext } = sessionState,
     return applyCombatLog(session, event);
   },
   applyMessage = (session: Session, message: ReturnType<typeof overlayInput.read>): Session => {
-    const current = { ...session, message };
+    const current = { ...session, messages: Object.freeze(message === undefined ? [] : [message]) };
     if (message?.event.type === "ChangeZone") {
       return enterZone(current, message.event.zoneID.toString(16));
     }
@@ -555,10 +567,10 @@ const { create, createAlert, createContext } = sessionState,
     event: Extract<PreparedInput, { kind: "log" }>,
   ): Session => {
     // Wrapped logs retain their transport envelope on the frame but share numbered observations.
-    let observation = event.message,
+    let observation = event.messages[0],
       observed = current.world;
     if (observation?.event.type === "LogLine") {
-      observation = overlayInput.fromObservation(event.parsed);
+      observation = event.messages[1] ?? overlayInput.fromObservation(event.parsed);
     }
     observed = world.observe(observed, event, observation);
     if (event.parsed.kind === "event" && current.zoneId !== undefined) {
@@ -570,7 +582,7 @@ const { create, createAlert, createContext } = sessionState,
     return applyLog(
       {
         ...current,
-        message: event.message,
+        messages: event.messages,
         record: event.record,
         world: observed,
       },
@@ -653,12 +665,14 @@ const { create, createAlert, createContext } = sessionState,
     const current = {
       ...session,
       alerts: [],
+      alertChanges: [],
       cleared: false,
       contentFailures: [],
+      ruleTrace: [],
       elapsedMs: event.elapsedMs,
       inputKind: event.kind,
       logEvent: undefined as Readonly<LogEvent> | undefined,
-      message: undefined,
+      messages: Object.freeze([]),
       playerInvalidated: false,
       record: undefined,
       sequence: event.sequence,
@@ -681,7 +695,8 @@ const { create, createAlert, createContext } = sessionState,
   // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
   step = (previous: Session, input: unknown): Session => {
     const event = prepare(input);
-    return deliver(updateStructured(advance(previous, event), previous, event), previous);
+    const current = updateStructured(advance(previous, event), previous, event);
+    return deliver(applyEncounterLogRules(current, previous, event), previous);
   },
   setContext = (session: Session, context: unknown) => ({
     ...session,

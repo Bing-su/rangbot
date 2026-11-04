@@ -1,6 +1,6 @@
 # Complex trigger execution and authoring contract
 
-Status: **revised proposal**, 2026-11-02. This develops the [authoring design](trigger-authoring-design.md) for demanding encounters, including scalar/array matching, parameterized alerts and staged hooks. It supersedes that design's earlier receipt-only dynamic alert, `when` spelling and one-shot-only task restrictions. It is not the production `session.ts` schema. Current runtime differences and migration must remain explicit.
+Status: **target contract**. See [registered trigger execution](engine.md#registered-trigger-execution) for current behavior and the [release workstream](implementation-plan.md#encounter-trigger-workstream) for remaining adoption. The examples here describe target semantics.
 
 The accepted tooling/output/diagnostic/invariant additions now have [executable Black Hole, Grand Cross and TOP P3 Hello World pilots](complex-mechanic-pilots.md). That document distinguishes tested behavior from the wider unimplemented contract; the [source audit](complex-mechanic-source-audit.md) pins the reference algorithms and known defects.
 
@@ -113,7 +113,7 @@ stackWithPartner = "{{player}}: {{partner}}와 집합 ({{count}})"
 
 ## 3. Rule stages and hook context
 
-The pinned cactbot pipeline is match → whole-trigger suppression → condition → preRun → evaluate delay/duration/suppression/countdown → delay → promise → response/text/audio processing → run. Its `run` is the post-output hook; it is not called `postRun`, does not wait for audio/display completion and is not guaranteed cleanup. [Detailed owning-source evidence](trigger-authoring-research.md#deeper-cactbot-lifecycle-findings).
+At cactbot revision `e79ea7f`, matching precedes whole-trigger suppression, condition, preRun, timing-field evaluation, delay, promise, output, and run. Output preferences still permit logic callbacks. The final run hook follows output processing without waiting for alert expiry or audio completion. The condition is evaluated once before the wait. Later callbacks read current data with the original matches. Timer cleanup alone does not correlate or cancel an outstanding host reply. String matcher fields are regex fragments and array fields are alternatives. [Pinned executor](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/ui/raidboss/popup-text.ts) and [matcher implementation](https://github.com/OverlayPlugin/cactbot/blob/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b/resources/netregexes.ts).
 
 Use the following explicit pipeline here. `postRun` is our proposed name for the successful post-resolution hook; no ambiguous simultaneous `run` alias is introduced.
 
@@ -251,6 +251,8 @@ When request preparation changes stage to querying, later marker records fail th
 Required acceptance trace: marker A at 0, deadline/query at 500, marker B at 600, reply at 700. The fixed-window example remains incomplete for a two-target assignment; a rolling policy must issue a query covering B under a new revision or return unknown. Neither policy may combine fresh targets with an old partial position response as a complete assignment.
 
 ## 6. Acceptance against demanding source mechanics
+
+Test a late marker from a completed instance after its successor starts. If source evidence cannot correlate the marker to the right owner, keep the decision unknown even when the combined counts would satisfy the collector. Capture strategy on instance start and preserve the options effective at each replayed input. An author should be able to locate the owner, deadline, evidence requirements, fallback, and cleanup in the declaration and trace.
 
 | Source requirement / case                              | Required proof before declaring this implemented                                                                                                                                                        |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { chooseSetting } from "./settings-controls";
+
 const syntheticCast = (seconds: number) =>
   `[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Test:40000001:Boss:${seconds}:0:0:0:0`;
 
@@ -85,10 +87,7 @@ test("renders a live timeline and canvas instruction and clears them after loss"
     timeline: [165, 216, 232, 255],
   });
   await page.getByRole("tab", { name: "Settings" }).click();
-  await page
-    .getByRole("group", { name: "Overlay style" })
-    .getByRole("button", { name: "Dark" })
-    .click();
+  await chooseSetting(page, "Overlay style", "Dark");
   await expect
     .poll(async () =>
       page.evaluate(async () => {
@@ -192,10 +191,7 @@ test("renders the selected overlay scale at matching resolution", async ({ page 
     sourceId,
   });
   await send({ elapsedMs: 1000, kind: "tick", sequence: 3, sourceId });
-  await page
-    .getByRole("group", { name: "Game overlay size" })
-    .getByRole("button", { name: "125%" })
-    .click();
+  await chooseSetting(page, "Game overlay size", "125%");
   await expect
     .poll(async () =>
       page.evaluate(async () => {
@@ -232,72 +228,90 @@ test("renders the selected overlay scale at matching resolution", async ({ page 
     .toContain("140");
 });
 
-test("does not publish an image that finishes decoding after source loss", async ({ page }) => {
-  await page.addInitScript(() => {
-    const messages: string[] = [];
-    // A controllable promise simulates an image decoding after the input is lost.
-    const deferred = new Promise<void>((resolve) => {
-      globalThis.addEventListener("finish-image", () => resolve());
-    });
-    Reflect.set(globalThis, "overlayMessages", messages);
-    Reflect.set(globalThis, "finishImage", false);
-    HTMLImageElement.prototype.decode = async () => {
-      Reflect.set(globalThis, "finishImage", true);
-      return deferred;
-    };
-    Object.defineProperty(globalThis, "chrome", {
-      configurable: true,
-      value: {
-        webview: {
-          addEventListener: globalThis.addEventListener.bind(globalThis),
-          postMessage: (message: string) => messages.push(message),
-          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+const pendingImageFrame =
+  /^rangbot:overlay:.*"image":"[^"]+".*"sequence":3,"sourceId":"fixture"\}$/;
+const delayedImageCases = [
+  {
+    name: "does not publish an image that finishes decoding after source loss",
+    lossSource: "fixture",
+    expected:
+      /^rangbot:overlay:\{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"\}$/,
+  },
+  {
+    name: "publishes a pending image despite a record from a replaced source",
+    lossSource: "previous",
+    expected: pendingImageFrame,
+  },
+];
+
+for (const { name, lossSource, expected } of delayedImageCases) {
+  test(name, async ({ page }) => {
+    await page.addInitScript(() => {
+      const messages: string[] = [];
+      // A controllable promise simulates an image decoding after the input is lost.
+      const deferred = new Promise<void>((resolve) => {
+        globalThis.addEventListener("finish-image", () => resolve());
+      });
+      Reflect.set(globalThis, "overlayMessages", messages);
+      Reflect.set(globalThis, "finishImage", false);
+      HTMLImageElement.prototype.decode = async () => {
+        Reflect.set(globalThis, "finishImage", true);
+        return deferred;
+      };
+      Object.defineProperty(globalThis, "chrome", {
+        configurable: true,
+        value: {
+          webview: {
+            addEventListener: globalThis.addEventListener.bind(globalThis),
+            postMessage: (message: string) => messages.push(message),
+            removeEventListener: globalThis.removeEventListener.bind(globalThis),
+          },
         },
-      },
+      });
     });
+    await page.goto("/tests/browser/live-overlay.html");
+    const sourceId = "fixture",
+      send = async (data: unknown) =>
+        page.evaluate(
+          (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+          data,
+        );
+    await send({ kind: "inputStarted", sourceId: "previous" });
+    await send({ kind: "inputStarted", sourceId });
+    await send({
+      elapsedMs: 0,
+      imported: false,
+      kind: "log",
+      line: "[12:00:00.000] Territory 01:123:Example",
+      sequence: 1,
+      sourceId,
+    });
+    await send({
+      elapsedMs: 0,
+      imported: false,
+      kind: "log",
+      line: "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Test:40000001:Boss:1.00:0:0:0:0",
+      sequence: 2,
+      sourceId,
+    });
+    await send({ elapsedMs: 1000, kind: "tick", sequence: 3, sourceId });
+    await expect
+      .poll(async () => page.evaluate(() => Reflect.get(globalThis, "finishImage") === true))
+      .toBe(true);
+    await send({ elapsedMs: 1001, kind: "sourceLost", sequence: 4, sourceId: lossSource });
+    const postedMessages = await page.evaluate(async (): Promise<string[]> => {
+      globalThis.dispatchEvent(new Event("finish-image"));
+      // Let the drawing promise and its posting continuation settle before reading the history.
+      await new Promise<void>((resolve) => globalThis.setTimeout(resolve, 0));
+      const messages: unknown = Reflect.get(globalThis, "overlayMessages");
+      return Array.isArray(messages) ? messages.map(String) : [];
+    });
+    expect(postedMessages.at(-1)).toMatch(expected);
+    expect(postedMessages.some((message) => pendingImageFrame.test(message))).toBe(
+      lossSource !== sourceId,
+    );
   });
-  await page.goto("/tests/browser/live-overlay.html");
-  const sourceId = "fixture",
-    send = async (data: unknown) =>
-      page.evaluate(
-        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
-        data,
-      );
-  await send({ kind: "inputStarted", sourceId });
-  await send({
-    elapsedMs: 0,
-    imported: false,
-    kind: "log",
-    line: "[12:00:00.000] Territory 01:123:Example",
-    sequence: 1,
-    sourceId,
-  });
-  await send({
-    elapsedMs: 0,
-    imported: false,
-    kind: "log",
-    line: "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Test:40000001:Boss:1.00:0:0:0:0",
-    sequence: 2,
-    sourceId,
-  });
-  await send({ elapsedMs: 1000, kind: "tick", sequence: 3, sourceId });
-  await expect
-    .poll(async () => page.evaluate(() => Reflect.get(globalThis, "finishImage") === true))
-    .toBe(true);
-  await send({ elapsedMs: 1001, kind: "sourceLost", sequence: 4, sourceId });
-  await page.evaluate(() => globalThis.dispatchEvent(new Event("finish-image")));
-  await expect
-    .poll(async () =>
-      page.evaluate(() => {
-        const messages: unknown = Reflect.get(globalThis, "overlayMessages");
-        if (Array.isArray(messages)) {
-          return String(messages.at(-1));
-        }
-        return "";
-      }),
-    )
-    .toBe('rangbot:overlay:{"expiresMs":null,"image":null,"sequence":4,"sourceId":"fixture"}');
-});
+}
 
 test("sends the event-selected direction and matching image to the overlay", async ({ page }) => {
   await page.addInitScript(() => {
@@ -613,10 +627,7 @@ test("keeps a diagram readable when timeline rows and alerts compete for space",
   expect(await page.evaluate(() => String(Reflect.get(globalThis, "crowdedLabels")))).not.toContain(
     "more alerts",
   );
-  await page
-    .getByRole("group", { name: "Overlay timeline density" })
-    .getByRole("button", { name: "Compact" })
-    .click();
+  await chooseSetting(page, "Overlay timeline density", "Compact");
   await expect
     .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "rowHeights"))))
     .toContain("22");

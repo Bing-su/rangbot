@@ -1,6 +1,8 @@
 import examples from "$project/tests/fixtures/protocol-log-examples.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
+import { chooseSetting } from "./settings-controls";
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const messages: string[] = [],
@@ -103,10 +105,7 @@ for (const { alternate, sparse } of [
       await expect(page.getByText("Pulse soon", { exact: true })).toBeVisible();
       await page.getByRole("tab", { name: "Settings" }).click();
       await page.getByRole("tab", { name: "Language" }).click();
-      await page
-        .getByRole("group", { name: "Encounter language" })
-        .getByRole("button", { name: "한국어" })
-        .click();
+      await chooseSetting(page, "Encounter language", "한국어");
       await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
       await expect(page.getByText("곧 파동", { exact: true })).toBeVisible();
       await echo(10, 10_000, "wipe-structured");
@@ -197,7 +196,7 @@ test("fails closed on ambiguous control and drops pending alerts and live rows",
     sequence: 4,
     sourceId,
   });
-  await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
+  await expect(page.getByText("Live input stopped.")).toBeVisible();
   await send({ elapsedMs: 1500, kind: "tick", sequence: 5, sourceId });
   await expect(page.getByText("Opening soon", { exact: true })).toHaveCount(0);
   await expect(rows.getByText("Opening attack", { exact: true })).toHaveCount(0);

@@ -1,11 +1,11 @@
-import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
-import type { Context, Rule } from "$src/engine/pilot/mechanic-pilot";
+import type { Context, Rule } from "$src/engine/pilot/mechanic-contract";
+import * as evidence from "$src/engine/pilot/mechanic-evidence";
 import { z } from "zod";
 
 import { messages } from "./messages";
 
 type Color = "red" | "blue";
-interface State {
+type State = {
   color?: Color;
   count: number;
   defamation: string[];
@@ -13,11 +13,11 @@ interface State {
   regression: Record<string, "local" | "remote">;
   rot: Record<string, Color>;
   smell: Record<string, Color | "conflict">;
-}
+};
 
 const optionsSchema = z.strictObject({
     language: z.enum(["en", "ko"]),
-    playerId: pilot.actorIdSchema.optional(),
+    playerId: evidence.actorIdSchema.optional(),
   }),
   initial = (): State => ({
     count: 0,

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json.Nodes;
 using Rangbot.Host;
 
@@ -29,6 +31,14 @@ internal static class Program
             Console.WriteLine(input.Drain().Single().ToJson());
             return;
         }
+        if (args is ["--combat-state-fixture"])
+        {
+            foreach (InputEvent transition in CheckCombatTransitions())
+            {
+                Console.WriteLine(transition.ToJson());
+            }
+            return;
+        }
         if (args is ["--combatant-position-fixture"])
         {
             InputBuffer input = new("combatant-position", 4, 4096, () => 0);
@@ -48,6 +58,7 @@ internal static class Program
         CheckClockFailure();
         CheckOversizedLine();
         CheckControlInputs();
+        CheckPositionQueryInput();
         CheckInitialZone();
         CheckCombatFlagSignature();
         CheckCombatCodeSection();
@@ -162,17 +173,23 @@ internal static class Program
 
     private static void CheckContentFinderRecord()
     {
-        DateTime time = new(2026, 11, 3, 12, 0, 0);
+        DateTimeOffset time = new(2026, 11, 3, 12, 0, 0, TimeSpan.FromHours(9));
         Require(FfxivMemoryLayout.FormatContentFinder(time, "86", "Middle La Noscea", true, [1, 2, 3, 4, 5])
             == "[12:00:00.000] 265 109:0086:Middle La Noscea:True:1:2:4:5:3",
             "translate memory order to numbered log field order");
         Require(FfxivMemoryLayout.FormatContentFinder(time, "86", "Middle La Noscea", false, [])
             == "[12:00:00.000] 265 109:0086:Middle La Noscea:False:0:0:0:0:0",
             "emit the producer defaults only when the scope flag is known false");
+        Require(FfxivMemoryLayout.FormatContentFinder(time, "86", "Zone: Subarea", true, [1, 2, 3, 4, 5])
+            == "265|2026-11-03T12:00:00.0000000+09:00|0086|Zone: Subarea|True|1|2|4|5|3|0",
+            "preserve a colon in the territory name and all settings using the network form");
+        Require(FfxivMemoryLayout.FormatContentFinder(time, "86", "Zone: Subarea", false, [])
+            == "265|2026-11-03T12:00:00.0000000+09:00|0086|Zone: Subarea|False|0|0|0|0|0|0",
+            "preserve all five outside-content defaults in the network form");
         Require(FfxivMemoryLayout.FormatContentFinder(time, "0", "Unknown", false, []) is null
-            && FfxivMemoryLayout.FormatContentFinder(time, "86", "Bad:Delimiter", false, []) is null
+            && FfxivMemoryLayout.FormatContentFinder(time, "86", "Bad:Delimiter|", false, []) is null
             && FfxivMemoryLayout.FormatContentFinder(time, "86", "Middle La Noscea", true, [1]) is null,
-            "skip incomplete snapshots and territory names that cannot be represented in display syntax");
+            "skip incomplete snapshots and names that neither record format can represent");
     }
 
     private static void CheckGaugeMemoryLayout()
@@ -664,7 +681,7 @@ internal static class Program
             "preserve dictionary keys, formatted numbers, nulls and empty export strings");
     }
 
-    private static void CheckCombatTransitions()
+    private static IReadOnlyList<InputEvent> CheckCombatTransitions()
     {
         InputBuffer buffer = new("combat", 8, 256, () => 0);
         DateTime time = new(2026, 11, 3, 12, 0, 0);
@@ -695,8 +712,13 @@ internal static class Program
             "republish unchanged combat flags in a new territory");
         buffer.AddSourceLost();
         Require(buffer.Drain().Single().Kind == "sourceLost", "report the broken combat stream");
-        Require(buffer.AddCombatState(time, false, true) && buffer.Drain().Single().Line == expected[^1],
-            "republish both combat flags after loss, even when their values have not changed");
+        Require(!buffer.AddCombatState(time, false, true) && buffer.Drain().Count == 0,
+            "a retired source cannot republish combat flags");
+        InputBuffer replacement = new("combat-replacement", 8, 256, () => 0);
+        Require(replacement.AddCombatState(time, false, true)
+            && replacement.Drain().Single().Line == "[12:00:00.000] 260 104:0:1:1:1",
+            "a fresh source must establish both combat flags");
+        return transitions;
     }
 
     private interface IRepository
@@ -749,19 +771,38 @@ internal static class Program
         {
             ("2026.10.16.0000.0000", "Global", 0x229),
             ("2026.09.14.0000.0000", "TC", 0x325),
+            ("2026.10.06.0000.0000", "Chinese", 0x198),
             ("2026.10.06.0000.0000", "Korean", 0x198),
         })
         {
             FfxivPacketLogs decoder = new(build, null, region);
             byte[] packet = ServerPacket(opcode, 24, 0x400000AB);
-            BitConverter.GetBytes((ushort)0x003E).CopyTo(packet, 32);
             BitConverter.GetBytes(0x89ABCDEFu).CopyTo(packet, 36);
+            BitConverter.GetBytes(0xFFFFFFFFu).CopyTo(packet, 40);
+            BitConverter.GetBytes(0x1234u).CopyTo(packet, 44);
             BitConverter.GetBytes(42u).CopyTo(packet, 48);
-            Require(decoder.Decode(0, packet).Single().EndsWith("273 111:400000AB:003E:89ABCDEF:0:0:2A", StringComparison.Ordinal),
-                "preserve the header actor, category and four unsigned parameters");
+            // Pinned OverlayPlugin LineActorControlExtra admits exactly these extension categories.
+            foreach (ushort category in new ushort[] { 0x0031, 0x003E, 0x003F, 0x00B8, 0x0197, 0x019D, 0x0834 })
+            {
+                BitConverter.GetBytes(category).CopyTo(packet, 32);
+                Require(decoder.Decode(0, packet, out string? message, out bool rejected).Single()
+                        .EndsWith(FormattableString.Invariant($"273 111:400000AB:{category:X4}:89ABCDEF:FFFFFFFF:1234:2A"), StringComparison.Ordinal)
+                    && message is null && !rejected,
+                    "preserve all four unsigned parameters in each permitted category and region");
+            }
             BitConverter.GetBytes((ushort)0x01F8).CopyTo(packet, 32);
-            Require(decoder.Decode(0, packet).Count == 0 && decoder.Decode(0, ServerPacket(opcode, 20)).Count == 0,
-                "reject unrelated categories and incompatible packet sizes");
+            BitConverter.GetBytes(17u).CopyTo(packet, 36);
+            Require(decoder.Decode(0, packet, out string? status, out bool statusRejected).Count == 0
+                && status == """{"type":"OnlineStatusChanged","target":1073741995,"rawStatus":17,"status":"AFK"}"""
+                && !statusRejected,
+                "route online status separately from line 273 in each region");
+            BitConverter.GetBytes(ushort.MaxValue).CopyTo(packet, 32);
+            Require(decoder.Decode(0, packet, out string? unrelated, out bool unrelatedRejected).Count == 0
+                && unrelated is null && !unrelatedRejected, "filter unrelated categories");
+            byte[] wrongSize = ServerPacket(opcode, 20);
+            BitConverter.GetBytes((ushort)0x003E).CopyTo(wrongSize, 32);
+            Require(decoder.Decode(0, wrongSize, out string? wrongSizeEvent).Count == 0 && wrongSizeEvent is null,
+                "ignore an incompatible packet size even when the category is permitted");
         }
     }
 
@@ -777,12 +818,21 @@ internal static class Program
         {
             FfxivPacketLogs decoder = new(build, null, region);
             byte[] packet = ServerPacket(opcode, size, 0x100000AB);
-            BitConverter.GetBytes((ushort)0x0210).CopyTo(packet, 32);
             BitConverter.GetBytes(0x129Du).CopyTo(packet, 36);
+            BitConverter.GetBytes(0xABu).CopyTo(packet, 40);
+            BitConverter.GetBytes(0xCDEFu).CopyTo(packet, 44);
+            BitConverter.GetBytes(0x9876u).CopyTo(packet, 48);
+            BitConverter.GetBytes(0xFFFFu).CopyTo(packet, 52);
             BitConverter.GetBytes(0xFEDCBA98u).CopyTo(packet, 56);
             BitConverter.GetBytes(0xFFFFFFFFu).CopyTo(packet, 60);
-            Require(decoder.Decode(0, packet).Single().EndsWith("274 112:100000AB:0210:129D:0:0:0:0:FEDCBA98", StringComparison.Ordinal),
-                "preserve six parameters without emitting trailing padding");
+            foreach (ushort category in new ushort[] { 0x020F, 0x0210 })
+            {
+                BitConverter.GetBytes(category).CopyTo(packet, 32);
+                Require(decoder.Decode(0, packet, out string? message, out bool rejected).Single()
+                        .EndsWith(FormattableString.Invariant($"274 112:100000AB:{category:X4}:129D:AB:CDEF:9876:FFFF:FEDCBA98"), StringComparison.Ordinal)
+                    && message is null && !rejected,
+                    "preserve six unsigned parameters for both self-control categories without emitting padding");
+            }
             byte[] wrongSize = ServerPacket(opcode, size == 40 ? 32 : 40);
             BitConverter.GetBytes((ushort)0x0210).CopyTo(wrongSize, 32);
             Require(decoder.Decode(0, wrongSize).Count == 0, "reject the other region's packet length");
@@ -839,8 +889,26 @@ internal static class Program
             "use the packed Korean cast layout independently of locale");
         Require(chinese.Decode(0, packet).Count == 0, "a shared build and opcode cannot authorize the Chinese rotation layout");
         FfxivPacketLogs tc = new("2026.09.14.0000.0000", null);
-        Require(tc.Decode(0, ServerPacket(0x35D, 32)).Count == 0 && tc.Registrations(DateTime.Now).Count == 13,
+        Require(tc.Decode(0, ServerPacket(0x35D, 32)).Count == 0
+            && !tc.Registrations(DateTime.Now).Any(line => line.Contains(":263:")),
             "unresolved regional rotation layouts must not produce or advertise cast positions");
+        foreach ((string build, string region, ushort opcode, bool captureOnly) in new[]
+        {
+            (sharedBuild, "Chinese", (ushort)0x301, true),
+            (sharedBuild, "Korean", (ushort)0x301, false),
+            ("2026.09.14.0000.0000", "TC", (ushort)0x35D, true),
+        })
+        {
+            PacketCapture capture = PacketCapture.StartSelected(build, region, new Version(3, 0), 0, true, ["ActorCast"])
+                ?? throw new InvalidOperationException("Expected a regional cast capture.");
+            capture.Add(0, ServerPacket(opcode, 30));
+            capture.Add(1, ServerPacket(opcode, 32));
+            capture.Add(2, ServerPacket((ushort)(opcode + 1), 32));
+            PacketCapture.SampleCount sample = capture.Samples.Single();
+            Require(sample.Family == "ActorCast" && sample.CaptureOnly == captureOnly
+                && sample.Matching == (captureOnly ? 2 : 1) && sample.Mismatched == (captureOnly ? 0 : 1),
+                "check payload length only for the verified regional layout, even when opcode and build match");
+        }
     }
 
     private static void CheckAbilityPackets()
@@ -880,6 +948,49 @@ internal static class Program
             && chinese.Decode(0, ServerPacket(0x13F, 632)).Count == 0
             && korean.Decode(0, singleTarget).Count == 0,
             "decode the Chinese single-target header without extending the layout to other sizes or regions");
+        const string tcBuild = "2026.09.14.0000.0000";
+        FfxivPacketLogs tc = new(tcBuild, null, "TC");
+        byte[] tcSingle = ServerPacket(0x1BE, 124);
+        BitConverter.GetBytes(0x10000002u).CopyTo(tcSingle, 32);
+        BitConverter.GetBytes(0xA123u).CopyTo(tcSingle, 40);
+        BitConverter.GetBytes(0x11223344u).CopyTo(tcSingle, 44);
+        BitConverter.GetBytes((ushort)32768).CopyTo(tcSingle, 58);
+        Require(tc.Decode(0, tcSingle).Single().EndsWith("264 108:40000001:A123:11223344:0::::0.000:10000002", StringComparison.Ordinal)
+            && tc.Decode(0, ServerPacket(0x1BE, 120)).Count == 0
+            && tc.Decode(0, ServerPacket(0x13C, 636)).Count == 0
+            && tc.Registrations(DateTime.Now).Any(line => line.EndsWith(":264:rangbot:AbilityExtra:1", StringComparison.Ordinal)),
+            "accept only the pinned Traditional Chinese single-target payload and advertise line 264");
+        Version pluginVersion = new(3, 0);
+        PacketCapture capture = PacketCapture.StartSelected(sharedBuild, "Chinese", pluginVersion, 0, true,
+            ["AbilityExtra", "AbilityExtraAoe"]) ?? throw new InvalidOperationException("Expected Chinese ability capture.");
+        PacketCapture tcCapture = PacketCapture.StartSelected(tcBuild, "TC", pluginVersion, 0, true,
+            ["AbilityExtra", "AbilityExtraAoe"]) ?? throw new InvalidOperationException("Expected Traditional Chinese ability capture.");
+        capture.Add(0, singleTarget);
+        tcCapture.Add(0, tcSingle);
+        foreach ((ushort cnOpcode, ushort tcOpcode, int size, string family) in new (ushort, ushort, int, string)[]
+        {
+            (0x13F, 0x13C, 632, "Ability8"), (0x390, 0x133, 1208, "Ability16"),
+            (0x9E, 0x7A, 1784, "Ability24"), (0x276, 0x1DF, 2360, "Ability32"),
+        })
+        {
+            foreach ((PacketCapture sample, FfxivPacketLogs regionalDecoder, ushort opcode) in new[]
+            {
+                (capture, chinese, cnOpcode), (tcCapture, tc, tcOpcode),
+            })
+            {
+                byte[] candidate = ServerPacket(opcode, size);
+                byte[] padded = ServerPacket(opcode, size + 4);
+                sample.Add(1, candidate);
+                sample.Add(1, padded);
+                Require(sample.Samples.Single(count => count.Family == family) is { CaptureOnly: true, Matching: 2 }
+                    && regionalDecoder.Decode(0, candidate).Count == 0 && regionalDecoder.Decode(0, padded).Count == 0,
+                    "capture both candidate lengths without producing a game event");
+            }
+        }
+        Require(capture.Samples.Single(sample => sample.Family == "Ability1") is { CaptureOnly: false, Matching: 1 }
+            && tcCapture.Samples.Single(sample => sample.Family == "Ability1") is { CaptureOnly: false, Matching: 1 }
+            && PacketCapture.StartSelected(sharedBuild, "Korean", pluginVersion, 0, true, ["AbilityExtraAoe"]) is null,
+            "keep single-target decoding and the same-build Korean capture profile separate");
     }
 
     private static void CheckNpcSpawnPacket()
@@ -895,6 +1006,28 @@ internal static class Program
         Require(chinese.Decode(0, ServerPacket(0x114, 623)).Count == 0
             && new FfxivPacketLogs(build, null, "Korean").Decode(0, packet).Count == 0,
             "require the observed payload length and regional profile");
+        foreach ((string regionBuild, string region, ushort opcode, bool captureOnly) in new (string, string, ushort, bool)[]
+        {
+            ("2026.10.16.0000.0000", "Global", 0x17D, true),
+            (build, "Chinese", 0x114, false),
+            (build, "Korean", 0x114, true),
+            ("2026.09.14.0000.0000", "TC", 0x374, true),
+        })
+        {
+            PacketCapture capture = PacketCapture.StartSelected(regionBuild, region, new Version(3, 0), 0, true, ["NpcSpawn"])
+                ?? throw new InvalidOperationException("Expected regional spawn capture.");
+            byte[] expectedLength = ServerPacket(opcode, 624);
+            byte[] longer = ServerPacket(opcode, 628);
+            capture.Add(0, expectedLength);
+            capture.Add(1, longer);
+            PacketCapture.SampleCount sample = capture.Samples.Single();
+            FfxivPacketLogs decoder = new(regionBuild, null, region);
+            Require(sample.CaptureOnly == captureOnly && sample.Matching == (captureOnly ? 2 : 1)
+                && sample.Mismatched == (captureOnly ? 0 : 1)
+                && decoder.Decode(0, expectedLength).Count == (captureOnly ? 0 : 1)
+                && decoder.Decode(0, longer).Count == 0,
+                "preserve exact length diagnostics for China while collecting candidate lengths in other regions");
+        }
     }
 
     private static byte[] ServerPacket(ushort opcode, int payloadSize, uint actor = 0x40000001)
@@ -933,7 +1066,7 @@ internal static class Program
         const string sharedBuild = "2026.10.06.0000.0000";
         FfxivPacketLogs koreanDecoder = new(sharedBuild, "en", "Korean");
         FfxivPacketLogs chineseDecoder = new(sharedBuild, "en", "Chinese");
-        Require(koreanDecoder.Decode(0, ServerPacket(420, 48)).Count == 1 && koreanDecoder.Decode(0, ServerPacket(420, 64)).Count == 0
+        Require(koreanDecoder.Decode(0, ServerPacket(420, 48)).Count == 0 && koreanDecoder.Decode(0, ServerPacket(420, 64)).Count == 1
             && chineseDecoder.Decode(0, ServerPacket(420, 48)).Count == 0 && chineseDecoder.Decode(0, ServerPacket(420, 64)).Count == 1,
             "select the declared region independently of locale for shared builds");
         Require(!new FfxivPacketLogs(sharedBuild, "en", "Global").HasProfile, "reject a mismatched region and build");
@@ -988,15 +1121,21 @@ internal static class Program
     {
         const string build = "2026.10.06.0000.0000";
         Require(PacketCapture.StartSelected(build, "Korean", new Version(3, 0), 0, true,
-            ["MapEffectSingle"]) is null, "reject a selection without a verified opcode");
+            ["Unknown"]) is null, "reject unknown capture groups");
         Require(PacketCapture.StartSelected(build, "Global", new Version(3, 0), 0, true,
             ["ActorControlSelf"]) is null, "reject a different build and region");
         Require(FfxivOpcodeProfiles.ResolveRegion(build, null) is null
             && FfxivOpcodeProfiles.ResolveRegion("2026.10.16.0000.0000", null) == "Global",
             "a unique build profile supplies the region when packet metadata does not");
         PacketCapture capture = PacketCapture.StartSelected(build, "Korean", new Version(3, 0), 0, false,
-            ["ActorControlSelf", "RSVData"]) ?? throw new InvalidOperationException("Expected selected capture.");
+            ["ActorControlSelf", "RSVData", "MapEffectSingle"]) ?? throw new InvalidOperationException("Expected selected capture.");
         FfxivPacketLogs decoder = new(build, "ko", "Korean");
+        foreach (int size in new[] { 11, 16 })
+        {
+            byte[] candidate = ServerPacket(422, size);
+            capture.Add(0, candidate);
+            Require(decoder.Decode(0, candidate).Count == 0, "capture does not enable an unresolved layout");
+        }
         FfxivPacketLogs.PacketEvidence self = decoder.ReadEvidence().Single(layout => layout.Family == "ActorControlSelf");
         for (int index = 0; index < 100; index++)
         {
@@ -1008,14 +1147,15 @@ internal static class Program
         capture.Add(60_001, ServerPacket(65535, 0));
         PacketCapture.SampleCount[] samples = capture.Samples.ToArray();
         Require(samples.Single(sample => sample.Family == "ActorControlSelf") is { Matching: 64, Mismatched: 16 }
-            && samples.Single(sample => sample.Family == "RSVData") is { Matching: 1, Mismatched: 0 },
+            && samples.Single(sample => sample.Family == "RSVData") is { Matching: 1, Mismatched: 0 }
+            && samples.Single(sample => sample.Family == "MapEffectSingle") is { Matching: 2, Mismatched: 0 },
             "reserve separate quotas for expected lengths, changed lengths, and each selected opcode");
         capture.Stop();
         using StringWriter writer = new();
         capture.Write(writer);
         using StringReader reader = new(writer.ToString());
         PacketCapture.ReplayEvidence replay = PacketCapture.Replay(reader);
-        Require(writer.ToString().Contains("# region_source=profile") && replay.Packets == 81 && replay.ElapsedMs == 60_000,
+        Require(writer.ToString().Contains("# region_source=profile") && replay.Packets == 83 && replay.ElapsedMs == 60_000,
             "the selected TSV preserves inferred provenance and excludes unselected packets");
     }
 
@@ -1185,12 +1325,17 @@ internal static class Program
             BitConverter.GetBytes((ushort)3).CopyTo(batch, 34 + slots * 2);
             batch[34 + slots * 4] = 4;
             batch[35 + slots * 4] = 5;
-            IReadOnlyList<string> decoded = new FfxivPacketLogs(global, null).Decode(0, batch);
+            FfxivPacketLogs mapDecoder = new(global, null);
+            IReadOnlyList<string> decoded = mapDecoder.Decode(0, batch, out _, out bool batchRejected);
             Require(decoded.Count == 2 && decoded[0].EndsWith("257 101::00030001:04::", StringComparison.Ordinal)
-                && decoded[1].EndsWith("257 101::00000002:05::", StringComparison.Ordinal),
+                && decoded[1].EndsWith("257 101::00000002:05::", StringComparison.Ordinal) && !batchRejected,
                 "map batches must preserve packet order and unavailable instance IDs");
             BitConverter.GetBytes((ushort)(slots + 1)).CopyTo(batch, 32);
-            Require(new FfxivPacketLogs(global, null).Decode(0, batch).Count == 0, "overfull batches must be rejected as a unit");
+            Require(mapDecoder.Decode(0, batch, out _, out batchRejected).Count == 0 && batchRejected,
+                "overfull batches must be rejected as a unit");
+            BitConverter.GetBytes((ushort)0).CopyTo(batch, 32);
+            Require(mapDecoder.Decode(0, batch, out _, out batchRejected).Count == 0 && batchRejected,
+                "an empty batch is malformed and must be counted as a rejection");
         }
 
         InputBuffer buffer = new("packet-source", 4, 200, () => 100);
@@ -1239,7 +1384,7 @@ internal static class Program
         foreach ((string build, string region, ushort start, ushort cancel, int prefix) in new (string, string, ushort, ushort, int)[]
         {
             ("2026.10.16.0000.0000", "Global", 587, 683, 16),
-            ("2026.10.06.0000.0000", "Korean", 420, 371, 0),
+            ("2026.10.06.0000.0000", "Korean", 420, 371, 16),
             ("2026.10.06.0000.0000", "Chinese", 420, 371, 16),
             ("2026.09.14.0000.0000", "TC", 336, 743, 0),
         })
@@ -1266,7 +1411,7 @@ internal static class Program
 
         FfxivPacketLogs tc = new("2026.09.14.0000.0000", "tc");
         IReadOnlyList<string> registrations = tc.Registrations(new DateTime(2026, 11, 3));
-        Require(registrations.Count == 13 && registrations.Contains("[00:00:00.000] 256 100:268:rangbot:Countdown:1"),
+        Require(registrations.Count == 14 && registrations.Contains("[00:00:00.000] 256 100:268:rangbot:Countdown:1"),
             "supported builds must announce the independent producer's numbered layouts");
         Require(new FfxivPacketLogs(null, null).Registrations(DateTime.Now).Count == 0,
             "an unknown build must not announce packet layouts");
@@ -1283,21 +1428,48 @@ internal static class Program
         tc.UpdateLocale(null);
         Require(tc.Decode(0, rsv).Single().EndsWith("262 106::00000008:_rsv_test:字:句\\n", StringComparison.Ordinal),
             "RSV must leave the locale blank when the source no longer reports it");
+        Array.Clear(rsv, 36, 48);
+        System.Text.Encoding.UTF8.GetBytes("_rsv:key").CopyTo(rsv, 36);
+        byte[] delimiterValue = System.Text.Encoding.UTF8.GetBytes("A|B:C");
+        BitConverter.GetBytes(delimiterValue.Length).CopyTo(rsv, 32);
+        delimiterValue.CopyTo(rsv, 84);
+        string networkRecord = tc.Decode(0, rsv).Single();
+        Require(networkRecord.StartsWith("262|", StringComparison.Ordinal)
+            && networkRecord.EndsWith("||00000005|_rsv:key|A|B:C|0", StringComparison.Ordinal),
+            "use a lossless record form for a colon in the key and preserve delimiters in the value");
+        Require(DateTimeOffset.TryParseExact(networkRecord.Split('|')[1], "O", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out DateTimeOffset networkTimestamp) && networkTimestamp.ToUnixTimeMilliseconds() == 0,
+            "the fallback timestamp must retain the packet epoch and a numeric offset");
+        System.Text.Encoding.UTF8.GetBytes("_rsv:|key").CopyTo(rsv, 36);
+        Require(tc.Decode(0, rsv, out _, out bool ambiguous).Count == 0 && ambiguous,
+            "reject a key that neither record format can carry unambiguously");
         BitConverter.GetBytes(-1).CopyTo(rsv, 32);
         Require(tc.Decode(0, rsv).Count == 0, "negative RSV lengths must not read payload data");
     }
 
-    private sealed class Repository(uint territory, bool running, string? version = null) : IRepository
+    private sealed class Repository(uint territory, bool running, string? version = null, int? detachAfterProcessReads = null) : IRepository
     {
-        System.Diagnostics.Process? IRepository.GetCurrentFFXIVProcess() => running ? System.Diagnostics.Process.GetCurrentProcess() : null;
+        private bool attached = running;
+        private int processReads;
+
+        System.Diagnostics.Process? IRepository.GetCurrentFFXIVProcess()
+        {
+            System.Diagnostics.Process? observed = attached ? System.Diagnostics.Process.GetCurrentProcess() : null;
+            if (++processReads == detachAfterProcessReads)
+            {
+                // Simulate the plugin detaching while the observed process is still alive.
+                attached = false;
+            }
+            return observed;
+        }
         uint IRepository.GetCurrentTerritoryID() => territory;
         string? IRepository.GetGameVersion() => version;
     }
 
-    private sealed class FakePlugin(bool started, uint territory, bool running, string? version = null)
+    private sealed class FakePlugin(bool started, uint territory, bool running, string? version = null, int? detachAfterProcessReads = null)
     {
         public bool PluginStarted => started;
-        public IRepository DataRepository { get; } = new Repository(territory, running, version);
+        public IRepository DataRepository { get; } = new Repository(territory, running, version, detachAfterProcessReads);
     }
 
     private sealed class StoppingPlugin
@@ -1361,6 +1533,8 @@ internal static class Program
         Require(FfxivSnapshot.TryGetTerritory(new FakePlugin(true, 0, true)) is null, "zero territory must remain unknown");
         Require(FfxivSnapshot.TryGetTerritory(new FakePlugin(true, 134, false)) is null, "a missing game process must remain unknown");
         Require(FfxivSnapshot.TryGetTerritory(new StoppingPlugin()) is null, "a plugin that stops during the query must not supply a zone");
+        Require(FfxivSnapshot.TryGetTerritory(new FakePlugin(true, 134, true, detachAfterProcessReads: 1)) is null,
+            "a detached process must not supply a territory even if it is still alive");
         Require(FfxivSnapshot.TryGetTerritory(new object()) is null, "incompatible plugins must remain unknown");
         InputBuffer buffer = new("act-1", 2, 100, () => 0);
         buffer.AddZoneSnapshot("000086");
@@ -1391,6 +1565,21 @@ internal static class Program
         Require(FfxivSnapshot.TryGetGameVersion(new FakePlugin(true, 0, false, build)) is null, "an inactive process must not supply a build");
         Require(FfxivSnapshot.TryGetGameVersion(new FakePlugin(true, 0, true, " ")) is null, "an unavailable build must stay unknown");
         Require(FfxivSnapshot.TryGetGameVersion(new StoppingPlugin()) is null, "a plugin that stops during the query must not supply a build");
+        Require(FfxivSnapshot.TryGetGameVersion(new FakePlugin(true, 0, true, build, detachAfterProcessReads: 1)) is null,
+            "a detached process must not supply a build even if it is still alive");
+        FfxivSnapshot.GameMetadata stableMetadata = FfxivSnapshot.ReadGameMetadata(new FakePlugin(true, 134, true, build), readZone: true, readVersion: true);
+        Require(stableMetadata.Zone == "86" && stableMetadata.Version == build && !stableMetadata.Detached,
+            "separate Process objects for the same running game must still produce coherent metadata");
+        // The process and territory reads complete before detachment, but the combined observation must be discarded.
+        FfxivSnapshot.GameMetadata metadata = FfxivSnapshot.ReadGameMetadata(
+            new FakePlugin(true, 134, true, build, detachAfterProcessReads: 4), readZone: true, readVersion: true);
+        Require(metadata.Detached && metadata.Process is null && metadata.Zone is null && metadata.Version is null,
+            "detachment between metadata reads must discard the earlier territory");
+        Require(FfxivSnapshot.ReadGameMetadata(new FakePlugin(true, 134, false), readZone: false, readVersion: false).Detached,
+            "a started repository can confirm no attached process without reading build or territory");
+        Require(!FfxivSnapshot.ReadGameMetadata(new object(), readZone: false, readVersion: false).Detached
+            && !FfxivSnapshot.ReadGameMetadata(new StoppingPlugin(), readZone: false, readVersion: false).Detached,
+            "unavailable repository reads must not be treated as an observed detach");
         InputBuffer buffer = new("act-1", 3, 100, () => 42);
         buffer.AddLog(false, "before");
         Require(buffer.AddGameVersion(version!), "the repository observation must fit the ordered input buffer");
@@ -1410,6 +1599,8 @@ internal static class Program
             && shape == LogShape.NetworkCast, "use the original network record once when both representations exist");
         Require(LogShapeClassifier.SelectCallbackLine("unrelated input", display, null, out shape) == display
             && shape == LogShape.ParsedCast, "fall back when the original record is not a numbered candidate");
+        Require(LogShapeClassifier.SelectCallbackLine(display, null, null, out shape) == display
+            && shape == LogShape.ParsedCast, "a parsed original remains usable when the display field is absent");
         const string chat = "00|timestamp|0038||private text|checksum";
         const string displayChat = "[12:00:00.000] ChatLog 00:0038::test command";
         ChatFilter? filter = ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"test command\"}]");
@@ -1427,6 +1618,63 @@ internal static class Program
         ChatFilter filter = ChatFilter.Parse(json) ?? throw new InvalidOperationException("Valid chat filters were rejected.");
         Require(filter.Matches("0038", "test command") && filter.Matches("001d", "Player greets dummy."), "exact and suffix filters must match their codes");
         Require(!filter.Matches("0038", "private text") && !filter.Matches("0039", "test command"), "unmatched chat must not pass");
+        ChatFilter regexFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":".*나무인형에게 공손하게 인사합니다\\.|wave[.!]"}]""")
+            ?? throw new InvalidOperationException("The regex filter was rejected.");
+        Require(regexFilter.Matches("001d", "Player가 나무인형에게 공손하게 인사합니다.") && regexFilter.Matches("001D", "wave!"),
+            "the host must evaluate escaped literals and alternatives as regex");
+        Require(!regexFilter.Matches("0038", "wave!") && !regexFilter.Matches("001D", "wave!\n")
+            && !regexFilter.Matches("001D", "a wave!") && !regexFilter.Matches("001D", "wave! extra")
+            && !regexFilter.Matches("001D", "Player가 나무인형에게 공손하게 인사합니다!"),
+            "regex rules must check the code, the whole field, and escaped punctuation");
+        Require(ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":"("}]""") is null, "invalid regex must be rejected");
+        Require(ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":")|(?:"}]""") is null,
+            "malformed regex must not be able to escape the whole-field wrapper");
+        ChatFilter whitespaceFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":"a\\sb"}]""")
+            ?? throw new InvalidOperationException("The ECMAScript whitespace filter was rejected.");
+        Require(whitespaceFilter.Matches("001D", "a\u00A0b") && whitespaceFilter.Matches("001D", "a\uFEFFb"),
+            "ECMAScript whitespace must include NBSP and BOM");
+        using ChatFilter referenceFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":"(?:(a)|(b))+\\1|(?<word>x)\\k<word>"}]""")
+            ?? throw new InvalidOperationException("The backreference filter was rejected.");
+        Require(referenceFilter.Matches("001D", "ab") && !referenceFilter.Matches("001D", "aba")
+            && referenceFilter.Matches("001D", "xx"), "backreferences must use JavaScript capture semantics");
+        using ChatFilter legacyEscapeFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":"(?i:\\k)|(?i:[\\k])x|\\\\k"}]""")
+            ?? throw new InvalidOperationException("The legacy identity escape filter was rejected.");
+        Require(legacyEscapeFilter.Matches("001D", "K") && legacyEscapeFilter.Matches("001D", "Kx")
+            && legacyEscapeFilter.Matches("001D", @"\k"),
+            "the legacy identity escape must fold case without changing a literal backslash");
+        ChatFilter modifierFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":".*\\b(?i:wave)\\b.*|.*\\Bwave.*|\\b."}]""")
+            ?? throw new InvalidOperationException("The modifier filter was rejected.");
+        Require(modifierFilter.Matches("001D", "a WAVE!") && modifierFilter.Matches("001D", "prewave")
+            && !modifierFilter.Matches("001D", "preWAVE") && !modifierFilter.Matches("001D", "İ"),
+            "word boundaries and inline modifiers must match ECMAScript");
+        ChatFilter escapedFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":"\\\\1|[\\b]"}]""")
+            ?? throw new InvalidOperationException("The escaped literal filter was rejected.");
+        Require(escapedFilter.Matches("001D", @"\1") && escapedFilter.Matches("001D", "\b"),
+            "literal escapes and character classes must not be mistaken for unsupported constructs");
+        ChatFilter slowFilter = ChatFilter.Parse("""[{"code":"001D","mode":"regex","text":"(a+)+b"}]""")
+            ?? throw new InvalidOperationException("The slow regex filter was rejected.");
+        string longNonMatch = new string('a', 4000) + "bx";
+        Stopwatch timer = Stopwatch.StartNew();
+        Require(!slowFilter.Matches("001D", longNonMatch) && timer.Elapsed < TimeSpan.FromSeconds(1),
+            "a slow regex must respect the callback time budget");
+        Require(slowFilter.Matches("001D", "aab"), "a timeout must leave the compiled pattern reusable");
+        slowFilter.Dispose();
+        Require(!slowFilter.Matches("001D", "aab") && referenceFilter.Matches("001D", "xx"),
+            "disposing one subscription must leave another subscription usable");
+        string slowInput = new string('a', 100) + "b";
+        ChatFilter literalAfterRegex = ChatFilter.Parse(
+            $$"""[{"code":"001D","mode":"regex","text":"(a+)+$"},{"code":"001D","mode":"exact","text":"{{slowInput}}"}]""")
+            ?? throw new InvalidOperationException("The mixed filter was rejected.");
+        Require(literalAfterRegex.Matches("001D", slowInput), "a slow regex must not suppress an independent literal rule");
+        JsonNode bow = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "summerford-bow.json")))!;
+        ChatFilter bowFilter = ChatFilter.Parse("[" + bow["rule"]!.ToJsonString() + "]")
+            ?? throw new InvalidOperationException("The Summerford bow filter was rejected.");
+        foreach (JsonNode? sample in bow["samples"]!.AsArray())
+        {
+            string code = sample!["code"]!.GetValue<string>();
+            string text = sample["text"]!.GetValue<string>();
+            Require(bowFilter.Matches(code, text) == sample["matches"]!.GetValue<bool>(), $"Unexpected Summerford bow match for {code}: {text}");
+        }
         Require(ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"suffix\",\"text\":\"\"}]") is null, "empty suffixes must be rejected");
         Require(ChatFilter.Parse("not json") is null, "malformed filters must be rejected");
         Require(ChatFilter.Parse("[]") is not null, "encounters with no chat rules must connect");
@@ -1465,11 +1713,21 @@ internal static class Program
         buffer.AddLog(false, "first");
         buffer.AddLog(true, "second");
         buffer.AddTick();
+        Require(!buffer.AddLog(false, "late log") && !buffer.AddImportedLog("late import"),
+            "late callbacks must not append behind source loss");
+        buffer.AddSourceLost();
         IReadOnlyList<InputEvent> loss = buffer.Drain();
         Require(loss.Count == 1 && loss[0].Kind == "sourceLost" && loss[0].Sequence == 3, "overflow must replace unseen inputs with loss");
-        buffer.AddLog(false, "fresh zone");
-        IReadOnlyList<InputEvent> recovered = buffer.Drain();
-        Require(recovered.Count == 1 && recovered[0].Sequence == 4 && recovered[0].Line == "fresh zone", "input must continue after loss");
+        buffer.RetrySourceLost(loss[0]);
+        buffer.RetrySourceLost(loss[0]);
+        Require(ReferenceEquals(buffer.Drain().Single(), loss[0]), "retry must preserve the original loss without duplicating it");
+        buffer.AddTick();
+        Require(buffer.Drain().Count == 0, "draining source loss must not reopen the buffer");
+        InputBuffer replacement = new("act-2", 2, 100, () => time++);
+        Require(replacement.AddLog(false, "fresh zone"), "a new source must accept input");
+        InputEvent recovered = replacement.Drain().Single();
+        Require(recovered.SourceId == "act-2" && recovered.Sequence == 1 && recovered.Line == "fresh zone",
+            "input must resume with a fresh source and sequence");
     }
 
     private static void CheckClockFailure()
@@ -1509,6 +1767,28 @@ internal static class Program
         Require(events[0].SourceId == "act-1" && events[0].Imported is null && events[0].Line is null, "control inputs must not carry a log line");
         buffer.AddSourceLost();
         Require(buffer.Drain()[0].Kind == "sourceLost", "explicit source loss must be delivered");
+    }
+
+    private static void CheckPositionQueryInput()
+    {
+        const string sourceId = "0123456789abcdef0123456789abcdef";
+        PositionQueryRequest request = PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001")
+            ?? throw new InvalidOperationException("Position request did not parse.");
+        Require(PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001,10ff0001") is null, "duplicate actor IDs must be rejected");
+        InputBuffer buffer = new(sourceId, 4, 1024, () => 15);
+        Dictionary<uint, Dictionary<string, string>> actors = new()
+        {
+            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5" },
+        };
+        Require(buffer.AddPositionQueryResult(request.FormatReply(actors, 10)), "position reply must enter the ordered queue");
+        InputEvent input = buffer.Drain().Single();
+        Require(input.Kind == "positionQueryResult" && input.ElapsedMs == 15 && input.Sequence == 1, "reply must keep source order");
+        JsonNode? reply = JsonNode.Parse(input.Payload ?? "");
+        Require(reply?["requestId"]?.GetValue<string>() == "2:0"
+            && reply["result"]?["positions"]?[0]?["sampledAtMs"]?.GetValue<int>() == 10
+            && reply["result"]?["positions"]?[0]?["x"]?.GetValue<double>() == -1.5, "reply must retain sample time and coordinates");
+        Require(JsonNode.Parse(request.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
+            "unavailable snapshots must not invent coordinates");
     }
 
     private static void CheckConcurrentOrdering()
@@ -1596,9 +1876,10 @@ internal static class Program
         Require(!buffer.AddOverlayEvent(false, "long"), "oversized payload must signal loss");
         InputEvent lost = buffer.Drain().Single();
         Require(lost.Kind == "sourceLost" && lost.Payload is null && lost.Sequence == 3, "oversized payloads must discard unseen data without leaking its body");
-        buffer.AddOverlayEvent(false, "{}");
-        buffer.AddTick();
-        Require(buffer.Drain().Single().Kind == "sourceLost", "mixed queue overflow must also invalidate payloads");
+        InputBuffer mixed = new("mixed-fixture", 1, 3, () => 0);
+        mixed.AddOverlayEvent(false, "{}");
+        mixed.AddTick();
+        Require(mixed.Drain().Single().Kind == "sourceLost", "mixed queue overflow must also invalidate payloads");
         try
         {
             buffer.AddOverlayEvent(false, null!);
@@ -1645,9 +1926,11 @@ internal static class Program
             && buffer.Drain().Single().Kind == "sourceLost", "leave the numbered-log limit in place");
 
         InputBuffer aggregate = new("text-budget", 3, 4, () => 0, maxOverlayCharacters: 10);
+        Require(aggregate.AddOverlayEvent(false, "12345678") && aggregate.Drain().Count == 1,
+            "draining a live queue must release its text budget");
         Require(aggregate.AddOverlayEvent(false, "12345678") && aggregate.AddLog(false, "1234")
-            && !aggregate.AddOverlayEvent(false, "{}") && aggregate.Drain().Single().Kind == "sourceLost"
-            && aggregate.AddOverlayEvent(false, "12345678"), "enforce and reset the total queue text budget");
+            && !aggregate.AddOverlayEvent(false, "{}") && aggregate.Drain().Single().Kind == "sourceLost",
+            "exceeding the total queue text budget must retire the source");
     }
 
     private static void CheckBroadcastInput()
@@ -1681,9 +1964,11 @@ internal static class Program
         // These opaque catalog entries have no guide examples; classify only their envelopes, never guessed payload fields.
         foreach (int type in new[] { 32, 249, 250, 251, 252, 253, 254 })
         {
-            Require(LogShapeClassifier.Classify($"{type:D2}|anything") != LogShape.Other, "opaque network records reach the parser");
-            Require(LogShapeClassifier.Classify($"[12:00:00.000] Opaque {type:X2}:anything") != LogShape.Other, "opaque display candidates reach the parser for label validation");
+            Require(LogShapeClassifier.Classify($"{type:D2}|anything") == LogShape.NonGameRecord, "opaque network records must not establish game input");
+            Require(LogShapeClassifier.Classify($"[12:00:00.000] Opaque {type:X2}:anything") == LogShape.NonGameRecord, "opaque display records must not establish game input");
         }
+        Require(LogShapeClassifier.Classify("256|anything") == LogShape.NonGameRecord,
+            "line registration is forwarded without establishing game input");
         Require(LogShapeClassifier.Classify("255|anything") == LogShape.Other && LogShapeClassifier.Classify("[12:00:00.000] Unknown FF:anything") == LogShape.Other, "catalog gaps are not invented as supported types");
         Require(LogShapeClassifier.Classify("[]") == LogShape.Other && LogShapeClassifier.Classify("[12:00:00.000]") == LogShape.Other, "truncated display headers do not throw");
         Require(LogShapeClassifier.Classify("01|anything") == LogShape.NetworkZone, "network zone prefix");
@@ -1732,12 +2017,15 @@ internal static class Program
         larger[23]++;
         string invalidSize = "{\"sourceId\":\"act-1\",\"sequence\":5,\"expiresMs\":5000,\"image\":\"" + Convert.ToBase64String(larger) + "\"}";
         Require(OverlayMessage.Parse(invalidSize, "act-1", 4, 2000) is null, "unsupported frame dimensions must be rejected");
-        Require(OverlayMessage.Parse(valid, "act-2", 4, 2000) is null, "wrong source must be rejected");
-        Require(OverlayMessage.Parse(valid, "act-1", 6, 2000) is null, "old sequence must be rejected");
+        Require(OverlayMessage.Parse(valid, "act-2", 4, 2000, out bool oldSource) is null && oldSource,
+            "a frame from a replaced source must be ignored");
+        Require(OverlayMessage.Parse(valid, "act-1", 6, 2000, out bool oldSequence) is null && oldSequence,
+            "an older frame from the same source must be ignored");
         Require(OverlayMessage.Parse(valid, "act-1", 4, 5000) is null, "expired alert must be rejected");
         Require(OverlayMessage.Parse(valid, "act-1", 4, 999) is null, "overlong lifetime must be rejected");
         Require(OverlayMessage.Parse("{}", "act-1", 0, 0) is null, "missing fields must be rejected");
-        Require(OverlayMessage.Parse("{invalid", "act-1", 0, 0) is null, "malformed JSON must be rejected");
+        Require(OverlayMessage.Parse("{invalid", "act-1", 0, 0, out bool malformedIsObsolete) is null && !malformedIsObsolete,
+            "malformed JSON must remain a frame failure");
         OverlayMessage? empty = OverlayMessage.Parse("{\"sourceId\":\"act-1\",\"sequence\":6,\"expiresMs\":null,\"image\":null}", "act-1", 5, 2000);
         Require(empty is not null && empty.Image is null, "empty display must be accepted");
         Require(OverlayMessage.Parse("{\"sourceId\":\"act-1\",\"sequence\":6,\"expiresMs\":5000,\"image\":\"aGVsbG8=\"}", "act-1", 5, 2000) is null, "non-PNG data must be rejected");

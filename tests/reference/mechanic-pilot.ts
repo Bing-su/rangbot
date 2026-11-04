@@ -1,85 +1,21 @@
 import type { LogEvent } from "$src/engine/log/log-event";
+import {
+  type Alert,
+  type Capture,
+  type Context,
+  type Event,
+  type Rule,
+  alertSchema,
+  eventSchema,
+} from "$src/engine/pilot/mechanic-contract";
+import { actorIdSchema, assignments, matches } from "$src/engine/pilot/mechanic-evidence";
+import { pilotLogEvent } from "$src/engine/pilot/pilot-log-event";
 import { world } from "$src/engine/world/world";
 /* oxlint-disable oxc/no-accumulating-spread, unicorn/no-array-sort -- Keep transaction stages explicit, preserve prior frames, and sort only fresh arrays on ES2022. */
 import { freeze, produce } from "immer";
-import type { Draft } from "immer";
 import { z } from "zod";
 
-import { pilotLogEvent } from "./pilot-log-event";
-
-// This boundary describes normalized replay evidence, not additional supported host packets.
-const actorIdSchema = z
-    .string()
-    .min(1)
-    .refine(
-      (value) => !Object.hasOwn(Object.prototype, value),
-      "Actor IDs must not shadow Object.prototype",
-    ),
-  eventFields = z.strictObject({
-    actionSequence: z.string().min(1).optional(),
-    actorId: actorIdSchema.optional(),
-    count: z.string().min(1).optional(),
-    damage: z.number().int().nonnegative().optional(),
-    durationMs: z.number().finite().nonnegative().optional(),
-    eventId: z.string().min(1).optional(),
-    heading: z.number().finite().optional(),
-    id: z.string().min(1).optional(),
-    kind: z.enum([
-      "GainsEffect",
-      "LosesEffect",
-      "StartsUsing",
-      "Ability",
-      "NetworkAOEAbility",
-      "AddedCombatant",
-      "RemovedCombatant",
-      "ActorSetPos",
-      "ActorControlExtra",
-      "SpawnNpcExtra",
-      "Tether",
-      "timelineCue",
-      "tick",
-      "reset",
-      "sourceLost",
-      "unmapped",
-    ]),
-    name: z.string().min(1).optional(),
-    occurrenceId: z.string().min(1).optional(),
-    param1: z.string().min(1).optional(),
-    scopeId: z.string().min(1).optional(),
-    sourceId: actorIdSchema.optional(),
-    targetId: actorIdSchema.optional(),
-    visible: z.boolean().optional(),
-    x: z.number().finite().optional(),
-    y: z.number().finite().optional(),
-  }),
-  eventSchema = eventFields.superRefine((event, context) => {
-    const required: Partial<Record<Event["kind"], readonly (keyof Event)[]>> = {
-      Ability: ["id", "sourceId"],
-      ActorControlExtra: ["id", "actorId", "param1"],
-      ActorSetPos: ["actorId", "heading"],
-      AddedCombatant: ["actorId"],
-      GainsEffect: ["id", "targetId", "durationMs"],
-      LosesEffect: ["id", "targetId"],
-      NetworkAOEAbility: ["id", "sourceId"],
-      RemovedCombatant: ["actorId"],
-      SpawnNpcExtra: ["id", "actorId"],
-      StartsUsing: ["id", "sourceId", "durationMs"],
-      Tether: ["id", "sourceId"],
-    };
-    for (const field of required[event.kind] ?? []) {
-      if (event[field] === undefined) {
-        context.addIssue({ code: "custom", message: `Required for ${event.kind}`, path: [field] });
-      }
-    }
-    if (event.kind === "timelineCue" && event.eventId === undefined && event.id === undefined) {
-      context.addIssue({
-        code: "custom",
-        message: "timelineCue requires eventId",
-        path: ["eventId"],
-      });
-    }
-  }),
-  inputSchema = z.strictObject({
+const inputSchema = z.strictObject({
     atMs: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     event: eventSchema,
     sequence: z.number().int().nonnegative(),
@@ -88,13 +24,6 @@ const actorIdSchema = z
   captureSchema = z
     .record(z.string(), z.union([z.string(), z.number().finite(), z.boolean()]))
     .readonly(),
-  messageValuesSchema = z.record(z.string(), z.union([z.string(), z.number().finite()])).readonly(),
-  alertSchema = z.strictObject({
-    id: actorIdSchema,
-    messageKey: z.string().min(1),
-    severity: z.enum(["info", "alert", "alarm"]).optional(),
-    values: messageValuesSchema.optional(),
-  }),
   resolutionSchema = z
     .strictObject({
       alerts: z.array(alertSchema).optional(),
@@ -103,41 +32,11 @@ const actorIdSchema = z
     })
     .optional();
 
-type Event = Readonly<z.infer<typeof eventFields>>;
 type Input = z.infer<typeof inputSchema>;
 type AcceptedFrame = Readonly<{
   observations: typeof world.empty;
   cues: readonly (Event & { readonly atMs?: number })[];
   closedScopes: readonly Readonly<{ id: string; atMs: number }>[];
-}>;
-type Match = {
-  readonly [Key in keyof Event]?:
-    | Exclude<Event[Key], undefined>
-    | readonly [Exclude<Event[Key], undefined>, ...Exclude<Event[Key], undefined>[]];
-};
-type Capture = Readonly<Record<string, string | number | boolean>>;
-type Alert = Readonly<z.output<typeof alertSchema>>;
-type Context<Data> = Readonly<{
-  capture: Capture;
-  data: Data;
-  event: Event;
-  nowMs: number;
-  world: ReturnType<typeof world.queries>;
-}>;
-type Rule<Data> = Readonly<{
-  condition?: (context: Context<Data>) => boolean;
-  delayMs?: number | ((context: Context<Data>) => number);
-  guard?: (context: Context<Data>) => boolean;
-  id: string;
-  key?: (context: Context<Data>) => string;
-  on: Match | readonly [Match, ...Match[]];
-  policy?: "once" | "replace";
-  postRun?: (data: Draft<Data>, context: Context<Data>) => void;
-  preRun?: (data: Draft<Data>, context: Context<Data>) => Capture | undefined;
-  resolve?: (
-    context: Context<Data>,
-  ) => Readonly<{ alerts?: readonly Alert[]; diagnostic?: string; retract?: readonly string[] }>;
-  suppressMs?: number;
 }>;
 type Task = Readonly<{
   capture: Capture;
@@ -169,18 +68,7 @@ type Frame<Data> = Readonly<{
   trace: readonly Trace[];
 }>;
 
-const isClauses = (match: Rule<unknown>["on"]): match is readonly [Match, ...Match[]] =>
-    Array.isArray(match),
-  matches = (event: Event, match: Rule<unknown>["on"]): boolean => {
-    if (isClauses(match)) {
-      return match.some((clause) => matches(event, clause));
-    }
-    return Object.entries(match).every(([field, expected]) => {
-      const actual = Object.entries(event).find(([key]) => key === field)?.[1];
-      return Array.isArray(expected) ? expected.includes(actual) : actual === expected;
-    });
-  },
-  create = <Data>(data: Data, sourceId = "fixture"): Frame<Data> =>
+const create = <Data>(data: Data, sourceId = "fixture"): Frame<Data> =>
     freeze(
       {
         alertScopes: {},
@@ -559,35 +447,8 @@ const isClauses = (match: Rule<unknown>["on"]): match is readonly [Match, ...Mat
       frames.push(current);
     }
     return frames;
-  },
-  assignments = (
-    players: readonly string[],
-    rows: readonly Readonly<{ player: string; slot: string }>[],
-    capacity: Readonly<Record<string, number>>,
-  ): readonly string[] => {
-    const errors: string[] = [];
-    for (const player of players) {
-      const count = rows.filter((row) => row.player === player).length;
-      if (count !== 1) {
-        errors.push(`${player}: expected one assignment, got ${count}`);
-      }
-    }
-    for (const row of rows) {
-      if (!players.includes(row.player)) {
-        errors.push(`${row.player}: outside roster`);
-      }
-      if (capacity[row.slot] === undefined) {
-        errors.push(`${row.slot}: unknown slot`);
-      }
-    }
-    for (const [slot, limit] of Object.entries(capacity)) {
-      if (rows.filter((row) => row.slot === slot).length !== limit) {
-        errors.push(`${slot}: expected ${limit} occupants`);
-      }
-    }
-    return errors;
   };
 
 const mechanicPilot = { actorIdSchema, assignments, create, matches, run, step, stepLog };
-export type { Alert, Context, Event, Frame, Input, Match, Rule };
+export type { Frame, Input };
 export { mechanicPilot };

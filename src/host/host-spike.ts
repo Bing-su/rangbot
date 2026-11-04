@@ -1,5 +1,6 @@
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { inputProtocol } from "$src/engine/input/input-protocol";
+import { positionQuery } from "$src/engine/input/position-query";
 import { overlayScale } from "$src/lib/overlay/overlay-scale";
 import { z } from "zod";
 
@@ -133,11 +134,13 @@ const maximumStartPayloadLength = 65_536,
     build: z.string().nullable(),
     region: z.string().nullable(),
     groups: z.array(packetNameSchema).max(64),
+    captureOnlyGroups: z.array(packetNameSchema).max(64),
     layouts: z.array(packetLayoutSchema).max(64).nullable(),
     samples: z
       .array(
         z.strictObject({
           family: packetNameSchema,
+          captureOnly: z.boolean(),
           matching: z.number().int().nonnegative(),
           mismatched: z.number().int().nonnegative(),
         }),
@@ -397,18 +400,15 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
-  setPositioning = (enabled: boolean) => {
+  setPositioning = (action: "on" | "off" | "cancel") => {
     const bridge = findBridge();
     if (bridge === undefined || !bridge.success || typeof bridge.data.postMessage !== "function") {
       return false;
     }
     try {
-      let message = "rangbot:position:off";
-      if (enabled) {
-        message = "rangbot:position:on";
-      }
+      // WebView2 accepts a single local host message.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(message);
+      bridge.data.postMessage(`rangbot:position:${action}`);
       return true;
     } catch {
       return false;
@@ -459,6 +459,47 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
+  requestPositions = (sourceId: string, requestId: string, actorIds: readonly string[]) => {
+    const bridge = findBridge();
+    if (bridge?.success !== true || typeof bridge.data.postMessage !== "function") {
+      return;
+    }
+    try {
+      const message = `rangbot:query-positions:${sourceId}|${requestId}|${actorIds.join(",")}`;
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin -- WebView2 uses a single argument.
+      bridge.data.postMessage(message);
+    } catch {
+      // An undelivered request follows the ordered session's normal timeout path.
+    }
+  },
+  positionReplyEnvelope = z.strictObject({
+    kind: z.literal("positionQueryResult"),
+    sourceId: z.string(),
+    sequence: z.number(),
+    elapsedMs: z.number(),
+    payload: z.string().max(8192),
+  }),
+  positionReplyPayload = z.strictObject(positionQuery.reply),
+  readPositionReply = (value: unknown) => {
+    if (
+      typeof value !== "object" ||
+      value === null ||
+      Reflect.get(value, "kind") !== "positionQueryResult"
+    ) {
+      return undefined;
+    }
+    const envelope = positionReplyEnvelope.safeParse(value);
+    if (!envelope.success) {
+      return undefined;
+    }
+    const { payload, ...header } = envelope.data;
+    try {
+      const reply = positionReplyPayload.parse(JSON.parse(payload));
+      return { ...header, ...reply };
+    } catch {
+      return undefined;
+    }
+  },
   listenInput = (
     receive: (
       event: z.output<typeof inputProtocol> | z.output<typeof startSchema> | "invalid",
@@ -469,7 +510,7 @@ const maximumStartPayloadLength = 65_536,
     const bridge = findBridge(),
       onMessage = (event: MessageEvent<unknown>) => {
         const start = startSchema.safeParse(event.data),
-          input = inputProtocol.safeParse(event.data);
+          input = inputProtocol.safeParse(readPositionReply(event.data) ?? event.data);
         if (start.success) {
           receive(start.data);
         } else if (input.success) {
@@ -489,6 +530,7 @@ const maximumStartPayloadLength = 65_536,
             "jobGaugeUnavailable",
             "partyRosterUnavailable",
             "proximity",
+            "positionQueryResult",
             "zoneSnapshot",
           ].includes(String(Reflect.get(event.data, "kind")))
         ) {
@@ -551,6 +593,7 @@ const maximumStartPayloadLength = 65_536,
     listenScale,
     probe,
     requestPacketCapture,
+    requestPositions,
     requestProximity,
     requestStart,
     restorePosition,

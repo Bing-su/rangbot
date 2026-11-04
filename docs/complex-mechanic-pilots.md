@@ -1,6 +1,6 @@
 # Complex mechanic authoring pilots
 
-Status: executable **offline authoring pilots**, 2026-11-02. These exercise the revised [trigger contract](trigger-execution-contract.md); they are not registered live encounters or a replacement for `session.ts`. The [pinned source audit](complex-mechanic-source-audit.md) owns the reference decisions, including upstream defects. Derivative content, source hashes and the retained Apache license are recorded in [source.toml](../src/content/pilots/complex/source.toml).
+Hello World, Black Hole and Grand Cross run through the ordered encounter session with their KDL reference clocks and bilingual catalogs. The opt-in `?pilot-test` route uses Hello World and Hallowed Ground in one session. Black Hole and Grand Cross remain replay registrations pending live evidence. The pinned [source audit](complex-mechanic-source-audit.md) records the reference decisions and [source.toml](../src/content/pilots/complex/source.toml) records provenance and license.
 
 ## Four accepted additions
 
@@ -8,7 +8,7 @@ Status: executable **offline authoring pilots**, 2026-11-02. These exercise the 
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Typed author tooling   | Generate event-ID and message-key unions and required variable names from KDL/TOML. Check every language and every event location, including phase/branch/loop/merge. Stale generated files fail validation.                                                                    | `authoring-types.ts`, `messages.generated.ts`, typed `messages.cue` and `messages.alert`; negative compilation examples reject a missing ID, key, variable or extra variable.                 |
 | Update/retract alerts  | An output ID identifies one semantic occurrence in its owner. Upsert replaces text/values without replaying sound. Retraction removes that output. A new decision gets a new occurrence ID and can announce. Reset/source loss retracts all owned outputs and cancels tasks.    | Engine output-change tests; Black Hole uses `assignment/<round>` and retracts the previous round; Hello World tower IDs include its cycle.                                                    |
-| Causal execution trace | Record logical time, rule, stage and task identity or diagnostic. Explain unmatched input, admission suppression, false condition/guard, collection, coalescing, scheduling, successful commit, failure and cancellation. Diagnostics are data available to a future inspector. | Every replay frame exposes `trace`; tests assert false-condition, suppressed, coalesced, guard-false, invalid/discontinuous input and rolled-back failure. No inspector UI is claimed.        |
+| Causal execution trace | Record logical time, rule, stage and task identity or diagnostic. Explain unmatched input, admission suppression, false condition/guard, collection, coalescing, scheduling, successful commit, failure and cancellation. Diagnostics are data available to a future inspector. | Session frames expose `ruleTrace` for query, continuation, missing evidence and cancellation. The reference suite also asserts its original internal stages.                                  |
 | Assignment invariants  | Check roster membership, exactly one assignment per required player, valid slots and slot capacities. Mechanic-specific checks additionally enforce role/line/strategy constraints. Never invent an assignment to satisfy a count.                                              | Black Hole validates all eight line/role/Accretion groups before personal calls. Tests remove evidence and duplicate slots; shared invariant tests include foreign players and unknown slots. |
 
 ## Authored coverage and limits
@@ -53,21 +53,16 @@ The review assumes one active portable mechanic instance with a bounded party an
 | `grand-cross.kdl` | First BB14 execution at upstream 1113.9s becomes 0 | Three Grand Cross executions and the four-ID Flood alternative |
 | `hello-world.kdl` | 7B55 execution at upstream 441.3s becomes 0        | Hello World plus four Latent Defect executions                 |
 
-The 20 event IDs have bilingual TOML labels. KDL alternatives use `field "id" "C392" "C393" "C3A1" "C3A2"`, not a pipe-separated literal. Raw cast IDs/status timers drive the authored decisions; a KDL prediction never establishes status/tether completeness. `messages.cue("helloWorld")` and `messages.cue(["grandCross1", "grandCross2", "grandCross3"])` demonstrate both typed binding forms. The structured KDL reader validates these files; its clock/phase executor remains unimplemented. Tests explicitly supply a normalized timeline cue to verify binding, rather than pretending a KDL file executed itself.
+The 20 event IDs have bilingual TOML labels. KDL alternatives use `field "id" "C392" "C393" "C3A1" "C3A2"`, not a pipe-separated literal. Raw cast IDs/status timers drive the authored decisions; a KDL prediction never establishes status/tether completeness. `messages.cue("helloWorld")` and `messages.cue(["grandCross1", "grandCross2", "grandCross3"])` demonstrate both typed binding forms. Ordered replay exercises the KDL execution anchors and keyed cues. The mechanics can collect evidence before the first execution anchor and retain it when that anchor arrives.
 
 ## Reproduce and author another mechanic
 
 ```typescript
-// Run normalized live or replay observations through the same pure pilot step.
-const module = helloWorld.create({ language: "ko", playerId: "10000001" });
-let frame = pilot.create(module.initial, "source-session-1");
-frame = pilot.step(frame, module.rules, module.initial, {
-  atMs: 0,
-  sequence: 1,
-  sourceId: "source-session-1",
-  event: { kind: "GainsEffect", id: "D6D", targetId: "10000001", durationMs: 20000 },
-});
+const { encounter } = registeredMechanics.top({ language: "ko" }, "123");
+const { frames } = replay.runOrdered(encounter, sourceId, orderedInputs);
 ```
+
+The comparison suite feeds the same numbered records to the shared session and the test-only reference implementation. It compares fight state and ordered alert IDs, keys, values, deadlines, retractions and announcement flags. It covers all ten Black Hole rounds across four strategies and the shared raidboss/oopsy boundary cases. The application has one scheduler. The fixture oracle remains under `tests/reference` so the broader historical scenarios still run.
 
 | Procedure                                                                                                       | Expected result                                                                                                                                                                                                       |
 | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -78,8 +73,8 @@ frame = pilot.step(frame, module.rules, module.initial, {
 | `bun run test run src/engine/pilot/mechanic-pilot.test.ts src/content/pilots/complex/complex-mechanics.test.ts` | Contract and all three authored-chain suites pass, including semantic output assertions and compiler rejection examples in `bun run check`.                                                                           |
 | `bun run check:content`                                                                                         | Includes these pilots under `src/content`; preserves existing registered-content validation.                                                                                                                          |
 | `bun run test run`, `bun run check`, `bun run build`                                                            | Full regression, type/lint/format/Svelte validation and independent web bundling.                                                                                                                                     |
-| Inspect a failure                                                                                               | Read the frame's rule/stage/task trace and its diagnostic. Fix missing evidence or declare the dependency unavailable; do not add fabricated fixture-only completion events.                                          |
+| Inspect a failure                                                                                               | Read the session frame's `ruleTrace` for rule, owner, stage and reason. Fix missing evidence or declare the dependency unavailable; do not add fabricated fixture-only completion events.                             |
 
 The boundary requires finite nonnegative logical time, contiguous positive sequence numbers, one source-session ID and the required fields for each event kind. A discontinuity, malformed packet, clock regression or unexpected source fails closed, cancels tasks and retracts output; reset restores a halted stream when its sequence is known, while a new source session requires a new runner. Never reset just the sequence and retain mechanic state.
 
-The pilot does **not** implement typed asynchronous host queries, nested supervisors, per-task external cancellation callbacks, automatic display expiry, output cooldown, historical world queries or an inspector UI. The broader contract still specifies these for promotion. The inspected three source chains do not use actor queries, so adding a fake request stage would not validate that requirement. There is also no live parser adapter for the missing status/actor/control packets. Windows/ACT/live-game behavior must be established separately before adding any live encounter registration.
+Factory settings are fixed for each replay. Runtime settings changes and Windows ACT input coverage still need verification before promoting the game-territory registrations. The shared session consumes canonical input, while these existing authored rule bodies still use a projection of its event fields. The Black Hole position-query fixture separately exercises host query correlation and correction.

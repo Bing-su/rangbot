@@ -1,3 +1,4 @@
+import type { PositionRequest } from "$src/engine/input/position-query";
 import type { instructionSchema } from "$src/engine/instruction";
 import type { jobRole } from "$src/engine/job-role";
 import type { LogEvent } from "$src/engine/log/log-event";
@@ -10,6 +11,12 @@ import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
 import type { z } from "zod";
 
+import {
+  type ContinuationContext,
+  type FightState,
+  type RuleState,
+  encounterLogRule,
+} from "./encounter-log-rule";
 import { sessionSchemas as schemas } from "./session-schema";
 
 type Input = z.output<typeof schemas.inputSchema>;
@@ -26,18 +33,56 @@ interface Alert {
   values?: Record<string, number | string> | undefined;
   timelineOwner?: Readonly<{ scopeId: string; occurrenceId: string }> | undefined;
 }
+type AlertChange =
+  | Readonly<{ id: string; kind: "retract" }>
+  | Readonly<{ id: string; kind: "upsert"; alert: Alert }>;
 type PendingAlert = Alert & {
+  outputId?: string | undefined;
+  authorOrder?: Readonly<{ sequence: number; order: number }> | undefined;
   castGuard?: Readonly<{ event: Parameters<CastPredicate>[0]; test: CastPredicate }>;
 };
+type LogRuleTask = Readonly<{
+  rule: z.output<typeof schemas.encounterSchema>["encounterLogRules"][number];
+  event: ContinuationContext["event"];
+  capture: Readonly<Record<string, string | number | boolean>>;
+  ownerId: string;
+  stateKey: string;
+  taskKey: string | undefined;
+  dueMs: number;
+  sequence: number;
+  order: number;
+  invocation: number;
+  query?: Readonly<{ request: PositionRequest; id: string; issuedSequence: number }>;
+}>;
+
 type ContentFailure = Readonly<{
-  hook: "castCondition" | "castGuard" | "castResolve" | "chatResolve";
+  hook:
+    | "logRule"
+    | "initialFight"
+    | "castCondition"
+    | "castGuard"
+    | "castResolve"
+    | "chatResolve"
+    | "timelineResolve";
   messageKey: string;
   reason: "exception" | "invalidResult";
 }>;
 
 // Keep unsupported legacy execution options explicit until the trigger executor owns their scopes.
 const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) => {
+    if (
+      encounter.initialFight === undefined &&
+      encounter.encounterLogRules.some((rule) => rule.updateFight !== undefined)
+    ) {
+      throw new Error("Fight updates require an initial fight state");
+    }
     if (encounter.timeline === undefined) {
+      if (encounter.encounterLogRules.length > 0 || encounter.initialFight !== undefined) {
+        throw new Error("Encounter log rules and fight state require structured KDL");
+      }
+      if (encounter.timelineTriggers.some((trigger) => trigger.resolve !== undefined)) {
+        throw new Error("Timeline cue resolvers require structured KDL");
+      }
       return undefined;
     }
     if (
@@ -71,8 +116,21 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
         `Unsupported structured timeline inputs: ${JSON.stringify(profile.diagnostics)}`,
       );
     }
+    for (const rule of encounter.encounterLogRules) {
+      if (rule.phases?.some((phase) => !document.phases.some(({ id }) => id === phase)) === true) {
+        throw new Error(`Unknown trigger phase in ${rule.id}`);
+      }
+    }
     return {
-      chatRules: profile.chatRules,
+      chatRules: [
+        ...profile.chatRules,
+        ...encounter.encounterLogRules.flatMap(({ on, task }) => [
+          ...encounterLogRule.chatSubscriptions(on),
+          ...(task?.cancelOn === undefined
+            ? []
+            : encounterLogRule.chatSubscriptions(task.cancelOn.on)),
+        ]),
+      ],
       frame: timelineRuntime.create(
         document,
         encounter.timelineTriggers.map((trigger, index) => ({
@@ -92,6 +150,9 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
       structured = createStructured(encounter),
       currentTimeline = timeline.create(structured === undefined ? encounter.entries : []);
     for (const trigger of encounter.timelineTriggers.filter(() => structured === undefined)) {
+      if (trigger.outputId !== undefined) {
+        throw new Error("Keyed timeline alerts require a structured timeline");
+      }
       const entries = currentTimeline.entries.filter((entry) => entry.id === trigger.entryId);
       if (entries.length === 0 || entries.some((entry) => entry.offsetMs < trigger.beforeMs)) {
         throw new Error("Timeline trigger references an invalid entry or lead time");
@@ -99,8 +160,19 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
     }
     return {
       alerts: [] as Alert[],
+      alertChanges: [] as AlertChange[],
+      outputOwners: new Map<string, { ownerId: string; active: boolean }>(),
       cleared: false,
       contentFailures: [] as ContentFailure[],
+      ruleTrace: [] as {
+        ruleId: string;
+        ownerId: string;
+        sequence: number;
+        invocation: number;
+        atMs: number;
+        stage: "query" | "cancel" | "resolve";
+        reason: string;
+      }[],
       context: createContext(inputContext),
       counters: new Map<string, number>(),
       deferred: [] as {
@@ -110,13 +182,21 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
         waitMs: number;
       }[],
       elapsedMs: 0,
+      fight: Object.freeze({}) as FightState | undefined,
+      mechanicOwner: undefined as string | undefined,
+      positionRequests: [] as Readonly<PositionRequest & { requestId: string }>[],
+      logRuleTasks: [] as LogRuleTask[],
+      logRuleState: new Map<
+        string,
+        { state: RuleState; lastAcceptedMs: number; ownerId: string }
+      >(),
       encounter,
       flags: new Set<string>(),
       initialZonePending: true,
       inputKind: undefined as Input["kind"] | undefined,
       job: undefined as number | undefined,
       logEvent: undefined as Readonly<LogEvent> | undefined,
-      message: undefined as ReturnType<typeof overlayInput.read>,
+      messages: Object.freeze([]) as ReturnType<typeof overlayInput.fromLog>,
       pending: [] as PendingAlert[],
       playerId: undefined as string | undefined,
       playerInvalidated: false,

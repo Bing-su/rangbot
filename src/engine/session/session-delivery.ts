@@ -172,7 +172,12 @@ const { createAlert } = sessionState,
     collectTimelineCues(queue, session, previous);
     const deferred = advanceWaits(queue, session.elapsedMs);
     // The filtered array is new, so sorting does not change the prior session.
-    due.sort((left, right) => left.dueMs - right.dueMs);
+    due.sort(
+      (left, right) =>
+        left.dueMs - right.dueMs ||
+        (left.authorOrder?.sequence ?? -1) - (right.authorOrder?.sequence ?? -1) ||
+        (left.authorOrder?.order ?? -1) - (right.authorOrder?.order ?? -1),
+    );
     return Object.assign({}, session, guardDueAlerts(due, session), {
       deferred,
       pending,

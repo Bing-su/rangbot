@@ -14,6 +14,7 @@ internal sealed class OverlayWindow : Form
     private const int NoActivate = 0x08000000;
     private Image? frame;
     private bool positioning;
+    private Point positionBeforeMove;
 
     public OverlayWindow()
     {
@@ -65,9 +66,22 @@ internal sealed class OverlayWindow : Form
         {
             return;
         }
+        if (enabled)
+        {
+            positionBeforeMove = Location;
+        }
         positioning = enabled;
         RecreateHandle();
         Invalidate();
+    }
+
+    internal void CancelPositioning()
+    {
+        if (positioning)
+        {
+            Location = positionBeforeMove;
+            SetPositioning(false);
+        }
     }
 
     public bool TryRestorePosition(int left, int top)

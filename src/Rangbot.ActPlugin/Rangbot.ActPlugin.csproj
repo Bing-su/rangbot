@@ -6,8 +6,12 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../Rangbot.Host/Rangbot.Host.csproj" />
     <Compile Remove="tests/**/*.cs" />
+    <!-- ACT enumerates types before the embedded dependency resolver can run. -->
+    <Compile Include="../Rangbot.Host/**/*.cs" Exclude="../Rangbot.Host/bin/**/*.cs;../Rangbot.Host/obj/**/*.cs" />
+    <EmbeddedResource Include="../Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml" LogicalName="Rangbot.Host.ffxiv-opcodes.toml" />
+    <PackageReference Include="Jint" Version="[$(JintVersion)]" />
+    <PackageReference Include="Tomlyn" Version="2.10.1" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
     <PackageReference Include="AdvancedCombatTracker" Version="$(ActReferenceVersion)" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />

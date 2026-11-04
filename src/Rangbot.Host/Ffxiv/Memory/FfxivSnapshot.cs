@@ -9,9 +9,53 @@ namespace Rangbot.Host;
 /// <summary>Reads public FFXIV repository snapshots across plugin loader contexts.</summary>
 public static class FfxivSnapshot
 {
-    /// <summary>Returns the process currently associated with the active game plugin.</summary>
-    public static Process? TryGetProcess(object? plugin)
-        => ReadActiveRepository(plugin, "GetCurrentFFXIVProcess") as Process;
+    internal static bool SameActiveProcess(Process? first, Process? second)
+    {
+        try
+        {
+            // A PID alone can be reused after the original process exits.
+            return first is not null && second is not null && !first.HasExited && !second.HasExited
+                && first.Id == second.Id && first.StartTime == second.StartTime;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    internal readonly struct GameMetadata(
+        Process? process, string? zone, string? version, string? locale, string? region, bool detached = false)
+    {
+        internal Process? Process { get; } = process;
+        internal string? Zone { get; } = zone;
+        internal string? Version { get; } = version;
+        internal string? Locale { get; } = locale;
+        internal string? Region { get; } = region;
+        internal bool Detached { get; } = detached;
+    }
+
+    internal static GameMetadata ReadGameMetadata(
+        object plugin, bool readZone, bool readVersion)
+    {
+        Process? process = ReadActiveRepository(plugin, "GetCurrentFFXIVProcess", out bool detached) as Process;
+        if (process is null)
+        {
+            return new GameMetadata(null, null, null, null, null, detached);
+        }
+        if (!readZone && !readVersion)
+        {
+            return new GameMetadata(process, null, null, null, null);
+        }
+        GameMetadata metadata = new(
+            process,
+            readZone ? TryGetTerritory(plugin) : null,
+            readVersion ? TryGetGameVersion(plugin) : null,
+            readVersion ? TryGetLocale(plugin) : null,
+            readVersion ? TryGetPacketRegion() : null);
+        // Individually valid reads must not combine territory and build from different processes.
+        Process? current = ReadActiveRepository(plugin, "GetCurrentFFXIVProcess", out detached) as Process;
+        return SameActiveProcess(process, current) ? metadata : new GameMetadata(null, null, null, null, null, detached);
+    }
 
     internal static IntPtr? TryGetPartyAddress(object plugin)
     {
@@ -39,19 +83,19 @@ public static class FfxivSnapshot
 
     /// <summary>Returns a hexadecimal territory ID only when the plugin reports an active, nonzero territory.</summary>
     public static string? TryGetTerritory(object? plugin)
-        => ReadActiveRepository(plugin, "GetCurrentTerritoryID") is uint territory && territory != 0
+        => ReadActiveRepository(plugin, "GetCurrentTerritoryID", out _) is uint territory && territory != 0
             ? territory.ToString("X", CultureInfo.InvariantCulture)
             : null;
 
     /// <summary>Returns the game build reported for an active process when available.</summary>
     public static string? TryGetGameVersion(object? plugin)
-        => ReadActiveRepository(plugin, "GetGameVersion") is string version && !string.IsNullOrWhiteSpace(version)
+        => ReadActiveRepository(plugin, "GetGameVersion", out _) is string version && !string.IsNullOrWhiteSpace(version)
             ? version
             : null;
 
     /// <summary>Returns the selected client locale in the RSV producer format.</summary>
     public static string? TryGetLocale(object? plugin)
-        => ReadActiveRepository(plugin, "GetSelectedLanguageID")?.ToString() switch
+        => ReadActiveRepository(plugin, "GetSelectedLanguageID", out _)?.ToString() switch
         {
             "English" => "en",
             "French" => "fr",
@@ -86,8 +130,9 @@ public static class FfxivSnapshot
         }
     }
 
-    private static object? ReadActiveRepository(object? plugin, string methodName)
+    private static object? ReadActiveRepository(object? plugin, string methodName, out bool detached)
     {
+        detached = false;
         try
         {
             if (plugin is null || plugin.GetType().GetProperty("PluginStarted")?.GetValue(plugin) is not true)
@@ -98,15 +143,33 @@ public static class FfxivSnapshot
             object? repository = property?.GetValue(plugin);
             MethodInfo? getProcess = property?.PropertyType.GetMethod("GetCurrentFFXIVProcess", Type.EmptyTypes)
                 ?? repository?.GetType().GetMethod("GetCurrentFFXIVProcess", Type.EmptyTypes);
-            if (getProcess?.Invoke(repository, null) is not Process process || process.HasExited)
+            if (repository is null || getProcess is null)
             {
                 return null;
             }
-            MethodInfo? method = property?.PropertyType.GetMethod(methodName, Type.EmptyTypes)
-                ?? repository?.GetType().GetMethod(methodName, Type.EmptyTypes);
-            object? value = method?.Invoke(repository, null);
-            if (plugin.GetType().GetProperty("PluginStarted")?.GetValue(plugin) is not true || process.HasExited)
+            object? before = getProcess.Invoke(repository, null);
+            if (before is not Process process || process.HasExited)
             {
+                // Only a successful observation of no live process establishes detachment.
+                detached = (before is null or Process) && plugin.GetType().GetProperty("PluginStarted")?.GetValue(plugin) is true;
+                return null;
+            }
+            object? value = process;
+            if (methodName != "GetCurrentFFXIVProcess")
+            {
+                MethodInfo? method = property?.PropertyType.GetMethod(methodName, Type.EmptyTypes)
+                    ?? repository?.GetType().GetMethod(methodName, Type.EmptyTypes);
+                value = method?.Invoke(repository, null);
+            }
+            // The repository can detach or replace a process before its notification reaches the host.
+            object? after = getProcess.Invoke(repository, null);
+            if (plugin.GetType().GetProperty("PluginStarted")?.GetValue(plugin) is not true)
+            {
+                return null;
+            }
+            if (!SameActiveProcess(process, after as Process))
+            {
+                detached = after is null || (after is Process reported && reported.HasExited);
                 return null;
             }
             return value;

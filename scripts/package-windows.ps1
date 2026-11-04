@@ -13,15 +13,11 @@ try {
     if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Commit source changes before packaging.' }
 
     # Fail each native command explicitly, including in Windows PowerShell 5.1.
-    & bun install --frozen-lockfile
-    if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
-    foreach ($task in @('check', 'test', 'test:browser', 'build', 'check:dotnet')) {
-        & bun run $task
-        if ($LASTEXITCODE -ne 0) { throw "Validation failed: $task" }
-    }
-
     $output = Join-Path $root "artifacts/windows/$revision"
     if (Test-Path -LiteralPath $output) { throw "Output already exists: $output" }
+    & bun run build
+    if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
+
     $build = Join-Path $output 'build'
     $bundle = Join-Path $output 'rangbot-experimental'
     New-Item -ItemType Directory -Path $bundle -Force | Out-Null

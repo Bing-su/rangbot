@@ -1,0 +1,194 @@
+import { chatRules } from "$src/engine/chat/chat-rules";
+import { replay } from "$src/engine/replay";
+import { expect, it, vi } from "vite-plus/test";
+
+import type { EncounterDefinition } from "./authoring";
+import { compileEncounter } from "./compile-encounter";
+
+vi.setConfig({ testTimeout: 5000 });
+
+type FightState = { rotDurationMs: number | null; count: number };
+type EventGroups = { rot: "GainsEffect" | "LosesEffect" };
+
+const definition = {
+    id: "mixed-rot",
+    zoneId: "123",
+    initialFight: () => ({ rotDurationMs: null, count: 0 }),
+    triggers: [
+      {
+        id: "track-rot",
+        eventGroup: "rot",
+        match: { phase: ["opening", "finale"], effectId: ["D65", "DC6"] },
+        condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
+        events: {
+          GainsEffect: {
+            match: { effectId: "D65", durationMs: 4000 },
+            updateFight: ({ event, fight }) => ({
+              rotDurationMs: event.durationMs,
+              count: fight.count + 1,
+            }),
+          },
+          LosesEffect: {
+            updateFight: ({ fight }) => ({ ...fight, rotDurationMs: null }),
+          },
+        },
+      },
+      {
+        id: "read-rot-on-cast",
+        eventKind: "StartsUsing",
+        match: { abilityId: "B01" },
+        alert: { messageKey: "rot" },
+        resolve: ({ event, fight }) => ({
+          duration: fight.rotDurationMs ?? "unknown",
+          count: fight.count,
+          castTime: event.castTimeMs,
+        }),
+      },
+    ],
+  } satisfies EncounterDefinition<FightState, EventGroups>,
+  timeline = `timeline 1 "Mixed triggers" {
+    start "GameLog" code="0038" line="start"
+    wipe "GameLog" code="0038" line="wipe"
+    phase "opening" { enter "GameLog" code="0038" line="start"; }
+    phase "middle" { enter "GameLog" code="0038" line="middle"; }
+    phase "finale" { enter "GameLog" code="0038" line="finale"; }
+  }`,
+  catalog = '[messages]\nrot = "{{duration}} {{count}} {{castTime}}"',
+  gain = (effect: string, target: string, duration = 4) =>
+    `StatusAdd 1A:${effect}:Rot:${duration}.00:40000001:Boss:${target}:Player:00:50000:50000`,
+  cast = "StartsCasting 14:40000001:Boss:B01:Read:10FF0001:Player:2.00:0:0:0:0";
+
+it("dispatches mixed rules once and preserves fight state across phases until wipe", () => {
+  const { encounter } = compileEncounter(definition, timeline, { en: catalog, ko: catalog }),
+    { frames } = replay.runOrdered(
+      encounter,
+      "mixed-rot",
+      [
+        "Territory 01:123:Example",
+        "ChangePrimaryPlayer 02:10FF0001:Player",
+        "ChatLog 00:0038::start",
+        gain("DC6", "10FF0001"),
+        gain("D65", "10FF0001", 5),
+        gain("D65", "10FF0002"),
+        gain("D65", "10FF0001"),
+        "ChatLog 00:0038::middle",
+        gain("D65", "10FF0001"),
+        cast,
+        "ChatLog 00:0038::finale",
+        "StatusRemove 1E:D65:Rot:0.00:40000001:Boss:10FF0001:Player:00:50000:50000",
+        cast,
+        "ChatLog 00:0038::wipe",
+        "ChatLog 00:0038::start",
+        cast,
+      ].map((line, index) => ({
+        kind: "log",
+        imported: false,
+        sourceId: "mixed-rot",
+        line: `[12:00:00.000] ${line}`,
+        sequence: index + 1,
+        elapsedMs: index,
+      })),
+    );
+  expect(frames.flatMap(({ state }) => state.session.alerts.map(({ values }) => values))).toEqual([
+    { duration: 4000, count: 1, castTime: 2000 },
+    { duration: "unknown", count: 1, castTime: 2000 },
+    { duration: "unknown", count: 0, castTime: 2000 },
+  ]);
+});
+
+it("contains a failed fight initializer and retries on a new fight", () => {
+  let first = true;
+  const { encounter } = compileEncounter(
+    {
+      ...definition,
+      initialFight: () => {
+        if (first) {
+          first = false;
+          return { rotDurationMs: null, count: Number.NaN };
+        }
+        return definition.initialFight();
+      },
+    },
+    timeline,
+    { en: catalog, ko: catalog },
+  );
+  const { frames } = replay.run(
+    encounter,
+    [
+      "Territory 01:123:Example",
+      "ChangePrimaryPlayer 02:10FF0001:Player",
+      "ChatLog 00:0038::start",
+      gain("D65", "10FF0001"),
+      cast,
+      "ChatLog 00:0038::wipe",
+      "ChatLog 00:0038::start",
+      cast,
+    ].map((line, index) => ({
+      kind: "log",
+      line: `[12:00:00.000] ${line}`,
+      sequence: index + 1,
+      elapsedMs: index,
+    })),
+  );
+  expect(frames[2]?.contentFailures).toEqual([
+    { hook: "initialFight", messageKey: "initialFight", reason: "invalidResult" },
+  ]);
+  expect(frames[2]?.structured?.frame.running).toBe(true);
+  expect(frames[4]?.alerts).toEqual([]);
+  expect(frames[7]?.alerts.map(({ values }) => values)).toEqual([
+    { duration: "unknown", count: 0, castTime: 2000 },
+  ]);
+});
+
+it("uses the narrower catalog prefix for host subscriptions and replay", () => {
+  const prefixDefinition = {
+      ...definition,
+      id: "chat-prefix",
+      zoneId: "123",
+      triggers: [
+        {
+          id: "ready",
+          eventGroup: "chat",
+          match: { text: "ready" },
+          events: {
+            gameLog: {
+              match: { code: "0038", text: { logText: "ready", mode: "prefix" } },
+              alert: { messageKey: "ready" },
+            },
+          },
+        },
+      ],
+    } satisfies EncounterDefinition<FightState, { chat: "gameLog" }>,
+    readyCatalog = '[messages]\nready = "Ready"\n[logText]\nready = "ready: "',
+    { encounter } = compileEncounter(prefixDefinition, timeline, {
+      en: readyCatalog,
+      ko: readyCatalog,
+    }),
+    { frames } = replay.run(
+      encounter,
+      [
+        "Territory 01:123:Example",
+        "ChatLog 00:0038::start",
+        "ChatLog 00:0038::ready now",
+        "ChatLog 00:0038::not ready: Player",
+        "ChatLog 00:0038::ready: Player",
+      ].map((line, index) => ({
+        kind: "log",
+        line: `[12:00:00.000] ${line}`,
+        sequence: index + 1,
+        elapsedMs: index,
+      })),
+    );
+  expect(chatRules.fromEncounter(encounter)).toContainEqual({
+    code: "0038",
+    mode: "prefix",
+    text: "ready: ",
+  });
+  expect(frames.map(({ alerts }) => alerts.map(({ messageKey }) => messageKey))).toEqual([
+    [],
+    [],
+    [],
+    [],
+    ["ready"],
+  ]);
+});

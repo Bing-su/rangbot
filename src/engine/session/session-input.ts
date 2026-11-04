@@ -9,7 +9,7 @@ type PreparedInput =
   | Exclude<Input, { kind: "log" | "overlayEvent" }>
   | (Extract<Input, { kind: "overlayEvent" }> & { message: ReturnType<typeof overlayInput.read> })
   | (Extract<Input, { kind: "log" }> &
-      ReturnType<typeof logInput.read> & { message: ReturnType<typeof overlayInput.read> });
+      ReturnType<typeof logInput.read> & { messages: ReturnType<typeof overlayInput.fromLog> });
 
 const prepareOverlay = (input: Extract<Input, { kind: "overlayEvent" }>): PreparedInput => {
     const message = overlayInput.read(input.payload);
@@ -20,7 +20,7 @@ const prepareOverlay = (input: Extract<Input, { kind: "overlayEvent" }>): Prepar
         elapsedMs: input.elapsedMs,
         kind: "log",
         line: message.event.rawLine,
-        message,
+        messages: Object.freeze([message]),
         sequence: input.sequence,
       };
     }
@@ -30,7 +30,7 @@ const prepareOverlay = (input: Extract<Input, { kind: "overlayEvent" }>): Prepar
     const input = schemas.inputSchema.parse(raw);
     if (input.kind === "log") {
       const result = logInput.read(input.line);
-      return { ...input, ...result, message: overlayInput.fromLog(result) };
+      return { ...input, ...result, messages: overlayInput.fromLog(result) };
     }
     if (input.kind === "overlayEvent") {
       return prepareOverlay(input);

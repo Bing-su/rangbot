@@ -1,10 +1,10 @@
 // Echo checkpoints exercise the portable executor in about sixteen seconds.
 timeline 1 "Summerford Farms Test" {
     start "GameLog" code="0038" { field "line" "@logText:startTimeline"; }
-    start "GameLog" code="001D" { field "line" "@logText:bowToDummy"; }
+    start "GameLog" code="001D" { regex "line" "@logText:bowToDummy"; }
     start "Countdown" result="00"
     wipe "GameLog" code="0038" { field "line" "@logText:resetTimeline"; }
-    wipe "GameLog" code="001D" { field "line" "@logText:farewellToDummy"; }
+    wipe "GameLog" code="001D" { regex "line" "@logText:farewellToDummy"; }
     wipe "CountdownCancel"
     boss-complete "GameLog" code="0038" from="cycle" {
         field "line" "@logText:completePhase"
@@ -21,12 +21,17 @@ timeline 1 "Summerford Farms Test" {
 
     phase "opening" {
         enter "GameLog" code="0038" { field "line" "@logText:startTimeline"; }
-        enter "GameLog" code="001D" { field "line" "@logText:bowToDummy"; }
+        enter "GameLog" code="001D" { regex "line" "@logText:bowToDummy"; }
         enter "Countdown" result="00"
         event "openingSync" 2 name="Opening checkpoint" duration=1 {
             sync 2 "GameLog" code="0038" before=1 after=2 {
                 field "line" "@logText:syncOpening"
             }
+        }
+        // Each probe owns a fresh occurrence without changing the opening clock.
+        sequence "roleProbe" {
+            on "GameLog" code="0038" { field "line" "@logText:showRole"; }
+            event "playerRole" 0 name="Player role" visible=#false
         }
         sequence "reaction" {
             on "GameLog" code="0038" { field "line" "@logText:showReaction"; }
@@ -34,11 +39,11 @@ timeline 1 "Summerford Farms Test" {
         }
         // The same scoped cue path exercises the original clap sound and psych speech.
         sequence "clap" {
-            on "GameLog" code="001D" { field "line" "@logText:clapForDummy"; }
+            on "GameLog" code="001D" { regex "line" "@logText:clapForDummy"; }
             event "dummyClap" 0 name="Clap" visible=#false
         }
         sequence "psych" {
-            on "GameLog" code="001D" { field "line" "@logText:psychWithDummy"; }
+            on "GameLog" code="001D" { regex "line" "@logText:psychWithDummy"; }
             event "dummyPsych" 0 name="Psych" visible=#false
         }
         branch "route" open=3 close=8 {

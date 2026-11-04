@@ -1,14 +1,17 @@
 import { verifyContent } from "$src/engine/authoring/verify-content";
+import { content } from "$src/engine/content";
 import { router as encounterRouter } from "$src/engine/encounter-router";
 
-import type { EncounterDefinition } from "./authoring";
+import { compileEncounter } from "./compile-encounter";
 import type { EncounterRegistration } from "./registration";
-import { resolveTimelineLogText } from "./timeline-log-text";
 
-const definitions = import.meta.glob<EncounterDefinition>("./encounters/**/encounter.ts", {
-    eager: true,
-    import: "encounter",
-  }),
+const definitions = import.meta.glob<Parameters<typeof compileEncounter>[0]>(
+    "./encounters/**/encounter.ts",
+    {
+      eager: true,
+      import: "encounter",
+    },
+  ),
   files = import.meta.glob<string>("./encounters/**/{en.toml,ko.toml,timeline.kdl}", {
     eager: true,
     import: "default",
@@ -22,32 +25,15 @@ const definitions = import.meta.glob<EncounterDefinition>("./encounters/**/encou
     }
     return source;
   },
-  register = (path: string, definition: EncounterDefinition): EncounterRegistration => {
-    const directory = path.slice(0, path.lastIndexOf("/")),
-      timeline = files[`${directory}/timeline.kdl`],
-      catalogs = { en: readCatalog(directory, "en"), ko: readCatalog(directory, "ko") },
-      triggers = definition.triggers ?? [],
-      triggerIds = new Set(triggers.map(({ id }) => id));
-    if (triggerIds.size !== triggers.length || triggers.some(({ id }) => id.trim() === "")) {
-      throw new Error(`Encounter trigger IDs must be nonempty and unique: ${path}`);
-    }
-    if (timeline === undefined && triggers.length > 0) {
-      throw new Error(`Timeline cues require timeline.kdl: ${path}`);
-    }
-    return {
-      catalogs,
-      descriptionKey: "app.liveDescription",
-      encounter: {
-        ...(timeline === undefined
-          ? { entries: [] }
-          : { timeline: resolveTimelineLogText(timeline, catalogs) }),
-        timelineTriggers: triggers.map(({ on, alert }) =>
-          Object.assign({}, alert, { beforeMs: on.beforeMs ?? 0, entryId: on.eventId }),
-        ),
-        zoneId: definition.zoneId,
-      },
-      id: definition.id,
-    };
+  register = (
+    path: string,
+    definition: Parameters<typeof compileEncounter>[0],
+  ): EncounterRegistration => {
+    const directory = path.slice(0, path.lastIndexOf("/"));
+    return compileEncounter(definition, files[`${directory}/timeline.kdl`], {
+      en: readCatalog(directory, "en"),
+      ko: readCatalog(directory, "ko"),
+    });
   },
   registry = Object.entries(definitions).map(([path, definition]) => register(path, definition));
 
@@ -61,6 +47,10 @@ await Promise.all(
     const missing = await verifyContent.inspect(encounter, catalogs);
     if (missing.en.length + missing.ko.length > 0) {
       throw new Error(`Missing encounter messages for ${id}: ${JSON.stringify(missing)}`);
+    }
+    const mismatches = content.inspectParameters(catalogs);
+    if (mismatches.length > 0) {
+      throw new Error(`Inconsistent message arguments for ${id}: ${JSON.stringify(mismatches)}`);
     }
   }),
 );

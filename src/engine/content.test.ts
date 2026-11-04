@@ -31,6 +31,28 @@ nested = '$t(direction, {"lng": "ko"})'
   };
 
 describe("localized encounter replay", () => {
+  it("formats Korean particles without changing the template argument contract", async () => {
+    const catalogs = {
+        en: '[messages]\nwarning = "Watch {{target}}"',
+        ko: '[messages]\nwarning = "{{target, josa-이/가}} 대상입니다"',
+      },
+      i18n = await content.createI18n("ko", catalogs);
+    expect(content.inspectParameters(catalogs)).toEqual([]);
+    expect(content.translate(i18n, "warning", { values: { target: "용" } }).text).toBe(
+      "용이 대상입니다",
+    );
+    expect(content.translate(i18n, "warning", { values: { target: "마녀" } }).text).toBe(
+      "마녀가 대상입니다",
+    );
+    expect(
+      content.translate(i18n, "warning", { values: { target: "용", pair: "은/는" } }).text,
+    ).toBe("용이 대상입니다");
+    expect(content.translate(i18n, "warning")).toMatchObject({
+      kind: "missing",
+      parameters: ["target"],
+    });
+  });
+
   it("reports missing interpolation values without returning unresolved alert text", async () => {
     const i18n = await content.createI18n("ko", {
       en: '[messages]\nwarning = "Stack on {{target}}"\nnested = "$t(warning)"',

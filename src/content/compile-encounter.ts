@@ -1,0 +1,246 @@
+import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
+import { content } from "$src/engine/content";
+import { z } from "zod";
+
+import type { EncounterDefinition } from "./authoring";
+import type { EncounterRegistration } from "./registration";
+import { resolveLogText, resolveTimelineLogText } from "./timeline-log-text";
+
+type Cue = Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>;
+type Match = Readonly<Record<string, unknown>>;
+type Alert = { messageKey: string; speechKey?: string | undefined };
+type Binding = Partial<
+  Record<
+    | "condition"
+    | "collect"
+    | "capture"
+    | "delayMs"
+    | "guard"
+    | "instance"
+    | "task"
+    | "initialState"
+    | "preRun"
+    | "outputId"
+    | "postRun"
+    | "request"
+    | "resolve"
+    | "updateFight",
+    unknown
+  >
+> & {
+  match?: Match | undefined;
+  alert?: Alert | undefined;
+  outputMessages?: readonly string[] | undefined;
+};
+type Rule = {
+  id: string;
+  scope?: "fight" | "phase" | "territory" | undefined;
+  suppressMs?: number | undefined;
+};
+type Definition = {
+  id: string;
+  zoneId: string;
+  initialFight?: () => unknown;
+  collectBeforeStart?: boolean | undefined;
+  triggers?: readonly (
+    | Cue
+    | (Rule & Binding & { eventKind: string })
+    | (Rule & {
+        eventGroup: string;
+        events: Readonly<Record<string, Binding>>;
+        match?: Match | undefined;
+        condition?: unknown;
+      })
+  )[];
+};
+
+const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
+  textOptionsSchema = z.union([
+    z.strictObject({ logText: z.string().nonempty(), mode: textModeSchema }),
+    z.strictObject({
+      value: z.union([z.string(), z.array(z.string()).nonempty()]),
+      mode: textModeSchema,
+    }),
+  ]),
+  alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
+  intersect = (
+    left: unknown,
+    right: unknown,
+    ignoreCase: boolean,
+    mode: ChatTextMode | undefined,
+  ) => {
+    if (typeof left === "string" && typeof right === "string") {
+      if (ignoreCase) {
+        return left.toUpperCase() === right.toUpperCase() ? [left] : [];
+      }
+      if (mode === "prefix") {
+        if (left.startsWith(right)) {
+          return [left];
+        }
+        return right.startsWith(left) ? [right] : [];
+      }
+      if (mode === "suffix") {
+        if (left.endsWith(right)) {
+          return [left];
+        }
+        return right.endsWith(left) ? [right] : [];
+      }
+    }
+    return left === right ? [left] : [];
+  },
+  combineMatch = (common: Match, specific: Match, id: string, chatMode?: ChatTextMode) => {
+    const result = { ...common, ...specific };
+    for (const [field, value] of Object.entries(common)) {
+      if (!Object.hasOwn(specific, field)) {
+        continue;
+      }
+      const allowed = alternatives(specific[field]),
+        intersection = alternatives(value).flatMap((left) =>
+          allowed.flatMap((right) =>
+            intersect(
+              left,
+              right,
+              field === "code" && chatMode !== undefined,
+              field === "text" ? chatMode : undefined,
+            ),
+          ),
+        );
+      if (intersection.length === 0) {
+        throw new Error(`Disjoint match field ${field} in trigger ${id}`);
+      }
+      result[field] = intersection;
+    }
+    return result;
+  },
+  compileEncounter = (
+    definition: Definition,
+    timeline: string | undefined,
+    catalogs: EncounterRegistration["catalogs"],
+  ): EncounterRegistration => {
+    const triggers = definition.triggers ?? [],
+      ids = new Set(triggers.map(({ id }) => id));
+    if (ids.size !== triggers.length || triggers.some(({ id }) => id.trim() === "")) {
+      throw new Error(`Encounter trigger IDs must be nonempty and unique: ${definition.id}`);
+    }
+    if (timeline === undefined && (triggers.length > 0 || definition.initialFight !== undefined)) {
+      throw new Error(`Encounter triggers and fight state require timeline.kdl: ${definition.id}`);
+    }
+    const english = content.readCatalog(catalogs.en),
+      korean = content.readCatalog(catalogs.ko),
+      text = resolveLogText([english.logText, korean.logText]),
+      parametersFor = (alert: Alert) => [
+        ...new Set(
+          [alert.messageKey, alert.speechKey].flatMap((key) => {
+            const message = key === undefined ? undefined : english.messages[key],
+              first = Array.isArray(message) ? message[0] : message;
+            return first === undefined ? [] : content.parameters(first);
+          }),
+        ),
+      ],
+      bind = (
+        binding: Binding,
+        eventKind: string,
+        order: number,
+        id: string,
+        common: Match = {},
+      ) => {
+        const { match: fields, outputMessages, ...hooks } = binding;
+        let specific = fields ?? {};
+        let textMode: ChatTextMode | undefined;
+        if (eventKind === "gameLog") {
+          textMode = "exact";
+          const { text: pattern } = specific;
+          if (typeof pattern === "object" && pattern !== null && !Array.isArray(pattern)) {
+            // Resolve the authoring form once for both host subscriptions and replay.
+            const options = textOptionsSchema.parse(pattern);
+            textMode = options.mode;
+            specific = {
+              ...specific,
+              text: "logText" in options ? text(options.logText) : options.value,
+            };
+          }
+          // Validate each filter before intersection can hide an empty or oversized alternative.
+          for (const patternText of [common.text, specific.text]) {
+            if (patternText !== undefined) {
+              z.array(chatRuleSchema.shape.text).nonempty().parse(alternatives(patternText));
+            }
+          }
+        }
+        const { phase, ...match } = combineMatch(common, specific, id, textMode);
+        return {
+          ...hooks,
+          outputMessages:
+            outputMessages === undefined
+              ? undefined
+              : Object.fromEntries(
+                  outputMessages.map((messageKey) => [messageKey, parametersFor({ messageKey })]),
+                ),
+          order,
+          phases: phase === undefined ? undefined : alternatives(phase),
+          resolveParameters: hooks.alert === undefined ? undefined : parametersFor(hooks.alert),
+          on: {
+            eventKind,
+            match,
+            textMode,
+          },
+        };
+      };
+    return {
+      id: definition.id,
+      catalogs,
+      descriptionKey: "app.liveDescription",
+      encounter: {
+        ...(timeline === undefined
+          ? { entries: [] }
+          : { timeline: resolveTimelineLogText(timeline, text) }),
+        initialFight: definition.initialFight,
+        collectBeforeStart: definition.collectBeforeStart,
+        zoneId: definition.zoneId,
+        encounterLogRules: triggers.flatMap((rule, order) => {
+          if ("on" in rule) {
+            return [];
+          }
+          if ("eventKind" in rule) {
+            const { eventKind, scope, ...binding } = rule;
+            return [
+              { ...bind(binding, eventKind, order, rule.id), id: rule.id, scope: scope ?? "fight" },
+            ];
+          }
+          // Runtime dispatch uses the handler keys. The group name exists for contextual typing.
+          const entries = Object.entries(rule.events);
+          if (entries.length === 0) {
+            throw new Error(`Event group requires at least one handler: ${rule.id}`);
+          }
+          return entries.map(([eventKind, handler]) =>
+            Object.assign(bind(handler, eventKind, order, rule.id, rule.match), {
+              id: JSON.stringify([rule.id, eventKind]),
+              groupId: rule.id,
+              groupCondition: rule.condition,
+              scope: rule.scope ?? "fight",
+              suppressMs: rule.suppressMs,
+            }),
+          );
+        }),
+        timelineTriggers: triggers.flatMap((rule, order) => {
+          if (!("on" in rule)) {
+            return [];
+          }
+          const { on, alert } = rule,
+            eventIds = new Set(typeof on.eventId === "string" ? [on.eventId] : on.eventId);
+          if (eventIds.size === 0) {
+            throw new Error(`Timeline cue requires at least one event ID: ${rule.id}`);
+          }
+          return [...eventIds].map((entryId) =>
+            Object.assign({}, alert, {
+              order,
+              beforeMs: on.beforeMs ?? 0,
+              entryId,
+              resolveParameters: alert.resolve === undefined ? undefined : parametersFor(alert),
+            }),
+          );
+        }),
+      },
+    };
+  };
+
+export { compileEncounter };

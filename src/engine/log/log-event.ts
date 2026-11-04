@@ -14,6 +14,21 @@ const { addedCombatant, combatantMemory, removedCombatant } = combatants,
   id = z.string().regex(/^[0-9a-f]+$/i),
   effectWord = z.string().regex(/^[0-9a-f]{0,8}$/i),
   effectSlot = z.strictObject({ flags: effectWord, value: effectWord }).readonly(),
+  actionResource = z.union([z.number().int().nonnegative(), z.literal("")]),
+  actionCoordinate = z.union([z.number().finite(), z.literal("")]),
+  // These values belong to one action record. Missing fields stay distinct from zero.
+  actionSnapshot = z
+    .strictObject({
+      currentHp: actionResource,
+      currentMp: actionResource,
+      heading: actionCoordinate,
+      maxHp: actionResource,
+      maxMp: actionResource,
+      x: actionCoordinate,
+      y: actionCoordinate,
+      z: actionCoordinate,
+    })
+    .readonly(),
   milliseconds = z.number().finite().nonnegative(),
   secondsToMilliseconds = z
     .string()
@@ -59,12 +74,26 @@ const { addedCombatant, combatantMemory, removedCombatant } = combatants,
     actionSequence: id,
     // Preserve empty words as unavailable evidence; an effect value may encode damage, healing or status data.
     effects: z.array(effectSlot).length(8).readonly(),
+    // Keep the producer's values, including an empty owner name and the wire rotation word.
+    metadata: z
+      .strictObject({
+        actionAnimationId: z.string(),
+        actionId: z.string(),
+        animationLockTime: z.string(),
+        effectDisplayType: z.string(),
+        ownerId: z.string(),
+        ownerName: z.string(),
+        rotationHex: z.string(),
+      })
+      .readonly(),
     source: z.string(),
     sourceId: id,
+    sourceSnapshot: actionSnapshot,
     target: z.string(),
     targetCount: z.number().int().nonnegative(),
     targetId: z.union([id, z.literal("")]),
     targetIndex: z.number().int().nonnegative(),
+    targetSnapshot: actionSnapshot,
   }),
   ability = abilityFields.extend({
     kind: z.literal("Ability"),

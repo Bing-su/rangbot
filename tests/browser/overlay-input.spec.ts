@@ -34,5 +34,5 @@ test("reports an invalid overlay IPC envelope instead of silently ignoring it", 
       }),
     );
   });
-  await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
+  await expect(page.getByText("Live input stopped.")).toBeVisible();
 });

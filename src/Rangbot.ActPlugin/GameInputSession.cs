@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using Advanced_Combat_Tracker;
 using Rangbot.Host;
@@ -33,8 +34,9 @@ internal sealed class GameInputSession : IDisposable
     private long snapshotRevision;
     private long snapshotNextAttempt;
     private bool initialZoneResolved;
-    private Task<(string? Zone, string? Version, string? Locale, string? Region)>? snapshotTask;
-    private bool gameVersionPublished;
+    private Task<FfxivSnapshot.GameMetadata>? snapshotTask;
+    private Process? observedGameProcess;
+    private string? publishedGameVersion;
     private string? observedGameBuild;
     private string? observedGameRegion;
     private long observedMetadataAt;
@@ -56,8 +58,10 @@ internal sealed class GameInputSession : IDisposable
     private object? processPlugin;
     private long processSubscriptionRevision;
     private long nextSubscriptionAttempt;
-    private bool zoneObserved;
+    private bool gameInputObserved;
     private GameMemoryReader? gameMemoryReader;
+    private (InputBuffer Source, long Zone, long Player, long SampledAt,
+        Dictionary<uint, Dictionary<string, string>> Actors)? positionSnapshot;
     private bool memoryReadPending;
     private long nextMemoryScan;
     private long contentFinderRevision = -1;
@@ -70,7 +74,8 @@ internal sealed class GameInputSession : IDisposable
     }
 
     internal Stopwatch? InputClock => inputClock;
-    internal string? InputSource => input is null ? null : inputSource;
+    // The buffer still holds the terminal record, but overlay updates must stop immediately.
+    internal string? InputSource => input is { HasLostInput: false } ? inputSource : null;
     internal long LastSentSequence => lastSentSequence;
 
     internal void Attach(FormActMain form)
@@ -95,6 +100,7 @@ internal sealed class GameInputSession : IDisposable
         lock (SyncRoot)
         {
             startGeneration++;
+            positionSnapshot = null;
             processSubscriptionRevision++;
             oldSubscription = processSubscription;
             oldNetworkSubscription = networkSubscription;
@@ -104,6 +110,7 @@ internal sealed class GameInputSession : IDisposable
             packetBuild = null;
             packetRegion = null;
             gameMemoryReader = null;
+            observedGameProcess = null;
             observedGameBuild = null;
             observedGameRegion = null;
             packetCallbacks = 0;
@@ -116,9 +123,9 @@ internal sealed class GameInputSession : IDisposable
             nextMemoryScan = 0;
             Capture.Reset();
             processPlugin = null;
-            zoneObserved = false;
+            gameInputObserved = false;
             input = null;
-            chatFilter = null;
+            ReplaceChatFilter(null);
         }
         oldSubscription?.Dispose();
         oldNetworkSubscription?.Dispose();
@@ -134,9 +141,10 @@ internal sealed class GameInputSession : IDisposable
         lock (SyncRoot)
         {
             startGeneration++;
+            positionSnapshot = null;
             input = null;
-            chatFilter = null;
-            zoneObserved = false;
+            ReplaceChatFilter(null);
+            gameInputObserved = false;
         }
     }
 
@@ -147,27 +155,41 @@ internal sealed class GameInputSession : IDisposable
         lock (SyncRoot)
         {
             startGeneration++;
+            positionSnapshot = null;
             snapshotRevision = zoneRevision;
             snapshotNextAttempt = 0;
             initialZoneResolved = false;
             contentFinderRevision = -1;
-            gameVersionPublished = false;
+            publishedGameVersion = null;
             observedGameBuild = null;
             observedGameRegion = null;
             packetCallbacks = 0;
             packetInvalidFrames = 0;
             packetHeaderChecks = 0;
             packetDecoder = null;
-            zoneObserved = false;
+            packetBuild = null;
+            packetRegion = null;
+            gameInputObserved = false;
             nextProximityAttempt = 0;
             input = null;
-            chatFilter = nextFilter;
+            ReplaceChatFilter(nextFilter);
             onStarted(sourceId);
             // The full 31-actor aggro snapshot can carry up to 60 effects per actor.
             input = new InputBuffer(sourceId, 2048, 16 * 1024, () => clock.ElapsedMilliseconds, maxOverlayCharacters: 256 * 1024);
             inputClock = clock;
             inputSource = sourceId;
             lastSentSequence = 0;
+        }
+    }
+
+    // Call under SyncRoot so the previous interpreter cannot be disposed during a callback.
+    private void ReplaceChatFilter(ChatFilter? nextFilter)
+    {
+        ChatFilter? previous = chatFilter;
+        chatFilter = nextFilter;
+        if (!ReferenceEquals(previous, nextFilter))
+        {
+            previous?.Dispose();
         }
     }
 
@@ -207,7 +229,11 @@ internal sealed class GameInputSession : IDisposable
         {
             return;
         }
-        input.AddTick();
+        // A lost connection must stop heartbeats so the page requests a fresh source.
+        if (!input.HasLostInput)
+        {
+            input.AddTick();
+        }
         foreach (InputEvent item in input.Drain())
         {
             try
@@ -217,7 +243,14 @@ internal sealed class GameInputSession : IDisposable
             }
             catch
             {
-                input.AddSourceLost();
+                if (item.Kind == "sourceLost")
+                {
+                    input.RetrySourceLost(item);
+                }
+                else
+                {
+                    input.AddSourceLost();
+                }
                 throw;
             }
         }
@@ -226,13 +259,18 @@ internal sealed class GameInputSession : IDisposable
     internal object ReadCaptureStatus(PacketProfileStatus profile)
     {
         bool profileActive = profile == PacketProfileStatus.Active;
+        string? region = profileActive ? FfxivOpcodeProfiles.ResolveRegion(packetBuild, packetRegion) : observedGameRegion;
         return new
         {
             kind = "packetCaptureStatus",
             status = Capture.GetStatus(),
             build = packetBuild ?? observedGameBuild,
-            region = profileActive ? FfxivOpcodeProfiles.ResolveRegion(packetBuild, packetRegion) : observedGameRegion,
+            region,
             groups = FfxivOpcodeProfiles.CaptureGroups,
+            captureOnlyGroups = profileActive
+                ? FfxivOpcodeProfiles.CaptureCandidates(packetBuild, region)
+                    .Select(candidate => candidate.Group).Distinct(StringComparer.Ordinal).ToArray()
+                : Array.Empty<string>(),
             layouts = profileActive ? packetDecoder?.ReadEvidence() : null,
             samples = Capture.Samples,
         };
@@ -298,17 +336,18 @@ internal sealed class GameInputSession : IDisposable
             {
                 try
                 {
-                    if (input is not null && args.originalLogLine is string original && !input.AddImportedLog(original))
+                    if (input is { HasLostInput: false } active
+                        && args.originalLogLine is string original && !active.AddImportedLog(original))
                     {
-                        zoneObserved = false;
+                        gameInputObserved = false;
                     }
                 }
                 catch (Exception)
                 {
                     // Match live input failure handling without retaining imported text in diagnostics.
                     input = null;
-                    chatFilter = null;
-                    zoneObserved = false;
+                    ReplaceChatFilter(null);
+                    gameInputObserved = false;
                 }
             }
             return;
@@ -323,31 +362,28 @@ internal sealed class GameInputSession : IDisposable
                 packetDecoder?.ResetTerritory(isTransition: line is not null);
                 input?.ClearTerritorySnapshots();
             }
-            if (shape != LogShape.Other || line is null)
+            if (input is { HasLostInput: false } active && (shape != LogShape.Other || line is null))
             {
                 try
                 {
                     if (line is null)
                     {
-                        input?.AddSourceLost();
-                        zoneObserved = false;
+                        active.AddSourceLost();
+                        gameInputObserved = false;
                     }
                     else
                     {
-                        bool accepted = input?.AddLog(false, line) == true;
+                        bool accepted = active.AddLog(false, line);
                         if (accepted && LogShapeClassifier.ReadPrimaryPlayerId(line) is uint player
-                            && input?.ObservePrimaryPlayer(player) == true)
+                            && active.ObservePrimaryPlayer(player))
                         {
                             // Drop any player-scoped poll started before this identity record.
                             playerRevision++;
                         }
-                        if (shape == LogShape.NetworkZone || shape == LogShape.ParsedZone)
+                        // Opaque startup records do not establish a game session. Player records can arrive before territory.
+                        if (!accepted || shape != LogShape.NonGameRecord)
                         {
-                            zoneObserved = accepted;
-                        }
-                        else if (!accepted && input is not null)
-                        {
-                            zoneObserved = false;
+                            gameInputObserved = accepted;
                         }
                     }
                 }
@@ -355,8 +391,8 @@ internal sealed class GameInputSession : IDisposable
                 {
                     // A stopped heartbeat invalidates the page's session without exposing log content.
                     input = null;
-                    chatFilter = null;
-                    zoneObserved = false;
+                    ReplaceChatFilter(null);
+                    gameInputObserved = false;
                 }
             }
         }
@@ -388,13 +424,11 @@ internal sealed class GameInputSession : IDisposable
         long generation;
         long revision;
         bool readZone;
-        bool readVersion;
         lock (SyncRoot)
         {
             readZone = !initialZoneResolved && snapshotRevision == zoneRevision;
-            readVersion = !gameVersionPublished || networkSubscription is not null || processSubscription is null;
             if (input is null || inputClock is null || input.HasLostInput
-                || (!readZone && !readVersion) || inputClock.ElapsedMilliseconds < snapshotNextAttempt)
+                || inputClock.ElapsedMilliseconds < snapshotNextAttempt)
             {
                 return;
             }
@@ -402,10 +436,10 @@ internal sealed class GameInputSession : IDisposable
             generation = startGeneration;
             revision = zoneRevision;
         }
-        _ = AddRepositorySnapshotsAsync(generation, revision, readZone, readVersion);
+        _ = AddRepositorySnapshotsAsync(generation, revision, readZone);
     }
 
-    private async Task AddRepositorySnapshotsAsync(long generation, long revision, bool readZone, bool readVersion)
+    private async Task AddRepositorySnapshotsAsync(long generation, long revision, bool readZone)
     {
         try
         {
@@ -419,11 +453,8 @@ internal sealed class GameInputSession : IDisposable
             {
                 return;
             }
-            Task<(string? Zone, string? Version, string? Locale, string? Region)> task = Task.Run(() => (
-                readZone ? FfxivSnapshot.TryGetTerritory(plugin) : null,
-                readVersion ? FfxivSnapshot.TryGetGameVersion(plugin) : null,
-                readVersion ? FfxivSnapshot.TryGetLocale(plugin) : null,
-                readVersion ? FfxivSnapshot.TryGetPacketRegion() : null));
+            Task<FfxivSnapshot.GameMetadata> task = Task.Run(
+                () => FfxivSnapshot.ReadGameMetadata(plugin, readZone, readVersion: true));
             lock (SyncRoot)
             {
                 snapshotTask = task;
@@ -432,7 +463,7 @@ internal sealed class GameInputSession : IDisposable
             {
                 return;
             }
-            (string? zone, string? version, string? locale, string? region) = await task;
+            FfxivSnapshot.GameMetadata metadata = await task;
             lock (SyncRoot)
             {
                 // Discard in-flight reads when the input stream, process, or territory changes.
@@ -441,15 +472,31 @@ internal sealed class GameInputSession : IDisposable
                 {
                     return;
                 }
-                bool samePacketSource = networkSubscription is not null && ReferenceEquals(plugin, processPlugin);
-                if (readVersion)
+                if (metadata.Detached && observedGameProcess is not null)
                 {
-                    // Repository metadata is evidence even when packet callback attachment fails.
-                    observedGameBuild = version;
-                    observedGameRegion = region;
-                    observedMetadataAt = Clock.ElapsedMilliseconds;
+                    InvalidateGameSource(processChanged: true);
+                    return;
                 }
-                if (readVersion && samePacketSource)
+                if (metadata.Process is Process process)
+                {
+                    if (observedGameProcess is not null && !FfxivSnapshot.SameActiveProcess(observedGameProcess, process))
+                    {
+                        InvalidateGameSource(processChanged: true);
+                        observedGameProcess = process;
+                        return;
+                    }
+                    observedGameProcess = process;
+                }
+                string? zone = metadata.Zone;
+                string? version = metadata.Version;
+                string? locale = metadata.Locale;
+                string? region = metadata.Region;
+                bool samePacketSource = networkSubscription is not null && ReferenceEquals(plugin, processPlugin);
+                // Repository metadata is evidence even when packet callback attachment fails.
+                observedGameBuild = version;
+                observedGameRegion = region;
+                observedMetadataAt = Clock.ElapsedMilliseconds;
+                if (samePacketSource)
                 {
                     // A confirmed capture cannot keep appending once its source metadata becomes unavailable.
                     Capture.ObserveSource(version, region);
@@ -459,16 +506,16 @@ internal sealed class GameInputSession : IDisposable
                         packetBuild = null;
                         packetRegion = null;
                         packetDecoder = null;
-                        gameVersionPublished = false;
                     }
                 }
                 if (version is not null)
                 {
-                    if (!gameVersionPublished || (packetBuild is not null && packetBuild != version))
+                    // Repository versions are published independently of the packet decoder's build.
+                    if (!string.Equals(publishedGameVersion, version, StringComparison.Ordinal))
                     {
-                        gameVersionPublished = input.AddGameVersion(version);
+                        publishedGameVersion = input.AddGameVersion(version) ? version : null;
                     }
-                    if (gameVersionPublished && samePacketSource
+                    if (publishedGameVersion is not null && samePacketSource
                         && (packetDecoder is null || packetBuild != version || packetRegion != region))
                     {
                         packetDecoder = null;
@@ -479,7 +526,7 @@ internal sealed class GameInputSession : IDisposable
                         {
                             if (!input.AddLog(false, registration))
                             {
-                                zoneObserved = false;
+                                gameInputObserved = false;
                                 break;
                             }
                         }
@@ -496,7 +543,7 @@ internal sealed class GameInputSession : IDisposable
                     packetDecoder?.ResetTerritory(isTransition: false);
                     input.AddZoneSnapshot(zone);
                     initialZoneResolved = true;
-                    zoneObserved = !input.HasLostInput;
+                    gameInputObserved = !input.HasLostInput;
                 }
             }
         }
@@ -566,7 +613,7 @@ internal sealed class GameInputSession : IDisposable
                 revision = existing is null ? ++processSubscriptionRevision : processSubscriptionRevision;
             }
             FfxivSubscription? created = existing is null
-                ? FfxivSubscription.TryCreateProcess(plugin, _ => OnGameProcessChanged(revision))
+                ? FfxivSubscription.TryCreateProcess(plugin, next => OnGameProcessChanged(revision, next))
                 : null;
             FfxivSubscription? process = existing ?? created;
             FfxivSubscription? network = process is null
@@ -595,10 +642,6 @@ internal sealed class GameInputSession : IDisposable
                     processPlugin = plugin;
                     processSubscription = process;
                     networkSubscription = network;
-                    if (network is not null && packetDecoder is null)
-                    {
-                        gameVersionPublished = false;
-                    }
                     return;
                 }
             }
@@ -611,29 +654,28 @@ internal sealed class GameInputSession : IDisposable
         }
     }
 
-    private void OnGameProcessChanged(long revision)
+    private void OnGameProcessChanged(long revision, Process? process)
     {
         lock (SyncRoot)
         {
-            if (revision == processSubscriptionRevision)
+            // Repository reads may establish this process before the startup notification arrives.
+            if (revision == processSubscriptionRevision && !FfxivSnapshot.SameActiveProcess(observedGameProcess, process))
             {
-                if (zoneObserved && input is { HasLostInput: false })
-                {
-                    gameSourceLost = inputSource;
-                }
                 writeHostLog("info", "connection", "GAME_PROCESS_CHANGED");
-                InvalidateGameSource();
+                InvalidateGameSource(processChanged: true);
+                observedGameProcess = process;
             }
         }
     }
 
-    private void InvalidateGameSource()
+    private void InvalidateGameSource(bool processChanged = false)
     {
         zoneRevision++;
         gameMemoryReader = null;
+        observedGameProcess = null;
         nextMemoryScan = 0;
         input?.ClearTerritorySnapshots();
-        gameVersionPublished = false;
+        publishedGameVersion = null;
         observedGameBuild = null;
         observedGameRegion = null;
         packetCallbacks = 0;
@@ -643,24 +685,29 @@ internal sealed class GameInputSession : IDisposable
         packetBuild = null;
         packetRegion = null;
         Capture.Stop();
-        if (!zoneObserved && input is not null && !input.HasLostInput && !initialZoneResolved)
+        if (!gameInputObserved && input is not null && !input.HasLostInput && !initialZoneResolved)
         {
             // A game starting before the first zone should allow a fresh initial query.
             snapshotRevision = zoneRevision;
         }
-        if (zoneObserved)
+        if (gameInputObserved && input is { HasLostInput: false } active)
         {
             try
             {
-                input?.AddSourceLost();
+                // Polling can detect the replacement before the process callback arrives.
+                if (processChanged)
+                {
+                    gameSourceLost = inputSource;
+                }
+                active.AddSourceLost();
             }
             catch (Exception)
             {
                 input = null;
-                chatFilter = null;
+                ReplaceChatFilter(null);
             }
-            zoneObserved = false;
         }
+        gameInputObserved = false;
     }
 
     private void OnServerPacket(long revision, long epoch, byte[] packet)
@@ -715,16 +762,19 @@ internal sealed class GameInputSession : IDisposable
                     }
                 }
                 // The stream lock keeps the emitted records of this packet in one contiguous batch.
-                if (overlayEvent is not null && !QueuePacketOutput(input, evidence, overlayEvent, isEvent: true))
+                if (overlayEvent is not null)
                 {
-                    zoneObserved = false;
-                    return;
+                    gameInputObserved = QueuePacketOutput(input, evidence, overlayEvent, isEvent: true);
+                    if (!gameInputObserved)
+                    {
+                        return;
+                    }
                 }
                 foreach (string line in lines)
                 {
-                    if (!QueuePacketOutput(input, evidence, line, isEvent: false))
+                    gameInputObserved = QueuePacketOutput(input, evidence, line, isEvent: false);
+                    if (!gameInputObserved)
                     {
-                        zoneObserved = false;
                         break;
                     }
                 }
@@ -733,8 +783,8 @@ internal sealed class GameInputSession : IDisposable
             {
                 // Stop publishing if the source clock or sequence is exhausted.
                 input = null;
-                chatFilter = null;
-                zoneObserved = false;
+                ReplaceChatFilter(null);
+                gameInputObserved = false;
             }
         }
     }
@@ -763,6 +813,25 @@ internal sealed class GameInputSession : IDisposable
         => (packetBuild, packetRegion,
             GetPacketProfileStatus() != PacketProfileStatus.Active ? null : processPlugin?.GetType().Assembly.GetName().Version);
 
+    internal void QueryPositions(PositionQueryRequest request)
+    {
+        lock (SyncRoot)
+        {
+            if (input is not { HasLostInput: false } active || request.SourceId != inputSource
+                || request.Sequence > lastSentSequence + 1)
+            {
+                return;
+            }
+            if (positionSnapshot is { } cached && ReferenceEquals(cached.Source, active)
+                && cached.Zone == zoneRevision && cached.Player == playerRevision)
+            {
+                active.AddPositionQueryResult(request.FormatReply(cached.Actors, cached.SampledAt));
+                return;
+            }
+            active.AddPositionQueryResult(request.FormatReply(null, 0));
+        }
+    }
+
     internal async Task QueryProximityAsync(ProximityRequest request)
     {
         try
@@ -773,7 +842,7 @@ internal sealed class GameInputSession : IDisposable
             long lossRevision;
             lock (SyncRoot)
             {
-                if (input is null || inputClock is null || request.SourceId != inputSource
+                if (input is not { HasLostInput: false } active || inputClock is null || request.SourceId != inputSource
                     || request.WatchId > lastSentSequence + 1 || inputClock.ElapsedMilliseconds < nextProximityAttempt
                     || (proximityTask is not null && !proximityTask.IsCompleted)
                     || (snapshotTask is not null && !snapshotTask.IsCompleted))
@@ -781,7 +850,7 @@ internal sealed class GameInputSession : IDisposable
                     return;
                 }
                 nextProximityAttempt = inputClock.ElapsedMilliseconds + 1000;
-                captured = input;
+                captured = active;
                 generation = startGeneration;
                 revision = zoneRevision;
                 lossRevision = captured.LossRevision;
@@ -843,12 +912,12 @@ internal sealed class GameInputSession : IDisposable
             (Dictionary<string, string?> summary, Dictionary<string, Dictionary<string, string?>> combatants) = ActCombatExports.Read(encounter);
             lock (SyncRoot)
             {
-                // An encounter may change while ACT is evaluating third-party exports.
+                // ACT may export an old encounter before a game process attaches.
                 if (ReferenceEquals(source, input) && !source.HasLostInput && revision == zoneRevision
                     && ReferenceEquals(act?.ActiveZone?.ActiveEncounter, encounter)
                     && !source.AddCombatData(encounter.Active, summary, combatants))
                 {
-                    zoneObserved = false;
+                    gameInputObserved = false;
                 }
             }
         }
@@ -865,6 +934,7 @@ internal sealed class GameInputSession : IDisposable
         GameMemoryReader? reader;
         long revision;
         long identityRevision;
+        long sampledAt;
         string? zoneName;
         bool readContentFinder;
         lock (SyncRoot)
@@ -879,6 +949,7 @@ internal sealed class GameInputSession : IDisposable
             plugin = current;
             revision = zoneRevision;
             identityRevision = playerRevision;
+            sampledAt = inputClock?.ElapsedMilliseconds ?? 0;
             zoneName = act.CurrentZone;
             readContentFinder = contentFinderRevision != revision && !string.IsNullOrWhiteSpace(zoneName);
             reader = gameMemoryReader;
@@ -891,11 +962,18 @@ internal sealed class GameInputSession : IDisposable
         try
         {
             bool processChanged = false;
+            bool processUnavailable = false;
             (GameMemoryReader? resolved, bool? game, string? contentFinder, (byte Job, byte[] RawData)? gauge,
                 Dictionary<uint, Dictionary<string, string>>? actors, string? party, string? enmity,
                 string? targetData, string? targetableEnemies) = await Task.Run(() =>
             {
-                Process? process = FfxivSnapshot.TryGetProcess(plugin);
+                FfxivSnapshot.GameMetadata gameSource = FfxivSnapshot.ReadGameMetadata(plugin, readZone: false, readVersion: reader is null);
+                if (gameSource.Process is not Process process)
+                {
+                    processChanged = reader is not null && gameSource.Detached;
+                    processUnavailable = !gameSource.Detached;
+                    return default;
+                }
                 if (reader is not null && !reader.MatchesProcess(process))
                 {
                     processChanged = true;
@@ -903,9 +981,9 @@ internal sealed class GameInputSession : IDisposable
                 }
                 if (reader is null)
                 {
-                    string? build = FfxivSnapshot.TryGetGameVersion(plugin);
-                    string? region = FfxivSnapshot.TryGetPacketRegion();
-                    if (process is not null && FfxivOpcodeProfiles.ForBuild(build, region) is not null)
+                    string? build = gameSource.Version;
+                    string? region = gameSource.Region;
+                    if (FfxivOpcodeProfiles.ForBuild(build, region) is not null)
                     {
                         // The gauge and actor layout evidence currently covers this Global candidate.
                         reader = GameMemoryReader.TryCreate(process, build == "2026.10.16.0000.0000" && region == "Global");
@@ -917,7 +995,7 @@ internal sealed class GameInputSession : IDisposable
                     && reader?.ReadContentFinder() is (bool inside, byte[] fields)
                     && FfxivSnapshot.TryGetTerritory(plugin) == zone)
                 {
-                    finderLine = FfxivMemoryLayout.FormatContentFinder(DateTime.Now, zone, zoneName, inside, fields);
+                    finderLine = FfxivMemoryLayout.FormatContentFinder(DateTimeOffset.Now, zone, zoneName, inside, fields);
                 }
                 bool? combat = reader?.ReadCombat();
                 // shortcut: use the 500 ms host poll until Windows measurements support a faster actor scan.
@@ -931,10 +1009,15 @@ internal sealed class GameInputSession : IDisposable
                 (byte Job, byte[] RawData)? observedGauge = reader?.ReadJobGauge();
                 string? observedParty = reader?.ReadParty(plugin);
                 // The repository can replace the process before its notification reaches this host.
-                if (reader is not null && !reader.MatchesProcess(FfxivSnapshot.TryGetProcess(plugin)))
+                if (reader is not null)
                 {
-                    processChanged = true;
-                    return default;
+                    FfxivSnapshot.GameMetadata currentSource = FfxivSnapshot.ReadGameMetadata(plugin, readZone: false, readVersion: false);
+                    if (!reader.MatchesProcess(currentSource.Process))
+                    {
+                        processChanged = currentSource.Detached || currentSource.Process is not null;
+                        processUnavailable = !processChanged;
+                        return default;
+                    }
                 }
                 return (reader, combat, finderLine, observedGauge, observedActors, observedParty, enmityPayload, targetPayload, enemies);
             });
@@ -948,25 +1031,29 @@ internal sealed class GameInputSession : IDisposable
                 }
                 if (processChanged)
                 {
-                    InvalidateGameSource();
+                    InvalidateGameSource(processChanged: true);
                     return;
                 }
-                gameMemoryReader = resolved;
+                // An unavailable sample clears observations without terminating the stream or discarding the reader.
+                gameMemoryReader = processUnavailable ? reader : resolved;
+                // Keep the time before the scan as a conservative freshness bound.
+                positionSnapshot = actors is null ? null : (source, revision, identityRevision, sampledAt, actors);
+                long before = source.LatestSequence;
                 if (!source.AddCombatState(DateTime.Now, act.InCombat, game) || !source.AddJobGauge(gauge) || !source.AddParty(party))
                 {
-                    zoneObserved = false;
+                    gameInputObserved = false;
                     return;
                 }
                 if (game is bool inGameCombat && !source.AddCombatants(DateTime.Now, inGameCombat, actors))
                 {
-                    zoneObserved = false;
+                    gameInputObserved = false;
                     return;
                 }
                 if ((enmity is not null && !source.AddOverlayEvent(false, enmity))
                     || (targetData is not null && !source.AddOverlayEvent(false, targetData))
                     || (targetableEnemies is not null && !source.AddOverlayEvent(false, targetableEnemies)))
                 {
-                    zoneObserved = false;
+                    gameInputObserved = false;
                     return;
                 }
                 if (contentFinder is not null && act.CurrentZone == zoneName)
@@ -977,14 +1064,24 @@ internal sealed class GameInputSession : IDisposable
                     }
                     else
                     {
-                        zoneObserved = false;
+                        gameInputObserved = false;
                     }
+                }
+                if (!source.HasLostInput && source.LatestSequence != before)
+                {
+                    gameInputObserved = true;
                 }
             }
         }
         catch (Exception)
         {
-            // The optional observation is unavailable when the source cannot be read.
+            lock (SyncRoot)
+            {
+                if (ReferenceEquals(input, source) && revision == zoneRevision && identityRevision == playerRevision)
+                {
+                    positionSnapshot = null;
+                }
+            }
         }
         finally
         {
@@ -1001,7 +1098,7 @@ internal sealed class GameInputSession : IDisposable
         {
             return PacketProfileStatus.Unavailable;
         }
-        if (!gameVersionPublished)
+        if (packetBuild is null)
         {
             return PacketProfileStatus.WaitingForBuild;
         }

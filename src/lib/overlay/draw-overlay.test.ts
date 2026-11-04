@@ -16,6 +16,8 @@ it("keeps four current text alerts visible when future timeline rows fill the ca
       },
       fillText: (text: string) => labels.push(text),
       measureText: (text: string) => ({ width: text.length * 8 }),
+      save: vi.fn<() => void>(),
+      restore: vi.fn<() => void>(),
       scale: () => {
         /* The canvas stub only records drawing operations. */
       },

@@ -80,6 +80,11 @@ Aliases from another locale must not be enabled by a display fallback. Unknown-l
 
 ## Reuse, parameters, and diagnostics
 
+Korean encounter messages can append a particle with
+`{{target, josa-이/가}}`. For example, `용` becomes `용이` and
+`마녀` becomes `마녀가`. Supply the same `target` argument as in a plain
+`{{target}}` placeholder. The particle pair is part of the formatter name. Numeric arguments retain their plain interpolation.
+
 | Concern                 | Required behavior                                                                                                                   |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Common response text    | Reuse stable common message keys; use encounter overrides only for different meaning or wording                                     |

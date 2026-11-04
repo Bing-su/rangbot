@@ -82,9 +82,7 @@ const lines = (context: CanvasRenderingContext2D, text: string, width: number) =
     if (timeline.length === 0) {
       return;
     }
-    const { rowHeight, fontSize, palette } = layout;
-    context.fillStyle = palette.background;
-    context.fillRect(0, 0, 256, timeline.length * rowHeight + 12);
+    const { fontSize } = layout;
     context.font = `600 ${fontSize}px sans-serif`;
     context.textBaseline = "middle";
     for (const [index, entry] of timeline.entries()) {
@@ -140,8 +138,6 @@ const lines = (context: CanvasRenderingContext2D, text: string, width: number) =
   ): Promise<void> => {
     const { alertHeight, top, overlay } = layout,
       palette = presentation.palettes[overlay.style];
-    context.fillStyle = palette.background;
-    context.fillRect(0, top, 380, alertHeight);
     if (alert.severity !== undefined) {
       context.fillStyle = palette.severity[alert.severity];
       context.fillRect(0, top, 4, alertHeight);
@@ -155,7 +151,11 @@ const lines = (context: CanvasRenderingContext2D, text: string, width: number) =
             scale: overlay.scale,
             top,
           });
+    context.save();
+    context.shadowColor = palette.background;
+    context.shadowBlur = 4;
     paintAlertText(context, alert.text, { alertHeight, foreground: palette.foreground, left, top });
+    context.restore();
   },
   // Canvas operations must remain in paint order.
   drawOverlay = async (canvas: HTMLCanvasElement, overlay: OverlayFrame): Promise<void> => {

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { CircleCheck, Info, Moon, Settings, Sun } from "@lucide/svelte";
   import type { i18n as I18n } from "i18next";
   import { onMount } from "svelte";
+  import { z } from "zod";
 
   import { diagnostics } from "./diagnostics";
   import { chatRules } from "./engine/chat/chat-rules";
@@ -14,9 +16,11 @@
   import LiveDiagnostics from "./lib/live-diagnostics.svelte";
   import { drawOverlay } from "./lib/overlay/draw-overlay";
   import type { OverlayFrame } from "./lib/overlay/overlay-frame";
+  import OverlayPreview from "./lib/overlay/overlay-preview.svelte";
   import { overlayScale as scaleDefinition } from "./lib/overlay/overlay-scale";
   import PacketCapturePanel from "./lib/packet-capture-panel.svelte";
   import { Button } from "./lib/shadcn/components/ui/button";
+  import * as Select from "./lib/shadcn/components/ui/select";
   import { Switch } from "./lib/shadcn/components/ui/switch";
   import {
     Tabs,
@@ -26,10 +30,28 @@
   } from "./lib/shadcn/components/ui/tabs";
   import TimelineList from "./lib/timeline/timeline-list.svelte";
   import { actDiagnostics } from "./settings/act-diagnostics";
-  import type { Check, Observations, Run } from "./settings/act-diagnostics";
+  import type { Check, Observations, Result, Run } from "./settings/act-diagnostics";
   import { settingsStore } from "./settings/settings-store";
   import { sound } from "./sound";
   import { speech } from "./speech";
+
+  type PreviewKind = "overlay" | "speech" | "sound";
+  type PreviewReport = (status: Run["results"][number]["status"], code: string) => void;
+  const setupStepSchema = z.enum(["preview", "position", "audio", "done"]);
+  type SetupStep = z.infer<typeof setupStepSchema>;
+  type SampleStatus = "idle" | "requested" | "unavailable" | "failed";
+
+  let primaryTab = $state("settings"),
+    settingsTab = $state("overlay"),
+    setupStep: SetupStep = $state("preview"),
+    settingsPreviewBusy = $state(false),
+    overlaySample = $state<SampleStatus>("idle"),
+    speechSample = $state<SampleStatus>("idle"),
+    soundSample = $state<SampleStatus>("idle"),
+    setupPositionConfirmed = $state(false),
+    setupStorageFailed = $state(false),
+    setupWritable = false;
+  const setupStorageKey = "rangbot.act.setup";
 
   let liveState: ReturnType<typeof encounterRouter.create> | undefined = $state(),
     liveAlerts: Parameters<typeof pilotOutput.apply>[0] = $state([]),
@@ -91,7 +113,7 @@
     inputRevision = 0,
     lastProximityRequest: { sourceId: string; watchId: number; elapsedMs: number } | undefined =
       undefined,
-    reconnectAfterTimeout = false,
+    reconnectPending = false,
     lastReconnectAttempt: number | undefined = undefined,
     connectingSince: number | undefined = undefined;
 
@@ -107,7 +129,6 @@
       liveEncounter,
       liveDescriptionKey = "app.noLiveContent",
       liveAlternatives = [],
-      livePilot,
     }: {
       i18n: I18n;
       liveI18n: I18n;
@@ -118,16 +139,13 @@
         encounter: unknown;
         i18n: I18n;
         descriptionKey: string;
-        pilot?: ((sourceId: string) => ReturnType<typeof pilotOutput.connect>) | undefined;
       }[];
-      livePilot?: ((sourceId: string) => ReturnType<typeof pilotOutput.connect>) | undefined;
     } = $props(),
     primaryLiveContent = $derived({
       descriptionKey: liveDescriptionKey,
       encounter: liveEncounter,
       i18n: liveI18n,
       id: "primary",
-      pilot: livePilot,
     }),
     liveContents = $derived(
       liveEncounter === undefined ? liveAlternatives : [primaryLiveContent, ...liveAlternatives],
@@ -139,12 +157,9 @@
     activeContentLanguage = $derived(contentLanguage ?? liveI18n.language),
     uiTranslate = $derived(i18n.getFixedT(activeUiLanguage)),
     timeNumbers = $derived(new Intl.NumberFormat(activeUiLanguage)),
-    logLanguageLabel = $derived.by(() => {
-      if (logLanguage === "unknown") {
-        return uiTranslate("app.logLanguageUnknown");
-      }
-      return logLanguage;
-    }),
+    setupConnectionLost = $derived(
+      liveFailed || (observed.disconnected && observed.lostSource === observed.inputSource),
+    ),
     logDiagnostic = (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => {
       diagnosticEntries = diagnostics.append(diagnosticEntries, kind, Date.now());
     },
@@ -161,6 +176,14 @@
       ],
       timelineDensity,
     }),
+    settingsPreviewFrame = (): OverlayFrame => {
+      const frame = diagnosticFrame();
+      return {
+        ...frame,
+        timeline: overlayTimeline ? frame.timeline : [],
+        alerts: overlayAlerts ? frame.alerts : [],
+      };
+    },
     readDiagnosticHost = async (waitForPackets: boolean) => {
       const initial = await hostSpike.probe();
       if (
@@ -188,16 +211,22 @@
           () => ({ status: "sendFailed" as const }),
         );
         const elapsed = Math.round(performance.now() - start);
-        const results = (check === undefined ? actDiagnostics.checks : [check]).flatMap((item) =>
-          actDiagnostics.collect(item, probe, observed, overlayScale),
-        );
+        const results = (check === undefined ? actDiagnostics.checks : [check]).flatMap((item) => {
+          const collected = actDiagnostics.collect(item, probe, observed, overlayScale);
+          const recordedAt = new Date().toISOString();
+          return collected.map((result) => ({ result, recordedAt }));
+        });
         if (check === undefined || check === "overlay") {
-          results.push(await actDiagnostics.canvas(diagnosticFrame()));
+          results.push({
+            result: await actDiagnostics.canvas(diagnosticFrame()),
+            recordedAt: new Date().toISOString(),
+          });
         }
         const stamped: Run["results"][number][] = [];
-        for (const result of results) {
+        for (const { result, recordedAt } of results) {
           stamped.push({
             ...result,
+            recordedAt,
             durationMs: result.testId === "connection.webview" ? elapsed : result.durationMs,
             logIds: [`${runId}:${result.testId}`, ...(result.logIds ?? [])],
           });
@@ -235,11 +264,15 @@
         reply.status === "received" ? reply.evidence : undefined,
       );
     },
-    recordDiagnosticAction = (runId: string, result: Run["results"][number]) => {
+    recordDiagnosticAction = (runId: string, result: Result) => {
       const next: Run[] = [];
       for (const run of diagnosticRuns) {
         if (run.runId === runId) {
-          const entry = { ...result, logIds: [`${runId}:${result.testId}`] };
+          const entry = {
+            ...result,
+            recordedAt: new Date().toISOString(),
+            logIds: [`${runId}:${result.testId}`],
+          };
           next.push({
             ...run,
             results: [...run.results.filter(({ testId }) => testId !== result.testId), entry],
@@ -250,19 +283,10 @@
       }
       diagnosticRuns = next;
     },
-    previewDiagnostic = async (runId: string, kind: "overlay" | "speech" | "sound") => {
-      const start = performance.now();
-      const report = (status: Run["results"][number]["status"], code: string) =>
-        recordDiagnosticAction(runId, {
-          code,
-          durationMs: Math.round(performance.now() - start),
-          mode: "live",
-          status,
-          testId: kind === "overlay" ? "overlay.preview" : `audio.${kind}`,
-        });
+    runPreview = async (kind: PreviewKind, report: PreviewReport, frame?: OverlayFrame) => {
       try {
         if (kind === "overlay") {
-          const { image } = await actDiagnostics.overlayImage(diagnosticFrame());
+          const { image } = await actDiagnostics.overlayImage(frame ?? diagnosticFrame());
           const probe = await hostSpike.probe(image);
           if (probe.status !== "received" || probe.evidence.preview !== "Displayed") {
             const unavailable =
@@ -289,6 +313,49 @@
         }
       } catch {
         report("failed", "PREVIEW_ERROR");
+      }
+    },
+    previewDiagnostic = async (runId: string, kind: PreviewKind) => {
+      const start = performance.now();
+      const report = (status: Run["results"][number]["status"], code: string) =>
+        recordDiagnosticAction(runId, {
+          code,
+          durationMs: Math.round(performance.now() - start),
+          mode: "live",
+          status,
+          testId: kind === "overlay" ? "overlay.preview" : `audio.${kind}`,
+        });
+      await runPreview(kind, report);
+    },
+    openConnectionDiagnostics = () => {
+      diagnosticTab = "test";
+      primaryTab = "diagnostics";
+    },
+    previewSetting = async (kind: PreviewKind) => {
+      settingsPreviewBusy = true;
+      try {
+        const frame = kind === "overlay" ? settingsPreviewFrame() : undefined;
+        await runPreview(
+          kind,
+          (status) => {
+            let sample: SampleStatus = "failed";
+            if (status === "manual") {
+              sample = "requested";
+            } else if (status === "unavailable") {
+              sample = "unavailable";
+            }
+            if (kind === "overlay") {
+              overlaySample = sample;
+            } else if (kind === "speech") {
+              speechSample = sample;
+            } else {
+              soundSample = sample;
+            }
+          },
+          frame,
+        );
+      } finally {
+        settingsPreviewBusy = false;
       }
     },
     requestLiveStart = () => {
@@ -356,6 +423,18 @@
       }
       settingsWritable = true;
     },
+    advanceSetup = (step: SetupStep) => {
+      setupStep = step;
+      if (!setupWritable) {
+        return;
+      }
+      try {
+        globalThis.localStorage.setItem(setupStorageKey, step);
+        setupStorageFailed = false;
+      } catch {
+        setupStorageFailed = true;
+      }
+    },
     saveSettings = () => {
       const value: {
         contentLanguage: string;
@@ -390,9 +469,14 @@
       }
       if (!settingsWritable || !settingsStore.save(getStorage, value)) {
         failSettings();
-        return;
+        return false;
       }
       settingsFailed = false;
+      return true;
+    },
+    finishSetupPosition = () => {
+      advanceSetup("audio");
+      settingsTab = "audio";
     },
     selectLogLanguage = (language: "en" | "ko" | "unknown") => {
       if (language === logLanguage) {
@@ -514,6 +598,9 @@
     },
     failInput = (): void => {
       logDiagnostic("inputError");
+      // Retry on a host heartbeat after a cooldown, even when a bad record already cleared liveState.
+      reconnectPending = true;
+      lastReconnectAttempt = performance.now();
       clearLiveInput();
     },
     beginDiagnosticSource = (sourceId: string) => {
@@ -560,10 +647,60 @@
     document.documentElement.classList.toggle("dark", darkMode);
   });
 
+  const connectLiveInput = (sourceId: string): void => {
+    connectingSince = undefined;
+    logDiagnostic("connected");
+    reconnectPending = false;
+    lastReconnectAttempt = undefined;
+    beginDiagnosticSource(sourceId);
+    try {
+      liveState = encounterRouter.create(
+        liveContents.map(({ id, encounter }) => ({ encounter, id })),
+        sourceId,
+        {
+          logLanguage,
+          options: triggerOptions,
+        },
+      );
+    } catch {
+      failInput();
+      return;
+    }
+    liveAlerts = [];
+    speech.cancel();
+    sound.cancel();
+    liveFailed = false;
+    if (!hostSpike.setScale(overlayScale)) {
+      overlayScaleFailed = true;
+      logDiagnostic("overlayError");
+    }
+    if (overlayPosition !== undefined && !hostSpike.restorePosition(overlayPosition)) {
+      positionRestoreFailed = true;
+      logDiagnostic("overlayError");
+    }
+  };
+
   onMount(() => {
     loadSettings();
+    try {
+      const saved = globalThis.localStorage.getItem(setupStorageKey);
+      const parsed = setupStepSchema.safeParse(saved ?? "preview");
+      if (parsed.success) {
+        setupWritable = true;
+        setupStep =
+          (parsed.data === "audio" || parsed.data === "done") && overlayPosition === undefined
+            ? "position"
+            : parsed.data;
+        if (setupStep === "audio") {
+          settingsTab = "audio";
+        }
+      } else {
+        setupStorageFailed = true;
+      }
+    } catch {
+      setupStorageFailed = true;
+    }
     const stopHostLog = hostSpike.listenPluginLog((entries) => (hostLogEntries = entries));
-    let pilotStep: ReturnType<typeof pilotOutput.connect> | undefined = undefined;
     type LiveInput = Parameters<Parameters<typeof hostSpike.listenInput>[0]>[0];
     type RecordInput = Exclude<LiveInput, "invalid" | { kind: "inputStarted" }>;
     type RoutedFrame = ReturnType<typeof encounterRouter.step>;
@@ -592,54 +729,27 @@
           processedThrough: event.sequence,
         };
         const record = next.state.session.record;
-        const message = next.state.session.message?.event.type;
+        const message = next.state.session.messages[0]?.event.type;
+        // A wrapped LogLine carries the same game evidence as its numbered record.
         const gameLog =
-          event.kind === "log" &&
           record !== undefined &&
           !["32", "249", "250", "251", "252", "253", "254", "256"].includes(record.lineType);
         const gameEvent =
           event.kind === "overlayEvent" &&
           message !== undefined &&
-          !["GameVersion", "BroadcastMessage", "ImportedLogLines", "CombatData"].includes(message);
+          ![
+            "LogLine",
+            "GameVersion",
+            "BroadcastMessage",
+            "ImportedLogLines",
+            "CombatData",
+          ].includes(message);
         if (next.outcome === "processed" && (gameLog || gameEvent)) {
           observed = {
             ...observed,
             inputSequence: event.sequence,
             recovered: observed.disconnected && observed.lostSource !== event.sourceId,
           };
-        }
-      },
-      connectLiveInput = (sourceId: string): void => {
-        pilotStep = undefined;
-        connectingSince = undefined;
-        logDiagnostic("connected");
-        reconnectAfterTimeout = false;
-        lastReconnectAttempt = undefined;
-        beginDiagnosticSource(sourceId);
-        try {
-          liveState = encounterRouter.create(
-            liveContents.map(({ id, encounter }) => ({ encounter, id })),
-            sourceId,
-            {
-              logLanguage,
-              options: triggerOptions,
-            },
-          );
-        } catch {
-          failInput();
-          return;
-        }
-        liveAlerts = [];
-        speech.cancel();
-        sound.cancel();
-        liveFailed = false;
-        if (!hostSpike.setScale(overlayScale)) {
-          overlayScaleFailed = true;
-          logDiagnostic("overlayError");
-        }
-        if (overlayPosition !== undefined && !hostSpike.restorePosition(overlayPosition)) {
-          positionRestoreFailed = true;
-          logDiagnostic("overlayError");
         }
       },
       observeTransition = (previous: LiveState, next: RoutedFrame, event: RecordInput): void => {
@@ -662,11 +772,6 @@
           speech.cancel();
           sound.cancel();
         }
-        if (pilotStep === undefined || previous.selectedId !== next.state.selectedId) {
-          // Only the selected encounter receives the input that established its territory.
-          const selected = liveContents.find(({ id }) => id === next.state.selectedId);
-          pilotStep = selected?.pilot?.(event.sourceId);
-        }
         if (next.outcome === "discontinuity" || event.kind === "sourceLost") {
           logDiagnostic("inputLost");
         }
@@ -678,18 +783,20 @@
         }
       },
       presentLiveAlerts = (next: RoutedFrame, elapsedMs: number): void => {
-        const changes = pilotStep?.(next) ?? [],
+        const changes = next.state.session.alertChanges,
           pilot = pilotOutput.apply(liveAlerts, changes);
         for (const change of changes) {
           if (change.kind === "retract") {
             speech.cancelOwner(change.id);
+            sound.cancelOwner(change.id);
           }
         }
         liveAlerts = [
           ...pilot.visible,
           ...next.state.session.alerts.filter((alert) => alert.display !== false),
         ].filter((alert) => elapsedMs - alert.dueMs < (alert.durationMs ?? alertDurationMs));
-        for (const alert of [...next.state.session.alerts, ...pilot.announce]) {
+        const announcements: typeof liveAlerts = [...next.state.session.alerts, ...pilot.announce];
+        for (const alert of announcements) {
           if (elapsedMs - alert.dueMs >= (alert.durationMs ?? alertDurationMs)) {
             // Expired alerts were never delivered to the user.
             continue;
@@ -703,32 +810,47 @@
           speakAlert(alert, elapsedMs);
           if (soundEnabled && alert.sound !== undefined) {
             soundFailed = false;
-            sound.play(alert.sound, failSound).catch(failSound);
+            sound.play(alert.sound, failSound, alert.pilotId).catch(failSound);
           }
         }
       },
+      requestLivePositions = (next: RoutedFrame): void => {
+        for (const request of next.state.session.positionRequests) {
+          hostSpike.requestPositions(next.state.sourceId, request.requestId, request.actorIds);
+        }
+      },
+      applyLiveRecord = (state: LiveState, event: RecordInput): void => {
+        const next = encounterRouter.step(state, event);
+        observeTransition(state, next, event);
+        presentLiveAlerts(next, event.elapsedMs);
+        liveState = next.state;
+        requestActiveProximity(next.state, event.elapsedMs);
+        requestLivePositions(next);
+        observeDiagnosticInput(next, event);
+      },
       receiveLiveInput = (event: LiveInput): void => {
-        inputRevision += 1;
         if (event === "invalid") {
+          inputRevision += 1;
           connectingSince = undefined;
-          pilotStep = undefined;
           failInput();
           return;
         }
+        // A lost source cannot restore territory state or keep the connection alive.
+        if (event.sourceId === observed.lostSource) {
+          return;
+        }
         if (event.kind === "inputStarted") {
+          inputRevision += 1;
           connectLiveInput(event.sourceId);
           return;
         }
         if (liveState === undefined || event.sourceId !== liveState.sourceId) {
           return;
         }
+        // Ignore other sources before invalidating the pending image for this source.
+        inputRevision += 1;
         try {
-          const next = encounterRouter.step(liveState, event);
-          observeTransition(liveState, next, event);
-          presentLiveAlerts(next, event.elapsedMs);
-          liveState = next.state;
-          requestActiveProximity(next.state, event.elapsedMs);
-          observeDiagnosticInput(next, event);
+          applyLiveRecord(liveState, event);
         } catch {
           rejectDiagnosticInput(event.sequence);
         }
@@ -736,7 +858,7 @@
       stopHost = hostSpike.listen((counts) => {
         hostCounts = counts;
         if (
-          reconnectAfterTimeout &&
+          reconnectPending &&
           connectingSince === undefined &&
           (lastReconnectAttempt === undefined ||
             performance.now() - lastReconnectAttempt >= inputTimeoutMs)
@@ -762,11 +884,16 @@
         if (!enabled && position !== undefined) {
           overlayPosition = position;
           positionRestoreFailed = false;
-          saveSettings();
+          setupPositionConfirmed = saveSettings();
+          if (setupPositionConfirmed && setupStep === "position") {
+            finishSetupPosition();
+          }
         }
       }),
       stopPositionRestore = hostSpike.listenPositionRestore((ok) => {
         positionRestoreFailed = !ok;
+        setupPositionConfirmed =
+          ok && settingsWritable && !settingsFailed && overlayPosition !== undefined;
         if (!ok) {
           logDiagnostic("overlayError");
         }
@@ -792,7 +919,7 @@
         ) {
           connectingSince = undefined;
           logDiagnostic("timeout");
-          reconnectAfterTimeout = true;
+          reconnectPending = true;
           lastReconnectAttempt = undefined;
           clearLiveInput();
         }
@@ -897,32 +1024,99 @@
   });
 </script>
 
+{#snippet settingSelect(
+  id: string,
+  label: string,
+  value: string,
+  options: { value: string; label: string; lang?: string }[],
+  change: (value: string) => void,
+)}
+  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b py-2">
+    <label for={id} class="text-sm">{label}</label>
+    <Select.Root type="single" {value} onValueChange={change}>
+      <Select.Trigger {id} size="sm" class="w-32 max-w-full">
+        {@const selected = options.find((option) => option.value === value)}
+        <span lang={selected?.lang}>{selected?.label ?? value}</span>
+      </Select.Trigger>
+      <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
+        {#each options as option (option.value)}
+          <Select.Item value={option.value} label={option.label}
+            ><span lang={option.lang}>{option.label}</span></Select.Item
+          >
+        {/each}
+      </Select.Content>
+    </Select.Root>
+  </div>
+{/snippet}
+
+{#snippet overlayPreviewButton()}
+  <Button
+    size="sm"
+    variant="outline"
+    disabled={!hostCounts ||
+      settingsPreviewBusy ||
+      positioning ||
+      (!overlayTimeline && !overlayAlerts)}
+    onclick={() => previewSetting("overlay")}
+  >
+    {uiTranslate("diagnostics.preview")}
+  </Button>
+{/snippet}
+
 <main class="p-3 sm:p-4">
-  {#if settingsFailed}<p role="status">{uiTranslate("app.settingsFailed")}</p>{/if}
+  {#if settingsFailed || setupStorageFailed}<p role="status">
+      {uiTranslate("app.settingsFailed")}
+    </p>{/if}
   {#if overlayFailed}<p role="status">{uiTranslate("app.overlayFailed")}</p>{/if}
   <Tabs
-    value="settings"
+    bind:value={primaryTab}
     orientation="vertical"
     class="gap-3 sm:gap-5"
     onValueChange={showPluginInfo}
   >
     <aside class="w-28 shrink-0 border-r pr-2 sm:w-32">
       <h1 class="mb-3 text-base font-semibold">Rangbot</h1>
-      <TabsList aria-label={uiTranslate("app.tabNavigation")} class="w-full">
-        <TabsTrigger value="settings" class="w-full justify-start"
-          >{uiTranslate("app.tabSettings")}</TabsTrigger
+      <TabsList aria-label={uiTranslate("app.tabNavigation")} class="w-full bg-transparent p-0">
+        <TabsTrigger
+          value="settings"
+          class="w-full justify-start gap-1 px-1 data-active:shadow-none sm:px-2"
+          ><Settings class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />{uiTranslate(
+            "app.tabSettings",
+          )}</TabsTrigger
         >
-        <TabsTrigger value="diagnostics" class="w-full justify-start"
-          >{uiTranslate("app.tabDiagnostics")}</TabsTrigger
+        <TabsTrigger
+          value="diagnostics"
+          class="w-full justify-start gap-1 px-1 data-active:shadow-none sm:px-2"
+          ><CircleCheck class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />{uiTranslate(
+            "app.tabDiagnostics",
+          )}</TabsTrigger
         >
-        <TabsTrigger value="info" class="w-full justify-start"
-          >{uiTranslate("app.tabInfo")}</TabsTrigger
+        <TabsTrigger
+          value="info"
+          class="w-full justify-start gap-1 px-1 data-active:shadow-none sm:px-2"
+          ><Info class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />{uiTranslate(
+            "app.tabInfo",
+          )}</TabsTrigger
         >
       </TabsList>
-      <label for="act-dark-mode" class="mt-4 flex items-center justify-between gap-1 px-1 text-xs">
-        {uiTranslate("app.darkMode")}
+      <div class="mt-3 border-t pt-3 text-xs text-muted-foreground">
+        <p role="status">
+          {uiTranslate(
+            setupConnectionLost
+              ? "app.connectionLost"
+              : liveState
+                ? "app.connectionReady"
+                : "app.connectionWaiting",
+          )}
+        </p>
+        <Button variant="link" size="xs" class="h-auto px-0" onclick={openConnectionDiagnostics}>
+          {uiTranslate("app.tabDiagnostics")}
+        </Button>
+      </div>
+      <div class="mt-4 flex items-center justify-center gap-2 border-t pt-3 text-muted-foreground">
+        <Sun aria-hidden="true" class={["size-4", !darkMode && "text-foreground"]} />
         <Switch
-          id="act-dark-mode"
+          aria-label={uiTranslate("app.darkMode")}
           checked={darkMode}
           onCheckedChange={(checked) => {
             themeOverridden = true;
@@ -934,10 +1128,11 @@
             }
           }}
         />
-      </label>
+        <Moon aria-hidden="true" class={["size-4", darkMode && "text-foreground"]} />
+      </div>
     </aside>
     <TabsContent value="settings" class="min-w-0">
-      <Tabs value="overlay">
+      <Tabs bind:value={settingsTab}>
         <TabsList
           aria-label={uiTranslate("app.tabSettings")}
           variant="line"
@@ -947,19 +1142,55 @@
           <TabsTrigger value="audio">{uiTranslate("app.tabAudio")}</TabsTrigger>
           <TabsTrigger value="language">{uiTranslate("app.tabLanguage")}</TabsTrigger>
         </TabsList>
+        {#if (hostCounts || setupConnectionLost) && (setupStep !== "done" || observed.inputSequence === undefined)}
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            <p role="status">
+              {uiTranslate(
+                setupConnectionLost
+                  ? "app.setup.disconnected"
+                  : observed.inputSequence === undefined
+                    ? "app.setup.waitingInput"
+                    : "app.setup.inputReady",
+              )}
+            </p>
+            {#if setupConnectionLost || observed.inputSequence === undefined}
+              <Button size="sm" variant="outline" onclick={openConnectionDiagnostics}
+                >{uiTranslate("app.tabDiagnostics")}</Button
+              >
+            {/if}
+          </div>
+        {/if}
         <TabsContent value="overlay" class="space-y-4 pt-2">
+          {#if setupStep !== "done"}
+            <section class="max-w-sm space-y-2 text-sm" aria-label={uiTranslate("app.setup.title")}>
+              {#if setupStep === "preview"}
+                <div class="flex flex-wrap items-center gap-2">
+                  {@render overlayPreviewButton()}
+                  {#if overlaySample === "requested"}
+                    <Button
+                      size="sm"
+                      disabled={positioning}
+                      onclick={() =>
+                        setupPositionConfirmed ? finishSetupPosition() : advanceSetup("position")}
+                      >{uiTranslate("app.setup.visible")}</Button
+                    >
+                  {/if}
+                </div>
+                {#if !overlayTimeline && !overlayAlerts}
+                  <p>{uiTranslate("app.setup.enableOverlay")}</p>
+                {/if}
+              {:else if setupStep === "position"}
+                <p>{uiTranslate("app.setup.placeOverlay")}</p>
+              {:else if setupStep === "audio"}
+                <Button size="sm" variant="outline" onclick={() => (settingsTab = "audio")}
+                  >{uiTranslate("app.tabAudio")}</Button
+                >
+              {/if}
+            </section>
+          {/if}
           <div class="space-y-2 text-sm">
             {#if hostCounts}
               <p>{uiTranslate("app.hostCounts", hostCounts)}</p>
-              <Button
-                aria-pressed={positioning}
-                onclick={() => {
-                  if (!hostSpike.setPositioning(!positioning)) failOverlay();
-                }}
-              >
-                {uiTranslate(positioning ? "app.positionDone" : "app.positionOverlay")}
-              </Button>
-              {#if positioning}<p>{uiTranslate("app.positionHelp")}</p>{/if}
               {#if hostCounts.shapes}
                 <p>{uiTranslate("app.hostShapes", hostCounts.shapes)}</p>
               {/if}
@@ -967,7 +1198,12 @@
                 <p>{uiTranslate(`app.packetProfile.${hostCounts.packetProfile}`)}</p>
               {/if}
             {:else}
-              <p>{uiTranslate("app.hostWaiting")}</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <p>{uiTranslate("app.hostWaiting")}</p>
+                <Button size="sm" variant="outline" onclick={openConnectionDiagnostics}
+                  >{uiTranslate("app.tabDiagnostics")}</Button
+                >
+              </div>
             {/if}
             {#if positionRestoreFailed}<p role="status">
                 {uiTranslate("app.positionRestoreFailed")}
@@ -976,21 +1212,15 @@
                 {uiTranslate("app.overlayScaleFailed")}
               </p>{/if}
           </div>
-          <section class="space-y-3 border-t pt-5" aria-labelledby="overlay-settings-title">
-            <h2 id="overlay-settings-title" class="text-lg font-semibold">
-              {uiTranslate("app.overlaySettings")}
-            </h2>
-            <div
-              role="group"
-              aria-label={uiTranslate("app.overlayVisibility")}
-              class="flex flex-wrap gap-2"
-            >
+          <section class="max-w-sm border-t pt-2" aria-label={uiTranslate("app.tabOverlay")}>
+            <div role="group" aria-label={uiTranslate("app.overlayVisibility")}>
               <label
                 for="overlayTimeline"
-                class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+                class="flex items-center justify-between gap-2 border-b py-2 text-sm"
               >
                 <Switch
                   id="overlayTimeline"
+                  class="order-last"
                   checked={overlayTimeline}
                   onCheckedChange={(checked) => {
                     overlayTimeline = checked;
@@ -1001,10 +1231,11 @@
               </label>
               <label
                 for="overlayAlerts"
-                class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+                class="flex items-center justify-between gap-2 border-b py-2 text-sm"
               >
                 <Switch
                   id="overlayAlerts"
+                  class="order-last"
                   checked={overlayAlerts}
                   onCheckedChange={(checked) => {
                     overlayAlerts = checked;
@@ -1014,164 +1245,200 @@
                 {uiTranslate("app.overlayAlertsLabel")}
               </label>
             </div>
-            <div
-              role="group"
-              aria-label={uiTranslate("app.overlayScale")}
-              class="flex flex-wrap gap-2"
-            >
-              {#each overlayScales as scale}
-                <Button
-                  variant="outline"
-                  aria-pressed={overlayScale === scale}
-                  onclick={() => selectOverlayScale(scale)}>{scale}%</Button
-                >
-              {/each}
-            </div>
-            <div
-              role="group"
-              aria-label={uiTranslate("app.timelineDensity")}
-              class="flex flex-wrap gap-2"
-            >
-              <Button
-                variant="outline"
-                aria-pressed={timelineDensity === "comfortable"}
-                onclick={() => {
-                  timelineDensity = "comfortable";
+            {@render settingSelect(
+              "overlay-scale",
+              uiTranslate("app.overlayScale"),
+              String(overlayScale),
+              overlayScales.map((scale) => ({ value: String(scale), label: `${scale}%` })),
+              (value) => {
+                const scale = overlayScales.find((option) => String(option) === value);
+                if (scale !== undefined) selectOverlayScale(scale);
+              },
+            )}
+            {@render settingSelect(
+              "timeline-density",
+              uiTranslate("app.timelineDensity"),
+              timelineDensity,
+              [
+                { value: "comfortable", label: uiTranslate("app.timelineComfortable") },
+                { value: "compact", label: uiTranslate("app.timelineCompact") },
+              ],
+              (value) => {
+                if (value === "comfortable" || value === "compact") {
+                  timelineDensity = value;
                   saveSettings();
-                }}>{uiTranslate("app.timelineComfortable")}</Button
-              >
-              <Button
-                variant="outline"
-                aria-pressed={timelineDensity === "compact"}
-                onclick={() => {
-                  timelineDensity = "compact";
+                }
+              },
+            )}
+            {@render settingSelect(
+              "overlay-style",
+              uiTranslate("app.overlayStyle"),
+              overlayStyle,
+              [
+                { value: "light", label: uiTranslate("app.overlayStylelight") },
+                { value: "dark", label: uiTranslate("app.overlayStyledark") },
+              ],
+              (value) => {
+                if (value === "light" || value === "dark") {
+                  overlayStyle = value;
                   saveSettings();
-                }}>{uiTranslate("app.timelineCompact")}</Button
-              >
+                }
+              },
+            )}
+            <div class="space-y-2 pt-3">
+              <h2 class="text-sm font-medium">{uiTranslate("diagnostics.preview")}</h2>
+              <OverlayPreview
+                label={uiTranslate("app.overlayPreview")}
+                errorText={uiTranslate("app.overlayPreviewFailed")}
+                presentation={settingsPreviewFrame()}
+              />
             </div>
-            <div
-              role="group"
-              aria-label={uiTranslate("app.overlayStyle")}
-              class="flex flex-wrap gap-2"
-            >
-              {#each ["light", "dark"] as style}
+            {#if hostCounts}
+              <div class="flex flex-wrap justify-end gap-2 border-b py-2">
+                {#if setupStep !== "preview"}{@render overlayPreviewButton()}{/if}
                 <Button
-                  variant="outline"
-                  aria-pressed={overlayStyle === style}
+                  aria-pressed={positioning}
                   onclick={() => {
-                    overlayStyle = style === "dark" ? "dark" : "light";
-                    saveSettings();
-                  }}>{uiTranslate(`app.overlayStyle${style}`)}</Button
+                    if (!hostSpike.setPositioning(positioning ? "off" : "on")) failOverlay();
+                  }}
                 >
-              {/each}
-            </div>
+                  {uiTranslate(positioning ? "app.positionDone" : "app.positionOverlay")}
+                </Button>
+                {#if positioning}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onclick={() => {
+                      if (!hostSpike.setPositioning("cancel")) failOverlay();
+                    }}>{uiTranslate("app.capture.cancel")}</Button
+                  >
+                {/if}
+              </div>
+              {#if positioning}<p class="pt-2 text-sm">{uiTranslate("app.positionHelp")}</p>{/if}
+            {/if}
+            {#if overlaySample === "unavailable" || overlaySample === "failed"}
+              <p role="status" class="pt-2 text-sm">
+                {uiTranslate(
+                  overlaySample === "unavailable"
+                    ? "app.setup.previewUnavailable"
+                    : "app.overlayPreviewFailed",
+                )}
+              </p>
+            {/if}
           </section>
         </TabsContent>
-        <TabsContent value="audio" class="grid max-w-sm gap-2 pt-2">
+        <TabsContent value="audio" class="grid max-w-sm gap-1 pt-2">
           <label
             for="speechEnabled"
-            class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+            class="flex items-center justify-between gap-2 border-b py-2 text-sm"
           >
             <Switch
               id="speechEnabled"
+              class="order-last"
               checked={speechEnabled}
               onCheckedChange={(checked) => {
                 speechEnabled = checked;
                 if (!checked) speech.cancel();
+                speechSample = "idle";
                 speechFailed = false;
                 saveSettings();
               }}
             />
             {uiTranslate("app.speechLabel")}
           </label>
-          {#if speechFailed}<p role="status">{uiTranslate("app.speechFailed")}</p>{/if}
+          {#if speechFailed || speechSample === "failed"}<p role="status">
+              {uiTranslate("app.speechFailed")}
+            </p>{/if}
           <label
             for="soundEnabled"
-            class="flex items-center gap-2 rounded-md border px-3 py-2 text-sm"
+            class="flex items-center justify-between gap-2 border-b py-2 text-sm"
           >
             <Switch
               id="soundEnabled"
+              class="order-last"
               checked={soundEnabled}
               onCheckedChange={(checked) => {
                 soundEnabled = checked;
                 if (!checked) sound.cancel();
+                soundSample = "idle";
                 soundFailed = false;
                 saveSettings();
               }}
             />
             {uiTranslate("app.soundLabel")}
           </label>
-          {#if soundFailed}<p role="status">{uiTranslate("app.soundFailed")}</p>{/if}
+          {#if soundFailed || soundSample === "failed"}<p role="status">
+              {uiTranslate("app.soundFailed")}
+            </p>{/if}
+          <div class="flex flex-wrap gap-2 pt-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!speechEnabled || settingsPreviewBusy}
+              onclick={() => previewSetting("speech")}
+              >{uiTranslate("diagnostics.playSpeech")}</Button
+            >
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!soundEnabled || settingsPreviewBusy}
+              onclick={() => previewSetting("sound")}>{uiTranslate("diagnostics.playSound")}</Button
+            >
+            {#if setupStep === "audio"}
+              <Button
+                size="sm"
+                disabled={settingsPreviewBusy ||
+                  (speechEnabled && speechSample !== "requested") ||
+                  (soundEnabled && soundSample !== "requested")}
+                onclick={() => advanceSetup("done")}
+                >{uiTranslate(
+                  speechEnabled || soundEnabled ? "app.setup.heard" : "app.setup.finish",
+                )}</Button
+              >
+            {/if}
+          </div>
+          {#if speechSample === "unavailable" || soundSample === "unavailable"}
+            <p role="status">{uiTranslate("app.setup.audioUnavailable")}</p>
+          {/if}
         </TabsContent>
-        <TabsContent value="language" class="space-y-3 pt-2">
-          <div role="group" aria-label={uiTranslate("app.previewUiLanguage")} class="grid gap-2">
-            <span>{uiTranslate("app.previewUiLanguage")}</span>
-            <div class="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                aria-pressed={activeUiLanguage === "en"}
-                onclick={() => {
-                  uiLanguage = "en";
-                  saveSettings();
-                }}><span lang="en">English</span></Button
-              >
-              <Button
-                variant="outline"
-                aria-pressed={activeUiLanguage === "ko"}
-                onclick={() => {
-                  uiLanguage = "ko";
-                  saveSettings();
-                }}><span lang="ko">한국어</span></Button
-              >
-            </div>
-          </div>
-          <div
-            role="group"
-            aria-label={uiTranslate("app.previewContentLanguage")}
-            class="grid gap-2"
-          >
-            <span>{uiTranslate("app.previewContentLanguage")}</span>
-            <div class="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                aria-pressed={activeContentLanguage === "en"}
-                onclick={() => {
-                  contentLanguage = "en";
-                  saveSettings();
-                }}><span lang="en">English</span></Button
-              >
-              <Button
-                variant="outline"
-                aria-pressed={activeContentLanguage === "ko"}
-                onclick={() => {
-                  contentLanguage = "ko";
-                  saveSettings();
-                }}><span lang="ko">한국어</span></Button
-              >
-            </div>
-          </div>
-          <div role="group" aria-label={uiTranslate("app.logLanguage")} class="grid gap-2">
-            <span>{uiTranslate("app.logLanguageCurrent", { language: logLanguageLabel })}</span>
-            <p>{uiTranslate("app.logLanguageHelp")}</p>
-            <div class="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                aria-pressed={logLanguage === "unknown"}
-                onclick={() => selectLogLanguage("unknown")}
-                >{uiTranslate("app.logLanguageUnknown")}</Button
-              >
-              <Button
-                variant="outline"
-                aria-pressed={logLanguage === "en"}
-                onclick={() => selectLogLanguage("en")}><span lang="en">English</span></Button
-              >
-              <Button
-                variant="outline"
-                aria-pressed={logLanguage === "ko"}
-                onclick={() => selectLogLanguage("ko")}><span lang="ko">한국어</span></Button
-              >
-            </div>
-          </div>
+        <TabsContent value="language" class="max-w-sm pt-2">
+          {@const languages = [
+            { value: "en", label: "English", lang: "en" },
+            { value: "ko", label: "한국어", lang: "ko" },
+          ]}
+          {@render settingSelect(
+            "ui-language",
+            uiTranslate("app.previewUiLanguage"),
+            activeUiLanguage,
+            languages,
+            (value) => {
+              if (value === "en" || value === "ko") {
+                uiLanguage = value;
+                saveSettings();
+              }
+            },
+          )}
+          {@render settingSelect(
+            "content-language",
+            uiTranslate("app.previewContentLanguage"),
+            activeContentLanguage,
+            languages,
+            (value) => {
+              if (value === "en" || value === "ko") {
+                contentLanguage = value;
+                saveSettings();
+              }
+            },
+          )}
+          {@render settingSelect(
+            "log-language",
+            uiTranslate("app.logLanguage"),
+            logLanguage,
+            [{ value: "unknown", label: uiTranslate("app.logLanguageUnknown") }, ...languages],
+            (value) => {
+              if (value === "unknown" || value === "en" || value === "ko") selectLogLanguage(value);
+            },
+          )}
         </TabsContent>
       </Tabs>
     </TabsContent>
@@ -1203,8 +1470,8 @@
               })}
             translate={uiTranslate}
           />
-          <section class="space-y-3" aria-labelledby="live-title">
-            <h2 id="live-title" class="text-lg font-semibold">{uiTranslate("app.liveTitle")}</h2>
+          <section class="space-y-2" aria-labelledby="live-title">
+            <h2 id="live-title" class="text-sm font-semibold">{uiTranslate("app.liveTitle")}</h2>
             {#if liveState === undefined || liveState.session.zoneId === undefined || liveState.selectedId !== undefined}
               <p>{uiTranslate(activeLiveContent.descriptionKey)}</p>
             {/if}
@@ -1240,7 +1507,7 @@
             {:else if liveState}
               <p role="status">{uiTranslate("app.liveReady")}</p>
             {:else}
-              <p role="status">{uiTranslate("app.liveWaiting")}</p>
+              <p role="status">{uiTranslate("app.hostWaiting")}</p>
             {/if}
           </section>
         </TabsContent>
@@ -1257,12 +1524,13 @@
           />
         </TabsContent>
         <TabsContent value="capture" class="pt-2">
-          <PacketCapturePanel translate={uiTranslate} />
+          <PacketCapturePanel translate={uiTranslate} showDiagnostics={openConnectionDiagnostics} />
         </TabsContent>
       </Tabs>
     </TabsContent>
     <TabsContent value="info" class="min-w-0">
       {#if diagnosticHostInfo}
+        <h2 class="mb-2 text-sm font-semibold">{uiTranslate("app.versions")}</h2>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
           <dt>Rangbot</dt>
           <dd>{diagnosticHostInfo.pluginVersion ?? uiTranslate("diagnostics.unavailable")}</dd>
@@ -1274,6 +1542,14 @@
             {diagnosticHostInfo.region ?? ""}
           </dd>
         </dl>
+        {#if !diagnosticHostInfo.pluginVersion || !diagnosticHostInfo.actVersion || !diagnosticHostInfo.gameBuild}
+          <div class="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <p>{uiTranslate("app.versionsUnavailable")}</p>
+            <Button size="sm" variant="outline" onclick={openConnectionDiagnostics}
+              >{uiTranslate("app.tabDiagnostics")}</Button
+            >
+          </div>
+        {/if}
       {:else}
         <p role="status">{uiTranslate("diagnostics.pending")}</p>
       {/if}

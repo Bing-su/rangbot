@@ -215,6 +215,16 @@ event "impact" 2 name="Impact"`),
   });
 
   it("treats only the first target as a shared execution observation", () => {
+    const snapshot = {
+      currentHp: "",
+      currentMp: "",
+      heading: "",
+      maxHp: "",
+      maxMp: "",
+      x: "",
+      y: "",
+      z: "",
+    } as const;
     const event = {
       ability: "Hit",
       abilityId: "a123",
@@ -223,12 +233,23 @@ event "impact" 2 name="Impact"`),
       kind: "Ability",
       lineType: "21",
       messageType: "ActionEffect",
+      metadata: {
+        actionAnimationId: "a123",
+        actionId: "a123",
+        animationLockTime: "0.600",
+        effectDisplayType: "01",
+        ownerId: "00",
+        ownerName: "",
+        rotationHex: "8D5A",
+      },
       source: "Boss",
       sourceId: "40000001",
+      sourceSnapshot: snapshot,
       target: "Player",
       targetCount: 2,
       targetId: "10000001",
       targetIndex: 0,
+      targetSnapshot: snapshot,
       time: "[00:00:00.000]",
     } as const;
     expect(timelineInput.observation(event)?.kind).toBe("Ability");
@@ -264,22 +285,31 @@ phase "next" { enter "Ability" id="NEXT" from="one"; event "exit" 1 name="Exit" 
     ]);
   });
 
-  it("derives exact host chat subscriptions and rejects regex or unbounded chat requirements", () => {
+  it("passes GameLog patterns unchanged to the host filter", () => {
     const source = `start "GameLog" code="0038" { field "line" "start" "begin"; }
-wipe "GameLog" code="0038" line="start"`,
+wipe "GameLog" code="0038" line="start"
+finish "GameLog" code="001D" { regex "line" ".*finished\\\\." ".*finish[.!]"; }`,
       result = timelineInput.inspect(read(source)),
-      unsupported = timelineInput.inspect(
-        read(`${source}\nfinish "GameLog" code="0038" { regex "line" ".*finish"; }`),
-      );
+      unsupported = timelineInput.inspect(read(`${source}\nfinish "GameLog" code="0038"`));
     expect(result.chatRules).toEqual([
       { code: "0038", mode: "exact", text: "start" },
       { code: "0038", mode: "exact", text: "begin" },
+      { code: "001D", mode: "regex", text: ".*finished\\." },
+      { code: "001D", mode: "regex", text: ".*finish[.!]" },
     ]);
     expect(result.diagnostics).toEqual([]);
     expect(unsupported.chatRules).toEqual([]);
     expect(unsupported.diagnostics).toEqual([
       { field: "line", kind: "GameLog", reason: "unsupported-chat-filter" },
     ]);
+  });
+
+  it("passes backreferences through to the ACT host", () => {
+    const result = timelineInput.inspect(
+      read(String.raw`start "GameLog" code="001D" { regex "line" "(?:(a)|(b))+\\1"; }`),
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(result.chatRules).toEqual([{ code: "001D", mode: "regex", text: "(?:(a)|(b))+\\1" }]);
   });
 
   it("maps a Director wipe from either numbered record form", () => {

@@ -4,6 +4,7 @@
   import type { Run } from "$src/settings/act-diagnostics";
   import type { TFunction } from "i18next";
 
+  import * as Accordion from "./shadcn/components/ui/accordion";
   import { Button } from "./shadcn/components/ui/button";
   import * as Select from "./shadcn/components/ui/select";
 
@@ -56,6 +57,12 @@
         default:
           return "engine";
       }
+    },
+    testName = (testId: string) => {
+      const parts = testId.split(".");
+      const key = parts.slice(0, 2).join("_").replaceAll("-", "_");
+      const label = uiTranslate(`diagnostics.checkNames.${key}`, { defaultValue: testId });
+      return parts.length > 2 ? `${label} · ${parts.slice(2).join(".")}` : label;
     };
   let level: (typeof levels)[number] = $state("all"),
     source: (typeof sources)[number] = $state("all");
@@ -106,34 +113,25 @@
           (source === "all" || source === entry.source)
         );
       }),
+    ),
+    timeline = $derived(
+      [
+        ...visibleResults.map(({ result, run }) => ({
+          kind: "test" as const,
+          time: Date.parse(result.recordedAt),
+          result,
+          run,
+        })),
+        ...visibleHostEntries.map((entry) => ({ kind: "host" as const, time: entry.time, entry })),
+        ...visibleEntries.map((entry) => ({ kind: "app" as const, time: entry.time, entry })),
+        // The array is new, and the Windows target supports ES2022.
+        // oxlint-disable-next-line unicorn/no-array-sort
+      ].sort((a, b) => b.time - a.time),
     );
 </script>
 
-<section class="space-y-3" aria-labelledby="recent-alerts-title">
-  <h2 id="recent-alerts-title" class="text-lg font-semibold">
-    {uiTranslate("app.recentAlerts")}
-  </h2>
-  {#if recentAlerts.length === 0}
-    <p>{uiTranslate("app.recentAlertsEmpty")}</p>
-  {:else}
-    <ol class="max-h-64 space-y-1 overflow-y-auto" aria-label={uiTranslate("app.recentAlerts")}>
-      {#each recentAlerts.slice().reverse() as alert}
-        <li>
-          <time datetime={new Date(alert.time).toISOString()}
-            >{new Date(alert.time).toLocaleTimeString(activeUiLanguage)}</time
-          >
-          · {alert.key}
-          {#if alert.severity}
-            · {uiTranslate(`app.severity${alert.severity}`)}{/if}
-          {#if !alert.display}
-            · {uiTranslate("app.audioOnly")}{/if}
-        </li>
-      {/each}
-    </ol>
-  {/if}
-</section>
 <section class="space-y-3" aria-labelledby="diagnostics-title">
-  <h2 id="diagnostics-title" class="text-lg font-semibold">{uiTranslate("app.tabLog")}</h2>
+  <h2 id="diagnostics-title" class="sr-only">{uiTranslate("app.tabLog")}</h2>
   {#if filter !== undefined}
     <div class="flex flex-wrap items-center gap-2">
       <code>{filter.testId}</code>
@@ -150,7 +148,7 @@
           <Select.Trigger id="log-level" class="min-w-32">
             {uiTranslate(`diagnostics.${level}`)}
           </Select.Trigger>
-          <Select.Content>
+          <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
             {#each levels as option (option)}
               <Select.Item value={option} label={uiTranslate(`diagnostics.${option}`)} />
             {/each}
@@ -165,7 +163,7 @@
           <Select.Trigger id="log-source" class="min-w-32">
             {uiTranslate(`diagnostics.${source}`)}
           </Select.Trigger>
-          <Select.Content>
+          <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
             {#each sources as option (option)}
               <Select.Item value={option} label={uiTranslate(`diagnostics.${option}`)} />
             {/each}
@@ -175,43 +173,107 @@
     </div>
   {/if}
   {#if visibleEntries.length === 0 && visibleResults.length === 0 && visibleHostEntries.length === 0}
-    <p>{uiTranslate("app.diagnosticsEmpty")}</p>
+    <div class="flex flex-wrap items-center gap-2 border-t pt-3 text-muted-foreground">
+      <p>
+        {uiTranslate(
+          level !== "all" || source !== "all" || filter !== undefined
+            ? "app.diagnosticsFilteredEmpty"
+            : "app.diagnosticsEmpty",
+        )}
+      </p>
+      {#if filter !== undefined || level !== "all" || source !== "all"}
+        <Button
+          size="sm"
+          variant="outline"
+          onclick={() => {
+            level = "all";
+            source = "all";
+            clearFilter();
+          }}
+        >
+          {uiTranslate("diagnostics.clearFilters")}
+        </Button>
+      {/if}
+    </div>
   {:else}
-    <ol class="max-h-64 space-y-1 overflow-y-auto" aria-label={uiTranslate("app.diagnosticsTitle")}>
-      {#each visibleResults as { result, run } (`${run.runId}:${result.testId}`)}
+    <ol
+      class="max-h-64 divide-y overflow-y-auto border-y tabular-nums [&>li]:py-1.5"
+      aria-label={uiTranslate("app.diagnosticsTitle")}
+    >
+      {#each timeline as item (item.kind === "test" ? `${item.run.runId}:${item.result.testId}` : item.kind === "host" ? `host:${item.entry.id}` : item.entry)}
         <li>
-          <details>
-            <summary class="cursor-pointer"
-              ><time datetime={run.startedAt}
-                >{new Date(run.startedAt).toLocaleTimeString(activeUiLanguage)}</time
-              >
-              · {uiTranslate("diagnostics.test")} · {uiTranslate(`diagnostics.${result.status}`)} ·
-              <code>{result.code}</code></summary
+          {#if item.kind === "test"}
+            <Accordion.Root type="single">
+              <Accordion.Item value={`${item.run.runId}:${item.result.testId}`} class="border-0">
+                <Accordion.Trigger class="py-1 font-normal">
+                  <span
+                    ><time datetime={item.result.recordedAt}
+                      >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
+                    >
+                    · {uiTranslate("diagnostics.test")} · {uiTranslate(
+                      `diagnostics.${item.result.status}`,
+                    )} · {testName(item.result.testId)}</span
+                  >
+                </Accordion.Trigger>
+                <Accordion.Content class="pb-1"
+                  ><pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(
+                      item.result,
+                      null,
+                      2,
+                    )}</pre></Accordion.Content
+                >
+              </Accordion.Item>
+            </Accordion.Root>
+          {:else if item.kind === "host"}
+            <Accordion.Root type="single">
+              <Accordion.Item value={`host:${item.entry.id}`} class="border-0">
+                <Accordion.Trigger class="py-1 font-normal">
+                  <span
+                    ><time datetime={new Date(item.time).toISOString()}
+                      >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
+                    >
+                    · {uiTranslate(`diagnostics.${item.entry.level}`)} · {uiTranslate(
+                      `diagnostics.hostEvents.${item.entry.code}`,
+                      { defaultValue: item.entry.code },
+                    )}</span
+                  >
+                </Accordion.Trigger>
+                <Accordion.Content class="pb-1"><code>{item.entry.code}</code></Accordion.Content>
+              </Accordion.Item>
+            </Accordion.Root>
+          {:else}
+            <time datetime={new Date(item.time).toISOString()}
+              >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
             >
-            <pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(result, null, 2)}</pre>
-          </details>
-        </li>
-      {/each}
-      {#each visibleHostEntries.slice().reverse() as entry (entry.id)}
-        <li>
-          <time datetime={new Date(entry.time).toISOString()}
-            >{new Date(entry.time).toLocaleTimeString(activeUiLanguage)}</time
-          >
-          · {uiTranslate(`diagnostics.${entry.level}`)}
-          · {uiTranslate(`diagnostics.${entry.source}`)}
-          · <code>{entry.code}</code>
-        </li>
-      {/each}
-      {#each visibleEntries as entry}
-        <li>
-          <time datetime={new Date(entry.time).toISOString()}
-            >{new Date(entry.time).toLocaleTimeString(activeUiLanguage)}</time
-          >
-          · {uiTranslate(`diagnostics.${entry.level}`)}
-          · {uiTranslate(`diagnostics.${entrySource(entry.kind)}`)}
-          · {uiTranslate(`diagnostics.${entry.kind}`)}
+            · {uiTranslate(`diagnostics.${item.entry.level}`)}
+            · {uiTranslate(`diagnostics.${entrySource(item.entry.kind)}`)} · {uiTranslate(
+              `diagnostics.${item.entry.kind}`,
+            )}
+          {/if}
         </li>
       {/each}
     </ol>
   {/if}
 </section>
+
+{#if recentAlerts.length > 0}
+  <section class="space-y-2 border-t pt-3" aria-labelledby="recent-alerts-title">
+    <h2 id="recent-alerts-title" class="text-sm font-semibold">
+      {uiTranslate("app.recentAlerts")}
+    </h2>
+    <ol class="max-h-64 space-y-1 overflow-y-auto" aria-label={uiTranslate("app.recentAlerts")}>
+      {#each recentAlerts.slice().reverse() as alert}
+        <li>
+          <time datetime={new Date(alert.time).toISOString()}
+            >{new Date(alert.time).toLocaleTimeString(activeUiLanguage)}</time
+          >
+          · {alert.key}
+          {#if alert.severity}
+            · {uiTranslate(`app.severity${alert.severity}`)}{/if}
+          {#if !alert.display}
+            · {uiTranslate("app.audioOnly")}{/if}
+        </li>
+      {/each}
+    </ol>
+  </section>
+{/if}

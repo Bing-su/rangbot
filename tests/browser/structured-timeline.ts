@@ -7,15 +7,18 @@ import statuses from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { fixture } from "$project/tests/fixtures/structured-encounter";
 import App from "$src/app.svelte";
 import { content } from "$src/engine/content";
-import { pilotOutput } from "$src/engine/pilot/pilot-output";
+import type { sessionSchemas } from "$src/engine/session/session-schema";
 import { createI18n } from "$src/i18n";
 import { mount } from "svelte";
+import type { z } from "zod";
 
 const target = document.getElementById("app"),
   parameters = new URLSearchParams(globalThis.location.search),
   pilotFixture = parameters.has("pilot"),
   alternate = parameters.get("alternate") === "true";
-let liveEncounter = fixture.encounter;
+let liveEncounter: Omit<typeof fixture.encounter, "timelineTriggers"> & {
+  timelineTriggers: NonNullable<z.input<typeof sessionSchemas.encounterSchema>["timelineTriggers"]>;
+} = fixture.encounter;
 if (new URLSearchParams(globalThis.location.search).has("ambiguous")) {
   liveEncounter = {
     ...fixture.encounter,
@@ -37,29 +40,30 @@ if (new URLSearchParams(globalThis.location.search).has("status")) {
 if (target === null) {
   throw new Error("Test root not found");
 }
+if (pilotFixture || alternate) {
+  liveEncounter = {
+    ...liveEncounter,
+    timelineTriggers: [
+      ...liveEncounter.timelineTriggers,
+      {
+        entryId: "left",
+        beforeMs: 0,
+        outputId: "pilot-notice",
+        messageKey: "pilotNotice",
+        speechKey: "pilotNotice",
+      },
+    ],
+  };
+}
 const liveI18n = await content.createI18n("en", {
-    en: `${fixture.catalogs.en}\npilotNotice = "Pilot scope active"`,
-    ko: `${fixture.catalogs.ko}\npilotNotice = "파일럿 범위 활성"`,
-  }),
-  pilot = (sourceId: string) =>
-    pilotOutput.connectGroup({
-      raidboss: pilotOutput.bind(sourceId, {
-        initial: {},
-        rules: [
-          {
-            id: "pilot-notice",
-            on: { eventId: "left", kind: "timelineCue" },
-            resolve: () => ({ alerts: [{ id: "pilot-notice", messageKey: "pilotNotice" }] }),
-          },
-        ],
-      }),
-    });
+  en: `${fixture.catalogs.en}\npilotNotice = "Pilot scope active"`,
+  ko: `${fixture.catalogs.ko}\npilotNotice = "파일럿 범위 활성"`,
+});
 mount(App, {
   props: {
     i18n: await createI18n("en"),
     liveEncounter: alternate ? { entries: [], zoneId: "124" } : liveEncounter,
     liveI18n,
-    ...(pilotFixture && !alternate && { livePilot: pilot }),
     ...(alternate && {
       liveAlternatives: [
         {
@@ -67,7 +71,6 @@ mount(App, {
           encounter: liveEncounter,
           i18n: liveI18n,
           id: "alternate",
-          pilot,
         },
       ],
     }),

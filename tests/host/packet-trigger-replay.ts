@@ -5,11 +5,11 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { packetCaptures } from "$project/scripts/compare-packet-captures";
+import type { EncounterDefinition } from "$src/content/authoring";
+import { compileEncounter } from "$src/content/compile-encounter";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import { logInput } from "$src/engine/log/log-input";
 import { overlayEvent } from "$src/engine/overlay/overlay-event";
-import type { Rule } from "$src/engine/pilot/mechanic-pilot";
-import { pilotInput } from "$src/engine/pilot/pilot-input";
 import { replay } from "$src/engine/replay";
 import { world as sharedWorld } from "$src/engine/world/world";
 import { parse } from "smol-toml";
@@ -22,8 +22,9 @@ const root = fileURLToPath(new URL("../../", import.meta.url)),
   );
 
 assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-assert.match(result.stderr, /Decoder output: 4 packets emitted records, 1 emitted none\./u);
+assert.match(result.stderr, /Decoder output: 4 emitted records, 1 emitted none, 1 rejected\./u);
 assert.match(result.stderr, /No decoder output: opcode 408, packets 1\./u);
+assert.match(result.stderr, /Decoder rejected payload or frame: opcode 692, packets 1\./u);
 
 const output = result.stdout.trimEnd().split(/\r?\n/u),
   status = overlayEvent.parse(output.at(-1)),
@@ -100,47 +101,42 @@ const observations = positions.map(({ parsed }, index) => {
       sourceId: "packet-fixture",
     };
   }),
-  rule: Rule<Record<string, never>> = {
+  positionDefinition = {
     id: "capture-position",
-    // oxlint-disable-next-line oxc/approx-constant -- Match the four-decimal value emitted by ACT.
-    on: { actorId: "40000001", heading: -3.1416, kind: "ActorSetPos" },
-    resolve: ({ nowMs, world }) => {
-      const position = world.actorPosition("40000001", 0);
-      assert.equal(position.kind, "available");
-      assert.equal(position.observation.sequence, 3);
-      return {
-        alerts: [
-          { id: "capture-position", messageKey: "position-observed", values: { atMs: nowMs } },
-        ],
-      };
-    },
-  },
-  initial = pilotInput.create({ entries: [], zoneId: "123" }, "packet-fixture", {
-    initial: {},
-    rules: [rule],
-  }),
-  entered = pilotInput.step(initial, {
-    elapsedMs: 0,
-    imported: false,
-    kind: "log",
-    line: "[00:00:00.000] Territory 01:123:Fixture",
-    sequence: 1,
-    sourceId: "packet-fixture",
-  });
+    zoneId: "123",
+    collectBeforeStart: true,
+    triggers: [
+      {
+        id: "capture-position",
+        eventKind: "ActorSetPos",
+        // oxlint-disable-next-line oxc/approx-constant -- Match the four-decimal value emitted by ACT.
+        match: { id: "40000001", heading: -3.1416 },
+        alert: { messageKey: "position-observed" },
+        resolve: ({ nowMs, world }) => {
+          const position = world.actorPosition("40000001", 0);
+          assert.equal(position.kind, "available");
+          assert.equal(position.observation.sequence, 3);
+          return { atMs: nowMs };
+        },
+      },
+    ],
+  } satisfies EncounterDefinition & { collectBeforeStart: boolean },
+  positionCatalog = '[messages]\nposition-observed = "{{atMs}}"',
+  { encounter: positionEncounter } = compileEncounter(
+    positionDefinition,
+    'timeline 1 "Position fixture" { start "Countdown" result="00"; }',
+    { en: positionCatalog, ko: positionCatalog },
+  ),
+  { frames } = replay.runOrdered(positionEncounter, "packet-fixture", [
+    { elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, sourceId: "packet-fixture", zoneId: "123" },
+    ...observations,
+  ]);
 
-let current = entered;
-const frames = observations.map((observation) => {
-  current = pilotInput.step(current, observation);
-  return current.pilot;
-});
-assert.deepEqual(frames[0]?.alerts, {});
-assert.deepEqual(frames[1]?.alerts, {
-  "capture-position": {
-    id: "capture-position",
-    messageKey: "position-observed",
-    values: { atMs: 42 },
-  },
-});
+assert.deepEqual(frames[1]?.state.session.alerts, []);
+assert.deepEqual(
+  frames[2]?.state.session.alerts.map(({ messageKey, values }) => ({ messageKey, values })),
+  [{ messageKey: "position-observed", values: { atMs: 42 } }],
+);
 process.stdout.write("Packet capture replay reached the trigger runtime.\n");
 
 // Feed an exact-build MapEffect batch through the decoder and the structured session.
@@ -187,7 +183,7 @@ const { state } = inputAdapter.step(
   inputAdapter.create({ entries: [], zoneId: "123" }, "memory"),
   JSON.parse(memory.stdout) as unknown,
 );
-assert.deepEqual(state.session.message?.event, {
+assert.deepEqual(state.session.messages[0]?.event, {
   TargetableEnemyList: [
     {
       CurrentHP: 500,
@@ -209,6 +205,46 @@ assert.deepEqual(state.session.message?.event, {
   type: "TargetableEnemies",
 });
 process.stdout.write("Targetable enemy memory fixture reached ordered input.\n");
+
+// Replay the host's numbered combat states and its separate unavailable control in receipt order.
+const combat = spawnSync(
+  "dotnet",
+  [
+    "run",
+    "--no-build",
+    "--project",
+    "tests/host/HostChecks.csproj",
+    "--",
+    "--combat-state-fixture",
+  ],
+  { cwd: root, encoding: "utf8" },
+);
+assert.equal(combat.status, 0, combat.error?.message ?? combat.stderr);
+const combatInputs = combat.stdout
+    .trimEnd()
+    .split(/\r?\n/u)
+    .map((line) => JSON.parse(line) as unknown),
+  combatReplay = replay.runOrdered({ entries: [], zoneId: "123" }, "combat", combatInputs);
+assert.deepEqual(
+  combatReplay.frames.map(({ state: { session } }) => {
+    const observation = session.world.combat;
+    if (observation === undefined) {
+      assert.equal(session.messages[0], undefined);
+      return null;
+    }
+    const {
+      sequence,
+      event: { inACTCombat, inGameCombat },
+    } = observation;
+    return [sequence, inACTCombat, inGameCombat];
+  }),
+  [[1, true, false], [2, true, true], [3, false, true], null, [5, false, true]],
+);
+const withdrawal = combatReplay.frames[3];
+assert.equal(withdrawal?.outcome, "processed");
+assert.equal(withdrawal.state.session.sequence, 4);
+assert.equal(withdrawal.state.session.cleared, false);
+process.stdout.write("Native combat flags and withdrawal reached ordered input.\n");
 
 // Use the host's actual first Add record, including its measured zero fields.
 const combatant = spawnSync(
@@ -276,4 +312,42 @@ assert.equal(prepared.regionSource, "operator");
 assert.deepEqual(prepared.skipped, { lengthMismatch: 1, truncated: 0, unknownOpcode: 1 });
 assert.equal(prepared.request.Packets[0]?.Time, 4);
 assert.equal(prepared.request.Packets.length, 1);
+// A long capture must survive the TSV and JSON boundaries with the same elapsed milliseconds.
+const longElapsed = 2_147_483_648,
+  longCapture = capture.stdout.replace(
+    /^(\d+)\t/gmu,
+    (_prefix, time: string) => `${longElapsed + Number(time)}\t`,
+  ),
+  longReplay = packetCaptures.prepareReplay(profiles, longCapture, "ko"),
+  longResult = spawnSync(
+    "dotnet",
+    ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj"],
+    { cwd: root, encoding: "utf8", input: JSON.stringify(longReplay.request) },
+  );
+assert.equal(longReplay.request.Packets[0]?.Time, longElapsed + 4);
+assert.equal(longResult.status, 0, longResult.error?.message ?? longResult.stderr);
+const longRecord = logInput.read(longResult.stdout.trimEnd()).parsed,
+  localClock = new Date(new Date(2000, 0, 1).getTime() + longElapsed + 4),
+  expectedTime = `[${localClock.toTimeString().slice(0, 8)}.${String(localClock.getMilliseconds()).padStart(3, "0")}]`;
+assert.equal(longRecord.kind, "event");
+assert.equal(longRecord.event.kind, "RSVData");
+assert.equal(longRecord.event.time, expectedTime);
+// Reject the entire replay when a later packet would overflow the synthetic clock.
+const firstPacket = prepared.request.Packets[0];
+assert.notEqual(firstPacket, undefined);
+const outOfRange = spawnSync(
+  "dotnet",
+  ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj"],
+  {
+    cwd: root,
+    encoding: "utf8",
+    input: JSON.stringify({
+      ...prepared.request,
+      Packets: [firstPacket, { ...firstPacket, Time: 253_402_300_799_999 }],
+    }),
+  },
+);
+assert.equal(outOfRange.status, 1);
+assert.equal(outOfRange.stdout, "");
+assert.match(outOfRange.stderr, /outside the replay clock range/u);
 process.stdout.write("Native packet capture reached coverage and replay preparation.\n");

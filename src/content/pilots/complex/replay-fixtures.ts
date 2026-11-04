@@ -1,4 +1,4 @@
-import type { Event } from "$src/engine/pilot/mechanic-pilot";
+import type { Event } from "$src/engine/pilot/mechanic-contract";
 
 type Observation = Readonly<{ atMs: number; event: Event }>;
 const party = [

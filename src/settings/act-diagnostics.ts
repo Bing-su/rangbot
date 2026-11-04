@@ -45,7 +45,7 @@ type Run = {
     readonly gameBuild: string | null;
     readonly region: string | null;
   };
-  readonly results: readonly Result[];
+  readonly results: readonly (Result & { readonly recordedAt: string })[];
 };
 
 type Observations = {
@@ -491,25 +491,34 @@ const live = (
     ];
   },
   lifecycle = (host: HostEvidence | undefined, observed: Observations): Result[] => {
-    const gameLoss =
-      observed.disconnected &&
-      observed.lostSource !== undefined &&
-      host?.gameSourceLost === observed.lostSource;
-    const disconnected = gameLoss ? "passed" : "manual";
-    const reconnected =
-      gameLoss && observed.recovered && host.inputSource === observed.inputSource
-        ? "passed"
-        : "manual";
+    const lossSourceMatches =
+        observed.lostSource !== undefined && host?.gameSourceLost === observed.lostSource,
+      activeSourceMatches =
+        observed.inputSource !== undefined && host?.inputSource === observed.inputSource,
+      gameLoss = observed.disconnected && lossSourceMatches,
+      disconnected = gameLoss ? "passed" : "manual",
+      reconnected = gameLoss && observed.recovered && activeSourceMatches ? "passed" : "manual";
+    // Export correlation checks so operators can share evidence without sharing source identifiers.
     return [
       live(
         "lifecycle.disconnect",
         host === undefined ? "unavailable" : disconnected,
         "OBSERVE_DISCONNECT",
+        {
+          browserClearedOnLoss: observed.disconnected,
+          hostObservedGameLoss: typeof host?.gameSourceLost === "string",
+          lossSourceMatches,
+        },
       ),
       live(
         "lifecycle.reconnect",
         host === undefined ? "unavailable" : reconnected,
         "OBSERVE_RECONNECT",
+        {
+          receivedFromNewSource: observed.recovered,
+          activeSourceMatches,
+          latestGameInputSequence: observed.inputSequence ?? null,
+        },
       ),
       live("lifecycle.act-reenable", host === undefined ? "unavailable" : "manual", "ACT_REENABLE"),
     ];

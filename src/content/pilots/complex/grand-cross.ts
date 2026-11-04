@@ -1,12 +1,12 @@
-import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
-import type { Alert, Rule } from "$src/engine/pilot/mechanic-pilot";
+import type { Alert, Rule } from "$src/engine/pilot/mechanic-contract";
+import * as evidence from "$src/engine/pilot/mechanic-evidence";
 /* oxlint-disable unicorn/no-array-sort -- Independent source-derived stages use explicit contexts; only fresh player lists are sorted. */
 import { z } from "zod";
 
 import { messages } from "./messages";
 import type { Language } from "./messages";
 
-interface State {
+type State = {
   count: number;
   earlyDone: Record<string, boolean>;
   effects: Record<string, Record<string, number>>;
@@ -15,7 +15,7 @@ interface State {
   fluid?: boolean;
   truths: boolean[];
   truthSeen: Record<string, number>;
-}
+};
 interface Options {
   language: Language;
   playerId: string;
@@ -23,7 +23,7 @@ interface Options {
 
 const optionsSchema = z.strictObject({
     language: z.enum(["en", "ko"]),
-    playerId: pilot.actorIdSchema,
+    playerId: evidence.actorIdSchema,
   }),
   initial = (): State => ({ count: 0, earlyDone: {}, effects: {}, truthSeen: {}, truths: [] }),
   bucket = (id: string, durationMs: number): string => {

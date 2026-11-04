@@ -312,6 +312,105 @@ const runComparison = async (paths: string[]) => {
   return compareCaptures(baseline, actions);
 };
 
+const inspectSingleMapEffect = (source: string, opcode: number): string[] => {
+  const { build, packets, plugin, region, regionSource } = parseCapture(source),
+    rows = packets
+      .filter((packet) => packet.opcode === opcode)
+      .map(({ prefix, size, time }) => {
+        // Project only the 16-byte hypothesis. Keep conflicting lengths visible.
+        if (size !== 16) {
+          return `${time}\t${size}\t-\t-\t-`;
+        }
+        const bytes = Buffer.from(prefix.replaceAll("-", ""), "hex"),
+          instance = bytes.readUInt32LE(0),
+          flags = bytes.readUInt32LE(4),
+          location = bytes.readUInt8(8);
+        return [
+          time,
+          size,
+          instance === 0 ? "-" : instance.toString(16).toUpperCase().padStart(8, "0"),
+          flags.toString(16).toUpperCase().padStart(8, "0"),
+          location.toString(16).toUpperCase().padStart(2, "0"),
+        ].join("\t");
+      });
+  return [
+    `${region.slice(2)} ${build.slice(2)} ${plugin.slice(2)} region_source=${regionSource ?? "unrecorded"}`,
+    `16-byte MapEffect hypothesis for opcode ${opcode}, observed packets: ${rows.length}.`,
+    "elapsed_ms\tpayload_bytes\tinstance\tflags\tlocation",
+    ...rows,
+  ];
+};
+
+// Match the packed world coordinate conversion for lines 263 and 264.
+const packedCoordinate = (word: number) =>
+  Math.fround(word * 3.0518043 * 0.0099999998 - 1000).toFixed(3);
+
+const inspectActorCast = (source: string, opcode: number): string[] => {
+  const { build, packets, plugin, region, regionSource } = parseCapture(source),
+    rows = packets.filter((packet) => packet.opcode === opcode);
+  return [
+    `${region.slice(2)} ${build.slice(2)} ${plugin.slice(2)} region_source=${regionSource ?? "unrecorded"}`,
+    `32-byte ActorCast hypothesis for opcode ${opcode}, observed packets: ${rows.length}.`,
+    "elapsed_ms\tpayload_bytes\taction_hex\theading_bytes\tpacked_rad\tfloat_rad\tx\ty\tz",
+    ...rows.map(({ prefix, size, time }) => {
+      if (size !== 32) {
+        return `${time}\t${size}\t-\t-\t-\t-\t-\t-\t-`;
+      }
+      const bytes = Buffer.from(prefix.replaceAll("-", ""), "hex"),
+        packed = bytes.readUInt16LE(16) * 0.009587526 * 0.0099999998 - Math.PI,
+        float = bytes.readFloatLE(16);
+      return [
+        time,
+        size,
+        bytes.readUInt16LE(0).toString(16).toUpperCase().padStart(4, "0"),
+        bytes.subarray(16, 20).toString("hex").toUpperCase(),
+        packed.toFixed(6),
+        Number.isFinite(float) ? float.toPrecision(8) : "-",
+        packedCoordinate(bytes.readUInt16LE(24)),
+        packedCoordinate(bytes.readUInt16LE(28)),
+        packedCoordinate(bytes.readUInt16LE(26)),
+      ].join("\t");
+    }),
+  ];
+};
+
+const abilityExtraAoeSlots = z.literal([8, 16, 24, 32]);
+
+const inspectAbilityExtraAoe = (
+  source: string,
+  opcode: number,
+  slots: z.infer<typeof abilityExtraAoeSlots>,
+): string[] => {
+  const { build, packets, plugin, region, regionSource } = parseCapture(source),
+    rows = packets.filter((packet) => packet.opcode === opcode),
+    // OverlayPlugin reads position where the pinned dissector and Machina label effect flags.
+    windowOffset = 48 + 72 * slots;
+  return [
+    `${region.slice(2)} ${build.slice(2)} ${plugin.slice(2)} region_source=${regionSource ?? "unrecorded"}`,
+    `AbilityExtraAoE opcode ${opcode}, slots: ${slots}, observed packets: ${rows.length}.`,
+    `Payload offset ${windowOffset}; Chinese reader minimum: ${windowOffset + 8} bytes; Machina size: ${windowOffset + 12} bytes.`,
+    "elapsed_ms\tpayload_bytes\tcaptured_bytes\twindow_hex\tx_candidate\ty_candidate\tz_candidate",
+    ...rows.map(({ prefix, size, time }) => {
+      const bytes = Buffer.from(prefix.replaceAll("-", ""), "hex");
+      if (bytes.length < windowOffset + 6) {
+        return `${time}\t${size}\t${bytes.length}\t-\t-\t-\t-`;
+      }
+      return [
+        time,
+        size,
+        bytes.length,
+        bytes
+          .subarray(windowOffset, windowOffset + 6)
+          .toString("hex")
+          .toUpperCase(),
+        packedCoordinate(bytes.readUInt16LE(windowOffset)),
+        packedCoordinate(bytes.readUInt16LE(windowOffset + 4)),
+        packedCoordinate(bytes.readUInt16LE(windowOffset + 2)),
+      ].join("\t");
+    }),
+  ];
+};
+
 const prepareReplay = (profileSource: unknown, source: string, locale: string) => {
   const profiles = z.record(z.string(), z.unknown()).parse(profileSource),
     sample = parseCapture(source),
@@ -389,6 +488,33 @@ const run = async (paths: string[]) => {
   if (paths.at(0) === "--replay") {
     return runReplay(paths.slice(1));
   }
+  const [mode, opcode, path] = paths;
+  if (mode === "--ability-extra-aoe") {
+    const [, , slots, capturePath] = paths;
+    if (
+      paths.length !== 4 ||
+      opcode === undefined ||
+      slots === undefined ||
+      capturePath === undefined
+    ) {
+      throw new Error(
+        "Usage: bun run compare:captures --ability-extra-aoe <decimal-opcode> <8|16|24|32> <capture.tsv>",
+      );
+    }
+    const selected = unsignedDecimal.pipe(z.int().min(1).max(65_535)).parse(opcode),
+      slotCount = unsignedDecimal.pipe(abilityExtraAoeSlots).parse(slots);
+    return inspectAbilityExtraAoe(await readFile(capturePath, "utf8"), selected, slotCount);
+  }
+  if (mode === "--map-effect-single" || mode === "--actor-cast") {
+    if (paths.length !== 3 || opcode === undefined || path === undefined) {
+      throw new Error(`Usage: bun run compare:captures ${mode} <decimal-opcode> <capture.tsv>`);
+    }
+    const selected = unsignedDecimal.pipe(z.int().min(1).max(65_535)).parse(opcode);
+    const source = await readFile(path, "utf8");
+    return mode === "--actor-cast"
+      ? inspectActorCast(source, selected)
+      : inspectSingleMapEffect(source, selected);
+  }
   return runComparison(paths);
 };
 
@@ -399,5 +525,12 @@ if (import.meta.main) {
   }
 }
 
-const packetCaptures = { compareCaptures, coverage, prepareReplay };
+const packetCaptures = {
+  compareCaptures,
+  coverage,
+  inspectAbilityExtraAoe,
+  inspectActorCast,
+  inspectSingleMapEffect,
+  prepareReplay,
+};
 export { packetCaptures };

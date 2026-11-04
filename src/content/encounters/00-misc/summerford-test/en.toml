@@ -19,7 +19,23 @@ dummyClap = "clapity clap"
 dummyPsych = "PSYCH!!!"
 dummyPsychSpeech = "psych"
 
+playerRole = 'Job: $t(job.{{job}}, {"lng":"en"}) · Role: $t(role.{{role}}, {"lng":"en"})'
+"job.unknown" = "Unknown"
+"role.unknown" = "Unknown"
+"role.tank" = "Tank"
+"role.healer" = "Healer"
+"role.dps" = "DPS"
+
+pokeDummy = "Pokes: {{count}}"
+laughDummy = "Laugh"
+
 [logText]
+pokeDummy = ["You poke the striking dummy", "You poke the striking dummy."]
+laughDummy = [
+  "You burst out laughing at the striking dummy",
+  "You burst out laughing at the striking dummy.",
+]
+showRole = "sf role"
 startTimeline = "testNetRegexTimeline"
 resetTimeline = "testNetRegexTimelineReset"
 syncOpening = "sf sync"
@@ -31,16 +47,7 @@ enterCycle = "sf cycle"
 exitCycle = "sf exit"
 completePhase = "sf complete"
 finishTimeline = "sf finish"
-bowToDummy = [
-  "You bow courteously to the striking dummy",
-  "You bow courteously to the striking dummy.",
-]
-farewellToDummy = [
-  "You bid farewell to the striking dummy",
-  "You bid farewell to the striking dummy.",
-]
-clapForDummy = ["You clap for the striking dummy", "You clap for the striking dummy."]
-psychWithDummy = [
-  "You psych yourself up alongside the striking dummy",
-  "You psych yourself up alongside the striking dummy.",
-]
+bowToDummy = '.*You bow courteously to the striking dummy\.?'
+farewellToDummy = '.*You bid farewell to the striking dummy\.?'
+clapForDummy = '.*You clap for the striking dummy\.?'
+psychWithDummy = '.*You psych yourself up alongside the striking dummy\.?'

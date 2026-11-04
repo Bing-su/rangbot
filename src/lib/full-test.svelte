@@ -1,9 +1,10 @@
 <script lang="ts">
   import { actDiagnostics } from "$src/settings/act-diagnostics";
   import type { Check, Result, Run } from "$src/settings/act-diagnostics";
-  import { CircleCheck, CircleHelp, CircleX, Clock, Play, RotateCw } from "@lucide/svelte";
+  import { CircleCheck, CircleHelp, CircleX, Clock, RotateCw } from "@lucide/svelte";
   import type { TFunction } from "i18next";
 
+  import * as Accordion from "./shadcn/components/ui/accordion";
   import { Button } from "./shadcn/components/ui/button";
 
   const {
@@ -44,6 +45,14 @@
       }
       return "pending";
     },
+    rowStatuses = $derived(
+      actDiagnostics.checks.map((check) => ({
+        check,
+        status: rowStatus(
+          rowRun(check)?.results.filter(({ testId }) => testId.startsWith(`${check}.`)) ?? [],
+        ),
+      })),
+    ),
     copy = async () => {
       const run = runs[0];
       if (run === undefined) {
@@ -68,12 +77,7 @@
 
 <section aria-label={translate("app.tabTest")} aria-busy={running} class="space-y-3">
   <div class="flex flex-wrap items-center gap-2">
-    <Button
-      class="bg-ring hover:bg-[color-mix(in_srgb,var(--ring)_90%,var(--foreground))]"
-      disabled={running}
-      onclick={() => execute()}
-    >
-      <Play aria-hidden="true" />
+    <Button disabled={running} onclick={() => execute()}>
       {translate("diagnostics.runAll")}
     </Button>
     {#if runs.length > 0}
@@ -82,17 +86,47 @@
     {#if running}<span role="status">{translate("diagnostics.running")}</span>{/if}
     {#if copyFailed}<span role="status">{translate("diagnostics.copyFailed")}</span>{/if}
   </div>
+  {#if runs.length > 0}
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm" role="status">
+      {#each ["failed", "unavailable", "manual"] as status (status)}
+        {@const matching = rowStatuses.filter((row) => row.status === status)}
+        {@const first = matching[0]}
+        {#if first}
+          <Button
+            variant="link"
+            size="xs"
+            class="h-auto px-0 text-sm"
+            onclick={() => document.getElementById(`check-${first.check}`)?.focus()}
+          >
+            {translate(`diagnostics.${status}`)}: {matching.length}
+          </Button>
+        {/if}
+      {/each}
+    </div>
+  {/if}
   <ul class="divide-y border-y">
     {#each actDiagnostics.checks as check (check)}
       {@const run = rowRun(check)}
       {@const results = run?.results.filter(({ testId }) => testId.startsWith(`${check}.`)) ?? []}
       {@const status = rowStatus(results)}
       {@const Icon = icons[status]}
-      <li class="py-1.5">
+      <li id={`check-${check}`} tabindex="-1" class="py-1.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="font-medium">{translate(`diagnostics.${check}`)}</span>
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1 text-xs">
+          <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+            <span class="font-medium">{translate(`diagnostics.${check}`)}</span>
+            {#if check === "packets"}
+              <Button
+                size="xs"
+                variant="ghost"
+                class="h-auto px-0 py-0.5 text-muted-foreground underline-offset-4 hover:bg-transparent hover:underline"
+                onclick={showPackets}
+              >
+                {translate("app.capture.inventory")}
+              </Button>
+            {/if}
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Icon class="size-4" aria-hidden="true" />
               {translate(`diagnostics.${status}`)}
             </span>
@@ -100,11 +134,6 @@
               <span class="hidden text-xs tabular-nums text-muted-foreground sm:inline">
                 {results.reduce((total, result) => total + result.durationMs, 0)} ms
               </span>
-            {/if}
-            {#if check === "packets"}
-              <Button size="xs" variant="ghost" onclick={showPackets}>
-                {translate("app.capture.inventory")}
-              </Button>
             {/if}
             <Button
               size="icon-sm"
@@ -116,74 +145,87 @@
           </div>
         </div>
         {#if run && results.length > 0}
-          <details class="mt-1 text-xs">
-            <summary class="cursor-pointer text-muted-foreground"
-              >{translate("diagnostics.details")}</summary
-            >
-            {#if check === "overlay" || check === "audio"}
-              <div class="mt-2 flex flex-wrap gap-1">
-                {#if check === "overlay"}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={previewing || running}
-                    onclick={() => runPreview(run.runId, "overlay")}
-                    >{translate("diagnostics.preview")}</Button
-                  >
-                {:else}
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={previewing || running}
-                    onclick={() => runPreview(run.runId, "speech")}
-                    >{translate("diagnostics.playSpeech")}</Button
-                  >
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={previewing || running}
-                    onclick={() => runPreview(run.runId, "sound")}
-                    >{translate("diagnostics.playSound")}</Button
-                  >
+          <Accordion.Root type="single">
+            <Accordion.Item value={check} class="border-0">
+              <Accordion.Trigger
+                class="py-1 text-xs text-muted-foreground"
+                aria-label={`${translate(`diagnostics.${check}`)} · ${translate("diagnostics.details")}`}
+              >
+                {translate("diagnostics.details")}
+              </Accordion.Trigger>
+              <Accordion.Content class="pb-1 text-xs">
+                {#if check === "overlay" || check === "audio"}
+                  <div class="mt-2 flex flex-wrap gap-1">
+                    {#if check === "overlay"}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={previewing || running}
+                        onclick={() => runPreview(run.runId, "overlay")}
+                        >{translate("diagnostics.preview")}</Button
+                      >
+                    {:else}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={previewing || running}
+                        onclick={() => runPreview(run.runId, "speech")}
+                        >{translate("diagnostics.playSpeech")}</Button
+                      >
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={previewing || running}
+                        onclick={() => runPreview(run.runId, "sound")}
+                        >{translate("diagnostics.playSound")}</Button
+                      >
+                    {/if}
+                  </div>
                 {/if}
-              </div>
-            {/if}
-            <ul class="space-y-2 py-2">
-              {#each results as result (result.testId)}
-                <li class="space-y-1">
-                  <p class="flex flex-wrap items-center gap-x-2">
-                    <code>{result.testId}</code>
-                    <span
-                      >{translate(`diagnostics.${result.mode}`)} · {translate(
-                        `diagnostics.${result.status}`,
-                      )}</span
-                    >
-                    <span class="tabular-nums">{result.durationMs} ms</span>
-                  </p>
-                  <code>{result.code}</code>
-                  {#if result.expected !== undefined || result.actual !== undefined}
-                    <pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(
-                        { expected: result.expected, actual: result.actual },
-                        null,
-                        2,
-                      )}</pre>
-                  {/if}
-                  {#if result.status === "failed"}
-                    <Button
-                      size="xs"
-                      variant="link"
-                      onclick={() => showLog(run.runId, result.testId)}
-                      >{translate("app.tabLog")}</Button
-                    >
-                  {:else if result.status === "manual" && (result.testId === "overlay.preview" || result.testId === "audio.speech" || result.testId === "audio.sound")}
-                    <Button size="xs" variant="outline" onclick={() => confirm(run.runId, result)}
-                      >{translate("diagnostics.confirm")}</Button
-                    >
-                  {/if}
-                </li>
-              {/each}
-            </ul>
-          </details>
+                <ul class="space-y-2 py-2">
+                  {#each results as result (result.testId)}
+                    <li class="space-y-1">
+                      <p class="flex flex-wrap items-center gap-x-2">
+                        <code>{result.testId}</code>
+                        <span
+                          >{translate(`diagnostics.${result.mode}`)} · {translate(
+                            `diagnostics.${result.status}`,
+                          )}</span
+                        >
+                        <span class="tabular-nums">{result.durationMs} ms</span>
+                      </p>
+                      {#if result.testId === "connection.webview" && result.status !== "passed"}
+                        <p>{translate("diagnostics.connectionHelp")}</p>
+                      {/if}
+                      <code>{result.code}</code>
+                      {#if result.expected !== undefined || result.actual !== undefined}
+                        <pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(
+                            { expected: result.expected, actual: result.actual },
+                            null,
+                            2,
+                          )}</pre>
+                      {/if}
+                      {#if result.status === "failed"}
+                        <Button
+                          size="xs"
+                          variant="link"
+                          onclick={() => showLog(run.runId, result.testId)}
+                          >{translate("app.tabLog")}</Button
+                        >
+                      {:else if result.status === "manual" && (result.testId === "overlay.preview" || result.testId === "audio.speech" || result.testId === "audio.sound")}
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          onclick={() => confirm(run.runId, result)}
+                          >{translate("diagnostics.confirm")}</Button
+                        >
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              </Accordion.Content>
+            </Accordion.Item>
+          </Accordion.Root>
         {/if}
       </li>
     {/each}

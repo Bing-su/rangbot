@@ -32,6 +32,23 @@ it.each([
   expect(input.read(line).parsed).toEqual({ kind: "invalid" });
 });
 
+it("preserves a colon in the ContentFinderSettings territory and reads all following fields", () => {
+  const line = "265|2026-11-03T12:00:00.0000000+09:00|0086|Zone: Subarea|True|1|2|4|5|3|0";
+  expect(input.read(line).parsed).toMatchObject({
+    kind: "event",
+    event: {
+      kind: "ContentFinderSettings",
+      zoneName: "Zone: Subarea",
+      inContentFinderContent: true,
+      unrestrictedParty: 1,
+      minimalItemLevel: 2,
+      silenceEcho: 4,
+      explorerMode: 5,
+      levelSync: 3,
+    },
+  });
+});
+
 describe("typed numbered log fixtures", () => {
   it.each([
     {

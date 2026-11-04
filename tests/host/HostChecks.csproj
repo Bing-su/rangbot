@@ -12,6 +12,7 @@
     <None Include="../fixtures/proximity-input.json" Link="proximity-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/spike-counts.json" Link="spike-counts.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/chat-rules.json" Link="chat-rules.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/summerford-bow.json" Link="summerford-bow.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/protocol-log-examples.json" Link="protocol-log-examples.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

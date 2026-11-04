@@ -92,7 +92,13 @@ public sealed class Plugin : IActPluginV1
                 loaded = Assembly.Load(bytes.ToArray());
                 EmbeddedDependencies.Add(requested.Name, loaded);
             }
-            return loaded.FullName == requested.FullName ? loaded : null;
+            AssemblyName actual = loaded.GetName();
+            // Use framework LINQ here: resolving System.Memory from this method would recurse.
+            bool compatible = string.Equals(actual.Name, requested.Name, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(actual.CultureName, requested.CultureName, StringComparison.OrdinalIgnoreCase)
+                && Enumerable.SequenceEqual(actual.GetPublicKeyToken() ?? Array.Empty<byte>(), requested.GetPublicKeyToken() ?? Array.Empty<byte>())
+                && actual.Version is not null && requested.Version is not null && actual.Version >= requested.Version;
+            return compatible ? loaded : null;
         }
     }
 

@@ -7,7 +7,7 @@ namespace Rangbot.Host;
 /// <summary>Resolves pinned x64 game data references within a mapped executable.</summary>
 internal static class FfxivMemoryLayout
 {
-    private static readonly char[] DisplayDelimiters = [':', '\r', '\n'];
+    private static readonly char[] LineBreaks = ['\r', '\n'];
     private static readonly byte?[] CombatSignature =
     [
         0x74, null, 0x80, 0x3D, null, null, null, null, null, 0x74, null, 0x48, 0x8B, 0x03,
@@ -198,19 +198,30 @@ internal static class FfxivMemoryLayout
         return (flagOffset, baseOffset + settingsOffset);
     }
 
-    internal static string? FormatContentFinder(DateTime time, string zoneId, string zoneName, bool inside, byte[] fields)
+    internal static string? FormatContentFinder(DateTimeOffset time, string zoneId, string zoneName, bool inside, byte[] fields)
     {
         if (!uint.TryParse(zoneId, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint zone) || zone == 0
-            || string.IsNullOrWhiteSpace(zoneName) || zoneName.IndexOfAny(DisplayDelimiters) >= 0
+            || string.IsNullOrWhiteSpace(zoneName) || zoneName.IndexOfAny(LineBreaks) >= 0
             || fields.Length != (inside ? 5 : 0))
         {
             return null;
         }
+        // A colon in the territory name requires the network delimiter to preserve the following fields.
+#pragma warning disable CA1847 // The ACT host also targets .NET Framework 4.8.
+        bool network = zoneName.Contains(":");
+        if (network && zoneName.Contains("|"))
+        {
+            return null;
+        }
+#pragma warning restore CA1847
+        char separator = network ? '|' : ':';
         // Outside Content Finder the producer emits the five protocol defaults.
         string settings = inside
-            ? FormattableString.Invariant($"{fields[0]}:{fields[1]}:{fields[3]}:{fields[4]}:{fields[2]}")
-            : "0:0:0:0:0";
-        return FormattableString.Invariant($"[{time:HH:mm:ss.fff}] 265 109:{zone:X4}:{zoneName}:{inside}:{settings}");
+            ? FormattableString.Invariant($"{fields[0]}{separator}{fields[1]}{separator}{fields[3]}{separator}{fields[4]}{separator}{fields[2]}")
+            : $"0{separator}0{separator}0{separator}0{separator}0";
+        return network
+            ? FormattableString.Invariant($"265|{time:O}|{zone:X4}|{zoneName}|{inside}|{settings}|0")
+            : FormattableString.Invariant($"[{time:HH:mm:ss.fff}] 265 109:{zone:X4}:{zoneName}:{inside}:{settings}");
     }
 
     private static int? ResolveReference(byte[] code, int codeOffset, int moduleSize, byte?[] signature, int displacementOffset, int instructionEnd)

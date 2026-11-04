@@ -1,6 +1,8 @@
+import type { Immutable } from "immer";
+
 import type { LogEvent } from "./log-event";
 
-type Action = Extract<LogEvent, { kind: "Ability" | "NetworkAOEAbility" }>;
+type Action = Immutable<Extract<LogEvent, { kind: "Ability" | "NetworkAOEAbility" }>>;
 
 import { unsignedBits } from "$src/engine/unsigned-bits";
 

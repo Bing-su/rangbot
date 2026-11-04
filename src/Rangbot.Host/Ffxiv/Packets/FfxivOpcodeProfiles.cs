@@ -79,7 +79,42 @@ internal static class FfxivOpcodeProfiles
         : layout;
 
     internal static string[] CaptureGroups { get; } = Layouts.Keys.Select(CaptureGroup)
-        .Distinct(StringComparer.Ordinal).Append("MapEffectSingle").ToArray();
+        .Distinct(StringComparer.Ordinal).Append("MapEffectSingle").Append("AbilityExtraAoe").ToArray();
+
+    // The pinned OverlayPlugin and Machina tables supply opcodes. Candidate capture does not assume a layout.
+    internal static (string Group, string Family, ushort Opcode)[] CaptureCandidates(string? build, string? region) => (build, region) switch
+    {
+        ("2026.10.16.0000.0000", "Global") =>
+        [
+            ("MapEffectSingle", "MapEffectSingle", 510),
+            ("NpcSpawn", "NpcSpawn", 0x17D),
+        ],
+        ("2026.10.06.0000.0000", "Chinese") =>
+        [
+            ("MapEffectSingle", "MapEffectSingle", 422),
+            ("ActorCast", "ActorCast", 0x301),
+            ("AbilityExtraAoe", "Ability8", 0x13F),
+            ("AbilityExtraAoe", "Ability16", 0x390),
+            ("AbilityExtraAoe", "Ability24", 0x9E),
+            ("AbilityExtraAoe", "Ability32", 0x276),
+        ],
+        ("2026.10.06.0000.0000", "Korean") =>
+        [
+            ("MapEffectSingle", "MapEffectSingle", 422),
+            ("NpcSpawn", "NpcSpawn", 0x114),
+        ],
+        ("2026.09.14.0000.0000", "TC") =>
+        [
+            ("MapEffectSingle", "MapEffectSingle", 593),
+            ("ActorCast", "ActorCast", 0x35D),
+            ("NpcSpawn", "NpcSpawn", 0x374),
+            ("AbilityExtraAoe", "Ability8", 0x13C),
+            ("AbilityExtraAoe", "Ability16", 0x133),
+            ("AbilityExtraAoe", "Ability24", 0x7A),
+            ("AbilityExtraAoe", "Ability32", 0x1DF),
+        ],
+        _ => [],
+    };
 
     internal static string? ResolveRegion(string? build, string? region)
     {
@@ -113,12 +148,7 @@ internal static class FfxivOpcodeProfiles
             // The pinned Global and Korean ActorCast structs both declare a packed 16-bit rotation.
             bool hasPackedActorCast = region is "Global" or "Korean";
             bool hasNpcSpawn = region == "Chinese";
-            int abilityLayouts = region switch
-            {
-                "Global" or "Korean" => 5,
-                "Chinese" => 1,
-                _ => 0,
-            };
+            int abilityLayouts = region is "Global" or "Korean" ? 5 : 1;
             int expectedPackets = Layouts.Count - (hasPackedActorCast ? 0 : 1) - (hasNpcSpawn ? 0 : 1) - (5 - abilityLayouts);
             if (region is not ("Chinese" or "Global" or "Korean" or "TC") || entry.Value is not TomlTable table || table.Count != 2
                 || !table.TryGetValue("build", out object? buildValue) || buildValue is not string build
@@ -127,7 +157,7 @@ internal static class FfxivOpcodeProfiles
                 || packets.Count != expectedPackets
                 || packets.ContainsKey("ActorCast") != hasPackedActorCast
                 || packets.ContainsKey("NpcSpawn") != hasNpcSpawn
-                || packets.ContainsKey("Ability1") != (abilityLayouts > 0)
+                || !packets.ContainsKey("Ability1")
                 || packets.Keys.Count(name => name.StartsWith("Ability", StringComparison.Ordinal)) != abilityLayouts)
             {
                 throw new InvalidDataException($"Invalid opcode profile for {region}. Expected an exact build and every supported packet.");
@@ -144,8 +174,8 @@ internal static class FfxivOpcodeProfiles
                 {
                     throw new InvalidDataException($"Invalid opcode mapping for {region}.{name}.");
                 }
-                // The selected Global and Chinese countdown structs have a 16-byte prefix.
-                if (region is "Global" or "Chinese" && layout.Code is 268 or 269)
+                // Global and Chinese layouts and Korean captures have a 16-byte countdown prefix.
+                if (region is "Global" or "Chinese" or "Korean" && layout.Code is 268 or 269)
                 {
                     layout = new Layout(layout.Code, layout.Size + 16, layout.Slots, 16);
                 }

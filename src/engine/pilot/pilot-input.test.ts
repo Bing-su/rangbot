@@ -1,9 +1,8 @@
+import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
+import { pilotInput } from "$project/tests/reference/pilot-input";
+import type { Rule } from "$src/engine/pilot/mechanic-contract";
 import { world as worldState } from "$src/engine/world/world";
 import { expect, it, vi } from "vite-plus/test";
-
-import { mechanicPilot as pilot } from "./mechanic-pilot";
-import type { Rule } from "./mechanic-pilot";
-import { pilotInput } from "./pilot-input";
 
 vi.setConfig({ testTimeout: 5000 });
 

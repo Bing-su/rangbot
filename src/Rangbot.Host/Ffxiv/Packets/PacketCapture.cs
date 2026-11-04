@@ -35,10 +35,12 @@ public sealed class PacketCapture
     private const int MismatchLimit = 16;
     private Dictionary<ushort, SampleCount>? selection;
 
-    internal sealed class SampleCount(string family, int expected)
+    internal sealed class SampleCount(string group, string family, int? expected)
     {
         public string Family { get; } = family;
-        internal int Expected { get; } = expected;
+        internal string Group { get; } = group;
+        internal int? Expected { get; } = expected;
+        public bool CaptureOnly => Expected is null;
         public int Matching { get; internal set; }
         public int Mismatched { get; internal set; }
     }
@@ -56,8 +58,16 @@ public sealed class PacketCapture
         HashSet<string> requested = new(groups, StringComparer.Ordinal);
         Dictionary<ushort, SampleCount> selected = profile
             .Where(entry => requested.Contains(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name)))
-            .ToDictionary(entry => entry.Key.Opcode, entry => new SampleCount(entry.Value.Name, entry.Key.Size));
-        if (!requested.SetEquals(selected.Values.Select(sample => FfxivOpcodeProfiles.CaptureGroup(sample.Family))))
+            .ToDictionary(entry => entry.Key.Opcode, entry =>
+                new SampleCount(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name), entry.Value.Name, entry.Key.Size));
+        foreach ((string group, string family, ushort opcode) in FfxivOpcodeProfiles.CaptureCandidates(build, region))
+        {
+            if (requested.Contains(group) && !selected.ContainsKey(opcode))
+            {
+                selected.Add(opcode, new SampleCount(group, family, null));
+            }
+        }
+        if (!requested.SetEquals(selected.Values.Select(sample => sample.Group)))
         {
             return null;
         }
@@ -108,7 +118,7 @@ public sealed class PacketCapture
                 return;
             }
             // Reserve a separate budget for layout changes and for each opcode variant.
-            if (payloadSize == sample.Expected)
+            if (sample.Expected is null || payloadSize == sample.Expected)
             {
                 if (sample.Matching >= MatchingLimit)
                 {

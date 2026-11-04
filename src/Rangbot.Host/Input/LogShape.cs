@@ -23,6 +23,8 @@ public enum LogShape
     NetworkEncounter,
     /// <summary>A GameLog record matching an active encounter rule.</summary>
     MatchedGameLog,
+    /// <summary>A diagnostic or metadata record that does not establish game input.</summary>
+    NonGameRecord,
 }
 
 /// <summary>Classifies prefixes without retaining or validating log content.</summary>
@@ -59,13 +61,20 @@ public static class LogShapeClassifier
     }
 
     // Match the pinned 56-format catalog without assigning game semantics; 00 chat remains subject to its filter.
-    private static bool IsKnownType(int type) => type is >= 1 and <= 4 or 11 or 12 or >= 20 and <= 43 or >= 249 and <= 254 or >= 256 and <= 274;
+    private static bool IsKnownType(int type) =>
+        type is >= 1 and <= 4 or 11 or 12 or >= 20 and <= 43 or >= 256 and <= 274 || IsParserDiagnostic(type);
+
+    private static bool IsParserDiagnostic(int type) => type is >= 249 and <= 254;
+
+    private static LogShape ClassifyNumbered(int type) => type is 32 or 256 || IsParserDiagnostic(type)
+        ? LogShape.NonGameRecord : LogShape.NetworkEncounter;
 
     /// <summary>Selects a single callback record, preferring original numbered fields over display text.</summary>
     public static string? SelectCallbackLine(string? original, string? display, ChatFilter? filter, out LogShape shape)
     {
         // Display text can omit fields and replace delimiters. Apply the chat filter to the original text when available.
-        if (original is { Length: > 0 } && original[0] != '[')
+        // A recognized parsed original can carry the event when there is no display copy.
+        if (original is { Length: > 0 } && (original[0] != '[' || string.IsNullOrEmpty(display)))
         {
             shape = Classify(original, filter);
             if (shape != LogShape.Other || original.StartsWith("00|", StringComparison.Ordinal))
@@ -109,7 +118,7 @@ public static class LogShapeClassifier
             && IsKnownType(networkType)
             && line.Substring(0, separator) == networkType.ToString("D2", CultureInfo.InvariantCulture))
         {
-            return LogShape.NetworkEncounter;
+            return ClassifyNumbered(networkType);
         }
         if (line.Length > 0 && line[0] == '[')
         {
@@ -142,7 +151,7 @@ public static class LogShapeClassifier
                 && int.TryParse(line.Substring(messageEnd + 1, headerEnd - messageEnd - 1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int parsedType)
                 && IsKnownType(parsedType))
             {
-                return LogShape.NetworkEncounter;
+                return ClassifyNumbered(parsedType);
             }
         }
         return LogShape.Other;

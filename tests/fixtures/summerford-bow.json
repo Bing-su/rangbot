@@ -1,0 +1,20 @@
+{
+  "rule": {
+    "code": "001D",
+    "mode": "regex",
+    "text": ".*나무인형에게 공손하게 인사합니다\\.?"
+  },
+  "samples": [
+    {
+      "code": "001D",
+      "text": "테스트 참가자가 나무인형에게 공손하게 인사합니다.",
+      "matches": true
+    },
+    { "code": "001D", "text": "나무인형에게 공손하게 인사합니다.", "matches": true },
+    { "code": "001D", "text": "나무인형에게 공손하게 인사합니다", "matches": true },
+    { "code": "001D", "text": "나무인형에게 공손하게 인사합니다!", "matches": false },
+    { "code": "001D", "text": "나무인형에게 공손하게 인사합니다. 추가 문구", "matches": false },
+    { "code": "001D", "text": "참가자\u2028나무인형에게 공손하게 인사합니다.", "matches": false },
+    { "code": "0038", "text": "나무인형에게 공손하게 인사합니다.", "matches": false }
+  ]
+}

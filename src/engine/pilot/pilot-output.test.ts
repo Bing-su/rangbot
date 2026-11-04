@@ -1,3 +1,4 @@
+import { legacyPilotOutput } from "$project/tests/reference/legacy-pilot-output";
 import { router } from "$src/engine/encounter-router";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -32,8 +33,8 @@ it("updates pilot rows silently and drops retracted announcements before present
 
 it("keeps module-local alert IDs independent through presentation and retraction", () => {
   const sourceId = "pilot-group",
-    step = pilotOutput.connectGroup({
-      first: pilotOutput.bind(sourceId, {
+    step = legacyPilotOutput.connectGroup({
+      first: legacyPilotOutput.bind(sourceId, {
         initial: {},
         rules: [
           {
@@ -48,7 +49,7 @@ it("keeps module-local alert IDs independent through presentation and retraction
           },
         ],
       }),
-      second: pilotOutput.bind(sourceId, {
+      second: legacyPilotOutput.bind(sourceId, {
         initial: { counter: 0 },
         rules: [
           {
@@ -92,7 +93,7 @@ it("keeps module-local alert IDs independent through presentation and retraction
 
 it("preserves a pilot alert deadline across a sparse live input frame", () => {
   const sourceId = "sparse-pilot",
-    step = pilotOutput.connect(sourceId, {
+    step = legacyPilotOutput.connect(sourceId, {
       initial: {},
       rules: [
         {
@@ -132,7 +133,7 @@ it("preserves a pilot alert deadline across a sparse live input frame", () => {
 
 it("runs a sparse timeline cue before equal-time timers and later observations", () => {
   const sourceId = "sparse-cue",
-    step = pilotOutput.connect(sourceId, {
+    step = legacyPilotOutput.connect(sourceId, {
       initial: { cueObserved: false },
       rules: [
         {

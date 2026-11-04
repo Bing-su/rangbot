@@ -26,15 +26,17 @@ The selected direction is the compact, unbranded Hydaelyn study. The DOM panel u
 | Selected path                 | Collapse alternative columns while preserving panel width                                                 |
 | Long labels                   | Preserve the complete accessible label and native title; truncate visually to protect the numeric column  |
 
-The application includes an interactive **Hydaelyn branching timeline** authoring preview. Its controls select one of the two source paths, simulate a merge observation, and play or pause the clock. It reads the converted KDL and the English/Korean catalogs, rather than a separately maintained mock row list. The clock stops before an unobserved choice or merge. These fixture controls do not register a live encounter or implement the full KDL executor.
+The earlier [Hydaelyn preview study](hydaelyn-ex-conversion.md) used the converted KDL and English/Korean catalogs to exercise both source paths and the common merge. Current [browser fixtures](../tests/browser/branch-timeline.spec.ts) cover the compact alternative layout.
 
 Scope separators show fork/merge icons instead of visible translated text or parenthesized units. Existing localized labels are retained only as accessible names.
 
 Time columns contain numbers only, with no `초` or `s` suffix. Numbers use locale-aware formatting directly; timeline formatting does not require a translation-catalog entry for the unit.
 
-Existing live flat timelines use the same remaining-time calculation and compact bar treatment in DOM and Canvas. The host frame remains 380×440 to preserve the transport contract and alert area; the timeline paints only 256px of that width. Canvas takes the nearest rows that fit after reserving alert space. Windows/game readability, DPI and live branch execution still need separate validation.
+Live timelines use the same remaining-time calculation and compact bar treatment in DOM and Canvas. At 100% scale the host frame is 380×440 and the timeline paints 256px of that width. Canvas takes the nearest rows that fit after reserving alert space. Windows/game readability, DPI and live branch execution still need separate validation.
 
 ## Illustrated instructions
+
+Use the current Canvas 2D renderer for noninteractive instructions. Keep geometry, validated scene primitives, and localized text separate. Unknown input can produce a text-only result. An interactive editor or world-space projection would require its own scope and evidence, including verified orientation and positions for world-space graphics.
 
 Canvas alerts must be able to show diagrams as well as simple icons. The content engine describes the instruction and the display module renders it, allowing text-focused and visual presentations to share the same meaning.
 

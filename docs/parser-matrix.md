@@ -51,7 +51,7 @@ Status: 2026-11-03. This is implementation evidence for the pinned catalog in [p
 | 261          | CombatantMemory        | Both   | Yes                       | CombatantMemory        | Global candidate memory poll | Unverified |
 | 262          | RSVData                | Both   | Yes                       | RSVData                | Build-gated network callback | Unverified |
 | 263          | StartsUsingExtra       | Both   | Yes                       | StartsUsingExtra       | Global/KR network callback   | Unverified |
-| 264          | AbilityExtra           | Both   | Yes                       | AbilityExtra           | Global/KR, CN single-target  | Unverified |
+| 264          | AbilityExtra           | Both   | Yes                       | AbilityExtra           | Global/KR; CN/TC single      | Unverified |
 | 265          | ContentFinderSettings  | Both   | Yes                       | ContentFinderSettings  | Build-gated memory poll      | Unverified |
 | 266          | NpcYell                | Both   | Yes                       | NpcYell                | Build-gated network callback | Unverified |
 | 267          | BattleTalk2            | Both   | Yes                       | BattleTalk2            | Build-gated network callback | Unverified |
@@ -59,7 +59,7 @@ Status: 2026-11-03. This is implementation evidence for the pinned catalog in [p
 | 269          | CountdownCancel        | Both   | Yes                       | CountdownCancel        | Build-gated network callback | Unverified |
 | 270          | ActorMove              | Both   | Yes                       | ActorMove              | Build-gated network callback | Unverified |
 | 271          | ActorSetPos            | Both   | Yes                       | ActorSetPos            | Build-gated network callback | Unverified |
-| 272          | SpawnNpcExtra          | Both   | Yes                       | SpawnNpcExtra          | CN network callback          | Unverified |
+| 272          | SpawnNpcExtra          | Both   | Yes                       | SpawnNpcExtra          | CN candidate callback        | Unverified |
 | 273          | ActorControlExtra      | Both   | Yes                       | ActorControlExtra      | Build-gated network callback | Unverified |
 | 274          | ActorControlSelfExtra  | Both   | Yes                       | ActorControlSelfExtra  | Build-gated network callback | Unverified |
 
@@ -67,15 +67,27 @@ GameLog uses the existing active-content filter before host forwarding; unrelate
 
 For codes 249–254, “Both” includes synthetic display syntax. The 3.0.3.3 producer suppresses all six diagnostic families from its display callback. Five carry one text field. PacketDump carries an ordered series of hex words. These fields are available in the protocol record and remain outside game observations. NetworkWorld stays opaque because the guide describes it as unused and the direct writer review found no producer. See [producer evidence](parser-coverage.md#remaining-documented-ffxiv_act_plugin-observations).
 
+## Observation contracts used by the engine roadmap
+
+The host forwards opaque World (32), LineRegistration (256), and parser diagnostic records without treating them as proof that game input has started. A process notification after only these records leaves the initial territory query eligible to retry.
+
+| Evidence                    | Fields and units                                                                                                                                         | Lifecycle and producer boundary                                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PlayerStats (12)            | Decimal job ID and a role derived from the job table. Receipt sequence and elapsed milliseconds are preserved. Other fields stay in the protocol record. | ACT forwards the parsed record. A pull reset preserves the sample. Territory change, player invalidation or source loss drops it.                                              |
+| InCombat (260) and callback | Separate ACT and game flags, plus numbered transition bits. Freshness uses receipt milliseconds.                                                         | Build-gated host polling supplies game evidence. An unavailable signal drops the sample without synthesizing a game transition. Timeline lifecycle requires an authored match. |
+| MapEffect (257)             | Hex flags and location, with an optional instance value. Parsing accepts the numbered record independently of packet layout.                             | The packet producer handles 4, 8 and 12 slots. Single-entry production stays unavailable pending the [regional capture procedure](opcode-updates.md).                          |
+
+`world.localJob(maxAgeMs)` and `world.combatState(maxAgeMs)` report available, stale or unobserved evidence. Omit the age limit to read the last retained sample. A combat query never infers an end of combat from a stale or unavailable sample.
+
 ## Built-in event messages
 
 The ACT callback prefers a recognized numbered `originalLogLine` and queues a single record. It uses the display line when the original is unavailable or unrecognized. For GameLog, filtering the original prevents display text from admitting an unmatched chat line.
 
-All 15 pinned envelopes pass through the same ordered `overlayEvent` ingress and retain JSON text plus frozen validated fields in `session.message` for that frame. The C# input queue and browser bridge support this envelope; independent live producers still need to call it. These are distinct requirements.
+All 15 pinned envelopes pass through the same ordered `overlayEvent` ingress and retain JSON text plus frozen validated fields in `session.messages` for that frame. The C# input queue and browser bridge support this envelope; independent live producers still need to call it. These are distinct requirements.
 
 | Source message      | Validated payload                                                                                       | Current frame behavior                                                                                                   | Independent live message producer                            | Windows    |
 | ------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ | ---------- |
-| LogLine             | String array and matching rawLine                                                                       | Same numbered parser, encounter selection, triggers and timelines; retains message and record                            | ACT network fallback for records without a specific envelope | Unverified |
+| LogLine             | String array and matching rawLine                                                                       | Same numbered parser, encounter selection, triggers and timelines; retains message and record                            | ACT network record with any specific event in producer order | Unverified |
 | ChangeZone          | UInt32 zoneID, nullable zoneName                                                                        | Territory selection/reentry invalidation shared with numbered logs; source event retained without a fabricated timestamp | ACT territory record                                         | Unverified |
 | ChangeMap           | UInt32 mapID, nullable place names                                                                      | Raw message                                                                                                              | ACT map record                                               | Unverified |
 | ChangePrimaryPlayer | UInt32 charID, nullable charName                                                                        | Shared player identity, self targeting and cancellation; unknown names/sentinel IDs stay unavailable                     | ACT player record                                            | Unverified |

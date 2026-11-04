@@ -12,6 +12,17 @@ Support policy: target the latest game client and matching parser for each decla
 
 `src/resources/protocol/log-lines.ts` adapts field names/indices, optional-field positions and CombatantMemory repetition metadata from that consumer source. The metadata and selected example fixture retain their original spelling and values; unrelated analyzer/anonymizer configuration was omitted. The source is licensed under [Apache-2.0](licenses/cactbot-apache-2.0.txt). Algorithms in `protocol-log.ts` are project-authored. Unknown field meanings are not filled in from another producer/version.
 
+## First-release baseline audit
+
+The release inventory uses the producer revision pinned above. It defines 19 numbered formats. The custom registry writes LineRegistration (256), and the log bootstrap registers the 18 sources for lines 257–274. Its Optional, Required, Enmity, and MiniParse event sources register 5, 3, 4, and 3 messages respectively. The 37 additional numbered formats in the parser matrix come from the FFXIV parser catalog. Cactbot-only callbacks and request handlers are tracked separately. See the [producer registration sources](input-inventory.md#overlayplugin-producer-reconciliation) and the [event reconciliation](event-reconciliation.md).
+
+| Open producer work                    | Evidence needed to close it                                                                                                                                                                                                                                                                                |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Single-entry MapEffect (257)          | Resolve the manifest and reader length discrepancy with the [Zelenia capture procedure](opcode-updates.md#compare-captures-locally) for each supported build.                                                                                                                                              |
+| Regional packet variants              | Confirm the missing StartsUsingExtra, AbilityExtra and SpawnNpcExtra regional layouts against the per-format matrix. Record the opcode, payload size and emitted fields for each source-backed candidate. Verify the callback length and field delivery on Windows before counting a variant as supported. |
+| Native memory snapshots               | Confirm the Global candidate for gauges, combatants, party and enmity, then reconcile layouts for each additional supported build. Exercise source loss and recovery as well as an available snapshot.                                                                                                     |
+| ACT callbacks and remaining producers | Record ordered delivery, meaningful payload fields, and unavailable behavior per matrix row in the declared environments. Run without OverlayPlugin installed.                                                                                                                                             |
+
 ## Current interfaces
 
 The [per-format matrix](parser-matrix.md) lists syntax, host routing, typed observation, producer evidence and Windows status for all 56 numbered definitions and 15 built-in messages.
@@ -74,6 +85,8 @@ These four formats follow `FFXIVCustomLogLines.cs`, `LineMapEffect.cs`, `LineInC
 | RSVData / 262          | Preserve `locale`, `key` and complete `value` text, including delimiters, spaces, empty text and literal backslash escapes. | The byte-count word stays in the raw record. Do not derive it from the decoded/escaped string, activate a replacement table or infer the selected log language.                                                                                                |
 
 Both source representations share validation. Tests cover the current blank-instance MapEffect output, independently varying combat flags, UInt32 limits, RSV delimiters/escapes, malformed fields and unchanged pending-alert/language behavior. The standalone parser retains raw evidence for syntactically valid records with invalid typed fields; ordered session input rejects them.
+
+The independent RSV producer uses the pipe-delimited form when a key contains a colon. It emits checksum `0` because no ACT checksum is available and preserves delimiters in the trailing value. A key containing both delimiters is rejected because neither record form can carry it unambiguously.
 
 ### Remaining OverlayPlugin extensions
 
@@ -148,7 +161,7 @@ The trusted local WebView2 page can send `rangbot:broadcast:` followed by a `Bro
 
 For line 260 and the `InCombat` envelope, the portable host can resolve the pinned x64 game flag instruction to a module-relative byte offset. Resolution rejects absent, ambiguous and out-of-image matches. The Windows read-only adapter validates the mapped x64 code section and rejects short reads or a non-boolean flag. The ACT host polls the flag for build-matched processes and emits line 260 when both flags are known. Actual Windows delivery and polling latency remain unverified. ACT combat is a separate observation.
 
-For line 265, the same resolver checks both pinned 7.1 Content Finder references and validates the entire five-byte settings window. The Windows reader samples the scope flag around the settings read. The host emits line 265 once per territory revision when the repository territory and ACT zone name remain stable during the read. Live Windows timing remains unverified.
+For line 265, the same resolver checks both pinned 7.1 Content Finder references and validates the entire five-byte settings window. The Windows reader samples the scope flag around the settings read. The host emits line 265 once per territory revision when the repository territory and ACT zone name remain stable during the read. Names containing a colon use the network form when the name can be represented there. Live Windows timing remains unverified.
 
 For line 261, the portable host resolves the pinned combatant-table instruction and validates a complete 629-slot pointer table. It preserves slot zero and empty slots. The portable actor decoder maps the pinned 7.5 offsets to the numbered-log fields, preserving ACT coordinates and omitting nonfinite fields. The portable tracker emits add, change and remove records with position and field delays, and retains the baseline on unavailable reads. The Global candidate host polls and queues these records. It requires a local player, a successful read of every populated slot and an unchanged pointer table at the end. Its 500 ms sampling cadence and the 7.5 layout still require live validation.
 

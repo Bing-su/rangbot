@@ -23,6 +23,7 @@
   "dependencies": {
     "@bgotink/kdl": "^0.4.1",
     "@catppuccin/palette": "^1.8.0",
+    "es-hangul": "^2.4.0",
     "es-toolkit": "^1.53.1",
     "i18next": "^26.7.1",
     "immer": "^11.2.9",

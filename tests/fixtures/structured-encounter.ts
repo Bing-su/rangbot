@@ -1,3 +1,6 @@
+import type { sessionSchemas } from "$src/engine/session/session-schema";
+import type { z } from "zod";
+
 import source from "./structured-timeline.kdl?raw";
 
 // Fixed bilingual fixture strings keep assertions independent from production encounter catalogs.
@@ -41,7 +44,7 @@ pulseWarning = "곧 파동"`,
       { beforeMs: 500, delayMs: 200, entryId: "pulse", messageKey: "pulseWarning" },
     ],
     zoneId: "123",
-  },
+  } satisfies z.input<typeof sessionSchemas.encounterSchema>,
 };
 
 export { fixture };

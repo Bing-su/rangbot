@@ -1,13 +1,17 @@
+import summerfordBow from "$project/tests/fixtures/summerford-bow.json";
 import { verifyContent } from "$src/engine/authoring/verify-content";
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { content } from "$src/engine/content";
 import { router as encounterRouter } from "$src/engine/encounter-router";
 import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
+import type { world } from "$src/engine/world/world";
+import englishJobs from "$src/resources/ffxiv/game-data/jobs/global-en.json";
+import koreanJobs from "$src/resources/ffxiv/game-data/jobs/kr-ko.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { registry } from "./registry";
-import { resolveTimelineLogText } from "./timeline-log-text";
+import { resolveLogText, resolveTimelineLogText } from "./timeline-log-text";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -16,12 +20,284 @@ describe("bundled encounter registration", () => {
     const source = `timeline 1 "Example" {
       start "GameLog" code="0038" { field "line" "@logText:start"; }
     }`;
-    expect(() =>
-      resolveTimelineLogText(source, {
-        en: '[messages]\n[logText]\nstart = "start"',
-        ko: "[messages]",
+    expect(() => resolveTimelineLogText(source, resolveLogText([{ start: "start" }, {}]))).toThrow(
+      "Missing timeline log text: start",
+    );
+  });
+
+  it("resolves each role cue against current player evidence in either content language", async () => {
+    const summerford = registry.find(({ id }) => id === "summerford");
+    if (summerford === undefined) {
+      throw new Error("Summerford must be registered");
+    }
+    const stats = "5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+      probe = "ChatLog 00:0038::sf role",
+      { frames } = replay.run(summerford.encounter, [
+        { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
+        ...[
+          "ChatLog 00:0038::testNetRegexTimeline",
+          probe,
+          `PlayerStats 0C:21:${stats}`,
+          probe,
+          `PlayerStats 0C:24:${stats}`,
+          "ChatLog 00:0038::여름여울 역할",
+          `PlayerStats 0C:8:${stats}`,
+          probe,
+          "ChangePrimaryPlayer 02:E0000000:",
+          "ChatLog 00:0038::testNetRegexTimeline",
+          probe,
+        ].map((line, index) => ({
+          elapsedMs: index + 1,
+          kind: "log",
+          line: `[12:00:00.000] ${line}`,
+          sequence: index + 2,
+        })),
+      ]),
+      alerts = frames.flatMap((frame) => frame.alerts);
+    expect(alerts.map(({ values }) => values)).toEqual([
+      { job: "unknown", role: "unknown" },
+      { job: 21, role: "tank" },
+      { job: 24, role: "healer" },
+      { job: 8, role: "unknown" },
+      { job: "unknown", role: "unknown" },
+    ]);
+    const i18n = await content.createI18n("en", summerford.catalogs);
+    for (const [language, prefix, roles, jobs] of [
+      [
+        "en",
+        ["Job: ", " · Role: "],
+        { unknown: "Unknown", tank: "Tank", healer: "Healer", dps: "DPS" },
+        englishJobs.rows,
+      ],
+      [
+        "ko",
+        ["직업 ", " · 역할 "],
+        { unknown: "알 수 없음", tank: "방어", healer: "회복", dps: "공격" },
+        koreanJobs.rows,
+      ],
+    ] as const) {
+      for (const [role, label] of Object.entries(roles)) {
+        for (const { id, name } of [
+          { id: "unknown", name: roles.unknown },
+          ...jobs.filter((job) => job.name !== ""),
+        ]) {
+          expect(
+            content.translate(i18n, "playerRole", { language, values: { job: id, role } }),
+          ).toMatchObject({ text: `${prefix[0]}${name}${prefix[1]}${label}` });
+        }
+      }
+    }
+  });
+
+  it("does not expose a later PlayerStats observation to a crossed cue deadline", () => {
+    const { frames } = replay.run(
+      {
+        zoneId: "86",
+        timeline: `timeline 1 "Sparse" {
+        start "GameLog" code="0038" { field "line" "start"; }
+        event "check" 1 name="Check"
+      }`,
+        timelineTriggers: [
+          {
+            entryId: "check",
+            beforeMs: 0,
+            messageKey: "check",
+            resolve: (view: ReturnType<typeof world.queries>) => {
+              const sample = view.localJob(0);
+              return {
+                messageKey: "check",
+                values: { job: sample.kind === "available" ? sample.observation.job : "unknown" },
+              };
+            },
+          },
+        ],
+      },
+      [
+        { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
+        { kind: "log", elapsedMs: 0, sequence: 2, line: "[12:00:00.000] ChatLog 00:0038::start" },
+        {
+          kind: "log",
+          elapsedMs: 1500,
+          sequence: 3,
+          line: "[12:00:01.500] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+        },
+      ],
+    );
+    expect(frames[2]?.alerts).toMatchObject([{ dueMs: 1000, values: { job: "unknown" } }]);
+  });
+
+  it("routes Summerford log rules through the ordered live adapter with fight reset", () => {
+    const current = encounterRouter.create(
+        registry.map(({ encounter, id }) => ({ encounter, id })),
+        "summerford-test",
+      ),
+      poke = "ChatLog 00:001D::You poke the striking dummy.",
+      laugh = "ChatLog 00:001d::Player가 나무인형을 보고 폭소를 터뜨립니다.",
+      zone = encounterRouter.step(current, {
+        kind: "zoneSnapshot",
+        elapsedMs: 0,
+        sequence: 1,
+        zoneId: "86",
+        sourceId: "summerford-test",
       }),
-    ).toThrow("Missing timeline log text: start");
+      lines = [
+        [0, "ChatLog 00:0038::testNetRegexTimeline"],
+        [10, poke],
+        [20, poke],
+        [30, laugh],
+        [5029, laugh],
+        [5030, laugh],
+        [6000, "ChatLog 00:0038::testNetRegexTimelineReset"],
+        [6010, poke],
+        [6020, "ChatLog 00:0038::testNetRegexTimeline"],
+        [6030, poke],
+      ] as const,
+      received = [];
+    let routed = zone.state;
+    for (const [index, [elapsedMs, line]] of lines.entries()) {
+      routed = encounterRouter.step(routed, {
+        imported: false,
+        elapsedMs,
+        kind: "log",
+        line: `[12:00:00.000] ${line}`,
+        sequence: index + 2,
+        sourceId: "summerford-test",
+      }).state;
+      received.push(
+        routed.session.alerts
+          .filter(({ messageKey }) => messageKey === "pokeDummy" || messageKey === "laughDummy")
+          .map(({ messageKey, values }) => [messageKey, values]),
+      );
+    }
+    expect(received).toEqual([
+      [],
+      [["pokeDummy", { count: 1 }]],
+      [["pokeDummy", { count: 2 }]],
+      [["laughDummy", undefined]],
+      [],
+      [["laughDummy", undefined]],
+      [],
+      [],
+      [],
+      [["pokeDummy", { count: 1 }]],
+    ]);
+    const summerford = registry.find(({ id }) => id === "summerford");
+    if (summerford === undefined) {
+      throw new Error("Summerford must be registered");
+    }
+    expect(chatRules.fromEncounter(summerford.encounter)).toContainEqual({
+      code: "001D",
+      mode: "suffix",
+      text: "나무인형을 보고 폭소를 터뜨립니다.",
+    });
+    const { frames } = replay.run(summerford.encounter, [
+      { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
+      ...lines.map(([elapsedMs, line], index) => ({
+        kind: "log",
+        elapsedMs,
+        sequence: index + 2,
+        line: `[12:00:00.000] ${line}`,
+      })),
+    ]);
+    expect(
+      frames
+        .slice(1)
+        .map((frame) =>
+          frame.alerts
+            .filter(({ messageKey }) => messageKey === "pokeDummy" || messageKey === "laughDummy")
+            .map(({ messageKey, values }) => [messageKey, values]),
+        ),
+    ).toEqual(received);
+  });
+
+  it("preserves mixed authored alert order and independent rule state in replay", () => {
+    const on = {
+        eventKind: "gameLog",
+        match: { code: ["0038", "001D"], text: ["ready", "again"] },
+      },
+      counter = {
+        on,
+        scope: "fight",
+        initialState: () => ({ count: 0 }),
+        preRun: ({ state }: { state: { count: number } }) => ({ count: state.count + 1 }),
+        resolve: ({ state }: { state: { count: number } }) => ({ count: state.count }),
+      },
+      encounter = {
+        zoneId: "86",
+        timeline: `timeline 1 "Rules" {
+          start "GameLog" code="0038" { field "line" "ready"; }
+          event "startCue" 0 name="Start"
+          phase "opening" {
+            enter "GameLog" code="0038" { field "line" "ready"; }
+          }
+          phase "next" {
+            enter "GameLog" code="0038" { field "line" "switch"; }
+          }
+        }`,
+        timelineTriggers: [{ entryId: "startCue", beforeMs: 0, messageKey: "cue", order: 1 }],
+        encounterLogRules: [
+          {
+            ...counter,
+            id: "invalid",
+            alert: { messageKey: "invalid" },
+            resolve: () => ({}),
+            resolveParameters: ["count"],
+          },
+          { ...counter, id: "first", alert: { messageKey: "first" }, order: 0 },
+          {
+            ...counter,
+            id: "second",
+            scope: "phase",
+            alert: { messageKey: "second" },
+            order: 2,
+            condition: ({ event }: { event: { text: string } }) => event.text === "again",
+          },
+        ],
+      },
+      { frames } = replay.run(encounter, [
+        { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
+        { kind: "log", elapsedMs: 1, sequence: 2, line: "[12:00:00.000] ChatLog 00:0038::ready" },
+        { kind: "log", elapsedMs: 2, sequence: 3, line: "[12:00:00.000] ChatLog 00:000A::again" },
+        { kind: "log", elapsedMs: 3, sequence: 4, line: "[12:00:00.000] ChatLog 00:001D::again" },
+        { kind: "log", elapsedMs: 4, sequence: 5, line: "[12:00:00.000] ChatLog 00:0038::switch" },
+        { kind: "log", elapsedMs: 5, sequence: 6, line: "[12:00:00.000] ChatLog 00:001D::again" },
+      ]);
+    expect(
+      frames.map((frame) => frame.alerts.map(({ messageKey, values }) => [messageKey, values])),
+    ).toEqual([
+      [],
+      [
+        ["first", { count: 1 }],
+        ["cue", undefined],
+      ],
+      [],
+      [
+        ["first", { count: 2 }],
+        ["second", { count: 1 }],
+      ],
+      [],
+      [
+        ["first", { count: 3 }],
+        ["second", { count: 1 }],
+      ],
+    ]);
+    expect(frames[1]?.contentFailures).toEqual([
+      { hook: "logRule", messageKey: "invalid", reason: "invalidResult" },
+    ]);
+    expect(frames[1]?.logRuleState.size).toBe(1);
+    expect(() =>
+      session.create({
+        ...encounter,
+        encounterLogRules: [
+          {
+            ...counter,
+            id: "bad-field",
+            alert: { messageKey: "bad" },
+            on: { eventKind: "gameLog", match: { abilityId: "123" } },
+          },
+        ],
+      }),
+    ).toThrow("Invalid log match field or value");
   });
 
   it.each([
@@ -71,6 +347,26 @@ describe("bundled encounter registration", () => {
     expect(session.upcoming(current)).toEqual([]);
   });
 
+  it("matches the same bow samples as the ACT filter", () => {
+    const summerford = registry.find(({ id }) => id === "summerford");
+    if (summerford === undefined) {
+      throw new Error("Summerford must be registered");
+    }
+    expect(chatRules.fromEncounter(summerford.encounter)).toContainEqual(summerfordBow.rule);
+    for (const { code, matches, text } of summerfordBow.samples) {
+      const { current } = replay.run(summerford.encounter, [
+        { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
+        {
+          kind: "log",
+          elapsedMs: 1,
+          sequence: 2,
+          line: `[12:00:00.000] ChatLog 00:${code}::${text}`,
+        },
+      ]);
+      expect(current.structured?.frame.running).toBe(matches);
+    }
+  });
+
   it.each([
     [
       "ChatLog 00:001D::You bow courteously to the striking dummy.",
@@ -79,6 +375,10 @@ describe("bundled encounter registration", () => {
     [
       "ChatLog 00:001D::나무인형에게 공손하게 인사합니다.",
       "ChatLog 00:001D::나무인형에게 작별 인사를 합니다.",
+    ],
+    [
+      "ChatLog 00:001D::테스트 참가자가 나무인형에게 공손하게 인사합니다.",
+      "ChatLog 00:001D::테스트 참가자가 나무인형에게 작별 인사를 합니다.",
     ],
     ["268 10C:10ff0001:0036:5:00:Player", "269 10D:10ff0001:0036:Player"],
   ])("runs the Summerford emote cues after %s", (start, stop) => {

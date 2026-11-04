@@ -230,20 +230,22 @@ Outputs have stable owner-qualified identities and explicit update/retract seman
 
 ## Migration and acceptance
 
+The [Rot scheduling fixture](../src/content/pilots/complex/hello-world-scheduling.test.ts) makes the TypeScript inference tradeoff concrete. In TypeScript 6.0.3 scratch probes, a nested event discriminator in a plain union array left an inline callback untyped. A flat discriminant in a mapped union inferred single-family fields. A generic helper inferred capture types, but a consumer before its producer exposed property-order dependence. Explicit capture typing or separate inference stages avoided that ordering constraint. Compare a direct warning, cross-family OR and the delayed Rot guard before choosing a public surface. Preserve one invocation per rule when OR clauses overlap, and preserve runtime validation, replacement and stale-application guards.
+
 | Existing code                                                    | Treatment                                                                                                                                                  |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `protocol-log.ts`, `log-input.ts`, `input-protocol.ts`           | Reuse validated parsing and transport checks; map into the common event catalog and test all current representations.                                      |
-| `session.ts`, `mechanic-pilot.ts`, `trigger-authoring.ts`        | Converge on one runtime and author interface. Preserve supported hook behavior and failure handling while retiring duplicate execution paths after parity. |
+| `session.ts`, `trigger-authoring.ts`, test reference executor    | Converge on one runtime and author interface. Preserve supported hook behavior and failure handling while retiring duplicate execution paths after parity. |
 | `timeline-runtime.ts` and KDL readers                            | Reuse execution semantics; connect ownership, cues and cancellation to the shared runtime.                                                                 |
 | Registry, settings, TOML catalogs, Svelte/Canvas and C# adapters | Preserve current behavior and user data; change their contracts only as required by a complete migrated slice.                                             |
 
-| Acceptance slice | Required evidence                                                                                                                                                            |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Raidboss         | Delayed personal alert, changing evidence, timeline cue and wipe/source-loss cancellation; repeatable state and output.                                                      |
-| Oopsy            | One damage/immunity judgment with explicit attribution, evidence and incomplete-data behavior.                                                                               |
-| Shared behavior  | Both slices coexist without private log parsers or schedulers; settings and query outcomes replay deterministically; update/retract never repeats old audio.                 |
-| Regression       | Existing E3N/Summerford behavior, structured timeline tests and complex pilot decisions retain their documented semantics or receive an explicit reviewed migration mapping. |
-| Cost and host    | Measure sustained representative input, queued work, retained state and output updates. Windows/ACT/region checks remain separate release gates.                             |
+| Acceptance slice | Required evidence                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Raidboss         | Delayed personal alert, changing evidence, timeline cue and wipe/source-loss cancellation; repeatable state and output.                                                 |
+| Oopsy            | One damage/immunity judgment with explicit attribution, evidence and incomplete-data behavior.                                                                          |
+| Shared behavior  | Both slices coexist without private log parsers or schedulers; settings and query outcomes replay deterministically; update/retract never repeats old audio.            |
+| Regression       | Current structured Summerford behavior, timeline tests and complex pilot decisions retain their documented semantics or receive an explicit reviewed migration mapping. |
+| Cost and host    | Measure sustained representative input, queued work, retained state and output updates. Windows/ACT/region checks remain separate release gates.                        |
 
 | Cross-cutting acceptance    | Required proof                                                                                                                                                  |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |

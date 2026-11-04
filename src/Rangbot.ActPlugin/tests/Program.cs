@@ -34,6 +34,8 @@ internal static class Program
         {
             throw new InvalidOperationException("Expected a byte-loaded plugin without an assembly location.");
         }
+        // ACT discovers plugin types before it can initialize the dependency resolver.
+        assembly.GetTypes();
         FormActMain form = (FormActMain)FormatterServices.GetUninitializedObject(typeof(FormActMain));
         IActPluginV1 plugin = (IActPluginV1)Activator.CreateInstance(assembly.GetType("Rangbot.ActPlugin.Plugin", true)!)!;
         form.ActPlugins = [new ActPluginData { pluginFile = new FileInfo(pluginPath), pluginObj = plugin }];
@@ -47,20 +49,22 @@ internal static class Program
             {
                 throw new InvalidOperationException("The byte-loaded plugin did not start.");
             }
-            // Resolve the same byte-loaded dependency used by the plugin, including in the packaged ZIP.
-            Assembly shared = AppDomain.CurrentDomain.GetAssemblies()
-                .Single(candidate => candidate.GetName().Name == "Rangbot.Host" && candidate.Location.Length == 0);
-            CheckEmbeddedOpcodeProfiles(shared);
+            CheckDependencyResolution(plugin, assembly);
+            CheckEmbeddedOpcodeProfiles(assembly);
             CheckDiagnosticsSnapshot(assembly);
-            CheckInputSerialization(shared);
-            CheckInitialZone(shared);
-            CheckInitialZoneRetry(assembly, shared);
-            CheckProximityQuery(assembly, shared);
-            CheckProcessSource(assembly, shared);
-            CheckOverlayMessage(shared);
-            CheckChatFilter(shared);
+            CheckInputSerialization(assembly);
+            CheckInitialZone(assembly);
+            // These checks block while the host awaits; a worker thread has no unpumped WinForms context.
+            Task.Run(() =>
+            {
+                CheckInitialZoneRetry(assembly);
+                CheckProximityQuery(assembly);
+            }).GetAwaiter().GetResult();
+            CheckProcessSource(assembly);
+            CheckOverlayMessage(plugin, assembly);
+            CheckChatFilter(assembly);
             CheckPositioning(assembly);
-            CheckScale(shared);
+            CheckScale(assembly);
         }
         finally
         {
@@ -71,9 +75,31 @@ internal static class Program
         Console.WriteLine("Byte-loaded plugin started and stopped twice.");
     }
 
+    private static void CheckDependencyResolution(IActPluginV1 plugin, Assembly assembly)
+    {
+        MethodInfo resolve = plugin.GetType().GetMethod("ResolveDependency", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        Assembly? Resolve(string name, Assembly? requester) => (Assembly?)resolve.Invoke(plugin, [null, new ResolveEventArgs(name, requester)]);
+        const string token = "cc7b13ffcd2ddd51";
+        string Identity(string version, string key = token, string culture = "neutral") =>
+            $"System.Text.Json, Version={version}, Culture={culture}, PublicKeyToken={key}";
+
+        Assembly? compatible = Resolve(Identity("10.0.0.0"), assembly);
+        if (compatible?.GetName().Version != new Version(10, 0, 0, 2)
+            || Resolve(Identity("10.0.0.2"), assembly) != compatible
+            || Resolve(Identity("10.0.0.3"), assembly) is not null
+            || Resolve(Identity("10.0.0.0", "b03f5f7f11d50a3a"), assembly) is not null
+            || Resolve(Identity("10.0.0.0", culture: "fr"), assembly) is not null
+            || Resolve("Missing.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", assembly) is not null
+            || Resolve(Identity("10.0.0.0"), typeof(Program).Assembly) is not null
+            || Resolve(Identity("10.0.0.0"), null) is not null)
+        {
+            throw new InvalidOperationException("Only compatible embedded dependencies requested by Rangbot may be resolved.");
+        }
+    }
+
     private interface IRepository
     {
-        public System.Diagnostics.Process GetCurrentFFXIVProcess();
+        public System.Diagnostics.Process? GetCurrentFFXIVProcess();
         public uint GetCurrentTerritoryID();
         public string GetGameVersion();
         public uint GetCurrentPlayerID();
@@ -90,9 +116,11 @@ internal static class Program
 
     private sealed class Repository : IRepository
     {
-        System.Diagnostics.Process IRepository.GetCurrentFFXIVProcess() => System.Diagnostics.Process.GetCurrentProcess();
+        public bool GameAttached { get; set; } = true;
+        public string GameVersion { get; set; } = "2026.10.16.0000.0000";
+        System.Diagnostics.Process? IRepository.GetCurrentFFXIVProcess() => GameAttached ? System.Diagnostics.Process.GetCurrentProcess() : null;
         uint IRepository.GetCurrentTerritoryID() => 134;
-        string IRepository.GetGameVersion() => "2026.10.16.0000.0000";
+        string IRepository.GetGameVersion() => GameVersion;
         uint IRepository.GetCurrentPlayerID() => 1;
         IReadOnlyList<Combatant> IRepository.GetCombatantList() => [new(1, "Player", 0, 0), new(2, "Dummy", 3, 4)];
     }
@@ -114,7 +142,7 @@ internal static class Program
             add => changed += value;
             remove => changed -= value;
         }
-        public void Raise() => changed?.Invoke(null);
+        public void Raise(System.Diagnostics.Process? process = null) => changed?.Invoke(process);
         private event NetworkReceivedHandler? received;
         public bool NetworkReady { get; set; } = true;
         event NetworkReceivedHandler IProcessEvents.NetworkReceived
@@ -134,15 +162,18 @@ internal static class Program
 
     private sealed class FakePlugin : IActPluginV1
     {
+        private readonly Repository repository = new();
         public bool PluginStarted { get; set; } = true;
-        public IRepository DataRepository { get; } = new Repository();
+        public bool GameAttached { set => repository.GameAttached = value; }
+        public string GameVersion { set => repository.GameVersion = value; }
+        public IRepository DataRepository => repository;
         public ProcessEvents Events { get; } = new();
         public IProcessEvents DataSubscription => Events;
         public void InitPlugin(TabPage pluginScreenSpace, Label pluginStatusText) { }
         public void DeInitPlugin() { }
     }
 
-    private static void CheckProcessSource(Assembly assembly, Assembly shared)
+    private static void CheckProcessSource(Assembly assembly)
     {
         Type hostType = assembly.GetType("Rangbot.ActPlugin.GameInputSession", true)!;
         object host = Activator.CreateInstance(hostType, BindingFlags.NonPublic | BindingFlags.Instance, null,
@@ -151,10 +182,11 @@ internal static class Program
         FakePlugin plugin = new();
         FormActMain form = (FormActMain)FormatterServices.GetUninitializedObject(typeof(FormActMain));
         form.ActPlugins = [new ActPluginData { pluginFile = new FileInfo("FFXIV_ACT_Plugin.dll"), pluginObj = plugin }];
-        Type bufferType = shared.GetType("Rangbot.Host.InputBuffer", true)!;
+        Type bufferType = assembly.GetType("Rangbot.Host.InputBuffer", true)!;
         object buffer = Activator.CreateInstance(bufferType, "process", 10, 200, (Func<long>)(() => 0), null)!;
         field("act").SetValue(host, form);
         field("input").SetValue(host, buffer);
+        field("inputSource").SetValue(host, "process");
         MethodInfo check = hostType.GetMethod("CheckProcessSubscription", BindingFlags.NonPublic | BindingFlags.Instance)!;
         plugin.Events.NetworkReady = false;
         check.Invoke(host, null);
@@ -164,6 +196,9 @@ internal static class Program
         {
             throw new InvalidOperationException("An unavailable network callback must remain unsubscribed.");
         }
+        // The repository can publish a build while the packet callback is still unavailable.
+        const string publishedVersion = "2026.10.16.0000.0000";
+        field("publishedGameVersion").SetValue(host, publishedVersion);
         plugin.Events.NetworkReady = true;
         field("nextSubscriptionAttempt").SetValue(host, 0L);
         check.Invoke(host, null);
@@ -171,11 +206,27 @@ internal static class Program
         {
             throw new InvalidOperationException("Retrying the network callback must retain the process handler.");
         }
+        MethodInfo profileStatus = hostType.GetMethod("GetPacketProfileStatus", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        if (!Equals(field("publishedGameVersion").GetValue(host), publishedVersion)
+            || !Equals(profileStatus.Invoke(host, null)?.ToString(), "WaitingForBuild"))
+        {
+            throw new InvalidOperationException("A late packet subscription must preserve the published version while waiting for its own profile.");
+        }
+        MethodInfo countLine = hostType.GetMethod("CountLine", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        LogLineEventArgs callback = (LogLineEventArgs)FormatterServices.GetUninitializedObject(typeof(LogLineEventArgs));
+        FieldInfo originalLine = typeof(LogLineEventArgs).GetField(nameof(LogLineEventArgs.originalLogLine))!;
+        const string opaqueWorld = "32|2026-10-30T12:00:00.0000000+09:00|0";
+        originalLine.SetValue(callback, opaqueWorld);
+        countLine.Invoke(host, [false, callback]);
+        long startupRevision = (long)field("zoneRevision").GetValue(host)!;
         plugin.Events.Raise();
         System.Collections.IEnumerable events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
-        if (events.Cast<object>().Any() || (long)field("snapshotRevision").GetValue(host)! != (long)field("zoneRevision").GetValue(host)!)
+        object startupRecord = events.Cast<object>().Single();
+        long newRevision = (long)field("zoneRevision").GetValue(host)!;
+        if (!Equals(startupRecord.GetType().GetProperty("Line")!.GetValue(startupRecord), opaqueWorld)
+            || newRevision <= startupRevision || (long)field("snapshotRevision").GetValue(host)! != newRevision)
         {
-            throw new InvalidOperationException("A process change before the first zone must permit a fresh snapshot.");
+            throw new InvalidOperationException("An opaque startup record must reach the page and leave the initial snapshot eligible after a process change.");
         }
         byte[] packet = new byte[64];
         BitConverter.GetBytes(packet.Length).CopyTo(packet, 0);
@@ -187,7 +238,7 @@ internal static class Program
         {
             throw new InvalidOperationException("Packets must wait for a known build.");
         }
-        Type decoderType = shared.GetType("Rangbot.Host.FfxivPacketLogs", true)!;
+        Type decoderType = assembly.GetType("Rangbot.Host.FfxivPacketLogs", true)!;
         field("packetDecoder").SetValue(host, Activator.CreateInstance(decoderType, "2026.10.16.0000.0000", null, null));
         plugin.Events.Receive(packet);
         events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
@@ -197,21 +248,83 @@ internal static class Program
         {
             throw new InvalidOperationException("The public packet callback must reach the ordered input buffer.");
         }
-        field("zoneObserved").SetValue(host, true);
+        using (System.Diagnostics.Process process = System.Diagnostics.Process.GetCurrentProcess())
+        {
+            field("observedGameProcess").SetValue(host, process);
+            long revision = (long)field("zoneRevision").GetValue(host)!;
+            plugin.Events.Raise(process);
+            if ((long)field("zoneRevision").GetValue(host)! != revision)
+            {
+                throw new InvalidOperationException("The attached callback must pass through the process identity.");
+            }
+        }
+        MethodInfo invalidate = hostType.GetMethod("InvalidateGameSource", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        // Exercise the poll detecting a replacement before the process notification arrives.
+        invalidate.Invoke(host, [true]);
+        PropertyInfo activeSource = hostType.GetProperty("InputSource", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        if (activeSource.GetValue(host) is not null)
+        {
+            throw new InvalidOperationException("The lost source must stop accepting overlay frames before its terminal record is delivered.");
+        }
         plugin.Events.Raise();
         plugin.Events.Receive(packet);
-        events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
-        object loss = events.Cast<object>().Single();
-        if ((string?)loss.GetType().GetProperty("Kind")!.GetValue(loss) != "sourceLost")
+        MethodInfo drain = hostType.GetMethod("Drain", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        List<object> delivered = [];
+        InvalidOperationException postFailure = new("Simulated WebView post failure.");
+        object? failedRecord = null;
+        try
         {
-            throw new InvalidOperationException("A process change must invalidate the active source.");
+            drain.Invoke(host, [(Action<object>)(item =>
+            {
+                failedRecord = item;
+                throw postFailure;
+            })]);
         }
-        field("zoneObserved").SetValue(host, true);
+        catch (TargetInvocationException error) when (ReferenceEquals(error.InnerException, postFailure))
+        {
+            // The next drain should retry this same terminal record.
+        }
+        drain.Invoke(host, [(Action<object>)delivered.Add]);
+        originalLine.SetValue(callback, "01|time|86|Zone|hash");
+        countLine.Invoke(host, [false, callback]);
+        countLine.Invoke(host, [true, callback]);
+        drain.Invoke(host, [(Action<object>)delivered.Add]);
+        object loss = delivered.Single();
+        if (!ReferenceEquals(failedRecord, loss) || (string?)loss.GetType().GetProperty("Kind")!.GetValue(loss) != "sourceLost"
+            || (string?)field("gameSourceLost").GetValue(host) != "process")
+        {
+            throw new InvalidOperationException("A process change must invalidate packet input even before the first territory.");
+        }
+        object filter = assembly.GetType("Rangbot.Host.ChatFilter", true)!.GetMethod("Parse")!.Invoke(null, ["[]"])!;
+        string? replacementSource = null;
+        MethodInfo start = hostType.GetMethod("StartPage", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        start.Invoke(host, [filter, (Action<string>)(source => replacementSource = source)]);
+        if (replacementSource is null || replacementSource == "process" || !Equals(activeSource.GetValue(host), replacementSource))
+        {
+            throw new InvalidOperationException("A reconnect must acknowledge and activate a fresh source.");
+        }
+        buffer = field("input").GetValue(host)!;
+        field("packetDecoder").SetValue(host, Activator.CreateInstance(decoderType, "2026.10.16.0000.0000", null, null));
+        plugin.Events.Receive(packet);
+        delivered.Clear();
+        drain.Invoke(host, [(Action<object>)delivered.Add]);
+        Type eventType = loss.GetType();
+        PropertyInfo kind = eventType.GetProperty("Kind")!;
+        PropertyInfo sourceId = eventType.GetProperty("SourceId")!;
+        PropertyInfo sequence = eventType.GetProperty("Sequence")!;
+        if (delivered.Count != 2
+            || !Equals(kind.GetValue(delivered[0]), "log") || !Equals(kind.GetValue(delivered[1]), "tick")
+            || delivered.Any(item => !Equals(sourceId.GetValue(item), replacementSource))
+            || !Equals(sequence.GetValue(delivered[0]), 1L) || !Equals(sequence.GetValue(delivered[1]), 2L))
+        {
+            throw new InvalidOperationException("The replacement source must deliver its first packet before its heartbeat.");
+        }
         form.ActPlugins = [];
         check.Invoke(host, null);
         events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
         loss = events.Cast<object>().Single();
-        if ((string?)loss.GetType().GetProperty("Kind")!.GetValue(loss) != "sourceLost")
+        if (!Equals(kind.GetValue(loss), "sourceLost") || !Equals(sourceId.GetValue(loss), replacementSource)
+            || !Equals(sequence.GetValue(loss), 3L) || !Equals(field("gameSourceLost").GetValue(host), "process"))
         {
             throw new InvalidOperationException("Removing the plugin must invalidate the active source.");
         }
@@ -223,7 +336,7 @@ internal static class Program
         }
     }
 
-    private static void CheckInitialZoneRetry(Assembly assembly, Assembly shared)
+    private static void CheckInitialZoneRetry(Assembly assembly)
     {
         Type hostType = assembly.GetType("Rangbot.ActPlugin.GameInputSession", true)!;
         object host = Activator.CreateInstance(hostType, BindingFlags.NonPublic | BindingFlags.Instance, null,
@@ -232,10 +345,11 @@ internal static class Program
         FakePlugin plugin = new() { PluginStarted = false };
         FormActMain form = (FormActMain)FormatterServices.GetUninitializedObject(typeof(FormActMain));
         form.ActPlugins = [new ActPluginData { pluginFile = new FileInfo("FFXIV_ACT_Plugin.dll"), pluginObj = plugin }];
-        Type bufferType = shared.GetType("Rangbot.Host.InputBuffer", true)!;
+        Type bufferType = assembly.GetType("Rangbot.Host.InputBuffer", true)!;
         object buffer = Activator.CreateInstance(bufferType, "retry", 10, 200, (Func<long>)(() => 0), null)!;
         field("act").SetValue(host, form);
         field("input").SetValue(host, buffer);
+        field("inputSource").SetValue(host, "retry");
         field("inputClock").SetValue(host, System.Diagnostics.Stopwatch.StartNew());
         MethodInfo attempt = hostType.GetMethod("TryRepositorySnapshots", BindingFlags.NonPublic | BindingFlags.Instance)!;
         attempt.Invoke(host, null);
@@ -258,13 +372,13 @@ internal static class Program
         field("snapshotNextAttempt").SetValue(host, 0L);
         field("zoneRevision").SetValue(host, 1L);
         attempt.Invoke(host, null);
-        if (!System.Threading.SpinWait.SpinUntil(() => (bool)field("gameVersionPublished").GetValue(host)!, 2000)
+        if (!System.Threading.SpinWait.SpinUntil(() => field("publishedGameVersion").GetValue(host) is not null, 2000)
             || (bool)field("initialZoneResolved").GetValue(host)!)
         {
             throw new InvalidOperationException("A newer zone record must stop the territory retry while allowing the game version.");
         }
         // The packet source may start before the initial territory is known.
-        Type decoderType = shared.GetType("Rangbot.Host.FfxivPacketLogs", true)!;
+        Type decoderType = assembly.GetType("Rangbot.Host.FfxivPacketLogs", true)!;
         object decoder = Activator.CreateInstance(decoderType, "2026.10.16.0000.0000", null, null)!;
         field("packetDecoder").SetValue(host, decoder);
         MethodInfo decode = decoderType.GetMethod("Decode", [typeof(long), typeof(byte[])])!;
@@ -290,6 +404,17 @@ internal static class Program
         {
             throw new InvalidOperationException("The initial territory must clear pre-territory packet history.");
         }
+        // A late notification for the process that supplied the snapshot must preserve that snapshot.
+        long revision = (long)field("zoneRevision").GetValue(host)!;
+        MethodInfo notify = hostType.GetMethod("OnGameProcessChanged", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        using (System.Diagnostics.Process process = System.Diagnostics.Process.GetCurrentProcess())
+        {
+            notify.Invoke(host, [field("processSubscriptionRevision").GetValue(host), process]);
+        }
+        if ((long)field("zoneRevision").GetValue(host)! != revision)
+        {
+            throw new InvalidOperationException("A duplicate process notification invalidated a current snapshot.");
+        }
         System.Collections.IEnumerable events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
         object[] observed = events.Cast<object>().ToArray();
         if (observed.Length != 2)
@@ -307,8 +432,42 @@ internal static class Program
         {
             throw new InvalidOperationException("The retry delivered an incorrect territory.");
         }
+        plugin.Events.NetworkReady = false;
+        hostType.GetMethod("CheckProcessSubscription", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(host, null);
+        if (field("processSubscription").GetValue(host) is null || field("networkSubscription").GetValue(host) is not null)
+        {
+            throw new InvalidOperationException("The test requires the process-only subscription.");
+        }
+        const string updatedVersion = "2026.10.17.0000.0000";
+        plugin.GameVersion = updatedVersion;
+        field("snapshotNextAttempt").SetValue(host, 0L);
+        attempt.Invoke(host, null);
+        if (!System.Threading.SpinWait.SpinUntil(
+            () => Equals(field("publishedGameVersion").GetValue(host), updatedVersion), 2000))
+        {
+            throw new InvalidOperationException("A refreshed repository version must publish without a packet callback.");
+        }
+        events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
+        object update = events.Cast<object>().Single();
+        payload = (string)update.GetType().GetProperty("Payload")!.GetValue(update)!;
+        version = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(payload);
+        if (!Equals(version["gameVersion"], updatedVersion))
+        {
+            throw new InvalidOperationException("The ordered version update must carry the refreshed build.");
+        }
+        plugin.GameAttached = false;
+        field("snapshotNextAttempt").SetValue(host, 0L);
+        attempt.Invoke(host, null);
+        if (!System.Threading.SpinWait.SpinUntil(
+            () => (bool)bufferType.GetProperty("HasLostInput")!.GetValue(buffer)!, 2000))
+        {
+            throw new InvalidOperationException("A confirmed repository detach must invalidate the established source.");
+        }
+        if ((string?)field("gameSourceLost").GetValue(host) != "retry")
+        {
+            throw new InvalidOperationException("Repository detach must identify the lost source for diagnostics.");
+        }
         object latest = field("snapshotTask").GetValue(host)!;
-        bufferType.GetMethod("AddSourceLost")!.Invoke(buffer, null);
         field("initialZoneResolved").SetValue(host, false);
         field("snapshotNextAttempt").SetValue(host, 0L);
         attempt.Invoke(host, null);
@@ -318,7 +477,7 @@ internal static class Program
         }
     }
 
-    private static void CheckProximityQuery(Assembly assembly, Assembly shared)
+    private static void CheckProximityQuery(Assembly assembly)
     {
         const string source = "0123456789abcdef0123456789abcdef";
         Type hostType = assembly.GetType("Rangbot.ActPlugin.GameInputSession", true)!;
@@ -327,14 +486,14 @@ internal static class Program
         FieldInfo field(string name) => hostType.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!;
         FormActMain form = (FormActMain)FormatterServices.GetUninitializedObject(typeof(FormActMain));
         form.ActPlugins = [new ActPluginData { pluginFile = new FileInfo("FFXIV_ACT_Plugin.dll"), pluginObj = new FakePlugin() }];
-        Type bufferType = shared.GetType("Rangbot.Host.InputBuffer", true)!;
+        Type bufferType = assembly.GetType("Rangbot.Host.InputBuffer", true)!;
         object buffer = Activator.CreateInstance(bufferType, source, 10, 200, (Func<long>)(() => 0), null)!;
         field("act").SetValue(host, form);
         field("input").SetValue(host, buffer);
         field("inputClock").SetValue(host, System.Diagnostics.Stopwatch.StartNew());
         field("inputSource").SetValue(host, source);
         field("lastSentSequence").SetValue(host, 2L);
-        Type requestType = shared.GetType("Rangbot.Host.ProximityRequest", true)!;
+        Type requestType = assembly.GetType("Rangbot.Host.ProximityRequest", true)!;
         object request = requestType.GetMethod("Parse")!.Invoke(null, [source + ":3:86:Dummy"])!;
         Task query = (Task)hostType.GetMethod("QueryProximityAsync", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(host, [request])!;
         if (!query.Wait(2000))
@@ -387,6 +546,17 @@ internal static class Program
         {
             throw new InvalidOperationException("The framework chat filter did not enforce its rules.");
         }
+        object regexFilter = parse.Invoke(null, ["""[{"code":"001D","mode":"regex","text":"a\\sb|c.d|\\b(?i:wave)\\b"}]"""])
+            ?? throw new InvalidOperationException("The framework regex filter was rejected.");
+        if (matches.Invoke(regexFilter, ["001D", "a\u00A0b"]) is not true
+            || matches.Invoke(regexFilter, ["001D", "c\u2028d"]) is not false
+            || matches.Invoke(regexFilter, ["001D", "c\u0085d"]) is not true
+            || matches.Invoke(regexFilter, ["001D", "WAVE"]) is not true
+            || !AppDomain.CurrentDomain.GetAssemblies().Any(dependency =>
+                dependency.GetName().Name == "Jint" && dependency.Location.Length == 0))
+        {
+            throw new InvalidOperationException("The framework regex filter did not use embedded Jint.");
+        }
     }
 
     private static void CheckPositioning(Assembly assembly)
@@ -400,11 +570,19 @@ internal static class Program
         {
             throw new InvalidOperationException("The overlay must initially pass clicks through.");
         }
+        System.Drawing.Point original = window.Location;
         setPositioning.Invoke(window, [true]);
         if ((style() & 0x20) != 0)
         {
             throw new InvalidOperationException("The overlay must accept clicks while positioning.");
         }
+        window.Location = new System.Drawing.Point(original.X + 10, original.Y + 10);
+        type.GetMethod("CancelPositioning", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(window, null);
+        if (window.Location != original || (style() & 0x20) == 0)
+        {
+            throw new InvalidOperationException("Cancel must restore the position and click-through.");
+        }
+        setPositioning.Invoke(window, [true]);
         setPositioning.Invoke(window, [false]);
         if ((style() & 0x20) == 0)
         {
@@ -473,7 +651,7 @@ internal static class Program
         }
     }
 
-    private static void CheckOverlayMessage(Assembly assembly)
+    private static void CheckOverlayMessage(IActPluginV1 plugin, Assembly assembly)
     {
         Type messageType = assembly.GetType("Rangbot.Host.OverlayMessage", true)!;
         MethodInfo parse = messageType.GetMethod("Parse")!;
@@ -484,6 +662,21 @@ internal static class Program
             || parse.Invoke(null, [json, "smoke", 0L, 4000L]) is not null)
         {
             throw new InvalidOperationException("The .NET Framework overlay message validation failed.");
+        }
+        const BindingFlags instance = BindingFlags.NonPublic | BindingFlags.Instance;
+        object host = plugin.GetType().GetField("host", instance)!.GetValue(plugin)!;
+        Type hostType = host.GetType();
+        object input = hostType.GetField("gameInput", instance)!.GetValue(host)!;
+        object filter = assembly.GetType("Rangbot.Host.ChatFilter", true)!.GetMethod("Parse")!.Invoke(null, ["[]"])!;
+        input.GetType().GetMethod("StartPage", instance)!.Invoke(input, [filter, (Action<string>)(_ => { })]);
+        // A late frame from the previous source must leave the replacement frame's expiration intact.
+        FieldInfo expiration = hostType.GetField("overlayExpires", instance)!;
+        expiration.SetValue(host, 4000L);
+        MethodInfo apply = hostType.GetMethod("ApplyOverlay", instance)!;
+        if (apply.Invoke(host, [json]) is not null || !Equals(expiration.GetValue(host), 4000L)
+            || apply.Invoke(host, ["{invalid"]) is not false || expiration.GetValue(host) is not null)
+        {
+            throw new InvalidOperationException("Obsolete frames must be ignored while malformed frames still clear the overlay.");
         }
     }
 }

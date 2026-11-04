@@ -2,7 +2,7 @@
 
 This historical note describes the removed Hydaelyn Extreme timeline study. The conversion covered both possible orders of each of its two branches and their shared follow-ups.
 
-The former display preview exposed both opening routes, the merge, and a playable countdown. The display runs synthetic observations through the portable KDL executor and projects its rows and uses the [compact panel rules](overlay-design.md#compact-branching-timeline), including a height-based row budget. The earlier static design data remains a record of its source checkpoints, not the runtime row limit.
+The former display preview exposed both opening routes, the merge, and a playable countdown. The former display ran synthetic observations through the portable KDL executor and projected rows using the [compact panel rules](overlay-design.md#compact-branching-timeline), including a height-based row budget. The earlier static design data remains a record of its source checkpoints, not the runtime row limit.
 
 | Artifact                                    | Purpose                                                                                  |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------- |

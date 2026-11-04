@@ -132,7 +132,7 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         return records.ToArray();
     }
 
-    /// <summary>Returns ordered ACT display records for a packet with an exact layout match.</summary>
+    /// <summary>Returns ordered numbered records for a packet with an exact layout match.</summary>
     public IReadOnlyList<string> Decode(long epochMilliseconds, byte[] packet)
         => Decode(epochMilliseconds, packet, out _);
 
@@ -147,7 +147,9 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
             && BitConverter.ToUInt32(packet, 0) == packet.Length
             && epochMilliseconds is >= 0 and <= MaximumEpochMilliseconds;
 
-    internal IReadOnlyList<string> Decode(long epochMilliseconds, byte[] packet, out string? overlayEvent, out bool rejected)
+    /// <summary>Returns decoded output and identifies malformed frames or payloads.</summary>
+    /// <remarks>A rejected packet produces neither records nor an overlay event.</remarks>
+    public IReadOnlyList<string> Decode(long epochMilliseconds, byte[] packet, out string? overlayEvent, out bool rejected)
     {
         overlayEvent = null;
         rejected = false;
@@ -168,8 +170,14 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
             overlayEvent = OnlineStatus(packet);
             return Array.Empty<string>();
         }
-        string time = DateTimeOffset.FromUnixTimeMilliseconds(epochMilliseconds).ToLocalTime()
-            .ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+        DateTimeOffset timestamp = DateTimeOffset.FromUnixTimeMilliseconds(epochMilliseconds).ToLocalTime();
+        if (layout.Code == 262)
+        {
+            string? rsv = DecodeRsvRecord(packet, timestamp);
+            rejected = rsv is null;
+            return rsv is null ? Array.Empty<string>() : [rsv];
+        }
+        string time = timestamp.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
         if (layout.Code == 257)
         {
             return MapEffects(packet, layout.Slots, time, out rejected);
@@ -182,7 +190,6 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         string? payload = layout.Code switch
         {
             259 => CriticalEngagement(packet),
-            262 => Rsv(packet),
             263 => ActorCastExtra(packet),
             264 => AbilityExtra(packet, layout.Slots),
             266 => NpcYell(packet),
@@ -196,8 +203,8 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
             274 => ActorControlSelfExtra(packet),
             _ => null,
         };
-        // RSV and position records only return null when payload validation fails.
-        rejected = payload is null && layout.Code is 262 or 271;
+        // Position records only return null when payload validation fails.
+        rejected = payload is null && layout.Code == 271;
         return payload is null ? Array.Empty<string>() : [Format(time, layout.Code, payload)];
     }
 
@@ -290,7 +297,7 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
 
     private static string EscapeLineBreaks(string text) => text.Replace("\r", "\\r").Replace("\n", "\\n");
 
-    private string? Rsv(byte[] packet)
+    private string? DecodeRsvRecord(byte[] packet, DateTimeOffset timestamp)
     {
         uint byteCount = Dword(packet, 0);
         if (byteCount > int.MaxValue)
@@ -298,14 +305,16 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
             return null;
         }
         string key = EscapeLineBreaks(ReadText(packet, 4, 48));
+        string value = EscapeLineBreaks(ReadText(packet, 52, (int)Math.Min(byteCount, 1028u)));
 #pragma warning disable CA1847 // The ACT host also targets .NET Framework 4.8.
         if (key.Contains(":"))
-#pragma warning restore CA1847
         {
-            return null;
+            // The display delimiter is ambiguous in a key. Use the network form with the unavailable checksum marker.
+            return key.Contains("|") ? null : FormattableString.Invariant($"262|{timestamp:O}|{currentLocale}|{byteCount:X8}|{key}|{value}|0");
         }
-        string value = EscapeLineBreaks(ReadText(packet, 52, (int)Math.Min(byteCount, 1028u)));
-        return FormattableString.Invariant($"{currentLocale}:{byteCount:X8}:{key}:{value}");
+#pragma warning restore CA1847
+        string time = timestamp.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+        return Format(time, 262, FormattableString.Invariant($"{currentLocale}:{byteCount:X8}:{key}:{value}"));
     }
 
     private static string Countdown(byte[] packet, int offset)
@@ -323,8 +332,9 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
     private static string[] MapEffects(byte[] packet, int slots, string time, out bool rejected)
     {
         int count = Word(packet, 0);
-        rejected = count > slots;
-        if (count == 0 || rejected)
+        // The producer treats an empty batch as malformed, not a filtered event.
+        rejected = count < 1 || count > slots;
+        if (rejected)
         {
             return Array.Empty<string>();
         }

@@ -17,13 +17,11 @@ const localizeEncounter = async ({
     descriptionKey,
     encounter,
     id,
-    pilot,
   }: EncounterRegistration) => ({
     descriptionKey,
     encounter,
     i18n: await content.createI18n("en", catalogs),
     id,
-    pilot,
   }),
   target = document.getElementById("app"),
   parameters = new URLSearchParams(globalThis.location.search);
@@ -46,7 +44,6 @@ mount(App, {
     liveDescriptionKey: selected?.descriptionKey,
     liveEncounter: selected?.encounter,
     liveI18n: selected?.i18n ?? i18n,
-    livePilot: selected?.pilot,
   },
   target,
 });

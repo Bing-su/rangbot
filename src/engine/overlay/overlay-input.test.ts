@@ -34,8 +34,8 @@ describe("ordered OverlayPlugin event input", () => {
       live = adapter.step(adapter.create(encounter, sourceId), event),
       replayed = replay.runOrdered(encounter, sourceId, [event]);
     expect(live).toEqual(replayed.frames[0]);
-    expect(live.state.session.message?.event).toEqual(payload);
-    expect(live.state.session.message?.raw).toBe(event.payload);
+    expect(live.state.session.messages[0]?.event).toEqual(payload);
+    expect(live.state.session.messages[0]?.raw).toBe(event.payload);
     const expectedZone = payload.type === "ChangeZone" ? payload.zoneID?.toString(16) : undefined;
     expect(live.state.session.zoneId).toBe(expectedZone);
     expect(live.state.session.alerts).toEqual([]);
@@ -43,17 +43,17 @@ describe("ordered OverlayPlugin event input", () => {
 
   it("shares C# serialization, exact IDs and wrapped-cast execution", () => {
     const result = replay.runOrdered(encounter, sourceId, wire),
-      first = result.frames[0]?.state.session.message;
+      first = result.frames[0]?.state.session.messages[0];
     expect(first?.event).toMatchObject({
       partyInfo: { partyId: "9223372036854775807", partyId_2: "-9223372036854775808" },
       type: "PartyChanged",
     });
     expect(first?.raw).toBe(wire[0]?.payload);
-    expect(result.frames[1]?.state.session.message?.event.type).toBe("ChangeZone");
+    expect(result.frames[1]?.state.session.messages[0]?.event.type).toBe("ChangeZone");
     expect(result.frames[2]?.state.session.record?.kind).toBe("StartsUsing");
-    expect(result.frames[2]?.state.session.message?.event.type).toBe("LogLine");
+    expect(result.frames[2]?.state.session.messages[0]?.event.type).toBe("LogLine");
     expect(result.current.session.alerts).toMatchObject([{ dueMs: 1100, messageKey: "move" }]);
-    expect(result.current.session.message).toBeUndefined();
+    expect(result.current.session.messages[0]).toBeUndefined();
     expect(result.current.session.record).toBeUndefined();
   });
 
@@ -68,7 +68,7 @@ describe("ordered OverlayPlugin event input", () => {
     expect(next.state.selectedId).toBe("example");
     expect(next.state.session.sequence).toBe(event.sequence);
     expect(next.state.session.record?.kind).toBe("ChangeZone");
-    expect(next.state.session.message?.event.type).toBe("LogLine");
+    expect(next.state.session.messages[0]?.event.type).toBe("LogLine");
   });
 
   it("retains a direct network cast as LogLine and schedules its alert once", () => {
@@ -89,7 +89,7 @@ describe("ordered OverlayPlugin event input", () => {
       sourceId,
     };
     const result = replay.runOrdered(encounter, sourceId, [...wire.slice(0, 2), direct]);
-    expect(result.current.session.message?.event).toEqual(expected);
+    expect(result.current.session.messages[0]?.event).toEqual(expected);
     expect(result.current.session.pending).toMatchObject([{ dueMs: 1100, messageKey: "move" }]);
   });
 
@@ -129,9 +129,9 @@ describe("ordered OverlayPlugin event input", () => {
         message({ inACTCombat: true, inGameCombat: false, type: "InCombat" }),
       ),
       next = adapter.step(received.state, control(kind, 2));
-    expect(next.state.session.message).toBeUndefined();
-    expect(received.state.session.message?.event.type).toBe("InCombat");
-    expect(initial.session.message).toBeUndefined();
+    expect(next.state.session.messages[0]).toBeUndefined();
+    expect(received.state.session.messages[0]?.event.type).toBe("InCombat");
+    expect(initial.session.messages[0]).toBeUndefined();
   });
 
   it("skips imports and discards a gapped message before parsing its payload", () => {
@@ -142,7 +142,7 @@ describe("ordered OverlayPlugin event input", () => {
     expect(imported.outcome).toBe("skippedImport");
     expect(gap.outcome).toBe("discontinuity");
     expect(gap.state.session.sequence).toBe(3);
-    expect(gap.state.session.message).toBeUndefined();
+    expect(gap.state.session.messages[0]).toBeUndefined();
   });
 
   it("never executes ImportedLogLines as live numbered input", () => {
@@ -152,7 +152,7 @@ describe("ordered OverlayPlugin event input", () => {
     );
     expect(result.state.session.zoneId).toBeUndefined();
     expect(result.state.session.record).toBeUndefined();
-    expect(result.state.session.message?.event.type).toBe("ImportedLogLines");
+    expect(result.state.session.messages[0]?.event.type).toBe("ImportedLogLines");
   });
 
   it("rejects malformed envelopes and inner logs without changing the prior frame", () => {
@@ -176,7 +176,7 @@ describe("ordered OverlayPlugin event input", () => {
       );
     }
     expect(initial.session.sequence).toBe(3);
-    expect(initial.session.message?.event.type).toBe("LogLine");
+    expect(initial.session.messages[0]?.event.type).toBe("LogLine");
     expect(initial.session.pending).toMatchObject([{ dueMs: 1100, messageKey: "move" }]);
     expect(initial.session.alerts).toEqual([]);
   });
@@ -204,7 +204,7 @@ describe("ordered OverlayPlugin event input", () => {
       message({ type: "FutureEvent", value: 1 }),
     );
     expect(result.state.session.sequence).toBe(1);
-    expect(result.state.session.message).toBeUndefined();
+    expect(result.state.session.messages[0]).toBeUndefined();
     expect(result.state.session.record).toBeUndefined();
   });
 });
@@ -326,6 +326,10 @@ describe("shared world observations", () => {
 it.each([
   ["[12:00:00.000] Territory 01:123:Area", { type: "ChangeZone", zoneID: 291, zoneName: "Area" }],
   [
+    "01|2026-11-03T12:00:00+09:00|123|Area|0",
+    { type: "ChangeZone", zoneID: 291, zoneName: "Area" },
+  ],
+  [
     "[12:00:00.000] ChangeMap 28:578:Region:Place:Sub",
     {
       mapID: 578,
@@ -360,6 +364,14 @@ it.each([
     },
   ]);
   expect(result.current.session.record?.raw).toBe(line);
-  expect(result.current.session.message?.event).toEqual(event);
+  const logLine = { line: line.split("|"), rawLine: line, type: "LogLine" },
+    expectedMessages = [event, logLine];
+  if (line.startsWith("[")) {
+    expectedMessages.pop();
+  } else if (event.type === "InCombat") {
+    expectedMessages.reverse();
+  }
+  expect(result.current.session.messages.map((entry) => entry.event)).toEqual(expectedMessages);
+  expect(Object.isFrozen(result.current.session.messages)).toBe(true);
   expect(result.current.session.sequence).toBe(1);
 });

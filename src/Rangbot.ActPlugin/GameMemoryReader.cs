@@ -16,19 +16,7 @@ internal sealed class GameMemoryReader(Process process, IntPtr? combatFlag, (Int
     private const int MaximumCodeSize = 64 * 1024 * 1024;
     private IntPtr? partyManager;
 
-    internal bool MatchesProcess(Process? current)
-    {
-        try
-        {
-            // A PID alone can be reused after the original process exits.
-            return current is not null && !process.HasExited && !current.HasExited
-                && process.Id == current.Id && process.StartTime == current.StartTime;
-        }
-        catch (Exception)
-        {
-            return false;
-        }
-    }
+    internal bool MatchesProcess(Process? current) => FfxivSnapshot.SameActiveProcess(process, current);
 
     internal static GameMemoryReader? TryCreate(Process process, bool readGlobalLayout)
     {

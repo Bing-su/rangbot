@@ -2,8 +2,6 @@
 
 The [shared runtime and content SDK design](shared-runtime-design.md) extends this decision to raidboss and oopsy, including common event schemas, observations, utilities and semantic output. It is planned consolidation work; the evidence and implementation limits recorded here remain applicable.
 
-The [trigger authoring proposal](trigger-authoring-design.md) develops the author-facing interface and recommends explicit timing/cancellation semantics. Its [source comparison](trigger-authoring-research.md) supplements this architecture decision; the proposed interface is not implemented or frozen.
-
 The [complex trigger execution contract](trigger-execution-contract.md) further specifies scalar/array matching, message variables, pre/post hooks, evidence/query snapshots and keyed concurrent tasks against the demanding encounter requirements below. It remains an authoring/runtime proposal, not evidence of whole-encounter implementation.
 
 ## Decision and scope
@@ -146,7 +144,7 @@ These are fit judgments from the requirements, not measured performance or autho
 | [Event sourcing](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing)                                                                                                                                                                                                    | Ordered input logs plus projections/checkpoints support R10/R11.                                                 | Select input recording/reexecution, not an event-store database or CQRS deployment. Version input/content/strategy and record query failures as well as successes.                                                                                   |
 | Existing cactbot-style mutable shared data and timers                                                                                                                                                                                                                                             | Already expresses the reviewed source and is familiar to authors.                                                | Keep event-match/response vocabulary; migrate shared mutations and callbacks into explicit state/tasks. As the entire runtime contract, mutable closures and native timers make R6/R10 hard to audit.                                                |
 
-The [earlier project comparison](trigger-architecture-research.md) also examines BigWigs, DBM and Triggernometry. They demonstrate practical event, timer and lifecycle APIs; they do not prove a deterministic implementation for this host.
+The isolated Koota 0.6.6 experiment copied plain-data snapshots so later world changes could not mutate retained replay frames. Its fixture-only `topComplete` input supplies no live correlation or completion evidence. The selected transition model keeps ordered effects and observation ownership explicit.
 
 ## Selected execution and authoring contract
 

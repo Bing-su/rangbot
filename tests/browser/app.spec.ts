@@ -11,7 +11,7 @@ test("opens the application", async ({ page }) => {
     "true",
   );
   await page.getByRole("tab", { name: "Settings" }).press("ArrowDown");
-  await expect(page.getByText("Live encounter content is ready to route.")).toBeVisible();
+  await expect(page.getByText("Encounter data loaded.")).toBeVisible();
 });
 
 test("shows multiple occurrences of the same mechanic", async ({ page }) => {
@@ -35,24 +35,19 @@ test("accepts valid experimental host counts and ignores invalid messages", asyn
     });
   });
   await page.goto("/");
-  await expect(page.getByText("Experimental ACT host: no status received")).toBeVisible();
+  const overlay = page.getByRole("tabpanel", { name: "Overlay", exact: true });
+  await expect(overlay.getByText("Waiting for ACT. Check the plugin is enabled.")).toBeVisible();
   await page.evaluate(
     (data) => globalThis.dispatchEvent(new MessageEvent("message", { data })),
     spikeCounts,
   );
-  await expect(page.getByText("Packet profile active")).toBeVisible();
+  await expect(overlay.getByText("Packet profile active")).toBeVisible();
   await page.evaluate((data) => globalThis.dispatchEvent(new MessageEvent("message", { data })), {
     ...spikeCounts,
     packetProfile: "ProfileUnavailable",
   });
-  await expect(
-    page.getByText("Packet profile unavailable for the reported game build"),
-  ).toBeVisible();
-  await expect(
-    page.getByText(
-      "Candidate prefixes — network zone 1, network cast 2, parsed zone 0, parsed cast 0",
-    ),
-  ).toBeVisible();
+  await expect(overlay.getByText("No packet profile")).toBeVisible();
+  await expect(overlay.getByText("Zone / cast · Network 1/2 · Parsed 0/0")).toBeVisible();
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", {
@@ -60,7 +55,7 @@ test("accepts valid experimental host counts and ignores invalid messages", asyn
       }),
     ),
   );
-  await expect(page.getByText("Experimental ACT host: 5 live, 2 imported lines")).toBeVisible();
+  await expect(overlay.getByText("Live 5 · Imported 2")).toBeVisible();
 });
 
 test("requests positioning and reflects the host's lock state", async ({ page }) => {
@@ -127,7 +122,7 @@ test("reports a connection request that receives no response", async ({ page }) 
   await page.goto("/");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.clock.fastForward(4000);
-  await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
+  await expect(page.getByText("Live input stopped.")).toBeVisible();
   await page.getByRole("tab", { name: "Plugin Log" }).click();
   await expect(page.getByText("Input heartbeat timed out; session cleared.")).toBeVisible();
 });
@@ -149,15 +144,108 @@ test("fails closed when the host heartbeat stops", async ({ page }) => {
     });
   });
   await page.goto("/");
+  await expect(page.getByText("Waiting for input", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", { data: { kind: "inputStarted", sourceId: "act-1" } }),
     ),
   );
-  await expect(page.getByText("Connected; waiting for a new zone record.")).toBeVisible();
+  await expect(page.getByText("Input connected", { exact: true })).toBeVisible();
+  await expect(page.getByText("Waiting for zone data.")).toBeVisible();
   await page.clock.fastForward(4000);
-  await expect(page.getByText("Input failed; reload to reconnect.")).toBeVisible();
+  await expect(page.getByText("Live input stopped.")).toBeVisible();
+  await expect(page.getByText("Input disconnected", { exact: true })).toBeVisible();
 });
 
 // Exercise the timeout and new-source handshake together.
+test("reconnects after source loss and ignores records from the lost source", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    Reflect.set(globalThis, "inputStartRequests", 0);
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          postMessage: (message: string) => {
+            if (message.startsWith("rangbot:start:")) {
+              const starts = Number(Reflect.get(globalThis, "inputStartRequests"));
+              Reflect.set(globalThis, "inputStartRequests", starts + 1);
+            }
+          },
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  const send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      ),
+    startRequests = async () =>
+      page.evaluate(() => Number(Reflect.get(globalThis, "inputStartRequests")));
+  await expect.poll(startRequests).toBe(1);
+  const lateZone = {
+    elapsedMs: 2,
+    imported: false,
+    kind: "log",
+    line: "[12:00:00.000] Territory 01:86:Middle La Noscea",
+    sequence: 3,
+    sourceId: "act-a",
+  };
+  await test.step("clear the lost source and let its heartbeat expire", async () => {
+    await send({ kind: "inputStarted", sourceId: "act-a" });
+    await send({
+      elapsedMs: 0,
+      kind: "zoneSnapshot",
+      sequence: 1,
+      sourceId: "act-a",
+      zoneId: "86",
+    });
+    await expect(page.getByText("Waiting for an alert.")).toBeVisible();
+    await send({ elapsedMs: 1, kind: "sourceLost", sequence: 2, sourceId: "act-a" });
+    await expect(page.getByText("Waiting for zone data.")).toBeVisible();
+    // A late log must leave the original heartbeat deadline in place.
+    await page.clock.fastForward(2000);
+    await send(lateZone);
+    await expect(page.getByText("Waiting for zone data.")).toBeVisible();
+    await page.clock.fastForward(2000);
+    await expect(page.getByText("Live input stopped.")).toBeVisible();
+  });
+
+  await send(spikeCounts);
+  await expect.poll(startRequests).toBe(2);
+  await send({ kind: "inputStarted", sourceId: "act-b" });
+  await send(lateZone);
+  await expect(page.getByText("Waiting for zone data.")).toBeVisible();
+  await send({ elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, sourceId: "act-b", zoneId: "86" });
+  await expect(page.getByText("Waiting for an alert.")).toBeVisible();
+  await test.step("retries a rejected record without restarting the tab", async () => {
+    await send({
+      elapsedMs: 1,
+      kind: "log",
+      imported: false,
+      line: "20|broken",
+      sequence: 2,
+      sourceId: "act-b",
+    });
+    await expect(page.getByText("Live input stopped.")).toBeVisible();
+    await page.clock.fastForward(4000);
+    await send(spikeCounts);
+    await expect.poll(startRequests).toBe(3);
+    await send({ kind: "inputStarted", sourceId: "act-c" });
+    await send({
+      elapsedMs: 0,
+      kind: "zoneSnapshot",
+      sequence: 1,
+      sourceId: "act-c",
+      zoneId: "86",
+    });
+    await expect(page.getByText("Waiting for an alert.")).toBeVisible();
+    await expect(page.getByText("Live input stopped.")).toHaveCount(0);
+  });
+});

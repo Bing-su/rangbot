@@ -3,14 +3,19 @@ import { expect, test, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const row = (time: number, opcode: number, size: number, captured = size) => {
+const row = (
+    time: number,
+    opcode: number,
+    size: number,
+    captured = size,
+    payload = Array<string>(captured).fill("ab").join("-"),
+  ) => {
     const bytes = new Uint8Array(32),
       header = new DataView(bytes.buffer);
     header.setUint32(0, 32 + size, true);
     header.setUint16(18, opcode, true);
-    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("-"),
-      prefix = Array<string>(captured).fill("ab").join("-");
-    return [time, opcode, size, hex, prefix].join("\t");
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("-");
+    return [time, opcode, size, hex, payload].join("\t");
   },
   capture = (...rows: string[]) =>
     [
@@ -35,6 +40,24 @@ test("finds only opcode and length pairs recurring across actions and absent fro
   ]);
 });
 
+test("inspects only the single MapEffect hypothesis and retains conflicting lengths", () => {
+  const single = row(10, 422, 16, 16, "78-56-34-12-01-00-03-00-04-FF-FF-FF-FF-FF-FF-FF"),
+    zeroInstance = row(11, 422, 16, 16, "00-00-00-00-00-00-10-00-01-00-00-00-00-00-00-00"),
+    report = packetCaptures.inspectSingleMapEffect(
+      capture(row(0, 535, 16), row(8, 422, 11), single, zeroInstance, row(12, 422, 20)),
+      422,
+    );
+  expect(report).toEqual([
+    "region=KR build=2026.10.06.0000.0000 plugin=3.0.0.0 region_source=unrecorded",
+    "16-byte MapEffect hypothesis for opcode 422, observed packets: 4.",
+    "elapsed_ms\tpayload_bytes\tinstance\tflags\tlocation",
+    "8\t11\t-\t-\t-",
+    "10\t16\t12345678\t00030001\t04",
+    "11\t16\t-\t00100000\t01",
+    "12\t20\t-\t-\t-",
+  ]);
+});
+
 test("rejects captures from different regions and inconsistent packet rows", () => {
   const baseline = capture(row(0, 535, 0)),
     action = capture(row(50, 420, 48));
@@ -44,6 +67,69 @@ test("rejects captures from different regions and inconsistent packet rows", () 
   expect(() =>
     packetCaptures.compareCaptures(baseline, [action, action.replace("\t420\t", "\t421\t")]),
   ).toThrow("Inconsistent packet header or payload prefix at line 7.");
+});
+
+test("shows both ActorCast heading interpretations without hiding other lengths", () => {
+  const bytes = Buffer.alloc(32);
+  bytes.writeUInt16LE(0x1234, 0);
+  bytes.writeFloatLE(1.5, 16);
+  bytes.writeUInt16LE(28, 24);
+  bytes.writeUInt16LE(65_535, 26);
+  bytes.writeUInt16LE(32_768, 28);
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("-"),
+    cast = row(10, 769, 32, 32, hex);
+  const report = packetCaptures.inspectActorCast(
+    capture(row(1, 535, 32), row(9, 769, 28), cast).replace("region=KR", "region=CN"),
+    769,
+  );
+  expect(report).toEqual([
+    "region=CN build=2026.10.06.0000.0000 plugin=3.0.0.0 region_source=unrecorded",
+    "32-byte ActorCast hypothesis for opcode 769, observed packets: 2.",
+    "elapsed_ms\tpayload_bytes\taction_hex\theading_bytes\tpacked_rad\tfloat_rad\tx\ty\tz",
+    "9\t28\t-\t-\t-\t-\t-\t-\t-",
+    "10\t32\t1234\t0000C03F\t-3.141593\t1.5000000\t-999.146\t0.015\t1000.000",
+  ]);
+});
+
+test("compares AoE position candidates and reports insufficient capture prefixes", () => {
+  const payload = [
+    ...Array<string>(624).fill("00"),
+    "1C",
+    "00",
+    "FF",
+    "FF",
+    "00",
+    "80",
+    "00",
+    "00",
+  ];
+  const sample = capture(row(10, 319, 632, 632, payload.join("-")), row(11, 319, 636)).replace(
+    "payload_prefix_bytes=128",
+    "payload_prefix_bytes=1080",
+  );
+  expect(packetCaptures.inspectAbilityExtraAoe(sample, 319, 8).slice(2)).toEqual([
+    "Payload offset 624; Chinese reader minimum: 632 bytes; Machina size: 636 bytes.",
+    "elapsed_ms\tpayload_bytes\tcaptured_bytes\twindow_hex\tx_candidate\ty_candidate\tz_candidate",
+    "10\t632\t632\t1C00FFFF0080\t-999.146\t0.015\t1000.000",
+    "11\t636\t636\tABABABABABAB\t341.176\t341.176\t341.176",
+  ]);
+  expect(
+    packetCaptures.inspectAbilityExtraAoe(capture(row(10, 319, 632, 128)), 319, 8).at(-1),
+  ).toBe("10\t632\t128\t-\t-\t-\t-");
+});
+
+test("inspects the 32-slot position window at the current capture limit", () => {
+  const opcode = 630,
+    size = 2364,
+    sample = capture(row(12, opcode, size)).replace(
+      "payload_prefix_bytes=128",
+      "payload_prefix_bytes=2364",
+    ),
+    report = packetCaptures.inspectAbilityExtraAoe(sample, opcode, 32);
+  expect(report[2]).toBe(
+    "Payload offset 2352; Chinese reader minimum: 2360 bytes; Machina size: 2364 bytes.",
+  );
+  expect(report.at(-1)).toBe("12\t2364\t2364\tABABABABABAB\t341.176\t341.176\t341.176");
 });
 
 test("rejects a second action capture that only retains a longer prefix", () => {

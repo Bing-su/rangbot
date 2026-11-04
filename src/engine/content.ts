@@ -1,9 +1,28 @@
 /* oxlint-disable unicorn/no-array-sort -- Sort only newly allocated placeholder arrays; the runtime targets ES2022. */
+import englishJobs from "$src/resources/ffxiv/game-data/jobs/global-en.json";
+import koreanJobs from "$src/resources/ffxiv/game-data/jobs/kr-ko.json";
+import { josa } from "es-hangul";
 import { createInstance } from "i18next";
 import { parse } from "smol-toml";
 import { z } from "zod";
 
-const text = z.string().nonempty(),
+const josaPairs = [
+    "이/가",
+    "을/를",
+    "은/는",
+    "으로/로",
+    "와/과",
+    "이나/나",
+    "이란/란",
+    "아/야",
+    "이랑/랑",
+    "이에요/예요",
+    "으로서/로서",
+    "으로써/로써",
+    "으로부터/로부터",
+    "이라/라",
+  ] satisfies readonly Parameters<typeof josa>[1][],
+  text = z.string().nonempty(),
   translation = z.union([text, z.tuple([text]).rest(text)]),
   dictionary = z.record(text, translation),
   catalog = z.strictObject({
@@ -68,6 +87,12 @@ const text = z.string().nonempty(),
         }
         return names?.includes(candidate) ?? false;
       }),
+  jobLabels = (rows: typeof englishJobs.rows) =>
+    Object.fromEntries(
+      rows.filter(({ name }) => name !== "").map(({ id, name }) => [`job.${id}`, name]),
+    ),
+  jobLabelCatalogs = { en: jobLabels(englishJobs.rows), ko: jobLabels(koreanJobs.rows) },
+  hasJobLabel = (id: number): boolean => Object.hasOwn(jobLabelCatalogs.en, `job.${id}`),
   createContentI18n = async (language: string, catalogs: { en: string; ko: string }) => {
     const instance = createInstance(),
       english = readCatalog(catalogs.en),
@@ -81,14 +106,23 @@ const text = z.string().nonempty(),
       resources: {
         en: {
           names: displayDictionary(english.names),
-          translation: displayDictionary(english.messages),
+          translation: { ...jobLabelCatalogs.en, ...displayDictionary(english.messages) },
         },
         ko: {
           names: displayDictionary(korean.names),
-          translation: displayDictionary(korean.messages),
+          translation: { ...jobLabelCatalogs.ko, ...displayDictionary(korean.messages) },
         },
       },
     });
+    // Encode the pair in the formatter name so interpolation values cannot override it.
+    for (const pair of josaPairs) {
+      instance.services.formatter?.add(`josa-${pair}`, (value: unknown) => {
+        if (typeof value === "string") {
+          return josa(value, pair);
+        }
+        return typeof value === "number" ? String(value) : "";
+      });
+    }
     return instance;
   },
   translateContent = (
@@ -110,7 +144,7 @@ const text = z.string().nonempty(),
           const captures: readonly unknown[] = match,
             [, parameter] = captures;
           if (typeof parameter === "string") {
-            missingParameters.add(parameter.trim());
+            missingParameters.add(parameter.replace(/,.*/, "").trim());
           }
         }
         return "";
@@ -141,6 +175,7 @@ const text = z.string().nonempty(),
   },
   content = {
     createI18n: createContentI18n,
+    hasJobLabel,
     inspectParameters,
     matchesName,
     parameters,

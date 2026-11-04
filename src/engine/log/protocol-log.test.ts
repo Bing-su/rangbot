@@ -120,6 +120,11 @@ describe("complete numbered-log syntax catalog", () => {
     expect(protocol.parse(network("262|TIME|en|00000009|_rsv_key|A|B|C"))).toMatchObject({
       event: { fields: { key: "_rsv_key", value: "A|B|C" } },
     });
+    expect(
+      protocol.parse("262|2026-10-16T12:00:00.0000000+09:00||00000005|_rsv:key|A|B:C|0"),
+    ).toMatchObject({
+      event: { fields: { key: "_rsv:key", locale: "", value: "A|B:C" } },
+    });
     expect(protocol.parse("[12:00:00.000] 262 106:en:00000009:_rsv_key:A:B: C")).toMatchObject({
       event: { fields: { value: "A:B: C" } },
     });

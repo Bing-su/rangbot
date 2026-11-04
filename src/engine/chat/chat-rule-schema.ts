@@ -12,4 +12,7 @@ const chatRuleSchema = z.strictObject({
   text: z.string().min(1).max(256),
 });
 
+type ChatTextMode = z.infer<typeof chatRuleSchema.shape.mode>;
+
 export { chatRuleSchema };
+export type { ChatTextMode };

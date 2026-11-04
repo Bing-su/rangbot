@@ -1,5 +1,29 @@
 # Development
 
+## Work and evidence
+
+| Area                                    | Start here                                                                                                                                                                                                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent instructions                      | [AGENTS.md](../AGENTS.md) defines repository rules and required checks.                                                                                                                                                                                                |
+| Maintainer and content author workflows | This guide covers development. [Content authoring](content-authoring.md) covers the registered encounter workflow.                                                                                                                                                     |
+| Current behavior                        | [Engine](engine.md), [parser matrix](parser-matrix.md), [settings](settings.md), and [content provenance](content-provenance.md) describe their respective boundaries.                                                                                                 |
+| Remaining work and release decisions    | The [first-release plan](implementation-plan.md) owns scope, workstreams, and exit criteria. Design and research notes supply context for those decisions.                                                                                                             |
+| Automated evidence                      | Run the portable checks below. Dated results belong in [portable validation](linux-validation.md).                                                                                                                                                                     |
+| Actual ACT and game evidence            | The [Windows host guide](windows-act-plugin.md) covers setup. Use [Windows validation](windows-validation.md) to run and record checks on the target environment. A maintainer uses that evidence to decide which environments and encounters to publish as supported. |
+
+## Code and data
+
+| Responsibility             | Location and boundary                                                                                                                                                                                                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Combat execution           | [Engine](../src/engine) owns parsing, ordered state, timeline execution, and replay.                                                                                                                                                                                                                                     |
+| Host and presentation      | [ACT plugin](../src/Rangbot.ActPlugin) owns the Windows integration. [Host](../src/Rangbot.Host) owns transport and source adapters. [Web app](../src/app.svelte) and [UI modules](../src/lib) consume engine output.                                                                                                    |
+| Encounter source           | [Encounters](../src/content/encounters) keep TypeScript rules next to their KDL timelines and TOML catalogs. [Pilots](../src/content/pilots) exercise experimental or acceptance scenarios.                                                                                                                              |
+| Shared runtime data        | [UI catalogs](../src/locales), [game and protocol resources](../src/resources), and [host opcode profiles](../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml) live beside the systems that consume them. Follow the [resource](resource-plan.md) and [opcode](opcode-updates.md) guides for source and update policy. |
+| Test and example data      | [Fixtures](../tests/fixtures) and [checked examples](examples) support verification and authoring. Keep raw captures and local settings out of Git.                                                                                                                                                                      |
+| Tooling and generated code | [Scripts](../scripts) handle development, data updates, and packaging. Generated UI components live in [shadcn](../src/lib/shadcn).                                                                                                                                                                                      |
+
+## Prerequisites
+
 | Requirement | Version                        |
 | ----------- | ------------------------------ |
 | Bun         | 1.4.4                          |

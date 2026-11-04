@@ -39,7 +39,7 @@ internal sealed partial class Host
                     {
                         gameInput.DetachPage();
                         host.ClearOverlay();
-                        host.overlay?.SetPositioning(false);
+                        host.overlay?.CancelPositioning();
                         RestrictNavigation(null, args);
                     };
                     view.CoreWebView2.WebMessageReceived += ReceiveMessage;
@@ -47,7 +47,7 @@ internal sealed partial class Host
                     {
                         gameInput.DetachPage();
                         host.ClearOverlay();
-                        host.overlay?.SetPositioning(false);
+                        host.overlay?.CancelPositioning();
                     };
                     view.CoreWebView2.NewWindowRequested += BlockNewWindow;
                     view.CoreWebView2.NavigationCompleted += (_, args) =>
@@ -123,12 +123,25 @@ internal sealed partial class Host
                     core.PostWebMessageAsJson(ok ? "{\"kind\":\"positionRestore\",\"ok\":true}" : "{\"kind\":\"positionRestore\",\"ok\":false}");
                     return;
                 }
-                if (message == "rangbot:position:on" || message == "rangbot:position:off")
+                if (message is "rangbot:position:on" or "rangbot:position:off" or "rangbot:position:cancel")
                 {
                     diagnostics.ClosePreview();
                     bool enabled = message == "rangbot:position:on";
-                    host.overlay?.SetPositioning(enabled);
-                    if (!enabled && host.overlay is not null)
+                    if (enabled && host.overlay is not { IsDisposed: false })
+                    {
+                        core.PostWebMessageAsJson("{\"kind\":\"overlayStatus\",\"ok\":false}");
+                        return;
+                    }
+                    bool save = message == "rangbot:position:off" && host.overlay is { IsPositioning: true };
+                    if (message == "rangbot:position:cancel")
+                    {
+                        host.overlay?.CancelPositioning();
+                    }
+                    else
+                    {
+                        host.overlay?.SetPositioning(enabled);
+                    }
+                    if (save && host.overlay is not null)
                     {
                         Point position = host.overlay.Location;
                         core.PostWebMessageAsJson(OverlayPosition.ToStatusJson(position.X, position.Y));
@@ -141,13 +154,25 @@ internal sealed partial class Host
                 }
                 if (message.StartsWith("rangbot:overlay:", StringComparison.Ordinal))
                 {
-                    bool applied = host.ApplyOverlay(message.Substring("rangbot:overlay:".Length));
-                    core.PostWebMessageAsJson(applied ? "{\"kind\":\"overlayStatus\",\"ok\":true}" : "{\"kind\":\"overlayStatus\",\"ok\":false}");
+                    if (host.ApplyOverlay(message.Substring("rangbot:overlay:".Length)) is bool applied)
+                    {
+                        core.PostWebMessageAsJson(applied ? "{\"kind\":\"overlayStatus\",\"ok\":true}" : "{\"kind\":\"overlayStatus\",\"ok\":false}");
+                    }
                     return;
                 }
                 if (message == "rangbot:clear")
                 {
                     host.ClearOverlay();
+                    return;
+                }
+                const string positionQueryPrefix = "rangbot:query-positions:";
+                if (message.StartsWith(positionQueryPrefix, StringComparison.Ordinal))
+                {
+                    PositionQueryRequest? request = PositionQueryRequest.Parse(message.Substring(positionQueryPrefix.Length));
+                    if (request is not null)
+                    {
+                        gameInput.QueryPositions(request);
+                    }
                     return;
                 }
                 const string proximityPrefix = "rangbot:proximity:";
@@ -165,15 +190,14 @@ internal sealed partial class Host
                 {
                     return;
                 }
+                host.ClearOverlay();
                 ChatFilter? nextFilter = ChatFilter.Parse(message.Substring(startPrefix.Length));
                 if (nextFilter is null)
                 {
                     gameInput.DetachPage();
-                    host.ClearOverlay();
                     core.PostWebMessageAsJson("{\"kind\":\"inputConfigError\"}");
                     return;
                 }
-                host.ClearOverlay();
                 gameInput.StartPage(nextFilter, sourceId =>
                 {
                     core.PostWebMessageAsJson("{\"kind\":\"inputStarted\",\"sourceId\":\"" + sourceId + "\"}");

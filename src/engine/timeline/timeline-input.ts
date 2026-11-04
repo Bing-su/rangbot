@@ -1,5 +1,4 @@
-import { chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
-import { chatRulesSchema } from "$src/engine/chat/chat-rules-schema";
+import { chatRulesSchema, hostChatRuleSchema } from "$src/engine/chat/chat-rules-schema";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
 import type { Immutable } from "immer";
@@ -9,7 +8,7 @@ import { timelinePlan } from "./timeline-plan";
 
 type Event = LogEvent;
 type Signal = ReturnType<typeof timelinePlan.signals>[number];
-type ChatRule = ReturnType<typeof chatRuleSchema.parse>;
+type ChatRule = ReturnType<typeof hostChatRuleSchema.parse>;
 interface Observation {
   readonly kind: string;
   readonly fields: Readonly<Record<string, string>>;
@@ -260,13 +259,17 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     }
     // Read chat fields only after confirming the signal family.
     const { code, line } = signal.fields;
-    if (code?.kind !== "literal" || line?.kind !== "literal") {
+    if (code?.kind !== "literal" || line === undefined) {
       diagnostics.push({ field: "line", kind: signal.kind, reason: "unsupported-chat-filter" });
       return;
     }
     for (const value of code.values) {
       for (const text of line.values) {
-        const result = chatRuleSchema.safeParse({ code: value, mode: "exact", text });
+        const result = hostChatRuleSchema.safeParse({
+          code: value,
+          mode: line.kind === "literal" ? "exact" : "regex",
+          text,
+        });
         if (!result.success || result.data.code !== value) {
           diagnostics.push({
             field: "line",

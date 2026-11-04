@@ -1,8 +1,9 @@
 import { inputAdapter } from "$src/engine/input/input-adapter";
+import type { Event, Rule } from "$src/engine/pilot/mechanic-contract";
+import { pilotLogEvent } from "$src/engine/pilot/pilot-log-event";
 
 import { mechanicPilot } from "./mechanic-pilot";
-import type { Event, Frame, Rule } from "./mechanic-pilot";
-import { pilotLogEvent } from "./pilot-log-event";
+import type { Frame } from "./mechanic-pilot";
 
 type Module<Data> = Readonly<{
   initial: Data;

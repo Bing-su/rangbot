@@ -1,5 +1,5 @@
-import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
-import type { Rule } from "$src/engine/pilot/mechanic-pilot";
+import type { Rule } from "$src/engine/pilot/mechanic-contract";
+import * as evidence from "$src/engine/pilot/mechanic-evidence";
 /* oxlint-disable unicorn/no-array-sort -- Keep pinned strategy data and its Zod boundary explicit; only fresh arrays are sorted. */
 import { z } from "zod";
 
@@ -11,9 +11,9 @@ const optionsSchema = z
     display: z.enum(["absolute", "clock"]),
     language: z.enum(["en", "ko"]),
     party: z
-      .array(z.strictObject({ id: pilot.actorIdSchema, role: z.enum(["dps", "support"]) }))
+      .array(z.strictObject({ id: evidence.actorIdSchema, role: z.enum(["dps", "support"]) }))
       .length(8),
-    playerId: pilot.actorIdSchema,
+    playerId: evidence.actorIdSchema,
     strategy: z.enum(["dsa", "sda", "modified", "none"]),
   })
   .refine(
@@ -22,7 +22,7 @@ const optionsSchema = z
       options.party.some((member) => member.id === options.playerId),
     "Unique roster must contain the local player",
   );
-interface State {
+type State = {
   accretion: Record<string, boolean>;
   actorLifetimes: Record<string, { added: boolean; revision: number }>;
   actors: Record<string, number>;
@@ -34,7 +34,7 @@ interface State {
   round: number;
   tetherSet: number;
   tethers: number[];
-}
+};
 type Options = z.infer<typeof optionsSchema>;
 
 const initial = (): State => ({
@@ -107,7 +107,7 @@ const initial = (): State => ({
         return [{ player: member.id, slot: group }];
       });
     return {
-      errors: pilot.assignments(
+      errors: evidence.assignments(
         options.party.map((member) => member.id),
         rows,
         { A1: 1, A2: 1, D1: 1, D2: 1, D3: 1, S1: 1, S2: 1, S3: 1 },
@@ -425,5 +425,5 @@ const initial = (): State => ({
     return { initial: initial(), options, rules };
   };
 
-const blackHole = { create, decide, holders, initial };
+const blackHole = { cardinal, create, decide, holders, initial };
 export { blackHole };

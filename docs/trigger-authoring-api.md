@@ -1,6 +1,6 @@
 # Writing triggers
 
-Status: **checked authoring-schema prototype**, 2026-11-02. Author trigger objects directly inside one ordered `triggers` array. Add or remove an array entry without declaring a separate variable and registering it again. There is no staged/build chain or separate advanced execution model. The [checked example module](examples/trigger-authoring/rules.ts) exports only its state factory and trigger array.
+Status: **checked authoring-schema prototype**, 2026-11-02. For the registered encounter path, start with the [content authoring guide](content-authoring.md) and [engine guide](engine.md#registered-trigger-execution). Author trigger objects directly inside one ordered `triggers` array. Add or remove an array entry without declaring a separate variable and registering it again. There is no staged/build chain or separate advanced execution model. The [checked example module](examples/trigger-authoring/rules.ts) exports only its state factory and trigger array.
 
 The initial release requires the complete OverlayPlugin event catalog. The [example SDK profile](examples/trigger-authoring/profile.ts) now selects cast and status-effect fields from the actual shared log-event schemas; its timeline/query profile is still illustrative, and it is not the final catalog or a production executor. Status `count` is a hexadecimal effect parameter, not an inferred numeric stack count. Current producer availability is tracked separately in the input inventory.
 

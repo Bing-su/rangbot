@@ -177,9 +177,9 @@ describe("current native job-gauge profile", () => {
         sourceId: "gauge-test",
       },
       result = replay.runOrdered(encounter, "gauge-test", [input]);
-    expect(result.current.session.message?.gauge).toEqual(decode(32));
-    expect(Object.isFrozen(result.current.session.message?.gauge)).toBe(true);
-    expect(result.current.session.message?.event).toMatchObject({
+    expect(result.current.session.messages[0]?.gauge).toEqual(decode(32));
+    expect(Object.isFrozen(result.current.session.messages[0]?.gauge)).toBe(true);
+    expect(result.current.session.messages[0]?.event).toMatchObject({
       Data: null,
       RawData: bytes,
       type: "JobGaugeChanged",
@@ -210,16 +210,16 @@ describe("current native job-gauge profile", () => {
       truncated = replay.runOrdered(encounter, "gauge-test", [
         { ...event, payload: JSON.stringify({ ...payload, GaugeLayout: gauge.layout }) },
       ]);
-    expect(unidentified.current.session.message?.gauge).toEqual({
+    expect(unidentified.current.session.messages[0]?.gauge).toEqual({
       kind: "unavailable",
       reason: "unidentified-layout",
     });
-    expect(truncated.current.session.message?.gauge).toEqual({
+    expect(truncated.current.session.messages[0]?.gauge).toEqual({
       kind: "unavailable",
       reason: "truncated",
       requiredBytes: 10,
     });
-    expect(truncated.current.session.message?.event).toMatchObject(payload);
+    expect(truncated.current.session.messages[0]?.event).toMatchObject(payload);
     expect(truncated.current.session.alerts).toEqual([]);
   });
 });
@@ -246,7 +246,7 @@ it("retains the latest gauge layout decision after frame evidence clears", () =>
     first = frames[0]?.state.session,
     tick = frames[2]?.state.session;
   expect(first?.world.gauge?.decoded).toEqual(decode(32));
-  expect(tick?.message).toBeUndefined();
+  expect(tick?.messages).toEqual([]);
   expect(tick?.world.gauge).toMatchObject({
     decoded: { kind: "unavailable", reason: "unidentified-layout" },
     elapsedMs: 1,

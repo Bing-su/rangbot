@@ -1,64 +1,42 @@
-import type { Rule } from "$src/engine/pilot/mechanic-pilot";
+import type { EncounterDefinition, RuleContext } from "$src/content/authoring";
+import { actionDamage } from "$src/engine/log/action-damage";
 
-interface State {
-  last?: Readonly<{
-    actionId: string;
-    actionKind: "Ability" | "NetworkAOEAbility";
-    actionSequence: string;
-    damage: number | undefined;
-    immunity: "observed" | "unknown";
-    immunityApplicationSequence?: number;
-    sourceId: string;
-    targetId: string;
-  }>;
-}
+type Actions = "Ability" | "NetworkAOEAbility";
+type DamageDefinition = EncounterDefinition<Readonly<Record<string, never>>, { damage: Actions }>;
 
-const create = () => {
-    const initial: State = {},
-      rules: readonly Rule<State>[] = [
-        {
-          id: "hallowed-damage-evidence",
-          on: { kind: ["Ability", "NetworkAOEAbility"] },
-          postRun: (state, { event, world }) => {
-            const {
-                actionSequence,
-                damage,
-                id: actionId,
-                kind: actionKind,
-                sourceId,
-                targetId,
-              } = event,
-              player = world.primaryPlayer();
-            if (
-              (actionKind !== "Ability" && actionKind !== "NetworkAOEAbility") ||
-              actionSequence === undefined ||
-              actionId === undefined ||
-              sourceId === undefined ||
-              player === undefined ||
-              targetId !== player.id
-            ) {
-              return;
+const observe = ({ event, world }: RuleContext<Actions>) => {
+    const player = world.primaryPlayer();
+    if (player === undefined || event.targetId !== player.id) {
+      return undefined;
+    }
+    const { abilityId, actionSequence, kind, sourceId, targetId } = event,
+      immunity = world.statusEffect({ effectId: "52", sourceId: targetId, targetId }),
+      damage = actionDamage(event);
+    return {
+      state: {
+        actionId: abilityId,
+        actionKind: kind,
+        actionSequence,
+        sourceId,
+        targetId,
+        immunity: immunity.kind === "active" ? "observed" : "unknown",
+        ...(damage === undefined ? {} : { damage }),
+        ...(immunity.kind === "active"
+          ? {
+              immunityApplicationSequence: immunity.observation.applicationSequence,
             }
-            // Read immunity only after attributing this action to the current player.
-            const immunity = world.statusEffect({ effectId: "52", sourceId: targetId, targetId }),
-              judgment = { actionId, actionKind, actionSequence, damage, sourceId, targetId };
-            if (immunity.kind === "active") {
-              state.last = {
-                ...judgment,
-                immunity: "observed",
-                immunityApplicationSequence: immunity.observation.applicationSequence,
-              };
-              return;
-            }
-            state.last = {
-              ...judgment,
-              immunity: "unknown",
-            };
-          },
-        },
-      ];
-    return { initial, rules };
+          : {}),
+      },
+    };
   },
-  hallowedDamage = { create };
+  hallowedDamageRule = {
+    id: "hallowed-damage-evidence",
+    eventGroup: "damage",
+    scope: "territory",
+    events: {
+      Ability: { postRun: observe },
+      NetworkAOEAbility: { postRun: observe },
+    },
+  } satisfies NonNullable<DamageDefinition["triggers"]>[number];
 
-export { hallowedDamage };
+export { hallowedDamageRule };

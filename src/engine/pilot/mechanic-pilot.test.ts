@@ -1,8 +1,7 @@
+import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
+import type { Event, Rule } from "$src/engine/pilot/mechanic-contract";
 // Explicit times expose admission, collection, and continuation order.
 import { describe, expect, it, vi } from "vite-plus/test";
-
-import { mechanicPilot as pilot } from "./mechanic-pilot";
-import type { Event, Rule } from "./mechanic-pilot";
 
 vi.setConfig({ testTimeout: 5000 });
 

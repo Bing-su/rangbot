@@ -133,7 +133,7 @@ internal sealed partial class Host : IActPluginV1, IDisposable
         overlay?.UpdateFrame(null);
     }
 
-    private bool ApplyOverlay(string json)
+    private bool? ApplyOverlay(string json)
     {
         lock (gameInput.SyncRoot)
         {
@@ -143,7 +143,12 @@ internal sealed partial class Host : IActPluginV1, IDisposable
                 return false;
             }
             long now = clock.ElapsedMilliseconds;
-            OverlayMessage? update = OverlayMessage.Parse(json, source, overlaySequence, now);
+            OverlayMessage? update = OverlayMessage.Parse(json, source, overlaySequence, now, out bool obsolete);
+            if (obsolete)
+            {
+                // Late updates cannot clear or replace the current frame.
+                return null;
+            }
             if (update is null || update.Sequence > gameInput.LastSentSequence)
             {
                 ClearOverlay();

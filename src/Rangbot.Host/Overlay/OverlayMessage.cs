@@ -24,8 +24,12 @@ public sealed class OverlayMessage
     public byte[]? Image { get; private set; }
 
     /// <summary>Rejects stale, oversized, mismatched, or inconsistent updates.</summary>
-    public static OverlayMessage? Parse(string json, string expectedSource, long previousSequence, long nowMs)
+    public static OverlayMessage? Parse(string json, string expectedSource, long previousSequence, long nowMs) =>
+        Parse(json, expectedSource, previousSequence, nowMs, out _);
+
+    internal static OverlayMessage? Parse(string json, string expectedSource, long previousSequence, long nowMs, out bool obsolete)
     {
+        obsolete = false;
         if (json.Length > 280_000)
         {
             return null;
@@ -34,9 +38,13 @@ public sealed class OverlayMessage
         {
             using MemoryStream stream = new(Encoding.UTF8.GetBytes(json));
             OverlayMessage? message = new DataContractJsonSerializer(typeof(OverlayMessage)).ReadObject(stream) as OverlayMessage;
-            if (message is null || message.SourceId != expectedSource || message.Sequence < previousSequence
-                || message.Sequence < 1 || nowMs < 0)
+            if (message is null || string.IsNullOrEmpty(message.SourceId) || message.Sequence < 1 || nowMs < 0)
             {
+                return null;
+            }
+            if (message.SourceId != expectedSource || message.Sequence < previousSequence)
+            {
+                obsolete = true;
                 return null;
             }
             if (message.EncodedImage is null && message.ExpiresMs is null)

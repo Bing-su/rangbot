@@ -6,6 +6,7 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Jint" Version="[$(JintVersion)]" />
     <PackageReference Include="Tomlyn" Version="2.10.1" />
     <EmbeddedResource Include="Ffxiv/Packets/ffxiv-opcodes.toml" LogicalName="Rangbot.Host.ffxiv-opcodes.toml" />
     <InternalsVisibleTo Include="HostChecks" />

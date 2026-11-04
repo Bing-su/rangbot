@@ -68,7 +68,7 @@ describe("identity observations from built-in messages", () => {
       active = router.step(first.state, log(2, 100, cast)),
       changed = router.step(active.state, message(3, 200, { ...zone, zoneID: 0x4_56 }));
     expect(first.state.selectedId).toBe("one");
-    expect(first.state.session.message?.event).toEqual(zone);
+    expect(first.state.session.messages[0]?.event).toEqual(zone);
     expect(first.state.session.record).toBeUndefined();
     expect(active.state.session.pending).toHaveLength(1);
     expect(changed.state.selectedId).toBe("two");

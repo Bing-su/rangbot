@@ -1,5 +1,6 @@
 <script lang="ts">
   import { hostSpike } from "$src/host/host-spike";
+  import { CircleHelp } from "@lucide/svelte";
   import type { TFunction } from "i18next";
   import { onMount } from "svelte";
 
@@ -7,6 +8,7 @@
   import * as AlertDialog from "./shadcn/components/ui/alert-dialog";
   import { Button } from "./shadcn/components/ui/button";
   import { Checkbox } from "./shadcn/components/ui/checkbox";
+  import * as Popover from "./shadcn/components/ui/popover";
 
   type Inventory = Parameters<Parameters<typeof hostSpike.listenPacketCapture>[0]>[0];
   type Layout = NonNullable<Inventory["layouts"]>[number];
@@ -17,7 +19,8 @@
   let replayStatus: Parameters<Parameters<typeof hostSpike.listenPacketCapture>[1]>[0] =
     $state("Idle");
 
-  const { translate }: { translate: TFunction } = $props(),
+  const { translate, showDiagnostics }: { translate: TFunction; showDiagnostics: () => void } =
+      $props(),
     status = $derived(inventory?.status),
     hasSample = $derived(status === "Recording" || status === "Ready" || status === "SaveFailed"),
     issueStates = ["mismatch", "rejected", "deliveryFailed"] as const,
@@ -27,6 +30,7 @@
       "partial",
       "noOutput",
       "healthy",
+      "captureOnly",
       "unsupported",
     ] as const,
     isIssue = (state: (typeof statusOrder)[number]) => issueStates.some((issue) => issue === state),
@@ -65,12 +69,20 @@
     rows = $derived.by(() => {
       const groups = (inventory?.groups ?? []).map((group) => {
         const layouts = inventory?.layouts?.filter((layout) => layout.group === group) ?? [],
-          received = layouts.reduce((total, layout) => total + layout.received, 0);
-        return { group, layouts, received, state: groupStatus(layouts, received) };
+          received = layouts.reduce((total, layout) => total + layout.received, 0),
+          captureOnly = inventory?.captureOnlyGroups.includes(group) === true;
+        return {
+          group,
+          layouts,
+          received,
+          state: captureOnly ? ("captureOnly" as const) : groupStatus(layouts, received),
+        };
       });
       return statusOrder.flatMap((state) => groups.filter((row) => row.state === state));
     }),
-    selectable = $derived(rows.filter((row) => row.layouts.length > 0).map((row) => row.group)),
+    selectable = $derived(
+      rows.filter((row) => row.state !== "unsupported").map((row) => row.group),
+    ),
     allSelected = $derived(selectable.length > 0 && selected.length === selectable.length),
     summary = $derived({
       healthy: rows.filter(({ state }) => state === "healthy").length,
@@ -106,40 +118,40 @@
 </script>
 
 {#snippet stateLabel(state: (typeof statusOrder)[number])}
-  <span
-    class={[
-      "inline-block rounded-sm px-1.5 py-0.5",
-      isIssue(state) ? "bg-destructive/10 text-foreground" : "bg-muted text-muted-foreground",
-    ]}>{translate(`app.capture.${state}`)}</span
-  >
+  <span class={isIssue(state) ? "font-semibold text-foreground" : "text-muted-foreground"}>
+    {translate(`app.capture.${state}`)}
+  </span>
 {/snippet}
 
-<div class="grid max-w-4xl gap-3 text-sm">
-  <section class="grid gap-3 rounded-lg border bg-card p-4" aria-labelledby="packet-capture-title">
-    <header class="space-y-1">
-      <h2 id="packet-capture-title" class="text-base font-semibold">
-        {translate("app.capture.title")}
-      </h2>
-      <p class="text-muted-foreground">{translate("app.capture.description")}</p>
-    </header>
-
+<div class="max-w-4xl space-y-5 text-sm">
+  <section class="space-y-2.5" aria-labelledby="packet-capture-title">
+    <h2 id="packet-capture-title" class="sr-only">{translate("app.capture.title")}</h2>
     {#if inventory}
       <div
-        class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b pb-2 text-xs text-muted-foreground"
+        class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground"
       >
-        <p class="font-medium text-foreground">
+        <p class="font-medium text-foreground tabular-nums">
           {inventory.region ?? "—"} · {inventory.build ?? "—"}
         </p>
         {#if inventory.layouts}
           <p>{translate("app.capture.summary", summary)}</p>
         {:else}
-          <p>{translate("app.capture.profileUnavailable")}</p>
+          <p>{translate("app.packetProfile.ProfileUnavailable")}</p>
         {/if}
       </div>
     {/if}
-    <p role="status" class="rounded-md bg-muted px-3 py-2">
-      {translate(status === undefined ? "app.capture.waiting" : `app.capture.${status}`)}
+    <p role="status" class={status === "Idle" ? "sr-only" : "text-sm text-muted-foreground"}>
+      {#if status === undefined}
+        {translate("app.hostWaiting")}
+      {:else if status !== "Idle"}
+        {translate(`app.capture.${status}`)}
+      {/if}
     </p>
+    {#if status === undefined}
+      <Button size="sm" variant="outline" onclick={showDiagnostics}>
+        {translate("app.tabDiagnostics")}
+      </Button>
+    {/if}
 
     {#if hasSample}
       <div class="flex flex-wrap items-center gap-2">
@@ -179,7 +191,12 @@
           class="space-y-1 text-xs text-muted-foreground"
         >
           {#each inventory.samples as sample (sample.family)}
-            <li><code>{sample.family}</code> · {translate("app.capture.sampleCount", sample)}</li>
+            <li>
+              <code>{displayName(sample.family)}</code> ·
+              {sample.captureOnly
+                ? translate("app.capture.receivedCount", { count: sample.matching })
+                : translate("app.capture.sampleCount", sample)}
+            </li>
           {/each}
         </ul>
       {/if}
@@ -188,16 +205,19 @@
         <Button disabled={selected.length === 0 || !inventory?.layouts} onclick={start}>
           {translate("app.capture.start")}
         </Button>
-        <span class="text-xs text-muted-foreground"
-          >{translate("app.capture.selected", { count: selected.length })}</span
-        >
+        {#if selected.length > 0}
+          <span class="text-xs text-muted-foreground">
+            {translate("app.capture.selected", { count: selected.length })}
+          </span>
+        {/if}
       </div>
     {/if}
+    <p class="text-xs text-muted-foreground">{translate("app.capture.privacy")}</p>
     {#if inventory}
       <div class="overflow-x-auto">
         <table class="w-full border-collapse text-left text-sm">
           <caption class="sr-only">{translate("app.capture.inventory")}</caption>
-          <thead class="border-b bg-muted text-xs text-muted-foreground">
+          <thead class="border-y text-xs text-muted-foreground">
             <tr>
               <th scope="col" class="w-9 px-2 py-2">
                 <Checkbox
@@ -224,14 +244,14 @@
           </thead>
           <tbody>
             {#each rows as row (row.group)}
-              <tr class="border-b align-top last:border-b-0 hover:bg-muted/50">
+              <tr class="border-b align-top hover:bg-muted/50">
                 <td class="px-2 py-2">
                   <Checkbox
                     aria-label={translate("app.capture.selectPacket", {
                       packet: displayName(row.group),
                     })}
                     checked={selected.includes(row.group)}
-                    disabled={row.layouts.length === 0 || hasSample}
+                    disabled={row.state === "unsupported" || hasSample}
                     onCheckedChange={(checked) => {
                       selected = checked
                         ? [...selected, row.group]
@@ -240,36 +260,74 @@
                   />
                 </td>
                 <th scope="row" class="px-2 py-2 font-medium">
-                  {#if row.layouts.length === 0}
-                    <span class="wrap-anywhere">{displayName(row.group)}</span>
-                  {:else}
-                    <Accordion.Root type="single">
-                      <Accordion.Item value={row.group} class="border-0">
-                        <Accordion.Trigger
-                          class="gap-1 py-0 text-left leading-normal wrap-anywhere"
-                        >
-                          {displayName(row.group)}
-                        </Accordion.Trigger>
-                        <Accordion.Content class="pb-0">
-                          <ul class="mt-1 space-y-1 text-xs font-normal text-muted-foreground">
-                            {#each row.layouts as layout (layout.family)}
-                              <li>
-                                <code>{layout.family}</code> · 0x{layout.opcode
-                                  .toString(16)
-                                  .toUpperCase()} ·
-                                {layout.expectedPayloadBytes} → {layout.lastMismatchBytes ??
-                                  layout.actualPayloadBytes ??
-                                  "—"} B ·
-                                {layout.received} · {translate(
-                                  `app.capture.${layoutStatus(layout)}`,
-                                )}
-                              </li>
-                            {/each}
-                          </ul>
-                        </Accordion.Content>
-                      </Accordion.Item>
-                    </Accordion.Root>
-                  {/if}
+                  <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-1">
+                    <div class="min-w-0">
+                      {#if row.layouts.length === 0}
+                        <span class="wrap-anywhere">{displayName(row.group)}</span>
+                      {:else}
+                        <Accordion.Root type="single">
+                          <Accordion.Item value={row.group} class="border-0">
+                            <Accordion.Trigger
+                              class="gap-1 py-0 text-left leading-normal wrap-anywhere"
+                            >
+                              {displayName(row.group)}
+                            </Accordion.Trigger>
+                            <Accordion.Content class="pb-0">
+                              <ul class="mt-1 space-y-1 text-xs font-normal text-muted-foreground">
+                                {#each row.layouts as layout (layout.family)}
+                                  <li>
+                                    <code>{layout.family}</code> · 0x{layout.opcode
+                                      .toString(16)
+                                      .toUpperCase()} ·
+                                    {layout.expectedPayloadBytes} → {layout.lastMismatchBytes ??
+                                      layout.actualPayloadBytes ??
+                                      "—"} B ·
+                                    {layout.received} · {translate(
+                                      `app.capture.${layoutStatus(layout)}`,
+                                    )}
+                                  </li>
+                                {/each}
+                              </ul>
+                            </Accordion.Content>
+                          </Accordion.Item>
+                        </Accordion.Root>
+                      {/if}
+                    </div>
+                    <!-- Capture-only rows also need instructions before a decoder layout exists. -->
+                    <Popover.Root>
+                      <Popover.Trigger>
+                        {#snippet child({ props })}
+                          <Button
+                            {...props}
+                            variant="ghost"
+                            size="icon-sm"
+                            class="-mt-1.5 text-muted-foreground"
+                            aria-label={translate("app.capture.helpLabel", {
+                              packet: displayName(row.group),
+                            })}
+                          >
+                            <CircleHelp aria-hidden="true" />
+                          </Button>
+                        {/snippet}
+                      </Popover.Trigger>
+                      <Popover.Content
+                        align="end"
+                        collisionPadding={12}
+                        role="dialog"
+                        class="w-72 max-w-[calc(100vw-1.5rem)] gap-2 text-start"
+                        aria-label={translate("app.capture.helpLabel", {
+                          packet: displayName(row.group),
+                        })}
+                      >
+                        <Popover.Title>{displayName(row.group)}</Popover.Title>
+                        <Popover.Description class="text-sm leading-relaxed">
+                          {translate(`app.capture.help.${row.group}`, {
+                            defaultValue: translate("app.capture.helpUnavailable"),
+                          })}
+                        </Popover.Description>
+                      </Popover.Content>
+                    </Popover.Root>
+                  </div>
                   <div
                     class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-normal sm:hidden"
                   >
@@ -306,17 +364,9 @@
         </table>
       </div>
     {/if}
-
-    <p class="border-t pt-3 text-xs text-muted-foreground">{translate("app.capture.privacy")}</p>
   </section>
 
-  <section class="grid gap-3 rounded-lg border bg-card p-4" aria-labelledby="packet-replay-title">
-    <header class="space-y-1">
-      <h2 id="packet-replay-title" class="text-base font-semibold">
-        {translate("app.capture.replayTitle")}
-      </h2>
-      <p class="text-muted-foreground">{translate("app.capture.replayDescription")}</p>
-    </header>
+  <section aria-label={translate("app.capture.replay")}>
     <div class="flex flex-wrap items-center gap-2">
       <Button
         variant="outline"

@@ -1,10 +1,10 @@
 import protocolExamples from "$project/tests/fixtures/protocol-log-examples.json";
+import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
+import type { Frame } from "$project/tests/reference/mechanic-pilot";
+import { pilotInput } from "$project/tests/reference/pilot-input";
 import { authoringTypes } from "$src/engine/authoring/authoring-types";
 import { content } from "$src/engine/content";
 import { logInput } from "$src/engine/log/log-input";
-import { mechanicPilot as pilot } from "$src/engine/pilot/mechanic-pilot";
-import type { Frame } from "$src/engine/pilot/mechanic-pilot";
-import { pilotInput } from "$src/engine/pilot/pilot-input";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { blackHole } from "./black-hole";

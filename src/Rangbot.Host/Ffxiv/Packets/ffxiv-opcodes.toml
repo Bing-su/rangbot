@@ -43,6 +43,8 @@ ActorMove = { opcode = 553, payload_bytes = 16 }
 ActorSetPos = { opcode = 633, payload_bytes = 24 }
 ActorControl = { opcode = 0x325, payload_bytes = 24 }
 ActorControlSelf = { opcode = 0x111, payload_bytes = 32 }
+# The pinned Traditional Chinese ActionEffect1 uses the same header offsets as Global.
+Ability1 = { opcode = 0x1be, payload_bytes = 124 }
 
 [Chinese]
 build = "2026.10.06.0000.0000"
@@ -78,8 +80,8 @@ CEDirector = { opcode = 522, payload_bytes = 16 }
 RSVData = { opcode = 274, payload_bytes = 1080 }
 NpcYell = { opcode = 101, payload_bytes = 32 }
 BattleTalk2 = { opcode = 162, payload_bytes = 40 }
-Countdown = { opcode = 420, payload_bytes = 48 }
-CountdownCancel = { opcode = 371, payload_bytes = 40 }
+Countdown = { opcode = 420, payload_bytes = 64 }
+CountdownCancel = { opcode = 371, payload_bytes = 56 }
 ActorMove = { opcode = 535, payload_bytes = 16 }
 ActorSetPos = { opcode = 992, payload_bytes = 24 }
 ActorControl = { opcode = 0x198, payload_bytes = 24 }

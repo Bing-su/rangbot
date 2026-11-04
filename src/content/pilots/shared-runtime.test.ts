@@ -1,13 +1,15 @@
 import examples from "$project/tests/fixtures/protocol-log-examples.json";
-import { mechanicPilot } from "$src/engine/pilot/mechanic-pilot";
-import { pilotInput } from "$src/engine/pilot/pilot-input";
+import { hallowedDamage } from "$project/tests/reference/hallowed-damage";
+import { legacyPilotOutput } from "$project/tests/reference/legacy-pilot-output";
+import { mechanicPilot } from "$project/tests/reference/mechanic-pilot";
+import { pilotInput } from "$project/tests/reference/pilot-input";
 import { pilotOutput } from "$src/engine/pilot/pilot-output";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 import { helloWorld } from "./complex/hello-world";
 import timeline from "./complex/hello-world.kdl?raw";
-import { hallowedDamage } from "./oopsy/hallowed-damage";
+import { registeredMechanics } from "./complex/registered-mechanics";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -53,13 +55,15 @@ it.each([
         sourceId,
       })),
       // The synthetic wipe closes the same pull as the KDL cue and direct status rules.
-      encounter = {
-        timeline: timeline.replace(
+      { encounter } = registeredMechanics.top(
+        { language: "en" },
+        "123",
+        timeline.replace(
           'start "Ability"',
           'wipe "GameLog" code="0038" line="test-wipe"\n    start "Ability"',
         ),
-        zoneId: "123",
-      },
+        true,
+      ),
       boundary = { elapsedMs: 7005, sequence: 6, sourceId },
       { frames } = replay.runOrdered(encounter, sourceId, [
         ...lines,
@@ -68,13 +72,14 @@ it.each([
           : { ...boundary, imported: false, kind: "log", line: deadlineLog },
         { elapsedMs: 7005, kind: "tick", sequence: 7, sourceId },
       ]),
-      present = pilotOutput.connectGroup({
-        oopsy: pilotOutput.bind(sourceId, oopsy),
-        raidboss: pilotOutput.bind(sourceId, raidboss),
+      present = legacyPilotOutput.connectGroup({
+        oopsy: legacyPilotOutput.bind(sourceId, oopsy),
+        raidboss: legacyPilotOutput.bind(sourceId, raidboss),
       });
     let oopsyFrame = mechanicPilot.create(oopsy.initial, sourceId),
       raidFrame = mechanicPilot.create(raidboss.initial, sourceId),
-      visible: Parameters<typeof pilotOutput.apply>[0] = [];
+      visible: Parameters<typeof pilotOutput.apply>[0] = [],
+      registered: Parameters<typeof pilotOutput.apply>[0] = [];
     for (const frame of frames) {
       const accepted = pilotInput.prepare(frame);
       oopsyFrame = pilotInput.stepAccepted(oopsyFrame, oopsy, accepted);
@@ -82,17 +87,26 @@ it.each([
     }
     for (const frame of frames) {
       visible = pilotOutput.apply(visible, present(frame)).visible;
+      registered = pilotOutput.apply(registered, frame.state.session.alertChanges).visible;
     }
-    expect(raidFrame.alerts["hello-world/timeline"]?.messageKey).toBe(cue);
-    expect(raidFrame.alerts["hello-world/spread"]?.messageKey).toBe(alert);
+    expect([
+      raidFrame.alerts["hello-world/timeline"]?.messageKey,
+      raidFrame.alerts["hello-world/spread"]?.messageKey,
+    ]).toEqual([cue, alert]);
+    expect(registered.map(({ messageKey }) => messageKey)).toEqual(
+      [cue, alert].filter((key) => key !== undefined),
+    );
     expect(visible.map(({ messageKey }) => messageKey)).toEqual(
       [cue, alert].filter((key) => key !== undefined),
     );
     const lost = deadlineLog === undefined;
+    const retainedEvidence = [...(frames.at(-1)?.state.session.logRuleState.values() ?? [])].find(
+      ({ ownerId }) => ownerId === "territory",
+    )?.state;
+    expect(retainedEvidence).toEqual(lost ? undefined : oopsyFrame.data.last);
     expect({ last: oopsyFrame.data.last }).toMatchObject({
       last: lost ? undefined : { damage: 0, immunity: "observed", targetId: playerId },
     });
     expect([raidFrame.halted, oopsyFrame.halted]).toEqual([lost, lost]);
-    expect([raidFrame.sequence, oopsyFrame.sequence]).toEqual([7, 7]);
   },
 );

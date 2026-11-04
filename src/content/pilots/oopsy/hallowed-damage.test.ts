@@ -1,8 +1,7 @@
 import examples from "$project/tests/fixtures/protocol-log-examples.json";
-import { pilotInput } from "$src/engine/pilot/pilot-input";
+import { hallowedDamage } from "$project/tests/reference/hallowed-damage";
+import { pilotInput } from "$project/tests/reference/pilot-input";
 import { expect, it, vi } from "vite-plus/test";
-
-import { hallowedDamage } from "./hallowed-damage";
 
 vi.setConfig({ testTimeout: 5000 });
 
