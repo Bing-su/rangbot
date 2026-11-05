@@ -95,7 +95,8 @@ describe("ordered input adapter", () => {
         zoneId: "123",
       });
     expect(entered.state.session.zoneId).toBe("123");
-    expect(repeated.state.session.timeline.originMs).toBe(active.state.session.timeline.originMs);
+    expect(active.state.session.structured?.frame.clocks[0]?.originMs).toBe(100);
+    expect(repeated.state.session.structured?.frame.clocks[0]?.originMs).toBe(100);
     expect(gap.outcome).toBe("discontinuity");
     expect(gap.state.session.zoneId).toBeUndefined();
     expect(() =>
@@ -135,7 +136,7 @@ describe("ordered input adapter", () => {
         sourceId: "act-1",
       });
     expect(live.state.session.zoneId).toBeUndefined();
-    expect(live.state.session.pending).toStrictEqual([]);
+    expect(live.state.session.logRuleTasks).toStrictEqual([]);
   });
 
   it("skips imported casts while processing live logs on the same clock", () => {
@@ -177,6 +178,7 @@ describe("ordered input adapter", () => {
     expect(due.outcome).toBe("skippedImport");
     expect(due.state.session.alerts).toStrictEqual([
       {
+        scope: "encounter",
         dueMs: 1200,
         instruction: { column: 2, kind: "arenaGrid3x3", north: "top", row: 0 },
         messageKey: "move",
@@ -235,7 +237,7 @@ describe("ordered input adapter", () => {
       });
     expect(gap.outcome).toBe("discontinuity");
     expect(gap.state.session.zoneId).toBeUndefined();
-    expect(gap.state.session.pending).toStrictEqual([]);
+    expect(gap.state.session.logRuleTasks).toStrictEqual([]);
     expect(session.upcoming(castWithoutZone.state.session, 3)).toStrictEqual([]);
     expect(session.upcoming(recovered.state.session, 3)[0]).toStrictEqual({
       id: "incoming",
@@ -273,7 +275,7 @@ describe("ordered input adapter", () => {
         sourceId: "act-1",
       });
     expect(reset.state.session.zoneId).toBe("123");
-    expect(reset.state.session.pending).toStrictEqual([]);
+    expect(reset.state.session.logRuleTasks).toStrictEqual([]);
     expect(lost.state.session.zoneId).toBeUndefined();
   });
 

@@ -6,6 +6,7 @@ import "$src/lib/shadcn/styles.css";
 import statuses from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { fixture } from "$project/tests/fixtures/structured-encounter";
 import App from "$src/app.svelte";
+import { acceptance } from "$src/content/pilots/acceptance";
 import { content } from "$src/engine/content";
 import type { sessionSchemas } from "$src/engine/session/session-schema";
 import { createI18n } from "$src/i18n";
@@ -59,11 +60,15 @@ const liveI18n = await content.createI18n("en", {
   en: `${fixture.catalogs.en}\npilotNotice = "Pilot scope active"`,
   ko: `${fixture.catalogs.ko}\npilotNotice = "파일럿 범위 활성"`,
 });
+// Keep the synthetic raidboss/oopsy registration on the browser fixture route.
+const acceptanceFixture = parameters.has("acceptance"),
+  previewEncounter = alternate ? { zoneId: "124" } : liveEncounter;
 mount(App, {
   props: {
     i18n: await createI18n("en"),
-    liveEncounter: alternate ? { entries: [], zoneId: "124" } : liveEncounter,
-    liveI18n,
+    liveEncounter: acceptanceFixture ? acceptance.encounter : previewEncounter,
+    liveDescriptionKey: acceptanceFixture ? acceptance.descriptionKey : undefined,
+    liveI18n: acceptanceFixture ? await content.createI18n("en", acceptance.catalogs) : liveI18n,
     ...(alternate && {
       liveAlternatives: [
         {

@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-  fmt: { sortImports: true, svelte: true },
+  fmt: { sortImports: true, svelte: true, ignorePatterns: ["**/*.toml"] },
   lint: {
     categories: {
       correctness: "error",

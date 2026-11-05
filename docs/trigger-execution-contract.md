@@ -4,7 +4,7 @@ Status: **target contract**. See [registered trigger execution](engine.md#regist
 
 The accepted tooling/output/diagnostic/invariant additions now have [executable Black Hole, Grand Cross and TOP P3 Hello World pilots](complex-mechanic-pilots.md). That document distinguishes tested behavior from the wider unimplemented contract; the [source audit](complex-mechanic-source-audit.md) pins the reference algorithms and known defects.
 
-The [human-authored interface](trigger-authoring-api.md) uses one object per rule, optional hooks, optional TypeScript data contracts and concise output forms. There is no builder chain or second runtime. It refines the notation below without tying schema scope to current parser support. The intended event catalog still covers all OverlayPlugin logs.
+The [content authoring interface](content-authoring.md) uses `EncounterDefinition` with typed event matchers and optional hooks. It compiles into the shared execution model below. The intended event catalog still covers all OverlayPlugin logs.
 
 ## Required capabilities
 
@@ -267,4 +267,4 @@ Test a late marker from a completed instance after its successor starts. If sour
 | DSR DFG / Gigaflare                                    | Ordered historical observations, actor position freshness and input-order variants allowed by the source contract.                                                                                      |
 | Whole encounter interaction                            | Repeated pulls, phase re-entry, silent collectors, checkpoint replay, old-frame retention and output projection without rendering driving state.                                                        |
 
-The offline mechanic pilots implement matching and a limited synchronous/delayed hook runner. The checked authoring prototype adds selected-event/state inference, explicit optional capture/query data contracts and shorthand output validation. Neither establishes full production execution of this contract. Extend definition validation, typed observations, continuation/effect records, replay and registration together; then migrate real content against the corpus above. The goal is expressive, deterministic complex mechanics, not just making one short synthetic rule look concise.
+Registered mechanic content uses `EncounterDefinition` and the shared session executor. The old mechanic runner remains only as a behavioral reference; the unused authoring prototype has been removed. The full corpus above remains the acceptance target. Extend definition validation, typed observations, continuation/effect records, replay and registration together as additional mechanics require them.

@@ -1,13 +1,13 @@
 import examples from "$project/tests/fixtures/protocol-log-examples.json";
 import { hallowedDamage } from "$project/tests/reference/hallowed-damage";
+import { helloWorld } from "$project/tests/reference/hello-world";
 import { legacyPilotOutput } from "$project/tests/reference/legacy-pilot-output";
 import { mechanicPilot } from "$project/tests/reference/mechanic-pilot";
 import { pilotInput } from "$project/tests/reference/pilot-input";
-import { pilotOutput } from "$src/engine/pilot/pilot-output";
+import { alertPresentation } from "$src/engine/alert-presentation";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
-import { helloWorld } from "./complex/hello-world";
 import timeline from "./complex/hello-world.kdl?raw";
 import { registeredMechanics } from "./complex/registered-mechanics";
 
@@ -78,16 +78,16 @@ it.each([
       });
     let oopsyFrame = mechanicPilot.create(oopsy.initial, sourceId),
       raidFrame = mechanicPilot.create(raidboss.initial, sourceId),
-      visible: Parameters<typeof pilotOutput.apply>[0] = [],
-      registered: Parameters<typeof pilotOutput.apply>[0] = [];
+      visible: Parameters<typeof alertPresentation.apply>[0] = [],
+      registered: Parameters<typeof alertPresentation.apply>[0] = [];
     for (const frame of frames) {
       const accepted = pilotInput.prepare(frame);
       oopsyFrame = pilotInput.stepAccepted(oopsyFrame, oopsy, accepted);
       raidFrame = pilotInput.stepAccepted(raidFrame, raidboss, accepted);
     }
     for (const frame of frames) {
-      visible = pilotOutput.apply(visible, present(frame)).visible;
-      registered = pilotOutput.apply(registered, frame.state.session.alertChanges).visible;
+      visible = alertPresentation.apply(visible, present(frame)).visible;
+      registered = alertPresentation.apply(registered, frame.state.session.alertChanges).visible;
     }
     expect([
       raidFrame.alerts["hello-world/timeline"]?.messageKey,
@@ -102,7 +102,7 @@ it.each([
     const lost = deadlineLog === undefined;
     const retainedEvidence = [...(frames.at(-1)?.state.session.logRuleState.values() ?? [])].find(
       ({ ownerId }) => ownerId === "territory",
-    )?.state;
+    )?.localState;
     expect(retainedEvidence).toEqual(lost ? undefined : oopsyFrame.data.last);
     expect({ last: oopsyFrame.data.last }).toMatchObject({
       last: lost ? undefined : { damage: 0, immunity: "observed", targetId: playerId },

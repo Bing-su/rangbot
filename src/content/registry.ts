@@ -1,10 +1,7 @@
-import { verifyContent } from "$src/engine/authoring/verify-content";
-import { content } from "$src/engine/content";
-import { router as encounterRouter } from "$src/engine/encounter-router";
-
 import { compileEncounter } from "./compile-encounter";
 import type { EncounterRegistration } from "./registration";
 
+// Field encounters use the same discovery path; a sibling KDL timeline is optional.
 const definitions = import.meta.glob<Parameters<typeof compileEncounter>[0]>(
     "./encounters/**/encounter.ts",
     {
@@ -36,23 +33,5 @@ const definitions = import.meta.glob<Parameters<typeof compileEncounter>[0]>(
     });
   },
   registry = Object.entries(definitions).map(([path, definition]) => register(path, definition));
-
-// Validate inactive content too, before the host can select a territory.
-encounterRouter.create(
-  registry.map(({ encounter, id }) => ({ encounter, id })),
-  "content-registry",
-);
-await Promise.all(
-  registry.map(async ({ catalogs, encounter, id }) => {
-    const missing = await verifyContent.inspect(encounter, catalogs);
-    if (missing.en.length + missing.ko.length > 0) {
-      throw new Error(`Missing encounter messages for ${id}: ${JSON.stringify(missing)}`);
-    }
-    const mismatches = content.inspectParameters(catalogs);
-    if (mismatches.length > 0) {
-      throw new Error(`Inconsistent message arguments for ${id}: ${JSON.stringify(mismatches)}`);
-    }
-  }),
-);
 
 export { registry };

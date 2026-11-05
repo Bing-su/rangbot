@@ -1,5 +1,6 @@
 import ambiguous from "$project/tests/fixtures/ambiguous-timeline.kdl?raw";
 import { fixture } from "$project/tests/fixtures/structured-encounter";
+import { compileEncounter } from "$src/content/compile-encounter";
 import { verifyContent } from "$src/engine/authoring/verify-content";
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { router } from "$src/engine/encounter-router";
@@ -59,7 +60,6 @@ describe("structured timelines in ordered sessions", () => {
       lead = advance(initial, tick(3, 1000)),
       alert = advance(lead, tick(4, 1500)),
       active = advance(alert, tick(5, 2500));
-    expect(initial.session.timeline.entries).toEqual([]);
     expect(session.upcoming(initial.session).map((row) => row.id)).toEqual(["opening", "root"]);
     expect(lead.session.alerts).toEqual([]);
     expect(alert.session.alerts).toMatchObject([
@@ -77,6 +77,58 @@ describe("structured timelines in ordered sessions", () => {
       progress: 0.5,
       remainingMs: 500,
     });
+  });
+
+  it("filters player-specific rows before limiting and uses the same audience for cues", () => {
+    const { encounter } = compileEncounter(
+        {
+          id: "player-audience",
+          zoneId: "123",
+          timelineAudience: { opening: { roles: ["tank"], requiresPlayer: true } },
+          triggers: [
+            {
+              id: "opening",
+              on: { kind: "timelineCue", eventId: "opening", beforeMs: 1000 },
+              alert: { messageKey: "openingWarning" },
+            },
+          ],
+        },
+        fixture.encounter.timeline,
+        fixture.catalogs,
+      ),
+      initial = replay.runOrdered(encounter, sourceId, beginning).current,
+      player = advance(initial, log(3, 10, "[12:00:00.000] ChangePrimaryPlayer 02:10000001:One")),
+      stats =
+        "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+      tank = advance(player, log(4, 1000, stats)),
+      late = advance(player, log(4, 1001, stats));
+    expect(session.upcoming(initial.session, 1)).toEqual([{ id: "root", remainingMs: 10_000 }]);
+    expect(session.upcoming(player.session, 1)[0]?.id).toBe("root");
+    expect(session.upcoming(tank.session, 1)).toEqual([
+      { id: "opening", remainingMs: 1000, values: { player: "One" } },
+    ]);
+    expect(tank.session.alerts).toMatchObject([
+      { dueMs: 1000, messageKey: "openingWarning", values: { player: "One" } },
+    ]);
+    expect(late.session.alerts).toEqual([]);
+  });
+
+  it("synchronizes a hidden audience row without delivering its cue", () => {
+    const encounter = {
+        zoneId: "123",
+        timeline: `timeline 1 "Audience" {
+          start "GameLog" code="0038" line="start-structured"
+          event "opening" 2 name="Opening" {
+            sync 2 "GameLog" code="0038" line="sync" before=1 after=1
+          }
+          event "root" 4 name="Root"
+        }`,
+        timelineAudience: { opening: { roles: ["healer"] } },
+        timelineTriggers: [{ entryId: "opening", beforeMs: 0, messageKey: "openingWarning" }],
+      },
+      { current } = replay.runOrdered(encounter, sourceId, [...beginning, echo(3, 1500, "sync")]);
+    expect(session.upcoming(current.session)).toEqual([{ id: "root", remainingMs: 2000 }]);
+    expect(current.session.alerts).toEqual([]);
   });
 
   it("cancels undelivered option alerts on merge while preserving earlier logical deliveries", () => {
@@ -189,37 +241,58 @@ describe("structured timelines in ordered sessions", () => {
       routed = router.step(routed, input).state;
     }
     expect(routed.selectedId).toBe("structured");
-    expect(routed.session.alerts).toEqual(replayed.current.session.alerts);
+    expect(routed.sessions[0]?.session.alerts).toEqual(replayed.current.session.alerts);
     expect(repeated.current).toEqual(replayed.current);
   });
 
-  it("rejects mixed formats, unsupported inputs and unsupported trigger stages before registration", () => {
-    // Null is invalid external data, not a request for an empty legacy timeline.
-    expect(() => session.create({ entries: null, zoneId: "123" })).toThrow(
-      "Invalid input: expected array, received null",
+  it("measures a delayed cue from the received start and cancels it on a wipe", () => {
+    const encounter = {
+        ...fixture.encounter,
+        timelineTriggers: [
+          {
+            ...fixture.encounter.timelineTriggers[0],
+            elapsedValueKey: "elapsed",
+            resolve: () => ({ messageKey: "openingWarning", values: { player: "Player" } }),
+            resolveParameters: ["elapsed", "player"],
+            waitMs: 100,
+          },
+        ],
+      },
+      started = replay.runOrdered(encounter, sourceId, [...beginning, tick(3, 1600)]).current,
+      early = advance(started, tick(4, 1699)),
+      delivered = advance(early, tick(5, 1750)),
+      wiped = advance(early, echo(5, 1750, "wipe-structured"));
+    expect(started.session.alerts).toEqual([]);
+    expect(early.session.alerts).toEqual([]);
+    expect(delivered.session.alerts).toMatchObject([
+      {
+        dueMs: 1750,
+        messageKey: "openingWarning",
+        values: { elapsed: 150, player: "Player" },
+      },
+    ]);
+    expect(advance(delivered, tick(6, 1800)).session.alerts).toEqual([]);
+    expect(wiped.session.alerts).toEqual([]);
+    expect(advance(wiped, tick(6, 1800)).session.alerts).toEqual([]);
+  });
+
+  it("rejects legacy fields and unsupported bindings before registration", () => {
+    expect(() => session.create({ entries: [], zoneId: "123" })).toThrow("Unrecognized key");
+    expect(() => session.create({ ...fixture.encounter, syncAbilityId: "ABCD" })).toThrow(
+      "Unrecognized key",
     );
-    expect(() => session.create({ ...fixture.encounter, entries: [] })).toThrow("either");
-    expect(() => session.create({ ...fixture.encounter, syncAbilityId: "ABCD" })).toThrow("legacy");
+    expect(() =>
+      session.create({
+        ...fixture.encounter,
+        timelineAudience: { typo: { requiresPlayer: true } },
+      }),
+    ).toThrow("Unknown timeline audience event");
     expect(() =>
       session.create({
         ...fixture.encounter,
         timeline: 'timeline 1 "Unavailable" { start "RSVData"; }',
       }),
     ).toThrow("RSVData");
-    expect(() =>
-      session.create({
-        ...fixture.encounter,
-        timelineTriggers: [
-          {
-            beforeMs: 0,
-            elapsedValueKey: "elapsed",
-            entryId: "opening",
-            messageKey: "openingWarning",
-            waitMs: 10,
-          },
-        ],
-      }),
-    ).toThrow("waits");
     expect(() =>
       session.create({
         ...fixture.encounter,
@@ -270,7 +343,7 @@ describe("structured timelines in ordered sessions", () => {
               observations.localJob(0).kind === "available",
             id: "job-observed",
             on: { eventKind: "playerStats" },
-            scope: "fight",
+            scope: "encounter",
           },
         ],
       },
@@ -288,7 +361,7 @@ describe("structured timelines in ordered sessions", () => {
           world.queries(state.session.world, state.session.elapsedMs).localJob(99),
         );
     expect(frames[2]?.state.session.alerts).toMatchObject([{ messageKey: "jobObserved" }]);
-    expect(frames[5]?.state.session.alerts).toEqual([]);
+    expect(frames[5]?.state.session.alerts).toMatchObject([{ messageKey: "jobObserved" }]);
     expect(samples).toMatchObject([
       {
         ageMs: 0,

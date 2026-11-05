@@ -39,6 +39,14 @@ internal static class Program
             }
             return;
         }
+        if (args is ["--target-snapshots-fixture"])
+        {
+            foreach (InputEvent snapshot in CheckTargetSnapshotDelivery())
+            {
+                Console.WriteLine(snapshot.ToJson());
+            }
+            return;
+        }
         if (args is ["--combatant-position-fixture"])
         {
             InputBuffer input = new("combatant-position", 4, 4096, () => 0);
@@ -77,6 +85,7 @@ internal static class Program
         CheckAggroSnapshot();
         CheckTargetSnapshot();
         CheckTargetableEnemy();
+        CheckTargetSnapshotDelivery();
         CheckJobGaugeInput();
         CheckCombatDataInput();
         CheckCombatTransitions();
@@ -271,6 +280,8 @@ internal static class Program
         self[0x90] = 1;
         byte[] enemy = new byte[FfxivCombatantMemory.SnapshotSize];
         BitConverter.GetBytes(0x40000001u).CopyTo(enemy, 0x78);
+        BitConverter.GetBytes(85).CopyTo(enemy, 0x1AC);
+        BitConverter.GetBytes(100).CopyTo(enemy, 0x1B0);
         enemy[0x90] = 2;
         int tableReads = 0;
         bool unstable = false;
@@ -299,8 +310,11 @@ internal static class Program
         Dictionary<uint, Dictionary<string, string>>? snapshot = FfxivCombatantMemory.ReadTable(0x1000, Read);
         InputBuffer buffer = new("combatants", 4, 4096, () => 0);
         DateTime time = new(2026, 11, 3, 12, 0, 0);
-        Require(snapshot?.Count == 2 && buffer.AddCombatants(time, true, snapshot)
-            && buffer.Drain().Count == 2, "enqueue only a complete snapshot");
+        Require(snapshot?.Count == 2 && snapshot[0x40000001]["CurrentHP"] == "85"
+            && buffer.AddCombatants(time, true, snapshot), "capture HP only from a complete snapshot");
+        IReadOnlyList<InputEvent> deltas = buffer.Drain();
+        Require(deltas.Count == 2 && deltas.All(delta => delta.Line?.Contains(":CurrentHP:", StringComparison.Ordinal) == false),
+            "the private sample must not add current HP to line 261");
         unstable = true;
         Require(FfxivCombatantMemory.ReadTable(0x1000, Read) is null, "a table changed during the read cannot establish membership");
         failedRead = true;
@@ -348,6 +362,38 @@ internal static class Program
             "publish the full position when an omitted coordinate becomes available");
     }
 
+    private static InputEvent[] CheckTargetSnapshotDelivery()
+    {
+        InputBuffer input = new("targets", 16, 4096, () => 0);
+        Require(input.AddTargetSnapshots(null, null, null) && input.Drain().Count == 0,
+            "an unreadable initial snapshot does not establish game input");
+        string enemies = FfxivTargetSnapshot.FormatTargetableEnemies([]);
+        string enmity = FfxivEnmityHud.FormatEvent("[]", "[]")!;
+        Require(input.AddTargetSnapshots(enmity, null, enemies), "publish available and partial target snapshots");
+        InputEvent[] available = input.Drain().ToArray();
+        Require(available.Length == 3 && available[0].Payload == enmity && available[2].Payload == enemies,
+            "retain empty lists and producer order");
+        Require(input.AddTargetSnapshots(null, null, null), "withdraw all target snapshots after a failed read");
+        InputEvent[] unavailable = input.Drain().ToArray();
+        Require(unavailable.Length == 3
+            && JsonNode.Parse(unavailable[0].Payload!)!["AggroList"] is null
+            && JsonNode.Parse(unavailable[0].Payload!)!["EnmityHudList"] is null
+            && JsonNode.Parse(unavailable[1].Payload!)!["Target"] is null
+            && JsonNode.Parse(unavailable[2].Payload!)!["TargetableEnemyList"] is null,
+            "unavailable lists must not become empty observations");
+        Require(input.AddTargetSnapshots(null, null, null) && input.Drain().Count == 0,
+            "repeated unavailable polls do not repeat withdrawals");
+        Require(input.AddTargetSnapshots(enmity, null, enemies), "queue recovered snapshots");
+        InputEvent[] recovered = input.Drain().ToArray();
+        Require(recovered[2].Payload == enemies,
+            "republish observations after source recovery");
+        InputBuffer bounded = new("bounded-targets", 2, 4096, () => 0);
+        Require(!bounded.AddTargetSnapshots(enmity, null, enemies)
+            && bounded.Drain().Single().Kind == "sourceLost",
+            "discard partial target delivery on overflow");
+        return available.Concat(unavailable).Concat(recovered).ToArray();
+    }
+
     private static void CheckPartyMemory()
     {
         byte[] snapshot = new byte[FfxivPartyMemory.SnapshotSize];
@@ -383,6 +429,38 @@ internal static class Program
         input.ClearTerritorySnapshots();
         Require(input.AddParty(json) && input.Drain().Single().Payload == json,
             "republish the same party in a new territory");
+        int reads = 0;
+        bool Read(ulong address, byte[] output)
+        {
+            Require(address == 0x1000 && output.Length == snapshot.Length, "read the bounded party window");
+            reads++;
+            snapshot.CopyTo(output, 0);
+            return true;
+        }
+        Require(FfxivPartyMemory.Read(0x1000, Read) == json && reads == 2,
+            "confirm a stable roster before publishing it");
+        reads = 0;
+        bool ChangeLeader(ulong address, byte[] output)
+        {
+            Read(address, output);
+            output[group + 0x7FD8] = (byte)reads;
+            return true;
+        }
+        Require(FfxivPartyMemory.Read(0x1000, ChangeLeader) is null,
+            "a party changing during the scan remains unavailable");
+        reads = 0;
+        bool ChangePosition(ulong address, byte[] output)
+        {
+            Read(address, output);
+            output[group] = (byte)reads;
+            return true;
+        }
+        Require(FfxivPartyMemory.Read(0x1000, ChangePosition) == json,
+            "unpublished position changes do not suppress a stable roster");
+        reads = 0;
+        Require(FfxivPartyMemory.Read(0x1000, (address, output) => Read(address, output) && reads == 1) is null
+            && FfxivPartyMemory.Read(ulong.MaxValue, Read) is null,
+            "failed confirmation and invalid addresses cannot publish party data");
         snapshot[group + 0x7FC0] = 0;
         Require(FfxivPartyMemory.Read(snapshot) is null && FfxivPartyMemory.Read(snapshot[..^1]) is null,
             "reject unknown alliance membership and short snapshots");
@@ -1155,8 +1233,9 @@ internal static class Program
         capture.Write(writer);
         using StringReader reader = new(writer.ToString());
         PacketCapture.ReplayEvidence replay = PacketCapture.Replay(reader);
-        Require(writer.ToString().Contains("# region_source=profile") && replay.Packets == 83 && replay.ElapsedMs == 60_000,
-            "the selected TSV preserves inferred provenance and excludes unselected packets");
+        JsonNode selectedJson = JsonNode.Parse(writer.ToString()) ?? throw new InvalidDataException("Missing capture JSON.");
+        Require(selectedJson["source"]?["region_source"]?.GetValue<string>() == "profile" && replay.Packets == 83 && replay.ElapsedMs == 60_000,
+            "the selected JSON preserves inferred provenance and excludes unselected packets");
     }
 
     private static string CheckPacketCapture()
@@ -1180,9 +1259,10 @@ internal static class Program
         confirmed.Add(102, ServerPacket(535, 0));
         using StringWriter confirmedWriter = new();
         confirmed.Write(confirmedWriter);
-        string[] confirmedLines = confirmedWriter.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
-        Require(confirmedLines.Length == 8 && confirmedLines.Contains("# region_source=packet")
-            && confirmedLines[7].StartsWith("0\t274\t1080\t", StringComparison.Ordinal),
+        JsonNode confirmedJson = JsonNode.Parse(confirmedWriter.ToString()) ?? throw new InvalidDataException("Missing capture JSON.");
+        Require(confirmedJson["packets"]?.AsArray().Count == 1 && confirmedJson["source"]?["region_source"]?.GetValue<string>() == "packet"
+            && confirmedJson["packets"]?[0]?["elapsed_ms"]?.GetValue<long>() == 0
+            && confirmedJson["packets"]?[0]?["opcode"]?.GetValue<int>() == 274,
             "retain the confirmed sample without appending packets after metadata loss");
         PacketCapture missingBuild = new("KR", "2026.10.06.0000.0000", new Version(3, 0, 0, 0), 100);
         missingBuild.ObserveSource(null, null);
@@ -1201,19 +1281,24 @@ internal static class Program
         capture.Add(107, packet);
         using StringWriter writer = new();
         capture.Write(writer);
-        string[] lines = writer.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
-        Require(lines.Length == 10 && lines.Contains("# region=KR") && lines.Contains("# region_source=operator")
-            && lines.Contains("# build=2026.10.06.0000.0000")
-            && lines.Contains("# payload_prefix_bytes=2364"),
+        JsonNode json = JsonNode.Parse(writer.ToString()) ?? throw new InvalidDataException("Missing capture JSON.");
+        Require(json["format_version"]?.GetValue<int>() == 1 && json["kind"]?.GetValue<string>() == "packet_capture"
+            && json["source"]?["region"]?.GetValue<string>() == "Korean"
+            && json["source"]?["region_source"]?.GetValue<string>() == "operator"
+            && json["source"]?["build"]?.GetValue<string>() == "2026.10.06.0000.0000"
+            && json["payload_prefix_bytes"]?.GetValue<int>() == 2364 && json["packets"]?.AsArray().Count == 3,
             "capture must include provenance and only admitted packets");
-        string[] fields = lines[7].Split('\t');
-        Require(fields[0] == "4" && fields[1] == "274" && fields[2] == "1080" && fields[3].Split('-').Length == 32,
+        JsonNode fields = json["packets"]?[0] ?? throw new InvalidDataException("Missing captured packet.");
+        Require(fields["elapsed_ms"]?.GetValue<long>() == 4 && fields["opcode"]?.GetValue<int>() == 274
+            && fields["payload_bytes"]?.GetValue<int>() == 1080 && fields["header_hex"]?.GetValue<string>().Split('-').Length == 32,
             "capture must record relative time, opcode, payload size and full header");
-        Require(fields[4].StartsWith("AB-", StringComparison.Ordinal) && fields[4].EndsWith("-CD", StringComparison.Ordinal)
-            && fields[4].Split('-').Length == 1080, "capture must retain the full RSVData payload");
-        Require(lines[8].EndsWith('\t'), "a header-only packet has an empty payload prefix");
-        string[] unknown = lines[9].Split('\t');
-        Require(unknown[1] == "999" && unknown[2] == "2500" && unknown[4].Split('-').Length == 2364,
+        string payloadHex = fields["payload_prefix_hex"]?.GetValue<string>() ?? throw new InvalidDataException("Missing payload.");
+        Require(payloadHex.StartsWith("AB-", StringComparison.Ordinal) && payloadHex.EndsWith("-CD", StringComparison.Ordinal)
+            && payloadHex.Split('-').Length == 1080, "capture must retain the full RSVData payload");
+        Require(json["packets"]?[1]?["payload_prefix_hex"]?.GetValue<string>() == string.Empty, "a header-only packet has an empty payload prefix");
+        JsonNode unknown = json["packets"]?[2] ?? throw new InvalidDataException("Missing unmapped packet.");
+        Require(unknown["opcode"]?.GetValue<int>() == 999 && unknown["payload_bytes"]?.GetValue<int>() == 2500
+            && unknown["payload_prefix_hex"]?.GetValue<string>().Split('-').Length == 2364,
             "unmapped opcodes must be recorded with their actual length and a bounded prefix");
         using StringReader replayReader = new(writer.ToString());
         PacketCapture.ReplayEvidence replay = PacketCapture.Replay(replayReader);
@@ -1236,6 +1321,51 @@ internal static class Program
             full.Add(0, packet);
         }
         Require(!full.IsRecording(), "capture must also stop at the packet limit");
+
+        // Reject malformed documents at the reader boundary, before they can look like replay evidence.
+        foreach (string mutation in new[] { "version", "kind", "missing", "unknown", "source-unknown", "null-source",
+            "null-packets", "null-packet", "null-hex", "fraction", "string-number", "opcode", "payload", "clock", "time-order", "hex", "header", "prefix", "count", "region", "build", "plugin", "provenance" })
+        {
+            JsonNode invalid = JsonNode.Parse(writer.ToString()) ?? throw new InvalidDataException("Missing capture JSON.");
+            JsonNode first = invalid["packets"]?[0] ?? throw new InvalidDataException("Missing packet.");
+            switch (mutation)
+            {
+                case "version": invalid["format_version"] = 2; break;
+                case "kind": invalid["kind"] = "opcode_inventory"; break;
+                case "missing": invalid.AsObject().Remove("packets"); break;
+                case "unknown": invalid["unexpected"] = true; break;
+                case "source-unknown": invalid["source"]!["unexpected"] = true; break;
+                case "null-source": invalid["source"] = null; break;
+                case "null-packets": invalid["packets"] = null; break;
+                case "null-packet": invalid["packets"]![0] = null; break;
+                case "null-hex": first["header_hex"] = null; break;
+                case "fraction": first["elapsed_ms"] = 0.5; break;
+                case "string-number": first["elapsed_ms"] = "4"; break;
+                case "opcode": first["opcode"] = 65536; break;
+                case "payload": first["payload_bytes"] = -1; break;
+                case "clock": first["elapsed_ms"] = 253_402_300_800_000L; break;
+                case "time-order": invalid["packets"]![1]!["elapsed_ms"] = 3; break;
+                case "hex": first["header_hex"] = "GG"; break;
+                case "header": first["opcode"] = 1; break;
+                case "prefix": invalid["payload_prefix_bytes"] = 42; break;
+                case "count": invalid["packets"] = new JsonArray(Enumerable.Range(0, 2049).Select(_ => first.DeepClone()).ToArray()); break;
+                case "region": invalid["source"]!["region"] = "KR"; break;
+                case "build": invalid["source"]!["build"] = "invalid"; break;
+                case "plugin": invalid["source"]!["plugin_version"] = "invalid"; break;
+                case "provenance": invalid["source"]!["region_source"] = "unknown"; break;
+            }
+            bool rejected = false;
+            try
+            {
+                using StringReader invalidReader = new(invalid.ToJsonString());
+                PacketCapture.Replay(invalidReader);
+            }
+            catch (InvalidDataException)
+            {
+                rejected = true;
+            }
+            Require(rejected, "reject invalid capture JSON: " + mutation);
+        }
         return writer.ToString();
     }
 
@@ -1775,10 +1905,16 @@ internal static class Program
         PositionQueryRequest request = PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001")
             ?? throw new InvalidOperationException("Position request did not parse.");
         Require(PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001,10ff0001") is null, "duplicate actor IDs must be rejected");
+        Require(PositionQueryRequest.Parse(sourceId + "|2:0:1|10FF0001")?.Id == "2:0:1"
+            && PositionQueryRequest.Parse(sourceId + "|2:0:-1|10FF0001") is null,
+            "watch retries carry a bounded attempt number in the correlation token");
+        Require(PositionQueryRequest.Parse(sourceId + "|2:0:1|name:0086:Dummy: A|B")?.NamedTarget == ("86", "Dummy: A|B")
+            && PositionQueryRequest.Parse(sourceId + "|2:0:1|name:0:Dummy") is null,
+            "split the named selection without interpreting delimiters inside the exact name");
         InputBuffer buffer = new(sourceId, 4, 1024, () => 15);
         Dictionary<uint, Dictionary<string, string>> actors = new()
         {
-            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5" },
+            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5", ["CurrentHP"] = "0", ["MaxHP"] = "100" },
         };
         Require(buffer.AddPositionQueryResult(request.FormatReply(actors, 10)), "position reply must enter the ordered queue");
         InputEvent input = buffer.Drain().Single();
@@ -1786,7 +1922,14 @@ internal static class Program
         JsonNode? reply = JsonNode.Parse(input.Payload ?? "");
         Require(reply?["requestId"]?.GetValue<string>() == "2:0"
             && reply["result"]?["positions"]?[0]?["sampledAtMs"]?.GetValue<int>() == 10
-            && reply["result"]?["positions"]?[0]?["x"]?.GetValue<double>() == -1.5, "reply must retain sample time and coordinates");
+            && reply["result"]?["positions"]?[0]?["x"]?.GetValue<double>() == -1.5
+            && reply["result"]?["positions"]?[0]?["health"]?["current"]?.GetValue<uint>() == 0
+            && reply["result"]?["positions"]?[0]?["health"]?["maximum"]?.GetValue<uint>() == 100,
+            "reply must retain sample time, coordinates, and zero current HP");
+        actors[0x10FF0001]["CurrentHP"] = "101";
+        JsonNode? invalidHealth = JsonNode.Parse(request.FormatReply(actors, 10))?["result"]?["positions"]?[0];
+        Require(invalidHealth?["x"]?.GetValue<double>() == -1.5 && invalidHealth["health"] is null,
+            "inconsistent HP must stay unavailable without suppressing valid coordinates");
         Require(JsonNode.Parse(request.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
             "unavailable snapshots must not invent coordinates");
     }

@@ -4,24 +4,25 @@ import type { jobRole } from "$src/engine/job-role";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { logInput } from "$src/engine/log/log-input";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
-import { timeline } from "$src/engine/timeline/timeline";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineInput } from "$src/engine/timeline/timeline-input";
+import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
 import type { z } from "zod";
 
 import {
   type ContinuationContext,
-  type FightState,
   type RuleState,
+  type SharedState,
   encounterLogRule,
 } from "./encounter-log-rule";
 import { sessionSchemas as schemas } from "./session-schema";
 
 type Input = z.output<typeof schemas.inputSchema>;
-type CastPredicate = NonNullable<z.output<typeof schemas.triggerSchema>["guard"]>;
 interface Alert {
+  contentId?: string;
+  scope?: "territory" | "encounter" | "phase";
   display?: boolean | undefined;
   dueMs: number;
   durationMs?: number | undefined;
@@ -39,7 +40,12 @@ type AlertChange =
 type PendingAlert = Alert & {
   outputId?: string | undefined;
   authorOrder?: Readonly<{ sequence: number; order: number }> | undefined;
-  castGuard?: Readonly<{ event: Parameters<CastPredicate>[0]; test: CastPredicate }>;
+};
+type TimelineWait = {
+  alert: PendingAlert & { timelineOwner: NonNullable<Alert["timelineOwner"]> };
+  elapsedValueKey: string;
+  startedMs?: number | undefined;
+  waitMs: number;
 };
 type LogRuleTask = Readonly<{
   rule: z.output<typeof schemas.encounterSchema>["encounterLogRules"][number];
@@ -52,62 +58,53 @@ type LogRuleTask = Readonly<{
   sequence: number;
   order: number;
   invocation: number;
+  watch?: Readonly<{ expiresMs: number; attempt: number }> | undefined;
   query?: Readonly<{ request: PositionRequest; id: string; issuedSequence: number }>;
 }>;
 
 type ContentFailure = Readonly<{
-  hook:
-    | "logRule"
-    | "initialFight"
-    | "castCondition"
-    | "castGuard"
-    | "castResolve"
-    | "chatResolve"
-    | "timelineResolve";
+  contentId?: string;
+  hook: "logRule" | "initialState" | "timelineResolve" | "rootActor";
   messageKey: string;
   reason: "exception" | "invalidResult";
 }>;
 
-// Keep unsupported legacy execution options explicit until the trigger executor owns their scopes.
-const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) => {
+type Encounter = z.output<typeof schemas.encounterSchema>;
+
+const createAudience = (
+    input: Encounter["timelineAudience"],
+    document: ReturnType<typeof timelineDocument.read>,
+  ) => {
+    const audience = new Map(Object.entries(input)),
+      events = timelinePlan.definitions(document);
+    for (const eventId of audience.keys()) {
+      if (!events.some(({ id }) => id === eventId)) {
+        throw new Error(`Unknown timeline audience event: ${eventId}`);
+      }
+    }
+    return audience;
+  },
+  createStructured = (encounter: Encounter) => {
     if (
-      encounter.initialFight === undefined &&
-      encounter.encounterLogRules.some((rule) => rule.updateFight !== undefined)
+      encounter.initialState === undefined &&
+      encounter.encounterLogRules.some((rule) => rule.updateState !== undefined)
     ) {
-      throw new Error("Fight updates require an initial fight state");
+      throw new Error("Shared state updates require an initialState factory");
     }
     if (encounter.timeline === undefined) {
-      if (encounter.encounterLogRules.length > 0 || encounter.initialFight !== undefined) {
-        throw new Error("Encounter log rules and fight state require structured KDL");
-      }
-      if (encounter.timelineTriggers.some((trigger) => trigger.resolve !== undefined)) {
-        throw new Error("Timeline cue resolvers require structured KDL");
+      if (
+        encounter.timelineTriggers.length > 0 ||
+        encounter.encounterLogRules.some(
+          (rule) => rule.scope === "phase" || rule.phases !== undefined,
+        ) ||
+        Object.keys(encounter.timelineAudience).length > 0
+      ) {
+        throw new Error("Phase rules, timeline cues and timeline audience require KDL");
       }
       return undefined;
     }
-    if (
-      encounter.abilityCondition !== undefined ||
-      encounter.syncAbilityId !== undefined ||
-      encounter.syncAbilityExecutionId !== undefined ||
-      encounter.syncOffsetMs !== 0 ||
-      [
-        encounter.abilityResyncs,
-        encounter.resyncs,
-        encounter.chatSync,
-        encounter.chatJumps,
-        encounter.chatResyncs,
-        encounter.chatResets,
-        encounter.chatActions,
-        encounter.chatTriggers,
-        encounter.triggers,
-        encounter.headMarkers,
-        encounter.proximityWatches,
-      ].some((items) => items.length > 0)
-    ) {
-      throw new Error("Structured timelines cannot mix legacy clock controls or direct triggers");
-    }
-    if (encounter.timelineTriggers.some((trigger) => trigger.waitMs !== undefined)) {
-      throw new Error("Structured timeline measured waits are not supported");
+    if (encounter.proximityWatches.length > 0) {
+      throw new Error("Use shared combatant queries with KDL timelines");
     }
     const document = timelineDocument.read(encounter.timeline),
       profile = timelineInput.inspect(document);
@@ -122,6 +119,7 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
       }
     }
     return {
+      audience: createAudience(encounter.timelineAudience, document),
       chatRules: [
         ...profile.chatRules,
         ...encounter.encounterLogRules.flatMap(({ on, task }) => [
@@ -139,6 +137,7 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
           on: { eventId: trigger.entryId, kind: "timelineCue" },
         })),
       ),
+      waits: [] as TimelineWait[],
     };
   },
   createContext = (input: unknown) => {
@@ -147,17 +146,7 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
   },
   create = (input: unknown, inputContext: unknown = { logLanguage: "unknown" }) => {
     const encounter = schemas.encounterSchema.parse(input),
-      structured = createStructured(encounter),
-      currentTimeline = timeline.create(structured === undefined ? encounter.entries : []);
-    for (const trigger of encounter.timelineTriggers.filter(() => structured === undefined)) {
-      if (trigger.outputId !== undefined) {
-        throw new Error("Keyed timeline alerts require a structured timeline");
-      }
-      const entries = currentTimeline.entries.filter((entry) => entry.id === trigger.entryId);
-      if (entries.length === 0 || entries.some((entry) => entry.offsetMs < trigger.beforeMs)) {
-        throw new Error("Timeline trigger references an invalid entry or lead time");
-      }
-    }
+      structured = createStructured(encounter);
     return {
       alerts: [] as Alert[],
       alertChanges: [] as AlertChange[],
@@ -165,6 +154,7 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
       cleared: false,
       contentFailures: [] as ContentFailure[],
       ruleTrace: [] as {
+        contentId?: string;
         ruleId: string;
         ownerId: string;
         sequence: number;
@@ -174,25 +164,21 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
         reason: string;
       }[],
       context: createContext(inputContext),
-      counters: new Map<string, number>(),
-      deferred: [] as {
-        alert: Alert;
-        elapsedValueKey: string;
-        startedMs?: number | undefined;
-        waitMs: number;
-      }[],
       elapsedMs: 0,
-      fight: Object.freeze({}) as FightState | undefined,
+      sharedState: Object.freeze({}) as SharedState | undefined,
       mechanicOwner: undefined as string | undefined,
       positionRequests: [] as Readonly<PositionRequest & { requestId: string }>[],
       logRuleTasks: [] as LogRuleTask[],
       logRuleState: new Map<
         string,
-        { state: RuleState; lastAcceptedMs: number; ownerId: string }
+        { localState: RuleState; suppressUntilMs: number; ownerId: string }
       >(),
       encounter,
-      flags: new Set<string>(),
       initialZonePending: true,
+      rootActorId: undefined as string | undefined,
+      defeatedActorId: undefined as string | undefined,
+      encounterReset: undefined as "ended" | "replaced" | undefined,
+      invocationOffset: 0,
       inputKind: undefined as Input["kind"] | undefined,
       job: undefined as number | undefined,
       logEvent: undefined as Readonly<LogEvent> | undefined,
@@ -216,9 +202,6 @@ const createStructured = (encounter: z.output<typeof schemas.encounterSchema>) =
       role: undefined as ReturnType<typeof jobRole>,
       sequence: undefined as number | undefined,
       structured,
-      suppression: new Map<string, number>(),
-      timeline: currentTimeline,
-      timelineFired: [] as string[],
       world: world.empty,
       zoneChanged: false,
       zoneId: undefined as string | undefined,

@@ -5,12 +5,11 @@
   import { z } from "zod";
 
   import { diagnostics } from "./diagnostics";
+  import { alertPresentation } from "./engine/alert-presentation";
   import { chatRules } from "./engine/chat/chat-rules";
   import { content } from "./engine/content";
   import { router as encounterRouter } from "./engine/encounter-router";
   import { inputAdapter } from "./engine/input/input-adapter";
-  import { pilotOutput } from "./engine/pilot/pilot-output";
-  import { session } from "./engine/session/session";
   import { hostSpike } from "./host/host-spike";
   import FullTest from "./lib/full-test.svelte";
   import LiveDiagnostics from "./lib/live-diagnostics.svelte";
@@ -54,7 +53,7 @@
   const setupStorageKey = "rangbot.act.setup";
 
   let liveState: ReturnType<typeof encounterRouter.create> | undefined = $state(),
-    liveAlerts: Parameters<typeof pilotOutput.apply>[0] = $state([]),
+    liveAlerts: Parameters<typeof alertPresentation.apply>[0] = $state([]),
     liveFailed = $state(false),
     diagnosticEntries: ReturnType<typeof diagnostics.append> = $state([]),
     hostLogEntries: Parameters<Parameters<typeof hostSpike.listenPluginLog>[0]>[0] = $state([]),
@@ -128,24 +127,30 @@
       liveI18n,
       liveEncounter,
       liveDescriptionKey = "app.noLiveContent",
+      liveContentId = "primary",
+      liveZoneIds,
       liveAlternatives = [],
     }: {
       i18n: I18n;
       liveI18n: I18n;
       liveEncounter?: unknown;
       liveDescriptionKey?: string | undefined;
+      liveContentId?: string | undefined;
+      liveZoneIds?: readonly string[] | undefined;
       liveAlternatives?: {
         id: string;
         encounter: unknown;
         i18n: I18n;
         descriptionKey: string;
+        zoneIds?: readonly string[];
       }[];
     } = $props(),
     primaryLiveContent = $derived({
       descriptionKey: liveDescriptionKey,
       encounter: liveEncounter,
       i18n: liveI18n,
-      id: "primary",
+      id: liveContentId,
+      zoneIds: liveZoneIds,
     }),
     liveContents = $derived(
       liveEncounter === undefined ? liveAlternatives : [primaryLiveContent, ...liveAlternatives],
@@ -153,6 +158,8 @@
     activeLiveContent = $derived(
       liveContents.find((entry) => entry.id === liveState?.selectedId) ?? primaryLiveContent,
     ),
+    contentFor = (id: string | undefined) =>
+      liveContents.find((entry) => entry.id === id) ?? activeLiveContent,
     activeUiLanguage = $derived(uiLanguage ?? i18n.language),
     activeContentLanguage = $derived(contentLanguage ?? liveI18n.language),
     uiTranslate = $derived(i18n.getFixedT(activeUiLanguage)),
@@ -361,7 +368,7 @@
     requestLiveStart = () => {
       try {
         encounterRouter.create(
-          liveContents.map(({ id, encounter }) => ({ encounter, id })),
+          liveContents.map(({ id, encounter, zoneIds }) => ({ encounter, id, zoneIds })),
           "validation",
           { logLanguage, options: triggerOptions },
         );
@@ -374,7 +381,11 @@
     },
     requestActiveProximity = (state: ReturnType<typeof inputAdapter.create>, elapsedMs: number) => {
       const watch = state.session.proximityWatch;
-      if (watch === undefined || elapsedMs - watch.startedMs < millisecondsPerSecond) {
+      if (
+        watch === undefined ||
+        state.session.zoneId === undefined ||
+        elapsedMs - watch.startedMs < millisecondsPerSecond
+      ) {
         return;
       }
       if (
@@ -389,7 +400,7 @@
         sourceId: state.sourceId,
         targetName: watch.targetName,
         watchId: watch.watchId,
-        zoneId: state.session.encounter.zoneId,
+        zoneId: state.session.zoneId,
       });
     },
     getStorage = () => globalThis.localStorage,
@@ -485,10 +496,7 @@
       logLanguage = language;
       saveSettings();
       if (liveState !== undefined) {
-        liveState = {
-          ...liveState,
-          session: session.setContext(liveState.session, { logLanguage, options: triggerOptions }),
-        };
+        liveState = encounterRouter.setContext(liveState, { logLanguage, options: triggerOptions });
       }
     },
     selectOverlayScale = (scale: (typeof scaleDefinition.values)[number]) => {
@@ -517,6 +525,38 @@
       }
       soundFailed = true;
     },
+    clearContentAlerts = (ids: readonly string[]): void => {
+      const closed = new Set(ids);
+      for (const alert of liveAlerts) {
+        if (
+          alert.contentId !== undefined &&
+          closed.has(alert.contentId) &&
+          alert.scope !== "territory" &&
+          alert.outputId !== undefined
+        ) {
+          speech.cancelOwner(alert.outputId);
+          sound.cancelOwner(alert.outputId);
+        }
+      }
+      liveAlerts = liveAlerts.filter(
+        (alert) =>
+          alert.scope === "territory" ||
+          alert.contentId === undefined ||
+          !closed.has(alert.contentId),
+      );
+      for (const id of closed) {
+        for (const scope of ["encounter", "phase"]) {
+          const owner = JSON.stringify(["content", id, scope]);
+          speech.cancelOwner(owner);
+          sound.cancelOwner(owner);
+        }
+      }
+    },
+    audioOwner = (alert: (typeof liveAlerts)[number]) =>
+      alert.outputId ??
+      (alert.contentId === undefined
+        ? undefined
+        : JSON.stringify(["content", alert.contentId, alert.scope ?? "encounter"])),
     speakAlert = (alert: (typeof liveAlerts)[number], elapsedMs: number) => {
       if (
         !speechEnabled ||
@@ -525,7 +565,7 @@
       ) {
         return;
       }
-      const translation = content.translate(activeLiveContent.i18n, alert.speechKey, {
+      const translation = content.translate(contentFor(alert.contentId).i18n, alert.speechKey, {
         language: activeContentLanguage,
         values: alert.values,
       });
@@ -536,7 +576,7 @@
       speechFailed = false;
       speech.speak(translation.text, translation.language, {
         onError: failSpeech,
-        owner: alert.pilotId,
+        owner: audioOwner(alert),
       });
     },
     liveMessage = ({ alert, translation }: (typeof liveTranslations)[number]) => {
@@ -549,7 +589,7 @@
     liveTranslations = $derived(
       liveAlerts.map((alert) => ({
         alert,
-        translation: content.translate(activeLiveContent.i18n, alert.messageKey, {
+        translation: content.translate(contentFor(alert.contentId).i18n, alert.messageKey, {
           language: activeContentLanguage,
           values: alert.values,
         }),
@@ -559,8 +599,8 @@
       if (liveState === undefined) {
         return [];
       }
-      return session.upcoming(liveState.session).map((entry) => {
-        const translated = content.translate(activeLiveContent.i18n, entry.id, {
+      return encounterRouter.upcoming(liveState).map((entry) => {
+        const translated = content.translate(contentFor(entry.contentId).i18n, entry.id, {
           language: activeContentLanguage,
           values: entry.values,
         });
@@ -655,7 +695,7 @@
     beginDiagnosticSource(sourceId);
     try {
       liveState = encounterRouter.create(
-        liveContents.map(({ id, encounter }) => ({ encounter, id })),
+        liveContents.map(({ id, encounter, zoneIds }) => ({ encounter, id, zoneIds })),
         sourceId,
         {
           logLanguage,
@@ -755,7 +795,7 @@
       observeTransition = (previous: LiveState, next: RoutedFrame, event: RecordInput): void => {
         const previousWatch = previous.session.proximityWatch,
           nextWatch = next.state.session.proximityWatch,
-          timelineDiagnostics = next.state.session.structured?.frame.diagnostics ?? [];
+          timelineDiagnostics = next.state.timelineDiagnostics;
         if (nextWatch !== undefined && nextWatch.watchId !== previousWatch?.watchId) {
           logDiagnostic("proximityStarted");
         }
@@ -771,6 +811,8 @@
           liveAlerts = [];
           speech.cancel();
           sound.cancel();
+        } else if (next.state.clearedContentIds.length > 0) {
+          clearContentAlerts(next.state.clearedContentIds);
         }
         if (next.outcome === "discontinuity" || event.kind === "sourceLost") {
           logDiagnostic("inputLost");
@@ -784,7 +826,7 @@
       },
       presentLiveAlerts = (next: RoutedFrame, elapsedMs: number): void => {
         const changes = next.state.session.alertChanges,
-          pilot = pilotOutput.apply(liveAlerts, changes);
+          presented = alertPresentation.apply(liveAlerts, changes);
         for (const change of changes) {
           if (change.kind === "retract") {
             speech.cancelOwner(change.id);
@@ -792,10 +834,13 @@
           }
         }
         liveAlerts = [
-          ...pilot.visible,
+          ...presented.visible,
           ...next.state.session.alerts.filter((alert) => alert.display !== false),
         ].filter((alert) => elapsedMs - alert.dueMs < (alert.durationMs ?? alertDurationMs));
-        const announcements: typeof liveAlerts = [...next.state.session.alerts, ...pilot.announce];
+        const announcements: typeof liveAlerts = [
+          ...next.state.session.alerts,
+          ...presented.announce,
+        ];
         for (const alert of announcements) {
           if (elapsedMs - alert.dueMs >= (alert.durationMs ?? alertDurationMs)) {
             // Expired alerts were never delivered to the user.
@@ -810,13 +855,16 @@
           speakAlert(alert, elapsedMs);
           if (soundEnabled && alert.sound !== undefined) {
             soundFailed = false;
-            sound.play(alert.sound, failSound, alert.pilotId).catch(failSound);
+            sound.play(alert.sound, failSound, audioOwner(alert)).catch(failSound);
           }
         }
       },
       requestLivePositions = (next: RoutedFrame): void => {
+        if (next.state.session.zoneId === undefined) {
+          return;
+        }
         for (const request of next.state.session.positionRequests) {
-          hostSpike.requestPositions(next.state.sourceId, request.requestId, request.actorIds);
+          hostSpike.requestPositions(next.state.sourceId, next.state.session.zoneId, request);
         }
       },
       applyLiveRecord = (state: LiveState, event: RecordInput): void => {

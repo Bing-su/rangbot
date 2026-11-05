@@ -1,0 +1,5 @@
+# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
+[messages]
+raidwide = "Raidwide"
+stop = "Stop moving"
+frozen = "Frozen soon"

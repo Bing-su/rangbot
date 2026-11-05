@@ -1,4 +1,5 @@
 import { session } from "$src/engine/session/session";
+import { prepare } from "$src/engine/session/session-input";
 import type { sessionSchemas } from "$src/engine/session/session-schema";
 import { z } from "zod";
 
@@ -6,7 +7,11 @@ import { inputProtocol } from "./input-protocol";
 
 type State = { session: ReturnType<typeof session.create>; sourceId: string };
 type Outcome = "processed" | "skippedImport" | "discontinuity";
-type Result<Kind extends Outcome = Outcome> = { outcome: Kind; state: State };
+type Result<Kind extends Outcome = Outcome> = {
+  outcome: Kind;
+  state: State;
+  input: ReturnType<typeof prepare>;
+};
 
 const sequenceStep = 1,
   source = z.string().nonempty(),
@@ -14,10 +19,14 @@ const sequenceStep = 1,
     session: session.create(encounter, context),
     sourceId: source.parse(sourceId),
   }),
-  advance = <Kind extends Outcome>(state: State, outcome: Kind, input: unknown): Result<Kind> => ({
-    outcome,
-    state: { session: session.step(state.session, input), sourceId: state.sourceId },
-  }),
+  advance = <Kind extends Outcome>(state: State, outcome: Kind, input: unknown): Result<Kind> => {
+    const prepared = prepare(input);
+    return {
+      outcome,
+      input: prepared,
+      state: { session: session.stepPrepared(state.session, prepared), sourceId: state.sourceId },
+    };
+  },
   sessionInput = (
     event: z.output<typeof inputProtocol>,
   ): z.input<typeof sessionSchemas.inputSchema> => {

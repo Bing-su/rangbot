@@ -1,6 +1,6 @@
+import type { Rule } from "$project/tests/reference/mechanic-contract";
 import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
 import { pilotInput } from "$project/tests/reference/pilot-input";
-import type { Rule } from "$src/engine/pilot/mechanic-contract";
 import { world as worldState } from "$src/engine/world/world";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -30,7 +30,7 @@ const sourceId = "ordered-pilot",
   });
 
 it("shares accepted world evidence without leaking later observations to overdue work", () => {
-  const initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+  const initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [rule],
     }),
@@ -173,7 +173,7 @@ it("prevents a delayed effect rule from acting on a replacement application", ()
       },
       resolve: () => ({ alerts: [{ id: "reminder", messageKey: "reminder" }] }),
     },
-    initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+    initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [effectRule],
     }),
@@ -197,7 +197,7 @@ it("prevents a delayed effect rule from acting on a replacement application", ()
 });
 
 it("cancels pilot work on player replacement but preserves it for a name update", () => {
-  const initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+  const initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [rule],
     }),
@@ -233,7 +233,7 @@ it("cancels pilot work on player replacement but preserves it for a name update"
 });
 
 it("cancels pre-territory pilot work when the initial repository snapshot is accepted", () => {
-  const initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+  const initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [rule],
     }),
@@ -253,7 +253,7 @@ it("cancels pre-territory pilot work when the initial repository snapshot is acc
 });
 
 it("keeps queued pilot work on duplicate territory notifications", () => {
-  const initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+  const initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [rule],
     }),
@@ -357,7 +357,7 @@ it.each([
 });
 
 it("applies adapter-detected source loss at the received clock", () => {
-  const initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+  const initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [rule],
     }),
@@ -374,7 +374,7 @@ it("applies adapter-detected source loss at the received clock", () => {
 });
 
 it("passes an actor addition to identity rules even without a complete position", () => {
-  const initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, {
+  const initial = pilotInput.create({ zoneId: "123" }, sourceId, {
       initial: {},
       rules: [
         {

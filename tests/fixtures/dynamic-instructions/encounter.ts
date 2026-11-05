@@ -1,12 +1,20 @@
+import type { instructionSchema } from "$src/engine/instruction";
+import type { z } from "zod";
+
 // Cast duration deliberately selects the example direction; it is not a game mechanic.
-const resolve = (event: { castTimeMs: number }) => {
+const visualForCast = (event: {
+    castTimeMs: number;
+  }): {
+    messageKey: string;
+    instruction?: z.input<typeof instructionSchema>;
+  } => {
     let destination = 0.2,
       messageKey = "moveLeft";
     if (event.castTimeMs === 5000) {
       destination = 0.8;
       messageKey = "moveRight";
     } else if (event.castTimeMs !== 3000) {
-      return undefined;
+      return { messageKey: "directionUnknown" };
     }
     return {
       instruction: {
@@ -30,19 +38,21 @@ const resolve = (event: { castTimeMs: number }) => {
     };
   },
   dynamic = {
-    entries: [],
-    syncAbilityId: "ABCD",
-    syncOffsetMs: 0,
-    triggers: [
+    timeline: 'timeline 1 "Dynamic instructions" { start "StartsUsing" id="ABCD"; }',
+    encounterLogRules: [
       {
-        abilityId: "ABCD",
+        id: "direction",
+        on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+        scope: "encounter",
         delayMs: 1000,
-        messageKey: "directionUnknown",
-        messageKeys: ["moveLeft", "moveRight"],
-        resolve,
+        outputMessages: { directionUnknown: [], moveLeft: [], moveRight: [] },
+        // The continuation retains this cast even if another cast arrives before its deadline.
+        postRun: ({ event }: { event: { castTimeMs: number } }) => ({
+          alerts: [visualForCast(event)],
+        }),
       },
     ],
     zoneId: "123",
   } as const;
 
-export { dynamic };
+export { dynamic, visualForCast };

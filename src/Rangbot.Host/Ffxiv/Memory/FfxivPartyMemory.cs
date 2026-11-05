@@ -52,6 +52,21 @@ internal static class FfxivPartyMemory
         [DataMember(Name = "partyInfo")] internal PartyInfo Info { get; set; } = new();
     }
 
+    internal static string? Read(ulong address, Func<ulong, byte[], bool> read)
+    {
+        if (address == 0 || address > long.MaxValue - SnapshotSize)
+        {
+            return null;
+        }
+        byte[] snapshot = new byte[SnapshotSize];
+        if (!read(address, snapshot) || Read(snapshot) is not string party)
+        {
+            return null;
+        }
+        // Confirm only published fields: unrelated HP or position changes must not hide a stable roster.
+        return read(address, snapshot) && Read(snapshot) == party ? party : null;
+    }
+
     internal static string? Read(byte[] snapshot)
     {
         if (!BitConverter.IsLittleEndian || snapshot.Length != SnapshotSize)

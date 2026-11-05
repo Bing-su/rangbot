@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Xml;
+using Acornima;
 using Jint;
 using Jint.Native;
 using Jint.Runtime;
@@ -21,6 +22,8 @@ public sealed class ChatFilter : IDisposable
     private const int MaximumCodeLength = 8;
     private const int MaximumJsonLength = 65536;
     private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(10);
+    // Allow cold JIT during rule preparation without widening the live matching budget.
+    private static readonly TimeSpan CompilationTimeout = TimeSpan.FromSeconds(1);
     private readonly Rule[] rules;
     private readonly RegexPatterns? regexPatterns;
 
@@ -124,7 +127,7 @@ public sealed class ChatFilter : IDisposable
         {
             return null;
         }
-        JsValue? pattern = mode == "regex" ? (regexPatterns ??= new RegexPatterns()).Compile(text) : null;
+        JsRegExp? pattern = mode == "regex" ? (regexPatterns ??= new RegexPatterns()).Compile(text) : null;
         return new Rule(code!, mode, text, pattern);
     }
 
@@ -193,7 +196,7 @@ public sealed class ChatFilter : IDisposable
 
     private sealed class Rule
     {
-        public Rule(string code, string mode, string text, JsValue? pattern)
+        public Rule(string code, string mode, string text, JsRegExp? pattern)
         {
             Code = code;
             Mode = mode;
@@ -203,7 +206,7 @@ public sealed class ChatFilter : IDisposable
         public string Code { get; }
         public string Mode { get; }
         public string Text { get; }
-        public JsValue? Pattern { get; }
+        public JsRegExp? Pattern { get; }
     }
 
     private sealed class RegexPatterns : IDisposable
@@ -211,6 +214,7 @@ public sealed class ChatFilter : IDisposable
         private readonly object gate = new();
         private readonly Engine engine;
         private readonly JsValue factory;
+        private readonly JsValue matcher;
         private bool disposed;
 
         internal RegexPatterns()
@@ -229,10 +233,10 @@ public sealed class ChatFilter : IDisposable
                         const source = tokens?.includes("(?<") ? pattern
                             : pattern.replace(/\\[\s\S]/g, escape => escape === "\\k" ? "k" : escape);
                         // With no outer flags, -i preserves case sensitivity and selects Jint's own engine.
-                        const regex = new RegExp("^(?-i:" + source + ")(?![\\s\\S])");
-                        return text => regex.test(text);
+                        return new RegExp("^(?-i:" + source + ")(?![\\s\\S])");
                     }
-                    """);
+                    """, parsingOptions: new ScriptParsingOptions { RegexTimeout = CompilationTimeout });
+                matcher = engine.Evaluate("(regex, text) => regex.test(text)");
             }
             catch
             {
@@ -241,9 +245,15 @@ public sealed class ChatFilter : IDisposable
             }
         }
 
-        internal JsValue Compile(string text) => engine.Invoke(factory, text);
+        internal JsRegExp Compile(string text)
+        {
+            JsRegExp pattern = (JsRegExp)engine.Invoke(factory, text);
+            // Drop the preparation timeout carried by Jint; matches use the engine's 10 ms budget.
+            pattern.ParseResult = RegExpParseResult.ForSuccess(pattern.ParseResult.ConversionResult);
+            return pattern;
+        }
 
-        internal bool? TryMatch(JsValue pattern, string text)
+        internal bool? TryMatch(JsRegExp pattern, string text)
         {
             if (!Monitor.TryEnter(gate))
             {
@@ -251,7 +261,7 @@ public sealed class ChatFilter : IDisposable
             }
             try
             {
-                return disposed ? null : engine.Invoke(pattern, text).AsBoolean();
+                return disposed ? null : engine.Invoke(matcher, pattern, text).AsBoolean();
             }
             finally
             {

@@ -1,5 +1,5 @@
+import type { Event, Rule } from "$project/tests/reference/mechanic-contract";
 import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
-import type { Event, Rule } from "$src/engine/pilot/mechanic-contract";
 // Explicit times expose admission, collection, and continuation order.
 import { describe, expect, it, vi } from "vite-plus/test";
 

@@ -10,13 +10,23 @@ import { createI18n } from "$src/i18n";
 import { mount } from "svelte";
 
 const target = document.getElementById("app"),
+  // Distinct IDs let the density fixture show six simultaneous rows.
+  crowdedIds = Array.from({ length: 6 }, (_item, index) => `incoming${index + 1}`),
+  crowdedRows = crowdedIds
+    .map((id, index) => `event "${id}" ${10 + index} name="Incoming attack"`)
+    .join("\n"),
   liveCatalogs = {
-    en: `${english}\nsceneDescription = "Center circle; triangle left, image right"\ndirectionUnknown = "Direction unknown"\nmoveLeft = "Move left"\nmoveRight = "Move right"`,
-    ko: `${korean}\nsceneDescription = "중앙 원, 왼쪽 삼각형, 오른쪽 이미지"\ndirectionUnknown = "방향 알 수 없음"\nmoveLeft = "왼쪽으로"\nmoveRight = "오른쪽으로"`,
+    en: `${english}\nsceneDescription = "Center circle; triangle left, image right"\ndirectionUnknown = "Direction unknown"\nmoveLeft = "Move left"\nmoveRight = "Move right"\n${crowdedIds.map((id) => `${id} = "Incoming attack"`).join("\n")}`,
+    ko: `${korean}\nsceneDescription = "중앙 원, 왼쪽 삼각형, 오른쪽 이미지"\ndirectionUnknown = "방향 알 수 없음"\nmoveLeft = "왼쪽으로"\nmoveRight = "오른쪽으로"\n${crowdedIds.map((id) => `${id} = "공격 예정"`).join("\n")}`,
   },
   sceneEncounter = {
     ...example,
-    triggers: [{ ...example.triggers[0], instruction: scene, messageKey: "sceneDescription" }],
+    encounterLogRules: [
+      {
+        ...example.encounterLogRules[0],
+        alert: { instruction: scene, messageKey: "sceneDescription" },
+      },
+    ],
   };
 let liveEncounter: unknown = sceneEncounter;
 if (new URLSearchParams(globalThis.location.search).has("dynamic")) {
@@ -25,10 +35,10 @@ if (new URLSearchParams(globalThis.location.search).has("dynamic")) {
 if (new URLSearchParams(globalThis.location.search).has("crowded")) {
   liveEncounter = {
     ...sceneEncounter,
-    entries: Array.from({ length: 6 }, (_item, index) => ({
-      id: "incoming",
-      offsetMs: 10_000 + index * 1000,
-    })),
+    timeline: `timeline 1 "Crowded example" {
+      start "StartsUsing" id="ABCD"
+      ${crowdedRows}
+    }`,
   };
 }
 if (target === null) {
@@ -39,6 +49,30 @@ mount(App, {
     i18n: await createI18n("en"),
     liveEncounter,
     liveI18n: await content.createI18n("en", liveCatalogs),
+    liveAlternatives: new URLSearchParams(globalThis.location.search).has("multiple")
+      ? [
+          {
+            id: "field-watcher",
+            descriptionKey: "app.liveDescription",
+            encounter: {
+              zoneId: "123",
+              resetOn: [{ eventKind: "gameLog", match: { code: "0038", text: "clearSecondary" } }],
+              encounterLogRules: [
+                {
+                  id: "field-alert",
+                  scope: "encounter",
+                  on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+                  alert: { messageKey: "sceneDescription" },
+                },
+              ],
+            },
+            i18n: await content.createI18n("en", {
+              en: '[messages]\nsceneDescription="Field watcher: stay clear"',
+              ko: '[messages]\nsceneDescription="필드 관측: 떨어지기"',
+            }),
+          },
+        ]
+      : [],
   },
   target,
 });

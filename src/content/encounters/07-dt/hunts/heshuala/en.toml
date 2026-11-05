@@ -1,0 +1,6 @@
+# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
+[messages]
+cardinals = "Cardinals"
+intercards = "Intercards"
+laterCardinals = "Cardinals later"
+laterIntercards = "Intercards later"

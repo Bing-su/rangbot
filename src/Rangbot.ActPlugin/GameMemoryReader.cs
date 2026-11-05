@@ -107,8 +107,9 @@ internal sealed class GameMemoryReader(Process process, IntPtr? combatFlag, (Int
                 return null;
             }
             using SafeProcessHandle handle = OpenProcess(ProcessVmRead, false, process.Id);
-            byte[] snapshot = new byte[FfxivPartyMemory.SnapshotSize];
-            return TryRead(handle, address, snapshot) && !process.HasExited ? FfxivPartyMemory.Read(snapshot) : null;
+            string? party = FfxivPartyMemory.Read((ulong)address.ToInt64(),
+                (pointer, buffer) => TryRead(handle, new IntPtr((long)pointer), buffer));
+            return process.HasExited ? null : party;
         }
         catch (Exception)
         {

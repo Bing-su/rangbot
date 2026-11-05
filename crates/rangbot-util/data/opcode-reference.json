@@ -1,0 +1,267 @@
+{
+  "format_version": 1,
+  "normalization": "x86-64-case-callees-forwarded-size-v1",
+  "packets": [
+    {
+      "opcode": 101,
+      "case_rva": 26050621,
+      "name": "NpcYell",
+      "signature": {
+        "call_rvas": [8684784, 11832304],
+        "route_sha256": "18a1160f5cb53992dc0a056f2ab7715e088e1d6711c3c5ef74d283495397e307",
+        "forwarded_bytes": 32,
+        "wrapper_sha256": "53c579bf124721a411b766e45cfcbbc8faa877e205e8b0367ae7c2b00c292c20",
+        "processing_sha256": ["b3eda3b294dcdf4e58a779375e9a3c581b31805f061ffea9725382b6c919bd3c"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 158,
+      "case_rva": 26044905,
+      "name": "Ability24",
+      "signature": {
+        "call_rvas": [8682032, 11759856],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 1784,
+        "wrapper_sha256": "8bd3e7cb77dafd94970686a765e9df70b13aa00be9b9cbce93c328d48bca7459",
+        "processing_sha256": ["d281341f28afa28a63e5773c4bed099653a567fba94f301754004d3110289cd3"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 162,
+      "case_rva": 26048773,
+      "name": "BattleTalk2",
+      "signature": {
+        "call_rvas": [8684416, 11733168],
+        "route_sha256": "e9320087e7107e25f374b85b574d1c3eb9e78e0366ccb9fd00a10f5612ed9eaa",
+        "forwarded_bytes": 40,
+        "wrapper_sha256": "db740d726ba3579dbfe82639f0e679f2a1e7060292be9c3db6a1e28d8af906cf",
+        "processing_sha256": ["21a8fe998bc9521fb0976f27c61011eb57f9a22474f994083dd8101bbaac4f5d"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 189,
+      "case_rva": 26044758,
+      "name": "Ability1",
+      "signature": {
+        "call_rvas": [8681888, 11759504],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 120,
+        "wrapper_sha256": "f47eba08598afe20dba2fc4d3e8adc812c37e92843e8ba5d237c318011c0b5c5",
+        "processing_sha256": ["769c9aa395b3a74075d874cc7470cd553bddf4033125e97c66a7b8c46127006a"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 274,
+      "case_rva": 26050956,
+      "name": "RSVData",
+      "signature": {
+        "call_rvas": [11832112],
+        "route_sha256": "a7598ab1c4e25b7dd0909515b7d78ec93d22d8eb17551b3c0201bdf5eac9ba54",
+        "processing_sha256": ["ac997813512d779ef8ad9add7df96ecb5a3de9476534a1b66c51b6b477060406"],
+        "forwarded_bytes": null,
+        "wrapper_sha256": null
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 311,
+      "case_rva": 26049843,
+      "name": "MapEffect12",
+      "signature": {
+        "call_rvas": [8683568, 11844368],
+        "route_sha256": "18a1160f5cb53992dc0a056f2ab7715e088e1d6711c3c5ef74d283495397e307",
+        "forwarded_bytes": 64,
+        "wrapper_sha256": "8021ea663af03d955d5ec5f59dd4cf3983f62d4b1090090074727d256e03aec4",
+        "processing_sha256": ["cead002bf0160021f5c42a0f128d1f2bbda6c96eab82551233d81cb21a4fc5ef"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 319,
+      "case_rva": 26044807,
+      "name": "Ability8",
+      "signature": {
+        "call_rvas": [8681936, 11759600],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 632,
+        "wrapper_sha256": "79f1f9b4edb05be38f6af0d400fba0647a7c12ea49685491068e96a41f816085",
+        "processing_sha256": ["b796f5bbd7339de0a798c8fb55350a24e145c5a21cc8f716d1a184b9cf028599"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 371,
+      "case_rva": 26048125,
+      "name": "CountdownCancel",
+      "signature": {
+        "call_rvas": [8688240, 27105760],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 56,
+        "wrapper_sha256": "54ff40f1badd0f55ccfa0f4e2878444c113e491afc3cd69c3cb2abbe86a2b531",
+        "processing_sha256": ["55706f256067c37e43a95d0cbed33c8faa5f095e14f832c3d5dfba14e29e106e"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 408,
+      "case_rva": 26045003,
+      "name": "ActorControl",
+      "signature": {
+        "call_rvas": [8682176, 8693008, 8694240, 11760112],
+        "route_sha256": "5710c27277e27b45f746aedeb63706d0edcd722f935f8a3f0c4ae13de1d9e642",
+        "forwarded_bytes": 24,
+        "wrapper_sha256": "dc4385a8a9c66efe87c2a067baa2fd1ddd985f6e5b587cad15fa70e74f019bd3",
+        "processing_sha256": [
+          "206a86d4e4565658a0df14c0c11d539857945271f9573b877e0802e1961c322a",
+          "6d86fab2040f9c2ed50f0a08034310af82435417b5ae27f85b25a649683a5854",
+          "22a9b64f2f50d4d318428fe255ac9ed392a2a988c726b1e531a09dc3e1efeaf3"
+        ]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 420,
+      "case_rva": 26048076,
+      "name": "Countdown",
+      "signature": {
+        "call_rvas": [8688176, 27105648],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 64,
+        "wrapper_sha256": "c0bb7eac2c5923926fcbccda3fdd0966e7c7e9d1f5aeaad0339014eb58a2184c",
+        "processing_sha256": ["48b4a9be18f8aaaa65ae1495b0caaafe1d804af29753464c8edd81aabe05563a"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 486,
+      "case_rva": 26045230,
+      "name": "ActorControlSelf",
+      "signature": {
+        "call_rvas": [8682368, 8693008, 8694240],
+        "route_sha256": "caa870f3ba181d38b2a14541c8d764ced13984e282dfbed1e4c8d1d96002c38a",
+        "forwarded_bytes": 40,
+        "wrapper_sha256": "14dcdf65f490f26ad13f578daa0fc51709fc38b3612f180eaca40df8a9edf362",
+        "processing_sha256": [
+          "206a86d4e4565658a0df14c0c11d539857945271f9573b877e0802e1961c322a",
+          "6d86fab2040f9c2ed50f0a08034310af82435417b5ae27f85b25a649683a5854"
+        ]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 522,
+      "case_rva": 26056044,
+      "name": "CEDirector",
+      "signature": {
+        "call_rvas": [8687600, 11847168],
+        "route_sha256": "18a1160f5cb53992dc0a056f2ab7715e088e1d6711c3c5ef74d283495397e307",
+        "forwarded_bytes": 16,
+        "wrapper_sha256": "284e58b8115349dcfe6a3aa74b19d359f5a8a6a17e2591957db0a55188ede094",
+        "processing_sha256": ["bda0a4834c79c8a0f990d7ca20fad079d34700a366f2736fa110573d75ed1589"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 535,
+      "case_rva": 26044336,
+      "name": "ActorMove",
+      "signature": {
+        "call_rvas": [8681744, 11756944],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 16,
+        "wrapper_sha256": "284e58b8115349dcfe6a3aa74b19d359f5a8a6a17e2591957db0a55188ede094",
+        "processing_sha256": ["f544c75b7ca60969959e862cc7117fbe7eee973b1215ccf1d8c5a4c069404b24"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 630,
+      "case_rva": 26044954,
+      "name": "Ability32",
+      "signature": {
+        "call_rvas": [8682080, 11759984],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 2360,
+        "wrapper_sha256": "29e12c34882fe6cb718f08d12b7b88f81de4014ca4d229135eafd8eea6209b40",
+        "processing_sha256": ["6ccb19122139c9f61b2bd5bfa44aa781a36ab8a282cd6cbe25874c4188f3dea0"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 692,
+      "case_rva": 26049777,
+      "name": "MapEffect4",
+      "signature": {
+        "call_rvas": [8683472, 11844240],
+        "route_sha256": "18a1160f5cb53992dc0a056f2ab7715e088e1d6711c3c5ef74d283495397e307",
+        "forwarded_bytes": 24,
+        "wrapper_sha256": "c2b8c7c027f8b98b872bec960947d6c0bc3fc57b7d0eb69a42326663cc95e290",
+        "processing_sha256": ["cead002bf0160021f5c42a0f128d1f2bbda6c96eab82551233d81cb21a4fc5ef"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 769,
+      "case_rva": 26044624,
+      "name": "ActorCast",
+      "signature": {
+        "call_rvas": [8682128, 11757680],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 32,
+        "wrapper_sha256": "53c579bf124721a411b766e45cfcbbc8faa877e205e8b0367ae7c2b00c292c20",
+        "processing_sha256": ["4bd45b03ee33dbaa44d8e77a93204b91a6bce452cb7fdaf69c971c797c0fbc10"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 803,
+      "case_rva": 26049810,
+      "name": "MapEffect8",
+      "signature": {
+        "call_rvas": [8683520, 11844304],
+        "route_sha256": "18a1160f5cb53992dc0a056f2ab7715e088e1d6711c3c5ef74d283495397e307",
+        "forwarded_bytes": 48,
+        "wrapper_sha256": "1a2903bdc5657a37093b4401d1ae0eafafc48c3814d673e39fa4250e1a7ff31c",
+        "processing_sha256": ["cead002bf0160021f5c42a0f128d1f2bbda6c96eab82551233d81cb21a4fc5ef"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 912,
+      "case_rva": 26044856,
+      "name": "Ability16",
+      "signature": {
+        "call_rvas": [8681984, 11759728],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 1208,
+        "wrapper_sha256": "da6d8bdad777c90ccd4f8963d3093f8b0b1869ff4fb4b1a897f85efc53222dd4",
+        "processing_sha256": ["809ba34f82042a2ee274d58e5f425773b5c87ec96d57b634e759671b0fb9f98b"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 992,
+      "case_rva": 26044287,
+      "name": "ActorSetPos",
+      "signature": {
+        "call_rvas": [8684832, 11756912],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 24,
+        "wrapper_sha256": "c2b8c7c027f8b98b872bec960947d6c0bc3fc57b7d0eb69a42326663cc95e290",
+        "processing_sha256": ["0031c4b5b539b4403b3899e8a8ddfb5f1e518a212ba37483357860df0d981076"]
+      },
+      "unavailable": null
+    }
+  ],
+  "kind": "opcode_snapshot",
+  "client": {
+    "client_sha256": "db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728",
+    "region": "Korean",
+    "build": "2026.10.06.0000.0000",
+    "profile_sha256": "cb73dcfb81274193553f86411ef127bf7d4c719bbb48c4af1aa2a004d3ae854c"
+  }
+}

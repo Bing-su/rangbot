@@ -1,5 +1,10 @@
-import type { Context, Rule } from "$src/engine/pilot/mechanic-contract";
-import * as evidence from "$src/engine/pilot/mechanic-evidence";
+import type { EncounterDefinition } from "$src/content/authoring";
+import type {
+  ContinuationContext,
+  RuleContext,
+  RuleState,
+} from "$src/engine/session/encounter-log-rule";
+import { produce } from "immer";
 import { z } from "zod";
 
 import { messages } from "./messages";
@@ -17,7 +22,11 @@ type State = {
 
 const optionsSchema = z.strictObject({
     language: z.enum(["en", "ko"]),
-    playerId: evidence.actorIdSchema.optional(),
+    playerId: z
+      .string()
+      .regex(/^[0-9a-f]{1,8}$/i)
+      .transform((id) => id.toUpperCase())
+      .optional(),
   }),
   initial = (): State => ({
     count: 0,
@@ -27,74 +36,87 @@ const optionsSchema = z.strictObject({
     rot: {},
     smell: {},
   }),
-  create = (raw: unknown) => {
+  outputMessages = [
+    "unknown",
+    "defamation",
+    "tower",
+    "getRotUnknown",
+    "passRot",
+    "stackByTower",
+    "betweenTowers",
+    "outsideTowers",
+    "breakTether",
+    "spread",
+  ],
+  observedStatus = ({ event, world }: RuleContext<"GainsEffect">, sequence?: number) =>
+    world.statusEffect(
+      { effectId: event.effectId, sourceId: event.sourceId, targetId: event.targetId },
+      sequence,
+    ),
+  captureApplication = (context: RuleContext<"GainsEffect">): RuleState => {
+    const status = observedStatus(context);
+    return status.kind === "active" ? { sequence: status.observation.applicationSequence } : {};
+  },
+  define = (raw: unknown, zoneId: string) => {
     const { language, playerId } = optionsSchema.parse(raw),
-      // Standalone mechanic replays can supply an identity. Ordered host input observes it.
-      localPlayer = (world: Context<State>["world"]) => world.primaryPlayer()?.id ?? playerId,
-      isLocalTarget = ({ event, world }: Context<State>) =>
-        event.targetId !== undefined && event.targetId === localPlayer(world),
-      observedStatus = ({ event, world }: Context<State>, sequence?: number) => {
-        const { id, sourceId, targetId } = event;
-        if (id === undefined || sourceId === undefined || targetId === undefined) {
-          return undefined;
-        }
-        return world.statusEffect({ effectId: id, sourceId, targetId }, sequence);
-      },
-      captureApplication: NonNullable<Rule<State>["preRun"]> = (_data, context) => {
-        const status = observedStatus(context);
-        if (status?.kind === "active") {
-          return { sequence: status.observation.applicationSequence };
-        }
-        return undefined;
-      },
-      sameApplication = (context: Context<State>) => {
+      localPlayer = (world: RuleContext["world"]) => world.primaryPlayer()?.id ?? playerId,
+      isLocalTarget = ({ event, world }: RuleContext<"GainsEffect" | "LosesEffect">) =>
+        event.targetId === localPlayer(world),
+      sameApplication = (context: ContinuationContext<"GainsEffect">) => {
         const { sequence } = context.capture;
         if (typeof sequence === "number") {
-          return observedStatus(context, sequence)?.kind === "active";
+          return observedStatus(context, sequence).kind === "active";
         }
-        // Standalone fixtures can specify a player without carrying ordered status evidence.
+        // Standalone fixtures can supply identity without ordered status evidence.
         return playerId !== undefined && context.world.primaryPlayer() === undefined;
-      },
-      rules: readonly Rule<State>[] = [
+      };
+    return {
+      id: "hello-world",
+      zoneId: zoneId,
+
+      initialState: initial,
+      triggers: [
         {
           id: "hw-timeline-label",
           on: messages.cue("helloWorld"),
-          resolve: () => ({
-            alerts: [messages.alert("hello-world/timeline", "helloWorld", {}, "info")],
-          }),
+          alert: {
+            messageKey: "helloWorld",
+            speechKey: "helloWorld",
+            severity: "info",
+            outputId: "hello-world/timeline",
+          },
         },
         {
           id: "hw-smell",
-          on: { id: ["D6D", "D6E", "D6F"], kind: "GainsEffect" },
-          preRun: (data, { event }) => {
-            if (event.targetId === undefined) {
-              return;
-            }
-            if (event.id === "D6D") {
-              if (!data.defamation.includes(event.targetId)) {
-                data.defamation.push(event.targetId);
+          eventKind: "GainsEffect",
+          match: { effectId: ["D6D", "D6E", "D6F"] },
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
+              if (event.effectId === "D6D") {
+                if (!data.defamation.includes(event.targetId)) {
+                  data.defamation.push(event.targetId);
+                }
+              } else {
+                const color = event.effectId === "D6E" ? "red" : "blue",
+                  previous = data.smell[event.targetId];
+                // Contradictions must survive duplicate packets; last-write-wins can manufacture agreement.
+                data.smell[event.targetId] =
+                  previous === undefined || previous === color ? color : "conflict";
+                if (
+                  data.smell[event.targetId] === "conflict" &&
+                  data.defamation.includes(event.targetId)
+                ) {
+                  delete data.color;
+                }
               }
-            } else {
-              const color = event.id === "D6E" ? "red" : "blue",
-                previous = data.smell[event.targetId];
-              // Contradictions must survive duplicate packets; last-write-wins can manufacture agreement.
-              data.smell[event.targetId] =
-                previous === undefined || previous === color ? color : "conflict";
-              if (
-                data.smell[event.targetId] === "conflict" &&
-                data.defamation.includes(event.targetId)
-              ) {
-                delete data.color;
-              }
-            }
-          },
-          resolve: ({ data, event }) => {
+            }),
+          outputMessages,
+          postRun: ({ state: data, event }) => {
             if (
-              event.targetId !== undefined &&
               data.defamation.includes(event.targetId) &&
               data.smell[event.targetId] === "conflict"
             ) {
-              return messages.unknown(
+              return messages.unavailable(
                 "hello-world/color",
                 "contradictory defamation smell history",
               );
@@ -103,36 +125,44 @@ const optionsSchema = z.strictObject({
           },
         },
         {
-          delayMs: 500,
           id: "hw-color",
-          on: { id: "D6D", kind: "GainsEffect" },
-          policy: "once",
-          postRun: (data) => {
-            const colors = data.defamation.map((target) => data.smell[target]),
-              [first] = colors;
-            if (
-              colors.length === 2 &&
-              first !== undefined &&
-              first !== "conflict" &&
-              colors.every((color) => color === first)
-            ) {
-              data.color = first;
-            } else {
-              delete data.color;
-            }
-          },
+          eventKind: "GainsEffect",
+          match: { effectId: "D6D" },
+          delayMs: 500,
+          task: { key: () => "default", policy: "once" },
+          postRun: ({ state }) => ({
+            state: produce(state, (data) => {
+              const colors = data.defamation.map((target) => data.smell[target]),
+                [first] = colors;
+              if (
+                colors.length === 2 &&
+                first !== undefined &&
+                first !== "conflict" &&
+                colors.every((color) => color === first)
+              ) {
+                data.color = first;
+              } else {
+                delete data.color;
+              }
+            }),
+          }),
         },
         {
-          delayMs: 500,
           id: "hw-color-output",
-          on: { id: "D6D", kind: "GainsEffect" },
-          policy: "once",
-          resolve: ({ data }) =>
+          eventKind: "GainsEffect",
+          match: { effectId: "D6D" },
+          delayMs: 500,
+          task: { key: () => "default", policy: "once" },
+          outputMessages,
+          postRun: ({ state: data }) =>
             data.color === undefined
-              ? messages.unknown("hello-world/color", "two consistent defamation colors required")
+              ? messages.unavailable(
+                  "hello-world/color",
+                  "two consistent defamation colors required",
+                )
               : {
                   alerts: [
-                    messages.alert(
+                    messages.spokenAlert(
                       "hello-world/color",
                       "defamation",
                       { color: messages.word(language, data.color) },
@@ -143,37 +173,40 @@ const optionsSchema = z.strictObject({
         },
         {
           id: "hw-rot",
-          on: { id: ["D65", "DC6"], kind: "GainsEffect" },
-          preRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
-              data.rot[event.targetId] = event.id === "D65" ? "blue" : "red";
-            }
-          },
+          eventKind: "GainsEffect",
+          match: { effectId: ["D65", "DC6"] },
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
+              data.rot[event.targetId] = event.effectId === "D65" ? "blue" : "red";
+            }),
         },
         {
           id: "hw-rot-loss",
-          on: { id: ["D65", "DC6"], kind: "LosesEffect" },
-          postRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
+          eventKind: "LosesEffect",
+          match: { effectId: ["D65", "DC6"] },
+          postRun: ({ state, event }) => ({
+            state: produce(state, (data) => {
               Reflect.deleteProperty(data.rot, event.targetId);
-            }
-          },
+            }),
+          }),
         },
         {
           id: "hw-tower",
-          on: { id: "7B6F", kind: "StartsUsing" },
-          resolve: ({ data, world }) => {
+          eventKind: "StartsUsing",
+          match: { abilityId: "7B6F" },
+          outputMessages,
+          postRun: ({ state: data, world }) => {
             const local = localPlayer(world),
               color = local === undefined ? undefined : data.rot[local];
             if (color === undefined || data.color === undefined) {
-              return messages.unknown(
+              return messages.unavailable(
                 `hello-world/tower/${data.count}`,
                 "rot or defamation color unavailable",
               );
             }
             return {
               alerts: [
-                messages.alert(`hello-world/tower/${data.count}`, "tower", {
+                messages.spokenAlert(`hello-world/tower/${data.count}`, "tower", {
                   action: messages.word(
                     language,
                     color === data.color ? "defamationAction" : "stack",
@@ -185,16 +218,15 @@ const optionsSchema = z.strictObject({
           },
         },
         {
-          condition: ({ data }) => data.count < 3,
           id: "hw-pass",
-          on: { id: ["7B5F", "7B60"], kind: "Ability" },
-          postRun: (data) => {
-            data.rot = {};
-            data.count += 1;
-          },
-          resolve: ({ data, world }) => ({
+          eventKind: "Ability",
+          match: { abilityId: ["7B5F", "7B60"] },
+          condition: ({ state: data }) => data.count < 3,
+          suppressMs: 1000,
+          outputMessages,
+          postRun: ({ state: data, world }) => ({
             alerts: [
-              messages.alert(
+              messages.spokenAlert(
                 `hello-world/pass/${data.count}`,
                 data.rot[localPlayer(world) ?? ""] === undefined ? "getRotUnknown" : "passRot",
                 {},
@@ -202,24 +234,32 @@ const optionsSchema = z.strictObject({
               ),
             ],
             retract: [`hello-world/tower/${data.count}`, "hello-world/spread"],
+            state: produce(data, (draft) => {
+              draft.rot = {};
+              draft.count += 1;
+            }),
           }),
-          suppressMs: 1000,
         },
         {
-          condition: isLocalTarget,
-          delayMs: ({ event }) => (event.durationMs ?? 0) - 8750,
-          guard: sameApplication,
           id: "hw-tether-tower",
-          key: ({ event }) => event.id ?? "",
-          on: { id: ["D71", "DAF"], kind: "GainsEffect" },
-          preRun: captureApplication,
-          resolve: ({ data, event }) => {
+          eventKind: "GainsEffect",
+          match: { effectId: ["D71", "DAF"] },
+          condition: isLocalTarget,
+          delayMs: ({ event }) => event.durationMs - 8750,
+          guard: sameApplication,
+          task: { key: ({ event }) => event.effectId },
+          capture: captureApplication,
+          outputMessages,
+          postRun: ({ state: data, event }) => {
             if (data.color === undefined) {
-              return messages.unknown("hello-world/tether-tower", "defamation color unavailable");
+              return messages.unavailable(
+                "hello-world/tether-tower",
+                "defamation color unavailable",
+              );
             }
             const stackColor = data.color === "red" ? "blue" : "red",
-              remote = event.id === "D71",
-              final = (event.durationMs ?? 0) >= 80_000,
+              remote = event.effectId === "D71",
+              final = event.durationMs >= 80_000,
               color = remote || final ? stackColor : data.color;
             let key: "stackByTower" | "betweenTowers" | "outsideTowers" = "outsideTowers";
             if (final) {
@@ -230,7 +270,7 @@ const optionsSchema = z.strictObject({
             }
             return {
               alerts: [
-                messages.alert("hello-world/tether-tower", key, {
+                messages.spokenAlert("hello-world/tether-tower", key, {
                   color: messages.word(language, color),
                 }),
               ],
@@ -239,78 +279,91 @@ const optionsSchema = z.strictObject({
         },
         {
           id: "hw-regression",
-          on: { id: ["DC9", "DCA"], kind: "GainsEffect" },
-          preRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
-              data.regression[event.targetId] = event.id === "DC9" ? "local" : "remote";
-            }
-          },
+          eventKind: "GainsEffect",
+          match: { effectId: ["DC9", "DCA"] },
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
+              data.regression[event.targetId] = event.effectId === "DC9" ? "local" : "remote";
+            }),
         },
         {
+          id: "hw-break",
+          eventKind: "GainsEffect",
+          match: { effectId: ["DC9", "DCA"] },
           condition: isLocalTarget,
-          delayMs: ({ event }) => (event.durationMs ?? 0) - 6000,
+          delayMs: ({ event }) => event.durationMs - 6000,
           guard: (context) =>
             sameApplication(context) &&
-            context.data.regression[context.event.targetId ?? ""] !== undefined,
-          id: "hw-break",
-          on: { id: ["DC9", "DCA"], kind: "GainsEffect" },
-          preRun: captureApplication,
-          resolve: ({ data, event }) => {
-            const regression = data.regression[event.targetId ?? ""];
+            context.state.regression[context.event.targetId] !== undefined,
+          task: { key: () => "default" },
+          capture: captureApplication,
+          outputMessages,
+          postRun: ({ state: data, event }) => {
+            const regression = data.regression[event.targetId];
             if (
               (data.patchCount % 2 === 1 && regression === "local") ||
               (data.patchCount === 7 && regression === "remote")
             ) {
-              return { alerts: [messages.alert("hello-world/break", "breakTether", {})] };
+              return { alerts: [messages.spokenAlert("hello-world/break", "breakTether", {})] };
             }
-            return { diagnostic: "no observed break requiring this regression" };
+            return undefined;
           },
         },
         {
           id: "hw-regression-loss",
-          on: { id: ["DC9", "DCA"], kind: "LosesEffect" },
-          postRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
-              Reflect.deleteProperty(data.regression, event.targetId);
-            }
+          eventKind: "LosesEffect",
+          match: { effectId: ["DC9", "DCA"] },
+          postRun: (context) => {
+            const { state: data, event } = context;
+            return {
+              retract: isLocalTarget(context) ? ["hello-world/break"] : [],
+              state: produce(data, (draft) => {
+                Reflect.deleteProperty(draft.regression, event.targetId);
+              }),
+            };
           },
-          resolve: (context) => ({
-            retract: isLocalTarget(context) ? ["hello-world/break"] : [],
+        },
+        {
+          id: "hw-patch",
+          eventKind: "GainsEffect",
+          match: { effectId: "DBC" },
+          delayMs: ({ event }) => event.durationMs,
+          suppressMs: 1000,
+          task: { key: () => "default" },
+          updateState: ({ state }) =>
+            produce(state, (data) => {
+              data.patchCount += 1;
+            }),
+          postRun: ({ state }) => ({
+            state: produce(state, (data) => {
+              if (data.patchCount === 8) {
+                data.patchCount = 0;
+              }
+            }),
           }),
         },
         {
-          delayMs: ({ event }) => event.durationMs ?? 0,
-          id: "hw-patch",
-          on: { id: "DBC", kind: "GainsEffect" },
-          postRun: (data) => {
-            if (data.patchCount === 8) {
-              data.patchCount = 0;
-            }
-          },
-          preRun: (data) => {
-            data.patchCount += 1;
-          },
-          suppressMs: 1000,
-        },
-        {
+          id: "hw-spread",
+          eventKind: "GainsEffect",
+          match: { effectId: ["D65", "DC6"] },
           condition: isLocalTarget,
-          delayMs: ({ event }) => (event.durationMs ?? 0) - 3000,
+          delayMs: ({ event }) => event.durationMs - 3000,
           guard: (context) =>
             sameApplication(context) &&
-            context.data.rot[context.event.targetId ?? ""] ===
-              (context.event.id === "D65" ? "blue" : "red"),
-          id: "hw-spread",
-          on: { id: ["D65", "DC6"], kind: "GainsEffect" },
-          postRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
-              Reflect.deleteProperty(data.rot, event.targetId);
-            }
-          },
-          preRun: captureApplication,
-          resolve: () => ({ alerts: [messages.alert("hello-world/spread", "spread", {}, "info")] }),
+            context.state.rot[context.event.targetId] ===
+              (context.event.effectId === "D65" ? "blue" : "red"),
+          task: { key: () => "default" },
+          capture: captureApplication,
+          outputMessages,
+          postRun: ({ state: data, event }) => ({
+            alerts: [messages.spokenAlert("hello-world/spread", "spread", {}, "info")],
+            state: produce(data, (draft) => {
+              Reflect.deleteProperty(draft.rot, event.targetId);
+            }),
+          }),
         },
-      ];
-    return { initial: initial(), resetOnPullEnd: true, rules };
+      ],
+    } satisfies EncounterDefinition<State>;
   },
-  helloWorld = { create, initial };
+  helloWorld = { define };
 export { helloWorld };

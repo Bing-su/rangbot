@@ -1,5 +1,7 @@
 import statusTimeline from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { example as encounter } from "$project/tests/fixtures/synthetic-example/encounter";
+import type { RuleContext } from "$src/content/authoring";
+import { compileEncounter } from "$src/content/compile-encounter";
 import { router } from "$src/engine/encounter-router";
 import { inputAdapter as adapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
@@ -33,22 +35,42 @@ const sourceId = "identity-source",
   playerLog = `02|${time}|10000001|Player|${hash}`,
   cast = `20|${time}|40000001|Boss|ABCD|Attack|E0000000||1.50|0|0|0|0|${hash}`,
   marker = `27|${time}|10000001|Player|0|0|00A9|0|0|0|${hash}`,
-  beginning = [message(1, 0, zone), message(2, 0, player), log(3, 100, cast)];
+  beginning = [message(1, 0, zone), message(2, 0, player), log(3, 100, cast)],
+  markerEncounter = compileEncounter(
+    {
+      id: "marker-identity",
+      zoneId: "123",
+
+      triggers: [
+        {
+          id: "self",
+          scope: "encounter",
+          eventKind: "headMarker",
+          match: { markerId: "00A9" },
+          condition: ({ event, world }: RuleContext<"headMarker">) =>
+            event.targetId === world.primaryPlayer()?.id,
+          alert: { messageKey: "self" },
+        },
+        { id: "move", on: { kind: "timelineCue", eventId: "move" }, alert: { messageKey: "move" } },
+      ],
+    },
+    `timeline 1 "Marker identity" {
+      start "StartsUsing" id="ABCD"
+      event "move" 1 name="Move"
+    }`,
+    { en: "[messages]", ko: "[messages]" },
+  ).encounter;
 
 describe("identity observations from built-in messages", () => {
   it("shares log/event identity, self targeting, scheduling and replay behavior", () => {
-    const definition = {
-        ...encounter,
-        headMarkers: [{ delayMs: 0, markerId: "00A9", messageKey: "self", target: "self" }],
-      },
-      tail = [log(4, 200, marker), { elapsedMs: 1100, kind: "tick", sequence: 5, sourceId }],
-      direct = replay.runOrdered(definition, sourceId, [
+    const tail = [log(4, 200, marker), { elapsedMs: 1100, kind: "tick", sequence: 5, sourceId }],
+      direct = replay.runOrdered(markerEncounter, sourceId, [
         log(1, 0, zoneLog),
         log(2, 0, playerLog),
         log(3, 100, cast),
         ...tail,
       ]),
-      received = replay.runOrdered(definition, sourceId, [...beginning, ...tail]);
+      received = replay.runOrdered(markerEncounter, sourceId, [...beginning, ...tail]);
     expect(received.current).toEqual(direct.current);
     expect(received.frames[3]?.state.session.alerts).toMatchObject([{ messageKey: "self" }]);
     expect(received.current.session.alerts).toMatchObject([{ dueMs: 1100, messageKey: "move" }]);
@@ -70,9 +92,9 @@ describe("identity observations from built-in messages", () => {
     expect(first.state.selectedId).toBe("one");
     expect(first.state.session.messages[0]?.event).toEqual(zone);
     expect(first.state.session.record).toBeUndefined();
-    expect(active.state.session.pending).toHaveLength(1);
+    expect(active.state.session.logRuleTasks).toHaveLength(1);
     expect(changed.state.selectedId).toBe("two");
-    expect(changed.state.session.pending).toEqual([]);
+    expect(changed.state.session.logRuleTasks).toEqual([]);
     expect(changed.state.session.initialZonePending).toBe(false);
   });
 
@@ -82,8 +104,8 @@ describe("identity observations from built-in messages", () => {
       const before = replay.runOrdered(encounter, sourceId, beginning).current,
         after = adapter.step(before, message(4, 200, { ...player, charID }));
       expect(after.state.session.cleared).toBe(true);
-      expect(after.state.session.pending).toEqual([]);
-      expect(before.session.pending).toHaveLength(1);
+      expect(after.state.session.logRuleTasks).toEqual([]);
+      expect(before.session.logRuleTasks).toHaveLength(1);
       const expectedId = charID === 0x10_00_00_02 ? "10000002" : undefined;
       expect(after.state.session.playerId).toBe(expectedId);
       expect(after.state.session.playerName).toBe(
@@ -93,15 +115,11 @@ describe("identity observations from built-in messages", () => {
   );
 
   it("keeps a nullable name unknown and uses eight-digit actor IDs for small numeric values", () => {
-    const definition = {
-        ...encounter,
-        headMarkers: [{ delayMs: 0, markerId: "00A9", messageKey: "self", target: "self" }],
-      },
-      result = replay.runOrdered(definition, sourceId, [
-        message(1, 0, { ...zone, zoneName: null }),
-        message(2, 0, { ...player, charID: 1, charName: null }),
-        log(3, 100, marker.replace("10000001", "00000001")),
-      ]);
+    const result = replay.runOrdered(markerEncounter, sourceId, [
+      message(1, 0, { ...zone, zoneName: null }),
+      message(2, 0, { ...player, charID: 1, charName: null }),
+      log(3, 100, marker.replace("10000001", "00000001")),
+    ]);
     expect(result.current.session.playerId).toBe("00000001");
     expect(result.current.session.playerName).toBeUndefined();
     expect(result.current.session.alerts).toMatchObject([{ messageKey: "self" }]);
@@ -150,7 +168,8 @@ describe("identity observations from built-in messages", () => {
       });
     expect(repeated.state.session.cleared).toBe(true);
     expect(repeated.state.session.playerId).toBeUndefined();
-    expect(repeated.state.session.timeline.originMs).toBe(active.session.timeline.originMs);
+    expect(active.session.structured?.frame.clocks[0]?.originMs).toBe(100);
+    expect(repeated.state.session.structured?.frame.clocks[0]?.originMs).toBe(100);
     expect(snapshot.state.session.zoneId).toBe("123");
   });
 
@@ -183,6 +202,6 @@ describe("identity observations from built-in messages", () => {
     expect(() => adapter.step(active, message(4, 200, { ...player, charID: "10000001" }))).toThrow(
       "Invalid supported OverlayPlugin event:",
     );
-    expect(active.session.pending).toHaveLength(1);
+    expect(active.session.logRuleTasks).toHaveLength(1);
   });
 });

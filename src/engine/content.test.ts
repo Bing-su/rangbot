@@ -133,17 +133,24 @@ describe("localized encounter replay", () => {
   it("uses all aliases in trigger conditions independently of the display language", async () => {
     const i18n = await content.createI18n("en", { en: aliasEnglish, ko: aliasKorean }),
       encounter = {
-        entries: [],
-        triggers: [
+        timeline: 'timeline 1 "Name aliases" { start "StartsUsing" id="ABCD"; }',
+        encounterLogRules: [
           {
-            abilityId: "ABCD",
-            condition: (event: { source: string }, context: { logLanguage: string }) =>
+            id: "warning",
+            on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+            scope: "encounter",
+            condition: ({
+              event,
+              context,
+            }: {
+              event: { source: string };
+              context: { logLanguage: string };
+            }) =>
               content.matchesName(aliasCatalogs, "Charge", {
                 candidate: event.source,
                 logLanguage: context.logLanguage,
               }),
-            delayMs: 0,
-            messageKey: "warning",
+            alert: { messageKey: "warning" },
           },
         ],
         zoneId: "123",
@@ -191,6 +198,7 @@ describe("localized encounter replay", () => {
     ]);
     expect(due.alerts).toStrictEqual([
       {
+        scope: "encounter",
         dueMs: 2000,
         instruction: { column: 2, kind: "arenaGrid3x3", north: "top", row: 0 },
         messageKey: "move",
@@ -238,6 +246,21 @@ describe("localized encounter replay", () => {
       language: "ko",
       text: "공격 예정",
     });
+    expect(i18n.language).toBe("en");
+  });
+
+  it("keeps static nesting in the selected content language without expanding values", async () => {
+    const i18n = await content.createI18n("en", {
+      en: '[messages]\ndirection = "Left"\nsequence = "$t(direction) → {{next}}"',
+      ko: '[messages]\ndirection = "왼쪽"\nsequence = "$t(direction) → {{next}}"',
+    });
+    expect(
+      content.translate(i18n, "sequence", { language: "ko", values: { next: "오른쪽" } }),
+    ).toMatchObject({ language: "ko", text: "왼쪽 → 오른쪽" });
+    expect(
+      content.translate(i18n, "sequence", { language: "ko", values: { next: "$t(direction)" } })
+        .text,
+    ).toContain("→ $t(direction)");
     expect(i18n.language).toBe("en");
   });
 

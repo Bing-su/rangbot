@@ -1,6 +1,6 @@
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { inputProtocol } from "$src/engine/input/input-protocol";
-import { positionQuery } from "$src/engine/input/position-query";
+import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
 import { overlayScale } from "$src/lib/overlay/overlay-scale";
 import { z } from "zod";
 
@@ -459,13 +459,21 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
-  requestPositions = (sourceId: string, requestId: string, actorIds: readonly string[]) => {
+  requestPositions = (
+    sourceId: string,
+    zoneId: string,
+    request: PositionRequest & { requestId: string },
+  ) => {
     const bridge = findBridge();
     if (bridge?.success !== true || typeof bridge.data.postMessage !== "function") {
       return;
     }
     try {
-      const message = `rangbot:query-positions:${sourceId}|${requestId}|${actorIds.join(",")}`;
+      const selection =
+          "actorIds" in request
+            ? request.actorIds.join(",")
+            : `name:${zoneId}:${request.targetName}`,
+        message = `rangbot:query-positions:${sourceId}|${request.requestId}|${selection}`;
       // oxlint-disable-next-line unicorn/require-post-message-target-origin -- WebView2 uses a single argument.
       bridge.data.postMessage(message);
     } catch {

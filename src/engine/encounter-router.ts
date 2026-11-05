@@ -1,77 +1,141 @@
 import { z } from "zod";
 
 import { inputAdapter } from "./input/input-adapter";
-import { inputProtocol } from "./input/input-protocol";
 import { session } from "./session/session";
+import { sessionSchemas } from "./session/session-schema";
 
-const maximumEncounters = 64,
-  definitions = z
-    .array(z.strictObject({ encounter: z.unknown(), id: z.string().nonempty() }))
-    // An empty registry still tracks host and territory state.
-    .max(maximumEncounters),
-  emptyEncounter = { entries: [], zoneId: "0" },
+type Session = ReturnType<typeof session.create>;
+type ActiveContent = { id: string; session: Session };
+type TimelineDiagnostic = NonNullable<Session["structured"]>["frame"]["diagnostics"][number] & {
+  contentId: string;
+};
+
+const definitions = z.array(
+    z.strictObject({
+      encounter: z.unknown(),
+      id: z.string().nonempty(),
+      zoneIds: z.array(sessionSchemas.zoneIdentifier).nonempty().optional(),
+    }),
+  ),
+  emptyEncounter = { zoneId: "0" },
+  contentOwner = (id: string, owner: string) => JSON.stringify(["content", id, owner]),
+  project = (source: Session, active: readonly ActiveContent[]): Session => ({
+    ...(active[0]?.session ?? source),
+    world: source.world,
+    cleared: source.cleared,
+    alerts: active.flatMap(({ id, session: current }) =>
+      current.alerts.map((alert) => Object.assign({}, alert, { contentId: id })),
+    ),
+    alertChanges: active.flatMap(({ id, session: current }) =>
+      current.alertChanges.map((change) =>
+        change.kind === "retract"
+          ? { ...change, id: contentOwner(id, change.id) }
+          : {
+              ...change,
+              id: contentOwner(id, change.id),
+              alert: { ...change.alert, contentId: id },
+            },
+      ),
+    ),
+    positionRequests: active.flatMap((entry) => entry.session.positionRequests),
+    contentFailures: active.flatMap((entry) =>
+      entry.session.contentFailures.map((failure) =>
+        Object.assign({}, failure, { contentId: entry.id }),
+      ),
+    ),
+    ruleTrace: active.flatMap((entry) =>
+      entry.session.ruleTrace.map((trace) => Object.assign({}, trace, { contentId: entry.id })),
+    ),
+  }),
   create = (input: unknown, sourceId: unknown, context?: unknown) => {
-    const entries = definitions.parse(input).map(({ encounter, id }) => {
-        const validated = session.create(encounter, context),
-          definition = { ...validated.encounter };
-        if (definition.timeline === undefined) {
-          definition.entries = validated.timeline.entries;
-        }
-        return {
-          encounter: definition,
-          id,
-          zoneId: validated.encounter.zoneId,
-        };
+    let invocationOffset = 0;
+    const entries = definitions.parse(input).map((entry) => {
+        const validated = session.create(entry.encounter, context).encounter,
+          zones = entry.zoneIds ?? [validated.zoneId],
+          result = { encounter: validated, id: entry.id, zoneIds: zones, invocationOffset };
+        invocationOffset += validated.encounterLogRules.length;
+        return result;
       }),
-      ids = new Set(entries.map((entry) => entry.id)),
-      zones = new Set(entries.map((entry) => entry.zoneId));
-    if (ids.size !== entries.length || zones.size !== entries.length || zones.has("0")) {
-      throw new Error("Encounter IDs and territory IDs must be unique and nonzero");
+      ids = new Set(entries.map((entry) => entry.id));
+    if (ids.size !== entries.length || entries.some((entry) => entry.zoneIds.includes("0"))) {
+      throw new Error("Encounter IDs must be unique and territory IDs nonzero");
     }
+    const source = inputAdapter.create(emptyEncounter, sourceId, context);
     return {
-      ...inputAdapter.create(emptyEncounter, sourceId, context),
+      ...source,
+      sourceSession: source.session,
       entries,
+      sessions: [] as ActiveContent[],
       selectedId: undefined as string | undefined,
+      clearedContentIds: [] as string[],
+      timelineDiagnostics: [] as TimelineDiagnostic[],
     };
   },
   step = (state: ReturnType<typeof create>, input: unknown) => {
-    const event = inputProtocol.parse(input),
-      result = inputAdapter.step(state, event),
-      current = { ...state, ...result.state },
-      { zoneId } = current.session,
-      selected = state.entries.find((entry) => entry.zoneId === zoneId);
-    if (zoneId === undefined) {
-      if (state.selectedId !== undefined) {
-        const replacement = inputAdapter.create(
-            emptyEncounter,
-            state.sourceId,
-            current.session.context,
-          ),
-          lost = inputAdapter.step(replacement, {
-            elapsedMs: event.elapsedMs,
-            kind: "sourceLost",
-            sequence: event.sequence,
-            sourceId: event.sourceId,
-          });
-        return { ...result, state: { ...current, ...lost.state, selectedId: undefined } };
-      }
-      return { ...result, state: { ...current, selectedId: undefined } };
-    }
-    if (selected?.id === state.selectedId) {
-      return { ...result, state: current };
-    }
-    // The input that selected the zone also establishes the new session checkpoint.
-    const replacement = inputAdapter.create(
-        selected?.encounter ?? emptyEncounter,
-        state.sourceId,
-        current.session.context,
+    const result = inputAdapter.step(
+        { session: state.sourceSession, sourceId: state.sourceId },
+        input,
       ),
-      hydrated = inputAdapter.step(replacement, event);
+      observation = result.state.session,
+      zoneId = observation.zoneId,
+      eligible =
+        zoneId === undefined ? [] : state.entries.filter((entry) => entry.zoneIds.includes(zoneId)),
+      active = eligible.map((entry) => {
+        const previous =
+            state.sessions.find((item) => item.id === entry.id)?.session ??
+            session.create({ ...entry.encounter, zoneId }, observation.context),
+          next = session.stepObserved(
+            { ...previous, invocationOffset: entry.invocationOffset },
+            observation,
+            result.input,
+          );
+        return { id: entry.id, session: next };
+      });
     return {
       outcome: result.outcome,
-      state: { ...current, ...hydrated.state, selectedId: selected?.id },
+      input: result.input,
+      state: {
+        ...state,
+        sourceSession: observation,
+        session: project(observation, active),
+        sessions: active,
+        selectedId: active[0]?.id,
+        timelineDiagnostics: active.flatMap((entry) =>
+          (entry.session.structured?.frame.diagnostics ?? []).map((diagnostic) =>
+            Object.assign({}, diagnostic, { contentId: entry.id }),
+          ),
+        ),
+        clearedContentIds: active
+          .filter(
+            (entry) =>
+              entry.session.encounterReset !== undefined ||
+              (entry.session.cleared && entry.session.structured?.frame.running !== true),
+          )
+          .map((entry) => entry.id),
+      },
     };
   },
-  router = { create, step };
+  upcoming = (state: ReturnType<typeof create>, limit = Number.MAX_SAFE_INTEGER) => {
+    const count = z.number().int().nonnegative().parse(limit),
+      rows = state.sessions.flatMap((entry) =>
+        session
+          .upcoming(entry.session)
+          .map((row) =>
+            Object.assign({}, row, { contentId: entry.id, key: contentOwner(entry.id, row.id) }),
+          ),
+      );
+    // Sort a fresh projection; never mutate a checkpoint's timeline rows.
+    rows.sort((left, right) => left.remainingMs - right.remainingMs);
+    return rows.slice(0, count);
+  },
+  setContext = (state: ReturnType<typeof create>, context: unknown) => {
+    const source = session.setContext(state.sourceSession, context),
+      active = state.sessions.map((entry) => ({
+        id: entry.id,
+        session: { ...entry.session, context: source.context },
+      }));
+    return { ...state, sourceSession: source, sessions: active, session: project(source, active) };
+  },
+  router = { create, step, upcoming, setContext };
 
 export { router };

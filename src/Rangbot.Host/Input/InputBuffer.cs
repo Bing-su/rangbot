@@ -56,6 +56,7 @@ public sealed class InputBuffer
     private (bool Act, bool Game)? combat;
     private string? lastGauge;
     private string? lastParty;
+    private bool targetSnapshotsAvailable;
     private uint? primaryPlayer;
     private readonly CombatantChanges combatants = new();
 
@@ -256,6 +257,24 @@ public sealed class InputBuffer
         }
     }
 
+    internal bool AddTargetSnapshots(string? enmity, string? targetData, string? targetableEnemies)
+    {
+        lock (gate)
+        {
+            bool available = enmity is not null || targetData is not null || targetableEnemies is not null;
+            if (!available && !targetSnapshotsAvailable)
+            {
+                return !hasLostInput;
+            }
+            // Withdraw unreadable snapshots explicitly; null differs from a successfully observed empty list.
+            bool accepted = AddOverlayEvent(false, enmity ?? "{\"type\":\"EnmityAggroList\",\"AggroList\":null,\"EnmityHudList\":null}")
+                && AddOverlayEvent(false, targetData ?? "{\"type\":\"EnmityTargetData\",\"Target\":null,\"Focus\":null,\"Hover\":null,\"TargetOfTarget\":null,\"Entries\":null}")
+                && AddOverlayEvent(false, targetableEnemies ?? "{\"type\":\"TargetableEnemies\",\"TargetableEnemyList\":null}");
+            targetSnapshotsAvailable = accepted && available;
+            return accepted;
+        }
+    }
+
     internal bool AddCombatants(DateTime time, bool inGameCombat, IReadOnlyDictionary<uint, Dictionary<string, string>>? snapshot)
     {
         lock (gate)
@@ -285,6 +304,7 @@ public sealed class InputBuffer
             lastGauge = null;
             lastParty = null;
             combatants.Clear();
+            targetSnapshotsAvailable = false;
         }
     }
 
@@ -301,6 +321,7 @@ public sealed class InputBuffer
             lastGauge = null;
             lastParty = null;
             combatants.Clear();
+            targetSnapshotsAvailable = false;
             return true;
         }
     }
@@ -452,6 +473,7 @@ public sealed class InputBuffer
             lastParty = null;
             primaryPlayer = null;
             combatants.Clear();
+            targetSnapshotsAvailable = false;
             // Invalidate all unseen data so consumers cannot continue from a partial stream.
             pending.Clear();
             pendingCharacters = 0;

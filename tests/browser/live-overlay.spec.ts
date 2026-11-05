@@ -5,6 +5,59 @@ import { chooseSetting } from "./settings-controls";
 const syntheticCast = (seconds: number) =>
   `[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Test:40000001:Boss:${seconds}:0:0:0:0`;
 
+test("uses each field content catalog and clears only the reset content", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+          postMessage: () => undefined,
+        },
+      },
+    });
+  });
+  await page.goto("/tests/browser/live-overlay.html?multiple");
+  const send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      ),
+    sourceId = "fixture";
+  await send({ kind: "inputStarted", sourceId });
+  await send({
+    kind: "log",
+    sourceId,
+    sequence: 1,
+    elapsedMs: 0,
+    imported: false,
+    line: "[12:00:00.000] Territory 01:123:Example",
+  });
+  await send({
+    kind: "log",
+    sourceId,
+    sequence: 2,
+    elapsedMs: 0,
+    imported: false,
+    line: syntheticCast(1),
+  });
+  await send({ kind: "tick", sourceId, sequence: 3, elapsedMs: 1000 });
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await expect(page.getByText("Center circle; triangle left, image right")).toBeVisible();
+  await expect(page.getByText("Field watcher: stay clear")).toBeVisible();
+  await send({
+    kind: "log",
+    sourceId,
+    sequence: 4,
+    elapsedMs: 1100,
+    imported: false,
+    line: "[12:00:00.000] ChatLog 00:0038::clearSecondary",
+  });
+  await expect(page.getByText("Field watcher: stay clear")).toHaveCount(0);
+  await expect(page.getByText("Center circle; triangle left, image right")).toBeVisible();
+});
+
 test("renders a live timeline and canvas instruction and clears them after loss", async ({
   page,
 }, testInfo) => {

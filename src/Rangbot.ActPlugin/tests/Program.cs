@@ -51,6 +51,7 @@ internal static class Program
             }
             CheckDependencyResolution(plugin, assembly);
             CheckEmbeddedOpcodeProfiles(assembly);
+            CheckPacketCapture(assembly);
             CheckDiagnosticsSnapshot(assembly);
             CheckInputSerialization(assembly);
             CheckInitialZone(assembly);
@@ -73,6 +74,32 @@ internal static class Program
         plugin.InitPlugin(tab, status);
         plugin.DeInitPlugin();
         Console.WriteLine("Byte-loaded plugin started and stopped twice.");
+    }
+
+    private static void CheckPacketCapture(Assembly assembly)
+    {
+        // Exercise JSON serialization in the byte-loaded .NET Framework plugin, including its embedded dependencies.
+        Type type = assembly.GetType("Rangbot.Host.PacketCapture", true)!;
+        object capture = Activator.CreateInstance(type, ["KR", "2026.10.06.0000.0000", new Version(3, 0), 100L, false])!;
+        byte[] packet = new byte[32 + 1080];
+        BitConverter.GetBytes((uint)packet.Length).CopyTo(packet, 0);
+        BitConverter.GetBytes((ushort)274).CopyTo(packet, 18);
+        type.GetMethod("Add")!.Invoke(capture, [2_147_483_748L, packet]);
+        type.GetMethod("Stop")!.Invoke(capture, null);
+        using StringWriter writer = new();
+        type.GetMethod("Write")!.Invoke(capture, [writer]);
+        Dictionary<string, object> document = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(writer.ToString());
+        if (!Equals(document["kind"], "packet_capture") || !Equals(document["format_version"], 1))
+        {
+            throw new InvalidOperationException("ACT must write the versioned capture JSON contract.");
+        }
+        using StringReader reader = new(writer.ToString());
+        object evidence = type.GetMethod("Replay", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [reader])!;
+        if (!Equals(evidence.GetType().GetProperty("Packets")!.GetValue(evidence), 1)
+            || !Equals(evidence.GetType().GetProperty("ElapsedMs")!.GetValue(evidence), 2_147_483_648L))
+        {
+            throw new InvalidOperationException("ACT must replay capture JSON without narrowing elapsed milliseconds.");
+        }
     }
 
     private static void CheckDependencyResolution(IActPluginV1 plugin, Assembly assembly)
@@ -507,6 +534,27 @@ internal static class Program
         {
             throw new InvalidOperationException("The proximity query did not deliver the requested measurement.");
         }
+        field("nextProximityAttempt").SetValue(host, 0L);
+        Type combatantRequestType = assembly.GetType("Rangbot.Host.PositionQueryRequest", true)!;
+        object combatantRequest = combatantRequestType.GetMethod("Parse")!
+            .Invoke(null, [source + "|2:0:1|name:86:Dummy"])!;
+        Task combatantQuery = (Task)hostType.GetMethod("QueryCombatantsAsync", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(host, [combatantRequest])!;
+        if (!combatantQuery.Wait(2000))
+        {
+            throw new InvalidOperationException("The named combatant query did not finish.");
+        }
+        events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
+        object reply = events.Cast<object>().Single();
+        string payload = (string)reply.GetType().GetProperty("Payload")!.GetValue(reply)!;
+        Dictionary<string, object> envelope = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(payload);
+        Dictionary<string, object> observation = (Dictionary<string, object>)envelope["result"];
+        if (!Equals(envelope["requestId"], "2:0:1") || !Equals(observation["kind"], "distance")
+            || Convert.ToDouble(observation["distance"], System.Globalization.CultureInfo.InvariantCulture) != 5
+            || Convert.ToInt64(observation["sampledAtMs"], System.Globalization.CultureInfo.InvariantCulture) < 0)
+        {
+            throw new InvalidOperationException("The named combatant reply must correlate the measurement and sample time.");
+        }
     }
 
     private static void CheckInitialZone(Assembly assembly)
@@ -556,6 +604,16 @@ internal static class Program
                 dependency.GetName().Name == "Jint" && dependency.Location.Length == 0))
         {
             throw new InvalidOperationException("The framework regex filter did not use embedded Jint.");
+        }
+        // A larger preparation budget must never become the ACT callback's matching budget.
+        using IDisposable slowFilter = (IDisposable)(parse.Invoke(null, ["""[{"code":"001D","mode":"regex","text":"(a+)+b"}]"""])
+            ?? throw new InvalidOperationException("The framework slow regex filter was rejected."));
+        System.Diagnostics.Stopwatch timer = System.Diagnostics.Stopwatch.StartNew();
+        if (matches.Invoke(slowFilter, ["001D", new string('a', 4000) + "bx"]) is not false
+            || timer.Elapsed >= TimeSpan.FromMilliseconds(500)
+            || matches.Invoke(slowFilter, ["001D", "aab"]) is not true)
+        {
+            throw new InvalidOperationException("The framework regex must time out promptly and remain reusable.");
         }
     }
 

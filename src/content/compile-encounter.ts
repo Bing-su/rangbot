@@ -1,5 +1,6 @@
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import { content } from "$src/engine/content";
+import { encounterLogRule } from "$src/engine/session/encounter-log-rule";
 import { z } from "zod";
 
 import type { EncounterDefinition } from "./authoring";
@@ -12,19 +13,19 @@ type Alert = { messageKey: string; speechKey?: string | undefined };
 type Binding = Partial<
   Record<
     | "condition"
-    | "collect"
     | "capture"
     | "delayMs"
     | "guard"
     | "instance"
     | "task"
-    | "initialState"
+    | "initialLocalState"
     | "preRun"
     | "outputId"
     | "postRun"
     | "request"
     | "resolve"
-    | "updateFight",
+    | "updateState"
+    | "watch",
     unknown
   >
 > & {
@@ -34,24 +35,25 @@ type Binding = Partial<
 };
 type Rule = {
   id: string;
-  scope?: "fight" | "phase" | "territory" | undefined;
-  suppressMs?: number | undefined;
+  scope?: "encounter" | "phase" | "territory";
+  suppressMs?: unknown;
 };
+type LogDefinition =
+  | (Rule & Binding & { eventKind: string })
+  | (Rule & {
+      eventGroup: string;
+      events: Readonly<Record<string, Binding>>;
+      match?: Match | undefined;
+      condition?: unknown;
+    });
 type Definition = {
   id: string;
-  zoneId: string;
-  initialFight?: () => unknown;
-  collectBeforeStart?: boolean | undefined;
-  triggers?: readonly (
-    | Cue
-    | (Rule & Binding & { eventKind: string })
-    | (Rule & {
-        eventGroup: string;
-        events: Readonly<Record<string, Binding>>;
-        match?: Match | undefined;
-        condition?: unknown;
-      })
-  )[];
+  zoneId: string | readonly string[];
+  initialState?: () => unknown;
+  rootActor?: EncounterDefinition["rootActor"];
+  resetOn?: EncounterDefinition["resetOn"];
+  timelineAudience?: EncounterDefinition["timelineAudience"];
+  triggers?: readonly (Cue | LogDefinition)[];
 };
 
 const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
@@ -63,6 +65,11 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     }),
   ]),
   alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
+  normalizeMatch = (input: Match, eventKind: string, textMode?: ChatTextMode): Match => {
+    const { phase, ...fields } = input,
+      { match } = encounterLogRule.matcherSchema.parse({ eventKind, match: fields, textMode });
+    return phase === undefined ? match : { ...match, phase };
+  },
   intersect = (
     left: unknown,
     right: unknown,
@@ -122,9 +129,16 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     if (ids.size !== triggers.length || triggers.some(({ id }) => id.trim() === "")) {
       throw new Error(`Encounter trigger IDs must be nonempty and unique: ${definition.id}`);
     }
-    if (timeline === undefined && (triggers.length > 0 || definition.initialFight !== undefined)) {
-      throw new Error(`Encounter triggers and fight state require timeline.kdl: ${definition.id}`);
-    }
+    const zoneIds = z
+      .array(
+        z
+          .string()
+          .regex(/^[0-9a-f]{1,8}$/i)
+          .transform((id) => id.toUpperCase().replace(/^0+(?=.)/, "")),
+      )
+      .nonempty()
+      .refine((regions) => new Set(regions).size === regions.length && !regions.includes("0"))
+      .parse(typeof definition.zoneId === "string" ? [definition.zoneId] : definition.zoneId);
     const english = content.readCatalog(catalogs.en),
       korean = content.readCatalog(catalogs.ko),
       text = resolveLogText([english.logText, korean.logText]),
@@ -166,7 +180,12 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             }
           }
         }
-        const { phase, ...match } = combineMatch(common, specific, id, textMode);
+        const { phase, ...match } = combineMatch(
+          normalizeMatch(common, eventKind, textMode),
+          normalizeMatch(specific, eventKind, textMode),
+          id,
+          textMode,
+        );
         return {
           ...hooks,
           outputMessages:
@@ -187,24 +206,26 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       };
     return {
       id: definition.id,
+      zoneIds,
       catalogs,
       descriptionKey: "app.liveDescription",
       encounter: {
-        ...(timeline === undefined
-          ? { entries: [] }
-          : { timeline: resolveTimelineLogText(timeline, text) }),
-        initialFight: definition.initialFight,
-        collectBeforeStart: definition.collectBeforeStart,
-        zoneId: definition.zoneId,
+        timeline: timeline === undefined ? undefined : resolveTimelineLogText(timeline, text),
+        initialState: definition.initialState,
+        rootActor: definition.rootActor,
+        resetOn: definition.resetOn?.map(
+          (rule) => bind({ match: rule.match }, rule.eventKind, 0, `${definition.id}/reset`).on,
+        ),
+
+        timelineAudience: definition.timelineAudience,
+        zoneId: zoneIds[0],
         encounterLogRules: triggers.flatMap((rule, order) => {
           if ("on" in rule) {
             return [];
           }
           if ("eventKind" in rule) {
             const { eventKind, scope, ...binding } = rule;
-            return [
-              { ...bind(binding, eventKind, order, rule.id), id: rule.id, scope: scope ?? "fight" },
-            ];
+            return [{ ...bind(binding, eventKind, order, rule.id), id: rule.id, scope }];
           }
           // Runtime dispatch uses the handler keys. The group name exists for contextual typing.
           const entries = Object.entries(rule.events);
@@ -216,7 +237,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
               id: JSON.stringify([rule.id, eventKind]),
               groupId: rule.id,
               groupCondition: rule.condition,
-              scope: rule.scope ?? "fight",
+              scope: rule.scope,
               suppressMs: rule.suppressMs,
             }),
           );

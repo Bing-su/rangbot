@@ -813,7 +813,18 @@ internal sealed class GameInputSession : IDisposable
         => (packetBuild, packetRegion,
             GetPacketProfileStatus() != PacketProfileStatus.Active ? null : processPlugin?.GetType().Assembly.GetName().Version);
 
-    internal void QueryPositions(PositionQueryRequest request)
+    internal Task QueryCombatantsAsync(PositionQueryRequest request)
+    {
+        if (request.NamedTarget is { } named)
+        {
+            return QueryDistanceAsync(request.SourceId, request.Sequence, named.ZoneId, named.TargetName,
+                (buffer, distance, sampledAt) => buffer.AddPositionQueryResult(request.FormatDistance(distance, sampledAt)));
+        }
+        QueryPositions(request);
+        return Task.CompletedTask;
+    }
+
+    private void QueryPositions(PositionQueryRequest request)
     {
         lock (SyncRoot)
         {
@@ -832,27 +843,37 @@ internal sealed class GameInputSession : IDisposable
         }
     }
 
-    internal async Task QueryProximityAsync(ProximityRequest request)
+    internal Task QueryProximityAsync(ProximityRequest request) =>
+        QueryDistanceAsync(request.SourceId, request.WatchId, request.ZoneId, request.TargetName,
+            (buffer, distance, _) => buffer.AddProximity(request.WatchId, distance));
+
+    private async Task QueryDistanceAsync(string sourceId, long sequence, string zoneId, string targetName,
+        Action<InputBuffer, double, long> publish)
     {
         try
         {
             InputBuffer captured;
             long generation;
             long revision;
+            long identityRevision;
             long lossRevision;
+            long sampledAt;
             lock (SyncRoot)
             {
-                if (input is not { HasLostInput: false } active || inputClock is null || request.SourceId != inputSource
-                    || request.WatchId > lastSentSequence + 1 || inputClock.ElapsedMilliseconds < nextProximityAttempt
+                if (input is not { HasLostInput: false } active || inputClock is null || sourceId != inputSource
+                    || sequence > lastSentSequence + 1 || inputClock.ElapsedMilliseconds < nextProximityAttempt
                     || (proximityTask is not null && !proximityTask.IsCompleted)
                     || (snapshotTask is not null && !snapshotTask.IsCompleted))
                 {
                     return;
                 }
-                nextProximityAttempt = inputClock.ElapsedMilliseconds + 1000;
+                // Use the time before sampling as a conservative freshness bound.
+                sampledAt = inputClock.ElapsedMilliseconds;
+                nextProximityAttempt = sampledAt + 1000;
                 captured = active;
                 generation = startGeneration;
                 revision = zoneRevision;
+                identityRevision = playerRevision;
                 lossRevision = captured.LossRevision;
             }
             object? plugin = FindFfxivPlugin();
@@ -860,7 +881,7 @@ internal sealed class GameInputSession : IDisposable
             {
                 return;
             }
-            Task<double?> task = Task.Run(() => FfxivProximity.TryGetDistance(plugin, request.TargetName, request.ZoneId));
+            Task<double?> task = Task.Run(() => FfxivProximity.TryGetDistance(plugin, targetName, zoneId));
             lock (SyncRoot)
             {
                 proximityTask = task;
@@ -873,10 +894,11 @@ internal sealed class GameInputSession : IDisposable
             lock (SyncRoot)
             {
                 if (distance is double value && generation == startGeneration && revision == zoneRevision
+                    && identityRevision == playerRevision
                     && ReferenceEquals(input, captured) && ReferenceEquals(proximityTask, task)
                     && captured.LossRevision == lossRevision)
                 {
-                    captured.AddProximity(request.WatchId, value);
+                    publish(captured, value, sampledAt);
                 }
             }
         }
@@ -1049,9 +1071,7 @@ internal sealed class GameInputSession : IDisposable
                     gameInputObserved = false;
                     return;
                 }
-                if ((enmity is not null && !source.AddOverlayEvent(false, enmity))
-                    || (targetData is not null && !source.AddOverlayEvent(false, targetData))
-                    || (targetableEnemies is not null && !source.AddOverlayEvent(false, targetableEnemies)))
+                if (!source.AddTargetSnapshots(enmity, targetData, targetableEnemies))
                 {
                     gameInputObserved = false;
                     return;

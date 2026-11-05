@@ -1,4 +1,4 @@
-import { dynamic } from "$project/tests/fixtures/dynamic-instructions/encounter";
+import { visualForCast } from "$project/tests/fixtures/dynamic-instructions/encounter";
 import { scene } from "$project/tests/fixtures/synthetic-example/scene";
 import { instructionSchema } from "$src/engine/instruction";
 import VisualInstruction from "$src/lib/overlay/visual-instruction.svelte";
@@ -38,8 +38,8 @@ if (query.has("broken")) {
   text = "Center circle; triangle left, image right";
 }
 if (query.has("semantic")) {
-  const resolved = dynamic.triggers[0].resolve({ castTimeMs: 3000 });
-  instruction = instructionSchema.parse(resolved?.instruction);
+  const resolved = visualForCast({ castTimeMs: 3000 });
+  instruction = instructionSchema.parse(resolved.instruction);
   text = "Move left; avoid the center";
 }
 if (query.has("labels")) {

@@ -1,4 +1,4 @@
-import type { Rule } from "$src/engine/pilot/mechanic-contract";
+import type { Rule } from "$project/tests/reference/mechanic-contract";
 
 interface State {
   last?: Readonly<{

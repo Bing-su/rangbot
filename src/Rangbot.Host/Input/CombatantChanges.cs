@@ -116,5 +116,7 @@ internal sealed class CombatantChanges
 
     private static string Format(DateTime time, string change, uint id, IEnumerable<KeyValuePair<string, string>> fields)
         => FormattableString.Invariant($"[{time:HH:mm:ss.fff}] 261 105:{change}:{id:X8}")
-            + string.Concat(fields.OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $":{field.Key}:{field.Value}"));
+            // CurrentHP belongs to private snapshot queries. Keep the existing line 261 projection.
+            + string.Concat(fields.Where(field => field.Key != "CurrentHP")
+                .OrderBy(field => field.Key, StringComparer.Ordinal).Select(field => $":{field.Key}:{field.Value}"));
 }

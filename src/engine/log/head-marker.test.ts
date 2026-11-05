@@ -1,3 +1,6 @@
+import type { EncounterDefinition } from "$src/content/authoring";
+import { compileEncounter } from "$src/content/compile-encounter";
+import type { RuleContext } from "$src/engine/session/encounter-log-rule";
 import { session } from "$src/engine/session/session";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -6,32 +9,42 @@ vi.setConfig({ testTimeout: 5000 });
 const time = "2026-10-30T12:00:00.0000000+09:00",
   checksum = "0123456789abcdef",
   zone = `01|${time}|353|Example|${checksum}`,
-  player = `02|${time}|10000001|Player|${checksum}`,
+  player = `02|${time}|100000A1|Player|${checksum}`,
   marker = (target: string) =>
-    `27|${time}|${target}|Player|0000|0000|00A9|0000|0000|0000|${checksum}`,
-  encounter = {
-    entries: [],
-    headMarkers: [{ delayMs: 0, markerId: "00A9", messageKey: "spread", target: "self" }],
-    syncAbilityId: "ABCD",
-    syncOffsetMs: 0,
-    zoneId: "353",
-  };
+    `27|${time}|${target}|Player|0000|0000|00a9|0000|0000|0000|${checksum}`,
+  isSelf = ({ event, world }: RuleContext<"headMarker">) =>
+    event.targetId === world.primaryPlayer()?.id,
+  definition = (triggers: NonNullable<EncounterDefinition["triggers"]>) =>
+    compileEncounter(
+      { id: "markers", zoneId: "353", triggers },
+      'timeline 1 "Markers" { start "StartsUsing" id="ABCD"; }',
+      { en: "[messages]", ko: "[messages]" },
+    ).encounter,
+  encounter = definition([
+    {
+      id: "spread",
+      scope: "encounter",
+      eventKind: "headMarker",
+      match: { markerId: "00a9" },
+      condition: isSelf,
+      alert: { durationMs: 1500, messageKey: "spread" },
+    },
+  ]);
 
 describe("head-marker triggers", () => {
   it("keeps an unknown target distinct from self and uses the supplied actor ID if its name is blank", () => {
-    const definition = {
-        ...encounter,
-        headMarkers: [
-          {
-            delayMs: 0,
-            markerId: "00A9",
-            messageKey: "other",
-            selfMessageKey: "self",
-            target: "any",
-          },
-        ],
-      },
-      initial = session.step(session.create(definition), {
+    const encounterWithTarget = definition(
+        ["self", "other"].map((messageKey) => ({
+          id: messageKey,
+          scope: "encounter",
+          eventKind: "headMarker",
+          match: { markerId: "00A9" },
+          condition: (context) => isSelf(context) === (messageKey === "self"),
+          alert: { messageKey },
+          resolve: ({ event }) => ({ target: event.target || event.targetId }),
+        })),
+      ),
+      initial = session.step(session.create(encounterWithTarget), {
         elapsedMs: 0,
         kind: "zoneSnapshot",
         sequence: 1,
@@ -43,7 +56,7 @@ describe("head-marker triggers", () => {
         line: `27|${time}|10000002||0000|0000|00A9|0000|0000|0000|${checksum}`,
         sequence: 2,
       });
-    expect(result.alerts).toEqual([
+    expect(result.alerts).toMatchObject([
       { dueMs: 1, instruction: undefined, messageKey: "other", values: { target: "10000002" } },
     ]);
   });
@@ -81,7 +94,7 @@ describe("head-marker triggers", () => {
       unknown = session.step(entered, {
         elapsedMs: 1,
         kind: "log",
-        line: marker("10000001"),
+        line: marker("100000a1"),
         sequence: 2,
       }),
       identified = session.step(unknown, { elapsedMs: 2, kind: "log", line: player, sequence: 3 }),
@@ -94,19 +107,19 @@ describe("head-marker triggers", () => {
       own = session.step(other, {
         elapsedMs: 4,
         kind: "log",
-        line: marker("10000001"),
+        line: marker("100000a1"),
         sequence: 5,
       }),
       parsed = session.step(own, {
         elapsedMs: 5,
         kind: "log",
-        line: "[12:00:00.000] TargetIcon 1B:10000001:Player:0000:0000:00A9:0000:0000:0000",
+        line: "[12:00:00.000] TargetIcon 1B:100000a1:Player:0000:0000:00a9:0000:0000:0000",
         sequence: 6,
       });
     expect(unknown.alerts).toEqual([]);
     expect(other.alerts).toEqual([]);
-    expect(own.alerts).toEqual([{ dueMs: 4, instruction: undefined, messageKey: "spread" }]);
-    expect(parsed.alerts).toEqual([{ dueMs: 5, instruction: undefined, messageKey: "spread" }]);
+    expect(own.alerts).toMatchObject([{ dueMs: 4, durationMs: 1500, messageKey: "spread" }]);
+    expect(parsed.alerts).toMatchObject([{ dueMs: 5, durationMs: 1500, messageKey: "spread" }]);
   });
 
   it("forgets identity on source loss and zone change", () => {
@@ -122,7 +135,7 @@ describe("head-marker triggers", () => {
       unknown = session.step(reentered, {
         elapsedMs: 4,
         kind: "log",
-        line: marker("10000001"),
+        line: marker("100000a1"),
         sequence: 5,
       });
     expect(lost.playerId).toBeUndefined();

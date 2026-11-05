@@ -9,7 +9,7 @@ const stepLog = (previous: ReturnType<typeof session.create>, line: string, sequ
   session.step(previous, { elapsedMs: sequence, kind: "log", line, sequence });
 
 it("tracks effect applications independently by target, effect and source", () => {
-  const initial = session.create({ entries: [], zoneId: "123" }),
+  const initial = session.create({ zoneId: "123" }),
     entered = stepLog(initial, "[12:00:00.000] Territory 01:123:Example", 1),
     first = stepLog(
       entered,
@@ -59,7 +59,7 @@ it.each(["Add:10000001:Name:Replacement", "Remove:10000001"])(
   "keeps status snapshots separate and drops target evidence on %s",
   (boundary) => {
     const entered = stepLog(
-        session.create({ entries: [], zoneId: "123" }),
+        session.create({ zoneId: "123" }),
         "[12:00:00.000] Territory 01:123:Example",
         1,
       ),
@@ -100,7 +100,7 @@ it.each(["Add:10000001:Name:Replacement", "Remove:10000001"])(
 
 it("retains an observed loss when the recording missed its application", () => {
   const initial = stepLog(
-      session.create({ entries: [], zoneId: "123" }),
+      session.create({ zoneId: "123" }),
       "[12:00:00.000] Territory 01:123:Example",
       0,
     ),

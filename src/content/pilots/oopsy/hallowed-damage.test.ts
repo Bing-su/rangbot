@@ -13,7 +13,7 @@ it("attributes shifted and extended damage separately from observed Hallowed Gro
     throw new Error("Missing action fixture");
   }
   const module = hallowedDamage.create(),
-    initial = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, module),
+    initial = pilotInput.create({ zoneId: "123" }, sourceId, module),
     lines = [
       "[12:00:00.000] Territory 01:123:Example",
       ability.line,

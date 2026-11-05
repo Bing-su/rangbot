@@ -17,24 +17,21 @@ const localizeEncounter = async ({
     descriptionKey,
     encounter,
     id,
+    zoneIds,
   }: EncounterRegistration) => ({
     descriptionKey,
     encounter,
     i18n: await content.createI18n("en", catalogs),
     id,
+    zoneIds,
   }),
-  target = document.getElementById("app"),
-  parameters = new URLSearchParams(globalThis.location.search);
+  target = document.getElementById("app");
 
 if (target === null) {
   throw new Error("Application root not found");
 }
 
-// The acceptance pilot is an explicit opt-in and stays outside automatic game routing.
-const registrations = parameters.has("pilot-test")
-    ? [(await import("./content/pilots/acceptance")).acceptance]
-    : registry,
-  [selected, ...liveAlternatives] = await Promise.all(registrations.map(localizeEncounter)),
+const [selected, ...liveAlternatives] = await Promise.all(registry.map(localizeEncounter)),
   i18n = await createI18n("en");
 
 mount(App, {
@@ -44,6 +41,8 @@ mount(App, {
     liveDescriptionKey: selected?.descriptionKey,
     liveEncounter: selected?.encounter,
     liveI18n: selected?.i18n ?? i18n,
+    liveContentId: selected?.id,
+    liveZoneIds: selected?.zoneIds,
   },
   target,
 });

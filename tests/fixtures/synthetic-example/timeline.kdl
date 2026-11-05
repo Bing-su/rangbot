@@ -1,0 +1,7 @@
+// Synthetic times demonstrate the cast anchor and the projected rows.
+timeline 1 "Synthetic example" {
+    start "StartsUsing" id="ABCD"
+    event "incoming" 10 name="Incoming attack"
+    event "movement" 18 name="Movement"
+    event "followup" 26 name="Follow-up"
+}

@@ -1,19 +1,25 @@
-import type { Rule } from "$src/engine/pilot/mechanic-contract";
-import * as evidence from "$src/engine/pilot/mechanic-evidence";
+import type { EncounterDefinition } from "$src/content/authoring";
+import type { ContinuationContext, RuleContext } from "$src/engine/session/encounter-log-rule";
+import { type Immutable, produce } from "immer";
 /* oxlint-disable unicorn/no-array-sort -- Keep pinned strategy data and its Zod boundary explicit; only fresh arrays are sorted. */
 import { z } from "zod";
 
+import { assignments } from "./assignments";
 import { messages } from "./messages";
 import type { Language } from "./messages";
 
+const actorIdSchema = z
+  .string()
+  .regex(/^[0-9a-f]{1,8}$/i)
+  .transform((id) => id.toUpperCase());
 const optionsSchema = z
   .strictObject({
     display: z.enum(["absolute", "clock"]),
     language: z.enum(["en", "ko"]),
     party: z
-      .array(z.strictObject({ id: evidence.actorIdSchema, role: z.enum(["dps", "support"]) }))
+      .array(z.strictObject({ id: actorIdSchema, role: z.enum(["dps", "support"]) }))
       .length(8),
-    playerId: evidence.actorIdSchema,
+    playerId: actorIdSchema,
     strategy: z.enum(["dsa", "sda", "modified", "none"]),
   })
   .refine(
@@ -36,6 +42,15 @@ type State = {
   tethers: number[];
 };
 type Options = z.infer<typeof optionsSchema>;
+type Groups = {
+  actors: "AddedCombatant" | "RemovedCombatant";
+  tethers: "Tether" | "SpawnNpcExtra";
+  assignment: "Tether" | "SpawnNpcExtra" | "Ability";
+};
+type StateContext = { readonly state: Immutable<State> };
+type ActorContext = Pick<RuleContext<Groups["actors"]>, "event"> & StateContext;
+type TetherContext = Pick<RuleContext<Groups["tethers"]>, "event"> & StateContext;
+type TetherContinuation = TetherContext & Pick<ContinuationContext, "capture">;
 
 const initial = (): State => ({
     accretion: {},
@@ -89,7 +104,7 @@ const initial = (): State => ({
     }
   },
   roster = (
-    data: State,
+    data: Immutable<State>,
     options: Options,
   ): Readonly<{ groups: Readonly<Record<string, string>>; errors: readonly string[] }> => {
     const groups: Record<string, string> = {},
@@ -107,7 +122,7 @@ const initial = (): State => ({
         return [{ player: member.id, slot: group }];
       });
     return {
-      errors: evidence.assignments(
+      errors: assignments(
         options.party.map((member) => member.id),
         rows,
         { A1: 1, A2: 1, D1: 1, D2: 1, D3: 1, S1: 1, S2: 1, S3: 1 },
@@ -165,7 +180,7 @@ const initial = (): State => ({
       }
       return {
         alerts: [
-          messages.alert(
+          messages.spokenAlert(
             id,
             "middleTether",
             {
@@ -188,7 +203,7 @@ const initial = (): State => ({
         .sort((left, right) => ((left - north + 4) % 4) - ((right - north + 4) % 4));
       return {
         alerts: [
-          messages.alert(
+          messages.spokenAlert(
             id,
             "middleTether",
             {
@@ -205,9 +220,9 @@ const initial = (): State => ({
         ],
       };
     }
-    return { alerts: [messages.alert(id, "roundInfo", { direction: "", round }, "info")] };
+    return { alerts: [messages.spokenAlert(id, "roundInfo", { direction: "", round }, "info")] };
   },
-  decide = (data: State, options: Options) => {
+  decide = (data: Immutable<State>, options: Options) => {
     const id = `black-hole/assignment/${data.round}`,
       { round } = data,
       plan = holders(round, options.strategy),
@@ -219,7 +234,7 @@ const initial = (): State => ({
       data.tethers.length !== expected ||
       (options.strategy !== "none" && data.north === undefined)
     ) {
-      return messages.unknown(id, "black-hole geometry incomplete");
+      return messages.unavailable(id, "black-hole geometry incomplete");
     }
     const north = data.north ?? 0,
       dirs = [...data.tethers].sort(
@@ -228,7 +243,7 @@ const initial = (): State => ({
     if (options.strategy === "none") {
       return {
         alerts: [
-          messages.alert(
+          messages.spokenAlert(
             id,
             "roundInfo",
             {
@@ -248,7 +263,7 @@ const initial = (): State => ({
     const assignment = roster(data, options),
       group = assignment.groups[options.playerId];
     if (assignment.errors.length > 0 || group === undefined) {
-      return messages.unknown(id, assignment.errors.join("; "));
+      return messages.unavailable(id, assignment.errors.join("; "));
     }
     const indexes = plan.flatMap((holder, index) => (holder === group ? [index] : [])),
       previous = holders(round - 1, options.strategy),
@@ -256,11 +271,11 @@ const initial = (): State => ({
       intermediate = [4, 5, 7, 8].includes(round);
     if (indexes.length > 0) {
       if (intermediate && held) {
-        return { alerts: [messages.alert(id, "keepTether", { round }, "info")] };
+        return { alerts: [messages.spokenAlert(id, "keepTether", { round }, "info")] };
       }
       return {
         alerts: [
-          messages.alert(id, "getTether", {
+          messages.spokenAlert(id, "getTether", {
             direction: direction(options.language, dirs, indexes, options.display),
             round,
           }),
@@ -268,162 +283,203 @@ const initial = (): State => ({
       };
     }
     if (intermediate && held) {
-      return { alerts: [messages.alert(id, "passTether", { round })] };
+      return { alerts: [messages.spokenAlert(id, "passTether", { round })] };
     }
     return previewAssignment({ dirs, group, id, north, round }, options);
   },
-  create = (raw: unknown) => {
+  actorLifetime = ({ event, state }: ActorContext) =>
+    produce(state, (data) => {
+      const actorId = event.id.toUpperCase(),
+        previous = data.actorLifetimes[actorId],
+        added = event.kind === "AddedCombatant";
+      // A reused actor ID must not inherit cached heading or position.
+      data.actorLifetimes[actorId] = {
+        added,
+        revision: (previous?.revision ?? 0) + Number(!added || previous?.added === true),
+      };
+      Reflect.deleteProperty(data.headings, actorId);
+      Reflect.deleteProperty(data.actors, actorId);
+      if (actorId === data.kefkaId) {
+        data.kefkaRevision += 1;
+        delete data.north;
+      }
+      if (
+        added &&
+        event.name === "Black Hole" &&
+        event.x !== "" &&
+        event.y !== "" &&
+        (event.x !== 100 || event.y !== 100)
+      ) {
+        data.actors[actorId] = cardinal(event.x, event.y);
+      }
+    }),
+  tetherActor = (event: TetherContext["event"]) =>
+    (event.kind === "Tether" ? event.sourceId : event.id).toUpperCase(),
+  tether = {
+    delayMs: 100,
+    task: { key: ({ event }: TetherContext) => tetherActor(event) },
+    capture: ({ state, event }: TetherContext) => ({
+      revision: state.actorLifetimes[tetherActor(event)]?.revision ?? 0,
+      tetherSet: state.tetherSet,
+    }),
+    guard: ({ capture, state, event }: TetherContinuation) =>
+      capture.tetherSet === state.tetherSet &&
+      capture.revision === (state.actorLifetimes[tetherActor(event)]?.revision ?? 0),
+    postRun: ({ state, event }: TetherContext) => ({
+      state: produce(state, (draft) => {
+        const tetherDirection = draft.actors[tetherActor(event)];
+        if (tetherDirection !== undefined && !draft.tethers.includes(tetherDirection)) {
+          draft.tethers.push(tetherDirection);
+        }
+      }),
+    }),
+  },
+  define = (raw: unknown, zoneId: string) => {
     const options = optionsSchema.parse(raw),
-      rules: readonly Rule<State>[] = [
+      assignment = {
+        delayMs: 100,
+        // A later source for the same round updates the existing alert without speaking again.
+        task: {
+          key: ({ state }: StateContext) => String(state.round),
+          policy: "once" as const,
+        },
+        capture: ({ state }: StateContext) => ({ round: state.round }),
+        guard: ({ capture, state }: StateContext & Pick<ContinuationContext, "capture">) =>
+          capture.round === state.round,
+        outputMessages: [
+          "unknown",
+          "roundInfo",
+          "keepTether",
+          "passTether",
+          "getTether",
+          "middleTether",
+        ],
+        postRun: ({ state }: StateContext) => ({
+          ...decide(state, options),
+          retract: [`black-hole/assignment/${state.round - 1}`],
+        }),
+      };
+    return {
+      id: "black-hole",
+      zoneId: zoneId,
+
+      initialState: initial,
+      triggers: [
         {
           id: "bh-timeline-label",
           on: messages.cue("blackHole"),
-          resolve: () => ({
-            alerts: [messages.alert("black-hole/timeline", "blackHole", {}, "info")],
-          }),
+          alert: {
+            messageKey: "blackHole",
+            speechKey: "blackHole",
+            severity: "info",
+            outputId: "black-hole/timeline",
+          },
         },
         {
           id: "bh-lines",
-          on: { id: ["BBC", "BBD", "BBE"], kind: "GainsEffect" },
-          preRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
-              const line = ["BBC", "BBD", "BBE"].indexOf(event.id ?? "") + 1,
+          eventKind: "GainsEffect",
+          match: { effectId: ["BBC", "BBD", "BBE"] },
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
+              const line = ["BBC", "BBD", "BBE"].indexOf(event.effectId) + 1,
                 previous = data.lines[event.targetId];
-              // Zero is an explicit conflict: later duplicates must not erase contradictory line history.
+              // Zero marks a conflict that later duplicate observations cannot erase.
               data.lines[event.targetId] = previous === undefined || previous === line ? line : 0;
-            }
-          },
+            }),
         },
         {
           id: "bh-accretion",
-          on: { id: "644", kind: "GainsEffect" },
-          preRun: (data, { event }) => {
-            if (event.targetId !== undefined) {
+          eventKind: "GainsEffect",
+          match: { effectId: "644" },
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
               data.accretion[event.targetId] = true;
-            }
-          },
+            }),
         },
         {
           id: "bh-kefka",
-          on: { id: "BAE5", kind: "StartsUsing" },
-          preRun: (data, { event }) => {
-            if (event.sourceId !== undefined && event.sourceId !== data.kefkaId) {
-              data.kefkaId = event.sourceId;
-              data.kefkaRevision += 1;
-              delete data.north;
-            }
-          },
+          eventKind: "StartsUsing",
+          match: { abilityId: "BAE5" },
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
+              const actorId = event.sourceId.toUpperCase();
+              if (actorId !== data.kefkaId) {
+                data.kefkaId = actorId;
+                data.kefkaRevision += 1;
+                delete data.north;
+              }
+            }),
         },
         {
           id: "bh-heading",
-          on: { kind: "ActorSetPos" },
-          preRun: (data, { event }) => {
-            if (event.actorId !== undefined && event.heading !== undefined) {
-              data.headings[event.actorId] = event.heading;
-            }
-          },
+          eventKind: "ActorSetPos",
+          updateState: ({ state, event }) =>
+            produce(state, (data) => {
+              data.headings[event.id.toUpperCase()] = event.heading;
+            }),
         },
         {
-          condition: ({ data, event }) => event.actorId === data.kefkaId,
-          delayMs: 100,
-          guard: ({ capture, data }) => capture.revision === data.kefkaRevision,
           id: "bh-teleport",
-          on: { id: "0197", kind: "ActorControlExtra", param1: "1E44" },
-          postRun: (data, { event }) => {
-            const heading = data.headings[event.actorId ?? ""];
-            if (heading !== undefined) {
-              const octant = ((((Math.round(4 - (4 * heading) / Math.PI) % 8) + 8) % 8) + 4) % 8;
-              data.north = Math.round(octant / 2) % 4;
-            }
-          },
-          preRun: (data) => ({ revision: data.kefkaRevision }),
+          eventKind: "ActorControlExtra",
+          match: { category: "0197", param1: ["1E44", "1e44"] },
+          condition: ({ state, event }) => event.id.toUpperCase() === state.kefkaId,
+          delayMs: 100,
+          task: { key: () => "teleport" },
+          capture: ({ state }) => ({ revision: state.kefkaRevision }),
+          guard: ({ capture, state }) => capture.revision === state.kefkaRevision,
+          postRun: ({ state, event }) => ({
+            state: produce(state, (data) => {
+              const heading = data.headings[event.id.toUpperCase()];
+              if (heading !== undefined) {
+                const octant = ((((Math.round(4 - (4 * heading) / Math.PI) % 8) + 8) % 8) + 4) % 8;
+                data.north = Math.round(octant / 2) % 4;
+              }
+            }),
+          }),
         },
         {
           id: "bh-actors",
-          on: { kind: ["AddedCombatant", "RemovedCombatant"] },
-          preRun: (data, { event }) => {
-            const { actorId, kind, name, x: east, y: south } = event;
-            if (actorId === undefined) {
-              return;
-            }
-            // A reused actor ID cannot inherit position or heading from its prior lifetime.
-            // A spawn signal may precede the first addition, including after a removal.
-            const previous = data.actorLifetimes[actorId],
-              replaced = kind === "RemovedCombatant" || previous?.added === true;
-            data.actorLifetimes[actorId] = {
-              added: kind === "AddedCombatant",
-              revision: (previous?.revision ?? 0) + Number(replaced),
-            };
-            Reflect.deleteProperty(data.headings, actorId);
-            Reflect.deleteProperty(data.actors, actorId);
-            if (actorId === data.kefkaId) {
-              // A queued teleport cannot resolve against a replacement actor's heading.
-              data.kefkaRevision += 1;
-              delete data.north;
-            }
-            if (
-              kind === "AddedCombatant" &&
-              name === "Black Hole" &&
-              east !== undefined &&
-              south !== undefined &&
-              (east !== 100 || south !== 100)
-            ) {
-              data.actors[actorId] = cardinal(east, south);
-            }
+          eventGroup: "actors",
+          events: {
+            AddedCombatant: { updateState: actorLifetime },
+            RemovedCombatant: { updateState: actorLifetime },
           },
         },
         {
           id: "bh-counter",
-          on: { id: "BAFC", kind: "Ability" },
-          preRun: (data) => {
-            data.round += 1;
-            if ([2, 3, 6, 9, 10].includes(data.round)) {
-              data.tetherSet += 1;
-              data.tethers = [];
-            }
-          },
+          eventKind: "Ability",
+          match: { abilityId: "BAFC" },
           suppressMs: 1000,
+          updateState: ({ state }) =>
+            produce(state, (data) => {
+              data.round += 1;
+              if ([2, 3, 6, 9, 10].includes(data.round)) {
+                data.tetherSet += 1;
+                data.tethers = [];
+              }
+            }),
         },
         {
-          delayMs: 100,
-          guard: ({ capture, data, event }) =>
-            capture.tetherSet === data.tetherSet &&
-            capture.revision ===
-              (data.actorLifetimes[event.actorId ?? event.sourceId ?? ""]?.revision ?? 0),
           id: "bh-tether",
-          key: ({ event }) => event.actorId ?? event.sourceId ?? "missing",
-          on: { id: "0054", kind: ["Tether", "SpawnNpcExtra"] },
-          postRun: (data, { event }) => {
-            const dir = data.actors[event.actorId ?? event.sourceId ?? ""];
-            if (dir !== undefined && !data.tethers.includes(dir)) {
-              data.tethers.push(dir);
-            }
+          eventGroup: "tethers",
+          // Both wire records describe the same actor-owned tether.
+          events: {
+            Tether: { match: { id: "0054" }, ...tether },
+            SpawnNpcExtra: { match: { tetherId: "0054" }, ...tether },
           },
-          preRun: (data, { event }) => ({
-            revision: data.actorLifetimes[event.actorId ?? event.sourceId ?? ""]?.revision ?? 0,
-            tetherSet: data.tetherSet,
-          }),
         },
         {
-          delayMs: 100,
-          guard: ({ capture, data }) => capture.round === data.round,
           id: "bh-assignment",
-          key: ({ data }) => String(data.round),
-          on: [
-            { id: "0054", kind: ["Tether", "SpawnNpcExtra"] },
-            { id: "BAFC", kind: "Ability" },
-          ],
-          policy: "once",
-          preRun: (data) => ({ round: data.round }),
-          // A new round announces once; later evidence updates that round silently.
-          resolve: ({ data }) => ({
-            ...decide(data, options),
-            retract: [`black-hole/assignment/${data.round - 1}`],
-          }),
+          eventGroup: "assignment",
+          events: {
+            Tether: { match: { id: "0054" }, ...assignment },
+            SpawnNpcExtra: { match: { tetherId: "0054" }, ...assignment },
+            Ability: { match: { abilityId: "BAFC" }, ...assignment },
+          },
         },
-      ];
-    return { initial: initial(), options, rules };
+      ],
+    } satisfies EncounterDefinition<State, Groups>;
   };
 
-const blackHole = { cardinal, create, decide, holders, initial };
+const blackHole = { cardinal, decide, define, initial };
 export { blackHole };

@@ -13,11 +13,12 @@ import { overlayEvent } from "$src/engine/overlay/overlay-event";
 import { replay } from "$src/engine/replay";
 import { world as sharedWorld } from "$src/engine/world/world";
 import { parse } from "smol-toml";
+import { z } from "zod";
 
 const root = fileURLToPath(new URL("../../", import.meta.url)),
   result = spawnSync(
     process.execPath,
-    ["run", "replay:captures", "tests/fixtures/packet-trigger-replay.tsv", "ko"],
+    ["run", "replay:captures", "tests/fixtures/packet-trigger-replay.json", "ko"],
     { cwd: root, encoding: "utf8" },
   );
 
@@ -104,10 +105,11 @@ const observations = positions.map(({ parsed }, index) => {
   positionDefinition = {
     id: "capture-position",
     zoneId: "123",
-    collectBeforeStart: true,
+
     triggers: [
       {
         id: "capture-position",
+        scope: "encounter",
         eventKind: "ActorSetPos",
         // oxlint-disable-next-line oxc/approx-constant -- Match the four-decimal value emitted by ACT.
         match: { id: "40000001", heading: -3.1416 },
@@ -120,7 +122,7 @@ const observations = positions.map(({ parsed }, index) => {
         },
       },
     ],
-  } satisfies EncounterDefinition & { collectBeforeStart: boolean },
+  } satisfies EncounterDefinition,
   positionCatalog = '[messages]\nposition-observed = "{{atMs}}"',
   { encounter: positionEncounter } = compileEncounter(
     positionDefinition,
@@ -180,7 +182,7 @@ const memory = spawnSync(
 );
 assert.equal(memory.status, 0, memory.error?.message ?? memory.stderr);
 const { state } = inputAdapter.step(
-  inputAdapter.create({ entries: [], zoneId: "123" }, "memory"),
+  inputAdapter.create({ zoneId: "123" }, "memory"),
   JSON.parse(memory.stdout) as unknown,
 );
 assert.deepEqual(state.session.messages[0]?.event, {
@@ -206,6 +208,45 @@ assert.deepEqual(state.session.messages[0]?.event, {
 });
 process.stdout.write("Targetable enemy memory fixture reached ordered input.\n");
 
+// Exercise the host's null withdrawals through the same schemas and ordered ingress as live polls.
+const targetSnapshots = spawnSync(
+  "dotnet",
+  [
+    "run",
+    "--no-build",
+    "--project",
+    "tests/host/HostChecks.csproj",
+    "--",
+    "--target-snapshots-fixture",
+  ],
+  { cwd: root, encoding: "utf8" },
+);
+assert.equal(targetSnapshots.status, 0, targetSnapshots.error?.message ?? targetSnapshots.stderr);
+const targetInputs = targetSnapshots.stdout
+    .trimEnd()
+    .split(/\r?\n/u)
+    .map((line) => JSON.parse(line) as unknown),
+  targetReplay = replay.runOrdered({ zoneId: "123" }, "targets", targetInputs),
+  targetMessages = targetReplay.frames.map((frame) => frame.state.session.messages[0]?.event);
+assert.equal(targetMessages.length, 9);
+assert.deepEqual(targetMessages[2], { type: "TargetableEnemies", TargetableEnemyList: [] });
+assert.deepEqual(targetMessages[3], {
+  type: "EnmityAggroList",
+  AggroList: null,
+  EnmityHudList: null,
+});
+assert.deepEqual(targetMessages[4], {
+  type: "EnmityTargetData",
+  Target: null,
+  Focus: null,
+  Hover: null,
+  TargetOfTarget: null,
+  Entries: null,
+});
+assert.deepEqual(targetMessages[5], { type: "TargetableEnemies", TargetableEnemyList: null });
+assert.deepEqual(targetMessages[8], targetMessages[2]);
+process.stdout.write("Target snapshots, withdrawal and recovery reached ordered input.\n");
+
 // Replay the host's numbered combat states and its separate unavailable control in receipt order.
 const combat = spawnSync(
   "dotnet",
@@ -224,7 +265,7 @@ const combatInputs = combat.stdout
     .trimEnd()
     .split(/\r?\n/u)
     .map((line) => JSON.parse(line) as unknown),
-  combatReplay = replay.runOrdered({ entries: [], zoneId: "123" }, "combat", combatInputs);
+  combatReplay = replay.runOrdered({ zoneId: "123" }, "combat", combatInputs);
 assert.deepEqual(
   combatReplay.frames.map(({ state: { session } }) => {
     const observation = session.world.combat;
@@ -264,11 +305,8 @@ const combatantInputs = combatant.stdout
     .trimEnd()
     .split(/\r?\n/u)
     .map((line) => JSON.parse(line) as unknown),
-  combatantSession = replay.runOrdered(
-    { entries: [], zoneId: "123" },
-    "combatant-position",
-    combatantInputs,
-  ).current.session,
+  combatantSession = replay.runOrdered({ zoneId: "123" }, "combatant-position", combatantInputs)
+    .current.session,
   position = sharedWorld
     .queries(combatantSession.world, combatantSession.elapsedMs)
     .actorPosition("40000001", 0);
@@ -306,19 +344,25 @@ const profiles = parse(
   ),
   coverage = packetCaptures.coverage(profiles, [capture.stdout]),
   prepared = packetCaptures.prepareReplay(profiles, capture.stdout, "ko");
-assert.ok(coverage.includes("Region source: packet=0, operator=1, unrecorded=0."));
-assert.ok(coverage.includes("RSVData\t274\t1080\tcomplete"));
+assert.deepEqual(coverage.groups[0]?.region_sources, { packet: 0, operator: 1, profile: 0 });
+assert.equal(
+  coverage.groups[0].packets.find(({ name }) => name === "RSVData")?.coverage.status,
+  "complete",
+);
 assert.equal(prepared.regionSource, "operator");
 assert.deepEqual(prepared.skipped, { lengthMismatch: 1, truncated: 0, unknownOpcode: 1 });
 assert.equal(prepared.request.Packets[0]?.Time, 4);
 assert.equal(prepared.request.Packets.length, 1);
-// A long capture must survive the TSV and JSON boundaries with the same elapsed milliseconds.
+// A long capture must preserve elapsed milliseconds across capture and decoder JSON.
 const longElapsed = 2_147_483_648,
-  longCapture = capture.stdout.replace(
-    /^(\d+)\t/gmu,
-    (_prefix, time: string) => `${longElapsed + Number(time)}\t`,
-  ),
-  longReplay = packetCaptures.prepareReplay(profiles, longCapture, "ko"),
+  longCapture = z
+    .object({ packets: z.array(z.looseObject({ elapsed_ms: z.int() })) })
+    .passthrough()
+    .parse(JSON.parse(capture.stdout));
+for (const packet of longCapture.packets) {
+  packet.elapsed_ms += longElapsed;
+}
+const longReplay = packetCaptures.prepareReplay(profiles, JSON.stringify(longCapture), "ko"),
   longResult = spawnSync(
     "dotnet",
     ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj"],

@@ -22,12 +22,17 @@ type LogMatcher = {
   };
 }[LogEvent["kind"]];
 type RuleState = Readonly<Record<string, string | number>>;
-type FightValue = Scalar | readonly FightValue[] | { readonly [key: string]: FightValue };
-type FightState = Readonly<Record<string, FightValue>>;
+type SharedValue = Scalar | readonly SharedValue[] | { readonly [key: string]: SharedValue };
+type SharedState = Readonly<Record<string, SharedValue>>;
+type TriggerContext = Readonly<{
+  logLanguage: string;
+  options: Readonly<Record<string, string>>;
+}>;
 type RuleContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Readonly<{
+  context: TriggerContext;
   event: Immutable<Extract<LogEvent, { kind: Kind }>>;
-  state: RuleState;
-  fight: FightState;
+  localState: RuleState;
+  state: SharedState | undefined;
   world: ReturnType<typeof world.queries>;
   nowMs: number;
 }>;
@@ -48,13 +53,21 @@ type CancelContext = Readonly<{
 
 const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]),
   alternatives = <Value>(value: Value | Value[]) => [value].flat(),
+  parseMatchValue = (field: z.ZodType | undefined, value: Scalar | Scalar[]) => {
+    if (field === undefined) {
+      return undefined;
+    }
+    const schema = Array.isArray(value) ? z.array(field.pipe(scalar)) : field.pipe(scalar);
+    return schema.safeParse(value);
+  },
   matcherSchema = z
     .strictObject({
       eventKind: z.string(),
       textMode: chatRuleSchema.shape.mode.default("exact"),
       match: z.record(z.string(), z.union([scalar, z.array(scalar).nonempty()])).default({}),
     })
-    .superRefine(({ eventKind, match, textMode }, context) => {
+    .transform(({ eventKind, match, textMode }, context) => {
+      const normalized: Record<string, Scalar | Scalar[]> = {};
       if (textMode !== "exact" && eventKind !== "gameLog") {
         context.addIssue({
           code: "custom",
@@ -69,22 +82,24 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
           message: "Unknown log event kind",
           path: ["eventKind"],
         });
-        return;
+        return z.NEVER;
       }
       const fields: Readonly<Record<string, z.ZodType>> = event.shape;
       for (const [key, value] of Object.entries(match)) {
-        if (
-          key === "kind" ||
-          !Object.hasOwn(fields, key) ||
-          alternatives(value).some((item) => fields[key]?.safeParse(item).success !== true)
-        ) {
+        const field = Object.hasOwn(fields, key) && key !== "kind" ? fields[key] : undefined,
+          result = parseMatchValue(field, value);
+        if (result?.success !== true) {
           context.addIssue({
             code: "custom",
             message: "Invalid log match field or value",
             path: ["match", key],
           });
+        } else {
+          // Match authored conditions in the same representation as parsed observations.
+          normalized[key] = result.data;
         }
       }
+      return { eventKind, match: normalized, textMode };
     }),
   chatSubscriptions = ({ eventKind, match, textMode }: z.output<typeof matcherSchema>) => {
     if (eventKind !== "gameLog") {
@@ -133,7 +148,8 @@ export type {
   LogMatcher,
   OneOrMany,
   PostRunContext,
-  FightState,
+  SharedState,
   RuleContext,
   RuleState,
+  TriggerContext,
 };

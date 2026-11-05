@@ -1,18 +1,17 @@
 import examples from "$project/tests/fixtures/protocol-log-examples.json";
 import { example as encounter } from "$project/tests/fixtures/synthetic-example/encounter";
-import { authoring } from "$src/engine/authoring/trigger-authoring";
 import { inputAdapter as adapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
+import type { RuleContext } from "$src/engine/session/encounter-log-rule";
 import { world } from "$src/engine/world/world";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { logEvent } from "./log-event";
-import type { LogEvent } from "./log-event";
 import { logInput as input } from "./log-input";
 
 vi.setConfig({ testTimeout: 5000 });
 
-type WorldQueries = ReturnType<typeof world.queries>;
+const echo = (text: string) => `[12:00:00.000] ChatLog 00:0038::${text}`;
 
 const cases = [
     {
@@ -152,30 +151,13 @@ describe("typed actor extension logs", () => {
     },
   );
 
-  it("infers actor fields for author callbacks without borrowing another family's parameters", () => {
-    const { rule } = authoring.forEvents<LogEvent>().mechanic(() => ({})),
-      movementRule = rule({
-        condition: ({ event }) => event.x === -10.5 && event.moveType === "0014",
-        id: "movement",
-        on: { kind: "ActorMove" },
-      }),
-      result = input.read(line("270", movement, "network"));
+  it("preserves actor movement observations", () => {
+    const result = input.read(line("270", movement, "network"));
     if (result.parsed.kind !== "event" || result.parsed.event.kind !== "ActorMove") {
       throw new Error("Missing actor movement");
     }
-    expect(
-      movementRule.condition?.({
-        event: result.parsed.event,
-        identity: { instanceId: "one", invocationId: "move", sourceId: "actors" },
-        nowMs: 0,
-        state: {},
-      }),
-    ).toBe(true);
-    rule({
-      id: "wrong-family",
-      // @ts-expect-error ActorMove does not have category-specific control parameters.
-      on: { kind: "ActorMove", param1: "1" },
-    });
+    expect(result.parsed.event.x).toBe(-10.5);
+    expect(result.parsed.event.moveType).toBe("0014");
   });
 
   it("rejects a malformed actor record atomically through the ordered session", () => {
@@ -283,26 +265,24 @@ it("retains movement only in its territory and removes explicit actor departures
 it("exposes the same ordered position evidence to cast conditions and resolvers", () => {
   const sourceId = "actors",
     definition = {
-      entries: [],
-      triggers: [
+      timeline: 'timeline 1 "Positions" { start "StartsUsing" id="ABCD"; }',
+      encounterLogRules: [
         {
-          abilityId: "ABCD",
-          delayMs: 0,
-          messageKey: "position",
-          resolve: (event: Extract<LogEvent, { kind: "StartsUsing" }>, queries: WorldQueries) => {
-            const position = queries.actorPosition(event.sourceId, 5);
-            return { messageKey: "position", values: { availability: position.kind } };
-          },
+          id: "position",
+          on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+          scope: "encounter",
+          alert: { messageKey: "position" },
+          resolve: ({ event, world: queries }: RuleContext<"StartsUsing">) => ({
+            availability: queries.actorPosition(event.sourceId, 5).kind,
+          }),
         },
         {
-          abilityId: "ABCD",
-          condition: (
-            event: Extract<LogEvent, { kind: "StartsUsing" }>,
-            _context: unknown,
-            queries: WorldQueries,
-          ) => queries.actorPosition(event.sourceId, 0).kind === "available",
-          delayMs: 0,
-          messageKey: "sameTimePosition",
+          id: "sameTimePosition",
+          on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+          scope: "encounter",
+          condition: ({ event, world: queries }: RuleContext<"StartsUsing">) =>
+            queries.actorPosition(event.sourceId, 0).kind === "available",
+          alert: { messageKey: "sameTimePosition" },
         },
       ],
       zoneId: "123",
@@ -393,32 +373,34 @@ it("seeds positions from complete combatant additions and invalidates a reused I
 
 it("checks a delayed cast alert against current world evidence before delivery", () => {
   const sourceId = "actors",
+    common = {
+      on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+      scope: "encounter",
+      delayMs: 10,
+    },
     definition = {
-      entries: [],
-      triggers: [
+      timeline: 'timeline 1 "Guarded positions" { start "StartsUsing" id="ABCD"; }',
+      encounterLogRules: [
         {
-          abilityId: "ABCD",
-          delayMs: 10,
+          ...common,
+          id: "throwingGuard",
           guard: () => {
             throw new Error("fixture guard failure");
           },
-          messageKey: "throwingGuard",
+          alert: { messageKey: "throwingGuard" },
         },
         {
-          abilityId: "ABCD",
-          delayMs: 10,
+          ...common,
+          id: "invalidGuard",
           guard: () => "invalid",
-          messageKey: "invalidGuard",
+          alert: { messageKey: "invalidGuard" },
         },
         {
-          abilityId: "ABCD",
-          delayMs: 10,
-          guard: (
-            event: Extract<LogEvent, { kind: "StartsUsing" }>,
-            _context: unknown,
-            queries: WorldQueries,
-          ) => queries.actorPosition(event.sourceId, 20).kind === "available",
-          messageKey: "guardedPosition",
+          ...common,
+          id: "guardedPosition",
+          guard: ({ event, world: queries }: RuleContext<"StartsUsing">) =>
+            queries.actorPosition(event.sourceId, 20).kind === "available",
+          alert: { messageKey: "guardedPosition" },
         },
       ],
       zoneId: "123",
@@ -450,15 +432,90 @@ it("checks a delayed cast alert against current world evidence before delivery",
         kind: "log",
         line: line("261", ["Remove", "40000001"], "network"),
       },
+      // Close the same instant after the removal so the delayed guard reads the invalidation.
+      { ...tick, sequence: 5 },
     ]).current.session;
   expect(delivered.alerts).toMatchObject([{ messageKey: "guardedPosition" }]);
-  expect(delivered.alerts[0]).not.toHaveProperty("castGuard");
   expect(delivered.contentFailures).toEqual([
-    { hook: "castGuard", messageKey: "throwingGuard", reason: "exception" },
-    { hook: "castGuard", messageKey: "invalidGuard", reason: "invalidResult" },
+    { hook: "logRule", messageKey: "throwingGuard", reason: "exception" },
+    { hook: "logRule", messageKey: "invalidGuard", reason: "invalidResult" },
   ]);
   expect(removed.alerts).toEqual([]);
-  expect(removed.pending).toEqual([]);
-  expect(removed.sequence).toBe(4);
+  expect(removed.logRuleTasks).toEqual([]);
+  expect(removed.sequence).toBe(5);
   expect(world.queries(removed.world, 12).actorPosition("40000001", 20).kind).toBe("invalidated");
+});
+
+it("arms a one-shot cast watch with chat and consumes it on a matching memory record", () => {
+  const sourceId = "cast-watch",
+    definition = {
+      zoneId: "123",
+      timeline: `timeline 1 "Cast watch" {
+        start "GameLog" code="0038" line="start"
+        wipe "GameLog" code="0038" line="wipe"
+      }`,
+      initialState: () => ({ watching: false }),
+      encounterLogRules: [
+        {
+          id: "arm",
+          on: { eventKind: "gameLog", match: { code: "0038", text: "watch cast" } },
+          scope: "encounter",
+          updateState: () => ({ watching: true }),
+        },
+        {
+          id: "cast",
+          on: { eventKind: "CombatantMemory", match: { change: ["Add", "Change"] } },
+          scope: "encounter",
+          condition: ({ state: fight }: RuleContext<"CombatantMemory">) => fight?.watching === true,
+          outputMessages: { castSeen: ["actorId", "spellId"] },
+          postRun: ({ event }: RuleContext<"CombatantMemory">) => {
+            const fields = new Map(event.entries),
+              spellId = fields.get("CastBuffID");
+            if (fields.get("IsCasting1") === "1" && spellId !== undefined && spellId !== "") {
+              return {
+                state: { watching: false },
+                alerts: [{ messageKey: "castSeen", values: { actorId: event.id, spellId } }],
+              };
+            }
+            return undefined;
+          },
+        },
+      ],
+    },
+    active = line("261", ["Change", "40000001", "IsCasting1", "1", "CastBuffID", "123"], "network"),
+    incomplete = line("261", ["Change", "40000001", "IsCasting1", "1"], "network"),
+    { frames } = replay.runOrdered(
+      definition,
+      sourceId,
+      [
+        "[12:00:00.000] Territory 01:123:Example",
+        echo("start"),
+        active,
+        echo("watch cast"),
+        incomplete,
+        active,
+        active,
+        echo("watch cast"),
+        echo("wipe"),
+        echo("start"),
+        active,
+      ].map((rawLine, index) => ({
+        elapsedMs: index,
+        imported: false,
+        kind: "log",
+        line: rawLine,
+        sequence: index + 1,
+        sourceId,
+      })),
+    ),
+    alerts = frames.flatMap(({ state }) => state.session.alerts);
+  expect(alerts).toEqual([
+    {
+      scope: "encounter",
+      dueMs: 5,
+      instruction: undefined,
+      messageKey: "castSeen",
+      values: { actorId: "40000001", spellId: "123" },
+    },
+  ]);
 });

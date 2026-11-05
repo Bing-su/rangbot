@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Rangbot.Host;
 
 /// <summary>Buffers a short local sample of server packets. The host serializes access.</summary>
 public sealed class PacketCapture
 {
-    private const string Signature = "# rangbot packet capture v1";
-    private const string Columns = "elapsed_ms\topcode\tpayload_bytes\theader_hex\tpayload_prefix_hex";
     internal static bool MatchesRegion(string selected, string? reported)
         => reported is null || reported == (selected switch
         {
@@ -23,7 +23,7 @@ public sealed class PacketCapture
     // Keep the full payload of every supported packet, including the 2,364-byte 32-slot action effect.
     internal const int PrefixSize = 2364;
     private const int PacketLimit = 2048;
-    private readonly List<string> rows = new();
+    private readonly List<CapturedPacket> rows = new();
     private readonly long startMs;
     private readonly string region;
     private readonly string build;
@@ -137,28 +137,68 @@ public sealed class PacketCapture
         }
         string header = BitConverter.ToString(packet, 0, HeaderSize);
         string prefix = payloadSize == 0 ? string.Empty : BitConverter.ToString(packet, HeaderSize, Math.Min(payloadSize, PrefixSize));
-        rows.Add(FormattableString.Invariant($"{nowMs - startMs}\t{opcode}\t{payloadSize}\t{header}\t{prefix}"));
+        rows.Add(new CapturedPacket
+        {
+            ElapsedMs = nowMs - startMs,
+            Opcode = opcode,
+            PayloadBytes = payloadSize,
+            HeaderHex = header,
+            PayloadPrefixHex = prefix
+        });
     }
 
-    /// <summary>Writes the frozen sample as TSV, preceded by capture metadata.</summary>
+    /// <summary>Writes the frozen sample as one versioned JSON document.</summary>
     public void Write(TextWriter writer)
     {
         if (!stopped)
         {
             throw new InvalidOperationException("Stop the packet capture before writing it.");
         }
-        writer.WriteLine(Signature);
-        writer.WriteLine("# region=" + region);
-        writer.WriteLine("# build=" + build.Replace('\r', ' ').Replace('\n', ' '));
-        writer.WriteLine("# plugin=" + pluginVersion.ToString());
-        writer.WriteLine("# payload_prefix_bytes=" + PrefixSize.ToString(CultureInfo.InvariantCulture));
         string regionSource = regionConfirmed ? "packet" : selection is null ? "operator" : "profile";
-        writer.WriteLine("# region_source=" + regionSource);
-        writer.WriteLine(Columns);
-        foreach (string row in rows)
+        CaptureDocument document = new()
         {
-            writer.WriteLine(row);
-        }
+            FormatVersion = 1,
+            Kind = "packet_capture",
+            PayloadPrefixBytes = PrefixSize,
+            Source = new CaptureSource
+            {
+                Region = region switch { "CN" => "Chinese", "KR" => "Korean", _ => region },
+                Build = build,
+                PluginVersion = pluginVersion.ToString(),
+                RegionSource = regionSource
+            },
+            Packets = rows.ToArray(),
+        };
+        writer.WriteLine(JsonSerializer.Serialize(document));
+    }
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    private sealed class CaptureDocument
+    {
+        [JsonPropertyName("format_version"), JsonRequired] public int FormatVersion { get; set; }
+        [JsonPropertyName("kind"), JsonRequired] public string Kind { get; set; } = string.Empty;
+        [JsonPropertyName("source"), JsonRequired] public CaptureSource Source { get; set; } = new();
+        [JsonPropertyName("payload_prefix_bytes"), JsonRequired] public int PayloadPrefixBytes { get; set; }
+        [JsonPropertyName("packets"), JsonRequired] public CapturedPacket[] Packets { get; set; } = Array.Empty<CapturedPacket>();
+    }
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    private sealed class CaptureSource
+    {
+        [JsonPropertyName("region"), JsonRequired] public string Region { get; set; } = string.Empty;
+        [JsonPropertyName("build"), JsonRequired] public string Build { get; set; } = string.Empty;
+        [JsonPropertyName("plugin_version"), JsonRequired] public string PluginVersion { get; set; } = string.Empty;
+        [JsonPropertyName("region_source"), JsonRequired] public string RegionSource { get; set; } = string.Empty;
+    }
+
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    private sealed class CapturedPacket
+    {
+        [JsonPropertyName("elapsed_ms"), JsonRequired] public long ElapsedMs { get; set; }
+        [JsonPropertyName("opcode"), JsonRequired] public ushort Opcode { get; set; }
+        [JsonPropertyName("payload_bytes"), JsonRequired] public int PayloadBytes { get; set; }
+        [JsonPropertyName("header_hex"), JsonRequired] public string HeaderHex { get; set; } = string.Empty;
+        [JsonPropertyName("payload_prefix_hex"), JsonRequired] public string PayloadPrefixHex { get; set; } = string.Empty;
     }
 
     internal sealed class ReplayEvidence(string build, string region, bool profileMatched)
@@ -175,68 +215,52 @@ public sealed class PacketCapture
 
     internal static ReplayEvidence Replay(TextReader reader)
     {
-        if (reader.ReadLine() != Signature)
+        CaptureDocument document;
+        try
         {
-            throw new InvalidDataException("Invalid capture signature.");
+            document = JsonSerializer.Deserialize<CaptureDocument>(reader.ReadToEnd())
+                ?? throw new InvalidDataException("Missing capture document.");
         }
-        string region = ReadMetadata(reader, "# region=");
-        string build = ReadMetadata(reader, "# build=");
-        string plugin = ReadMetadata(reader, "# plugin=");
-        string prefixText = ReadMetadata(reader, "# payload_prefix_bytes=");
-        if (region is not ("Global" or "CN" or "KR" or "TC") || !Version.TryParse(plugin, out _)
-            || !System.Text.RegularExpressions.Regex.IsMatch(build, @"\A[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}\.[0-9]{4}\z")
-            || !int.TryParse(prefixText, NumberStyles.None, CultureInfo.InvariantCulture, out int prefix)
-            || prefix is not (128 or 1080 or PrefixSize))
+        catch (JsonException error)
+        {
+            throw new InvalidDataException("Invalid capture JSON.", error);
+        }
+        CaptureSource? source = document.Source;
+        int prefix = document.PayloadPrefixBytes;
+        if (document.FormatVersion != 1 || document.Kind != "packet_capture" || source is null
+            || source.Region is not ("Global" or "Chinese" or "Korean" or "TC")
+            || source.RegionSource is not ("packet" or "operator" or "profile")
+            || !Version.TryParse(source.PluginVersion, out _)
+            || source.Build is null || !System.Text.RegularExpressions.Regex.IsMatch(source.Build, @"\A[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}\.[0-9]{4}\z")
+            || prefix is not (128 or 1080 or PrefixSize) || document.Packets is null || document.Packets.Length > PacketLimit)
         {
             throw new InvalidDataException("Invalid capture metadata.");
         }
-        string? columns = reader.ReadLine();
-        if (columns is "# region_source=packet" or "# region_source=operator" or "# region_source=profile")
-        {
-            columns = reader.ReadLine();
-        }
-        if (columns != Columns)
-        {
-            throw new InvalidDataException("Invalid capture columns.");
-        }
-        string profileRegion = region switch { "CN" => "Chinese", "KR" => "Korean", _ => region };
         // The replay decoder owns its history and never writes to the live input queue.
-        FfxivPacketLogs decoder = new(build, null, profileRegion);
-        ReplayEvidence result = new(build, region, decoder.HasProfile);
-        string? row;
-        while ((row = reader.ReadLine()) is not null)
+        FfxivPacketLogs decoder = new(source.Build, null, source.Region);
+        ReplayEvidence result = new(source.Build, source.Region, decoder.HasProfile);
+        foreach (CapturedPacket? packet in document.Packets)
         {
-            ReplayRow(decoder, result, row, prefix);
+            ReplayPacket(decoder, result, packet, prefix);
         }
         return result;
     }
 
-    private static string ReadMetadata(TextReader reader, string key)
+    private static void ReplayPacket(FfxivPacketLogs decoder, ReplayEvidence result, CapturedPacket? packet, int prefix)
     {
-        string? row = reader.ReadLine();
-        if (row is null || !row.StartsWith(key, StringComparison.Ordinal))
+        if (packet is null || packet.ElapsedMs < result.ElapsedMs || packet.ElapsedMs > FfxivPacketLogs.MaximumEpochMilliseconds
+            || packet.PayloadBytes < 0 || packet.PayloadBytes > int.MaxValue - HeaderSize
+            || packet.HeaderHex is null || packet.PayloadPrefixHex is null)
         {
-            throw new InvalidDataException("Missing capture metadata.");
+            throw new InvalidDataException("Invalid captured packet.");
         }
-        return row.Substring(key.Length);
-    }
-
-    private static void ReplayRow(FfxivPacketLogs decoder, ReplayEvidence result, string row, int prefix)
-    {
-        string[] fields = row.Split('\t');
-        if (result.Packets >= PacketLimit || fields.Length != 5
-            || !long.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out long elapsed)
-            || elapsed < result.ElapsedMs || elapsed > FfxivPacketLogs.MaximumEpochMilliseconds
-            || !ushort.TryParse(fields[1], NumberStyles.None, CultureInfo.InvariantCulture, out ushort opcode)
-            || !int.TryParse(fields[2], NumberStyles.None, CultureInfo.InvariantCulture, out int payload)
-            || payload > int.MaxValue - HeaderSize)
-        {
-            throw new InvalidDataException("Invalid capture row.");
-        }
+        long elapsed = packet.ElapsedMs;
+        ushort opcode = packet.Opcode;
+        int payload = packet.PayloadBytes;
         int captured = Math.Min(payload, prefix);
         byte[] bytes = new byte[HeaderSize + captured];
-        ReadHex(fields[3], bytes, 0, HeaderSize);
-        ReadHex(fields[4], bytes, HeaderSize, captured);
+        ReadHex(packet.HeaderHex, bytes, 0, HeaderSize);
+        ReadHex(packet.PayloadPrefixHex, bytes, HeaderSize, captured);
         if (!BitConverter.IsLittleEndian || BitConverter.ToUInt32(bytes, 0) != payload + HeaderSize
             || BitConverter.ToUInt16(bytes, 18) != opcode)
         {

@@ -6,11 +6,11 @@ import { describe, expect, it, vi } from "vite-plus/test";
 vi.setConfig({ testTimeout: 5000 });
 
 const time = "2026-11-02T12:00:00.000+09:00",
-  execution = (id: string, index = 0) =>
+  execution = (id: string, index = 0, actorId = "40000001") =>
     [
       "21",
       time,
-      "40000001",
+      actorId,
       "Boss",
       id,
       "Action",
@@ -29,25 +29,34 @@ const time = "2026-11-02T12:00:00.000+09:00",
       "8D5A",
       "0123456789abcdef",
     ].join("|"),
-  encounter = {
-    abilityResyncs: [{ abilityId: "BBBB", offsetMs: 10_000, windowAfterMs: 2000, windowMs: 1000 }],
-    entries: [{ id: "later", offsetMs: 20_000 }],
-    syncAbilityExecutionId: "AAAA",
-    syncOffsetMs: 1000,
+  definition = (additionalEvents = "") => ({
+    timeline: `timeline 1 "Execution anchor" {
+      start "Ability" id="AAAA"
+      phase "main" {
+        enter "Ability" id="AAAA" resume-at=1
+        event "anchor" 10 name="Anchor" visible=#false {
+          sync 10 "Ability" id="BBBB" sourceId="40000001" before=1 after=2
+        }
+        event "later" 20 name="Later"
+        ${additionalEvents}
+      }
+    }`,
     zoneId: "123",
-  },
-  start = (definition: unknown = encounter) =>
-    replay.run(definition, [
+  }),
+  origin = (frame: ReturnType<typeof session.create>) =>
+    frame.structured?.frame.clocks.find(({ id }) => id !== "fight")?.originMs,
+  start = (encounter = definition()) =>
+    replay.run(encounter, [
       { elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, zoneId: "123" },
       { elapsedMs: 1000, kind: "log", line: execution("AAAA"), sequence: 2 },
     ]).current;
 
 describe("execution synchronization", () => {
   it.each([
-    [8999, 0],
+    [8900, 0],
     [9000, -1000],
     [12_000, 2000],
-    [12_001, 0],
+    [12_100, 0],
   ])("applies inclusive asymmetric windows at %ims", (elapsedMs, originMs) => {
     const updated = session.step(start(), {
       elapsedMs,
@@ -55,21 +64,29 @@ describe("execution synchronization", () => {
       line: execution("BBBB"),
       sequence: 3,
     });
-    expect(updated.timeline.originMs).toBe(originMs);
+    expect(origin(updated)).toBe(originMs);
   });
 
-  it("ignores later action targets and rejects ambiguous synchronization", () => {
+  it("ignores later action targets and other sources, and rejects conflicting anchors", () => {
     const laterTarget = session.step(start(), {
         elapsedMs: 9000,
         kind: "log",
         line: execution("BBBB", 1),
         sequence: 3,
       }),
-      ambiguous = start({
-        ...encounter,
-        abilityResyncs: [...encounter.abilityResyncs, ...encounter.abilityResyncs],
-      });
-    expect(laterTarget.timeline.originMs).toBe(0);
+      otherActor = session.step(start(), {
+        elapsedMs: 9000,
+        kind: "log",
+        line: execution("BBBB", 0, "40000002"),
+        sequence: 3,
+      }),
+      ambiguous = start(
+        definition(`event "other" 11 name="Other anchor" visible=#false {
+          sync 11 "Ability" id="BBBB" before=2 after=2
+        }`),
+      );
+    expect(origin(laterTarget)).toBe(0);
+    expect(origin(otherActor)).toBe(0);
     expect(() =>
       session.step(ambiguous, {
         elapsedMs: 9000,
@@ -78,26 +95,30 @@ describe("execution synchronization", () => {
         sequence: 3,
       }),
     ).toThrow(/Ambiguous/);
-    expect(ambiguous.timeline.originMs).toBe(0);
+    expect(origin(ambiguous)).toBe(0);
   });
 
-  it("rearms future timeline alerts after an execution jump", () => {
+  it("rearms timeline alerts when an execution restarts their sequence", () => {
     const result = replay.run(
       {
-        ...encounter,
-        abilityResyncs: [{ abilityId: "BBBB", offsetMs: 10_000, targetMs: 2000, windowMs: 1000 }],
-        entries: [{ id: "repeat", offsetMs: 3000 }],
+        ...definition(`sequence "repeat" {
+          on "Ability" id="CCCC"
+          on "Ability" id="BBBB"
+          event "repeat" 1 name="Repeat"
+        }`),
         timelineTriggers: [{ beforeMs: 0, entryId: "repeat", messageKey: "repeat" }],
       },
       [
         { elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, zoneId: "123" },
         { elapsedMs: 1000, kind: "log", line: execution("AAAA"), sequence: 2 },
-        { elapsedMs: 3000, kind: "tick", sequence: 3 },
-        { elapsedMs: 10_000, kind: "log", line: execution("BBBB"), sequence: 4 },
-        { elapsedMs: 11_000, kind: "tick", sequence: 5 },
+        { elapsedMs: 2000, kind: "log", line: execution("CCCC"), sequence: 3 },
+        { elapsedMs: 3000, kind: "tick", sequence: 4 },
+        { elapsedMs: 10_000, kind: "log", line: execution("BBBB"), sequence: 5 },
+        { elapsedMs: 11_000, kind: "tick", sequence: 6 },
       ],
     );
     expect(result.frames.map((frame) => frame.alerts.map((alert) => alert.messageKey))).toEqual([
+      [],
       [],
       [],
       ["repeat"],

@@ -1,4 +1,3 @@
-import { profile as sdk } from "$project/docs/examples/trigger-authoring/profile";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { parseLine } from "./parsed-log";
@@ -58,16 +57,6 @@ const time = "2026-11-03T12:00:00+09:00",
     `[12:00:00.000] ${type}:40000001:Boss:ABCD:Attack: Variant:${target}::${tail.join(":")}`;
 
 describe("action-effect evidence", () => {
-  it("does not type an original Ability as a different record definition", () => {
-    const { rule } = sdk.mechanic(() => ({}));
-    const invalid = rule({
-      id: "wrong-record",
-      // @ts-expect-error Ability is line 21; line 22 belongs to NetworkAOEAbility.
-      on: { kind: "Ability", lineType: "22" },
-    });
-    expect(invalid.id).toBe("wrong-record");
-  });
-
   it.each([network(), display()])(
     "preserves shifted and unavailable slots in their original order",
     (line) => {
@@ -120,12 +109,6 @@ describe("action-effect evidence", () => {
   );
 
   it("preserves the original NetworkAOEAbility identity and lets authors inspect effect words", () => {
-    const { rule } = sdk.mechanic(() => ({})),
-      ability = rule({
-        condition: ({ event }) => event.effects[1]?.value === "565D0000",
-        id: "effect-evidence",
-        on: { kind: "NetworkAOEAbility", lineType: "22" },
-      });
     // The owner name is field 48, with the first eight fields already in the line prefix.
     const ownedFields = [...fields];
     ownedFields[40] = "Owning Player";
@@ -142,14 +125,7 @@ describe("action-effect evidence", () => {
       });
       expect(parsed.event.sourceSnapshot.x).toBe(-0.00012);
       expect(parsed.event.targetSnapshot.currentMp).toBe(0);
-      expect(
-        ability.condition?.({
-          event: parsed.event,
-          identity: { instanceId: "mechanic", invocationId: "action", sourceId: "test" },
-          nowMs: 0,
-          state: {},
-        }),
-      ).toBe(true);
+      expect(parsed.event.effects[1]?.value).toBe("565D0000");
     }
   });
 

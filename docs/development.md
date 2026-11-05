@@ -20,31 +20,35 @@
 | Encounter source           | [Encounters](../src/content/encounters) keep TypeScript rules next to their KDL timelines and TOML catalogs. [Pilots](../src/content/pilots) exercise experimental or acceptance scenarios.                                                                                                                              |
 | Shared runtime data        | [UI catalogs](../src/locales), [game and protocol resources](../src/resources), and [host opcode profiles](../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml) live beside the systems that consume them. Follow the [resource](resource-plan.md) and [opcode](opcode-updates.md) guides for source and update policy. |
 | Test and example data      | [Fixtures](../tests/fixtures) and [checked examples](examples) support verification and authoring. Keep raw captures and local settings out of Git.                                                                                                                                                                      |
-| Tooling and generated code | [Scripts](../scripts) handle development, data updates, and packaging. Generated UI components live in [shadcn](../src/lib/shadcn).                                                                                                                                                                                      |
+| Tooling and generated code | [Scripts](../scripts) handle development, data updates, and packaging. Rust development tools live in [crates](../crates). Generated UI components live in [shadcn](../src/lib/shadcn).                                                                                                                                  |
 
 ## Prerequisites
 
-| Requirement | Version                        |
-| ----------- | ------------------------------ |
-| Bun         | 1.4.4                          |
-| Node.js     | 24 or later, required by Vite+ |
-| .NET SDK    | 10                             |
+| Requirement | Version                                 |
+| ----------- | --------------------------------------- |
+| Bun         | 1.4.4                                   |
+| Node.js     | 24 or later, required by Vite+          |
+| .NET SDK    | 10                                      |
+| Rust        | Stable, for Rust development tools only |
 
-| Task                                                      | Command                                         |
-| --------------------------------------------------------- | ----------------------------------------------- |
-| Install dependencies                                      | `bun install --frozen-lockfile`                 |
-| Start the web development server                          | `bun run dev`                                   |
-| Build the web application                                 | `bun run build`                                 |
-| Run web tests                                             | `bun run test`                                  |
-| Verify bundled content and replay                         | `bun run check:content`                         |
-| Install the browser for Playwright                        | `bunx playwright install --only-shell chromium` |
-| Run browser tests                                         | `bun run test:browser`                          |
-| Check web formatting, lint, TypeScript, and Svelte        | `bun run check`                                 |
-| Format web files                                          | `bun run format`                                |
-| Build and check C# formatting, analyzers, and host buffer | `bun run check:dotnet`                          |
-| Format C# files                                           | `dotnet format Rangbot.slnx`                    |
+| Task                                                      | Command                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------- |
+| Install dependencies                                      | `bun install --frozen-lockfile`                         |
+| Start the web development server                          | `bun run dev`                                           |
+| Build the web application                                 | `bun run build`                                         |
+| Run web tests                                             | `bun run test`                                          |
+| Verify bundled content and replay                         | `bun run check:content`                                 |
+| Install the browser for Playwright                        | `bunx playwright install --only-shell chromium`         |
+| Run browser tests                                         | `bun run test:browser`                                  |
+| Check web formatting, lint, TypeScript, and Svelte        | `bun run check`                                         |
+| Format web files                                          | `bun run format`                                        |
+| Build and check C# formatting, analyzers, and host buffer | `bun run check:dotnet`                                  |
+| Format C# files                                           | `dotnet format Rangbot.slnx`                            |
+| Check Rust formatting                                     | `cargo fmt --all -- --check`                            |
+| Lint Rust tools                                           | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Test Rust tools                                           | `cargo test --workspace`                                |
 
-Vite+ and its Vite alias must be upgraded together; keep the Vitest override aligned with `vp toolchain vitest`. The main C# solution contains the portable input buffer and diagnostics; it is not an ACT plugin. The separate ACT host spike targets .NET Framework 4.8; production host compatibility remains to be established.
+Vite+ and its Vite alias must be upgraded together; keep the Vitest override aligned with `vp toolchain vitest`. The main C# solution builds the portable host and packet replay tool for .NET 10. For changes to the host or any shared C# source, run both `bun run check:dotnet` and `bun run check:act` after building the web app. The ACT project compiles the shared source for .NET Framework 4.8.
 
 Browser fixture HTML files are Vite entry points, not standalone visualization documents. To inspect the structured fixture, run `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open [the server preview](http://127.0.0.1:4173/tests/browser/structured-timeline.html) in a browser. Direct file previews cannot perform the TypeScript/Svelte and raw KDL/TOML import transforms. Without the mocked host used by Playwright, the live section correctly waits for ACT input.
 

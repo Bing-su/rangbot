@@ -1,7 +1,7 @@
 import type { EncounterDefinition } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
+import { alertPresentation } from "$src/engine/alert-presentation";
 import type { PositionOutcome } from "$src/engine/input/position-query";
-import { pilotOutput } from "$src/engine/pilot/pilot-output";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -39,13 +39,13 @@ const partyIds = Array.from({ length: 8 }, (_, index) => `10FF000${index + 1}`),
       },
       options,
     );
-    const result = "alerts" in decision ? decision.alerts[0]?.values?.direction : undefined;
+    const result = "alerts" in decision ? decision.alerts[0]?.values.direction : undefined;
     return typeof result === "string" ? result : "unknown";
   },
   definition = {
     id: "black-hole-query",
     zoneId: "123",
-    initialFight: () => ({ direction: "unknown" }),
+    initialState: () => ({ direction: "unknown" }),
     triggers: [
       {
         id: "assign",
@@ -60,7 +60,7 @@ const partyIds = Array.from({ length: 8 }, (_, index) => `10FF000${index + 1}`),
           if (query?.kind === "positions" && query.positions.some(({ x }) => x === 999)) {
             throw new Error("fixture continuation failure");
           }
-          return { fight: { direction: String(values?.direction ?? "unknown") } };
+          return { state: { direction: String(values?.direction ?? "unknown") } };
         },
       },
       {
@@ -120,23 +120,29 @@ it("corrects an eight-player assignment without replaying audio and retracts it 
       echo(9, "next"),
       reply(10, "8:0", 100, 90),
     ]),
-    first = pilotOutput.apply([], frames[3]?.state.session.alertChanges ?? []),
-    correction = pilotOutput.apply(first.visible, frames[5]?.state.session.alertChanges ?? []),
-    closure = pilotOutput.apply(correction.visible, frames[9]?.state.session.alertChanges ?? []);
+    first = alertPresentation.apply([], frames[3]?.state.session.alertChanges ?? []),
+    correction = alertPresentation.apply(
+      first.visible,
+      frames[5]?.state.session.alertChanges ?? [],
+    ),
+    closure = alertPresentation.apply(
+      correction.visible,
+      frames[9]?.state.session.alertChanges ?? [],
+    );
   expect(first.announce[0]).toMatchObject({ sound: "powerUp", speechKey: "assignment" });
   expect(first.visible[0]?.values).toEqual({ direction: "North" });
   expect(correction.visible[0]?.values).toEqual({ direction: "East" });
-  expect(correction.visible[0]?.pilotId).toBe(first.visible[0]?.pilotId);
+  expect(correction.visible[0]?.outputId).toBe(first.visible[0]?.outputId);
   expect(correction.announce).toEqual([]);
   expect(frames[7]?.state.session).toMatchObject({
     alertChanges: [],
-    fight: { direction: "East" },
+    sharedState: { direction: "East" },
     contentFailures: [{ reason: "exception" }],
   });
   expect(closure.visible).toEqual([]);
   expect(frames[10]?.state.session).toMatchObject({
     alertChanges: [],
-    fight: { direction: "East" },
+    sharedState: { direction: "East" },
   });
 });
 
@@ -159,11 +165,14 @@ it("remembers audio ownership after an explicit retraction", () => {
       echo(5, "assign"),
       reply(6, "5:0", 110, 100),
     ]),
-    first = pilotOutput.apply([], frames[3]?.state.session.alertChanges ?? []),
-    cleared = pilotOutput.apply(first.visible, frames[4]?.state.session.alertChanges ?? []),
-    restored = pilotOutput.apply(cleared.visible, frames[6]?.state.session.alertChanges ?? []);
+    first = alertPresentation.apply([], frames[3]?.state.session.alertChanges ?? []),
+    cleared = alertPresentation.apply(first.visible, frames[4]?.state.session.alertChanges ?? []),
+    restored = alertPresentation.apply(
+      cleared.visible,
+      frames[6]?.state.session.alertChanges ?? [],
+    );
   expect(cleared.visible).toEqual([]);
   expect(restored.visible[0]?.values).toEqual({ direction: "East" });
-  expect(restored.visible[0]?.pilotId).toBe(first.visible[0]?.pilotId);
+  expect(restored.visible[0]?.outputId).toBe(first.visible[0]?.outputId);
   expect(restored.announce).toEqual([]);
 });

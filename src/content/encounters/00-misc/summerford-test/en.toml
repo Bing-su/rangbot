@@ -28,8 +28,13 @@ playerRole = 'Job: $t(job.{{job}}, {"lng":"en"}) · Role: $t(role.{{role}}, {"ln
 
 pokeDummy = "Pokes: {{count}}"
 laughDummy = "Laugh"
+dummyNearby = "Striking dummy nearby"
+playerHp = "Current HP {{current}} / {{maximum}}"
+playerHpUnavailable = "Player HP sample unavailable"
 
 [logText]
+watchDummy = "sf watch"
+samplePlayerHp = "sf hp"
 pokeDummy = ["You poke the striking dummy", "You poke the striking dummy."]
 laughDummy = [
   "You burst out laughing at the striking dummy",
@@ -51,3 +56,6 @@ bowToDummy = '.*You bow courteously to the striking dummy\.?'
 farewellToDummy = '.*You bid farewell to the striking dummy\.?'
 clapForDummy = '.*You clap for the striking dummy\.?'
 psychWithDummy = '.*You psych yourself up alongside the striking dummy\.?'
+
+[names]
+"Striking Dummy" = "Striking Dummy"

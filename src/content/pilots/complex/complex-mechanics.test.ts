@@ -1,25 +1,25 @@
 import protocolExamples from "$project/tests/fixtures/protocol-log-examples.json";
+import { blackHole } from "$project/tests/reference/black-hole";
+import { grandCross } from "$project/tests/reference/grand-cross";
+import { helloWorld } from "$project/tests/reference/hello-world";
 import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
 import type { Frame } from "$project/tests/reference/mechanic-pilot";
 import { pilotInput } from "$project/tests/reference/pilot-input";
+import { fixtures } from "$project/tests/reference/replay-fixtures";
+import type { Observation } from "$project/tests/reference/replay-fixtures";
 import { authoringTypes } from "$src/engine/authoring/authoring-types";
 import { content } from "$src/engine/content";
 import { logInput } from "$src/engine/log/log-input";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { blackHole } from "./black-hole";
 import blackHoleKdl from "./black-hole.kdl?raw";
 import english from "./en.toml?raw";
-import { grandCross } from "./grand-cross";
 import grandCrossKdl from "./grand-cross.kdl?raw";
-import { helloWorld } from "./hello-world";
 import helloWorldKdl from "./hello-world.kdl?raw";
 import korean from "./ko.toml?raw";
 import { messages } from "./messages";
 // oxlint-disable-next-line import/default -- Vite's raw loader supplies the default string for this type-only module.
 import generated from "./messages.generated.ts?raw";
-import { fixtures } from "./replay-fixtures";
-import type { Observation } from "./replay-fixtures";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -46,7 +46,7 @@ it.each([false, true])(
   (removed) => {
     const sourceId = "tether-lifetime",
       initial = pilotInput.create(
-        { entries: [], zoneId: "123" },
+        { zoneId: "123" },
         sourceId,
         helloWorld.create({ language: "en" }),
       ),
@@ -92,7 +92,7 @@ it("feeds parsed ACT observations into the Hello World pilot without renumbering
   const playerId = "10000001",
     sourceId = "act-fixture",
     module = helloWorld.create({ language: "en", playerId });
-  let state = pilotInput.create({ entries: [], zoneId: "123" }, sourceId, module);
+  let state = pilotInput.create({ zoneId: "123" }, sourceId, module);
   const lines = [
     "[12:00:00.000] StatusAdd 1A:d65:Rot:5.00:40000001:Boss:10000001:Player:00:50000:60000",
     "[12:00:00.000] ChatLog 00:0038::unmapped observation",
@@ -740,9 +740,9 @@ export const verifyTypes = (): void => {
   // @ts-expect-error Intent: misspelled timeline IDs must not typecheck.
   messages.cue("latent5");
   // @ts-expect-error Intent: a localized alert requires every declared variable.
-  messages.alert("call", "getTether", { round: 1 });
+  messages.spokenAlert("call", "getTether", { round: 1 });
   // @ts-expect-error Intent: invented variables cannot silently bypass catalog validation.
-  messages.alert("call", "getTether", { direction: "North", extra: 1, round: 1 });
+  messages.spokenAlert("call", "getTether", { direction: "North", extra: 1, round: 1 });
   // @ts-expect-error Intent: catalog keys are a finite generated union.
-  messages.alert("call", "missingMessage", {});
+  messages.spokenAlert("call", "missingMessage", {});
 };

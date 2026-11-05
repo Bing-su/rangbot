@@ -1,0 +1,34 @@
+import type { EncounterDefinition } from "$src/content/authoring";
+
+// Reapplied effects retain the first accepted duration's suppression deadline.
+export const encounter = {
+  id: "dt-hunt-arch-aethereater",
+  zoneId: ["4A3", "4A4", "4A5", "4A6", "4A7", "4A8"],
+  rootActor: (event) => (event.kind === "StartsUsing" ? event.sourceId : undefined),
+  triggers: [
+    {
+      id: "raidwide",
+      eventKind: "StartsUsing",
+      match: { abilityId: ["9A57", "9A58", "9B9F", "9BA0"] },
+      alert: { messageKey: "raidwide" },
+    },
+    {
+      id: "heat",
+      eventKind: "GainsEffect",
+      match: { effectId: "102D" },
+      condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
+      delayMs: ({ event }) => Math.max(0, event.durationMs - 3000),
+      suppressMs: ({ event }) => event.durationMs,
+      alert: { messageKey: "stop" },
+    },
+    {
+      id: "cold",
+      eventKind: "GainsEffect",
+      match: { effectId: "102E" },
+      condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
+      delayMs: ({ event }) => Math.max(0, event.durationMs - 3000),
+      suppressMs: ({ event }) => event.durationMs,
+      alert: { messageKey: "frozen", severity: "info" },
+    },
+  ],
+} satisfies EncounterDefinition;

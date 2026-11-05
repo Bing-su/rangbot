@@ -1,11 +1,16 @@
 import { content } from "$src/engine/content";
-import type { Alert, Match } from "$src/engine/pilot/mechanic-contract";
 
 import english from "./en.toml?raw";
 import korean from "./ko.toml?raw";
 import type { EventId, MessageArguments } from "./messages.generated";
 
 type Language = "en" | "ko";
+type Alert = Readonly<{
+  id: string;
+  messageKey: string;
+  severity: "info" | "alert" | "alarm";
+  values: Readonly<Record<string, string | number>>;
+}>;
 type Term = {
   [Key in keyof MessageArguments]: string extends keyof MessageArguments[Key] ? Key : never;
 }[keyof MessageArguments];
@@ -24,14 +29,20 @@ const catalogs = { en: content.readCatalog(english), ko: content.readCatalog(kor
     values: MessageArguments[Key],
     severity: Alert["severity"] = "alert",
   ): Alert => ({ id, messageKey, severity, values }),
-  unknown = (id: string, reason: string) => ({
-    alerts: [alert(id, "unknown", { reason }, "info")],
-    diagnostic: reason,
+  spokenAlert = <Key extends keyof MessageArguments>(
+    id: string,
+    messageKey: Key,
+    values: MessageArguments[Key],
+    severity?: Alert["severity"],
+  ) => ({ ...alert(id, messageKey, values, severity), speechKey: messageKey }),
+  unavailable = (id: string, reason: string) => ({
+    alerts: [spokenAlert(id, "unknown", { reason }, "info")],
+    diagnostic: "insufficientEvidence" as const,
   }),
-  cue = (eventId: EventId | readonly [EventId, ...EventId[]]): Match => ({
+  cue = (eventId: EventId | readonly [EventId, ...EventId[]]) => ({
     eventId,
-    kind: "timelineCue",
+    kind: "timelineCue" as const,
   }),
-  messages = { alert, cue, unknown, word };
+  messages = { cue, spokenAlert, unavailable, word };
 export type { Language };
 export { messages };

@@ -155,7 +155,7 @@ const josaPairs = [
         missingInterpolationHandler,
         ns: namespace,
         // The i18next runtime forwards replacement options to nested calls; retain missing-value reporting there too.
-        replace: { ...values, missingInterpolationHandler },
+        replace: { ...values, lng: language, ns: namespace, missingInterpolationHandler },
         returnDetails: true,
       });
       // Zero missing values is the only successful interpolation outcome.

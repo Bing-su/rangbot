@@ -1,0 +1,13 @@
+# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
+[messages]
+left = "Left"
+right = "Right"
+unknown = "Direction sequence unknown"
+sequenceLLL = "$t(left) → $t(left) → $t(left)"
+sequenceLLR = "$t(left) → $t(left) → $t(right)"
+sequenceLRL = "$t(left) → $t(right) → $t(left)"
+sequenceLRR = "$t(left) → $t(right) → $t(right)"
+sequenceRLL = "$t(right) → $t(left) → $t(left)"
+sequenceRLR = "$t(right) → $t(left) → $t(right)"
+sequenceRRL = "$t(right) → $t(right) → $t(left)"
+sequenceRRR = "$t(right) → $t(right) → $t(right)"

@@ -1,8 +1,7 @@
+import { helloWorld } from "$project/tests/reference/hello-world";
 import { mechanicPilot as pilot } from "$project/tests/reference/mechanic-pilot";
+import { examples } from "$project/tests/reference/replay-examples";
 import { expect, it, vi } from "vite-plus/test";
-
-import { helloWorld } from "./hello-world";
-import { examples } from "./replay-examples";
 
 vi.setConfig({ testTimeout: 5000 });
 

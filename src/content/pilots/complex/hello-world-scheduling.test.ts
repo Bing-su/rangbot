@@ -20,8 +20,8 @@ const status = ({ effectId, sourceId, targetId }: Rot) => ({ effectId, sourceId,
         condition: ({ event, world }: RuleContext<"GainsEffect">) =>
           event.targetId === world.primaryPlayer()?.id && event.durationMs >= 3000,
         instance: (event: Rot) => event.effectId,
-        preRun: ({ state }: RuleContext<"GainsEffect">) => ({
-          count: Number(state.count ?? 0) + 1,
+        preRun: ({ localState }: RuleContext<"GainsEffect">) => ({
+          count: Number(localState.count ?? 0) + 1,
         }),
         capture: ({ event, world }: RuleContext<"GainsEffect">) => {
           const sample = world.statusEffect(status(event));
@@ -49,10 +49,10 @@ const status = ({ effectId, sourceId, targetId }: Rot) => ({ effectId, sourceId,
               event.targetId === original.targetId,
           },
         },
-        resolve: ({ event, state }: RuleContext<"GainsEffect">) => ({
+        resolve: ({ event, localState }: RuleContext<"GainsEffect">) => ({
           effect: event.effectId,
           duration: event.durationMs,
-          count: Number(state.count),
+          count: Number(localState.count),
         }),
       },
     ],

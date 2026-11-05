@@ -28,8 +28,13 @@ playerRole = '직업 $t(job.{{job}}, {"lng":"ko"}) · 역할 $t(role.{{role}}, {
 
 pokeDummy = "찌르기 {{count}}회"
 laughDummy = "폭소"
+dummyNearby = "나무인형이 가까이 있습니다"
+playerHp = "현재 HP {{current}} / {{maximum}}"
+playerHpUnavailable = "플레이어 HP를 읽을 수 없습니다"
 
 [logText]
+watchDummy = "여름여울 근접 감시"
+samplePlayerHp = "여름여울 HP 확인"
 pokeDummy = ["나무인형을 쿡쿡 찌릅니다", "나무인형을 쿡쿡 찌릅니다."]
 laughDummy = ["나무인형을 보고 폭소를 터뜨립니다", "나무인형을 보고 폭소를 터뜨립니다."]
 showRole = "여름여울 역할"
@@ -48,3 +53,6 @@ bowToDummy = '.*나무인형에게 공손하게 인사합니다\.?'
 farewellToDummy = '.*나무인형에게 작별 인사를 합니다\.?'
 clapForDummy = '.*나무인형에게 박수를 보냅니다\.?'
 psychWithDummy = '.*나무인형에게 힘을 불어넣습니다\.?'
+
+[names]
+"Striking Dummy" = "나무인형"

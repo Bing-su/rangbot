@@ -45,7 +45,7 @@ flowchart TD
 | `results`         | Outcomes of declared host queries.                                           | Available only to the relevant continuation; unavailable/failed/timed-out outcomes remain explicit.     |
 | Transition result | State changes, semantic output changes, scheduling and query effects.        | The runtime validates and commits each transition atomically.                                           |
 
-Use `event` for the role previously described as `matches`, and `state` for content-owned `data`. Do not introduce parallel aliases or combine shared observations and private content history into a mutable context. Hook types expose only values available at that stage: admission cannot read a capture that preRun has not produced or a query result that has not arrived. This extends the [checked authoring prototype](trigger-authoring-api.md); it does not make that prototype a production executor.
+Use `event` for the role previously described as `matches`, and `state` for content-owned `data`. Do not introduce parallel aliases or combine shared observations and private content history into a mutable context. Hook types expose only values available at that stage: admission cannot read a capture that preRun has not produced or a query result that has not arrived. Registered content uses the [supported authoring API](content-authoring.md).
 
 Simple declarations should remain short, for example matching one cast and returning one message. Complex collection and assignment should use ordinary pure TypeScript. A declarative rule lowers to the same transitions, owner identities and effects as an explicit reducer; it must not create an independent scheduler or an advanced execution path.
 
@@ -235,7 +235,7 @@ The [Rot scheduling fixture](../src/content/pilots/complex/hello-world-schedulin
 | Existing code                                                    | Treatment                                                                                                                                                  |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `protocol-log.ts`, `log-input.ts`, `input-protocol.ts`           | Reuse validated parsing and transport checks; map into the common event catalog and test all current representations.                                      |
-| `session.ts`, `trigger-authoring.ts`, test reference executor    | Converge on one runtime and author interface. Preserve supported hook behavior and failure handling while retiring duplicate execution paths after parity. |
+| `session.ts`, `authoring.ts`, test reference executor            | Converge on one runtime and author interface. Preserve supported hook behavior and failure handling while retiring duplicate execution paths after parity. |
 | `timeline-runtime.ts` and KDL readers                            | Reuse execution semantics; connect ownership, cues and cancellation to the shared runtime.                                                                 |
 | Registry, settings, TOML catalogs, Svelte/Canvas and C# adapters | Preserve current behavior and user data; change their contracts only as required by a complete migrated slice.                                             |
 

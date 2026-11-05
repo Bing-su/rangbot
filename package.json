@@ -14,7 +14,7 @@
     "check:pilot-types": "bun scripts/generate-pilot-types.ts --check",
     "test:browser": "playwright test",
     "check": "vp check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "check:content": "bun run check && bun run check:pilot-types && vp test run src/content src/engine/authoring/verify-content.test.ts src/engine/authoring/execution-sync.test.ts src/engine/timeline src/engine/authoring/trigger-authoring.test.ts src/engine/authoring/inspect-authoring.test.ts",
+    "check:content": "bun run check && bun run check:pilot-types && vp test run src/content src/engine/authoring/verify-content.test.ts src/engine/authoring/execution-sync.test.ts src/engine/timeline",
     "format": "vp fmt",
     "check:dotnet": "dotnet build Rangbot.slnx && dotnet format Rangbot.slnx --verify-no-changes && dotnet run --project tests/host/HostChecks.csproj && dotnet format tests/host/HostChecks.csproj --verify-no-changes && bun tests/host/packet-trigger-replay.ts",
     "check:act": "dotnet build src/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj && dotnet format src/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj --verify-no-changes --no-restore && dotnet build src/Rangbot.ActPlugin/tests/HostSmoke.csproj && dotnet format src/Rangbot.ActPlugin/tests/HostSmoke.csproj --verify-no-changes --no-restore",

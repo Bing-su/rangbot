@@ -5,24 +5,23 @@ import { router } from "./encounter-router";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const definitions = [
-    {
-      encounter: {
-        chatTriggers: [{ code: "0038", delayMs: 0, messageKey: "alertA", text: "test" }],
-        entries: [],
-        zoneId: "86",
-      },
-      id: "a",
+const definition = (id: string, zoneId: string, messageKey: string) => ({
+    id,
+    encounter: {
+      zoneId,
+      timeline: 'timeline 1 "Routing probe" {}',
+
+      encounterLogRules: [
+        {
+          id: "alert",
+          scope: "encounter",
+          on: { eventKind: "gameLog", match: { code: "0038", text: "test" } },
+          alert: { messageKey },
+        },
+      ],
     },
-    {
-      encounter: {
-        chatTriggers: [{ code: "0038", delayMs: 0, messageKey: "alertB", text: "test" }],
-        entries: [],
-        zoneId: "353",
-      },
-      id: "b",
-    },
-  ],
+  }),
+  definitions = [definition("a", "86", "alertA"), definition("b", "353", "alertB")],
   sourceId = "host",
   log = (sequence: number, line: string) => ({
     elapsedMs: sequence,
@@ -34,6 +33,94 @@ const definitions = [
   });
 
 describe("encounter routing", () => {
+  it("runs two definitions in one region with the same observed world and distinct content attribution", () => {
+    const initial = router.create(
+        [definition("a", "86", "alertA"), definition("b", "86", "alertB")],
+        sourceId,
+      ),
+      entered = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example")),
+      result = router.step(entered.state, log(2, "[12:00:00.000] ChatLog 00:0038::test"));
+    expect(result.state.sessions.map((entry) => entry.id)).toEqual(["a", "b"]);
+    expect(
+      result.state.session.alerts.map(({ contentId, messageKey }) => [contentId, messageKey]),
+    ).toEqual([
+      ["a", "alertA"],
+      ["b", "alertB"],
+    ]);
+    expect(result.state.sessions[0]?.session.world).toBe(result.state.sessions[1]?.session.world);
+    expect(result.state.sessions[0]?.session.world).toBe(result.state.sourceSession.world);
+  });
+
+  it("binds one definition to the actual selected region from its normalized list", () => {
+    const initial = router.create(
+        [{ ...definition("a", "86", "alertA"), zoneIds: ["86", "353"] }],
+        sourceId,
+      ),
+      entered = router.step(initial, log(1, "[12:00:00.000] Territory 01:353:Example")),
+      result = router.step(entered.state, log(2, "[12:00:00.000] ChatLog 00:0038::test"));
+    expect(result.state.selectedId).toBe("a");
+    expect(result.state.sessions[0]?.session.encounter.zoneId).toBe("353");
+    expect(result.state.session.alerts).toMatchObject([{ messageKey: "alertA" }]);
+  });
+
+  it("updates resolver context in every active definition and the source without resetting work", () => {
+    const initial = router.create(
+        [definition("a", "86", "alertA"), definition("b", "86", "alertB")],
+        sourceId,
+      ),
+      entered = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example")),
+      updated = router.setContext(entered.state, {
+        logLanguage: "ko",
+        options: { strategy: "left" },
+      }),
+      result = router.step(updated, log(2, "[12:00:00.000] ChatLog 00:0038::test"));
+    expect(result.state.sourceSession.context.logLanguage).toBe("ko");
+    expect(result.state.sessions.map((entry) => entry.session.context)).toEqual([
+      { logLanguage: "ko", options: { strategy: "left" } },
+      { logLanguage: "ko", options: { strategy: "left" } },
+    ]);
+  });
+
+  it("keeps host query correlation unique across definitions and settles only the owning request", () => {
+    const entries = ["a", "b"].map((id) => ({
+        id,
+        encounter: {
+          zoneId: "86",
+          encounterLogRules: [
+            {
+              id: "query",
+              scope: "encounter",
+              on: { eventKind: "gameLog", match: { code: "0038", text: "query" } },
+              request: () => ({ actorIds: ["40000001"], maxAgeMs: 100, timeoutMs: 1000 }),
+              alert: { messageKey: id },
+            },
+          ],
+        },
+      })),
+      entered = router.step(
+        router.create(entries, sourceId),
+        log(1, "[12:00:00.000] Territory 01:86:Example"),
+      ),
+      requested = router.step(entered.state, log(2, "[12:00:00.000] ChatLog 00:0038::query")),
+      ids = requested.state.session.positionRequests.map((request) => request.requestId),
+      reply = router.step(requested.state, {
+        sourceId,
+        kind: "positionQueryResult",
+        sequence: 3,
+        elapsedMs: 3,
+        requestId: ids[1],
+        result: {
+          kind: "positions",
+          positions: [{ actorId: "40000001", sampledAtMs: 2, x: 1, y: 2 }],
+        },
+      });
+    expect(new Set(ids).size).toBe(2);
+    expect(ids.every((id) => /^2:\d+$/.test(id))).toBe(true);
+    expect(reply.state.session.alerts).toMatchObject([{ contentId: "b", messageKey: "b" }]);
+    expect(reply.state.sessions[0]?.session.logRuleTasks).toHaveLength(1);
+    expect(reply.state.sessions[1]?.session.logRuleTasks).toEqual([]);
+  });
+
   it("selects content by territory without carrying encounter state across zones", () => {
     const initial = router.create(definitions, sourceId, { logLanguage: "ko" }),
       first = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example")),
@@ -93,24 +180,27 @@ describe("encounter routing", () => {
     expect(lost.state.session.initialZonePending).toBe(false);
   });
 
-  it("rejects ambiguous territory or encounter IDs", () => {
+  it("rejects duplicate encounter IDs and zero territory IDs", () => {
     expect(() => router.create([definitions[0], definitions[0]], sourceId)).toThrow(
-      "Encounter IDs and territory IDs must be unique and nonzero",
+      "Encounter IDs must be unique and territory IDs nonzero",
     );
-    expect(() =>
-      router.create([{ encounter: { entries: [], zoneId: "0" }, id: "a" }], sourceId),
-    ).toThrow("Encounter IDs and territory IDs must be unique and nonzero");
+    expect(() => router.create([{ encounter: { zoneId: "0" }, id: "a" }], sourceId)).toThrow(
+      "Encounter IDs must be unique and territory IDs nonzero",
+    );
   });
 
   it("owns the validated definitions after registration", () => {
-    const encounter = { entries: [{ id: "one", offsetMs: 1 }], zoneId: "86" },
+    const encounter = {
+        timeline: 'timeline 1 "Ownership" { event "one" 1 name="One"; }',
+        zoneId: "86",
+      },
       initial = router.create([{ encounter, id: "a" }], sourceId);
     encounter.zoneId = "353";
-    encounter.entries[0] = { id: "changed", offsetMs: 2 };
+    encounter.timeline = 'timeline 1 "Changed" {}';
     // Verify that later caller mutations do not change the registered encounter.
     const selected = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example"));
     expect(selected.state.selectedId).toBe("a");
-    expect(selected.state.session.timeline.entries[0]?.id).toBe("one");
+    expect(selected.state.session.structured?.frame.document.events[0]?.id).toBe("one");
   });
 
   it("uses one validated input when selecting and initializing an encounter", () => {

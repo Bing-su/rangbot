@@ -7,45 +7,47 @@ import { compileEncounter } from "./compile-encounter";
 
 vi.setConfig({ testTimeout: 5000 });
 
-type FightState = { rotDurationMs: number | null; count: number };
+type SharedState = { rotDurationMs: number | null; count: number };
 type EventGroups = { rot: "GainsEffect" | "LosesEffect" };
 
 const definition = {
     id: "mixed-rot",
     zoneId: "123",
-    initialFight: () => ({ rotDurationMs: null, count: 0 }),
+    initialState: () => ({ rotDurationMs: null, count: 0 }),
     triggers: [
       {
         id: "track-rot",
+        scope: "encounter",
         eventGroup: "rot",
         match: { phase: ["opening", "finale"], effectId: ["D65", "DC6"] },
         condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
         events: {
           GainsEffect: {
             match: { effectId: "D65", durationMs: 4000 },
-            updateFight: ({ event, fight }) => ({
+            updateState: ({ event, state }) => ({
               rotDurationMs: event.durationMs,
-              count: fight.count + 1,
+              count: state.count + 1,
             }),
           },
           LosesEffect: {
-            updateFight: ({ fight }) => ({ ...fight, rotDurationMs: null }),
+            updateState: ({ state }) => ({ ...state, rotDurationMs: null }),
           },
         },
       },
       {
         id: "read-rot-on-cast",
+        scope: "encounter",
         eventKind: "StartsUsing",
         match: { abilityId: "B01" },
         alert: { messageKey: "rot" },
-        resolve: ({ event, fight }) => ({
-          duration: fight.rotDurationMs ?? "unknown",
-          count: fight.count,
+        resolve: ({ event, state }) => ({
+          duration: state.rotDurationMs ?? "unknown",
+          count: state.count,
           castTime: event.castTimeMs,
         }),
       },
     ],
-  } satisfies EncounterDefinition<FightState, EventGroups>,
+  } satisfies EncounterDefinition<SharedState, EventGroups>,
   timeline = `timeline 1 "Mixed triggers" {
     start "GameLog" code="0038" line="start"
     wipe "GameLog" code="0038" line="wipe"
@@ -57,6 +59,59 @@ const definition = {
   gain = (effect: string, target: string, duration = 4) =>
     `StatusAdd 1A:${effect}:Rot:${duration}.00:40000001:Boss:${target}:Player:00:50000:50000`,
   cast = "StartsCasting 14:40000001:Boss:B01:Read:10FF0001:Player:2.00:0:0:0:0";
+
+it.each(["d65", "D65"])(
+  "normalizes %s conditions before group intersection and event matching",
+  (effectId) => {
+    const { encounter } = compileEncounter(
+        {
+          id: "normalized-matches",
+          zoneId: "123",
+          triggers: [
+            {
+              id: "rot",
+              scope: "encounter",
+              eventGroup: "effects",
+              match: { effectId: [effectId, "dc6"] },
+              events: {
+                GainsEffect: { match: { effectId: "D65" }, alert: { messageKey: "gained" } },
+                LosesEffect: { match: { effectId: "d65" }, alert: { messageKey: "lost" } },
+              },
+            },
+            {
+              id: "cast",
+              scope: "encounter",
+              eventKind: "StartsUsing",
+              match: { abilityId: ["b01", "b02"] },
+              alert: { messageKey: "cast" },
+            },
+          ],
+        },
+        timeline,
+        { en: "[messages]", ko: "[messages]" },
+      ),
+      { frames } = replay.run(
+        encounter,
+        [
+          "Territory 01:123:Example",
+          "ChatLog 00:0038::start",
+          gain("d65", "10FF0001"),
+          "StatusRemove 1E:d65:Rot:0.00:40000001:Boss:10FF0001:Player:00:50000:50000",
+          cast,
+        ].map((line, index) => ({
+          elapsedMs: index,
+          kind: "log",
+          line: `[12:00:00.000] ${line}`,
+          sequence: index + 1,
+        })),
+      );
+    expect(frames.flatMap(({ alerts }) => alerts.map(({ messageKey }) => messageKey))).toEqual([
+      "gained",
+      "lost",
+      "cast",
+    ]);
+  },
+);
 
 it("dispatches mixed rules once and preserves fight state across phases until wipe", () => {
   const { encounter } = compileEncounter(definition, timeline, { en: catalog, ko: catalog }),
@@ -101,12 +156,12 @@ it("contains a failed fight initializer and retries on a new fight", () => {
   const { encounter } = compileEncounter(
     {
       ...definition,
-      initialFight: () => {
+      initialState: () => {
         if (first) {
           first = false;
           return { rotDurationMs: null, count: Number.NaN };
         }
-        return definition.initialFight();
+        return definition.initialState();
       },
     },
     timeline,
@@ -131,7 +186,7 @@ it("contains a failed fight initializer and retries on a new fight", () => {
     })),
   );
   expect(frames[2]?.contentFailures).toEqual([
-    { hook: "initialFight", messageKey: "initialFight", reason: "invalidResult" },
+    { hook: "initialState", messageKey: "initialState", reason: "invalidResult" },
   ]);
   expect(frames[2]?.structured?.frame.running).toBe(true);
   expect(frames[4]?.alerts).toEqual([]);
@@ -148,6 +203,7 @@ it("uses the narrower catalog prefix for host subscriptions and replay", () => {
       triggers: [
         {
           id: "ready",
+          scope: "encounter",
           eventGroup: "chat",
           match: { text: "ready" },
           events: {
@@ -158,7 +214,7 @@ it("uses the narrower catalog prefix for host subscriptions and replay", () => {
           },
         },
       ],
-    } satisfies EncounterDefinition<FightState, { chat: "gameLog" }>,
+    } satisfies EncounterDefinition<SharedState, { chat: "gameLog" }>,
     readyCatalog = '[messages]\nready = "Ready"\n[logText]\nready = "ready: "',
     { encounter } = compileEncounter(prefixDefinition, timeline, {
       en: readyCatalog,

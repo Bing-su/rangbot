@@ -6,6 +6,6 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <ActReferenceVersion>3.8.4.287</ActReferenceVersion>
-    <JintVersion>5.0.0-preview.2341</JintVersion>
+    <JintVersion>5.0.0-preview.2346</JintVersion>
   </PropertyGroup>
 </Project>

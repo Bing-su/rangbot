@@ -37,7 +37,9 @@ The experimental speech path uses [Web Speech synthesis](https://learn.microsoft
 
 The clap sound uses the original CC0 effect, with its [provenance](licenses/power-up.md) recorded separately. Sound effects can be muted independently of speech. WebView2 playback and autoplay restrictions still require Windows verification.
 
-The proximity watch uses the FFXIV plugin's public combatant list, and sends only the measured distance to the engine. The diagnostic history records when a watch starts and when it expires without a match; it does not record names or coordinates. Unavailable data produces no alert; the ACT plugin implementation, game coordinates, polling behavior and cancellation still need Windows verification. If the target is not found, check that the selected game-log language matches the client.
+To verify the named combatant watch, start a Summerford pull near a striking dummy and enter `/echo sf watch` on an English client or `/echo 여름여울 근접 감시` on a Korean client. Begin outside the 5-unit threshold and approach the dummy within 50 seconds. Expect one proximity alert. Repeat from outside the threshold and reset the pull before approaching. Expect no alert after the reset. The watch uses the FFXIV plugin's public combatant list and reports only the measured distance and sample time. Record the threshold, cancellation and missing-target checks in the Windows validation record.
+
+During an active Summerford pull, enter `/echo sf hp` or `/echo 여름여울 HP 확인` to read the local player's current and maximum HP through the shared query. Compare the two values with the game HUD. Repeat after taking damage or changing maximum HP so the test exercises a fresh sample. If the alert reports unavailable HP, record the game region, build and reader status. Keep the observation open for that environment until a fresh sample can be verified.
 
 For live callbacks, the page also shows aggregate counts of candidate network and parsed zone/cast prefixes. These are prefix checks, not validated events or proof of which plugin produced the line; imported logs are not included in these shape counts. The counts do not display original lines or names.
 

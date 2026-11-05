@@ -171,7 +171,7 @@ internal sealed partial class Host
                     PositionQueryRequest? request = PositionQueryRequest.Parse(message.Substring(positionQueryPrefix.Length));
                     if (request is not null)
                     {
-                        gameInput.QueryPositions(request);
+                        _ = gameInput.QueryCombatantsAsync(request);
                     }
                     return;
                 }

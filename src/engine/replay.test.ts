@@ -7,20 +7,22 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
 import { replay } from "./replay";
+import type { RuleContext } from "./session/encounter-log-rule";
 import { session } from "./session/session";
 
 vi.setConfig({ testTimeout: 5000 });
 
 const testEncounter = {
-  entries: [],
+  timeline: 'timeline 1 "Language probe" {}',
+
   zoneId: "86",
-  chatTriggers: [
+  encounterLogRules: [
     {
-      code: "0038",
-      delayMs: 0,
-      messageKey: "language",
-      resolve: ({ logLanguage }: { logLanguage: string }) => ({ language: logLanguage }),
-      text: "cactbot lang",
+      id: "language",
+      scope: "encounter",
+      on: { eventKind: "gameLog", match: { code: "0038", text: "cactbot lang" } },
+      alert: { messageKey: "language" },
+      resolve: ({ context }: RuleContext) => ({ language: context.logLanguage }),
     },
   ],
 };
@@ -96,6 +98,7 @@ describe("encounter replay", () => {
     expect(session.upcoming(cast, 3)[0]).toStrictEqual({ id: "incoming", remainingMs: 10_000 });
     expect(due.alerts).toStrictEqual([
       {
+        scope: "encounter",
         dueMs: 1000,
         instruction: { column: 2, kind: "arenaGrid3x3", north: "top", row: 0 },
         messageKey: "move",

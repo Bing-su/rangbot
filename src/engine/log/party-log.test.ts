@@ -28,7 +28,7 @@ describe("party records", () => {
   });
 
   it("keeps party membership only while its source and territory are known", () => {
-    const initial = session.create({ entries: [], zoneId: "86" }),
+    const initial = session.create({ zoneId: "86" }),
       beforeZone = session.step(initial, {
         elapsedMs: 0,
         kind: "log",

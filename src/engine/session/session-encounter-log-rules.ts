@@ -10,9 +10,8 @@ import { sessionState } from "./session-state";
 type Session = ReturnType<typeof sessionState.create>;
 type Task = Session["logRuleTasks"][number];
 type Rule = Task["rule"];
-type Observations = Omit<Parameters<NonNullable<Rule["condition"]>>[0], "state" | "fight">;
+type Observations = Omit<Parameters<NonNullable<Rule["condition"]>>[0], "localState" | "state">;
 type RuleState = NonNullable<ReturnType<Session["logRuleState"]["get"]>>;
-type Collection = (fight: NonNullable<Session["fight"]>, state: RuleState["state"]) => void;
 
 const keySchema = schemas.valuesSchema.keyType,
   emptyState = Object.freeze({}),
@@ -62,32 +61,27 @@ const keySchema = schemas.valuesSchema.keyType,
   },
   prepareContinuation = (
     rule: Rule,
-    context: Parameters<NonNullable<Rule["updateFight"]>>[0],
+    context: Parameters<NonNullable<Rule["updateState"]>>[0],
     target: Session,
-    commitCollection: Collection,
   ) => {
-    const collected = rule.collect?.(context),
-      hasUpdate = rule.updateFight !== undefined || rule.collect !== undefined,
-      next = hasUpdate
-        ? schemas.fightStateSchema.safeParse(
-            rule.updateFight === undefined ? collected?.fight : rule.updateFight(context),
-          )
-        : { success: true as const, data: context.fight };
+    const next =
+      rule.updateState === undefined
+        ? { success: true as const, data: target.sharedState }
+        : schemas.sharedStateSchema.safeParse(rule.updateState(context));
     if (!next.success) {
       return "invalidResult";
     }
-    const fight = freeze(next.data, true),
-      captured = Object.freeze({ ...context, fight }),
-      authoredCapture = rule.capture === undefined ? collected?.capture : rule.capture(captured),
+    const sharedState = freeze(next.data, true),
+      captured = Object.freeze({
+        ...context,
+        state: rule.scope === "territory" ? undefined : sharedState,
+      }),
       capture =
-        authoredCapture === undefined && rule.capture === undefined
+        rule.capture === undefined
           ? { success: true as const, data: emptyState }
-          : schemas.captureSchema.safeParse(authoredCapture);
+          : schemas.captureSchema.safeParse(rule.capture(captured));
     if (!capture.success) {
       return "invalidResult";
-    }
-    if (rule.collect !== undefined) {
-      commitCollection(fight, context.state);
     }
     const schedule = prepareSchedule(
       rule,
@@ -96,31 +90,49 @@ const keySchema = schemas.valuesSchema.keyType,
     );
     return typeof schedule === "string"
       ? schedule
-      : { ...schedule, state: context.state, capture: Object.freeze(capture.data), fight };
+      : {
+          ...schedule,
+          localState: context.localState,
+          capture: Object.freeze(capture.data),
+          sharedState,
+        };
+  },
+  suppressionDeadline = (
+    rule: Rule,
+    context: Parameters<NonNullable<Rule["condition"]>>[0],
+    atMs: number,
+  ) => {
+    const duration =
+        typeof rule.suppressMs === "function" ? rule.suppressMs(context) : (rule.suppressMs ?? 0),
+      deadline = atMs + duration;
+    return Number.isSafeInteger(duration) && duration >= 0 && Number.isSafeInteger(deadline)
+      ? deadline
+      : "invalidResult";
   },
   admit = (
     rule: Rule,
     observations: Observations,
     previous: RuleState | undefined,
     target: Session,
-    commitCollection: Collection,
   ) => {
-    const { elapsedMs, fight } = target;
+    const { elapsedMs, sharedState } = target;
     if (
-      fight === undefined ||
-      (rule.suppressMs !== undefined &&
-        previous !== undefined &&
-        elapsedMs - previous.lastAcceptedMs < rule.suppressMs)
+      sharedState === undefined ||
+      (previous !== undefined && elapsedMs < previous.suppressUntilMs)
     ) {
       return undefined;
     }
     const initial =
-      previous?.state ??
-      (rule.initialState === undefined ? emptyState : readState(rule.initialState()));
+      previous?.localState ??
+      (rule.initialLocalState === undefined ? emptyState : readState(rule.initialLocalState()));
     if (initial === undefined) {
       return "invalidResult";
     }
-    const context = Object.freeze({ ...observations, state: initial, fight }),
+    const context = Object.freeze({
+        ...observations,
+        localState: initial,
+        state: rule.scope === "territory" ? undefined : sharedState,
+      }),
       common = rule.groupCondition === undefined ? true : rule.groupCondition(context),
       admitted = common && (rule.condition === undefined ? true : rule.condition(context));
     if (typeof common !== "boolean" || typeof admitted !== "boolean") {
@@ -129,16 +141,16 @@ const keySchema = schemas.valuesSchema.keyType,
     if (!admitted) {
       return undefined;
     }
-    const state = rule.preRun === undefined ? initial : readState(rule.preRun(context));
-    if (state === undefined) {
+    const suppressUntilMs = suppressionDeadline(rule, context, elapsedMs);
+    if (typeof suppressUntilMs === "string") {
+      return suppressUntilMs;
+    }
+    const localState = rule.preRun === undefined ? initial : readState(rule.preRun(context));
+    if (localState === undefined) {
       return "invalidResult";
     }
-    return prepareContinuation(
-      rule,
-      Object.freeze({ ...context, state }),
-      target,
-      commitCollection,
-    );
+    const result = prepareContinuation(rule, Object.freeze({ ...context, localState }), target);
+    return typeof result === "string" ? result : { ...result, suppressUntilMs };
   },
   requestPositions = (
     task: Task,
@@ -146,9 +158,20 @@ const keySchema = schemas.valuesSchema.keyType,
     elapsedMs: number,
     issuedSequence: number,
   ) => {
+    const watch =
+      task.watch ??
+      (task.rule.watch === undefined
+        ? undefined
+        : { expiresMs: task.dueMs + task.rule.watch.timeoutMs, attempt: 0 });
+    if (watch !== undefined && !Number.isSafeInteger(watch.expiresMs)) {
+      return "invalidResult";
+    }
+    if (watch !== undefined && elapsedMs >= watch.expiresMs) {
+      return "watchExpired";
+    }
     const request = task.rule.request?.(context);
     if (request === undefined) {
-      return undefined;
+      return watch === undefined ? undefined : "invalidResult";
     }
     const parsed = positionQuery.request.safeParse(request);
     if (!parsed.success || !Number.isSafeInteger(elapsedMs + parsed.data.timeoutMs)) {
@@ -156,13 +179,40 @@ const keySchema = schemas.valuesSchema.keyType,
     }
     return {
       ...task,
-      dueMs: elapsedMs + parsed.data.timeoutMs,
+      dueMs: Math.min(elapsedMs + parsed.data.timeoutMs, watch?.expiresMs ?? Infinity),
+      watch,
       query: {
-        id: `${task.sequence}:${task.invocation}`,
+        // A late reply from a previous attempt cannot satisfy a retry.
+        id: `${task.sequence}:${task.invocation}${watch === undefined ? "" : `:${watch.attempt}`}`,
         request: Object.freeze(parsed.data),
         issuedSequence,
       },
     };
+  },
+  continueWatch = (
+    task: Task,
+    context: Parameters<NonNullable<Rule["guard"]>>[0],
+    elapsedMs: number,
+  ) => {
+    const { watch, rule } = task;
+    if (watch === undefined || rule.watch === undefined) {
+      return undefined;
+    }
+    const matched =
+      (context.query?.kind === "positions" || context.query?.kind === "distance") &&
+      rule.watch.until(context);
+    if (typeof matched !== "boolean") {
+      return "invalidResult";
+    }
+    if (matched) {
+      return undefined;
+    }
+    const dueMs = elapsedMs + rule.watch.intervalMs;
+    if (dueMs >= watch.expiresMs) {
+      return "watchExpired";
+    }
+    const { query: _query, ...scheduled } = task;
+    return { retry: { ...scheduled, dueMs, watch: { ...watch, attempt: watch.attempt + 1 } } };
   },
   outputKey = (owner: string, id: string) => JSON.stringify(["encounter", owner, id]),
   territoryOwner = (target: Session) =>
@@ -173,18 +223,26 @@ const keySchema = schemas.valuesSchema.keyType,
     target.mechanicOwner === ownerId ||
     territoryOwner(target) === ownerId ||
     target.structured?.frame.scopes.some(({ id }) => id === ownerId) === true,
-  prepareAlert = (task: Task, snapshot: Session, values: RuleState["state"] | undefined) => {
+  alertOrder = (task: Task, frame: Session) =>
+    task.rule.order === undefined || frame.sequence === undefined
+      ? undefined
+      : { sequence: frame.sequence, order: task.rule.order },
+  prepareAlert = (task: Task, snapshot: Session, values: RuleState["localState"] | undefined) => {
     const { rule } = task;
     if (rule.alert === undefined) {
       return undefined;
     }
+    const authorOrder = alertOrder(task, snapshot);
     return {
-      ...sessionState.createAlert(task.dueMs, rule.alert.messageKey, rule.alert),
-      values,
-      authorOrder:
-        rule.order === undefined || snapshot.sequence === undefined
-          ? undefined
-          : { sequence: snapshot.sequence, order: rule.order },
+      ...sessionState.createAlert(
+        task.dueMs,
+        rule.alert.messageKey,
+        rule.alert,
+        rule.alert.instruction,
+      ),
+      ...(values === undefined ? {} : { values }),
+      scope: rule.scope,
+      ...(authorOrder === undefined ? {} : { authorOrder }),
     };
   },
   validOutputs = (
@@ -199,7 +257,7 @@ const keySchema = schemas.valuesSchema.keyType,
       const keys =
         alert.speechKey === undefined ? [alert.messageKey] : [alert.messageKey, alert.speechKey];
       if (
-        ids.has(alert.id) ||
+        (alert.id !== undefined && ids.has(alert.id)) ||
         keys.some(
           (key) =>
             !Object.hasOwn(messages, key) ||
@@ -209,7 +267,9 @@ const keySchema = schemas.valuesSchema.keyType,
       ) {
         return false;
       }
-      ids.add(alert.id);
+      if (alert.id !== undefined) {
+        ids.add(alert.id);
+      }
     }
     if (transition.retract?.some((id) => ids.has(id)) === true) {
       return false;
@@ -244,7 +304,11 @@ const keySchema = schemas.valuesSchema.keyType,
       transition = schemas.postRunSchema.safeParse(result === undefined ? {} : result);
     if (
       !transition.success ||
-      (transition.data.fight !== undefined && snapshot.encounter.initialFight === undefined) ||
+      (rule.scope === "territory" &&
+        Object.entries(transition.data).some(
+          ([key, value]) => value !== undefined && key === "state",
+        )) ||
+      (transition.data.state !== undefined && snapshot.encounter.initialState === undefined) ||
       !validOutputs(snapshot, task, transition.data, outputId)
     ) {
       return "invalidResult";
@@ -257,22 +321,23 @@ const keySchema = schemas.valuesSchema.keyType,
   },
   resolve = (
     task: Task,
-    state: RuleState["state"],
+    localState: RuleState["localState"],
     snapshot: Session,
     elapsedMs: number,
     issuedSequence: number,
     query?: PositionOutcome,
   ) => {
     const { rule } = task;
-    if (snapshot.fight === undefined) {
+    if (snapshot.sharedState === undefined) {
       return undefined;
     }
     const context = Object.freeze({
+        context: snapshot.context,
         event: task.event,
         nowMs: task.dueMs,
         capture: task.capture,
-        state,
-        fight: snapshot.fight,
+        localState,
+        state: rule.scope === "territory" ? undefined : snapshot.sharedState,
         ...(query === undefined ? {} : { query }),
         world: world.queries(snapshot.world, task.dueMs),
       }),
@@ -283,10 +348,12 @@ const keySchema = schemas.valuesSchema.keyType,
     if (!relevant) {
       return undefined;
     }
-    const requested =
-      query === undefined ? requestPositions(task, context, elapsedMs, issuedSequence) : undefined;
-    if (requested !== undefined) {
-      return requested;
+    const continued =
+      query === undefined
+        ? requestPositions(task, context, elapsedMs, issuedSequence)
+        : continueWatch(task, context, elapsedMs);
+    if (continued !== undefined) {
+      return continued;
     }
     return prepareDecision(task, context, snapshot);
   },
@@ -311,6 +378,26 @@ const keySchema = schemas.valuesSchema.keyType,
       kind: "upsert",
       alert: correction ? { ...alert, speechKey: undefined, sound: undefined } : alert,
     });
+  },
+  emitDecisionAlerts = (
+    target: Session,
+    task: Task,
+    alerts: NonNullable<ReturnType<typeof schemas.postRunSchema.parse>["alerts"]>,
+    active: boolean,
+  ) => {
+    const authorOrder = alertOrder(task, target);
+    for (const { id, messageKey, instruction, values, ...options } of alerts) {
+      const alert = sessionState.createAlert(task.dueMs, messageKey, options, instruction);
+      alert.scope = task.rule.scope;
+      if (values !== undefined) {
+        alert.values = values;
+      }
+      if (id === undefined) {
+        target.pending.push(authorOrder === undefined ? alert : { ...alert, authorOrder });
+      } else if (active) {
+        upsert(target, task.ownerId, id, alert);
+      }
+    }
   },
   applyDecision = (
     target: Session,
@@ -344,18 +431,34 @@ const keySchema = schemas.valuesSchema.keyType,
       if (alert !== undefined && outputId !== undefined) {
         upsert(target, task.ownerId, outputId, alert);
       }
-      for (const output of transition.alerts ?? []) {
-        upsert(target, task.ownerId, output.id, {
-          ...sessionState.createAlert(task.dueMs, output.messageKey, output),
-          values: output.values,
-        });
-      }
     }
     if (alert !== undefined && outputId === undefined) {
       target.pending.push(alert);
     }
+    if (transition.alerts !== undefined) {
+      emitDecisionAlerts(target, task, transition.alerts, active);
+    }
+  },
+  queueQueryTask = (target: Session, task: Task) => {
+    if (!owns(target, task.ownerId)) {
+      return true;
+    }
+    if (target.logRuleTasks.length >= maximumOwnedEntries) {
+      report(target, task.rule, "invalidResult");
+      return false;
+    }
+    target.logRuleTasks.push(task);
+    if (task.query !== undefined) {
+      trace(target, task, "query", "issued");
+      target.positionRequests.push({ ...task.query.request, requestId: task.query.id });
+    }
+    return true;
   },
   finish = (target: Session, task: Task, outcome: ReturnType<typeof resolve>) => {
+    if (outcome === "watchExpired") {
+      trace(target, task, "query", "watchExpired", task.dueMs);
+      return true;
+    }
     if (typeof outcome === "string") {
       trace(target, task, "resolve", outcome, task.dueMs);
       report(target, task.rule, outcome);
@@ -365,21 +468,14 @@ const keySchema = schemas.valuesSchema.keyType,
       trace(target, task, "resolve", "guard", task.dueMs);
       return true;
     }
-    if ("query" in outcome) {
-      if (target.logRuleTasks.length >= maximumOwnedEntries) {
-        report(target, task.rule, "invalidResult");
-        return false;
-      }
-      if (!owns(target, outcome.ownerId)) {
-        return true;
-      }
-      target.logRuleTasks.push(outcome);
-      trace(target, task, "query", "issued");
-      target.positionRequests.push({ ...outcome.query.request, requestId: outcome.query.id });
-    } else {
-      applyDecision(target, task, outcome);
-      trace(target, task, "resolve", outcome.transition.diagnostic ?? "committed", task.dueMs);
+    if ("retry" in outcome) {
+      return queueQueryTask(target, outcome.retry);
     }
+    if ("query" in outcome) {
+      return queueQueryTask(target, outcome);
+    }
+    applyDecision(target, task, outcome);
+    trace(target, task, "resolve", outcome.transition.diagnostic ?? "committed", task.dueMs);
     return true;
   },
   settle = (target: Session, snapshot: Session, task: Task, outcome?: PositionOutcome) => {
@@ -396,8 +492,8 @@ const keySchema = schemas.valuesSchema.keyType,
       }
       const resolved = resolve(
         task,
-        prior.state,
-        active ? { ...snapshot, fight: target.fight } : snapshot,
+        prior.localState,
+        active ? { ...snapshot, sharedState: target.sharedState } : snapshot,
         target.elapsedMs,
         target.sequence ?? task.sequence,
         query,
@@ -408,12 +504,15 @@ const keySchema = schemas.valuesSchema.keyType,
         typeof resolved === "object" &&
         "transition" in resolved
       ) {
-        const { state, fight } = resolved.transition;
-        if (state !== undefined) {
-          target.logRuleState.set(task.stateKey, { ...prior, state: Object.freeze(state) });
+        const { localState, state: sharedState } = resolved.transition;
+        if (localState !== undefined) {
+          target.logRuleState.set(task.stateKey, {
+            ...prior,
+            localState: Object.freeze(localState),
+          });
         }
-        if (fight !== undefined) {
-          target.fight = freeze(fight, true);
+        if (sharedState !== undefined) {
+          target.sharedState = freeze(sharedState, true);
         }
       }
     } catch {
@@ -445,8 +544,8 @@ const keySchema = schemas.valuesSchema.keyType,
   commitTask = (
     target: Session,
     task: Task,
-    state: RuleState["state"],
-    fight: Session["fight"],
+    localState: RuleState["localState"],
+    sharedState: Session["sharedState"],
   ) => {
     const tasks = target.logRuleTasks.filter(
       (other) =>
@@ -455,13 +554,13 @@ const keySchema = schemas.valuesSchema.keyType,
         other.taskKey !== task.taskKey,
     );
     if (task.rule.task?.policy === "once" && tasks.length !== target.logRuleTasks.length) {
-      return { state, fight };
+      return { localState, sharedState };
     }
     if (task.dueMs === target.elapsedMs) {
       const outcome = resolve(
           task,
-          state,
-          { ...target, fight },
+          localState,
+          { ...target, sharedState },
           target.elapsedMs,
           target.sequence ?? task.sequence,
         ),
@@ -473,17 +572,17 @@ const keySchema = schemas.valuesSchema.keyType,
       }
       return typeof outcome === "object" && "transition" in outcome
         ? {
-            state: Object.freeze(outcome.transition.state ?? state),
-            fight: freeze(outcome.transition.fight ?? fight ?? emptyState, true),
+            localState: Object.freeze(outcome.transition.localState ?? localState),
+            sharedState: freeze(outcome.transition.state ?? sharedState ?? emptyState, true),
           }
-        : { state, fight };
+        : { localState, sharedState };
     }
     if (tasks.length >= maximumOwnedEntries) {
       report(target, task.rule, "invalidResult");
       return undefined;
     }
     target.logRuleTasks = [...tasks, task];
-    return { state, fight };
+    return { localState, sharedState };
   },
   accept = (
     target: Session,
@@ -500,14 +599,10 @@ const keySchema = schemas.valuesSchema.keyType,
       }
       const stateKey = JSON.stringify([rule.groupId ?? rule.id, ownerId, instance]),
         prior = target.logRuleState.get(stateKey),
-        commitCollection: Collection = (fight, state) => {
-          target.fight = fight;
-          target.logRuleState.set(stateKey, { lastAcceptedMs: target.elapsedMs, ownerId, state });
-        },
         result =
           prior === undefined && target.logRuleState.size >= maximumOwnedEntries
             ? "invalidResult"
-            : admit(rule, observations, prior, target, commitCollection);
+            : admit(rule, observations, prior, target);
       if (typeof result === "string") {
         report(target, rule, result);
         return;
@@ -515,23 +610,28 @@ const keySchema = schemas.valuesSchema.keyType,
       if (result === undefined || target.sequence === undefined) {
         return;
       }
-      const { state, fight, ...schedule } = result,
+      const { localState, sharedState, suppressUntilMs, ...schedule } = result,
         task = {
           ...schedule,
           event: observations.event,
           ownerId,
           order: rule.order ?? order,
-          invocation: order,
+          invocation: target.invocationOffset + order,
           rule,
           stateKey,
           sequence: target.sequence,
         };
-      const committed = commitTask(target, task, state, fight);
+      const committed = commitTask(target, task, localState, sharedState);
       if (committed === undefined) {
         return;
       }
-      if (committed.fight !== undefined) {
-        commitCollection(committed.fight, committed.state);
+      if (committed.sharedState !== undefined) {
+        target.sharedState = committed.sharedState;
+        target.logRuleState.set(stateKey, {
+          suppressUntilMs,
+          ownerId,
+          localState: committed.localState,
+        });
       }
     } catch {
       report(target, rule, "exception");
@@ -539,25 +639,32 @@ const keySchema = schemas.valuesSchema.keyType,
   },
   rootScope = (frame: Session) =>
     frame.structured?.frame.scopes.find((scope) => scope.parentId === undefined),
-  // Pre-anchor evidence can belong to a mechanic before its timeline execution is observed.
+  // A clock anchor does not own log state: observation may precede the timeline.
   mechanicOwner = (current: Session, previous: Session, rootId: string | undefined) => {
-    if (!current.encounter.collectBeforeStart) {
-      return rootId;
-    }
-    const oldRoot = rootScope(previous)?.id;
     if (
       current.zoneId !== current.encounter.zoneId ||
       current.playerInvalidated ||
       current.inputKind === "reset" ||
-      (rootId === undefined &&
-        (oldRoot !== undefined || current.structured?.frame.cleared === true))
+      current.inputKind === "sourceLost" ||
+      current.encounterReset === "ended" ||
+      (current.encounterReset !== "replaced" &&
+        rootId === undefined &&
+        current.structured?.frame.cleared === true)
     ) {
       return undefined;
     }
-    if (oldRoot === undefined || rootId === oldRoot) {
-      return current.mechanicOwner ?? JSON.stringify(["mechanic", current.sequence]);
+    if (current.encounterReset !== "replaced" && previous.mechanicOwner !== undefined) {
+      return previous.mechanicOwner;
     }
-    return JSON.stringify(["mechanic", current.sequence]);
+    const event = current.logEvent,
+      observed =
+        event !== undefined &&
+        current.encounter.encounterLogRules.some(
+          (rule) => rule.scope === "encounter" && encounterLogRule.matches(event, rule.on),
+        );
+    return rootId !== undefined || observed
+      ? JSON.stringify(["encounter", current.sequence])
+      : undefined;
   },
   compareDeadlines = (left: Task, right: Task) =>
     left.dueMs - right.dueMs || left.order - right.order || left.sequence - right.sequence,
@@ -570,13 +677,14 @@ const keySchema = schemas.valuesSchema.keyType,
     ) {
       const event = freeze({ ...logEvent }, true),
         observations = {
+          context: target.context,
           event,
           nowMs: target.elapsedMs,
           world: world.queries(target.world, target.elapsedMs),
         };
       target.logRuleTasks = target.logRuleTasks.filter((task) => !cancel(target, event, task));
       for (const [order, rule] of target.encounter.encounterLogRules.entries()) {
-        const owners = { fight: rootId, phase: phaseId, territory: territoryOwner(target) },
+        const owners = { encounter: rootId, phase: phaseId, territory: territoryOwner(target) },
           owner = owners[rule.scope];
         if (
           owner !== undefined &&
@@ -589,25 +697,25 @@ const keySchema = schemas.valuesSchema.keyType,
       }
     }
   },
-  initializeFight = (target: Session) => {
-    const { initialFight } = target.encounter;
-    if (initialFight === undefined) {
+  initializeEncounter = (target: Session) => {
+    const { initialState } = target.encounter;
+    if (initialState === undefined) {
       return emptyState;
     }
     try {
-      const parsed = schemas.fightStateSchema.safeParse(initialFight());
+      const parsed = schemas.sharedStateSchema.safeParse(initialState());
       if (parsed.success) {
         return freeze(parsed.data, true);
       }
       target.contentFailures.push({
-        hook: "initialFight",
-        messageKey: "initialFight",
+        hook: "initialState",
+        messageKey: "initialState",
         reason: "invalidResult",
       });
     } catch {
       target.contentFailures.push({
-        hook: "initialFight",
-        messageKey: "initialFight",
+        hook: "initialState",
+        messageKey: "initialState",
         reason: "exception",
       });
     }
@@ -624,25 +732,29 @@ const keySchema = schemas.valuesSchema.keyType,
     }
     target.logRuleTasks = target.logRuleTasks.filter((item) => item !== task);
     const { request } = task.query,
-      { result } = event;
+      { result } = event,
+      stale = (sampledAtMs: number) =>
+        sampledAtMs > target.elapsedMs || target.elapsedMs - sampledAtMs > request.maxAgeMs;
     let outcome: PositionOutcome = result;
     if (result.kind === "positions") {
       const ids = new Set(result.positions.map(({ actorId }) => actorId));
       if (
+        !("actorIds" in request) ||
         ids.size !== result.positions.length ||
         ids.size !== request.actorIds.length ||
         request.actorIds.some((id) => !ids.has(id))
       ) {
         outcome = { kind: "unavailable" };
-      } else if (
-        result.positions.some(
-          ({ sampledAtMs }) =>
-            sampledAtMs > target.elapsedMs || target.elapsedMs - sampledAtMs > request.maxAgeMs,
-        )
-      ) {
+      } else if (result.positions.some(({ sampledAtMs }) => stale(sampledAtMs))) {
         outcome = { kind: "stale" };
       } else {
         outcome = freeze(result, true);
+      }
+    } else if (result.kind === "distance") {
+      if (!("targetName" in request)) {
+        outcome = { kind: "unavailable" };
+      } else {
+        outcome = stale(result.sampledAtMs) ? { kind: "stale" } : Object.freeze(result);
       }
     }
     // The continuation's clock is the reply receipt, not the timeout.
@@ -770,7 +882,7 @@ const keySchema = schemas.valuesSchema.keyType,
   ): Session => {
     if (
       current.encounter.encounterLogRules.length === 0 &&
-      current.encounter.initialFight === undefined &&
+      current.encounter.initialState === undefined &&
       !current.encounter.timelineTriggers.some(({ outputId }) => outputId !== undefined)
     ) {
       return current.positionRequests.length === 0 ? current : { ...current, positionRequests: [] };
@@ -785,8 +897,8 @@ const keySchema = schemas.valuesSchema.keyType,
         ownerId === owner ||
         ownerId === territoryOwner(current) ||
         current.structured?.frame.scopes.some(({ id }) => id === ownerId) === true,
-      sameFight = owner !== undefined && owner === previous.mechanicOwner,
-      earlier = sameFight ? advanceEarlier(previous, current) : undefined,
+      sameEncounter = owner !== undefined && owner === previous.mechanicOwner,
+      earlier = sameEncounter ? advanceEarlier(previous, current) : undefined,
       target = projectOwned(current, earlier, active);
     target.mechanicOwner = owner;
     for (const task of (earlier ?? previous).logRuleTasks) {
@@ -795,12 +907,12 @@ const keySchema = schemas.valuesSchema.keyType,
       }
     }
     retractClosedOutputs(target, previous);
-    if (sameFight) {
-      target.fight = (earlier ?? current).fight;
+    if (sameEncounter) {
+      target.sharedState = (earlier ?? current).sharedState;
     } else {
-      target.fight = owner === undefined ? emptyState : initializeFight(target);
+      target.sharedState = owner === undefined ? emptyState : initializeEncounter(target);
     }
-    if (target.fight !== undefined) {
+    if (target.sharedState !== undefined) {
       receive(target, owner, phase?.id);
     }
     deliverKeyedCues(target, active);

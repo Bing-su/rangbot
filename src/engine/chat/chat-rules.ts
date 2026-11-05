@@ -1,3 +1,4 @@
+import { encounterLogRule } from "$src/engine/session/encounter-log-rule";
 import { session } from "$src/engine/session/session";
 import { uniqBy } from "es-toolkit/array";
 
@@ -9,14 +10,18 @@ const rulesSchema = chatRulesSchema,
         const current = session.create(input),
           { encounter } = current;
         return [
-          ...encounter.chatSync,
-          ...encounter.chatActions,
-          ...encounter.chatResets,
-          ...encounter.chatResyncs,
-          ...encounter.chatJumps,
-          ...encounter.chatTriggers,
           ...encounter.proximityWatches,
           ...(current.structured?.chatRules ?? []),
+          ...encounter.resetOn.flatMap(encounterLogRule.chatSubscriptions),
+          ...encounter.encounterLogRules.flatMap(({ on, task }) =>
+            encounterLogRule
+              .chatSubscriptions(on)
+              .concat(
+                task?.cancelOn === undefined
+                  ? []
+                  : encounterLogRule.chatSubscriptions(task.cancelOn.on),
+              ),
+          ),
         ];
       }),
       // Compare only host filter fields; encounter-specific timing must not duplicate subscriptions.

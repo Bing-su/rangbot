@@ -1,5 +1,5 @@
+import type { AlertChange } from "$src/engine/alert-presentation";
 import type { inputAdapter } from "$src/engine/input/input-adapter";
-import type { PresentationChange } from "$src/engine/pilot/pilot-output";
 
 import { mechanicPilot } from "./mechanic-pilot";
 import type { Frame } from "./mechanic-pilot";
@@ -9,8 +9,8 @@ type Change = Frame<unknown>["changes"][number];
 type Accepted = ReturnType<typeof pilotInput.prepare>;
 type Consumer = (accepted: Accepted) => readonly Change[];
 
-const present = (changes: readonly Change[], owner?: string): readonly PresentationChange[] => {
-    const output: PresentationChange[] = [];
+const present = (changes: readonly Change[], owner?: string): readonly AlertChange[] => {
+    const output: AlertChange[] = [];
     for (const change of changes) {
       // Alert IDs are local to a module. Qualify upserts and retractions the same way.
       let { id } = change;

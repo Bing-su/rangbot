@@ -25,10 +25,8 @@ describe("content verification", () => {
   });
 
   it("reports each missing English key even when another language provides it", async () => {
-    const [first] = example.entries,
-      encounter = { ...example, entries: [...example.entries, first] };
     await expect(
-      verifyContent.verify(encounter, { en: "[messages]", ko: korean }),
+      verifyContent.verify(example, { en: "[messages]", ko: korean }),
     ).resolves.toStrictEqual(["incoming", "movement", "followup", "move"]);
   });
 
@@ -51,10 +49,12 @@ describe("content verification", () => {
   });
 
   it("reports missing speech text independently of visible alert text", async () => {
-    const [trigger] = example.triggers,
+    const [trigger] = example.encounterLogRules,
       encounter = {
         ...example,
-        triggers: [{ ...trigger, speechKey: "missingSpeech" }],
+        encounterLogRules: [
+          { ...trigger, alert: { ...trigger.alert, speechKey: "missingSpeech" } },
+        ],
       };
     await expect(verifyContent.verify(encounter, { en: english, ko: korean })).resolves.toEqual([
       "missingSpeech",
@@ -63,7 +63,7 @@ describe("content verification", () => {
 
   it("requires the alert text but not the label of a hidden timeline entry", async () => {
     const encounter = {
-      entries: [{ hidden: true, id: "hidden", offsetMs: 1000 }],
+      timeline: 'timeline 1 "Hidden" { event "hidden" 1 name="Hidden" visible=#false; }',
       timelineTriggers: [{ beforeMs: 0, entryId: "hidden", messageKey: "warning" }],
       zoneId: "86",
     };

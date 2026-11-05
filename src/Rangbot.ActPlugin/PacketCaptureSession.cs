@@ -55,7 +55,7 @@ internal sealed class PacketCaptureSession(object streamGate, Stopwatch clock)
         PacketCapture.ReplayEvidence? evidence = null;
         try
         {
-            using OpenFileDialog dialog = new() { Filter = "TSV (*.tsv)|*.tsv", CheckFileExists = true };
+            using OpenFileDialog dialog = new() { Filter = "JSON (*.json)|*.json", CheckFileExists = true };
             if (dialog.ShowDialog(owner) == DialogResult.OK)
             {
                 string file = dialog.FileName;
@@ -144,9 +144,9 @@ internal sealed class PacketCaptureSession(object streamGate, Stopwatch clock)
             using SaveFileDialog dialog = new()
             {
                 AddExtension = true,
-                DefaultExt = "tsv",
-                Filter = "TSV (*.tsv)|*.tsv",
-                FileName = FormattableString.Invariant($"rangbot-packets-{DateTime.Now:yyyyMMdd-HHmmss}.tsv"),
+                DefaultExt = "json",
+                Filter = "JSON (*.json)|*.json",
+                FileName = FormattableString.Invariant($"rangbot-packets-{DateTime.Now:yyyyMMdd-HHmmss}.json"),
                 OverwritePrompt = false,
             };
             if (dialog.ShowDialog(owner) != DialogResult.OK)

@@ -1,6 +1,6 @@
+import type { Event, Rule } from "$project/tests/reference/mechanic-contract";
+import { pilotLogEvent } from "$project/tests/reference/pilot-log-event";
 import { inputAdapter } from "$src/engine/input/input-adapter";
-import type { Event, Rule } from "$src/engine/pilot/mechanic-contract";
-import { pilotLogEvent } from "$src/engine/pilot/pilot-log-event";
 
 import { mechanicPilot } from "./mechanic-pilot";
 import type { Frame } from "./mechanic-pilot";

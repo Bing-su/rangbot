@@ -13,7 +13,7 @@ const observe = ({ event, world }: RuleContext<Actions>) => {
       immunity = world.statusEffect({ effectId: "52", sourceId: targetId, targetId }),
       damage = actionDamage(event);
     return {
-      state: {
+      localState: {
         actionId: abilityId,
         actionKind: kind,
         actionSequence,
@@ -31,8 +31,8 @@ const observe = ({ event, world }: RuleContext<Actions>) => {
   },
   hallowedDamageRule = {
     id: "hallowed-damage-evidence",
-    eventGroup: "damage",
     scope: "territory",
+    eventGroup: "damage",
     events: {
       Ability: { postRun: observe },
       NetworkAOEAbility: { postRun: observe },

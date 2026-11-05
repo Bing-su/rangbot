@@ -38,6 +38,96 @@ Save `opcodes.jsonc` from a specific OverlayPlugin commit and run `bun run compa
 
 ## Independent opcode discovery
 
+### Inspect a client executable
+
+`rangbot-util` can extract Zone server-to-client opcode case RVAs from a local
+`ffxiv_dx11.exe`. It reads the file without executing or modifying it. The root
+command provides help and version information; extraction is a subcommand.
+
+```powershell
+cargo run -p rangbot-util -- --help
+cargo run -p rangbot-util -- opcodes -c "C:\path\to\game\ffxiv_dx11.exe"
+```
+
+The command writes JSON to standard output. Redirect it to a local file to retain
+the evidence. Errors go to standard error with a nonzero exit status.
+
+| Output                  | Meaning                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `dispatcher_rva`        | Start of the identified Zone packet dispatcher, relative to the image base.          |
+| `table_rva`             | Address of the extracted jump table, relative to the image base.                     |
+| `opcode`                | Original 16-bit opcode, with the table's index normalization reversed.               |
+| `case_rva`              | Entry point of the opcode's case block; this is not necessarily a separate function. |
+| `client.client_sha256`  | Exact executable fingerprint, independent of its path.                               |
+| `packets[].name`        | Host packet name for an exact registered baseline; `null` when no name is assigned.  |
+| `client.profile_sha256` | Source host profile SHA-256, or `null` for an unregistered client.                   |
+
+The first implementation supports the dispatcher signature and guarded,
+image-relative jump-table form verified against Korean build
+`2026.10.06.0000.0000` on 2026-11-05. It checks PE architecture, unique signature matching, recorded
+function bounds, opcode range, table length and case targets. Unsupported or
+ambiguous layouts fail instead of producing guessed mappings. The dispatcher
+signature is based on [FFXIVNetworkOpcodes](https://github.com/gamous/FFXIVNetworkOpcodes/blob/master/signatures.json),
+extended with the observed opcode load. Other regional builds and compiler
+layouts require separate evidence before support is claimed.
+
+Default table slots are omitted. Explicit cases can share a target, including a
+common exit block; their presence does not prove that the client processes a
+distinct packet. Case RVAs are neither file offsets nor runtime absolute
+addresses. Names for registered baselines come from the bundled host profile;
+the report does not infer packet meaning, payload lengths, or layouts,
+and does not modify the bundled host profile. Keep the exact client build and
+file hash alongside retained output. Use controlled captures to establish packet
+meaning before promoting a mapping.
+
+### Name the host's packet cases
+
+The bundled [baseline catalog](../crates/rangbot-util/data/opcode-baselines.toml)
+registers exact executable SHA-256 values with a region and build. Only an exact
+fingerprint match enables names from the corresponding checked-in host profile.
+The utility rejects a missing regional profile, a different profile build,
+duplicate or zero opcodes, and any named opcode without an extracted case.
+An unregistered executable still produces the opcode inventory, with names
+unavailable; it never inherits the previous patch's labels.
+
+The initial baseline is Korean build `2026.10.06.0000.0000`, executable SHA-256
+`db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728`.
+The following 19 names were connected to extracted cases on 2026-11-05.
+
+| Host packet      | Opcode   | Case RVA     |
+| ---------------- | -------- | ------------ |
+| NpcYell          | `0x0065` | `0x018D803D` |
+| Ability24        | `0x009E` | `0x018D69E9` |
+| BattleTalk2      | `0x00A2` | `0x018D7905` |
+| Ability1         | `0x00BD` | `0x018D6956` |
+| RSVData          | `0x0112` | `0x018D818C` |
+| MapEffect12      | `0x0137` | `0x018D7D33` |
+| Ability8         | `0x013F` | `0x018D6987` |
+| CountdownCancel  | `0x0173` | `0x018D767D` |
+| ActorControl     | `0x0198` | `0x018D6A4B` |
+| Countdown        | `0x01A4` | `0x018D764C` |
+| ActorControlSelf | `0x01E6` | `0x018D6B2E` |
+| CEDirector       | `0x020A` | `0x018D956C` |
+| ActorMove        | `0x0217` | `0x018D67B0` |
+| Ability32        | `0x0276` | `0x018D6A1A` |
+| MapEffect4       | `0x02B4` | `0x018D7CF1` |
+| ActorCast        | `0x0301` | `0x018D68D0` |
+| MapEffect8       | `0x0323` | `0x018D7D12` |
+| Ability16        | `0x0390` | `0x018D69B8` |
+| ActorSetPos      | `0x03E0` | `0x018D677F` |
+
+These are seed labels from the existing host table, not independently recovered
+semantic identities. Their source revisions remain documented in that table.
+The host's capture-only candidates, such as Korean `NpcSpawn`, are not included.
+Ghidra corroborated this client's dispatcher, opcode read at `+2`, normalization
+by `0x65`, and table RVA `0x018D9910`; it did not recover the full switch or
+independently identify these packet names. No Ghidra dependency is required by
+the utility. [Opcode snapshots and comparison](opcode-snapshots.md) preserve these
+names and match code across client inventories. Independent payload validation
+remains necessary before a new baseline can be promoted.
+
+### Discover packet meaning from captures
+
 The long-term goal is to update all four regional profiles using Rangbot's own evidence. The host already receives packets from FFXIV_ACT_Plugin. The maintenance workflow must also be able to identify opcodes and verify layouts when OverlayPlugin's table or producer code is unavailable. FFXIV_ACT_Plugin remains the capture source for this plan.
 
 | Stage    | Work                                                                                                                                                                                                                                                                                       | Acceptance evidence                                                                                                                           |
@@ -52,10 +142,10 @@ For each family, track whether its evidence comes from a pinned upstream revisio
 
 1. In Windows ACT, open **Rangbot → Diagnostics → Packet capture**. Verify the displayed game build and region. The inventory comes from the decoder catalog, so unobserved and unsupported families remain visible.
 2. Select the relevant families, choose **Capture selected**, then reproduce the action. The capture keeps matching opcodes even when their lengths differ. Each opcode reserves space for 64 matching and 16 mismatched packets, so frequent variants cannot consume another variant's quota.
-3. Choose **Stop and save capture** to write a local TSV file. Recording continues until you stop it or the source changes. Each opcode stops adding rows when its quotas are full. Canceling the save dialog retains the sample in memory.
-4. Keep the raw TSV local. Headers and payloads can contain player data. Each row includes elapsed time, opcode, original payload length, the 32-byte header and up to 2,364 payload bytes. The metadata distinguishes a region reported by the source from one inferred from a unique build profile.
+3. Choose **Stop and save capture** to write a local JSON file. Recording continues until you stop it or the source changes. Each opcode stops adding rows when its quotas are full. Canceling the save dialog retains the sample in memory.
+4. Keep the raw JSON local. Headers and payloads can contain player data. Each row includes elapsed time, opcode, original payload length, the 32-byte header and up to 2,364 payload bytes. The metadata distinguishes a region reported by the source from one inferred from a unique build profile.
 
-For new or remapped opcodes, use independently collected baseline and action traces. Keep them comparable by recording an idle baseline and repeating one controlled action in the same area. The ACT inventory selects known opcodes from an exact profile. The comparison commands also accept earlier full-stream TSV captures and older payload-prefix limits.
+For new or remapped opcodes, use independently collected baseline and action traces. Keep them comparable by recording an idle baseline and repeating one controlled action in the same area. The ACT inventory selects known opcodes from an exact profile. JSON captures can declare shorter payload-prefix limits. TSV input is not supported. See [Opcode JSON formats](opcode-json.md) for the file and report contracts.
 
 Collect separate samples for activities that exercise each packet family. Use the table to track the evidence for each region and exact build.
 
@@ -71,7 +161,7 @@ Collect separate samples for activities that exercise each packet family. Use th
 ### Compare captures locally
 
 ```sh
-bun run compare:captures baseline.tsv countdown-1.tsv countdown-2.tsv
+bun run compare:captures baseline.json countdown-1.json countdown-2.json
 ```
 
 Use a nonempty baseline and at least two separate action captures from the same region, exact build and plugin version. Use comparable recording windows and check the reported sample counts. The comparison rejects identical packet evidence even if a capture was renamed, reformatted or assigned different relative timestamps. The command lists opcode and payload-length pairs that appear in every action capture and are absent from the baseline. Counts, first observation times and region-source labels follow the action-file order. Capture timestamps must be nondecreasing, and equal timestamps preserve packet order. The report omits raw header and payload bytes.
@@ -85,32 +175,32 @@ The Chinese 7.57 dissector independently maps opcode 422 to EnvironmentControl. 
 Inspect each local capture using the candidate opcode for its region. For Korea, run:
 
 ```sh
-bun run compare:captures --map-effect-single 422 bloom-1.tsv
+bun run compare:captures --map-effect-single 422 bloom-1.json
 ```
 
-The report retains every observed payload length for that opcode. It projects instance, flags and location only for 16-byte packets. A dash in the instance column of a 16-byte row represents zero, which line 257 renders as an empty field. A row with another length has no projected fields. Compare those fields and the relative time against the observed transitions. A projected row represents the layout hypothesis and does not run the live decoder.
+The report retains every observed payload length for that opcode. It projects instance, flags and location only for 16-byte packets. A null instance in a 16-byte packet represents zero, which line 257 renders as an empty field. Packets of another length have null projected fields. Compare those fields and the relative time against the observed transitions. A projected row represents the layout hypothesis and does not run the live decoder.
 
 ### Check coverage against the bundled profiles
 
 ```sh
-bun run coverage:captures baseline.tsv countdown-1.tsv countdown-2.tsv
+bun run coverage:captures baseline.json countdown-1.json countdown-2.json
 ```
 
-The command groups captures by declared region, exact game build and ACT plugin version. It lists each packet in the matching TOML profile and reports the best evidence across the group. When a group mixes packet-confirmed regions with operator labels or older captures, the last column shows coverage from the packet-confirmed subset. An unrecognized build is reported separately. The report contains no raw packet bytes.
+The command groups captures by declared region, exact game build and ACT plugin version. It lists each packet in the matching TOML profile and reports the best evidence across the group. The packet_confirmed_coverage field shows coverage from the packet-confirmed subset, or null when none exists. An unrecognized build is reported separately. The report contains no raw packet bytes.
 
 | Status            | Evidence                                                                      |
 | ----------------- | ----------------------------------------------------------------------------- |
 | `complete`        | At least one sample contains the expected opcode, length, and entire payload. |
 | `truncated`       | An exact opcode and length was observed, with only a payload prefix retained. |
-| `length-mismatch` | The opcode was observed only at the other lengths listed in the report.       |
+| `length_mismatch` | The opcode was observed only at the other lengths listed in the report.       |
 | `unobserved`      | The expected opcode never appeared in the supplied samples.                   |
 
-A matching sample can still have an `also length-mismatch` suffix if other packets with the same opcode have different lengths. Coverage measures packet availability for inspection. Verify field meanings and decoded output separately before promoting a profile.
+A complete sample can still have nonempty mismatched_bytes if other packets with the same opcode have different lengths. Coverage measures packet availability for inspection. Verify field meanings and decoded output separately before promoting a profile.
 
 ### Replay a capture through the host decoder
 
 ```sh
-bun run replay:captures countdown-1.tsv ko
+bun run replay:captures countdown-1.json ko
 ```
 
 Supply the game log locale (`en`, `fr`, `de`, `ja`, `cn`, `ko`, or `tc`) for records such as RSVData. The command uses the capture's region and exact build to select the bundled layout. It replays complete, matching packets in capture order through the same C# decoder used by ACT and writes numbered records and non-log JSON envelopes to standard output in capture order. The clock starts at local midnight on January 1, 2000 and advances by the captured relative time. Display timestamps wrap at midnight. If adding any submitted time would exceed the decoder clock range, replay fails before emitting records. Standard error reports separate counts for unknown opcodes, mismatched lengths and truncated payloads, followed by the recorded region source. The host decoder reports separate totals for packets that emitted records, packets that emitted none, and packets rejected by the decoder. It groups the last two counts by opcode.
@@ -151,13 +241,13 @@ Line 264 uses the Global and Korean Machina `ActionEffect` layouts for 1, 8, 16,
 
 On Chinese and Traditional Chinese builds, **AbilityExtraAoe** captures the four unresolved multi-target opcodes. Machina and the [Chinese 7.57 opcode map](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua) agree on the Chinese 8, 16, 24, and 32 slot opcodes `0x13F`, `0x390`, `0x9E`, and `0x276`. The [pinned Traditional Chinese table](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/TraditionalChinese.txt#L7-L10) lists `0x13C`, `0x133`, `0x7A`, and `0x1DF` in the same order. Vary the number of affected targets to cover each slot family. For each observed opcode, repeat the same ground-targeted action at distinct known positions, check the sample count, and compare lengths and the bytes after the target IDs. The separate **AbilityExtra** selection retains the decoded single-target layout for each region.
 
-Use `bun run compare:captures --ability-extra-aoe 319 8 aoe.tsv` to inspect the Chinese eight-slot opcode. Supply the corresponding decimal opcode and slot count for the other families. The report shows observed lengths, the six bytes at the disputed offset, and their candidate coordinates. Short capture prefixes remain visible with unavailable coordinates. Repeat a known action at distinct positions and compare the reported coordinates against those positions.
+Use `bun run compare:captures --ability-extra-aoe 319 8 aoe.json` to inspect the Chinese eight-slot opcode. Supply the corresponding decimal opcode and slot count for the other families. The report shows observed lengths, the six bytes at the disputed offset, and their candidate coordinates. Short capture prefixes remain visible with unavailable coordinates. Repeat a known action at distinct positions and compare the reported coordinates against those positions.
 
 Line 263 uses the packed 32-byte Global and Korean `ActorCast` payloads from the same Machina revision. The Korean declaration uses a 16-bit rotation, while the Chinese and TC declarations use a float at the same offset. The current Chinese and Korean profiles share a build string. Capture replay selects the exact regional profile from the capture header, independently of the game log locale. Live input reads the region from Machina independently of locale. Without a region, it activates a profile only when the build identifies a single region. Chinese and TC cast rotation still requires validation.
 
 For Chinese and TC, select the capture-only **ActorCast** group. Machina gives `0x301` for Chinese and `0x35D` for TC. The [Chinese 7.57 opcode map](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua#L988) confirms `0x301`, and its [reader](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_actor_cast_gen.lua#L55) reads a float at payload offset 16. Capture casts with known, distinct headings and compare the bytes at offset 16, actual payload lengths, and positions before enabling line 263 for either region.
 
-Inspect saved samples locally with `bun run compare:captures --actor-cast 769 cast.tsv` for Chinese or opcode `861` for TC. The report retains every observed length for the selected opcode. For the 32-byte Machina layout it shows the four heading bytes, both radians interpretations, and the position in line 263's world coordinate order. The Chinese reader can inspect the common fields starting at 30 bytes. Compare repeated casts against known headings and positions before selecting a layout.
+Inspect saved samples locally with `bun run compare:captures --actor-cast 769 cast.json` for Chinese or opcode `861` for TC. The report retains every observed length for the selected opcode. For the 32-byte Machina layout it shows the four heading bytes, both radians interpretations, and the position in line 263's world coordinate order. The Chinese reader can inspect the common fields starting at 30 bytes. Compare repeated casts against known headings and positions before selecting a layout.
 
 1. Done. Store the current assignments and expected sizes in the editable table, with exact build matching and fixture validation.
 2. The upstream comparison command, patch-day review checklist and ACT tab profile status are available. Per-family availability remains pending.

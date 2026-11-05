@@ -6,20 +6,12 @@ const inspect = async (encounter: unknown, catalogs: { en: string; ko: string })
     const current = session.create(encounter),
       i18n = await content.createI18n("en", catalogs),
       keys = new Set([
-        ...current.timeline.entries
-          .filter((entry) => entry.hidden !== true)
-          .map((entry) => entry.id),
         ...(current.structured === undefined
           ? []
           : timelinePlan
               .definitions(current.structured.frame.document)
               .filter((event) => event.visible)
               .map((event) => event.id)),
-        ...current.encounter.triggers.map((trigger) => trigger.messageKey),
-        ...current.encounter.triggers.flatMap((trigger) => trigger.messageKeys),
-        ...current.encounter.headMarkers.map((trigger) => trigger.messageKey),
-        ...current.encounter.headMarkers.flatMap((trigger) => trigger.selfMessageKey ?? []),
-        ...current.encounter.chatTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.proximityWatches.map((trigger) => trigger.messageKey),
         ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert?.messageKey ?? []),
@@ -27,9 +19,6 @@ const inspect = async (encounter: unknown, catalogs: { en: string; ko: string })
           Object.keys(outputMessages ?? {}),
         ),
         ...[
-          ...current.encounter.triggers,
-          ...current.encounter.headMarkers,
-          ...current.encounter.chatTriggers,
           ...current.encounter.timelineTriggers,
           ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert ?? []),
         ]

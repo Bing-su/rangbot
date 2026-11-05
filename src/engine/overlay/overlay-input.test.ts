@@ -90,7 +90,9 @@ describe("ordered OverlayPlugin event input", () => {
     };
     const result = replay.runOrdered(encounter, sourceId, [...wire.slice(0, 2), direct]);
     expect(result.current.session.messages[0]?.event).toEqual(expected);
-    expect(result.current.session.pending).toMatchObject([{ dueMs: 1100, messageKey: "move" }]);
+    expect(result.current.session.logRuleTasks).toMatchObject([
+      { dueMs: 1100, rule: { alert: { messageKey: "move" } } },
+    ]);
   });
 
   it("feeds wrapped status observations into the same structured timeline executor", () => {
@@ -177,7 +179,9 @@ describe("ordered OverlayPlugin event input", () => {
     }
     expect(initial.session.sequence).toBe(3);
     expect(initial.session.messages[0]?.event.type).toBe("LogLine");
-    expect(initial.session.pending).toMatchObject([{ dueMs: 1100, messageKey: "move" }]);
+    expect(initial.session.logRuleTasks).toMatchObject([
+      { dueMs: 1100, rule: { alert: { messageKey: "move" } } },
+    ]);
     expect(initial.session.alerts).toEqual([]);
   });
 

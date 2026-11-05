@@ -15,6 +15,9 @@ try {
     # Fail each native command explicitly, including in Windows PowerShell 5.1.
     $output = Join-Path $root "artifacts/windows/$revision"
     if (Test-Path -LiteralPath $output) { throw "Output already exists: $output" }
+    # Run the registry contract against the exact content going into this bundle.
+    & bun run test run src/content/registry.test.ts
+    if ($LASTEXITCODE -ne 0) { throw 'Bundled content validation failed.' }
     & bun run build
     if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
 

@@ -114,7 +114,7 @@ test("shows the packet inventory and captures only the selected groups", async (
   await page.goto("/");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.getByRole("tab", { name: "Packet capture", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Replay TSV…" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Replay JSON…" })).toBeDisabled();
   await page.evaluate(() => globalThis.dispatchEvent(new Event("fixture-packet-inventory")));
 
   const inventory = page.getByRole("table", { name: "Packet inventory" }),
@@ -187,7 +187,7 @@ test("shows the packet inventory and captures only the selected groups", async (
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await page.getByRole("button", { name: "Save capture" }).click();
     await expect(page.getByText("Capture saved.")).toBeVisible();
-    await page.getByRole("button", { name: "Replay TSV…" }).click();
+    await page.getByRole("button", { name: "Replay JSON…" }).click();
     await expect(page.getByText("Replay complete")).toBeVisible();
   });
   await test.step("uses the Korean duty name in capture help", async () => {

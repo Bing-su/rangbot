@@ -863,7 +863,7 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
       deliver(frame);
     });
   },
-  upcoming = (frame: Immutable<Frame>, limit: number) => {
+  upcoming = (frame: Immutable<Frame>, limit: number, includes?: (eventId: string) => boolean) => {
     const count = z.number().int().nonnegative().parse(limit),
       rows = frame.occurrences.flatMap((occurrence) => {
         const event = occurrence.definition,
@@ -876,6 +876,7 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
           );
         if (
           !event.visible ||
+          includes?.(event.id) === false ||
           !eligible ||
           (remainingMs < 0 && !active) ||
           (active && remainingMs + event.durationMs <= 0)

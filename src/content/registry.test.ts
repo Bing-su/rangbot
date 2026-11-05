@@ -3,6 +3,7 @@ import { verifyContent } from "$src/engine/authoring/verify-content";
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { content } from "$src/engine/content";
 import { router as encounterRouter } from "$src/engine/encounter-router";
+import { inputAdapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
 import type { world } from "$src/engine/world/world";
@@ -16,6 +17,53 @@ import { resolveLogText, resolveTimelineLogText } from "./timeline-log-text";
 vi.setConfig({ testTimeout: 5000 });
 
 describe("bundled encounter registration", () => {
+  it.each([
+    ["sf watch", "Striking Dummy"],
+    ["여름여울 근접 감시", "나무인형"],
+  ])("watches the exact game-world name for %s", (command, targetName) => {
+    const summerford = registry.find(({ id }) => id === "summerford");
+    if (summerford === undefined) {
+      throw new Error("Summerford must be registered");
+    }
+    const sourceId = "summerford-watch",
+      { current } = replay.runOrdered(summerford.encounter, sourceId, [
+        { kind: "zoneSnapshot", sourceId, elapsedMs: 0, sequence: 1, zoneId: "86" },
+        {
+          kind: "log",
+          sourceId,
+          imported: false,
+          elapsedMs: 1,
+          sequence: 2,
+          line: "[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline",
+        },
+        {
+          kind: "log",
+          sourceId,
+          imported: false,
+          elapsedMs: 2,
+          sequence: 3,
+          line: `[12:00:00.001] ChatLog 00:0038::${command}`,
+        },
+        { kind: "tick", sourceId, elapsedMs: 1002, sequence: 4 },
+      ]);
+    expect(chatRules.fromEncounter(summerford.encounter)).toContainEqual({
+      code: "0038",
+      mode: "exact",
+      text: command,
+    });
+    const [request] = current.session.positionRequests;
+    expect(request).toMatchObject({ targetName });
+    const { state } = inputAdapter.step(current, {
+      kind: "positionQueryResult",
+      sourceId,
+      elapsedMs: 1003,
+      sequence: 5,
+      requestId: request?.requestId,
+      result: { kind: "distance", distance: 4.9, sampledAtMs: 1002 },
+    });
+    expect(state.session.alerts).toMatchObject([{ messageKey: "dummyNearby" }]);
+  });
+
   it("rejects log text missing from either language catalog", () => {
     const source = `timeline 1 "Example" {
       start "GameLog" code="0038" { field "line" "@logText:start"; }
@@ -24,6 +72,59 @@ describe("bundled encounter registration", () => {
       "Missing timeline log text: start",
     );
   });
+
+  it.each(["sf hp", "여름여울 HP 확인"])(
+    "reports a live HP sample or missing evidence for %s",
+    (command) => {
+      const summerford = registry.find(({ id }) => id === "summerford");
+      if (summerford === undefined) {
+        throw new Error("Summerford must be registered");
+      }
+      const sourceId = "summerford-hp",
+        { current } = replay.runOrdered(
+          summerford.encounter,
+          sourceId,
+          [
+            "[12:00:00.000] Territory 01:86:Summerford",
+            "[12:00:00.000] ChangePrimaryPlayer 02:10000001:Player",
+            "[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline",
+            `[12:00:00.000] ChatLog 00:0038::${command}`,
+          ].map((line, index) => ({
+            elapsedMs: index,
+            imported: false,
+            kind: "log",
+            line,
+            sequence: index + 1,
+            sourceId,
+          })),
+        ),
+        [request] = current.session.positionRequests,
+        sample = { actorId: "10000001", sampledAtMs: 3, x: 1, y: 2 },
+        reply = {
+          kind: "positionQueryResult",
+          sourceId,
+          elapsedMs: 4,
+          sequence: 5,
+          requestId: request?.requestId,
+        },
+        available = inputAdapter.step(current, {
+          ...reply,
+          result: {
+            kind: "positions",
+            positions: [{ ...sample, health: { current: 0, maximum: 100 } }],
+          },
+        }),
+        missing = inputAdapter.step(current, {
+          ...reply,
+          result: { kind: "positions", positions: [sample] },
+        });
+      expect(request).toMatchObject({ actorIds: ["10000001"] });
+      expect(available.state.session.alerts).toMatchObject([
+        { messageKey: "playerHp", values: { current: 0, maximum: 100 } },
+      ]);
+      expect(missing.state.session.alerts).toMatchObject([{ messageKey: "playerHpUnavailable" }]);
+    },
+  );
 
   it("resolves each role cue against current player evidence in either content language", async () => {
     const summerford = registry.find(({ id }) => id === "summerford");
@@ -177,9 +278,9 @@ describe("bundled encounter registration", () => {
       [],
       [["laughDummy", undefined]],
       [],
-      [],
-      [],
       [["pokeDummy", { count: 1 }]],
+      [],
+      [["pokeDummy", { count: 2 }]],
     ]);
     const summerford = registry.find(({ id }) => id === "summerford");
     if (summerford === undefined) {
@@ -217,10 +318,14 @@ describe("bundled encounter registration", () => {
       },
       counter = {
         on,
-        scope: "fight",
-        initialState: () => ({ count: 0 }),
-        preRun: ({ state }: { state: { count: number } }) => ({ count: state.count + 1 }),
-        resolve: ({ state }: { state: { count: number } }) => ({ count: state.count }),
+        scope: "encounter",
+        initialLocalState: () => ({ count: 0 }),
+        preRun: ({ localState }: { localState: { count: number } }) => ({
+          count: localState.count + 1,
+        }),
+        resolve: ({ localState }: { localState: { count: number } }) => ({
+          count: localState.count,
+        }),
       },
       encounter = {
         zoneId: "86",
@@ -480,7 +585,7 @@ describe("bundled encounter registration", () => {
     const entries = registry,
       sourceId = "registry-test",
       initial = encounterRouter.create(
-        entries.map(({ encounter, id }) => ({ encounter, id })),
+        entries.map(({ encounter, id, zoneIds }) => ({ encounter, id, zoneIds })),
         sourceId,
       );
     await Promise.all(
@@ -490,9 +595,9 @@ describe("bundled encounter registration", () => {
           kind: "zoneSnapshot",
           sequence: 1,
           sourceId,
-          zoneId: initial.entries.find(({ id }) => id === entry.id)?.zoneId,
+          zoneId: initial.entries.find(({ id }) => id === entry.id)?.zoneIds[0],
         });
-        expect(state.selectedId).toBe(entry.id);
+        expect(state.sessions.some((selected) => selected.id === entry.id)).toBe(true);
         await expect(verifyContent.inspect(entry.encounter, entry.catalogs)).resolves.toEqual({
           en: [],
           ko: [],

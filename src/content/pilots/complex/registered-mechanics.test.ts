@@ -1,19 +1,19 @@
 import protocol from "$project/tests/fixtures/protocol-log-examples.json";
+import { blackHole } from "$project/tests/reference/black-hole";
+import { grandCross } from "$project/tests/reference/grand-cross";
+import { helloWorld } from "$project/tests/reference/hello-world";
+import type { Rule } from "$project/tests/reference/mechanic-contract";
 import { mechanicPilot } from "$project/tests/reference/mechanic-pilot";
 import { pilotInput } from "$project/tests/reference/pilot-input";
+import { type Observation, fixtures } from "$project/tests/reference/replay-fixtures";
 import type { EncounterRegistration } from "$src/content/registration";
-import type { Rule } from "$src/engine/pilot/mechanic-contract";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
-import { blackHole } from "./black-hole";
 import blackHoleTimeline from "./black-hole.kdl?raw";
-import { grandCross } from "./grand-cross";
 import grandCrossTimeline from "./grand-cross.kdl?raw";
-import { helloWorld } from "./hello-world";
 import helloWorldTimeline from "./hello-world.kdl?raw";
 import { registeredMechanics } from "./registered-mechanics";
-import { type Observation, fixtures } from "./replay-fixtures";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -30,10 +30,11 @@ const sourceId = "mechanic-parity",
   },
   log = (body: string) => `[12:00:00.000] ${body}`,
   ability = protocol.find(({ line, name }) => name === "Ability" && line.startsWith("21|")),
-  numberedLine = ({ event }: Observation) => {
-    const source = actor(event.sourceId),
-      target = actor(event.targetId),
-      id = event.id ?? "",
+  numberedLine = ({ event }: Observation, lowercase: boolean) => {
+    const hex = (value: string) => (lowercase ? value.toLowerCase() : value),
+      source = hex(actor(event.sourceId)),
+      target = hex(actor(event.targetId)),
+      id = hex(event.id ?? ""),
       seconds = (event.durationMs ?? 0) / 1000;
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Only numbered families used in the three parity fixtures belong here.
     switch (event.kind) {
@@ -50,22 +51,25 @@ const sourceId = "mechanic-parity",
       }
       case "GainsEffect": {
         return log(
-          `StatusAdd 1A:${id}:Effect:${seconds}:${source}:Boss:${target}:Target:${event.count ?? "00"}:50000:50000`,
+          `StatusAdd 1A:${id}:Effect:${seconds}:${source}:Boss:${target}:Target:${hex(event.count ?? "00")}:50000:50000`,
         );
       }
       case "ActorSetPos": {
-        return log(`271 10F:${actor(event.actorId)}:${event.heading ?? 0}:00:00:100:80:0`);
+        return log(`271 10F:${hex(actor(event.actorId))}:${event.heading ?? 0}:00:00:100:80:0`);
       }
       case "ActorControlExtra": {
-        return log(`273 111:${actor(event.actorId)}:${id}:${event.param1 ?? "0"}:0:0:0`);
+        return log(`273 111:${hex(actor(event.actorId))}:${id}:${hex(event.param1 ?? "0")}:0:0:0`);
       }
       case "AddedCombatant": {
         return log(
-          `AddCombatant 03:${actor(event.actorId)}:${event.name ?? "Actor"}:00:01:0000:00::0:0:1:1:0:0:0:0:${event.x ?? ""}:${event.y ?? ""}:0:0`,
+          `AddCombatant 03:${hex(actor(event.actorId))}:${event.name ?? "Actor"}:00:01:0000:00::0:0:1:1:0:0:0:0:${event.x ?? ""}:${event.y ?? ""}:0:0`,
         );
       }
       case "SpawnNpcExtra": {
-        return log(`272 110:${actor(event.actorId)}:E0000000:${id}:01`);
+        return log(`272 110:${hex(actor(event.actorId))}:E0000000:${id}:01`);
+      }
+      case "Tether": {
+        return log(`Tether 23:${source}:Hole:${target}:Target:0000:0000:${id}:00000000:0000:0000`);
       }
       default: {
         throw new Error(`Missing numbered fixture conversion for ${event.kind}.`);
@@ -78,13 +82,24 @@ const sourceId = "mechanic-parity",
     { atMs, event: { kind: "Ability" as const, id, sourceId: "boss" } },
     ...fixture.filter((entry) => entry.atMs >= atMs),
   ],
-  inputs = (fixture: readonly Observation[]) =>
+  mixedTetherFixture = fixtures.blackHole.flatMap((observation) => {
+    const { atMs, event } = observation;
+    if (event.kind !== "SpawnNpcExtra") {
+      return [observation];
+    }
+    // The same actor can be reported by both log producers at one checkpoint.
+    return [
+      observation,
+      { atMs, event: { kind: "Tether" as const, id: "0054", sourceId: event.actorId } },
+    ];
+  }),
+  inputs = (fixture: readonly Observation[], lowercase: boolean) =>
     [
       { elapsedMs: 0, line: log("Territory 01:123:Example") },
       { elapsedMs: 0, line: log(`ChangePrimaryPlayer 02:${actor("P1")}:Player`) },
       ...fixture.map((observation) => ({
         elapsedMs: observation.atMs,
-        line: observation.event.kind === "tick" ? undefined : numberedLine(observation),
+        line: observation.event.kind === "tick" ? undefined : numberedLine(observation, lowercase),
       })),
     ].map(({ elapsedMs, line }, sequence) =>
       line === undefined
@@ -95,11 +110,12 @@ const sourceId = "mechanic-parity",
     registration: EncounterRegistration,
     module: { initial: Data; rules: readonly Rule<Data>[] },
     fixture: readonly Observation[],
+    lowercase = false,
   ) => {
     const { frames, current } = replay.runOrdered(
       registration.encounter,
       sourceId,
-      inputs(fixture),
+      inputs(fixture, lowercase),
     );
     let legacy = mechanicPilot.create(module.initial, sourceId);
     const baseline = [];
@@ -139,21 +155,25 @@ const sourceId = "mechanic-parity",
       }),
     );
     return {
-      actual: { changes, fight: current.session.fight },
-      expected: { changes: baseline, fight: legacy.data },
+      actual: { changes, encounter: current.session.sharedState },
+      expected: { changes: baseline, encounter: legacy.data },
     };
   };
 
-it("matches Hello World across the complete ordered fixture", () => {
-  const options = { language: "en", playerId: actor("P1") };
-  const { actual, expected } = compare(
-    registeredMechanics.top(options, "123", helloWorldTimeline),
-    helloWorld.create(options),
-    withAnchor(fixtures.helloWorld, 200, "7B55"),
-  );
-  expect(actual).toEqual(expected);
-  expect(actual.changes.length).toBeGreaterThan(1);
-});
+it.each(["uppercase", "lowercase"])(
+  "matches Hello World across the ordered fixture with %s IDs",
+  (letterCase) => {
+    const options = { language: "en", playerId: actor("P1") };
+    const { actual, expected } = compare(
+      registeredMechanics.top(options, "123", helloWorldTimeline),
+      helloWorld.create(options),
+      withAnchor(fixtures.helloWorld, 200, "7B55"),
+      letterCase === "lowercase",
+    );
+    expect(actual).toEqual(expected);
+    expect(actual.changes.length).toBeGreaterThan(1);
+  },
+);
 
 it.each([
   { strategy: "dsa", display: "absolute", language: "en" },
@@ -173,20 +193,25 @@ it.each([
     const { actual, expected } = compare(
       registeredMechanics.holes(options, "123", blackHoleTimeline),
       blackHole.create(options),
-      withAnchor(fixtures.blackHole, 150, "BAFB"),
+      withAnchor(mixedTetherFixture, 150, "BAFB"),
+      language === "ko",
     );
     expect(actual).toEqual(expected);
     expect(actual.changes.length).toBeGreaterThan(1);
   },
 );
 
-it("matches Grand Cross across the complete ordered fixture", () => {
-  const options = { language: "en", playerId: actor("P1") };
-  const { actual, expected } = compare(
-    registeredMechanics.cross(options, "123", grandCrossTimeline),
-    grandCross.create(options),
-    withAnchor(fixtures.grandCross, 11800, "BB14"),
-  );
-  expect(actual).toEqual(expected);
-  expect(actual.changes.length).toBeGreaterThan(1);
-});
+it.each(["uppercase", "lowercase"])(
+  "matches Grand Cross across the complete ordered fixture with %s IDs",
+  (letterCase) => {
+    const options = { language: "en", playerId: actor("P1") };
+    const { actual, expected } = compare(
+      registeredMechanics.cross(options, "123", grandCrossTimeline),
+      grandCross.create(options),
+      withAnchor(fixtures.grandCross, 11800, "BB14"),
+      letterCase === "lowercase",
+    );
+    expect(actual).toEqual(expected);
+    expect(actual.changes.length).toBeGreaterThan(1);
+  },
+);

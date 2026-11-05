@@ -1,31 +1,13 @@
 /* oxlint-disable unicorn/no-array-sort -- Emit explicit author contracts and sort only fresh key arrays on ES2022. */
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
+import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 
-interface Container {
-  readonly branches?: readonly Container[];
-  readonly events?: readonly Readonly<{ id: string }>[];
-  readonly loops?: readonly Container[];
-  readonly merge?: Container | undefined;
-  readonly options?: readonly Container[];
-  readonly phases?: readonly Container[];
-  readonly sequences?: readonly Container[];
-}
-
-const collect = (node: Container): readonly string[] => [
-  ...(node.events ?? []).map((event) => event.id),
-  ...[
-    ...(node.phases ?? []),
-    ...(node.sequences ?? []),
-    ...(node.loops ?? []),
-    ...(node.branches ?? []),
-    ...(node.options ?? []),
-  ].flatMap(collect),
-  ...(node.merge === undefined ? [] : collect(node.merge)),
-];
-
+// Type generation follows the same event traversal as cue binding and catalog checks.
 const eventIds = (timelines: readonly string[]) =>
-  timelines.flatMap((source) => collect(timelineDocument.read(source)));
+  timelines.flatMap((source) =>
+    timelinePlan.definitions(timelineDocument.read(source)).map(({ id }) => id),
+  );
 
 const generate = (english: string, korean: string, timelines: readonly string[]): string => {
   const catalogs = { en: content.readCatalog(english), ko: content.readCatalog(korean) },

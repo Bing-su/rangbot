@@ -1,4 +1,3 @@
-import type { LogEvent } from "$src/engine/log/log-event";
 import {
   type Alert,
   type Capture,
@@ -7,9 +6,10 @@ import {
   type Rule,
   alertSchema,
   eventSchema,
-} from "$src/engine/pilot/mechanic-contract";
-import { actorIdSchema, assignments, matches } from "$src/engine/pilot/mechanic-evidence";
-import { pilotLogEvent } from "$src/engine/pilot/pilot-log-event";
+} from "$project/tests/reference/mechanic-contract";
+import { actorIdSchema, assignments, matches } from "$project/tests/reference/mechanic-evidence";
+import { pilotLogEvent } from "$project/tests/reference/pilot-log-event";
+import type { LogEvent } from "$src/engine/log/log-event";
 import { world } from "$src/engine/world/world";
 /* oxlint-disable oxc/no-accumulating-spread, unicorn/no-array-sort -- Keep transaction stages explicit, preserve prior frames, and sort only fresh arrays on ES2022. */
 import { freeze, produce } from "immer";

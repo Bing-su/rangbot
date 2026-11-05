@@ -124,12 +124,12 @@ for (const { alternate, sparse } of [
   });
 }
 
-test("loads the opt-in pilot group through the normal app entry", async ({ page }) => {
+test("runs the acceptance pilot through the shared app", async ({ page }) => {
   const action = examples.find(({ line, name }) => name === "Ability" && line.startsWith("21|"));
   if (action === undefined) {
     throw new Error("Missing action fixture");
   }
-  await page.goto("/?pilot-test");
+  await page.goto("/tests/browser/structured-timeline.html?acceptance");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   const sourceId = "pilot-acceptance",
     send = async (data: unknown) =>

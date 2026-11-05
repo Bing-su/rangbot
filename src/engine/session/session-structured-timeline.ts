@@ -6,10 +6,12 @@ import { compact } from "es-toolkit/array";
 import type { prepare } from "./session-input";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
+import { timelineAudience } from "./timeline-audience";
 
 type Session = ReturnType<typeof sessionState.create>;
 type PreparedInput = ReturnType<typeof prepare>;
 type Frame = ReturnType<typeof timelineRuntime.step>;
+type TimelineWait = NonNullable<Session["structured"]>["waits"][number];
 
 const observations = (current: Session, event: PreparedInput) => {
     if (current.zoneId !== current.encounter.zoneId) {
@@ -34,7 +36,8 @@ const observations = (current: Session, event: PreparedInput) => {
       event.kind === "reset" ||
       event.kind === "sourceLost" ||
       current.zoneId !== previous.zoneId ||
-      current.playerInvalidated
+      current.playerInvalidated ||
+      current.encounterReset !== undefined
     ) {
       return timelineRuntime.step(previous.frame, { atMs, kind: "reset" });
     }
@@ -71,10 +74,11 @@ const observations = (current: Session, event: PreparedInput) => {
     playerFrame: Session,
     binding: NonNullable<ReturnType<typeof bindCue>>,
     atMs: number,
+    playerValues: { player: string } | undefined,
   ) => {
     const { alert, trigger } = binding;
     if (trigger.resolve === undefined) {
-      return alert;
+      return playerValues === undefined ? alert : { ...alert, values: playerValues };
     }
     try {
       const result = schemas.resolvedAlertSchema.safeParse(
@@ -87,10 +91,12 @@ const observations = (current: Session, event: PreparedInput) => {
       ) {
         return "invalidResult";
       }
-      const { values } = result.data;
+      const values = { ...result.data.values, ...playerValues };
       if (
-        values === undefined ||
-        trigger.resolveParameters?.some((key) => !Object.hasOwn(values, key)) === true
+        result.data.values === undefined ||
+        trigger.resolveParameters?.some(
+          (key) => key !== trigger.elapsedValueKey && !Object.hasOwn(values, key),
+        ) === true
       ) {
         return "invalidResult";
       }
@@ -99,7 +105,39 @@ const observations = (current: Session, event: PreparedInput) => {
       return "exception";
     }
   },
-  updatePending = (current: Session, previous: Session, frame: Frame) => {
+  advanceWaits = (
+    waits: TimelineWait[],
+    pending: Session["pending"],
+    active: Set<string>,
+    elapsedMs: number,
+  ): TimelineWait[] => {
+    const remaining: TimelineWait[] = [];
+    for (const wait of waits) {
+      const { alert, elapsedValueKey, startedMs, waitMs } = wait;
+      if (!active.has(alert.timelineOwner.scopeId)) {
+        continue;
+      }
+      // Measure from receipt of the first input that reaches the delayed start.
+      if (startedMs === undefined && elapsedMs >= alert.dueMs) {
+        remaining.push({ ...wait, startedMs: elapsedMs });
+      } else if (startedMs !== undefined && elapsedMs - startedMs >= waitMs) {
+        pending.push({
+          ...alert,
+          ...sessionState.createAlert(elapsedMs, alert.messageKey, alert, alert.instruction),
+          values: { ...alert.values, [elapsedValueKey]: elapsedMs - startedMs },
+        });
+      } else {
+        remaining.push(wait);
+      }
+    }
+    return remaining;
+  },
+  updatePending = (
+    current: Session,
+    previous: Session,
+    frame: Frame,
+    previousWaits: TimelineWait[],
+  ) => {
     const closed = new Map(frame.cancelledScopes.map((owner) => [owner.id, owner.atMs])),
       active = new Set(frame.scopes.map((owner) => owner.id)),
       retain = (alert: Session["alerts"][number]) => {
@@ -112,27 +150,42 @@ const observations = (current: Session, event: PreparedInput) => {
         return alert.dueMs < (closed.get(alert.timelineOwner.scopeId) ?? Number.POSITIVE_INFINITY);
       },
       pending = current.pending.filter(retain),
-      contentFailures = [...current.contentFailures];
+      contentFailures = [...current.contentFailures],
+      waits = [...previousWaits];
     for (const cue of frame.cues) {
       const binding = bindCue(current, cue);
       if (binding === undefined || !retain(binding.alert)) {
         continue;
       }
+      const { waitMs, elapsedValueKey } = binding.trigger;
+      if (waitMs !== undefined && !active.has(binding.alert.timelineOwner.scopeId)) {
+        continue;
+      }
       // Resolve only after ownership is checked so a cancelled cue cannot run content.
       // A sparse input can cross deadlines before its own observation becomes available.
       const playerFrame = cue.atMs < current.elapsedMs ? previous : current,
-        result = resolveCue(playerFrame, binding, cue.atMs);
+        playerValues = timelineAudience(playerFrame, binding.trigger.entryId);
+      if (playerValues === false) {
+        continue;
+      }
+      const result = resolveCue(playerFrame, binding, cue.atMs, playerValues);
       if (typeof result === "string") {
         contentFailures.push({
           hook: "timelineResolve",
           messageKey: binding.alert.messageKey,
           reason: result,
         });
-      } else {
+      } else if (waitMs === undefined || elapsedValueKey === undefined) {
         pending.push(result);
+      } else {
+        waits.push({ alert: result, elapsedValueKey, waitMs });
       }
     }
-    return { pending, contentFailures };
+    return {
+      pending,
+      contentFailures,
+      waits: advanceWaits(waits, pending, active, current.elapsedMs),
+    };
   },
   updateStructured = (current: Session, previous: Session, event: PreparedInput): Session => {
     const { structured } = previous;
@@ -146,11 +199,12 @@ const observations = (current: Session, event: PreparedInput) => {
       ) {
         throw new Error("Ambiguous or invalid structured timeline execution");
       }
+      const { waits, ...delivery } = updatePending(current, previous, frame, structured.waits);
       return {
         ...current,
         cleared: current.cleared || frame.cleared,
-        ...updatePending(current, previous, frame),
-        structured: { ...structured, frame },
+        ...delivery,
+        structured: { ...structured, frame, waits },
       };
     }
     return current;

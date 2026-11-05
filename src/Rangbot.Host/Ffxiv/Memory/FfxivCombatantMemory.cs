@@ -116,6 +116,7 @@ internal static class FfxivCombatantMemory
         if (type is 1 or 2)
         {
             // Other object types do not carry reliable HP.
+            fields["CurrentHP"] = Decimal(BitConverter.ToInt32(bytes, 0x1AC));
             fields["MaxHP"] = Decimal(BitConverter.ToInt32(bytes, 0x1B0));
         }
         string name = ReadName(bytes);

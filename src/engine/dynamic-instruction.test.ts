@@ -13,23 +13,23 @@ const zone = "[12:00:00.000] Territory 01:123:Example",
     session.step(session.create(dynamic), { elapsedMs: 0, kind: "log", line: zone, sequence: 1 });
 
 describe("event-derived visual alerts", () => {
-  it("resolves and snapshots the matching text and diagram at the triggering event", () => {
+  it("selects each diagram from its original cast and cancels delayed work on source loss", () => {
     const queued = session.step(enter(), { elapsedMs: 1, kind: "log", line: cast(3), sequence: 2 }),
       second = session.step(queued, { elapsedMs: 2, kind: "log", line: cast(5), sequence: 3 }),
       due = session.step(second, { elapsedMs: 1002, kind: "tick", sequence: 4 });
     expect(due.alerts.map((alert) => alert.messageKey)).toEqual(["moveLeft", "moveRight"]);
     expect(due.alerts[0]?.instruction?.kind).toBe("canvasScene");
     expect(due.alerts[0]?.instruction).not.toEqual(due.alerts[1]?.instruction);
-    expect(session.step(second, { elapsedMs: 3, kind: "sourceLost", sequence: 4 }).pending).toEqual(
-      [],
-    );
+    expect(
+      session.step(second, { elapsedMs: 3, kind: "sourceLost", sequence: 4 }).logRuleTasks,
+    ).toEqual([]);
   });
 
   it("falls back to the declared unknown text without guessing a diagram", () => {
     const queued = session.step(enter(), { elapsedMs: 1, kind: "log", line: cast(7), sequence: 2 }),
       due = session.step(queued, { elapsedMs: 1001, kind: "tick", sequence: 3 });
     expect(due.alerts).toEqual([
-      { dueMs: 1001, instruction: undefined, messageKey: "directionUnknown" },
+      { scope: "encounter", dueMs: 1001, instruction: undefined, messageKey: "directionUnknown" },
     ]);
   });
 
@@ -39,7 +39,14 @@ describe("event-derived visual alerts", () => {
   ])("isolates invalid cast output $messageKey", (output) => {
     const bad = {
         ...dynamic,
-        triggers: [{ ...dynamic.triggers[0], resolve: () => output }, ...dynamic.triggers],
+        encounterLogRules: [
+          {
+            ...dynamic.encounterLogRules[0],
+            id: "invalid-direction",
+            postRun: () => ({ alerts: [output] }),
+          },
+          ...dynamic.encounterLogRules,
+        ],
       },
       entered = session.step(session.create(bad), {
         elapsedMs: 0,
@@ -47,13 +54,14 @@ describe("event-derived visual alerts", () => {
         line: zone,
         sequence: 1,
       }),
-      next = session.step(entered, { elapsedMs: 1, kind: "log", line: cast(3), sequence: 2 });
-    expect(next.sequence).toBe(2);
-    expect(next.contentFailures).toEqual([
-      { hook: "castResolve", messageKey: "directionUnknown", reason: "invalidResult" },
+      next = session.step(entered, { elapsedMs: 1, kind: "log", line: cast(3), sequence: 2 }),
+      due = session.step(next, { elapsedMs: 1001, kind: "tick", sequence: 3 });
+    expect(due.sequence).toBe(3);
+    expect(due.contentFailures).toEqual([
+      { hook: "logRule", messageKey: "invalid-direction", reason: "invalidResult" },
     ]);
-    expect(next.pending).toMatchObject([{ messageKey: "moveLeft" }]);
-    expect(entered.pending).toEqual([]);
+    expect(due.alerts).toMatchObject([{ messageKey: "moveLeft" }]);
+    expect(entered.logRuleTasks).toEqual([]);
     expect(entered.sequence).toBe(1);
   });
 });

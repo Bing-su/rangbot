@@ -25,6 +25,10 @@ The release inventory uses the producer revision pinned above. It defines 19 num
 
 ## Current interfaces
 
+The host publishes explicit nullable `EnmityAggroList`, `EnmityTargetData` and `TargetableEnemies` snapshots when a memory poll cannot read them. A failed read does not become an empty list or silently retain the previous result. Portable host-to-engine replay covers available, unavailable and recovered snapshots and queue overflow. Actual Windows memory reads remain unverified.
+
+Native party polling confirms the published roster and party metadata across two reads. A changed roster or failed confirmation reports unavailable through the existing party lifecycle; unrelated native position or HP changes do not invalidate matching published fields. Portable checks cover stable, changed and failed reads. This does not establish additional regional layout support.
+
 The [per-format matrix](parser-matrix.md) lists syntax, host routing, typed observation, producer evidence and Windows status for all 56 numbered definitions and 15 built-in messages.
 
 [Event reconciliation](event-reconciliation.md) accounts for the original inventory's 20 candidates: 18 EventMap signatures plus two unregistered classes. The 10 cactbot-only registered names are distinct from the 15 built-ins. Their useful behavior is tracked through own contracts; original callback/API compatibility is not added to the release scope.

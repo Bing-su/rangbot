@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using Rangbot.Host;
 
-// The capture command validates TSV and sends only complete, profile-matched packets here.
+// The capture command validates capture JSON and sends only complete, profile-matched packets here.
 ReplayRequest request = JsonSerializer.Deserialize<ReplayRequest>(Console.In.ReadToEnd())
     ?? throw new InvalidDataException("Missing replay input.");
 FfxivPacketLogs decoder = new(request.Build, request.Locale, request.Region);
