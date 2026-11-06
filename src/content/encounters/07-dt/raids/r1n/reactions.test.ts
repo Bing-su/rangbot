@@ -1,0 +1,236 @@
+import { registry } from "$src/content/registry";
+import { content } from "$src/engine/content";
+import { replay } from "$src/engine/replay";
+import { describe, expect, it, vi } from "vite-plus/test";
+
+vi.setConfig({ testTimeout: 5000 });
+
+const registration = registry.find(({ id }) => id === "dt-raid-r1n");
+if (registration === undefined) {
+  throw new Error("Missing R1N registration");
+}
+const log = (sequence: number, elapsedMs: number, body: string) => ({
+    kind: "log",
+    sequence,
+    elapsedMs,
+    line: `[12:00:00.000] ${body}`,
+  }),
+  cast = (
+    sequence: number,
+    elapsedMs: number,
+    ability: string,
+    source = "Black Cat",
+    targetId = "E0000000",
+    target = "",
+  ) =>
+    log(
+      sequence,
+      elapsedMs,
+      `StartsCasting 14:40000001:${source}:${ability}:Action:${targetId}:${target}:1.50:0:0:0:0`,
+    ),
+  position = (sequence: number, elapsedMs: number, x: number, y = 105, id = "40000001") =>
+    log(sequence, elapsedMs, `271 10F:${id}:0:00:00:${x}:${y}:0`),
+  heading = (sequence: number, elapsedMs: number, angle: number) =>
+    log(sequence, elapsedMs, `263 107:40000001:9311:100:100:0:${angle}`),
+  tick = (sequence: number, elapsedMs: number) => ({ kind: "tick", sequence, elapsedMs }),
+  run = (inputs: readonly unknown[]) =>
+    replay.run(registration.encounter, [
+      { kind: "zoneSnapshot", sequence: 1, elapsedMs: 0, zoneId: "4C9" },
+      ...inputs,
+    ]),
+  player = log(2, 0, "ChangePrimaryPlayer 02:10FF0001:Player");
+
+describe("R1N reaction source parity", () => {
+  it.each([
+    ["9309", "global.leftThenRight", "alert", 9500],
+    ["930C", "global.rightThenLeft", "alert", 9500],
+    ["9340", "global.aoe", "info", 3000],
+    ["931D", "global.knockback", "alert", 3000],
+    ["931F", "leapingWestWestEast", "info", 10500],
+    ["9320", "leapingWestEastWest", "info", 10500],
+    ["9321", "leapingEastWestEast", "info", 10500],
+    ["9322", "leapingEastEastWest", "info", 10500],
+  ] as const)("ports %s in both log languages", (ability, messageKey, severity, durationMs) => {
+    for (const source of ["Black Cat", "블랙 캣"]) {
+      expect(run([cast(2, 100, ability, source)]).current.alerts).toMatchObject([
+        { messageKey, severity, durationMs, speechKey: messageKey },
+      ]);
+    }
+    expect(run([cast(2, 100, ability, "Other")]).current.alerts).toEqual([]);
+  });
+
+  it.each(["Black Cat", "Copy Cat", "블랙 캣", "카피 캣"])(
+    "calls Elevate only for the identified local target (%s)",
+    (source) => {
+      expect(
+        run([player, cast(3, 100, "9317", source, "10FF0001", "Player")]).current.alerts,
+      ).toMatchObject([{ messageKey: "uncrackedTile", severity: "info" }]);
+      expect(run([cast(2, 100, "9317", source, "10FF0001", "Player")]).current.alerts).toEqual([]);
+      expect(
+        run([player, cast(3, 100, "9317", source, "10FF0002", "Player")]).current.alerts,
+      ).toEqual([]);
+    },
+  );
+
+  it.each(["934A", "933C", "9319"])("preserves targeted response branches for %s", (ability) => {
+    const prefix = ability === "934A" ? "tankBuster" : "stack",
+      self = run([player, cast(3, 100, ability, "Black Cat", "10FF0001", "Player")]),
+      other = run([player, cast(3, 100, ability, "Black Cat", "10FF0002", "Other Player")]);
+    expect(self.current.alerts).toMatchObject([
+      { messageKey: `global.${prefix}OnYou`, severity: "alert" },
+    ]);
+    expect(other.current.alerts).toMatchObject([
+      {
+        messageKey: `global.${prefix}OnPlayer`,
+        severity: ability === "934A" ? "info" : "alert",
+        values: { player: "Other Player" },
+      },
+    ]);
+  });
+
+  it.each([
+    ["19", "alert"],
+    ["24", "alert"],
+    ["20", "info"],
+  ] as const)("uses job %s for an untargeted tankbuster", (job, severity) => {
+    const stats = log(
+      3,
+      0,
+      `PlayerStats 0C:${job}:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:4000174AE14AB6`,
+    );
+    expect(run([player, stats, cast(4, 100, "934A")]).current.alerts).toMatchObject([
+      { messageKey: "global.tankBuster", severity },
+    ]);
+    expect(
+      run([player, stats, cast(4, 100, "934A", "Black Cat", "40000001", "Black Cat")]).current
+        .alerts,
+    ).toMatchObject([{ messageKey: "global.tankBuster", severity }]);
+  });
+
+  it("keeps generic warnings when target or role evidence is unavailable", () => {
+    expect(run([cast(2, 100, "934A")]).current.alerts).toMatchObject([
+      { messageKey: "global.tankBuster", severity: "info" },
+    ]);
+    expect(run([cast(2, 100, "933C")]).current.alerts).toMatchObject([
+      { messageKey: "global.stackMarker", severity: "alert" },
+    ]);
+  });
+
+  it.each([
+    [95, "mouserStay"],
+    [105, "mouserReturn"],
+  ] as const)("reads tile %s at the 200 ms deadline", (x, messageKey) => {
+    const result = run([cast(2, 100, "996B"), position(3, 299, x), tick(4, 299), tick(5, 300)]);
+    expect(result.frames[3]?.alerts).toEqual([]);
+    expect(result.current.alerts).toMatchObject([
+      { messageKey, dueMs: 300, severity: "info", durationMs: 11000 },
+    ]);
+    expect(
+      run([position(2, 1, x), cast(3, 100, "996B"), tick(4, 300)]).current.alerts,
+    ).toMatchObject([{ messageKey }]);
+  });
+
+  it.each([
+    [94, 105],
+    [96, 105],
+    [95, 104],
+    [95, 106],
+    [100, 105],
+    [85, 115],
+  ])("rejects a tile outside the strict tolerance (%s,%s)", (x, y) => {
+    const { current } = run([position(2, 1, x, y), cast(3, 100, "996B"), tick(4, 300)]);
+    expect(current.alerts).toEqual([]);
+    expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
+  });
+
+  it("does not use another actor's position or retain a previous matched tile", () => {
+    expect(
+      run([position(2, 1, 95, 105, "40000002"), cast(3, 100, "996B"), tick(4, 300)]).current.alerts,
+    ).toEqual([]);
+    expect(
+      run([
+        position(2, 1, 95),
+        cast(3, 100, "996B"),
+        tick(4, 300),
+        position(5, 400, 100),
+        cast(6, 500, "996B"),
+        tick(7, 700),
+      ]).current.alerts,
+    ).toEqual([]);
+    expect(
+      run([position(2, 1, 95, 105, "10000001"), cast(3, 100, "996B"), tick(4, 300)]).current
+        .sharedState,
+    ).toEqual({ positions: {} });
+  });
+
+  it.each([0, Math.PI / 2, Math.PI, -Math.PI / 2, 2 * Math.PI])(
+    "uses intercards first for cardinal heading %s",
+    (angle) => {
+      expect(run([heading(2, 100, angle)]).current.alerts).toMatchObject([
+        { messageKey: "intercardsCards" },
+      ]);
+    },
+  );
+
+  it.each([Math.PI / 4, -Math.PI / 4, (3 * Math.PI) / 4])(
+    "uses cards first for diagonal heading %s",
+    (angle) => {
+      expect(run([heading(2, 100, angle)]).current.alerts).toMatchObject([
+        { messageKey: "cardsIntercards" },
+      ]);
+    },
+  );
+
+  it("rounds crossing sectors and suppresses duplicates for exactly five seconds", () => {
+    expect(run([heading(2, 100, Math.PI / 8 - 0.0001)]).current.alerts).toMatchObject([
+      { messageKey: "intercardsCards" },
+    ]);
+    expect(run([heading(2, 100, Math.PI / 8 + 0.0001)]).current.alerts).toMatchObject([
+      { messageKey: "cardsIntercards" },
+    ]);
+    const { frames } = run([
+      heading(2, 100, 0),
+      heading(3, 5099, Math.PI / 4),
+      heading(4, 5100, Math.PI / 4),
+    ]);
+    expect(frames[2]?.alerts).toEqual([]);
+    expect(frames[3]?.alerts).toMatchObject([{ messageKey: "cardsIntercards" }]);
+  });
+
+  it.each(["wipe", "reset", "sourceLost", "zone"])(
+    "clears delayed Mouser work and observations on %s",
+    (kind) => {
+      let invalidation: unknown = { kind, sequence: 4, elapsedMs: 150 };
+      if (kind === "wipe") {
+        invalidation = log(4, 150, "Director 21:80034E6C:4000000F:B5D:00:00:00");
+      }
+      if (kind === "zone") {
+        invalidation = log(4, 150, "Territory 01:123:Other");
+      }
+      const { current } = run([
+        position(2, 1, 95),
+        cast(3, 100, "996B"),
+        invalidation,
+        tick(5, 300),
+      ]);
+      expect(current.alerts).toEqual([]);
+      expect(current.sharedState).toEqual({});
+    },
+  );
+
+  it("localizes nested global directions independently of log and UI language", async () => {
+    const instance = await content.createI18n("en", registration.catalogs);
+    expect(content.translate(instance, "mouserStay", { language: "ko" })).toMatchObject({
+      text: "남서  =>  남동 (그대로)",
+    });
+    expect(content.translate(instance, "mouserReturn", { language: "ko" })).toMatchObject({
+      text: "남서 => 남동 => 남서",
+    });
+    expect(content.translate(instance, "mouserReturn", { language: "en" })).toMatchObject({
+      text: "SW => SE => SW",
+    });
+    expect(content.translate(instance, "uncrackedTile", { language: "ko" })).toMatchObject({
+      text: "부서지지 않은 칸으로 유도",
+    });
+  });
+});

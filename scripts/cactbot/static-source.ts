@@ -1,0 +1,121 @@
+import ts from "typescript";
+
+type Source = { path: string; source: string };
+type SourceLocation = { path: string; line: number };
+type Property = { name: string; value: ts.Expression };
+type ExtractedValue = { kind: "literal"; value: unknown } | { kind: "code"; reason: string };
+
+const unwrap = (node: ts.Expression): ts.Expression => {
+  if (
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  ) {
+    return unwrap(node.expression);
+  }
+  return node;
+};
+
+const parseSource = ({ path, source }: Source): ts.SourceFile => {
+  const result = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+    fileName: path,
+    reportDiagnostics: true,
+  });
+  const errors = result.diagnostics?.filter(
+    ({ category }) => category === ts.DiagnosticCategory.Error,
+  );
+  if (errors !== undefined && errors.length > 0) {
+    throw new Error(
+      ts.flattenDiagnosticMessageText(errors[0]?.messageText ?? "Invalid TypeScript", "\n"),
+    );
+  }
+  return ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+};
+
+const propertyName = (name: ts.PropertyName): string => {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+    return name.text;
+  }
+  throw new Error("Computed property names require an explicit implementation");
+};
+
+const properties = (node: ts.ObjectLiteralExpression): Property[] => {
+  const entries = node.properties.map((property) => {
+    if (!ts.isPropertyAssignment(property)) {
+      throw new Error(`Object member requires review: ${property.getText()}`);
+    }
+    return { name: propertyName(property.name), value: property.initializer };
+  });
+  if (new Set(entries.map(({ name }) => name)).size !== entries.length) {
+    throw new Error("Duplicate object properties cannot be extracted without losing meaning");
+  }
+  return entries;
+};
+
+// Evaluate literals only; imported modules and callbacks must never run during inspection.
+const literal = (node: ts.Node): unknown => {
+  if (
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  ) {
+    return literal(node.expression);
+  }
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+    return node.text;
+  }
+  if (ts.isNumericLiteral(node)) {
+    return Number(node.text);
+  }
+  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
+    return node.kind === ts.SyntaxKind.TrueKeyword;
+  }
+  if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
+    const value = literal(node.operand);
+    if (typeof value === "number") {
+      return -value;
+    }
+  }
+  if (ts.isArrayLiteralExpression(node)) {
+    return node.elements.map(literal);
+  }
+  if (ts.isObjectLiteralExpression(node)) {
+    return Object.fromEntries(properties(node).map(({ name, value }) => [name, literal(value)]));
+  }
+  throw new Error(`Static extraction cannot evaluate ${ts.SyntaxKind[node.kind]}`);
+};
+
+const objects = (file: ts.SourceFile): ts.ObjectLiteralExpression[] => {
+  const found: ts.ObjectLiteralExpression[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isObjectLiteralExpression(node)) {
+      found.push(node);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return found;
+};
+
+const location = (node: ts.Node): SourceLocation => {
+  const file = node.getSourceFile();
+  return {
+    path: file.fileName,
+    line: file.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+  };
+};
+
+const inspectValue = (node: ts.Node): ExtractedValue => {
+  try {
+    return { kind: "literal" as const, value: literal(node) };
+  } catch (error) {
+    return {
+      kind: "code" as const,
+      reason: error instanceof Error ? error.message : String(error),
+    };
+  }
+};
+
+export { inspectValue, literal, location, objects, parseSource, properties, unwrap };
+export type { ExtractedValue, Property, Source, SourceLocation };

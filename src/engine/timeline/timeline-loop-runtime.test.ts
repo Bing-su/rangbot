@@ -13,7 +13,7 @@ const advance = (frame: ReturnType<typeof runtime.create>, atMs: number, ...ids:
       signals: ids.map((id) => ({ fields: { id }, kind: "Ability" })),
     }),
   loop = `loop "cycle" start=2 every=5 {
-until "Ability" id="EXIT" at=12 before=10 after=2
+until "Ability" id="EXIT" at=12 before=10.1 after=2
 event "pulse" 1 name="Pulse" { sync 1 "Ability" id="PULSE" before=1 after=1; }
 }`,
   read = (body = loop) =>
@@ -32,6 +32,73 @@ event "next" 0 name="Next"
   start = (body = loop) => advance(runtime.create(read(body)), 0, "START");
 
 describe("structured timeline loop execution", () => {
+  it("previews a waiting iteration without creating scopes or dispatching cues", () => {
+    const initial = start(),
+      serialized = JSON.stringify(initial),
+      preview = runtime.upcoming(initial, 10).find(({ eventId }) => eventId === "pulse"),
+      active = advance(initial, 2999),
+      due = advance(active, 3000);
+    expect(preview?.remainingMs).toBe(3000);
+    expect(preview?.occurrenceId).toBe(
+      due.cues.find(({ eventId }) => eventId === "pulse")?.occurrenceId,
+    );
+    expect(
+      runtime.upcoming(active, 10).find(({ eventId }) => eventId === "pulse")?.occurrenceId,
+    ).toBe(preview?.occurrenceId);
+    expect(JSON.stringify(initial)).toBe(serialized);
+    expect(initial.occurrences.some(({ definition }) => definition.id === "pulse")).toBe(false);
+  });
+
+  it("moves next-iteration previews with the running loop's corrected clock", () => {
+    const corrected = advance(start(), 2500, "PULSE"),
+      preview = runtime
+        .upcoming(corrected, 10)
+        .find((row) => row.eventId === "pulse" && row.remainingMs > 0),
+      next = advance(corrected, 7500);
+    expect(preview?.remainingMs).toBe(5000);
+    expect(preview?.occurrenceId).toBe(
+      next.cues.find(({ eventId }) => eventId === "pulse")?.occurrenceId,
+    );
+  });
+
+  it("does not preview unselected branch alternatives in future loop iterations", () => {
+    const frame = start(`loop "cycle" start=2 every=5 {
+      branch "route" open=0 close=1 {
+        option "left" { when "Ability" id="LEFT"; event "left" 1 name="Left"; }
+        option "right" { when "Ability" id="RIGHT"; event "right" 1 name="Right"; }
+      }
+    }`);
+    expect(
+      runtime.upcoming(frame, 20).some(({ eventId }) => eventId === "left" || eventId === "right"),
+    ).toBe(false);
+    expect(
+      runtime
+        .upcoming(advance(frame, 2500), 20)
+        .some(({ eventId }) => eventId === "left" || eventId === "right"),
+    ).toBe(false);
+  });
+
+  it("respects finite counts, visibility, audience filtering and parent cancellation in previews", () => {
+    const finite = start(
+        'loop "cycle" start=2 every=5 count=1 { event "pulse" 1 name="Pulse"; event "hidden" 2 name="Hidden" visible=#false; }',
+      ),
+      finished = advance(finite, 4000),
+      nextPhase = advance(start(), 1000, "NEXT");
+    expect(runtime.upcoming(finite, 20).some(({ eventId }) => eventId === "hidden")).toBe(false);
+    expect(
+      runtime
+        .upcoming(finite, 20, (id) => id !== "pulse")
+        .some(({ eventId }) => eventId === "pulse"),
+    ).toBe(false);
+    expect(runtime.upcoming(finished, 20).some(({ eventId }) => eventId === "pulse")).toBe(false);
+    expect(runtime.upcoming(nextPhase, 20).some(({ eventId }) => eventId === "pulse")).toBe(false);
+    expect(
+      runtime
+        .upcoming(advance(start(), 1951, "EXIT"), 20)
+        .some(({ eventId }) => eventId === "pulse"),
+    ).toBe(false);
+  });
+
   it("executes the published synthetic example through branch, merge, loop and exit", () => {
     const initial = advance(runtime.create(timelineDocument.read(example)), 0, "A000"),
       selected = advance(initial, 18_000, "B001"),
@@ -95,7 +162,7 @@ describe("structured timeline loop execution", () => {
   it("corrects iteration and future origins without moving the phase or until window", () => {
     const corrected = advance(start(), 2500, "PULSE"),
       next = advance(corrected, 7500),
-      exited = advance(next, 14_000, "EXIT");
+      exited = advance(next, 13_999, "EXIT");
     expect(corrected.cues.map((cue) => cue.eventId)).toEqual(["pulse"]);
     expect(next.cues.map((cue) => cue.dueMs)).toEqual([7500]);
     expect(exited.loops[0]?.status).toBe("exited");
@@ -178,8 +245,8 @@ option "right" { when "Ability" id="RIGHT"; }
   });
 
   it.each([
-    [1049, 2000],
-    [1051, 2100],
+    [1049, 2049],
+    [1051, 2051],
   ])("starts an option's zero-offset loop at original precision %s", (selectedAtMs, nextAtMs) => {
     const body = `branch "order" open=0 close=3 {
 option "left" { when "Ability" id="LEFT"; loop "zero" start=0 every=1 { event "pulse" 0 name="Pulse"; }; }
@@ -208,6 +275,6 @@ option "right" { when "Ability" id="RIGHT"; }
       next = advance(selected, 2151);
     expect(selected.cues).toEqual([]);
     expect(next.cues.map((cue) => cue.eventId)).toEqual(["zero", "pulse"]);
-    expect(next.cues.map((cue) => cue.atMs)).toEqual([2151, 2151]);
+    expect(next.cues.map((cue) => cue.atMs)).toEqual([2102, 2102]);
   });
 });

@@ -38,8 +38,7 @@ describe("additional ACT network records", () => {
   });
 
   it("extracts only the job from documented player-stat records", () => {
-    const fields =
-        "21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+    const fields = "21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
       network = `12|${timestamp}|${fields.replaceAll(":", "|")}|${checksum}`,
       parsed = `[12:00:00.000] PlayerStats 0C:${fields}`;
     expect(parseLine(network)).toEqual({

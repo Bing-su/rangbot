@@ -12,7 +12,7 @@ import koreanJobs from "$src/resources/ffxiv/game-data/jobs/kr-ko.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { registry } from "./registry";
-import { resolveLogText, resolveTimelineLogText } from "./timeline-log-text";
+import { resolveTimelineTranslations } from "./timeline-translations";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -68,9 +68,12 @@ describe("bundled encounter registration", () => {
     const source = `timeline 1 "Example" {
       start "GameLog" code="0038" { field "line" "@logText:start"; }
     }`;
-    expect(() => resolveTimelineLogText(source, resolveLogText([{ start: "start" }, {}]))).toThrow(
-      "Missing timeline log text: start",
-    );
+    expect(() =>
+      resolveTimelineTranslations(source, [
+        content.readCatalog('[logText]\nstart="start"'),
+        content.readCatalog(""),
+      ]),
+    ).toThrow("Missing timeline log text: start");
   });
 
   it.each(["sf hp", "여름여울 HP 확인"])(
@@ -131,7 +134,7 @@ describe("bundled encounter registration", () => {
     if (summerford === undefined) {
       throw new Error("Summerford must be registered");
     }
-    const stats = "5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+    const stats = "5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
       probe = "ChatLog 00:0038::sf role",
       { frames } = replay.run(summerford.encounter, [
         { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
@@ -220,7 +223,7 @@ describe("bundled encounter registration", () => {
           kind: "log",
           elapsedMs: 1500,
           sequence: 3,
-          line: "[12:00:01.500] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+          line: "[12:00:01.500] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
         },
       ],
     );

@@ -1,0 +1,171 @@
+import { content } from "$src/engine/content";
+import { translationRules } from "$src/engine/translation-rules";
+import { Node, format, parse } from "@bgotink/kdl";
+
+type LogText = ReturnType<typeof content.readCatalog>["logText"];
+type Catalog = ReturnType<typeof content.readCatalog>;
+
+type ResolveText = (key: string) => string[];
+
+const referencePrefix = "@logText:",
+  timelineNameFields: ReadonlySet<string> = new Set([
+    "source",
+    "target",
+    "name",
+    "ability",
+    "effect",
+  ]),
+  signalNodes = new Set([
+    "start",
+    "wipe",
+    "finish",
+    "boss-complete",
+    "zone-exit",
+    "enter",
+    "sync",
+    "when",
+    "until",
+    "on",
+    "merge-when",
+  ]),
+  matchingValues = (dictionaries: readonly LogText[], key: string, label: string) => [
+    ...new Set(
+      dictionaries.flatMap((catalog) => {
+        const value = Object.hasOwn(catalog, key) ? catalog[key] : undefined;
+        if (value === undefined) {
+          throw new Error(`Missing timeline ${label}: ${key}`);
+        }
+        return value;
+      }),
+    ),
+  ],
+  expandField = (field: Node, resolveText: ResolveText) => {
+    const [name, reference] = field.getArguments();
+    if (
+      name !== "line" ||
+      typeof reference !== "string" ||
+      !reference.startsWith(referencePrefix)
+    ) {
+      return;
+    }
+    const entry = field.getArgumentEntry(1);
+    if (entry === undefined || field.getArguments().length !== 2) {
+      throw new Error("A timeline log text reference must be the only value in its line field");
+    }
+    // The KDL node decides whether the catalog values are literal text or patterns.
+    const [first, ...alternatives] = resolveText(reference.slice(referencePrefix.length));
+    if (first === undefined) {
+      throw new Error(`Timeline log text has no translations: ${reference}`);
+    }
+    entry.setValue(first);
+    for (const alternative of alternatives) {
+      field.addArgument(alternative);
+    }
+  },
+  nameValues = (
+    catalogs: readonly Catalog[],
+    key: string,
+    literal = true,
+  ): string[] | undefined => {
+    const source = literal ? translationRules.escape(key) : key,
+      patterns = catalogs.map((catalog, locale) => {
+        const conflicts = content.inspectRules(catalog, "names", [source]);
+        if (conflicts.length > 0) {
+          throw new Error(
+            `Conflicting name translations in catalog ${locale}: ${JSON.stringify(conflicts)}`,
+          );
+        }
+        return content.namePattern(catalog, source);
+      });
+    if (patterns.every((pattern) => pattern === undefined)) {
+      return undefined;
+    }
+    if (patterns.some((pattern) => pattern === undefined)) {
+      throw new Error(`Missing timeline name: ${key}`);
+    }
+    return [...new Set(patterns.filter((pattern): pattern is string => pattern !== undefined))];
+  },
+  expandNameField = (field: Node, catalogs: readonly Catalog[]): void => {
+    const [name, ...values] = field.getArguments();
+    if (
+      typeof name !== "string" ||
+      !timelineNameFields.has(name) ||
+      values.some((value) => typeof value !== "string")
+    ) {
+      return;
+    }
+    const literal = field.getName() === "field",
+      expansions = values.map((value) =>
+        typeof value === "string" ? nameValues(catalogs, value, literal) : undefined,
+      );
+    if (expansions.every((value) => value === undefined)) {
+      return;
+    }
+    const originals = new Set(field.getArgumentEntries().slice(1)),
+      aliases = values.flatMap(
+        (value, index) =>
+          expansions[index] ??
+          (typeof value === "string" ? [literal ? translationRules.escape(value) : value] : []),
+      );
+    field.setName("regex");
+    field.setProperty("ignore-case", true);
+    field.entries = field.entries.filter((entry) => !originals.has(entry));
+    for (const alias of aliases) {
+      field.addArgument(alias);
+    }
+  },
+  expandNames = (node: Node, catalogs: readonly Catalog[]): void => {
+    const originalFields = [...node.findNodesByName("field"), ...node.findNodesByName("regex")];
+    for (const entry of node.getPropertyEntries()) {
+      const name = entry.getName(),
+        value = entry.getValue();
+      if (name === null || !timelineNameFields.has(name) || typeof value !== "string") {
+        continue;
+      }
+      const aliases = nameValues(catalogs, value);
+      if (aliases === undefined) {
+        continue;
+      }
+      const field = Node.create("regex");
+      field.setProperty("ignore-case", true);
+      field.addArgument(name);
+      for (const alias of aliases) {
+        field.addArgument(alias);
+      }
+      // Remove this entry only: duplicate authored conditions must still fail validation.
+      node.entries = node.entries.filter((candidate) => candidate !== entry);
+      node.appendNode(field);
+    }
+    for (const field of originalFields) {
+      expandNameField(field, catalogs);
+    }
+  },
+  expandNode = (node: Node, resolveText: ResolveText, catalogs: readonly Catalog[]): void => {
+    // Sync nodes lead with a timestamp before the signal kind.
+    const signalKind = node.getArgument(node.getName() === "sync" ? 1 : 0);
+    if (signalKind === "GameLog") {
+      for (const field of [...node.findNodesByName("field"), ...node.findNodesByName("regex")]) {
+        expandField(field, resolveText);
+      }
+    }
+    if (signalNodes.has(node.getName())) {
+      expandNames(node, catalogs);
+    }
+    for (const child of node.children?.nodes ?? []) {
+      expandNode(child, resolveText, catalogs);
+    }
+  },
+  resolveLogText =
+    (logTexts: readonly LogText[]): ResolveText =>
+    (key) =>
+      matchingValues(logTexts, key, "log text"),
+  resolveTimelineTranslations = (source: string, catalogs: readonly Catalog[]): string => {
+    const document = parse(source),
+      resolveText = resolveLogText(catalogs.map((catalog) => catalog.logText));
+    for (const node of document.nodes) {
+      expandNode(node, resolveText, catalogs);
+    }
+    return format(document);
+  };
+
+export { nameValues, resolveLogText, resolveTimelineTranslations, timelineNameFields };

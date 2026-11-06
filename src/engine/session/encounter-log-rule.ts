@@ -1,6 +1,7 @@
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import type { PositionOutcome } from "$src/engine/input/position-query";
 import { type LogEvent, logEvent } from "$src/engine/log/log-event";
+import { translationRules } from "$src/engine/translation-rules";
 import type { world } from "$src/engine/world/world";
 import type { Immutable } from "immer";
 import { z } from "zod";
@@ -52,10 +53,31 @@ type CancelContext = Readonly<{
 }>;
 
 const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]),
+  nameFields = new Set(["source", "target", "name", "ability", "effect"]),
+  patternGroups = z
+    .strictObject({ patterns: z.array(z.array(z.string().nonempty()).nonempty()).nonempty() })
+    .superRefine(({ patterns }, context) => {
+      for (const group of patterns) {
+        for (const source of group) {
+          try {
+            translationRules.wholePattern(source);
+          } catch {
+            context.addIssue({ code: "custom", message: "Invalid name match pattern" });
+          }
+        }
+      }
+    }),
   alternatives = <Value>(value: Value | Value[]) => [value].flat(),
-  parseMatchValue = (field: z.ZodType | undefined, value: Scalar | Scalar[]) => {
+  parseMatchValue = (
+    field: z.ZodType | undefined,
+    value: Scalar | Scalar[] | z.infer<typeof patternGroups>,
+  ) => {
     if (field === undefined) {
       return undefined;
+    }
+    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+      // matcherSchema already validated pattern groups; only scalar values need field normalization.
+      return { success: true as const, data: value };
     }
     const schema = Array.isArray(value) ? z.array(field.pipe(scalar)) : field.pipe(scalar);
     return schema.safeParse(value);
@@ -64,10 +86,12 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
     .strictObject({
       eventKind: z.string(),
       textMode: chatRuleSchema.shape.mode.default("exact"),
-      match: z.record(z.string(), z.union([scalar, z.array(scalar).nonempty()])).default({}),
+      match: z
+        .record(z.string(), z.union([scalar, z.array(scalar).nonempty(), patternGroups]))
+        .default({}),
     })
     .transform(({ eventKind, match, textMode }, context) => {
-      const normalized: Record<string, Scalar | Scalar[]> = {};
+      const normalized: Record<string, Scalar | Scalar[] | z.infer<typeof patternGroups>> = {};
       if (textMode !== "exact" && eventKind !== "gameLog") {
         context.addIssue({
           code: "custom",
@@ -86,7 +110,11 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
       }
       const fields: Readonly<Record<string, z.ZodType>> = event.shape;
       for (const [key, value] of Object.entries(match)) {
-        const field = Object.hasOwn(fields, key) && key !== "kind" ? fields[key] : undefined,
+        const isPattern = typeof value === "object" && value !== null && !Array.isArray(value),
+          field =
+            Object.hasOwn(fields, key) && key !== "kind" && (!isPattern || nameFields.has(key))
+              ? fields[key]
+              : undefined,
           result = parseMatchValue(field, value);
         if (result?.success !== true) {
           context.addIssue({
@@ -116,13 +144,31 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
       ),
     );
   },
+  compiledGroups = new WeakMap<object, readonly (readonly RegExp[])[]>(),
+  matchesPatterns = (
+    condition: { readonly patterns: readonly (readonly string[])[] },
+    candidate: unknown,
+  ): boolean => {
+    if (typeof candidate !== "string") {
+      return false;
+    }
+    let compiled = compiledGroups.get(condition);
+    if (compiled === undefined) {
+      compiled = condition.patterns.map((group) => group.map(translationRules.wholePattern));
+      compiledGroups.set(condition, compiled);
+    }
+    return compiled.every((group) => group.some((pattern) => pattern.test(candidate)));
+  },
   matches = (event: Immutable<LogEvent>, matcher: z.output<typeof matcherSchema>) => {
     if (event.kind !== matcher.eventKind) {
       return false;
     }
     const fields: Readonly<Record<string, unknown>> = event;
-    return Object.entries(matcher.match).every(([key, value]) =>
-      alternatives(value).some((item) => {
+    return Object.entries(matcher.match).every(([key, value]) => {
+      if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+        return matchesPatterns(value, fields[key]);
+      }
+      return alternatives(value).some((item) => {
         if (event.kind === "gameLog" && typeof item === "string") {
           if (key === "code") {
             return event.code.toUpperCase() === item.toUpperCase();
@@ -135,10 +181,12 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
           }
         }
         return fields[key] === item;
-      }),
-    );
+      });
+    });
   },
   encounterLogRule = { chatSubscriptions, matcherSchema, matches };
+
+type PatternGroups = z.infer<typeof patternGroups>;
 
 export { encounterLogRule };
 export type {
@@ -147,6 +195,7 @@ export type {
   Fields,
   LogMatcher,
   OneOrMany,
+  PatternGroups,
   PostRunContext,
   SharedState,
   RuleContext,

@@ -344,6 +344,7 @@ mod tests {
             "Ability16",
             "Ability24",
             "Ability32",
+            "MapEffect",
         ];
         let packets = names
             .iter()
@@ -377,7 +378,7 @@ mod tests {
     }
 
     #[test]
-    fn bundled_reference_is_complete_and_contains_only_nineteen_named_packets() -> miette::Result<()>
+    fn bundled_reference_is_complete_and_contains_only_twenty_named_packets() -> miette::Result<()>
     {
         let reference = Snapshot::bundled_reference()?;
         let actual: std::collections::BTreeSet<_> = reference
@@ -390,7 +391,7 @@ mod tests {
             .iter()
             .filter_map(|packet| packet.name.clone())
             .collect();
-        assert_eq!(actual.len(), 19);
+        assert_eq!(actual.len(), 20);
         assert_eq!(
             actual
                 .into_iter()
@@ -470,14 +471,14 @@ mod tests {
     }
 
     #[test]
-    fn all_nineteen_names_follow_code_after_opcodes_addresses_and_order_change()
-    -> miette::Result<()> {
+    fn all_twenty_names_follow_code_after_opcodes_addresses_and_order_change() -> miette::Result<()>
+    {
         let baseline = baseline();
         let candidate = Snapshot::parse(&candidate(&baseline).to_json()?)?;
         let report = compare(&baseline, &candidate)?;
         assert_eq!(report.unresolved_count, 0);
         let json = serde_json::to_value(&report).into_diagnostic()?;
-        assert_eq!(json["packets"].as_array().map(Vec::len), Some(19));
+        assert_eq!(json["packets"].as_array().map(Vec::len), Some(20));
         assert_eq!(json["candidate"]["region"], serde_json::Value::Null);
         assert_eq!(
             json["packets"][0],

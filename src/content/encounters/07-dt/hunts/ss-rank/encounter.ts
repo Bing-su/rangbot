@@ -1,4 +1,5 @@
 import type { EncounterDefinition } from "$src/content/authoring";
+import { responses } from "$src/content/global/responses";
 
 // Reapplied effects retain the first accepted duration's suppression deadline.
 export const encounter = {
@@ -10,7 +11,8 @@ export const encounter = {
       id: "raidwide",
       eventKind: "StartsUsing",
       match: { abilityId: ["9A57", "9A58", "9B9F", "9BA0"] },
-      alert: { messageKey: "raidwide" },
+      // Keep this warning silent and retain the host's duration and unstyled text.
+      response: responses.aoe({ severity: undefined, durationMs: undefined, speechKey: undefined }),
     },
     {
       id: "heat",

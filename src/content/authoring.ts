@@ -58,9 +58,11 @@ type AuthoredMatcher =
 type Kind = LogEvent["kind"];
 type MatchPhase = { phase?: OneOrMany<string> };
 // SharedState is already recursively read-only; convert concrete content records only.
-type StateSnapshot<State extends SharedState | undefined> = SharedState extends State
-  ? SharedState
-  : Immutable<State>;
+type StateSnapshot<State extends SharedState | undefined> = State extends undefined
+  ? undefined
+  : SharedState extends State
+    ? SharedState
+    : Immutable<State>;
 type Context<State extends SharedState | undefined, K extends Kind> = Omit<
   RuleContext<K>,
   "state"
@@ -73,29 +75,49 @@ type Continuation<State extends SharedState | undefined, K extends Kind> = Omit<
 > & {
   readonly state: StateSnapshot<State>;
 };
+type Decision = z.input<typeof sessionSchemas.postRunSchema>;
+type PostRunResult<State extends SharedState | undefined> = Omit<Decision, "state"> & {
+  state?: State extends SharedState
+    ? SharedState extends State
+      ? never
+      : Immutable<State>
+    : never;
+};
+type ResponseContext<Event, State extends SharedState | undefined> = Omit<
+  ContinuationContext,
+  "event" | "state"
+> & {
+  readonly event: Immutable<Event>;
+  readonly state: StateSnapshot<State>;
+};
+type ResponseDefinition<
+  Event = unknown,
+  State extends SharedState | undefined = SharedState | undefined,
+> = {
+  readonly outputMessages: readonly string[];
+  readonly evaluate: (context: ResponseContext<Event, State>) => Pick<
+    Decision,
+    "alerts" | "diagnostic"
+  > & {
+    localState?: never;
+    state?: never;
+    retract?: never;
+    cancelTasks?: never;
+  };
+};
+type CompletionResult<State extends SharedState | undefined> = Omit<
+  PostRunResult<State>,
+  "alerts"
+> & { alerts?: never };
+type PostRunInput<State extends SharedState | undefined, K extends Kind> = Omit<
+  PostRunContext<K>,
+  "state"
+> & { readonly state: StateSnapshot<State> };
 type Hooks<State extends SharedState | undefined, K extends Kind> = {
   readonly outputMessages?: readonly string[];
   readonly condition?: (context: Context<State, K>) => boolean;
   readonly capture?: (context: Context<State, K>) => RuleState;
   readonly delayMs?: number | ((context: Continuation<State, K>) => number);
-  readonly postRun?: (
-    context: Omit<PostRunContext<K>, "state"> & {
-      readonly state: StateSnapshot<State>;
-    },
-  ) =>
-    | {
-        localState?: RuleState;
-        state?: State extends SharedState
-          ? SharedState extends State
-            ? never
-            : Immutable<State>
-          : never;
-        retract?: readonly string[];
-        cancelTasks?: readonly string[];
-        alerts?: NonNullable<z.input<typeof sessionSchemas.postRunSchema>["alerts"]>;
-        diagnostic?: z.input<typeof sessionSchemas.postRunSchema>["diagnostic"];
-      }
-    | undefined;
   readonly request?: (context: Continuation<State, K>) => PositionRequest | undefined;
   readonly watch?: {
     readonly intervalMs: number;
@@ -121,11 +143,23 @@ type Hooks<State extends SharedState | undefined, K extends Kind> = {
   : { readonly updateState?: never }) &
   (
     | {
-        readonly alert: LogAlert;
-        readonly resolve?: (context: Continuation<State, K>) => RuleState;
-        readonly outputId?: (context: Continuation<State, K>) => string;
+        readonly response: ResponseDefinition<Extract<LogEvent, { kind: K }>, State>;
+        readonly alert?: never;
+        readonly resolve?: never;
+        readonly outputId?: never;
+        readonly postRun?: (context: PostRunInput<State, K>) => CompletionResult<State> | undefined;
       }
-    | { readonly alert?: never; readonly resolve?: never; readonly outputId?: never }
+    | ({
+        readonly response?: never;
+        readonly postRun?: (context: PostRunInput<State, K>) => PostRunResult<State> | undefined;
+      } & (
+        | {
+            readonly alert: LogAlert;
+            readonly resolve?: (context: Continuation<State, K>) => RuleState;
+            readonly outputId?: (context: Continuation<State, K>) => string;
+          }
+        | { readonly alert?: never; readonly resolve?: never; readonly outputId?: never }
+      ))
   );
 type Ownership = {
   readonly id: string;
@@ -175,7 +209,7 @@ type GroupRule<
 
 const { hasJobLabel } = content;
 export { hasJobLabel };
-export type { RuleContext };
+export type { ResponseDefinition, RuleContext };
 
 export type EncounterDefinition<
   State extends SharedState = SharedState,

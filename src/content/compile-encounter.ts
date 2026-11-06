@@ -1,11 +1,19 @@
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import { content } from "$src/engine/content";
-import { encounterLogRule } from "$src/engine/session/encounter-log-rule";
+import { type PatternGroups, encounterLogRule } from "$src/engine/session/encounter-log-rule";
+import { translationRules } from "$src/engine/translation-rules";
 import { z } from "zod";
 
 import type { EncounterDefinition } from "./authoring";
+import { compileResponse } from "./compile-response";
+import { includeGlobalText } from "./global/messages";
 import type { EncounterRegistration } from "./registration";
-import { resolveLogText, resolveTimelineLogText } from "./timeline-log-text";
+import {
+  nameValues,
+  resolveLogText,
+  resolveTimelineTranslations,
+  timelineNameFields,
+} from "./timeline-translations";
 
 type Cue = Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>;
 type Match = Readonly<Record<string, unknown>>;
@@ -31,6 +39,7 @@ type Binding = Partial<
 > & {
   match?: Match | undefined;
   alert?: Alert | undefined;
+  response?: unknown;
   outputMessages?: readonly string[] | undefined;
 };
 type Rule = {
@@ -70,6 +79,9 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       { match } = encounterLogRule.matcherSchema.parse({ eventKind, match: fields, textMode });
     return phase === undefined ? match : { ...match, phase };
   },
+  // After normalizeMatch, object-valued event fields are validated name pattern groups; phase stays separate.
+  isPatternGroup = (value: unknown): value is PatternGroups =>
+    typeof value === "object" && value !== null && !Array.isArray(value),
   intersect = (
     left: unknown,
     right: unknown,
@@ -112,6 +124,19 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             ),
           ),
         );
+      const other = specific[field];
+      if (field !== "phase" && (isPatternGroup(value) || isPatternGroup(other))) {
+        const literals = (input: unknown) => [
+          z.array(z.string()).parse(alternatives(input)).map(translationRules.escape),
+        ];
+        result[field] = {
+          patterns: [
+            ...(isPatternGroup(value) ? value.patterns : literals(value)),
+            ...(isPatternGroup(other) ? other.patterns : literals(other)),
+          ],
+        };
+        continue;
+      }
       if (intersection.length === 0) {
         throw new Error(`Disjoint match field ${field} in trigger ${id}`);
       }
@@ -139,15 +164,37 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       .nonempty()
       .refine((regions) => new Set(regions).size === regions.length && !regions.includes("0"))
       .parse(typeof definition.zoneId === "string" ? [definition.zoneId] : definition.zoneId);
-    const english = content.readCatalog(catalogs.en),
-      korean = content.readCatalog(catalogs.ko),
+    const resolvedCatalogs = includeGlobalText(catalogs),
+      english = content.readCatalog(resolvedCatalogs.en),
+      korean = content.readCatalog(resolvedCatalogs.ko),
       text = resolveLogText([english.logText, korean.logText]),
+      translatedMatch = (match: Match): Match =>
+        Object.fromEntries(
+          Object.entries(match).map(([field, value]) => {
+            if (!timelineNameFields.has(field)) {
+              return [field, value];
+            }
+            const values = alternatives(value),
+              translated = values.map((entry) =>
+                typeof entry === "string" ? nameValues([english, korean], entry) : undefined,
+              );
+            if (translated.every((patterns) => patterns === undefined)) {
+              return [field, value];
+            }
+            const patterns = values.flatMap(
+              (entry, index) =>
+                translated[index] ??
+                (typeof entry === "string" ? [translationRules.escape(entry)] : []),
+            );
+            return [field, { patterns: [patterns] }];
+          }),
+        ),
       parametersFor = (alert: Alert) => [
         ...new Set(
           [alert.messageKey, alert.speechKey].flatMap((key) => {
-            const message = key === undefined ? undefined : english.messages[key],
-              first = Array.isArray(message) ? message[0] : message;
-            return first === undefined ? [] : content.parameters(first);
+            return key === undefined
+              ? []
+              : content.messageParameters({ en: english, ko: korean }, key);
           }),
         ),
       ],
@@ -158,7 +205,9 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
         id: string,
         common: Match = {},
       ) => {
-        const { match: fields, outputMessages, ...hooks } = binding;
+        const { match: fields, response, ...authored } = binding,
+          { outputMessages, ...hooks } =
+            response === undefined ? authored : { ...authored, ...compileResponse(binding) };
         let specific = fields ?? {};
         let textMode: ChatTextMode | undefined;
         if (eventKind === "gameLog") {
@@ -181,8 +230,8 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
           }
         }
         const { phase, ...match } = combineMatch(
-          normalizeMatch(common, eventKind, textMode),
-          normalizeMatch(specific, eventKind, textMode),
+          normalizeMatch(translatedMatch(common), eventKind, textMode),
+          normalizeMatch(translatedMatch(specific), eventKind, textMode),
           id,
           textMode,
         );
@@ -192,7 +241,12 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             outputMessages === undefined
               ? undefined
               : Object.fromEntries(
-                  outputMessages.map((messageKey) => [messageKey, parametersFor({ messageKey })]),
+                  outputMessages.map((messageKey) => {
+                    if (response !== undefined && !Object.hasOwn(english.messages, messageKey)) {
+                      throw new Error(`Missing response message ${messageKey} in trigger ${id}`);
+                    }
+                    return [messageKey, parametersFor({ messageKey })];
+                  }),
                 ),
           order,
           phases: phase === undefined ? undefined : alternatives(phase),
@@ -207,10 +261,13 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     return {
       id: definition.id,
       zoneIds,
-      catalogs,
+      catalogs: resolvedCatalogs,
       descriptionKey: "app.liveDescription",
       encounter: {
-        timeline: timeline === undefined ? undefined : resolveTimelineLogText(timeline, text),
+        timeline:
+          timeline === undefined
+            ? undefined
+            : resolveTimelineTranslations(timeline, [english, korean]),
         initialState: definition.initialState,
         rootActor: definition.rootActor,
         resetOn: definition.resetOn?.map(

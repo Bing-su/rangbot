@@ -37,6 +37,7 @@ internal sealed class GameInputSession : IDisposable
     private Task<FfxivSnapshot.GameMetadata>? snapshotTask;
     private Process? observedGameProcess;
     private string? publishedGameVersion;
+    private bool memoryLinesRegistered;
     private string? observedGameBuild;
     private string? observedGameRegion;
     private long observedMetadataAt;
@@ -161,6 +162,7 @@ internal sealed class GameInputSession : IDisposable
             initialZoneResolved = false;
             contentFinderRevision = -1;
             publishedGameVersion = null;
+            memoryLinesRegistered = false;
             observedGameBuild = null;
             observedGameRegion = null;
             packetCallbacks = 0;
@@ -514,6 +516,21 @@ internal sealed class GameInputSession : IDisposable
                     if (!string.Equals(publishedGameVersion, version, StringComparison.Ordinal))
                     {
                         publishedGameVersion = input.AddGameVersion(version) ? version : null;
+                        memoryLinesRegistered = false;
+                    }
+                    // Retry when an ambiguous build later acquires a region, independently of packet attachment.
+                    if (publishedGameVersion is not null && !memoryLinesRegistered)
+                    {
+                        IReadOnlyList<string> registrations = new FfxivPacketLogs(version, locale, region).MemoryRegistrations(DateTime.Now);
+                        foreach (string registration in registrations)
+                        {
+                            if (!input.AddLog(false, registration))
+                            {
+                                gameInputObserved = false;
+                                break;
+                            }
+                        }
+                        memoryLinesRegistered = registrations.Count > 0 && !input.HasLostInput;
                     }
                     if (publishedGameVersion is not null && samePacketSource
                         && (packetDecoder is null || packetBuild != version || packetRegion != region))

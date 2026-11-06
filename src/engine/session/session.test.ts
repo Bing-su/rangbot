@@ -741,7 +741,7 @@ describe("encounter session", () => {
     expect(session.upcoming(late, 1)).toStrictEqual([{ id: "next", remainingMs: 4000 }]);
   });
 
-  it("rejects ambiguous matching anchors instead of choosing one", () => {
+  it("chooses the earliest-ending matching anchor without mutating the prior session", () => {
     const initial = session.create({
         timeline: `timeline 1 "Conflicting cast anchors" {
           start "StartsUsing" id="F63"
@@ -766,14 +766,14 @@ describe("encounter session", () => {
         line: "[12:00:00.000] StartsCasting 14:40024FC4:Boss:F63:Open:40024FC4:Boss:4.70:0:0:0:0",
         sequence: 2,
       });
-    expect(() =>
-      session.step(synced, {
-        elapsedMs: 6000,
-        kind: "log",
-        line: "[12:00:00.000] StartsCasting 14:40024FC4:Boss:ABC:Anchor:40024FC4:Boss:4.70:0:0:0:0",
-        sequence: 3,
-      }),
-    ).toThrow(/Ambiguous/);
+    const corrected = session.step(synced, {
+      elapsedMs: 6250,
+      kind: "log",
+      line: "[12:00:00.000] StartsCasting 14:40024FC4:Boss:ABC:Anchor:40024FC4:Boss:4.70:0:0:0:0",
+      sequence: 3,
+    });
+    expect(corrected.structured?.frame.clocks[0]?.originMs).toBe(1250);
+    expect(corrected.structured?.frame.diagnostics).toEqual([]);
     expect(synced.structured?.frame.clocks[0]?.originMs).toBe(1000);
   });
 });

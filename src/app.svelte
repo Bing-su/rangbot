@@ -600,7 +600,7 @@
         return [];
       }
       return encounterRouter.upcoming(liveState).map((entry) => {
-        const translated = content.translate(contentFor(entry.contentId).i18n, entry.id, {
+        const translated = content.translateTimeline(contentFor(entry.contentId).i18n, entry.name, {
           language: activeContentLanguage,
           values: entry.values,
         });

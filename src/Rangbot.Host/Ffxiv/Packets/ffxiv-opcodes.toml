@@ -6,6 +6,8 @@
 build = "2026.10.16.0000.0000"
 
 [Global.packets]
+# The pinned packet helper checks the 16-byte struct; manifest size=11 is not used.
+MapEffect = { opcode = 510, payload_bytes = 16 }
 MapEffect4 = { opcode = 912, payload_bytes = 24 }
 MapEffect8 = { opcode = 292, payload_bytes = 44 }
 MapEffect12 = { opcode = 269, payload_bytes = 64 }
@@ -30,6 +32,7 @@ Ability32 = { opcode = 0x385, payload_bytes = 2364 }
 build = "2026.09.14.0000.0000"
 
 [TC.packets]
+MapEffect = { opcode = 593, payload_bytes = 16 }
 MapEffect4 = { opcode = 549, payload_bytes = 24 }
 MapEffect8 = { opcode = 369, payload_bytes = 44 }
 MapEffect12 = { opcode = 345, payload_bytes = 64 }
@@ -50,6 +53,7 @@ Ability1 = { opcode = 0x1be, payload_bytes = 124 }
 build = "2026.10.06.0000.0000"
 
 [Chinese.packets]
+MapEffect = { opcode = 422, payload_bytes = 16 }
 MapEffect4 = { opcode = 692, payload_bytes = 24 }
 MapEffect8 = { opcode = 803, payload_bytes = 44 }
 MapEffect12 = { opcode = 311, payload_bytes = 64 }
@@ -73,6 +77,9 @@ Ability1 = { opcode = 0xbd, payload_bytes = 120 }
 build = "2026.10.06.0000.0000"
 
 [Korean.packets]
+# Client db9824ef: opcode 0x1A6 forwards 16 bytes; its processor reads fields at +0,+4,+6,+8.
+# This corroborates the pinned producer struct, not live ACT callback delivery.
+MapEffect = { opcode = 422, payload_bytes = 16 }
 MapEffect4 = { opcode = 692, payload_bytes = 24 }
 MapEffect8 = { opcode = 803, payload_bytes = 44 }
 MapEffect12 = { opcode = 311, payload_bytes = 64 }

@@ -1,7 +1,7 @@
 # Opcode snapshots and comparison
 
 `rangbot-util` identifies host packet code in the installed client using a bundled
-reference for all 19 packets in the registered Korean baseline. Users need only
+reference for all 20 packets in the registered Korean baseline. Users need only
 their current `ffxiv_dx11.exe`. An old executable, a saved baseline, and a Ghidra
 installation are not required. This produces correspondence evidence, not a host
 profile update.
@@ -19,7 +19,7 @@ cargo run -p rangbot-util -- opcode-compare -c "C:\path\to\game\ffxiv_dx11.exe" 
 | Command                                | Output and exit status                                                                                                                                   |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `opcodes -c <client>`                  | JSON inventory with seed names only for registered exact client hashes.                                                                                  |
-| `opcode-compare -c <client>`           | Analyze the current executable against the bundled reference. JSON correspondence for all 19 packets; exit zero only if every name has one unique match. |
+| `opcode-compare -c <client>`           | Analyze the current executable against the bundled reference. JSON correspondence for all 20 packets; exit zero only if every name has one unique match. |
 | `opcode-snapshot -c <verified-client>` | Maintainer tool: export only the verified client's named packet reference as JSON. Unknown clients and incomplete references are rejected.               |
 
 Every client path is supplied by the caller. The executable is read without being
@@ -108,12 +108,12 @@ changing the bundled host profile. Nested callees, global data
 identities and compiler changes can affect semantics beyond these fingerprints;
 `matched` is code correspondence evidence, not permission to publish automatically.
 
-## Verification on 2026-11-05
+## Verification on 2026-11-06
 
 | Check                                                                                                                     | Result                                                                                                 |
 | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Korean build `2026.10.06.0000.0000`, SHA-256 `db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728`           | Every one of the 19 host packets has a unique signature among the full 699-opcode inventory.           |
-| In-memory client copy with all 19 table opcodes and their forwarding argument/selector constants remapped to unused slots | All 19 names matched their new opcodes; the copied image was never executed.                           |
+| Korean build `2026.10.06.0000.0000`, SHA-256 `db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728`           | Every one of the 20 host packets has a unique signature among the full 699-opcode inventory.           |
+| In-memory client copy with all 20 table opcodes and their forwarding argument/selector constants remapped to unused slots | All 20 names matched their new opcodes; the copied image was never executed.                           |
 | Synthetic relocated instructions and snapshots                                                                            | Call/RIP displacement changes, case/call RVA changes and inventory reordering preserve correspondence. |
 | Changed field offsets, ordinary constants, local branch topology and forwarding byte counts                               | Changes remain visible; no fuzzy fallback carries names forward.                                       |
 | Missing, duplicate and unsupported signatures                                                                             | Explicit unresolved status, with a failing CLI exit status.                                            |
@@ -122,7 +122,7 @@ The optional real-client regression reads a locally supplied registered client:
 
 ```powershell
 $env:RANGBOT_TEST_CLIENT = "C:\path\to\game\ffxiv_dx11.exe"
-cargo test -p rangbot-util all_nineteen_packets_match_after_real_opcode_and_wrapper_constants_are_remapped -- --ignored --nocapture
+cargo test -p rangbot-util all_twenty_packets_match_after_real_opcode_and_wrapper_constants_are_remapped -- --ignored --nocapture
 ```
 
 Normal `cargo test --workspace` validates the bundled reference and runs portable

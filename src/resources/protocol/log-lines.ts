@@ -1,5 +1,5 @@
 // Field metadata adapted from cactbot2 e79ea7f (Apache-2.0); see docs/parser-coverage.md.
-// Keep source names and indices unchanged so raw fields remain auditable.
+// Preserve producer meanings; documented current-writer corrections stay auditable in that report.
 const definitions = [
   {
     fields: {
@@ -151,8 +151,9 @@ const definitions = [
       determination: 14,
       skillSpeed: 15,
       spellSpeed: 16,
-      tenacity: 18,
-      localContentId: 19,
+      // The current producer writes tenacity and content ID directly after spell speed.
+      tenacity: 17,
+      localContentId: 18,
     },
     firstOptionalField: undefined,
     messageType: "PlayerStats",

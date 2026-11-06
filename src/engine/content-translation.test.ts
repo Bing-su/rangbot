@@ -1,0 +1,185 @@
+import { compileEncounter } from "$src/content/compile-encounter";
+import { replay } from "$src/engine/replay";
+import { translationRules } from "$src/engine/translation-rules";
+import { expect, it, vi } from "vite-plus/test";
+
+import { content } from "./content";
+
+vi.setConfig({ testTimeout: 5000 });
+
+it("keeps timeline replacement separate from exact alert IDs and interpolated runtime values", async () => {
+  const i18n = await content.createI18n("en", {
+    en: '[messages]\n"Meteor.*" = "Alert {{player}}"',
+    ko: String.raw`[terms]
+meteor = '메테오'
+'global.cast' = '(시전)'
+[timeline]
+'Meteor' = '$t(terms.meteor)'
+'\(cast\)' = '$t(global.cast)'
+[messages]
+'Meteor.*' = '$t(terms.meteor): {{player}}'
+`,
+  });
+  expect(content.translateTimeline(i18n, "Meteor / METEOR (cast)", { language: "ko" })).toEqual({
+    kind: "translated",
+    language: "ko",
+    text: "메테오 / 메테오 (시전)",
+  });
+  expect(
+    content.translate(i18n, "Meteor.*", {
+      language: "ko",
+      values: { player: "$1 $t(terms.meteor)" },
+    }),
+  ).toMatchObject({ text: "메테오: $1 $t(terms.meteor)" });
+  expect(content.translate(i18n, "Meteor (cast)", { language: "ko" }).kind).toBe("missing");
+  expect(content.translateTimeline(i18n, "Untranslated", { language: "ko" })).toMatchObject({
+    text: "Untranslated",
+    language: "en",
+  });
+});
+
+it("preserves regex output and alternatives for compiled name conditions", () => {
+  const catalog = content.readCatalog(
+      "[terms]\ncat='felin(?:e|er|es|en) Nachahmung'\n[names]\n'Copy Cat'=['$t(terms.cat)', '카피 캣']",
+    ),
+    source = content.namePattern(catalog, "Copy Cat");
+  expect(source).toBeDefined();
+  const pattern = translationRules.wholePattern(source ?? "");
+  for (const candidate of ["feline Nachahmung", "FELINER NACHahmung", "카피 캣"]) {
+    expect(pattern.test(candidate)).toBe(true);
+  }
+  expect(pattern.test("Copy Cat")).toBe(false);
+  expect(pattern.test("카피 캣\n")).toBe(false);
+});
+
+it("checks parameters introduced by terms in every alert alternative", () => {
+  expect(
+    content.inspectParameters({
+      en: "[terms]\nwarning='Move {{player}}'\n[messages]\nwarning='$t(terms.warning)'",
+      ko: "[terms]\nwarning='{{player}} 이동'\n[messages]\nwarning=['$t(terms.warning)', '이동']",
+    }),
+  ).toEqual([{ actual: [], alternative: 1, expected: ["player"], key: "warning", locale: "ko" }]);
+});
+
+it("accepts numeric rules without relying on declaration order", async () => {
+  const i18n = await content.createI18n("ko", {
+    en: "",
+    ko: "timeline = { '20'='스물', '3'='셋' }",
+  });
+  expect(content.translateTimeline(i18n, "20 / 3").text).toBe("스물 / 셋");
+  const conflicting = content.readCatalog("timeline = { '20'='3', '3'='끝' }");
+  expect(content.inspectRules(conflicting, "timeline", ["20"])).not.toEqual([]);
+});
+
+it("interpolates player-specific row labels after replacement and reports missing values", async () => {
+  const instance = await content.createI18n("ko", {
+    en: "",
+    ko: '[timeline]\nCleave="{{player}}: 휩쓸기"',
+  });
+  expect(
+    content.translateTimeline(instance, "Cleave", { values: { player: "$1 $t(other)" } }),
+  ).toMatchObject({ text: "$1 $t(other): 휩쓸기" });
+  expect(content.translateTimeline(instance, "Cleave")).toMatchObject({
+    kind: "missing",
+    reason: "parameters",
+    parameters: ["player"],
+  });
+});
+
+it("rejects missing and circular static messages, including unused alternatives", async () => {
+  await expect(
+    content.createI18n("en", {
+      en: '[messages]\na=["Valid", "$t(missing)"]',
+      ko: "",
+    }),
+  ).rejects.toThrow("Missing message reference: en/missing");
+  await expect(
+    content.createI18n("en", {
+      en: '[messages]\na="$t(b)"\nb="$t(c)"\nc="$t(a)"',
+      ko: "",
+    }),
+  ).rejects.toThrow("Circular message reference");
+});
+
+it("reports missing dynamic nested keys without exposing interpolated key values", async () => {
+  const instance = await content.createI18n("en", {
+    en: '[messages]\nwarning="$t(choice.{{choice}})"',
+    ko: "",
+  });
+  expect(content.translate(instance, "warning", { values: { choice: "private-value" } })).toEqual({
+    kind: "missing",
+    key: "warning",
+    language: "en",
+    namespace: "translation",
+    reason: "reference",
+  });
+});
+
+it("passes parameters introduced by reusable terms through the actual alert resolver contract", () => {
+  const catalogs = {
+      en: '[terms]\nwarning="Move {{player}}"\n[messages]\nwarning="$t(terms.warning)"',
+      ko: '[terms]\nwarning="{{player}} 이동"\n[messages]\nwarning="$t(terms.warning)"',
+    },
+    registration = compileEncounter(
+      {
+        id: "term-arguments",
+        zoneId: "123",
+        triggers: [
+          {
+            id: "cast",
+            eventKind: "StartsUsing",
+            match: { abilityId: "ABCD" },
+            alert: { messageKey: "warning" },
+            resolve: () => ({ player: "Alice" }),
+          },
+        ],
+      },
+      undefined,
+      catalogs,
+    ),
+    current = replay.run(registration.encounter, [
+      { kind: "zoneSnapshot", sequence: 1, elapsedMs: 0, zoneId: "123" },
+      {
+        kind: "log",
+        sequence: 2,
+        elapsedMs: 1,
+        line: "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Action:E0000000::1:0:0:0:0",
+      },
+    ]).current;
+  expect(current.alerts).toMatchObject([{ messageKey: "warning", values: { player: "Alice" } }]);
+  expect(current.contentFailures).toEqual([]);
+});
+
+it("tracks nested message locale when deriving parameters rather than treating same-key reuse as a cycle", async () => {
+  const sources = {
+      en: '[messages]\nwarning=\'$t(warning, {"lng":"ko"})\'',
+      ko: '[messages]\nwarning="{{player}} 경고"',
+    },
+    catalogs = { en: content.readCatalog(sources.en), ko: content.readCatalog(sources.ko) },
+    instance = await content.createI18n("en", sources);
+  expect(content.messageParameters(catalogs, "warning")).toEqual(["player"]);
+  expect(content.inspectParameters(sources)).toEqual([]);
+  expect(content.translate(instance, "warning", { values: { player: "Alice" } }).text).toBe(
+    "Alice 경고",
+  );
+});
+
+it("uses the runtime nesting syntax for argument derivation and validates nested alternatives", async () => {
+  const sources = {
+      en: `[messages]\nwarning = "$t(inner, {'lng':'ko'})"`,
+      ko: '[messages]\ninner = "{{player}} 경고"',
+    },
+    catalogs = { en: content.readCatalog(sources.en), ko: content.readCatalog(sources.ko) },
+    instance = await content.createI18n("en", sources);
+  expect(content.messageParameters(catalogs, "warning")).toEqual(["player"]);
+  expect(content.translate(instance, "warning", { values: { player: "Alice" } }).text).toBe(
+    "Alice 경고",
+  );
+  const invalid = {
+    en: content.readCatalog('[messages]\nwarning="$t(inner)"\ninner=["Valid", "$t(missing)"]'),
+    ko: content.readCatalog(""),
+  };
+  expect(() => content.messageParameters(invalid, "warning")).toThrow(
+    "Missing message reference: en/missing",
+  );
+});

@@ -1,5 +1,7 @@
 [messages]
-incoming = "공격 예정"
-movement = "위치 이동"
-followup = "후속 공격"
 move = "북동쪽 칸으로 이동"
+
+[timeline]
+"^Incoming attack$" = "공격 예정"
+"^Movement$" = "위치 이동"
+"^Follow-up$" = "후속 공격"

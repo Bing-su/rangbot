@@ -30,7 +30,12 @@ type World = Readonly<{
   localJob?: LocalJob;
   map?: Observation<"ChangeMap">;
   party?: Observation<"PartyChanged">;
-  partyList?: Readonly<{ elapsedMs: number; members: readonly string[]; sequence: number }>;
+  partyList?: Readonly<{
+    elapsedMs: number;
+    members: readonly string[];
+    partyCount: number;
+    sequence: number;
+  }>;
   player?: Readonly<{ elapsedMs: number; id: string; sequence: number }>;
   statusEffects?: typeof statusEffects.empty;
   statusSnapshots?: typeof statusSnapshots.empty;
@@ -71,13 +76,19 @@ const empty: World = Object.freeze({}),
   observePartyList = (
     previous: World,
     source: Pick<ObservationSource, "elapsedMs" | "sequence">,
-    members: readonly string[],
+    event: Extract<LogEvent, { kind: "party" }>,
   ): World => {
-    const { elapsedMs, sequence } = source;
-    // The numbered list establishes IDs only; the callback carries different membership evidence.
+    const { elapsedMs, sequence } = source,
+      { members, partyCount } = event;
+    // The numbered list may contain alliance IDs; the count cannot identify which IDs belong to the local party.
     return Object.freeze({
       ...previous,
-      partyList: Object.freeze({ elapsedMs, members: Object.freeze([...members]), sequence }),
+      partyList: Object.freeze({
+        elapsedMs,
+        members: Object.freeze([...members]),
+        partyCount,
+        sequence,
+      }),
     });
   },
   observeActor = (

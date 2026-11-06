@@ -9,12 +9,34 @@ import { verifyContent } from "./verify-content";
 vi.setConfig({ testTimeout: 5000 });
 
 describe("content verification", () => {
+  it("rejects order-dependent timeline replacements while keeping alert keys separate", async () => {
+    const encounter = {
+        zoneId: "123",
+        timeline: 'timeline 1 "Collision" { event "different-id" 1 name="Brûlée/Crowd Brûlée"; }',
+      },
+      catalogs = {
+        en: "",
+        ko: '[timeline]\n"Brûlée"="Wärmeentladung"\n"Crowd Brûlée"="Hitzeentladung"',
+      };
+    await expect(verifyContent.inspect(encounter, catalogs)).rejects.toThrow(
+      "Conflicting timeline translations in ko",
+    );
+    const guarded = {
+      ...catalogs,
+      ko: '[timeline]\n"(?<!Crowd )Brûlée"="Wärmeentladung"\n"Crowd Brûlée"="Hitzeentladung"',
+    };
+    await expect(verifyContent.inspect(encounter, guarded)).resolves.toEqual({ en: [], ko: [] });
+    expect(verifyContent.inspectTimeline(encounter, guarded)).toEqual({
+      en: ["different-id"],
+      ko: [],
+    });
+  });
   it("reports untranslated keys independently from fallback", async () => {
     await expect(
       verifyContent.inspect(example, { en: english, ko: "[messages]" }),
     ).resolves.toEqual({
       en: [],
-      ko: ["incoming", "movement", "followup", "move"],
+      ko: ["move"],
     });
   });
 
@@ -27,7 +49,7 @@ describe("content verification", () => {
   it("reports each missing English key even when another language provides it", async () => {
     await expect(
       verifyContent.verify(example, { en: "[messages]", ko: korean }),
-    ).resolves.toStrictEqual(["incoming", "movement", "followup", "move"]);
+    ).resolves.toStrictEqual(["move"]);
   });
 
   it("rejects invalid encounter definitions and catalogs", async () => {

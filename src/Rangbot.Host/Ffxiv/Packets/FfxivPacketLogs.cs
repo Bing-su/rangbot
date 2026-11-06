@@ -17,9 +17,12 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         (257, "MapEffect", 2, false),
         (258, "FateDirector", 1, false),
         (259, "CEDirector", 1, false),
+        (260, "InCombat", 1, false),
+        (261, "CombatantMemory", 1, false),
         (262, "RSVData", 1, false),
         (263, "ActorCastExtra", 1, true),
         (264, "AbilityExtra", 1, true),
+        (265, "ContentFinderSettings", 1, false),
         (266, "NpcYell", 1, false),
         (267, "BattleTalk2", 1, false),
         (268, "Countdown", 1, false),
@@ -112,8 +115,14 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         }
     }
 
-    /// <summary>Announces the numbered layouts supplied by this decoder for a supported build.</summary>
+    /// <summary>Announces the numbered packet formats for a supported build.</summary>
     public IReadOnlyList<string> Registrations(DateTime timestamp)
+        => Registrations(timestamp, memoryOnly: false);
+
+    internal IReadOnlyList<string> MemoryRegistrations(DateTime timestamp)
+        => Registrations(timestamp, memoryOnly: true);
+
+    private string[] Registrations(DateTime timestamp, bool memoryOnly)
     {
         if (profile is null)
         {
@@ -123,6 +132,16 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         List<string> records = new();
         foreach ((int Code, string Name, int Version, bool RequiresLayout) registration in RegistrationsByCode)
         {
+            bool memory = registration.Code is 260 or 261 or 265;
+            if (memory != memoryOnly)
+            {
+                continue;
+            }
+            // Actor memory has a Global candidate only; registration must not imply a regional reader exists.
+            if (registration.Code == 261 && FfxivOpcodeProfiles.ResolveRegion(build, region) != "Global")
+            {
+                continue;
+            }
             if (!registration.RequiresLayout || profile.Values.Any(layout => layout.Code == registration.Code))
             {
                 string payload = FormattableString.Invariant($"{registration.Code}:rangbot:{registration.Name}:{registration.Version}");
@@ -331,6 +350,13 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
 
     private static string[] MapEffects(byte[] packet, int slots, string time, out bool rejected)
     {
+        if (slots == 1)
+        {
+            rejected = false;
+            uint instance = Dword(packet, 0);
+            string instanceId = instance == 0 ? string.Empty : instance.ToString("X8", CultureInfo.InvariantCulture);
+            return [Format(time, 257, FormattableString.Invariant($"{instanceId}:{Word(packet, 6):X4}{Word(packet, 4):X4}:{packet[HeaderSize + 8]:X2}::"))];
+        }
         int count = Word(packet, 0);
         // The producer treats an empty batch as malformed, not a filtered event.
         rejected = count < 1 || count > slots;

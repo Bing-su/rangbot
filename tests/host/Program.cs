@@ -24,6 +24,11 @@ internal static class Program
             Console.WriteLine(new FfxivPacketLogs("2026.10.16.0000.0000", null).Decode(0, packet).Single());
             return;
         }
+        if (args is ["--single-map-effect-fixture"])
+        {
+            Console.WriteLine(CheckSingleMapEffect());
+            return;
+        }
         if (args is ["--targetable-fixture"])
         {
             InputBuffer input = new("memory", 4, 4096, () => 0);
@@ -93,6 +98,7 @@ internal static class Program
         CheckProcessSubscription();
         CheckEditableOpcodeProfiles();
         CheckPacketProducer();
+        CheckSingleMapEffect();
         CheckActorControlPacket();
         CheckActorControlSelfPacket();
         CheckFatePackets();
@@ -1212,7 +1218,8 @@ internal static class Program
         {
             byte[] candidate = ServerPacket(422, size);
             capture.Add(0, candidate);
-            Require(decoder.Decode(0, candidate).Count == 0, "capture does not enable an unresolved layout");
+            Require(decoder.Decode(0, candidate).Count == (size == 16 ? 1 : 0),
+                "only the statically corroborated Korean length is decoded");
         }
         FfxivPacketLogs.PacketEvidence self = decoder.ReadEvidence().Single(layout => layout.Family == "ActorControlSelf");
         for (int index = 0; index < 100; index++)
@@ -1226,7 +1233,7 @@ internal static class Program
         PacketCapture.SampleCount[] samples = capture.Samples.ToArray();
         Require(samples.Single(sample => sample.Family == "ActorControlSelf") is { Matching: 64, Mismatched: 16 }
             && samples.Single(sample => sample.Family == "RSVData") is { Matching: 1, Mismatched: 0 }
-            && samples.Single(sample => sample.Family == "MapEffectSingle") is { Matching: 2, Mismatched: 0 },
+            && samples.Single(sample => sample.Family == "MapEffect") is { Matching: 1, Mismatched: 1 },
             "reserve separate quotas for expected lengths, changed lengths, and each selected opcode");
         capture.Stop();
         using StringWriter writer = new();
@@ -1367,6 +1374,44 @@ internal static class Program
             Require(rejected, "reject invalid capture JSON: " + mutation);
         }
         return writer.ToString();
+    }
+
+    private static string CheckSingleMapEffect()
+    {
+        FfxivPacketLogs korean = new("2026.10.06.0000.0000", "ko", "Korean");
+        byte[] packet = ServerPacket(422, 16);
+        BitConverter.GetBytes(0x80000001u).CopyTo(packet, 32);
+        BitConverter.GetBytes((ushort)0x0020).CopyTo(packet, 36);
+        BitConverter.GetBytes((ushort)0x8001).CopyTo(packet, 38);
+        packet[40] = 0xFE;
+        packet[41] = 0xAA;
+        string line = korean.Decode(0, packet).Single();
+        Require(line.EndsWith("257 101:80000001:80010020:FE::", StringComparison.Ordinal),
+            "preserve instance, high/low flags, index and the producer's empty padding fields");
+        Array.Clear(packet, 32, 4);
+        Require(korean.Decode(0, packet).Single().EndsWith("257 101::80010020:FE::", StringComparison.Ordinal),
+            "a zero instance uses the original empty sentinel");
+        foreach (int size in new[] { 0, 8, 11, 15, 17 })
+        {
+            Require(korean.Decode(0, ServerPacket(422, size)).Count == 0,
+                "reject uncorroborated single-entry lengths");
+        }
+        foreach ((string build, string region, ushort opcode) in new (string, string, ushort)[]
+        {
+            ("2026.10.16.0000.0000", "Global", 510), ("2026.10.06.0000.0000", "Chinese", 422),
+            ("2026.10.06.0000.0000", "Korean", 422), ("2026.09.14.0000.0000", "TC", 593),
+        })
+        {
+            BitConverter.GetBytes(opcode).CopyTo(packet, 18);
+            Require(new FfxivPacketLogs(build, null, region).Decode(0, packet).Count == 1,
+                "the pinned producer uses the same single-entry struct in all four regions");
+        }
+        Require(new FfxivPacketLogs(null, "ko", "Korean").Decode(0, packet).Count == 0
+            && new FfxivPacketLogs("2026.10.06.0000.0000", "ko", "Korean").Decode(0, packet).Count == 0,
+            "unknown builds and the TC opcode outside its region cannot decode");
+        Require(FfxivOpcodeProfiles.CaptureGroups.Distinct(StringComparer.Ordinal).Count() == FfxivOpcodeProfiles.CaptureGroups.Length,
+            "a decoded single-entry family retains one separate capture group");
+        return line;
     }
 
     private static void CheckPacketProducer()
@@ -1543,8 +1588,22 @@ internal static class Program
         IReadOnlyList<string> registrations = tc.Registrations(new DateTime(2026, 11, 3));
         Require(registrations.Count == 14 && registrations.Contains("[00:00:00.000] 256 100:268:rangbot:Countdown:1"),
             "supported builds must announce the independent producer's numbered layouts");
+        foreach ((string build, string region) in new[]
+        {
+            ("2026.10.16.0000.0000", "Global"), ("2026.10.06.0000.0000", "Chinese"),
+            ("2026.10.06.0000.0000", "Korean"), ("2026.09.14.0000.0000", "TC"),
+        })
+        {
+            IReadOnlyList<string> memoryRegistrations = new FfxivPacketLogs(build, null, region).MemoryRegistrations(new DateTime(2026, 11, 3));
+            Require(memoryRegistrations.Contains("[00:00:00.000] 256 100:260:rangbot:InCombat:1")
+                && memoryRegistrations.Contains("[00:00:00.000] 256 100:265:rangbot:ContentFinderSettings:1")
+                && memoryRegistrations.Contains("[00:00:00.000] 256 100:261:rangbot:CombatantMemory:1") == (region == "Global"),
+                "register the build's memory formats without claiming unavailable regional actor layouts");
+        }
         Require(new FfxivPacketLogs(null, null).Registrations(DateTime.Now).Count == 0,
             "an unknown build must not announce packet layouts");
+        Require(new FfxivPacketLogs(null, null).MemoryRegistrations(DateTime.Now).Count == 0,
+            "an unknown build must not announce memory layouts");
         byte[] rsv = ServerPacket(834, 1080);
         byte[] value = System.Text.Encoding.UTF8.GetBytes("字:句\n");
         BitConverter.GetBytes(value.Length).CopyTo(rsv, 32);

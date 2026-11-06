@@ -42,6 +42,7 @@ describe("shared parsed-event contract", () => {
     expect(
       logEvent.party.safeParse({
         kind: "party",
+        partyCount: 2,
         members: ["10FF0001", "10ff0001"],
         time: "[12:00:01.000]",
       }).success,

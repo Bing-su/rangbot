@@ -48,6 +48,7 @@ const { count, decimal } = wire,
     logEvent.ability.extend(actionInput),
     logEvent.aoeAbility.extend(actionInput),
     logEvent.party.extend({
+      partyCount: count.pipe(logEvent.party.shape.partyCount),
       members: logEvent.party.shape.members.transform((members) =>
         members.map((member) => member.toUpperCase()),
       ),
@@ -153,8 +154,13 @@ const { count, decimal } = wire,
     };
   },
   partyListObservation = (record: RecordData): unknown => {
-    const { time } = record;
-    return { kind: "party", members: record.rawFields.slice(3), time };
+    const { fields, time } = record;
+    return {
+      kind: "party",
+      members: record.rawFields.slice(3),
+      partyCount: fields.partyCount,
+      time,
+    };
   },
   abilityObservation = (record: RecordData): unknown => {
     const { fields, time } = record;

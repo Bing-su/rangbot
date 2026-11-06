@@ -1,6 +1,13 @@
 {
   "format_version": 1,
+  "kind": "opcode_snapshot",
   "normalization": "x86-64-case-callees-forwarded-size-v1",
+  "client": {
+    "client_sha256": "db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728",
+    "region": "Korean",
+    "build": "2026.10.06.0000.0000",
+    "profile_sha256": "61513109d9c9af5d53dc81ad6ac319683dbcb8a1537d0cc23c833494d2c7bd22"
+  },
   "packets": [
     {
       "opcode": 101,
@@ -61,9 +68,9 @@
       "signature": {
         "call_rvas": [11832112],
         "route_sha256": "a7598ab1c4e25b7dd0909515b7d78ec93d22d8eb17551b3c0201bdf5eac9ba54",
-        "processing_sha256": ["ac997813512d779ef8ad9add7df96ecb5a3de9476534a1b66c51b6b477060406"],
         "forwarded_bytes": null,
-        "wrapper_sha256": null
+        "wrapper_sha256": null,
+        "processing_sha256": ["ac997813512d779ef8ad9add7df96ecb5a3de9476534a1b66c51b6b477060406"]
       },
       "unavailable": null
     },
@@ -133,6 +140,19 @@
         "forwarded_bytes": 64,
         "wrapper_sha256": "c0bb7eac2c5923926fcbccda3fdd0966e7c7e9d1f5aeaad0339014eb58a2184c",
         "processing_sha256": ["48b4a9be18f8aaaa65ae1495b0caaafe1d804af29753464c8edd81aabe05563a"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 422,
+      "case_rva": 26049744,
+      "name": "MapEffect",
+      "signature": {
+        "call_rvas": [8683424, 11844192],
+        "route_sha256": "18a1160f5cb53992dc0a056f2ab7715e088e1d6711c3c5ef74d283495397e307",
+        "forwarded_bytes": 16,
+        "wrapper_sha256": "284e58b8115349dcfe6a3aa74b19d359f5a8a6a17e2591957db0a55188ede094",
+        "processing_sha256": ["ab1f7afbf13bdca80a4e2dce3b96200f58359c97e29489352218b59f86f5a397"]
       },
       "unavailable": null
     },
@@ -256,12 +276,5 @@
       },
       "unavailable": null
     }
-  ],
-  "kind": "opcode_snapshot",
-  "client": {
-    "client_sha256": "db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728",
-    "region": "Korean",
-    "build": "2026.10.06.0000.0000",
-    "profile_sha256": "cb73dcfb81274193553f86411ef127bf7d4c719bbb48c4af1aa2a004d3ae854c"
-  }
+  ]
 }

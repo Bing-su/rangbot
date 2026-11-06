@@ -175,14 +175,30 @@ const byType = new Map<string, Definition>(
     if (fields.kind === "invalid") {
       return fields;
     }
+    if (definition.name === "PlayerStats" && values.length !== last + 1) {
+      // Reject shifted stat layouts instead of treating tenacity as a content ID or dropping a field.
+      return {
+        kind: "invalid",
+        reason: "Player stat field count does not match the current producer",
+      };
+    }
     const repeating = readRepeating(definition, values);
     if (repeating.kind === "invalid") {
       return repeating;
     }
     if (definition.name === "PartyList") {
       const count = values[2] ?? "";
-      if (!/^\d+$/.test(count) || Number(count) > 24 || values.length !== 3 + Number(count)) {
-        return { kind: "invalid", reason: "Party member count does not match the record" };
+      // The reported party count can be smaller than the list, which also contains alliance IDs.
+      if (
+        !/^\d+$/.test(count) ||
+        Number(count) > 24 ||
+        values.length < 3 + Number(count) ||
+        values.length > 27
+      ) {
+        return {
+          kind: "invalid",
+          reason: "Party count or member list is outside the producer bounds",
+        };
       }
     }
     return {

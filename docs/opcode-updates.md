@@ -92,7 +92,7 @@ unavailable; it never inherits the previous patch's labels.
 
 The initial baseline is Korean build `2026.10.06.0000.0000`, executable SHA-256
 `db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728`.
-The following 19 names were connected to extracted cases on 2026-11-05.
+The original 19 names were connected to extracted cases on 2026-11-05. The single-entry packet `MapEffect` was added on 2026-11-06 after the static field check below, giving 20 named cases. It emits the existing MapEffect log 257; it is not a new log format. `MapEffectSingle` names only its separate capture selection.
 
 | Host packet      | Opcode   | Case RVA     |
 | ---------------- | -------- | ------------ |
@@ -106,6 +106,7 @@ The following 19 names were connected to extracted cases on 2026-11-05.
 | CountdownCancel  | `0x0173` | `0x018D767D` |
 | ActorControl     | `0x0198` | `0x018D6A4B` |
 | Countdown        | `0x01A4` | `0x018D764C` |
+| MapEffect        | `0x01A6` | `0x018D7CD0` |
 | ActorControlSelf | `0x01E6` | `0x018D6B2E` |
 | CEDirector       | `0x020A` | `0x018D956C` |
 | ActorMove        | `0x0217` | `0x018D67B0` |
@@ -125,6 +126,21 @@ independently identify these packet names. No Ghidra dependency is required by
 the utility. [Opcode snapshots and comparison](opcode-snapshots.md) preserve these
 names and match code across client inventories. Independent payload validation
 remains necessary before a new baseline can be promoted.
+
+### Korean single-entry MapEffect static evidence — 2026-11-06
+
+The installed Korean executable still matches SHA-256 `db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728` and build `2026.10.06.0000.0000`. The existing opcode extractor and x86 decoder establish the following bounded facts without executing or modifying it. The earlier producer-source investigation already established the 16-byte struct and the 11-byte manifest entry; these native observations are additional evidence. The producer helper reads only the manifest opcode and checks `Marshal.SizeOf(PacketStruct)`, so the manifest size is not a conflicting runtime length check.
+
+| Location (RVA)         | Static observation                                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Case `0x018D7CD0`      | Opcode `422` reaches forwarding function `0x00847FA0` and processor `0x00B4BA60`.                                                                                             |
+| Forwarder `0x00847FA0` | Passes opcode `0x1A6` and a byte count of `0x10` to the shared forwarding routine.                                                                                            |
+| Processor `0x00B4BA60` | Forwards the original payload pointer to `0x00B81300`.                                                                                                                        |
+| Handler `0x00B81300`   | Compares the UInt32 at `+0` to the instance; reads UInt16 flag words at `+4` and `+6`, and a byte index at `+8`. This agrees with the pinned `MapEffect_v62` producer struct. |
+
+All four pinned regional producer helpers use the same 16-byte `MapEffect_v62` struct and write the existing log 257 through `WriteLinesFor`. The independent profiles now implement that existing path, retaining zero-instance omission, high-then-low flag formatting and the two empty padding fields. Exact lengths other than 16 are rejected. The Korean named code reference now includes this case so patch comparison checks its forwarding count and processor code as well.
+
+This does **not** establish the length delivered by FFXIV_ACT_Plugin or the observed bloom meaning. Windows callback/capture acceptance remains open for all regions. Selected capture counts 16-byte samples as matching and other lengths as mismatched; both remain available for local inspection. Only the Korean client has the native corroboration recorded above.
 
 ### Discover packet meaning from captures
 
@@ -168,7 +184,7 @@ Use a nonempty baseline and at least two separate action captures from the same 
 
 For a countdown candidate, repeat with a different countdown length and vary one input at a time to identify the changing payload fields. Capture a cancellation separately. A candidate may be coincidental, and a real opcode may already occur in the baseline. Verify timing and offsets against independent captures before changing the profile.
 
-For single-entry MapEffect, capture an idle baseline and two separate bloom transitions in Zelenia Normal. The pinned OverlayPlugin table at `5b16a642` gives candidate opcodes 510 (Global), 422 (CN/KR), and 593 (TC). It lists 11 bytes for the first three regions and sets TC’s size to zero. The packed [OverlayPlugin struct](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/LineMapEffect.cs#L14) and [BossMod struct](https://github.com/awgil/ffxiv_bossmod/blob/4707e49c27caabc56a52a21826cc46272c09fbf1/BossMod/Network/ServerIPC.cs#L1169) agree on the 16-byte layout. The [OverlayPlugin packet helper](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/PacketHelper/PacketHelper.cs#L129) takes the opcode from the manifest and derives the minimum payload length from the struct. Select **MapEffect (single)** in Packet capture. This capture-only row retains up to 64 packets matching the candidate opcode regardless of length. Use the same packet selection for all three samples. Include another active family in all three if needed to obtain a nonempty baseline. Compare the actual payload lengths, then confirm the instance ID, two flag words and index against line 257. Keep the decoder disabled for this layout until the capture resolves the discrepancy. The [capture-only build and region gate](../src/Rangbot.Host/Ffxiv/Packets/FfxivOpcodeProfiles.cs) is separate from the bundled decoder table. A new build needs its own candidate evidence before capture is enabled.
+For single-entry MapEffect, capture an idle baseline and two separate bloom transitions in Zelenia Normal. The pinned OverlayPlugin table at `5b16a642` gives candidate opcodes 510 (Global), 422 (CN/KR), and 593 (TC). It lists 11 bytes for the first three regions and sets TC’s size to zero. The packed [OverlayPlugin struct](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/LineMapEffect.cs#L14) and [BossMod struct](https://github.com/awgil/ffxiv_bossmod/blob/4707e49c27caabc56a52a21826cc46272c09fbf1/BossMod/Network/ServerIPC.cs#L1169) agree on the 16-byte layout. The [OverlayPlugin packet helper](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/PacketHelper/PacketHelper.cs#L129) takes the opcode from the manifest and derives the minimum payload length from the struct. Select **MapEffect (single)** in Packet capture. All profiles use the 16-byte producer struct; the manifest size is not used by its packet helper. Selected capture retains matching and mismatched lengths separately. Use the same packet selection for all three samples. Include another active family in all three if needed to obtain a nonempty baseline. Compare the actual payload lengths, then confirm the instance ID, two flag words and index against line 257. The manifest size difference alone does not block implementation of the existing log 257 path. All regions still need live callback and field validation. The [capture-only build and region gate](../src/Rangbot.Host/Ffxiv/Packets/FfxivOpcodeProfiles.cs) is separate from the bundled decoder table. A new build needs its own candidate evidence before capture is enabled.
 
 The Chinese 7.57 dissector independently maps opcode 422 to EnvironmentControl. Its reader agrees on the first 16 bytes and accepts longer payloads, so it establishes a minimum length. The exact payload length still needs a capture. [Opcode mapping](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua#L491) · [Layout reader](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_environment_control_gen.lua#L13)
 

@@ -1,5 +1,7 @@
 [messages]
-incoming = "Incoming attack"
-movement = "Move to position"
-followup = "Follow-up attack"
 move = "Move to the northeast cell"
+
+[timeline]
+"^Incoming attack$" = "Incoming attack"
+"^Movement$" = "Move to position"
+"^Follow-up$" = "Follow-up attack"

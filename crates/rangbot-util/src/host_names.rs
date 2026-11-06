@@ -120,7 +120,7 @@ mod tests {
         let names = for_client(hash)?.ok_or_else(|| miette!("Missing names"))?;
         assert_eq!(names.region, "Korean");
         assert_eq!(names.build, "2026.10.06.0000.0000");
-        assert_eq!(names.packets.len(), 19);
+        assert_eq!(names.packets.len(), 20);
         assert_eq!(
             names.packets.get(&0x301).map(String::as_str),
             Some("ActorCast")

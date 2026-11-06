@@ -188,7 +188,7 @@ const { create, createAlert, createContext } = sessionState,
       };
     }
     if (event.kind === "party" && session.zoneId !== undefined) {
-      return { ...session, world: world.observePartyList(session.world, input, event.members) };
+      return { ...session, world: world.observePartyList(session.world, input, event) };
     }
     return event.kind === "gameLog" && session.zoneId === session.encounter.zoneId
       ? armProximityWatch(session, event)

@@ -208,6 +208,27 @@ assert.deepEqual(state.session.messages[0]?.event, {
 });
 process.stdout.write("Targetable enemy memory fixture reached ordered input.\n");
 
+// Confirm that the Korean single-entry decoder preserves the same MapEffect contract as batches.
+const singleMapEffect = spawnSync(
+  "dotnet",
+  [
+    "run",
+    "--no-build",
+    "--project",
+    "tests/host/HostChecks.csproj",
+    "--",
+    "--single-map-effect-fixture",
+  ],
+  { cwd: root, encoding: "utf8" },
+);
+assert.equal(singleMapEffect.status, 0, singleMapEffect.error?.message ?? singleMapEffect.stderr);
+const singleMapRecord = logInput.read(singleMapEffect.stdout.trimEnd());
+assert.equal(singleMapRecord.parsed.kind, "event");
+assert.equal(singleMapRecord.parsed.event.kind, "MapEffect");
+assert.equal(singleMapRecord.parsed.event.flags, "80010020");
+assert.equal(singleMapRecord.parsed.event.location, "FE");
+assert.equal(singleMapRecord.parsed.event.instance, "80000001");
+
 // Exercise the host's null withdrawals through the same schemas and ordered ingress as live polls.
 const targetSnapshots = spawnSync(
   "dotnet",

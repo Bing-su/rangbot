@@ -1,5 +1,4 @@
 # DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
-raidwide = "전체 공격"
 stop = "이동 멈추기"
 frozen = "곧 동결"

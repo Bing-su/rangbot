@@ -17,6 +17,8 @@ The action parser now preserves all eight original effect-word pairs as ordered 
 
 ## Encoding, units and ordering
 
+The original consumer inventory below retains its source indices. Current PlayerStats production corrects tenacity/localContentId to indices 17/18; see the [writer evidence and recorded-log audit](parser-coverage.md#current-playerstats-writer-correction--2026-11-06). The runtime and synthetic fixtures use that current contract.
+
 The statuses below record the original engine audit. See the [parser matrix](parser-matrix.md) for current syntax, typed observations and producer evidence, and the [independent input release gate](implementation-plan.md#independent-input-release-gate) for release criteria.
 
 | Contract            | Meaning                                                                                                                                                                                                                                                                                                                                                |

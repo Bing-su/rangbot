@@ -259,7 +259,11 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     }
     // Read chat fields only after confirming the signal family.
     const { code, line } = signal.fields;
-    if (code?.kind !== "literal" || line === undefined) {
+    if (
+      code?.kind !== "literal" ||
+      line === undefined ||
+      (line.kind === "regex" && line.ignoreCase === true)
+    ) {
       diagnostics.push({ field: "line", kind: signal.kind, reason: "unsupported-chat-filter" });
       return;
     }

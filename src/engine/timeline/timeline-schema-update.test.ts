@@ -5,6 +5,40 @@ import { timelineRuntime as runtime } from "./timeline-runtime";
 
 vi.setConfig({ testTimeout: 5000 });
 
+const boundedBranchSource = (offset: number) => `timeline 1 "Bounds" {
+    start "Ability" id="START"
+    phase "fight" { enter "Ability" id="START"
+      loop "cycle" start=0 every=5 {
+        branch "choice" open=0 close=2 {
+          option "left" { when "Ability" id="LEFT"; event "hit" ${offset} name="Hit"; }
+          option "right" { when "Ability" id="RIGHT"; }
+        }
+      }
+    }
+  }`;
+it("validates continuous exclusive selection bounds rather than rounding to the previous tenth", () => {
+  expect(() => document.read(boundedBranchSource(3))).not.toThrow();
+  expect(() => document.read(boundedBranchSource(3.1))).toThrow("iteration boundary");
+  const checked = document.read(boundedBranchSource(3)),
+    initial = runtime.step(runtime.create(checked), {
+      kind: "advance",
+      atMs: 0,
+      signals: [{ kind: "Ability", fields: { id: "START" } }],
+    }),
+    selected = runtime.step(initial, {
+      kind: "advance",
+      atMs: 1999.75,
+      signals: [{ kind: "Ability", fields: { id: "LEFT" } }],
+    }),
+    due = runtime.step(selected, { kind: "advance", atMs: 4999.75, signals: [] });
+  expect(due.cues.find(({ eventId }) => eventId === "hit")?.dueMs).toBe(4999.75);
+  expect(() =>
+    document.read(
+      'timeline 1 "Empty" { event "hit" 1 name="Hit" { sync 1 "Ability" before=0 after=0; } }',
+    ),
+  ).toThrow("Window must have positive width");
+});
+
 const read = (body: string) =>
     document.read(`timeline 1 "Updated schema" {
 start "Ability" id="START"
@@ -63,7 +97,7 @@ it("uses windowed fallback and resumes after the option checkpoint without movin
     branch "choice" open=0 close=3 {
       option "normal" { when "Ability" id="NORMAL"; }
       option "recovery" fallback=#true {
-        when "Ability" id="RECOVER" at=1.1 before=0 after=0 resume-at=0.8
+        when "Ability" id="RECOVER" at=1.1 before=0.1 after=0.1 resume-at=0.8
         event "omitted" 0.8 name="Omitted"
         event "recovered" 2 name="Recovered"
       }
@@ -76,7 +110,7 @@ it("uses windowed fallback and resumes after the option checkpoint without movin
   expect(recovered.history[0]?.optionId).toBe("recovery");
   expect(step(recovered, 2300).cues.map(({ eventId, dueMs }) => [eventId, dueMs])).toEqual([
     ["phase-event", 2000],
-    ["recovered", 2300],
+    ["recovered", 2251],
   ]);
   expect(normal.history[0]?.optionId).toBe("normal");
   expect(normal.diagnostics).toEqual([]);
@@ -88,7 +122,7 @@ it("rejects the same literal discriminator across equally gated options", () => 
       enter "Ability" id="START"
       branch "choice" open=0 close=3 {
         option "normal" { when "Ability" id="SAME"; }
-        option "late" { when "Ability" id="SAME" at=4 before=0 after=0; }
+        option "late" { when "Ability" id="SAME" at=4 before=0 after=0.1; }
       }
     }`),
   ).toThrow("Conflicting options in choice: normal/late");

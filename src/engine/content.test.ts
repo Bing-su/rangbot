@@ -24,11 +24,7 @@ nested = '$t(direction, {"lng": "ko"})'
 "Charge" = ["돌진", "충전"]
 "Heavy Strike" = "강타"
 "Power Strike" = "강타"
-`,
-  aliasCatalogs = {
-    en: content.readCatalog(aliasEnglish),
-    ko: content.readCatalog(aliasKorean),
-  };
+`;
 
 describe("localized encounter replay", () => {
   it("formats Korean particles without changing the template argument contract", async () => {
@@ -87,11 +83,7 @@ describe("localized encounter replay", () => {
       text: "북쪽으로 이동",
     });
     expect(content.translate(i18n, "nested").text).toBe("북쪽");
-    expect(content.translate(i18n, "Charge", { namespace: "names" })).toEqual({
-      kind: "translated",
-      language: "ko",
-      text: "돌진",
-    });
+    expect(content.translate(i18n, "Charge")).toEqual({ key: "Charge", kind: "missing" });
     expect(content.translate(fallback, "warning", { values: { place: "north" } })).toEqual({
       kind: "translated",
       language: "en",
@@ -110,67 +102,6 @@ describe("localized encounter replay", () => {
     await expect(content.createI18n("ko", { en: aliasEnglish, ko: invalid })).rejects.toThrow(
       /(Invalid input|Too small)/,
     );
-  });
-
-  it.each([
-    ["Charge", "돌진", "ko", true],
-    ["Charge", "충전", "ko", true],
-    ["Charge", "Charge", "en", true],
-    ["Heavy Strike", "강타", "ko", true],
-    ["Power Strike", "강타", "ko", true],
-    ["Charge", "Charge", "ko", false],
-    ["Charge", "충전", "en", false],
-    ["Missing", "Missing", "en", false],
-    ["Charge", "Charge", "fr", false],
-    ["Charge", "충전", "unknown", true],
-  ] as const)(
-    "matches %s against %s for log language %s (%s)",
-    (name, candidate, logLanguage, expected) => {
-      expect(content.matchesName(aliasCatalogs, name, { candidate, logLanguage })).toBe(expected);
-    },
-  );
-
-  it("uses all aliases in trigger conditions independently of the display language", async () => {
-    const i18n = await content.createI18n("en", { en: aliasEnglish, ko: aliasKorean }),
-      encounter = {
-        timeline: 'timeline 1 "Name aliases" { start "StartsUsing" id="ABCD"; }',
-        encounterLogRules: [
-          {
-            id: "warning",
-            on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
-            scope: "encounter",
-            condition: ({
-              event,
-              context,
-            }: {
-              event: { source: string };
-              context: { logLanguage: string };
-            }) =>
-              content.matchesName(aliasCatalogs, "Charge", {
-                candidate: event.source,
-                logLanguage: context.logLanguage,
-              }),
-            alert: { messageKey: "warning" },
-          },
-        ],
-        zoneId: "123",
-      },
-      entered = session.step(session.create(encounter, { logLanguage: "ko" }), {
-        elapsedMs: 0,
-        kind: "log",
-        line: "[12:00:00.000] Territory 01:123:Example",
-        sequence: 1,
-      }),
-      states = ["돌진", "충전", "Charge"].map((source, index) =>
-        session.step(entered, {
-          elapsedMs: index + 1,
-          kind: "log",
-          line: `[12:00:00.000] StartsCasting 14:40000001:${source}:ABCD:Test:40000001:Boss:1.00:0:0:0:0`,
-          sequence: index + 2,
-        }),
-      );
-    expect(states.map((state) => state.alerts.length)).toEqual([1, 1, 0]);
-    expect(content.translate(i18n, "Charge", { namespace: "names" }).text).toBe("Charge");
   });
 
   it("matches by ID independently of display language", async () => {
@@ -204,12 +135,12 @@ describe("localized encounter replay", () => {
         messageKey: "move",
       },
     ]);
-    expect(content.translate(en, "incoming")).toStrictEqual({
+    expect(content.translateTimeline(en, "Incoming attack")).toStrictEqual({
       kind: "translated",
       language: "en",
       text: "Incoming attack",
     });
-    expect(content.translate(ko, "incoming")).toStrictEqual({
+    expect(content.translateTimeline(ko, "Incoming attack")).toStrictEqual({
       kind: "translated",
       language: "ko",
       text: "공격 예정",
@@ -241,7 +172,7 @@ describe("localized encounter replay", () => {
 
   it("selects a content language without changing the i18n instance", async () => {
     const i18n = await content.createI18n("en", { en: english, ko: korean });
-    expect(content.translate(i18n, "incoming", { language: "ko" })).toStrictEqual({
+    expect(content.translateTimeline(i18n, "Incoming attack", { language: "ko" })).toStrictEqual({
       kind: "translated",
       language: "ko",
       text: "공격 예정",

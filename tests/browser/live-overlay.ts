@@ -15,9 +15,27 @@ const target = document.getElementById("app"),
   crowdedRows = crowdedIds
     .map((id, index) => `event "${id}" ${10 + index} name="Incoming attack"`)
     .join("\n"),
+  englishCatalog = content.readCatalog(english),
+  koreanCatalog = content.readCatalog(korean),
   liveCatalogs = {
-    en: `${english}\nsceneDescription = "Center circle; triangle left, image right"\ndirectionUnknown = "Direction unknown"\nmoveLeft = "Move left"\nmoveRight = "Move right"\n${crowdedIds.map((id) => `${id} = "Incoming attack"`).join("\n")}`,
-    ko: `${korean}\nsceneDescription = "중앙 원, 왼쪽 삼각형, 오른쪽 이미지"\ndirectionUnknown = "방향 알 수 없음"\nmoveLeft = "왼쪽으로"\nmoveRight = "오른쪽으로"\n${crowdedIds.map((id) => `${id} = "공격 예정"`).join("\n")}`,
+    en: content.writeCatalog(englishCatalog, {
+      messages: {
+        ...englishCatalog.messages,
+        sceneDescription: "Center circle; triangle left, image right",
+        directionUnknown: "Direction unknown",
+        moveLeft: "Move left",
+        moveRight: "Move right",
+      },
+    }),
+    ko: content.writeCatalog(koreanCatalog, {
+      messages: {
+        ...koreanCatalog.messages,
+        sceneDescription: "중앙 원, 왼쪽 삼각형, 오른쪽 이미지",
+        directionUnknown: "방향 알 수 없음",
+        moveLeft: "왼쪽으로",
+        moveRight: "오른쪽으로",
+      },
+    }),
   },
   sceneEncounter = {
     ...example,

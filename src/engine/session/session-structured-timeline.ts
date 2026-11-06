@@ -195,7 +195,9 @@ const observations = (current: Session, event: PreparedInput) => {
         zoneId: previous.zoneId,
       });
       if (
-        frame.diagnostics.some((item) => item.kind === "ambiguous" || item.kind === "violation")
+        frame.diagnostics.some(
+          (item) => (item.kind === "ambiguous" && item.id !== "sync") || item.kind === "violation",
+        )
       ) {
         throw new Error("Ambiguous or invalid structured timeline execution");
       }

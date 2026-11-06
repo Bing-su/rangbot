@@ -118,7 +118,7 @@ pub(crate) fn extract(bytes: &Bytes) -> miette::Result<Report> {
 #[cfg(test)]
 #[expect(
     clippy::panic_in_result_fn,
-    reason = "The optional real-client test returns setup errors and asserts all 19 correspondences."
+    reason = "The optional real-client test returns setup errors and asserts all 20 correspondences."
 )]
 mod real_client_tests {
     use std::collections::BTreeMap;
@@ -246,14 +246,14 @@ mod real_client_tests {
 
     #[test]
     #[ignore = "Set RANGBOT_TEST_CLIENT to a registered client; only an in-memory copy is patched, never executed."]
-    fn all_nineteen_packets_match_after_real_opcode_and_wrapper_constants_are_remapped()
+    fn all_twenty_packets_match_after_real_opcode_and_wrapper_constants_are_remapped()
     -> miette::Result<()> {
         let path = std::env::var_os("RANGBOT_TEST_CLIENT")
             .ok_or_else(|| miette!("Set RANGBOT_TEST_CLIENT"))?;
         let bytes = Bytes::from(std::fs::read(path).into_diagnostic()?);
         let baseline = Snapshot::bundled_reference()?;
         let (patched, expected) = remap_host_packets(&bytes, &extract(&bytes)?)?;
-        assert_eq!(expected.len(), 19);
+        assert_eq!(expected.len(), 20);
         let candidate = Snapshot::extract(&patched)?;
         let report = compare(&baseline, &candidate)?;
         assert_eq!(report.unresolved_count, 0);
@@ -261,7 +261,7 @@ mod real_client_tests {
         let packets = report["packets"]
             .as_array()
             .ok_or_else(|| miette!("Missing packets"))?;
-        assert_eq!(packets.len(), 19);
+        assert_eq!(packets.len(), 20);
         for (name, opcode) in expected {
             let row = packets
                 .iter()

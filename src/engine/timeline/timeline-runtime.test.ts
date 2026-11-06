@@ -106,27 +106,71 @@ event "event" 2 name="Event" { sync 2 "Ability" id="START"; }`),
     expect(frame.cues).toEqual([]);
   });
 
-  it("rounds relative window comparisons, retains precise observation times, and deduplicates syncs", () => {
+  it("compares precise relative times without rounding and deduplicates identical syncs", () => {
     const document = read(`start "Ability" id="START"
 event "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=1 after=1; }
 event "two" 2 name="Two" { sync 2 "Ability" id="SYNC" before=1 after=1; }`),
       started = advance(runtime.create(document), 10.25, "START"),
-      outside = advance(started, 959.25, "SYNC"),
-      edge = advance(outside, 960.25, "SYNC");
+      outside = advance(started, 1009.25, "SYNC"),
+      edge = advance(outside, 1010.25, "SYNC");
     expect(outside.cues).toEqual([]);
     expect(edge.diagnostics).toEqual([]);
-    expect(edge.cues.map((cue) => cue.dueMs)).toEqual([960.25, 960.25]);
+    expect(edge.cues.map((cue) => cue.dueMs)).toEqual([1010.25, 1010.25]);
   });
 
-  it("reports conflicting synchronization destinations without moving any clock", () => {
+  it.each([
+    [999.75, 0],
+    [1000, -1000],
+    [2999.75, 999.75],
+    [3000, 0],
+  ])("uses exact half-open sync bounds at %s", (atMs, originMs) => {
+    const document = read(
+        'start "Ability" id="START"\nevent "hit" 2 name="Hit" { sync 2 "Ability" id="SYNC" before=1 after=1; }',
+      ),
+      started = advance(runtime.create(document), 0, "START"),
+      corrected = advance(started, atMs, "SYNC");
+    expect(corrected.clocks[0]?.originMs).toBe(originMs);
+  });
+
+  it("selects the earliest ending sync window when one clock has multiple destinations", () => {
     const document = read(`start "Ability" id="START"
 event "one" 2 name="One" { sync 2 "Ability" id="SYNC"; }
 event "two" 3 name="Two" { sync 3 "Ability" id="SYNC"; }`),
       started = advance(runtime.create(document), 0, "START"),
       ambiguous = advance(started, 1000, "SYNC");
-    expect(ambiguous.clocks).toEqual(started.clocks);
-    expect(ambiguous.diagnostics).toEqual([{ id: "sync", kind: "ambiguous" }]);
+    expect(ambiguous.clocks[0]?.originMs).toBe(-1000);
+    expect(ambiguous.diagnostics).toEqual([]);
   });
+
+  it.each([
+    [
+      'event "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=2 after=2; }\nevent "two" 3 name="Two" { sync 3 "Ability" id="SYNC" before=3 after=0.1; }',
+      2500,
+      -500,
+    ],
+    [
+      'event "two" 3 name="Two" { sync 3 "Ability" id="SYNC" before=3 after=1; }\nevent "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=2 after=2; }',
+      2200,
+      -800,
+    ],
+    [
+      'event "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=2 after=1.1; }\nevent "two" 3 name="Two" { sync 3 "Ability" id="SYNC" before=3 after=2; }',
+      2800,
+      800,
+    ],
+  ])(
+    "uses window end and declaration order rather than nearest event: %s",
+    (body, atMs, originMs) => {
+      const started = advance(
+          runtime.create(read(`start "Ability" id="START"\n${body}`)),
+          0,
+          "START",
+        ),
+        corrected = advance(started, atMs, "SYNC");
+      expect(corrected.clocks[0]?.originMs).toBe(originMs);
+      expect(corrected.diagnostics).toEqual([]);
+    },
+  );
 
   it("requires exact literal fields and whole-field regex matches without inherited values", () => {
     const document = read(`start "Ability" { regex "id" "A[0-9]+"; field "source" "Boss"; }`),
@@ -171,7 +215,7 @@ event "two" 3 name="Two" { sync 3 "Ability" id="SYNC"; }`),
 boss-complete "Ability" id="NEXT"
 phase "one" { enter "Ability" id="START"; }
 phase "two" {
-  enter "Ability" id="NEXT" from="one" at=2 before=0 after=0
+  enter "Ability" id="NEXT" from="one" at=2 before=0 after=0.1
   event "next" 0 name="Next"
 }`),
       started = advance(runtime.create(document), 0, "START"),

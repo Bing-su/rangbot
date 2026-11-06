@@ -1,31 +1,21 @@
+[terms]
+dummyTarget = "Striking Dummy"
+
 [messages]
 death = "Death"
-angryDummy = "Angry Dummy"
-longCastbar = "Long Castbar"
-finalSting = "Final Sting"
 stackForAngryDummy = "Stack for Angry Dummy"
 longCastbarWarning = "long"
 finalStingWarning = "oh no final sting in 4"
 stackSpeech = "Stack"
-openingSync = "Opening checkpoint"
-reactionPulse = "Reaction pulse"
-leftRoute = "Left route"
-rightRoute = "Right route"
-convergence = "Routes converge"
-cyclePulse = "Cycle pulse"
-almagest = "Almagest"
-dummyStandsStill = "Dummy Stands Still"
 dummyClap = "clapity clap"
 dummyPsych = "PSYCH!!!"
 dummyPsychSpeech = "psych"
-
-playerRole = 'Job: $t(job.{{job}}, {"lng":"en"}) · Role: $t(role.{{role}}, {"lng":"en"})'
+playerRole = "Job: $t(job.{{job}}, {\"lng\":\"en\"}) · Role: $t(role.{{role}}, {\"lng\":\"en\"})"
 "job.unknown" = "Unknown"
 "role.unknown" = "Unknown"
 "role.tank" = "Tank"
 "role.healer" = "Healer"
 "role.dps" = "DPS"
-
 pokeDummy = "Pokes: {{count}}"
 laughDummy = "Laugh"
 dummyNearby = "Striking dummy nearby"
@@ -36,10 +26,7 @@ playerHpUnavailable = "Player HP sample unavailable"
 watchDummy = "sf watch"
 samplePlayerHp = "sf hp"
 pokeDummy = ["You poke the striking dummy", "You poke the striking dummy."]
-laughDummy = [
-  "You burst out laughing at the striking dummy",
-  "You burst out laughing at the striking dummy.",
-]
+laughDummy = ["You burst out laughing at the striking dummy", "You burst out laughing at the striking dummy."]
 showRole = "sf role"
 startTimeline = "testNetRegexTimeline"
 resetTimeline = "testNetRegexTimelineReset"
@@ -52,10 +39,23 @@ enterCycle = "sf cycle"
 exitCycle = "sf exit"
 completePhase = "sf complete"
 finishTimeline = "sf finish"
-bowToDummy = '.*You bow courteously to the striking dummy\.?'
-farewellToDummy = '.*You bid farewell to the striking dummy\.?'
-clapForDummy = '.*You clap for the striking dummy\.?'
-psychWithDummy = '.*You psych yourself up alongside the striking dummy\.?'
+bowToDummy = ".*You bow courteously to the striking dummy\\.?"
+farewellToDummy = ".*You bid farewell to the striking dummy\\.?"
+clapForDummy = ".*You clap for the striking dummy\\.?"
+psychWithDummy = ".*You psych yourself up alongside the striking dummy\\.?"
 
 [names]
-"Striking Dummy" = "Striking Dummy"
+"Striking Dummy" = "$t(terms.dummyTarget)"
+
+[timeline]
+"^Angry Dummy$" = "Angry Dummy"
+"^Almagest$" = "Almagest"
+"^Long Castbar$" = "Long Castbar"
+"^Final Sting$" = "Final Sting"
+"^Dummy Stands Still$" = "Dummy Stands Still"
+"^Opening checkpoint$" = "Opening checkpoint"
+"^Reaction pulse$" = "Reaction pulse"
+"^Left route$" = "Left route"
+"^Right route$" = "Right route"
+"^Routes converge$" = "Routes converge"
+"^Cycle pulse$" = "Cycle pulse"

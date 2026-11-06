@@ -30,6 +30,7 @@
 *.rs            text eol=lf
 *.nu            text eol=lf
 *.svelte        text eol=lf
+*.kdl           text eol=lf
 *.csproj        text eol=lf
 *.slnx          text eol=lf
 *.props         text eol=lf

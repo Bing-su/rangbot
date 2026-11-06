@@ -1,5 +1,5 @@
 import { type EncounterDefinition, hasJobLabel } from "$src/content/authoring";
-import { resolveLogText } from "$src/content/timeline-log-text";
+import { resolveLogText } from "$src/content/timeline-translations";
 import { content } from "$src/engine/content";
 
 import english from "./en.toml?raw";
@@ -7,14 +7,12 @@ import korean from "./ko.toml?raw";
 
 type SharedState = { pokeCount: number };
 
-// Match each localized echo to the game-world name from the same catalog.
+// Query a literal game-world term; name replacements may contain regex syntax such as (?:A|B).
 const watchNames = new Map(
   [english, korean].flatMap((source) => {
-    const { logText, names } = content.readCatalog(source),
-      targetName = names["Striking Dummy"];
-    if (typeof targetName !== "string") {
-      throw new Error("The dummy watch requires a single combatant name per catalog");
-    }
+    const catalog = content.readCatalog(source),
+      { logText } = catalog,
+      targetName = content.term(catalog, "dummyTarget");
     return resolveLogText([logText])("watchDummy").map((echo) => [echo, targetName] as const);
   }),
 );

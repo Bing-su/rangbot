@@ -3,6 +3,7 @@ import { z } from "zod";
 import { inputAdapter } from "./input/input-adapter";
 import { session } from "./session/session";
 import { sessionSchemas } from "./session/session-schema";
+import { timelinePlan } from "./timeline/timeline-plan";
 
 type Session = ReturnType<typeof session.create>;
 type ActiveContent = { id: string; session: Session };
@@ -117,13 +118,26 @@ const definitions = z.array(
   },
   upcoming = (state: ReturnType<typeof create>, limit = Number.MAX_SAFE_INTEGER) => {
     const count = z.number().int().nonnegative().parse(limit),
-      rows = state.sessions.flatMap((entry) =>
-        session
-          .upcoming(entry.session)
-          .map((row) =>
-            Object.assign({}, row, { contentId: entry.id, key: contentOwner(entry.id, row.id) }),
-          ),
-      );
+      rows = state.sessions.flatMap((entry) => {
+        const structured = entry.session.structured;
+        if (structured === undefined) {
+          return [];
+        }
+        const names = new Map(
+          timelinePlan.definitions(structured.frame.document).map(({ id, name }) => [id, name]),
+        );
+        return session.upcoming(entry.session).map((row) => {
+          const name = names.get(row.id);
+          if (name === undefined) {
+            throw new Error(`Missing upcoming timeline definition: ${row.id}`);
+          }
+          return Object.assign({}, row, {
+            contentId: entry.id,
+            key: contentOwner(entry.id, row.id),
+            name,
+          });
+        });
+      });
     // Sort a fresh projection; never mutate a checkpoint's timeline rows.
     rows.sort((left, right) => left.remainingMs - right.remainingMs);
     return rows.slice(0, count);

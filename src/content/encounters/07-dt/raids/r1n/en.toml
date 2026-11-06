@@ -1,0 +1,16 @@
+[messages]
+mouserStay = "$t(global.dirSW, {\"lng\":\"en\"})  =>  $t(global.dirSE, {\"lng\":\"en\"}) (Stay)"
+mouserReturn = "$t(global.dirSW, {\"lng\":\"en\"}) => $t(global.dirSE, {\"lng\":\"en\"}) => $t(global.dirSW, {\"lng\":\"en\"})"
+cardsIntercards = "Cards => Intercards"
+intercardsCards = "Intercards => Cards"
+uncrackedTile = "Aim for uncracked tile"
+leapingWestWestEast = "West => East at marker"
+leapingWestEastWest = "East => West at marker"
+leapingEastWestEast = "West => East at marker"
+leapingEastEastWest = "East => West at marker"
+
+[names]
+"Black Cat" = "$&"
+"Copy Cat" = "$&"
+
+[timeline]

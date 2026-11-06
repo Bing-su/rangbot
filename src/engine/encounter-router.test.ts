@@ -33,6 +33,27 @@ const definition = (id: string, zoneId: string, messageKey: string) => ({
   });
 
 describe("encounter routing", () => {
+  it("projects authored timeline names while keeping event IDs and alerts independent", () => {
+    const initial = router.create(
+        [
+          {
+            id: "named",
+            encounter: {
+              zoneId: "86",
+              timeline:
+                'timeline 1 "Names" { start "GameLog" code="0038" line="test"; event "event-id" 2 name="English name"; }',
+              timelineTriggers: [{ entryId: "event-id", beforeMs: 0, messageKey: "alert-id" }],
+            },
+          },
+        ],
+        sourceId,
+      ),
+      entered = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example")),
+      started = router.step(entered.state, log(2, "[12:00:00.000] ChatLog 00:0038::test"));
+    expect(router.upcoming(started.state)).toMatchObject([
+      { id: "event-id", name: "English name" },
+    ]);
+  });
   it("runs two definitions in one region with the same observed world and distinct content attribution", () => {
     const initial = router.create(
         [definition("a", "86", "alertA"), definition("b", "86", "alertB")],

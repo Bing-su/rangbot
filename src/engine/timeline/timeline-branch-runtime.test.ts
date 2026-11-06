@@ -17,7 +17,7 @@ const branch = `branch "order" open=1 close=3 {
     event "right-hit" 1 name="Right hit"
   }
   merge {
-    when "Ability" id="MERGE" at=5 before=1 after=1
+    when "Ability" id="MERGE" at=5 before=1 after=1.1
     event "merged" 0 name="Merged"
   }
 }`,
@@ -46,7 +46,7 @@ describe("structured timeline branch execution", () => {
       selected = advance(early, 1051, "LEFT"),
       hit = advance(selected, 2100);
     expect(early.history).toEqual([]);
-    expect(selected.cues).toMatchObject([{ eventId: "left-zero", atMs: 1051, dueMs: 1100 }]);
+    expect(selected.cues).toMatchObject([{ eventId: "left-zero", atMs: 1051, dueMs: 1051 }]);
     expect(hit.cues.map((cue) => cue.eventId)).toEqual(["left-hit"]);
     expect(hit.history[0]?.optionId).toBe("left");
     expect(advance(started(), 3000, "RIGHT").history[0]?.optionId).toBeUndefined();

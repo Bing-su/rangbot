@@ -240,7 +240,12 @@ describe("shared world observations", () => {
       }).state,
       afterLoss = world.queries(unavailable.session.world, 4),
       recovered = adapter.step(unavailable, message(roster, 5)).state;
-    expect(queries.partyMembership()).toEqual({ elapsedMs: 2, members: [], sequence: 2 });
+    expect(queries.partyMembership()).toEqual({
+      elapsedMs: 2,
+      members: [],
+      partyCount: 0,
+      sequence: 2,
+    });
     expect(queries.partyRoster()).toMatchObject({
       elapsedMs: 3,
       event: { party: [{ id: "10000001", inParty: true }], type: "PartyChanged" },

@@ -1,0 +1,18 @@
+# Keep source-derived messages and authored terms together; see import.toml and docs/content-provenance.md.
+[messages]
+"aoe" = "AoE"
+"knockback" = "Knockback"
+"leftThenRight" = "Left => Right"
+"rightThenLeft" = "Right => Left"
+"tankBuster" = "Tank Buster"
+"tankBusterOnYou" = "Tank Buster on YOU"
+"tankBusterOnPlayer" = "Tank Buster on {{player}}"
+"stackMarker" = "Stack"
+"stackOnYou" = "Stack on YOU"
+"stackOnPlayer" = "Stack on {{player}}"
+"dirSW" = "SW"
+"dirSE" = "SE"
+
+[terms]
+cast = "(cast)"
+damage = "(damage)"

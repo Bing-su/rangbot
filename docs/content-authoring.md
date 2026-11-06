@@ -2,6 +2,10 @@
 
 The current runtime supports scalar/multiple-value matching, message variables, staged condition/preRun/postRun behavior, keyed tasks and parallel mechanic ownership. The [encounter lifecycle design](encounter-lifecycle-design.md) explains how ordinary log observations, territory rules and optional KDL timelines share one authoring surface.
 
+Ordinary log triggers and event-group handlers can declare a reusable `response`; see [shared responses](#shared-responses) below and the [trigger response contract](trigger-response-design.md). Static `alert` and encounter-specific `postRun` decisions remain available.
+
+Reference reusable alert text directly as `global.aoe` or `global.knockback`. The compiler includes global messages and terms in both registration catalogs; no per-encounter declaration is needed. Use `$t(terms.key)` for file-local reuse and `$t(global.key)` for common terms. The `global.` prefix is reserved in every encounter table, and common messages and terms cannot export the same key. Use the registration's compiled catalogs for verification and translation. Keep mechanic IDs and state local; see the [translation contract](translation-contract.md) and [cactbot migration plan](cactbot-migration.md).
+
 New structured timelines use btimeline’s KDL 2 `timeline 1`. The registry loads a sibling `timeline.kdl` and passes it to the shared session. See the [timeline contract](timeline-contract.md) for grammar and migration.
 
 Declare `zoneId` as one canonical ID or a nonempty list, for example `zoneId: "123"` or `zoneId: ["123", "124"]`. The compiler validates and normalizes the list. Log triggers need no KDL file or player-combat flag: matching observations initialize encounter state lazily, including before a timeline starts. Log rules/groups default to `scope: "encounter"`; declare `"phase"` or `"territory"` for another lifetime. Timeline cues inherit their KDL ownership.
@@ -12,7 +16,7 @@ The checked [synthetic KDL](examples/timeline-authoring/timeline.kdl), [cue bind
 
 ## Adopted content layout
 
-The content layout is **expansion → content category → encounter directory** under `src/content/encounters`. Each directory contains the runtime inputs for one registered encounter. Keep reusable examples under `src/content/examples`, offline studies under `src/content/studies`, and content tests, fixtures, and source verification manifests under `tests/unit/content`. Record attribution in [Content provenance](content-provenance.md).
+The content layout is **expansion → content category → encounter directory** under `src/content/encounters`. Each directory contains the runtime inputs and encounter-specific `*.test.ts` files for one registered encounter. Split tests spanning several encounters into their respective directories; shared test helpers may live in the nearest common category directory. Keep reusable examples under `src/content/examples`, offline studies under `src/content/studies`, and conversion-tool tests and shared fixtures under `tests/unit/content` and `tests/fixtures`. Existing source verification manifests remain alongside their generated content. Record attribution in [Content provenance](content-provenance.md).
 
 | Directory            | Scope                                                        |
 | -------------------- | ------------------------------------------------------------ |
@@ -66,6 +70,7 @@ Export a single named `encounter` value checked with `satisfies EncounterDefinit
 | Import target                                                   | Authoring contract                                                                                                                   |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `$src/content/authoring`                                        | Public types and authoring helpers as they become available. Use `import type` for types.                                            |
+| `$src/content/global/responses`                                 | Shared `responses` factories and the existing `callout`/`isYou` helpers; keep mechanic IDs and timing local                          |
 | Sibling TOML and `timeline.kdl`                                 | The registry loads these files by convention. Use message keys and event IDs in rules.                                               |
 | Local `./assets/`                                               | Import only resources the encounter uses. Pass images through the public authoring API once asset-backed instructions are available. |
 | Other encounters, engine internals, host, UI, and test fixtures | Outside the authoring import boundary. Keep encounter-local helpers in `encounter.ts`.                                               |
@@ -106,7 +111,41 @@ Use `targetName` in place of `actorIds` to request the distance from the local p
 
 Use `outputId` to give an alert an identity within its active fight or phase. Later decisions with the same ID update that alert silently. `postRun` may return next `localState` or `state`, IDs to `retract`, and pending task keys to `cancelTasks` for the same rule instance. The engine validates the complete decision before applying any of these changes. Owner closure retracts its keyed alerts. If a continuation fails, previously committed evidence is retained.
 
-Declare the message and speech keys in `outputMessages` to return alerts from `postRun`. Include an `id` to update an owned alert, or omit it to display a new alert each time. Dynamic alerts support the same `display`, `durationMs`, `severity`, `sound` and `speechKey` settings as static alerts. For example, `{ messageKey: "warning", display: false, speechKey: "warning", durationMs: 2500 }` speaks without adding a visible row. Invisible alerts require speech or sound; durations must be positive. A missing argument, invalid setting or repeated ID rejects the whole decision. A keyed structured timeline cue can also set `alert.outputId` so its row stays owned by the cue's scope. Use `scope: "territory"` in the same trigger array for observations and effects that must survive an encounter reset. Territory hooks receive no shared encounter state, but support alarms, queries and delays.
+Declare the message and speech keys in `outputMessages` to return alerts from `postRun` without a `response`. Shared responses supply their own keys automatically. Include an `id` to update an owned alert, or omit it to display a new alert each time. Dynamic alerts support the same `display`, `durationMs`, `severity`, `sound` and `speechKey` settings as static alerts. For example, `{ messageKey: "warning", display: false, speechKey: "warning", durationMs: 2500 }` speaks without adding a visible row. Invisible alerts require speech or sound; durations must be positive. A missing argument, invalid setting or repeated ID rejects the whole decision. A keyed structured timeline cue can also set `alert.outputId` so its row stays owned by the cue's scope. Use `scope: "territory"` in the same trigger array for observations and effects that must survive an encounter reset. Territory hooks receive no shared encounter state, but support alarms, queries and delays.
+
+### Shared responses
+
+Import `responses` from `$src/content/global/responses`. The trigger owns matching and timing; the response selects message keys, parameters, severity, duration and speech requests. For example, these R1N rules preserve mechanic-specific timing and severity:
+
+```ts
+// Keep cast IDs and source filters local; share only output selection.
+{
+  id: "biscuit-maker",
+  eventKind: "StartsUsing",
+  match: { abilityId: "934A", source: "Black Cat" },
+  response: responses.tankBuster(),
+},
+{
+  id: "paw-left-right",
+  eventKind: "StartsUsing",
+  match: { abilityId: "9309", source: "Black Cat" },
+  response: responses.leftThenRight({ durationMs: 9500 }),
+},
+```
+
+| Factory                              | Behavior and default severity                                                                            |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `aoe()`                              | Generic AoE, `info`                                                                                      |
+| `knockback()`                        | Generic knockback, `alert`                                                                               |
+| `leftThenRight()`, `rightThenLeft()` | Direction sequence, `alert`                                                                              |
+| `tankBuster()`                       | Self: `alert`; named target: `info`; no target: `alert` for observed tank/healer roles, otherwise `info` |
+| `stack()`                            | Self, named-target or generic stack warning, always `alert`                                              |
+
+By default, all six factories request speech with the selected message key and display for 3000ms. Options accept the existing alert fields `durationMs`, `severity` (`"info"`, `"alert"` or `"alarm"`) and `speechKey`. Supplied fields replace the selected branch's defaults; omitted fields preserve them. Explicit `speechKey: undefined` disables speech, and explicit `durationMs: undefined` or `severity: undefined` leaves that field to the host, matching an alert that never specified it. For example, the SS hunt's existing silent, unstyled warning uses `responses.aoe({ severity: undefined, durationMs: undefined, speechKey: undefined })`. A distinct speech key is included automatically in the response's validated dependencies. Player identity comes from observed actor IDs. If local identity is unavailable but the target name is observed, the response can name that target without claiming it is confirmed to be another player. It never invents a role or party display name.
+
+`condition`, `delayMs`, `suppressMs`, `guard`, `request`, `watch`, state hooks and ownership keep their existing semantics. Evaluation happens at the output stage using the original event, captured values and evidence available at that stage. A `response` cannot be combined with `alert`, `resolve` or `outputId`. Its optional `postRun` is a completion-only hook: it may return state, retractions, task cancellation and diagnostics, but no alerts. Invalid response or completion results reject the combined decision before output or completion state is applied; earlier admission state hooks are not rolled back.
+
+For a local response, import `ResponseDefinition<Event, State>` from `$src/content/authoring`. Declare every possible display and speech key in its `outputMessages`, and implement a pure `evaluate(context)` returning existing decision alerts and optionally `diagnostic: "insufficientEvidence"`. An empty alert list is valid. The compiler binds all response dependencies alongside any explicit trigger dependencies, so callers do not repeat them. A response may read state but cannot return state changes, retractions or task cancellation. Territory responses receive `state: undefined`. The response field is supported on event-group handlers as well as ordinary log rules; timeline cues retain their separate alert API.
 
 The app loads all discovered registrations and can connect to the host with an empty registry. The acceptance pilot runs from the browser fixture. Runtime loading of external user-authored files is not implemented.
 
@@ -146,6 +185,10 @@ The English and Korean aliases include both punctuation variants. Poke and laugh
 
 Put GameLog input strings and patterns in each catalog's optional `[logText]` table. A value may be a string or a nonempty list of aliases. In a `GameLog` signal, reference the key with a sole `field "line" "@logText:startTimeline"` value. The registry requires the key in both catalogs and expands the reference to alternatives before validating the timeline and building host subscriptions. Both languages are accepted regardless of UI, content, or game-log language settings. Keep channel and any supported source conditions in KDL. Prefer stable event IDs when the input provides them. For an emote, use `regex "line" "@logText:bowToDummy"` and write a complete pattern in each catalog. The registry inserts each value unchanged, so each language can use its own pattern structure. Use TOML literal strings to keep regex backslashes readable, for example `bowToDummy = '.*나무인형에게 공손하게 인사합니다\.?'`. External KDL tools need the expanded text to replay these signals.
 
+### Localized timeline names
+
+Name conditions such as `sync 58.9 "Ability" id="9317" source="Copy Cat"` use `[names]` regex replacement rules. English `'Copy Cat' = '$&'` preserves the source; Korean `'Copy Cat' = '카피 캣'` translates it. Arrays supply alternative patterns. The registry escapes literal conditions into pattern sources, retains explicit regex sources, and applies each catalog's rules with `gi`. Translated conditions become whole-field regexes with `i`; undeclared literals retain their meaning. If one catalog translates a source but another has no applicable rule, compilation fails. This applies to source/target/name/ability/effect, including lifecycle, phase, branch and sequence signals. IDs remain unchanged. Duplicate conditions remain errors. External KDL tools need the expanded document, including the generated `ignore-case=#true` regex property.
+
 ### Measured timeline waits
 
 A structured timeline cue can specify `delayMs` to defer its alert. To report how long a wait actually took, add `waitMs: 3000` and `elapsedValueKey: "elapsed"` to the cue's alert and use `{{elapsed}}` in its catalog messages. The first input at or after the delay starts the wait. The first later input at or after the wait completes it and provides the measured milliseconds. Replays need input at both points. Closing the cue's scope cancels the wait.
@@ -162,7 +205,7 @@ The [synthetic test fixture](../tests/fixtures/synthetic-example/encounter.ts) e
 | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `timeline.kdl`                                                    | Initial cast anchor and timeline rows.                                                                |
 | `encounter.ts`                                                    | Zone ID and the shared cast rule that schedules a diagram.                                            |
-| `en.toml`, `ko.toml`                                              | Human-authored messages. Timeline entry IDs and alert message keys refer to `[messages]` keys.        |
+| `en.toml`, `ko.toml`                                              | Timeline name replacements in `[timeline]`; exact alert/speech IDs in `[messages]`.                   |
 | [Replay fixture](../tests/fixtures/synthetic-example/replay.toml) | Ordered synthetic log, tick, and source-loss inputs with explicit elapsed times and sequence numbers. |
 
 Write timeline rows in KDL using offsets in seconds. For a grid instruction, specify both the display-relative cell and the edge that points north, and write a text message that describes the same destination.
@@ -175,7 +218,7 @@ The Summerford `death` event uses `visible=#false` to hide the row while allowin
 
 Use KDL `start`, `wipe`, and event `sync` signals for GameLog-driven timing. A repeatable segment can live in a `sequence` with its own GameLog `on` signals. Starting the sequence again creates fresh occurrences for that segment and keeps the parent clock and its cue history.
 
-Use `Ability` for execution anchors. For example, `sync 10 "Ability" id="BBBB" sourceId="40000001" before=1 after=2` accepts the first target record from that source in the inclusive window. The KDL clock compares that window in 100 ms steps.
+Use `Ability` for execution anchors. For example, `sync 10 "Ability" id="BBBB" sourceId="40000001" before=1 after=2` accepts the first target record from that source in the start-inclusive/end-exclusive window. The KDL clock preserves the received millisecond time without rounding.
 
 ## Alert delivery
 
@@ -190,34 +233,38 @@ The experimental host receives the registered encounters' deduplicated exact, pr
 
 Use a `gameLog` rule to schedule chat-driven alerts. A rule can skip receipt with `condition`, suppress repeated matches with `suppressMs`, or count accepted matches with `preRun` state or `updateState`. The synchronous hooks receive the frozen `context` alongside `event` and `world`. Read the explicitly selected log language from `context.logLanguage` and encounter-qualified preferences from `context.options`. Read player identity, job, and party observations through `world`. The alert's `resolve` returns translation values when the scheduled rule runs.
 
-### Translation values and name aliases
+### Timeline text, name patterns, and alert messages
 
-The [combat-content translation contract](translation-contract.md) records the cactbot source comparison, dictionary boundaries, alias semantics, common-catalog precedence, diagnostics, and current implementation gaps. The examples below describe the implemented per-encounter API; common inheritance and automatic name/parameter coverage checks are not implemented yet.
-
-Encounter catalogs accept a nonempty string or a nonempty array of nonempty strings in both `[messages]` and the optional `[names]` dictionary. `[messages]` uses existing message/event IDs; `[names]` uses canonical English names so triggers and displays can share a translation without inventing a message key for each occurrence. Distinct English keys may have identical translated values.
+The [translation contract](translation-contract.md) defines separate paths. Timeline event IDs identify execution; event `name` supplies the display source. Alerts keep messageKey/speechKey and exact message lookup. Both paths can reference reusable terms.
 
 ```toml
+[terms]
+meteor = '메테오'
+
+[timeline]
+'Meteor' = '$t(terms.meteor)'
+'\(cast\)' = '$t(global.cast)'
+
 [messages]
-move = ["북쪽으로 이동", "위쪽으로 이동"]
+move = ['{{player}}: 북쪽으로 이동', '{{player}}: 위쪽으로 이동']
 
 [names]
 "Charge" = ["돌진", "충전"]
-"Heavy Strike" = "강타"
-"Power Strike" = "강타"
 ```
 
-| Operation                                | Rule                                                                                                                                          |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Display, speech, and nested translations | Use the string or first array item; existing interpolation and English fallback still apply                                                   |
-| Name matching                            | Match any array item or the single string, with exact comparison                                                                              |
-| Validation                               | Reject empty arrays, empty strings, and non-string elements; do not require translations to be unique                                         |
-| Log/display language separation          | Name matching uses the log language, independently of the display language; it does not use English display fallback for missing parser rules |
+| Operation        | Rule                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Timeline display | Apply ordered partial gi replacements to name. First array alternative displays; leave unmatched text unchanged                |
+| Alert/speech     | Exact ID lookup, English fallback, first array alternative, named interpolation and Korean particle formatters                 |
+| Name patterns    | Apply gi replacements to authored pattern source; combine array alternatives with scoped OR; final whole-field matching uses i |
+| Validation       | Check every array alternative, terms/nested references, alert parameters, final patterns and pre/post-replacement collisions   |
+| Language         | Display language never changes matching. Compiled conditions retain the en/ko alternatives policy                              |
 
-Read catalogs once with `content.readCatalog(source)`. Use `content.translate(i18n, "Charge", { namespace: "names", language: "ko" })` to display `돌진`. To match a parsed name, use `content.matchesName(catalogs, "Charge", { candidate: event.source, logLanguage: context.logLanguage })`, where `catalogs` contains the parsed catalogs keyed by language. Both `돌진` and `충전` match Korean input. Missing keys and unsupported log languages do not match. For an explicitly `unknown` log language, the helper checks all supplied catalogs without changing or inferring the language; this preserves E3N's existing English/Korean source-name matching. Ability IDs and other trigger conditions still apply, since translated names need not be unique. These aliases are literal names, not regular expressions or full chat-log patterns.
+Read catalogs once with `content.readCatalog(source)`. Render timeline names with `content.translateTimeline(i18n, event.name, { language: "ko", values })`; render alerts with `content.translate(i18n, messageKey, { language: "ko", values })`. Declare name conditions in KDL or trigger `match`; the compiler expands their patterns through `[names]`. Never display the names regex as a representative label or translate received names into actor identities.
 
 Store translated source names in the encounter catalogs. Management UI catalogs keep their separate existing schema.
 
-When a TOML message nests another i18next translation, specify the nested `lng` in each language's template. Without that option, nested text can use the instance's default language instead of the requested content language. Dynamic nested keys must come from a bounded, validated set and have a catalog test.
+Use literal TOML strings for regex backslashes. Tables, dotted assignments and inline rule tables are accepted, including numeric keys. Rules must pass the order-conflict check; declaration order is not a priority mechanism. Array alternative order remains significant. Specify nested message `lng` when required; nested options support language and translation namespace. Dynamic nested keys require a bounded set and catalog tests. Missing/circular static references fail preparation, and missing dynamic references return an explicit missing result without the interpolated key value.
 
 For a one-shot cast watch, use a GameLog rule to arm a boolean in fight state. In a `CombatantMemory` rule, check that the watch is armed and that the record has `IsCasting1` set to `"1"` with a `CastBuffID`. Return the alert and clear the flag together in `postRun`. The watch ends when the fight scope closes. This uses arriving line 261 observations and can fire only when the input source supplies both fields.
 
@@ -233,9 +280,9 @@ A `sector` element describes a safe, danger, or neutral wedge with a `center`, `
 
 Add a replay fixture and tests that assert the timeline, alerts, and reset behavior for the mechanic. Call `verifyContent.verify` with the definition and catalogs to detect missing English keys; Korean may fall back to English. Run `bun run test` and `bun run check`. Input and translated text must be reviewed against real evidence before content is listed as supported.
 
-Use `verifyContent.inspect(encounter, { en, ko })` to get separate arrays of missing keys for each catalog. Korean entries can still fall back at runtime; this report makes that fallback visible during authoring. The automated tests check both catalogs of the bundled candidates. Dynamic nested translation keys still need explicit tests because they are chosen at runtime.
+Use `verifyContent.inspect(encounter, { en, ko })` for missing alert/speech keys and timeline collision rejection. `verifyContent.inspectTimeline(encounter, { en, ko })` separately reports visible event IDs whose names have no matching timeline rule. Korean alerts may fall back at runtime; timeline unmatched text remains English. Both reports include inactive authored paths. Dynamic nested keys still need explicit tests.
 
-An optional synchronous `condition(event, context)` receives a read-only parsed cast event and the frozen session context and must return a boolean. Existing one-argument conditions remain valid. Use the context's independent `logLanguage` with `content.matchesName` when a name condition is needed; keep ability-ID matching as the primary discriminator. It runs as project-owned TypeScript, so authors should keep it pure. Exceptions and non-boolean results reject the input.
+An optional synchronous `condition(event, context)` receives a read-only parsed cast event and the frozen session context and must return a boolean. Existing one-argument conditions remain valid. Declare translated name conditions in `match`; keep ability-ID matching as the primary discriminator. The callback runs as project-owned TypeScript, so authors should keep it pure. Exceptions and non-boolean results reject the input.
 
 For example, a trigger may include `condition: (event: { castSeconds: number }) => event.castSeconds >= 3`. Actor instance IDs can change between encounters, so do not assume a captured source ID is permanent.
 

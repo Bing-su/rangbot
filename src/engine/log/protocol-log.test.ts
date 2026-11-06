@@ -25,6 +25,35 @@ it("keeps the pinned set of paired wire examples", () => {
   expect(wirePairs).toHaveLength(47);
 });
 
+it.each(["network", "parsed"] as const)(
+  "maps current PlayerStats fields without the removed reserved slot (%s)",
+  (format) => {
+    const fields =
+        "21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:FEDCBA9876543210",
+      line =
+        format === "network"
+          ? network(`12|TIME|${fields.replaceAll(":", "|")}`)
+          : `[12:00:00.000] PlayerStats 0C:${fields}`;
+    expect(protocol.parse(line)).toMatchObject({
+      kind: "event",
+      event: {
+        kind: "PlayerStats",
+        fields: {
+          job: "21",
+          spellSpeed: "380",
+          tenacity: "1260",
+          localContentId: "FEDCBA9876543210",
+        },
+      },
+    });
+    const extra = line.replace(
+      format === "network" ? "|1260|" : ":1260:",
+      format === "network" ? "|0|1260|" : ":0:1260:",
+    );
+    expect(protocol.parse(extra).kind).toBe("invalid");
+  },
+);
+
 it.each(wirePairs)("preserves the $name payload across wire representations", (pair) => {
   const networkLog = protocol.parse(pair.network),
     displayLog = protocol.parse(pair.display);

@@ -1,0 +1,68 @@
+# Keep source identity explicit; a new revision needs review before regeneration.
+revision = "e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b"
+outputs = "resources/outputs.ts"
+references = ["resources/responses.ts", "resources/util.ts", "resources/conditions.ts", "resources/zone_id.ts"]
+
+[encounters]
+r1n = "ui/raidboss/data/07-dt/raid/r1n"
+valigarmanda = "ui/raidboss/data/07-dt/trial/valigarmanda"
+hydaelyn-ex = "ui/raidboss/data/06-ew/trial/hydaelyn-ex"
+
+[messages]
+aoe = "aoe"
+knockback = "knockback"
+leftThenRight = "leftThenRight"
+rightThenLeft = "rightThenLeft"
+tankBuster = "tankBuster"
+tankBusterOnYou = "tankBusterOnYou"
+tankBusterOnPlayer = "tankBusterOnPlayer"
+stackMarker = "stackMarker"
+stackOnYou = "stackOnYou"
+stackOnPlayer = "stackOnPlayer"
+dirSW = "dirSW"
+dirSE = "dirSE"
+
+[timelines.r1n]
+title = "AAC Light-heavyweight M1"
+start = "sync-0"
+wipe = "reset-0"
+
+[timelines.r1n.triggerMessages.mouserStay]
+trigger = "R1N Mouser"
+output = "swSeStay"
+values.dir1 = { en = '$t(global.dirSW, {"lng":"en"})', ko = '$t(global.dirSW, {"lng":"ko"})' }
+values.dir2 = { en = '$t(global.dirSE, {"lng":"en"})', ko = '$t(global.dirSE, {"lng":"ko"})' }
+values.sep = { en = " => ", ko = " => " }
+
+[timelines.r1n.triggerMessages.mouserReturn]
+trigger = "R1N Mouser"
+output = "combo"
+values.dirs = { en = '$t(global.dirSW, {"lng":"en"}) => $t(global.dirSE, {"lng":"en"}) => $t(global.dirSW, {"lng":"en"})', ko = '$t(global.dirSW, {"lng":"ko"}) => $t(global.dirSE, {"lng":"ko"}) => $t(global.dirSW, {"lng":"ko"})' }
+
+[timelines.r1n.triggerMessages.cardsIntercards]
+trigger = "R1N Black Cat Crossing"
+output = "cardsIntercards"
+
+[timelines.r1n.triggerMessages.intercardsCards]
+trigger = "R1N Black Cat Crossing"
+output = "intercardsCards"
+
+[timelines.r1n.triggerMessages.uncrackedTile]
+trigger = "R1N Elevate and Eviscerate"
+output = "text"
+
+[timelines.r1n.triggerMessages.leapingWestWestEast]
+trigger = "R1N Leaping One-two Paw West West East"
+output = "text"
+
+[timelines.r1n.triggerMessages.leapingWestEastWest]
+trigger = "R1N Leaping One-two Paw West East West"
+output = "text"
+
+[timelines.r1n.triggerMessages.leapingEastWestEast]
+trigger = "R1N Leaping One-two Paw East West East"
+output = "text"
+
+[timelines.r1n.triggerMessages.leapingEastEastWest]
+trigger = "R1N Leaping One-two Paw East East West"
+output = "text"

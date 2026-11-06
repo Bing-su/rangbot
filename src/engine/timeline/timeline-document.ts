@@ -60,7 +60,11 @@ const millisecondsPerSecond = 1000,
   valuesSchema = z.array(z.string()).nonempty(),
   conditionSchema = z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("literal"), values: valuesSchema }),
-    z.strictObject({ kind: z.literal("regex"), values: valuesSchema }),
+    z.strictObject({
+      kind: z.literal("regex"),
+      values: valuesSchema,
+      ignoreCase: z.boolean().optional(),
+    }),
   ]),
   signalSchema = z.strictObject({
     afterMs: milliseconds.optional(),
@@ -136,7 +140,13 @@ const millisecondsPerSecond = 1000,
     }
     only(node, ["field", "regex"]);
     for (const child of children(node)) {
-      shape(child, z.array(z.string()).min(2), empty);
+      shape(
+        child,
+        z.array(z.string()).min(2),
+        child.getName() === "regex"
+          ? z.strictObject({ "ignore-case": z.boolean().optional() })
+          : empty,
+      );
       assert(children(child).length === 0, "Signal fields cannot have children");
       const [key, ...values] = z.array(z.string()).parse(child.getArguments()),
         fieldName = text.parse(key);
@@ -147,7 +157,12 @@ const millisecondsPerSecond = 1000,
           RegExp(value).test("");
           RegExp(`^(?:${value})(?![\\s\\S])`).test("");
         }
-        fields.set(fieldName, { kind: "regex", values });
+        fields.set(
+          fieldName,
+          child.getProperty("ignore-case") === true
+            ? { kind: "regex", values, ignoreCase: true }
+            : { kind: "regex", values },
+        );
       } else {
         fields.set(fieldName, { kind: "literal", values });
       }
@@ -170,6 +185,10 @@ const millisecondsPerSecond = 1000,
         reserved.includes("resume-at") && props["resume-at"] !== undefined
           ? seconds.parse(props["resume-at"])
           : undefined;
+    assert(
+      afterMs === undefined || (beforeMs ?? (role === "until" ? 0 : defaultWindowMs)) + afterMs > 0,
+      "Window must have positive width",
+    );
     assert(
       from === undefined || resumeAtMs === undefined,
       "resume-at cannot be combined with from",
@@ -367,14 +386,9 @@ const millisecondsPerSecond = 1000,
         return value.atMs + (value.afterMs ?? Number.POSITIVE_INFINITY);
       };
     return (
-      Math.max(item?.openMs ?? 0, lower(left), lower(right)) <=
-        Math.min(
-          item === undefined
-            ? Number.POSITIVE_INFINITY
-            : item.closeMs - millisecondsPerSecond / ticksPerSecond,
-          upper(left),
-          upper(right),
-        ) && literalOverlap(left, right)
+      Math.max(item?.openMs ?? 0, lower(left), lower(right)) <
+        Math.min(item?.closeMs ?? Number.POSITIVE_INFINITY, upper(left), upper(right)) &&
+      literalOverlap(left, right)
     );
   },
   checkOptionCollisions = (item: Branch) => {
@@ -423,17 +437,25 @@ const millisecondsPerSecond = 1000,
         seen.add(value);
         ids.set(kind, seen);
       },
-      checkEvents = (items: readonly TimelineEvent[], latestMs = 0, everyMs?: number) => {
+      checkEvents = (
+        items: readonly TimelineEvent[],
+        latestMs = 0,
+        everyMs?: number,
+        exclusiveLatest = false,
+      ) => {
         for (const item of items) {
           unique("event", item.id);
           if (everyMs !== undefined) {
             assert(
-              latestMs + item.atMs < everyMs,
+              exclusiveLatest ? latestMs + item.atMs <= everyMs : latestMs + item.atMs < everyMs,
               `Event ${item.id} crosses the iteration boundary`,
             );
             for (const sync of item.syncs) {
               assert(
-                sync.atMs !== undefined && latestMs + sync.atMs < everyMs,
+                sync.atMs !== undefined &&
+                  (exclusiveLatest
+                    ? latestMs + sync.atMs <= everyMs
+                    : latestMs + sync.atMs < everyMs),
                 `Sync in ${item.id} crosses the iteration boundary`,
               );
             }
@@ -450,12 +472,8 @@ const millisecondsPerSecond = 1000,
           `Branch ${item.id} crosses the iteration boundary`,
         );
         for (const choice of item.options) {
-          // Selection is half-open: e.g. close=2.0 permits a latest selection at 1.9.
-          checkEvents(
-            choice.events,
-            item.closeMs - millisecondsPerSecond / ticksPerSecond,
-            everyMs,
-          );
+          // Selection can approach close at input precision; validate against that exclusive supremum.
+          checkEvents(choice.events, item.closeMs, everyMs, true);
           assert(
             everyMs === undefined || choice.loops.length === 0,
             "Nested loops are unsupported",
@@ -475,7 +493,7 @@ const millisecondsPerSecond = 1000,
               latestMs = Math.max(latestMs, (when.atMs ?? 0) + (when.afterMs ?? 0));
             }
           }
-          checkEvents(item.merge.events, latestMs, everyMs);
+          checkEvents(item.merge.events, latestMs, everyMs, true);
         }
       },
       checkLoop = (item: Loop) => {
@@ -572,6 +590,6 @@ const millisecondsPerSecond = 1000,
     validate(document);
     return document;
   },
-  timelineDocument = { read, unchecked };
+  timelineDocument = { defaultWindowMs, read, unchecked };
 
 export { timelineDocument };

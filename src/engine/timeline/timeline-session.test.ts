@@ -24,6 +24,12 @@ const sourceId = "structured-host",
   echo = (sequence: number, elapsedMs: number, text: string) =>
     log(sequence, elapsedMs, `[12:00:00.000] ChatLog 00:0038::${text}`),
   tick = (sequence: number, elapsedMs: number) => ({ elapsedMs, kind: "tick", sequence, sourceId }),
+  castLog = (sequence: number, elapsedMs: number, id: string) =>
+    log(
+      sequence,
+      elapsedMs,
+      `[12:00:00.000] StartsCasting 14:40000001:Boss:${id}:Cast:10000001:Player:1.0:0:0:0:0`,
+    ),
   beginning = [
     log(1, 0, "[12:00:00.000] Territory 01:123:Fixture"),
     echo(2, 0, "start-structured"),
@@ -31,6 +37,34 @@ const sourceId = "structured-host",
   start = () => replay.runOrdered(fixture.encounter, sourceId, beginning).current,
   advance = (state: ReturnType<typeof start>, input: unknown) =>
     inputAdapter.step(state, input).state;
+
+it("skips only unresolved cross-clock sync corrections while continuing the session", () => {
+  const encounter = {
+      zoneId: "123",
+      timeline: `timeline 1 "Clock conflict" {
+        start "StartsUsing" id="A000"
+        event "root" 2 name="Root" { sync 2 "StartsUsing" id="A001"; }
+        phase "fight" {
+          enter "StartsUsing" id="A000"
+          event "phase" 3 name="Phase" { sync 3 "StartsUsing" id="A001"; }
+        }
+      }`,
+    },
+    { frames, current } = replay.runOrdered(encounter, sourceId, [
+      beginning[0],
+      castLog(2, 0, "A000"),
+      castLog(3, 1000, "A001"),
+      tick(4, 4000),
+    ]);
+  expect(frames[2]?.state.session.structured?.frame.diagnostics).toContainEqual({
+    id: "sync",
+    kind: "ambiguous",
+  });
+  expect(frames[2]?.state.session.structured?.frame.clocks.map(({ originMs }) => originMs)).toEqual(
+    [0, 0],
+  );
+  expect(current.session.structured?.frame.running).toBe(true);
+});
 
 // Keep the boundary cases together so received-order behavior can be compared directly.
 describe("structured timelines in ordered sessions", () => {
@@ -52,7 +86,10 @@ describe("structured timelines in ordered sessions", () => {
       en: [],
       ko: [],
     });
-    expect(missing.en).toContain("right");
+    expect(missing.en).toContain("openingWarning");
+    expect(verifyContent.inspectTimeline(fixture.encounter, { en: "", ko: "" }).en).toContain(
+      "right",
+    );
   });
 
   it("projects structured rows and delivers a delayed lead exactly once", () => {
@@ -99,7 +136,7 @@ describe("structured timelines in ordered sessions", () => {
       initial = replay.runOrdered(encounter, sourceId, beginning).current,
       player = advance(initial, log(3, 10, "[12:00:00.000] ChangePrimaryPlayer 02:10000001:One")),
       stats =
-        "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+        "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
       tank = advance(player, log(4, 1000, stats)),
       late = advance(player, log(4, 1001, stats));
     expect(session.upcoming(initial.session, 1)).toEqual([{ id: "root", remainingMs: 10_000 }]);
@@ -333,7 +370,7 @@ describe("structured timelines in ordered sessions", () => {
 
   it("keeps job receipt evidence until identity or source invalidation", () => {
     const stats =
-        "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:0:1260:DEADBEEF",
+        "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
       encounter = {
         ...fixture.encounter,
         encounterLogRules: [

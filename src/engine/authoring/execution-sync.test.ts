@@ -55,9 +55,10 @@ describe("execution synchronization", () => {
   it.each([
     [8900, 0],
     [9000, -1000],
-    [12_000, 2000],
+    [11_999, 1999],
+    [12_000, 0],
     [12_100, 0],
-  ])("applies inclusive asymmetric windows at %ims", (elapsedMs, originMs) => {
+  ])("applies precise half-open asymmetric windows at %ims", (elapsedMs, originMs) => {
     const updated = session.step(start(), {
       elapsedMs,
       kind: "log",
@@ -67,7 +68,7 @@ describe("execution synchronization", () => {
     expect(origin(updated)).toBe(originMs);
   });
 
-  it("ignores later action targets and other sources, and rejects conflicting anchors", () => {
+  it("ignores later action targets and other sources, and selects the earliest-ending anchor", () => {
     const laterTarget = session.step(start(), {
         elapsedMs: 9000,
         kind: "log",
@@ -87,14 +88,13 @@ describe("execution synchronization", () => {
       );
     expect(origin(laterTarget)).toBe(0);
     expect(origin(otherActor)).toBe(0);
-    expect(() =>
-      session.step(ambiguous, {
-        elapsedMs: 9000,
-        kind: "log",
-        line: execution("BBBB"),
-        sequence: 3,
-      }),
-    ).toThrow(/Ambiguous/);
+    const corrected = session.step(ambiguous, {
+      elapsedMs: 9000,
+      kind: "log",
+      line: execution("BBBB"),
+      sequence: 3,
+    });
+    expect(origin(corrected)).toBe(-1000);
     expect(origin(ambiguous)).toBe(0);
   });
 

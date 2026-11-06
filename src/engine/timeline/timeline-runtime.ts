@@ -15,6 +15,22 @@ interface Clock {
   id: string;
   originMs: number;
 }
+interface SyncDestination {
+  clockId: string;
+  originMs: number;
+  endMs: number;
+  sourceOffset: number;
+  signalOrder: number;
+}
+interface UpcomingRow {
+  active: boolean;
+  durationMs: number;
+  eventId: string;
+  occurrenceId: string;
+  progress: number;
+  remainingMs: number;
+  scopeId: string;
+}
 interface Scope {
   id: string;
   clockId: string;
@@ -97,7 +113,20 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     z.strictObject({ atMs: time, kind: z.literal("advance"), signals: z.array(observationSchema) }),
     z.strictObject({ atMs: time, kind: z.enum(["reset", "sourceLost"]) }),
   ]),
-  rounded = (value: number) => Math.round(value / 100) * 100,
+  compiledFields = new WeakMap<object, readonly RegExp[]>(),
+  matchesField = (field: Immutable<Signal>["fields"][string], value: string): boolean => {
+    if (field.kind === "literal") {
+      return field.values.includes(value);
+    }
+    let compiled = compiledFields.get(field);
+    if (compiled === undefined) {
+      compiled = field.values.map((source) =>
+        RegExp(`^(?:${source})(?![\\s\\S])`, field.ignoreCase === true ? "i" : ""),
+      );
+      compiledFields.set(field, compiled);
+    }
+    return compiled.some((pattern) => pattern.test(value));
+  },
   matches = (signal: Immutable<Signal>, observation: Observation) =>
     signal.kind === observation.kind &&
     Object.entries(signal.fields).every(([key, field]) => {
@@ -105,19 +134,12 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
         return false;
       }
       const value = observation.fields[key];
-      return (
-        value !== undefined &&
-        field.values.some((expected) =>
-          field.kind === "literal"
-            ? expected === value
-            : RegExp(`^(?:${expected})(?![\\s\\S])`).test(value),
-        )
-      );
+      return value !== undefined && matchesField(field, value);
     }),
   inWindow = (signal: Immutable<Signal>, localMs: number) =>
     signal.atMs === undefined ||
     (localMs >= signal.atMs - signal.beforeMs &&
-      (signal.afterMs === undefined || localMs <= signal.atMs + signal.afterMs)),
+      (signal.afterMs === undefined || localMs < signal.atMs + signal.afterMs)),
   clock = (frame: Immutable<Frame>, id: string) => {
     const found = frame.clocks.find((item) => item.id === id);
     if (found === undefined) {
@@ -133,7 +155,7 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     return found;
   },
   localTime = (frame: Immutable<Frame>, owner: Immutable<Scope>) =>
-    rounded(frame.atMs - clock(frame, owner.clockId).originMs),
+    frame.atMs - clock(frame, owner.clockId).originMs,
   activationPoint = (frame: Immutable<Frame>, owner: Immutable<Scope>, offsetMs: number) =>
     owner.activatedAtMs === frame.atMs &&
     offsetMs === owner.resumeAtMs &&
@@ -347,14 +369,15 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     return lifecycle !== undefined;
   },
   control = (frame: Transaction, observation: Observation) => {
-    const lifecycle = ["zone-exit", "wipe", "finish", "boss-complete", "start"].find(
-      (role) =>
-        frame.document.lifecycle[role]?.some(
-          (signal) =>
-            (signal.from === undefined || signal.from === frame.phaseId) &&
-            matches(signal, observation),
-        ) === true,
-    );
+    const alreadyRunning = frame.running,
+      lifecycle = ["zone-exit", "wipe", "finish", "boss-complete", "start"].find(
+        (role) =>
+          frame.document.lifecycle[role]?.some(
+            (signal) =>
+              (signal.from === undefined || signal.from === frame.phaseId) &&
+              matches(signal, observation),
+          ) === true,
+      );
     if (lifecycle === "zone-exit" || lifecycle === "wipe" || lifecycle === "finish") {
       clear(frame);
       return true;
@@ -365,7 +388,11 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     if (!frame.running) {
       return lifecycle !== undefined;
     }
-    return routePhase(frame, observation, lifecycle);
+    return routePhase(
+      frame,
+      observation,
+      lifecycle === "start" && alreadyRunning ? undefined : lifecycle,
+    );
   },
   updateBranches = (frame: Transaction) => {
     for (const branch of frame.branches) {
@@ -533,12 +560,18 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     }
     return started;
   },
+  compareSyncDestinations = (left: SyncDestination, right: SyncDestination) => {
+    if (left.endMs !== right.endMs) {
+      return left.endMs - right.endMs;
+    }
+    return left.sourceOffset - right.sourceOffset || left.signalOrder - right.signalOrder;
+  },
   syncDestinations = (
     frame: Transaction,
     observation: Observation,
     started: ReadonlySet<string>,
   ) => {
-    const destinations = new Map<string, { clockId: string; originMs: number }>();
+    const destinations = new Map<string, SyncDestination>();
     // Retain completed rows for display duration, but stop listening once their schedule ends.
     const pending = new Set(
       frame.occurrences
@@ -549,30 +582,52 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
       const owner = scope(frame, occurrence.scopeId),
         eligible =
           owner.sequenceId === undefined || (!started.has(owner.id) && pending.has(owner.id));
-      for (const signal of occurrence.definition.syncs) {
+      for (const [signalOrder, signal] of occurrence.definition.syncs.entries()) {
         if (
           eligible &&
           signal.atMs !== undefined &&
           matches(signal, observation) &&
           inWindow(signal, localTime(frame, owner) - owner.offsetMs)
         ) {
-          const originMs = frame.atMs - owner.offsetMs - signal.atMs;
-          destinations.set(JSON.stringify([owner.clockId, originMs]), {
-            clockId: owner.clockId,
-            originMs,
-          });
+          const originMs = frame.atMs - owner.offsetMs - signal.atMs,
+            key = JSON.stringify([owner.clockId, originMs]),
+            candidate = {
+              clockId: owner.clockId,
+              originMs,
+              endMs:
+                clock(frame, owner.clockId).originMs +
+                owner.offsetMs +
+                signal.atMs +
+                (signal.afterMs ?? Number.POSITIVE_INFINITY),
+              sourceOffset: occurrence.definition.sourceOffset,
+              signalOrder,
+            },
+            previous = destinations.get(key);
+          if (previous === undefined || compareSyncDestinations(candidate, previous) < 0) {
+            destinations.set(key, candidate);
+          }
         }
       }
     }
     return destinations;
   },
+  selectSyncDestination = (destinations: Map<string, SyncDestination>) => {
+    // The source policy is earliest window end, then declaration order, within one clock.
+    let destination: SyncDestination | undefined;
+    for (const candidate of destinations.values()) {
+      if (destination === undefined || compareSyncDestinations(candidate, destination) < 0) {
+        destination = candidate;
+      }
+    }
+    return destination;
+  },
   synchronize = (frame: Transaction, observation: Observation, started: ReadonlySet<string>) => {
     const destinations = syncDestinations(frame, observation, started);
-    if (destinations.size > 1) {
+    if (new Set([...destinations.values()].map((item) => item.clockId)).size > 1) {
       frame.diagnostics.push({ id: "sync", kind: "ambiguous" });
       return;
     }
-    const [destination] = destinations.values();
+    const destination = selectSyncDestination(destinations);
     if (destination === undefined) {
       return;
     }
@@ -580,8 +635,8 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     if (current === undefined) {
       throw new Error("Missing synchronization clock");
     }
-    const beforeMs = rounded(frame.atMs - current.originMs),
-      afterMs = rounded(frame.atMs - destination.originMs);
+    const beforeMs = frame.atMs - current.originMs,
+      afterMs = frame.atMs - destination.originMs;
     current.originMs = destination.originMs;
     for (const occurrence of frame.occurrences) {
       const owner = scope(frame, occurrence.scopeId);
@@ -670,7 +725,7 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
           (signal) =>
             signal.atMs !== undefined &&
             signal.afterMs !== undefined &&
-            localMs > signal.atMs + signal.afterMs,
+            localMs >= signal.atMs + signal.afterMs,
         )
       ) {
         execution.missedExit = true;
@@ -863,6 +918,49 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
       deliver(frame);
     });
   },
+  previewLoop = (
+    frame: Immutable<Frame>,
+    execution: Immutable<LoopExecution>,
+    includes?: (eventId: string) => boolean,
+  ): UpcomingRow[] => {
+    if (execution.status !== "waiting" && execution.status !== "running") {
+      return [];
+    }
+    const running = execution.status === "running" && execution.bodyId !== undefined,
+      iteration = running ? execution.iteration + 1 : 0;
+    if (execution.definition.count !== undefined && iteration >= execution.definition.count) {
+      return [];
+    }
+    const parent = scope(frame, execution.scopeId),
+      originMs = running
+        ? clock(frame, execution.bodyId).originMs + execution.definition.everyMs
+        : clock(frame, parent.clockId).originMs + parent.offsetMs + execution.definition.startMs,
+      scopeId = JSON.stringify([execution.id, iteration]);
+    // shortcut: Preview one pending iteration; expand by horizon if short cycles need more rows.
+    return execution.definition.events.flatMap((event) => {
+      const dueMs = originMs + event.atMs,
+        remainingMs = dueMs - frame.atMs;
+      if (
+        !event.visible ||
+        includes?.(event.id) === false ||
+        remainingMs < 0 ||
+        Math.abs(dueMs) > Number.MAX_SAFE_INTEGER
+      ) {
+        return [];
+      }
+      return [
+        {
+          active: false,
+          durationMs: event.durationMs,
+          eventId: event.id,
+          occurrenceId: JSON.stringify([frame.generation, scopeId, event.id]),
+          progress: 0,
+          remainingMs,
+          scopeId,
+        },
+      ];
+    });
+  },
   upcoming = (frame: Immutable<Frame>, limit: number, includes?: (eventId: string) => boolean) => {
     const count = z.number().int().nonnegative().parse(limit),
       rows = frame.occurrences.flatMap((occurrence) => {
@@ -895,6 +993,10 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
           },
         ];
       });
+    if (count === 0) {
+      return [];
+    }
+    rows.push(...frame.loops.flatMap((execution) => previewLoop(frame, execution, includes)));
     // Sort only the projection; rendering never changes branch, clock or cue state.
     // oxlint-disable-next-line unicorn/no-array-sort
     return rows.sort((left, right) => left.remainingMs - right.remainingMs).slice(0, count);

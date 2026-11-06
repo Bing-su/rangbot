@@ -444,9 +444,9 @@ internal static class Program
         }
         System.Collections.IEnumerable events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
         object[] observed = events.Cast<object>().ToArray();
-        if (observed.Length != 2)
+        if (observed.Length != 5)
         {
-            throw new InvalidOperationException("The game version and territory must each be queued once.");
+            throw new InvalidOperationException("The version, three memory registrations and territory must each be queued once without a packet subscription.");
         }
         string payload = (string)observed[0].GetType().GetProperty("Payload")!.GetValue(observed[0])!;
         Dictionary<string, object> version = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(payload);
@@ -454,7 +454,17 @@ internal static class Program
         {
             throw new InvalidOperationException("The game version must reach the ordered queue as producer JSON.");
         }
-        object snapshot = observed[1];
+        string[] memoryNames = ["260:rangbot:InCombat:1", "261:rangbot:CombatantMemory:1", "265:rangbot:ContentFinderSettings:1"];
+        for (int index = 0; index < memoryNames.Length; index++)
+        {
+            object registration = observed[index + 1];
+            if (registration.GetType().GetProperty("Line")!.GetValue(registration) is not string line
+                || !line.EndsWith(memoryNames[index], StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("Memory registrations must reach the queue before any territory snapshot.");
+            }
+        }
+        object snapshot = observed[4];
         if ((string?)snapshot.GetType().GetProperty("ZoneId")!.GetValue(snapshot) != "86")
         {
             throw new InvalidOperationException("The retry delivered an incorrect territory.");

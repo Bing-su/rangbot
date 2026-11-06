@@ -56,10 +56,16 @@ if (pilotFixture || alternate) {
     ],
   };
 }
-const liveI18n = await content.createI18n("en", {
-  en: `${fixture.catalogs.en}\npilotNotice = "Pilot scope active"`,
-  ko: `${fixture.catalogs.ko}\npilotNotice = "파일럿 범위 활성"`,
-});
+const englishCatalog = content.readCatalog(fixture.catalogs.en),
+  koreanCatalog = content.readCatalog(fixture.catalogs.ko),
+  liveI18n = await content.createI18n("en", {
+    en: content.writeCatalog(englishCatalog, {
+      messages: { ...englishCatalog.messages, pilotNotice: "Pilot scope active" },
+    }),
+    ko: content.writeCatalog(koreanCatalog, {
+      messages: { ...koreanCatalog.messages, pilotNotice: "파일럿 범위 활성" },
+    }),
+  });
 // Keep the synthetic raidboss/oopsy registration on the browser fixture route.
 const acceptanceFixture = parameters.has("acceptance"),
   previewEncounter = alternate ? { zoneId: "124" } : liveEncounter;

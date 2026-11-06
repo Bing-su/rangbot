@@ -7,27 +7,29 @@ import source from "./structured-timeline.kdl?raw";
 const fixture = {
   catalogs: {
     en: `[messages]
-root = "Fight checkpoint"
-opening = "Opening attack"
-left = "Left attack"
-right = "Right attack"
-merged = "Convergence"
-pulse = "Pulse"
 openingWarning = "Opening soon"
 leftWarning = "Left soon"
 rootWarning = "Checkpoint soon"
-pulseWarning = "Pulse soon"`,
+pulseWarning = "Pulse soon"
+[timeline]
+'^Fight checkpoint$' = 'Fight checkpoint'
+'^Opening attack$' = 'Opening attack'
+'^Left attack$' = 'Left attack'
+'^Right attack$' = 'Right attack'
+'^Convergence$' = 'Convergence'
+'^Pulse$' = 'Pulse'`,
     ko: `[messages]
-root = "전투 기준점"
-opening = "첫 공격"
-left = "왼쪽 공격"
-right = "오른쪽 공격"
-merged = "합류"
-pulse = "파동"
 openingWarning = "곧 첫 공격"
 leftWarning = "곧 왼쪽 공격"
 rootWarning = "곧 기준점"
-pulseWarning = "곧 파동"`,
+pulseWarning = "곧 파동"
+[timeline]
+'^Fight checkpoint$' = '전투 기준점'
+'^Opening attack$' = '첫 공격'
+'^Left attack$' = '왼쪽 공격'
+'^Right attack$' = '오른쪽 공격'
+'^Convergence$' = '합류'
+'^Pulse$' = '파동'`,
   },
   encounter: {
     timeline: source,

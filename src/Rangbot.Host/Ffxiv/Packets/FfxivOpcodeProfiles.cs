@@ -21,6 +21,7 @@ internal static class FfxivOpcodeProfiles
 
     private static readonly Dictionary<string, Layout> Layouts = new(StringComparer.Ordinal)
     {
+        ["MapEffect"] = new(257, 16, 1),
         ["MapEffect4"] = new(257, 24, 4),
         ["MapEffect8"] = new(257, 44, 8),
         ["MapEffect12"] = new(257, 64, 12),
@@ -74,24 +75,31 @@ internal static class FfxivOpcodeProfiles
         => build is not null && Bundled.Value.Keys.Count(key => key.Build == build) > 1;
 
     // The layout catalog drives both the inventory and the capture allowlist.
-    internal static string CaptureGroup(string layout) => Layouts.TryGetValue(layout, out Layout definition)
-        ? definition.Code switch { 257 => "MapEffect", 264 => "AbilityExtra", _ => layout }
-        : layout;
+    internal static string CaptureGroup(string layout)
+    {
+        if (layout == "MapEffect")
+        {
+            return "MapEffectSingle";
+        }
+        if (!Layouts.TryGetValue(layout, out Layout definition))
+        {
+            return layout;
+        }
+        return definition.Code switch { 257 => "MapEffect", 264 => "AbilityExtra", _ => layout };
+    }
 
     internal static string[] CaptureGroups { get; } = Layouts.Keys.Select(CaptureGroup)
-        .Distinct(StringComparer.Ordinal).Append("MapEffectSingle").Append("AbilityExtraAoe").ToArray();
+        .Distinct(StringComparer.Ordinal).Append("AbilityExtraAoe").ToArray();
 
     // The pinned OverlayPlugin and Machina tables supply opcodes. Candidate capture does not assume a layout.
     internal static (string Group, string Family, ushort Opcode)[] CaptureCandidates(string? build, string? region) => (build, region) switch
     {
         ("2026.10.16.0000.0000", "Global") =>
         [
-            ("MapEffectSingle", "MapEffectSingle", 510),
             ("NpcSpawn", "NpcSpawn", 0x17D),
         ],
         ("2026.10.06.0000.0000", "Chinese") =>
         [
-            ("MapEffectSingle", "MapEffectSingle", 422),
             ("ActorCast", "ActorCast", 0x301),
             ("AbilityExtraAoe", "Ability8", 0x13F),
             ("AbilityExtraAoe", "Ability16", 0x390),
@@ -100,12 +108,10 @@ internal static class FfxivOpcodeProfiles
         ],
         ("2026.10.06.0000.0000", "Korean") =>
         [
-            ("MapEffectSingle", "MapEffectSingle", 422),
             ("NpcSpawn", "NpcSpawn", 0x114),
         ],
         ("2026.09.14.0000.0000", "TC") =>
         [
-            ("MapEffectSingle", "MapEffectSingle", 593),
             ("ActorCast", "ActorCast", 0x35D),
             ("NpcSpawn", "NpcSpawn", 0x374),
             ("AbilityExtraAoe", "Ability8", 0x13C),
@@ -149,7 +155,8 @@ internal static class FfxivOpcodeProfiles
             bool hasPackedActorCast = region is "Global" or "Korean";
             bool hasNpcSpawn = region == "Chinese";
             int abilityLayouts = region is "Global" or "Korean" ? 5 : 1;
-            int expectedPackets = Layouts.Count - (hasPackedActorCast ? 0 : 1) - (hasNpcSpawn ? 0 : 1) - (5 - abilityLayouts);
+            int expectedPackets = Layouts.Count - (hasPackedActorCast ? 0 : 1) - (hasNpcSpawn ? 0 : 1)
+                - (5 - abilityLayouts);
             if (region is not ("Chinese" or "Global" or "Korean" or "TC") || entry.Value is not TomlTable table || table.Count != 2
                 || !table.TryGetValue("build", out object? buildValue) || buildValue is not string build
                 || !Regex.IsMatch(build, @"\A[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}\.[0-9]{4}\z")
@@ -157,6 +164,7 @@ internal static class FfxivOpcodeProfiles
                 || packets.Count != expectedPackets
                 || packets.ContainsKey("ActorCast") != hasPackedActorCast
                 || packets.ContainsKey("NpcSpawn") != hasNpcSpawn
+                || !packets.ContainsKey("MapEffect")
                 || !packets.ContainsKey("Ability1")
                 || packets.Keys.Count(name => name.StartsWith("Ability", StringComparison.Ordinal)) != abilityLayouts)
             {

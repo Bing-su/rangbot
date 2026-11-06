@@ -25,9 +25,12 @@ const document = timelineDocument.read(source),
 describe("offline timeline authoring example", () => {
   it("keeps all event IDs and bilingual labels connected to the parsed document", () => {
     expect(events).toHaveLength(14);
-    for (const event of events) {
-      expect(englishMessages[event.id]).toBe(event.name);
-      expect(koreanMessages[event.id]).toBeTruthy();
+    for (const event of events.filter((entry) => entry.visible)) {
+      expect(content.timelineText(content.readCatalog(english), event.name)).toEqual({
+        matched: true,
+        text: event.name,
+      });
+      expect(content.timelineText(content.readCatalog(korean), event.name).matched).toBe(true);
     }
     expect(content.inspectParameters({ en: english, ko: korean })).toEqual([]);
   });

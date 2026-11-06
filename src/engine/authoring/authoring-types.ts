@@ -19,19 +19,16 @@ const generate = (english: string, korean: string, timelines: readonly string[])
   ) {
     throw new Error("Catalog keys and parameters must agree across languages");
   }
-  if (new Set(ids).size !== ids.length || ids.some((id) => !keys.includes(id))) {
-    throw new Error("Every unique timeline event must have a bilingual message");
+  if (new Set(ids).size !== ids.length) {
+    throw new Error("Timeline event IDs must be unique across generated sources");
   }
   const messages = keys
     .map((key) => {
-      const [message] = [catalogs.en.messages[key]].flat(),
-        fields = content
-          .parameters(message ?? "")
-          .map((parameter) => `${parameter}: string | number`)
-          .join("; ");
+      const parameters = content.messageParameters(catalogs, key),
+        fields = parameters.map((parameter) => `${parameter}: string | number`).join("; ");
       // Restrict generated identifiers; ordinary catalogs can still contain arbitrary keys.
       if (
-        ![key, ...content.parameters(message ?? "")].every(
+        ![key, ...parameters].every(
           (identifier) =>
             /^[a-zA-Z][a-zA-Z0-9]*$/.test(identifier) &&
             identifier !== "missingInterpolationHandler",

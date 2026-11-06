@@ -109,6 +109,7 @@ const { addedCombatant, combatantMemory, removedCombatant } = combatants,
   party = z.strictObject({
     ...base,
     kind: z.literal("party"),
+    partyCount: z.number().int().min(0).max(24),
     members: z
       .array(z.string().regex(/^[0-9a-f]{1,8}$/i))
       .max(24)
