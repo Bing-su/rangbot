@@ -1,6 +1,6 @@
 @import "@catppuccin/palette/css/catppuccin.css";
 
-/* Share component tokens across Catppuccin Latte and Mocha. */
+/* Keep native ACT and web controls on the same light Catppuccin Latte surface. */
 :root {
   color-scheme: light;
   --background: var(--ctp-latte-base);
@@ -9,32 +9,89 @@
   --card-foreground: var(--foreground);
   --popover: var(--background);
   --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
+  --primary: #1d6972;
+  --primary-foreground: #fff;
   --secondary: var(--ctp-latte-crust);
   --secondary-foreground: var(--foreground);
   --muted: var(--ctp-latte-mantle);
   --muted-foreground: var(--ctp-latte-subtext1);
-  --accent: var(--secondary);
-  --accent-foreground: var(--foreground);
+  --accent: color-mix(in srgb, var(--primary) 10%, var(--background));
+  --accent-foreground: var(--primary);
   --destructive: var(--ctp-latte-red);
   --border: var(--ctp-latte-surface1);
   --input: var(--ctp-latte-overlay2);
-  --ring: var(--ctp-latte-mauve);
+  --ring: var(--primary);
+  --status-info: var(--primary);
+  --status-success: #36743a;
+  --status-warning: #896013;
+  --status-error: #b82e48;
 }
 
-/* Override the palette at the root so portalled controls inherit Mocha too. */
-:root.dark {
-  color-scheme: dark;
-  --background: var(--ctp-mocha-base);
-  --foreground: var(--ctp-mocha-text);
-  --secondary: var(--ctp-mocha-crust);
-  --muted: var(--ctp-mocha-mantle);
-  --muted-foreground: var(--ctp-mocha-subtext1);
-  --destructive: var(--ctp-mocha-red);
-  --border: var(--ctp-mocha-surface1);
-  --input: var(--ctp-mocha-overlay2);
-  --ring: var(--ctp-mocha-mauve);
+/* Keep status meaning consistent, for example warning logs and pending checks. */
+[data-status="info"] {
+  color: var(--status-info);
+}
+[data-status="passed"],
+[data-status="healthy"] {
+  color: var(--status-success);
+}
+[data-status="warning"],
+[data-status="manual"],
+[data-status="pending"],
+[data-status="unavailable"],
+[data-status="partial"] {
+  color: var(--status-warning);
+}
+[data-status="error"],
+[data-status="failed"],
+[data-status="mismatch"],
+[data-status="rejected"],
+[data-status="deliveryFailed"] {
+  color: var(--status-error);
+}
+
+.nav-item {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem 0.5rem;
+  flex: none;
+  height: auto;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.nav-item:hover {
+  background: var(--secondary);
+  color: var(--foreground);
+}
+.nav-item svg {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.nav-item[aria-selected="true"] {
+  background: color-mix(in srgb, var(--status-info) 10%, var(--background));
+  color: var(--status-info);
+  box-shadow: none;
+}
+.nav-item[aria-selected="true"]:hover {
+  background: color-mix(in srgb, var(--status-info) 16%, var(--background));
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-item {
+    transition: none;
+  }
+}
+@media (max-width: 400px) {
+  .nav-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+    font-size: 0.75rem;
+  }
 }
 
 /* Use one selected state for all settings toggles, including the log language. */
@@ -43,13 +100,13 @@
 }
 
 [data-slot="button"][aria-pressed="true"] {
-  border-color: var(--ring);
-  background-color: var(--ring);
-  color: var(--primary-foreground);
+  border-color: var(--primary);
+  background-color: var(--accent);
+  color: var(--primary);
 }
 
 [data-slot="button"][aria-pressed="true"]:hover {
-  background-color: color-mix(in srgb, var(--ring) 90%, var(--foreground));
+  background-color: color-mix(in srgb, var(--primary) 16%, var(--background));
 }
 
 [role="tab"][aria-selected="false"]:not(:hover) {

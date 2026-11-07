@@ -1,4 +1,6 @@
 import { chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
+import { iconSchema } from "$src/engine/icon";
+import { playerSnapshotFields } from "$src/engine/input/player-snapshot";
 import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
 import { instructionSchema } from "$src/engine/instruction";
 import type { LogEvent } from "$src/engine/log/log-event";
@@ -52,6 +54,7 @@ const maximumLogLanguageLength = 32,
     .record(valuesSchema.keyType, z.union([valuesSchema.valueType, z.boolean()]))
     .refine((value) => Object.keys(value).length <= maximumValues),
   alertFields = {
+    icon: iconSchema.optional(),
     messageKey: z.string().nonempty(),
     severity: severitySchema.optional(),
     sound: soundSchema.optional(),
@@ -315,6 +318,12 @@ const maximumLogLanguageLength = 32,
       sequence: milliseconds,
     }),
     z.strictObject({ elapsedMs: milliseconds, kind: z.literal("reset"), sequence: milliseconds }),
+    z.strictObject({
+      elapsedMs: milliseconds,
+      kind: z.literal("playerSnapshot"),
+      sequence: milliseconds,
+      ...playerSnapshotFields,
+    }),
     z.strictObject({
       distance: z.number().finite().nonnegative(),
       elapsedMs: milliseconds,

@@ -1,5 +1,5 @@
 [
-  { "code": "0038", "mode": "exact", "text": "testNetRegexTimeline" },
+  { "code": "0038", "mode": "exact", "text": "rangbot start" },
   { "code": "001D", "mode": "suffix", "text": "나무인형을 쿡쿡 찌릅니다." },
-  { "code": "0038", "mode": "prefix", "text": "cactbot lang" }
+  { "code": "0038", "mode": "prefix", "text": "rangbot probe" }
 ]

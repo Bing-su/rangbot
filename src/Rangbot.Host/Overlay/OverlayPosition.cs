@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Globalization;
 
 namespace Rangbot.Host;
 
@@ -8,10 +7,6 @@ namespace Rangbot.Host;
 public static class OverlayPosition
 {
     private const int MinimumVisible = 32;
-
-    /// <summary>Serializes a position obtained from the local window using invariant integers.</summary>
-    public static string ToStatusJson(int left, int top) => string.Format(CultureInfo.InvariantCulture,
-        "{{\"kind\":\"positionStatus\",\"enabled\":false,\"position\":{{\"left\":{0},\"top\":{1}}}}}", left, top);
 
     /// <summary>Requires a 32-by-32 intersection and uses long arithmetic for extreme coordinates.</summary>
     public static bool IsVisible(Rectangle overlay, Rectangle display)

@@ -20,7 +20,7 @@ const testEncounter = {
     {
       id: "language",
       scope: "encounter",
-      on: { eventKind: "gameLog", match: { code: "0038", text: "cactbot lang" } },
+      on: { eventKind: "gameLog", match: { code: "0038", text: "rangbot probe" } },
       alert: { messageKey: "language" },
       resolve: ({ context }: RuleContext) => ({ language: context.logLanguage }),
     },
@@ -34,7 +34,7 @@ describe("encounter replay", () => {
         {
           elapsedMs: 1,
           kind: "log",
-          line: "[12:00:00.000] ChatLog 00:0038::cactbot lang",
+          line: "[12:00:00.000] ChatLog 00:0038::rangbot probe",
           sequence: 2,
         },
       ],

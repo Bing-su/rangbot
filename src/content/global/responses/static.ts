@@ -1,7 +1,9 @@
 import type { ResponseDefinition } from "$src/content/authoring";
 
 type DecisionAlert = NonNullable<ReturnType<ResponseDefinition["evaluate"]>["alerts"]>[number];
-type ResponseOptions = Readonly<Pick<DecisionAlert, "severity" | "durationMs" | "speechKey">>;
+type ResponseOptions = Readonly<
+  Pick<DecisionAlert, "icon" | "severity" | "durationMs" | "speechKey">
+>;
 
 const callout = (
     messageKey: string,

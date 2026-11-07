@@ -50,7 +50,7 @@ public sealed class PacketCapture
     internal static PacketCapture? StartSelected(string build, string region, Version pluginVersion, long startMs,
         bool regionConfirmed, string[] groups)
     {
-        IReadOnlyDictionary<(ushort Opcode, int Size), FfxivOpcodeProfiles.Layout>? profile = FfxivOpcodeProfiles.ForBuild(build, region);
+        IReadOnlyDictionary<ushort, FfxivOpcodeProfiles.Layout>? profile = FfxivOpcodeProfiles.ForBuild(build, region);
         if (profile is null || groups.Length == 0)
         {
             return null;
@@ -58,8 +58,8 @@ public sealed class PacketCapture
         HashSet<string> requested = new(groups, StringComparer.Ordinal);
         Dictionary<ushort, SampleCount> selected = profile
             .Where(entry => requested.Contains(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name)))
-            .ToDictionary(entry => entry.Key.Opcode, entry =>
-                new SampleCount(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name), entry.Value.Name, entry.Key.Size));
+            .ToDictionary(entry => entry.Key, entry =>
+                new SampleCount(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name), entry.Value.Name, entry.Value.MinimumBytes));
         foreach ((string group, string family, ushort opcode) in FfxivOpcodeProfiles.CaptureCandidates(build, region))
         {
             if (requested.Contains(group) && !selected.ContainsKey(opcode))
@@ -118,7 +118,7 @@ public sealed class PacketCapture
                 return;
             }
             // Reserve a separate budget for layout changes and for each opcode variant.
-            if (sample.Expected is null || payloadSize == sample.Expected)
+            if (sample.Expected is null || payloadSize >= sample.Expected)
             {
                 if (sample.Matching >= MatchingLimit)
                 {
@@ -273,7 +273,8 @@ public sealed class PacketCapture
         {
             result.Rejected++;
         }
-        if (captured < payload)
+        FfxivPacketLogs.PacketEvidence? layout = decoder.ReadEvidence().FirstOrDefault(entry => entry.Opcode == opcode);
+        if (captured < payload && (layout is null || captured < layout.MinimumPayloadBytes))
         {
             result.Truncated++;
             return;
@@ -282,7 +283,7 @@ public sealed class PacketCapture
         {
             return;
         }
-        IReadOnlyList<string> lines = decoder.Decode(elapsed, bytes, out string? overlayEvent, out bool rejected);
+        IReadOnlyList<string> lines = decoder.DecodeCaptured(elapsed, bytes, out string? overlayEvent, out bool rejected);
         result.Produced += lines.Count + (overlayEvent is null ? 0 : 1);
         if (rejected)
         {

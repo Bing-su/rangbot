@@ -2,6 +2,7 @@ import statusTimeline from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { example as encounter } from "$project/tests/fixtures/synthetic-example/encounter";
 import type { RuleContext } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
+import { sameActor } from "$src/engine/actor-id";
 import { router } from "$src/engine/encounter-router";
 import { inputAdapter as adapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
@@ -48,7 +49,7 @@ const sourceId = "identity-source",
           eventKind: "headMarker",
           match: { markerId: "00A9" },
           condition: ({ event, world }: RuleContext<"headMarker">) =>
-            event.targetId === world.primaryPlayer()?.id,
+            sameActor(event.targetId, world.player.id),
           alert: { messageKey: "self" },
         },
         { id: "move", on: { kind: "timelineCue", eventId: "move" }, alert: { messageKey: "move" } },

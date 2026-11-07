@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -14,18 +17,161 @@ internal sealed partial class Host
     private sealed class WebViewBridge(Host host, string directory, Color background) : IDisposable
     {
         private readonly WebView2 view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = background };
+        private readonly Dictionary<string, CoreWebView2SharedBuffer> buffers = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, long> presentedFrames = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, byte[]> pixelCopies = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, long> previewExpirations = new(StringComparer.Ordinal);
+        private readonly HashSet<string> unavailablePositions = new(StringComparer.Ordinal);
         private GameInputSession gameInput => host.gameInput;
         private HostDiagnostics diagnostics => host.diagnostics;
 
         internal Control View => view;
         internal CoreWebView2? Core => view.CoreWebView2;
+        internal bool IsPreviewing(string surface) => (surface == "timeline" ? host.overlay : host.alertsOverlay)?.IsPositioning == true
+            || (previewExpirations.TryGetValue(surface, out long expires) && expires > gameInput.Clock.ElapsedMilliseconds);
 
-        public void Dispose() => view.Dispose();
+        internal void ExpireSurfacePreviews()
+        {
+            foreach (string surface in new[] { "timeline", "alerts" })
+            {
+                if (previewExpirations.TryGetValue(surface, out long expires) && expires <= gameInput.Clock.ElapsedMilliseconds)
+                {
+                    previewExpirations.Remove(surface);
+                    OverlayWindow? target = surface == "timeline" ? host.overlay : host.alertsOverlay;
+                    if (target?.IsPositioning != true) { target?.UpdateFrame(null); }
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (CoreWebView2SharedBuffer buffer in buffers.Values)
+            {
+                buffer.Dispose();
+            }
+
+            buffers.Clear();
+            view.Dispose();
+        }
+
+        private void ConnectSurfaces(CoreWebView2 core)
+        {
+            foreach (CoreWebView2SharedBuffer previous in buffers.Values)
+            {
+                previous.Dispose();
+            }
+
+            buffers.Clear(); presentedFrames.Clear(); unavailablePositions.Clear();
+            foreach (string surface in new[] { "timeline", "alerts" })
+            {
+                CoreWebView2SharedBuffer buffer = core.Environment.CreateSharedBuffer(SurfaceUpdate.Capacity);
+                buffers.Add(surface, buffer);
+                core.PostSharedBufferToScript(buffer, CoreWebView2SharedBufferAccess.ReadWrite,
+                    JsonSerializer.Serialize(new { kind = "overlayBuffer", surface, capacity = SurfaceUpdate.Capacity }));
+            }
+        }
+
+        private void PresentSurface(CoreWebView2 core, string json)
+        {
+            SurfaceUpdate? update = SurfaceUpdate.Parse(json);
+            if (update is null) { host.ClearOverlay(); return; }
+            bool ok = false;
+            try
+            {
+                lock (gameInput.SyncRoot)
+                {
+                    OverlayWindow? target = update.Surface == "timeline" ? host.overlay : host.alertsOverlay;
+                    if (target is null || target.IsDisposed || !buffers.TryGetValue(update.Surface, out CoreWebView2SharedBuffer? buffer))
+                    {
+                        return;
+                    }
+
+                    presentedFrames.TryGetValue(update.Surface, out long previous);
+                    if (update.FrameId <= previous)
+                    {
+                        ok = true;
+                        return;
+                    }
+
+                    if (update.Preview)
+                    {
+                        if (!IsPreviewing(update.Surface))
+                        {
+                            ok = true;
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        if (gameInput.InputClock is not { } clock)
+                        {
+                            ok = true;
+                            return;
+                        }
+
+                        bool? permitted = update.CanPresent(gameInput.InputSource, host.overlaySequence, gameInput.LastSentSequence, previous, clock.ElapsedMilliseconds);
+                        if (permitted is null) { ok = true; return; }
+                        if (!permitted.Value)
+                        {
+                            target.UpdateFrame(null);
+                            return;
+                        }
+
+                        if (IsPreviewing(update.Surface)) { ok = true; return; }
+                        host.overlaySequence = update.Sequence;
+                        host.overlayLastUpdate = clock.ElapsedMilliseconds;
+                        host.overlayExpires = update.ExpiresMs;
+                        host.diagnosticFrameSequence = update.Sequence;
+                    }
+                    int length = update.Width * update.Height * 4;
+                    if (!pixelCopies.TryGetValue(update.Surface, out byte[]? pixels) || pixels.Length != length)
+                    {
+                        pixels = new byte[length];
+                        pixelCopies[update.Surface] = pixels;
+                    }
+                    Marshal.Copy(buffer.Buffer, pixels, 0, pixels.Length);
+                    bool available = target.UpdatePixels(pixels, update.Width, update.Height);
+                    if (update.Height > 2) { ReportPositionAvailability(core, update.Surface, available); }
+                    presentedFrames[update.Surface] = update.FrameId;
+                    ok = true;
+                }
+            }
+            catch (Exception)
+            {
+                host.ClearOverlay();
+                diagnostics.WriteLog("error", "overlay", "SURFACE_PRESENT_FAILED");
+            }
+            finally
+            {
+                // Acknowledge after copying so the producer cannot overwrite pixels being read.
+                core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind = "surfacePresented", surface = update.Surface, frameId = update.FrameId, ok }));
+            }
+        }
+
+        private void ReportPositionAvailability(CoreWebView2 core, string surface, bool available)
+        {
+            bool changed = available ? unavailablePositions.Remove(surface) : unavailablePositions.Add(surface);
+            if (!changed) { return; }
+            if (!available)
+            {
+                (surface == "timeline" ? host.overlay : host.alertsOverlay)?.UpdateFrame(null);
+                diagnostics.WriteLog("warning", "overlay", "SURFACE_POSITION_UNAVAILABLE");
+            }
+            string kind = surface == "timeline" ? "positionRestore" : "alertPositionRestore";
+            core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind, ok = available }));
+        }
 
         internal async Task InitializeAsync(Label status)
         {
             try
             {
+                // The game overlay must keep animating when the ACT tab is occluded.
+                view.CreationProperties = new CoreWebView2CreationProperties
+                {
+                    // Keep Rangbot's profile beside the registered plugin, even when ACT byte-loads its DLL.
+                    UserDataFolder = Path.Combine(directory, "Rangbot.WebView2"),
+                    AdditionalBrowserArguments = "--disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows"
+                };
                 await view.EnsureCoreWebView2Async();
                 if (!view.IsDisposed && ReferenceEquals(this, host.webView))
                 {
@@ -38,16 +184,20 @@ internal sealed partial class Host
                     view.CoreWebView2.NavigationStarting += (_, args) =>
                     {
                         gameInput.DetachPage();
-                        host.ClearOverlay();
+                        host.ClearOverlay(force: true);
+                        previewExpirations.Clear();
                         host.overlay?.CancelPositioning();
+                        host.alertsOverlay?.CancelPositioning();
                         RestrictNavigation(null, args);
                     };
                     view.CoreWebView2.WebMessageReceived += ReceiveMessage;
                     view.CoreWebView2.ProcessFailed += (_, _) =>
                     {
                         gameInput.DetachPage();
-                        host.ClearOverlay();
+                        host.ClearOverlay(force: true);
+                        previewExpirations.Clear();
                         host.overlay?.CancelPositioning();
+                        host.alertsOverlay?.CancelPositioning();
                     };
                     view.CoreWebView2.NewWindowRequested += BlockNewWindow;
                     view.CoreWebView2.NavigationCompleted += (_, args) =>
@@ -80,6 +230,44 @@ internal sealed partial class Host
             try
             {
                 string message = args.TryGetWebMessageAsString();
+                if (message == "rangbot:surfaces:connect")
+                {
+                    try { ConnectSurfaces(core); }
+                    catch (Exception)
+                    {
+                        host.ClearOverlay(force: true);
+                        diagnostics.WriteLog("error", "overlay", "SURFACE_CONNECT_FAILED");
+                    }
+                    return;
+                }
+                const string previewPrefix = "rangbot:surface-preview:";
+                if (message.StartsWith(previewPrefix, StringComparison.Ordinal))
+                {
+                    string surface = message.Substring(previewPrefix.Length);
+                    bool ok = surface is "timeline" or "alerts";
+                    if (ok) { previewExpirations[surface] = gameInput.Clock.ElapsedMilliseconds + 4000; }
+                    core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind = "surfacePreviewStatus", surface, ok }));
+                    return;
+                }
+                const string surfacePrefix = "rangbot:surface:";
+                if (message.StartsWith(surfacePrefix, StringComparison.Ordinal)) { PresentSurface(core, message.Substring(surfacePrefix.Length)); return; }
+                const string clearSurfacePrefix = "rangbot:surface-clear:";
+                if (message.StartsWith(clearSurfacePrefix, StringComparison.Ordinal))
+                {
+                    string surface = message.Substring(clearSurfacePrefix.Length);
+                    previewExpirations.Remove(surface);
+                    if (surface == "timeline") { host.overlay?.UpdateFrame(null); }
+                    if (surface == "alerts") { host.alertsOverlay?.UpdateFrame(null); }
+                    return;
+                }
+                const string positionPrefix = "rangbot:position:";
+                if (message.StartsWith(positionPrefix, StringComparison.Ordinal))
+                {
+                    string action = message.Substring(positionPrefix.Length);
+                    bool alerts = action.StartsWith("alerts:", StringComparison.Ordinal);
+                    PositionSurface(alerts ? "alerts" : "timeline", alerts ? action.Substring("alerts:".Length) : action, core.PostWebMessageAsJson);
+                    return;
+                }
                 const string diagnosticsPrefix = "rangbot:diagnostics:";
                 if (message.StartsWith(diagnosticsPrefix, StringComparison.Ordinal))
                 {
@@ -113,51 +301,8 @@ internal sealed partial class Host
                 if (message.StartsWith(scalePrefix, StringComparison.Ordinal))
                 {
                     bool ok = host.overlay is not null && host.overlay.TrySetScale(message.Substring(scalePrefix.Length));
+                    ok = host.alertsOverlay is not null && host.alertsOverlay.TrySetScale(message.Substring(scalePrefix.Length)) && ok;
                     core.PostWebMessageAsJson(ok ? "{\"kind\":\"scaleStatus\",\"ok\":true}" : "{\"kind\":\"scaleStatus\",\"ok\":false}");
-                    return;
-                }
-                const string restorePrefix = "rangbot:position:set:";
-                if (message.StartsWith(restorePrefix, StringComparison.Ordinal))
-                {
-                    bool ok = host.RestorePosition(message.Substring(restorePrefix.Length));
-                    core.PostWebMessageAsJson(ok ? "{\"kind\":\"positionRestore\",\"ok\":true}" : "{\"kind\":\"positionRestore\",\"ok\":false}");
-                    return;
-                }
-                if (message is "rangbot:position:on" or "rangbot:position:off" or "rangbot:position:cancel")
-                {
-                    diagnostics.ClosePreview();
-                    bool enabled = message == "rangbot:position:on";
-                    if (enabled && host.overlay is not { IsDisposed: false })
-                    {
-                        core.PostWebMessageAsJson("{\"kind\":\"overlayStatus\",\"ok\":false}");
-                        return;
-                    }
-                    bool save = message == "rangbot:position:off" && host.overlay is { IsPositioning: true };
-                    if (message == "rangbot:position:cancel")
-                    {
-                        host.overlay?.CancelPositioning();
-                    }
-                    else
-                    {
-                        host.overlay?.SetPositioning(enabled);
-                    }
-                    if (save && host.overlay is not null)
-                    {
-                        Point position = host.overlay.Location;
-                        core.PostWebMessageAsJson(OverlayPosition.ToStatusJson(position.X, position.Y));
-                    }
-                    else
-                    {
-                        core.PostWebMessageAsJson(enabled ? "{\"kind\":\"positionStatus\",\"enabled\":true}" : "{\"kind\":\"positionStatus\",\"enabled\":false}");
-                    }
-                    return;
-                }
-                if (message.StartsWith("rangbot:overlay:", StringComparison.Ordinal))
-                {
-                    if (host.ApplyOverlay(message.Substring("rangbot:overlay:".Length)) is bool applied)
-                    {
-                        core.PostWebMessageAsJson(applied ? "{\"kind\":\"overlayStatus\",\"ok\":true}" : "{\"kind\":\"overlayStatus\",\"ok\":false}");
-                    }
                     return;
                 }
                 if (message == "rangbot:clear")
@@ -215,6 +360,54 @@ internal sealed partial class Host
             {
                 gameInput.DetachPage();
             }
+        }
+
+        private void PositionSurface(string surface, string action, Action<string> post)
+        {
+            OverlayWindow? target = surface == "timeline" ? host.overlay : host.alertsOverlay;
+            if (action.StartsWith("set:", StringComparison.Ordinal))
+            {
+                bool ok = target is { IsDisposed: false } && target.TryRestorePosition(action.Substring(4));
+                if (ok) { unavailablePositions.Remove(surface); }
+                string restoreKind = surface == "timeline" ? "positionRestore" : "alertPositionRestore";
+                post(JsonSerializer.Serialize(new { kind = restoreKind, ok }));
+                return;
+            }
+            if (action is not ("on" or "off" or "cancel"))
+            {
+                return;
+            }
+            diagnostics.ClosePreview();
+            if (target is null || target.IsDisposed)
+            {
+                post("{\"kind\":\"overlayStatus\",\"ok\":false}");
+                return;
+            }
+            bool save = action == "off" && target.IsPositioning;
+            string statusKind = surface == "timeline" ? "positionStatus" : "alertPositionStatus";
+            target.GeometryChanged = action == "on" ? () => post(JsonSerializer.Serialize(new
+            {
+                kind = statusKind,
+                enabled = true,
+                size = new { width = target.Width, height = target.Height }
+            })) : null;
+            if (action == "cancel")
+            {
+                target.CancelPositioning();
+            }
+            else
+            {
+                target.SetPositioning(action == "on");
+            }
+            if (action != "on")
+            {
+                previewExpirations.Remove(surface);
+                target.UpdateFrame(null);
+            }
+
+            post(save
+                ? JsonSerializer.Serialize(new { kind = statusKind, enabled = false, position = new { left = target.Left, top = target.Top }, size = new { width = target.Width, height = target.Height } })
+                : JsonSerializer.Serialize(new { kind = statusKind, enabled = action == "on", size = new { width = target.Width, height = target.Height } }));
         }
 
         private static void RestrictNavigation(object? sender, CoreWebView2NavigationStartingEventArgs args)

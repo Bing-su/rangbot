@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
@@ -24,7 +25,8 @@ public static class FfxivSnapshot
     }
 
     internal readonly struct GameMetadata(
-        Process? process, string? zone, string? version, string? locale, string? region, bool detached = false)
+        Process? process, string? zone, string? version, string? locale, string? region, bool detached = false,
+        (uint Id, string? Name, byte Job)? player = null)
     {
         internal Process? Process { get; } = process;
         internal string? Zone { get; } = zone;
@@ -32,17 +34,18 @@ public static class FfxivSnapshot
         internal string? Locale { get; } = locale;
         internal string? Region { get; } = region;
         internal bool Detached { get; } = detached;
+        internal (uint Id, string? Name, byte Job)? Player { get; } = player;
     }
 
     internal static GameMetadata ReadGameMetadata(
-        object plugin, bool readZone, bool readVersion)
+        object plugin, bool readZone, bool readVersion, bool readPlayer = false)
     {
         Process? process = ReadActiveRepository(plugin, "GetCurrentFFXIVProcess", out bool detached) as Process;
         if (process is null)
         {
             return new GameMetadata(null, null, null, null, null, detached);
         }
-        if (!readZone && !readVersion)
+        if (!readZone && !readVersion && !readPlayer)
         {
             return new GameMetadata(process, null, null, null, null);
         }
@@ -51,10 +54,49 @@ public static class FfxivSnapshot
             readZone ? TryGetTerritory(plugin) : null,
             readVersion ? TryGetGameVersion(plugin) : null,
             readVersion ? TryGetLocale(plugin) : null,
-            readVersion ? TryGetPacketRegion() : null);
+            readVersion ? TryGetPacketRegion() : null,
+            player: readPlayer ? TryGetPlayer(plugin) : null);
         // Individually valid reads must not combine territory and build from different processes.
         Process? current = ReadActiveRepository(plugin, "GetCurrentFFXIVProcess", out detached) as Process;
         return SameActiveProcess(process, current) ? metadata : new GameMetadata(null, null, null, null, null, detached);
+    }
+
+    private static (uint Id, string? Name, byte Job)? TryGetPlayer(object plugin)
+    {
+        try
+        {
+            if (ReadActiveRepository(plugin, "GetCurrentPlayerID", out _) is not uint id || id is 0 or 0xE0000000
+                || ReadActiveRepository(plugin, "GetCombatantList", out _) is not IEnumerable actors)
+            {
+                return null;
+            }
+            (uint Id, string? Name, byte Job)? player = null;
+            int count = 0;
+            foreach (object? actor in actors)
+            {
+                if (++count > 4096)
+                {
+                    return null;
+                }
+                if (actor is null || actor.GetType().GetProperty("ID")?.GetValue(actor) is not uint actorId || actorId != id)
+                {
+                    continue;
+                }
+                // The installed public Combatant.Job is Int32; the engine job contract is an unsigned byte.
+                if (player is not null || actor.GetType().GetProperty("Job")?.GetValue(actor) is not int job || job is < 0 or > byte.MaxValue)
+                {
+                    return null;
+                }
+                player = (id, actor.GetType().GetProperty("Name")?.GetValue(actor) as string, (byte)job);
+            }
+            // The list must belong to the same current player as the identity read.
+            return ReadActiveRepository(plugin, "GetCurrentPlayerID", out _) is uint current && current == id ? player : null;
+        }
+        catch (Exception)
+        {
+            // An optional player read must not discard independently available build/territory metadata.
+            return null;
+        }
     }
 
     internal static IntPtr? TryGetPartyAddress(object plugin)

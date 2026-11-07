@@ -2,7 +2,7 @@ using System.Buffers.Binary;
 using System.Text.Json;
 using Rangbot.Host;
 
-// The capture command validates capture JSON and sends only complete, profile-matched packets here.
+// Capture metadata is validated upstream; the decoder bounds every field by the retained prefix.
 ReplayRequest request = JsonSerializer.Deserialize<ReplayRequest>(Console.In.ReadToEnd())
     ?? throw new InvalidDataException("Missing replay input.");
 FfxivPacketLogs decoder = new(request.Build, request.Locale, request.Region);
@@ -30,7 +30,7 @@ SortedDictionary<ushort, int> rejectedOpcodes = new();
 foreach (ReplayPacket packet in request.Packets)
 {
     byte[] bytes = Convert.FromHexString(packet.Hex);
-    IReadOnlyList<string> lines = decoder.Decode(epoch + packet.Time, bytes, out string? overlayEvent, out bool rejected);
+    IReadOnlyList<string> lines = decoder.DecodeCaptured(epoch + packet.Time, bytes, out string? overlayEvent, out bool rejected);
     if (rejected)
     {
         rejectedPackets++;

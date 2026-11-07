@@ -2,11 +2,19 @@ import { chatRules } from "$src/engine/chat/chat-rules";
 import { inputProtocol } from "$src/engine/input/input-protocol";
 import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
 import { overlayScale } from "$src/lib/overlay/overlay-scale";
+import { surfaceSize } from "$src/lib/overlay/surface-size";
 import { z } from "zod";
 
 interface HostBridge {
-  addEventListener: (type: "message", listener: (event: MessageEvent<unknown>) => void) => void;
-  removeEventListener: (type: "message", listener: (event: MessageEvent<unknown>) => void) => void;
+  addEventListener: {
+    (type: "message", listener: (event: MessageEvent<unknown>) => void): void;
+    (type: "sharedbufferreceived", listener: (event: unknown) => void): void;
+  };
+  removeEventListener: {
+    (type: "message", listener: (event: MessageEvent<unknown>) => void): void;
+    (type: "sharedbufferreceived", listener: (event: unknown) => void): void;
+  };
+  releaseBuffer?: (buffer: ArrayBuffer) => void;
   postMessage?: (message: string) => void;
 }
 
@@ -67,7 +75,7 @@ const maximumStartPayloadLength = 65_536,
     group: packetNameSchema,
     family: packetNameSchema,
     opcode: z.uint32().max(65535),
-    expectedPayloadBytes: z.number().int().positive(),
+    minimumPayloadBytes: z.number().int().positive(),
     actualPayloadBytes: z.number().int().nonnegative().nullable(),
     lengthMismatches: z.number().int().nonnegative(),
     lastMismatchBytes: z.number().int().nonnegative().nullable(),
@@ -148,6 +156,7 @@ const maximumStartPayloadLength = 65_536,
       .max(64),
   }),
   positionStatusSchema = z.strictObject({
+    size: surfaceSize.schema.optional(),
     enabled: z.boolean(),
     kind: z.literal("positionStatus"),
     position: z.strictObject({ left: z.int32(), top: z.int32() }).optional(),
@@ -312,10 +321,17 @@ const maximumStartPayloadLength = 65_536,
     bridge.data.addEventListener("message", onMessage);
     return () => bridge.data.removeEventListener("message", onMessage);
   },
-  listenPosition = (receive: (status: z.output<typeof positionStatusSchema>) => void) => {
+  listenPosition = (
+    receive: (status: PositionStatus) => void,
+    surface: "timeline" | "alerts" = "timeline",
+  ) => {
     const bridge = findBridge(),
       onMessage = (event: MessageEvent<unknown>) => {
-        const status = positionStatusSchema.safeParse(event.data);
+        const status = (
+          surface === "timeline"
+            ? positionStatusSchema
+            : positionStatusSchema.extend({ kind: z.literal("alertPositionStatus") })
+        ).safeParse(event.data);
         if (status.success) {
           receive(status.data);
         }
@@ -328,10 +344,17 @@ const maximumStartPayloadLength = 65_536,
     bridge.data.addEventListener("message", onMessage);
     return () => bridge.data.removeEventListener("message", onMessage);
   },
-  listenPositionRestore = (receive: (ok: boolean) => void) => {
+  listenPositionRestore = (
+    receive: (ok: boolean) => void,
+    surface: "timeline" | "alerts" = "timeline",
+  ) => {
     const bridge = findBridge(),
       onMessage = (event: MessageEvent<unknown>) => {
-        const result = positionRestoreSchema.safeParse(event.data);
+        const result = (
+          surface === "timeline"
+            ? positionRestoreSchema
+            : positionRestoreSchema.extend({ kind: z.literal("alertPositionRestore") })
+        ).safeParse(event.data);
         if (result.success) {
           receive(result.data.ok);
         }
@@ -380,27 +403,39 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
-  restorePosition = (position: unknown) => {
+  restorePosition = (
+    position: unknown,
+    surface: "timeline" | "alerts" = "timeline",
+    size?: unknown,
+  ) => {
     const bridge = findBridge(),
-      parsed = z.strictObject({ left: z.int32(), top: z.int32() }).safeParse(position);
+      parsed = z.strictObject({ left: z.int32(), top: z.int32() }).safeParse(position),
+      parsedSize = size === undefined ? undefined : surfaceSize.schema.safeParse(size);
     if (
       bridge === undefined ||
       !bridge.success ||
       !parsed.success ||
+      parsedSize?.success === false ||
       typeof bridge.data.postMessage !== "function"
     ) {
       return false;
     }
     try {
+      const dimensions =
+          parsedSize?.success === true ? `,${parsedSize.data.width},${parsedSize.data.height}` : "",
+        message = `rangbot:position:${surface === "alerts" ? "alerts:" : ""}set:${parsed.data.left},${parsed.data.top}${dimensions}`;
       // WebView2 accepts a single local host message.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:position:set:${parsed.data.left},${parsed.data.top}`);
+      bridge.data.postMessage(message);
       return true;
     } catch {
       return false;
     }
   },
-  setPositioning = (action: "on" | "off" | "cancel") => {
+  setPositioning = (
+    action: "on" | "off" | "cancel",
+    surface: "timeline" | "alerts" = "timeline",
+  ) => {
     const bridge = findBridge();
     if (bridge === undefined || !bridge.success || typeof bridge.data.postMessage !== "function") {
       return false;
@@ -408,7 +443,7 @@ const maximumStartPayloadLength = 65_536,
     try {
       // WebView2 accepts a single local host message.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:position:${action}`);
+      bridge.data.postMessage(`rangbot:position:${surface === "alerts" ? "alerts:" : ""}${action}`);
       return true;
     } catch {
       return false;
@@ -540,6 +575,7 @@ const maximumStartPayloadLength = 65_536,
             "proximity",
             "positionQueryResult",
             "zoneSnapshot",
+            "playerSnapshot",
           ].includes(String(Reflect.get(event.data, "kind")))
         ) {
           receive("invalid");
@@ -557,31 +593,13 @@ const maximumStartPayloadLength = 65_536,
     }
     return () => bridge.data.removeEventListener("message", onMessage);
   },
-  sendOverlay = (
-    frame:
-      | {
-          expiresMs: number | undefined;
-          image: string | undefined;
-          sequence: number;
-          sourceId: string;
-        }
-      | undefined,
-  ) => {
+  clearOverlays = (surface?: "timeline" | "alerts") => {
     const bridge = findBridge();
     if (bridge === undefined || !bridge.success || typeof bridge.data.postMessage !== "function") {
       return undefined;
     }
     try {
-      let message = "rangbot:clear";
-      if (frame !== undefined) {
-        message = `rangbot:overlay:${JSON.stringify(frame, (_key, value: unknown) => {
-          if (value === undefined) {
-            // The host protocol requires explicit nulls for an empty display.
-            return null;
-          }
-          return value;
-        })}`;
-      }
+      const message = surface === undefined ? "rangbot:clear" : `rangbot:surface-clear:${surface}`;
       // WebView2's postMessage takes one argument, unlike window.postMessage.
       // oxlint-disable-next-line unicorn/require-post-message-target-origin
       bridge.data.postMessage(message);
@@ -590,7 +608,142 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
+  connectSurfaces = (
+    receive: (surface: "timeline" | "alerts", buffer: ArrayBuffer) => void,
+    acknowledge: (surface: "timeline" | "alerts", frameId: number, ok: boolean) => void,
+    fail: () => void,
+  ) => {
+    const result = findBridge();
+    if (result === undefined || !result.success || result.data.postMessage === undefined) {
+      return () => {
+        /* No native surface bridge was registered. */
+      };
+    }
+    const bridge = result.data,
+      buffers: ArrayBuffer[] = [],
+      received = new Set<string>(),
+      timeout = globalThis.setTimeout(() => {
+        if (received.size !== 2) {
+          fail();
+        }
+      }, 3000),
+      metadata = z.strictObject({
+        kind: z.literal("overlayBuffer"),
+        surface: z.enum(["timeline", "alerts"]),
+        capacity: z.literal(5_760_000),
+      }),
+      shared = (event: unknown) => {
+        const parsed = z
+          .object({
+            additionalData: metadata,
+            getBuffer: z.custom<() => ArrayBuffer>((value) => typeof value === "function"),
+          })
+          .safeParse(event);
+        if (!parsed.success) {
+          fail();
+          return;
+        }
+        try {
+          const buffer = parsed.data.getBuffer.call(event);
+          if (
+            !(buffer instanceof ArrayBuffer) ||
+            buffer.byteLength !== parsed.data.additionalData.capacity
+          ) {
+            fail();
+            return;
+          }
+          buffers.push(buffer);
+          received.add(parsed.data.additionalData.surface);
+          receive(parsed.data.additionalData.surface, buffer);
+        } catch {
+          fail();
+        }
+      },
+      presented = ({ data }: MessageEvent<unknown>) => {
+        const parsed = z
+          .strictObject({
+            kind: z.literal("surfacePresented"),
+            surface: z.enum(["timeline", "alerts"]),
+            frameId: z.number().int().positive(),
+            ok: z.boolean(),
+          })
+          .safeParse(data);
+        if (parsed.success) {
+          acknowledge(parsed.data.surface, parsed.data.frameId, parsed.data.ok);
+        }
+      };
+    bridge.addEventListener("sharedbufferreceived", shared);
+    bridge.addEventListener("message", presented);
+    try {
+      // WebView2 shares pixel memory once; subsequent messages contain metadata only.
+      bridge.postMessage?.("rangbot:surfaces:connect");
+    } catch {
+      fail();
+    }
+    return () => {
+      globalThis.clearTimeout(timeout);
+      bridge.removeEventListener("sharedbufferreceived", shared);
+      bridge.removeEventListener("message", presented);
+      for (const buffer of buffers) {
+        bridge.releaseBuffer?.(buffer);
+      }
+    };
+  },
+  listenSurfacePreview = (receive: (surface: "timeline" | "alerts", ok: boolean) => void) => {
+    const bridge = findBridge();
+    if (bridge === undefined || !bridge.success) {
+      return () => {
+        /* No host preview listener. */
+      };
+    }
+    const listener = ({ data }: MessageEvent<unknown>) => {
+      const result = z
+        .strictObject({
+          kind: z.literal("surfacePreviewStatus"),
+          surface: z.enum(["timeline", "alerts"]),
+          ok: z.boolean(),
+        })
+        .safeParse(data);
+      if (result.success) {
+        receive(result.data.surface, result.data.ok);
+      }
+    };
+    bridge.data.addEventListener("message", listener);
+    return () => bridge.data.removeEventListener("message", listener);
+  },
+  previewSurface = (surface: "timeline" | "alerts") => {
+    const bridge = findBridge();
+    if (bridge === undefined || !bridge.success || bridge.data.postMessage === undefined) {
+      return false;
+    }
+    try {
+      // This explicit request grants only a short native preview window.
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin
+      bridge.data.postMessage(`rangbot:surface-preview:${surface}`);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  postSurface = (frame: unknown) => {
+    const bridge = findBridge();
+    if (bridge === undefined || !bridge.success || bridge.data.postMessage === undefined) {
+      return undefined;
+    }
+    try {
+      // Only the local host receives the frame descriptor; pixels stay in shared memory.
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin
+      bridge.data.postMessage(`rangbot:surface:${JSON.stringify(frame)}`);
+      return true;
+    } catch {
+      return false;
+    }
+  },
   hostSpike = {
+    listenSurfacePreview,
+    previewSurface,
+    connectSurfaces,
+    postSurface,
     listen,
     listenInput,
     listenOverlay,
@@ -605,9 +758,10 @@ const maximumStartPayloadLength = 65_536,
     requestProximity,
     requestStart,
     restorePosition,
-    sendOverlay,
+    clearOverlays,
     setPositioning,
     setScale,
   };
 
 export { hostSpike };
+export type PositionStatus = Omit<z.infer<typeof positionStatusSchema>, "kind">;

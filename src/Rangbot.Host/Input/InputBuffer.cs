@@ -58,6 +58,7 @@ public sealed class InputBuffer
     private string? lastParty;
     private bool targetSnapshotsAvailable;
     private uint? primaryPlayer;
+    private (uint Id, string? Name, byte Job)? repositoryPlayer;
     private readonly CombatantChanges combatants = new();
 
     /// <summary>Creates a queue for one source connection and its monotonic clock.</summary>
@@ -301,6 +302,7 @@ public sealed class InputBuffer
             // The session clears its world on territory entry. Republish unchanged observations.
             combat = null;
             primaryPlayer = null;
+            repositoryPlayer = null;
             lastGauge = null;
             lastParty = null;
             combatants.Clear();
@@ -318,6 +320,7 @@ public sealed class InputBuffer
             }
             // The engine clears player-scoped observations on establishment, replacement or loss.
             primaryPlayer = id;
+            repositoryPlayer = null;
             lastGauge = null;
             lastParty = null;
             combatants.Clear();
@@ -328,6 +331,24 @@ public sealed class InputBuffer
 
     /// <summary>Captures an explicit clock update.</summary>
     public void AddTick() => Add("tick", null, null);
+
+    // Preserve actual repository fields without fabricating the other PlayerStats log fields.
+    internal bool AddPlayerSnapshot(uint id, string? name, byte job)
+    {
+        lock (gate)
+        {
+            if (repositoryPlayer == (id, name, job))
+            {
+                return !hasLostInput;
+            }
+            bool accepted = Add("playerSnapshot", null, null, playerId: id.ToString("X8", CultureInfo.InvariantCulture), playerName: name, job: job);
+            if (accepted)
+            {
+                repositoryPlayer = (id, name, job);
+            }
+            return accepted;
+        }
+    }
 
     /// <summary>Captures a territory snapshot from the FFXIV plugin's public repository.</summary>
     public void AddZoneSnapshot(string zoneId)
@@ -422,7 +443,8 @@ public sealed class InputBuffer
         }
     }
 
-    private bool Add(string kind, bool? imported, string? line, string? zoneId = null, long? watchId = null, double? distance = null, string? payload = null)
+    private bool Add(string kind, bool? imported, string? line, string? zoneId = null, long? watchId = null, double? distance = null, string? payload = null,
+        string? playerId = null, string? playerName = null, byte? job = null)
     {
         lock (gate)
         {
@@ -439,7 +461,7 @@ public sealed class InputBuffer
             {
                 return false;
             }
-            return Enqueue(kind, imported, line, zoneId, watchId, distance, payload);
+            return Enqueue(kind, imported, line, zoneId, watchId, distance, payload, playerId, playerName, job);
         }
     }
 
@@ -450,7 +472,8 @@ public sealed class InputBuffer
         return payload is null || Enqueue("overlayEvent", false, null, null, null, null, payload);
     }
 
-    private bool Enqueue(string kind, bool? imported, string? line, string? zoneId, long? watchId, double? distance, string? payload)
+    private bool Enqueue(string kind, bool? imported, string? line, string? zoneId, long? watchId, double? distance, string? payload,
+        string? playerId = null, string? playerName = null, byte? job = null)
     {
         long elapsed = clock();
         if (elapsed < lastElapsed || elapsed > MaxSafeInteger)
@@ -463,7 +486,7 @@ public sealed class InputBuffer
         }
         sequence++;
         lastElapsed = elapsed;
-        int characters = line?.Length ?? payload?.Length ?? 0;
+        long characters = (long)(line?.Length ?? payload?.Length ?? 0) + (playerId?.Length ?? 0) + (playerName?.Length ?? 0);
         if (kind == "sourceLost" || pending.Count == capacity || characters > maxPendingCharacters - pendingCharacters)
         {
             hasLostInput = true;
@@ -472,6 +495,7 @@ public sealed class InputBuffer
             lastGauge = null;
             lastParty = null;
             primaryPlayer = null;
+            repositoryPlayer = null;
             combatants.Clear();
             targetSnapshotsAvailable = false;
             // Invalidate all unseen data so consumers cannot continue from a partial stream.
@@ -480,7 +504,7 @@ public sealed class InputBuffer
             pending.Enqueue(new InputEvent(sourceId, sequence, elapsed, "sourceLost", null, null));
             return false;
         }
-        pending.Enqueue(new InputEvent(sourceId, sequence, elapsed, kind, imported, line, zoneId, watchId, distance, payload));
+        pending.Enqueue(new InputEvent(sourceId, sequence, elapsed, kind, imported, line, zoneId, watchId, distance, payload, playerId, playerName, job));
         pendingCharacters += characters;
         return true;
     }

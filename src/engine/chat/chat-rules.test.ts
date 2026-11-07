@@ -20,7 +20,7 @@ const encounter = (
   }),
   testEncounter = encounter([
     ...chatRules.rulesSchema.parse(sharedRules),
-    { code: "0038", mode: "exact", text: "testNetRegexTimeline" },
+    { code: "0038", mode: "exact", text: "rangbot start" },
     { code: "0039", mode: "prefix", text: "전투 시작!" },
     { code: "001D", mode: "suffix", text: "나무인형을 쿡쿡 찌릅니다." },
   ]);
@@ -31,7 +31,7 @@ describe("active encounter chat rules", () => {
     for (const rule of chatRules.rulesSchema.parse(sharedRules)) {
       expect(rules).toContainEqual(rule);
     }
-    expect(rules).toContainEqual({ code: "0038", mode: "exact", text: "testNetRegexTimeline" });
+    expect(rules).toContainEqual({ code: "0038", mode: "exact", text: "rangbot start" });
     expect(rules).toContainEqual({ code: "0039", mode: "prefix", text: "전투 시작!" });
     expect(rules).toContainEqual({
       code: "001D",

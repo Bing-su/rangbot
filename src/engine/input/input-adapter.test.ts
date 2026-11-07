@@ -1,4 +1,5 @@
 import wireFixture from "$project/tests/fixtures/ordered-input.json";
+import playerSnapshotFixture from "$project/tests/fixtures/player-snapshot.json";
 import proximityFixture from "$project/tests/fixtures/proximity-input.json";
 import { example } from "$project/tests/fixtures/synthetic-example/encounter";
 import zoneSnapshotFixture from "$project/tests/fixtures/zone-snapshot.json";
@@ -15,6 +16,26 @@ const zone = "01|2026-10-30T12:00:00.1234567+09:00|123|Example|0123456789abcdef"
     "20|2026-10-30T12:00:01.1234567+09:00|40000001|Boss|ABCD|Attack|E0000000||1.50|0|0|0|0|0123456789abcdef";
 
 describe("ordered input adapter", () => {
+  it("accepts the repository player fixture produced by the C# host", () => {
+    const observed = adapter.step(adapter.create(example, "act-1"), playerSnapshotFixture);
+    expect(observed.state.session.playerId).toBe("10000001");
+    expect(observed.state.session.job).toBe(23);
+    expect(observed.state.session.world.actorJobs?.records["10000001"]?.observation?.source).toBe(
+      "repository",
+    );
+  });
+  it.each([
+    { playerId: "00000000" },
+    { playerId: "E0000000" },
+    { playerId: "invalid" },
+    { job: -1 },
+    { job: 256 },
+    { playerName: 1 },
+  ])("rejects invalid repository player data %s", (invalid) => {
+    expect(() =>
+      adapter.step(adapter.create(example, "act-1"), { ...playerSnapshotFixture, ...invalid }),
+    ).toThrow(/playerId|playerName|job/);
+  });
   it("accepts a shared proximity measurement without starting an unsolicited watch", () => {
     const result = adapter.step(adapter.create(example, "act-1"), proximityFixture);
     expect(result.state.session.proximityWatch).toBeUndefined();

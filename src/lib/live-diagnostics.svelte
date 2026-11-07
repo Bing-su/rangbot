@@ -2,6 +2,7 @@
   import type { diagnostics } from "$src/diagnostics";
   import type { hostSpike } from "$src/host/host-spike";
   import type { Run } from "$src/settings/act-diagnostics";
+  import { Copy } from "@lucide/svelte";
   import type { TFunction } from "i18next";
 
   import * as Accordion from "./shadcn/components/ui/accordion";
@@ -65,7 +66,16 @@
       return parts.length > 2 ? `${label} · ${parts.slice(2).join(".")}` : label;
     };
   let level: (typeof levels)[number] = $state("all"),
-    source: (typeof sources)[number] = $state("all");
+    source: (typeof sources)[number] = $state("all"),
+    copyStatus: "idle" | "copied" | "copyFailed" = $state("idle");
+  const copy = async (entries: readonly unknown[]) => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(entries, null, 2));
+      copyStatus = "copied";
+    } catch {
+      copyStatus = "copyFailed";
+    }
+  };
   const visibleEntries = $derived(
       filter === undefined
         ? diagnosticEntries
@@ -132,46 +142,73 @@
 
 <section class="space-y-3" aria-labelledby="diagnostics-title">
   <h2 id="diagnostics-title" class="sr-only">{uiTranslate("app.tabLog")}</h2>
-  {#if filter !== undefined}
-    <div class="flex flex-wrap items-center gap-2">
-      <code>{filter.testId}</code>
-      <Button size="sm" variant="outline" onclick={clearFilter}
-        >{uiTranslate("diagnostics.all")}</Button
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    {#if filter !== undefined}
+      <div class="flex flex-wrap items-center gap-2">
+        <code>{filter.testId}</code>
+        <Button size="sm" variant="outline" onclick={clearFilter}
+          >{uiTranslate("diagnostics.all")}</Button
+        >
+      </div>
+    {:else}
+      <div class="flex flex-wrap gap-3">
+        <div class="grid gap-1">
+          <label for="log-level" class="text-sm font-medium"
+            >{uiTranslate("diagnostics.level")}</label
+          >
+          <Select.Root type="single" bind:value={level}>
+            <Select.Trigger id="log-level" class="min-w-32">
+              {uiTranslate(`diagnostics.${level}`)}
+            </Select.Trigger>
+            <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
+              {#each levels as option (option)}
+                <Select.Item value={option} label={uiTranslate(`diagnostics.${option}`)} />
+              {/each}
+            </Select.Content>
+          </Select.Root>
+        </div>
+        <div class="grid gap-1">
+          <label for="log-source" class="text-sm font-medium"
+            >{uiTranslate("diagnostics.source")}</label
+          >
+          <Select.Root type="single" bind:value={source}>
+            <Select.Trigger id="log-source" class="min-w-32">
+              {uiTranslate(`diagnostics.${source}`)}
+            </Select.Trigger>
+            <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
+              {#each sources as option (option)}
+                <Select.Item value={option} label={uiTranslate(`diagnostics.${option}`)} />
+              {/each}
+            </Select.Content>
+          </Select.Root>
+        </div>
+      </div>
+    {/if}
+    <div class="flex items-center gap-2">
+      <span
+        role="status"
+        class="min-w-16 text-xs text-muted-foreground"
+        data-status={copyStatus === "copyFailed" ? "error" : "passed"}
+      >
+        {copyStatus === "idle" ? "" : uiTranslate(`diagnostics.${copyStatus}`)}
+      </span>
+      <Button
+        size="icon-sm"
+        variant="outline"
+        disabled={timeline.length === 0}
+        title={uiTranslate("diagnostics.copyLog")}
+        aria-label={uiTranslate("diagnostics.copyLog")}
+        onclick={() =>
+          copy(
+            timeline.map((item) =>
+              item.kind === "test"
+                ? { kind: item.kind, time: item.time, runId: item.run.runId, result: item.result }
+                : item,
+            ),
+          )}><Copy aria-hidden="true" /></Button
       >
     </div>
-  {:else}
-    <div class="flex flex-wrap gap-3">
-      <div class="grid gap-1">
-        <label for="log-level" class="text-sm font-medium">{uiTranslate("diagnostics.level")}</label
-        >
-        <Select.Root type="single" bind:value={level}>
-          <Select.Trigger id="log-level" class="min-w-32">
-            {uiTranslate(`diagnostics.${level}`)}
-          </Select.Trigger>
-          <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
-            {#each levels as option (option)}
-              <Select.Item value={option} label={uiTranslate(`diagnostics.${option}`)} />
-            {/each}
-          </Select.Content>
-        </Select.Root>
-      </div>
-      <div class="grid gap-1">
-        <label for="log-source" class="text-sm font-medium"
-          >{uiTranslate("diagnostics.source")}</label
-        >
-        <Select.Root type="single" bind:value={source}>
-          <Select.Trigger id="log-source" class="min-w-32">
-            {uiTranslate(`diagnostics.${source}`)}
-          </Select.Trigger>
-          <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
-            {#each sources as option (option)}
-              <Select.Item value={option} label={uiTranslate(`diagnostics.${option}`)} />
-            {/each}
-          </Select.Content>
-        </Select.Root>
-      </div>
-    </div>
-  {/if}
+  </div>
   {#if visibleEntries.length === 0 && visibleResults.length === 0 && visibleHostEntries.length === 0}
     <div class="flex flex-wrap items-center gap-2 border-t pt-3 text-muted-foreground">
       <p>
@@ -197,24 +234,29 @@
     </div>
   {:else}
     <ol
-      class="max-h-64 divide-y overflow-y-auto border-y tabular-nums [&>li]:py-1.5"
+      class="max-h-[55svh] select-text divide-y overflow-y-auto border-y tabular-nums [&>li]:py-2"
       aria-label={uiTranslate("app.diagnosticsTitle")}
     >
       {#each timeline as item (item.kind === "test" ? `${item.run.runId}:${item.result.testId}` : item.kind === "host" ? `host:${item.entry.id}` : item.entry)}
-        <li>
+        <li class="text-sm">
           {#if item.kind === "test"}
             <Accordion.Root type="single">
               <Accordion.Item value={`${item.run.runId}:${item.result.testId}`} class="border-0">
-                <Accordion.Trigger class="py-1 font-normal">
-                  <span
-                    ><time datetime={item.result.recordedAt}
+                <div class="grid grid-cols-[1fr_auto] items-center gap-3">
+                  <p class="min-w-0 break-words" data-status={item.result.status}>
+                    <time datetime={item.result.recordedAt}
                       >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
                     >
                     · {uiTranslate("diagnostics.test")} · {uiTranslate(
                       `diagnostics.${item.result.status}`,
-                    )} · {testName(item.result.testId)}</span
-                  >
-                </Accordion.Trigger>
+                    )} · {testName(item.result.testId)}
+                  </p>
+                  <Accordion.Trigger
+                    class="w-8 flex-none justify-center py-1"
+                    title={uiTranslate("diagnostics.details")}
+                    aria-label={`${uiTranslate("diagnostics.test")} · ${uiTranslate(`diagnostics.${item.result.status}`)} · ${testName(item.result.testId)}`}
+                  />
+                </div>
                 <Accordion.Content class="pb-1"
                   ><pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(
                       item.result,
@@ -227,28 +269,41 @@
           {:else if item.kind === "host"}
             <Accordion.Root type="single">
               <Accordion.Item value={`host:${item.entry.id}`} class="border-0">
-                <Accordion.Trigger class="py-1 font-normal">
-                  <span
-                    ><time datetime={new Date(item.time).toISOString()}
+                <div class="grid grid-cols-[1fr_auto] items-center gap-3">
+                  <p class="min-w-0 break-words" data-status={item.entry.level}>
+                    <time datetime={new Date(item.time).toISOString()}
                       >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
                     >
                     · {uiTranslate(`diagnostics.${item.entry.level}`)} · {uiTranslate(
                       `diagnostics.hostEvents.${item.entry.code}`,
                       { defaultValue: item.entry.code },
-                    )}</span
-                  >
-                </Accordion.Trigger>
-                <Accordion.Content class="pb-1"><code>{item.entry.code}</code></Accordion.Content>
+                    )}
+                  </p>
+                  <Accordion.Trigger
+                    class="w-8 flex-none justify-center py-1"
+                    title={uiTranslate("diagnostics.details")}
+                    aria-label={`${uiTranslate(`diagnostics.${item.entry.level}`)} · ${uiTranslate(`diagnostics.hostEvents.${item.entry.code}`, { defaultValue: item.entry.code })}`}
+                  />
+                </div>
+                <Accordion.Content class="pb-1"
+                  ><pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(
+                      item.entry,
+                      null,
+                      2,
+                    )}</pre></Accordion.Content
+                >
               </Accordion.Item>
             </Accordion.Root>
           {:else}
-            <time datetime={new Date(item.time).toISOString()}
-              >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
-            >
-            · {uiTranslate(`diagnostics.${item.entry.level}`)}
-            · {uiTranslate(`diagnostics.${entrySource(item.entry.kind)}`)} · {uiTranslate(
-              `diagnostics.${item.entry.kind}`,
-            )}
+            <p data-status={item.entry.level}>
+              <time datetime={new Date(item.time).toISOString()}
+                >{new Date(item.time).toLocaleTimeString(activeUiLanguage)}</time
+              >
+              · {uiTranslate(`diagnostics.${item.entry.level}`)}
+              · {uiTranslate(`diagnostics.${entrySource(item.entry.kind)}`)} · {uiTranslate(
+                `diagnostics.${item.entry.kind}`,
+              )}
+            </p>
           {/if}
         </li>
       {/each}
@@ -258,12 +313,30 @@
 
 {#if recentAlerts.length > 0}
   <section class="space-y-2 border-t pt-3" aria-labelledby="recent-alerts-title">
-    <h2 id="recent-alerts-title" class="text-sm font-semibold">
-      {uiTranslate("app.recentAlerts")}
-    </h2>
-    <ol class="max-h-64 space-y-1 overflow-y-auto" aria-label={uiTranslate("app.recentAlerts")}>
+    <div class="flex items-center justify-between gap-2">
+      <h2 id="recent-alerts-title" class="text-sm font-semibold">
+        {uiTranslate("app.recentAlerts")}
+      </h2>
+      <Button
+        size="icon-sm"
+        variant="outline"
+        title={uiTranslate("diagnostics.copyAlerts")}
+        aria-label={uiTranslate("diagnostics.copyAlerts")}
+        onclick={() => copy(recentAlerts)}><Copy aria-hidden="true" /></Button
+      >
+    </div>
+    <ol
+      class="max-h-64 select-text space-y-1 overflow-y-auto text-sm"
+      aria-label={uiTranslate("app.recentAlerts")}
+    >
       {#each recentAlerts.slice().reverse() as alert}
-        <li>
+        <li
+          data-status={alert.severity === "alarm"
+            ? "error"
+            : alert.severity === "alert"
+              ? "warning"
+              : "info"}
+        >
           <time datetime={new Date(alert.time).toISOString()}
             >{new Date(alert.time).toLocaleTimeString(activeUiLanguage)}</time
           >

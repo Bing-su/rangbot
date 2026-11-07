@@ -1,5 +1,6 @@
 import type { EncounterDefinition } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
+import { sameActor } from "$src/engine/actor-id";
 import type { RuleContext } from "$src/engine/session/encounter-log-rule";
 import { session } from "$src/engine/session/session";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -13,7 +14,7 @@ const time = "2026-10-30T12:00:00.0000000+09:00",
   marker = (target: string) =>
     `27|${time}|${target}|Player|0000|0000|00a9|0000|0000|0000|${checksum}`,
   isSelf = ({ event, world }: RuleContext<"headMarker">) =>
-    event.targetId === world.primaryPlayer()?.id,
+    sameActor(event.targetId, world.player.id),
   definition = (triggers: NonNullable<EncounterDefinition["triggers"]>) =>
     compileEncounter(
       { id: "markers", zoneId: "353", triggers },

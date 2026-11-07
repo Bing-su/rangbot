@@ -1,7 +1,7 @@
 <script lang="ts">
   import { actDiagnostics } from "$src/settings/act-diagnostics";
   import type { Check, Result, Run } from "$src/settings/act-diagnostics";
-  import { CircleCheck, CircleHelp, CircleX, Clock, RotateCw } from "@lucide/svelte";
+  import { CircleCheck, CircleHelp, CircleX, Clock, Copy, Play, RotateCw } from "@lucide/svelte";
   import type { TFunction } from "i18next";
 
   import * as Accordion from "./shadcn/components/ui/accordion";
@@ -34,6 +34,12 @@
       passed: CircleCheck,
       pending: Clock,
       unavailable: CircleHelp,
+    },
+    testName = (testId: string) => {
+      const parts = testId.split("."),
+        key = parts.slice(0, 2).join("_").replaceAll("-", "_"),
+        label = translate(`diagnostics.checkNames.${key}`, { defaultValue: testId });
+      return parts.length > 2 ? `${label} · ${parts.slice(2).join(".")}` : label;
     },
     rowRun = (check: Check) =>
       runs.find(({ selection }) => selection === "all" || selection === check),
@@ -76,12 +82,20 @@
 </script>
 
 <section aria-label={translate("app.tabTest")} aria-busy={running} class="space-y-3">
+  <p class="text-sm text-muted-foreground">{translate("diagnostics.help")}</p>
   <div class="flex flex-wrap items-center gap-2">
     <Button disabled={running} onclick={() => execute()}>
+      <Play aria-hidden="true" />
       {translate("diagnostics.runAll")}
     </Button>
     {#if runs.length > 0}
-      <Button variant="outline" onclick={copy}>{translate("diagnostics.copy")}</Button>
+      <Button
+        size="icon"
+        variant="outline"
+        title={translate("diagnostics.copy")}
+        aria-label={translate("diagnostics.copy")}
+        onclick={copy}><Copy aria-hidden="true" /></Button
+      >
     {/if}
     {#if running}<span role="status">{translate("diagnostics.running")}</span>{/if}
     {#if copyFailed}<span role="status">{translate("diagnostics.copyFailed")}</span>{/if}
@@ -126,7 +140,10 @@
             {/if}
           </div>
           <div class="flex shrink-0 items-center gap-2">
-            <span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <span
+              data-status={status}
+              class="inline-flex items-center gap-1 text-xs text-muted-foreground"
+            >
               <Icon class="size-4" aria-hidden="true" />
               {translate(`diagnostics.${status}`)}
             </span>
@@ -139,11 +156,15 @@
               size="icon-sm"
               variant="outline"
               aria-label={`${translate("diagnostics.rerun")} · ${translate(`diagnostics.${check}`)}`}
+              title={`${translate("diagnostics.rerun")} · ${translate(`diagnostics.${check}`)}`}
               disabled={running}
               onclick={() => execute(check)}><RotateCw aria-hidden="true" /></Button
             >
           </div>
         </div>
+        {#if status !== "passed"}
+          <p class="py-1 text-sm text-muted-foreground">{translate(`diagnostics.next.${check}`)}</p>
+        {/if}
         {#if run && results.length > 0}
           <Accordion.Root type="single">
             <Accordion.Item value={check} class="border-0">
@@ -186,7 +207,7 @@
                   {#each results as result (result.testId)}
                     <li class="space-y-1">
                       <p class="flex flex-wrap items-center gap-x-2">
-                        <code>{result.testId}</code>
+                        <span class="font-medium">{testName(result.testId)}</span>
                         <span
                           >{translate(`diagnostics.${result.mode}`)} · {translate(
                             `diagnostics.${result.status}`,
@@ -197,14 +218,24 @@
                       {#if result.testId === "connection.webview" && result.status !== "passed"}
                         <p>{translate("diagnostics.connectionHelp")}</p>
                       {/if}
-                      <code>{result.code}</code>
-                      {#if result.expected !== undefined || result.actual !== undefined}
-                        <pre class="overflow-auto rounded bg-muted p-2">{JSON.stringify(
-                            { expected: result.expected, actual: result.actual },
-                            null,
-                            2,
-                          )}</pre>
-                      {/if}
+                      <Accordion.Root type="single">
+                        <Accordion.Item value={result.testId} class="border-0">
+                          <Accordion.Trigger class="py-1 text-xs">
+                            {translate("diagnostics.technical")}
+                          </Accordion.Trigger>
+                          <Accordion.Content class="pb-1 text-xs">
+                            <p><code>{result.testId}</code> · <code>{result.code}</code></p>
+                            {#if result.expected !== undefined || result.actual !== undefined}
+                              <pre
+                                class="max-w-full overflow-auto rounded bg-muted p-2">{JSON.stringify(
+                                  { expected: result.expected, actual: result.actual },
+                                  null,
+                                  2,
+                                )}</pre>
+                            {/if}
+                          </Accordion.Content>
+                        </Accordion.Item>
+                      </Accordion.Root>
                       {#if result.status === "failed"}
                         <Button
                           size="xs"

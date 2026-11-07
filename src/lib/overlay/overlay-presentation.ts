@@ -1,21 +1,36 @@
 import { z } from "zod";
 
+// Add theme IDs here; the picker uses this schema and every ID requires a palette below.
 const style = z.enum(["light", "dark"]),
   palettes = {
     dark: {
-      background: "#17212b",
+      background: "#11161c",
       foreground: "#f8fafc",
-      progress: "#155e75",
-      row: "#293745",
-      severity: { alarm: "#fca5a5", alert: "#fcd34d", info: "#7dd3fc" },
+      muted: "#b7bec8",
+      border: "#56606b",
+      progress: "#7ddcdf",
+      active: "#ffbd76",
+      track: "#7ddcdf18",
+      progressFill: "#7ddcdf30",
+      activeFill: "#ffbd7630",
+      row: "#ffffff12",
+      alertBackground: "#0f1319",
+      severity: { alarm: "#ff9692", alert: "#ffe08a", info: "#f1f5f9" },
     },
     light: {
       background: "#f8fafc",
       foreground: "#0f172a",
-      progress: "#a5d8e8",
-      row: "#e2e8f0",
-      severity: { alarm: "#b91c1c", alert: "#b45309", info: "#0284c7" },
+      muted: "#526070",
+      border: "#c1c9d0",
+      progress: "#227a83",
+      active: "#994a06",
+      track: "#227a8312",
+      progressFill: "#227a8324",
+      activeFill: "#994a0624",
+      row: "#0f172a0a",
+      alertBackground: "#0f1319",
+      severity: { alarm: "#ff9692", alert: "#ffe08a", info: "#f1f5f9" },
     },
-  } as const,
+  } as const satisfies Record<z.infer<typeof style>, unknown>,
   presentation = { palettes, style };
 export { presentation };

@@ -1,0 +1,54 @@
+import { router } from "$src/engine/encounter-router";
+import { expect, it, vi } from "vite-plus/test";
+
+import { summerfordDemo } from "./summerford-demo";
+
+vi.setConfig({ testTimeout: 5000 });
+
+it("expires missed branch previews while retaining the shared fight timeline", () => {
+  const demo = summerfordDemo.create("unselected"),
+    before = demo.advance(3000),
+    after = demo.advance(9500);
+  expect(router.display(before.state).some((row) => row.kind === "choice")).toBe(true);
+  expect(router.display(after.state).filter((row) => row.kind !== "event")).toEqual([]);
+  expect(
+    router
+      .display(after.state)
+      .some((row) => row.kind === "event" && row.eventId === "trainingRaidwide"),
+  ).toBe(true);
+  expect(after.state.sessions[0]?.session.structured?.frame.branches[0]?.status).toBe("unresolved");
+});
+
+it("finishes loops and produces consecutive speech through real encounter triggers", () => {
+  const demo = summerfordDemo.create("speech"),
+    speech = demo.advance(3000),
+    loop = demo.advance(11_000),
+    after = demo.advance(17_000);
+  expect(
+    speech.announcements
+      .filter((alert) => alert.speechKey !== undefined)
+      .map((alert) => alert.speechKey),
+  ).toEqual(expect.arrayContaining(["stackSpeech", "spreadSpeech"]));
+  expect(router.display(loop.state).some((row) => row.kind === "loop")).toBe(true);
+  expect(router.display(after.state).some((row) => row.kind === "loop")).toBe(false);
+  expect(demo.advance(17_000).announcements).toEqual([]);
+});
+
+it.each(summerfordDemo.scenes)(
+  "finishes %s training and clears its pending engine work",
+  (scene) => {
+    const demo = summerfordDemo.create(scene),
+      completion = demo.advance(28_000),
+      finished = demo.advance(summerfordDemo.durationMs);
+    expect(completion.announcements).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ messageKey: "trainingComplete", sound: "powerUp" }),
+      ]),
+    );
+    expect(finished.state.session.structured?.frame.running).toBe(false);
+    expect(router.display(finished.state)).toEqual([]);
+    expect(finished.alerts).toEqual([]);
+    expect(finished.state.session.logRuleTasks).toEqual([]);
+    expect(demo.advance(summerfordDemo.durationMs).announcements).toEqual([]);
+  },
+);

@@ -382,6 +382,11 @@ internal sealed class GameInputSession : IDisposable
                             // Drop any player-scoped poll started before this identity record.
                             playerRevision++;
                         }
+                        if (accepted && LogShapeClassifier.IsPlayerStats(line))
+                        {
+                            // An older asynchronous repository read must not overwrite a newer job log.
+                            playerRevision++;
+                        }
                         // Opaque startup records do not establish a game session. Player records can arrive before territory.
                         if (!accepted || shape != LogShape.NonGameRecord)
                         {
@@ -455,8 +460,13 @@ internal sealed class GameInputSession : IDisposable
             {
                 return;
             }
+            long identityRevision;
+            lock (SyncRoot)
+            {
+                identityRevision = playerRevision;
+            }
             Task<FfxivSnapshot.GameMetadata> task = Task.Run(
-                () => FfxivSnapshot.ReadGameMetadata(plugin, readZone, readVersion: true));
+                () => FfxivSnapshot.ReadGameMetadata(plugin, readZone, readVersion: true, readPlayer: true));
             lock (SyncRoot)
             {
                 snapshotTask = task;
@@ -561,6 +571,17 @@ internal sealed class GameInputSession : IDisposable
                     input.AddZoneSnapshot(zone);
                     initialZoneResolved = true;
                     gameInputObserved = !input.HasLostInput;
+                }
+                if (identityRevision == playerRevision && metadata.Player is { } player && !input.HasLostInput)
+                {
+                    if (input.ObservePrimaryPlayer(player.Id))
+                    {
+                        playerRevision++;
+                    }
+                    if (!input.AddPlayerSnapshot(player.Id, player.Name, player.Job))
+                    {
+                        gameInputObserved = false;
+                    }
                 }
             }
         }
@@ -753,7 +774,7 @@ internal sealed class GameInputSession : IDisposable
                 IReadOnlyList<string> lines = packetDecoder.Decode(epoch, packet, out string? overlayEvent, out bool rejected);
                 if (evidence is not null)
                 {
-                    if (evidence.ActualPayloadBytes != evidence.ExpectedPayloadBytes && evidence.LengthMismatches == 1)
+                    if (evidence.ActualPayloadBytes < evidence.MinimumPayloadBytes && evidence.LengthMismatches == 1)
                     {
                         evidence.DecodeLogId = writeHostLog("warning", "packets", "PACKET_LENGTH_MISMATCH");
                     }
@@ -772,9 +793,9 @@ internal sealed class GameInputSession : IDisposable
                         }
                         evidence.DecodeRejected++;
                     }
-                    else if (produced == 0 && evidence.ActualPayloadBytes == evidence.ExpectedPayloadBytes)
+                    else if (produced == 0 && evidence.ActualPayloadBytes >= evidence.MinimumPayloadBytes)
                     {
-                        // Exact-length packets may be filtered or deduplicated by the decoder.
+                        // Readable packets may be filtered or deduplicated by the decoder.
                         evidence.NoOutput++;
                     }
                 }

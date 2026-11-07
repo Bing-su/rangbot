@@ -87,4 +87,4 @@ See [content authoring](content-authoring.md) for the synthetic encounter and re
 
 See [settings data](settings.md) for the portable versioned settings contract, and [Windows ACT plugin](windows-act-plugin.md) for the external ACT reference and host validation procedure.
 
-The [Windows validation and distribution handoff](windows-validation.md) includes the environment record, synthetic expected results, upgrade/rollback procedure and experimental packaging command. Its Windows-only observations remain pending.
+The [Windows validation and distribution handoff](windows-validation.md) includes the next-run checklist, environment record, expected results, upgrade/rollback procedure and experimental packaging command. Historical Windows/game observations and isolated loader checks are retained there; current-code live acceptance and release approval remain open.

@@ -9,6 +9,7 @@
     <None Include="../fixtures/ordered-input.json" Link="ordered-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/overlay-input.json" Link="overlay-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/zone-snapshot.json" Link="zone-snapshot.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/player-snapshot.json" Link="player-snapshot.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/proximity-input.json" Link="proximity-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/spike-counts.json" Link="spike-counts.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/chat-rules.json" Link="chat-rules.json" CopyToOutputDirectory="PreserveNewest" />

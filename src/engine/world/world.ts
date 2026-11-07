@@ -1,8 +1,11 @@
-import { jobRole } from "$src/engine/job-role";
+import { normalizeActorId } from "$src/engine/actor-id";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
 
+import { type JobObservation, actorJobs } from "./actor-jobs";
 import { actorPositions } from "./actor-positions";
+import { actorView } from "./actor-view";
+import { observationFreshness } from "./observation-freshness";
 import { statusEffects } from "./status-effects";
 import { statusSnapshotEvidence as statusSnapshots } from "./status-snapshot-evidence";
 
@@ -17,17 +20,12 @@ type Observation<Type extends Event["type"]> = ObservationSource &
   Readonly<{
     event: Readonly<Extract<Event, { type: Type }>>;
   }>;
-type LocalJob = ObservationSource &
-  Readonly<{
-    job: number;
-    role: ReturnType<typeof jobRole>;
-  }>;
-
 type World = Readonly<{
+  actorJobs?: typeof actorJobs.empty;
   actorPositions?: typeof actorPositions.empty;
   combat?: Observation<"InCombat">;
   gauge?: Observation<"JobGaugeChanged"> & Readonly<{ decoded: Message["gauge"] }>;
-  localJob?: LocalJob;
+  unboundJob?: JobObservation;
   map?: Observation<"ChangeMap">;
   party?: Observation<"PartyChanged">;
   partyList?: Readonly<{
@@ -61,6 +59,7 @@ const empty: World = Object.freeze({}),
     if (event?.type === "PartyChanged") {
       return Object.freeze({
         ...previous,
+        actorJobs: actorJobs.observeRoster(previous.actorJobs ?? actorJobs.empty, event, source),
         party: Object.freeze({ elapsedMs, event, kind, sequence }),
       });
     }
@@ -101,11 +100,21 @@ const empty: World = Object.freeze({}),
       snapshots = previous.statusSnapshots ?? statusSnapshots.empty,
       nextPositions = actorPositions.observe(positions, event, source),
       nextEffects = statusEffects.observe(effects, event, source),
-      nextSnapshots = statusSnapshots.observe(snapshots, event, source);
-    if (nextPositions === positions && nextEffects === effects && nextSnapshots === snapshots) {
+      nextSnapshots = statusSnapshots.observe(snapshots, event, source),
+      previousJobs = previous.actorJobs ?? actorJobs.empty,
+      nextJobs = actorJobs.observeLog(previousJobs, event, source);
+    if (
+      nextPositions === positions &&
+      nextEffects === effects &&
+      nextSnapshots === snapshots &&
+      nextJobs === previousJobs
+    ) {
       return previous;
     }
     const next = { ...previous };
+    if (nextJobs !== previousJobs) {
+      next.actorJobs = nextJobs;
+    }
     if (nextPositions !== positions) {
       next.actorPositions = nextPositions;
     }
@@ -119,21 +128,24 @@ const empty: World = Object.freeze({}),
   },
   clearPlayer = (previous: World, identity: "established" | "lostOrReplaced"): World => {
     // A snapshot observed without the new identity cannot be attributed to that player.
-    const { gauge, localJob, party, partyList, player, ...environment } = previous;
-    if (
-      gauge === undefined &&
-      localJob === undefined &&
-      party === undefined &&
-      partyList === undefined &&
-      player === undefined
-    ) {
-      return previous;
-    }
+    const {
+        gauge: _gauge,
+        unboundJob: _unboundJob,
+        party: _party,
+        partyList,
+        player: _player,
+        actorJobs: observedJobs,
+        ...environment
+      } = previous,
+      retained =
+        identity === "established"
+          ? actorJobs.withdrawRoster(observedJobs ?? actorJobs.empty)
+          : actorJobs.empty;
     // A numbered list can arrive after territory entry but before the initial player ID.
     if (identity === "established" && partyList !== undefined) {
-      return Object.freeze({ ...environment, partyList });
+      return Object.freeze({ ...environment, actorJobs: retained, partyList });
     }
-    return Object.freeze(environment);
+    return Object.freeze({ ...environment, actorJobs: retained });
   },
   observePlayer = (
     previous: World,
@@ -143,41 +155,66 @@ const empty: World = Object.freeze({}),
     if (id === undefined || sequence === undefined) {
       return previous;
     }
-    return Object.freeze({ ...previous, player: Object.freeze({ elapsedMs, id, sequence }) });
+    const actorId = normalizeActorId(id);
+    return actorId === undefined
+      ? previous
+      : Object.freeze({ ...previous, player: Object.freeze({ elapsedMs, id: actorId, sequence }) });
   },
-  observeLocalJob = (previous: World, job: number, source: ObservationSource): World => {
-    const { elapsedMs, kind, sequence } = source;
+  observeLocalJob = (
+    previous: World,
+    job: number,
+    source: Pick<ObservationSource, "elapsedMs" | "sequence">,
+    jobSource: "playerStats" | "repository",
+  ): World => {
+    if (previous.player?.id !== undefined) {
+      return Object.freeze({
+        ...previous,
+        actorJobs: actorJobs.observePlayer(
+          previous.actorJobs ?? actorJobs.empty,
+          previous.player.id,
+          job,
+          source,
+          jobSource,
+        ),
+      });
+    }
+    const { elapsedMs, sequence } = source;
     return Object.freeze({
       ...previous,
-      localJob: Object.freeze({ elapsedMs, job, kind, role: jobRole(job), sequence }),
+      unboundJob: Object.freeze({ elapsedMs, job, source: jobSource, sequence }),
     });
   },
-  freshness = <Sample extends ObservationSource>(
-    observation: Sample | undefined,
-    elapsedMs: number,
-    maxAgeMs?: number,
-  ) => {
-    if (maxAgeMs !== undefined && (!Number.isSafeInteger(maxAgeMs) || maxAgeMs < 0)) {
-      throw new RangeError("Observation freshness must be a nonnegative integer in milliseconds");
-    }
-    if (observation === undefined) {
-      return Object.freeze({ kind: "unobserved" as const });
-    }
-    const ageMs = elapsedMs - observation.elapsedMs;
-    if (maxAgeMs !== undefined && ageMs > maxAgeMs) {
-      return Object.freeze({ ageMs, kind: "stale" as const, observation });
-    }
-    return Object.freeze({ ageMs, kind: "available" as const, observation });
+  withdrawRoster = (
+    previous: World,
+    receipt: Pick<ObservationSource, "elapsedMs" | "sequence">,
+    reason?: string,
+  ): World => {
+    const { party: _party, ...remaining } = previous;
+    return Object.freeze({
+      ...remaining,
+      actorJobs: actorJobs.withdrawRoster(
+        previous.actorJobs ?? actorJobs.empty,
+        reason === undefined ? undefined : { ...receipt, reason },
+      ),
+    });
   },
   queries = (current: World, elapsedMs: number) =>
     Object.freeze({
+      player: actorView(
+        current.actorJobs ?? actorJobs.empty,
+        current.player?.id,
+        elapsedMs,
+        current.unboundJob,
+      ),
+      actor: (id: string) =>
+        actorView(current.actorJobs ?? actorJobs.empty, normalizeActorId(id), elapsedMs),
+      jobDiagnostics: () => (current.actorJobs ?? actorJobs.empty).issues,
       actorPosition: (actorId: string, maxAgeMs: number) =>
         actorPositions.lookup(current.actorPositions ?? actorPositions.empty, actorId, {
           elapsedMs,
           maxAgeMs,
         }),
-      combatState: (maxAgeMs?: number) => freshness(current.combat, elapsedMs, maxAgeMs),
-      localJob: (maxAgeMs?: number) => freshness(current.localJob, elapsedMs, maxAgeMs),
+      combatState: (maxAgeMs?: number) => observationFreshness(current.combat, elapsedMs, maxAgeMs),
       jobGauge: () => current.gauge,
       // Numbered membership and callback roster have different coverage.
       partyMembership: () => current.partyList,
@@ -203,6 +240,7 @@ const empty: World = Object.freeze({}),
     observePartyList,
     observePlayer,
     queries,
+    withdrawRoster,
   };
 
 export { world };

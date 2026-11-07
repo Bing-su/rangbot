@@ -7,15 +7,15 @@ test("reports changed builds, opcodes and known sizes without guessing unspecifi
   const current = {
       build: "2026.09.14.0000.0000",
       packets: {
-        ActorMove: { opcode: 553, payload_bytes: 16 },
-        Countdown: { opcode: 336, payload_bytes: 48 },
-        NpcYell: { opcode: 845, payload_bytes: 32 },
+        ActorMove: { opcode: 553, minimum_payload_bytes: 16 },
+        Countdown: { opcode: 336, minimum_payload_bytes: 48 },
+        NpcYell: { opcode: 845, minimum_payload_bytes: 32 },
       },
     },
     next = {
       "2026.10.06.0000.0000": {
         ActorMove: { opcode: 535, size: 0 },
-        Countdown: { opcode: 336, size: 64 },
+        Countdown: { opcode: 336, size: 40 },
         MapEffect: { opcode: 422, size: 11 },
       },
     },
@@ -26,7 +26,7 @@ test("reports changed builds, opcodes and known sizes without guessing unspecifi
   expect(report.slice(-5)).toEqual([
     "TC: 2026.09.14.0000.0000 → 2026.10.06.0000.0000",
     "  ActorMove: opcode 553 → 535",
-    "  Countdown: decoder payload 48 B, upstream table 64 B",
+    "  Countdown: decoder minimum 48 B exceeds upstream table 40 B",
     "  NpcYell: missing upstream",
     "  MapEffect: upstream only (opcode 422, table size 11 B)",
   ]);
@@ -35,7 +35,7 @@ test("reports changed builds, opcodes and known sizes without guessing unspecifi
 test("uses the exact local build when the upstream snapshot lists several builds", () => {
   const current = {
       build: "2026.10.06.0000.0000",
-      packets: { ActorMove: { opcode: 535, payload_bytes: 16 } },
+      packets: { ActorMove: { opcode: 535, minimum_payload_bytes: 16 } },
     },
     next = {
       "2026.10.06.0000.0000": { ActorMove: { opcode: 535, size: 16 } },

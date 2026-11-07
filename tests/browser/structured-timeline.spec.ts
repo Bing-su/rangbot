@@ -103,7 +103,7 @@ for (const { alternate, sparse } of [
       await echo(8, 8000, "cycle-structured");
       await tick(9, 10_000);
       await expect(page.getByText("Pulse soon", { exact: true })).toBeVisible();
-      await page.getByRole("tab", { name: "Settings" }).click();
+      await page.getByRole("tab", { name: "Encounter" }).click();
       await page.getByRole("tab", { name: "Language" }).click();
       await chooseSetting(page, "Encounter language", "한국어");
       await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();

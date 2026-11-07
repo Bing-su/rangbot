@@ -1,5 +1,7 @@
 import { presentation } from "$src/lib/overlay/overlay-presentation";
 import { overlayScale } from "$src/lib/overlay/overlay-scale";
+import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
+import { surfaceSize } from "$src/lib/overlay/surface-size";
 import { parse, stringify } from "smol-toml";
 import { z } from "zod";
 
@@ -14,7 +16,10 @@ const legacyVersion = 1,
   optionsVersion = 6,
   sizeVersion = 7,
   densityVersion = 8,
-  version = 9,
+  styleVersion = 9,
+  separatePositionVersion = 10,
+  geometryVersion = 11,
+  version = 12,
   languageFields = {
     contentLanguage: z.enum(["en", "ko"]),
     logLanguage: z.string().nonempty().max(maximumLogLanguageLength),
@@ -58,9 +63,28 @@ const legacyVersion = 1,
     timelineDensity: z.enum(["comfortable", "compact"]),
     version: z.literal(densityVersion),
   }),
-  settingsSchema = z.strictObject({
+  styleSchema = z.strictObject({
     ...densitySchema.shape,
     overlayStyle: presentation.style,
+    version: z.literal(styleVersion),
+  }),
+  separatePositionSchema = z.strictObject({
+    ...styleSchema.shape,
+    alertsPosition: z.strictObject({ left: z.int32(), top: z.int32() }).optional(),
+    version: z.literal(separatePositionVersion),
+  }),
+  geometrySchema = z.strictObject({
+    ...separatePositionSchema.shape,
+    surfaceSizes: z
+      .strictObject({ timeline: surfaceSize.schema, alerts: surfaceSize.schema })
+      .default(surfaceSize.defaults),
+    version: z.literal(geometryVersion),
+  }),
+  settingsSchema = z.strictObject({
+    ...geometrySchema.shape,
+    surfaceOpacity: z
+      .strictObject({ timeline: surfaceOpacity.schema, alerts: surfaceOpacity.schema })
+      .default(surfaceOpacity.defaults),
     version: z.literal(version),
   }),
   overlayDefaults = {
@@ -69,8 +93,11 @@ const legacyVersion = 1,
     overlayStyle: "light" as const,
     overlayTimeline: true,
     timelineDensity: "comfortable" as const,
+    surfaceSizes: surfaceSize.defaults,
+    surfaceOpacity: surfaceOpacity.defaults,
   },
   defaults = {
+    alertsPosition: undefined,
     contentLanguage: "en",
     logLanguage: "unknown",
     ...overlayDefaults,
@@ -90,6 +117,9 @@ const legacyVersion = 1,
     | typeof optionsSchema
     | typeof sizeSchema
     | typeof densitySchema
+    | typeof styleSchema
+    | typeof separatePositionSchema
+    | typeof geometrySchema
   >([
     [legacyVersion, legacySchema],
     [previousVersion, previousSchema],
@@ -99,6 +129,9 @@ const legacyVersion = 1,
     [optionsVersion, optionsSchema],
     [sizeVersion, sizeSchema],
     [densityVersion, densitySchema],
+    [styleVersion, styleSchema],
+    [separatePositionVersion, separatePositionSchema],
+    [geometryVersion, geometrySchema],
   ] as const),
   // Validate the original version before supplying defaults for fields added later.
   migrate = (raw: string, parsed: unknown, sourceVersion: number) => {
@@ -110,15 +143,30 @@ const legacyVersion = 1,
     if (!previous.success) {
       return { kind: "invalid" as const, raw };
     }
-    const value = {
-      ...overlayDefaults,
-      soundEnabled: true,
-      speechEnabled: true,
-      triggerOptions: {},
-      ...(sourceVersion <= previousVersion ? { overlayPosition: undefined } : {}),
-      ...previous.data,
-      version,
-    };
+    const scale = ("overlayScale" in previous.data ? previous.data.overlayScale : 100) / 100,
+      value = {
+        alertsPosition: undefined,
+        ...overlayDefaults,
+        soundEnabled: true,
+        speechEnabled: true,
+        triggerOptions: {},
+        ...(sourceVersion <= previousVersion ? { overlayPosition: undefined } : {}),
+        ...previous.data,
+        surfaceSizes:
+          "surfaceSizes" in previous.data
+            ? previous.data.surfaceSizes
+            : {
+                timeline: {
+                  width: surfaceSize.defaults.timeline.width * scale,
+                  height: surfaceSize.defaults.timeline.height * scale,
+                },
+                alerts: {
+                  width: surfaceSize.defaults.alerts.width * scale,
+                  height: surfaceSize.defaults.alerts.height * scale,
+                },
+              },
+        version,
+      };
     return { kind: "loaded" as const, value };
   },
   read = (raw: string) => {
@@ -144,6 +192,7 @@ const legacyVersion = 1,
     }
   },
   encode = (input: unknown) => stringify(settingsSchema.parse(input)),
-  settings = { decode, encode };
+  settings = { decode, encode, version };
 
 export { settings };
+export type Settings = z.infer<typeof settingsSchema>;

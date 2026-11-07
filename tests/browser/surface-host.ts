@@ -1,0 +1,152 @@
+import type { Page } from "@playwright/test";
+import { z } from "zod";
+
+const descriptor = z.object({
+  surface: z.enum(["timeline", "alerts"]),
+  sourceId: z.string(),
+  sequence: z.number(),
+  frameId: z.number(),
+  width: z.number(),
+  height: z.number(),
+  preview: z.boolean(),
+});
+
+// Emulate the native copy/ack boundary, retaining real Canvas pixels for assertions.
+const installSurfaceHost = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    const listeners = new Map<string, Set<(event: unknown) => void>>(),
+      buffers = new Map<string, ArrayBuffer>(),
+      messages: string[] = [],
+      notify = (kind: string, event: unknown) => {
+        for (const listener of listeners.get(kind) ?? []) {
+          listener(event);
+        }
+      },
+      reply = (data: unknown) => notify("message", { data }),
+      present = (message: string) => {
+        const data: unknown = JSON.parse(message.slice("rangbot:surface:".length));
+        if (typeof data !== "object" || data === null) {
+          throw new Error("Missing descriptor");
+        }
+        const name = String(Reflect.get(data, "surface")),
+          width = Number(Reflect.get(data, "width")),
+          height = Number(Reflect.get(data, "height")),
+          buffer = buffers.get(name),
+          canvas = document.getElementById(`native-${name}`);
+        if (buffer === undefined || !(canvas instanceof HTMLCanvasElement)) {
+          throw new Error("Missing buffer");
+        }
+        canvas.width = width;
+        canvas.height = height;
+        canvas
+          .getContext("2d")
+          ?.putImageData(
+            new ImageData(
+              new Uint8ClampedArray(buffer.slice(0, width * height * 4)),
+              width,
+              height,
+            ),
+            0,
+            0,
+          );
+        canvas.dataset.frame = JSON.stringify(data);
+        const held: unknown = Reflect.get(globalThis, "holdSurfaceAck");
+        if (held !== true && held !== name) {
+          reply({
+            kind: "surfacePresented",
+            surface: name,
+            frameId: Number(Reflect.get(data, "frameId")),
+            ok: true,
+          });
+        }
+      },
+      connect = () => {
+        for (const surface of ["timeline", "alerts"]) {
+          const buffer = new ArrayBuffer(5760000),
+            canvas = document.createElement("canvas");
+          canvas.id = `native-${surface}`;
+          canvas.hidden = true;
+          document.body.append(canvas);
+          buffers.set(surface, buffer);
+          notify("sharedbufferreceived", {
+            additionalData: { kind: "overlayBuffer", surface, capacity: buffer.byteLength },
+            getBuffer: () => buffer,
+          });
+        }
+      },
+      postMessage = (message: string) => {
+        messages.push(message);
+        if (message === "rangbot:surfaces:connect") {
+          connect();
+        }
+        if (message.startsWith("rangbot:surface:")) {
+          present(message);
+        }
+        if (message.startsWith("rangbot:surface-preview:")) {
+          reply({
+            kind: "surfacePreviewStatus",
+            surface: message.slice("rangbot:surface-preview:".length),
+            ok: true,
+          });
+        }
+        if (message.startsWith("rangbot:surface-clear:")) {
+          const surface = message.slice("rangbot:surface-clear:".length),
+            canvas = document.getElementById(`native-${surface}`);
+          if (canvas instanceof HTMLCanvasElement) {
+            canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+          }
+        }
+        if (message === "rangbot:clear") {
+          for (const surface of ["timeline", "alerts"]) {
+            const canvas = document.getElementById(`native-${surface}`);
+            if (canvas instanceof HTMLCanvasElement) {
+              canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+            }
+          }
+        }
+      };
+    Reflect.set(globalThis, "surfaceMessages", messages);
+    globalThis.addEventListener("native-ack", (event) => {
+      if (event instanceof CustomEvent) {
+        reply(event.detail);
+      }
+    });
+    globalThis.addEventListener("message", (event: MessageEvent<unknown>) =>
+      notify("message", event),
+    );
+    Reflect.set(globalThis, "chrome", {
+      webview: {
+        addEventListener: (kind: string, listener: (event: unknown) => void) => {
+          const handlers = listeners.get(kind) ?? new Set<(event: unknown) => void>();
+          handlers.add(listener);
+          listeners.set(kind, handlers);
+        },
+        removeEventListener: (kind: string, listener: (event: unknown) => void) =>
+          listeners.get(kind)?.delete(listener),
+        postMessage,
+        releaseBuffer: () => buffers.clear(),
+      },
+    });
+  });
+};
+
+const sendInput = async (page: Page, data: unknown): Promise<void> => {
+  await page.evaluate((message) => {
+    globalThis.dispatchEvent(new MessageEvent("message", { data: message }));
+  }, data);
+};
+
+const surfaceFrame = async (
+  page: Page,
+  surface: "timeline" | "alerts",
+): Promise<z.infer<typeof descriptor>> => {
+  const raw = await page.locator(`#native-${surface}`).getAttribute("data-frame");
+  return descriptor.parse(JSON.parse(raw ?? "null"));
+};
+
+const surfaceMessages = async (page: Page): Promise<string[]> =>
+  z
+    .array(z.string())
+    .parse(await page.evaluate((): unknown => Reflect.get(globalThis, "surfaceMessages")));
+
+export { installSurfaceHost, sendInput, surfaceFrame, surfaceMessages };

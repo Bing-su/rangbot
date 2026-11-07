@@ -1,6 +1,8 @@
 # Settings data
 
-Settings are versioned TOML. Version 9 keeps management UI, content display, and game-log language as separate fields, alongside sound, speech, overlay visibility and optional overlay position; `unknown` means that the log language has not been established. Supported management and content languages are currently `en` and `ko`. A log-language value is recorded without claiming that a parser for it exists. Versions 1 through 8 are migrated in memory and saved in the new form only after a preference changes.
+See [ACT settings UI](ui-settings.md) for navigation, log copying, positioning controls and adding overlay themes.
+
+Settings are versioned TOML. Version 10 adds an independent alert-overlay position while retaining the existing timeline position. Management UI, content display, and game-log language remain separate; `unknown` means that the log language has not been established. Supported management and content languages are currently `en` and `ko`. A log-language value is recorded without claiming that a parser for it exists. Versions 1 through 9 are migrated in memory and saved in the new form only after a preference changes.
 
 | Decode result | Meaning                                              | Required caller behavior                                       |
 | ------------- | ---------------------------------------------------- | -------------------------------------------------------------- |
@@ -12,7 +14,7 @@ Settings are versioned TOML. Version 9 keeps management UI, content display, and
 For example:
 
 ```toml
-version = 9
+version = 10
 uiLanguage = "ko"
 contentLanguage = "en"
 logLanguage = "unknown"
@@ -28,6 +30,10 @@ timelineDensity = "comfortable"
 left = -1200
 top = 45
 
+[alertsPosition]
+left = 420
+top = 80
+
 [triggerOptions]
 "summerford.testTriggerOutput" = "Hello"
 ```
@@ -36,7 +42,9 @@ top = 45
 
 Overlay timeline and alert visibility are independent. Hiding either section affects the game overlay; the ACT tab and audio continue to receive the live session.
 
-The overlay timeline offers comfortable and compact vertical rows. Compact rows leave more room for alerts; the ACT tab's live timeline remains unchanged.
+Position failures are tracked per surface. Every nonempty live frame is checked at its actual size, so a shorter frame cannot bypass monitor visibility checks. An unreachable frame is cleared and reported without discarding the saved position. Starting positioning brings an unreachable sample onto the nearest monitor; cancel restores the original position. Native scale diagnostics check the selected width and bounded content height rather than requiring the legacy 440-pixel height.
+
+The timeline offers comfortable and compact vertical rows and uses the available screen height. Alerts occupy a separate window. Choose the surface before previewing or positioning it; both positions persist independently. The ACT tab's live timeline remains unchanged. See [overlay rendering](overlay.md).
 
 The light and dark overlay styles use the same vertical layout and content. The ACT tab previews the selected style, visibility, size and density with synthetic content. Earlier settings migrate to the original light style. This preview is not a substitute for checking readability over the game on Windows.
 

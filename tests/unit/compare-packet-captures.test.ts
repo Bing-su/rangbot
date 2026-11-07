@@ -31,7 +31,9 @@ const document = (...packets: ReturnType<typeof row>[]) => ({
   packets,
 });
 const capture = (...packets: ReturnType<typeof row>[]) => JSON.stringify(document(...packets));
-const profile = { Korean: { build, packets: { Countdown: { opcode: 420, payload_bytes: 48 } } } };
+const profile = {
+  Korean: { build, packets: { Countdown: { opcode: 420, minimum_payload_bytes: 48 } } },
+};
 
 test("finds only pairs recurring across independent actions and absent from baseline", () => {
   const baseline = capture(row(0, 535, 0), row(3, 420, 64)),
@@ -207,7 +209,7 @@ test("rejects TSV, inconsistent packet headers and incomplete prefixes", () => {
 test("keeps per-region, build and plugin coverage separate", () => {
   const profiles = {
       ...profile,
-      Chinese: { build, packets: { Countdown: { opcode: 420, payload_bytes: 64 } } },
+      Chinese: { build, packets: { Countdown: { opcode: 420, minimum_payload_bytes: 64 } } },
     },
     korean = document(row(1, 420, 48)),
     chinese = document(row(1, 420, 48)),
@@ -243,9 +245,11 @@ test("reports empty, truncated and conflicting coverage without hiding mismatche
   ]);
   expect(report.groups[0]?.packets[0]?.coverage).toEqual({
     status: "complete",
-    mismatched_bytes: [16, 64],
+    mismatched_bytes: [16],
   });
-  const rsv = { Korean: { build, packets: { RSVData: { opcode: 274, payload_bytes: 1080 } } } };
+  const rsv = {
+    Korean: { build, packets: { RSVData: { opcode: 274, minimum_payload_bytes: 1080 } } },
+  };
   expect(
     packetCaptures.coverage(rsv, [capture(row(0, 274, 1080, 128))]).groups[0]?.packets[0]?.coverage
       .status,
@@ -262,10 +266,10 @@ test("keeps packet-confirmed coverage distinct from inferred or operator evidenc
     JSON.stringify(inferred),
   ]).groups[0];
   expect(group?.region_sources).toEqual({ packet: 1, profile: 1, operator: 0 });
-  expect(group?.packets[0]?.coverage).toEqual({ status: "complete", mismatched_bytes: [64] });
+  expect(group?.packets[0]?.coverage).toEqual({ status: "complete", mismatched_bytes: [] });
   expect(group?.packets[0]?.packet_confirmed_coverage).toEqual({
-    status: "length_mismatch",
-    mismatched_bytes: [64],
+    status: "complete",
+    mismatched_bytes: [],
   });
 });
 
@@ -274,8 +278,8 @@ test("rejects duplicate profile opcodes in coverage and replay", () => {
       Korean: {
         build,
         packets: {
-          First: { opcode: 420, payload_bytes: 48 },
-          Second: { opcode: 420, payload_bytes: 64 },
+          First: { opcode: 420, minimum_payload_bytes: 48 },
+          Second: { opcode: 420, minimum_payload_bytes: 64 },
         },
       },
     },
@@ -284,18 +288,19 @@ test("rejects duplicate profile opcodes in coverage and replay", () => {
   expect(() => packetCaptures.prepareReplay(ambiguous, sample, "ko")).toThrow("Duplicate opcode");
 });
 
-test("replays only complete exact-profile packets and reports skipped evidence", () => {
+test("replays readable profile packets, including unused tails, and reports missing fields", () => {
   const profiles = {
       Korean: {
         build,
         packets: {
-          Countdown: { opcode: 420, payload_bytes: 48 },
-          RSVData: { opcode: 274, payload_bytes: 1080 },
+          Countdown: { opcode: 420, minimum_payload_bytes: 48 },
+          RSVData: { opcode: 274, minimum_payload_bytes: 1080 },
         },
       },
     },
     sample = capture(
-      row(2, 420, 64),
+      row(1, 420, 47),
+      row(2, 420, 256, 128),
       row(5, 420, 48),
       row(9, 274, 1080, 128),
       row(10, 535, 16),
@@ -303,24 +308,24 @@ test("replays only complete exact-profile packets and reports skipped evidence",
     ),
     prepared = packetCaptures.prepareReplay(profiles, sample, "ko");
   expect(prepared.skipped).toEqual({ lengthMismatch: 1, truncated: 1, unknownOpcode: 1 });
-  expect(prepared.request.Packets.map(({ Time }) => Time)).toEqual([5, 11]);
-  expect(prepared.request.Packets[0]?.Hex).toHaveLength(160);
+  expect(prepared.request.Packets.map(({ Time }) => Time)).toEqual([2, 5, 11]);
+  expect(prepared.request.Packets[0]?.Hex).toHaveLength(320);
   expect(prepared.regionSource).toBe("operator");
   expect(() =>
     packetCaptures.prepareReplay(profiles, sample.replace(build, "2099.01.01.0000.0000"), "ko"),
   ).toThrow("No exact replay profile");
 });
 
-test("projects only the single MapEffect hypothesis and retains other lengths", () => {
+test("projects readable MapEffect fields without requiring an exact total length", () => {
   const sample = capture(
-    row(8, 422, 11),
+    row(8, 422, 8),
     row(10, 422, 16, 16, "78-56-34-12-01-00-03-00-04-FF-FF-FF-FF-FF-FF-FF"),
     row(12, 422, 20),
   );
   expect(packetCaptures.inspectSingleMapEffect(sample, 422).packets).toEqual([
-    { elapsed_ms: 8, payload_bytes: 11, instance: null, flags: null, location: null },
+    { elapsed_ms: 8, payload_bytes: 8, instance: null, flags: null, location: null },
     { elapsed_ms: 10, payload_bytes: 16, instance: 0x12345678, flags: 0x30001, location: 4 },
-    { elapsed_ms: 12, payload_bytes: 20, instance: null, flags: null, location: null },
+    { elapsed_ms: 12, payload_bytes: 20, instance: 0xabababab, flags: 0xabababab, location: 0xab },
   ]);
 });
 
@@ -357,12 +362,13 @@ test.each([8, 16, 24, 32] as const)(
   "inspects AoE position window for %s slots with explicit truncation",
   (slots) => {
     const offset = 48 + 72 * slots,
-      payload = Array<string>(offset + 12).fill("00");
+      payload = Array<string>(offset + 6).fill("00");
     payload.splice(offset, 6, "1C", "00", "FF", "FF", "00", "80");
-    const sample = document(row(10, 319, offset + 12, offset + 12, payload.join("-")));
+    const sample = document(row(10, 319, offset + 6, offset + 6, payload.join("-")));
     sample.payload_prefix_bytes = 2364;
     const report = packetCaptures.inspectAbilityExtraAoe(JSON.stringify(sample), 319, slots);
     expect(report.payload_offset).toBe(offset);
+    expect(report.reader_minimum_bytes).toBe(offset + 6);
     expect(report.packets[0]).toMatchObject({
       window_hex: "1C00FFFF0080",
       x_candidate: -999.146,

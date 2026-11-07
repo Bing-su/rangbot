@@ -2,15 +2,92 @@ import spikeCounts from "$project/tests/fixtures/spike-counts.json" with { type:
 // The fixture has three visible timeline entries.
 import { expect, test } from "@playwright/test";
 
+test("starts on one bow and shows the repository job without a territory change", async ({
+  page,
+}) => {
+  // Freeze before navigation so page loading cannot race the test runner's wall clock.
+  await page.clock.install({ time: new Date("2026-11-07T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-11-07T13:00:00Z"));
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, "chrome", {
+      configurable: true,
+      value: {
+        webview: {
+          addEventListener: globalThis.addEventListener.bind(globalThis),
+          removeEventListener: globalThis.removeEventListener.bind(globalThis),
+          postMessage: () => undefined,
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  const sourceId = "cold-start",
+    send = async (data: unknown) =>
+      page.evaluate(
+        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+        data,
+      );
+  await send({ kind: "inputStarted", sourceId });
+  await send({ kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "86" });
+  await send({
+    kind: "playerSnapshot",
+    sourceId,
+    sequence: 2,
+    elapsedMs: 1,
+    playerId: "10000001",
+    playerName: "Player",
+    job: 23,
+  });
+  await send({ kind: "tick", sourceId, sequence: 3, elapsedMs: 5000 });
+  await send({
+    kind: "log",
+    imported: false,
+    sourceId,
+    sequence: 4,
+    elapsedMs: 5001,
+    line: "00|2026-11-07T12:00:00.000+09:00|001D||Player가 나무인형에게 공손하게 인사합니다.|0",
+  });
+  await expect(page.getByText("Gather at center", { exact: true })).toBeVisible();
+  await send({
+    kind: "log",
+    imported: false,
+    sourceId,
+    sequence: 5,
+    elapsedMs: 5002,
+    line: "[12:00:00.000] ChatLog 00:0038::rangbot role",
+  });
+  await expect(page.getByText(/Job: Bard.*Role: DPS/i)).toBeVisible();
+  await send({
+    kind: "playerSnapshot",
+    sourceId,
+    sequence: 6,
+    elapsedMs: 5003,
+    playerId: "10000001",
+    playerName: "Player",
+    job: 24,
+  });
+  await send({
+    kind: "log",
+    imported: false,
+    sourceId,
+    sequence: 7,
+    elapsedMs: 5004,
+    line: "[12:00:00.000] ChatLog 00:0038::rangbot role",
+  });
+  await expect(page.getByText(/Job: White Mage.*Role: Healer/i)).toBeVisible();
+  await expect(page.getByText("Gather at center", { exact: true })).toBeVisible();
+});
+
 test("opens the application", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Rangbot" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Settings" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Encounter" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await page.getByRole("tab", { name: "Settings" }).press("ArrowDown");
+  await page.getByRole("tab", { name: "Encounter" }).press("ArrowDown");
   await expect(page.getByText("Encounter data loaded.")).toBeVisible();
 });
 
@@ -35,8 +112,11 @@ test("accepts valid experimental host counts and ignores invalid messages", asyn
     });
   });
   await page.goto("/");
-  const overlay = page.getByRole("tabpanel", { name: "Overlay", exact: true });
-  await expect(overlay.getByText("Waiting for ACT. Check the plugin is enabled.")).toBeVisible();
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  const overlay = page.getByRole("tabpanel", { name: "Full Test", exact: true });
+  await expect(
+    overlay.getByText("Waiting for ACT. Check the plugin is enabled.").first(),
+  ).toBeVisible();
   await page.evaluate(
     (data) => globalThis.dispatchEvent(new MessageEvent("message", { data })),
     spikeCounts,
@@ -78,7 +158,7 @@ test("requests positioning and reflects the host's lock state", async ({ page })
     (data) => globalThis.dispatchEvent(new MessageEvent("message", { data })),
     spikeCounts,
   );
-  await page.getByRole("button", { name: "Move overlay" }).click();
+  await page.getByRole("button", { name: "Move / resize overlay" }).click();
   await expect
     .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "positionMessages"))))
     .toContain("rangbot:position:on");
@@ -96,10 +176,7 @@ test("requests positioning and reflects the host's lock state", async ({ page })
       new MessageEvent("message", { data: { enabled: false, kind: "positionStatus" } }),
     ),
   );
-  await expect(page.getByRole("button", { name: "Move overlay" })).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await expect(page.getByRole("button", { name: "Move / resize overlay" })).toBeVisible();
 });
 
 // This integration scenario checks the ordering and failure boundary as a whole.

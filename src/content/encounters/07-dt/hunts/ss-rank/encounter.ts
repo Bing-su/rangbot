@@ -1,5 +1,6 @@
 import type { EncounterDefinition } from "$src/content/authoring";
 import { responses } from "$src/content/global/responses";
+import { sameActor } from "$src/engine/actor-id";
 
 // Reapplied effects retain the first accepted duration's suppression deadline.
 export const encounter = {
@@ -18,7 +19,7 @@ export const encounter = {
       id: "heat",
       eventKind: "GainsEffect",
       match: { effectId: "102D" },
-      condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
+      condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
       delayMs: ({ event }) => Math.max(0, event.durationMs - 3000),
       suppressMs: ({ event }) => event.durationMs,
       alert: { messageKey: "stop" },
@@ -27,7 +28,7 @@ export const encounter = {
       id: "cold",
       eventKind: "GainsEffect",
       match: { effectId: "102E" },
-      condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
+      condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
       delayMs: ({ event }) => Math.max(0, event.durationMs - 3000),
       suppressMs: ({ event }) => event.durationMs,
       alert: { messageKey: "frozen", severity: "info" },

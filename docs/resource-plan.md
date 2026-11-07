@@ -16,6 +16,8 @@ This plan defines how Rangbot will organize, collect, and update shared FFXIV da
 
 ## Inventory and collection
 
+Job identity is authored in [job-ids.ts](../src/resources/ffxiv/job-ids.ts), with one numeric ID per official English abbreviation. Static traits are authored per job in [jobs.toml](../src/resources/ffxiv/jobs.toml), validated with Zod, and exposed by the read-only `jobs.get(number)` lookup. The TOML file records its cactbot reference revision. Update the constants, metadata and independent classification tests together when adding a job. Localized names continue to come from the existing edition snapshots; no resource code generation is required. See the [job data design](player-jobs-design.md).
+
 Collect every available row of `ClassJob` and `TerritoryType` for each supported edition, selecting only the metadata fields the project uses. This keeps job and zone lookups complete for new content. Collect large assets such as icons, illustrations, and recorded audio only when registered content or the UI references them. An icon reference in a metadata row does not trigger a download by itself.
 
 | Resource                          | Present today                                                  | Planned additions and collection                                                                                                                                                                           |

@@ -8,6 +8,46 @@ Reference reusable alert text directly as `global.aoe` or `global.knockback`. Th
 
 New structured timelines use btimeline’s KDL 2 `timeline 1`. The registry loads a sibling `timeline.kdl` and passes it to the shared session. See the [timeline contract](timeline-contract.md) for grammar and migration.
 
+## Player jobs
+
+Use `world.player` for the current player and `world.actor(event.targetId)` for an explicitly identified event recipient. These read-only views join observed job IDs to static metadata, so conditions do not need to extract and pass a job number. The event recipient is independent of the player's selected target.
+
+| Actor view                             | Meaning                                                                                                                                        |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`, `generation`                     | Canonical actor identity and the beginning sequence of its current observation continuity; either can be unavailable                           |
+| `job(maxAgeMs?)`                       | Available/stale/unobserved evidence; available evidence includes the numeric job, source, receipt sequence/time and optional static definition |
+| `isRole(role, maxAgeMs?)`              | True only for available, known metadata with the requested combat role                                                                         |
+| `isCategory(category, maxAgeMs?)`      | True only for available, known metadata with the requested category                                                                            |
+| `hasCapability(capability, maxAgeMs?)` | True only for available, known metadata with the requested static capability                                                                   |
+
+For standalone job references, import `jobIds` from `$src/resources/ffxiv/job-ids` and `jobs` from `$src/resources/ffxiv/jobs`. For example, `job === jobIds.PLD` compares the protocol number `19`. Do not translate abbreviations or use displayed names to identify jobs.
+
+| Lookup field   | Meaning                                                                                |
+| -------------- | -------------------------------------------------------------------------------------- |
+| `abbreviation` | Stable English abbreviation, including base classes and crafting/gathering classes     |
+| `category`     | `tank`, `healer`, `melee`, `physicalRanged`, `magicalRanged`, `crafter`, or `gatherer` |
+| `combatRole`   | `tank`, `healer`, `dps`, or undefined for crafting/gathering                           |
+| `limited`      | Independent classification, currently BLU and BST                                      |
+| `capabilities` | Static `stun`, `silence`, `sleep`, `cleanse`, `feint`, and `addle` membership          |
+
+Write ordinary conditions directly against the actor view:
+
+```ts
+condition: ({ world }) => world.player.hasCapability("silence"),
+```
+
+`jobs.get(id)` returns undefined for ID 0 and unknown IDs; the original numeric observation is preserved. Known crafting/gathering jobs still have definitions. Pass `maxAgeMs` to the view's job or predicate methods when a condition needs bounded freshness. Without a limit, the last retained evidence is used. A stale or unknown job produces false in predicates; use `job()` to distinguish the reason. Capability membership does not establish current level, skill selection, cooldown, or target susceptibility.
+
+Actor views belong to one callback's snapshot and perform no host I/O. Re-read from the next callback's world after a delay. Capture a target's `generation` and compare it in `guard` when the original actor must still be present: a reused ID must not inherit the old actor's alert. Store only the numeric generation and event ID, never a view in state/capture. See the [complete delayed trigger example](actor-job-observation-design.md#3-같은-보조-알림을-지연할-때-대상-교체-방어).
+
+`world.jobDiagnostics()` reports validation issues from the most recent actor-job observation processing; it is not an accumulating history or a per-tick availability signal. The app records issues from the current receipt once in its bounded Plugin Log history, so later observations cannot erase the user-facing error. A bad roster withdraws roster-dependent job observations and reports the issue while preserving independent observations. There is no fallback to an older job after the latest source is withdrawn.
+
+Compare actor identities with `sameActor` from `$src/engine/actor-id`, for example `sameActor(event.targetId, world.player.id)`. It treats `AB` and `000000ab` as the same actor and never equates two missing/sentinel IDs. Direct string equality can disagree with the normalized actor view.
+
+In Summerford, `/echo rangbot silence` or `/echo 여름여울 침묵` exercises this condition. Only jobs in the static silence set produce the probe alert. Existing `job.<ID>` translations, `unknown` values and numeric/string message variables remain available. UI language, content language and game-log language stay independent. See the [job data design](player-jobs-design.md) for ownership and validation.
+
+## Encounter declarations
+
 Declare `zoneId` as one canonical ID or a nonempty list, for example `zoneId: "123"` or `zoneId: ["123", "124"]`. The compiler validates and normalizes the list. Log triggers need no KDL file or player-combat flag: matching observations initialize encounter state lazily, including before a timeline starts. Log rules/groups default to `scope: "encounter"`; declare `"phase"` or `"territory"` for another lifetime. Timeline cues inherit their KDL ownership.
 
 An optional `resetOn` list uses the log-rule matcher notation and resets only encounter/phase ownership. Optional `rootActor(event)` identifies a single persistent primary actor for death/removal/replacement handling. Omit it for multi-boss or actor-replacement encounters so ordinary actor changes preserve shared state.
@@ -75,7 +115,7 @@ Export a single named `encounter` value checked with `satisfies EncounterDefinit
 | Local `./assets/`                                               | Import only resources the encounter uses. Pass images through the public authoring API once asset-backed instructions are available. |
 | Other encounters, engine internals, host, UI, and test fixtures | Outside the authoring import boundary. Keep encounter-local helpers in `encounter.ts`.                                               |
 
-The current public type supports `timelineCue` rules with optional lead time and alert delivery settings. A cue may use `alert.resolve(world)` to return the declared message key and its required translation values from local job and role at the cue deadline. Use `world.localJob()` to read the last job sample or `world.localJob(maxAgeMs)` to distinguish available, stale and unobserved evidence. In Summerford, start the opening and enter `/echo sf role` to exercise the resolver. Log rules declare a top-level `eventKind` and match normalized scalar fields. Alternatives within one field are ORed; different fields are ANDed. For GameLog rules, give a code and bounded `match.text` alternatives. Use a literal string or list for exact matching, or `text: { logText: "laughDummy", mode: "suffix" }` for a catalog alias with a player-name prefix. Use `value` in place of `logText` for literal alternatives with an explicit mode. Use `mode: "prefix"` when the log must start with a known phrase followed by variable text. The default mode is `exact`. The compiler uses the same resolved filter for host subscriptions and replay. The rule's `initialLocalState`, `condition`, `preRun` and `resolve` hooks run synchronously. Their context includes the read-only `world` after applying the triggering record. Omit `scope` for encounter ownership; declare `"phase"` or `"territory"` when needed. Local state and suppression are private to the rule and its active owner. Log rules run after timeline processing, and alerts from the same receipt with equal deadlines use declaration order. See [Summerford](../src/content/encounters/00-misc/summerford-test/encounter.ts) for a counter and five-second suppression example. The engine owns timing, scope cancellation, and input processing. Put starts, resets, synchronization, branches, and repeats in KDL.
+The current public type supports `timelineCue` rules with optional lead time and alert delivery settings. A cue may use `alert.resolve(world)` to return the declared message key and its required translation values from local job and role at the cue deadline. Use `world.player.job()` to read the last job sample or `world.player.job(maxAgeMs)` to distinguish available, stale and unobserved evidence. In Summerford, start the opening and enter `/echo rangbot role` to exercise the resolver. Log rules declare a top-level `eventKind` and match normalized scalar fields. Alternatives within one field are ORed; different fields are ANDed. For GameLog rules, give a code and bounded `match.text` alternatives. Use a literal string or list for exact matching, or `text: { logText: "laughDummy", mode: "suffix" }` for a catalog alias with a player-name prefix. Use `value` in place of `logText` for literal alternatives with an explicit mode. Use `mode: "prefix"` when the log must start with a known phrase followed by variable text. The default mode is `exact`. The compiler uses the same resolved filter for host subscriptions and replay. The rule's `initialLocalState`, `condition`, `preRun` and `resolve` hooks run synchronously. Their context includes the read-only `world` after applying the triggering record. Omit `scope` for encounter ownership; declare `"phase"` or `"territory"` when needed. Local state and suppression are private to the rule and its active owner. Log rules run after timeline processing, and alerts from the same receipt with equal deadlines use declaration order. See [Summerford](../src/content/encounters/00-misc/summerford-test/encounter.ts) for a counter and five-second suppression example. The engine owns timing, scope cancellation, and input processing. Put starts, resets, synchronization, branches, and repeats in KDL.
 
 For a rule with multiple event handlers, declare a group type once, such as `type EventGroups = { rot: "GainsEffect" | "LosesEffect" }`. Use `satisfies EncounterDefinition<SharedState, EventGroups>` on the encounter. A rule with `eventGroup: "rot"` declares one `events` handler for each member. Its common condition sees the event union. Handler hooks see only their own event. The runtime dispatches from handler keys and applies both common and handler-specific filters. Each GameLog handler declares its own bounded code and text or catalog alias. A `match.phase` name or list selects KDL phases. The optional `scope` controls state and task lifetime for the whole group; it defaults to `"encounter"`.
 
@@ -151,35 +191,35 @@ The app loads all discovered registrations and can connect to the host with an e
 
 ## Summerford Farms test
 
-Enter Middle La Noscea (territory `86`) and send the following echoes. Times are approximate seconds after starting. Run the tour again with the other route to see both alternatives. The fight-wide alerts include a stack warning, a speech-only cue, a timed castbar, a final-sting warning, and an alarm on a hidden event.
+Enter Middle La Noscea (territory `86`) and send the following echoes. Times are approximate seconds after starting. Run the tour again with the other route to see both alternatives. The Rangbot training schedule covers gathering at 3 s, spreading at 6 s, a practice cast at 8 s, a raidwide at 13 s, an audio-only checkpoint and completion at 28 s.
 
-| Time                         | English echo                        | Korean echo                                      | What to watch                                                                   |
-| ---------------------------- | ----------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| 0 s                          | `/echo testNetRegexTimeline`        | `/echo 여름여울 타임라인 시작`                   | The fight starts and enters the opening phase.                                  |
-| 2 s                          | `/echo sf sync`                     | `/echo 여름여울 동기화`                          | The opening phase clock aligns to its 2-second checkpoint.                      |
-| 3 s                          | `/echo sf reaction`                 | `/echo 여름여울 반응`                            | An independent sequence adds a pulse after half a second.                       |
-| 4 s                          | `/echo sf left` or `/echo sf right` | `/echo 여름여울 왼쪽` or `/echo 여름여울 오른쪽` | Only the selected route executes.                                               |
-| 6 s                          | `/echo sf merge`                    | `/echo 여름여울 합류`                            | A shared row appears when the routes converge.                                  |
-| 9 s                          | `/echo sf cycle`                    | `/echo 여름여울 반복`                            | The cycle phase starts and pulses repeat every two seconds.                     |
-| 4 s after entering the cycle | `/echo sf exit`                     | `/echo 여름여울 반복 종료`                       | The loop exits after two pulses. Without this echo it runs at most three times. |
-| 15 s                         | `/echo sf complete`                 | `/echo 여름여울 구간 완료`                       | The cycle phase closes while the fight remains active.                          |
-| 16 s                         | `/echo sf finish`                   | `/echo 여름여울 시연 종료`                       | The fight ends and clears its timeline.                                         |
+| Time                         | English echo                                  | Korean echo                                      | What to watch                                                                   |
+| ---------------------------- | --------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| 0 s                          | `/echo rangbot start`                         | `/echo 여름여울 타임라인 시작`                   | The fight starts and enters the opening phase.                                  |
+| 2 s                          | `/echo rangbot sync`                          | `/echo 여름여울 동기화`                          | The opening phase clock aligns to its 2-second checkpoint.                      |
+| 3 s                          | `/echo rangbot reaction`                      | `/echo 여름여울 반응`                            | An independent sequence adds a pulse after half a second.                       |
+| 4 s                          | `/echo rangbot left` or `/echo rangbot right` | `/echo 여름여울 왼쪽` or `/echo 여름여울 오른쪽` | Only the selected route executes.                                               |
+| 6 s                          | `/echo rangbot merge`                         | `/echo 여름여울 합류`                            | A shared row appears when the routes converge.                                  |
+| 9 s                          | `/echo rangbot cycle`                         | `/echo 여름여울 반복`                            | The cycle phase starts and pulses repeat every two seconds.                     |
+| 4 s after entering the cycle | `/echo rangbot exit`                          | `/echo 여름여울 반복 종료`                       | The loop exits after two pulses. Without this echo it runs at most three times. |
+| 15 s                         | `/echo rangbot complete`                      | `/echo 여름여울 구간 완료`                       | The cycle phase closes while the fight remains active.                          |
+| 30 s                         | `/echo rangbot finish`                        | `/echo 여름여울 시연 종료`                       | The fight ends and clears its timeline.                                         |
 
-Send `/echo testNetRegexTimelineReset` or `/echo 여름여울 타임라인 초기화` at any time to exercise the wipe path. See the [definition](../src/content/encounters/00-misc/summerford-test/encounter.ts) and [timeline](../src/content/encounters/00-misc/summerford-test/timeline.kdl).
+Send `/echo rangbot reset` or `/echo 여름여울 타임라인 초기화` at any time to exercise the wipe path. See the [definition](../src/content/encounters/00-misc/summerford-test/encounter.ts) and [timeline](../src/content/encounters/00-misc/summerford-test/timeline.kdl).
 
-For the original dummy interaction test, enable emote messages in the game log and target the striking dummy.
+Game emote probes require emote messages in the game log and a targeted striking dummy. Echo probes do not require a target.
 
-| Input                             | Expected result                                                                                                                        |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `/bow`                            | Start the timeline and enter the opening phase.                                                                                        |
-| `/clap` during the opening phase  | Play the chime and speak the localized clap line.                                                                                      |
-| `/psych` during the opening phase | Show an alert and speak its localized line.                                                                                            |
-| `/poke` during the fight          | Count pokes from the start of this fight.                                                                                              |
-| `/laugh` during the fight         | Show and speak a warning at most once per five seconds.                                                                                |
-| `/goodbye`                        | Clear the timeline and pending work.                                                                                                   |
-| `/countdown 5`                    | Start the same timeline when the input source supplies a successful countdown record. A countdown cancellation record clears the test. |
+| Input                                                         | Expected result                                                                                                                        |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `/bow`                                                        | Start the timeline and enter the opening phase.                                                                                        |
+| `/echo rangbot audio` / `/echo 여름여울 소리` during opening  | Play the chime and speak the audio-check instruction.                                                                                  |
+| `/echo rangbot spread` / `/echo 여름여울 산개` during opening | Show and speak the spacing instruction.                                                                                                |
+| `/poke` during the fight                                      | Count pokes from the start of this fight.                                                                                              |
+| `/laugh` during the fight                                     | Show and speak a warning at most once per five seconds.                                                                                |
+| `/goodbye`                                                    | Clear the timeline and pending work.                                                                                                   |
+| `/countdown 5`                                                | Start the same timeline when the input source supplies a successful countdown record. A countdown cancellation record clears the test. |
 
-The English and Korean aliases include both punctuation variants. Poke and laugh use suffix matching for actor-prefixed emotes. The compressed timeline also includes the original Almagest and Dummy Stands Still rows.
+The English and Korean aliases include both punctuation variants. Poke and laugh use suffix matching for actor-prefixed emotes. The training schedule and instructions are authored for Rangbot; job, HP and distance probes remain independent.
 
 ### Localized log text
 

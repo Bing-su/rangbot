@@ -1,3 +1,4 @@
+import { iconSchema } from "$src/engine/icon";
 import { getLocation, parse } from "@bgotink/kdl";
 // Keep syntax types separate so importing the contract has no parser side effects.
 import type { Node, Primitive } from "@bgotink/kdl";
@@ -77,6 +78,7 @@ const millisecondsPerSecond = 1000,
     resumeAtMs: milliseconds.optional(),
   }),
   eventSchema = z.strictObject({
+    icon: iconSchema.optional(),
     atMs: milliseconds,
     durationMs: milliseconds,
     id: text,
@@ -234,6 +236,7 @@ const millisecondsPerSecond = 1000,
       props = z
         .strictObject({
           duration: seconds.default(0),
+          icon: iconSchema.optional(),
           name: text,
           visible: z.boolean().default(true),
         })
@@ -243,6 +246,7 @@ const millisecondsPerSecond = 1000,
       atMs,
       durationMs: props.duration,
       id: eventId,
+      ...(props.icon === undefined ? {} : { icon: props.icon }),
       name: props.name,
       sourceOffset: sourceOffset(node),
       syncs: named(node, "sync").map((child) => signal(child)),

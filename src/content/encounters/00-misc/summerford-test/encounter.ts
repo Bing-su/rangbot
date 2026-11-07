@@ -24,6 +24,51 @@ export const encounter = {
   initialState: () => ({ pokeCount: 0 }),
   triggers: [
     {
+      id: "speech-showcase",
+      eventKind: "gameLog",
+      match: { code: "0038", text: { logText: "showSpeech" } },
+      outputMessages: ["stackSpeech", "spreadSpeech"],
+      // A single observation queues two callouts, e.g. to expose cancel-on-speak regressions.
+      postRun: () => ({
+        alerts: [
+          { messageKey: "stackSpeech", speechKey: "stackSpeech", durationMs: 8000 },
+          { messageKey: "spreadSpeech", speechKey: "spreadSpeech", durationMs: 8000 },
+        ],
+      }),
+    },
+    {
+      id: "overlay-showcase",
+      eventKind: "gameLog",
+      match: { code: "0038", text: { logText: "showOverlay" } },
+      outputMessages: ["trainingReady", "dangerInstruction", "gatherAtCenter"],
+      // One observation deliberately produces all three severities, including a diagram.
+      postRun: () => ({
+        alerts: [
+          { messageKey: "trainingReady", severity: "info", icon: "status.info", durationMs: 8000 },
+          {
+            messageKey: "dangerInstruction",
+            severity: "alarm",
+            icon: "status.warning",
+            durationMs: 6000,
+          },
+          {
+            messageKey: "gatherAtCenter",
+            severity: "alert",
+            icon: "mechanic.stack",
+            durationMs: 10000,
+            instruction: { kind: "arenaGrid3x3", column: 1, row: 1, north: "top" },
+          },
+        ],
+      }),
+    },
+    {
+      id: "silence-probe",
+      eventKind: "gameLog",
+      match: { code: "0038", text: { logText: "showSilence" } },
+      condition: ({ world }) => world.player.hasCapability("silence"),
+      alert: { messageKey: "silenceAvailable" },
+    },
+    {
       id: "poke-counter",
       eventKind: "gameLog",
       match: { code: "001D", text: { logText: "pokeDummy", mode: "suffix" } },
@@ -52,7 +97,7 @@ export const encounter = {
       },
       watch: {
         intervalMs: 1000,
-        timeoutMs: 49_000,
+        timeoutMs: 9000,
         until: ({ query }) => query?.kind === "distance" && query.distance < 5,
       },
       alert: { messageKey: "dummyNearby", severity: "info" },
@@ -86,54 +131,93 @@ export const encounter = {
       alert: {
         messageKey: "playerRole",
         resolve: (world) => {
-          // PlayerStats is change-driven. Keep its last value until identity or source invalidation.
-          const sample = world.localJob(),
+          // Job evidence is change-driven; keep its last value until identity or source invalidation.
+          const sample = world.player.job(),
             player = sample.kind === "available" ? sample.observation : undefined,
             job = player?.job;
           return {
             messageKey: "playerRole",
             values: {
               job: job !== undefined && hasJobLabel(job) ? job : "unknown",
-              role: player?.role ?? "unknown",
+              role:
+                sample.kind === "available"
+                  ? (sample.definition?.combatRole ?? "unknown")
+                  : "unknown",
             },
           };
         },
       },
     },
     {
-      id: "clap-audio",
-      on: { kind: "timelineCue", eventId: "dummyClap" },
-      alert: { display: false, messageKey: "dummyClap", sound: "powerUp", speechKey: "dummyClap" },
+      id: "audio-probe",
+      on: { kind: "timelineCue", eventId: "audioReady" },
+      alert: {
+        display: false,
+        messageKey: "audioReady",
+        sound: "powerUp",
+        speechKey: "audioReady",
+      },
     },
     {
-      id: "psych-alert",
-      on: { kind: "timelineCue", eventId: "dummyPsych" },
-      alert: { messageKey: "dummyPsych", speechKey: "dummyPsychSpeech", severity: "alert" },
+      id: "spread-probe",
+      on: { kind: "timelineCue", eventId: "spreadInstruction" },
+      alert: { messageKey: "spreadInstruction", speechKey: "spreadSpeech", severity: "alert" },
     },
     {
       id: "stack-warning",
-      on: { kind: "timelineCue", eventId: "angryDummy", beforeMs: 2000 },
-      alert: { messageKey: "stackForAngryDummy", speechKey: "stackSpeech", severity: "info" },
+      on: { kind: "timelineCue", eventId: "centerGather", beforeMs: 2000 },
+      alert: {
+        messageKey: "gatherAtCenter",
+        speechKey: "stackSpeech",
+        severity: "info",
+        icon: "mechanic.stack",
+      },
     },
     {
       id: "castbar-speech",
-      on: { kind: "timelineCue", eventId: "longCastbar", beforeMs: 1000 },
+      on: { kind: "timelineCue", eventId: "trainingCast", beforeMs: 1000 },
       alert: {
         display: false,
-        messageKey: "longCastbarWarning",
-        speechKey: "longCastbarWarning",
+        messageKey: "castWarning",
+        speechKey: "castWarning",
         severity: "alert",
       },
     },
     {
-      id: "final-sting-warning",
-      on: { kind: "timelineCue", eventId: "finalSting", beforeMs: 4000 },
-      alert: { messageKey: "finalStingWarning", severity: "alert" },
+      id: "raidwide-warning",
+      on: { kind: "timelineCue", eventId: "trainingRaidwide", beforeMs: 4000 },
+      alert: { messageKey: "raidwideWarning", severity: "alert", icon: "status.warning" },
     },
     {
       id: "hidden-alarm",
-      on: { kind: "timelineCue", eventId: "death", beforeMs: 3000 },
-      alert: { messageKey: "death", severity: "alarm" },
+      on: { kind: "timelineCue", eventId: "audioCheckpoint", beforeMs: 3000 },
+      alert: {
+        display: false,
+        messageKey: "audioCheckpoint",
+        speechKey: "audioCheckpoint",
+        severity: "alarm",
+      },
+    },
+    {
+      id: "spread-practice",
+      on: { kind: "timelineCue", eventId: "spreadPractice" },
+      alert: {
+        messageKey: "spreadInstruction",
+        speechKey: "spreadSpeech",
+        icon: "mechanic.spread",
+      },
+    },
+    {
+      id: "training-complete",
+      on: { kind: "timelineCue", eventId: "trainingComplete" },
+      alert: {
+        messageKey: "trainingComplete",
+        speechKey: "trainingComplete",
+        sound: "powerUp",
+        severity: "info",
+        // Finish at 30 s must expire this 28 s cue before the preview clock stops.
+        durationMs: 2000,
+      },
     },
   ],
 } satisfies EncounterDefinition<SharedState>;

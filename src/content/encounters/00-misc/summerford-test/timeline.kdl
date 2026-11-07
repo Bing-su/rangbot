@@ -1,5 +1,5 @@
-// Echo checkpoints exercise the portable executor in about sixteen seconds.
-timeline 1 "Summerford Farms Test" {
+// Keep the training deterministic so live echoes and offline replay exercise the same engine.
+timeline 1 "Summerford Training" {
     start "GameLog" code="0038" { field "line" "@logText:startTimeline"; }
     start "GameLog" code="001D" { regex "line" "@logText:bowToDummy"; }
     start "Countdown" result="00"
@@ -12,12 +12,19 @@ timeline 1 "Summerford Farms Test" {
     finish "GameLog" code="0038" { field "line" "@logText:finishTimeline"; }
 
     // Root rows continue on the fight clock through phase changes.
-    event "angryDummy" 3 name="Angry Dummy"
-    event "almagest" 4 name="Almagest"
-    event "longCastbar" 5 name="Long Castbar" duration=3
-    event "finalSting" 10 name="Final Sting"
-    event "death" 12 name="Death" visible=#false
-    event "dummyStandsStill" 14 name="Dummy Stands Still" duration=1
+    event "centerGather" 3 name="Gather at center" icon="mechanic.stack"
+    event "spreadPractice" 6 name="Spread practice" icon="mechanic.spread"
+    event "trainingCast" 8 name="Practice cast" duration=3
+    event "trainingRaidwide" 13 name="Raidwide practice" icon="mechanic.raidwide"
+    event "audioCheckpoint" 16 name="Audio checkpoint" visible=#false
+    event "trainingCheckpoint" 18 name="Training checkpoint" duration=1
+    // Distant rows exercise the viewport budget without imposing a fixed twelve-row limit.
+    event "futureSpread" 20 name="Spread" icon="mechanic.spread"
+    event "futureStack" 22 name="Stack" icon="mechanic.stack"
+    event "futureTank" 24 name="Tankbuster" icon="mechanic.tankbuster"
+    event "futureRaidwide" 26 name="Raidwide" icon="mechanic.raidwide"
+    event "futureMove" 27 name="Move" icon="mechanic.move"
+    event "trainingComplete" 28 name="Training complete"
 
     phase "opening" {
         enter "GameLog" code="0038" { field "line" "@logText:startTimeline"; }
@@ -37,29 +44,34 @@ timeline 1 "Summerford Farms Test" {
             on "GameLog" code="0038" { field "line" "@logText:showReaction"; }
             event "reactionPulse" 0.5 name="Reaction pulse" duration=1
         }
-        // The same scoped cue path exercises the original clap sound and psych speech.
-        sequence "clap" {
-            on "GameLog" code="001D" { regex "line" "@logText:clapForDummy"; }
-            event "dummyClap" 0 name="Clap" visible=#false
+        // Explicit probes make audio reproducible without targeting a game actor.
+        sequence "audio" {
+            on "GameLog" code="0038" { field "line" "@logText:playAudio"; }
+            event "audioReady" 0 name="Audio ready" visible=#false
         }
-        sequence "psych" {
-            on "GameLog" code="001D" { regex "line" "@logText:psychWithDummy"; }
-            event "dummyPsych" 0 name="Psych" visible=#false
+        sequence "spread" {
+            on "GameLog" code="0038" { field "line" "@logText:showSpread"; }
+            event "spreadInstruction" 0 name="Spread instruction" visible=#false
         }
         branch "route" open=3 close=8 {
             option "left" {
                 when "GameLog" code="0038" { field "line" "@logText:chooseLeft"; }
                 event "leftRoute" 0.5 name="Left route" duration=1
+                event "leftSpread" 2 name="Spread" icon="mechanic.spread"
+                event "leftStack" 3.5 name="Stack" icon="mechanic.stack"
             }
             option "right" {
                 when "GameLog" code="0038" { field "line" "@logText:chooseRight"; }
                 event "rightRoute" 0.5 name="Right route" duration=1
+                event "rightStack" 2 name="Stack" icon="mechanic.stack"
+                event "rightSpread" 3.5 name="Spread" icon="mechanic.spread"
             }
             merge {
                 when "GameLog" code="0038" at=6 before=1 after=3 {
                     field "line" "@logText:mergeRoutes"
                 }
                 event "convergence" 0 name="Routes converge" duration=1
+                event "convergenceRaidwide" 3 name="Raidwide" icon="mechanic.raidwide"
             }
         }
     }
@@ -71,7 +83,9 @@ timeline 1 "Summerford Farms Test" {
             until "GameLog" code="0038" at=4 before=0 after=2 {
                 field "line" "@logText:exitCycle"
             }
-            event "cyclePulse" 0.5 name="Cycle pulse" duration=1
+            event "cyclePulse" 0.5 name="Cycle pulse" duration=1 icon="mechanic.raidwide"
+            event "cycleDodge" 1.5 name="Move" duration=0.3 icon="mechanic.move"
         }
+        event "cycleRecovery" 6.5 name="After loop" icon="mechanic.stack"
     }
 }

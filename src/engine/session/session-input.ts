@@ -1,18 +1,40 @@
 import { logInput } from "$src/engine/log/log-input";
 import { overlayInput } from "$src/engine/overlay/overlay-input";
-import type { z } from "zod";
+import { z } from "zod";
 
 import { sessionSchemas as schemas } from "./session-schema";
 
 type Input = z.output<typeof schemas.inputSchema>;
-type PreparedInput =
+type PreparedInput = (
   | Exclude<Input, { kind: "log" | "overlayEvent" }>
   | (Extract<Input, { kind: "overlayEvent" }> & { message: ReturnType<typeof overlayInput.read> })
   | (Extract<Input, { kind: "log" }> &
-      ReturnType<typeof logInput.read> & { messages: ReturnType<typeof overlayInput.fromLog> });
+      ReturnType<typeof logInput.read> & { messages: ReturnType<typeof overlayInput.fromLog> })
+) & { readonly observationIssue?: string };
 
-const prepareOverlay = (input: Extract<Input, { kind: "overlayEvent" }>): PreparedInput => {
-    const message = overlayInput.read(input.payload);
+const partyHeader = z.object({ type: z.literal("PartyChanged") }),
+  isPartyPayload = (payload: string): boolean => {
+    try {
+      return partyHeader.safeParse(JSON.parse(payload)).success;
+    } catch {
+      return false;
+    }
+  },
+  prepareOverlay = (input: Extract<Input, { kind: "overlayEvent" }>): PreparedInput => {
+    let message: ReturnType<typeof overlayInput.read>;
+    try {
+      message = overlayInput.read(input.payload);
+    } catch (error) {
+      if (!isPartyPayload(input.payload)) {
+        throw error;
+      }
+      // A bad roster withdraws only that source instead of leaving its previous jobs apparently available.
+      return {
+        ...input,
+        kind: "partyRosterUnavailable",
+        observationIssue: error instanceof Error ? error.message : "Invalid party roster",
+      };
+    }
     if (message?.event.type === "LogLine") {
       // Wrapped logs share the same observation, reset and timeline path; source clock/sequence still come from the outer input.
       return {

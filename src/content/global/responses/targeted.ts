@@ -1,4 +1,5 @@
 import type { ResponseDefinition } from "$src/content/authoring";
+import { sameActor } from "$src/engine/actor-id";
 
 import { type DecisionAlert, type ResponseOptions, callout } from "./static";
 
@@ -20,17 +21,16 @@ const targetMessages = {
 } as const;
 
 const isYou = ({ event, world }: Pick<TargetContext, "event" | "world">): boolean => {
-  const player = world.primaryPlayer();
-  return player !== undefined && event.targetId.toUpperCase() === player.id.toUpperCase();
+  return sameActor(event.targetId, world.player.id);
 };
 
 // Keep target identity separate from display names; a translated name cannot identify the player.
 const targeted = (kind: "tankBuster" | "stack", { event, world }: TargetContext): DecisionAlert => {
   const messages = targetMessages[kind],
-    noTarget = event.target === "" || event.targetId.toUpperCase() === event.sourceId.toUpperCase();
+    noTarget = event.target === "" || sameActor(event.targetId, event.sourceId);
   if (noTarget) {
-    const job = world.localJob(),
-      role = job.kind === "available" ? job.observation.role : undefined,
+    const job = world.player.job(),
+      role = job.kind === "available" ? job.definition?.combatRole : undefined,
       severity = kind === "stack" || role === "tank" || role === "healer" ? "alert" : "info";
     return callout(messages.noTarget, severity);
   }

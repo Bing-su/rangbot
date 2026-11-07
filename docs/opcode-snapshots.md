@@ -1,7 +1,7 @@
 # Opcode snapshots and comparison
 
 `rangbot-util` identifies host packet code in the installed client using a bundled
-reference for all 20 packets in the registered Korean baseline. Users need only
+reference for all 21 packets in the registered Korean baseline. Users need only
 their current `ffxiv_dx11.exe`. An old executable, a saved baseline, and a Ghidra
 installation are not required. This produces correspondence evidence, not a host
 profile update.
@@ -16,14 +16,23 @@ Run this command from the repository root with the currently installed client:
 cargo run -p rangbot-util -- opcode-compare -c "C:\path\to\game\ffxiv_dx11.exe" > correspondence.json
 ```
 
-| Command                                | Output and exit status                                                                                                                                   |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `opcodes -c <client>`                  | JSON inventory with seed names only for registered exact client hashes.                                                                                  |
-| `opcode-compare -c <client>`           | Analyze the current executable against the bundled reference. JSON correspondence for all 20 packets; exit zero only if every name has one unique match. |
-| `opcode-snapshot -c <verified-client>` | Maintainer tool: export only the verified client's named packet reference as JSON. Unknown clients and incomplete references are rejected.               |
+| Command                                         | Output and exit status                                                                                                                                                     |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `opcodes -c <client>`                           | JSON inventory with seed names only for registered exact client hashes.                                                                                                    |
+| `opcode-compare -c <client>`                    | Analyze the current executable against the bundled reference. JSON correspondence for all 21 packets; exit zero only if every name has one unique match.                   |
+| `opcode-inspect -c <client> --opcode <decimal>` | Inspect a single extracted case, including unnamed capture candidates, with call RVAs, code fingerprints, optional forwarding byte count and explicit unavailable reasons. |
+| `opcode-snapshot -c <verified-client>`          | Maintainer tool: export only the verified client's named packet reference as JSON. Unknown clients and incomplete references are rejected.                                 |
 
 Every client path is supplied by the caller. The executable is read without being
 run or modified. Ghidra and REA are not runtime or build dependencies.
+
+For example, inspect Korean NpcSpawn using the same interface available to unnamed candidates:
+
+```powershell
+cargo run -p rangbot-util -- opcode-inspect -c "C:\path\to\game\ffxiv_dx11.exe" --opcode 276
+```
+
+The output has kind `opcode_inspection`, client identity, normalization and one `packet` using the snapshot fields below. An absent opcode fails without JSON output. An existing case with unsupported code retains `signature: null` and its `unavailable` reason. This command can inspect unnamed cases that the maintainer's named-reference export intentionally excludes. A forwarded byte count describes a native forwarding call; it does not recover field meanings or prove live packet delivery.
 
 ## Bundled reference maintenance
 
@@ -120,9 +129,11 @@ identities and compiler changes can affect semantics beyond these fingerprints;
 
 The optional real-client regression reads a locally supplied registered client:
 
+The 2026-11-07 NpcSpawn field-consumer trace extended the same Korean baseline to 21 names. Regenerated reference extraction, direct comparison and the in-memory opcode/forwarding-constant remapping regression all passed with those 21 packets. This extends the earlier 20-packet observation without changing its historical scope.
+
 ```powershell
 $env:RANGBOT_TEST_CLIENT = "C:\path\to\game\ffxiv_dx11.exe"
-cargo test -p rangbot-util all_twenty_packets_match_after_real_opcode_and_wrapper_constants_are_remapped -- --ignored --nocapture
+cargo test -p rangbot-util all_named_packets_match_after_real_opcode_and_wrapper_constants_are_remapped -- --ignored --nocapture
 ```
 
 Normal `cargo test --workspace` validates the bundled reference and runs portable

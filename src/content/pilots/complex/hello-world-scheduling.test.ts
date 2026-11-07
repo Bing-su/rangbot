@@ -1,4 +1,5 @@
 import type { EncounterDefinition, RuleContext } from "$src/content/authoring";
+import { sameActor } from "$src/engine/actor-id";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -18,7 +19,7 @@ const status = ({ effectId, sourceId, targetId }: Rot) => ({ effectId, sourceId,
         match: { effectId: ["D65", "DC6"] },
         alert: { messageKey: "spread" },
         condition: ({ event, world }: RuleContext<"GainsEffect">) =>
-          event.targetId === world.primaryPlayer()?.id && event.durationMs >= 3000,
+          sameActor(event.targetId, world.player.id) && event.durationMs >= 3000,
         instance: (event: Rot) => event.effectId,
         preRun: ({ localState }: RuleContext<"GainsEffect">) => ({
           count: Number(localState.count ?? 0) + 1,

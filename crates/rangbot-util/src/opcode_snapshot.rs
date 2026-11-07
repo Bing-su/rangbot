@@ -36,7 +36,31 @@ struct Packet {
     unavailable: Option<String>,
 }
 
+#[derive(Serialize)]
+pub(crate) struct Inspection {
+    format_version: u32,
+    kind: &'static str,
+    normalization: String,
+    client: Client,
+    packet: Packet,
+}
+
 impl Snapshot {
+    pub(crate) fn inspect(self, opcode: u16) -> miette::Result<Inspection> {
+        let packet = self
+            .packets
+            .into_iter()
+            .find(|packet| packet.opcode == opcode)
+            .ok_or_else(|| miette!("Opcode {opcode} has no extracted case"))?;
+        Ok(Inspection {
+            format_version: 1,
+            kind: "opcode_inspection",
+            normalization: self.normalization,
+            client: self.client,
+            packet,
+        })
+    }
+
     pub(crate) fn bundled_reference() -> miette::Result<Self> {
         Self::parse(include_str!("../data/opcode-reference.json"))?.into_reference()
     }
@@ -345,6 +369,7 @@ mod tests {
             "Ability24",
             "Ability32",
             "MapEffect",
+            "NpcSpawn",
         ];
         let packets = names
             .iter()
@@ -378,8 +403,43 @@ mod tests {
     }
 
     #[test]
-    fn bundled_reference_is_complete_and_contains_only_twenty_named_packets() -> miette::Result<()>
+    fn inspection_retains_unnamed_evidence_and_reports_absent_cases() -> miette::Result<()> {
+        let snapshot = candidate(&baseline());
+        let packet = snapshot
+            .packets
+            .first()
+            .ok_or_else(|| miette!("Missing test packet"))?
+            .clone();
+        let inspected = snapshot.clone().inspect(packet.opcode)?;
+        assert!(inspected.packet.name.is_none());
+        assert_eq!(inspected.packet.signature, packet.signature);
+        assert_eq!(inspected.packet.case_rva, packet.case_rva);
+        assert!(snapshot.inspect(0).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn inspection_preserves_unavailable_code_instead_of_inventing_a_signature() -> miette::Result<()>
     {
+        let mut snapshot = baseline();
+        let packet = snapshot
+            .packets
+            .first_mut()
+            .ok_or_else(|| miette!("Missing test packet"))?;
+        packet.signature = None;
+        packet.unavailable = Some("unsupported case flow".into());
+        let opcode = packet.opcode;
+        let inspected = snapshot.inspect(opcode)?;
+        assert!(inspected.packet.signature.is_none());
+        assert_eq!(
+            inspected.packet.unavailable.as_deref(),
+            Some("unsupported case flow")
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn bundled_reference_is_complete_and_contains_only_named_packets() -> miette::Result<()> {
         let reference = Snapshot::bundled_reference()?;
         let actual: std::collections::BTreeSet<_> = reference
             .packets
@@ -391,7 +451,7 @@ mod tests {
             .iter()
             .filter_map(|packet| packet.name.clone())
             .collect();
-        assert_eq!(actual.len(), 20);
+        assert_eq!(actual.len(), 21);
         assert_eq!(
             actual
                 .into_iter()
@@ -471,14 +531,13 @@ mod tests {
     }
 
     #[test]
-    fn all_twenty_names_follow_code_after_opcodes_addresses_and_order_change() -> miette::Result<()>
-    {
+    fn all_names_follow_code_after_opcodes_addresses_and_order_change() -> miette::Result<()> {
         let baseline = baseline();
         let candidate = Snapshot::parse(&candidate(&baseline).to_json()?)?;
         let report = compare(&baseline, &candidate)?;
         assert_eq!(report.unresolved_count, 0);
         let json = serde_json::to_value(&report).into_diagnostic()?;
-        assert_eq!(json["packets"].as_array().map(Vec::len), Some(20));
+        assert_eq!(json["packets"].as_array().map(Vec::len), Some(21));
         assert_eq!(json["candidate"]["region"], serde_json::Value::Null);
         assert_eq!(
             json["packets"][0],

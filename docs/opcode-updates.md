@@ -6,15 +6,15 @@ Both host builds embed the checked-in [opcode table](../src/Rangbot.Host/Ffxiv/P
 
 ## Manual edits
 
-Each TOML region table declares one exact game build. Its `packets` table maps packet names to an integer `opcode` and `payload_bytes`. Opcodes can use decimal or `0x` hexadecimal notation.
+Each TOML region table declares one exact game build. Its `packets` table maps packet names to an integer `opcode` and `minimum_payload_bytes`. Opcodes can use decimal or `0x` hexadecimal notation. The [readable-range contract](packet-layout-contract.md) applies to every family: validate consumed fields and allow unused tails; whole wire length is not layout identity.
 
-1. Replace the `build` value for the affected region. Keep one active build per region. Shared builds require matching opcode assignments. Payload length distinguishes supported layout variants.
+1. Replace the `build` value for the affected region. Keep one active build per region and require region identity when the build is shared. Each opcode selects one layout within that region.
 2. Update each changed opcode and record the upstream revision or capture evidence in a comment. If the payload size or offsets change, update the C# decoder and packet fixtures alongside the table.
 3. Run `bun run check:dotnet` and rebuild the ACT host to embed the edited table. Update packet fixtures that pin values for the affected build. The loader rejects duplicate or missing mappings and sizes that disagree with the decoder.
 
 ## Patch-day review
 
-Save `opcodes.jsonc` from a specific OverlayPlugin commit and run `bun run compare:opcodes <path-to-opcodes.jsonc>`. The command compares the local snapshot with the checked-in TOML for all four regions. It reports build, opcode, and known size differences, as well as packets missing from either table. For snapshots with multiple builds per region, it compares the exact local build when present. To review another build, keep only the intended build in that region of the comparison copy.
+Save `opcodes.jsonc` from a specific OverlayPlugin commit and run `bun run compare:opcodes <path-to-opcodes.jsonc>`. The command compares builds and opcodes for all four regions, reports upstream sizes below the decoder minimum, and identifies missing packets. Larger upstream bodies do not fail the minimum-prefix contract. For snapshots with multiple builds per region, it compares the exact local build when present. To review another build, keep only the intended build in that region of the comparison copy.
 
 - [ ] Record the upstream commit and verify the exact build reported by the game plugin.
 - [ ] Check packet size and offsets against the producer structs. A zero upstream size is unspecified. A reported size difference can reflect a known layout such as the Global and Chinese countdown prefix.
@@ -33,7 +33,7 @@ Save `opcodes.jsonc` from a specific OverlayPlugin commit and run `bun run compa
 
 - Review profile edits alongside decoder and fixture changes. Keep evidence for past versions in git history.
 - Keep profile updates reviewable and bundled. Add a repository-side comparison command that reads the pinned upstream table, filters the four supported regions, and reports build, opcode and size changes. CI validates the checked-in data and fixtures offline. Upstream changes can open a review task once monitoring is configured, with activation gated by the checks above.
-- Select the profile using the exact reported build from the subscribed plugin instance. Regions may share a build key when their opcode assignments agree and each payload length identifies a single decoder layout. Chinese and Korean countdowns share opcodes and use 64-byte start and 56-byte cancellation payloads. Ambiguous mappings require verified region identity before activation. On an unknown build, expose packet collection as unavailable and continue the direct ACT log path. Invalidate the decoder and its state on process or connection replacement.
+- Select the profile using the exact reported build and region from the subscribed plugin instance. Chinese and Korean countdowns share opcodes and a 16-byte prefix; their readers require at least 59 bytes at start and 56 at cancellation. Build-only lookup is allowed only when one region matches. On an unknown build, expose packet collection as unavailable and continue the direct ACT log path. Invalidate the decoder and its state on process or connection replacement.
 - When an enabled profile proves incorrect, disable the affected family or withdraw the package and publish a corrected profile after verification. A previous package is usable only when its verified profile matches the running build.
 
 ## Independent opcode discovery
@@ -94,6 +94,8 @@ The initial baseline is Korean build `2026.10.06.0000.0000`, executable SHA-256
 `db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728`.
 The original 19 names were connected to extracted cases on 2026-11-05. The single-entry packet `MapEffect` was added on 2026-11-06 after the static field check below, giving 20 named cases. It emits the existing MapEffect log 257; it is not a new log format. `MapEffectSingle` names only its separate capture selection.
 
+Korean `NpcSpawn` was added on 2026-11-07 after the field-consumer trace below, bringing the current reference to 21 named cases.
+
 | Host packet      | Opcode   | Case RVA     |
 | ---------------- | -------- | ------------ |
 | NpcYell          | `0x0065` | `0x018D803D` |
@@ -101,6 +103,7 @@ The original 19 names were connected to extracted cases on 2026-11-05. The singl
 | BattleTalk2      | `0x00A2` | `0x018D7905` |
 | Ability1         | `0x00BD` | `0x018D6956` |
 | RSVData          | `0x0112` | `0x018D818C` |
+| NpcSpawn         | `0x0114` | `0x018D668A` |
 | MapEffect12      | `0x0137` | `0x018D7D33` |
 | Ability8         | `0x013F` | `0x018D6987` |
 | CountdownCancel  | `0x0173` | `0x018D767D` |
@@ -119,7 +122,7 @@ The original 19 names were connected to extracted cases on 2026-11-05. The singl
 
 These are seed labels from the existing host table, not independently recovered
 semantic identities. Their source revisions remain documented in that table.
-The host's capture-only candidates, such as Korean `NpcSpawn`, are not included.
+Other regions' capture-only candidates are not included in this Korean reference.
 Ghidra corroborated this client's dispatcher, opcode read at `+2`, normalization
 by `0x65`, and table RVA `0x018D9910`; it did not recover the full switch or
 independently identify these packet names. No Ghidra dependency is required by
@@ -138,9 +141,9 @@ The installed Korean executable still matches SHA-256 `db9824efac6d5370ab64b0235
 | Processor `0x00B4BA60` | Forwards the original payload pointer to `0x00B81300`.                                                                                                                        |
 | Handler `0x00B81300`   | Compares the UInt32 at `+0` to the instance; reads UInt16 flag words at `+4` and `+6`, and a byte index at `+8`. This agrees with the pinned `MapEffect_v62` producer struct. |
 
-All four pinned regional producer helpers use the same 16-byte `MapEffect_v62` struct and write the existing log 257 through `WriteLinesFor`. The independent profiles now implement that existing path, retaining zero-instance omission, high-then-low flag formatting and the two empty padding fields. Exact lengths other than 16 are rejected. The Korean named code reference now includes this case so patch comparison checks its forwarding count and processor code as well.
+All four pinned regional producer helpers use the same 16-byte `MapEffect_v62` struct and write the existing log 257 through `WriteLinesFor`. Rangbot retains zero-instance omission, high-then-low flag formatting and the two empty padding fields. Its decoder consumes only nine bytes, so the current minimum-prefix contract accepts payloads of at least nine bytes. The Korean named code reference checks the actual forwarding count and processor code independently of this decoding minimum.
 
-This does **not** establish the length delivered by FFXIV_ACT_Plugin or the observed bloom meaning. Windows callback/capture acceptance remains open for all regions. Selected capture counts 16-byte samples as matching and other lengths as mismatched; both remain available for local inspection. Only the Korean client has the native corroboration recorded above.
+This does **not** establish the length delivered by FFXIV_ACT_Plugin or the observed bloom meaning. Windows callback/capture acceptance remains open for all regions. Selected capture counts readable prefixes as matching and shorter payloads as mismatched; actual lengths remain in capture JSON. Only the Korean client has the native corroboration recorded above.
 
 ### Discover packet meaning from captures
 
@@ -153,6 +156,41 @@ The long-term goal is to update all four regional profiles using Rangbot's own e
 | Promote  | Produce a profile and replay fixtures from verified evidence. Commit synthetic or sanitized fixtures and provenance for the restricted local captures. Apply the same review and Windows release checks as for an upstream-derived profile.                                                | A maintainer can reproduce and ship an update for each region from local captures and repository tools alone.                                 |
 
 For each family, track whether its evidence comes from a pinned upstream revision or an independent capture. An unresolved family stays unavailable for the new build until its opcode and layout are verified. This applies to both discovery paths.
+
+### Korean NpcSpawn native investigation — 2026-11-07
+
+The installed executable still matches the registered Korean `2026.10.06.0000.0000` SHA-256 `db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728`. A fresh `rangbot-util opcode-compare` matched all 20 registered packet signatures. The new read-only inspection command also exposes unnamed cases without promoting them into the host profile:
+
+```powershell
+cargo run -p rangbot-util -- opcode-inspect -c "C:\path\to\game\ffxiv_dx11.exe" --opcode 276
+```
+
+| Evidence                                            | Observation                                                                                                                                   | Limit                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `opcode-inspect`, opcode `276` (`0x114`)            | Case RVA `0x018D668A`; direct calls `0x00847790` and `0x00B348B0`; native forwarded count `656`. Name remains `null`.                         | The candidate name comes from the pinned capture allowlist, not independent semantic recovery. |
+| Forwarder RVA `0x00847790`                          | Instructions set the fifth argument to `0x290`, set the opcode argument to `0x114`, then call `0x00849B50`.                                   | Confirms the native forwarding count; it is not a field-layout proof.                          |
+| Processor RVA `0x00B348B0`                          | Copies five 128-byte blocks and one 16-byte block into a queued spawn structure.                                                              | Corroborates the 656-byte copy. Downstream field consumers still require tracing.              |
+| User capture `rangbot-packets-20261107-102147.json` | All 21 opcode-276 packets have 656-byte payloads. At upstream candidate offsets `+0x58`, `+0x7C`, `+0x95`, all have `E0000000`, `0000`, `00`. | Default/sentinel values do not verify parent, tether or initial-animation semantics.           |
+
+At this first inspection, the opcode inventory, native forwarding count and recorded payload length agreed, while field-consumer evidence was still missing. The follow-up below establishes those selected fields without copying the Chinese 624-byte length merely because the opcode is also `0x114`.
+
+Local reproducible outputs are retained under ignored `target/opcode-analysis/`: `correspondence-20261107.json`, `inventory-20261107.json`, `npc-spawn-20261107.json`, and the focused case/forwarder disassemblies. Executables, full disassemblies and raw captures remain outside version control. These observations are static/local-replay evidence, not live field acceptance.
+
+### Korean NpcSpawn field consumers — 2026-11-07
+
+The follow-up used the same exact executable hash, `rangbot-util`, iced-x86 and LLVM disassembly. No running game process was read or modified. A REA raw-function Ghidra request was unavailable: the connected provider had no Ghidra installation configured and its Windows adapter did not admit raw x86-64 targets. No configuration was changed; instruction tracing continued with the installed tools.
+
+The pointer origin matters: the dispatcher passes the payload after its internal 16-byte header. `0x00B348B0` queues the 656 payload bytes with type 2; `0x00B4DF30` routes type 2 through `0x008CD0E0` to `0x008CE800`. At `0x008CE962`, that routine passes **payload + 0x10** to common initializer `0x008CD140`. Its `RSI` therefore refers to payload + 0x10, not the start of the captured 32-byte transport header.
+
+| Wire field / width                  | Native observation                                                                                                                                                           | Corroborated use                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parent at payload `+0x58`, UInt32   | `0x008CDF37` reads `[RSI+0x48]` with a 32-bit load; `0x008CDFBD` stores the zero-extended value at actor `+0x1A38`.                                                          | `0x00AFE5EF` reads this slot, recognizes `E0000000`, and otherwise passes the ID to lookup `0x00AFAC70`. The lookup compares against each actor's `+0x78` ID. This is a referenced actor endpoint; the upstream name `parentId` does not establish universal ownership or summoning semantics.                                                            |
+| Tether at payload `+0x7C`, UInt16   | `0x008CDF32` reads `[RSI+0x6C]` with a 16-bit zero-extending load; `0x008CDFAE` stores it at actor `+0x1A28`, beside the parent endpoint and an effect pointer at `+0x1A30`. | `0x00AFE611` uses it for row lookup `0x00834AB0`, while the adjacent endpoint is resolved as an actor ID. `0x008C9CE0` and `0x008CB740` clear/update the pair and release the associated effect object. This agrees with a tether definition ID, not another actor ID. The exact data-sheet name and every tether visual are not independently recovered. |
+| Animation at payload `+0x95`, UInt8 | `0x008CD4A5` reads `[RSI+0x85]`; `0x008CD4B8` stores its low nibble at actor `+0xCF1`, and `0x008CD4BE` stores the high nibble at `+0xCF2`.                                  | ActorControl category `0x003E` selects case `0x00B3DF11`, calling setter `0x008BBE80` with actor `+0xA30`. The setter writes component `+0x2C1+slot`, the same `+0xCF1/+0xCF2` state slots. Line 272 preserves the original packed byte, including both nibbles; it does not flatten it to a boolean or just the low nibble.                              |
+
+These build-matched reads and consumers corroborate the pinned producer's three selected offsets. At this investigation stage, Korean decoding required exactly 656 bytes, Chinese required 624, and Global/TC remained capture-only. The later [uniform readable-range contract](packet-layout-contract.md) supersedes those equality gates: all four regions now use the 150-byte consumed prefix. Native wire-size evidence and the nonzero parent/tether/raw animation `AB` fixtures remain useful. The bundled util reference contains 21 names; code correspondence still does not certify live nonzero-field behavior.
+
+Retained local traces include `spawn-common-init-20261107.txt`, `spawn-state-references-20261107.txt`, `spawn-queue-consumers-20261107.txt`, `animation-control-20261107.txt`, `tether-state-update-20261107.txt` and `actor-id-lookup-20261107.txt`. The temporary scanner only examines PE unwind-bounded function bodies; equal displacements elsewhere are not treated as semantic proof. Controlled nondefault live observations remain acceptance work, rather than a missing decoder implementation.
 
 ### Capture known packet families
 
@@ -204,14 +242,14 @@ bun run coverage:captures baseline.json countdown-1.json countdown-2.json
 
 The command groups captures by declared region, exact game build and ACT plugin version. It lists each packet in the matching TOML profile and reports the best evidence across the group. The packet_confirmed_coverage field shows coverage from the packet-confirmed subset, or null when none exists. An unrecognized build is reported separately. The report contains no raw packet bytes.
 
-| Status            | Evidence                                                                      |
-| ----------------- | ----------------------------------------------------------------------------- |
-| `complete`        | At least one sample contains the expected opcode, length, and entire payload. |
-| `truncated`       | An exact opcode and length was observed, with only a payload prefix retained. |
-| `length_mismatch` | The opcode was observed only at the other lengths listed in the report.       |
-| `unobserved`      | The expected opcode never appeared in the supplied samples.                   |
+| Status            | Evidence                                                                     |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `complete`        | At least one sample retains the configured opcode's minimum readable prefix. |
+| `truncated`       | The actual payload meets the minimum, but the retained prefix does not.      |
+| `length_mismatch` | All observed payload lengths for the opcode are below the minimum.           |
+| `unobserved`      | The expected opcode never appeared in the supplied samples.                  |
 
-A complete sample can still have nonempty mismatched_bytes if other packets with the same opcode have different lengths. Coverage measures packet availability for inspection. Verify field meanings and decoded output separately before promoting a profile.
+A complete sample can still have nonempty mismatched_bytes if other packets with the same opcode are below the minimum. Longer bodies are permitted. Coverage measures retained-prefix availability, not dynamic-count validity or field meanings; verify decoded output separately before promoting a profile.
 
 ### Replay a capture through the host decoder
 
@@ -219,7 +257,7 @@ A complete sample can still have nonempty mismatched_bytes if other packets with
 bun run replay:captures countdown-1.json ko
 ```
 
-Supply the game log locale (`en`, `fr`, `de`, `ja`, `cn`, `ko`, or `tc`) for records such as RSVData. The command uses the capture's region and exact build to select the bundled layout. It replays complete, matching packets in capture order through the same C# decoder used by ACT and writes numbered records and non-log JSON envelopes to standard output in capture order. The clock starts at local midnight on January 1, 2000 and advances by the captured relative time. Display timestamps wrap at midnight. If adding any submitted time would exceed the decoder clock range, replay fails before emitting records. Standard error reports separate counts for unknown opcodes, mismatched lengths and truncated payloads, followed by the recorded region source. The host decoder reports separate totals for packets that emitted records, packets that emitted none, and packets rejected by the decoder. It groups the last two counts by opcode.
+Supply the game log locale (`en`, `fr`, `de`, `ja`, `cn`, `ko`, or `tc`) for records such as RSVData. The command uses the capture's region and exact build to select the bundled layout. It replays profile-matched readable prefixes in capture order through the same field decoder used by ACT; missing unused tails are allowed without zero-filling and writes numbered records and non-log JSON envelopes to standard output in capture order. The clock starts at local midnight on January 1, 2000 and advances by the captured relative time. Display timestamps wrap at midnight. If adding any submitted time would exceed the decoder clock range, replay fails before emitting records. Standard error reports separate counts for unknown opcodes, mismatched lengths and truncated payloads, followed by the recorded region source. The host decoder reports separate totals for packets that emitted records, packets that emitted none, and packets rejected by the decoder. It groups the last two counts by opcode.
 
 Replay output can contain player names or game text. Keep it local and use sanitized or synthetic records for committed fixtures.
 
@@ -227,15 +265,15 @@ Replay output can contain player names or game text. Keep it local and use sanit
 
 ### Compare the Korean and Chinese profiles
 
-For build `2026.10.06.0000.0000`, the [pinned Korean](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/Korean.txt) and [Chinese](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/Chinese.txt) Machina tables agree on all 26 assignments. Rangbot has 12 identical opcode and length mappings across the two profiles. Four distinct Korean captures provide the following evidence for the remaining entries.
+For build `2026.10.06.0000.0000`, the [pinned Korean](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/Korean.txt) and [Chinese](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/Chinese.txt) Machina tables agree on all 26 assignments. Rangbot now has 18 identical opcode and length mappings across the two profiles. Four distinct Korean captures provide the following evidence; they do not establish Chinese live compatibility.
 
-| Packet                     | Korean payload evidence                                                     | Chinese profile and evidence                                                   |
-| -------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| ActorControlSelf (`0x1E6`) | 40 bytes, 215 packets                                                       | Configured at 32 bytes. The dissector accepts payloads of at least 32 bytes.   |
-| Ability1 (`0xBD`)          | 124 bytes, 56 packets                                                       | Configured at 120 bytes. The dissector accepts payloads of at least 120 bytes. |
-| NpcSpawn (`0x114`)         | 656 bytes, 81 packets. Extension fields still need verification.            | Configured at 624 bytes, the dissector's minimum length.                       |
-| ActorCast (`0x301`)        | 32 bytes, 16 packets. The existing decoder uses the packed rotation layout. | Capture-only. The Chinese reader uses a float at the rotation offset.          |
-| Ability8/16/24/32          | Nine Ability8 packets at 636 bytes. The other three opcodes were absent.    | Capture-only. Verify lengths and position fields before enabling them.         |
+| Packet                     | Korean payload evidence                                                     | Chinese profile and evidence                                                                                       |
+| -------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| ActorControlSelf (`0x1E6`) | 40 bytes, 215 packets                                                       | Configured at 32 bytes. The dissector accepts payloads of at least 32 bytes.                                       |
+| Ability1 (`0xBD`)          | 124 bytes, 56 packets                                                       | Reads a 28-byte prefix; the full packed struct is 124 bytes. Neither is interchangeable with wire-length evidence. |
+| NpcSpawn (`0x114`)         | 656 bytes, 81 packets. Extension fields still need verification.            | Reads the shared 150-byte prefix; the dissector needs at least 624 for its additional fields.                      |
+| ActorCast (`0x301`)        | 32 bytes, 16 packets. The existing decoder uses the packed rotation layout. | Capture-only. The Chinese reader uses a float at the rotation offset.                                              |
+| Ability8/16/24/32          | Nine Ability8 packets at 636 bytes. The other three opcodes were absent.    | Capture-only. Verify lengths and position fields before enabling them.                                             |
 
 Use the Chinese assignments to select capture candidates for this build. Use captured lengths and verified fields when selecting exact decoder layouts. A dissector's minimum readable length does not establish the transmitted length.
 
@@ -249,19 +287,19 @@ Line 258 also uses `ActorControlSelf`. Live FATE progress tracking resets when A
 
 A Windows capture from FFXIV_ACT_Plugin 3.0.3.4 confirmed that Korean build `2026.10.06.0000.0000` delivers opcode `0x01E6` with a 40-byte payload in all 23 captured instances. Twenty-two carried FATE progress category `0x093C`. The decoder retains the existing field offsets and does not interpret the extra eight bytes. The 40-byte length is scoped to the Korean profile.
 
-Line 272 uses the Chinese 7.57 `NpcSpawn` opcode from the [Chinese packet dissector at efe84ed](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_npc_spawn_gen.lua). Its opcode agrees with pinned Machina. The dissector requires at least 624 payload bytes, which Rangbot uses as the exact candidate length. The extension fields follow the [OverlayPlugin reader](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/LineSpawnNpcExtra.cs#L61). The two sources agree on parent actor at payload offset `0x58`. The Chinese dissector starts a status array at `0x90`, which overlaps the producer's animation byte at `0x95`. Verify that byte against known initial animation states before certifying Chinese support.
+Line 272 uses the shared 150-byte extension prefix in all four regions. The Chinese opcode comes from the Chinese 7.57 `NpcSpawn` opcode from the [Chinese packet dissector at efe84ed](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_npc_spawn_gen.lua). Its opcode agrees with pinned Machina. The dissector requires at least 624 bytes because it reads additional fields; Rangbot reads only through animation at byte 149 and requires 150 bytes. The extension fields follow the [OverlayPlugin reader](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/LineSpawnNpcExtra.cs#L61). The two sources agree on parent actor at payload offset `0x58`. The Chinese dissector starts a status array at `0x90`, which overlaps the producer's animation byte at `0x95`. Verify that byte against known initial animation states before certifying Chinese support.
 
-Select **NpcSpawn** to capture the pinned Machina candidates `0x17D` (Global), `0x114` (Korean) or `0x374` (TC). Record the actual length. Capture a known nonzero initial animation state at Barbariccia Normal zone-in and known nonzero tether IDs after the first Superchain cast in P12N. Compare the parent, tether and animation fields against the observed spawns before enabling a regional decoder.
+Select **NpcSpawn** to capture the implemented prefix readers at `0x17D` (Global), `0x374` (TC), or `0x114` (Chinese/Korean). Korean length 656 is already established; collect missing nondefault fields rather than repeating length-only captures. Capture a known nonzero initial animation state at Barbariccia Normal zone-in and known nonzero tether IDs after the first Superchain cast in P12N. Compare the parent, tether and animation fields against the observed spawns for first live field acceptance in each region.
 
-Line 264 uses the Global and Korean Machina `ActionEffect` layouts for 1, 8, 16, 24, and 32 slots. The single-slot packet has no position. For multi-target packets the Chinese 7.57 dissector accepts payloads four bytes shorter than the packed Machina structs and labels the position window as effect flags. The Chinese single-target profile uses the [dissector's 120-byte minimum](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_effect_gen.lua#L14) as its exact candidate length and uses the matching header offsets. The Traditional Chinese single-target profile uses [opcode `0x1BE`](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/TraditionalChinese.txt#L6) and a 124-byte payload from the [pinned Machina declarations](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/TraditionalChinese/Server_ActionEffect.cs). Its header fields match the existing decoder and it has no position. Chinese and Traditional Chinese multi-target layouts still need separate size and position evidence.
+Line 264 now uses the packed `ActionEffect` layouts for all four regions and all 1/8/16/24/32-slot families. The [Chinese](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Chinese/Server_ActionEffect.cs) and [Traditional Chinese](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/TraditionalChinese/Server_ActionEffect.cs) full declarations give exact payload sizes of 124/636/1212/1788/2364 bytes. Those complete sizes are retained as evidence. The readable-range contract now requires only 28/630/1206/1782/2358 bytes for the fields consumed by each family and permits trailing data. The single-slot packet has no position. The [shared OverlayPlugin producer](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/LineAbilityExtra.cs) interprets the multi-target position window as packed coordinates, even though Machina calls those fields effect flags. See the [regional layout research](research/regional-packet-layouts.md#actioneffect-shared-packed-layout) for offsets, sizes and source scope.
 
-On Chinese and Traditional Chinese builds, **AbilityExtraAoe** captures the four unresolved multi-target opcodes. Machina and the [Chinese 7.57 opcode map](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua) agree on the Chinese 8, 16, 24, and 32 slot opcodes `0x13F`, `0x390`, `0x9E`, and `0x276`. The [pinned Traditional Chinese table](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/TraditionalChinese.txt#L7-L10) lists `0x13C`, `0x133`, `0x7A`, and `0x1DF` in the same order. Vary the number of affected targets to cover each slot family. For each observed opcode, repeat the same ground-targeted action at distinct known positions, check the sample count, and compare lengths and the bytes after the target IDs. The separate **AbilityExtra** selection retains the decoded single-target layout for each region.
+Select **AbilityExtra** to capture all five decoded families in every region. The former capture-only **AbilityExtraAoe** selection is removed. Machina and the [Chinese 7.57 opcode map](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua) agree on the Chinese 8/16/24/32-slot opcodes `0x13F`/`0x390`/`0x9E`/`0x276`. The [Traditional Chinese table](https://github.com/ravahn/machina/blob/9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98/Machina.FFXIV/Headers/Opcodes/TraditionalChinese.txt#L7-L10) lists `0x13C`/`0x133`/`0x7A`/`0x1DF`. Vary affected target counts and repeat the same ground-targeted action at distinct known positions for first live acceptance. Source-backed implementation and synthetic fixtures do not certify those regional builds against the live game.
 
 Use `bun run compare:captures --ability-extra-aoe 319 8 aoe.json` to inspect the Chinese eight-slot opcode. Supply the corresponding decimal opcode and slot count for the other families. The report shows observed lengths, the six bytes at the disputed offset, and their candidate coordinates. Short capture prefixes remain visible with unavailable coordinates. Repeat a known action at distinct positions and compare the reported coordinates against those positions.
 
-Line 263 uses the packed 32-byte Global and Korean `ActorCast` payloads from the same Machina revision. The Korean declaration uses a 16-bit rotation, while the Chinese and TC declarations use a float at the same offset. The current Chinese and Korean profiles share a build string. Capture replay selects the exact regional profile from the capture header, independently of the game log locale. Live input reads the region from Machina independently of locale. Without a region, it activates a profile only when the build identifies a single region. Chinese and TC cast rotation still requires validation.
+Line 263 uses packed 32-byte `ActorCast` payloads for Global, Korean and now TC. Although Machina's dedicated TC declaration labels heading as float, the [pinned runtime helper](https://github.com/OverlayPlugin/OverlayPlugin/blob/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core/NetworkProcessors/PacketHelper/MachinaPacketHelper.cs) explicitly selects the Global struct for TC. The Chinese float declaration conflicts with the shared producer's uint16 intent, and the wrapper performs boxed casts rather than raw-byte reinterpretation. Chinese remains capture-only; see the [research caveat](research/regional-packet-layouts.md#actorcast-packed-heading-has-explicit-producer-evidence). Capture replay and live input select the exact build and region independently of game-log locale. Without a region, a profile activates only when the build identifies a single region.
 
-For Chinese and TC, select the capture-only **ActorCast** group. Machina gives `0x301` for Chinese and `0x35D` for TC. The [Chinese 7.57 opcode map](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_type_7_57_cn.lua#L988) confirms `0x301`, and its [reader](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_actor_cast_gen.lua#L55) reads a float at payload offset 16. Capture casts with known, distinct headings and compare the bytes at offset 16, actual payload lengths, and positions before enabling line 263 for either region.
+Select **ActorCast** for the Chinese capture-only opcode `0x301` or implemented TC opcode `0x35D`. The [Chinese 7.57 reader](https://github.com/zhyupe/FFXIV-Packet-Dissector/blob/efe84edc08a35857469ef60df9ac94e024a386bf/src/ffxiv_ipc_actor_cast_gen.lua#L55) reads float at payload offset 16. Compare raw bytes from casts with distinct known headings and positions before enabling Chinese line 263, or for first live acceptance of TC.
 
 Inspect saved samples locally with `bun run compare:captures --actor-cast 769 cast.json` for Chinese or opcode `861` for TC. The report retains every observed length for the selected opcode. For the 32-byte Machina layout it shows the four heading bytes, both radians interpretations, and the position in line 263's world coordinate order. The Chinese reader can inspect the common fields starting at 30 bytes. Compare repeated casts against known headings and positions before selecting a layout.
 

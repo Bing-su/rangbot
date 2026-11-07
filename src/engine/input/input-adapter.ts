@@ -38,6 +38,15 @@ const sequenceStep = 1,
         return { elapsedMs, kind, payload: event.payload, sequence };
       case "zoneSnapshot":
         return { elapsedMs, kind, sequence, zoneId: event.zoneId };
+      case "playerSnapshot":
+        return {
+          elapsedMs,
+          kind,
+          sequence,
+          playerId: event.playerId,
+          playerName: event.playerName,
+          job: event.job,
+        };
       case "positionQueryResult":
         return { elapsedMs, kind, sequence, requestId: event.requestId, result: event.result };
       case "proximity":

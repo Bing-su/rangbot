@@ -1,0 +1,9 @@
+{
+  "sourceId": "act-1",
+  "sequence": 1,
+  "elapsedMs": 0,
+  "kind": "playerSnapshot",
+  "playerId": "10000001",
+  "playerName": "Player",
+  "job": 23
+}

@@ -1,6 +1,8 @@
 import { positionQuery } from "$src/engine/input/position-query";
 import { z } from "zod";
 
+import { playerSnapshotFields } from "./player-snapshot";
+
 const counter = z.number().int().nonnegative(),
   source = z.string().nonempty(),
   common = z.strictObject({ elapsedMs: counter, sequence: counter, sourceId: source }),
@@ -19,6 +21,7 @@ const counter = z.number().int().nonnegative(),
     common.extend({ kind: z.literal("tick") }),
     common.extend({ kind: z.literal("positionQueryResult"), ...positionQuery.reply }),
     common.extend({ kind: z.literal("reset") }),
+    common.extend({ kind: z.literal("playerSnapshot"), ...playerSnapshotFields }),
     common.extend({
       distance: z.number().finite().nonnegative(),
       kind: z.literal("proximity"),

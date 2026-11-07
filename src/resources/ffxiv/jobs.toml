@@ -1,0 +1,178 @@
+# Static cactbot classifications, not current level, cooldown or equipped-skill availability.
+# Keep jobs explicit so, for example, a new melee job does not silently inherit Feint.
+[source]
+revision = "e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b"
+
+[GLA]
+category = "tank"
+capabilities = ["stun", "silence"]
+
+[PGL]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[MRD]
+category = "tank"
+capabilities = ["stun", "silence"]
+
+[LNC]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[ARC]
+category = "physicalRanged"
+capabilities = ["silence"]
+
+[CNJ]
+category = "healer"
+capabilities = ["sleep", "cleanse"]
+
+[THM]
+category = "magicalRanged"
+capabilities = ["sleep", "addle"]
+
+[CRP]
+category = "crafter"
+capabilities = []
+
+[BSM]
+category = "crafter"
+capabilities = []
+
+[ARM]
+category = "crafter"
+capabilities = []
+
+[GSM]
+category = "crafter"
+capabilities = []
+
+[LTW]
+category = "crafter"
+capabilities = []
+
+[WVR]
+category = "crafter"
+capabilities = []
+
+[ALC]
+category = "crafter"
+capabilities = []
+
+[CUL]
+category = "crafter"
+capabilities = []
+
+[MIN]
+category = "gatherer"
+capabilities = []
+
+[BTN]
+category = "gatherer"
+capabilities = []
+
+[FSH]
+category = "gatherer"
+capabilities = []
+
+[PLD]
+category = "tank"
+capabilities = ["stun", "silence"]
+
+[MNK]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[WAR]
+category = "tank"
+capabilities = ["stun", "silence"]
+
+[DRG]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[BRD]
+category = "physicalRanged"
+capabilities = ["silence", "cleanse"]
+
+[WHM]
+category = "healer"
+capabilities = ["sleep", "cleanse"]
+
+[BLM]
+category = "magicalRanged"
+capabilities = ["sleep", "addle"]
+
+[ACN]
+category = "magicalRanged"
+capabilities = ["sleep", "addle"]
+
+[SMN]
+category = "magicalRanged"
+capabilities = ["sleep", "addle"]
+
+[SCH]
+category = "healer"
+capabilities = ["sleep", "cleanse"]
+
+[ROG]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[NIN]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[MCH]
+category = "physicalRanged"
+capabilities = ["silence"]
+
+[DRK]
+category = "tank"
+capabilities = ["stun", "silence"]
+
+[AST]
+category = "healer"
+capabilities = ["sleep", "cleanse"]
+
+[SAM]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[RDM]
+category = "magicalRanged"
+capabilities = ["sleep", "addle"]
+
+[BLU]
+category = "magicalRanged"
+limited = true
+capabilities = ["stun", "silence", "sleep", "cleanse", "addle"]
+
+[GNB]
+category = "tank"
+capabilities = ["stun", "silence"]
+
+[DNC]
+category = "physicalRanged"
+capabilities = ["silence"]
+
+[RPR]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[SGE]
+category = "healer"
+capabilities = ["sleep", "cleanse"]
+
+[VPR]
+category = "melee"
+capabilities = ["stun", "feint"]
+
+[PCT]
+category = "magicalRanged"
+capabilities = ["sleep", "addle"]
+
+[BST]
+category = "melee"
+limited = true
+capabilities = ["stun", "silence", "sleep", "cleanse"]

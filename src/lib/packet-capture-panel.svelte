@@ -1,6 +1,6 @@
 <script lang="ts">
   import { hostSpike } from "$src/host/host-spike";
-  import { CircleHelp } from "@lucide/svelte";
+  import { ChevronDown, CircleHelp, Play, Save, Square, Trash2, Upload } from "@lucide/svelte";
   import type { TFunction } from "i18next";
   import { onMount } from "svelte";
 
@@ -70,15 +70,27 @@
       const groups = (inventory?.groups ?? []).map((group) => {
         const layouts = inventory?.layouts?.filter((layout) => layout.group === group) ?? [],
           received = layouts.reduce((total, layout) => total + layout.received, 0),
-          captureOnly = inventory?.captureOnlyGroups.includes(group) === true;
+          captureOnly = inventory?.captureOnlyGroups.includes(group) === true,
+          samples =
+            inventory?.samples.filter(
+              (sample) =>
+                sample.family === group ||
+                layouts.some((layout) => layout.family === sample.family),
+            ) ?? [];
         return {
           group,
           layouts,
           received,
           state: captureOnly ? ("captureOnly" as const) : groupStatus(layouts, received),
+          samples,
+          sampleCount: {
+            matching: samples.reduce((total, sample) => total + sample.matching, 0),
+            mismatched: samples.reduce((total, sample) => total + sample.mismatched, 0),
+          },
         };
       });
-      return statusOrder.flatMap((state) => groups.filter((row) => row.state === state));
+      // Preserve row positions while live counts change so a selected packet stays under the pointer.
+      return groups;
     }),
     selectable = $derived(
       rows.filter((row) => row.state !== "unsupported").map((row) => row.group),
@@ -118,12 +130,12 @@
 </script>
 
 {#snippet stateLabel(state: (typeof statusOrder)[number])}
-  <span class={isIssue(state) ? "font-semibold text-foreground" : "text-muted-foreground"}>
+  <span data-status={state} class={isIssue(state) ? "font-semibold" : "text-muted-foreground"}>
     {translate(`app.capture.${state}`)}
   </span>
 {/snippet}
 
-<div class="max-w-4xl space-y-5 text-sm">
+<div class="space-y-5 text-sm">
   <section class="space-y-2.5" aria-labelledby="packet-capture-title">
     <h2 id="packet-capture-title" class="sr-only">{translate("app.capture.title")}</h2>
     {#if inventory}
@@ -140,7 +152,7 @@
         {/if}
       </div>
     {/if}
-    <p role="status" class={status === "Idle" ? "sr-only" : "text-sm text-muted-foreground"}>
+    <p role="status" class="min-h-5 text-sm text-muted-foreground">
       {#if status === undefined}
         {translate("app.hostWaiting")}
       {:else if status !== "Idle"}
@@ -153,71 +165,69 @@
       </Button>
     {/if}
 
-    {#if hasSample}
-      <div class="flex flex-wrap items-center gap-2">
-        <Button onclick={() => send("save")}>
-          {translate(status === "Recording" ? "app.capture.stopAndSave" : "app.capture.save")}
-        </Button>
-        {#if status === "Recording"}
-          <Button variant="outline" onclick={() => send("stop")}>
-            {translate("app.capture.stop")}
-          </Button>
-        {/if}
-        <AlertDialog.Root>
-          <AlertDialog.Trigger>
-            {#snippet child({ props })}
-              <Button {...props} variant="ghost">{translate("app.capture.discard")}</Button>
-            {/snippet}
-          </AlertDialog.Trigger>
-          <AlertDialog.Content>
-            <AlertDialog.Header>
-              <AlertDialog.Title>{translate("app.capture.discard")}</AlertDialog.Title>
-              <AlertDialog.Description
-                >{translate("app.capture.discardConfirm")}</AlertDialog.Description
-              >
-            </AlertDialog.Header>
-            <AlertDialog.Footer>
-              <AlertDialog.Cancel>{translate("app.capture.cancel")}</AlertDialog.Cancel>
-              <AlertDialog.Action variant="destructive" onclick={() => send("discard")}>
-                {translate("app.capture.discard")}
-              </AlertDialog.Action>
-            </AlertDialog.Footer>
-          </AlertDialog.Content>
-        </AlertDialog.Root>
-      </div>
-      {#if inventory && inventory.samples.length > 0}
-        <ul
-          aria-label={translate("app.capture.samples")}
-          class="space-y-1 text-xs text-muted-foreground"
-        >
-          {#each inventory.samples as sample (sample.family)}
-            <li>
-              <code>{displayName(sample.family)}</code> ·
-              {sample.captureOnly
-                ? translate("app.capture.receivedCount", { count: sample.matching })
-                : translate("app.capture.sampleCount", sample)}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    {:else}
-      <div class="flex flex-wrap items-center gap-2">
-        <Button disabled={selected.length === 0 || !inventory?.layouts} onclick={start}>
-          {translate("app.capture.start")}
-        </Button>
-        {#if selected.length > 0}
-          <span class="text-xs text-muted-foreground">
-            {translate("app.capture.selected", { count: selected.length })}
-          </span>
-        {/if}
-      </div>
-    {/if}
+    <div class="flex flex-wrap items-center gap-2">
+      <Button
+        class="w-52 max-w-full text-xs sm:text-sm"
+        disabled={!hasSample && (selected.length === 0 || !inventory?.layouts)}
+        onclick={() => (hasSample ? send("save") : start())}
+      >
+        {#if hasSample}<Save aria-hidden="true" />{:else}<Play aria-hidden="true" />{/if}
+        {translate(
+          hasSample
+            ? status === "Recording"
+              ? "app.capture.stopAndSave"
+              : "app.capture.save"
+            : "app.capture.start",
+        )}
+      </Button>
+      <Button
+        size="icon"
+        variant="outline"
+        disabled={status !== "Recording"}
+        title={translate("app.capture.stop")}
+        aria-label={translate("app.capture.stop")}
+        onclick={() => send("stop")}
+      >
+        <Square aria-hidden="true" />
+      </Button>
+      <AlertDialog.Root>
+        <AlertDialog.Trigger>
+          {#snippet child({ props })}
+            <Button
+              {...props}
+              variant="ghost"
+              size="icon"
+              disabled={!hasSample}
+              title={translate("app.capture.discard")}
+              aria-label={translate("app.capture.discard")}><Trash2 aria-hidden="true" /></Button
+            >
+          {/snippet}
+        </AlertDialog.Trigger>
+        <AlertDialog.Content>
+          <AlertDialog.Header>
+            <AlertDialog.Title>{translate("app.capture.discard")}</AlertDialog.Title>
+            <AlertDialog.Description
+              >{translate("app.capture.discardConfirm")}</AlertDialog.Description
+            >
+          </AlertDialog.Header>
+          <AlertDialog.Footer>
+            <AlertDialog.Cancel>{translate("app.capture.cancel")}</AlertDialog.Cancel>
+            <AlertDialog.Action variant="destructive" onclick={() => send("discard")}>
+              {translate("app.capture.discard")}
+            </AlertDialog.Action>
+          </AlertDialog.Footer>
+        </AlertDialog.Content>
+      </AlertDialog.Root>
+      <span class="min-w-20 text-xs text-muted-foreground">
+        {translate("app.capture.selected", { count: selected.length })}
+      </span>
+    </div>
     <p class="text-xs text-muted-foreground">{translate("app.capture.privacy")}</p>
     {#if inventory}
-      <div class="overflow-x-auto">
-        <table class="w-full border-collapse text-left text-sm">
+      <div class="max-h-[55svh] overflow-auto">
+        <table class="w-full min-w-3xl table-fixed border-collapse text-left text-sm">
           <caption class="sr-only">{translate("app.capture.inventory")}</caption>
-          <thead class="border-y text-xs text-muted-foreground">
+          <thead class="sticky top-0 z-10 border-y bg-background text-xs text-muted-foreground">
             <tr>
               <th scope="col" class="w-9 px-2 py-2">
                 <Checkbox
@@ -231,15 +241,16 @@
                 />
               </th>
               <th scope="col" class="px-2 py-2">{translate("app.capture.packet")}</th>
-              <th scope="col" class="hidden px-2 py-2 text-right sm:table-cell"
+              <th scope="col" class="hidden w-16 px-2 py-2 text-right sm:table-cell"
                 >{translate("app.capture.received")}</th
               >
-              <th scope="col" class="hidden px-2 py-2 sm:table-cell"
+              <th scope="col" class="hidden w-28 px-2 py-2 sm:table-cell"
                 >{translate("app.capture.length")}</th
               >
-              <th scope="col" class="hidden px-2 py-2 sm:table-cell"
+              <th scope="col" class="hidden w-40 px-2 py-2 sm:table-cell"
                 >{translate("app.capture.state")}</th
               >
+              <th scope="col" class="w-56 px-2 py-2">{translate("app.capture.samples")}</th>
             </tr>
           </thead>
           <tbody>
@@ -278,8 +289,7 @@
                                   <li>
                                     <code>{layout.family}</code> · 0x{layout.opcode
                                       .toString(16)
-                                      .toUpperCase()} ·
-                                    {layout.expectedPayloadBytes} → {layout.lastMismatchBytes ??
+                                      .toUpperCase()} · ≥{layout.minimumPayloadBytes} → {layout.lastMismatchBytes ??
                                       layout.actualPayloadBytes ??
                                       "—"} B ·
                                     {layout.received} · {translate(
@@ -345,7 +355,7 @@
                 <td class="hidden px-2 py-2 text-xs tabular-nums sm:table-cell">
                   {#if row.layouts.length === 1 && row.layouts[0]}
                     {@const layout = row.layouts[0]}
-                    {layout.expectedPayloadBytes} → {layout.lastMismatchBytes ??
+                    ≥{layout.minimumPayloadBytes} → {layout.lastMismatchBytes ??
                       layout.actualPayloadBytes ??
                       "—"} B
                   {:else if row.layouts.length > 1}
@@ -357,6 +367,53 @@
                 </td>
                 <td class="hidden px-2 py-2 text-xs sm:table-cell">
                   {@render stateLabel(row.state)}
+                </td>
+                <td class="px-2 py-2 text-xs tabular-nums">
+                  <!-- Summarize variants in one fixed-height row; the popover preserves their individual counts. -->
+                  {#if row.samples.length > 0}
+                    <Popover.Root>
+                      <Popover.Trigger>
+                        {#snippet child({ props })}
+                          <Button
+                            {...props}
+                            variant="ghost"
+                            class="h-5 w-full justify-start p-0 text-xs font-normal"
+                            aria-label={`${translate("app.capture.samples")} · ${displayName(row.group)}`}
+                          >
+                            <span
+                              class="whitespace-nowrap"
+                              data-status={row.sampleCount.mismatched > 0 ? "error" : "healthy"}
+                            >
+                              {row.state === "captureOnly"
+                                ? translate("app.capture.receivedCount", {
+                                    count: row.sampleCount.matching,
+                                  })
+                                : translate("app.capture.sampleCount", row.sampleCount)}
+                            </span>
+                            <ChevronDown class="ml-auto size-3" aria-hidden="true" />
+                          </Button>
+                        {/snippet}
+                      </Popover.Trigger>
+                      <Popover.Content
+                        align="end"
+                        collisionPadding={12}
+                        role="dialog"
+                        class="w-80 max-w-[calc(100vw-1.5rem)]"
+                        aria-label={`${translate("app.capture.samples")} · ${displayName(row.group)}`}
+                      >
+                        <Popover.Title>{displayName(row.group)}</Popover.Title>
+                        <ul class="space-y-1 text-xs">
+                          {#each row.samples as sample (sample.family)}
+                            <li data-status={sample.mismatched > 0 ? "error" : "healthy"}>
+                              <code>{sample.family}</code> · {sample.captureOnly
+                                ? translate("app.capture.receivedCount", { count: sample.matching })
+                                : translate("app.capture.sampleCount", sample)}
+                            </li>
+                          {/each}
+                        </ul>
+                      </Popover.Content>
+                    </Popover.Root>
+                  {:else}<span class="inline-flex h-5 items-center">—</span>{/if}
                 </td>
               </tr>
             {/each}
@@ -373,6 +430,7 @@
         disabled={status === undefined || replayStatus === "Running"}
         onclick={() => send("replay")}
       >
+        <Upload aria-hidden="true" />
         {translate("app.capture.replay")}
       </Button>
       <span role="status">

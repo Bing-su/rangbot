@@ -1,4 +1,3 @@
-import { jobRole } from "$src/engine/job-role";
 import type { LogEvent } from "$src/engine/log/log-event";
 import { overlayInput } from "$src/engine/overlay/overlay-input";
 import { world } from "$src/engine/world/world";
@@ -16,7 +15,7 @@ type PreparedInput = ReturnType<typeof prepare>;
 type GameLogEvent = Extract<LogEvent, { kind: "gameLog" }>;
 
 const { create, createAlert, createContext } = sessionState,
-  { deliver, upcoming } = delivery,
+  { deliver, upcoming, display } = delivery,
   sequenceIncrement = 1,
   matchesChat = (
     log: GameLogEvent,
@@ -120,7 +119,7 @@ const { create, createAlert, createContext } = sessionState,
   }),
   // Both source representations share missing-player detection and cancellation without inventing a log timestamp.
   updatePlayer = (session: Session, id: string, name: string | undefined): Session => {
-    const rawId = id.toUpperCase(),
+    const rawId = id.toUpperCase().padStart(8, "0"),
       missingPlayer = /^0+$/.test(rawId) || /^0*E0000000$/.test(rawId);
     let playerId: string | undefined = rawId,
       playerName = name;
@@ -182,9 +181,7 @@ const { create, createAlert, createContext } = sessionState,
     if (event.kind === "playerStats") {
       return {
         ...session,
-        job: event.job,
-        role: jobRole(event.job),
-        world: world.observeLocalJob(session.world, event.job, input),
+        world: world.observeLocalJob(session.world, event.job, input, "playerStats"),
       };
     }
     if (event.kind === "party" && session.zoneId !== undefined) {
@@ -254,7 +251,8 @@ const { create, createAlert, createContext } = sessionState,
     });
     return { ...current, pending: [...current.pending, alert], proximityWatch: undefined };
   },
-  removeUnavailableObservation = (current: Session, kind: PreparedInput["kind"]): Session => {
+  removeUnavailableObservation = (current: Session, event: PreparedInput): Session => {
+    const { kind } = event;
     if (kind === "combatStateUnavailable") {
       // Missing data invalidates the observation without simulating an InCombat transition.
       const { combat: _combat, ...remaining } = current.world;
@@ -265,9 +263,11 @@ const { create, createAlert, createContext } = sessionState,
       return { ...current, world: Object.freeze(remaining) };
     }
     if (kind === "partyRosterUnavailable") {
-      // Numbered party membership is independent of the callback roster.
-      const { party: _party, ...remaining } = current.world;
-      return { ...current, world: Object.freeze(remaining) };
+      // Numbered membership and newer scene observations survive a roster withdrawal.
+      return {
+        ...current,
+        world: world.withdrawRoster(current.world, event, event.observationIssue),
+      };
     }
     return current;
   },
@@ -302,10 +302,14 @@ const { create, createAlert, createContext } = sessionState,
       }
       return { ...updateZone(current, event.zoneId), initialZonePending: false };
     }
+    if (event.kind === "playerSnapshot") {
+      const next = updatePlayer(current, event.playerId, event.playerName);
+      return { ...next, world: world.observeLocalJob(next.world, event.job, event, "repository") };
+    }
     if (event.kind === "proximity") {
       return applyProximity(current, event);
     }
-    return removeUnavailableObservation(current, event.kind);
+    return removeUnavailableObservation(current, event);
   },
   // Input kinds have distinct reset and delivery semantics.
   advance = (session: Session, event: PreparedInput): Session => {
@@ -338,7 +342,13 @@ const { create, createAlert, createContext } = sessionState,
     ) {
       current.proximityWatch = undefined;
     }
-    return applyInput(current, event);
+    const next = applyInput(current, event),
+      playerJob = world.queries(next.world, next.elapsedMs).player.job();
+    return {
+      ...next,
+      job: playerJob.kind === "available" ? playerJob.observation.job : undefined,
+      role: playerJob.kind === "available" ? playerJob.definition?.combatRole : undefined,
+    };
   },
   // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
   stepPrepared = (previous: Session, event: PreparedInput): Session => {
@@ -398,6 +408,6 @@ const { create, createAlert, createContext } = sessionState,
     ...session,
     context: createContext(context),
   }),
-  session = { create, setContext, step, stepPrepared, stepObserved, upcoming };
+  session = { create, setContext, step, stepPrepared, stepObserved, upcoming, display };
 
 export { session };

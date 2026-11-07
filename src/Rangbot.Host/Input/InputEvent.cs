@@ -29,8 +29,15 @@ public sealed class InputEvent
     private readonly double? distance;
     [DataMember(Name = "payload", Order = 9, EmitDefaultValue = false)]
     private readonly string? payload;
+    [DataMember(Name = "playerId", Order = 10, EmitDefaultValue = false)]
+    private readonly string? playerId;
+    [DataMember(Name = "playerName", Order = 11, EmitDefaultValue = false)]
+    private readonly string? playerName;
+    [DataMember(Name = "job", Order = 12, EmitDefaultValue = false)]
+    private readonly byte? job;
 
-    internal InputEvent(string sourceId, long sequence, long elapsedMs, string kind, bool? imported, string? line, string? zoneId = null, long? watchId = null, double? distance = null, string? payload = null)
+    internal InputEvent(string sourceId, long sequence, long elapsedMs, string kind, bool? imported, string? line, string? zoneId = null, long? watchId = null, double? distance = null, string? payload = null,
+        string? playerId = null, string? playerName = null, byte? job = null)
     {
         this.sourceId = sourceId;
         this.sequence = sequence;
@@ -42,6 +49,9 @@ public sealed class InputEvent
         this.watchId = watchId;
         this.distance = distance;
         this.payload = payload;
+        this.playerId = playerId;
+        this.playerName = playerName;
+        this.job = job;
     }
 
     /// <summary>Identifies one connection lifetime.</summary>

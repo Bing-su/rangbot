@@ -120,7 +120,7 @@ const live = (
           elapsedMs: 0,
           imported: false,
           kind: "log",
-          line: "[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline",
+          line: "[12:00:00.000] ChatLog 00:0038::rangbot start",
           sequence: 2,
           sourceId,
         },
@@ -132,7 +132,7 @@ const live = (
     return {
       alerted:
         frames[2]?.state.session.alerts.some(
-          ({ messageKey }) => messageKey === "stackForAngryDummy",
+          ({ messageKey }) => messageKey === "gatherAtCenter",
         ) === true,
       cleared: current.session.cleared,
       remainingAlerts: current.session.alerts.length,
@@ -268,7 +268,7 @@ const live = (
         produced: family.produced,
         received: family.received,
       }),
-      expected: { expectedPayloadBytes: family.expectedPayloadBytes },
+      expected: { minimumPayloadBytes: family.minimumPayloadBytes },
       stage: "decode",
       logIds: family.decodeLogId === null ? [] : [`host:${family.decodeLogId}`],
     };
@@ -400,14 +400,18 @@ const live = (
       ...host.unsupportedFamilies.map((family) =>
         live(`packets.decode.${family}`, "unavailable", "PACKET_PROFILE_FAMILY_UNAVAILABLE"),
       ),
-      live("packets.decode.MapEffectSingle", "unavailable", "PACKET_LAYOUT_UNRESOLVED"),
       ...captureChecks(host),
     ];
   },
   overlayImage = async (frame: OverlayFrame) => {
-    const canvas = document.createElement("canvas");
-    await drawOverlay(canvas, frame);
+    const canvas = document.createElement("canvas"),
+      surface = document.createElement("canvas");
+    await drawOverlay(surface, frame);
+    // The one-shot diagnostic protocol has a fixed size; live output uses raw shared surfaces.
+    canvas.width = (380 * frame.scale) / 100;
+    canvas.height = (440 * frame.scale) / 100;
     const context = canvas.getContext("2d");
+    context?.drawImage(surface, 0, 0);
     if (context === null || context.getImageData(10, 10, 1, 1).data[3] === 0) {
       throw new Error("Sample timeline was not painted");
     }
@@ -420,17 +424,14 @@ const live = (
   canvas = async (frame: OverlayFrame): Promise<Result> => {
     const start = performance.now();
     try {
-      const rendered = await overlayImage(frame);
+      const rendered = document.createElement("canvas");
+      // Check the live renderer's physical bounds, not the fixed-size diagnostic PNG protocol.
+      await drawOverlay(rendered, frame);
       return {
-        ...sample(
-          "overlay.canvas",
-          "overlay.preview",
-          {
-            height: (440 * frame.scale) / 100,
-            width: (380 * frame.scale) / 100,
-          },
-          () => ({ height: rendered.height, width: rendered.width }),
-        ),
+        ...sample("overlay.canvas", "overlay.preview", frame.surfaceSizes.timeline, () => ({
+          height: rendered.height,
+          width: rendered.width,
+        })),
         durationMs: Math.round(performance.now() - start),
       };
     } catch {
@@ -444,7 +445,10 @@ const live = (
       };
     }
   },
-  overlay = (host: HostEvidence | undefined, scale: number): Result[] => {
+  overlay = (
+    host: HostEvidence | undefined,
+    expected: OverlayFrame["surfaceSizes"]["timeline"],
+  ): Result[] => {
     const timelineResult = sample(
       "overlay.timeline",
       "summerford.source-loss",
@@ -455,7 +459,6 @@ const live = (
       return [timelineResult, live("overlay.window", "unavailable", "HOST_UNAVAILABLE")];
     }
     const actual = { width: host.overlayWidth, height: host.overlayHeight };
-    const expected = { width: (380 * scale) / 100, height: (440 * scale) / 100 };
     const sizeStatus =
       actual.width === expected.width && actual.height === expected.height ? "passed" : "failed";
     const positionStatus = host.overlayPositionVisible === true ? "passed" : "failed";
@@ -539,7 +542,12 @@ const live = (
       live("audio.output", "manual", "AUDIBLE_OUTPUT"),
     ];
   },
-  collect = (check: Check, probe: Probe, observed: Observations, scale: number): Result[] => {
+  collect = (
+    check: Check,
+    probe: Probe,
+    observed: Observations,
+    size: OverlayFrame["surfaceSizes"]["timeline"],
+  ): Result[] => {
     const host = probe.status === "received" ? probe.evidence : undefined;
     switch (check) {
       case "connection":
@@ -549,7 +557,7 @@ const live = (
       case "packets":
         return packets(host, observed);
       case "overlay":
-        return overlay(host, scale);
+        return overlay(host, size);
       case "audio":
         return audio(host);
       case "lifecycle":

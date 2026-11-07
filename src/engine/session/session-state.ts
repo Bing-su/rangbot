@@ -1,6 +1,6 @@
+import type { iconSchema } from "$src/engine/icon";
 import type { PositionRequest } from "$src/engine/input/position-query";
 import type { instructionSchema } from "$src/engine/instruction";
-import type { jobRole } from "$src/engine/job-role";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { logInput } from "$src/engine/log/log-input";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
@@ -9,6 +9,7 @@ import { timelineInput } from "$src/engine/timeline/timeline-input";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
+import type { CombatRole } from "$src/resources/ffxiv/jobs";
 import type { z } from "zod";
 
 import {
@@ -21,6 +22,7 @@ import { sessionSchemas as schemas } from "./session-schema";
 
 type Input = z.output<typeof schemas.inputSchema>;
 interface Alert {
+  icon?: z.infer<typeof iconSchema> | undefined;
   contentId?: string;
   scope?: "territory" | "encounter" | "phase";
   display?: boolean | undefined;
@@ -199,7 +201,7 @@ const createAudience = (
         | undefined,
       // Expose only this frame's source evidence; later ticks/loss/reset must not replay a stale record.
       record: undefined as ReturnType<typeof logInput.read>["record"],
-      role: undefined as ReturnType<typeof jobRole>,
+      role: undefined as CombatRole | undefined,
       sequence: undefined as number | undefined,
       structured,
       world: world.empty,
@@ -213,10 +215,11 @@ const createAudience = (
     {
       display,
       durationMs,
+      icon,
       severity,
       sound,
       speechKey,
-    }: Pick<Alert, "display" | "durationMs" | "severity" | "sound" | "speechKey">,
+    }: Pick<Alert, "display" | "durationMs" | "icon" | "severity" | "sound" | "speechKey">,
     instruction?: Alert["instruction"],
   ): Alert => {
     if (typeof durationMs !== "undefined" && !Number.isSafeInteger(dueMs + durationMs)) {
@@ -226,6 +229,7 @@ const createAudience = (
     const alert: Alert = { dueMs, instruction, messageKey };
     Object.assign(
       alert,
+      icon !== undefined && { icon },
       display === false && { display },
       typeof durationMs !== "undefined" && { durationMs },
       typeof severity !== "undefined" && { severity },

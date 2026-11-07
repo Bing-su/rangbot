@@ -150,6 +150,10 @@ const definitions = z.array(
       }));
     return { ...state, sourceSession: source, sessions: active, session: project(source, active) };
   },
-  router = { create, step, upcoming, setContext };
+  display = (state: ReturnType<typeof create>) =>
+    state.sessions.flatMap((entry) =>
+      session.display(entry.session).map((row) => Object.assign({}, row, { contentId: entry.id })),
+    ),
+  router = { create, step, upcoming, setContext, display };
 
 export { router };

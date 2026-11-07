@@ -23,7 +23,7 @@ const headerSize = 32,
       build: buildId,
       packets: z.record(
         z.string(),
-        z.strictObject({ opcode: opcodeSchema, payload_bytes: z.int().positive() }),
+        z.strictObject({ opcode: opcodeSchema, minimum_payload_bytes: z.int().positive() }),
       ),
     })
     .refine(({ packets }) => {
@@ -178,27 +178,35 @@ const compareCaptures = (baselineSource: string, actionSources: string[]) => {
   };
 };
 
-const packetCoverage = (samples: Capture[], opcode: number, size: number) => {
-  const key = `${opcode}:${size}`,
-    opcodePrefix = `${opcode}:`,
+const packetCoverage = (samples: Capture[], opcode: number, minimum: number) => {
+  const opcodePrefix = `${opcode}:`,
     sizes = new Set(
       samples.flatMap(({ observations }) =>
         [...observations.keys()]
-          .filter((observed) => observed !== key && observed.startsWith(opcodePrefix))
+          .filter((observed) => observed.startsWith(opcodePrefix))
           .map((observed) => Number(observed.slice(opcodePrefix.length))),
       ),
     );
   let status = "unobserved";
-  if (samples.some((sample) => sample.prefixSize >= size && sample.observations.has(key))) {
+  if (
+    samples.some(
+      (sample) =>
+        sample.prefixSize >= minimum &&
+        [...sample.observations.keys()].some(
+          (key) =>
+            key.startsWith(opcodePrefix) && Number(key.slice(opcodePrefix.length)) >= minimum,
+        ),
+    )
+  ) {
     status = "complete";
-  } else if (samples.some((sample) => sample.observations.has(key))) {
+  } else if ([...sizes].some((size) => size >= minimum)) {
     status = "truncated";
   } else if (sizes.size > 0) {
     status = "length_mismatch";
   }
-  // Keep conflicting lengths visible even when another sample matches the profile.
-  // oxlint-disable-next-line unicorn/no-array-sort -- Sort a fresh array for stable output.
-  const mismatched_bytes = [...sizes].sort((left, right) => left - right);
+  // Extra trailing bytes are readable; retain only lengths below the required prefix as mismatches.
+  const mismatched_bytes = [...sizes].filter((size) => size < minimum);
+  mismatched_bytes.sort((left, right) => left - right);
   return { status, mismatched_bytes };
 };
 
@@ -235,13 +243,15 @@ const coverage = (profileSource: unknown, sources: string[]) => {
             profile: matching.filter(({ source }) => source.region_source === "profile").length,
           },
           packets: profileMatched
-            ? Object.entries(profile.packets).map(([name, { opcode, payload_bytes }]) => ({
+            ? Object.entries(profile.packets).map(([name, { opcode, minimum_payload_bytes }]) => ({
                 name,
                 opcode,
-                expected_bytes: payload_bytes,
-                coverage: packetCoverage(matching, opcode, payload_bytes),
+                minimum_bytes: minimum_payload_bytes,
+                coverage: packetCoverage(matching, opcode, minimum_payload_bytes),
                 packet_confirmed_coverage:
-                  confirmed.length === 0 ? null : packetCoverage(confirmed, opcode, payload_bytes),
+                  confirmed.length === 0
+                    ? null
+                    : packetCoverage(confirmed, opcode, minimum_payload_bytes),
               }))
             : [],
         };
@@ -259,7 +269,7 @@ const inspectSingleMapEffect = (text: string, opcode: number) => {
   const { source, packets } = parseCapture(text);
   return {
     ...inspection(source, "map_effect_inspection", opcode),
-    hypothesis_bytes: 16,
+    minimum_bytes: 9,
     packets: packets
       .filter((packet) => packet.opcode === opcode)
       .map(({ prefix, size, time }) => {
@@ -267,9 +277,9 @@ const inspectSingleMapEffect = (text: string, opcode: number) => {
         return {
           elapsed_ms: time,
           payload_bytes: size,
-          instance: size === 16 && bytes.readUInt32LE(0) !== 0 ? bytes.readUInt32LE(0) : null,
-          flags: size === 16 ? bytes.readUInt32LE(4) : null,
-          location: size === 16 ? bytes.readUInt8(8) : null,
+          instance: bytes.length >= 9 && bytes.readUInt32LE(0) !== 0 ? bytes.readUInt32LE(0) : null,
+          flags: bytes.length >= 9 ? bytes.readUInt32LE(4) : null,
+          location: bytes.length >= 9 ? bytes.readUInt8(8) : null,
         };
       }),
   };
@@ -282,12 +292,12 @@ const inspectActorCast = (text: string, opcode: number) => {
   const { source, packets } = parseCapture(text);
   return {
     ...inspection(source, "actor_cast_inspection", opcode),
-    hypothesis_bytes: 32,
+    minimum_bytes: 30,
     packets: packets
       .filter((packet) => packet.opcode === opcode)
       .map(({ prefix, size, time }) => {
         let fields = null;
-        if (size === 32) {
+        if (Math.min(size, (prefix.length + 1) / 3) >= 30) {
           const bytes = Buffer.from(prefix.replaceAll("-", ""), "hex"),
             float = bytes.readFloatLE(16);
           fields = {
@@ -319,7 +329,7 @@ const inspectAbilityExtraAoe = (
     ...inspection(source, "ability_extra_aoe_inspection", opcode),
     slots,
     payload_offset: windowOffset,
-    reader_minimum_bytes: windowOffset + 8,
+    reader_minimum_bytes: windowOffset + 6,
     producer_bytes: windowOffset + 12,
     packets: packets
       .filter((packet) => packet.opcode === opcode)
@@ -351,19 +361,20 @@ const prepareReplay = (profileSource: unknown, source: string, locale: string) =
   if (sample.source.build !== profile.build) {
     throw new Error(`No exact replay profile for ${sample.source.region} ${sample.source.build}.`);
   }
-  const keys = new Set(
-      Object.values(profile.packets).map(
-        ({ opcode, payload_bytes }) => `${opcode}:${payload_bytes}`,
-      ),
+  const minimums = new Map(
+      Object.values(profile.packets).map(({ opcode, minimum_payload_bytes }) => [
+        opcode,
+        minimum_payload_bytes,
+      ]),
     ),
-    opcodes = new Set(Object.values(profile.packets).map(({ opcode }) => opcode)),
     skipped = { lengthMismatch: 0, truncated: 0, unknownOpcode: 0 },
     packets = sample.packets.filter(({ opcode, size }) => {
-      if (!opcodes.has(opcode)) {
+      const minimum = minimums.get(opcode);
+      if (minimum === undefined) {
         skipped.unknownOpcode += 1;
-      } else if (!keys.has(`${opcode}:${size}`)) {
+      } else if (size < minimum) {
         skipped.lengthMismatch += 1;
-      } else if (size > sample.prefixSize) {
+      } else if (minimum > sample.prefixSize) {
         skipped.truncated += 1;
       } else {
         return true;

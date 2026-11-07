@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-// These percentages are the sizes accepted independently by the native host.
-// The percentages define the supported sizes.
+// Scale text and icons within the independently sized windows, e.g. 125 means 1.25×.
 const values = [75, 100, 125, 150] as const,
   schema = z.literal(values),
   defaultValue = 100 as const,

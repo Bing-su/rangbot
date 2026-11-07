@@ -73,6 +73,7 @@ internal static class Program
         CheckControlInputs();
         CheckPositionQueryInput();
         CheckInitialZone();
+        CheckPlayerSnapshot();
         CheckCombatFlagSignature();
         CheckCombatCodeSection();
         CheckContentFinderReferences();
@@ -82,6 +83,7 @@ internal static class Program
         CheckCombatantMemoryFields();
         CheckCombatantTableRead();
         CheckCombatantChanges();
+        CheckCombatantJobChanges();
         CheckPartyMemory();
         CheckEnmityHud();
         CheckEnmityTables();
@@ -97,6 +99,7 @@ internal static class Program
         CheckGameVersion();
         CheckProcessSubscription();
         CheckEditableOpcodeProfiles();
+        CheckPacketReadBounds();
         CheckPacketProducer();
         CheckSingleMapEffect();
         CheckActorControlPacket();
@@ -366,6 +369,26 @@ internal static class Program
         Require(tracker.Observe(time, 1002, true, snapshot).Single()
                 == "[12:00:00.000] 261 105:Change:40000001:Heading:0.0000:PosX:0.0000:PosY:0.0000:PosZ:0.0000",
             "publish the full position when an omitted coordinate becomes available");
+    }
+
+    private static void CheckCombatantJobChanges()
+    {
+        CombatantChanges tracker = new();
+        DateTime time = new(2026, 11, 7, 12, 0, 0);
+        Dictionary<uint, Dictionary<string, string>> snapshot = new()
+        {
+            [0x10000001] = new() { ["Job"] = "23" },
+        };
+        tracker.Observe(time, 0, false, snapshot);
+        snapshot[0x10000001]["Job"] = "24";
+        Require(tracker.Observe(time, 1, false, snapshot).Single()
+                == "[12:00:00.000] 261 105:Change:10000001:Job:24",
+            "publish a job-only change immediately while out of combat");
+        snapshot[0x10000001]["Job"] = "36";
+        Require(tracker.Observe(time, 2, true, snapshot).Single()
+                == "[12:00:00.000] 261 105:Change:10000001:Job:36"
+                && tracker.Observe(time, 3, true, snapshot).Count == 0,
+            "publish a job-only change in combat without refreshing unchanged evidence");
     }
 
     private static InputEvent[] CheckTargetSnapshotDelivery()
@@ -883,7 +906,7 @@ internal static class Program
             BitConverter.GetBytes(ushort.MaxValue).CopyTo(packet, 32);
             Require(decoder.Decode(0, packet, out string? unrelated, out bool unrelatedRejected).Count == 0
                 && unrelated is null && !unrelatedRejected, "filter unrelated categories");
-            byte[] wrongSize = ServerPacket(opcode, 20);
+            byte[] wrongSize = ServerPacket(opcode, 19);
             BitConverter.GetBytes((ushort)0x003E).CopyTo(wrongSize, 32);
             Require(decoder.Decode(0, wrongSize, out string? wrongSizeEvent).Count == 0 && wrongSizeEvent is null,
                 "ignore an incompatible packet size even when the category is permitted");
@@ -919,7 +942,7 @@ internal static class Program
             }
             byte[] wrongSize = ServerPacket(opcode, size == 40 ? 32 : 40);
             BitConverter.GetBytes((ushort)0x0210).CopyTo(wrongSize, 32);
-            Require(decoder.Decode(0, wrongSize).Count == 0, "reject the other region's packet length");
+            Require(decoder.Decode(0, wrongSize).Count == 1, "regional trailing padding does not change the shared fields");
             BitConverter.GetBytes((ushort)0x01F8).CopyTo(packet, 32);
             Require(decoder.Decode(0, packet, out string? status).Count == 0 && status is null
                 && decoder.Decode(0, ServerPacket(opcode, 24)).Count == 0,
@@ -953,6 +976,72 @@ internal static class Program
         Require(decoder.Decode(0, packet).Count == 1, "a new territory must not inherit FATE progress");
     }
 
+    private static void CheckPacketReadBounds()
+    {
+        foreach ((string region, string build) in new[]
+        {
+            ("Global", "2026.10.16.0000.0000"), ("Chinese", "2026.10.06.0000.0000"),
+            ("Korean", "2026.10.06.0000.0000"), ("TC", "2026.09.14.0000.0000"),
+        })
+        {
+            foreach (KeyValuePair<ushort, FfxivOpcodeProfiles.Layout> entry in FfxivOpcodeProfiles.ForBuild(build, region)!)
+            {
+                FfxivOpcodeProfiles.Layout layout = entry.Value;
+                byte[] minimum = ServerPacket(entry.Key, layout.MinimumBytes);
+                if (layout.Code == 257 && layout.Slots > 1)
+                {
+                    minimum[32] = 1;
+                }
+                byte[] extended = ServerPacket(entry.Key, layout.MinimumBytes + 64);
+                Array.Copy(minimum, 32, extended, 32, layout.MinimumBytes);
+                for (int index = 32 + layout.MinimumBytes; index < extended.Length; index++)
+                {
+                    extended[index] = 0xAB;
+                }
+                FfxivPacketLogs decoder = new(build, null, region);
+                IReadOnlyList<string> expected = decoder.Decode(0, minimum, out string? expectedEvent, out bool minimumRejected);
+                FfxivPacketLogs extendedDecoder = new(build, null, region);
+                IReadOnlyList<string> actual = extendedDecoder.Decode(0, extended, out string? actualEvent, out bool extendedRejected);
+                Require(!minimumRejected && !extendedRejected && expected.SequenceEqual(actual) && expectedEvent == actualEvent,
+                    $"{region}.{layout.Name}: unused trailing bytes must not affect output");
+                Require(decoder.Decode(0, ServerPacket(entry.Key, layout.MinimumBytes - 1), out _, out bool shortRejected).Count == 0 && shortRejected,
+                    $"{region}.{layout.Name}: reject a missing required byte before reading");
+                byte[] prefix = extended.Take(minimum.Length).ToArray();
+                Require(new FfxivPacketLogs(build, null, region).DecodeCaptured(0, prefix, out _, out bool prefixRejected).SequenceEqual(expected)
+                    && !prefixRejected && !FfxivPacketLogs.HasValidFrame(0, prefix),
+                    "capture prefixes share field validation without weakening live frame-length checks");
+                PacketCapture capture = PacketCapture.StartSelected(build, region, new Version(3, 0), 0, true,
+                    [FfxivOpcodeProfiles.CaptureGroup(layout.Name)])!;
+                capture.Add(0, minimum);
+                capture.Add(1, extended);
+                capture.Add(2, ServerPacket(entry.Key, layout.MinimumBytes - 1));
+                Require(capture.Samples.Single(sample => sample.Family == layout.Name) is { Matching: 2, Mismatched: 1 },
+                    "capture quotas use the decoder's minimum, including valid longer payloads");
+            }
+        }
+        FfxivPacketLogs global = new("2026.10.16.0000.0000", null);
+        byte[] batch = ServerPacket(912, 19);
+        batch[32] = 2;
+        Require(global.Decode(0, batch, out _, out bool batchRejected).Count == 0 && batchRejected,
+            "a valid batch capacity cannot authorize missing declared location entries");
+        byte[] rsv = ServerPacket(372, 53);
+        BitConverter.GetBytes(2u).CopyTo(rsv, 32);
+        Require(global.Decode(0, rsv, out _, out bool rsvRejected).Count == 0 && rsvRejected,
+            "a readable RSV header cannot authorize a value longer than the available bytes");
+        BitConverter.GetBytes(1029u).CopyTo(rsv, 32);
+        Require(global.Decode(0, rsv, out _, out bool oversizeRejected).Count == 0 && oversizeRejected,
+            "RSV values beyond the protocol capacity are rejected rather than silently shortened");
+        PacketCapture tailOnly = new("Global", "2026.10.16.0000.0000", new Version(3, 0), 0);
+        tailOnly.Add(0, ServerPacket(0x385, 3000));
+        tailOnly.Stop();
+        using StringWriter writer = new();
+        tailOnly.Write(writer);
+        using StringReader reader = new(writer.ToString());
+        PacketCapture.ReplayEvidence replay = PacketCapture.Replay(reader);
+        Require(replay is { Produced: 1, Rejected: 0, Truncated: 0 },
+            "saved replay may omit an unused tail beyond the capture cap without inventing bytes");
+    }
+
     private static void CheckActorCastPacket()
     {
         FfxivPacketLogs global = new("2026.10.16.0000.0000", null);
@@ -973,19 +1062,20 @@ internal static class Program
             "use the packed Korean cast layout independently of locale");
         Require(chinese.Decode(0, packet).Count == 0, "a shared build and opcode cannot authorize the Chinese rotation layout");
         FfxivPacketLogs tc = new("2026.09.14.0000.0000", null);
-        Require(tc.Decode(0, ServerPacket(0x35D, 32)).Count == 0
-            && !tc.Registrations(DateTime.Now).Any(line => line.Contains(":263:")),
-            "unresolved regional rotation layouts must not produce or advertise cast positions");
+        BitConverter.GetBytes((ushort)0x35D).CopyTo(packet, 18);
+        Require(tc.Decode(0, packet).Single().EndsWith("263 107:400000AB:A123:1000.000:-1000.000:-0.015:-3.142", StringComparison.Ordinal)
+            && tc.Registrations(DateTime.Now).Any(line => line.Contains(":263:")),
+            "use the Global packed cast struct selected by the pinned TC runtime helper");
         foreach ((string build, string region, ushort opcode, bool captureOnly) in new[]
         {
             (sharedBuild, "Chinese", (ushort)0x301, true),
             (sharedBuild, "Korean", (ushort)0x301, false),
-            ("2026.09.14.0000.0000", "TC", (ushort)0x35D, true),
+            ("2026.09.14.0000.0000", "TC", (ushort)0x35D, false),
         })
         {
             PacketCapture capture = PacketCapture.StartSelected(build, region, new Version(3, 0), 0, true, ["ActorCast"])
                 ?? throw new InvalidOperationException("Expected a regional cast capture.");
-            capture.Add(0, ServerPacket(opcode, 30));
+            capture.Add(0, ServerPacket(opcode, 29));
             capture.Add(1, ServerPacket(opcode, 32));
             capture.Add(2, ServerPacket((ushort)(opcode + 1), 32));
             PacketCapture.SampleCount sample = capture.Samples.Single();
@@ -997,120 +1087,87 @@ internal static class Program
 
     private static void CheckAbilityPackets()
     {
-        FfxivPacketLogs decoder = new("2026.10.16.0000.0000", null);
-        foreach ((ushort opcode, int slots, int size) in new (ushort, int, int)[]
+        foreach ((string region, string build, ushort[] opcodes) in new (string, string, ushort[])[]
         {
-            (0x363, 1, 124), (0x262, 8, 636), (0x299, 16, 1212), (0x245, 24, 1788), (0x385, 32, 2364),
+            ("Global", "2026.10.16.0000.0000", [0x363, 0x262, 0x299, 0x245, 0x385]),
+            ("Chinese", "2026.10.06.0000.0000", [0xBD, 0x13F, 0x390, 0x9E, 0x276]),
+            ("Korean", "2026.10.06.0000.0000", [0xBD, 0x13F, 0x390, 0x9E, 0x276]),
+            ("TC", "2026.09.14.0000.0000", [0x1BE, 0x13C, 0x133, 0x7A, 0x1DF]),
         })
         {
-            byte[] packet = ServerPacket(opcode, size);
-            BitConverter.GetBytes(0x10000002u).CopyTo(packet, 32);
-            BitConverter.GetBytes(0xA123u).CopyTo(packet, 40);
-            BitConverter.GetBytes(0x11223344u).CopyTo(packet, 44);
-            string position = "0:::";
-            if (slots > 1)
+            FfxivPacketLogs decoder = new(build, null, region);
+            PacketCapture capture = PacketCapture.StartSelected(build, region, new Version(3, 0), 0, true,
+                ["AbilityExtra"]) ?? throw new InvalidOperationException("Expected regional ability capture.");
+            int index = 0;
+            foreach ((int slots, int size) in new[] { (1, 28), (8, 630), (16, 1206), (24, 1782), (32, 2358) })
             {
-                int offset = 32 + 48 + slots * 72;
-                BitConverter.GetBytes(ushort.MaxValue).CopyTo(packet, offset);
-                BitConverter.GetBytes((ushort)32767).CopyTo(packet, offset + 2);
-                position = "1:1000.000:-1000.000:-0.015";
+                ushort opcode = opcodes[index++];
+                byte[] packet = ServerPacket(opcode, size);
+                BitConverter.GetBytes(0x10000002u).CopyTo(packet, 32);
+                BitConverter.GetBytes(0xA123u).CopyTo(packet, 40);
+                BitConverter.GetBytes(0x11223344u).CopyTo(packet, 44);
+                BitConverter.GetBytes((ushort)32768).CopyTo(packet, 58);
+                string position = "0:::";
+                if (slots > 1)
+                {
+                    int offset = 32 + 48 + slots * 72;
+                    BitConverter.GetBytes(ushort.MaxValue).CopyTo(packet, offset);
+                    BitConverter.GetBytes((ushort)32767).CopyTo(packet, offset + 2);
+                    position = "1:1000.000:-1000.000:-0.015";
+                }
+                Require(decoder.Decode(0, packet).Single().EndsWith($"264 108:40000001:A123:11223344:{position}:0.000:10000002", StringComparison.Ordinal),
+                    "preserve regional effect identity, packed heading and ACT position axis order for every slot count");
+                byte[] shortPacket = ServerPacket(opcode, size - 1);
+                Require(decoder.Decode(0, shortPacket).Count == 0,
+                    "reject missing bytes in the heading or position window");
+                capture.Add(0, packet);
+                capture.Add(1, shortPacket);
+                Require(capture.Samples.Single(sample => sample.Family == $"Ability{slots}") is
+                { CaptureOnly: false, Matching: 1, Mismatched: 1 },
+                    "the AbilityExtra capture group must include all decoded slot families with strict length diagnostics");
             }
-            Require(decoder.Decode(0, packet).Single().EndsWith($"264 108:40000001:A123:11223344:{position}:-3.142:10000002", StringComparison.Ordinal),
-                "preserve the effect identity and the position only when the packet contains one");
-            Require(decoder.Decode(0, ServerPacket(opcode, size - 4)).Count == 0,
-                "do not apply a layout to a different packet length");
+            Require(decoder.Registrations(DateTime.Now).Any(line => line.EndsWith(":264:rangbot:AbilityExtra:1", StringComparison.Ordinal)),
+                "advertise the regional AbilityExtra producer");
         }
-        const string sharedBuild = "2026.10.06.0000.0000";
-        FfxivPacketLogs chinese = new(sharedBuild, null, "Chinese");
-        FfxivPacketLogs korean = new(sharedBuild, null, "Korean");
-        byte[] singleTarget = ServerPacket(0xBD, 120);
-        BitConverter.GetBytes(0x10000002u).CopyTo(singleTarget, 32);
-        BitConverter.GetBytes(0xA123u).CopyTo(singleTarget, 40);
-        BitConverter.GetBytes(0x11223344u).CopyTo(singleTarget, 44);
-        Require(chinese.Decode(0, singleTarget).Single().EndsWith("264 108:40000001:A123:11223344:0::::-3.142:10000002", StringComparison.Ordinal)
-            && chinese.Decode(0, ServerPacket(0xBD, 124)).Count == 0
-            && chinese.Decode(0, ServerPacket(0x13F, 632)).Count == 0
-            && korean.Decode(0, singleTarget).Count == 0,
-            "decode the Chinese single-target header without extending the layout to other sizes or regions");
-        const string tcBuild = "2026.09.14.0000.0000";
-        FfxivPacketLogs tc = new(tcBuild, null, "TC");
-        byte[] tcSingle = ServerPacket(0x1BE, 124);
-        BitConverter.GetBytes(0x10000002u).CopyTo(tcSingle, 32);
-        BitConverter.GetBytes(0xA123u).CopyTo(tcSingle, 40);
-        BitConverter.GetBytes(0x11223344u).CopyTo(tcSingle, 44);
-        BitConverter.GetBytes((ushort)32768).CopyTo(tcSingle, 58);
-        Require(tc.Decode(0, tcSingle).Single().EndsWith("264 108:40000001:A123:11223344:0::::0.000:10000002", StringComparison.Ordinal)
-            && tc.Decode(0, ServerPacket(0x1BE, 120)).Count == 0
-            && tc.Decode(0, ServerPacket(0x13C, 636)).Count == 0
-            && tc.Registrations(DateTime.Now).Any(line => line.EndsWith(":264:rangbot:AbilityExtra:1", StringComparison.Ordinal)),
-            "accept only the pinned Traditional Chinese single-target payload and advertise line 264");
-        Version pluginVersion = new(3, 0);
-        PacketCapture capture = PacketCapture.StartSelected(sharedBuild, "Chinese", pluginVersion, 0, true,
-            ["AbilityExtra", "AbilityExtraAoe"]) ?? throw new InvalidOperationException("Expected Chinese ability capture.");
-        PacketCapture tcCapture = PacketCapture.StartSelected(tcBuild, "TC", pluginVersion, 0, true,
-            ["AbilityExtra", "AbilityExtraAoe"]) ?? throw new InvalidOperationException("Expected Traditional Chinese ability capture.");
-        capture.Add(0, singleTarget);
-        tcCapture.Add(0, tcSingle);
-        foreach ((ushort cnOpcode, ushort tcOpcode, int size, string family) in new (ushort, ushort, int, string)[]
-        {
-            (0x13F, 0x13C, 632, "Ability8"), (0x390, 0x133, 1208, "Ability16"),
-            (0x9E, 0x7A, 1784, "Ability24"), (0x276, 0x1DF, 2360, "Ability32"),
-        })
-        {
-            foreach ((PacketCapture sample, FfxivPacketLogs regionalDecoder, ushort opcode) in new[]
-            {
-                (capture, chinese, cnOpcode), (tcCapture, tc, tcOpcode),
-            })
-            {
-                byte[] candidate = ServerPacket(opcode, size);
-                byte[] padded = ServerPacket(opcode, size + 4);
-                sample.Add(1, candidate);
-                sample.Add(1, padded);
-                Require(sample.Samples.Single(count => count.Family == family) is { CaptureOnly: true, Matching: 2 }
-                    && regionalDecoder.Decode(0, candidate).Count == 0 && regionalDecoder.Decode(0, padded).Count == 0,
-                    "capture both candidate lengths without producing a game event");
-            }
-        }
-        Require(capture.Samples.Single(sample => sample.Family == "Ability1") is { CaptureOnly: false, Matching: 1 }
-            && tcCapture.Samples.Single(sample => sample.Family == "Ability1") is { CaptureOnly: false, Matching: 1 }
-            && PacketCapture.StartSelected(sharedBuild, "Korean", pluginVersion, 0, true, ["AbilityExtraAoe"]) is null,
-            "keep single-target decoding and the same-build Korean capture profile separate");
     }
 
     private static void CheckNpcSpawnPacket()
     {
         const string build = "2026.10.06.0000.0000";
-        FfxivPacketLogs chinese = new(build, null, "Chinese");
-        byte[] packet = ServerPacket(0x114, 624, 0x400000AB);
-        BitConverter.GetBytes(0x400000CDu).CopyTo(packet, 32 + 0x58);
-        BitConverter.GetBytes((ushort)0x00E4).CopyTo(packet, 32 + 0x7C);
-        packet[32 + 0x95] = 0x01;
-        Require(chinese.Decode(0, packet).Single().EndsWith("272 110:400000AB:400000CD:00E4:01", StringComparison.Ordinal),
-            "preserve spawn identity, parent, tether and animation state");
-        Require(chinese.Decode(0, ServerPacket(0x114, 623)).Count == 0
-            && new FfxivPacketLogs(build, null, "Korean").Decode(0, packet).Count == 0,
-            "require the observed payload length and regional profile");
-        foreach ((string regionBuild, string region, ushort opcode, bool captureOnly) in new (string, string, ushort, bool)[]
+        foreach ((string region, int payloadSize) in new[] { ("Chinese", 624), ("Korean", 656) })
         {
-            ("2026.10.16.0000.0000", "Global", 0x17D, true),
-            (build, "Chinese", 0x114, false),
-            (build, "Korean", 0x114, true),
-            ("2026.09.14.0000.0000", "TC", 0x374, true),
+            FfxivPacketLogs decoder = new(build, null, region);
+            byte[] packet = ServerPacket(0x114, payloadSize, 0x400000AB);
+            BitConverter.GetBytes(0x400000CDu).CopyTo(packet, 32 + 0x58);
+            BitConverter.GetBytes((ushort)0x00E4).CopyTo(packet, 32 + 0x7C);
+            packet[32 + 0x95] = 0xAB;
+            Require(decoder.Decode(0, packet).Single().EndsWith("272 110:400000AB:400000CD:00E4:AB", StringComparison.Ordinal),
+                "preserve spawn identity, nonzero parent/tether and both raw animation nibbles");
+            Require(decoder.Decode(0, ServerPacket(0x114, 149)).Count == 0
+                && decoder.Decode(0, ServerPacket(0x114, region == "Chinese" ? 656 : 624)).Count == 1,
+                "require the field prefix while allowing unconsumed trailing bytes");
+        }
+        foreach ((string regionBuild, string region, ushort opcode, int payloadSize, bool captureOnly) in new (string, string, ushort, int, bool)[]
+        {
+            ("2026.10.16.0000.0000", "Global", 0x17D, 624, false),
+            (build, "Chinese", 0x114, 624, false),
+            (build, "Korean", 0x114, 656, false),
+            ("2026.09.14.0000.0000", "TC", 0x374, 624, false),
         })
         {
             PacketCapture capture = PacketCapture.StartSelected(regionBuild, region, new Version(3, 0), 0, true, ["NpcSpawn"])
                 ?? throw new InvalidOperationException("Expected regional spawn capture.");
-            byte[] expectedLength = ServerPacket(opcode, 624);
-            byte[] longer = ServerPacket(opcode, 628);
+            byte[] expectedLength = ServerPacket(opcode, payloadSize);
+            byte[] longer = ServerPacket(opcode, payloadSize + 4);
             capture.Add(0, expectedLength);
             capture.Add(1, longer);
             PacketCapture.SampleCount sample = capture.Samples.Single();
             FfxivPacketLogs decoder = new(regionBuild, null, region);
-            Require(sample.CaptureOnly == captureOnly && sample.Matching == (captureOnly ? 2 : 1)
-                && sample.Mismatched == (captureOnly ? 0 : 1)
+            Require(sample.CaptureOnly == captureOnly && sample.Matching == 2
+                && sample.Mismatched == 0
                 && decoder.Decode(0, expectedLength).Count == (captureOnly ? 0 : 1)
-                && decoder.Decode(0, longer).Count == 0,
-                "preserve exact length diagnostics for China while collecting candidate lengths in other regions");
+                && decoder.Decode(0, longer).Count == 1,
+                "all regions decode the source-backed spawn prefix without an exact full-body length gate");
         }
     }
 
@@ -1131,20 +1188,20 @@ internal static class Program
         string table = reader.ReadToEnd();
         const string globalBuild = "2026.10.16.0000.0000";
         const string nextBuild = "2099.01.01.0000.0000";
-        const string originalMapping = "ActorMove = { opcode = 310, payload_bytes = 16 }";
-        const string updatedMapping = "ActorMove = { opcode = 0xD431, payload_bytes = 16 }";
+        const string originalMapping = "ActorMove = { opcode = 310, minimum_payload_bytes = 12 }";
+        const string updatedMapping = "ActorMove = { opcode = 0xD431, minimum_payload_bytes = 12 }";
         string edited = table.Replace(originalMapping, updatedMapping, StringComparison.Ordinal)
             .Replace(globalBuild, nextBuild, StringComparison.Ordinal);
-        Dictionary<(string Build, string Region), Dictionary<(ushort Opcode, int Size), FfxivOpcodeProfiles.Layout>> updated = FfxivOpcodeProfiles.Read(edited);
-        Require(updated.Values.SelectMany(profile => profile.Keys).All(packet => packet.Size <= PacketCapture.PrefixSize),
+        Dictionary<(string Build, string Region), Dictionary<ushort, FfxivOpcodeProfiles.Layout>> updated = FfxivOpcodeProfiles.Read(edited);
+        Require(updated.Values.SelectMany(profile => profile.Values).All(layout => layout.MinimumBytes <= PacketCapture.PrefixSize),
             "the capture must retain complete payloads for all bundled opcode mappings");
-        if (updated.ContainsKey((globalBuild, "Global")) || updated[(nextBuild, "Global")][(0xD431, 16)].Code != 270)
+        if (updated.ContainsKey((globalBuild, "Global")) || updated[(nextBuild, "Global")][0xD431].Code != 270)
         {
             throw new InvalidOperationException("Manual opcode profile edit did not replace the active mapping.");
         }
 
-        RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 102, payload_bytes = 16 }", StringComparison.Ordinal));
-        RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 0xD431, payload_bytes = 17 }", StringComparison.Ordinal));
+        RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 102, minimum_payload_bytes = 12 }", StringComparison.Ordinal));
+        RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 0xD431, minimum_payload_bytes = 13 }", StringComparison.Ordinal));
         RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode =", StringComparison.Ordinal));
 
         const string sharedBuild = "2026.10.06.0000.0000";
@@ -1214,18 +1271,18 @@ internal static class Program
         PacketCapture capture = PacketCapture.StartSelected(build, "Korean", new Version(3, 0), 0, false,
             ["ActorControlSelf", "RSVData", "MapEffectSingle"]) ?? throw new InvalidOperationException("Expected selected capture.");
         FfxivPacketLogs decoder = new(build, "ko", "Korean");
-        foreach (int size in new[] { 11, 16 })
+        foreach (int size in new[] { 8, 16 })
         {
             byte[] candidate = ServerPacket(422, size);
             capture.Add(0, candidate);
             Require(decoder.Decode(0, candidate).Count == (size == 16 ? 1 : 0),
-                "only the statically corroborated Korean length is decoded");
+                "reject only sizes below the required Korean field prefix");
         }
         FfxivPacketLogs.PacketEvidence self = decoder.ReadEvidence().Single(layout => layout.Family == "ActorControlSelf");
         for (int index = 0; index < 100; index++)
         {
-            capture.Add(index, ServerPacket(self.Opcode, self.ExpectedPayloadBytes));
-            capture.Add(index, ServerPacket(self.Opcode, self.ExpectedPayloadBytes + 1));
+            capture.Add(index, ServerPacket(self.Opcode, self.MinimumPayloadBytes));
+            capture.Add(index, ServerPacket(self.Opcode, self.MinimumPayloadBytes - 1));
         }
         Require(capture.IsRecording(), "selection remains open for sparse packets");
         capture.Add(60_000, ServerPacket(274, 1080));
@@ -1313,14 +1370,14 @@ internal static class Program
             "isolated replay must decode complete rows and report prefixes without inventing payloads");
         PacketCapture mixed = new("KR", "2026.10.06.0000.0000", new Version(3, 0), 0);
         mixed.Add(0, ServerPacket(274, 1080));
-        mixed.Add(1, ServerPacket(274, 1079));
+        mixed.Add(1, ServerPacket(274, 51));
         mixed.Stop();
         using StringWriter mixedWriter = new();
         mixed.Write(mixedWriter);
         using StringReader mixedReader = new(mixedWriter.ToString());
         PacketCapture.ReplayEvidence mixedReplay = PacketCapture.Replay(mixedReader);
         Require(mixedReplay.Produced == 1 && mixedReplay.Rejected == 1,
-            "a valid decoded row must not hide the wrong size of another known packet");
+            "a valid decoded row must not hide missing required fields in another known packet");
 
         PacketCapture full = new("KR", "2026.10.06.0000.0000", new Version(3, 0), 0);
         for (int index = 0; index < 2048; index++)
@@ -1391,7 +1448,7 @@ internal static class Program
         Array.Clear(packet, 32, 4);
         Require(korean.Decode(0, packet).Single().EndsWith("257 101::80010020:FE::", StringComparison.Ordinal),
             "a zero instance uses the original empty sentinel");
-        foreach (int size in new[] { 0, 8, 11, 15, 17 })
+        foreach (int size in new[] { 0, 8 })
         {
             Require(korean.Decode(0, ServerPacket(422, size)).Count == 0,
                 "reject uncorroborated single-entry lengths");
@@ -1422,11 +1479,11 @@ internal static class Program
         const string global = "2026.10.16.0000.0000";
         const string traditionalChinese = "2026.09.14.0000.0000";
         FfxivPacketLogs diagnosed = new(global, null);
-        byte[] shortBatch = ServerPacket(912, 23);
+        byte[] shortBatch = ServerPacket(912, 18);
         FfxivPacketLogs.PacketEvidence mismatch = diagnosed.ObservePacket(shortBatch)
             ?? throw new InvalidOperationException("A known opcode must retain its size mismatch.");
-        Require(mismatch.Family == "MapEffect4" && mismatch.ExpectedPayloadBytes == 24
-            && mismatch.LastMismatchBytes == 23 && mismatch.LengthMismatches == 1,
+        Require(mismatch.Family == "MapEffect4" && mismatch.MinimumPayloadBytes == 19
+            && mismatch.LastMismatchBytes == 18 && mismatch.LengthMismatches == 1,
             "packet diagnostics must preserve both expected and observed lengths");
         Require(diagnosed.ObservePacket(ServerPacket(ushort.MaxValue, 24)) is null
             && diagnosed.ReadEvidence().Any(entry => entry.Family == "Ability32" && entry.Received == 0),
@@ -1449,7 +1506,7 @@ internal static class Program
             "the shared Chinese and Korean opcode must decode only for its exact build");
         Require(DecodeOne(null, 0, move) is null, "an unknown build must not decode packets");
         Require(DecodeOne(global, 0, move[..^1]) is null, "truncated packets must be ignored");
-        Require(DecodeOne(global, 0, ServerPacket(310, 17)) is null, "unexpected payload sizes must be ignored");
+        Require(DecodeOne(global, 0, ServerPacket(310, 17)) is not null, "unused trailing bytes must be accepted");
         Require(DecodeOne(global, 0, ServerPacket(310, 16, 0x10000001)) is null, "player movement must be filtered");
         Require(DecodeOne(global, long.MaxValue, move) is null, "invalid packet clocks must be ignored");
 
@@ -1489,8 +1546,8 @@ internal static class Program
         BitConverter.GetBytes(5000u).CopyTo(talk, 52);
         Require(DecodeOne(global, 0, talk)?.EndsWith("267 10B:00000000:80034E2B:02CE:840C:5000:0:0:0:0", StringComparison.Ordinal) == true, "battle dialogue must preserve IDs, milliseconds, and parameter words");
 
-        Require(new FfxivPacketLogs(global, null).Decode(0, ServerPacket(510, 11)).Count == 0,
-            "the conflicting single-effect profile must stay unavailable");
+        Require(new FfxivPacketLogs(global, null).Decode(0, ServerPacket(510, 11)).Count == 1,
+            "single effects need only the nine bytes consumed by the producer");
         foreach ((ushort opcode, int slots) in new (ushort, int)[] { (912, 4), (292, 8), (269, 12) })
         {
             byte[] batch = ServerPacket(opcode, 4 + slots * 5);
@@ -1586,7 +1643,7 @@ internal static class Program
 
         FfxivPacketLogs tc = new("2026.09.14.0000.0000", "tc");
         IReadOnlyList<string> registrations = tc.Registrations(new DateTime(2026, 11, 3));
-        Require(registrations.Count == 14 && registrations.Contains("[00:00:00.000] 256 100:268:rangbot:Countdown:1"),
+        Require(registrations.Count == 16 && registrations.Contains("[00:00:00.000] 256 100:268:rangbot:Countdown:1"),
             "supported builds must announce the independent producer's numbered layouts");
         foreach ((string build, string region) in new[]
         {
@@ -1715,6 +1772,32 @@ internal static class Program
         Require(FfxivProximity.TryGetDistance(new ProximityPlugin([new(0xE0000000, "Unknown", 0, 0), new(2, "Dummy", 0, 0)], 0xE0000000), "Dummy", "86") is null, "the null actor sentinel must not identify a player");
     }
 
+    private static void CheckPlayerSnapshot()
+    {
+        Require(LogShapeClassifier.IsPlayerStats("12|time|24|0")
+            && LogShapeClassifier.IsPlayerStats("[12:00:00.000] PlayerStats 0C:24:0")
+            && !LogShapeClassifier.IsPlayerStats("[12:00:00.000] ChatLog 00:0038::] PlayerStats 0C:24:0"),
+            "only actual player-stat records invalidate an in-flight repository job read");
+        InputBuffer buffer = new("act-1", 8, 200, () => 0);
+        buffer.ObservePrimaryPlayer(0x10000001);
+        Require(buffer.AddPlayerSnapshot(0x10000001, "Player", 23), "publish current repository player evidence");
+        JsonNode? actual = JsonNode.Parse(buffer.Drain().Single().ToJson());
+        JsonNode? expected = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "player-snapshot.json")));
+        Require(JsonNode.DeepEquals(actual, expected), "player snapshots must use the shared engine wire fixture");
+        Require(buffer.AddPlayerSnapshot(0x10000001, "Player", 23) && buffer.Drain().Count == 0,
+            "unchanged polls must not republish current player evidence");
+        Require(buffer.AddPlayerSnapshot(0x10000001, "Player", 24) && buffer.Drain().Count == 1,
+            "stationary job changes must publish immediately");
+        buffer.ClearTerritorySnapshots();
+        buffer.ObservePrimaryPlayer(0x10000001);
+        Require(buffer.AddPlayerSnapshot(0x10000001, "Player", 24) && buffer.Drain().Count == 1,
+            "territory invalidation must republish unchanged player evidence");
+        buffer.AddSourceLost();
+        buffer.Drain();
+        Require(!buffer.AddPlayerSnapshot(0x10000001, "Player", 24) && buffer.Drain().Count == 0,
+            "a lost stream must not regain player readiness from a late snapshot");
+    }
+
     private static void CheckInitialZone()
     {
         Require(FfxivSnapshot.TryGetTerritory(new FakePlugin(true, 134, true)) == "86", "snapshot must use the public repository and hexadecimal IDs");
@@ -1801,8 +1884,8 @@ internal static class Program
     {
         string shared = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "chat-rules.json"));
         ChatFilter sharedFilter = ChatFilter.Parse(shared) ?? throw new InvalidOperationException("The shared filter fixture was rejected.");
-        Require(sharedFilter.Matches("0038", "testNetRegexTimeline") && sharedFilter.Matches("001D", "Player가 나무인형을 쿡쿡 찌릅니다."), "shared rules must match both forms");
-        Require(sharedFilter.Matches("0038", "cactbot lang extra") && !sharedFilter.Matches("0038", "other cactbot lang"), "prefix rules must match only from the beginning");
+        Require(sharedFilter.Matches("0038", "rangbot start") && sharedFilter.Matches("001D", "Player가 나무인형을 쿡쿡 찌릅니다."), "shared rules must match both forms");
+        Require(sharedFilter.Matches("0038", "rangbot probe extra") && !sharedFilter.Matches("0038", "other rangbot probe"), "prefix rules must match only from the beginning");
         const string json = "[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"test command\"},{\"code\":\"001D\",\"mode\":\"suffix\",\"text\":\"dummy.\"}]";
         ChatFilter filter = ChatFilter.Parse(json) ?? throw new InvalidOperationException("Valid chat filters were rejected.");
         Require(filter.Matches("0038", "test command") && filter.Matches("001d", "Player greets dummy."), "exact and suffix filters must match their codes");
@@ -1886,8 +1969,6 @@ internal static class Program
 
     private static void CheckOverlayPositions()
     {
-        JsonNode? status = JsonNode.Parse(OverlayPosition.ToStatusJson(-1200, 45));
-        Require(status?["kind"]?.GetValue<string>() == "positionStatus" && status["position"]?["left"]?.GetValue<int>() == -1200 && status["position"]?["top"]?.GetValue<int>() == 45, "position status must match the web protocol");
         System.Drawing.Rectangle display = new(-1920, 0, 1920, 1080);
         Require(OverlayPosition.IsVisible(new System.Drawing.Rectangle(-1300, 200, 380, 440), display), "negative monitor coordinates must be supported");
         Require(OverlayPosition.IsVisible(new System.Drawing.Rectangle(-32, 100, 380, 440), display), "32 pixels of visible width must be accepted");
@@ -2188,13 +2269,13 @@ internal static class Program
         Require(LogShapeClassifier.Classify("12|anything") == LogShape.NetworkEncounter && LogShapeClassifier.Classify("[12:00:00.000] PlayerStats 0C:21:...") == LogShape.NetworkEncounter, "candidate player stats reach the engine");
         Require(LogShapeClassifier.Classify("[12:00:00.000] ChangePrimaryPlayer 02:10000001:Player") == LogShape.NetworkEncounter, "parsed player identity reaches the engine");
         Require(LogShapeClassifier.Classify("[23:52:29.585] ActionEffect 15:...") == LogShape.NetworkEncounter && LogShapeClassifier.Classify("[23:52:29.585] AOEActionEffect 16:...") == LogShape.NetworkEncounter, "parsed action effects are forwarded");
-        ChatFilter filter = ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"testNetRegexTimeline\"},{\"code\":\"001D\",\"mode\":\"suffix\",\"text\":\"나무인형에게 공손하게 인사합니다.\"}]")!;
-        Require(LogShapeClassifier.Classify("00|time|0038||testNetRegexTimeline|hash", filter) == LogShape.MatchedGameLog, "a matching network echo is forwarded");
-        Require(LogShapeClassifier.Classify("[23:52:34.000] ChatLog 00:0038::testNetRegexTimeline", filter) == LogShape.MatchedGameLog, "the observed parsed echo is forwarded");
+        ChatFilter filter = ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"rangbot start\"},{\"code\":\"001D\",\"mode\":\"suffix\",\"text\":\"나무인형에게 공손하게 인사합니다.\"}]")!;
+        Require(LogShapeClassifier.Classify("00|time|0038||rangbot start|hash", filter) == LogShape.MatchedGameLog, "a matching network echo is forwarded");
+        Require(LogShapeClassifier.Classify("[23:52:34.000] ChatLog 00:0038::rangbot start", filter) == LogShape.MatchedGameLog, "the observed parsed echo is forwarded");
         Require(LogShapeClassifier.Classify("[12:00:00.000] ChatLog 00:001D::Test Player가 나무인형에게 공손하게 인사합니다.", filter) == LogShape.MatchedGameLog, "matching emotes are forwarded");
-        Require(LogShapeClassifier.Classify("00|time|0038||private message|hash", filter) == LogShape.Other && LogShapeClassifier.Classify("00|time|0039||testNetRegexTimeline|hash", filter) == LogShape.Other, "unrelated chat and other codes are not forwarded");
-        Require(LogShapeClassifier.Classify("00|time|0038||testNetRegexTimeline|hash") == LogShape.Other, "chat is blocked until filters are installed");
-        Require(LogShapeClassifier.Classify("[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline") == LogShape.Other, "generic display routing must not bypass the chat filter");
+        Require(LogShapeClassifier.Classify("00|time|0038||private message|hash", filter) == LogShape.Other && LogShapeClassifier.Classify("00|time|0039||rangbot start|hash", filter) == LogShape.Other, "unrelated chat and other codes are not forwarded");
+        Require(LogShapeClassifier.Classify("00|time|0038||rangbot start|hash") == LogShape.Other, "chat is blocked until filters are installed");
+        Require(LogShapeClassifier.Classify("[12:00:00.000] ChatLog 00:0038::rangbot start") == LogShape.Other, "generic display routing must not bypass the chat filter");
         ChatFilter pipeFilter = ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"test|command\"}]")!;
         Require(LogShapeClassifier.Classify("00|time|0038||test|command|hash", pipeFilter) == LogShape.MatchedGameLog, "literal pipe text is matched as one field before the checksum");
         Require(LogShapeClassifier.Classify("00|time|0038||test|private|hash", pipeFilter) == LogShape.Other, "a partial match must not forward unrelated pipe text");

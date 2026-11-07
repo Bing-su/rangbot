@@ -377,7 +377,7 @@ describe("structured timelines in ordered sessions", () => {
           {
             alert: { messageKey: "jobObserved" },
             condition: ({ world: observations }: { world: ReturnType<typeof world.queries> }) =>
-              observations.localJob(0).kind === "available",
+              observations.player.job(0).kind === "available",
             id: "job-observed",
             on: { eventKind: "playerStats" },
             scope: "encounter",
@@ -395,7 +395,7 @@ describe("structured timelines in ordered sessions", () => {
       samples = frames
         .slice(2)
         .map(({ state }) =>
-          world.queries(state.session.world, state.session.elapsedMs).localJob(99),
+          world.queries(state.session.world, state.session.elapsedMs).player.job(99),
         );
     expect(frames[2]?.state.session.alerts).toMatchObject([{ messageKey: "jobObserved" }]);
     expect(frames[5]?.state.session.alerts).toMatchObject([{ messageKey: "jobObserved" }]);
@@ -403,7 +403,8 @@ describe("structured timelines in ordered sessions", () => {
       {
         ageMs: 0,
         kind: "available",
-        observation: { job: 21, kind: "log", role: "tank", sequence: 3 },
+        observation: { job: 21, source: "playerStats", sequence: 3 },
+        definition: { combatRole: "tank" },
       },
       { ageMs: 100, kind: "stale", observation: { sequence: 3 } },
       { kind: "unobserved" },

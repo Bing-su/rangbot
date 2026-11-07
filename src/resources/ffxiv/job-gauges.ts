@@ -1,8 +1,10 @@
+import { jobIds } from "./job-ids";
+
 // Layouts adapted from FFXIVClientStructs b69073ae (MIT); offsets exclude the eight-byte gauge vtable.
 // Preserve source spelling, including PalleteGauge; see docs/job-gauge-parsing.md for provenance and limits.
 const definitions = [
   {
-    Job: 19,
+    Job: jobIds.PLD,
     name: "Paladin",
     fields: {
       OathGauge: ["u8", 0],
@@ -11,7 +13,7 @@ const definitions = [
     },
   },
   {
-    Job: 20,
+    Job: jobIds.MNK,
     name: "Monk",
     fields: {
       Chakra: ["u8", 0],
@@ -26,9 +28,9 @@ const definitions = [
       BlitzTimeRemaining: ["u16", 6],
     },
   },
-  { Job: 21, name: "Warrior", fields: { BeastGauge: ["u8", 0] } },
+  { Job: jobIds.WAR, name: "Warrior", fields: { BeastGauge: ["u8", 0] } },
   {
-    Job: 22,
+    Job: jobIds.DRG,
     name: "Dragoon",
     fields: {
       LotdTimer: ["i16", 0],
@@ -38,7 +40,7 @@ const definitions = [
     },
   },
   {
-    Job: 23,
+    Job: jobIds.BRD,
     name: "Bard",
     fields: {
       SongTimer: ["u16", 0],
@@ -49,12 +51,12 @@ const definitions = [
     },
   },
   {
-    Job: 24,
+    Job: jobIds.WHM,
     name: "WhiteMage",
     fields: { LilyTimer: ["i16", 2], Lily: ["u8", 4], BloodLily: ["u8", 5] },
   },
   {
-    Job: 25,
+    Job: jobIds.BLM,
     name: "BlackMage",
     fields: {
       EnochianTimer: ["i16", 0],
@@ -67,7 +69,7 @@ const definitions = [
     },
   },
   {
-    Job: 27,
+    Job: jobIds.SMN,
     name: "Summoner",
     fields: {
       SummonTimer: ["u16", 0],
@@ -80,7 +82,7 @@ const definitions = [
     },
   },
   {
-    Job: 28,
+    Job: jobIds.SCH,
     name: "Scholar",
     fields: {
       Aetherflow: ["u8", 0],
@@ -89,9 +91,9 @@ const definitions = [
       DismissedFairy: ["u8", 4],
     },
   },
-  { Job: 30, name: "Ninja", fields: { Ninki: ["u8", 0], Kazematoi: ["u8", 2] } },
+  { Job: jobIds.NIN, name: "Ninja", fields: { Ninki: ["u8", 0], Kazematoi: ["u8", 2] } },
   {
-    Job: 31,
+    Job: jobIds.MCH,
     name: "Machinist",
     fields: {
       OverheatTimeRemaining: ["i16", 0],
@@ -103,7 +105,7 @@ const definitions = [
     },
   },
   {
-    Job: 32,
+    Job: jobIds.DRK,
     name: "DarkKnight",
     fields: {
       Blood: ["u8", 0],
@@ -114,7 +116,7 @@ const definitions = [
     },
   },
   {
-    Job: 33,
+    Job: jobIds.AST,
     name: "Astrologian",
     fields: {
       Cards: ["i16", 0],
@@ -126,7 +128,7 @@ const definitions = [
     },
   },
   {
-    Job: 34,
+    Job: jobIds.SAM,
     name: "Samurai",
     fields: {
       Kaeshi: ["u8", 2],
@@ -136,17 +138,17 @@ const definitions = [
     },
   },
   {
-    Job: 35,
+    Job: jobIds.RDM,
     name: "RedMage",
     fields: { WhiteMana: ["u8", 0], BlackMana: ["u8", 1], ManaStacks: ["u8", 2] },
   },
   {
-    Job: 37,
+    Job: jobIds.GNB,
     name: "Gunbreaker",
     fields: { Ammo: ["u8", 0], MaxTimerDuration: ["i16", 2], AmmoComboStep: ["u8", 4] },
   },
   {
-    Job: 38,
+    Job: jobIds.DNC,
     name: "Dancer",
     fields: {
       Feathers: ["u8", 0],
@@ -156,7 +158,7 @@ const definitions = [
     },
   },
   {
-    Job: 39,
+    Job: jobIds.RPR,
     name: "Reaper",
     fields: {
       Soul: ["u8", 0],
@@ -167,7 +169,7 @@ const definitions = [
     },
   },
   {
-    Job: 40,
+    Job: jobIds.SGE,
     name: "Sage",
     fields: {
       AddersgallTimer: ["i16", 0],
@@ -177,7 +179,7 @@ const definitions = [
     },
   },
   {
-    Job: 41,
+    Job: jobIds.VPR,
     name: "Viper",
     fields: {
       RattlingCoilStacks: ["u8", 0],
@@ -190,7 +192,7 @@ const definitions = [
     },
   },
   {
-    Job: 42,
+    Job: jobIds.PCT,
     name: "Pictomancer",
     fields: {
       PalleteGauge: ["u8", 0],
@@ -200,7 +202,7 @@ const definitions = [
     },
   },
   {
-    Job: 43,
+    Job: jobIds.BST,
     name: "Beastmaster",
     fields: {
       TPGauge: ["u8", 0],

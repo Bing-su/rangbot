@@ -10,6 +10,17 @@ test.beforeEach(async ({ page }) => {
           addEventListener: globalThis.addEventListener.bind(globalThis),
           removeEventListener: globalThis.removeEventListener.bind(globalThis),
           postMessage: (message: string) => {
+            if (message.startsWith("rangbot:surface-preview:")) {
+              globalThis.dispatchEvent(
+                new MessageEvent("message", {
+                  data: {
+                    kind: "surfacePreviewStatus",
+                    surface: message.slice("rangbot:surface-preview:".length),
+                    ok: true,
+                  },
+                }),
+              );
+            }
             if (message.startsWith("rangbot:position:")) {
               const enabled = message.endsWith(":on");
               globalThis.dispatchEvent(
@@ -28,6 +39,8 @@ test.beforeEach(async ({ page }) => {
             const [, , requestId, image] = message.split(":");
             const inputSource: unknown = Reflect.get(globalThis, "diagnosticInputSource");
             const lostSource: unknown = Reflect.get(globalThis, "diagnosticLostSource");
+            const height: unknown = Reflect.get(globalThis, "diagnosticOverlayHeight");
+            const width: unknown = Reflect.get(globalThis, "diagnosticOverlayWidth");
             globalThis.dispatchEvent(
               new MessageEvent("message", {
                 data: {
@@ -48,23 +61,23 @@ test.beforeEach(async ({ page }) => {
                   gameBuild: null,
                   inputSource: typeof inputSource === "string" ? inputSource : null,
                   kind: "hostDiagnostics",
-                  overlayWidth: null,
-                  overlayHeight: null,
+                  overlayWidth: typeof width === "number" ? width : null,
+                  overlayHeight: typeof height === "number" ? height : null,
                   overlayPositionVisible: null,
                   overlayFrameSequence: null,
                   preview: image === undefined ? null : "Displayed",
-                  overlayReady: false,
+                  overlayReady: typeof height === "number",
                   packetCallbacks: 1,
                   packetFamilies: [
                     {
-                      actualPayloadBytes: 23,
+                      actualPayloadBytes: 18,
                       decodeRejected: 0,
                       decodeLogId: 7,
-                      expectedPayloadBytes: 24,
+                      minimumPayloadBytes: 19,
                       group: "MapEffect",
                       family: "MapEffect4",
                       firstSequence: null,
-                      lastMismatchBytes: 23,
+                      lastMismatchBytes: 18,
                       lastSequence: null,
                       lengthMismatches: 1,
                       noOutput: 0,
@@ -95,6 +108,21 @@ test.beforeEach(async ({ page }) => {
       value: { writeText: (text: string) => Reflect.set(globalThis, "diagnosticCopy", text) },
     });
   });
+});
+
+test("does not invent an unresolved layout for the MapEffectSingle capture group", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("tab", { exact: true, name: "Diagnostics" }).click();
+  await page.getByRole("button", { name: "Run all" }).click();
+  await page.getByRole("button", { name: "Copy result" }).click();
+  const run = z
+    .object({ results: z.array(z.object({ testId: z.string() })) })
+    .parse(
+      JSON.parse(await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")))),
+    );
+  expect(run.results.map(({ testId }) => testId)).not.toContain("packets.decode.MapEffectSingle");
 });
 
 test("sorts log sources by time and distinguishes filtered empty results", async ({ page }) => {
@@ -186,8 +214,8 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
   const rows = page.getByRole("region", { name: "Full Test" });
   await expect(rows.getByRole("button", { name: "Copy result" })).toBeEnabled();
   await rows.getByRole("button", { name: "Copy result" }).click();
-  const copied = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
-  const run: unknown = JSON.parse(copied);
+  const copied = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy"))),
+    run: unknown = JSON.parse(copied);
   expect(run).toMatchObject({
     environment: { actVersion: "3.8" },
     results: expect.arrayContaining([
@@ -216,10 +244,19 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
     .filter({ has: page.getByRole("button", { name: "Rerun · Overlay" }) });
   await test.step("Preview, confirm, and open a correlated log", async () => {
     await overlay.getByText("Details", { exact: true }).click();
+    // Finish expansion before scrolling to Confirm, so it cannot move between pointer down and up.
+    await overlay
+      .locator('[data-slot="accordion-content"][data-state="open"]')
+      .evaluate(async (element) => {
+        await Promise.all(element.getAnimations().map(async (animation) => animation.finished));
+      });
     await overlay.getByRole("button", { name: "Preview" }).click();
     const beforeConfirmation = await page.evaluate(() => Date.now());
     await overlay.getByRole("button", { name: "Confirm" }).click();
+    const confirmed = overlay.locator("li").filter({ hasText: "USER_CONFIRMED" });
+    await confirmed.getByText("Technical details", { exact: true }).click();
     await expect(overlay.getByText("USER_CONFIRMED", { exact: true })).toBeVisible();
+    await page.screenshot({ path: "artifacts/training-diagnostics.png", fullPage: true });
     await rows.getByRole("button", { name: "Copy result" }).click();
     const updated = z
       .object({ results: z.array(z.object({ code: z.string(), recordedAt: z.string() })) })
@@ -243,6 +280,12 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
     const log = page.getByRole("tabpanel", { name: "Plugin Log" });
     await log.getByRole("button", { name: /Test · Failed · Overlay window/ }).click();
     await expect(log.getByText(/NATIVE_WINDOW/).last()).toBeVisible();
+  });
+  await test.step("copies only the correlated test result", async () => {
+    await page.getByRole("button", { name: "Copy filtered logs" }).click();
+    const copiedLog = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
+    expect(copiedLog).toContain("overlay.window");
+    expect(copiedLog).not.toContain("overlay.timeline");
   });
   await page.getByRole("tab", { name: "Full Test" }).click();
   await rows.getByRole("button", { name: "Rerun · Settings" }).click();
@@ -353,6 +396,70 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
   });
 });
 
+for (const { scale, actualHeight, status } of [
+  { scale: 100, actualHeight: 520, status: "passed" },
+  { scale: 150, actualHeight: 520, status: "passed" },
+  { scale: 150, actualHeight: 500, status: "failed" },
+]) {
+  test(`compares configured physical bounds at scale ${scale} with native height ${actualHeight}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (configuration) => {
+        Reflect.set(globalThis, "diagnosticOverlayWidth", 640);
+        Reflect.set(globalThis, "diagnosticOverlayHeight", configuration.actualHeight);
+        localStorage.setItem(
+          "rangbot.settings",
+          `version = 12
+uiLanguage = "en"
+contentLanguage = "en"
+logLanguage = "en"
+speechEnabled = false
+soundEnabled = false
+overlayTimeline = true
+overlayAlerts = true
+overlayScale = ${configuration.scale}
+overlayStyle = "dark"
+timelineDensity = "compact"
+[triggerOptions]
+[surfaceSizes.timeline]
+width = 640
+height = 520
+[surfaceSizes.alerts]
+width = 560
+height = 440`,
+        );
+      },
+      { scale, actualHeight },
+    );
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+    await page.getByRole("button", { name: "Run all" }).click();
+    const rows = page.getByRole("region", { name: "Full Test" });
+    await expect(rows.getByRole("button", { name: "Copy result" })).toBeEnabled();
+    await rows.getByRole("button", { name: "Copy result" }).click();
+    const report: unknown = JSON.parse(
+      await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy"))),
+    );
+    expect(report).toMatchObject({
+      results: expect.arrayContaining([
+        expect.objectContaining({
+          testId: "overlay.scale",
+          status,
+          expected: { width: 640, height: 520 },
+          actual: { width: 640, height: actualHeight },
+        }),
+        expect.objectContaining({
+          testId: "overlay.canvas",
+          status: "passed",
+          expected: { width: 640, height: 520 },
+          actual: { width: 640, height: 520 },
+        }),
+      ]),
+    });
+  });
+}
+
 test("resumes setup after reload and links input loss to diagnostics", async ({ page }) => {
   await page.addInitScript(() => {
     HTMLMediaElement.prototype.play = async () => Promise.resolve();
@@ -375,11 +482,11 @@ test("resumes setup after reload and links input loss to diagnostics", async ({ 
     await page.reload();
     await counts();
     await expect(page.getByText("Move and lock the overlay.")).toBeVisible();
-    await page.getByRole("button", { name: "Move overlay" }).click();
+    await page.getByRole("button", { name: "Move / resize overlay" }).click();
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Move overlay" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Move / resize overlay" })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem("rangbot.settings"))).toBeNull();
-    await page.getByRole("button", { name: "Move overlay" }).click();
+    await page.getByRole("button", { name: "Move / resize overlay" }).click();
     await page.getByRole("button", { name: "Finish positioning" }).click();
   });
 
@@ -393,7 +500,7 @@ test("resumes setup after reload and links input loss to diagnostics", async ({ 
     await page.reload();
     await counts();
     await expect(page.getByRole("button", { name: "I see the overlay" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Preview", exact: true })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Show or hide selected overlay" })).toBeEnabled();
   });
 
   await test.step("opens diagnostics from audio when input disconnects", async () => {
@@ -412,7 +519,7 @@ test("resumes setup after reload and links input loss to diagnostics", async ({ 
     });
     await expect(page.getByText("Connection lost.")).toBeVisible();
     await page
-      .getByRole("tabpanel", { name: "Settings" })
+      .getByRole("tabpanel", { name: "Encounter" })
       .getByRole("button", { name: "Diagnostics", exact: true })
       .click();
     await expect(page.getByRole("button", { name: "Run all" })).toBeVisible();
@@ -433,7 +540,7 @@ test("keeps positioning incomplete when the settings cannot be saved", async ({ 
       }),
     );
   });
-  await page.getByRole("button", { name: "Move overlay" }).click();
+  await page.getByRole("button", { name: "Move / resize overlay" }).click();
   await page.getByRole("button", { name: "Finish positioning" }).click();
   await expect(page.getByText("Move and lock the overlay.")).toBeVisible();
   await expect(page.getByRole("tab", { name: "Audio" })).toHaveAttribute("aria-selected", "false");

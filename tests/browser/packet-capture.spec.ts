@@ -26,16 +26,16 @@ test("shows the packet inventory and captures only the selected groups", async (
           family: "Countdown",
           group: "Countdown",
           opcode: 594,
-          expectedPayloadBytes: 48,
+          minimumPayloadBytes: 59,
         },
         {
           ...unseen,
           family: "ActorControlSelf",
           group: "ActorControlSelf",
           opcode: 633,
-          expectedPayloadBytes: 32,
-          actualPayloadBytes: 40,
-          lastMismatchBytes: 40,
+          minimumPayloadBytes: 32,
+          actualPayloadBytes: 31,
+          lastMismatchBytes: 31,
           lengthMismatches: 3,
           received: 3,
         },
@@ -44,7 +44,7 @@ test("shows the packet inventory and captures only the selected groups", async (
           family: "Ability1",
           group: "AbilityExtra",
           opcode: 101,
-          expectedPayloadBytes: 124,
+          minimumPayloadBytes: 28,
           actualPayloadBytes: 124,
           received: 1,
           produced: 1,
@@ -54,7 +54,7 @@ test("shows the packet inventory and captures only the selected groups", async (
           family: "Ability8",
           group: "AbilityExtra",
           opcode: 102,
-          expectedPayloadBytes: 636,
+          minimumPayloadBytes: 630,
         },
       ],
       inventory = {
@@ -72,11 +72,23 @@ test("shows the packet inventory and captures only the selected groups", async (
         post({
           ...inventory,
           status,
+          layouts: layouts.map((layout) =>
+            status === "Recording" && layout.family === "Countdown"
+              ? Object.assign({}, layout, {
+                  received: 1,
+                  lengthMismatches: 1,
+                  actualPayloadBytes: 58,
+                  lastMismatchBytes: 58,
+                })
+              : layout,
+          ),
           samples:
             status === "Recording" || status === "Ready"
               ? [
                   { family: "ActorControlSelf", captureOnly: false, matching: 0, mismatched: 3 },
                   { family: "MapEffectSingle", captureOnly: true, matching: 2, mismatched: 0 },
+                  { family: "Ability1", captureOnly: false, matching: 2, mismatched: 1 },
+                  { family: "Ability8", captureOnly: false, matching: 3, mismatched: 0 },
                 ]
               : [],
         });
@@ -112,6 +124,8 @@ test("shows the packet inventory and captures only the selected groups", async (
   });
 
   await page.goto("/");
+  // This fixture has no surface transport; settle its expected error before measuring table positions.
+  await expect(page.getByText("Could not update the game overlay.")).toBeVisible();
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.getByRole("tab", { name: "Packet capture", exact: true }).click();
   await expect(page.getByRole("button", { name: "Replay JSON…" })).toBeDisabled();
@@ -146,7 +160,9 @@ test("shows the packet inventory and captures only the selected groups", async (
   });
   await test.step("shows evidence and unavailable layouts", async () => {
     await expect(capture).toBeDisabled();
-    await expect(inventory.getByRole("row").nth(1)).toContainText("Length mismatch");
+    await expect(inventory.getByRole("row", { name: /ActorControlSelf/ })).toContainText(
+      "Payload too short",
+    );
     await expect(inventory.getByRole("row", { name: /AbilityExtra/ })).toContainText("Partial");
     await expect(inventory.getByRole("row", { name: /Countdown/ })).toContainText("Not received");
     await expect(
@@ -172,13 +188,69 @@ test("shows the packet inventory and captures only the selected groups", async (
     await inventory.getByRole("checkbox", { name: "Clear packet selection" }).click();
     await expect(capture).toBeDisabled();
   });
-  await inventory.getByRole("checkbox", { name: "Select ActorControlSelf" }).check();
-  await inventory.getByRole("checkbox", { name: "Select Countdown" }).check();
-  await inventory.getByRole("checkbox", { name: "Select MapEffect (single)" }).check();
-  await capture.click();
-  await expect(page.getByText("Recording packets…")).toBeVisible();
-  await expect(page.getByText("0 matching · 3 mismatched")).toBeVisible();
-  await expect(page.getByText("MapEffect (single) · 2 received", { exact: true })).toBeVisible();
+  await test.step("starts recording without moving the inventory", async () => {
+    await inventory.getByRole("checkbox", { name: "Select ActorControlSelf" }).check();
+    await inventory.getByRole("checkbox", { name: "Select Countdown" }).check();
+    await inventory.getByRole("checkbox", { name: "Select MapEffect (single)" }).check();
+    const tableTop = (await inventory.boundingBox())?.y,
+      columns = await inventory.locator("thead th").evaluateAll((cells) =>
+        cells.map((cell) => ({
+          x: cell.getBoundingClientRect().x,
+          width: cell.getBoundingClientRect().width,
+        })),
+      ),
+      rowBounds = await inventory.locator("tbody tr").evaluateAll((rows) =>
+        rows.map((row) => ({
+          y: row.getBoundingClientRect().y,
+          height: row.getBoundingClientRect().height,
+        })),
+      );
+    await capture.click();
+    await expect(page.getByText("Recording packets…")).toBeVisible();
+    await expect(page.getByText("0 matching · 3 mismatched")).toBeVisible();
+    await expect(inventory.getByRole("row", { name: /MapEffect \(single\)/ })).toContainText(
+      "2 received",
+    );
+    expect((await inventory.boundingBox())?.y).toBe(tableTop);
+    expect(
+      await inventory.locator("thead th").evaluateAll((cells) =>
+        cells.map((cell) => ({
+          x: cell.getBoundingClientRect().x,
+          width: cell.getBoundingClientRect().width,
+        })),
+      ),
+    ).toEqual(columns);
+    expect(
+      await inventory.locator("tbody tr").evaluateAll((rows) =>
+        rows.map((row) => ({
+          y: row.getBoundingClientRect().y,
+          height: row.getBoundingClientRect().height,
+        })),
+      ),
+    ).toEqual(rowBounds);
+    await expect(inventory.getByRole("row", { name: /AbilityExtra/ })).toContainText(
+      "5 matching · 1 mismatched",
+    );
+    await page.screenshot({ path: "test-results/phase-one-capture.png" });
+  });
+  await test.step("shows individual variant counts without expanding the table", async () => {
+    const sample = inventory.getByRole("button", {
+        name: "Captured samples · AbilityExtra",
+        exact: true,
+      }),
+      bounds = await inventory.boundingBox();
+    await sample.click();
+    const details = page.getByRole("dialog", { name: "Captured samples · AbilityExtra" });
+    await expect(details).toContainText("Ability1 · 2 matching · 1 mismatched");
+    await expect(details).toContainText("Ability8 · 3 matching · 0 mismatched");
+    // Focusing the popover may scroll its trigger into view; the table must keep its size.
+    expect(await inventory.boundingBox()).toMatchObject({
+      width: bounds?.width,
+      height: bounds?.height,
+    });
+    await page.keyboard.press("Escape");
+    await expect(sample).toBeFocused();
+  });
   await test.step("keeps the stopped sample available for saving and replay", async () => {
     await page.getByRole("button", { name: "Stop capture", exact: true }).click();
     await expect(page.getByText("Capture stopped. Save or discard.")).toBeVisible();
@@ -191,8 +263,7 @@ test("shows the packet inventory and captures only the selected groups", async (
     await expect(page.getByText("Replay complete")).toBeVisible();
   });
   await test.step("uses the Korean duty name in capture help", async () => {
-    await page.getByRole("tab", { name: "Settings", exact: true }).click();
-    await page.getByRole("tab", { name: "Language", exact: true }).click();
+    await page.getByRole("tab", { name: "Common", exact: true }).click();
     await chooseSetting(page, "Interface language", "한국어");
     await page.getByRole("tab", { name: "진단", exact: true }).click();
     await page.getByRole("tab", { name: "패킷 캡처", exact: true }).click();

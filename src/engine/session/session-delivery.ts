@@ -1,3 +1,4 @@
+import { timelineDisplay } from "$src/engine/timeline/timeline-display";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { partition } from "es-toolkit/array";
 
@@ -46,6 +47,19 @@ const deliver = (session: Session): Session => {
       return projected;
     });
   },
-  delivery = { deliver, upcoming };
+  display = (session: Session) =>
+    session.structured === undefined
+      ? []
+      : timelineDisplay(
+          session.structured.frame,
+          (id) => timelineAudience(session, id) !== false,
+        ).map((row) => {
+          if (row.kind !== "event") {
+            return row;
+          }
+          const values = timelineAudience(session, row.eventId);
+          return Object.assign({}, row, { values: values === false ? undefined : values });
+        }),
+  delivery = { deliver, upcoming, display };
 
 export { delivery };

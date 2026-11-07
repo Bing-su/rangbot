@@ -8,7 +8,7 @@ declare const Bun: { JSONC: { parse: (source: string) => unknown } };
 
 const buildId = z.string().regex(/^\d{4}\.\d{2}\.\d{2}\.\d{4}\.\d{4}$/),
   opcode = z.int().min(1).max(65_535),
-  localPacket = z.object({ opcode, payload_bytes: z.int().positive() }),
+  localPacket = z.object({ opcode, minimum_payload_bytes: z.int().positive() }),
   upstreamPacket = z.object({ opcode, size: z.int().nonnegative() }),
   localProfile = z.object({ build: buildId, packets: z.record(z.string(), localPacket) }),
   upstreamProfile = z.record(buildId, z.record(z.string(), upstreamPacket)),
@@ -33,9 +33,9 @@ const comparePacket = (
     changes.push(`  ${name}: opcode ${current.opcode} → ${next.opcode}`);
   }
   // Zero leaves the size unspecified. Consult the producer struct.
-  if (next.size !== 0 && next.size !== current.payload_bytes) {
+  if (next.size !== 0 && next.size < current.minimum_payload_bytes) {
     changes.push(
-      `  ${name}: decoder payload ${current.payload_bytes} B, upstream table ${next.size} B`,
+      `  ${name}: decoder minimum ${current.minimum_payload_bytes} B exceeds upstream table ${next.size} B`,
     );
   }
   return changes;

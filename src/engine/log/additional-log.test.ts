@@ -89,15 +89,15 @@ describe("additional ACT network records", () => {
     expect(parseLine(line.replace("002118CF:0:1", "bad!:0:1"))).toEqual({ kind: "invalid" });
   });
   it("parses the local player and head markers", () => {
-    expect(parseLine(`00|${timestamp}|0038||testNetRegexTimeline|${checksum}`)).toEqual({
-      event: { code: "0038", kind: "gameLog", text: "testNetRegexTimeline", time: timestamp },
+    expect(parseLine(`00|${timestamp}|0038||rangbot start|${checksum}`)).toEqual({
+      event: { code: "0038", kind: "gameLog", text: "rangbot start", time: timestamp },
       kind: "event",
     });
-    expect(parseLine("[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline")).toEqual({
+    expect(parseLine("[12:00:00.000] ChatLog 00:0038::rangbot start")).toEqual({
       event: {
         code: "0038",
         kind: "gameLog",
-        text: "testNetRegexTimeline",
+        text: "rangbot start",
         time: "[12:00:00.000]",
       },
       kind: "event",

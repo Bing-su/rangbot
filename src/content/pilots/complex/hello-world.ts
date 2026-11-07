@@ -1,4 +1,5 @@
 import type { EncounterDefinition } from "$src/content/authoring";
+import { normalizeActorId, sameActor } from "$src/engine/actor-id";
 import type {
   ContinuationContext,
   RuleContext,
@@ -10,6 +11,7 @@ import { z } from "zod";
 import { messages } from "./messages";
 
 type Color = "red" | "blue";
+// Actor-keyed state uses one spelling, e.g. AB and 000000ab share the key 000000AB.
 type State = {
   color?: Color;
   count: number;
@@ -25,7 +27,7 @@ const optionsSchema = z.strictObject({
     playerId: z
       .string()
       .regex(/^[0-9a-f]{1,8}$/i)
-      .transform((id) => id.toUpperCase())
+      .transform(normalizeActorId)
       .optional(),
   }),
   initial = (): State => ({
@@ -61,7 +63,7 @@ const optionsSchema = z.strictObject({
     const { language, playerId } = optionsSchema.parse(raw),
       localPlayer = (world: RuleContext["world"]) => world.primaryPlayer()?.id ?? playerId,
       isLocalTarget = ({ event, world }: RuleContext<"GainsEffect" | "LosesEffect">) =>
-        event.targetId === localPlayer(world),
+        sameActor(event.targetId, localPlayer(world)),
       sameApplication = (context: ContinuationContext<"GainsEffect">) => {
         const { sequence } = context.capture;
         if (typeof sequence === "number") {
@@ -90,31 +92,35 @@ const optionsSchema = z.strictObject({
           id: "hw-smell",
           eventKind: "GainsEffect",
           match: { effectId: ["D6D", "D6E", "D6F"] },
-          updateState: ({ state, event }) =>
-            produce(state, (data) => {
+          updateState: ({ state, event }) => {
+            const target = normalizeActorId(event.targetId);
+            if (target === undefined) {
+              return state;
+            }
+            return produce(state, (data) => {
               if (event.effectId === "D6D") {
-                if (!data.defamation.includes(event.targetId)) {
-                  data.defamation.push(event.targetId);
+                if (!data.defamation.includes(target)) {
+                  data.defamation.push(target);
                 }
               } else {
                 const color = event.effectId === "D6E" ? "red" : "blue",
-                  previous = data.smell[event.targetId];
+                  previous = data.smell[target];
                 // Contradictions must survive duplicate packets; last-write-wins can manufacture agreement.
-                data.smell[event.targetId] =
+                data.smell[target] =
                   previous === undefined || previous === color ? color : "conflict";
-                if (
-                  data.smell[event.targetId] === "conflict" &&
-                  data.defamation.includes(event.targetId)
-                ) {
+                if (data.smell[target] === "conflict" && data.defamation.includes(target)) {
                   delete data.color;
                 }
               }
-            }),
+            });
+          },
           outputMessages,
           postRun: ({ state: data, event }) => {
+            const target = normalizeActorId(event.targetId);
             if (
-              data.defamation.includes(event.targetId) &&
-              data.smell[event.targetId] === "conflict"
+              target !== undefined &&
+              data.defamation.includes(target) &&
+              data.smell[target] === "conflict"
             ) {
               return messages.unavailable(
                 "hello-world/color",
@@ -175,20 +181,31 @@ const optionsSchema = z.strictObject({
           id: "hw-rot",
           eventKind: "GainsEffect",
           match: { effectId: ["D65", "DC6"] },
-          updateState: ({ state, event }) =>
-            produce(state, (data) => {
-              data.rot[event.targetId] = event.effectId === "D65" ? "blue" : "red";
-            }),
+          updateState: ({ state, event }) => {
+            const target = normalizeActorId(event.targetId);
+            if (target === undefined) {
+              return state;
+            }
+            return produce(state, (data) => {
+              data.rot[target] = event.effectId === "D65" ? "blue" : "red";
+            });
+          },
         },
         {
           id: "hw-rot-loss",
           eventKind: "LosesEffect",
           match: { effectId: ["D65", "DC6"] },
-          postRun: ({ state, event }) => ({
-            state: produce(state, (data) => {
-              Reflect.deleteProperty(data.rot, event.targetId);
-            }),
-          }),
+          postRun: ({ state, event }) => {
+            const target = normalizeActorId(event.targetId);
+            if (target === undefined) {
+              return {};
+            }
+            return {
+              state: produce(state, (data) => {
+                Reflect.deleteProperty(data.rot, target);
+              }),
+            };
+          },
         },
         {
           id: "hw-tower",
@@ -281,10 +298,15 @@ const optionsSchema = z.strictObject({
           id: "hw-regression",
           eventKind: "GainsEffect",
           match: { effectId: ["DC9", "DCA"] },
-          updateState: ({ state, event }) =>
-            produce(state, (data) => {
-              data.regression[event.targetId] = event.effectId === "DC9" ? "local" : "remote";
-            }),
+          updateState: ({ state, event }) => {
+            const target = normalizeActorId(event.targetId);
+            if (target === undefined) {
+              return state;
+            }
+            return produce(state, (data) => {
+              data.regression[target] = event.effectId === "DC9" ? "local" : "remote";
+            });
+          },
         },
         {
           id: "hw-break",
@@ -292,14 +314,20 @@ const optionsSchema = z.strictObject({
           match: { effectId: ["DC9", "DCA"] },
           condition: isLocalTarget,
           delayMs: ({ event }) => event.durationMs - 6000,
-          guard: (context) =>
-            sameApplication(context) &&
-            context.state.regression[context.event.targetId] !== undefined,
+          guard: (context) => {
+            const target = normalizeActorId(context.event.targetId);
+            return (
+              target !== undefined &&
+              sameApplication(context) &&
+              context.state.regression[target] !== undefined
+            );
+          },
           task: { key: () => "default" },
           capture: captureApplication,
           outputMessages,
           postRun: ({ state: data, event }) => {
-            const regression = data.regression[event.targetId];
+            const target = normalizeActorId(event.targetId),
+              regression = target === undefined ? undefined : data.regression[target];
             if (
               (data.patchCount % 2 === 1 && regression === "local") ||
               (data.patchCount === 7 && regression === "remote")
@@ -314,11 +342,15 @@ const optionsSchema = z.strictObject({
           eventKind: "LosesEffect",
           match: { effectId: ["DC9", "DCA"] },
           postRun: (context) => {
-            const { state: data, event } = context;
+            const { state: data, event } = context,
+              target = normalizeActorId(event.targetId);
+            if (target === undefined) {
+              return {};
+            }
             return {
               retract: isLocalTarget(context) ? ["hello-world/break"] : [],
               state: produce(data, (draft) => {
-                Reflect.deleteProperty(draft.regression, event.targetId);
+                Reflect.deleteProperty(draft.regression, target);
               }),
             };
           },
@@ -348,19 +380,29 @@ const optionsSchema = z.strictObject({
           match: { effectId: ["D65", "DC6"] },
           condition: isLocalTarget,
           delayMs: ({ event }) => event.durationMs - 3000,
-          guard: (context) =>
-            sameApplication(context) &&
-            context.state.rot[context.event.targetId] ===
-              (context.event.effectId === "D65" ? "blue" : "red"),
+          guard: (context) => {
+            const target = normalizeActorId(context.event.targetId);
+            return (
+              target !== undefined &&
+              sameApplication(context) &&
+              context.state.rot[target] === (context.event.effectId === "D65" ? "blue" : "red")
+            );
+          },
           task: { key: () => "default" },
           capture: captureApplication,
           outputMessages,
-          postRun: ({ state: data, event }) => ({
-            alerts: [messages.spokenAlert("hello-world/spread", "spread", {}, "info")],
-            state: produce(data, (draft) => {
-              Reflect.deleteProperty(draft.rot, event.targetId);
-            }),
-          }),
+          postRun: ({ state: data, event }) => {
+            const target = normalizeActorId(event.targetId);
+            if (target === undefined) {
+              return {};
+            }
+            return {
+              alerts: [messages.spokenAlert("hello-world/spread", "spread", {}, "info")],
+              state: produce(data, (draft) => {
+                Reflect.deleteProperty(draft.rot, target);
+              }),
+            };
+          },
         },
       ],
     } satisfies EncounterDefinition<State>;

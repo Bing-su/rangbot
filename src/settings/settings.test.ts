@@ -1,3 +1,6 @@
+import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
+import { surfaceSize } from "$src/lib/overlay/surface-size";
+import { parse, stringify } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { settings } from "./settings";
@@ -6,8 +9,69 @@ vi.setConfig({ testTimeout: 5000 });
 
 // Keep migration coverage together so older saved versions remain visible.
 describe("settings format", () => {
+  it("preserves version-eleven window geometry and adds recommended opacity defaults", () => {
+    const defaults = settings.decode(undefined);
+    if (defaults.kind !== "missing") {
+      throw new Error("Expected default settings");
+    }
+    const old = parse(
+      settings.encode({
+        ...defaults.value,
+        surfaceSizes: {
+          timeline: { width: 620, height: 720 },
+          alerts: { width: 710, height: 500 },
+        },
+      }),
+    );
+    old.version = 11;
+    delete old.surfaceOpacity;
+    expect(settings.decode(stringify(old))).toMatchObject({
+      kind: "loaded",
+      value: {
+        version: 12,
+        surfaceSizes: {
+          timeline: { width: 620, height: 720 },
+          alerts: { width: 710, height: 500 },
+        },
+        surfaceOpacity: surfaceOpacity.defaults,
+      },
+    });
+  });
+
+  it("round-trips independent opacity values and rejects values outside the percentage range", () => {
+    const defaults = settings.decode(undefined);
+    if (defaults.kind !== "missing") {
+      throw new Error("Expected default settings");
+    }
+    const value = {
+      ...defaults.value,
+      surfaceOpacity: {
+        timeline: { background: 0, content: 50 },
+        alerts: { background: 100, content: 0 },
+      },
+    };
+    expect(settings.decode(settings.encode(value))).toMatchObject({
+      kind: "loaded",
+      value: { surfaceOpacity: value.surfaceOpacity },
+    });
+    expect(() =>
+      settings.encode({
+        ...value,
+        surfaceOpacity: { ...value.surfaceOpacity, timeline: { background: -1, content: 50 } },
+      }),
+    ).toThrow("Too small");
+    expect(() =>
+      settings.encode({
+        ...value,
+        surfaceOpacity: { ...value.surfaceOpacity, alerts: { background: 80, content: 101 } },
+      }),
+    ).toThrow("Too big");
+  });
   it("round-trips independently selected languages", () => {
     const value = {
+      alertsPosition: { left: 420, top: 80 },
+      surfaceSizes: surfaceSize.defaults,
+      surfaceOpacity: surfaceOpacity.defaults,
       contentLanguage: "en",
       logLanguage: "ja",
       overlayAlerts: true,
@@ -19,7 +83,7 @@ describe("settings format", () => {
       timelineDensity: "compact",
       triggerOptions: { "summerford.testTriggerOutput": "Hello" },
       uiLanguage: "ko",
-      version: 9,
+      version: 12,
     };
     expect(settings.decode(settings.encode(value))).toStrictEqual({ kind: "loaded", value });
     expect(() => settings.encode({ ...value, overlayScale: 0 })).toThrow(
@@ -31,6 +95,9 @@ describe("settings format", () => {
     expect(settings.decode(undefined)).toStrictEqual({
       kind: "missing",
       value: {
+        alertsPosition: undefined,
+        surfaceSizes: surfaceSize.defaults,
+        surfaceOpacity: surfaceOpacity.defaults,
         contentLanguage: "en",
         logLanguage: "unknown",
         overlayAlerts: true,
@@ -42,7 +109,7 @@ describe("settings format", () => {
         timelineDensity: "comfortable",
         triggerOptions: {},
         uiLanguage: "en",
-        version: 9,
+        version: 12,
       },
     });
   });
@@ -54,7 +121,7 @@ describe("settings format", () => {
       ),
     ).toMatchObject({
       kind: "loaded",
-      value: { soundEnabled: true, speechEnabled: true, uiLanguage: "ko", version: 9 },
+      value: { soundEnabled: true, speechEnabled: true, uiLanguage: "ko", version: 12 },
     });
   });
 
@@ -64,6 +131,8 @@ describe("settings format", () => {
       logLanguage: "unknown",
       overlayAlerts: true,
       overlayPosition: { left: -1200, top: 45 },
+      surfaceSizes: surfaceSize.defaults,
+      surfaceOpacity: surfaceOpacity.defaults,
       overlayScale: 100,
       overlayStyle: "light",
       overlayTimeline: true,
@@ -72,7 +141,7 @@ describe("settings format", () => {
       timelineDensity: "comfortable",
       triggerOptions: {},
       uiLanguage: "ko",
-      version: 9,
+      version: 12,
     };
     expect(settings.decode(settings.encode(value))).toEqual({ kind: "loaded", value });
     expect(
@@ -81,7 +150,7 @@ describe("settings format", () => {
       ),
     ).toMatchObject({
       kind: "loaded",
-      value: { soundEnabled: true, speechEnabled: false, version: 9 },
+      value: { soundEnabled: true, speechEnabled: false, version: 12 },
     });
   });
 
@@ -96,7 +165,7 @@ describe("settings format", () => {
         overlayPosition: { left: -1200, top: 45 },
         soundEnabled: true,
         speechEnabled: false,
-        version: 9,
+        version: 12,
       },
     });
   });
@@ -108,7 +177,7 @@ describe("settings format", () => {
       ),
     ).toMatchObject({
       kind: "loaded",
-      value: { overlayAlerts: true, overlayTimeline: true, soundEnabled: false, version: 9 },
+      value: { overlayAlerts: true, overlayTimeline: true, soundEnabled: false, version: 12 },
     });
   });
 
@@ -119,7 +188,7 @@ describe("settings format", () => {
       ),
     ).toMatchObject({
       kind: "loaded",
-      value: { overlayAlerts: false, triggerOptions: {}, version: 9 },
+      value: { overlayAlerts: false, triggerOptions: {}, version: 12 },
     });
   });
 
@@ -134,7 +203,7 @@ describe("settings format", () => {
         overlayAlerts: false,
         overlayScale: 100,
         triggerOptions: { "summerford.testTriggerOutput": "Hello" },
-        version: 9,
+        version: 12,
       },
     });
   });
@@ -146,7 +215,7 @@ describe("settings format", () => {
       ),
     ).toMatchObject({
       kind: "loaded",
-      value: { overlayScale: 125, timelineDensity: "comfortable", version: 9 },
+      value: { overlayScale: 125, timelineDensity: "comfortable", version: 12 },
     });
   });
 
@@ -160,7 +229,32 @@ describe("settings format", () => {
         overlayScale: 125,
         overlayStyle: "light",
         timelineDensity: "compact",
-        version: 9,
+        version: 12,
+      },
+    });
+  });
+
+  it("migrates version nine without losing its theme, options or timeline position", () => {
+    const decoded = settings.decode(undefined);
+    if (decoded.kind !== "missing") {
+      throw new Error("Expected default settings");
+    }
+    const raw = settings
+      .encode({
+        ...decoded.value,
+        overlayStyle: "dark",
+        overlayPosition: { left: -1200, top: 45 },
+        triggerOptions: { "summerford.testTriggerOutput": "Hello" },
+      })
+      .replace("version = 12", "version = 9")
+      .split("[surfaceSizes.timeline]")[0];
+    expect(settings.decode(raw)).toMatchObject({
+      kind: "loaded",
+      value: {
+        version: 12,
+        overlayStyle: "dark",
+        overlayPosition: { left: -1200, top: 45 },
+        triggerOptions: { "summerford.testTriggerOutput": "Hello" },
       },
     });
   });
@@ -178,5 +272,40 @@ describe("settings format", () => {
     expect(() => settings.encode({ version: 1 })).toThrow(
       /Invalid option: expected one of.*en.*ko/,
     );
+  });
+
+  it("migrates version ten with the previous physical scale and preserves both positions", () => {
+    const raw = `version = 10
+uiLanguage = "ko"
+contentLanguage = "en"
+logLanguage = "ko"
+speechEnabled = false
+soundEnabled = true
+overlayAlerts = true
+overlayTimeline = false
+overlayScale = 125
+overlayStyle = "dark"
+timelineDensity = "compact"
+[triggerOptions]
+[overlayPosition]
+left = -1200
+top = 45
+[alertsPosition]
+left = 500
+top = 80`;
+    expect(settings.decode(raw)).toMatchObject({
+      kind: "loaded",
+      value: {
+        version: 12,
+        overlayPosition: { left: -1200, top: 45 },
+        alertsPosition: { left: 500, top: 80 },
+        speechEnabled: false,
+        overlayTimeline: false,
+        surfaceSizes: {
+          timeline: { width: 475, height: 550 },
+          alerts: { width: 700, height: 550 },
+        },
+      },
+    });
   });
 });

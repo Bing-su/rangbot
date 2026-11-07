@@ -30,6 +30,11 @@ public enum LogShape
 /// <summary>Classifies prefixes without retaining or validating log content.</summary>
 public static class LogShapeClassifier
 {
+    internal static bool IsPlayerStats(string line)
+        => line.StartsWith("12|", StringComparison.Ordinal)
+            || (line.Length > 0 && line[0] == '[' && line.IndexOf(']') > 0
+                && line.IndexOf("] PlayerStats 0C:", StringComparison.Ordinal) == line.IndexOf(']'));
+
     internal static uint? ReadPrimaryPlayerId(string line)
     {
         char delimiter;

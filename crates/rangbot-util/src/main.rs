@@ -26,6 +26,18 @@ enum Command {
     OpcodeSnapshot(OpcodeArgs),
     /// Identify host packet opcodes using the bundled code reference.
     OpcodeCompare(OpcodeArgs),
+    /// Inspect one opcode's code evidence, including unnamed capture candidates.
+    OpcodeInspect(PacketArgs),
+}
+
+#[derive(Args)]
+struct PacketArgs {
+    /// Path to ffxiv_dx11.exe; the file is read without executing it.
+    #[usage(short, value_hint = usage_rs::ValueHint::FilePath)]
+    client: Utf8PathBuf,
+    /// Decimal opcode, for example 276 for the Korean NpcSpawn candidate.
+    #[usage(long)]
+    opcode: u16,
 }
 
 /// Extract Zone server-to-client opcode case RVAs from a client executable.
@@ -58,6 +70,11 @@ fn main() -> miette::Result<()> {
             let report = opcode_snapshot::compare(&baseline, &candidate)?;
             unresolved = report.unresolved_count;
             serde_json::to_writer_pretty(&mut output, &report).into_diagnostic()?;
+        }
+        Command::OpcodeInspect(args) => {
+            let snapshot = opcode_snapshot::Snapshot::extract(&read_client(&args.client)?)?;
+            serde_json::to_writer_pretty(&mut output, &snapshot.inspect(args.opcode)?)
+                .into_diagnostic()?;
         }
     }
     output.write_all(b"\n").into_diagnostic()?;

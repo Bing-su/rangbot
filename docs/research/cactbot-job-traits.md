@@ -1,0 +1,84 @@
+# Cactbot job identity and traits
+
+Inspected local cactbot checkout `/home/ks2515/workspace/cactbot` at commit `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b` on 2026-11-06. This is source research, not verification of current live-game rules. Sources below link to that checkout; line numbers can drift when it changes.
+
+## Identity and boundaries
+
+| Topic            | Implemented cactbot behavior                                                                                                                                                                                                                | Owning source                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Content identity | `Job` is an uppercase abbreviation union, including base classes, crafting/gathering classes, limited jobs and `NONE`.                                                                                                                      | [Job type](/home/ks2515/workspace/cactbot/types/job.d.ts:1)                                                                                                        |
+| Numeric mapping  | One exhaustive `Record<Job, number>` defines IDs; `allJobs` is derived from its keys. Examples: `PLD=19`, `SCH=28`, `VPR=41`, `PCT=42`, `BST=43`. These are decimal numbers, not hex strings.                                               | [Mapping](/home/ks2515/workspace/cactbot/resources/util.ts:15)                                                                                                     |
+| Host party input | `Party.job` is numeric; `PartyTracker.onPartyChanged` converts to an abbreviation and then a role.                                                                                                                                          | [Party input](/home/ks2515/workspace/cactbot/types/event.d.ts:10), [tracker](/home/ks2515/workspace/cactbot/resources/party.ts:884)                                |
+| Trigger input    | Raidboss exposes `data.job: Job` and `data.role: Role`, so cactbot trigger logic consumes abbreviations rather than numeric IDs.                                                                                                            | [Raidboss data](/home/ks2515/workspace/cactbot/types/data.d.ts:24)                                                                                                 |
+| Conversion       | `jobEnumToJob(number)` returns the abbreviation, or `NONE` for every unknown number. `jobToJobEnum(Job)` returns the numeric ID.                                                                                                            | [Conversion functions](/home/ks2515/workspace/cactbot/resources/util.ts:590)                                                                                       |
+| Display          | Internal job identity and display are separate: `PartyTracker.member` derives localized abbreviated/full job labels using `DisplayLanguage`. The localized label need not equal the internal abbreviation (e.g. PGL's German label is FST). | [Localized abbreviation table](/home/ks2515/workspace/cactbot/resources/party.ts:76), [label construction](/home/ks2515/workspace/cactbot/resources/party.ts:1038) |
+
+## Complete numeric identity table
+
+This table transcribes [cactbot's mapping](/home/ks2515/workspace/cactbot/resources/util.ts:15); grouping follows [its category arrays](/home/ks2515/workspace/cactbot/resources/util.ts:65). These are cactbot's identifiers; this research does not independently certify official terminology against Square Enix documentation.
+
+| Category   | Abbreviation = decimal ID                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------ |
+| None       | `NONE=0`                                                                                         |
+| Tank       | `GLA=1`, `MRD=3`, `PLD=19`, `WAR=21`, `DRK=32`, `GNB=37`                                         |
+| Healer     | `CNJ=6`, `WHM=24`, `SCH=28`, `AST=33`, `SGE=40`                                                  |
+| Melee DPS  | `PGL=2`, `LNC=4`, `MNK=20`, `DRG=22`, `ROG=29`, `NIN=30`, `SAM=34`, `RPR=39`, `VPR=41`, `BST=43` |
+| Ranged DPS | `ARC=5`, `BRD=23`, `MCH=31`, `DNC=38`                                                            |
+| Caster DPS | `THM=7`, `BLM=25`, `ACN=26`, `SMN=27`, `RDM=35`, `BLU=36`, `PCT=42`                              |
+| Crafting   | `CRP=8`, `BSM=9`, `ARM=10`, `GSM=11`, `LTW=12`, `WVR=13`, `ALC=14`, `CUL=15`                     |
+| Gathering  | `MIN=16`, `BTN=17`, `FSH=18`                                                                     |
+
+## Traits implemented centrally
+
+The role union is only `tank | healer | dps | crafter | gatherer | none`; DPS subroles are separate membership queries, not additional role values. The map is built from the category arrays. [Role type](/home/ks2515/workspace/cactbot/types/job.d.ts:47), [role map](/home/ks2515/workspace/cactbot/resources/util.ts:93).
+
+| Trait/API                                           | Exact cactbot rule                                                                                       |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `isTankJob`, `isHealerJob`                          | Category membership shown above, including base classes.                                                 |
+| `isMeleeDpsJob`, `isRangedDpsJob`, `isCasterDpsJob` | Three disjoint DPS categories shown above; `isDpsJob` is their union. `isRangedDpsJob` excludes casters. |
+| `isCraftingJob`, `isGatheringJob`                   | Category membership shown above.                                                                         |
+| `isCombatJob`                                       | Not crafting and not gathering; consequently **`NONE` also returns true**.                               |
+| `isLimitedJob`                                      | `BLU`, `BST`. Limited is independent of role/subrole.                                                    |
+| `canStun`                                           | `BLU` + tanks + melee DPS (including `BST`).                                                             |
+| `canSilence`                                        | `BLU`, `BST` + tanks + ranged DPS.                                                                       |
+| `canSleep`                                          | `BST` + caster DPS + healers.                                                                            |
+| `canCleanse`                                        | `BLU`, `BRD`, `BST` + healers.                                                                           |
+| `canFeint`                                          | Melee DPS except `BST`.                                                                                  |
+| `canAddle`                                          | Caster DPS (including `BLU`).                                                                            |
+
+Sources: [category/capability data](/home/ks2515/workspace/cactbot/resources/util.ts:65), [public predicates](/home/ks2515/workspace/cactbot/resources/util.ts:600). Tests encode the ordinary role actions plus BRD/BLU/BST exceptions and explicitly say patch/expansion changes can change capabilities. [Capability tests](/home/ks2515/workspace/cactbot/test/unittests/util_test.ts:23).
+
+These predicates accept only a job, with no level, cooldown, equipped action, limited-job loadout, encounter eligibility, or patch argument. They mean broad job capability, not proof the actor can perform that action now. [Predicate signatures](/home/ks2515/workspace/cactbot/resources/util.ts:601).
+
+## Representative consumers and semantic limits
+
+| Consumer             | What it establishes                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| E8S adds             | `canStun` gates a stun callout; `canSilence` gates an interrupt callout before additional encounter-side checks. This is practical utility filtering. [E8S](/home/ks2515/workspace/cactbot/ui/raidboss/data/05-shb/raid/e8s.ts:737)                                                                                                                                                                          |
+| Leviathan Extreme    | Caster DPS or healer gets “Attack Head Only”; ranged DPS gets “Attack Tail Only”. Categories support encounter-specific damage/reflection decisions, but cactbot does not need a generic per-job damage-type field here. [Leviathan](/home/ks2515/workspace/cactbot/ui/raidboss/data/02-arr/trial/levi-ex.ts:105)                                                                                            |
+| The Weapon's Refrain | LB instructions combine caster/healer/melee category checks with encounter state (`beyondLimits`, phase). They do not query a universal LB trait. [Caster/healer/melee LB](/home/ks2515/workspace/cactbot/ui/raidboss/data/04-sb/ultimate/ultima_weapon_ultimate.ts:1457)                                                                                                                                    |
+| Dancing Mad          | A local “ranged DPS” helper deliberately combines physical ranged and caster DPS, while handling missing party-job information explicitly. The meaning of “ranged” depends on the caller. [DPS helpers](/home/ks2515/workspace/cactbot/ui/raidboss/data/07-dt/ultimate/dancing_mad.ts:317)                                                                                                                   |
+| Party tracker        | Named-member role checks cover alliance members; role name arrays contain the immediate party. `otherTank`/`otherHealer` require exactly two members in that party role. [Party ingestion](/home/ks2515/workspace/cactbot/resources/party.ts:884), [party role arrays](/home/ks2515/workspace/cactbot/resources/party.ts:932), [other-member helpers](/home/ks2515/workspace/cactbot/resources/party.ts:977) |
+| Jobs overlay MP bar  | Caster/healer membership plus an explicit melee-with-MP list controls MP-bar display. Job category is useful but does not fully determine every property. [MP bar](/home/ks2515/workspace/cactbot/ui/jobs/utils.ts:83)                                                                                                                                                                                       |
+
+## Absent central traits and version considerations
+
+| Question                               | Finding and scope                                                                                                                                                                                                                                                                                                                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pure healer vs barrier/shield healer?  | No such split in the inspected central `Job`/`Role` types, role tables or utility API. `SCH` and `SGE` are simply healers alongside `WHM`, `AST`, `CNJ`. Do not label a new split as copied cactbot behavior. [Healer list](/home/ks2515/workspace/cactbot/resources/util.ts:66)                                                                                            |
+| Physical vs magical job?               | No central per-job damage-type field in these tables/API. A network `damageType` field exists independently and is documented as an `AttackType` table ID. It is event data, not a job classification. [Network field](/home/ks2515/workspace/cactbot/resources/netlog_defs.ts:615)                                                                                         |
+| LB shape, level, availability?         | No central LB metadata in these job tables/API. LB callouts above use categories and encounter state; the separate `LimitBreak` network record has `valueHex` and `bars`. [LimitBreak record](/home/ks2515/workspace/cactbot/resources/netlog_defs.ts:928)                                                                                                                  |
+| Patch-specific role/capability tables? | Central `Util` predicates have no version argument. The jobs overlay has a separate numeric `FfxivVersion` selected by parser language; this checkout sets every language to `720`. Its comments describe regional version lag. This is not a patch-aware capability catalog. [Version selection](/home/ks2515/workspace/cactbot/ui/jobs/jobs.ts:15)                        |
+| Newer jobs?                            | The inspected checkout includes `VPR`, `PCT` and `BST`. `BST=43` is melee+limited with custom utility exceptions; this describes the checkout rather than a claim about deployment or availability in every region. [IDs/categories](/home/ks2515/workspace/cactbot/resources/util.ts:57), [BST test intent](/home/ks2515/workspace/cactbot/test/unittests/util_test.ts:44) |
+
+## Recommendations for rangbot (proposals, not existing cactbot behavior)
+
+| Decision               | Suggested contract                                                                                                                                                                                                            |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authoring vs execution | Allow authors to use the stable uppercase abbreviations, resolve them once at the content boundary, and keep runtime identity numeric. Display labels should stay independently localized.                                    |
+| Trait lookup           | Define one numeric-ID-keyed catalog or equivalent shared lookup; derive role/subrole and the six utility capabilities from it. Preserve distinct role, DPS subrole and limited-job concepts.                                  |
+| Unknown input          | Keep unknown numeric IDs distinguishable from ID `0`; surface missing metadata instead of silently turning an unknown job into `NONE`. Avoid cactbot's `isCombatJob(NONE)` artifact by using positive combat-role membership. |
+| Fidelity               | Preserve base classes, noncombat classes and limited-job exceptions if claiming cactbot coverage. Add barrier-healer, damage-type or LB metadata only under an explicit rangbot contract backed by separate sources.          |
+| Versioning             | Record the reference revision when copying metadata; do not infer live capabilities from a parser-language setting or infer patch gating from cactbot's static predicates.                                                    |
+
+Only this research document was added. No cactbot or rangbot implementation, generated content, fixtures, or user data changed. No behavior tests or live-game checks were run for this source-only investigation.

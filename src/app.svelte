@@ -1,9 +1,26 @@
 <script lang="ts">
-  import { CircleCheck, Info, Moon, Settings, Sun } from "@lucide/svelte";
+  import { world } from "$src/engine/world/world";
+  import {
+    Activity,
+    AudioLines,
+    Check as CheckIcon,
+    ClipboardList,
+    Crosshair,
+    Eye,
+    EyeOff,
+    FileText,
+    Info,
+    Languages,
+    Monitor,
+    Settings,
+    Swords,
+    X,
+  } from "@lucide/svelte";
   import type { i18n as I18n } from "i18next";
   import { onMount } from "svelte";
   import { z } from "zod";
 
+  import logo from "./assets/rangbot.svg";
   import { diagnostics } from "./diagnostics";
   import { alertPresentation } from "./engine/alert-presentation";
   import { chatRules } from "./engine/chat/chat-rules";
@@ -11,14 +28,22 @@
   import { router as encounterRouter } from "./engine/encounter-router";
   import { inputAdapter } from "./engine/input/input-adapter";
   import { hostSpike } from "./host/host-spike";
+  import type { PositionStatus } from "./host/host-spike";
   import FullTest from "./lib/full-test.svelte";
   import LiveDiagnostics from "./lib/live-diagnostics.svelte";
-  import { drawOverlay } from "./lib/overlay/draw-overlay";
+  import LiveSurfaces from "./lib/overlay/live-surfaces.svelte";
+  import OpacityControl from "./lib/overlay/opacity-control.svelte";
   import type { OverlayFrame } from "./lib/overlay/overlay-frame";
+  import { overlayModel } from "./lib/overlay/overlay-model";
+  import { presentation } from "./lib/overlay/overlay-presentation";
   import OverlayPreview from "./lib/overlay/overlay-preview.svelte";
   import { overlayScale as scaleDefinition } from "./lib/overlay/overlay-scale";
+  import SummerfordDemo from "./lib/overlay/summerford-demo.svelte";
+  import { surfaceOpacity } from "./lib/overlay/surface-opacity";
+  import { surfaceSize } from "./lib/overlay/surface-size";
   import PacketCapturePanel from "./lib/packet-capture-panel.svelte";
   import { Button } from "./lib/shadcn/components/ui/button";
+  import { Input } from "./lib/shadcn/components/ui/input";
   import * as Select from "./lib/shadcn/components/ui/select";
   import { Switch } from "./lib/shadcn/components/ui/switch";
   import {
@@ -30,9 +55,12 @@
   import TimelineList from "./lib/timeline/timeline-list.svelte";
   import { actDiagnostics } from "./settings/act-diagnostics";
   import type { Check, Observations, Result, Run } from "./settings/act-diagnostics";
+  import { settings } from "./settings/settings";
+  import type { Settings as SavedSettings } from "./settings/settings";
   import { settingsStore } from "./settings/settings-store";
   import { sound } from "./sound";
   import { speech } from "./speech";
+  import type { SpeechStatus } from "./speech";
 
   type PreviewKind = "overlay" | "speech" | "sound";
   type PreviewReport = (status: Run["results"][number]["status"], code: string) => void;
@@ -75,21 +103,34 @@
     }),
     overlayFailed = $state(false),
     overlayAlerts = $state(true),
-    overlayScale: (typeof scaleDefinition.values)[number] = $state(scaleDefinition.defaultValue),
+    overlayScale: SavedSettings["overlayScale"] = $state(scaleDefinition.defaultValue),
     overlayScaleFailed = $state(false),
-    overlayStyle: "light" | "dark" = $state("light"),
+    overlayStyle: SavedSettings["overlayStyle"] = $state("light"),
     overlayTimeline = $state(true),
-    timelineDensity: "comfortable" | "compact" = $state("comfortable"),
-    positioning = $state(false),
-    positionRestoreFailed = $state(false),
-    overlayPosition: { left: number; top: number } | undefined = $state(),
+    timelineDensity: SavedSettings["timelineDensity"] = $state("comfortable"),
+    surfacePositioning = $state({ timeline: false, alerts: false }),
+    surfacePreviewUntil = $state(0),
+    surfacePreviewTarget: "timeline" | "alerts" = $state("timeline"),
+    selectedSurface: "timeline" | "alerts" = $state("timeline"),
+    positionRestoreFailed = $state({ timeline: false, alerts: false }),
+    surfacePositions: Record<"timeline" | "alerts", SavedSettings["overlayPosition"]> = $state({
+      timeline: undefined,
+      alerts: undefined,
+    }),
+    surfaceSizes = $state(structuredClone(surfaceSize.defaults)),
+    opacitySettings = $state(structuredClone(surfaceOpacity.defaults)),
+    sizeBeforePositioning = structuredClone(surfaceSize.defaults),
+    demoFrame: OverlayFrame | undefined = $state(),
+    speechStatus = $state("idle"),
+    speechCounts = $state({ queued: 0, started: 0, ended: 0, expired: 0, cancelled: 0, failed: 0 }),
+    sizeFailed = $state(false),
     settingsFailed = $state(false),
     soundEnabled = $state(true),
     soundFailed = $state(false),
     speechEnabled = $state(true),
     speechFailed = $state(false),
-    uiLanguage: "en" | "ko" | undefined = $state(),
-    contentLanguage: "en" | "ko" | undefined = $state(),
+    uiLanguage: SavedSettings["uiLanguage"] | undefined = $state(),
+    contentLanguage: SavedSettings["contentLanguage"] | undefined = $state(),
     logLanguage = $state("unknown"),
     triggerOptions: Record<string, string> = $state({}),
     hostCounts:
@@ -117,7 +158,6 @@
     connectingSince: number | undefined = undefined;
 
   const millisecondsPerSecond = 1000,
-    emptyCount = 0,
     tickIntervalMs = 250,
     alertDurationMs = 4000,
     inputTimeoutMs = 3000,
@@ -170,17 +210,47 @@
     logDiagnostic = (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => {
       diagnosticEntries = diagnostics.append(diagnosticEntries, kind, Date.now());
     },
+    recordSpeechStatus = (status: SpeechStatus) => {
+      speechStatus = status;
+      speechCounts[status] += 1;
+    },
     diagnosticFrame = (): OverlayFrame => ({
+      surfaceOpacity: opacitySettings,
+      surfaceSizes,
       alerts: [
-        { instruction: undefined, severity: "alert", text: uiTranslate("app.overlayAlertsLabel") },
+        {
+          instruction: undefined,
+          severity: "info",
+          icon: "status.info",
+          text: uiTranslate("app.overlayAlertsLabel"),
+        },
+        {
+          instruction: undefined,
+          severity: "alert",
+          icon: "mechanic.stack",
+          text: uiTranslate("app.overlayAlertsLabel"),
+        },
+        {
+          instruction: { kind: "arenaGrid3x3", column: 1, row: 1, north: "top" },
+          severity: "alarm",
+          icon: "status.warning",
+          text: uiTranslate("app.overlayAlertsLabel"),
+        },
       ],
       northLabel: uiTranslate("app.north"),
       overflowLabel: (additional) => uiTranslate("app.moreAlerts", { additional }),
       scale: overlayScale,
       style: overlayStyle,
-      timeline: [
-        { label: uiTranslate("app.overlayTimelineLabel"), remaining: "5", remainingMs: 5000 },
-      ],
+      title: uiTranslate("app.overlayTimelineLabel"),
+      language: activeUiLanguage,
+      timeline: Array.from({ length: 12 }, (_, index) => ({
+        label: uiTranslate("app.overlayTimelineLabel"),
+        active: index === 0,
+        durationMs: 10_000,
+        remaining: "",
+        remainingMs: 5000 + index * 4000,
+        ...(index % 2 === 0 ? { icon: "mechanic.raidwide" as const } : {}),
+      })),
       timelineDensity,
     }),
     settingsPreviewFrame = (): OverlayFrame => {
@@ -188,6 +258,7 @@
       return {
         ...frame,
         timeline: overlayTimeline ? frame.timeline : [],
+        timelineVisible: overlayTimeline,
         alerts: overlayAlerts ? frame.alerts : [],
       };
     },
@@ -219,7 +290,7 @@
         );
         const elapsed = Math.round(performance.now() - start);
         const results = (check === undefined ? actDiagnostics.checks : [check]).flatMap((item) => {
-          const collected = actDiagnostics.collect(item, probe, observed, overlayScale);
+          const collected = actDiagnostics.collect(item, probe, observed, surfaceSizes.timeline);
           const recordedAt = new Date().toISOString();
           return collected.map((result) => ({ result, recordedAt }));
         });
@@ -311,6 +382,7 @@
           speech.speak(uiTranslate("app.overlayAlertsLabel"), activeUiLanguage, {
             onError: () => report("failed", "SPEECH_ERROR"),
             owner: undefined,
+            onStatus: recordSpeechStatus,
           });
         } else if (kind === "sound" && sound.canPreview()) {
           report("manual", "SOUND_REQUESTED");
@@ -339,28 +411,31 @@
       primaryTab = "diagnostics";
     },
     previewSetting = async (kind: PreviewKind) => {
+      if (kind === "overlay") {
+        surfacePreviewTarget = selectedSurface;
+        overlaySample = "idle";
+        if (hostSpike.previewSurface(selectedSurface)) {
+          surfacePreviewUntil = performance.now() + 4000;
+        } else {
+          overlaySample = "unavailable";
+        }
+        return;
+      }
       settingsPreviewBusy = true;
       try {
-        const frame = kind === "overlay" ? settingsPreviewFrame() : undefined;
-        await runPreview(
-          kind,
-          (status) => {
-            let sample: SampleStatus = "failed";
-            if (status === "manual") {
-              sample = "requested";
-            } else if (status === "unavailable") {
-              sample = "unavailable";
-            }
-            if (kind === "overlay") {
-              overlaySample = sample;
-            } else if (kind === "speech") {
-              speechSample = sample;
-            } else {
-              soundSample = sample;
-            }
-          },
-          frame,
-        );
+        await runPreview(kind, (status) => {
+          let sample: SampleStatus = "failed";
+          if (status === "manual") {
+            sample = "requested";
+          } else if (status === "unavailable") {
+            sample = "unavailable";
+          }
+          if (kind === "speech") {
+            speechSample = sample;
+          } else {
+            soundSample = sample;
+          }
+        });
       } finally {
         settingsPreviewBusy = false;
       }
@@ -426,11 +501,14 @@
           overlayStyle,
           soundEnabled,
           speechEnabled,
-          overlayPosition,
           overlayTimeline,
           timelineDensity,
           triggerOptions,
         } = result.value);
+        surfacePositions.timeline = result.value.overlayPosition;
+        surfacePositions.alerts = result.value.alertsPosition;
+        surfaceSizes = structuredClone(result.value.surfaceSizes);
+        opacitySettings = structuredClone(result.value.surfaceOpacity);
       }
       settingsWritable = true;
     },
@@ -447,21 +525,7 @@
       }
     },
     saveSettings = () => {
-      const value: {
-        contentLanguage: string;
-        logLanguage: string;
-        overlayAlerts: boolean;
-        overlayPosition?: { left: number; top: number };
-        overlayScale: (typeof scaleDefinition.values)[number];
-        overlayStyle: "light" | "dark";
-        overlayTimeline: boolean;
-        soundEnabled: boolean;
-        speechEnabled: boolean;
-        timelineDensity: "comfortable" | "compact";
-        triggerOptions: Record<string, string>;
-        uiLanguage: string;
-        version: number;
-      } = {
+      const value = {
         contentLanguage: activeContentLanguage,
         logLanguage,
         overlayAlerts,
@@ -473,11 +537,18 @@
         timelineDensity,
         triggerOptions,
         uiLanguage: activeUiLanguage,
-        version: 9,
+        version: settings.version,
+        // Finish commits geometry; changing opacity must not save a drag that can still be cancelled.
+        surfaceSizes: {
+          timeline: surfacePositioning.timeline
+            ? sizeBeforePositioning.timeline
+            : surfaceSizes.timeline,
+          alerts: surfacePositioning.alerts ? sizeBeforePositioning.alerts : surfaceSizes.alerts,
+        },
+        surfaceOpacity: opacitySettings,
+        overlayPosition: surfacePositions.timeline,
+        alertsPosition: surfacePositions.alerts,
       };
-      if (overlayPosition !== undefined) {
-        value.overlayPosition = overlayPosition;
-      }
       if (!settingsWritable || !settingsStore.save(getStorage, value)) {
         failSettings();
         return false;
@@ -512,6 +583,82 @@
         logDiagnostic("overlayError");
       }
       overlayFailed = true;
+    },
+    resizeSurface = (dimension: "width" | "height", value: number) => {
+      const result = surfaceSize.schema.safeParse({
+        ...surfaceSizes[selectedSurface],
+        [dimension]: value,
+      });
+      sizeFailed = !result.success;
+      if (!result.success) {
+        return;
+      }
+      surfaceSizes[selectedSurface] = result.data;
+      saveSettings();
+      const position = surfacePositions[selectedSurface] ?? {
+        left: selectedSurface === "timeline" ? 30 : 430,
+        top: 30,
+      };
+      if (hostCounts && !hostSpike.restorePosition(position, selectedSurface, result.data)) {
+        failOverlay();
+      }
+    },
+    resetSurfaceGeometry = () => {
+      surfaceSizes[selectedSurface] = { ...surfaceSize.defaults[selectedSurface] };
+      const position = { left: 30, top: 30 };
+      surfacePositions[selectedSurface] = position;
+      saveSettings();
+      if (
+        hostCounts &&
+        !hostSpike.restorePosition(position, selectedSurface, surfaceSizes[selectedSurface])
+      ) {
+        failOverlay();
+      }
+    },
+    toggleSurfacePositioning = () => {
+      const enabled = surfacePositioning[selectedSurface];
+      if (!enabled) {
+        const position = surfacePositions[selectedSurface] ?? {
+          left: selectedSurface === "timeline" ? 30 : 430,
+          top: 30,
+        };
+        if (!hostSpike.restorePosition(position, selectedSurface, surfaceSizes[selectedSurface])) {
+          failOverlay();
+          return;
+        }
+      }
+      if (!hostSpike.setPositioning(enabled ? "off" : "on", selectedSurface)) {
+        failOverlay();
+      }
+    },
+    cancelSurfacePositioning = () => {
+      surfaceSizes[selectedSurface] = { ...sizeBeforePositioning[selectedSurface] };
+      if (!hostSpike.setPositioning("cancel", selectedSurface)) {
+        failOverlay();
+      }
+    },
+    receivePosition = (
+      surface: "timeline" | "alerts",
+      { enabled, position, size }: PositionStatus,
+    ) => {
+      if (enabled && !surfacePositioning[surface]) {
+        sizeBeforePositioning[surface] = { ...surfaceSizes[surface] };
+      }
+      if (size !== undefined) {
+        surfaceSizes[surface] = size;
+      }
+      surfacePositioning[surface] = enabled;
+      if (!enabled && position !== undefined) {
+        surfacePositions[surface] = position;
+        positionRestoreFailed[surface] = false;
+        const saved = saveSettings();
+        if (surface === "timeline") {
+          setupPositionConfirmed = saved;
+          if (saved && setupStep === "position") {
+            finishSetupPosition();
+          }
+        }
+      }
     },
     failSpeech = () => {
       if (!speechFailed) {
@@ -577,52 +724,53 @@
       speech.speak(translation.text, translation.language, {
         onError: failSpeech,
         owner: audioOwner(alert),
+        expiresAt:
+          performance.now() +
+          Math.max(0, (alert.durationMs ?? alertDurationMs) - (elapsedMs - alert.dueMs)),
+        onStatus: recordSpeechStatus,
       });
     },
-    liveMessage = ({ alert, translation }: (typeof liveTranslations)[number]) => {
-      let text = uiTranslate("app.missingTranslation", { key: alert.messageKey });
-      if (translation.kind === "translated") {
-        ({ text } = translation);
-      }
-      return { instruction: alert.instruction, severity: alert.severity, text };
-    },
-    liveTranslations = $derived(
-      liveAlerts.map((alert) => ({
-        alert,
-        translation: content.translate(contentFor(alert.contentId).i18n, alert.messageKey, {
-          language: activeContentLanguage,
-          values: alert.values,
-        }),
-      })),
+    livePresentation = $derived(
+      overlayModel.create(
+        liveState,
+        liveAlerts,
+        {
+          uiLanguage: activeUiLanguage,
+          contentLanguage: activeContentLanguage,
+          translate: uiTranslate,
+          numbers: timeNumbers,
+          contentFor: (id) => contentFor(id).i18n,
+        },
+        {
+          overlayAlerts,
+          overlayTimeline,
+          alertDurationMs,
+          scale: overlayScale,
+          style: overlayStyle,
+          timelineDensity,
+          surfaceSizes,
+          surfaceOpacity: opacitySettings,
+        },
+      ),
     ),
-    liveTimeline = $derived.by(() => {
-      if (liveState === undefined) {
-        return [];
+    checkpoint = $derived(
+      liveState?.session.sequence === undefined
+        ? undefined
+        : {
+            sourceId: liveState.sourceId,
+            sequence: liveState.session.sequence,
+            elapsedMs: liveState.session.elapsedMs,
+            revision: inputRevision,
+          },
+    ),
+    activePositioning = $derived(surfacePositioning[selectedSurface]),
+    cancelLiveAudio = () => {
+      // Live source resets must not retract the isolated demo's callouts.
+      if (demoFrame === undefined) {
+        speech.cancel();
+        sound.cancel();
       }
-      return encounterRouter.upcoming(liveState).map((entry) => {
-        const translated = content.translateTimeline(contentFor(entry.contentId).i18n, entry.name, {
-          language: activeContentLanguage,
-          values: entry.values,
-        });
-        let label = uiTranslate("app.missingTranslation", { key: entry.id }),
-          lang = activeUiLanguage;
-        if (translated.kind === "translated") {
-          label = translated.text;
-          lang = translated.language;
-        }
-        if (entry.active === true) {
-          label = uiTranslate("app.timelineActive", { label });
-          lang = activeUiLanguage;
-        }
-        return {
-          label,
-          lang,
-          progress: entry.progress,
-          remaining: timeNumbers.format(Math.ceil(entry.remainingMs / millisecondsPerSecond)),
-          remainingMs: entry.remainingMs,
-        };
-      });
-    }),
+    },
     clearLiveInput = (): void => {
       liveState = undefined;
       liveAlerts = [];
@@ -632,8 +780,7 @@
         inputSequence: undefined,
         processedThrough: undefined,
       };
-      speech.cancel();
-      sound.cancel();
+      cancelLiveAudio();
       liveFailed = true;
     },
     failInput = (): void => {
@@ -660,33 +807,6 @@
       failInput();
     };
 
-  let darkMode = $state(false),
-    themeOverridden = false;
-  const themeStorageKey = "rangbot.act.theme";
-  onMount(() => {
-    const preference = globalThis.matchMedia("(prefers-color-scheme: dark)");
-    let theme: string | null = null;
-    try {
-      theme = globalThis.localStorage.getItem(themeStorageKey);
-    } catch {
-      // The system theme still works when WebView storage is unavailable.
-    }
-    darkMode = theme === null ? preference.matches : theme === "dark";
-    const followSystem = (event: MediaQueryListEvent) => {
-      if (!themeOverridden) {
-        darkMode = event.matches;
-      }
-    };
-    if (theme === null) {
-      preference.addEventListener("change", followSystem);
-    }
-    return () => preference.removeEventListener("change", followSystem);
-  });
-
-  $effect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-  });
-
   const connectLiveInput = (sourceId: string): void => {
     connectingSince = undefined;
     logDiagnostic("connected");
@@ -707,16 +827,23 @@
       return;
     }
     liveAlerts = [];
-    speech.cancel();
-    sound.cancel();
+    cancelLiveAudio();
     liveFailed = false;
     if (!hostSpike.setScale(overlayScale)) {
       overlayScaleFailed = true;
       logDiagnostic("overlayError");
     }
-    if (overlayPosition !== undefined && !hostSpike.restorePosition(overlayPosition)) {
-      positionRestoreFailed = true;
-      logDiagnostic("overlayError");
+    for (const [surface, position] of [
+      ["timeline", surfacePositions.timeline],
+      ["alerts", surfacePositions.alerts],
+    ] as const) {
+      if (
+        position !== undefined &&
+        !hostSpike.restorePosition(position, surface, surfaceSizes[surface])
+      ) {
+        positionRestoreFailed[surface] = true;
+        logDiagnostic("overlayError");
+      }
     }
   };
 
@@ -728,7 +855,8 @@
       if (parsed.success) {
         setupWritable = true;
         setupStep =
-          (parsed.data === "audio" || parsed.data === "done") && overlayPosition === undefined
+          (parsed.data === "audio" || parsed.data === "done") &&
+          surfacePositions.timeline === undefined
             ? "position"
             : parsed.data;
         if (setupStep === "audio") {
@@ -796,6 +924,15 @@
         const previousWatch = previous.session.proximityWatch,
           nextWatch = next.state.session.proximityWatch,
           timelineDiagnostics = next.state.timelineDiagnostics;
+        // Log this receipt once before a following observation can clear its transient issues.
+        if (
+          world
+            .queries(next.state.session.world, event.elapsedMs)
+            .jobDiagnostics()
+            .some((issue) => issue.sequence === event.sequence)
+        ) {
+          logDiagnostic("inputError");
+        }
         if (nextWatch !== undefined && nextWatch.watchId !== previousWatch?.watchId) {
           logDiagnostic("proximityStarted");
         }
@@ -809,8 +946,7 @@
         }
         if (next.state.session.cleared) {
           liveAlerts = [];
-          speech.cancel();
-          sound.cancel();
+          cancelLiveAudio();
         } else if (next.state.clearedContentIds.length > 0) {
           clearContentAlerts(next.state.clearedContentIds);
         }
@@ -852,6 +988,10 @@
             severity: alert.severity,
             time: Date.now(),
           });
+          // Demo audio owns the output while its isolated encounter is on screen.
+          if (demoFrame !== undefined) {
+            continue;
+          }
           speakAlert(alert, elapsedMs);
           if (soundEnabled && alert.sound !== undefined) {
             soundFailed = false;
@@ -927,23 +1067,31 @@
           failOverlay();
         }
       }),
-      stopPosition = hostSpike.listenPosition(({ enabled, position }) => {
-        positioning = enabled;
-        if (!enabled && position !== undefined) {
-          overlayPosition = position;
-          positionRestoreFailed = false;
-          setupPositionConfirmed = saveSettings();
-          if (setupPositionConfirmed && setupStep === "position") {
-            finishSetupPosition();
-          }
-        }
-      }),
+      stopPosition = hostSpike.listenPosition((status) => receivePosition("timeline", status)),
       stopPositionRestore = hostSpike.listenPositionRestore((ok) => {
-        positionRestoreFailed = !ok;
+        positionRestoreFailed.timeline = !ok;
         setupPositionConfirmed =
-          ok && settingsWritable && !settingsFailed && overlayPosition !== undefined;
+          ok && settingsWritable && !settingsFailed && surfacePositions.timeline !== undefined;
         if (!ok) {
           logDiagnostic("overlayError");
+        }
+      }),
+      stopAlertsPosition = hostSpike.listenPosition(
+        (status) => receivePosition("alerts", status),
+        "alerts",
+      ),
+      stopAlertsRestore = hostSpike.listenPositionRestore((ok) => {
+        positionRestoreFailed.alerts = !ok;
+        if (!ok) {
+          logDiagnostic("overlayError");
+        }
+      }, "alerts"),
+      stopPreview = hostSpike.listenSurfacePreview((surface, ok) => {
+        if (surface === surfacePreviewTarget) {
+          overlaySample = ok ? "requested" : "unavailable";
+          if (!ok) {
+            surfacePreviewUntil = 0;
+          }
         }
       }),
       stopScale = hostSpike.listenScale((ok) => {
@@ -980,6 +1128,9 @@
       stopOverlay();
       stopPosition();
       stopPositionRestore();
+      stopAlertsPosition();
+      stopAlertsRestore();
+      stopPreview();
       stopScale();
       speech.cancel();
       sound.cancel();
@@ -989,86 +1140,6 @@
 
   $effect(() => {
     document.documentElement.lang = activeUiLanguage;
-  });
-
-  // A complete frame must use the same input checkpoint and language.
-  $effect(() => {
-    const state = liveState,
-      alerts = liveTranslations.filter(() => overlayAlerts),
-      revision = inputRevision;
-    let cancelled = false,
-      frame: Parameters<typeof hostSpike.sendOverlay>[typeof emptyCount] = undefined;
-    try {
-      if (state !== undefined && state.session.sequence !== undefined) {
-        const entries = liveTimeline.filter(() => overlayTimeline);
-        let image: string | undefined = undefined,
-          expiresMs: number | undefined = undefined,
-          displayAlerts = alerts.map(liveMessage);
-        if (entries.length > emptyCount || displayAlerts.length > emptyCount) {
-          const canvas = document.createElement("canvas"),
-            drawing = drawOverlay(canvas, {
-              alerts: displayAlerts,
-              northLabel: uiTranslate("app.north"),
-              overflowLabel: (additional) => uiTranslate("app.moreAlerts", { additional }),
-              scale: overlayScale,
-              style: overlayStyle,
-              timeline: entries,
-              timelineDensity,
-            });
-          expiresMs = state.session.elapsedMs + inputTimeoutMs;
-          for (const { alert } of alerts) {
-            expiresMs = Math.min(expiresMs, alert.dueMs + (alert.durationMs ?? alertDurationMs));
-          }
-          // Capture this checkpoint before waiting for image decoding.
-          const expiration = expiresMs,
-            { sequence } = state.session,
-            { sourceId } = state,
-            deliver = async () => {
-              try {
-                await drawing;
-                if (cancelled || revision !== inputRevision) {
-                  return;
-                }
-                const [, encoded] = canvas.toDataURL("image/png").split(",");
-                if (
-                  encoded === undefined ||
-                  hostSpike.sendOverlay({
-                    expiresMs: expiration,
-                    image: encoded,
-                    sequence,
-                    sourceId,
-                  }) === false
-                ) {
-                  throw new Error("Overlay encoding failed");
-                }
-              } catch {
-                if (!cancelled && revision === inputRevision) {
-                  hostSpike.sendOverlay(undefined);
-                  failOverlay();
-                }
-              }
-            };
-          deliver().catch(() => {
-            if (!cancelled && revision === inputRevision) {
-              failOverlay();
-            }
-          });
-          return () => {
-            cancelled = true;
-          };
-        }
-        frame = { expiresMs, image, sequence: state.session.sequence, sourceId: state.sourceId };
-      }
-      if (hostSpike.sendOverlay(frame) === false) {
-        failOverlay();
-      }
-    } catch {
-      hostSpike.sendOverlay(undefined);
-      failOverlay();
-    }
-    return () => {
-      cancelled = true;
-    };
   });
 </script>
 
@@ -1099,19 +1170,38 @@
 
 {#snippet overlayPreviewButton()}
   <Button
-    size="sm"
+    size="icon"
     variant="outline"
-    disabled={!hostCounts ||
-      settingsPreviewBusy ||
-      positioning ||
-      (!overlayTimeline && !overlayAlerts)}
-    onclick={() => previewSetting("overlay")}
+    title={uiTranslate("app.toggleOverlay")}
+    aria-label={uiTranslate("app.toggleOverlay")}
+    aria-pressed={selectedSurface === "timeline" ? overlayTimeline : overlayAlerts}
+    disabled={surfacePositioning.timeline || surfacePositioning.alerts}
+    onclick={() => {
+      if (selectedSurface === "timeline") overlayTimeline = !overlayTimeline;
+      else overlayAlerts = !overlayAlerts;
+      saveSettings();
+      hostSpike.clearOverlays(selectedSurface);
+    }}
   >
-    {uiTranslate("diagnostics.preview")}
+    {#if selectedSurface === "timeline" ? overlayTimeline : overlayAlerts}<Eye
+        aria-hidden="true"
+      />{:else}<EyeOff aria-hidden="true" />{/if}
   </Button>
 {/snippet}
 
-<main class="p-3 sm:p-4">
+<!-- Keep long panels, such as diagnostics, from pushing navigation below the viewport. -->
+<main class="flex h-svh flex-col overflow-hidden p-3 sm:p-4">
+  <LiveSurfaces
+    {checkpoint}
+    frame={livePresentation.frame}
+    {demoFrame}
+    preview={diagnosticFrame()}
+    previewUntil={surfacePreviewUntil}
+    previewSurface={surfacePreviewTarget}
+    timelinePositioning={surfacePositioning.timeline}
+    alertsPositioning={surfacePositioning.alerts}
+    failed={failOverlay}
+  />
   {#if settingsFailed || setupStorageFailed}<p role="status">
       {uiTranslate("app.settingsFailed")}
     </p>{/if}
@@ -1119,32 +1209,26 @@
   <Tabs
     bind:value={primaryTab}
     orientation="vertical"
-    class="gap-3 sm:gap-5"
+    class="min-h-0 flex-1 gap-3 sm:gap-6"
     onValueChange={showPluginInfo}
   >
-    <aside class="w-28 shrink-0 border-r pr-2 sm:w-32">
-      <h1 class="mb-3 text-base font-semibold">Rangbot</h1>
-      <TabsList aria-label={uiTranslate("app.tabNavigation")} class="w-full bg-transparent p-0">
-        <TabsTrigger
-          value="settings"
-          class="w-full justify-start gap-1 px-1 data-active:shadow-none sm:px-2"
-          ><Settings class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />{uiTranslate(
-            "app.tabSettings",
-          )}</TabsTrigger
+    <aside class="flex w-24 shrink-0 flex-col overflow-y-auto border-r pr-2 sm:w-36 sm:pr-3">
+      <h1 class="mb-6 px-2"><img src={logo} alt="Rangbot" class="size-10" /></h1>
+      <TabsList
+        aria-label={uiTranslate("app.tabNavigation")}
+        class="w-full flex-1 items-stretch justify-start gap-1 bg-transparent p-0 data-vertical:h-auto"
+      >
+        <TabsTrigger value="common" class="nav-item">
+          <Settings aria-hidden="true" />{uiTranslate("app.tabCommon")}
+        </TabsTrigger>
+        <TabsTrigger value="settings" class="nav-item"
+          ><Swords aria-hidden="true" />{uiTranslate("app.tabSettings")}</TabsTrigger
         >
-        <TabsTrigger
-          value="diagnostics"
-          class="w-full justify-start gap-1 px-1 data-active:shadow-none sm:px-2"
-          ><CircleCheck class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />{uiTranslate(
-            "app.tabDiagnostics",
-          )}</TabsTrigger
+        <TabsTrigger value="diagnostics" class="nav-item mt-auto"
+          ><Activity aria-hidden="true" />{uiTranslate("app.tabDiagnostics")}</TabsTrigger
         >
-        <TabsTrigger
-          value="info"
-          class="w-full justify-start gap-1 px-1 data-active:shadow-none sm:px-2"
-          ><Info class="hidden size-4 shrink-0 sm:block" aria-hidden="true" />{uiTranslate(
-            "app.tabInfo",
-          )}</TabsTrigger
+        <TabsTrigger value="info" class="nav-item"
+          ><Info aria-hidden="true" />{uiTranslate("app.tabInfo")}</TabsTrigger
         >
       </TabsList>
       <div class="mt-3 border-t pt-3 text-xs text-muted-foreground">
@@ -1157,38 +1241,44 @@
                 : "app.connectionWaiting",
           )}
         </p>
-        <Button variant="link" size="xs" class="h-auto px-0" onclick={openConnectionDiagnostics}>
-          {uiTranslate("app.tabDiagnostics")}
-        </Button>
-      </div>
-      <div class="mt-4 flex items-center justify-center gap-2 border-t pt-3 text-muted-foreground">
-        <Sun aria-hidden="true" class={["size-4", !darkMode && "text-foreground"]} />
-        <Switch
-          aria-label={uiTranslate("app.darkMode")}
-          checked={darkMode}
-          onCheckedChange={(checked) => {
-            themeOverridden = true;
-            darkMode = checked;
-            try {
-              globalThis.localStorage.setItem(themeStorageKey, checked ? "dark" : "light");
-            } catch {
-              failSettings();
-            }
-          }}
-        />
-        <Moon aria-hidden="true" class={["size-4", darkMode && "text-foreground"]} />
       </div>
     </aside>
-    <TabsContent value="settings" class="min-w-0">
+    <TabsContent value="common" class="min-h-0 min-w-0 flex-1 overflow-y-auto space-y-4">
+      <h2 class="flex items-center gap-2 font-semibold">
+        <Settings class="size-4" aria-hidden="true" />{uiTranslate("app.tabCommon")}
+      </h2>
+      {@render settingSelect(
+        "ui-language",
+        uiTranslate("app.previewUiLanguage"),
+        activeUiLanguage,
+        [
+          { value: "en", label: "English", lang: "en" },
+          { value: "ko", label: "한국어", lang: "ko" },
+        ],
+        (value) => {
+          if (value === "en" || value === "ko") {
+            uiLanguage = value;
+            saveSettings();
+          }
+        },
+      )}
+    </TabsContent>
+    <TabsContent value="settings" class="min-h-0 min-w-0 flex-1 overflow-y-auto">
       <Tabs bind:value={settingsTab}>
         <TabsList
           aria-label={uiTranslate("app.tabSettings")}
           variant="line"
           class="max-w-full flex-wrap justify-start border-b data-horizontal:h-auto"
         >
-          <TabsTrigger value="overlay">{uiTranslate("app.tabOverlay")}</TabsTrigger>
-          <TabsTrigger value="audio">{uiTranslate("app.tabAudio")}</TabsTrigger>
-          <TabsTrigger value="language">{uiTranslate("app.tabLanguage")}</TabsTrigger>
+          <TabsTrigger value="overlay"
+            ><Monitor aria-hidden="true" />{uiTranslate("app.tabOverlay")}</TabsTrigger
+          >
+          <TabsTrigger value="audio"
+            ><AudioLines aria-hidden="true" />{uiTranslate("app.tabAudio")}</TabsTrigger
+          >
+          <TabsTrigger value="language"
+            ><Languages aria-hidden="true" />{uiTranslate("app.tabLanguage")}</TabsTrigger
+          >
         </TabsList>
         {#if (hostCounts || setupConnectionLost) && (setupStep !== "done" || observed.inputSequence === undefined)}
           <div class="flex flex-wrap items-center gap-2 text-sm">
@@ -1213,11 +1303,17 @@
             <section class="max-w-sm space-y-2 text-sm" aria-label={uiTranslate("app.setup.title")}>
               {#if setupStep === "preview"}
                 <div class="flex flex-wrap items-center gap-2">
-                  {@render overlayPreviewButton()}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!hostCounts || activePositioning}
+                    onclick={() => previewSetting("overlay")}
+                    >{uiTranslate("diagnostics.preview")}</Button
+                  >
                   {#if overlaySample === "requested"}
                     <Button
                       size="sm"
-                      disabled={positioning}
+                      disabled={surfacePositioning.timeline}
                       onclick={() =>
                         setupPositionConfirmed ? finishSetupPosition() : advanceSetup("position")}
                       >{uiTranslate("app.setup.visible")}</Button
@@ -1237,145 +1333,238 @@
             </section>
           {/if}
           <div class="space-y-2 text-sm">
-            {#if hostCounts}
-              <p>{uiTranslate("app.hostCounts", hostCounts)}</p>
-              {#if hostCounts.shapes}
-                <p>{uiTranslate("app.hostShapes", hostCounts.shapes)}</p>
-              {/if}
-              {#if hostCounts.packetProfile}
-                <p>{uiTranslate(`app.packetProfile.${hostCounts.packetProfile}`)}</p>
-              {/if}
-            {:else}
-              <div class="flex flex-wrap items-center gap-2">
-                <p>{uiTranslate("app.hostWaiting")}</p>
-                <Button size="sm" variant="outline" onclick={openConnectionDiagnostics}
-                  >{uiTranslate("app.tabDiagnostics")}</Button
-                >
-              </div>
-            {/if}
-            {#if positionRestoreFailed}<p role="status">
+            {#if positionRestoreFailed.timeline || positionRestoreFailed.alerts}<p role="status">
                 {uiTranslate("app.positionRestoreFailed")}
               </p>{/if}
             {#if overlayScaleFailed}<p role="status">
                 {uiTranslate("app.overlayScaleFailed")}
               </p>{/if}
           </div>
-          <section class="max-w-sm border-t pt-2" aria-label={uiTranslate("app.tabOverlay")}>
-            <div role="group" aria-label={uiTranslate("app.overlayVisibility")}>
-              <label
-                for="overlayTimeline"
-                class="flex items-center justify-between gap-2 border-b py-2 text-sm"
-              >
-                <Switch
-                  id="overlayTimeline"
-                  class="order-last"
-                  checked={overlayTimeline}
-                  onCheckedChange={(checked) => {
-                    overlayTimeline = checked;
+          <section
+            class="grid items-start gap-x-10 gap-y-4 border-t pt-2 lg:grid-cols-[minmax(18rem,1fr)_minmax(18rem,1fr)]"
+            aria-label={uiTranslate("app.tabOverlay")}
+          >
+            <div>
+              <div role="group" aria-label={uiTranslate("app.overlayVisibility")}>
+                <label
+                  for="overlayTimeline"
+                  class="flex items-center justify-between gap-2 border-b py-2 text-sm"
+                >
+                  <Switch
+                    id="overlayTimeline"
+                    class="order-last"
+                    checked={overlayTimeline}
+                    onCheckedChange={(checked) => {
+                      overlayTimeline = checked;
+                      saveSettings();
+                    }}
+                  />
+                  {uiTranslate("app.overlayTimelineLabel")}
+                </label>
+                <label
+                  for="overlayAlerts"
+                  class="flex items-center justify-between gap-2 border-b py-2 text-sm"
+                >
+                  <Switch
+                    id="overlayAlerts"
+                    class="order-last"
+                    checked={overlayAlerts}
+                    onCheckedChange={(checked) => {
+                      overlayAlerts = checked;
+                      saveSettings();
+                    }}
+                  />
+                  {uiTranslate("app.overlayAlertsLabel")}
+                </label>
+              </div>
+              {@render settingSelect(
+                "overlay-scale",
+                uiTranslate("app.overlayScale"),
+                String(overlayScale),
+                overlayScales.map((scale) => ({ value: String(scale), label: `${scale}%` })),
+                (value) => {
+                  const scale = overlayScales.find((option) => String(option) === value);
+                  if (scale !== undefined) selectOverlayScale(scale);
+                },
+              )}
+              {@render settingSelect(
+                "timeline-density",
+                uiTranslate("app.timelineDensity"),
+                timelineDensity,
+                [
+                  { value: "comfortable", label: uiTranslate("app.timelineComfortable") },
+                  { value: "compact", label: uiTranslate("app.timelineCompact") },
+                ],
+                (value) => {
+                  if (value === "comfortable" || value === "compact") {
+                    timelineDensity = value;
                     saveSettings();
-                  }}
-                />
-                {uiTranslate("app.overlayTimelineLabel")}
-              </label>
-              <label
-                for="overlayAlerts"
-                class="flex items-center justify-between gap-2 border-b py-2 text-sm"
-              >
-                <Switch
-                  id="overlayAlerts"
-                  class="order-last"
-                  checked={overlayAlerts}
-                  onCheckedChange={(checked) => {
-                    overlayAlerts = checked;
+                  }
+                },
+              )}
+              {@render settingSelect(
+                "overlay-style",
+                uiTranslate("app.overlayStyle"),
+                overlayStyle,
+                presentation.style.options.map((value) => ({
+                  value,
+                  label: uiTranslate(`app.overlayStyle${value}`),
+                })),
+                (value) => {
+                  const selected = presentation.style.safeParse(value);
+                  if (selected.success) {
+                    overlayStyle = selected.data;
                     saveSettings();
-                  }}
-                />
-                {uiTranslate("app.overlayAlertsLabel")}
-              </label>
+                  }
+                },
+              )}
             </div>
-            {@render settingSelect(
-              "overlay-scale",
-              uiTranslate("app.overlayScale"),
-              String(overlayScale),
-              overlayScales.map((scale) => ({ value: String(scale), label: `${scale}%` })),
-              (value) => {
-                const scale = overlayScales.find((option) => String(option) === value);
-                if (scale !== undefined) selectOverlayScale(scale);
-              },
-            )}
-            {@render settingSelect(
-              "timeline-density",
-              uiTranslate("app.timelineDensity"),
-              timelineDensity,
-              [
-                { value: "comfortable", label: uiTranslate("app.timelineComfortable") },
-                { value: "compact", label: uiTranslate("app.timelineCompact") },
-              ],
-              (value) => {
-                if (value === "comfortable" || value === "compact") {
-                  timelineDensity = value;
-                  saveSettings();
-                }
-              },
-            )}
-            {@render settingSelect(
-              "overlay-style",
-              uiTranslate("app.overlayStyle"),
-              overlayStyle,
-              [
-                { value: "light", label: uiTranslate("app.overlayStylelight") },
-                { value: "dark", label: uiTranslate("app.overlayStyledark") },
-              ],
-              (value) => {
-                if (value === "light" || value === "dark") {
-                  overlayStyle = value;
-                  saveSettings();
-                }
-              },
-            )}
-            <div class="space-y-2 pt-3">
-              <h2 class="text-sm font-medium">{uiTranslate("diagnostics.preview")}</h2>
+            <div class="space-y-4 rounded-lg bg-muted/50 p-4">
+              <h2 class="flex items-center gap-2 text-sm font-medium">
+                <Eye class="size-4" aria-hidden="true" />{uiTranslate("diagnostics.preview")}
+              </h2>
+              <div class="flex items-center gap-2">
+                <div
+                  role="group"
+                  aria-label={uiTranslate("app.positionSurface")}
+                  class="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-lg border bg-background/60 p-1"
+                >
+                  {#each ["timeline", "alerts"] as surface}
+                    <Button
+                      variant="ghost"
+                      class="w-full"
+                      aria-pressed={selectedSurface === surface}
+                      disabled={surfacePositioning.timeline || surfacePositioning.alerts}
+                      onclick={() => {
+                        if (surface === "timeline" || surface === "alerts")
+                          selectedSurface = surface;
+                      }}
+                    >
+                      {uiTranslate(
+                        surface === "timeline"
+                          ? "app.overlayTimelineLabel"
+                          : "app.overlayAlertsLabel",
+                      )}
+                    </Button>
+                  {/each}
+                </div>
+                {@render overlayPreviewButton()}
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                {#each ["width", "height"] as dimension}
+                  <label class="grid min-w-0 gap-1.5 text-sm" for={`surface-${dimension}`}>
+                    {uiTranslate(dimension === "width" ? "app.surfaceWidth" : "app.surfaceHeight")}
+                    <Input
+                      id={`surface-${dimension}`}
+                      type="number"
+                      min={dimension === "width" ? 240 : 120}
+                      max={dimension === "width" ? 900 : 1600}
+                      value={dimension === "width"
+                        ? surfaceSizes[selectedSurface].width
+                        : surfaceSizes[selectedSurface].height}
+                      disabled={activePositioning}
+                      onchange={(event) => {
+                        if (dimension === "width" || dimension === "height")
+                          resizeSurface(dimension, event.currentTarget.valueAsNumber);
+                      }}
+                    />
+                  </label>
+                {/each}
+              </div>
+              {#if sizeFailed}<p role="alert" class="text-sm">
+                  {uiTranslate("app.surfaceSizeFailed")}
+                </p>{/if}
+              <fieldset class="grid grid-cols-2 gap-x-4 gap-y-2 border-y py-3">
+                <legend class="sr-only">{uiTranslate("app.opacityTitle")}</legend>
+                {#each ["background", "content"] as layer}
+                  <OpacityControl
+                    id={`opacity-${layer}`}
+                    label={uiTranslate(
+                      layer === "background" ? "app.backgroundOpacity" : "app.contentOpacity",
+                    )}
+                    value={layer === "background"
+                      ? opacitySettings[selectedSurface].background
+                      : opacitySettings[selectedSurface].content}
+                    onChange={(value) => {
+                      if (layer === "background" || layer === "content") {
+                        opacitySettings = {
+                          ...opacitySettings,
+                          [selectedSurface]: {
+                            ...opacitySettings[selectedSurface],
+                            [layer]: value,
+                          },
+                        };
+                        saveSettings();
+                      }
+                    }}
+                  />
+                {/each}
+              </fieldset>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Button class="w-full" disabled={!hostCounts} onclick={toggleSurfacePositioning}>
+                  {#if activePositioning}<CheckIcon aria-hidden="true" />{:else}<Crosshair
+                      aria-hidden="true"
+                    />{/if}
+                  {uiTranslate(activePositioning ? "app.positionDone" : "app.positionOverlay")}
+                </Button>
+                {#if activePositioning}
+                  <Button variant="outline" class="w-full" onclick={cancelSurfacePositioning}>
+                    <X aria-hidden="true" />{uiTranslate("app.capture.cancel")}
+                  </Button>
+                {:else}
+                  <Button variant="outline" class="w-full" onclick={resetSurfaceGeometry}>
+                    {uiTranslate("app.resetGeometry")}
+                  </Button>
+                {/if}
+              </div>
+              <p class="min-h-10 text-sm text-muted-foreground" role="status">
+                {activePositioning ? uiTranslate("app.positionHelp") : ""}
+              </p>
               <OverlayPreview
                 label={uiTranslate("app.overlayPreview")}
                 errorText={uiTranslate("app.overlayPreviewFailed")}
                 presentation={settingsPreviewFrame()}
+                surface={selectedSurface}
               />
+              {#if overlaySample === "unavailable" || overlaySample === "failed"}
+                <p role="status" class="pt-2 text-sm">
+                  {uiTranslate(
+                    overlaySample === "unavailable"
+                      ? "app.setup.previewUnavailable"
+                      : "app.overlayPreviewFailed",
+                  )}
+                </p>
+              {/if}
             </div>
-            {#if hostCounts}
-              <div class="flex flex-wrap justify-end gap-2 border-b py-2">
-                {#if setupStep !== "preview"}{@render overlayPreviewButton()}{/if}
-                <Button
-                  aria-pressed={positioning}
-                  onclick={() => {
-                    if (!hostSpike.setPositioning(positioning ? "off" : "on")) failOverlay();
-                  }}
-                >
-                  {uiTranslate(positioning ? "app.positionDone" : "app.positionOverlay")}
-                </Button>
-                {#if positioning}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onclick={() => {
-                      if (!hostSpike.setPositioning("cancel")) failOverlay();
-                    }}>{uiTranslate("app.capture.cancel")}</Button
-                  >
-                {/if}
-              </div>
-              {#if positioning}<p class="pt-2 text-sm">{uiTranslate("app.positionHelp")}</p>{/if}
-            {/if}
-            {#if overlaySample === "unavailable" || overlaySample === "failed"}
-              <p role="status" class="pt-2 text-sm">
-                {uiTranslate(
-                  overlaySample === "unavailable"
-                    ? "app.setup.previewUnavailable"
-                    : "app.overlayPreviewFailed",
-                )}
-              </p>
-            {/if}
           </section>
+          <SummerfordDemo
+            {uiTranslate}
+            uiLanguage={activeUiLanguage}
+            contentLanguage={activeContentLanguage}
+            {surfaceSizes}
+            opacity={opacitySettings}
+            scale={overlayScale}
+            style={overlayStyle}
+            density={timelineDensity}
+            {speechEnabled}
+            {soundEnabled}
+            {overlayTimeline}
+            {overlayAlerts}
+            onFrame={(frame) => {
+              demoFrame = frame;
+            }}
+            onSpeechStatus={recordSpeechStatus}
+          />
         </TabsContent>
-        <TabsContent value="audio" class="grid max-w-sm gap-1 pt-2">
+        <TabsContent value="audio" class="grid gap-1 pt-2">
+          <p role="status" class="text-sm text-muted-foreground">
+            {uiTranslate("app.speechStatus", {
+              status: uiTranslate(`app.speechStates.${speechStatus}`),
+            })}
+          </p>
+          <p class="text-sm text-muted-foreground">
+            {uiTranslate("app.speechSummary", speechCounts)}
+          </p>
           <label
             for="speechEnabled"
             class="flex items-center justify-between gap-2 border-b py-2 text-sm"
@@ -1424,13 +1613,14 @@
               variant="outline"
               disabled={!speechEnabled || settingsPreviewBusy}
               onclick={() => previewSetting("speech")}
-              >{uiTranslate("diagnostics.playSpeech")}</Button
+              ><AudioLines aria-hidden="true" />{uiTranslate("diagnostics.playSpeech")}</Button
             >
             <Button
               size="sm"
               variant="outline"
               disabled={!soundEnabled || settingsPreviewBusy}
-              onclick={() => previewSetting("sound")}>{uiTranslate("diagnostics.playSound")}</Button
+              onclick={() => previewSetting("sound")}
+              ><AudioLines aria-hidden="true" />{uiTranslate("diagnostics.playSound")}</Button
             >
             {#if setupStep === "audio"}
               <Button
@@ -1449,23 +1639,11 @@
             <p role="status">{uiTranslate("app.setup.audioUnavailable")}</p>
           {/if}
         </TabsContent>
-        <TabsContent value="language" class="max-w-sm pt-2">
+        <TabsContent value="language" class="pt-2">
           {@const languages = [
             { value: "en", label: "English", lang: "en" },
             { value: "ko", label: "한국어", lang: "ko" },
           ]}
-          {@render settingSelect(
-            "ui-language",
-            uiTranslate("app.previewUiLanguage"),
-            activeUiLanguage,
-            languages,
-            (value) => {
-              if (value === "en" || value === "ko") {
-                uiLanguage = value;
-                saveSettings();
-              }
-            },
-          )}
           {@render settingSelect(
             "content-language",
             uiTranslate("app.previewContentLanguage"),
@@ -1490,18 +1668,36 @@
         </TabsContent>
       </Tabs>
     </TabsContent>
-    <TabsContent value="diagnostics" class="min-w-0">
+    <TabsContent value="diagnostics" class="min-h-0 min-w-0 flex-1 overflow-y-auto">
       <Tabs bind:value={diagnosticTab}>
         <TabsList
           aria-label={uiTranslate("app.tabDiagnostics")}
           variant="line"
           class="max-w-full flex-wrap justify-start border-b data-horizontal:h-auto"
         >
-          <TabsTrigger value="test">{uiTranslate("app.tabTest")}</TabsTrigger>
-          <TabsTrigger value="log">{uiTranslate("app.tabLog")}</TabsTrigger>
-          <TabsTrigger value="capture">{uiTranslate("app.capture.title")}</TabsTrigger>
+          <TabsTrigger value="test"
+            ><Activity aria-hidden="true" />{uiTranslate("app.tabTest")}</TabsTrigger
+          >
+          <TabsTrigger value="log"
+            ><FileText aria-hidden="true" />{uiTranslate("app.tabLog")}</TabsTrigger
+          >
+          <TabsTrigger value="capture"
+            ><ClipboardList aria-hidden="true" />{uiTranslate("app.capture.title")}</TabsTrigger
+          >
         </TabsList>
         <TabsContent value="test" class="space-y-4 pt-2">
+          <section
+            class="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-md bg-muted p-3 text-xs text-muted-foreground"
+            aria-label={uiTranslate("diagnostics.input")}
+          >
+            {#if hostCounts}
+              <p>{uiTranslate("app.hostCounts", hostCounts)}</p>
+              {#if hostCounts.shapes}<p>{uiTranslate("app.hostShapes", hostCounts.shapes)}</p>{/if}
+              {#if hostCounts.packetProfile}<p>
+                  {uiTranslate(`app.packetProfile.${hostCounts.packetProfile}`)}
+                </p>{/if}
+            {:else}<p>{uiTranslate("app.hostWaiting")}</p>{/if}
+          </section>
           <FullTest
             runs={diagnosticRuns}
             running={diagnosticRunning}
@@ -1530,14 +1726,17 @@
                 })}
               </p>
             {/if}
-            {#if liveTimeline.length > 0}
-              <TimelineList entries={liveTimeline} label={uiTranslate("app.liveTimeline")} />
+            {#if livePresentation.timeline.length > 0}
+              <TimelineList
+                entries={livePresentation.timeline}
+                label={uiTranslate("app.liveTimeline")}
+              />
             {/if}
             {#if liveFailed}
               <p role="status">{uiTranslate("app.liveFailed")}</p>
             {:else if liveAlerts.length > 0}
               <div role="status">
-                {#each liveTranslations as { alert, translation }}
+                {#each livePresentation.alerts as { alert, translation }}
                   {#if alert.severity}
                     <span class="sr-only">{uiTranslate(`app.severity${alert.severity}`)}</span>
                   {/if}
@@ -1576,7 +1775,7 @@
         </TabsContent>
       </Tabs>
     </TabsContent>
-    <TabsContent value="info" class="min-w-0">
+    <TabsContent value="info" class="min-h-0 min-w-0 flex-1 overflow-y-auto">
       {#if diagnosticHostInfo}
         <h2 class="mb-2 text-sm font-semibold">{uiTranslate("app.versions")}</h2>
         <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">

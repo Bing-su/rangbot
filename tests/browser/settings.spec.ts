@@ -1,12 +1,70 @@
 import { expect, test } from "@playwright/test";
 
 import { chooseSetting } from "./settings-controls";
+import { installSurfaceHost, sendInput, surfaceFrame } from "./surface-host";
 
-test("keeps the area behind overlay timeline and alert transparent", async ({ page }) => {
+for (const viewport of [
+  { width: 1257, height: 480 },
+  { width: 320, height: 480 },
+]) {
+  test(`keeps navigation fixed while diagnostics scrolls at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+    const navigation = page.getByRole("tablist", { name: "Plugin sections", exact: true });
+    const diagnostics = navigation.getByRole("tab", { name: "Diagnostics", exact: true });
+    const info = navigation.getByRole("tab", { name: "Info", exact: true });
+    const originalBounds = await navigation.boundingBox();
+    const originalDiagnosticsBounds = await diagnostics.boundingBox();
+    await diagnostics.click();
+    await expect(navigation).toHaveCount(1);
+    expect(await navigation.boundingBox()).toEqual(originalBounds);
+    expect(await diagnostics.boundingBox()).toEqual(originalDiagnosticsBounds);
+    await expect(info).toBeInViewport();
+    const panel = page.getByRole("tabpanel", { name: "Diagnostics", exact: true });
+    await panel.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    expect(await panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await navigation.boundingBox()).toEqual(originalBounds);
+    await expect(info).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height);
+    await info.click();
+    expect(await navigation.boundingBox()).toEqual(originalBounds);
+  });
+}
+
+test("gives navigation hover feedback and preserves keyboard focus", async ({ page }) => {
+  await page.goto("/");
+  const navigation = page.getByRole("tablist", { name: "Plugin sections", exact: true });
+  const common = navigation.getByRole("tab", { name: "Common", exact: true });
+  const settings = navigation.getByRole("tab", { name: "Encounter", exact: true });
+  const background = await common.evaluate((element) => getComputedStyle(element).backgroundColor);
+  await common.hover();
+  await expect(common).not.toHaveCSS("background-color", background);
+  await expect(common).toHaveCSS("cursor", "pointer");
+  const selectedBackground = await settings.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await settings.hover();
+  await expect(settings).not.toHaveCSS("background-color", selectedBackground);
+  await settings.focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(common).toBeFocused();
+  await expect(common).toHaveCSS("outline-style", "solid");
+});
+
+test("keeps saved preview bounds and leaves alert margins transparent", async ({ page }) => {
   await page.goto("/");
   const canvas = page.getByRole("img", { name: "Example timeline and alert" }).locator("canvas");
   await expect(canvas).toHaveAttribute("width", "380");
   await expect(canvas).toHaveAttribute("height", "440");
+  await page
+    .getByRole("group", { name: "Overlay to position" })
+    .getByRole("button", { name: "Alerts", exact: true })
+    .click();
+  await expect(canvas).toHaveAttribute("width", "560");
   await expect
     .poll(async () =>
       canvas.evaluate((element) => {
@@ -15,13 +73,38 @@ test("keeps the area behind overlay timeline and alert transparent", async ({ pa
         }
         const context = element.getContext("2d");
         return [
-          context?.getImageData(252, 2, 1, 1).data[3],
-          context?.getImageData(300, 60, 1, 1).data[3],
+          context?.getImageData(1, 2, 1, 1).data[3],
+          context?.getImageData(1, 60, 1, 1).data[3],
         ];
       }),
     )
     .toEqual([0, 0]);
 });
+
+for (const surface of ["timeline", "alerts"] as const) {
+  test(`previews the hidden ${surface} surface without enabling live output`, async ({ page }) => {
+    await installSurfaceHost(page);
+    await page.goto("/");
+    await page.getByRole("switch", { name: "Timeline" }).click();
+    await page.getByRole("switch", { name: "Alerts" }).click();
+    await sendInput(page, { kind: "spikeCounts", live: 5, imported: 0 });
+    await page
+      .getByRole("group", { name: "Overlay to position" })
+      .getByRole("button", { name: surface === "timeline" ? "Timeline" : "Alerts", exact: true })
+      .click();
+    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await expect.poll(async () => (await surfaceFrame(page, surface)).height).toBeGreaterThan(2);
+    expect((await surfaceFrame(page, surface)).preview).toBe(true);
+    await expect(page.getByRole("switch", { name: "Timeline" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await expect(page.getByRole("switch", { name: "Alerts" })).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+  });
+}
 
 test("persists overlay section visibility independently", async ({ page }) => {
   await page.goto("/");
@@ -42,7 +125,7 @@ test("persists overlay section visibility independently", async ({ page }) => {
 });
 
 // Verify the entire request, error and restoration sequence.
-test("saves overlay size and reports a rejected resize", async ({ page }) => {
+test("saves text scale independently of window width and reports rejection", async ({ page }) => {
   await page.addInitScript(() => {
     const messages: string[] = [];
     Reflect.set(globalThis, "scaleMessages", messages);
@@ -59,14 +142,14 @@ test("saves overlay size and reports a rejected resize", async ({ page }) => {
   });
   await page.goto("/");
   const preview = page.getByRole("img", { name: "Example timeline and alert" }).locator("canvas");
-  await expect(preview).toHaveCSS("width", "200px");
+  await expect(preview).toHaveCSS("width", "380px");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", { data: { kind: "inputStarted", sourceId: "scale-fixture" } }),
     ),
   );
-  await chooseSetting(page, "Game overlay size", "125%");
-  await expect(preview).toHaveCSS("width", "250px");
+  await chooseSetting(page, "Text and icon scale", "125%");
+  await expect(preview).toHaveCSS("width", "380px");
   await expect
     .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "scaleMessages"))))
     .toContain("rangbot:scale:125");
@@ -79,7 +162,7 @@ test("saves overlay size and reports a rejected resize", async ({ page }) => {
     page.getByText("Could not resize the overlay. Check its position and displays."),
   ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("combobox", { name: "Game overlay size" })).toHaveText("125%");
+  await expect(page.getByRole("combobox", { name: "Text and icon scale" })).toHaveText("125%");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", { data: { kind: "inputStarted", sourceId: "scale-fixture-2" } }),
@@ -97,13 +180,15 @@ test("persists independent language and speech preferences across reloads", asyn
   await page.getByRole("tab", { name: "Audio" }).click();
   await page.getByRole("switch", { name: "Speech" }).click();
   await page.getByRole("tab", { name: "Language" }).click();
+  await page.getByRole("tab", { name: "Common", exact: true }).click();
   await chooseSetting(page, "Interface language", "한국어");
   await page.reload();
   await page.getByRole("tab", { name: "오디오" }).click();
   await expect(page.getByRole("switch", { name: "음성" })).not.toBeChecked();
   await page.getByRole("tab", { name: "언어" }).click();
-  await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
   await expect(page.getByRole("combobox", { name: "전투 콘텐츠 언어" })).toHaveText("한국어");
+  await page.getByRole("tab", { name: "공통", exact: true }).click();
+  await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
 });
 
 test("preserves unsupported settings even when the user changes a preference", async ({ page }) => {
@@ -114,6 +199,7 @@ test("preserves unsupported settings even when the user changes a preference", a
   await expect(
     page.getByText("Settings could not be loaded or saved. Changes may not persist."),
   ).toBeVisible();
+  await page.getByRole("tab", { name: "Common", exact: true }).click();
   await chooseSetting(page, "Interface language", "한국어");
   await expect
     .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
@@ -125,6 +211,7 @@ test("preserves corrupt settings while keyboard choices remain usable", async ({
   await page.addInitScript((original) => localStorage.setItem("rangbot.settings", original), raw);
   await page.goto("/");
   await page.getByRole("tab", { name: "Language" }).click();
+  await page.getByRole("tab", { name: "Common", exact: true }).click();
   await page.getByRole("combobox", { name: "Interface language" }).press("Enter");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
@@ -198,14 +285,15 @@ test("migrates version-one settings in memory and writes the current version on 
   const raw = 'version = 1\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"';
   await page.evaluate((value) => localStorage.setItem("rangbot.settings", value), raw);
   await page.reload();
-  await page.getByRole("tab", { name: "언어" }).click();
+  await page.getByRole("tab", { name: "공통", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
   expect(await page.evaluate(() => localStorage.getItem("rangbot.settings"))).toBe(raw);
+  await page.getByRole("tab", { name: "인카운터", exact: true }).click();
   await page.getByRole("tab", { name: "오디오" }).click();
   await page.getByRole("switch", { name: "음성" }).click();
   await expect
     .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
-    .toContain("version = 9");
+    .toContain("version = 12");
 });
 
 test("saves a positioned overlay and requests restoration on the next connection", async ({
@@ -260,20 +348,43 @@ test("saves a positioned overlay and requests restoration on the next connection
     .toContain("left = -1200");
 });
 
-test("uses the system theme until a dark mode preference is saved", async ({ page }) => {
+for (const failedKind of ["positionRestore", "alertPositionRestore"]) {
+  test(`keeps ${failedKind} errors until that surface recovers`, async ({ page }) => {
+    await installSurfaceHost(page);
+    await page.goto("/");
+    const warning = page.getByText(
+        "The saved overlay position is unavailable. Move the overlay to a visible monitor.",
+      ),
+      otherKind = failedKind === "positionRestore" ? "alertPositionRestore" : "positionRestore";
+    await page.evaluate(
+      ({ failed, other }) => {
+        globalThis.dispatchEvent(
+          new MessageEvent("message", { data: { kind: failed, ok: false } }),
+        );
+        globalThis.dispatchEvent(new MessageEvent("message", { data: { kind: other, ok: true } }));
+      },
+      { failed: failedKind, other: otherKind },
+    );
+    await expect(warning).toBeVisible();
+    await page.evaluate(
+      (kind) => globalThis.dispatchEvent(new MessageEvent("message", { data: { kind, ok: true } })),
+      failedKind,
+    );
+    await expect(warning).toHaveCount(0);
+  });
+}
+
+test("keeps ACT light even with a dark system and a saved dark preference", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("rangbot.act.theme", "dark"));
   await page.goto("/");
-  const theme = page.getByRole("switch", { name: "Dark mode" });
-  await expect(theme).toBeChecked();
-  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
-  await theme.press("Space");
+  await expect(page.getByRole("switch", { name: "Dark mode" })).toHaveCount(0);
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
   await page.reload();
-  await expect(theme).not.toBeChecked();
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
 });
 
-test("fits narrow navigation and keeps language names pronounceable in both themes", async ({
+test("fits narrow navigation and keeps language names pronounceable in both languages", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 740 });
@@ -303,12 +414,11 @@ test("fits narrow navigation and keeps language names pronounceable in both them
     await page.keyboard.press("Escape");
     await expect(selector).toBeFocused();
   };
-  await checkNarrow("Plugin sections", "Diagnostics", "Language", "Interface language");
+  await checkNarrow("Plugin sections", "Diagnostics", "Common", "Interface language");
   await chooseSetting(page, "Interface language", "한국어");
-  await page.getByRole("switch", { name: "다크 모드" }).press("Space");
-  await checkNarrow("플러그인 화면", "진단", "언어", "화면 언어");
+  await checkNarrow("플러그인 화면", "진단", "공통", "화면 언어");
   await expect(
     page.getByRole("combobox", { name: "화면 언어" }).getByText("한국어"),
   ).toHaveAttribute("lang", "ko");
-  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
 });

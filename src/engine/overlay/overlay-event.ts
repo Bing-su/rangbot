@@ -218,7 +218,20 @@ const json = z.json(),
         partyInfo,
         debugPartyStruct: json.optional(),
       })
-      .catchall(json),
+      .catchall(json)
+      .refine(
+        (event) => {
+          // Missing actors can share a sentinel, e.g. two occupied slots with objectId 0.
+          const ids = event.party
+            .map((member) => member.objectId)
+            .filter((id) => id !== 0 && id !== 0xe0000000);
+          return new Set(ids).size === ids.length;
+        },
+        {
+          message: "Party roster contains duplicate actor IDs",
+          path: ["party"],
+        },
+      ),
     z
       .object({
         type: z.literal("JobGaugeChanged"),

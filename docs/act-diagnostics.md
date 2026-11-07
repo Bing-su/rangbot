@@ -48,7 +48,7 @@ Show a single Packet row with expandable stage and family results. Measure curre
 | Reconnect          | On game reconnection, verify previous subscription and profile are invalidated and new input arrives. On territory changes, check CE and FATE deduplication history is cleared.                                                           |
 | Capture and replay | Verify start, stop and save, plus build, region, time and replay of a captured file. Capture and save require explicit user actions. Record an unmet prerequisite if there is no authorized capture to replay.                            |
 
-Keep unresolved layouts, including single-entry MapEffect, explicitly unavailable until their capture gate is met. Use the [parser matrix](parser-matrix.md) for input families and the [opcode and capture plan](opcode-updates.md) for regional profiles and reproducible capture procedures.
+Keep unsupported layouts explicitly unavailable according to the active host profile. The single-entry MapEffect decoder is implemented; its `MapEffect` family remains pending until observed. `MapEffectSingle` is its capture-group name, not an additional unresolved decoder. Use the [parser matrix](parser-matrix.md) for input families and the [opcode and capture plan](opcode-updates.md) for regional profiles and reproducible capture procedures.
 
 **Packet inventory** opens the live packet table from the full test. The table keeps unobserved and unsupported families visible, groups variants under the same family, and exposes opcode and size details. Select one or more supported families to record a bounded local sample. The selection is tied to the displayed build and region.
 
@@ -100,8 +100,8 @@ Example packet result. The values illustrate a length mismatch.
       "evidence": {
         "family": "MapEffect4",
         "opcode": 912,
-        "expectedPayloadBytes": 24,
-        "actualPayloadBytes": 23
+        "minimumPayloadBytes": 19,
+        "actualPayloadBytes": 18
       },
       "logIds": ["act-run-42:17"]
     }

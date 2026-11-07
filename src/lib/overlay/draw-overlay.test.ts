@@ -1,48 +1,254 @@
-// Exercise the fixed overlay dimensions with a crowded timeline.
-import { expect, it, vi } from "vitest";
+import { expect, it, vi } from "vite-plus/test";
 
 import { drawOverlay } from "./draw-overlay";
+import type { OverlayFrame } from "./overlay-frame";
+import { surfaceOpacity } from "./surface-opacity";
+import { surfaceSize } from "./surface-size";
 
 vi.setConfig({ testTimeout: 5000 });
 
-it("keeps four current text alerts visible when future timeline rows fill the canvas", async () => {
-  const labels: string[] = [],
-    context = {
-      clearRect: () => {
-        /* The canvas stub only records drawing operations. */
+const recordingCanvas = () => {
+    const labels: { text: string; color: string }[] = [],
+      alignments: string[] = [],
+      fonts: string[] = [],
+      rectangles: { x: number; y: number; width: number; height: number; color: string }[] = [],
+      context = {
+        fillStyle: "",
+        textAlign: "left",
+        font: "",
+        clearRect: vi.fn<() => void>(),
+        fillRect(x: number, y: number, width: number, height: number) {
+          rectangles.push({ x, y, width, height, color: this.fillStyle });
+        },
+        resetTransform: vi.fn<() => void>(),
+        scale: vi.fn<() => void>(),
+        beginPath: vi.fn<() => void>(),
+        roundRect: vi.fn<() => void>(),
+        fill: vi.fn<() => void>(),
+        strokeText: vi.fn<() => void>(),
+        fillText(text: string) {
+          labels.push({ text, color: this.fillStyle });
+          alignments.push(this.textAlign);
+          fonts.push(this.font);
+        },
+        measureText: vi.fn<(text: string) => { width: number }>((text) => ({
+          width: text.length * 8,
+        })),
       },
-      fillRect: () => {
-        /* The canvas stub only records drawing operations. */
-      },
-      fillText: (text: string) => labels.push(text),
-      measureText: (text: string) => ({ width: text.length * 8 }),
-      save: vi.fn<() => void>(),
-      restore: vi.fn<() => void>(),
-      scale: () => {
-        /* The canvas stub only records drawing operations. */
-      },
-    },
-    canvas = { getContext: () => context, height: 0, width: 0 },
-    alerts = ["Alert A", "Alert B", "Alert C", "Alert D"];
-  // The renderer only needs these canvas operations for text-only alerts.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  await drawOverlay(canvas as unknown as HTMLCanvasElement, {
-    alerts: alerts.map((text) => ({ instruction: undefined, text })),
+      stub = { width: 0, height: 0, getContext: () => context };
+    // The stub records text placement without requiring a browser's rasterizer.
+    return {
+      labels,
+      alignments,
+      fonts,
+      rectangles,
+      measure: context.measureText,
+      // The stub exposes the drawing operations exercised by this test.
+      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+      canvas: stub as unknown as HTMLCanvasElement,
+    };
+  },
+  frame: OverlayFrame = {
+    surfaceSizes: surfaceSize.defaults,
+    surfaceOpacity: surfaceOpacity.defaults,
+    alerts: ["info", "alert", "alarm"].map((text) => ({ text, instruction: undefined })),
+    timeline: Array.from({ length: 20 }, (_, index) => ({
+      label: `Future ${index}`,
+      remaining: "10",
+      remainingMs: 10000,
+    })),
     northLabel: "N",
     overflowLabel: (count) => `+${count} more`,
     scale: 100,
     style: "dark",
-    timeline: Array.from({ length: 12 }, () => ({
-      label: "Future",
-      remaining: "10",
-      remainingMs: 10_000,
-    })),
-    timelineDensity: "comfortable",
+    timelineDensity: "compact",
+  };
+
+it("gives timeline and alerts independent space and bounds rows by height", async () => {
+  const timeline = recordingCanvas(),
+    alerts = recordingCanvas();
+  await drawOverlay(timeline.canvas, frame, "timeline");
+  await drawOverlay(alerts.canvas, frame, "alerts");
+  expect(timeline.labels.length).toBeGreaterThan(20);
+  expect(timeline.labels.length).toBeLessThan(40);
+  expect(timeline.canvas.height).toBe(440);
+  expect(alerts.labels.map(({ text }) => text)).toEqual(["info", "alert", "alarm"]);
+  expect(alerts.canvas.height).toBe(440);
+  timeline.labels.length = 0;
+  await drawOverlay(timeline.canvas, { ...frame, maximumHeight: 160 }, "timeline");
+  expect(timeline.labels.length).toBeLessThan(20);
+  expect(timeline.canvas.height).toBeLessThanOrEqual(160);
+});
+
+it("pins overlapping active mechanics in start order before nearer events and previews", async () => {
+  const { labels, canvas } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    maximumHeight: 100,
+    timeline: [
+      { label: "Choice", remaining: "", relative: true, remainingMs: 1000 },
+      { label: "Soon", remaining: "", remainingMs: 100 },
+      { label: "Newer", remaining: "", active: true, durationMs: 2000, remainingMs: 1000 },
+      { label: "Older", remaining: "", active: true, durationMs: 10_000, remainingMs: 5000 },
+    ],
   });
-  for (const alert of alerts) {
-    expect(labels).toContain(alert);
-  }
-  expect(labels.filter((label) => label === "Future").length).toBeGreaterThan(0);
-  expect(labels.filter((label) => label === "Future").length).toBeLessThan(12);
-  expect(labels.some((label) => label.includes("more"))).toBe(false);
+  expect(labels.map(({ text }) => text)).toEqual(["Older", "5.0", "Newer", "1.0", "Soon", "0.1"]);
+});
+
+it("keeps physical bounds as rows disappear and uses distinct full-row timer tracks", async () => {
+  const { labels, rectangles, canvas } = recordingCanvas(),
+    sized = {
+      ...frame,
+      surfaceSizes: { timeline: { width: 640, height: 520 }, alerts: { width: 700, height: 300 } },
+      timeline: [
+        { label: "Active", remaining: "", active: true, durationMs: 10_000, remainingMs: 5000 },
+        { label: "Next", remaining: "", remainingMs: 15_000 },
+        { label: "Relative", remaining: "", relative: true, remainingMs: 4200 },
+      ],
+    };
+  await drawOverlay(canvas, sized);
+  expect(
+    rectangles.filter((rect) => rect.color === "#7ddcdf18").every((rect) => rect.width === 628),
+  ).toBe(true);
+  expect(
+    rectangles.filter((rect) => rect.height === 2).map(({ width, color }) => ({ width, color })),
+  ).toEqual([
+    { width: 314, color: "#ffbd76" },
+    { width: 314, color: "#7ddcdf" },
+  ]);
+  expect(labels.map(({ text }) => text)).toContain("+4.2");
+  await drawOverlay(canvas, { ...sized, title: "Still running", timeline: [] });
+  expect([canvas.width, canvas.height]).toEqual([640, 520]);
+  await drawOverlay(canvas, { ...sized, scale: 150 });
+  expect([canvas.width, canvas.height]).toEqual([640, 520]);
+});
+
+it("uses severity colors, expires alerts and preserves arrival order when overflowing", async () => {
+  const { labels, canvas } = recordingCanvas();
+  await drawOverlay(
+    canvas,
+    {
+      ...frame,
+      maximumHeight: 180,
+      timeOffsetMs: 1000,
+      alerts: [
+        { text: "Expired", severity: "alarm", instruction: undefined, remainingMs: 500 },
+        { text: "Info", severity: "info", instruction: undefined },
+        { text: "Warning", severity: "alert", instruction: undefined },
+        { text: "Alarm", severity: "alarm", instruction: undefined },
+        ...Array.from({ length: 10 }, (_, index) => ({
+          text: `Later ${index}`,
+          instruction: undefined,
+        })),
+      ],
+    },
+    "alerts",
+  );
+  expect(labels.slice(0, 3)).toEqual([
+    { text: "Info", color: "#f1f5f9" },
+    { text: "Warning", color: "#ffe08a" },
+    { text: "Alarm", color: "#ff9692" },
+  ]);
+  expect(labels.map(({ text }) => text)).toEqual(["Info", "Warning", "Alarm", "+10 more"]);
+  expect(canvas.height).toBeLessThanOrEqual(180);
+});
+
+it("uses the full height when all alerts fit without an overflow count", async () => {
+  const { labels, canvas } = recordingCanvas();
+  await drawOverlay(canvas, { ...frame, maximumHeight: 124 }, "alerts");
+  expect(labels.map(({ text }) => text)).toEqual(["info", "alert", "alarm"]);
+  expect(canvas.height).toBeLessThanOrEqual(124);
+});
+
+it("restores left text alignment after drawing a centered overflow count", async () => {
+  const { alignments, canvas } = recordingCanvas();
+  await drawOverlay(canvas, { ...frame, maximumHeight: 80 }, "alerts");
+  await drawOverlay(canvas, { ...frame, alerts: frame.alerts.slice(0, 1) }, "alerts");
+  expect(alignments.at(-1)).toBe("left");
+});
+
+it("gives all branch candidates equal weight and emphasizes the next known events", async () => {
+  const { fonts, canvas } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    timeline: [
+      ...Array.from({ length: 4 }, () => ({
+        label: "Candidate",
+        relative: true,
+        remaining: "",
+        remainingMs: 1000,
+      })),
+      { label: "Known first", remaining: "", remainingMs: 2000 },
+      { label: "Known second", remaining: "", remainingMs: 3000 },
+    ],
+  });
+  expect(fonts.slice(0, 4).every((font) => font.startsWith("600 "))).toBe(true);
+  expect(fonts.slice(4).every((font) => font.startsWith("400 "))).toBe(true);
+});
+
+it("reuses alert text geometry across countdown, theme and height changes", async () => {
+  const { canvas, measure, labels } = recordingCanvas();
+  await drawOverlay(canvas, frame, "alerts");
+  const measured = measure.mock.calls.length;
+  await drawOverlay(
+    canvas,
+    {
+      ...frame,
+      timeOffsetMs: 1000,
+      style: "light",
+      maximumHeight: 80,
+      alerts: frame.alerts.map((alert) => Object.assign({}, alert, { remainingMs: 10000 })),
+    },
+    "alerts",
+  );
+  expect(measured).toBeGreaterThan(0);
+  expect(measure).toHaveBeenCalledTimes(measured);
+  expect(canvas.width).toBe(560);
+  expect(labels.at(-1)?.text).toBe("+2 more");
+});
+
+it("remeasures text when scale changes inside fixed alert bounds", async () => {
+  const { canvas, measure } = recordingCanvas();
+  await drawOverlay(canvas, frame, "alerts");
+  const measured = measure.mock.calls.length;
+  await drawOverlay(canvas, { ...frame, scale: 150 }, "alerts");
+  expect(measure.mock.calls.length).toBeGreaterThan(measured);
+  expect([canvas.width, canvas.height]).toEqual([560, 440]);
+});
+
+it("remeasures translated text but still expires alerts using the current display time", async () => {
+  const { canvas, measure, labels } = recordingCanvas(),
+    initial = { ...frame, alerts: [{ text: "Move", instruction: undefined, remainingMs: 1000 }] };
+  await drawOverlay(canvas, initial, "alerts");
+  const measured = measure.mock.calls.length;
+  await drawOverlay(
+    canvas,
+    { ...initial, alerts: [{ ...initial.alerts[0], text: "회피", instruction: undefined }] },
+    "alerts",
+  );
+  expect(measure.mock.calls.length).toBeGreaterThan(measured);
+  labels.length = 0;
+  await drawOverlay(canvas, { ...initial, timeOffsetMs: 1000 }, "alerts");
+  expect(labels).toEqual([]);
+  expect(canvas.height).toBe(1);
+});
+
+it("bounds cached text revisions instead of retaining every changing message", async () => {
+  const { canvas, measure } = recordingCanvas(),
+    original = { ...frame, alerts: [{ text: "Original", instruction: undefined }] };
+  await drawOverlay(canvas, original, "alerts");
+  await drawOverlay(
+    canvas,
+    {
+      ...frame,
+      alerts: Array.from({ length: 65 }, (_, index) => ({
+        text: `HP ${index}`,
+        instruction: undefined,
+      })),
+    },
+    "alerts",
+  );
+  const measured = measure.mock.calls.length;
+  await drawOverlay(canvas, original, "alerts");
+  expect(measure.mock.calls.length).toBeGreaterThan(measured);
 });

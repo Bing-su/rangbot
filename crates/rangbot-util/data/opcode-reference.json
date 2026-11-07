@@ -6,7 +6,7 @@
     "client_sha256": "db9824efac6d5370ab64b02353e882931dda447e160ee1a5d9e5dcba43695728",
     "region": "Korean",
     "build": "2026.10.06.0000.0000",
-    "profile_sha256": "61513109d9c9af5d53dc81ad6ac319683dbcb8a1537d0cc23c833494d2c7bd22"
+    "profile_sha256": "6a9e3c6725899fc4cff8cf6f8777fe493b1ae5dd66d2c918bd52b057799fcf8b"
   },
   "packets": [
     {
@@ -71,6 +71,19 @@
         "forwarded_bytes": null,
         "wrapper_sha256": null,
         "processing_sha256": ["ac997813512d779ef8ad9add7df96ecb5a3de9476534a1b66c51b6b477060406"]
+      },
+      "unavailable": null
+    },
+    {
+      "opcode": 276,
+      "case_rva": 26044042,
+      "name": "NpcSpawn",
+      "signature": {
+        "call_rvas": [8681360, 11749552],
+        "route_sha256": "5f7969a749e9c75260925cd64d2f115e1997099582b95e719be234aab115b753",
+        "forwarded_bytes": 656,
+        "wrapper_sha256": "d160fb30a55709dfd5f47c85949740c485e9d59c1e83e30cab6c70e2b922852d",
+        "processing_sha256": ["37c9b3f6089145241709f68071649ac8db62a933a872711b64a29bfbb8ed1bf9"]
       },
       "unavailable": null
     },

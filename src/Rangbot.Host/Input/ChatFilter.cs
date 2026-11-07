@@ -21,7 +21,8 @@ public sealed class ChatFilter : IDisposable
     private const int MaximumTextLength = 256;
     private const int MaximumCodeLength = 8;
     private const int MaximumJsonLength = 65536;
-    private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(10);
+    // Allow brief scheduling delays while keeping regex work bounded on ACT's callback thread.
+    private static readonly TimeSpan PatternTimeout = TimeSpan.FromMilliseconds(20);
     // Allow cold JIT during rule preparation without widening the live matching budget.
     private static readonly TimeSpan CompilationTimeout = TimeSpan.FromSeconds(1);
     private readonly Rule[] rules;
@@ -248,7 +249,9 @@ public sealed class ChatFilter : IDisposable
         internal JsRegExp Compile(string text)
         {
             JsRegExp pattern = (JsRegExp)engine.Invoke(factory, text);
-            // Drop the preparation timeout carried by Jint; matches use the engine's 10 ms budget.
+            // Warm the matcher before ACT's batch clock starts; cold JIT must not consume the first emote's budget.
+            engine.Invoke(matcher, pattern, string.Empty);
+            // Drop the preparation timeout carried by Jint; matches use the live matching budget.
             pattern.ParseResult = RegExpParseResult.ForSuccess(pattern.ParseResult.ConversionResult);
             return pattern;
         }

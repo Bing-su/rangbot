@@ -75,6 +75,8 @@ internal sealed class CombatantChanges
     private static bool TriggersChange(string field, long age, bool inCombat)
         => field switch
         {
+            // Job changes must publish on their own; e.g. BRD -> WHM can change trigger eligibility while stationary.
+            "Job" => true,
             "BNpcNameID" or "TransformationId" or "WeaponId" or "PCTargetID" or "NPCTargetID" or "ModelStatus"
                 => age >= (inCombat ? 0 : 1000),
             "OwnerID" or "Type" or "Status" or "Name" or "Radius" or "BNpcID" or "CurrentMP" or "IsCasting1"

@@ -17,8 +17,42 @@ import { resolveTimelineTranslations } from "./timeline-translations";
 vi.setConfig({ testTimeout: 5000 });
 
 describe("bundled encounter registration", () => {
+  it.each([0, 5000, 60_000])(
+    "starts Summerford on the first bow after %s ms of idle input",
+    (wait) => {
+      const sourceId = "first-bow";
+      let state = encounterRouter.create(
+        registry.map(({ id, encounter, zoneIds }) => ({ id, encounter, zoneIds })),
+        sourceId,
+      );
+      state = encounterRouter.step(state, {
+        sourceId,
+        kind: "zoneSnapshot",
+        zoneId: "86",
+        elapsedMs: 0,
+        sequence: 1,
+      }).state;
+      state = encounterRouter.step(state, {
+        sourceId,
+        kind: "tick",
+        elapsedMs: wait,
+        sequence: 2,
+      }).state;
+      state = encounterRouter.step(state, {
+        sourceId,
+        kind: "log",
+        imported: false,
+        elapsedMs: wait + 1,
+        sequence: 3,
+        line: "[12:00:00.000] ChatLog 00:001D::테스트 참가자가 나무인형에게 공손하게 인사합니다.",
+      }).state;
+      expect(state.session.structured?.frame.running).toBe(true);
+      expect(encounterRouter.upcoming(state).map(({ id }) => id)).toContain("centerGather");
+    },
+  );
+
   it.each([
-    ["sf watch", "Striking Dummy"],
+    ["rangbot watch", "Striking Dummy"],
     ["여름여울 근접 감시", "나무인형"],
   ])("watches the exact game-world name for %s", (command, targetName) => {
     const summerford = registry.find(({ id }) => id === "summerford");
@@ -34,7 +68,7 @@ describe("bundled encounter registration", () => {
           imported: false,
           elapsedMs: 1,
           sequence: 2,
-          line: "[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline",
+          line: "[12:00:00.000] ChatLog 00:0038::rangbot start",
         },
         {
           kind: "log",
@@ -62,6 +96,22 @@ describe("bundled encounter registration", () => {
       result: { kind: "distance", distance: 4.9, sampledAtMs: 1002 },
     });
     expect(state.session.alerts).toMatchObject([{ messageKey: "dummyNearby" }]);
+    const expired = inputAdapter.step(current, {
+      kind: "tick",
+      sourceId,
+      elapsedMs: 10_002,
+      sequence: 5,
+    }).state;
+    const late = inputAdapter.step(expired, {
+      kind: "positionQueryResult",
+      sourceId,
+      elapsedMs: 10_003,
+      sequence: 6,
+      requestId: request?.requestId,
+      result: { kind: "distance", distance: 4.9, sampledAtMs: 10_002 },
+    }).state;
+    expect(expired.session.logRuleTasks).toEqual([]);
+    expect(late.session.alerts).toEqual([]);
   });
 
   it("rejects log text missing from either language catalog", () => {
@@ -76,7 +126,7 @@ describe("bundled encounter registration", () => {
     ).toThrow("Missing timeline log text: start");
   });
 
-  it.each(["sf hp", "여름여울 HP 확인"])(
+  it.each(["rangbot hp", "여름여울 HP 확인"])(
     "reports a live HP sample or missing evidence for %s",
     (command) => {
       const summerford = registry.find(({ id }) => id === "summerford");
@@ -90,7 +140,7 @@ describe("bundled encounter registration", () => {
           [
             "[12:00:00.000] Territory 01:86:Summerford",
             "[12:00:00.000] ChangePrimaryPlayer 02:10000001:Player",
-            "[12:00:00.000] ChatLog 00:0038::testNetRegexTimeline",
+            "[12:00:00.000] ChatLog 00:0038::rangbot start",
             `[12:00:00.000] ChatLog 00:0038::${command}`,
           ].map((line, index) => ({
             elapsedMs: index,
@@ -135,11 +185,11 @@ describe("bundled encounter registration", () => {
       throw new Error("Summerford must be registered");
     }
     const stats = "5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
-      probe = "ChatLog 00:0038::sf role",
+      probe = "ChatLog 00:0038::rangbot role",
       { frames } = replay.run(summerford.encounter, [
         { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
         ...[
-          "ChatLog 00:0038::testNetRegexTimeline",
+          "ChatLog 00:0038::rangbot start",
           probe,
           `PlayerStats 0C:21:${stats}`,
           probe,
@@ -148,7 +198,7 @@ describe("bundled encounter registration", () => {
           `PlayerStats 0C:8:${stats}`,
           probe,
           "ChangePrimaryPlayer 02:E0000000:",
-          "ChatLog 00:0038::testNetRegexTimeline",
+          "ChatLog 00:0038::rangbot start",
           probe,
         ].map((line, index) => ({
           elapsedMs: index + 1,
@@ -207,7 +257,7 @@ describe("bundled encounter registration", () => {
             beforeMs: 0,
             messageKey: "check",
             resolve: (view: ReturnType<typeof world.queries>) => {
-              const sample = view.localJob(0);
+              const sample = view.player.job(0);
               return {
                 messageKey: "check",
                 values: { job: sample.kind === "available" ? sample.observation.job : "unknown" },
@@ -245,15 +295,15 @@ describe("bundled encounter registration", () => {
         sourceId: "summerford-test",
       }),
       lines = [
-        [0, "ChatLog 00:0038::testNetRegexTimeline"],
+        [0, "ChatLog 00:0038::rangbot start"],
         [10, poke],
         [20, poke],
         [30, laugh],
         [5029, laugh],
         [5030, laugh],
-        [6000, "ChatLog 00:0038::testNetRegexTimelineReset"],
+        [6000, "ChatLog 00:0038::rangbot reset"],
         [6010, poke],
-        [6020, "ChatLog 00:0038::testNetRegexTimeline"],
+        [6020, "ChatLog 00:0038::rangbot start"],
         [6030, poke],
       ] as const,
       received = [];
@@ -409,7 +459,7 @@ describe("bundled encounter registration", () => {
   });
 
   it.each([
-    ["testNetRegexTimeline", "testNetRegexTimelineReset"],
+    ["rangbot start", "rangbot reset"],
     ["여름여울 타임라인 시작", "여름여울 타임라인 초기화"],
   ])("replays Summerford with the command %s", (start, reset) => {
     const summerford = registry.find(({ id }) => id === "summerford");
@@ -431,26 +481,28 @@ describe("bundled encounter registration", () => {
         line: `[12:00:00.001] ChatLog 00:0038::${start}`,
       },
       { kind: "tick", elapsedMs: 1001, sequence: 3 },
-      { kind: "tick", elapsedMs: 4001, sequence: 4 },
-      { kind: "tick", elapsedMs: 6001, sequence: 5 },
+      { kind: "tick", elapsedMs: 6001, sequence: 4 },
+      { kind: "tick", elapsedMs: 7001, sequence: 5 },
       { kind: "tick", elapsedMs: 9001, sequence: 6 },
+      { kind: "tick", elapsedMs: 13001, sequence: 7 },
       {
         kind: "log",
-        elapsedMs: 10001,
-        sequence: 7,
-        line: `[12:00:10.001] ChatLog 00:0038::${reset}`,
+        elapsedMs: 14001,
+        sequence: 8,
+        line: `[12:00:14.001] ChatLog 00:0038::${reset}`,
       },
     ]);
     expect(frames.map((frame) => frame.alerts.map(({ messageKey }) => messageKey))).toEqual([
       [],
       [],
-      ["stackForAngryDummy"],
-      ["longCastbarWarning"],
-      ["finalStingWarning"],
-      ["death"],
+      ["gatherAtCenter"],
+      ["spreadInstruction"],
+      ["castWarning"],
+      ["raidwideWarning"],
+      ["audioCheckpoint"],
       [],
     ]);
-    expect(frames[3]?.alerts[0]).toMatchObject({ display: false, speechKey: "longCastbarWarning" });
+    expect(frames[4]?.alerts[0]).toMatchObject({ display: false, speechKey: "castWarning" });
     expect(current.cleared).toBe(true);
     expect(session.upcoming(current)).toEqual([]);
   });
@@ -489,31 +541,28 @@ describe("bundled encounter registration", () => {
       "ChatLog 00:001D::테스트 참가자가 나무인형에게 작별 인사를 합니다.",
     ],
     ["268 10C:10ff0001:0036:5:00:Player", "269 10D:10ff0001:0036:Player"],
-  ])("runs the Summerford emote cues after %s", (start, stop) => {
+  ])("runs the Summerford audio and spread probes after %s", (start, stop) => {
     const summerford = registry.find(({ id }) => id === "summerford");
     if (summerford === undefined) {
       throw new Error("Summerford must be registered");
     }
     const { frames, current } = replay.run(summerford.encounter, [
       { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },
-      ...[
-        start,
-        "ChatLog 00:001D::You clap for the striking dummy.",
-        "ChatLog 00:001D::나무인형에게 힘을 불어넣습니다.",
-        stop,
-      ].map((line, index) => ({
-        kind: "log",
-        elapsedMs: 100 * (index + 1),
-        sequence: index + 2,
-        line: `[12:00:00.000] ${line}`,
-      })),
+      ...[start, "ChatLog 00:0038::rangbot audio", "ChatLog 00:0038::여름여울 산개", stop].map(
+        (line, index) => ({
+          kind: "log",
+          elapsedMs: 100 * (index + 1),
+          sequence: index + 2,
+          line: `[12:00:00.000] ${line}`,
+        }),
+      ),
     ]);
     expect(frames[1]?.structured?.frame.phaseId).toBe("opening");
     expect(frames[2]?.alerts).toMatchObject([
-      { display: false, sound: "powerUp", speechKey: "dummyClap" },
+      { display: false, sound: "powerUp", speechKey: "audioReady" },
     ]);
     expect(frames[3]?.alerts).toMatchObject([
-      { messageKey: "dummyPsych", severity: "alert", speechKey: "dummyPsychSpeech" },
+      { messageKey: "spreadInstruction", severity: "alert", speechKey: "spreadSpeech" },
     ]);
     expect(current.structured?.frame.running).toBe(false);
   });
@@ -524,20 +573,20 @@ describe("bundled encounter registration", () => {
       throw new Error("Summerford must be registered");
     }
     const tour: readonly (readonly [number, string?])[] = [
-        [0, "testNetRegexTimeline"],
-        [1800, "sf sync"],
-        [3000, "sf reaction"],
+        [0, "rangbot start"],
+        [1800, "rangbot sync"],
+        [3000, "rangbot reaction"],
         [3500],
-        [4200, `sf ${route}`],
+        [4200, `rangbot ${route}`],
         [4700],
-        [6200, "sf merge"],
-        [9200, "sf cycle"],
+        [6200, "rangbot merge"],
+        [9200, "rangbot cycle"],
         [9700],
         [11700],
-        [13200, "sf exit"],
+        [13200, "rangbot exit"],
         [13700],
-        [14500, "sf complete"],
-        [16000, "sf finish"],
+        [14500, "rangbot complete"],
+        [16000, "rangbot finish"],
       ],
       { frames } = replay.run(summerford.encounter, [
         { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },

@@ -34,18 +34,18 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         (274, "ActorControlSelfExtra", 1, false),
     ];
 
-    private readonly IReadOnlyDictionary<(ushort Opcode, int Size), FfxivOpcodeProfiles.Layout>? profile = FfxivOpcodeProfiles.ForBuild(build, region);
+    private readonly IReadOnlyDictionary<ushort, FfxivOpcodeProfiles.Layout>? profile = FfxivOpcodeProfiles.ForBuild(build, region);
     private readonly Dictionary<byte, string> criticalEngagements = new();
     private readonly Dictionary<uint, uint> fates = new();
     private string? currentLocale = locale;
     private Dictionary<ushort, PacketEvidence>? evidence;
 
-    internal sealed class PacketEvidence(string family, ushort opcode, int expectedPayloadBytes)
+    internal sealed class PacketEvidence(string family, ushort opcode, int minimumPayloadBytes)
     {
         public string Family { get; } = family;
         public string Group => FfxivOpcodeProfiles.CaptureGroup(Family);
         public ushort Opcode { get; } = opcode;
-        public int ExpectedPayloadBytes { get; } = expectedPayloadBytes;
+        public int MinimumPayloadBytes { get; } = minimumPayloadBytes;
         public int? ActualPayloadBytes { get; internal set; }
         public long Received { get; internal set; }
         public long LengthMismatches { get; internal set; }
@@ -62,14 +62,14 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
 
     // Only profile opcodes allocate evidence. Unknown traffic never grows the diagnostic inventory.
     private Dictionary<ushort, PacketEvidence> Evidence => evidence ??= profile?.ToDictionary(
-        entry => entry.Key.Opcode,
-        entry => new PacketEvidence(entry.Value.Name, entry.Key.Opcode, entry.Key.Size))
+        entry => entry.Key,
+        entry => new PacketEvidence(entry.Value.Name, entry.Key, entry.Value.MinimumBytes))
         ?? new Dictionary<ushort, PacketEvidence>();
 
     internal IReadOnlyCollection<PacketEvidence> ReadEvidence() => Evidence.Values;
 
     internal bool HasLengthMismatch(ushort opcode, int payloadBytes)
-        => Evidence.TryGetValue(opcode, out PacketEvidence? entry) && entry.ExpectedPayloadBytes != payloadBytes;
+        => Evidence.TryGetValue(opcode, out PacketEvidence? entry) && payloadBytes < entry.MinimumPayloadBytes;
 
     internal IEnumerable<string> UnsupportedFamilies()
         => profile is null
@@ -88,7 +88,7 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         int size = packet.Length - HeaderSize;
         entry.Received++;
         entry.ActualPayloadBytes = size;
-        if (size != entry.ExpectedPayloadBytes)
+        if (size < entry.MinimumPayloadBytes)
         {
             entry.LengthMismatches++;
             entry.LastMismatchBytes = size;
@@ -151,7 +151,7 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         return records.ToArray();
     }
 
-    /// <summary>Returns ordered numbered records for a packet with an exact layout match.</summary>
+    /// <summary>Returns ordered numbered records for a build-matched packet with enough readable fields.</summary>
     public IReadOnlyList<string> Decode(long epochMilliseconds, byte[] packet)
         => Decode(epochMilliseconds, packet, out _);
 
@@ -177,9 +177,31 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
             rejected = true;
             return Array.Empty<string>();
         }
+        return DecodePayload(epochMilliseconds, packet, out overlayEvent, out rejected);
+    }
+
+    /// <summary>Decodes a captured prefix without inventing bytes for an omitted, unused tail.</summary>
+    public IReadOnlyList<string> DecodeCaptured(long epochMilliseconds, byte[] packet, out string? overlayEvent, out bool rejected)
+    {
+        overlayEvent = null;
+        rejected = packet is null || packet.Length < HeaderSize || !BitConverter.IsLittleEndian
+            || BitConverter.ToUInt32(packet, 0) < packet.Length
+            || epochMilliseconds is < 0 or > MaximumEpochMilliseconds;
+        return rejected ? Array.Empty<string>() : DecodePayload(epochMilliseconds, packet!, out overlayEvent, out rejected);
+    }
+
+    private string[] DecodePayload(long epochMilliseconds, byte[] packet, out string? overlayEvent, out bool rejected)
+    {
+        overlayEvent = null;
+        rejected = false;
         ushort opcode = BitConverter.ToUInt16(packet, 18);
-        if (profile is null || !profile.TryGetValue((opcode, packet.Length - HeaderSize), out FfxivOpcodeProfiles.Layout layout))
+        if (profile is null || !profile.TryGetValue(opcode, out FfxivOpcodeProfiles.Layout layout))
         {
+            return Array.Empty<string>();
+        }
+        if (packet.Length - HeaderSize < layout.MinimumBytes)
+        {
+            rejected = true;
             return Array.Empty<string>();
         }
 
@@ -319,12 +341,13 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
     private string? DecodeRsvRecord(byte[] packet, DateTimeOffset timestamp)
     {
         uint byteCount = Dword(packet, 0);
-        if (byteCount > int.MaxValue)
+        // Never silently shorten a declared value or read beyond a captured prefix.
+        if (byteCount > 1028 || byteCount > packet.Length - HeaderSize - 52)
         {
             return null;
         }
         string key = EscapeLineBreaks(ReadText(packet, 4, 48));
-        string value = EscapeLineBreaks(ReadText(packet, 52, (int)Math.Min(byteCount, 1028u)));
+        string value = EscapeLineBreaks(ReadText(packet, 52, (int)byteCount));
 #pragma warning disable CA1847 // The ACT host also targets .NET Framework 4.8.
         if (key.Contains(":"))
         {
@@ -359,7 +382,7 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
         }
         int count = Word(packet, 0);
         // The producer treats an empty batch as malformed, not a filtered event.
-        rejected = count < 1 || count > slots;
+        rejected = count < 1 || count > slots || 2 + slots * 4 + count > packet.Length - HeaderSize;
         if (rejected)
         {
             return Array.Empty<string>();

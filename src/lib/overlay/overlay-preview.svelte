@@ -6,19 +6,26 @@
     errorText,
     label,
     presentation,
-  }: { errorText: string; label: string; presentation: OverlayFrame } = $props();
+    surface = "timeline",
+  }: {
+    errorText: string;
+    label: string;
+    presentation: OverlayFrame;
+    surface?: "timeline" | "alerts";
+  } = $props();
   let canvas: HTMLCanvasElement | undefined = $state(),
     failed = $state(false);
 
   $effect(() => {
     const target = canvas,
-      current = presentation;
+      current = presentation,
+      selected = surface;
     let cancelled = false;
     if (target !== undefined) {
       const scratch = document.createElement("canvas"),
         render = async () => {
           try {
-            await drawOverlay(scratch, current);
+            const assetFailed = await drawOverlay(scratch, current, selected);
             if (!cancelled) {
               const context = target.getContext("2d");
               if (context === null) {
@@ -27,7 +34,7 @@
               target.width = scratch.width;
               target.height = scratch.height;
               context.drawImage(scratch, 0, 0);
-              failed = false;
+              failed = assetFailed;
             }
           } catch {
             if (!cancelled) {
@@ -48,11 +55,11 @@
   });
 </script>
 
-<div role="img" aria-label={label}>
+<div role="img" aria-label={label} class="max-h-[28rem] overflow-auto">
   <canvas
     bind:this={canvas}
     aria-hidden="true"
-    style:width={`${presentation.scale * 2}px`}
+    style:width={`${presentation.surfaceSizes[surface].width}px`}
     class="h-auto max-w-full rounded-md bg-slate-300"
   ></canvas>
 </div>

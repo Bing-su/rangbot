@@ -1,70 +1,155 @@
-let active: { utterance: SpeechSynthesisUtterance; owner: string | undefined } | undefined =
-  undefined;
+type Status = "queued" | "started" | "ended" | "expired" | "cancelled" | "failed";
+type Request = {
+  text: string;
+  language: string;
+  owner: string | undefined;
+  expiresAt: number;
+  onError: () => void;
+  onStatus?: ((status: Status) => void) | undefined;
+};
+let pending: Request[] = [],
+  active:
+    | {
+        request: Request;
+        utterance: SpeechSynthesisUtterance;
+        timer: ReturnType<typeof setTimeout>;
+      }
+    | undefined;
 
-const cancel = () => {
-    active = undefined;
-    try {
-      globalThis.speechSynthesis.cancel();
-    } catch {
-      // The browser may expose no speech service during shutdown.
+function cancelSynthesis() {
+  try {
+    globalThis.speechSynthesis.cancel();
+  } catch {
+    // Shutdown may remove the speech service before the page is destroyed.
+  }
+}
+
+function next() {
+  if (active !== undefined) {
+    return;
+  }
+  const request = pending.shift();
+  if (request === undefined) {
+    return;
+  }
+  if (performance.now() >= request.expiresAt) {
+    request.onStatus?.("expired");
+    next();
+    return;
+  }
+  // Dispatch and completion call each other after module initialization.
+  // oxlint-disable-next-line no-use-before-define
+  start(request);
+}
+function start(request: Request) {
+  try {
+    const utterance = new SpeechSynthesisUtterance(request.text),
+      finish = (status: "ended" | "failed" | "expired", cancelPlayback = false) => {
+        if (active?.utterance !== utterance) {
+          return;
+        }
+        clearTimeout(active.timer);
+        active = undefined;
+        if (cancelPlayback) {
+          cancelSynthesis();
+        }
+        request.onStatus?.(status);
+        if (status === "failed") {
+          request.onError();
+        }
+        next();
+      },
+      timer = setTimeout(
+        () => {
+          // Surface silent service failure; retrying could duplicate an unseen start.
+          if (active?.utterance !== utterance) {
+            return;
+          }
+          finish(performance.now() >= request.expiresAt ? "expired" : "failed", true);
+        },
+        Math.min(3000, Math.max(0, request.expiresAt - performance.now())),
+      );
+    utterance.lang = request.language;
+    utterance.addEventListener("start", () => {
+      if (active?.utterance !== utterance) {
+        return;
+      }
+      // Voice initialization can finish after the mechanic's deadline, e.g. on its first callout.
+      if (performance.now() >= request.expiresAt) {
+        finish("expired", true);
+        return;
+      }
+      clearTimeout(active.timer);
+      request.onStatus?.("started");
+    });
+    utterance.addEventListener("end", () => finish("ended"));
+    utterance.addEventListener("error", () => finish("failed"));
+    active = { request, utterance, timer };
+    globalThis.speechSynthesis.speak(utterance);
+  } catch {
+    if (active !== undefined) {
+      clearTimeout(active.timer);
     }
+    active = undefined;
+    request.onStatus?.("failed");
+    request.onError();
+    next();
+  }
+}
+const stopActive = () => {
+    const current = active;
+    active = undefined;
+    if (current !== undefined) {
+      clearTimeout(current.timer);
+      current.request.onStatus?.("cancelled");
+    }
+    cancelSynthesis();
+  },
+  cancel = () => {
+    const discarded = pending;
+    pending = [];
+    for (const request of discarded) {
+      request.onStatus?.("cancelled");
+    }
+    stopActive();
   },
   cancelOwner = (owner: string) => {
-    if (active?.owner === owner) {
-      cancel();
-    }
-  },
-  track = (utterance: SpeechSynthesisUtterance, onError: () => void, owner: string | undefined) => {
-    const clear = () => {
-      if (active?.utterance === utterance) {
-        active = undefined;
+    pending = pending.filter((request) => {
+      if (request.owner !== owner) {
+        return true;
       }
-    };
-    utterance.addEventListener("end", clear);
-    utterance.addEventListener("error", (event) => {
-      clear();
-      if (event.error !== "canceled" && event.error !== "interrupted") {
-        onError();
-      }
+      request.onStatus?.("cancelled");
+      return false;
     });
-    active = { owner, utterance };
+    if (active?.request.owner === owner) {
+      stopActive();
+      next();
+    }
   },
   speak = (
     text: string,
     language: string,
-    {
-      onError,
-      owner,
-    }: {
+    options: {
       onError: () => void;
       owner: string | undefined;
+      expiresAt?: number;
+      onStatus?: (status: Status) => void;
     },
   ) => {
-    try {
-      if (
-        // TypeScript declares this API unconditionally, but hosts may omit it.
-        // oxlint-disable-next-line typescript/no-unnecessary-condition
-        globalThis.speechSynthesis === undefined ||
-        typeof SpeechSynthesisUtterance !== "function"
-      ) {
-        throw new Error("Speech synthesis is unavailable");
-      }
-      // A newer callout replaces older queued speech so it cannot play after the mechanic.
-      cancel();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = language;
-      track(utterance, onError, owner);
-      globalThis.speechSynthesis.speak(utterance);
-    } catch {
-      active = undefined;
-      onError();
-    }
+    pending.push({
+      ...options,
+      text,
+      language,
+      expiresAt: options.expiresAt ?? performance.now() + 10_000,
+    });
+    options.onStatus?.("queued");
+    next();
   },
   canPreview = () =>
     typeof globalThis.speechSynthesis !== "undefined" &&
-    !globalThis.speechSynthesis.speaking &&
-    !globalThis.speechSynthesis.pending &&
-    active === undefined,
+    active === undefined &&
+    pending.length === 0,
   speech = { cancel, cancelOwner, canPreview, speak };
 
 export { speech };
+export type { Status as SpeechStatus };

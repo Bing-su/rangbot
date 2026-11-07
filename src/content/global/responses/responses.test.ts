@@ -110,6 +110,17 @@ it.each(["tankBuster", "stack"] as const)(
   },
 );
 
+it.each(["AB", "000000ab"])("recognizes self targeting across ID spelling %s", (targetId) => {
+  const observed = world.observePlayer(world.empty, "ab", { elapsedMs: 0, sequence: 1 });
+  expect(
+    responses.stack().evaluate({
+      ...context,
+      world: world.queries(observed, 0),
+      event: { ...context.event, targetId },
+    }).alerts?.[0]?.messageKey,
+  ).toBe("global.stackOnYou");
+});
+
 it.each([
   { targetId: "10000002", target: "" },
   { targetId: "40000001", target: "Boss" },

@@ -1,3 +1,4 @@
+import { sameActor } from "$src/engine/actor-id";
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
@@ -20,7 +21,7 @@ const definition = {
         scope: "encounter",
         eventGroup: "rot",
         match: { phase: ["opening", "finale"], effectId: ["D65", "DC6"] },
-        condition: ({ event, world }) => event.targetId === world.primaryPlayer()?.id,
+        condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
         events: {
           GainsEffect: {
             match: { effectId: "D65", durationMs: 4000 },

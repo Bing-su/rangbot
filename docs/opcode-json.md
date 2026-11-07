@@ -5,15 +5,16 @@ Each result is one object with `format_version: 1` and a `kind`. TSV captures an
 TOML code references are no longer accepted. Manually edited host profiles in
 `ffxiv-opcodes.toml` remain TOML.
 
-| Producer                                             | `kind`                                                                           | Main fields                                                                              |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `rangbot-util opcodes`                               | `opcode_inventory`                                                               | `client`, `direction`, `channel`, `dispatcher_rva`, `table_rva`, `packets`               |
-| `rangbot-util opcode-compare`                        | `opcode_comparison`                                                              | `baseline`, `candidate`, `evidence`, `payload_validation`, `unresolved_count`, `packets` |
-| `rangbot-util opcode-snapshot` and bundled reference | `opcode_snapshot`                                                                | `client`, `normalization`, `packets`                                                     |
-| ACT **Stop and save capture**                        | `packet_capture`                                                                 | `source`, `payload_prefix_bytes`, `packets`                                              |
-| `compare:captures`                                   | `capture_comparison`                                                             | `baseline`, `actions`, `packets`                                                         |
-| `coverage:captures`                                  | `capture_coverage`                                                               | `groups`                                                                                 |
-| Capture inspection modes                             | `map_effect_inspection`, `actor_cast_inspection`, `ability_extra_aoe_inspection` | `source`, `opcode`, hypothesis metadata, `packets`                                       |
+| Producer                                             | `kind`                                                                           | Main fields                                                                                         |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `rangbot-util opcodes`                               | `opcode_inventory`                                                               | `client`, `direction`, `channel`, `dispatcher_rva`, `table_rva`, `packets`                          |
+| `rangbot-util opcode-inspect`                        | `opcode_inspection`                                                              | `client`, `normalization`, `packet` (one snapshot packet, including an unnamed or unavailable case) |
+| `rangbot-util opcode-compare`                        | `opcode_comparison`                                                              | `baseline`, `candidate`, `evidence`, `payload_validation`, `unresolved_count`, `packets`            |
+| `rangbot-util opcode-snapshot` and bundled reference | `opcode_snapshot`                                                                | `client`, `normalization`, `packets`                                                                |
+| ACT **Stop and save capture**                        | `packet_capture`                                                                 | `source`, `payload_prefix_bytes`, `packets`                                                         |
+| `compare:captures`                                   | `capture_comparison`                                                             | `baseline`, `actions`, `packets`                                                                    |
+| `coverage:captures`                                  | `capture_coverage`                                                               | `groups`                                                                                            |
+| Capture inspection modes                             | `map_effect_inspection`, `actor_cast_inspection`, `ability_extra_aoe_inspection` | `source`, `opcode`, hypothesis metadata, `packets`                                                  |
 
 Opcodes, RVAs, counts, sizes, elapsed milliseconds and projected numeric fields
 are JSON numbers. Missing information is `null`; collections with no entries are
