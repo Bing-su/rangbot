@@ -1,12 +1,14 @@
 <script lang="ts">
-  import { hostSpike } from "$src/host/host-spike";
+  import { hostClient } from "$src/host/host-client";
   import { onMount } from "svelte";
 
   import { drawOverlay } from "./draw-overlay";
   import type { OverlayFrame } from "./overlay-frame";
+  import { surfacePlan } from "./surface-plan";
   import { createSurfaceStream } from "./surface-stream";
 
   type Checkpoint = { sourceId: string; sequence: number; elapsedMs: number; revision: number };
+  type Surface = "timeline" | "alerts";
   const {
     checkpoint,
     frame,
@@ -26,97 +28,225 @@
     alertsPositioning: boolean;
     failed: () => void;
     previewUntil: number;
-    previewSurface: "timeline" | "alerts";
+    previewSurface: Surface;
   } = $props();
+  const snapshot = (value: OverlayFrame): OverlayFrame => {
+    const { overflowLabel, ...data } = value;
+    return { ...$state.snapshot(data), overflowLabel };
+  };
   let snapshotAt = 0;
   $effect(() => {
     snapshotAt = checkpoint === undefined ? 0 : performance.now();
   });
-  const positions = $derived({ timeline: timelinePositioning, alerts: alertsPositioning }),
-    isPreviewing = (surface: "timeline" | "alerts") =>
-      demoFrame !== undefined ||
-      positions[surface] ||
-      (surface === previewSurface && performance.now() < previewUntil);
 
   onMount(() => {
-    const stream = createSurfaceStream(failed),
+    type Settings = {
+      current: Checkpoint | undefined;
+      live: OverlayFrame;
+      preview: OverlayFrame;
+      demo: OverlayFrame | undefined;
+      until: number;
+      surface: Surface;
+      positions: Record<Surface, boolean>;
+    };
+    type Cached = {
+      key: string;
+      sourceId: string;
+      preview: boolean;
+      refreshAt: number;
+      nextFrameAt: number;
+    };
+    let settings: Settings | undefined,
+      disposed = false,
+      rendering = false,
+      requested = false,
+      cleared = false,
+      render: () => Promise<void>,
+      timer: ReturnType<typeof setTimeout> | undefined;
+    const cached: Record<Surface, Cached | undefined> = { timeline: undefined, alerts: undefined },
       canvases = {
         timeline: document.createElement("canvas"),
         alerts: document.createElement("canvas"),
+      },
+      schedule = (at: number) => {
+        globalThis.clearTimeout(timer);
+        timer = globalThis.setTimeout(
+          () => render().catch(failed),
+          Math.max(0, at - performance.now()),
+        );
+      },
+      wake = () => {
+        if (disposed) {
+          return;
+        }
+        requested = true;
+        if (!rendering) {
+          schedule(performance.now());
+        }
+      },
+      stream = createSurfaceStream(failed, wake);
+
+    $effect(() => {
+      // Track nested settings before async drawing so resize, opacity and localization wake the renderer.
+      settings = {
+        current: checkpoint,
+        live: snapshot(frame),
+        preview: snapshot(preview),
+        demo: demoFrame === undefined ? undefined : snapshot(demoFrame),
+        until: previewUntil,
+        surface: previewSurface,
+        positions: { timeline: timelinePositioning, alerts: alertsPositioning },
       };
-    let disposed = false,
-      timer: ReturnType<typeof setTimeout> | undefined,
-      cleared = false;
-    const renderSurface = async (
-      surface: "timeline" | "alerts",
-      current: Checkpoint | undefined,
-      age: number,
-    ) => {
-      if (!stream.ready(surface)) {
-        return;
-      }
-      const positioning = isPreviewing(surface);
+      wake();
+    });
+
+    const prepareSurface = (surface: Surface, configuration: Settings, now: number) => {
+      const current = configuration.current,
+        age = now - snapshotAt,
+        positioning =
+          configuration.demo !== undefined ||
+          configuration.positions[surface] ||
+          (surface === configuration.surface && now < configuration.until);
       if (!positioning && (current === undefined || age > 3000)) {
-        return;
+        return undefined;
       }
-      const settings = demoFrame ?? (positioning ? preview : frame),
-        canvas = canvases[surface],
+      const value =
+          configuration.demo ?? (positioning ? configuration.preview : configuration.live),
         display = {
-          ...settings,
-          positioning: positions[surface],
+          ...value,
+          positioning: configuration.positions[surface],
           timeOffsetMs: positioning ? 0 : Math.max(0, age),
         };
-      // Interpolate display time only; observations alone advance the encounter engine.
-      const hadFailure = await drawOverlay(canvas, display, surface);
-      if (
-        disposed ||
-        current !== checkpoint ||
-        (!positioning && performance.now() - snapshotAt >= 3000)
-      ) {
-        return;
+      return {
+        configuration,
+        current,
+        positioning,
+        display,
+        sourceId: current?.sourceId ?? "preview",
+        plan: surfacePlan(surface, display, display.timeOffsetMs, positioning),
+      };
+    };
+    type Work = NonNullable<ReturnType<typeof prepareSurface>>;
+
+    const publishSurface = async (
+      surface: Surface,
+      work: Work,
+      now: number,
+      pixelsChanged: boolean,
+    ) => {
+      const canvas = canvases[surface];
+      let hadFailure = false;
+      if (pixelsChanged) {
+        hadFailure = await drawOverlay(canvas, work.display, surface);
+      }
+      if (disposed || settings !== work.configuration || work.current !== checkpoint) {
+        // Cancelled drawing may have changed the canvas; the next image must be rebuilt even if its key returns.
+        cached[surface] = undefined;
+        return false;
       }
       if (hadFailure) {
         failed();
       }
-      stream.send(surface, canvas, {
-        sourceId: current?.sourceId ?? "preview",
-        sequence: current?.sequence ?? 0,
-        expiresMs: positioning ? null : (current?.elapsedMs ?? 0) + 3000,
-        preview: positioning,
-      });
+      stream.send(
+        surface,
+        canvas,
+        {
+          sourceId: work.sourceId,
+          sequence: work.current?.sequence ?? 0,
+          expiresMs: work.positioning ? null : (work.current?.elapsedMs ?? 0) + 3000,
+          preview: work.positioning,
+        },
+        pixelsChanged,
+      );
+      cached[surface] = {
+        key: work.plan.key,
+        sourceId: work.sourceId,
+        preview: work.positioning,
+        refreshAt: now + work.plan.refreshMs,
+        nextFrameAt: now + 1000 / 60,
+      };
+      return true;
     };
-    const render = async () => {
-      const started = performance.now(),
-        current = checkpoint,
-        age = started - snapshotAt;
-      try {
-        if (current === undefined || age > 3000) {
-          if (!cleared) {
-            hostSpike.clearOverlays();
-          }
-          cleared = true;
-        } else {
-          cleared = false;
+
+    const renderSurface = async (
+      surface: Surface,
+      configuration: Settings,
+      now: number,
+    ): Promise<number> => {
+      if (!stream.ready(surface)) {
+        return Infinity;
+      }
+      const work = prepareSurface(surface, configuration, now);
+      if (work === undefined) {
+        return Infinity;
+      }
+      const { plan, sourceId, positioning } = work,
+        previous = cached[surface],
+        changed =
+          previous?.key !== plan.key ||
+          previous.sourceId !== sourceId ||
+          previous.preview !== positioning,
+        next = plan.nextChangeMs === undefined ? Infinity : now + plan.nextChangeMs;
+      if (plan.animated && previous !== undefined && now < previous.nextFrameAt) {
+        return Math.min(next, previous.nextFrameAt);
+      }
+      const pixelsChanged = changed || plan.animated;
+      if (pixelsChanged || now >= (previous?.refreshAt ?? Infinity)) {
+        if (!(await publishSurface(surface, work, now, pixelsChanged))) {
+          return Infinity;
         }
-        await Promise.all([
-          renderSurface("timeline", current, age),
-          renderSurface("alerts", current, age),
+      }
+      return Math.min(
+        next,
+        plan.animated ? now + 1000 / 60 : (cached[surface]?.refreshAt ?? Infinity),
+      );
+    };
+
+    const sourceDeadline = (configuration: Settings, now: number): number => {
+      let next = Infinity;
+      if (configuration.current === undefined || now - snapshotAt > 3000) {
+        if (!cleared) {
+          hostClient.clearOverlays();
+          cached.timeline = undefined;
+          cached.alerts = undefined;
+        }
+        cleared = true;
+      } else {
+        cleared = false;
+        next = snapshotAt + 3001;
+      }
+      return Math.min(next, configuration.until > now ? configuration.until + 1 : Infinity);
+    };
+
+    render = async () => {
+      if (disposed || settings === undefined) {
+        return;
+      }
+      const configuration = settings,
+        now = performance.now();
+      rendering = true;
+      requested = false;
+      let next = Infinity;
+      try {
+        next = sourceDeadline(configuration, now);
+        const deadlines = await Promise.all([
+          renderSurface("timeline", configuration, now),
+          renderSurface("alerts", configuration, now),
         ]);
+        next = Math.min(next, ...deadlines, stream.deadline() ?? Infinity);
       } catch {
         if (!disposed) {
-          hostSpike.clearOverlays();
+          hostClient.clearOverlays();
           failed();
         }
       } finally {
-        if (!disposed) {
-          timer = globalThis.setTimeout(
-            () => render().catch(failed),
-            Math.max(1, 1000 / 60 - (performance.now() - started)),
-          );
+        rendering = false;
+        if (!disposed && (requested || Number.isFinite(next))) {
+          schedule(requested ? performance.now() : Math.max(performance.now() + 1, next));
         }
       }
     };
-    render().catch(failed);
+    wake();
     return () => {
       disposed = true;
       globalThis.clearTimeout(timer);

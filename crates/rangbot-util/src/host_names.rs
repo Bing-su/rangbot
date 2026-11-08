@@ -6,7 +6,7 @@ use sha2::{Digest, Sha256};
 
 const BASELINES: &str = include_str!("../data/opcode-baselines.toml");
 const HOST_PROFILES: &str =
-    include_str!("../../../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml");
+    include_str!("../../../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml");
 
 pub(crate) fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes)

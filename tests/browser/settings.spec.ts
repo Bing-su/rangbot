@@ -12,13 +12,17 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/");
-    const navigation = page.getByRole("tablist", { name: "Plugin sections", exact: true });
-    const diagnostics = navigation.getByRole("tab", { name: "Diagnostics", exact: true });
-    const info = navigation.getByRole("tab", { name: "Info", exact: true });
-    const originalBounds = await navigation.boundingBox();
-    const originalDiagnosticsBounds = await diagnostics.boundingBox();
+    const navigation = page.getByRole("tablist", { name: "Plugin sections", exact: true }),
+      diagnostics = navigation.getByRole("tab", { name: "Diagnostics", exact: true }),
+      info = navigation.getByRole("tab", { name: "Info", exact: true });
+    await expect(navigation).toBeVisible();
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+    });
+    const originalBounds = await navigation.boundingBox(),
+      originalDiagnosticsBounds = await diagnostics.boundingBox();
     await diagnostics.click();
-    await expect(navigation).toHaveCount(1);
+    await expect(page.getByRole("tab", { name: "Full Test", exact: true })).toBeVisible();
     expect(await navigation.boundingBox()).toEqual(originalBounds);
     expect(await diagnostics.boundingBox()).toEqual(originalDiagnosticsBounds);
     await expect(info).toBeInViewport();

@@ -97,6 +97,114 @@ test("animates timers between observations without advancing engine delivery", a
   await expect(page.getByText("Center circle; triangle left, image right")).toBeVisible();
 });
 
+test("refreshes static alert validity without reading its pixels again", async ({ page }) => {
+  await start(page);
+  const initial = await surfaceFrame(page, "alerts");
+  await page.evaluate(() => {
+    // Keep the native method unbound so the wrapper can retain each canvas as its receiver.
+    // oxlint-disable-next-line typescript/unbound-method
+    const read = CanvasRenderingContext2D.prototype.getImageData;
+    Reflect.set(globalThis, "alertReads", 0);
+    CanvasRenderingContext2D.prototype.getImageData = function (...args) {
+      if (this.canvas.width === 560) {
+        Reflect.set(globalThis, "alertReads", Number(Reflect.get(globalThis, "alertReads")) + 1);
+      }
+      return read.apply(this, args);
+    };
+  });
+  await keepInputAlive(page);
+  await expect.poll(async () => (await surfaceFrame(page, "alerts")).sequence).toBeGreaterThan(3);
+  expect((await surfaceFrame(page, "alerts")).frameId).toBeGreaterThan(initial.frameId);
+  expect(await page.evaluate(() => Number(Reflect.get(globalThis, "alertReads")))).toBe(0);
+  // Continuing observations must still remove the alert at its own deadline.
+  await expect
+    .poll(async () => (await surfaceFrame(page, "alerts")).height, { timeout: 8000 })
+    .toBe(1);
+});
+
+test("updates the clock and checkpoint after the last timeline row disappears", async ({
+  page,
+}) => {
+  await start(page);
+  await sendInput(page, { kind: "tick", sourceId, sequence: 4, elapsedMs: 30000 });
+  await expect.poll(async () => (await surfaceFrame(page, "timeline")).sequence).toBe(4);
+  const before = await page
+    .locator("#native-timeline")
+    .evaluate((element) => (element instanceof HTMLCanvasElement ? element.toDataURL() : ""));
+  await sendInput(page, { kind: "tick", sourceId, sequence: 5, elapsedMs: 31000 });
+  await expect.poll(async () => (await surfaceFrame(page, "timeline")).sequence).toBe(5);
+  await expect
+    .poll(async () =>
+      page
+        .locator("#native-timeline")
+        .evaluate((element) => (element instanceof HTMLCanvasElement ? element.toDataURL() : "")),
+    )
+    .not.toBe(before);
+  expect((await surfaceFrame(page, "timeline")).height).toBe(440);
+});
+
+test("redraws after a cancelled decode even when the visible alert returns to its cached state", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Hold only the new icon; the initial alert must already have a committed image.
+    // oxlint-disable-next-line typescript/unbound-method
+    const original = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = async function decode() {
+      if (Reflect.get(globalThis, "holdDecode") === true) {
+        Reflect.set(globalThis, "decodeWaiting", true);
+        await new Promise<void>((resolve) =>
+          globalThis.addEventListener("finish-image", () => resolve(), { once: true }),
+        );
+      }
+      await original.call(this);
+    };
+  });
+  await start(page, "?transient");
+  await page
+    .getByRole("group", { name: "Overlay to position" })
+    .getByRole("button", { name: "Alerts", exact: true })
+    .click();
+  const initial = await page
+    .locator("#native-alerts")
+    .evaluate((element) => (element instanceof HTMLCanvasElement ? element.toDataURL() : ""));
+  await page.evaluate(() => {
+    Reflect.set(globalThis, "holdDecode", true);
+    // These observations share a task so drawing starts with both the new size and temporary alert.
+    for (const data of [
+      { kind: "alertPositionStatus", enabled: false, size: { width: 600, height: 440 } },
+      {
+        kind: "log",
+        sourceId: "fixture",
+        sequence: 4,
+        elapsedMs: 1001,
+        imported: false,
+        line: "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCE:Test:40000001:Boss:1:0:0:0:0",
+      },
+    ]) {
+      globalThis.dispatchEvent(new MessageEvent("message", { data }));
+    }
+  });
+  await page.waitForFunction(() => Reflect.get(globalThis, "decodeWaiting") === true);
+  await page.evaluate(() => {
+    for (const data of [
+      { kind: "alertPositionStatus", enabled: false, size: { width: 560, height: 440 } },
+      { kind: "tick", sourceId: "fixture", sequence: 5, elapsedMs: 2000 },
+    ]) {
+      globalThis.dispatchEvent(new MessageEvent("message", { data }));
+    }
+  });
+  await expect(page.getByRole("spinbutton", { name: "Window width" })).toHaveValue("560");
+  await page.evaluate(() => globalThis.dispatchEvent(new Event("finish-image")));
+  await expect.poll(async () => (await surfaceFrame(page, "alerts")).sequence).toBe(5);
+  expect((await surfaceFrame(page, "alerts")).width).toBe(560);
+  expect(
+    await page
+      .locator("#native-alerts")
+      .evaluate((element) => (element instanceof HTMLCanvasElement ? element.toDataURL() : "")),
+  ).toBe(initial);
+});
+
 test("scales content inside fixed surfaces and changes only timeline theme", async ({ page }) => {
   await start(page);
   await keepInputAlive(page);

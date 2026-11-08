@@ -11,6 +11,7 @@ import type { EncounterRegistration } from "./content/registration";
 import { registry } from "./content/registry";
 import { content } from "./engine/content";
 import { createI18n } from "./i18n";
+import { yieldToBrowser } from "./lib/yield-to-browser";
 
 const localizeEncounter = async ({
     catalogs,
@@ -33,6 +34,9 @@ if (target === null) {
 
 const [selected, ...liveAlternatives] = await Promise.all(registry.map(localizeEncounter)),
   i18n = await createI18n("en");
+
+// Finish every content catalog first, then allow input/layout work before mounting the settings UI.
+await yieldToBrowser();
 
 mount(App, {
   props: {

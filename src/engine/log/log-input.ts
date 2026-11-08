@@ -3,6 +3,7 @@ import { z } from "zod";
 import { combatants } from "./events/combatants";
 import { director } from "./events/director";
 import { gauges } from "./events/gauges";
+import { normalizeObservation } from "./events/normalize-observation";
 import { periodicEffects } from "./events/periodic-effects";
 import { statusSnapshots } from "./events/status-snapshots";
 import { wire } from "./events/wire";
@@ -628,15 +629,7 @@ const { count, decimal } = wire,
     if (familyResult !== undefined) {
       return familyResult;
     }
-    const input = observations[record.kind]?.(record);
-    if (input === undefined) {
-      return { kind: "ignored" };
-    }
-    const result = schema.safeParse(input);
-    if (!result.success) {
-      return { kind: "invalid" };
-    }
-    return { event: Object.freeze(result.data), kind: "event" };
+    return normalizeObservation(schema, observations[record.kind]?.(record)) ?? { kind: "ignored" };
   },
   read = (line: string): { parsed: Result; record: RecordData | undefined } => {
     const result = protocolLog.parse(line);

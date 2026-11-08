@@ -1,6 +1,7 @@
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
+import { session } from "$src/engine/session/session";
+import { assert, integer, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -33,11 +34,22 @@ const log = (sequence: number, elapsedMs: number, body: string) => ({
   heading = (sequence: number, elapsedMs: number, angle: number) =>
     log(sequence, elapsedMs, `263 107:40000001:9311:100:100:0:${angle}`),
   tick = (sequence: number, elapsedMs: number) => ({ kind: "tick", sequence, elapsedMs }),
-  run = (inputs: readonly unknown[]) =>
-    replay.run(registration.encounter, [
-      { kind: "zoneSnapshot", sequence: 1, elapsedMs: 0, zoneId: "4C9" },
-      ...inputs,
-    ]),
+  // Reaction cases share immutable zone entry; ordered replay is covered in timeline.test.ts.
+  entered = session.step(session.create(registration.encounter), {
+    kind: "zoneSnapshot",
+    sequence: 1,
+    elapsedMs: 0,
+    zoneId: "4C9",
+  }),
+  run = (inputs: readonly unknown[]) => {
+    let current = entered;
+    const frames = [current];
+    for (const input of inputs) {
+      current = session.step(current, input);
+      frames.push(current);
+    }
+    return { current, frames };
+  },
   player = log(2, 0, "ChangePrimaryPlayer 02:10FF0001:Player");
 
 describe("R1N reaction source parity", () => {
@@ -163,21 +175,36 @@ describe("R1N reaction source parity", () => {
     ).toEqual({ positions: {} });
   });
 
-  it.each([0, Math.PI / 2, Math.PI, -Math.PI / 2, 2 * Math.PI])(
-    "uses intercards first for cardinal heading %s",
-    (angle) => {
-      expect(run([heading(2, 100, angle)]).current.alerts).toMatchObject([
-        { messageKey: "intercardsCards" },
-      ]);
-    },
-  );
-
-  it.each([Math.PI / 4, -Math.PI / 4, (3 * Math.PI) / 4])(
-    "uses cards first for diagonal heading %s",
-    (angle) => {
-      expect(run([heading(2, 100, angle)]).current.alerts).toMatchObject([
-        { messageKey: "cardsIntercards" },
-      ]);
+  it.each([
+    [0, "intercardsCards"],
+    [Math.PI / 2, "intercardsCards"],
+    [Math.PI, "intercardsCards"],
+    [-Math.PI / 2, "intercardsCards"],
+    [Math.PI / 4, "cardsIntercards"],
+    [-Math.PI / 4, "cardsIntercards"],
+    [(3 * Math.PI) / 4, "cardsIntercards"],
+    [(-3 * Math.PI) / 4, "cardsIntercards"],
+  ] as const)(
+    "keeps heading sector %s across full rotations and offsets within the sector",
+    (center, messageKey) => {
+      assert(
+        property(
+          integer({ min: -3, max: 3 }),
+          integer({ min: -3926, max: 3926 }),
+          (turns, offset) => {
+            // Stay strictly inside the 22.5-degree boundary; exact crossings have a separate regression below.
+            const angle = center + turns * 2 * Math.PI + offset / 10_000;
+            expect(run([heading(2, 100, angle)]).current.alerts).toMatchObject([{ messageKey }]);
+          },
+        ),
+        {
+          numRuns: 25,
+          examples: [
+            [0, 0],
+            [1, 0],
+          ],
+        },
+      );
     },
   );
 

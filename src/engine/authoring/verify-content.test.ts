@@ -2,6 +2,8 @@ import { dynamic } from "$project/tests/fixtures/dynamic-instructions/encounter"
 import english from "$project/tests/fixtures/synthetic-example/en.toml?raw";
 import { example } from "$project/tests/fixtures/synthetic-example/encounter";
 import korean from "$project/tests/fixtures/synthetic-example/ko.toml?raw";
+import { assert, asyncProperty, boolean, constantFrom, record, uniqueArray } from "fast-check";
+import { stringify } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { verifyContent } from "./verify-content";
@@ -31,26 +33,61 @@ describe("content verification", () => {
       ko: [],
     });
   });
-  it("reports untranslated keys independently from fallback", async () => {
-    await expect(
-      verifyContent.inspect(example, { en: english, ko: "[messages]" }),
-    ).resolves.toEqual({
-      en: [],
-      ko: ["move"],
-    });
+  it("reports each referenced key once per language regardless of fallback or repeated references", async () => {
+    const messages = uniqueArray(
+      record({
+        key: constantFrom("move", "warning", "speak", "resolve", "stack", "spread"),
+        en: boolean(),
+        ko: boolean(),
+      }),
+      { selector: (message) => message.key, maxLength: 6 },
+    );
+    await assert(
+      asyncProperty(messages, async (entries) => {
+        const encounter = {
+            zoneId: "123",
+            encounterLogRules: entries.map(({ key }) => ({
+              id: key,
+              scope: "encounter",
+              on: { eventKind: "gameLog", match: { code: "0038", text: key } },
+              alert: { messageKey: key, speechKey: key },
+              outputMessages: { [key]: [] },
+            })),
+          },
+          catalog = (language: "en" | "ko") =>
+            stringify({
+              messages: Object.fromEntries(
+                entries
+                  .filter((entry) => entry[language])
+                  .map(({ key }) => [key, `${language} ${key}`]),
+              ),
+            }),
+          result = await verifyContent.inspect(encounter, { en: catalog("en"), ko: catalog("ko") });
+        expect(result).toEqual({
+          en: entries.filter((entry) => !entry.en).map((entry) => entry.key),
+          ko: entries.filter((entry) => !entry.ko).map((entry) => entry.key),
+        });
+      }),
+      {
+        numRuns: 50,
+        examples: [
+          [[]],
+          [[{ key: "move", en: true, ko: false }]],
+          [[{ key: "move", en: false, ko: true }]],
+        ],
+      },
+    );
   });
 
-  it("accepts an encounter whose English messages cover its labels", async () => {
-    await expect(
-      verifyContent.verify(example, { en: english, ko: "[messages]" }),
-    ).resolves.toStrictEqual([]);
-  });
-
-  it("reports each missing English key even when another language provides it", async () => {
-    await expect(
-      verifyContent.verify(example, { en: "[messages]", ko: korean }),
-    ).resolves.toStrictEqual(["move"]);
-  });
+  it.each([
+    { catalogs: { en: english, ko: "[messages]" }, missing: [] },
+    { catalogs: { en: "[messages]", ko: korean }, missing: ["move"] },
+  ])(
+    "verifies English coverage independently of Korean fallback: $missing",
+    async ({ catalogs, missing }) => {
+      await expect(verifyContent.verify(example, catalogs)).resolves.toStrictEqual(missing);
+    },
+  );
 
   it("rejects invalid encounter definitions and catalogs", async () => {
     await expect(verifyContent.verify({}, { en: english, ko: korean })).rejects.toThrow(

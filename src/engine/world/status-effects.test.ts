@@ -1,12 +1,100 @@
 import { session } from "$src/engine/session/session";
+import { assert, integer, property, tuple } from "fast-check";
 import { expect, it, vi } from "vite-plus/test";
 
+import { statusEffects } from "./status-effects";
 import { world } from "./world";
 
 vi.setConfig({ testTimeout: 5000 });
 
 const stepLog = (previous: ReturnType<typeof session.create>, line: string, sequence: number) =>
   session.step(previous, { elapsedMs: sequence, kind: "log", line, sequence });
+
+it("isolates generated effect identities and expires each application at its deadline", () => {
+  assert(
+    property(
+      tuple(
+        integer({ min: 0x40000001, max: 0x47ffffff }),
+        integer({ min: 0x48000000, max: 0x4fffffff }),
+      ),
+      tuple(
+        integer({ min: 0x10000001, max: 0x17ffffff }),
+        integer({ min: 0x18000000, max: 0x1fffffff }),
+      ),
+      tuple(integer({ min: 1, max: 0x7fff }), integer({ min: 0x8000, max: 0xffff })),
+      integer({ min: 1, max: 3600 }),
+      (sources, targets, effects, seconds) => {
+        const identity = {
+            sourceId: sources[0].toString(16),
+            targetId: targets[0].toString(16),
+            effectId: effects[0].toString(16),
+          },
+          identities = [
+            identity,
+            { ...identity, sourceId: sources[1].toString(16) },
+            { ...identity, targetId: targets[1].toString(16) },
+            { ...identity, effectId: effects[1].toString(16) },
+          ];
+        let observed = statusEffects.empty;
+        for (const [index, ids] of identities.entries()) {
+          observed = statusEffects.observe(
+            observed,
+            {
+              kind: "GainsEffect",
+              ...ids,
+              source: "Boss",
+              target: "Player",
+              effect: "Effect",
+              count: "01",
+              durationMs: seconds * 1000,
+              time: "12:00:00.000",
+              sourceMaxHp: null,
+              targetMaxHp: 60000,
+            },
+            { elapsedMs: 0, sequence: index + 1 },
+          );
+        }
+        const removed = statusEffects.observe(
+            observed,
+            {
+              kind: "LosesEffect",
+              ...identity,
+              source: "Boss",
+              target: "Player",
+              effect: "Effect",
+              count: "01",
+              time: "12:00:00.000",
+            },
+            { elapsedMs: 1, sequence: 5 },
+          ),
+          query = { elapsedMs: 1, applicationSequence: undefined };
+        expect(statusEffects.lookup(removed, identity, query).kind).toBe("removed");
+        for (const ids of identities.slice(1)) {
+          expect(statusEffects.lookup(removed, ids, query).kind).toBe("active");
+        }
+        expect(statusEffects.lookup(observed, identity, query).kind).toBe("active");
+        expect(
+          statusEffects.lookup(observed, identity, { ...query, elapsedMs: seconds * 1000 - 1 })
+            .kind,
+        ).toBe("active");
+        expect(
+          statusEffects.lookup(observed, identity, { ...query, elapsedMs: seconds * 1000 }).kind,
+        ).toBe("estimatedExpired");
+        expect(
+          statusEffects.lookup(
+            observed,
+            {
+              sourceId: `00${identity.sourceId.toUpperCase()}`,
+              targetId: `00${identity.targetId.toUpperCase()}`,
+              effectId: `00${identity.effectId.toUpperCase()}`,
+            },
+            query,
+          ),
+        ).toEqual(statusEffects.lookup(observed, identity, query));
+      },
+    ),
+  );
+});
 
 it("tracks effect applications independently by target, effect and source", () => {
   const initial = session.create({ zoneId: "123" }),

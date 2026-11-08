@@ -1,6 +1,7 @@
 import type { protocolLog } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
+import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
 
 type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
@@ -102,17 +103,7 @@ const base = { time: wire.time },
       }
     }
   },
-  normalize = (record: RecordData) => {
-    const candidate = observation(record);
-    if (candidate === undefined) {
-      return undefined;
-    }
-    const result = inputSchema.safeParse(candidate);
-    if (!result.success) {
-      return { kind: "invalid" } as const;
-    }
-    return { event: Object.freeze(result.data), kind: "event" } as const;
-  },
+  normalize = (record: RecordData) => normalizeObservation(inputSchema, observation(record)),
   periodicEffects = { networkDoT, normalize };
 
 export { periodicEffects };

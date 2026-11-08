@@ -1,70 +1,101 @@
 import { session } from "$src/engine/session/session";
 import { world } from "$src/engine/world/world";
+import { assert, integer, property, uniqueArray } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { parseLine } from "./parsed-log";
 
 vi.setConfig({ testTimeout: 5000 });
 
-describe("party records", () => {
-  it.each(["network", "parsed"] as const)(
-    "retains alliance IDs separately from the reported party count (%s)",
-    (format) => {
-      const members = Array.from({ length: 24 }, (_, index) =>
-          (0x10000001 + index).toString(16).toUpperCase(),
-        ),
-        body = ["8", ...members],
-        line =
-          format === "network"
-            ? `11|2026-10-30T12:00:00+09:00|${body.join("|")}|0123456789abcdef`
-            : `[12:00:00.000] PartyList 0B:${body.join(":")}`;
-      expect(parseLine(line)).toMatchObject({
-        kind: "event",
-        event: { kind: "party", partyCount: 8, members },
-      });
-      const tooMany = [...body, "10000019"],
-        oversized =
-          format === "network"
-            ? `11|2026-10-30T12:00:00+09:00|${tooMany.join("|")}|0123456789abcdef`
-            : `[12:00:00.000] PartyList 0B:${tooMany.join(":")}`;
-      expect(parseLine(oversized)).toEqual({ kind: "invalid" });
-      const entered = session.step(session.create({ zoneId: "86" }), {
-          elapsedMs: 0,
-          kind: "zoneSnapshot",
-          zoneId: "86",
-          sequence: 1,
-        }),
-        observed = session.step(entered, {
-          elapsedMs: 1,
-          kind: "log",
-          line,
-          sequence: 2,
-        });
-      expect(world.queries(observed.world, 1).partyMembership()).toMatchObject({
-        partyCount: 8,
-        members,
-      });
-    },
-  );
-
-  it("validates documented network and parsed party lists", () => {
-    expect(parseLine("11|2026-10-30T12:00:00+09:00|2|10ff0001|10FF0002|0123456789abcdef")).toEqual({
-      event: {
-        kind: "party",
-        partyCount: 2,
-        members: ["10FF0001", "10FF0002"],
+const partyLines = (members: readonly string[], partyCount: number) => {
+    const body = [partyCount.toString(), ...members];
+    return [
+      {
+        line: `11|2026-10-30T12:00:00+09:00|${body.join("|")}|0123456789abcdef`,
         time: "2026-10-30T12:00:00+09:00",
       },
-      kind: "event",
+      { line: `[12:00:00.000] PartyList 0B:${body.join(":")}`, time: "[12:00:00.000]" },
+    ] as const;
+  },
+  memberNumbers = uniqueArray(integer({ min: 1, max: 0xffffffff }), { maxLength: 24 });
+
+describe("party records", () => {
+  it("retains alliance IDs separately from the reported party count in the session", () => {
+    const members = Array.from({ length: 24 }, (_, index) =>
+        (0x10000001 + index).toString(16).toUpperCase(),
+      ),
+      [{ line }] = partyLines(members, 8);
+    const entered = session.step(session.create({ zoneId: "86" }), {
+        elapsedMs: 0,
+        kind: "zoneSnapshot",
+        zoneId: "86",
+        sequence: 1,
+      }),
+      observed = session.step(entered, {
+        elapsedMs: 1,
+        kind: "log",
+        line,
+        sequence: 2,
+      });
+    expect(world.queries(observed.world, 1).partyMembership()).toMatchObject({
+      partyCount: 8,
+      members,
     });
-    expect(parseLine("[12:00:00.000] PartyList 0B:0")).toEqual({
-      event: { kind: "party", members: [], partyCount: 0, time: "[12:00:00.000]" },
-      kind: "event",
-    });
-    expect(parseLine("[12:00:00.000] PartyList 0B:2:10FF0001")).toEqual({ kind: "invalid" });
-    expect(parseLine("[12:00:00.000] PartyList 0B:2:10FF0001:10ff0001")).toEqual({
-      kind: "invalid",
-    });
+  });
+
+  it("normalizes unique member IDs without confusing party count with alliance size in either wire form", () => {
+    assert(
+      property(memberNumbers, integer({ min: 0, max: 24 }), (numbers, reported) => {
+        const members = numbers.map((value) => value.toString(16)),
+          partyCount = Math.min(reported, members.length);
+        for (const { line, time } of partyLines(members, partyCount)) {
+          expect(parseLine(line)).toStrictEqual({
+            kind: "event",
+            event: {
+              kind: "party",
+              partyCount,
+              members: members.map((id) => id.toUpperCase()),
+              time,
+            },
+          });
+        }
+      }),
+      {
+        numRuns: 100,
+        examples: [
+          [[], 0],
+          [[0x10ff0001, 0x10ff0002], 2],
+          [Array.from({ length: 24 }, (_, index) => 0x10000001 + index), 8],
+        ],
+      },
+    );
+  });
+
+  it("rejects truncated member lists and case-insensitive duplicates in either wire form", () => {
+    assert(
+      property(
+        uniqueArray(integer({ min: 1, max: 0xffffffff }), { minLength: 1, maxLength: 24 }),
+        (numbers) => {
+          const members = numbers.map((value) => value.toString(16)),
+            truncated = members.slice(0, -1),
+            duplicated = [...members, ...members.slice(0, 1).map((id) => id.toUpperCase())];
+          for (const { line } of partyLines(truncated, members.length)) {
+            expect(parseLine(line)).toEqual({ kind: "invalid" });
+          }
+          for (const { line } of partyLines(duplicated, members.length)) {
+            expect(parseLine(line)).toEqual({ kind: "invalid" });
+          }
+        },
+      ),
+      { numRuns: 100, examples: [[[0x10ff0001]]] },
+    );
+  });
+
+  it("rejects more than 24 alliance members and an invalid network checksum", () => {
+    const members = Array.from({ length: 25 }, (_, index) => (0x10000001 + index).toString(16));
+    for (const { line } of partyLines(members, 8)) {
+      expect(parseLine(line)).toEqual({ kind: "invalid" });
+    }
     expect(parseLine("11|2026-10-30T12:00:00+09:00|1|10FF0001|bad")).toEqual({ kind: "invalid" });
   });
 

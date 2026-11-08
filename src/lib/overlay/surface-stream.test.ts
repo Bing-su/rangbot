@@ -1,4 +1,4 @@
-import { hostSpike } from "$src/host/host-spike";
+import { hostClient } from "$src/host/host-client";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
 import { createSurfaceStream } from "./surface-stream";
@@ -11,10 +11,10 @@ const setup = () => {
     const buffers = { timeline: new ArrayBuffer(64), alerts: new ArrayBuffer(64) },
       failed = vi.fn<() => void>(),
       disposed = vi.fn<() => void>(),
-      cleared = vi.spyOn(hostSpike, "clearOverlays").mockReturnValue(true),
-      posted = vi.spyOn(hostSpike, "postSurface").mockReturnValue(true);
-    let acknowledge: Parameters<typeof hostSpike.connectSurfaces>[1] | undefined;
-    vi.spyOn(hostSpike, "connectSurfaces").mockImplementation((receive, ack) => {
+      cleared = vi.spyOn(hostClient, "clearOverlays").mockReturnValue(true),
+      posted = vi.spyOn(hostClient, "postSurface").mockReturnValue(true);
+    let acknowledge: Parameters<typeof hostClient.connectSurfaces>[1] | undefined;
+    vi.spyOn(hostClient, "connectSurfaces").mockImplementation((receive, ack) => {
       receive("timeline", buffers.timeline);
       receive("alerts", buffers.alerts);
       acknowledge = ack;
@@ -32,12 +32,17 @@ const setup = () => {
     };
   },
   checkpoint = { sourceId: "test", sequence: 1, expiresMs: 3000, preview: false },
-  canvas = (height = 3) => {
+  canvas = (
+    height = 3,
+    read: () => { data: Uint8ClampedArray } = () => ({
+      data: new Uint8ClampedArray(height * 4).fill(128),
+    }),
+  ) => {
     const stub = {
       width: 1,
       height,
       getContext: () => ({
-        getImageData: () => ({ data: new Uint8ClampedArray(height * 4).fill(128) }),
+        getImageData: read,
       }),
     };
     // Only pixel reading is used at the transport boundary.
@@ -114,4 +119,19 @@ it("detects a missing acknowledgement while checking readiness", () => {
   expect(stream.ready("alerts")).toBe(false);
   expect(cleared).toHaveBeenCalledExactlyOnceWith("alerts");
   expect(failed).toHaveBeenCalledOnce();
+});
+
+it("renews a static image checkpoint without reading or rewriting its pixels", () => {
+  const { stream, ack, posted } = setup(),
+    read = vi.fn<() => { data: Uint8ClampedArray }>(() => ({ data: new Uint8ClampedArray(12) })),
+    source = canvas(3, read);
+  stream.send("alerts", source, checkpoint);
+  ack("alerts", 1);
+  read.mockImplementation(() => {
+    throw new Error("Unchanged pixels were read again");
+  });
+  stream.send("alerts", source, { ...checkpoint, sequence: 2, expiresMs: 4000 }, false);
+  expect(read).toHaveBeenCalledOnce();
+  expect(posted.mock.calls.at(-1)?.[0]).toMatchObject({ frameId: 2, sequence: 2, expiresMs: 4000 });
+  expect(stream.deadline()).toBeDefined();
 });

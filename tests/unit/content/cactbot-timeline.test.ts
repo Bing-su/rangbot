@@ -1,4 +1,4 @@
-import { type TimelineRecipe, lowerTimeline } from "$project/scripts/cactbot/timeline-lowering";
+import { type TimelineOptions, lowerTimeline } from "$project/scripts/cactbot/timeline-lowering";
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import { convertTimeline } from "$project/scripts/cactbot/timeline-render";
 import { resolveTimelineTranslations } from "$src/content/timeline-translations";
@@ -11,7 +11,7 @@ vi.setConfig({ testTimeout: 5000 });
 
 const sourcePath = "synthetic.txt",
   triggerSource = { path: "synthetic.ts", source: "const t = { triggers: [] };" },
-  recipe: TimelineRecipe = { title: "Synthetic", start: "sync-0", wipe: "reset-0" },
+  options: TimelineOptions = { title: "Synthetic", start: "sync-0", wipe: "reset-0" },
   source = `hideall "--Reset--"
 hideall "--sync--"
 0 "--Reset--" ActorControl { command: "4000000F" } window 0,100000 jump 0
@@ -23,7 +23,7 @@ hideall "--sync--"
 20 "Head" Ability { id: "HEAD", source: "Boss" } forcejump "repeat"`,
   parse = (text: string) => parseTimeline({ path: sourcePath, source: text }),
   convert = (text = source) =>
-    convertTimeline({ path: sourcePath, source: text }, triggerSource, recipe),
+    convertTimeline({ path: sourcePath, source: text }, triggerSource, options),
   advance = (
     frame: ReturnType<typeof timelineRuntime.create>,
     atMs: number,
@@ -86,13 +86,28 @@ describe("generic cactbot timeline parsing", () => {
 });
 
 describe("generic control-flow lowering", () => {
+  it("infers only unique explicit combat/reset lifecycle signals", () => {
+    const inferred = lowerTimeline(parse(source), { title: "Automatic" });
+    expect(inferred.diagnostics).toEqual([]);
+    expect(inferred.timeline).toMatchObject({ start: { id: "sync-0" }, wipe: { id: "reset-0" } });
+    const ambiguous = parse(`hideall "First"
+hideall "Second"
+0 "First" InCombat { inGameCombat: "1" } window 0,1
+0 "Second" InCombat { inGameCombat: "1" } window 0,1
+2 "Hit"`);
+    expect(lowerTimeline(ambiguous, { title: "Ambiguous" }).timeline).toBeUndefined();
+    expect(lowerTimeline(ambiguous, { title: "Selected", start: "first-0" }).diagnostics).toEqual(
+      [],
+    );
+  });
+
   it("rejects order-dependent translated labels before producing generated artifacts", () => {
     const localized = {
       path: "localized.ts",
       source:
         "const t = { triggers: [], timelineReplace: [{ locale: 'ko', replaceText: { 'Opening': '새 Head', 'Head': '머리' } }] };",
     };
-    expect(() => convertTimeline({ path: sourcePath, source }, localized, recipe)).toThrow(
+    expect(() => convertTimeline({ path: sourcePath, source }, localized, options)).toThrow(
       "Conflicting timeline translations in ko",
     );
   });
@@ -110,7 +125,7 @@ hideall "--sync--"
           path: "localized.ts",
           source: `const t = { triggers: [], timelineReplace: [{ locale: 'ko', replaceSync: { 'Reset Boss': '초기화 보스' } }] };`,
         },
-        recipe,
+        options,
       ),
       catalogs = [content.readCatalog(generated.english), content.readCatalog(generated.korean)],
       document = timelineDocument.read(resolveTimelineTranslations(generated.kdl, catalogs));
@@ -142,7 +157,7 @@ hideall "--sync--"
   });
 
   it("lowers a reviewed terminal loop using a quiet seam before its complete head window", () => {
-    const lowered = lowerTimeline(parse(source), recipe);
+    const lowered = lowerTimeline(parse(source), options);
     expect(lowered.diagnostics).toEqual([]);
     expect(lowered.timeline?.loop).toMatchObject({
       startMs: 7400,
@@ -165,7 +180,7 @@ hideall "--sync--"
       "equivalent destination",
     ],
   ])("rejects unsupported flow instead of clipping it: %s", (text, reason) => {
-    const result = lowerTimeline(parse(text), recipe);
+    const result = lowerTimeline(parse(text), options);
     expect(result.timeline).toBeUndefined();
     expect(result.diagnostics[0]?.reason).toContain(reason);
     expect(result.diagnostics[0]?.implementation.length).toBeGreaterThan(0);

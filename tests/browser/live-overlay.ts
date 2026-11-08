@@ -50,6 +50,24 @@ let liveEncounter: unknown = sceneEncounter;
 if (new URLSearchParams(globalThis.location.search).has("dynamic")) {
   liveEncounter = dynamic;
 }
+if (new URLSearchParams(globalThis.location.search).has("transient")) {
+  // Keep one alert visible while a short-lived icon is still decoding during a resize.
+  liveEncounter = {
+    ...sceneEncounter,
+    encounterLogRules: [
+      {
+        ...sceneEncounter.encounterLogRules[0],
+        alert: { instruction: scene, messageKey: "sceneDescription", durationMs: 10000 },
+      },
+      {
+        id: "temporary",
+        scope: "encounter",
+        on: { eventKind: "StartsUsing", match: { abilityId: "ABCE" } },
+        alert: { messageKey: "sceneDescription", icon: "status.warning", durationMs: 500 },
+      },
+    ],
+  };
+}
 if (new URLSearchParams(globalThis.location.search).has("crowded")) {
   liveEncounter = {
     ...sceneEncounter,

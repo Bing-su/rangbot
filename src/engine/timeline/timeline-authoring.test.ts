@@ -2,6 +2,8 @@ import english from "$project/docs/examples/timeline-authoring/en.toml?raw";
 import korean from "$project/docs/examples/timeline-authoring/ko.toml?raw";
 import source from "$project/docs/examples/timeline-authoring/timeline.kdl?raw";
 import { bindings } from "$project/docs/examples/timeline-authoring/trigger-bindings";
+import { compileEncounter } from "$src/content/compile-encounter";
+import { verifyContent } from "$src/engine/authoring/verify-content";
 import { content } from "$src/engine/content";
 // Verify the published example's authored seconds and bridge milliseconds.
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -15,12 +17,11 @@ const document = timelineDocument.read(source),
   events = timelinePlan.definitions(document),
   englishMessages = content.readCatalog(english).messages,
   koreanMessages = content.readCatalog(korean).messages,
-  messageKeys = (binding: (typeof bindings)[number]) => {
-    if ("messages" in binding) {
-      return binding.messages;
-    }
-    return [binding.alert.messageKey];
-  };
+  registration = compileEncounter(
+    { id: "docs-timeline", zoneId: "123", triggers: bindings },
+    source,
+    { en: english, ko: korean },
+  );
 
 describe("offline timeline authoring example", () => {
   it("keeps all event IDs and bilingual labels connected to the parsed document", () => {
@@ -35,10 +36,10 @@ describe("offline timeline authoring example", () => {
     expect(content.inspectParameters({ en: english, ko: korean })).toEqual([]);
   });
 
-  it("links the proposed warnings to existing event IDs, including a hidden anchor", () => {
+  it("links the real cue declarations to existing event IDs, including a hidden anchor", () => {
     for (const binding of bindings) {
       const ids: readonly string[] = [binding.on.eventId].flat(),
-        keys = messageKeys(binding);
+        keys = [binding.alert.messageKey];
       for (const id of ids) {
         expect(events.filter((event) => event.id === id)).toHaveLength(1);
       }
@@ -49,33 +50,35 @@ describe("offline timeline authoring example", () => {
     }
     expect(events.find((event) => event.id === "opening-anchor")?.visible).toBe(false);
     expect(bindings[1]).toMatchObject({
-      beforeMs: 1000,
-      on: { eventId: "loop-pulse", kind: "timelineCue" },
+      on: { beforeMs: 1000, eventId: "loop-pulse", kind: "timelineCue" },
     });
     expect(bindings[3].on).toEqual({
       eventId: ["left-cleave", "right-cleave"],
-      kind: ["timelineCue"],
+      beforeMs: 1000,
+      kind: "timelineCue",
     });
   });
 
-  it("renders explicit resolver values in both languages and preserves unknown identity", async () => {
-    // Address the fourth published rule directly instead of three ignored destructuring slots.
-    const rule = bindings[3],
-      event = { eventId: "left-cleave", kind: "timelineCue" } as const,
-      result = rule.resolve({ event, player: { id: "10000001", name: "Example Player" } }),
-      [alert] = result.alerts,
-      i18n = await content.createI18n("en", { en: english, ko: korean });
-    expect(alert?.values).toEqual({ player: "Example Player" });
-    expect(
-      content.translate(i18n, "cleaveForPlayer", { language: "en", values: alert?.values }).text,
-    ).toBe("Example Player: cleave soon");
-    expect(
-      content.translate(i18n, "cleaveForPlayer", { language: "ko", values: alert?.values }).text,
-    ).toBe("Example Player: 곧 휩쓸기");
-    expect(rule.resolve({ event, player: undefined })).toEqual({
-      alerts: [{ messageKey: "cleaveSoon", severity: "alert" }],
-      kind: "resolved",
+  it("prepares the published cues through the production compiler and verifier", async () => {
+    expect(await verifyContent.inspect(registration.encounter, registration.catalogs)).toEqual({
+      en: [],
+      ko: [],
     });
+    expect(verifyContent.inspectTimeline(registration.encounter, registration.catalogs)).toEqual({
+      en: [],
+      ko: [],
+    });
+  });
+
+  it("renders explicit values in both languages and reports missing parameters", async () => {
+    const values = { player: "Example Player" },
+      i18n = await content.createI18n("en", { en: english, ko: korean });
+    expect(content.translate(i18n, "cleaveForPlayer", { language: "en", values }).text).toBe(
+      "Example Player: cleave soon",
+    );
+    expect(content.translate(i18n, "cleaveForPlayer", { language: "ko", values }).text).toBe(
+      "Example Player: 곧 휩쓸기",
+    );
     expect(content.translate(i18n, "cleaveForPlayer").kind).toBe("missing");
   });
 

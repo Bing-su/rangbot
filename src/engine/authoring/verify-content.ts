@@ -36,7 +36,6 @@ const inspectTimelineState = (
     const current = session.create(encounter),
       i18n = await content.createI18n("en", catalogs),
       keys = new Set([
-        ...current.encounter.proximityWatches.map((trigger) => trigger.messageKey),
         ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert?.messageKey ?? []),
         ...current.encounter.encounterLogRules.flatMap(({ outputMessages }) =>

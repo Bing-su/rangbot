@@ -48,12 +48,19 @@ const definitions = z.array(
       entry.session.ruleTrace.map((trace) => Object.assign({}, trace, { contentId: entry.id })),
     ),
   }),
-  create = (input: unknown, sourceId: unknown, context?: unknown) => {
+  prepare = (input: unknown) => {
     let invocationOffset = 0;
     const entries = definitions.parse(input).map((entry) => {
-        const validated = session.create(entry.encounter, context).encounter,
+        const initialSession = session.create(entry.encounter),
+          validated = initialSession.encounter,
           zones = entry.zoneIds ?? [validated.zoneId],
-          result = { encounter: validated, id: entry.id, zoneIds: zones, invocationOffset };
+          result = {
+            encounter: validated,
+            initialSession,
+            id: entry.id,
+            zoneIds: zones,
+            invocationOffset,
+          };
         invocationOffset += validated.encounterLogRules.length;
         return result;
       }),
@@ -61,6 +68,9 @@ const definitions = z.array(
     if (ids.size !== entries.length || entries.some((entry) => entry.zoneIds.includes("0"))) {
       throw new Error("Encounter IDs must be unique and territory IDs nonzero");
     }
+    return Object.freeze(entries);
+  },
+  createPrepared = (entries: ReturnType<typeof prepare>, sourceId: unknown, context?: unknown) => {
     const source = inputAdapter.create(emptyEncounter, sourceId, context);
     return {
       ...source,
@@ -72,6 +82,8 @@ const definitions = z.array(
       timelineDiagnostics: [] as TimelineDiagnostic[],
     };
   },
+  create = (input: unknown, sourceId: unknown, context?: unknown) =>
+    createPrepared(prepare(input), sourceId, context),
   step = (state: ReturnType<typeof create>, input: unknown) => {
     const result = inputAdapter.step(
         { session: state.sourceSession, sourceId: state.sourceId },
@@ -79,19 +91,26 @@ const definitions = z.array(
       ),
       observation = result.state.session,
       zoneId = observation.zoneId,
-      eligible =
-        zoneId === undefined ? [] : state.entries.filter((entry) => entry.zoneIds.includes(zoneId)),
-      active = eligible.map((entry) => {
-        const previous =
-            state.sessions.find((item) => item.id === entry.id)?.session ??
-            session.create({ ...entry.encounter, zoneId }, observation.context),
-          next = session.stepObserved(
-            { ...previous, invocationOffset: entry.invocationOffset },
-            observation,
-            result.input,
-          );
-        return { id: entry.id, session: next };
-      });
+      active =
+        zoneId === undefined
+          ? []
+          : state.entries
+              .filter((entry) => entry.zoneIds.includes(zoneId))
+              .map((entry) => {
+                const previous =
+                    state.sessions.find((item) => item.id === entry.id)?.session ??
+                    // Reuse the prepared timeline; territory entry only needs fresh context and the selected zone.
+                    session.setContext(
+                      { ...entry.initialSession, encounter: { ...entry.encounter, zoneId } },
+                      observation.context,
+                    ),
+                  next = session.stepObserved(
+                    { ...previous, invocationOffset: entry.invocationOffset },
+                    observation,
+                    result.input,
+                  );
+                return { id: entry.id, session: next };
+              });
     return {
       outcome: result.outcome,
       input: result.input,
@@ -154,6 +173,6 @@ const definitions = z.array(
     state.sessions.flatMap((entry) =>
       session.display(entry.session).map((row) => Object.assign({}, row, { contentId: entry.id })),
     ),
-  router = { create, step, upcoming, setContext, display };
+  router = { prepare, createPrepared, create, step, upcoming, setContext, display };
 
 export { router };

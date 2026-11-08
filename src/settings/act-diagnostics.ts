@@ -1,13 +1,13 @@
 import { registry } from "$src/content/registry";
 import { replay } from "$src/engine/replay";
-import type { hostSpike } from "$src/host/host-spike";
+import type { hostClient } from "$src/host/host-client";
 import { drawOverlay } from "$src/lib/overlay/draw-overlay";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
 
 import { settings } from "./settings";
 import { settingsStore } from "./settings-store";
 
-type Probe = Awaited<ReturnType<typeof hostSpike.probe>>;
+type Probe = Awaited<ReturnType<typeof hostClient.probe>>;
 type HostEvidence = Extract<Probe, { status: "received" }>["evidence"];
 type Evidence = Readonly<Record<string, boolean | number | string | null>>;
 

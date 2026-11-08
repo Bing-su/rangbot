@@ -1,167 +1,63 @@
 # Windows ACT plugin
 
-`src/Rangbot.ActPlugin` builds the Rangbot plugin that ACT loads. It targets .NET Framework 4.8 and uses the ACT-provided tab and a separate WinForms overlay. Windows compatibility is tracked in the [validation record](windows-validation.md).
+Rangbot runs in an ACT plugin tab and displays separate timeline and alert overlays. Live use requires Windows, ACT, FFXIV_ACT_Plugin and WebView2. Game-build-specific decoding also requires a matching bundled profile.
 
-Windows/game observations from October 30–31 are retained at the end of this guide. The [evidence ledger and remaining-work classification](windows-validation.md#retained-windows-evidence) distinguish those observations from implementation gaps, changed-code revalidation and first live acceptance. "Pending" for a current path does not erase an earlier build's recorded result.
+## Install and connect
 
-It uses the ACT-provided tab to count live and imported log callbacks separately. The tab initializes WebView2 and loads the built Svelte app through a [virtual host mapping](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/working-with-local-content). Through [WebView2 host messages](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/javascript/webview), it sends counts and, after the page requests a new session, numbered live log records and supported host messages to the local engine. GameLog lines are forwarded only when they match the registered encounters' bounded exact, prefix or suffix rules. Matching emotes can contain a character name; raw lines remain in bounded memory and are not displayed or saved. The current player name is held in session memory when supplied and may appear in a timeline label; it is not saved to settings or diagnostics. Imported logs do not execute encounter rules. See the [parser matrix](parser-matrix.md) for per-format forwarding, independent production, and verification status. Open **Diagnostics → Full Test** for live host checks and isolated previews, **Plugin Log** for diagnostic events, or **Packet Capture** for explicitly selected capture and replay operations. **Settings** opens by default with Overlay, Audio and Language tabs.
+1. Extract the complete plugin ZIP into a writable directory.
+2. In **Plugins → Plugin Listing**, add **Rangbot.ActPlugin.dll**. Keep the packaged `web/` and `webview2/` folders alongside it.
+3. Start the game and FFXIV_ACT_Plugin, then open Rangbot's settings to select interface, content and game-log languages.
+4. Use the [overlay preview](overlay-controls.md#preview) to position both surfaces and check audio.
+5. Open **Diagnostics → Full Test** to check the current connection and input. Produce the requested game event for checks still waiting on input.
 
-The experimental tab selects the structured Summerford test in Middle La Noscea (territory 86). Earlier Windows runs observed zone changes and the older test output. The current initial-territory snapshot and replacement structured routing need the [current-code checks](windows-validation.md#what-remains-and-why); those older observations are not treated as missing history.
+An unavailable profile or input source is reported explicitly. Sample replay success does not establish live regional compatibility. Imported logs do not execute encounter rules. See [settings and diagnostics](ui-settings.md) for navigation and reporting controls.
 
-The engine shows the live timeline in the ACT tab. Two independently positioned, click-through WinForms windows display the Canvas timeline and translated alerts, including optional diagrams. Live pixels cross WebView2 shared memory as RGBA; the host validates bounded metadata, source, sequence, frame identity and source-clock expiry before converting to premultiplied BGRA for layered-window presentation. There is no PNG encoding in the animation path. PNG remains only for one-shot diagnostic previews. Navigation, loss, expiration and missing updates clear live output. Choose timeline or alerts in settings and drag its visible sample, then finish positioning to restore click-through. Positions are stored independently in the WebView profile. The timeline fits rows to available height. See [overlay rendering](overlay.md) for projection, icons and transport contracts. The new shared-memory and layered-window path still requires verification in actual ACT over the game, including DPI, monitor changes and background animation.
+## Upgrades, settings and rollback
+
+The WebView2 profile is `Rangbot.WebView2/` beside the registered DLL. It contains settings and browser data; the plugin directory must be writable.
+
+1. Close ACT and back up the existing profile outside the installation directory.
+2. Extract the new package into a separate directory.
+3. Copy the old `Rangbot.WebView2/` alongside the new DLL. If a destination profile already exists, back it up and move it aside first. Do not merge profile directories.
+4. Start ACT, remove the old Rangbot plugin entry and add the DLL from the new directory.
+5. Check saved preferences, input, overlays and audio before removing the old installation.
+
+For rollback, close ACT and register the previous installation with its preserved profile. A newer settings version may be unreadable by an older plugin; retain the pre-upgrade backup. Invalid or unsupported settings are preserved and reported as described in [settings storage](settings.md).
+
+| Situation                                   | Profile handling                                                                                                                                                                                                                                          |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moving the plugin                           | Copy the profile while ACT is closed; keep the original directory for rollback                                                                                                                                                                            |
+| Upgrading from the old ACT-adjacent profile | Back up the actual old user-data directory, normally `Advanced Combat Tracker.exe.WebView2` beside ACT. Copy its contents, including `EBWebView/`, into the new plugin's `Rangbot.WebView2/`. Leave the original intact because other plugins may use it. |
+| Deleting an installation                    | Back up its profile outside that directory first                                                                                                                                                                                                          |
+| Dependency-load failure                     | Check package completeness and restart ACT before retesting                                                                                                                                                                                               |
+
+## Build from source
+
+Follow [development setup and checks](development.md). Build web assets before the ACT project. Keep the complete build output together when testing; the packaged layout is produced by [package-windows.ps1](../scripts/package-windows.ps1). ACT and user profiles are excluded from the package.
+
+Build-reference versions are defined by the project manifests linked from the development guide. A successful build or stub host smoke test does not establish behavior in actual ACT.
 
 ## Summerford test
 
-For command-free playback, use **Settings → Overlay → Overlay preview**. See [overlay controls and demo](overlay-controls.md) for scene selection, independent window sizes, visibility and speech diagnostics. The commands below remain useful for validating real game input.
+This training checks actual game input. For a command-free demo, use the overlay preview instead. Enter Middle La Noscea and use commands matching the game-log language. Run one route at a time and reset before testing the other.
 
-Connect the plugin and enter Middle La Noscea. Use the column matching the game-log language. Times are relative to the start echo and approximate. For an initial smoke test, send the start echo, observe the warnings, then send the reset echo.
+| Action                       | English command                               | Korean command                                   |
+| ---------------------------- | --------------------------------------------- | ------------------------------------------------ |
+| Start                        | `/echo rangbot start`                         | `/echo 여름여울 타임라인 시작`                   |
+| Synchronize opening          | `/echo rangbot sync`                          | `/echo 여름여울 동기화`                          |
+| Start a phase-local sequence | `/echo rangbot reaction`                      | `/echo 여름여울 반응`                            |
+| Choose a route               | `/echo rangbot left` or `/echo rangbot right` | `/echo 여름여울 왼쪽` or `/echo 여름여울 오른쪽` |
+| Merge routes                 | `/echo rangbot merge`                         | `/echo 여름여울 합류`                            |
+| Enter repeating phase        | `/echo rangbot cycle`                         | `/echo 여름여울 반복`                            |
+| Exit loop                    | `/echo rangbot exit`                          | `/echo 여름여울 반복 종료`                       |
+| Complete phase               | `/echo rangbot complete`                      | `/echo 여름여울 구간 완료`                       |
+| Finish                       | `/echo rangbot finish`                        | `/echo 여름여울 시연 종료`                       |
+| Reset                        | `/echo rangbot reset`                         | `/echo 여름여울 타임라인 초기화`                 |
+| Audio probe during opening   | `/echo rangbot audio`                         | `/echo 여름여울 소리`                            |
+| Spacing probe during opening | `/echo rangbot spread`                        | `/echo 여름여울 산개`                            |
 
-| Time         | English command                               | Korean command                                   | Expected result                                                                                                                                         |
-| ------------ | --------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 s          | `/echo rangbot start`                         | `/echo 여름여울 타임라인 시작`                   | Start the fight and opening phase. Gather warning at 1 s, spread at 6 s, cast speech at 7 s, raidwide warning at 9 s and audio-only checkpoint at 13 s. |
-| 1.8 s        | `/echo rangbot sync`                          | `/echo 여름여울 동기화`                          | Correct the opening phase clock.                                                                                                                        |
-| 3 s          | `/echo rangbot reaction`                      | `/echo 여름여울 반응`                            | Start a phase-local sequence. Its reaction row is due 0.5 s later.                                                                                      |
-| 4.2 s        | `/echo rangbot left` or `/echo rangbot right` | `/echo 여름여울 왼쪽` or `/echo 여름여울 오른쪽` | Select one route. Run the other route on a fresh pull.                                                                                                  |
-| 6.2 s        | `/echo rangbot merge`                         | `/echo 여름여울 합류`                            | Observe the convergence row.                                                                                                                            |
-| 9.2 s        | `/echo rangbot cycle`                         | `/echo 여름여울 반복`                            | Enter the cycle phase and start repeating rows.                                                                                                         |
-| 13.2 s       | `/echo rangbot exit`                          | `/echo 여름여울 반복 종료`                       | Exit the loop before the third pulse.                                                                                                                   |
-| 14.5 s       | `/echo rangbot complete`                      | `/echo 여름여울 구간 완료`                       | Close the phase while leaving the fight running.                                                                                                        |
-| 30 s         | `/echo rangbot finish`                        | `/echo 여름여울 시연 종료`                       | Finish the fight and clear the timeline.                                                                                                                |
-| During a run | `/echo rangbot reset`                         | `/echo 여름여울 타임라인 초기화`                 | Clear the timeline and cancel pending cues.                                                                                                             |
+Send synchronization and transition commands while their rows/windows are active. The [training timeline](../src/content/encounters/00-misc/summerford-test/timeline.kdl) defines the schedule and matching windows; [English](../src/content/encounters/00-misc/summerford-test/en.toml) and [Korean](../src/content/encounters/00-misc/summerford-test/ko.toml) catalogs define the command aliases. This table describes actions without duplicating their timing values.
 
-In separate runs, try bowing and bidding farewell to a striking dummy, and starting then cancelling an in-game countdown. During opening, `/echo rangbot audio` (Korean: `/echo 여름여울 소리`) checks sound and speech; `/echo rangbot spread` (Korean: `/echo 여름여울 산개`) checks the spacing instruction. Record the actual emote text and countdown producer in the [Windows validation record](windows-validation.md).
+## Report a problem
 
-Concurrent alerts remain visible until their individual expiry. The ACT tab lists them all; the overlay displays at most four alert rows and summarizes any additional alerts. It may show fewer rows when diagrams need more room. Embedded raster images can look softer when enlarged.
-
-This is Rangbot training; [content provenance](content-provenance.md) records its earlier history. Other chat messages are not forwarded. Do not share raw logs or character names when reporting results.
-
-During an active Summerford pull, `/poke` counts pokes and `/laugh` emits one alert per five seconds. Start a new pull after a reset to verify the count restarts. The current parser and host filter are covered by synthetic inputs. Record actual emote and countdown delivery during Windows validation.
-
-The experimental speech path uses [Web Speech synthesis](https://learn.microsoft.com/en-us/microsoft-edge/dev-guide/multimedia/web-speech-api) and can be muted in the ACT tab. Spoken callouts queue in order while valid; input loss, reset, zone change, or muting cancels it. Language follows the translated content. The preference is stored in the WebView profile; persistence across ACT restarts is not yet verified. Voice availability, autoplay behavior, and actual audio in WebView2 have not been verified on Windows.
-
-The audio probe uses the bundled CC0 effect, with its [provenance](licenses/power-up.md) recorded separately. Sound effects can be muted independently of speech. WebView2 playback and autoplay restrictions still require Windows verification.
-
-To verify the named combatant watch, start a Summerford pull near a striking dummy and enter `/echo rangbot watch` on an English client or `/echo 여름여울 근접 감시` on a Korean client. Begin outside the 5-unit threshold and approach the dummy within 10 seconds. The first query starts after 1 second and repeats every second; 10 seconds is the total watch window, not the polling interval. Expect one proximity alert. To retry immediately, send the same watch command again; it replaces a pending watch. Starting inside the threshold also produces an alert on the first successful query. Repeat from outside the threshold and reset the pull before approaching. Expect no alert after the reset. The watch uses the FFXIV plugin's public combatant list and reports only the measured distance and sample time. Record the threshold, cancellation and missing-target checks in the Windows validation record.
-
-During an active Summerford pull, enter `/echo rangbot hp` or `/echo 여름여울 HP 확인` to read the local player's current and maximum HP through the shared query. Compare the two values with the game HUD. Repeat after taking damage or changing maximum HP so the test exercises a fresh sample. If the alert reports unavailable HP, record the game region, build and reader status. Keep the observation open for that environment until a fresh sample can be verified.
-
-The current actor-ID/HP query uses native combatant snapshots enabled only for the Global `2026.10.16.0000.0000` candidate. Korean `2026.10.06.0000.0000` currently reports unavailable HP; repeating this command does not enable a missing regional reader. The named distance watch uses the public combatant repository instead, so a successful proximity alert does not establish HP-query support.
-
-During the opening phase, enter `/echo rangbot role` or `/echo 여름여울 역할` to check the observed job and combat role. Repeat after changing job and starting a fresh pull. Enter `/echo rangbot silence` or `/echo 여름여울 침묵` to check the silence-capability condition. Compare with the current job's capability; silence output is conditional, so its absence alone does not prove a disconnected input source. Keep unknown job evidence explicit and record recoverable job diagnostics from the ACT tab.
-
-For live callbacks, the page also shows aggregate counts of candidate network and parsed zone/cast prefixes. These are prefix checks, not validated events or proof of which plugin produced the line; imported logs are not included in these shape counts. The counts do not display original lines or names.
-
-The page shows up to 100 recent diagnostic events with time and severity, including connection, timeout, input loss or error, and overlay errors. These entries are held only in page memory and do not contain raw game logs or exception text. They are cleared when the page reloads or the plugin is disabled. Errors that prevent the page itself from loading remain in ACT's plugin status rather than this list.
-
-A separate in-memory list keeps up to 100 recently generated, non-expired alert keys, severity, and whether the alert was audio-only. It does not record interpolated values, player names, or raw log lines; it is cleared when the page reloads or the plugin is disabled.
-
-The WebView requests that top-level navigation stay on its local HTTPS virtual host and that new windows be blocked. Navigation invalidates the old source. A new connection attempts an initial territory snapshot; otherwise the engine waits for a new zone record. A missed heartbeat, invalid input, or missing sequence clears live state. After a heartbeat timeout, renewed host status messages trigger a fresh input session; the previous timeline and zone are not restored. Verify these restrictions and the complete input path on Windows before relying on them.
-
-The same repository worker reads `GetGameVersion` and queues a `GameVersion` message on the ordered input stream. It publishes the first known build and subsequent changes for the active source, including when packet callbacks are unavailable or the territory is unknown. An unavailable version is retried at the snapshot cadence. Results from a superseded connection, process, or territory are discarded. The portable host checks cover repository access and queue serialization. The .NET Framework smoke test covers the host scheduling path when run on Windows.
-
-At the same cadence, the worker reads the public repository's current player ID and matching combatant name/job. A deduplicated `playerSnapshot` initializes player/job evidence without waiting for a territory change or a PlayerStats log. A newer live player/job log supersedes an in-flight repository read. Unavailable repository data is retried rather than replaced with invented values. This does not enable native HP reads for unsupported regional builds.
-
-Chat regexes are warmed during filter preparation so cold .NET initialization does not consume the first emote's matching budget. Live matching allows 20 ms per regex and checks the same shared budget before starting another regex in the batch. An already-running regex can finish or time out after the shared budget expires; this is not a hard 20 ms callback deadline.
-
-The host also subscribes to the FFXIV plugin's public `NetworkReceived` event and produces 257 batches, 259, 262 and 266–271 as ACT display records on that stream. The build must come from the same plugin instance. The decoder checks the declared and actual lengths, opcode, and build before reading fields. Process changes clear the selected build, and plugin replacement and shutdown detach both subscriptions.
-
-| Pinned build           | Profiles in the producer manifest | Packet families                                                                                                  |
-| ---------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `2026.10.16.0000.0000` | Global                            | MapEffect batches, CEDirector, RSVData, NpcYell, BattleTalk2, Countdown, CountdownCancel, ActorMove, ActorSetPos |
-| `2026.10.06.0000.0000` | Chinese and Korean                | MapEffect batches, CEDirector, RSVData, NpcYell, BattleTalk2, Countdown, CountdownCancel, ActorMove, ActorSetPos |
-| `2026.09.14.0000.0000` | Traditional Chinese               | MapEffect batches, CEDirector, RSVData, NpcYell, BattleTalk2, Countdown, CountdownCancel, ActorMove, ActorSetPos |
-
-Header offsets, payload fields, conversion formulas and opcode profiles follow the [pinned OverlayPlugin source](https://github.com/OverlayPlugin/OverlayPlugin/tree/5b16a642351e588fc729f3ea9cf345cb0862f9d4/OverlayPlugin.Core). The [MIT notice](licenses/overlayplugin-mit.txt) accompanies the adapted code. Portable tests use synthetic packets. Live Windows capture and coexistence with another producer of the same numbered records still require verification. The intended validation setup runs ACT and FFXIV_ACT_Plugin with OverlayPlugin removed.
-
-Use the [opcode update plan](opcode-updates.md) when the game build or the pinned producer table changes.
-
-The initial snapshot uses the FFXIV ACT plugin's [public repository interface](https://github.com/ravahn/FFXIV_ACT_Plugin/wiki/Project-Releases,-DLLs,-and-public-interfaces). It requires exactly one loaded, started plugin, a running game process, and a nonzero territory ID. Input continues while the query runs. An observed zone change or source loss invalidates its result. The repository worker also checks that one active process owns the territory, build and locale reads. A failed or slow query is retried at most once per second until the first zone record, snapshot, or input loss. At most one plugin query can remain in progress, including a timed-out query. This path has not yet been verified in Windows: test connecting while already in Middle La Noscea, then repeat with the FFXIV plugin stopped and during a zone transition. Inputs arriving before the snapshot can still be missed by the encounter engine while its zone is unknown.
-
-The host also attempts to subscribe to the FFXIV plugin's public `ProcessChanged` event. Once live game observations have been queued, even before the first territory, a process change or removal of the subscribed plugin queues source loss. Reconnection starts with a fresh source and territory. Startup metadata and parser diagnostics alone leave the initial territory query eligible to retry. The handler is detached on plugin replacement or shutdown. If the event is unavailable, normal log input continues without process-change detection. A process change before registration can be missed, and Windows acceptance still needs to check startup notification order when game records precede process identification, and whether older notifications can follow a newer repository observation. Once repository metadata identifies a process, a late notification for that same process leaves the source active. A different process or a confirmed detach detected by the repository invalidates the prior source before publishing new metadata. An unavailable repository read does not by itself establish detachment. Fake event and host smoke checks cover subscription and removal locally, but actual process exit, switching, plugin ordering and disable/re-enable still require Windows verification.
-
-## Build on Windows
-
-Install the project's Bun, Node.js, and .NET SDK requirements. In PowerShell, build the web assets and the ACT plugin:
-
-```powershell
-bun install --frozen-lockfile
-bun run build
-dotnet build src/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj
-dotnet format src/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj --verify-no-changes
-```
-
-The plugin targets .NET Framework 4.8 and uses the pinned `AdvancedCombatTracker` NuGet package as a build reference. The build output is `src/Rangbot.ActPlugin/bin/Debug/net48/Rangbot.ActPlugin.dll`; keep the full build output together, including its `web` directory, managed dependencies, and runtime directories when testing. The ACT executable is not copied into the plugin output. Runtime testing still requires ACT and WebView2.
-
-The ACT plugin compiles the shared `Rangbot.Host` sources into its own assembly so ACT can discover its types before the dependency resolver is registered. Portable checks and the packet replay tool compile those same sources through the `Rangbot.Host` project targeting `net10.0`. The packaged plugin embeds the remaining managed dependencies.
-
-All package dependencies, including pinned stable Jint, are available from NuGet.org. No repository-specific NuGet configuration is required; keep NuGet.org enabled in your NuGet settings.
-
-For a packaged ZIP, extract the entire archive and select **Rangbot.ActPlugin.dll** in ACT. It is the only DLL at the archive root. Keep the `webview2/` and `web/` folders alongside it. The plugin embeds its other managed dependencies.
-
-WebView2 stores settings and browser data in `Rangbot.WebView2/` beside the registered plugin DLL. The plugin directory must be writable. Existing profiles are not moved or deleted automatically. Copy profiles only while ACT is closed; if the destination profile already exists, back it up outside the installation directory and move it aside before copying. Do not merge profile directories. The old ACT-adjacent profile may also be used by other plugins; keep it intact.
-
-| Profile change                                | Preserve existing settings                                                                                                                                                                                                                             |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Upgrade from the ACT-adjacent default profile | With ACT closed, back up the actual old user-data folder (normally `Advanced Combat Tracker.exe.WebView2` beside ACT), then copy its contents, including `EBWebView/`, into the new plugin directory's `Rangbot.WebView2/` before starting the plugin. |
-| Move the plugin to another directory          | With ACT closed, copy `Rangbot.WebView2/` alongside the new DLL. Keep the old directory for rollback.                                                                                                                                                  |
-
-When upgrading from an earlier build, exit ACT and extract the new ZIP into a separate directory. Copy the existing profile according to the table above before starting ACT. Open ACT, remove the old Rangbot entry (`Rangbot.ActSpike.dll` or `Rangbot.ActPlugin.dll`) in **Plugins → Plugin Listing**, and add **Rangbot.ActPlugin.dll** from the new directory. Keep the previous installation directory available if you need to switch back. Before deleting an installation directory, back up its `Rangbot.WebView2/` outside that directory.
-
-After a failed WebView2 dependency load, restart ACT before testing a corrected build. An early spike could not resolve WebView2 from its empty assembly location. Looking up the path from ACT’s plugin list got past that failure, then initialization raised an invalid-path exception. Loading the failed build before the corrected build reproduced the exception in an isolated .NET Framework process. The corrected build passed in a fresh process. This is consistent with process-local binding failure caching. [Runtime binding behavior](https://learn.microsoft.com/en-us/dotnet/framework/deployment/how-the-runtime-locates-assemblies#step-2-checking-for-previously-referenced-assemblies).
-
-To check loading without changing an ACT installation, build the smoke test and pass it the built ACT plugin DLL:
-
-```powershell
-dotnet build src/Rangbot.ActPlugin/tests/HostSmoke.csproj
-& src/Rangbot.ActPlugin/tests/bin/Debug/net48/HostSmoke.exe (Resolve-Path src/Rangbot.ActPlugin/bin/Debug/net48/Rangbot.ActPlugin.dll)
-```
-
-The test loads the plugin from bytes, enumerates its types before initialization, checks input JSON serialization and overlay message validation under .NET Framework, and uses a stub ACT object to exercise dependency resolution and two start/stop cycles. To test the packaged build, pass the DLL from the extracted ZIP instead of the debug build path above. The test does not run a WebView message loop, initialize real ACT plugins, or establish live compatibility.
-
-With the web build present, `bun run check:act` compiles and checks formatting for both .NET Framework projects. The pinned reference is ACT 3.8.4.287; verify binding and behavior against the actual installed ACT version, including its binding redirect. A stub smoke test does not establish live compatibility.
-
-## Record on the Windows machine
-
-| Check          | Evidence to record                                                                                                                                                                                                                                                                                                     |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Environment    | Windows, ACT and FFXIV ACT plugin versions; game region and log language; plugin commit and build result.                                                                                                                                                                                                              |
-| Load           | Whether ACT loads the DLL and displays its supplied tab and running status. Record any error exactly.                                                                                                                                                                                                                  |
-| WebView2       | Whether the tab shows the built synthetic preview, loads its assets, resizes with the tab, and reinitializes after disable and re-enable. Record runtime, dependency, and initialization errors.                                                                                                                       |
-| Host messages  | Whether the experimental counts on the web page agree with the ACT tab while the encounter preview remains explicitly synthetic.                                                                                                                                                                                       |
-| Input shapes   | With the Korean client running, observe which candidate prefix counts increase. Record aggregate counts and environment; do not treat them as validated event contents.                                                                                                                                                |
-| Live input     | With the FFXIV ACT plugin enabled and OverlayPlugin absent, whether live lines increment the live counter.                                                                                                                                                                                                             |
-| Engine path    | After entering the candidate zone, verify that matching live casts reach the separate experimental alert area; check that reload, loss, malformed input, and imports do not leave stale alerts. Do not rely on the partial candidate for combat.                                                                       |
-| Imported input | Whether importing a log increments the import counter separately from live input.                                                                                                                                                                                                                                      |
-| Lifecycle      | Disable and re-enable repeatedly; verify the tab and counters behave correctly and no duplicate subscriptions remain.                                                                                                                                                                                                  |
-| Overlay        | Verify both shared-memory surfaces, alpha transparency, expiry, loss, reload, disable, independent dragging, click-through, focus, DPI, monitor placement, bright/dark scenes and animation while ACT is occluded. Summerford exercises candidates, merge, loop, icons and simultaneous colored alerts with a diagram. |
-
-Do not infer specific event types or region support from a counter. Verify the contents of representative inputs separately with appropriate consent, then update [the input audit](input-audit.md). If the plugin fails to load, retain the error and environment details before changing framework or host design.
-
-On Windows 10.0.26300 with ACT 3.8.5.288 and FFXIV ACT plugin 3.0.3.4, a diagnostic build based on `feb8f3b` initialized after restarting ACT, displayed the synthetic preview and matching zero counters, and passed one disable/re-enable cycle with other plugins present. The web build, 38 unit tests, and 11 browser tests also passed. The [later live observation](#windows-and-game-observation-2026-10-30) covers a separate validation scope.
-
-## Windows and game observation: 2026-10-30
-
-After restarting with build `6319247`, the user reported that the Summerford timeline and delayed alert appeared. The initially unresponsive attempt could not be reproduced after the restart; its cause is unknown. A provided ACT display log contained the expected parsed test echo. This observation does not independently establish the callback's raw format, overlay location, or the other Summerford features.
-
-| Check                  | Result                                                                                                                                                                                                                                                                                                                                    |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Environment            | Windows 10.0.26300; ACT 3.8.5.288; FFXIV ACT plugin 3.0.3.4; Korean game client; borderless window mode. The loaded spike was an instrumented build based on `feb8f3b`. Game version and display scaling were not recorded.                                                                                                               |
-| Live callbacks         | With the game running, the live counter rose from 104 to 154. ACT's tab and the WebView page both displayed 257 live and 0 imported at the same observation. The overlay displayed live counts over the game.                                                                                                                             |
-| Overlay                | The black counter label was visible over the game; the surrounding color-keyed area appeared transparent. The user dragged a game window's title bar from underneath the visible label, confirming click-through at that position.                                                                                                        |
-| OverlayPlugin disabled | After disabling OverlayPlugin, its status showed `Finalized`; the spike's tab and WebView both increased from 347 to 369 live callbacks, with 0 imported. OverlayPlugin was re-enabled and returned to `Initialised`. Its assembly had already been loaded in the ACT process, so this is not a clean installation without OverlayPlugin. |
-
-These counts show ACT callbacks, not the identity or contents of individual game events. The test did not establish which lines came from the FFXIV plugin, encounter support, imported-log behavior, non-activation, multiple monitors or DPI behavior, or readability across bright and dark scenes.
-
-## Windows and game observation: 2026-10-31
-
-With build `41438a2`, ACT showed the spike as running. After a zone change and the Summerford test echoes, a user-provided screenshot showed the spike's four Korean timeline entries and countdown-test alert at the upper left of the game. The user reported that they disappeared over time and clicks passed through to the game. The existing cactbot overlay was also active and appeared separately. This run does not establish exact timing or operation without OverlayPlugin for this build.
-
-After disabling OverlayPlugin, the user initially saw no output. After fully restarting ACT, they reported that the spike's timeline and alert appeared with OverlayPlugin still disabled. The cause of the initial failure is unknown. This is an observation with the plugin disabled, not a test on a machine where it is absent.
-
-With the positioning build, the user confirmed that the overlay could be moved. They also reported another intermittent lack of output, followed by successful output after toggling OverlayPlugin; two subsequent timeline commands both worked without further changes. These observations do not establish the failure's cause or demonstrate that toggling OverlayPlugin fixes it.
-
-A subsequent ACT startup reproduced the input failure while live callback counts continued increasing. A temporary diagnostic build identified the failure as a heartbeat timeout. This identifies the failure path, not why the heartbeat was delayed. After the automatic recovery change, the user restarted ACT and confirmed the test timeline appeared without disabling and re-enabling the spike.
-
-The user later reported that click-through after positioning and multi-monitor behavior worked. The monitor arrangement, display scaling, and exact steps were not recorded; this does not establish behavior across all configurations.
-
-A later user-provided ACT screenshot showed the recent diagnostics panel with connection-start and connection-established entries in newest-first order. The live counter and parsed zone/cast prefix counts were visible, and the page showed a connected status. The screenshot does not exercise timeout, recovery, or error entries in the diagnostic panel.
+Include plugin version, game build/region, whether the result was Live or Sample, and the shortest reproduction. Attach the relevant diagnostic result after reviewing it. Keep raw captures and player data local; [capture replay](opcode-updates.md#capture-and-replay) can help isolate a decoder problem.

@@ -1,5 +1,4 @@
 import ts from "typescript";
-import { z } from "zod";
 
 import {
   type ExtractedValue,
@@ -12,6 +11,8 @@ import {
   properties,
   unwrap,
 } from "./static-source";
+import { extractMessages } from "./trigger-messages";
+import type { MessageExtraction } from "./trigger-messages";
 
 type Field = SourceLocation & {
   name: string;
@@ -21,14 +22,13 @@ type Field = SourceLocation & {
 type TriggerInspection = SourceLocation & { fields: Field[]; unresolved: string };
 type TriggerSetInspection = { fields: Field[]; triggers: TriggerInspection[] };
 type TimelineLine = SourceLocation & { source: string; status: "requires-conversion" };
-type Resource = SourceLocation & { key: string; upstreamKey: string; en: string; ko: string };
 
 const fieldGuidance = (name: string) => {
   switch (name) {
     case "id":
       return "Assign a stable encounter or trigger ID and preserve its source mapping; reject duplicate IDs.";
     case "zoneId":
-      return "Resolve the source ZoneId constant against the pinned zone table; convert its numeric value to hexadecimal and verify territory routing.";
+      return "Resolve the source ZoneId constant against the source zone table; convert its numeric value to hexadecimal and verify territory routing.";
     case "type":
       return "Map the exact upstream event kind through the public authoring and parser contracts; verify producer field availability independently.";
     case "timelineFile":
@@ -86,7 +86,7 @@ const responseGuidance = (value: ts.Expression): string => {
   if (expression.arguments.length > 0) {
     return `Recognized Responses.${name} family; arguments require reviewed adaptation before using responses.${factory}. Preserve branch-specific overrides (tankBuster accepts separate target/other severities upstream); do not treat one argument as a blanket severity override.`;
   }
-  return `Recognized response factory: response: responses.${factory}(). Verify the imported Responses binding against the pinned source, then use src/content/global/responses/. Preserve trigger filters, timing, audio policy and source defaults; this is guidance, not automatic callback conversion.`;
+  return `Recognized response factory: response: responses.${factory}(). Verify the imported Responses binding against the selected source, then use src/content/global/responses/. Preserve trigger filters, timing, audio policy and source defaults; this is guidance, not automatic callback conversion.`;
 };
 
 const inspectField = ({ name, value }: ReturnType<typeof properties>[number]): Field => ({
@@ -142,12 +142,8 @@ const inspectTimeline = ({ path, source }: Source): TimelineLine[] =>
     return [{ path, line: index + 1, source: text, status: "requires-conversion" as const }];
   });
 
-const localeEntry = z.object({ en: z.string().min(1), ko: z.string().min(1) }),
-  resourceSelection = z.record(z.string().min(1), z.string().min(1));
-
-const extractResources = (source: Source, selection: unknown): Resource[] => {
-  const requested = resourceSelection.parse(selection),
-    file = parseSource(source),
+const extractResources = (source: Source): MessageExtraction => {
+  const file = parseSource(source),
     exported = file.statements.find((node) => ts.isExportAssignment(node));
   if (exported === undefined || !ts.isExportAssignment(exported)) {
     throw new Error("Global outputs must have a default object export");
@@ -156,42 +152,7 @@ const extractResources = (source: Source, selection: unknown): Resource[] => {
   if (!ts.isObjectLiteralExpression(expression)) {
     throw new Error("Global outputs must have a default object export");
   }
-  const entries = properties(expression);
-  return Object.entries(requested).map(([key, upstreamKey]) => {
-    const entry = entries.find(({ name }) => name === upstreamKey);
-    if (entry === undefined) {
-      throw new Error(`Missing global output: ${upstreamKey}`);
-    }
-    const extracted = inspectValue(entry.value);
-    if (extracted.kind !== "literal") {
-      throw new Error(`${upstreamKey}: ${extracted.reason}`);
-    }
-    return Object.assign(
-      { key, upstreamKey },
-      localeEntry.parse(extracted.value),
-      location(entry.value),
-    );
-  });
+  return extractMessages(properties(expression));
 };
-
-const convertInterpolation = (message: string) => {
-  const converted = message.replaceAll(/\$\{(?<name>[A-Za-z][A-Za-z0-9_]*)\}/g, "{{$<name>}}");
-  if (converted.includes("${")) {
-    throw new Error(`Unsupported interpolation: ${message}`);
-  }
-  return converted;
-};
-
-const resourceCatalog = (entries: Resource[], language: "en" | "ko"): string =>
-  [
-    "# Generated from pinned cactbot global outputs; see import.toml and docs/content-provenance.md.",
-    "[messages]",
-    ...entries.map(
-      (entry) =>
-        `${JSON.stringify(entry.key)} = ${JSON.stringify(convertInterpolation(entry[language]))}`,
-    ),
-    "",
-  ].join("\n");
-
-export { extractResources, inspectTimeline, inspectTriggers, resourceCatalog };
-export type { Field, Resource, TimelineLine, TriggerInspection, TriggerSetInspection };
+export { extractResources, inspectTimeline, inspectTriggers };
+export type { Field, TimelineLine, TriggerInspection, TriggerSetInspection };

@@ -1,6 +1,5 @@
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import { content } from "$src/engine/content";
-import { type PatternGroups, encounterLogRule } from "$src/engine/session/encounter-log-rule";
 import { translationRules } from "$src/engine/translation-rules";
 import { z } from "zod";
 
@@ -14,9 +13,10 @@ import {
   resolveTimelineTranslations,
   timelineNameFields,
 } from "./timeline-translations";
+import { triggerMatch } from "./trigger-match";
+import type { Match } from "./trigger-match";
 
 type Cue = Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>;
-type Match = Readonly<Record<string, unknown>>;
 type Alert = { messageKey: string; speechKey?: string | undefined };
 type Binding = Partial<
   Record<
@@ -74,76 +74,6 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     }),
   ]),
   alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
-  normalizeMatch = (input: Match, eventKind: string, textMode?: ChatTextMode): Match => {
-    const { phase, ...fields } = input,
-      { match } = encounterLogRule.matcherSchema.parse({ eventKind, match: fields, textMode });
-    return phase === undefined ? match : { ...match, phase };
-  },
-  // After normalizeMatch, object-valued event fields are validated name pattern groups; phase stays separate.
-  isPatternGroup = (value: unknown): value is PatternGroups =>
-    typeof value === "object" && value !== null && !Array.isArray(value),
-  intersect = (
-    left: unknown,
-    right: unknown,
-    ignoreCase: boolean,
-    mode: ChatTextMode | undefined,
-  ) => {
-    if (typeof left === "string" && typeof right === "string") {
-      if (ignoreCase) {
-        return left.toUpperCase() === right.toUpperCase() ? [left] : [];
-      }
-      if (mode === "prefix") {
-        if (left.startsWith(right)) {
-          return [left];
-        }
-        return right.startsWith(left) ? [right] : [];
-      }
-      if (mode === "suffix") {
-        if (left.endsWith(right)) {
-          return [left];
-        }
-        return right.endsWith(left) ? [right] : [];
-      }
-    }
-    return left === right ? [left] : [];
-  },
-  combineMatch = (common: Match, specific: Match, id: string, chatMode?: ChatTextMode) => {
-    const result = { ...common, ...specific };
-    for (const [field, value] of Object.entries(common)) {
-      if (!Object.hasOwn(specific, field)) {
-        continue;
-      }
-      const allowed = alternatives(specific[field]),
-        intersection = alternatives(value).flatMap((left) =>
-          allowed.flatMap((right) =>
-            intersect(
-              left,
-              right,
-              field === "code" && chatMode !== undefined,
-              field === "text" ? chatMode : undefined,
-            ),
-          ),
-        );
-      const other = specific[field];
-      if (field !== "phase" && (isPatternGroup(value) || isPatternGroup(other))) {
-        const literals = (input: unknown) => [
-          z.array(z.string()).parse(alternatives(input)).map(translationRules.escape),
-        ];
-        result[field] = {
-          patterns: [
-            ...(isPatternGroup(value) ? value.patterns : literals(value)),
-            ...(isPatternGroup(other) ? other.patterns : literals(other)),
-          ],
-        };
-        continue;
-      }
-      if (intersection.length === 0) {
-        throw new Error(`Disjoint match field ${field} in trigger ${id}`);
-      }
-      result[field] = intersection;
-    }
-    return result;
-  },
   compileEncounter = (
     definition: Definition,
     timeline: string | undefined,
@@ -229,11 +159,10 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             }
           }
         }
-        const { phase, ...match } = combineMatch(
-          normalizeMatch(translatedMatch(common), eventKind, textMode),
-          normalizeMatch(translatedMatch(specific), eventKind, textMode),
-          id,
-          textMode,
+        const { phase, ...match } = triggerMatch.combine(
+          translatedMatch(common),
+          translatedMatch(specific),
+          { eventKind, id, textMode },
         );
         return {
           ...hooks,

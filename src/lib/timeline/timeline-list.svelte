@@ -1,6 +1,7 @@
 <script lang="ts">
   // The measured width determines whether alternative lanes fit.
-  import { GitFork, GitMerge } from "@lucide/svelte";
+  import GitFork from "@lucide/svelte/icons/git-fork";
+  import GitMerge from "@lucide/svelte/icons/git-merge";
 
   import { timelineLayout } from "./timeline-layout";
   import TimelineRow from "./timeline-row.svelte";

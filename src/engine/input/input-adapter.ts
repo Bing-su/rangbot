@@ -49,8 +49,6 @@ const sequenceStep = 1,
         };
       case "positionQueryResult":
         return { elapsedMs, kind, sequence, requestId: event.requestId, result: event.result };
-      case "proximity":
-        return { distance: event.distance, elapsedMs, kind, sequence, watchId: event.watchId };
       case "sourceLost":
       case "reset":
       case "tick":

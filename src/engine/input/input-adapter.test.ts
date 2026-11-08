@@ -1,9 +1,10 @@
 import wireFixture from "$project/tests/fixtures/ordered-input.json";
 import playerSnapshotFixture from "$project/tests/fixtures/player-snapshot.json";
-import proximityFixture from "$project/tests/fixtures/proximity-input.json";
+import positionQueryFixture from "$project/tests/fixtures/position-query-input.json";
 import { example } from "$project/tests/fixtures/synthetic-example/encounter";
 import zoneSnapshotFixture from "$project/tests/fixtures/zone-snapshot.json";
 import { session } from "$src/engine/session/session";
+import { assert, integer, property, record } from "fast-check";
 // Fixed sequences and times make loss and replay behavior explicit.
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -36,9 +37,8 @@ describe("ordered input adapter", () => {
       adapter.step(adapter.create(example, "act-1"), { ...playerSnapshotFixture, ...invalid }),
     ).toThrow(/playerId|playerName|job/);
   });
-  it("accepts a shared proximity measurement without starting an unsolicited watch", () => {
-    const result = adapter.step(adapter.create(example, "act-1"), proximityFixture);
-    expect(result.state.session.proximityWatch).toBeUndefined();
+  it("accepts a shared distance reply without an unsolicited alert", () => {
+    const result = adapter.step(adapter.create(example, "act-1"), positionQueryFixture);
     expect(result.state.session.alerts).toEqual([]);
     expect(result.state.session.sequence).toBe(1);
   });
@@ -208,62 +208,75 @@ describe("ordered input adapter", () => {
   });
 
   it("clears state and discards the first input after a sequence gap", () => {
-    const entered = adapter.step(adapter.create(example, "act-1"), {
-        elapsedMs: 0,
-        imported: false,
-        kind: "log",
-        line: zone,
-        sequence: 1,
-        sourceId: "act-1",
-      }),
-      synced = adapter.step(entered.state, {
-        elapsedMs: 100,
-        imported: false,
-        kind: "log",
-        line: cast,
-        sequence: 2,
-        sourceId: "act-1",
-      }),
-      gap = adapter.step(synced.state, {
-        elapsedMs: 200,
-        imported: false,
-        kind: "log",
-        line: zone,
-        sequence: 4,
-        sourceId: "act-1",
-      }),
-      castWithoutZone = adapter.step(gap.state, {
-        elapsedMs: 300,
-        imported: false,
-        kind: "log",
-        line: cast,
-        sequence: 5,
-        sourceId: "act-1",
-      }),
-      reentered = adapter.step(castWithoutZone.state, {
-        elapsedMs: 400,
-        imported: false,
-        kind: "log",
-        line: zone,
-        sequence: 6,
-        sourceId: "act-1",
-      }),
-      recovered = adapter.step(reentered.state, {
-        elapsedMs: 500,
-        imported: false,
-        kind: "log",
-        line: cast,
-        sequence: 7,
-        sourceId: "act-1",
-      });
-    expect(gap.outcome).toBe("discontinuity");
-    expect(gap.state.session.zoneId).toBeUndefined();
-    expect(gap.state.session.logRuleTasks).toStrictEqual([]);
-    expect(session.upcoming(castWithoutZone.state.session, 3)).toStrictEqual([]);
-    expect(session.upcoming(recovered.state.session, 3)[0]).toStrictEqual({
-      id: "incoming",
-      remainingMs: 10_000,
-    });
+    assert(
+      property(
+        record({
+          firstSequence: integer({ min: 0, max: 1_000_000 }),
+          sequenceGap: integer({ min: 2, max: 64 }),
+          lossMs: integer({ min: 100, max: 1099 }),
+        }),
+        ({ firstSequence, sequenceGap, lossMs }) => {
+          const entered = adapter.step(adapter.create(example, "act-1"), {
+              elapsedMs: 0,
+              imported: false,
+              kind: "log",
+              line: zone,
+              sequence: firstSequence,
+              sourceId: "act-1",
+            }),
+            synced = adapter.step(entered.state, {
+              elapsedMs: 100,
+              imported: false,
+              kind: "log",
+              line: cast,
+              sequence: firstSequence + 1,
+              sourceId: "act-1",
+            }),
+            gap = adapter.step(synced.state, {
+              elapsedMs: lossMs,
+              imported: false,
+              kind: "log",
+              line: zone,
+              sequence: firstSequence + 1 + sequenceGap,
+              sourceId: "act-1",
+            }),
+            castWithoutZone = adapter.step(gap.state, {
+              elapsedMs: lossMs + 1000,
+              imported: false,
+              kind: "log",
+              line: cast,
+              sequence: firstSequence + 2 + sequenceGap,
+              sourceId: "act-1",
+            }),
+            reentered = adapter.step(castWithoutZone.state, {
+              elapsedMs: lossMs + 1001,
+              imported: false,
+              kind: "log",
+              line: zone,
+              sequence: firstSequence + 3 + sequenceGap,
+              sourceId: "act-1",
+            }),
+            recovered = adapter.step(reentered.state, {
+              elapsedMs: lossMs + 1002,
+              imported: false,
+              kind: "log",
+              line: cast,
+              sequence: firstSequence + 4 + sequenceGap,
+              sourceId: "act-1",
+            });
+          expect(gap.outcome).toBe("discontinuity");
+          expect(gap.state.session.zoneId).toBeUndefined();
+          expect(gap.state.session.logRuleTasks).toStrictEqual([]);
+          expect(castWithoutZone.state.session.alerts).toStrictEqual([]);
+          expect(session.upcoming(castWithoutZone.state.session, 3)).toStrictEqual([]);
+          expect(session.upcoming(recovered.state.session, 3)[0]).toStrictEqual({
+            id: "incoming",
+            remainingMs: 10_000,
+          });
+        },
+      ),
+      { numRuns: 100, examples: [[{ firstSequence: 1, sequenceGap: 2, lossMs: 200 }]] },
+    );
   });
 
   it("handles explicit source loss and reset without guessing the zone", () => {

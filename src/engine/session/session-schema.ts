@@ -1,4 +1,3 @@
-import { chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import { iconSchema } from "$src/engine/icon";
 import { playerSnapshotFields } from "$src/engine/input/player-snapshot";
 import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
@@ -21,14 +20,7 @@ import {
 type WorldQueries = ReturnType<typeof world.queries>;
 
 const maximumLogLanguageLength = 32,
-  maximumCombatantNameLength = 128,
-  maximumProximityDistance = 1000,
-  maximumProximityWatches = 16,
-  maximumWatchDurationMs = 60_000,
   maximumTerritoryIdLength = 8,
-  maximumValueKeyLength = 64,
-  maximumValueLength = 256,
-  maximumValues = 16,
   identifier = z
     .string()
     .regex(/^[0-9a-f]+$/i)
@@ -41,18 +33,10 @@ const maximumLogLanguageLength = 32,
     logLanguage: z.string().nonempty().max(maximumLogLanguageLength),
     options: triggerOptions.default({}),
   }),
-  valuesSchema = z
-    .record(
-      z.string().nonempty().max(maximumValueKeyLength),
-      z.union([z.string().max(maximumValueLength), z.number().finite()]),
-    )
-    .refine((value) => Object.keys(value).length <= maximumValues),
-  sharedStateSchema = z
-    .record(valuesSchema.keyType, z.json())
-    .refine((value) => Object.keys(value).length <= maximumValues),
-  captureSchema = z
-    .record(valuesSchema.keyType, z.union([valuesSchema.valueType, z.boolean()]))
-    .refine((value) => Object.keys(value).length <= maximumValues),
+  // Authored state and decisions have no protocol-sized quota, e.g. an alliance needs 24 outputs.
+  valuesSchema = z.record(z.string().nonempty(), z.union([z.string(), z.number().finite()])),
+  sharedStateSchema = z.record(valuesSchema.keyType, z.json()),
+  captureSchema = z.record(valuesSchema.keyType, z.union([valuesSchema.valueType, z.boolean()])),
   alertFields = {
     icon: iconSchema.optional(),
     messageKey: z.string().nonempty(),
@@ -83,9 +67,9 @@ const maximumLogLanguageLength = 32,
   postRunSchema = z.strictObject({
     localState: valuesSchema.optional(),
     state: sharedStateSchema.optional(),
-    retract: z.array(valuesSchema.keyType).max(maximumValues).readonly().optional(),
-    cancelTasks: z.array(valuesSchema.keyType).max(maximumValues).readonly().optional(),
-    alerts: z.array(decisionAlertSchema).max(maximumValues).readonly().optional(),
+    retract: z.array(valuesSchema.keyType).readonly().optional(),
+    cancelTasks: z.array(valuesSchema.keyType).readonly().optional(),
+    alerts: z.array(decisionAlertSchema).readonly().optional(),
     diagnostic: z.literal("insufficientEvidence").optional(),
   }),
   resolvedAlertSchema = z.strictObject({
@@ -93,16 +77,12 @@ const maximumLogLanguageLength = 32,
     messageKey: z.string().nonempty(),
     values: valuesSchema.optional(),
   }),
-  chatMatch = {
-    ...chatRuleSchema.shape,
-    mode: chatRuleSchema.shape.mode.default("exact"),
-  },
   timelineTriggerSchema = z
     .strictObject({
       ...visibleAlertFields,
       beforeMs: milliseconds,
       delayMs: milliseconds.optional(),
-      elapsedValueKey: z.string().nonempty().max(maximumValueKeyLength).optional(),
+      elapsedValueKey: valuesSchema.keyType.optional(),
       entryId: z.string().nonempty(),
       outputId: valuesSchema.keyType.optional(),
       order: milliseconds.optional(),
@@ -237,16 +217,6 @@ const maximumLogLanguageLength = 32,
       message: "Territory rules cannot update encounter state",
       path: ["scope"],
     }),
-  proximityWatchSchema = z.strictObject({
-    ...chatMatch,
-    distance: z.number().finite().positive().max(maximumProximityDistance),
-    messageKey: z.string().nonempty(),
-    targetNames: z.strictObject({
-      en: z.string().nonempty().max(maximumCombatantNameLength),
-      ko: z.string().nonempty().max(maximumCombatantNameLength),
-    }),
-    timeoutMs: milliseconds.positive().max(maximumWatchDurationMs),
-  }),
   encounterSchema = z.strictObject({
     encounterLogRules: z
       .array(encounterLogRuleSchema)
@@ -254,7 +224,6 @@ const maximumLogLanguageLength = 32,
         message: "Encounter log rule IDs must be unique",
       })
       .default([]),
-    proximityWatches: z.array(proximityWatchSchema).max(maximumProximityWatches).default([]),
     initialState: z.custom<() => SharedState>((value) => typeof value === "function").optional(),
     rootActor: z
       .custom<(event: LogEvent) => string | undefined>((value) => typeof value === "function")
@@ -323,13 +292,6 @@ const maximumLogLanguageLength = 32,
       kind: z.literal("playerSnapshot"),
       sequence: milliseconds,
       ...playerSnapshotFields,
-    }),
-    z.strictObject({
-      distance: z.number().finite().nonnegative(),
-      elapsedMs: milliseconds,
-      kind: z.literal("proximity"),
-      sequence: milliseconds,
-      watchId: milliseconds.positive(),
     }),
     z.strictObject({
       elapsedMs: milliseconds,

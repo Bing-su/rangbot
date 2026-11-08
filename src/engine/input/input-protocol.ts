@@ -23,11 +23,6 @@ const counter = z.number().int().nonnegative(),
     common.extend({ kind: z.literal("reset") }),
     common.extend({ kind: z.literal("playerSnapshot"), ...playerSnapshotFields }),
     common.extend({
-      distance: z.number().finite().nonnegative(),
-      kind: z.literal("proximity"),
-      watchId: z.number().int().positive(),
-    }),
-    common.extend({
       kind: z.literal("zoneSnapshot"),
       zoneId: z
         .string()

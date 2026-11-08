@@ -1,4 +1,3 @@
-import { authoringTypes } from "$src/engine/authoring/authoring-types";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { timelineDocument } from "./timeline-document";
@@ -78,14 +77,7 @@ describe("phase-local timeline sequences", () => {
         { beforeMs: 500, id: "warn", on: { eventId: "hit", kind: "timelineCue" } },
       ]),
     ).toHaveLength(1);
-    expect(
-      authoringTypes.eventIds([
-        `timeline 1 "Test" {
-      start "Ability"
-      phase "first" { enter "Ability"; ${body}\n }
-    }`,
-      ]),
-    ).toContain("hit");
+    expect(timelinePlan.definitions(document).map(({ id }) => id)).toContain("hit");
   });
 
   it("restarts only the matched schedule and never reuses its starting signal for sync", () => {

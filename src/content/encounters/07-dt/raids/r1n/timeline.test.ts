@@ -1,9 +1,3 @@
-import importRecipe from "$project/docs/imports/cactbot.toml?raw";
-import { generatedManifest, hash } from "$project/scripts/cactbot/files";
-import { timelineRecipeSchema } from "$project/scripts/cactbot/timeline-lowering";
-import { convertTimeline } from "$project/scripts/cactbot/timeline-render";
-import upstreamTriggers from "$project/tests/fixtures/cactbot/r1n.ts.txt?raw";
-import upstreamTimeline from "$project/tests/fixtures/cactbot/r1n.txt?raw";
 import protocolExamples from "$project/tests/fixtures/protocol-log-examples.json";
 import { registry } from "$src/content/registry";
 import { resolveTimelineTranslations } from "$src/content/timeline-translations";
@@ -13,30 +7,15 @@ import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineInput } from "$src/engine/timeline/timeline-input";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
-import { parse } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { z } from "zod";
 
 import english from "./en.toml?raw";
-import manifest from "./import.toml?raw";
 import korean from "./ko.toml?raw";
 import timeline from "./timeline.kdl?raw";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const sourcePath = "ui/raidboss/data/07-dt/raid/r1n",
-  metadata = z
-    .object({ metadata: z.record(z.string(), z.unknown()) })
-    .parse(parse(manifest)).metadata,
-  sourceHashes = (source: string) => {
-    // Git checks fixtures out as LF; provenance still records the original checkout bytes.
-    const lf = source.replaceAll("\r\n", "\n");
-    return [hash(lf), hash(lf.replaceAll("\n", "\r\n"))];
-  },
-  recipe = z
-    .object({ timelines: z.object({ r1n: timelineRecipeSchema }) })
-    .parse(parse(importRecipe)).timelines.r1n,
-  document = timelineDocument.read(
+const document = timelineDocument.read(
     resolveTimelineTranslations(timeline, [
       content.readCatalog(english),
       content.readCatalog(korean),
@@ -49,7 +28,10 @@ const sourcePath = "ui/raidboss/data/07-dt/raid/r1n",
     signals: { kind: string; fields: Record<string, string> }[] = [],
   ) => timelineRuntime.step(frame, { kind: "advance", atMs, signals }),
   startSignal = { kind: "InCombat", fields: { inGameCombat: "1" } },
-  start = () => advance(timelineRuntime.create(document), 0, [startSignal]),
+  // Frozen runtime frames let independent cases share the large compiled opening safely.
+  openingFrame = advance(timelineRuntime.create(document), 0, [startSignal]),
+  // Every seam sample is later than this prefix; do not replay the first eight minutes for each boundary.
+  beforeLoopSeam = advance(openingFrame, 489_000),
   startLine = "260|2026-11-06T00:00:00Z|0|1|0|1|0123456789abcdef",
   sourceId = "r1n-timeline",
   log = (sequence: number, elapsedMs: number, line: string) => ({
@@ -71,60 +53,8 @@ if (registration === undefined) {
   );
 }
 
-describe("R1N source accounting", () => {
-  it("reproduces generated artifacts from pinned fixtures without the upstream checkout", () => {
-    const generated = convertTimeline(
-      { path: `${sourcePath}.txt`, source: upstreamTimeline },
-      { path: `${sourcePath}.ts`, source: upstreamTriggers },
-      recipe,
-    );
-    expect(generated.kdl).toBe(timeline);
-    expect(generated.english).toBe(english);
-    expect(generated.korean).toBe(korean);
-    expect(parse(generated.sourceMap)).toEqual(metadata.conversion);
-    expect(
-      parse(
-        generatedManifest(
-          {
-            "timeline.kdl": generated.kdl,
-            "en.toml": generated.english,
-            "ko.toml": generated.korean,
-          },
-          metadata,
-        ),
-      ),
-    ).toEqual(parse(manifest));
-  });
-
-  it("accounts for every active source line and aliases only the duplicate loop boundary", () => {
-    const map = z
-      .object({
-        rows: z.array(z.object({ line: z.number(), disposition: z.string(), eventId: z.string() })),
-      })
-      .parse(metadata.conversion);
-    expect(map.rows).toHaveLength(101);
-    expect(new Set(map.rows.map(({ line }) => line)).size).toBe(101);
-    expect(timelinePlan.definitions(document)).toHaveLength(96);
-    expect(map.rows.filter(({ disposition }) => disposition === "next-loop-head")).toEqual([
-      { line: 144, disposition: "next-loop-head", eventId: "bloody-scratch-2728" },
-    ]);
-    expect(map.rows.filter(({ disposition }) => disposition === "wipe")).toHaveLength(1);
-  });
-
-  it("pins source content and validates the current parser profile", () => {
-    const source = z
-      .object({
-        revision: z.string(),
-        files: z.array(z.object({ path: z.string(), sha256: z.string() })),
-      })
-      .parse(metadata.source);
-    expect(source.revision).toBe("e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b");
-    expect(sourceHashes(upstreamTimeline)).toContain(
-      source.files.find(({ path }) => path === `${sourcePath}.txt`)?.sha256,
-    );
-    expect(sourceHashes(upstreamTriggers)).toContain(
-      source.files.find(({ path }) => path === `${sourcePath}.ts`)?.sha256,
-    );
+describe("R1N content", () => {
+  it("validates the current parser profile and territory", () => {
     expect(timelineInput.inspect(document).diagnostics).toEqual([]);
     expect(registration.zoneIds).toEqual(["4C9"]);
   });
@@ -149,7 +79,7 @@ describe("R1N source accounting", () => {
 
 describe("R1N timeline execution", () => {
   it("previews the first loop head thirty seconds ahead with the eventual occurrence identity", () => {
-    const before = advance(start(), 242_800),
+    const before = advance(openingFrame, 242_800),
       active = advance(before, 270_200);
     const preview = timelineRuntime
       .upcoming(before, 100)
@@ -172,7 +102,7 @@ describe("R1N timeline execution", () => {
   ])(
     "uses repeated initial signals for sync without restarting the pull at %s",
     (atMs, originMs) => {
-      const initial = start(),
+      const initial = openingFrame,
         repeated = advance(initial, atMs, [startSignal]);
       expect(repeated.clocks.find(({ id }) => id !== "fight")?.originMs).toBe(originMs);
       expect(repeated.generation).toBe(initial.generation);
@@ -181,7 +111,7 @@ describe("R1N timeline execution", () => {
   );
 
   it("selects the earliest-ending overlapping source sync window", () => {
-    const frame = advance(start(), 29_000, [
+    const frame = advance(openingFrame, 29_000, [
       { kind: "Ability", fields: { id: "930A", source: "Black Cat" } },
     ]);
     expect(frame.diagnostics).toEqual([]);
@@ -189,7 +119,7 @@ describe("R1N timeline execution", () => {
   });
 
   it("predicts the opening and two later loop heads without duplicate boundary rows", () => {
-    const frame = advance(start(), 711_600),
+    const frame = advance(openingFrame, 711_600),
       heads = frame.cues.filter(({ eventId }) => eventId === "bloody-scratch-2728");
     expect(heads.map(({ dueMs }) => dueMs)).toEqual([272_800, 492_200, 711_600]);
     expect(new Set(heads.map(({ occurrenceId }) => occurrenceId)).size).toBe(3);
@@ -205,7 +135,7 @@ describe("R1N timeline execution", () => {
     [489_600, 502_300],
     [494_800, 502_300],
   ])("resynchronizes across the loop seam at %i", (atMs, nextMiddleMs) => {
-    const corrected = advance(start(), atMs, [
+    const corrected = advance(beforeLoopSeam, atMs, [
         { kind: "Ability", fields: { id: "9340", source: "Black Cat" } },
       ]),
       next = advance(corrected, 510_000),
@@ -218,7 +148,7 @@ describe("R1N timeline execution", () => {
   it.each(["Black Cat", "블랙 캣", "Unrelated"])(
     "matches cast sources independently of display language: %s",
     (source) => {
-      const frame = advance(start(), 9000, [
+      const frame = advance(openingFrame, 9000, [
         { kind: "StartsUsing", fields: { id: "9340", source } },
       ]);
       expect(frame.clocks.find(({ id }) => id !== "fight")?.originMs).toBe(

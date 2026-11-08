@@ -89,7 +89,7 @@ if (import.meta.main) {
   }
 
   const localPath = new URL(
-      "../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml",
+      "../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml",
       import.meta.url,
     ),
     [local, upstream] = await Promise.all([readFile(localPath, "utf8"), readFile(path, "utf8")]),

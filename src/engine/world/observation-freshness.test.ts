@@ -1,4 +1,5 @@
 import { overlayInput } from "$src/engine/overlay/overlay-input";
+import { assert, integer, option, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { world } from "./world";
@@ -18,16 +19,29 @@ const receipt = { kind: "overlayEvent", elapsedMs: 10, sequence: 1 } as const,
   );
 
 describe("shared observation freshness", () => {
-  it.each([
-    { atMs: 10, maxAgeMs: 0, expected: "available" },
-    { atMs: 20, maxAgeMs: 10, expected: "available" },
-    { atMs: 21, maxAgeMs: 10, expected: "stale" },
-    { atMs: 1000, maxAgeMs: undefined, expected: "available" },
-  ])("uses the same combat and job age boundary %#", ({ atMs, maxAgeMs, expected }) => {
-    const view = world.queries(observed, atMs);
-    expect(view.combatState(maxAgeMs).kind).toBe(expected);
-    expect(view.player.job(maxAgeMs).kind).toBe(expected);
-    expect(view.player.hasCapability("cleanse", maxAgeMs)).toBe(expected === "available");
+  it("uses receipt age and the same inclusive freshness boundary for combat, job and capabilities", () => {
+    assert(
+      property(
+        integer({ min: 0, max: 1_000_000 }),
+        option(integer({ min: 0, max: 1_000_000 }), { nil: undefined }),
+        (ageMs, maxAgeMs) => {
+          const view = world.queries(observed, receipt.elapsedMs + ageMs),
+            expected = maxAgeMs === undefined || ageMs <= maxAgeMs ? "available" : "stale";
+          expect(view.combatState(maxAgeMs)).toMatchObject({ kind: expected, ageMs });
+          expect(view.player.job(maxAgeMs)).toMatchObject({ kind: expected, ageMs });
+          expect(view.player.hasCapability("cleanse", maxAgeMs)).toBe(expected === "available");
+        },
+      ),
+      {
+        numRuns: 100,
+        examples: [
+          [0, 0],
+          [10, 10],
+          [11, 10],
+          [990, undefined],
+        ],
+      },
+    );
   });
 
   it("keeps missing evidence unobserved", () => {

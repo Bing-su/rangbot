@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="src/Rangbot.Host/Rangbot.Host.csproj" />
+  <Project Path="dotnet/Rangbot.Host/Rangbot.Host.csproj" />
   <Project Path="scripts/packet-replay/PacketReplay.csproj" />
 </Solution>

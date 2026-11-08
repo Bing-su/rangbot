@@ -3,6 +3,7 @@ import { example as encounter } from "$project/tests/fixtures/synthetic-example/
 import { overlayEvent } from "$src/engine/overlay/overlay-event";
 import { replay } from "$src/engine/replay";
 import { world } from "$src/engine/world/world";
+import { array, assert, constantFrom, integer, oneof, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { jobGauge as gauge } from "./job-gauge";
@@ -72,15 +73,55 @@ describe("current native job-gauge profile", () => {
     });
   });
 
-  it.each([0, 1, 2, 3, 4, 255])(
-    "preserves Dancer step ordering and its source bounds rule at %s",
-    (index) => {
-      const expected = [4, 2, 1, 3, 0, 0][[0, 1, 2, 3, 4, 255].indexOf(index)];
-      expect(decode(38, [1, 2, 4, 2, 1, 3, index, 0])).toMatchObject({
-        event: { fields: { CurrentStep: expected, DanceSteps: [4, 2, 1, 3], StepIndex: index } },
-      });
-    },
-  );
+  it("preserves generated Dancer step bytes and uses zero for every out-of-range index", () => {
+    const steps = array(integer({ min: 0, max: 255 }), { minLength: 4, maxLength: 4 }),
+      stepIndex = oneof(integer({ min: 0, max: 3 }), integer({ min: 4, max: 255 }));
+    assert(
+      property(steps, stepIndex, (danceSteps, index) => {
+        const current = danceSteps[index] ?? 0;
+        expect(decode(38, [1, 2, ...danceSteps, index, 0])).toMatchObject({
+          event: { fields: { CurrentStep: current, DanceSteps: danceSteps, StepIndex: index } },
+        });
+      }),
+      {
+        numRuns: 100,
+        examples: [
+          [[4, 2, 1, 3], 0],
+          [[4, 2, 1, 3], 1],
+          [[4, 2, 1, 3], 2],
+          [[4, 2, 1, 3], 3],
+          [[4, 2, 1, 3], 4],
+          [[4, 2, 1, 3], 255],
+        ],
+      },
+    );
+  });
+
+  it("preserves generated captures independently of reserved tails and later producer mutation", () => {
+    const byte = integer({ min: 0, max: 255 });
+    assert(
+      property(
+        constantFrom(...gauge.definitions),
+        array(byte, { minLength: bytes.length, maxLength: bytes.length }),
+        array(byte, { maxLength: gauge.maximumBytes - bytes.length }),
+        ({ Job }, prefix, tail) => {
+          const input = prefix.concat(tail),
+            before = input.slice(),
+            known = decode(Job, prefix),
+            extended = decode(Job, input);
+          if (known.kind !== "event" || extended.kind !== "event") {
+            throw new Error("Expected the pinned gauge layout to accept the fixture-sized prefix");
+          }
+          // Reserved tail bytes remain diagnostic evidence without changing fields from the known prefix.
+          expect(extended.event.fields).toEqual(known.event.fields);
+          expect(input).toEqual(before);
+          input[0] = -1;
+          expect(extended.event.RawData).toEqual(before);
+        },
+      ),
+      { numRuns: 100 },
+    );
+  });
 
   it("uses current Ninja, Bard, DarkKnight and Pictomancer spelling/offsets", () => {
     const ninja = decode(30),
@@ -146,18 +187,15 @@ describe("current native job-gauge profile", () => {
     expect(gauge.parse({ GaugeLayout: gauge.layout, ...input }).kind).toBe("invalid");
   });
 
-  it("retains reserved/trailing evidence and freezes decoded arrays without changing input", () => {
+  it("freezes exposed capture data and decoded Dancer arrays", () => {
     const input = [...bytes, 200],
       result = decode(38, input);
     if (result.kind !== "event") {
       throw new Error("Missing Dancer capture");
     }
-    expect(result.event.RawData).toEqual(input);
     expect(Reflect.set(result.event.fields, "Feathers", 255)).toBe(false);
     expect(Reflect.set(result.event.RawData, "0", 255)).toBe(false);
     expect(Object.isFrozen(result.event.fields.DanceSteps)).toBe(true);
-    input[0] = 99;
-    expect(result.event.RawData[0]).toBe(1);
   });
 
   it("feeds an explicit current capture through ordered ingress while preserving Data and null state", () => {

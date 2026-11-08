@@ -33,14 +33,16 @@
       <span aria-hidden="true">%</span>
     </div>
   </div>
+  <!-- Fixed-size thumbs can use exact positioning without synchronous layout reads; margins contain the ends. -->
   <Slider
     type="single"
+    thumbPositioning="exact"
     {value}
     min={0}
     max={100}
     step={1}
     aria-label={label}
-    class="h-5"
+    class="mx-2 h-5 w-auto"
     onValueChange={onChange}
   />
 </div>

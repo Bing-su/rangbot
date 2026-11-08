@@ -1,33 +1,31 @@
 # Opcode JSON formats
 
-Opcode extraction, comparison, references, and ACT packet capture use UTF-8 JSON.
-Each result is one object with `format_version: 1` and a `kind`. TSV captures and
-TOML code references are no longer accepted. Manually edited host profiles in
-`ffxiv-opcodes.toml` remain TOML.
+This reference owns interchange semantics for executable analysis and packet captures. Commands and operational procedures are in [executable comparison](opcode-snapshots.md) and [opcode maintenance](opcode-updates.md).
 
-| Producer                                             | `kind`                                                                           | Main fields                                                                                         |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `rangbot-util opcodes`                               | `opcode_inventory`                                                               | `client`, `direction`, `channel`, `dispatcher_rva`, `table_rva`, `packets`                          |
-| `rangbot-util opcode-inspect`                        | `opcode_inspection`                                                              | `client`, `normalization`, `packet` (one snapshot packet, including an unnamed or unavailable case) |
-| `rangbot-util opcode-compare`                        | `opcode_comparison`                                                              | `baseline`, `candidate`, `evidence`, `payload_validation`, `unresolved_count`, `packets`            |
-| `rangbot-util opcode-snapshot` and bundled reference | `opcode_snapshot`                                                                | `client`, `normalization`, `packets`                                                                |
-| ACT **Stop and save capture**                        | `packet_capture`                                                                 | `source`, `payload_prefix_bytes`, `packets`                                                         |
-| `compare:captures`                                   | `capture_comparison`                                                             | `baseline`, `actions`, `packets`                                                                    |
-| `coverage:captures`                                  | `capture_coverage`                                                               | `groups`                                                                                            |
-| Capture inspection modes                             | `map_effect_inspection`, `actor_cast_inspection`, `ability_extra_aoe_inspection` | `source`, `opcode`, hypothesis metadata, `packets`                                                  |
+## Envelope and types
 
-Opcodes, RVAs, counts, sizes, elapsed milliseconds and projected numeric fields
-are JSON numbers. Missing information is `null`; collections with no entries are
-empty arrays. Fields use `snake_case`. Regions use `Global`, `Chinese`, `Korean`
-or `TC`. Object property order and whitespace have no meaning. Packet array order
-is significant, including when two packets have the same timestamp.
+Documents use UTF-8 JSON with `format_version` and `kind`. The current protocol version is `1`. Manually edited host profiles remain TOML; they are a different format.
+
+| Producer                 | `kind`                                                                           | Main fields                                                                        |
+| ------------------------ | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `opcodes`                | `opcode_inventory`                                                               | `client`, direction/channel, dispatcher/table RVAs, `packets`                      |
+| `opcode-inspect`         | `opcode_inspection`                                                              | `client`, `normalization`, one `packet`                                            |
+| `opcode-compare`         | `opcode_comparison`                                                              | `baseline`, `candidate`, evidence, payload validation, unresolved count, `packets` |
+| `opcode-snapshot`        | `opcode_snapshot`                                                                | `client`, `normalization`, `packets`                                               |
+| ACT capture              | `packet_capture`                                                                 | `source`, `payload_prefix_bytes`, `packets`                                        |
+| `compare:captures`       | `capture_comparison`                                                             | `baseline`, `actions`, `packets`                                                   |
+| `coverage:captures`      | `capture_coverage`                                                               | `groups`                                                                           |
+| Capture inspection modes | `map_effect_inspection`, `actor_cast_inspection`, `ability_extra_aoe_inspection` | Source, opcode, hypothesis metadata and packet projections                         |
+
+Fields use `snake_case`. Opcodes, addresses, sizes, counts and elapsed milliseconds are numbers. Missing information is `null`, empty collections are arrays, and nonfinite projections are `null`. Regions are `Global`, `Chinese`, `Korean` or `TC`. Object property order is insignificant; packet order is significant, including equal timestamps.
+
+Analysis commands send JSON to stdout and diagnostics to stderr. An unresolved comparison writes its full report and exits unsuccessfully; malformed input fails before output. Help/version remain plain CLI text.
 
 ## Executable analysis
 
-`client`, `baseline` and `candidate` share `client_sha256`, `region`, `build` and
-`profile_sha256`. Hashes use lowercase SHA-256 hexadecimal. An unregistered
-executable has its exact hash but uses `null` for the three provenance fields.
-Comparison candidates keep each opcode and its address together:
+Client identity contains `client_sha256`, `region`, `build` and `profile_sha256`. Hashes are lowercase SHA-256 hex. Unknown executables keep their exact file hash with unavailable provenance fields set to `null`.
+
+Comparison candidates keep opcode and case address together. This excerpt is illustrative, not a complete result or an opcode assignment:
 
 ```json
 {
@@ -38,13 +36,13 @@ Comparison candidates keep each opcode and its address together:
 }
 ```
 
-The numbers above illustrate the structure. Other statuses are `missing`,
-`ambiguous` and `unsupported`. An unresolved comparison writes its complete JSON
-result, with `unresolved_count > 0`, and exits unsuccessfully. Diagnostics go to
-stderr; stdout contains only JSON. Invalid inputs fail before output is written.
-Help and version remain ordinary CLI text.
+Snapshot `normalization` identifies the fingerprint algorithm. Packet records preserve opcode, case RVA, optional name, signature or unavailable reason. Route/wrapper/processing hashes have separate meanings; call addresses and forwarded byte counts are evidence rather than matching-name or wire-layout guarantees. [Match statuses](opcode-snapshots.md#interpret-correspondence) define interpretation.
 
-## ACT captures
+The [output types](../crates/rangbot-util/src/opcode_output.rs) and [snapshot parser](../crates/rangbot-util/src/opcode_snapshot.rs) define exact fields and invariants. Readers reject incompatible versions/normalization, unknown fields, malformed hashes, duplicate names/opcodes and inconsistent signature states.
+
+## Packet capture
+
+The following empty capture illustrates a complete envelope. Its build/plugin values are examples, not current compatibility claims:
 
 ```json
 {
@@ -61,29 +59,22 @@ Help and version remain ordinary CLI text.
 }
 ```
 
-| Packet field         | Meaning                                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `elapsed_ms`         | Nonnegative integer milliseconds since capture start, in nondecreasing order. Can exceed 32-bit range.       |
-| `opcode`             | Unsigned 16-bit opcode copied from the header.                                                               |
-| `payload_bytes`      | Original payload length, excluding the 32-byte header.                                                       |
-| `header_hex`         | All 32 header bytes as dash-separated hexadecimal pairs.                                                     |
-| `payload_prefix_hex` | Exactly `min(payload_bytes, payload_prefix_bytes)` bytes in the same encoding, or `""` for an empty payload. |
+| Field                  | Contract                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------- |
+| `source.region_source` | `packet`, `profile` or `operator`; preserves the basis for region selection           |
+| `payload_prefix_bytes` | Declared retained-prefix bound; readers accept the values in the capture schema       |
+| `packets[].elapsed_ms` | Nonnegative integer relative time, nondecreasing in array order                       |
+| `opcode`               | Unsigned 16-bit value matching the header                                             |
+| `payload_bytes`        | Original length excluding the 32-byte header                                          |
+| `header_hex`           | Complete 32-byte header, dash-separated hexadecimal pairs                             |
+| `payload_prefix_hex`   | Exactly `min(payload_bytes, payload_prefix_bytes)` bytes; empty string for no payload |
 
-`region_source` is `packet`, `profile` or `operator`; it records the strength of
-the region evidence. New captures retain at most 2,364 payload bytes per packet
-and 2,048 packets. JSON captures may declare prefix bounds of 128 or 1,080 bytes
-for deliberately shortened evidence. Readers reject incompatible versions and
-kinds, unknown properties, missing fields, invalid types, inconsistent headers,
-invalid hex, excessive packet counts and regressing clocks.
+The [capture schema and reader](../scripts/packet-captures.ts) own prefix/count/clock limits and accepted build/plugin syntax. They reject unknown fields, invalid hex, inconsistent header lengths/opcodes, truncated declared prefixes and regressing time. Changes to producer limits must update both host and script validation; do not infer new limits from one sample file.
 
-Coverage groups contain `region_sources` counts and `profile_matched`. Each packet
-contains `coverage: { status, mismatched_bytes }` and `packet_confirmed_coverage`,
-which is `null` when there are no packet-confirmed captures. Conflicting lengths
-remain visible even when status is `complete`. Inspections use `null` for
-unavailable projections; ActorCast groups projected values under `fields`.
-Nonfinite floating-point projections use `null`.
+## Coverage and replay
 
-`replay:captures` consumes JSON and emits the existing ACT numbered log records
-and event envelopes so it can feed the same engine as live input. Replay
-diagnostics go to stderr. Capture files and replay output can contain player
-data; keep them local.
+Coverage groups preserve `region_sources` and profile matching. Packet coverage contains `status` and `mismatched_bytes`; packet-confirmed coverage is `null` without packet-confirmed evidence. Conflicting lengths remain visible even when another row is complete. [Coverage statuses](opcode-updates.md#interpret-coverage) describe retained bytes rather than field correctness.
+
+Inspection projections are layout hypotheses and use `null` for unavailable fields. Replay consumes validated capture order and emits the decoder's numbered logs/event envelopes. Its output is a different protocol, not another capture document. Keep raw capture/replay data local.
+
+When changing the protocol, update schema, serializer, consuming tools, rejection fixtures and this reference together. A version or normalization change needs an explicit compatibility decision; readers must not reinterpret unknown data as the current format.

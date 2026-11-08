@@ -67,11 +67,13 @@ internal static class Program
             }
             return;
         }
+        CheckInputNotifications();
         CheckOverflowAndRecovery();
         CheckClockFailure();
         CheckOversizedLine();
         CheckControlInputs();
         CheckPositionQueryInput();
+        CheckPositionQueryBatches();
         CheckInitialZone();
         CheckPlayerSnapshot();
         CheckCombatFlagSignature();
@@ -1751,16 +1753,6 @@ internal static class Program
 
     private static void CheckProximity()
     {
-        const string source = "0123456789abcdef0123456789abcdef";
-        ProximityRequest? request = ProximityRequest.Parse(source + ":12:0086:Dummy:Name");
-        Require(request is not null && request.WatchId == 12 && request.ZoneId == "86" && request.TargetName == "Dummy:Name", "requests must preserve target names and normalize territory");
-        Require(ProximityRequest.Parse(source + ":0:86:Dummy") is null && ProximityRequest.Parse(source + ":12:0:Dummy") is null
-            && ProximityRequest.Parse(source + ":12:86:") is null && ProximityRequest.Parse("other:12:86:Dummy") is null, "invalid proximity requests must fail closed");
-        InputBuffer buffer = new("act-1", 2, 100, () => 0);
-        buffer.AddProximity(1, 4.5);
-        JsonNode? wire = JsonNode.Parse(buffer.Drain()[0].ToJson());
-        JsonNode? fixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "proximity-input.json")));
-        Require(JsonNode.DeepEquals(wire, fixture), "a proximity result must match the shared wire fixture");
         Combatant player = new(1, "Player", 10, 20);
         Combatant[] combatants = [new(2, "Dummy", 13, 24), player, new(3, "Dummy", 30, 20), new(4, "Other", 10, 20)];
         ProximityPlugin plugin = new(combatants);
@@ -1976,6 +1968,29 @@ internal static class Program
         Require(!OverlayPosition.IsVisible(new System.Drawing.Rectangle(int.MaxValue, 100, 380, 440), display), "extreme coordinates must not overflow");
     }
 
+    private static void CheckInputNotifications()
+    {
+        int notifications = 0;
+        InputBuffer buffer = new("notifications", 2, 200, () => 0, available: () => notifications++);
+        buffer.AddTick();
+        Require(notifications == 0, "heartbeats must not schedule their own delivery loop");
+        buffer.Drain();
+        buffer.AddImportedLog("imported evidence");
+        Require(notifications > 0, "an import batch must wake delivery before the next heartbeat");
+        Require(buffer.Drain().Single().Kind == "overlayEvent", "the notified import must retain its batch protocol");
+        buffer.AddLog(false, "first");
+        buffer.AddLog(false, "second");
+        int beforeOverflow = notifications;
+        buffer.AddLog(false, "overflow");
+        Require(notifications > beforeOverflow, "overflow must notify the terminal source loss");
+        InputEvent loss = buffer.Drain().Single();
+        Require(loss.Kind == "sourceLost" && loss.Sequence == 5, "notification must not change input sequence or overflow semantics");
+        int beforeRetry = notifications;
+        buffer.RetrySourceLost(loss);
+        Require(notifications == beforeRetry, "transport failure retries must wait for the heartbeat instead of spinning");
+        Require(ReferenceEquals(buffer.Drain().Single(), loss), "the retry must preserve the terminal record");
+    }
+
     private static void CheckOverflowAndRecovery()
     {
         long time = 0;
@@ -2044,6 +2059,18 @@ internal static class Program
         const string sourceId = "0123456789abcdef0123456789abcdef";
         PositionQueryRequest request = PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001")
             ?? throw new InvalidOperationException("Position request did not parse.");
+        InputBuffer distanceBuffer = new("act-1", 2, 1024, () => 0);
+        Require(distanceBuffer.AddPositionQueryResult(request.FormatDistance(4.5, 0)), "queue a shared distance reply");
+        InputEvent distanceInput = distanceBuffer.Drain().Single();
+        JsonNode? distanceReply = JsonNode.Parse(distanceInput.Payload ?? "");
+        JsonNode? distanceFixture = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "position-query-input.json")));
+        Require(distanceInput.Kind == distanceFixture?["kind"]?.GetValue<string>()
+            && distanceInput.SourceId == distanceFixture?["sourceId"]?.GetValue<string>()
+            && distanceInput.Sequence == distanceFixture?["sequence"]?.GetValue<long>()
+            && distanceInput.ElapsedMs == distanceFixture?["elapsedMs"]?.GetValue<long>()
+            && JsonNode.DeepEquals(distanceReply?["requestId"], distanceFixture?["requestId"])
+            && JsonNode.DeepEquals(distanceReply?["result"], distanceFixture?["result"]),
+            "the shared distance reply must agree with the engine fixture after bridge normalization");
         Require(PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001,10ff0001") is null, "duplicate actor IDs must be rejected");
         Require(PositionQueryRequest.Parse(sourceId + "|2:0:1|10FF0001")?.Id == "2:0:1"
             && PositionQueryRequest.Parse(sourceId + "|2:0:-1|10FF0001") is null,
@@ -2072,6 +2099,26 @@ internal static class Program
             "inconsistent HP must stay unavailable without suppressing valid coordinates");
         Require(JsonNode.Parse(request.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
             "unavailable snapshots must not invent coordinates");
+    }
+
+    private static void CheckPositionQueryBatches()
+    {
+        const string prefix = "0123456789abcdef0123456789abcdef|2:0|";
+        foreach (int count in new[] { 48, 629 })
+        {
+            uint[] ids = Enumerable.Range(1, count).Select(index => (uint)index).ToArray();
+            string selection = string.Join(",", ids.Select(id => id.ToString("X8", CultureInfo.InvariantCulture)));
+            PositionQueryRequest request = PositionQueryRequest.Parse(prefix + selection)
+                ?? throw new InvalidOperationException("The native table query must not be limited to party size.");
+            Dictionary<uint, Dictionary<string, string>> actors = ids.ToDictionary(id => id,
+                _ => new Dictionary<string, string> { ["PosX"] = "1", ["PosY"] = "2" });
+            JsonArray? positions = JsonNode.Parse(request.FormatReply(actors, 10))?["result"]?["positions"]?.AsArray();
+            Require(positions?.Count == count, "the reply must retain every requested actor");
+            Require(JsonNode.Parse(request.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
+                "larger queries must still report missing snapshots explicitly");
+        }
+        string oversized = string.Join(",", Enumerable.Range(1, 630).Select(id => id.ToString("X8", CultureInfo.InvariantCulture)));
+        Require(PositionQueryRequest.Parse(prefix + oversized) is null, "requests must stay within native table capacity");
     }
 
     private static void CheckConcurrentOrdering()

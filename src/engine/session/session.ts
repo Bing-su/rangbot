@@ -12,57 +12,8 @@ import { updateStructured } from "./session-structured-timeline";
 
 type Session = ReturnType<typeof sessionState.create>;
 type PreparedInput = ReturnType<typeof prepare>;
-type GameLogEvent = Extract<LogEvent, { kind: "gameLog" }>;
-
-const { create, createAlert, createContext } = sessionState,
+const { create, createContext } = sessionState,
   { deliver, upcoming, display } = delivery,
-  sequenceIncrement = 1,
-  matchesChat = (
-    log: GameLogEvent,
-    entry: {
-      code: string;
-      mode: "exact" | "prefix" | "suffix";
-      text: string;
-    },
-  ): boolean => {
-    if (entry.code !== log.code.toUpperCase()) {
-      return false;
-    }
-    if (entry.mode === "suffix") {
-      return log.text.endsWith(entry.text);
-    }
-    if (entry.mode === "prefix") {
-      return log.text.startsWith(entry.text);
-    }
-    return entry.text === log.text;
-  },
-  updateWatch = (
-    session: Session,
-    watch: Session["encounter"]["proximityWatches"][number] | undefined,
-  ): Session["proximityWatch"] => {
-    let { proximityWatch } = session;
-    if (watch !== undefined && session.sequence !== undefined) {
-      const expiresMs = session.elapsedMs + watch.timeoutMs,
-        watchId = session.sequence + sequenceIncrement;
-      if (!Number.isSafeInteger(expiresMs) || !Number.isSafeInteger(watchId)) {
-        throw new RangeError("Proximity watch expiration is outside the safe integer range");
-      }
-      // The chosen log language determines the game-world target name.
-      let targetName = watch.targetNames.en;
-      if (session.context.logLanguage === "ko") {
-        targetName = watch.targetNames.ko;
-      }
-      proximityWatch = {
-        distance: watch.distance,
-        expiresMs,
-        messageKey: watch.messageKey,
-        startedMs: session.elapsedMs,
-        targetName,
-        watchId,
-      };
-    }
-    return proximityWatch;
-  },
   // Discard pending encounter work while callers decide which observations to retain.
   resetEncounter = (session: Session): Session => ({
     ...session,
@@ -76,19 +27,7 @@ const { create, createAlert, createContext } = sessionState,
     rootActorId: undefined,
     defeatedActorId: undefined,
     pending: [],
-    proximityWatch: undefined,
   }),
-  armProximityWatch = (session: Session, log: GameLogEvent): Session => {
-    const [watch, another] = session.encounter.proximityWatches.filter((entry) =>
-      matchesChat(log, entry),
-    );
-    if (another !== undefined) {
-      throw new Error("Ambiguous proximity watch");
-    }
-    return watch === undefined
-      ? session
-      : { ...session, proximityWatch: updateWatch(session, watch) };
-  },
   updateZone = (session: Session, value: string): Session => {
     const zoneId = schemas.zoneIdentifier.parse(value);
     if (zoneId === session.zoneId) {
@@ -113,7 +52,6 @@ const { create, createAlert, createContext } = sessionState,
     job: undefined,
     playerId: undefined,
     playerName: undefined,
-    proximityWatch: undefined,
     role: undefined,
     world: world.empty,
   }),
@@ -151,7 +89,6 @@ const { create, createAlert, createContext } = sessionState,
         job: undefined,
         playerId,
         playerName,
-        proximityWatch: undefined,
         role: undefined,
         world: world.observePlayer(
           world.clearPlayer(session.world, "established"),
@@ -187,9 +124,7 @@ const { create, createAlert, createContext } = sessionState,
     if (event.kind === "party" && session.zoneId !== undefined) {
       return { ...session, world: world.observePartyList(session.world, input, event) };
     }
-    return event.kind === "gameLog" && session.zoneId === session.encounter.zoneId
-      ? armProximityWatch(session, event)
-      : session;
+    return session;
   },
   applyMessage = (session: Session, message: ReturnType<typeof overlayInput.read>): Session => {
     const current = { ...session, messages: Object.freeze(message === undefined ? [] : [message]) };
@@ -232,24 +167,6 @@ const { create, createAlert, createContext } = sessionState,
       },
       event,
     );
-  },
-  applyProximity = (
-    current: Session,
-    event: Extract<PreparedInput, { kind: "proximity" }>,
-  ): Session => {
-    const watch = current.proximityWatch;
-    if (
-      watch === undefined ||
-      watch.watchId !== event.watchId ||
-      event.distance >= watch.distance
-    ) {
-      return current;
-    }
-    // Construct the alert only after matching the active watch.
-    const alert = createAlert(current.elapsedMs, watch.messageKey, {
-      severity: "info",
-    });
-    return { ...current, pending: [...current.pending, alert], proximityWatch: undefined };
   },
   removeUnavailableObservation = (current: Session, event: PreparedInput): Session => {
     const { kind } = event;
@@ -306,9 +223,6 @@ const { create, createAlert, createContext } = sessionState,
       const next = updatePlayer(current, event.playerId, event.playerName);
       return { ...next, world: world.observeLocalJob(next.world, event.job, event, "repository") };
     }
-    if (event.kind === "proximity") {
-      return applyProximity(current, event);
-    }
     return removeUnavailableObservation(current, event);
   },
   // Input kinds have distinct reset and delivery semantics.
@@ -336,12 +250,6 @@ const { create, createAlert, createContext } = sessionState,
     ) {
       throw new RangeError("Session input is out of order");
     }
-    if (
-      current.proximityWatch !== undefined &&
-      event.elapsedMs > current.proximityWatch.expiresMs
-    ) {
-      current.proximityWatch = undefined;
-    }
     const next = applyInput(current, event),
       playerJob = world.queries(next.world, next.elapsedMs).player.job();
     return {
@@ -350,11 +258,14 @@ const { create, createAlert, createContext } = sessionState,
       role: playerJob.kind === "available" ? playerJob.definition?.combatRole : undefined,
     };
   },
-  // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
-  stepPrepared = (previous: Session, event: PreparedInput): Session => {
-    const current = updateStructured(updateLifecycle(advance(previous, event)), previous, event);
-    return deliver(applyEncounterLogRules(current, previous, event));
+  // Both input paths keep lifecycle, timeline, rules and delivery in this order.
+  finishStep = (current: Session, previous: Session, event: PreparedInput): Session => {
+    const next = updateStructured(updateLifecycle(current), previous, event);
+    return deliver(applyEncounterLogRules(next, previous, event));
   },
+  // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
+  stepPrepared = (previous: Session, event: PreparedInput): Session =>
+    finishStep(advance(previous, event), previous, event),
   step = (previous: Session, input: unknown): Session => stepPrepared(previous, prepare(input)),
   // The router observes each source record once; definitions retain their own effects and old-frame world.
   stepObserved = (previous: Session, observation: Session, event: PreparedInput): Session => {
@@ -364,7 +275,7 @@ const { create, createAlert, createContext } = sessionState,
         event.kind === "reset" ||
         event.kind === "sourceLost",
       base = invalidated ? resetEncounter(previous) : previous;
-    let current: Session = {
+    const current: Session = {
       ...base,
       elapsedMs: observation.elapsedMs,
       sequence: observation.sequence,
@@ -389,20 +300,7 @@ const { create, createAlert, createContext } = sessionState,
       ruleTrace: [],
       positionRequests: [],
     };
-    if (
-      current.proximityWatch !== undefined &&
-      current.elapsedMs > current.proximityWatch.expiresMs
-    ) {
-      current = { ...current, proximityWatch: undefined };
-    }
-    if (event.kind === "proximity") {
-      current = applyProximity(current, event);
-    }
-    if (current.logEvent?.kind === "gameLog") {
-      current = armProximityWatch(current, current.logEvent);
-    }
-    const next = updateStructured(updateLifecycle(current), previous, event);
-    return deliver(applyEncounterLogRules(next, previous, event));
+    return finishStep(current, previous, event);
   },
   setContext = (session: Session, context: unknown) => ({
     ...session,

@@ -1,4 +1,4 @@
-# Keep source-derived messages and authored terms together; see import.toml and docs/content-provenance.md.
+# Keep adapted messages and authored terms together; see docs/content-provenance.md.
 [messages]
 "aoe" = "AoE"
 "knockback" = "Knockback"

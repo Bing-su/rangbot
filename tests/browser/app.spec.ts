@@ -21,7 +21,7 @@ test("starts on one bow and shows the repository job without a territory change"
     });
   });
   await page.goto("/");
-  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Rangbot", exact: true })).toBeVisible();
   const sourceId = "cold-start",
     send = async (data: unknown) =>
       page.evaluate(
@@ -48,6 +48,8 @@ test("starts on one bow and shows the repository job without a territory change"
     elapsedMs: 5001,
     line: "00|2026-11-07T12:00:00.000+09:00|001D||Player가 나무인형에게 공손하게 인사합니다.|0",
   });
+  // The first mechanic must already be processed before optional diagnostic controls load.
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect(page.getByText("Gather at center", { exact: true })).toBeVisible();
   await send({
     kind: "log",
@@ -77,6 +79,21 @@ test("starts on one bow and shows the repository job without a territory change"
   });
   await expect(page.getByText(/Job: White Mage.*Role: Healer/i)).toBeVisible();
   await expect(page.getByText("Gather at center", { exact: true })).toBeVisible();
+});
+
+test("loads diagnostic controls only when their tab opens", async ({ page }) => {
+  const diagnosticRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/lib/diagnostics/diagnostics-panel.svelte")) {
+      diagnosticRequests.push(request.url());
+    }
+  });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Rangbot", exact: true })).toBeVisible();
+  expect(diagnosticRequests).toHaveLength(0);
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Full Test", exact: true })).toBeVisible();
+  expect(diagnosticRequests).toHaveLength(1);
 });
 
 test("opens the application", async ({ page }) => {

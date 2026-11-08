@@ -1,4 +1,5 @@
 import { scene } from "$project/tests/fixtures/synthetic-example/scene";
+import { array, assert, constantFrom, integer, property, record } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { instructionSchema as instruction } from "./instruction";
@@ -11,19 +12,52 @@ const makeScene = (element: unknown) => ({
   reference: { kind: "screen" },
 });
 
+const pathFromGrid = (points: readonly { x: number; y: number }[]) =>
+  makeScene({
+    kind: "path",
+    points: points.map(({ x, y }) => ({ x: x / 100, y: y / 100 })),
+    role: "safe",
+    width: 0.03,
+  });
+
 describe("visual instructions", () => {
   it("validates clockwise sectors, including sweeps across zero degrees", () => {
-    const sector = {
-      center: { x: 0.5, y: 0.5 },
-      endDegrees: 45,
-      kind: "sector",
-      radius: 0.4,
-      role: "danger",
-      startDegrees: 315,
-    };
-    expect(instruction.safeParse(makeScene(sector)).success).toBe(true);
-    expect(instruction.safeParse(makeScene({ ...sector, startDegrees: 45 })).success).toBe(false);
-    expect(instruction.safeParse(makeScene({ ...sector, endDegrees: 360 })).success).toBe(false);
+    assert(
+      property(
+        integer({ min: 0, max: 35_999 }),
+        integer({ min: 1, max: 35_999 }),
+        (start, sweep) => {
+          // Integer hundredths generate exact source bounds and a nonzero sweep across either side of north.
+          const sector = {
+            center: { x: 0.5, y: 0.5 },
+            endDegrees: ((start + sweep) % 36_000) / 100,
+            kind: "sector",
+            radius: 0.4,
+            role: "danger",
+            startDegrees: start / 100,
+          };
+          expect(instruction.safeParse(makeScene(sector)).success).toBe(true);
+          expect(
+            instruction.safeParse(makeScene({ ...sector, startDegrees: sector.endDegrees }))
+              .success,
+          ).toBe(false);
+          expect(instruction.safeParse(makeScene({ ...sector, endDegrees: 360 })).success).toBe(
+            false,
+          );
+          expect(instruction.safeParse(makeScene({ ...sector, startDegrees: -0.01 })).success).toBe(
+            false,
+          );
+        },
+      ),
+      {
+        numRuns: 100,
+        examples: [
+          [31_500, 9000],
+          [0, 1],
+          [35_999, 1],
+        ],
+      },
+    );
   });
   it("accepts short marker symbols and rejects unreadable or arbitrary labels", () => {
     const marker = {
@@ -58,23 +92,39 @@ describe("visual instructions", () => {
     ).toBe(false);
   });
 
-  it("rejects a path without a direction at its endpoint", () => {
-    expect(
-      instruction.safeParse({
-        elements: [
-          {
-            kind: "path",
-            points: [
-              { x: 0.5, y: 0.5 },
-              { x: 0.5, y: 0.5 },
+  it("requires a distinct final path segment even when earlier points repeat", () => {
+    const point = record({ x: integer({ min: 0, max: 100 }), y: integer({ min: 0, max: 100 }) });
+    assert(
+      property(
+        array(point, { maxLength: 30 }),
+        point,
+        integer({ min: 1, max: 100 }),
+        constantFrom("x", "y"),
+        (prefix, anchor, step, axis) => {
+          const endpoint = { ...anchor, [axis]: (anchor[axis] + step) % 101 };
+          expect(instruction.safeParse(pathFromGrid(prefix.concat(anchor, endpoint))).success).toBe(
+            true,
+          );
+          expect(instruction.safeParse(pathFromGrid(prefix.concat(anchor, anchor))).success).toBe(
+            false,
+          );
+        },
+      ),
+      {
+        numRuns: 100,
+        examples: [
+          [[], { x: 50, y: 50 }, 1, "x"],
+          [
+            [
+              { x: 50, y: 50 },
+              { x: 50, y: 50 },
             ],
-            role: "safe",
-            width: 0.03,
-          },
+            { x: 50, y: 50 },
+            1,
+            "y",
+          ],
         ],
-        kind: "canvasScene",
-        reference: { kind: "screen" },
-      }).success,
-    ).toBe(false);
+      },
+    );
   });
 });

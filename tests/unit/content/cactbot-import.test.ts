@@ -2,14 +2,14 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
-import { containedPath, hash, writeGenerated } from "$project/scripts/cactbot/files";
+import { containedPath, writeGenerated } from "$project/scripts/cactbot/files";
 import {
   extractResources,
   inspectTimeline,
   inspectTriggers,
-  resourceCatalog,
 } from "$project/scripts/cactbot/inspect";
 import { inspectEncounter, renderReport } from "$project/scripts/cactbot/report";
+import { resourceCatalog } from "$project/scripts/cactbot/trigger-messages";
 import { parse } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -26,46 +26,40 @@ const outputs = {
 };
 
 describe("cactbot static extraction", () => {
-  it("extracts selected literal outputs without executing other expressions", () => {
-    const entries = extractResources(outputs, { stack: "named" }),
-      catalog = parse(resourceCatalog(entries, "en"));
-    expect(entries).toMatchObject([
-      { key: "stack", upstreamKey: "named", path: outputs.path, line: 3 },
+  it("extracts literal outputs without a selection list or executing other expressions", () => {
+    const extracted = extractResources(outputs),
+      catalog = parse(resourceCatalog(extracted.messages, "en"));
+    expect(extracted.messages).toMatchObject([
+      { key: "aoe", path: outputs.path, line: 2 },
+      { key: "named", variables: ["player"], path: outputs.path, line: 3 },
     ]);
-    expect(catalog).toEqual({ messages: { stack: 'Stack on \n"{{player}}"' } });
-    expect(parse(resourceCatalog(entries, "ko"))).toEqual({
-      messages: { stack: '"{{player}}" 쉐어' },
+    expect(catalog).toEqual({ messages: { aoe: "AoE", named: 'Stack on \n"{{player}}"' } });
+    expect(parse(resourceCatalog(extracted.messages, "ko"))).toEqual({
+      messages: { aoe: "전체 공격", named: '"{{player}}" 쉐어' },
     });
+    expect(extracted.diagnostics).toMatchObject([{ key: "computed" }]);
   });
 
-  it("rejects missing locales, computed outputs and duplicate properties", () => {
-    expect(() => extractResources(outputs, { missing: "absent" })).toThrow("Missing global output");
-    expect(() => extractResources(outputs, { computed: "computed" })).toThrow(
-      "Static extraction cannot evaluate",
-    );
+  it("reports missing locales and rejects duplicate top-level properties", () => {
+    const extracted = extractResources({
+      path: "bad.ts",
+      source: "export default { text: { en: 'English' } };",
+    });
+    expect(extracted.messages).toMatchObject([{ key: "text", translations: { en: "English" } }]);
+    expect(extracted.diagnostics).toMatchObject([{ key: "text", reason: "Missing ko text" }]);
     expect(() =>
-      extractResources(
-        { path: "bad.ts", source: "export default { text: { en: 'English' } };" },
-        { text: "text" },
-      ),
-    ).toThrow("ko");
-    expect(() =>
-      extractResources(
-        { path: "duplicate.ts", source: "export default { text: 1, text: 2 };" },
-        { text: "text" },
-      ),
+      extractResources({ path: "duplicate.ts", source: "export default { text: 1, text: 2 };" }),
     ).toThrow("Duplicate object properties");
   });
 
-  it("rejects interpolation expressions rather than leaving broken messages", () => {
-    const entries = extractResources(
-      {
-        path: "expression.ts",
-        source: "export default { message: { en: '${player.name}', ko: '${player.name}' } };",
-      },
-      { message: "message" },
-    );
-    expect(() => resourceCatalog(entries, "en")).toThrow("Unsupported interpolation");
+  it("keeps complex interpolation for review without emitting broken catalog messages", () => {
+    const extracted = extractResources({
+      path: "expression.ts",
+      source: "export default { message: { en: '${player.name}', ko: '${player.name}' } };",
+    });
+    expect(extracted.messages).toMatchObject([{ key: "message", variables: ["player.name"] }]);
+    expect(extracted.diagnostics).toHaveLength(2);
+    expect(parse(resourceCatalog(extracted.messages, "en"))).toEqual({ messages: {} });
   });
 
   it("accounts for dynamic fields and unresolved trigger spreads", () => {
@@ -108,6 +102,21 @@ describe("cactbot static extraction", () => {
     expect(() =>
       inspectTriggers({ path: "computed.ts", source: "const a = {triggers: createTriggers()};" }),
     ).toThrow("literal array");
+  });
+
+  it("validates the whole source without executing it or requiring its type dependencies", () => {
+    const source = {
+        path: "in-memory.ts",
+        source: `import type { Missing } from './not-installed';
+          throw new Error('must not execute');
+          const value: number = 'a semantic error is outside static inspection';
+          export default { aoe: { en: 'Hit', ko: '공격' } };`,
+      },
+      extracted = extractResources(source);
+    expect(parse(resourceCatalog(extracted.messages, "en"))).toEqual({ messages: { aoe: "Hit" } });
+    expect(() =>
+      extractResources({ ...source, source: source.source + "\nconst broken = ;" }),
+    ).toThrow("Expression expected");
   });
 
   it.each([
@@ -188,67 +197,60 @@ describe("cactbot static extraction", () => {
   );
 });
 
-describe("generated file ownership", () => {
-  it("keeps provenance and output ownership together and refuses edited metadata", async () => {
+describe("draft output files", () => {
+  it("writes and checks drafts without a manifest", async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "rangbot-cactbot-")),
-      files = { "a.toml": "a = 1\n" },
-      metadata = { source: { revision: "before" }, conversion: { rows: [{ line: 1 }] } };
+      files = { "a.toml": "a = 1\n" };
     try {
-      await writeGenerated(directory, files, metadata, false);
-      const manifestPath = containedPath(directory, "import.toml"),
-        manifest = await readFile(manifestPath, "utf8");
-      expect(parse(manifest)).toMatchObject({
-        metadata,
-        files: { "a.toml": hash(files["a.toml"]) },
+      await writeGenerated(directory, files);
+      await expect(writeGenerated(directory, files, { check: true })).resolves.toBeUndefined();
+      await expect(readFile(path.join(directory, "import.toml"), "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
       });
-      await writeFile(manifestPath, manifest.replace("checksum =", "checksum    ="));
-      await expect(writeGenerated(directory, files, metadata, true)).resolves.toBeUndefined();
       await expect(
-        writeGenerated(directory, files, { source: { revision: "after" } }, true),
-      ).rejects.toThrow("manifest is stale");
-      await writeFile(manifestPath, manifest.replace('revision = "before"', 'revision = "manual"'));
-      await expect(
-        writeGenerated(directory, { "a.toml": "a = 2\n" }, metadata, false),
-      ).rejects.toThrow("were edited");
-      expect(await readFile(containedPath(directory, "a.toml"), "utf8")).toBe(files["a.toml"]);
+        writeGenerated(directory, { "missing.toml": "a = 1\n" }, { check: true }),
+      ).rejects.toThrow("missing or stale");
+      await expect(readFile(path.join(directory, "missing.toml"), "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
     } finally {
       await rm(directory, { recursive: true });
     }
   });
 
-  it("reserves the manifest filename so generated content cannot overwrite it", async () => {
+  it("preflights existing files and permits explicit replacement without ownership bookkeeping", async () => {
     const directory = await mkdtemp(path.join(os.tmpdir(), "rangbot-cactbot-"));
     try {
-      await expect(
-        writeGenerated(directory, { "import.toml": "content" }, {}, false),
-      ).rejects.toThrow("reserved");
-    } finally {
-      await rm(directory, { recursive: true });
-    }
-  });
-
-  it("checks reproducibility and refuses manual edits before writing any output", async () => {
-    const directory = await mkdtemp(path.join(os.tmpdir(), "rangbot-cactbot-"));
-    try {
-      await writeGenerated(directory, { "a.toml": "a = 1\n", "b.toml": "b = 1\n" }, {}, false);
-      await expect(
-        writeGenerated(directory, { "a.toml": "a = 1\n", "b.toml": "b = 1\n" }, {}, true),
-      ).resolves.toBeUndefined();
+      await writeGenerated(directory, { "a.toml": "a = 1\n", "b.toml": "b = 1\n" });
       await writeFile(containedPath(directory, "b.toml"), "manual edit");
       await expect(
-        writeGenerated(directory, { "a.toml": "a = 2\n", "b.toml": "b = 2\n" }, {}, false),
-      ).rejects.toThrow("edited or unmanaged");
+        writeGenerated(directory, { "new.toml": "new = 1\n", "b.toml": "b = 2\n" }),
+      ).rejects.toThrow("--force");
       expect(await readFile(containedPath(directory, "a.toml"), "utf8")).toBe("a = 1\n");
-      await expect(writeGenerated(directory, { "a.toml": "a = 2\n" }, {}, true)).rejects.toThrow(
-        "missing or stale",
-      );
+      expect(await readFile(containedPath(directory, "b.toml"), "utf8")).toBe("manual edit");
+      await expect(readFile(path.join(directory, "new.toml"), "utf8")).rejects.toMatchObject({
+        code: "ENOENT",
+      });
+      await writeGenerated(directory, { "b.toml": "b = 2\n" }, { force: true });
+      expect(await readFile(containedPath(directory, "b.toml"), "utf8")).toBe("b = 2\n");
+      await expect(
+        writeGenerated(directory, { "b.toml": "b = 3\n" }, { check: true, force: true }),
+      ).rejects.toThrow("missing or stale");
+      expect(await readFile(containedPath(directory, "b.toml"), "utf8")).toBe("b = 2\n");
     } finally {
       await rm(directory, { recursive: true });
     }
   });
 
-  it("rejects paths outside the selected directory", () => {
+  it("allows dot-prefixed names while rejecting paths outside the selected directory", () => {
     expect(() => containedPath("D:/import", "../private.txt")).toThrow("must stay within");
     expect(() => containedPath("D:/import", ".")).toThrow("must stay within");
+    expect(() => containedPath("D:/import", "..")).toThrow("must stay within");
+    expect(() => containedPath("D:/import", "../import-other/private.txt")).toThrow(
+      "must stay within",
+    );
+    expect(containedPath("D:/import", "..notes.txt")).toBe(
+      path.resolve("D:/import", "..notes.txt"),
+    );
   });
 });

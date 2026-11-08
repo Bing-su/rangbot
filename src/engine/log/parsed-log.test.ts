@@ -1,3 +1,4 @@
+import { assert, integer, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { parseLine } from "./parsed-log";
@@ -71,25 +72,63 @@ describe("ACT parsed log input", () => {
 
 describe("ACT network log input", () => {
   it.each([
-    ["0", 0],
-    ["0.125", 125],
-    ["3.001", 3001],
-  ])("normalizes %s seconds to milliseconds in both wire forms", (seconds, expected) => {
-    const lines = [
-      `20|2026-10-30T12:00:01+09:00|40000001|Boss|ABCD|Attack|E0000000||${seconds}|0|0|0|0|0123456789abcdef`,
-      `[12:00:01.000] StartsCasting 14:40000001:Boss:ABCD:Attack:E0000000::${seconds}:0:0:0:0`,
-    ];
-    for (const line of lines) {
-      const result = parseLine(line);
-      expect(result).toMatchObject({
-        event: { castTimeMs: expected, kind: "StartsUsing" },
-        kind: "event",
-      });
-      if (result.kind !== "event") {
-        throw new Error("Expected a parsed cast");
-      }
-      expect(result.event).not.toHaveProperty("castSeconds");
-    }
+    {
+      kind: "StartsUsing",
+      lines: (seconds: string) => [
+        `20|2026-10-30T12:00:01+09:00|40000001|Boss|ABCD|Attack|E0000000||${seconds}|0|0|0|0|0123456789abcdef`,
+        `[12:00:01.000] StartsCasting 14:40000001:Boss:ABCD:Attack:E0000000::${seconds}:0:0:0:0`,
+      ],
+    },
+    {
+      kind: "GainsEffect",
+      lines: (seconds: string) => [
+        `26|2026-10-30T12:00:01+09:00|D71|Effect|${seconds}|40000001|Boss|10000001|Player|00|50000|60000|0123456789abcdef`,
+        `[12:00:01.000] StatusAdd 1A:D71:Effect:${seconds}:40000001:Boss:10000001:Player:00:50000:60000`,
+      ],
+    },
+  ])("normalizes generated $kind durations in both wire forms", ({ kind, lines }) => {
+    assert(
+      property(
+        integer({ min: 0, max: 36_000_000 }),
+        integer({ min: 0, max: 3 }),
+        (tenthsOfMs, zeros) => {
+          const milliseconds = tenthsOfMs / 10,
+            whole = Math.floor(tenthsOfMs / 10_000),
+            fraction = tenthsOfMs % 10_000,
+            seconds =
+              fraction === 0
+                ? String(whole)
+                : `${whole}.${String(fraction).padStart(4, "0")}${"0".repeat(zeros)}`;
+          for (const line of lines(seconds)) {
+            const result = parseLine(line);
+            if (
+              result.kind !== "event" ||
+              (result.event.kind !== "StartsUsing" && result.event.kind !== "GainsEffect")
+            ) {
+              throw new Error("Expected a cast or status-duration observation");
+            }
+            const durationMs =
+              result.event.kind === "StartsUsing"
+                ? result.event.castTimeMs
+                : result.event.durationMs;
+            // Decimal seconds may incur binary floating-point error, e.g. 1.001 seconds is approximately 1001 ms.
+            expect(result.event.kind).toBe(kind);
+            expect(durationMs).toBeCloseTo(milliseconds, 7);
+            expect(result).not.toHaveProperty("event.castSeconds");
+          }
+        },
+      ),
+      {
+        numRuns: 100,
+        examples: [
+          [0, 0],
+          [1250, 0],
+          [30010, 0],
+          [10010, 3],
+          [1, 0],
+        ],
+      },
+    );
   });
 
   it("rejects a finite seconds value that overflows after conversion to milliseconds", () => {

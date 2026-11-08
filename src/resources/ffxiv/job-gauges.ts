@@ -1,7 +1,7 @@
 import { jobIds } from "./job-ids";
 
 // Layouts adapted from FFXIVClientStructs b69073ae (MIT); offsets exclude the eight-byte gauge vtable.
-// Preserve source spelling, including PalleteGauge; see docs/job-gauge-parsing.md for provenance and limits.
+// Preserve source spelling, including PalleteGauge; see docs/content-provenance.md for attribution.
 const definitions = [
   {
     Job: jobIds.PLD,

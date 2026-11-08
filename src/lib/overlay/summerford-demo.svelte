@@ -1,6 +1,6 @@
 <script lang="ts">
   import { content } from "$src/engine/content";
-  import { hostSpike } from "$src/host/host-spike";
+  import { hostClient } from "$src/host/host-client";
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import { sound } from "$src/sound";
   import { speech } from "$src/speech";
@@ -167,8 +167,8 @@
       onFrame(undefined);
       speech.cancelOwner("summerford-demo");
       sound.cancelOwner("summerford-demo");
-      hostSpike.clearOverlays("timeline");
-      hostSpike.clearOverlays("alerts");
+      hostClient.clearOverlays("timeline");
+      hostClient.clearOverlays("alerts");
     };
   onMount(() => {
     let disposed = false;
@@ -187,8 +187,8 @@
       const now = performance.now();
       if (enabled) {
         if (now - leaseAt >= 2000) {
-          hostSpike.previewSurface("timeline");
-          hostSpike.previewSurface("alerts");
+          hostClient.previewSurface("timeline");
+          hostClient.previewSurface("alerts");
           leaseAt = now;
         }
         if (running) {

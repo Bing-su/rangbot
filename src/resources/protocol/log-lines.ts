@@ -1,4 +1,4 @@
-// Field metadata adapted from cactbot2 e79ea7f (Apache-2.0); see docs/parser-coverage.md.
+// Preserve upstream field positions from cactbot; see docs/content-provenance.md.
 // Preserve producer meanings; documented current-writer corrections stay auditable in that report.
 const definitions = [
   {

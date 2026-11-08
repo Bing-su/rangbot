@@ -1,86 +1,129 @@
+import { stringify } from "smol-toml";
 import ts from "typescript";
 import { z } from "zod";
 
-import { type Source, literal, location, objects, parseSource, properties } from "./static-source";
+import {
+  type Property,
+  type Source,
+  type SourceLocation,
+  inspectValue,
+  location,
+  objects,
+  parseSource,
+  properties,
+} from "./static-source";
 
-const triggerMessageSchema = z.strictObject({
-  trigger: z.string().min(1),
-  output: z.string().min(1),
-  values: z.record(z.string(), z.strictObject({ en: z.string(), ko: z.string() })).default({}),
-});
+type MessageDraft = SourceLocation & {
+  key: string;
+  original: string;
+  translations: Record<string, string>;
+  variables: string[];
+};
+type MessageDiagnostic = SourceLocation & { key: string; original: string; reason: string };
+type MessageExtraction = { messages: MessageDraft[]; diagnostics: MessageDiagnostic[] };
 
-type TriggerMessage = { key: string; en: string; ko: string; path: string; line: number };
+const translationsSchema = z.record(z.string(), z.string().min(1)),
+  convertInterpolation = (message: string): string | undefined => {
+    const converted = message.replaceAll(/\$\{(?<name>[A-Za-z][A-Za-z0-9_]*)\}/g, "{{$<name>}}");
+    return converted.includes("${") ? undefined : converted;
+  };
 
-const selectedOutput = (output: ts.ObjectLiteralExpression, key: string): ts.Expression => {
-  let selected: ts.Expression | undefined;
-  for (const property of output.properties) {
-    if (ts.isSpreadAssignment(property)) {
-      // A later spread could overwrite the selected value; an earlier one cannot.
-      if (selected !== undefined) {
-        throw new Error(`Spread may shadow ${key}`);
-      }
+// Preserve original text and unresolved expressions; e.g. ${player.name} needs an author's decision.
+const extractMessages = (entries: readonly Property[]): MessageExtraction => {
+  const messages: MessageDraft[] = [],
+    diagnostics: MessageDiagnostic[] = [];
+  for (const { name: key, value } of entries) {
+    const origin = { ...location(value), key, original: value.getText() },
+      inspected = inspectValue(value),
+      parsed = translationsSchema.safeParse(
+        inspected.kind === "literal" ? inspected.value : undefined,
+      );
+    if (!parsed.success) {
+      diagnostics.push({
+        ...origin,
+        reason: inspected.kind === "code" ? inspected.reason : "Expected literal locale strings",
+      });
       continue;
     }
-    if (!ts.isPropertyAssignment(property) || ts.isComputedPropertyName(property.name)) {
-      throw new Error("Computed output members require an explicit implementation");
-    }
-    const name = ts.isIdentifier(property.name) ? property.name.text : literal(property.name);
-    if (name === key) {
-      if (selected !== undefined) {
-        throw new Error(`Duplicate output: ${key}`);
-      }
-      selected = property.initializer;
-    }
-  }
-  if (selected === undefined) {
-    throw new Error(`Missing output: ${key}`);
-  }
-  return selected;
-};
-
-// Extract selected literals without evaluating callbacks or imported output-string spreads.
-const extractTriggerMessages = (
-  source: Source,
-  selections: Record<string, z.infer<typeof triggerMessageSchema>>,
-): TriggerMessage[] => {
-  const candidates = objects(parseSource(source)),
-    entries = Object.entries(selections).map(([key, selection]) => {
-      const matches = candidates.filter((node) =>
-        node.properties.some(
-          (property) =>
-            ts.isPropertyAssignment(property) &&
-            (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
-            property.name.text === "id" &&
-            ts.isStringLiteral(property.initializer) &&
-            property.initializer.text === selection.trigger,
+    const variables = [
+      ...new Set(
+        Object.values(parsed.data).flatMap((text) =>
+          [...text.matchAll(/\$\{([^}]+)\}/g)].map((match) => match[1] ?? ""),
         ),
-      );
-      const [trigger] = matches;
-      if (matches.length !== 1 || trigger === undefined) {
-        throw new Error(`Expected one trigger: ${selection.trigger}`);
+      ),
+    ];
+    messages.push({ ...origin, translations: parsed.data, variables });
+    for (const locale of ["en", "ko"]) {
+      const text = parsed.data[locale];
+      if (text === undefined || convertInterpolation(text) === undefined) {
+        diagnostics.push({
+          ...origin,
+          reason:
+            text === undefined
+              ? `Missing ${locale} text`
+              : `Review ${locale} interpolation before catalog use`,
+        });
       }
-      const output = properties(trigger).find(({ name }) => name === "outputStrings")?.value;
-      if (output === undefined || !ts.isObjectLiteralExpression(output)) {
-        throw new Error(`${selection.trigger}: outputStrings must be a literal object`);
-      }
-      const selected = selectedOutput(output, selection.output),
-        texts = z.object({ en: z.string().min(1), ko: z.string().min(1) }).parse(literal(selected)),
-        render = (locale: "en" | "ko") => {
-          const converted = texts[locale].replaceAll(/\$\{([^}]+)\}/g, (_, name: string) => {
-            if (!/^[A-Za-z][A-Za-z0-9]*$/.test(name)) {
-              throw new Error(`Computed interpolation: ${name}`);
-            }
-            return selection.values[name]?.[locale] ?? `{{${name}}}`;
-          });
-          if (converted.includes("${")) {
-            throw new Error(`Unsupported interpolation: ${texts[locale]}`);
-          }
-          return converted;
-        };
-      const origin = location(selected);
-      return { key, en: render("en"), ko: render("ko"), path: origin.path, line: origin.line };
-    });
-  return entries;
+    }
+  }
+  return { messages, diagnostics };
 };
 
-export { extractTriggerMessages, triggerMessageSchema };
+const extractTriggerMessages = (source: Source): MessageExtraction => {
+  const messages: MessageDraft[] = [],
+    diagnostics: MessageDiagnostic[] = [];
+  for (const node of objects(parseSource(source))) {
+    const output = node.properties.find(
+      (member) =>
+        ts.isPropertyAssignment(member) &&
+        (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) &&
+        member.name.text === "outputStrings",
+    );
+    if (output === undefined) {
+      continue;
+    }
+    try {
+      const fields = properties(node),
+        id = fields.find(({ name }) => name === "id"),
+        identity = id === undefined ? undefined : inspectValue(id.value),
+        expression = fields.find(({ name }) => name === "outputStrings")?.value;
+      if (
+        identity?.kind !== "literal" ||
+        typeof identity.value !== "string" ||
+        expression === undefined ||
+        !ts.isObjectLiteralExpression(expression)
+      ) {
+        throw new Error("Trigger id and outputStrings must be literal");
+      }
+      const triggerId = identity.value,
+        extracted = extractMessages(
+          properties(expression).map(({ name, value }) => ({
+            name: `${triggerId}.${name}`,
+            value,
+          })),
+        );
+      messages.push(...extracted.messages);
+      diagnostics.push(...extracted.diagnostics);
+    } catch (error) {
+      diagnostics.push({
+        ...location(output),
+        key: "outputStrings",
+        original: output.getText(),
+        reason: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  return { messages, diagnostics };
+};
+
+const resourceCatalog = (messages: readonly MessageDraft[], locale: "en" | "ko"): string => {
+  const entries = messages.flatMap(({ key, translations }) => {
+    const original = translations[locale],
+      text = original === undefined ? undefined : convertInterpolation(original);
+    return text === undefined ? [] : [[key, text] as const];
+  });
+  return stringify({ messages: Object.fromEntries(entries) });
+};
+
+export { extractMessages, extractTriggerMessages, resourceCatalog };
+export type { MessageDraft, MessageExtraction };

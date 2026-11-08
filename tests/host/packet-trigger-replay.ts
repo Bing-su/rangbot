@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { packetCaptures } from "$project/scripts/compare-packet-captures";
+import { packetCaptures } from "$project/scripts/packet-captures";
 import type { EncounterDefinition } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { inputAdapter } from "$src/engine/input/input-adapter";
@@ -359,7 +359,7 @@ const capture = spawnSync(
 assert.equal(capture.status, 0, capture.error?.message ?? capture.stderr);
 const profiles = parse(
     readFileSync(
-      new URL("../../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml", import.meta.url),
+      new URL("../../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml", import.meta.url),
       "utf8",
     ),
   ),

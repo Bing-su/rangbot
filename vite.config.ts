@@ -73,6 +73,22 @@ export default defineConfig({
     },
   },
   plugins: [tailwindcss(), svelte()],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep shared libraries in eager chunks; encounter preparation must finish before live input starts.
+        codeSplitting: {
+          groups: [
+            {
+              name: "ui",
+              test: /node_modules[\\/](?:bits-ui|svelte|svelte-toolbelt|@floating-ui)[\\/]/,
+            },
+            { name: "validation", test: /node_modules[\\/]zod[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       $lib: fileURLToPath(new URL("src/lib", import.meta.url)),
@@ -80,5 +96,15 @@ export default defineConfig({
       $src: fileURLToPath(new URL("src", import.meta.url)),
     },
   },
-  test: { include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"] },
+  test: {
+    include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
+    // Threads reduce worker startup cost while retaining file isolation for host mocks and globals.
+    pool: "threads",
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/*.test.ts", "src/lib/shadcn/**"],
+      reporter: ["text", "json", "html"],
+    },
+  },
 });

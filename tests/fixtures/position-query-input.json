@@ -1,0 +1,8 @@
+{
+  "sourceId": "act-1",
+  "sequence": 1,
+  "elapsedMs": 0,
+  "kind": "positionQueryResult",
+  "requestId": "2:0",
+  "result": { "kind": "distance", "distance": 4.5, "sampledAtMs": 0 }
+}

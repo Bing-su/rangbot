@@ -105,9 +105,6 @@ const createAudience = (
       }
       return undefined;
     }
-    if (encounter.proximityWatches.length > 0) {
-      throw new Error("Use shared combatant queries with KDL timelines");
-    }
     const document = timelineDocument.read(encounter.timeline),
       profile = timelineInput.inspect(document);
     if (profile.diagnostics.length > 0) {
@@ -189,16 +186,6 @@ const createAudience = (
       playerId: undefined as string | undefined,
       playerInvalidated: false,
       playerName: undefined as string | undefined,
-      proximityWatch: undefined as
-        | {
-            distance: number;
-            expiresMs: number;
-            messageKey: string;
-            startedMs: number;
-            targetName: string;
-            watchId: number;
-          }
-        | undefined,
       // Expose only this frame's source evidence; later ticks/loss/reset must not replay a stale record.
       record: undefined as ReturnType<typeof logInput.read>["record"],
       role: undefined as CombatRole | undefined,

@@ -1,7 +1,7 @@
 import { alertPresentation } from "$src/engine/alert-presentation";
 import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
-import { expect, expectTypeOf, it, vi } from "vite-plus/test";
+import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition } from "./authoring";
 import { compileEncounter } from "./compile-encounter";
@@ -85,6 +85,77 @@ it("defaults rules and groups to encounter scope while keeping shared and local 
     { shared: 22, local: 102 },
   ]);
   expect(current.sharedState).toEqual({ total: 22 });
+});
+
+it("preserves authored state and captures beyond the former field and text limits", () => {
+  const key = "round:" + "x".repeat(64),
+    text = "x".repeat(257),
+    fields = {
+      ...Object.fromEntries(Array.from({ length: 24 }, (_, index) => [String(index), index])),
+      [key]: text,
+    },
+    definition = {
+      id: "authored-state",
+      zoneId: "123",
+      initialState: () => fields,
+      triggers: [
+        {
+          id: "collect",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "observe" },
+          initialLocalState: () => fields,
+          updateState: ({ state }) => ({ ...state, collected: true }),
+          capture: () => fields,
+          delayMs: 1,
+          alert: { messageKey: "warning" },
+          resolve: ({ capture, localState }) => {
+            expect(capture).toEqual(fields);
+            expect(localState).toEqual(fields);
+            return fields;
+          },
+          postRun: ({ state, localState }) => ({ state, localState }),
+        },
+      ],
+    } satisfies EncounterDefinition<Record<string, string | number | boolean>>,
+    { encounter } = compileEncounter(definition, undefined, catalogs),
+    { current } = replay.run(encounter, [
+      zone,
+      chat(2, 1, "observe"),
+      { kind: "tick", sequence: 3, elapsedMs: 2 },
+    ]);
+  expect(current.contentFailures).toEqual([]);
+  expect(current.sharedState).toEqual({ ...fields, collected: true });
+  expect(current.alerts[0]?.values).toEqual(fields);
+});
+
+it("emits and retracts a full alliance of owned alerts in one decision", () => {
+  const ids = Array.from({ length: 24 }, (_, index) => `player:${index}`),
+    definition = {
+      id: "alliance-alerts",
+      zoneId: "123",
+      triggers: [
+        {
+          id: "warn-alliance",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "observe" },
+          outputMessages: ["warning"],
+          postRun: () => ({ alerts: ids.map((id) => ({ id, messageKey: "warning" })) }),
+        },
+        {
+          id: "clear-alliance",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "clear" },
+          postRun: () => ({ retract: ids, cancelTasks: ids }),
+        },
+      ],
+    } satisfies EncounterDefinition,
+    { encounter } = compileEncounter(definition, undefined, catalogs),
+    { frames } = replay.run(encounter, [zone, chat(2, 1, "observe"), chat(3, 2, "clear")]),
+    shown = alertPresentation.apply([], frames[1]?.alertChanges ?? []),
+    cleared = alertPresentation.apply(shown.visible, frames[2]?.alertChanges ?? []);
+  expect(frames.flatMap((frame) => frame.contentFailures)).toEqual([]);
+  expect(shown.visible).toHaveLength(24);
+  expect(cleared.visible).toEqual([]);
 });
 
 it("keeps territory state across pulls without exposing uninitialized fight data", () => {
@@ -212,12 +283,9 @@ it.each([{ display: false }, { durationMs: 0 }])(
   },
 );
 
-it.each([
-  { policy: "once" as const, firstDeadline: 11, count: 2 },
-  { policy: "replace" as const, firstDeadline: 12, count: 2 },
-])(
-  "collects every event while $policy controls only pending work",
-  ({ policy, firstDeadline, count }) => {
+describe.each(["once", "replace"] as const)("%s pending work", (policy) => {
+  // Exhaust the small input space so every burst size runs once for each policy.
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])("collects all %i events and rearms after delivery", (count) => {
     const definition = {
       id: "pending-policy",
       zoneId: "123",
@@ -240,18 +308,91 @@ it.each([
     const { encounter } = compileEncounter(definition, timeline, catalogs),
       { frames, current } = replay.run(encounter, [
         zone,
-        chat(2, 1, "collect"),
-        chat(3, 2, "collect"),
-        { kind: "tick", sequence: 4, elapsedMs: 12 },
-        chat(5, 13, "collect"),
-        { kind: "tick", sequence: 6, elapsedMs: 23 },
+        ...Array.from({ length: count }, (_, index) => chat(index + 2, index + 1, "collect")),
+        { kind: "tick", sequence: count + 2, elapsedMs: count + 10 },
+        chat(count + 3, count + 11, "collect"),
+        { kind: "tick", sequence: count + 4, elapsedMs: count + 21 },
       ]),
       alerts = frames.flatMap((frame) => frame.alerts);
     expect(alerts.map(({ dueMs, values }) => ({ dueMs, values }))).toEqual([
-      { dueMs: firstDeadline, values: { count } },
-      { dueMs: 23, values: { count: 3 } },
+      { dueMs: policy === "once" ? 11 : count + 10, values: { count } },
+      { dueMs: count + 21, values: { count: count + 1 } },
     ]);
     expect(current.contentFailures).toEqual([]);
+  });
+});
+
+it.each([-1, 0.5, Number.NaN, Infinity, Number.MAX_SAFE_INTEGER])(
+  "rejects a dynamic delay of %s without committing pre-run changes",
+  (delayMs) => {
+    const { encounter } = compileEncounter(
+        {
+          id: "invalid-delay",
+          zoneId: "123",
+          initialState: () => ({ count: 0 }),
+          triggers: [
+            {
+              id: "observe",
+              eventKind: "gameLog",
+              match: { code: "0038", text: "observe" },
+              initialLocalState: () => ({ count: 0 }),
+              preRun: () => ({ count: 1 }),
+              updateState: () => ({ count: 1 }),
+              delayMs: () => delayMs,
+              alert: { messageKey: "warning" },
+            },
+          ],
+        } satisfies EncounterDefinition<{ count: number }>,
+        undefined,
+        catalogs,
+      ),
+      { current } = replay.run(encounter, [zone, chat(2, 1, "observe")]);
+    expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
+    expect(current.sharedState).toEqual({ count: 0 });
+    expect([...current.logRuleState.values()]).toEqual([]);
+    expect(current.logRuleTasks).toEqual([]);
+    expect(current.alerts).toEqual([]);
+  },
+);
+
+it.each(["invalid", "exception"] as const)(
+  "isolates an %s initial state while the timeline runs",
+  (failure) => {
+    const { encounter } = compileEncounter(
+        {
+          id: "invalid-initial-state",
+          zoneId: "123",
+          initialState: () => {
+            if (failure === "exception") {
+              throw new Error("Initializer failed");
+            }
+            return { count: Number.NaN };
+          },
+          triggers: [
+            {
+              id: "observe",
+              eventKind: "gameLog",
+              match: { code: "0038", text: "observe" },
+              alert: { messageKey: "warning" },
+            },
+          ],
+        } satisfies EncounterDefinition<{ count: number }>,
+        timeline,
+        catalogs,
+      ),
+      { current, frames } = replay.run(encounter, [
+        zone,
+        chat(2, 1, "start"),
+        chat(3, 2, "observe"),
+      ]);
+    expect(frames.flatMap((frame) => frame.contentFailures)).toContainEqual({
+      hook: "initialState",
+      messageKey: "initialState",
+      reason: failure === "invalid" ? "invalidResult" : "exception",
+    });
+    expect(current.sharedState).toBeUndefined();
+    expect(current.alerts).toEqual([]);
+    expect(current.structured?.frame.running).toBe(true);
   },
 );
 

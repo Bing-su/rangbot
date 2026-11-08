@@ -9,8 +9,6 @@ Push-Location $root
 try {
     $revision = (& git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { throw 'Cannot determine the source revision.' }
-    $dirty = & git status --porcelain
-    if ($LASTEXITCODE -ne 0 -or $dirty) { throw 'Commit source changes before packaging.' }
 
     # Fail each native command explicitly, including in Windows PowerShell 5.1.
     $output = Join-Path $root "artifacts/windows/$revision"
@@ -22,11 +20,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Web build failed.' }
 
     $build = Join-Path $output 'build'
-    $bundle = Join-Path $output 'rangbot-experimental'
+    $bundle = Join-Path $output 'rangbot'
     New-Item -ItemType Directory -Path $bundle -Force | Out-Null
-    & dotnet build src/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj -c Release --output $build
+    & dotnet build dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj -c Release --output $build
     if ($LASTEXITCODE -ne 0) { throw 'ACT host build failed.' }
-    $actReferenceVersion = (& dotnet msbuild src/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj -getProperty:ActReferenceVersion).Trim()
+    $actReferenceVersion = (& dotnet msbuild dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj -getProperty:ActReferenceVersion).Trim()
     if ($LASTEXITCODE -ne 0 -or !$actReferenceVersion) { throw 'Cannot determine the ACT reference version.' }
 
     # Leave exactly one DLL at the ZIP root for ACT's plugin picker.
@@ -45,9 +43,6 @@ try {
     if (!(Test-Path -LiteralPath (Join-Path $bundle 'web/index.html'))) { throw 'Missing web application.' }
     Copy-Item LICENSE.md -Destination $bundle
     Copy-Item docs/licenses -Destination $bundle -Recurse
-    Copy-Item docs/windows-validation.md -Destination (Join-Path $bundle 'WINDOWS-VALIDATION.md')
-    Copy-Item docs/content-provenance.md -Destination (Join-Path $bundle 'CONTENT-PROVENANCE.md')
-    Copy-Item docs/windows-act-plugin.md -Destination (Join-Path $bundle 'WINDOWS-HOST.md')
 
     # Hash payload bytes before archiving, e.g. to distinguish stale web assets from a new DLL.
     $files = @(Get-ChildItem $bundle -File -Recurse | Sort-Object FullName | ForEach-Object {
@@ -55,11 +50,10 @@ try {
     })
     @{
         revision = $revision
-        status = 'experimental-unverified-on-windows'
         actReferenceVersion = $actReferenceVersion
         files = $files
     } | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $bundle 'manifest.json') -Encoding UTF8
-    $archive = Join-Path $output "rangbot-experimental-$revision.zip"
+    $archive = Join-Path $output "rangbot-$revision.zip"
     Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $archive
     Get-FileHash -LiteralPath $archive -Algorithm SHA256
     Write-Output $archive

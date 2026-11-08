@@ -1,3 +1,4 @@
+import { array, assert, constantFrom, property, string } from "fast-check";
 import { expect, it, vi } from "vite-plus/test";
 
 import { translationRules } from "./translation-rules";
@@ -12,16 +13,44 @@ it("composes independent replacements globally without repeatedly consuming its 
     ],
     "timeline",
   );
-  for (let count = 0; count < 3; count += 1) {
-    expect(translationRules.replace("Meteor / METEOR (cast)", rules)).toEqual({
-      matched: true,
-      text: "메테오 / 메테오 (시전)",
-    });
-  }
-  expect(translationRules.inspect(["Meteor / METEOR (cast)"], rules)).toEqual([]);
+  const tokens = array(
+    constantFrom(
+      { source: "Meteor", translated: "메테오", matched: true },
+      { source: "METEOR", translated: "메테오", matched: true },
+      { source: "(cast)", translated: "(시전)", matched: true },
+      { source: "한글", translated: "한글", matched: false },
+    ),
+    { maxLength: 24 },
+  );
+  assert(
+    property(tokens, tokens, (first, second) => {
+      // Interleave different inputs and inspection to expose leaked RegExp.lastIndex state.
+      for (const parts of [first, second, first]) {
+        const source = parts.map((part) => part.source).join(" / ");
+        expect(translationRules.inspect([source], rules)).toEqual([]);
+        expect(translationRules.replace(source, rules)).toEqual({
+          matched: parts.some((part) => part.matched),
+          text: parts.map((part) => part.translated).join(" / "),
+        });
+      }
+    }),
+    { numRuns: 100, examples: [[[], []]] },
+  );
   expect(
     translationRules.replace("A", translationRules.prepare([["A", "AA"]], "timeline")).text,
   ).toBe("AA");
+});
+
+it("escapes literal names and rejects extra characters at either whole-field boundary", () => {
+  assert(
+    property(string({ unit: "grapheme", maxLength: 40 }), (text) => {
+      const pattern = translationRules.wholePattern(translationRules.escape(text));
+      expect(pattern.test(text)).toBe(true);
+      expect(pattern.test(`!${text}`)).toBe(false);
+      expect(pattern.test(`${text}\n`)).toBe(false);
+    }),
+    { numRuns: 100, examples: [[""], ["A.B[한](x)+$^|?\\"], ["line\nend"]] },
+  );
 });
 
 it("checks original and translated overlap using the runtime global replacement semantics", () => {

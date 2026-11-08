@@ -1,4 +1,3 @@
-import examples from "$project/tests/fixtures/protocol-log-examples.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
 import { chooseSetting } from "./settings-controls";
@@ -42,7 +41,7 @@ for (const { alternate, sparse } of [
   test(`renders structured host input (alternate: ${alternate}, sparse cue: ${sparse})`, async ({
     page,
   }) => {
-    await page.goto(`/tests/browser/structured-timeline.html?pilot=1&alternate=${alternate}`);
+    await page.goto(`/tests/browser/structured-timeline.html?branch=1&alternate=${alternate}`);
     await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
     await expect(page.getByRole("heading", { exact: true, name: "Rangbot" })).toHaveCSS(
       "font-family",
@@ -69,7 +68,7 @@ for (const { alternate, sparse } of [
       tick = async (sequence: number, elapsedMs: number) =>
         send({ elapsedMs, kind: "tick", sequence, sourceId }),
       rows = page.getByRole("list", { name: "Live timeline" }),
-      pilotNotice = page.getByText("Pilot scope active", { exact: true }),
+      branchNotice = page.getByText("Branch scope active", { exact: true }),
       spoken = async () => page.evaluate(() => String(Reflect.get(globalThis, "structuredSpoken")));
     await test.step("Start the timeline and select a branch", async () => {
       await send({ kind: "inputStarted", sourceId });
@@ -85,18 +84,18 @@ for (const { alternate, sparse } of [
       if (sparse) {
         // The merge frame crosses the cue time and the cancellation boundary in one advance.
         await tick(5, 3500);
-        await expect(pilotNotice).toHaveCount(0);
+        await expect(branchNotice).toHaveCount(0);
       } else {
         await tick(5, 4000);
-        await expect(pilotNotice).toBeVisible();
-        await expect.poll(spoken).toContain("Pilot scope active");
+        await expect(branchNotice).toBeVisible();
+        await expect.poll(spoken).toContain("Branch scope active");
       }
       await echo(6, 6000, "merge-structured");
-      await expect(pilotNotice).toHaveCount(0);
+      await expect(branchNotice).toHaveCount(0);
       await tick(7, 7500);
       await expect(page.getByText("Left soon", { exact: true })).toHaveCount(0);
       if (sparse) {
-        await expect.poll(spoken).not.toContain("Pilot scope active");
+        await expect.poll(spoken).not.toContain("Branch scope active");
       }
     });
     await test.step("Translate, reset and restart the timeline", async () => {
@@ -123,43 +122,6 @@ for (const { alternate, sparse } of [
     });
   });
 }
-
-test("runs the acceptance pilot through the shared app", async ({ page }) => {
-  const action = examples.find(({ line, name }) => name === "Ability" && line.startsWith("21|"));
-  if (action === undefined) {
-    throw new Error("Missing action fixture");
-  }
-  await page.goto("/tests/browser/structured-timeline.html?acceptance");
-  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
-  const sourceId = "pilot-acceptance",
-    send = async (data: unknown) =>
-      page.evaluate(
-        (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
-        data,
-      ),
-    lines = [
-      "[12:00:00.000] ChangePrimaryPlayer 02:10FF0001:Player",
-      action.line.replace("|F67|", "|7B55|"),
-      "[12:00:00.000] StatusAdd 1A:D65:Rot:10.00:40000001:Boss:10FF0001:Player:00:50000:50000",
-    ];
-  await send({ kind: "inputStarted", sourceId });
-  await send({ elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, sourceId, zoneId: "123" });
-  for (const [index, line] of lines.entries()) {
-    // oxlint-disable-next-line no-await-in-loop -- Host messages must arrive in source sequence.
-    await send({
-      elapsedMs: index + 1,
-      imported: false,
-      kind: "log",
-      line,
-      sequence: index + 2,
-      sourceId,
-    });
-  }
-  await send({ elapsedMs: 7003, kind: "tick", sequence: 5, sourceId });
-  await expect(page.getByText("Spread", { exact: true })).toBeVisible();
-  await send({ elapsedMs: 7004, kind: "sourceLost", sequence: 6, sourceId });
-  await expect(page.getByText("Spread", { exact: true })).toHaveCount(0);
-});
 
 test("fails closed on ambiguous control and drops pending alerts and live rows", async ({
   page,

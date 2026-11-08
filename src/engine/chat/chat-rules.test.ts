@@ -1,4 +1,6 @@
 import sharedRules from "$project/tests/fixtures/chat-rules.json";
+import { session } from "$src/engine/session/session";
+import { array, assert, constantFrom, integer, property, record } from "fast-check";
 // The test exceeds the host's fixed string limit.
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -26,20 +28,17 @@ const encounter = (
   ]);
 
 describe("active encounter chat rules", () => {
+  it("derives the same bounded subscriptions from already prepared sessions", () => {
+    expect(chatRules.fromSessions([session.create(testEncounter)])).toEqual(
+      chatRules.fromEncounter(testEncounter),
+    );
+  });
+
   it("exports deduplicated literal rules without exposing unrelated chat", () => {
-    const rules = chatRules.fromEncounter(testEncounter);
-    for (const rule of chatRules.rulesSchema.parse(sharedRules)) {
-      expect(rules).toContainEqual(rule);
-    }
-    expect(rules).toContainEqual({ code: "0038", mode: "exact", text: "rangbot start" });
-    expect(rules).toContainEqual({ code: "0039", mode: "prefix", text: "전투 시작!" });
-    expect(rules).toContainEqual({
-      code: "001D",
-      mode: "suffix",
-      text: "나무인형을 쿡쿡 찌릅니다.",
-    });
-    expect(new Set(rules.map((rule) => JSON.stringify(rule))).size).toBe(rules.length);
-    expect(rules).not.toContainEqual({ code: "0038", mode: "suffix", text: "" });
+    expect(chatRules.fromEncounter(testEncounter)).toEqual([
+      ...sharedRules,
+      { code: "0039", mode: "prefix", text: "전투 시작!" },
+    ]);
   });
 
   it("rejects input rules that exceed host limits", () => {
@@ -49,33 +48,71 @@ describe("active encounter chat rules", () => {
   });
 
   it("keeps first-seen filter order while distinguishing modes and ignoring trigger timing", () => {
-    const rules = chatRules.fromEncounter(
-      encounter([
-        { code: "0038", delayMs: 1000, mode: "exact", text: "ready" },
-        { code: "0038", delayMs: 0, mode: "prefix", text: "ready" },
-        { code: "0038", delayMs: 2000, mode: "exact", text: "ready" },
-        { code: "0038", delayMs: 0, mode: "exact", text: "go" },
-      ]),
+    const rule = record({
+        code: constantFrom("0038", "0039", "001d", "001D"),
+        mode: constantFrom("exact", "prefix", "suffix"),
+        text: constantFrom("ready", "go", "전투 시작!"),
+        delayMs: integer({ min: 0, max: 2000 }),
+      }),
+      groups = array(array(rule, { maxLength: 8 }), { maxLength: 4 });
+    assert(
+      property(groups, (inputs) => {
+        const original = structuredClone(inputs),
+          normalized = inputs
+            .flat()
+            .map(({ code, mode, text }) => ({ code: code.toUpperCase(), mode, text }));
+        const expected: ReturnType<typeof chatRules.fromEncounters> = [],
+          definitions: ReturnType<typeof encounter>[] = [];
+        for (const current of normalized) {
+          const duplicate = expected.some(
+            (candidate) =>
+              candidate.code === current.code &&
+              candidate.mode === current.mode &&
+              candidate.text === current.text,
+          );
+          if (!duplicate) {
+            expected.push(current);
+          }
+        }
+        for (const rules of inputs) {
+          const duplicates = rules.map((current) => ({ ...current, delayMs: current.delayMs + 1 }));
+          definitions.push(encounter(rules.concat(duplicates)));
+        }
+        expect(chatRules.fromEncounters(definitions)).toEqual(expected);
+        expect(chatRules.fromEncounters(definitions.concat(definitions))).toEqual(expected);
+        expect(inputs).toEqual(original);
+      }),
+      {
+        numRuns: 50,
+        examples: [
+          [[]],
+          [
+            [
+              [
+                { code: "0038", delayMs: 1000, mode: "exact", text: "ready" },
+                { code: "0038", delayMs: 0, mode: "prefix", text: "ready" },
+                { code: "0038", delayMs: 2000, mode: "exact", text: "ready" },
+                { code: "0038", delayMs: 0, mode: "exact", text: "go" },
+              ],
+            ],
+          ],
+        ],
+      },
     );
-    expect(rules).toEqual([
-      { code: "0038", mode: "exact", text: "ready" },
-      { code: "0038", mode: "prefix", text: "ready" },
-      { code: "0038", mode: "exact", text: "go" },
-    ]);
   });
 
-  it("deduplicates rules across encounters and enforces the combined limit", () => {
-    expect(chatRules.fromEncounters([testEncounter, testEncounter])).toEqual(
-      chatRules.fromEncounter(testEncounter),
-    );
+  it("enforces the combined limit after merging individually valid encounter filters", () => {
     // The combined filter must fit the host's limit.
     const many = Array.from({ length: 257 }, (_value, index) => ({
       code: "0038",
       delayMs: 0,
       text: `test-${index}`,
     }));
-    expect(() => chatRules.fromEncounters([encounter(many)])).toThrow(
-      "Too big: expected array to have <=256 items",
-    );
+    expect(
+      chatRules.fromEncounters([encounter(many.slice(0, 128)), encounter(many.slice(128, 256))]),
+    ).toHaveLength(256);
+    expect(() =>
+      chatRules.fromEncounters([encounter(many.slice(0, 128)), encounter(many.slice(128))]),
+    ).toThrow("Too big: expected array to have <=256 items");
   });
 });

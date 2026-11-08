@@ -1,90 +1,123 @@
 # Development
 
-## Work and evidence
+This guide owns repository setup, check commands and contribution workflow. User installation is covered by the [Windows guide](windows-act-plugin.md); encounter work starts with [content authoring](content-authoring.md).
 
-| Area                                    | Start here                                                                                                                                                                                                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Agent instructions                      | [AGENTS.md](../AGENTS.md) defines repository rules and required checks.                                                                                                                                                                                                |
-| Maintainer and content author workflows | This guide covers development. [Content authoring](content-authoring.md) covers the registered encounter workflow.                                                                                                                                                     |
-| Current behavior                        | [Engine](engine.md), [parser matrix](parser-matrix.md), [settings](settings.md), and [content provenance](content-provenance.md) describe their respective boundaries.                                                                                                 |
-| Remaining work and release decisions    | The [first-release plan](implementation-plan.md) owns scope, workstreams, and exit criteria. Design and research notes supply context for those decisions.                                                                                                             |
-| Automated evidence                      | Run the portable checks below. Dated results belong in [portable validation](linux-validation.md).                                                                                                                                                                     |
-| Actual ACT and game evidence            | The [Windows host guide](windows-act-plugin.md) covers setup. Use [Windows validation](windows-validation.md) to run and record checks on the target environment. A maintainer uses that evidence to decide which environments and encounters to publish as supported. |
+## Requirements
 
-## Code and data
+Use versions compatible with the checked-out manifests. Install dependencies from the lockfile.
 
-| Responsibility             | Location and boundary                                                                                                                                                                                                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Combat execution           | [Engine](../src/engine) owns parsing, ordered state, timeline execution, and replay.                                                                                                                                                                                                                                     |
-| Host and presentation      | [ACT plugin](../src/Rangbot.ActPlugin) owns the Windows integration. [Host](../src/Rangbot.Host) owns transport and source adapters. [Web app](../src/app.svelte) and [UI modules](../src/lib) consume engine output.                                                                                                    |
-| Encounter source           | [Encounters](../src/content/encounters) keep TypeScript rules next to their KDL timelines and TOML catalogs. [Pilots](../src/content/pilots) exercise experimental or acceptance scenarios.                                                                                                                              |
-| Shared runtime data        | [UI catalogs](../src/locales), [game and protocol resources](../src/resources), and [host opcode profiles](../src/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml) live beside the systems that consume them. Follow the [resource](resource-plan.md) and [opcode](opcode-updates.md) guides for source and update policy. |
-| Test and example data      | [Fixtures](../tests/fixtures) and [checked examples](examples) support verification and authoring. Keep raw captures and local settings out of Git.                                                                                                                                                                      |
-| Tooling and generated code | [Scripts](../scripts) handle development, data updates, and packaging. Rust development tools live in [crates](../crates). Generated UI components live in [shadcn](../src/lib/shadcn).                                                                                                                                  |
+| Tool                                        | Version source / requirement                                                                                                           |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun                                         | `packageManager` in [package.json](../package.json)                                                                                    |
+| Node.js                                     | Required by the installed Vite+ toolchain; Node.js 24 or later for this configuration                                                  |
+| .NET SDK                                    | Must build the target framework in [Rangbot.Host.csproj](../dotnet/Rangbot.Host/Rangbot.Host.csproj)                                   |
+| ACT build references                        | [Rangbot.ActPlugin.csproj](../dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj) and [Directory.Build.props](../Directory.Build.props) |
+| Rust                                        | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock)                                           |
+| Windows, ACT, FFXIV_ACT_Plugin and WebView2 | Required for live plugin checks                                                                                                        |
 
-## Prerequisites
+```powershell
+bun install --frozen-lockfile
+bun run dev
+```
 
-| Requirement | Version                                 |
-| ----------- | --------------------------------------- |
-| Bun         | 1.4.4                                   |
-| Node.js     | 24 or later, required by Vite+          |
-| .NET SDK    | 10                                      |
-| Rust        | Stable, for Rust development tools only |
+## Commands
 
-| Task                                                      | Command                                                 |
-| --------------------------------------------------------- | ------------------------------------------------------- |
-| Install dependencies                                      | `bun install --frozen-lockfile`                         |
-| Start the web development server                          | `bun run dev`                                           |
-| Build the web application                                 | `bun run build`                                         |
-| Run web tests                                             | `bun run test`                                          |
-| Verify bundled content and replay                         | `bun run check:content`                                 |
-| Install the browser for Playwright                        | `bunx playwright install --only-shell chromium`         |
-| Run browser tests                                         | `bun run test:browser`                                  |
-| Check web formatting, lint, TypeScript, and Svelte        | `bun run check`                                         |
-| Format web files                                          | `bun run format`                                        |
-| Build and check C# formatting, analyzers, and host buffer | `bun run check:dotnet`                                  |
-| Format C# files                                           | `dotnet format Rangbot.slnx`                            |
-| Check Rust formatting                                     | `cargo fmt --all -- --check`                            |
-| Lint Rust tools                                           | `cargo clippy --workspace --all-targets -- -D warnings` |
-| Test Rust tools                                           | `cargo test --workspace`                                |
+Run from the repository root. [package.json](../package.json) defines the Bun scripts; keep this table aligned when changing them.
 
-Vite+ and its Vite alias must be upgraded together; keep the Vitest override aligned with `vp toolchain vitest`. The main C# solution builds the portable host and packet replay tool for .NET 10. For changes to the host or any shared C# source, run both `bun run check:dotnet` and `bun run check:act` after building the web app. The ACT project compiles the shared source for .NET Framework 4.8.
+| Task                                              | Command                                                 |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| Build web assets                                  | `bun run build`                                         |
+| Check web formatting, lint, types and Svelte      | `bun run check`                                         |
+| Format web files                                  | `bun run format`                                        |
+| Run unit tests once                               | `bun run test run`                                      |
+| Run one test file                                 | `bun run test run src/content/authoring.test.ts`        |
+| Verify registered content and authoring contracts | `bun run check:content`                                 |
+| Collect unit coverage                             | `bun run test:coverage`                                 |
+| Install the browser test runtime                  | `bunx playwright install --only-shell chromium`         |
+| Run browser tests                                 | `bun run test:browser`                                  |
+| Build and check portable C# host/replay           | `bun run check:dotnet`                                  |
+| Build and check ACT projects                      | `bun run check:act`                                     |
+| Check Rust formatting                             | `cargo fmt --all -- --check`                            |
+| Lint Rust tools                                   | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Test Rust tools                                   | `cargo test --workspace`                                |
+| Package a revisioned Windows ZIP                  | `powershell -File scripts/package-windows.ps1`          |
 
-Browser fixture HTML files are Vite entry points, not standalone visualization documents. To inspect the structured fixture, run `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open [the server preview](http://127.0.0.1:4173/tests/browser/structured-timeline.html) in a browser. Direct file previews cannot perform the TypeScript/Svelte and raw KDL/TOML import transforms. Without the mocked host used by Playwright, the live section correctly waits for ACT input.
+Build web assets before ACT checks. Changes to shared C# source need both C# check commands because the portable host and ACT plugin compile it for different target frameworks. The packaging script builds assets and release binaries, validates registered content and includes license notices; output is under ignored `artifacts/windows/<revision>/`.
 
-## Linux and Windows handoff
+| Changed area                   | Verification                                                                                 |
+| ------------------------------ | -------------------------------------------------------------------------------------------- |
+| Web application                | `bun run check`; behavior tests for changed logic; `bun run build` when bundling is affected |
+| Encounter, timeline or catalog | `bun run check:content`; replay cases for affected mechanics                                 |
+| Host or shared C#              | Both C# checks after the web build; actual ACT checks for changed integration                |
+| Native development tool        | Rust checks and focused behavior tests                                                       |
+| UI flow or overlay             | Browser tests plus game display/audio checks when platform behavior changes                  |
+| Documentation                  | Formatting, local links, source paths and any executable examples affected by the edit       |
 
-| Work                                                       | Where to continue                                  | Boundary                                                                                                                                                                                                                            |
-| ---------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Engine, parsing, replay, content, localization, browser UI | Linux or Windows                                   | Use the commands above and the [engine contracts](engine.md). Preview and replay are synthetic; the experimental ACT spike also feeds selected live inputs into the engine.                                                         |
-| ACT host implementation                                    | Either for source work; Windows for runtime checks | The plugin builds against the pinned ACT NuGet reference. Its `net48` build and stub smoke test do not replace testing in ACT. See the [ACT plugin instructions](windows-act-plugin.md).                                            |
-| Live input and game overlay                                | Windows with ACT and the game                      | Confirm callback contents and source, end-to-end delivery, lifecycle, display scaling, monitor behavior, and a clean environment without OverlayPlugin. The [input audit](input-audit.md) separates observed data from assumptions. |
-| Packaging and release                                      | Windows                                            | Verify installation, upgrades, retained settings, recovery, and compatibility on a clean machine before release.                                                                                                                    |
+## Repository layout
 
-Git contains the source and synthetic fixtures; dependencies, build outputs, the ACT executable, local game logs, and the temporary diagnostic DLL used in ACT are not transferred. Rebuild on the destination machine and keep local logs and settings private. A diagnostic spike registered in an existing ACT installation may point to an ignored build output; it is not a release artifact.
+| Location                   | Responsibility                                                      |
+| -------------------------- | ------------------------------------------------------------------- |
+| `src/engine`               | Parsing, ordered combat state, timeline execution and replay        |
+| `src/content`              | Authoring API, registration, shared responses and encounter content |
+| `dotnet/Rangbot.ActPlugin` | Windows ACT integration and native overlays                         |
+| `dotnet/Rangbot.Host`      | Transport, source adapters and packet decoding                      |
+| `src/lib`                  | UI, connection and overlay presentation                             |
+| `src/locales`              | Management UI catalogs                                              |
+| `src/resources`            | Game and protocol resources                                         |
+| `scripts`, `crates`        | Import, maintenance, packaging and development tools                |
+| `tests`                    | Shared fixtures, host checks and browser tests                      |
+| `docs/examples`            | Public examples checked alongside runtime code                      |
 
-## UI components
+Combat decisions use the engine's logical clock. Keep rendering, timers, storage and host communication at the edges so live input and replay exercise the same logic. Validate external data at boundaries and report unavailable evidence explicitly.
 
-Tailwind CSS and shadcn-svelte are configured for the web application. Add components as needed with `bunx shadcn-svelte add button` (replace `button` with the desired component). Generated files are kept in `src/lib/shadcn` and excluded from linting; they remain subject to formatting and Svelte type checks. Keep project-authored code outside that directory.
+## Tests and dependencies
 
-## Utility libraries
+Add regression cases for changed behavior, including failure and cancellation paths. Use recorded, redacted fixtures for protocol evidence and fast-check for invariants across valid sequences. Generate bounded inputs, and derive expected results independently of the production algorithm. Preserve a failing property's counterexample, seed, path and dependency version; convert it into a permanent regression before removing reproduction overrides.
 
-Use platform APIs for straightforward operations and named utility functions when they make actual callers easier to read. Import functions directly from the relevant es-toolkit entry point, for example `import { partition, uniqBy } from "es-toolkit/array"`; no project wrapper or chain API is needed. The lockfile records the installed version.
+Browser fixture pages require Vite's transforms. Start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open the fixture through that server, for example `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
 
-| Library                                         | Decision                                                                                                                    | Repository use or boundary                                                                                            |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [es-toolkit](https://es-toolkit.dev/usage.html) | Added 1.53.1 (MIT). Provides typed utilities and supports tree shaking.                                                     | `partition` separates due and future alerts; `uniqBy` deduplicates normalized chat subscriptions in first-seen order. |
-| [Remeda](https://remedajs.com/docs/)            | Evaluated; not added alongside es-toolkit. Its data-first/data-last and pipeline APIs overlap the current collection needs. | Prefer direct named functions for these callers; reconsider only for a concrete unmet need.                           |
-| Zod and Immer                                   | Already installed; keep their existing validation and immutable-transition roles.                                           | Utility helpers do not replace boundary validation or source-specific update rules.                                   |
+When updating Vite+, align its Vite alias, the Vitest override and coverage package with the installed toolchain. Use project shadcn-svelte controls; generated components stay under `src/lib/shadcn` and remain subject to formatting and Svelte checks. UI message changes update both catalogs and the schema in [i18n.ts](../src/i18n.ts).
 
-Keep event deduplication separate from collection helpers: identical log text does not prove duplicate game occurrences. Domain scheduling uses the runtime's logical clock; library debounce, throttle, delay and random helpers must not introduce ambient time or randomness into combat decisions. Review mutation, ordering, duplicate-key and special-property behavior at each call site before replacing protocol code. No performance improvement is claimed without repository measurements.
+## Import tooling
 
-## Translations
+The cactbot importer creates drafts from paths supplied on the command line. It needs no central encounter list or recipe. Any source directory works, including an edited checkout or an exported copy without Git. Replace the quoted source path below with that directory:
 
-UI catalogs are human-authored TOML files in `src/locales`. They are parsed and validated before i18next initializes; English is the fallback language. Update the catalog schema in `src/i18n.ts` when adding messages. Project-owned structured content should use TOML where practical; keep formats required by external tools and protocols.
+```powershell
+bun run import:cactbot inspect --source "path/to/cactbot" --encounter ui/raidboss/data/07-dt/raid/r1n --out .cache/cactbot-r1n-inspection
+bun run import:cactbot timeline --source "path/to/cactbot" --encounter ui/raidboss/data/07-dt/raid/r1n --out .cache/cactbot-r1n
+bun run import:cactbot resources --source "path/to/cactbot" --out .cache/cactbot-global-resources
+```
 
-See [content authoring](content-authoring.md) for the synthetic encounter and replay workflow.
+`--encounter` is a source-relative path, with optional `.ts` or `.txt` suffix. Inspection also accepts trigger-only content without a sibling timeline. For multiple encounters, loop over source paths and use a separate output directory for each; no registration step is required.
 
-See [settings data](settings.md) for the portable versioned settings contract, and [Windows ACT plugin](windows-act-plugin.md) for the external ACT reference and host validation procedure.
+| Command / output | Use                                                                                                                                                            |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inspect`        | Trigger/timeline inventory, readable report and message drafts                                                                                                 |
+| `timeline`       | KDL and timeline-label catalogs when conversion is supported; otherwise source rows and diagnostics in `conversion.toml`                                       |
+| `resources`      | All literal shared messages, English/Korean catalog drafts and unresolved-source diagnostics; defaults to `resources/outputs.ts`, overridable with `--outputs` |
+| `messages.toml`  | Original translations, variable names and source locations; dynamic or incomplete entries remain review items                                                  |
 
-The [Windows validation and distribution handoff](windows-validation.md) includes the next-run checklist, environment record, expected results, upgrade/rollback procedure and experimental packaging command. Historical Windows/game observations and isolated loader checks are retained there; current-code live acceptance and release approval remain open.
+Timeline titles default to the source trigger-set ID or filename; override with `--title`. Lifecycle selection recognizes unique hidden zero-time `InCombat` starts and `ActorControl` resets. Otherwise use `--start`/`--wipe` with source event IDs listed in `conversion.toml`, or author the final KDL manually. Unsupported jumps, conditions or translations produce a report and a nonzero exit without writing new playable KDL; existing KDL is left unchanged.
+
+Trigger output text is extracted under draft keys such as `R1N Mouser.combo`. Variables remain explicit; the tool does not supply encounter-specific direction/strategy values or convert callbacks. Timeline label catalogs and trigger-message drafts are separate so manual output choices do not become import recipes. Shared catalog drafts convert simple `${player}` placeholders to `{{player}}`; missing translations and complex expressions remain visible in `messages.toml` instead of receiving invented values.
+
+Review the draft, then copy or merge what is useful into maintained content. Inventories and reports can stay in the ignored cache. No manifest, checksum refresh or exact regeneration is required after editing content. Keep source attribution and licenses as described in [provenance](content-provenance.md), and test the resulting behavior.
+
+`--check` optionally compares output files without writing. Identical files may be regenerated; replacing different existing output requires `--force` or a new directory so hand-written changes are not lost accidentally. The importer never executes upstream callbacks. Ordinary builds and tests need no upstream checkout.
+
+## Documentation maintenance
+
+Update documentation in the same change as the behavior it describes. Keep each rule in its owning guide and link to it from other guides.
+
+| Change                        | Update                                                                            |
+| ----------------------------- | --------------------------------------------------------------------------------- |
+| Navigation or controls        | [Settings UI](ui-settings.md) or [overlay controls](overlay-controls.md)          |
+| Storage format or migration   | [Settings](settings.md), codec and migration tests                                |
+| Authoring API                 | [Content authoring](content-authoring.md), typed examples and their tests         |
+| KDL grammar or execution      | [Timeline reference](timeline-contract.md), reader/runtime tests and KDL examples |
+| Catalog semantics             | [Translation reference](translation-contract.md), catalogs and translation tests  |
+| CLI or file protocol          | The relevant opcode guide, schema/serializer and fixtures                         |
+| Imported source or dependency | [Provenance](content-provenance.md), required notices and affected behavior tests |
+| File move or renamed heading  | Inbound links, examples, imports and the [documentation index](index.md)          |
+
+Document stable behavior, failure modes and runnable examples. Keep toolchain versions in project manifests where possible; label protocol versions when they are part of the contract. Keep investigation logs, task plans, machine-specific results, raw captures and generated reports outside published documentation. Preserve required legal notices verbatim.

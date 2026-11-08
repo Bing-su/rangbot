@@ -1,10 +1,102 @@
-import { legacyPilotOutput } from "$project/tests/reference/legacy-pilot-output";
-import { router } from "$src/engine/encounter-router";
+import {
+  array,
+  assert,
+  boolean,
+  constant,
+  constantFrom,
+  integer,
+  oneof,
+  option,
+  property,
+  record,
+} from "fast-check";
 import { expect, it, vi } from "vite-plus/test";
 
 import { alertPresentation } from "./alert-presentation";
 
 vi.setConfig({ testTimeout: 5000 });
+
+const outputId = constantFrom("left", "right", "boss"),
+  changes = array(
+    oneof(
+      record({ kind: constant("retract" as const), id: outputId }),
+      record({
+        kind: constant("upsert" as const),
+        id: outputId,
+        alert: record({
+          dueMs: integer({ min: 0, max: 10_000 }),
+          instruction: constant(undefined),
+          messageKey: constantFrom("left", "right", "warning"),
+          display: option(boolean(), { nil: undefined }),
+          speechKey: option(constantFrom("warning", "custom"), { nil: undefined }),
+          sound: option(constant("powerUp" as const), { nil: undefined }),
+        }),
+      }),
+    ),
+    { maxLength: 32 },
+  ),
+  activeAlerts = [
+    { dueMs: 0, instruction: undefined, messageKey: "unowned" },
+    { dueMs: 0, instruction: undefined, messageKey: "previous", outputId: "left" },
+  ];
+
+it("keeps only each owner's final visible write and drops retracted announcements without mutating inputs", () => {
+  assert(
+    property(changes, (batch) => {
+      const before = structuredClone({ active: activeAlerts, batch }),
+        result = alertPresentation.apply(activeAlerts, batch),
+        untouched = activeAlerts.filter(
+          (alert) => !batch.some((change) => change.id === alert.outputId),
+        ),
+        // Look ahead for final writes instead of repeating the production reducer's forward updates.
+        finalWrites = batch.filter(
+          (change, index) => !batch.slice(index + 1).some((later) => later.id === change.id),
+        ),
+        expected = finalWrites.flatMap((change) => {
+          if (change.kind === "retract" || change.alert.display === false) {
+            return [];
+          }
+          return [{ ...change.alert, outputId: change.id }];
+        }),
+        announcedIds = finalWrites
+          .filter((change) => {
+            if (change.kind === "retract") {
+              return false;
+            }
+            const history = batch.filter((candidate) => candidate.id === change.id),
+              retraction = history.map((candidate) => candidate.kind).lastIndexOf("retract");
+            return history
+              .slice(retraction + 1)
+              .some(
+                (candidate) =>
+                  candidate.kind === "upsert" &&
+                  (candidate.alert.speechKey !== undefined || candidate.alert.sound !== undefined),
+              );
+          })
+          .map((change) => change.id);
+      expect(result.visible).toEqual(untouched.concat(expected));
+      expect(new Set(result.announce.map((alert) => alert.outputId))).toEqual(
+        new Set(announcedIds),
+      );
+      expect(result.announce).toHaveLength(announcedIds.length);
+      expect({ active: activeAlerts, batch }).toEqual(before);
+    }),
+    { numRuns: 100, examples: [[[]]] },
+  );
+});
+
+it("preserves final visible rows across batch splits", () => {
+  assert(
+    property(changes, integer({ min: 0, max: 32 }), (batch, split) => {
+      const whole = alertPresentation.apply(activeAlerts, batch),
+        first = alertPresentation.apply(activeAlerts, batch.slice(0, split)),
+        second = alertPresentation.apply(first.visible, batch.slice(split));
+      // Audio is intentionally scoped to a batch; only the final visible rows are partition-invariant.
+      expect(second.visible).toEqual(whole.visible);
+    }),
+    { numRuns: 100, examples: [[[], 0]] },
+  );
+});
 
 it.each([
   { speechKey: "warning" },
@@ -32,194 +124,30 @@ it.each([
 
 it("updates owned alerts silently and drops retracted announcements before presentation", () => {
   const initial = { dueMs: 1, instruction: undefined, messageKey: "first", speechKey: "first" },
-    first = alertPresentation.apply([], [{ alert: initial, id: "pilot", kind: "upsert" }]),
+    first = alertPresentation.apply([], [{ alert: initial, id: "owned-alert", kind: "upsert" }]),
     update = alertPresentation.apply(first.visible, [
       {
         alert: { ...initial, messageKey: "updated", speechKey: undefined },
-        id: "pilot",
+        id: "owned-alert",
         kind: "upsert",
       },
     ]),
-    removed = alertPresentation.apply(update.visible, [{ id: "pilot", kind: "retract" }]),
+    removed = alertPresentation.apply(update.visible, [{ id: "owned-alert", kind: "retract" }]),
     cancelled = alertPresentation.apply(
       [],
       [
-        { alert: initial, id: "pilot", kind: "upsert" },
-        { id: "pilot", kind: "retract" },
+        { alert: initial, id: "owned-alert", kind: "upsert" },
+        { id: "owned-alert", kind: "retract" },
       ],
     );
-  expect(first.announce).toEqual([{ ...initial, outputId: "pilot" }]);
-  expect(update.visible).toMatchObject([{ messageKey: "updated", outputId: "pilot" }]);
+  expect(first.announce).toEqual([{ ...initial, outputId: "owned-alert" }]);
+  expect(update.visible).toMatchObject([{ messageKey: "updated", outputId: "owned-alert" }]);
   expect(update.announce).toEqual([]);
   expect(removed.visible).toEqual([]);
   expect(cancelled).toEqual({ announce: [], visible: [] });
 });
 
-it("keeps module-local alert IDs independent through presentation and retraction", () => {
-  const sourceId = "pilot-group",
-    step = legacyPilotOutput.connectGroup({
-      first: legacyPilotOutput.bind(sourceId, {
-        initial: {},
-        rules: [
-          {
-            id: "show",
-            on: { id: "ABCD", kind: "StartsUsing" },
-            resolve: () => ({ alerts: [{ id: "warning", messageKey: "first" }] }),
-          },
-          {
-            id: "hide",
-            on: { id: "ABCE", kind: "StartsUsing" },
-            resolve: () => ({ retract: ["warning"] }),
-          },
-        ],
-      }),
-      second: legacyPilotOutput.bind(sourceId, {
-        initial: { counter: 0 },
-        rules: [
-          {
-            id: "show",
-            on: { id: "ABCD", kind: "StartsUsing" },
-            resolve: () => ({ alerts: [{ id: "warning", messageKey: "second" }] }),
-          },
-        ],
-      }),
-    }),
-    initial = router.create([{ encounter: { zoneId: "123" }, id: "primary" }], sourceId),
-    zone = router.step(initial, {
-      elapsedMs: 0,
-      kind: "zoneSnapshot",
-      sequence: 1,
-      sourceId,
-      zoneId: "123",
-    }),
-    cast = (previous: typeof zone, id: string, sequence: number) =>
-      router.step(previous.state, {
-        elapsedMs: sequence,
-        imported: false,
-        kind: "log",
-        line: `[12:00:00.000] StartsCasting 14:40000001:Boss:${id}:Attack:E0000000::1.5:0:0:0:0`,
-        sequence,
-        sourceId,
-      }),
-    started = cast(zone, "ABCD", 2),
-    ended = cast(started, "ABCE", 3),
-    atZone = step(zone),
-    { visible } = alertPresentation.apply([], step(started));
-  expect(atZone).toEqual([]);
-  expect(visible.map((alert) => alert.messageKey)).toEqual(["first", "second"]);
-  expect(
-    alertPresentation.apply(visible, step(ended)).visible.map((alert) => alert.messageKey),
-  ).toEqual(["second"]);
-});
-
-it("preserves a pilot alert deadline across a sparse live input frame", () => {
-  const sourceId = "sparse-pilot",
-    step = legacyPilotOutput.connect(sourceId, {
-      initial: {},
-      rules: [
-        {
-          delayMs: 100,
-          id: "cast-warning",
-          on: { kind: "StartsUsing" },
-          resolve: () => ({ alerts: [{ id: "warning", messageKey: "warning" }] }),
-        },
-      ],
-    }),
-    initial = router.create([{ encounter: { zoneId: "123" }, id: "primary" }], sourceId),
-    zone = router.step(initial, {
-      elapsedMs: 0,
-      kind: "zoneSnapshot",
-      sequence: 1,
-      sourceId,
-      zoneId: "123",
-    }),
-    cast = router.step(zone.state, {
-      elapsedMs: 10,
-      imported: false,
-      kind: "log",
-      line: "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Attack:E0000000::1.5:0:0:0:0",
-      sequence: 2,
-      sourceId,
-    }),
-    late = router.step(cast.state, { elapsedMs: 5000, kind: "tick", sequence: 3, sourceId });
-  expect(step(zone)).toEqual([]);
-  expect(step(cast)).toEqual([]);
-  expect(alertPresentation.apply([], step(late)).announce).toMatchObject([
-    { dueMs: 110, messageKey: "warning" },
-  ]);
-});
-
-it("runs a sparse timeline cue before equal-time timers and later observations", () => {
-  const sourceId = "sparse-cue",
-    step = legacyPilotOutput.connect(sourceId, {
-      initial: { cueObserved: false },
-      rules: [
-        {
-          delayMs: 100,
-          id: "cue-warning",
-          on: { eventId: "cue", kind: "timelineCue" },
-          preRun: (data, { world }) => {
-            // The position arrives in the enclosing frame, after this logical cue.
-            data.cueObserved = world.actorPosition("40000001", 0).kind === "unobserved";
-          },
-          resolve: () => ({ alerts: [{ id: "warning", messageKey: "warning" }] }),
-        },
-        {
-          delayMs: 1000,
-          guard: ({ data }) => data.cueObserved,
-          id: "same-time-cast",
-          on: { kind: "StartsUsing" },
-          resolve: () => ({ alerts: [{ id: "same-time", messageKey: "same-time" }] }),
-        },
-      ],
-    }),
-    initial = router.create(
-      [
-        {
-          encounter: {
-            timeline: `timeline 1 "Sparse cue" {
-          start "StartsUsing" id="ABCD"
-          event "cue" 1 name="Cue"
-        }`,
-            zoneId: "123",
-          },
-          id: "primary",
-        },
-      ],
-      sourceId,
-    ),
-    zone = router.step(initial, {
-      elapsedMs: 0,
-      kind: "zoneSnapshot",
-      sequence: 1,
-      sourceId,
-      zoneId: "123",
-    }),
-    cast = router.step(zone.state, {
-      elapsedMs: 10,
-      imported: false,
-      kind: "log",
-      line: "[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Attack:E0000000::1.5:0:0:0:0",
-      sequence: 2,
-      sourceId,
-    }),
-    late = router.step(cast.state, {
-      elapsedMs: 5000,
-      imported: false,
-      kind: "log",
-      line: "[12:00:00.000] 271 10F:40000001:0:00:00:100:80:0",
-      sequence: 3,
-      sourceId,
-    });
-  expect(step(zone)).toEqual([]);
-  expect(step(cast)).toEqual([]);
-  expect(alertPresentation.apply([], step(late)).announce).toMatchObject([
-    { dueMs: 1010, messageKey: "same-time" },
-    { dueMs: 1110, messageKey: "warning" },
-  ]);
-});
-
-it("announces the latest text once when a pilot alert changes before presentation", () => {
+it("announces the latest text once when an alert changes before presentation", () => {
   const first = { dueMs: 100, instruction: undefined, messageKey: "left", speechKey: "left" },
     correction = { ...first, dueMs: 200, messageKey: "right", speechKey: undefined },
     result = alertPresentation.apply(

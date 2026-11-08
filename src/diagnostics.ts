@@ -8,8 +8,6 @@ type DiagnosticKind =
   | "timelineUnresolved"
   | "timelineSkipped"
   | "overlayError"
-  | "proximityStarted"
-  | "proximityExpired"
   | "speechError"
   | "soundError"
   | "settingsError";

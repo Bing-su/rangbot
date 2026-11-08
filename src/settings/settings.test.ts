@@ -1,5 +1,17 @@
 import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
 import { surfaceSize } from "$src/lib/overlay/surface-size";
+import {
+  assert,
+  boolean,
+  constant,
+  constantFrom,
+  dictionary,
+  integer,
+  property,
+  record,
+  string,
+  stringMatching,
+} from "fast-check";
 import { parse, stringify } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -7,53 +19,66 @@ import { settings } from "./settings";
 
 vi.setConfig({ testTimeout: 5000 });
 
+const position = record({
+    left: integer({ min: -2_147_483_648, max: 2_147_483_647 }),
+    top: integer({ min: -2_147_483_648, max: 2_147_483_647 }),
+  }),
+  positions = record({ overlayPosition: position, alertsPosition: position }, { requiredKeys: [] }),
+  dimensions = record({
+    width: integer({ min: 240, max: 900 }),
+    height: integer({ min: 120, max: 1600 }),
+  }),
+  opacity = record({
+    background: integer({ min: 0, max: 100 }),
+    content: integer({ min: 0, max: 100 }),
+  }),
+  persistedSettings = record({
+    version: constant(12),
+    uiLanguage: constantFrom("en", "ko"),
+    contentLanguage: constantFrom("en", "ko"),
+    logLanguage: constantFrom("unknown", "en", "ko", "ja", "fr", "de"),
+    overlayAlerts: boolean(),
+    overlayTimeline: boolean(),
+    soundEnabled: boolean(),
+    speechEnabled: boolean(),
+    overlayScale: constantFrom(75, 100, 125, 150),
+    overlayStyle: constantFrom("light", "dark"),
+    timelineDensity: constantFrom("comfortable", "compact"),
+    surfaceSizes: record({ timeline: dimensions, alerts: dimensions }),
+    surfaceOpacity: record({ timeline: opacity, alerts: opacity }),
+    triggerOptions: dictionary(
+      stringMatching(/^[A-Za-z0-9._-]{1,16}$/).filter((key) => key !== "__proto__"),
+      // At most 80 UTF-16 units stays below the 256-unit option limit while exercising TOML escapes.
+      string({ unit: constantFrom("a", "한", "😀", "\n", "\t", '"', "\\", "é"), maxLength: 40 }),
+      { maxKeys: 4 },
+    ),
+  });
+
 // Keep migration coverage together so older saved versions remain visible.
 describe("settings format", () => {
   it("preserves version-eleven window geometry and adds recommended opacity defaults", () => {
-    const defaults = settings.decode(undefined);
-    if (defaults.kind !== "missing") {
-      throw new Error("Expected default settings");
-    }
-    const old = parse(
-      settings.encode({
-        ...defaults.value,
-        surfaceSizes: {
-          timeline: { width: 620, height: 720 },
-          alerts: { width: 710, height: 500 },
-        },
+    assert(
+      property(persistedSettings, positions, (preferences, windows) => {
+        const value = { ...preferences, ...windows },
+          old = parse(settings.encode(value));
+        old.version = 11;
+        delete old.surfaceOpacity;
+        // Persistence preserves values; an absent optional position may be returned as undefined.
+        expect(settings.decode(stringify(old))).toEqual({
+          kind: "loaded",
+          value: { ...value, surfaceOpacity: surfaceOpacity.defaults },
+        });
       }),
+      { numRuns: 100 },
     );
-    old.version = 11;
-    delete old.surfaceOpacity;
-    expect(settings.decode(stringify(old))).toMatchObject({
-      kind: "loaded",
-      value: {
-        version: 12,
-        surfaceSizes: {
-          timeline: { width: 620, height: 720 },
-          alerts: { width: 710, height: 500 },
-        },
-        surfaceOpacity: surfaceOpacity.defaults,
-      },
-    });
   });
 
-  it("round-trips independent opacity values and rejects values outside the percentage range", () => {
+  it("rejects invalid opacity percentages and overlay scales", () => {
     const defaults = settings.decode(undefined);
     if (defaults.kind !== "missing") {
       throw new Error("Expected default settings");
     }
-    const value = {
-      ...defaults.value,
-      surfaceOpacity: {
-        timeline: { background: 0, content: 50 },
-        alerts: { background: 100, content: 0 },
-      },
-    };
-    expect(settings.decode(settings.encode(value))).toMatchObject({
-      kind: "loaded",
-      value: { surfaceOpacity: value.surfaceOpacity },
-    });
+    const value = defaults.value;
     expect(() =>
       settings.encode({
         ...value,
@@ -66,29 +91,64 @@ describe("settings format", () => {
         surfaceOpacity: { ...value.surfaceOpacity, alerts: { background: 80, content: 101 } },
       }),
     ).toThrow("Too big");
-  });
-  it("round-trips independently selected languages", () => {
-    const value = {
-      alertsPosition: { left: 420, top: 80 },
-      surfaceSizes: surfaceSize.defaults,
-      surfaceOpacity: surfaceOpacity.defaults,
-      contentLanguage: "en",
-      logLanguage: "ja",
-      overlayAlerts: true,
-      overlayScale: 125,
-      overlayStyle: "dark",
-      overlayTimeline: true,
-      soundEnabled: true,
-      speechEnabled: false,
-      timelineDensity: "compact",
-      triggerOptions: { "summerford.testTriggerOutput": "Hello" },
-      uiLanguage: "ko",
-      version: 12,
-    };
-    expect(settings.decode(settings.encode(value))).toStrictEqual({ kind: "loaded", value });
     expect(() => settings.encode({ ...value, overlayScale: 0 })).toThrow(
       "Invalid option: expected one of 75|100|125|150",
     );
+  });
+  it("round-trips independent preferences, signed window positions and Unicode options without mutation", () => {
+    assert(
+      property(persistedSettings, positions, (preferences, windows) => {
+        const value = { ...preferences, ...windows },
+          original = structuredClone(value);
+        // TOML does not preserve JavaScript prototypes, including generated null-prototype option maps.
+        expect(settings.decode(settings.encode(value))).toEqual({ kind: "loaded", value });
+        expect(value).toEqual(original);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it.each([6, 11, 12])(
+    "preserves version %s source text when an option key would be dropped",
+    (version) => {
+      const defaults = settings.decode(undefined);
+      if (defaults.kind !== "missing") {
+        throw new Error("Expected default settings");
+      }
+      const triggerOptions = Object.fromEntries([["__proto__", "keep this value"]]),
+        value = { ...defaults.value, triggerOptions },
+        source = parse(stringify({ ...value, version }));
+      if (version < 12) {
+        delete source.surfaceOpacity;
+      }
+      if (version === 6) {
+        delete source.overlayScale;
+        delete source.timelineDensity;
+        delete source.overlayStyle;
+        delete source.surfaceSizes;
+      }
+      const raw = stringify(source);
+      expect(settings.decode(stringify({ ...source, triggerOptions: {} })).kind).toBe("loaded");
+      expect(() => settings.encode(value)).toThrow("Unsupported option key");
+      expect(settings.decode(raw)).toEqual({ kind: "invalid", raw });
+      expect(Object.entries(triggerOptions)).toEqual([["__proto__", "keep this value"]]);
+    },
+  );
+
+  it("preserves ordinary object-property names as option keys", () => {
+    const defaults = settings.decode(undefined);
+    if (defaults.kind !== "missing") {
+      throw new Error("Expected default settings");
+    }
+    const value = {
+      ...defaults.value,
+      triggerOptions: {
+        constructor: "constructor value",
+        prototype: "prototype value",
+        toString: "string value",
+      },
+    };
+    expect(settings.decode(settings.encode(value))).toEqual({ kind: "loaded", value });
   });
 
   it("provides defaults only when the file is absent", () => {
@@ -125,25 +185,7 @@ describe("settings format", () => {
     });
   });
 
-  it("round-trips a signed overlay position and migrates version two", () => {
-    const value = {
-      contentLanguage: "en",
-      logLanguage: "unknown",
-      overlayAlerts: true,
-      overlayPosition: { left: -1200, top: 45 },
-      surfaceSizes: surfaceSize.defaults,
-      surfaceOpacity: surfaceOpacity.defaults,
-      overlayScale: 100,
-      overlayStyle: "light",
-      overlayTimeline: true,
-      soundEnabled: true,
-      speechEnabled: true,
-      timelineDensity: "comfortable",
-      triggerOptions: {},
-      uiLanguage: "ko",
-      version: 12,
-    };
-    expect(settings.decode(settings.encode(value))).toEqual({ kind: "loaded", value });
+  it("migrates version two without overwriting its speech preference", () => {
     expect(
       settings.decode(
         'version = 2\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = false',

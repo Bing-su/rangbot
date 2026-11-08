@@ -1,5 +1,4 @@
 // Fixed event times and sequences make ordering and resets explicit.
-import { replay } from "$src/engine/replay";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { RuleContext } from "./encounter-log-rule";
@@ -417,38 +416,6 @@ describe("pending alert delivery", () => {
 });
 
 describe("encounter session", () => {
-  it("delivers a legacy proximity alert independently of the timeline clock", () => {
-    const { frames, current } = replay.run(
-      {
-        zoneId: "326",
-        proximityWatches: [
-          {
-            code: "0038",
-            text: "watch",
-            distance: 5,
-            timeoutMs: 5000,
-            messageKey: "nearby",
-            targetNames: { en: "Dummy", ko: "나무인형" },
-          },
-        ],
-      },
-      [
-        { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "326" },
-        { kind: "log", elapsedMs: 1, sequence: 2, line: "[12:00:00.000] ChatLog 00:0038::watch" },
-        { kind: "proximity", elapsedMs: 2, sequence: 3, watchId: 3, distance: 5 },
-        { kind: "proximity", elapsedMs: 3, sequence: 4, watchId: 3, distance: 4 },
-        { kind: "proximity", elapsedMs: 4, sequence: 5, watchId: 3, distance: 3 },
-      ],
-      { logLanguage: "ko" },
-    );
-    expect(frames[1]?.proximityWatch).toMatchObject({ watchId: 3, targetName: "나무인형" });
-    expect(frames.flatMap(({ alerts }) => alerts)).toEqual([
-      { dueMs: 3, instruction: undefined, messageKey: "nearby", severity: "info" },
-    ]);
-    expect(current.proximityWatch).toBeUndefined();
-    expect(session.upcoming(current)).toEqual([]);
-  });
-
   it("replays network-format zone and cast events through the same session", () => {
     const initial = session.create({
         timeline: `timeline 1 "Cast" {

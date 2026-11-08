@@ -92,15 +92,15 @@ test("shows the packet inventory and captures only the selected groups", async (
                 ]
               : [],
         });
-    globalThis.addEventListener("load", () => {
-      globalThis.addEventListener("fixture-packet-inventory", () => update("Idle"));
-    });
     Object.defineProperty(globalThis, "chrome", {
       configurable: true,
       value: {
         webview: {
           addEventListener: globalThis.addEventListener.bind(globalThis),
           postMessage: (message: string) => {
+            if (message === "rangbot:capture:status") {
+              update("Idle");
+            }
             if (
               message ===
               `rangbot:capture:start:${build}:${region}:ActorControlSelf,Countdown,MapEffectSingle`
@@ -128,8 +128,7 @@ test("shows the packet inventory and captures only the selected groups", async (
   await expect(page.getByText("Could not update the game overlay.")).toBeVisible();
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.getByRole("tab", { name: "Packet capture", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Replay JSON…" })).toBeDisabled();
-  await page.evaluate(() => globalThis.dispatchEvent(new Event("fixture-packet-inventory")));
+  await expect(page.getByRole("button", { name: "Replay JSON…" })).toBeEnabled();
 
   const inventory = page.getByRole("table", { name: "Packet inventory" }),
     capture = page.getByRole("button", { name: "Capture selected" });

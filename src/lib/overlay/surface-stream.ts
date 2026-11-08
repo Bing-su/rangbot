@@ -1,4 +1,4 @@
-import { hostSpike } from "$src/host/host-spike";
+import { hostClient } from "$src/host/host-client";
 
 type Surface = "timeline" | "alerts";
 type Checkpoint = {
@@ -11,26 +11,36 @@ type SurfaceState = {
   buffer: Uint8Array;
   pending: { id: number; at: number } | undefined;
   empty: boolean;
+  width?: number;
+  height?: number;
+  waiting: boolean;
 };
 
 interface SurfaceStream {
   dispose: () => void;
   ready: (surface: Surface) => boolean;
-  send: (surface: Surface, canvas: HTMLCanvasElement, checkpoint: Checkpoint) => void;
+  send: (
+    surface: Surface,
+    canvas: HTMLCanvasElement,
+    checkpoint: Checkpoint,
+    pixelsChanged?: boolean,
+  ) => void;
+  deadline: () => number | undefined;
 }
 
-const createSurfaceStream = (fail: () => void): SurfaceStream => {
+const createSurfaceStream = (fail: () => void, wake?: () => void): SurfaceStream => {
   const surfaces = new Map<Surface, SurfaceState>();
   let serial = 0;
   const disable = (surface: Surface) => {
     surfaces.delete(surface);
     // Stop showing the last alert even if another surface keeps the shared input alive.
-    hostSpike.clearOverlays(surface);
+    hostClient.clearOverlays(surface);
     fail();
   };
   const writable = (surface: Surface) => {
     const state = surfaces.get(surface);
     if (state?.pending !== undefined) {
+      state.waiting = true;
       if (performance.now() - state.pending.at > 3000) {
         disable(surface);
       }
@@ -38,17 +48,29 @@ const createSurfaceStream = (fail: () => void): SurfaceStream => {
     }
     return state;
   };
-  const disconnect = hostSpike.connectSurfaces(
-    (surface, buffer) =>
-      surfaces.set(surface, { buffer: new Uint8Array(buffer), pending: undefined, empty: false }),
+  const disconnect = hostClient.connectSurfaces(
+    (surface, buffer) => {
+      surfaces.set(surface, {
+        buffer: new Uint8Array(buffer),
+        pending: undefined,
+        empty: false,
+        waiting: false,
+      });
+      wake?.();
+    },
     (surface, frameId, ok) => {
       const state = surfaces.get(surface);
       if (state?.pending?.id !== frameId) {
         return;
       }
+      const waiting = state.waiting;
       state.pending = undefined;
+      state.waiting = false;
       if (!ok) {
         disable(surface);
+      }
+      if (waiting || !ok) {
+        wake?.();
       }
     },
     fail,
@@ -60,7 +82,18 @@ const createSurfaceStream = (fail: () => void): SurfaceStream => {
     },
     // Check backpressure and its timeout before the caller spends time drawing a canvas.
     ready: (surface: Surface) => writable(surface) !== undefined,
-    send: (surface: Surface, canvas: HTMLCanvasElement, checkpoint: Checkpoint) => {
+    deadline: () => {
+      const deadlines = [...surfaces.values()].flatMap((state) =>
+        state.pending === undefined ? [] : [state.pending.at + 3001],
+      );
+      return deadlines.length === 0 ? undefined : Math.min(...deadlines);
+    },
+    send: (
+      surface: Surface,
+      canvas: HTMLCanvasElement,
+      checkpoint: Checkpoint,
+      pixelsChanged = true,
+    ) => {
       const state = writable(surface);
       if (state === undefined) {
         return;
@@ -75,12 +108,16 @@ const createSurfaceStream = (fail: () => void): SurfaceStream => {
         return;
       }
       // One unacknowledged frame per surface prevents both torn reads and an IPC backlog.
-      state.buffer.set(context.getImageData(0, 0, canvas.width, canvas.height).data);
+      if (pixelsChanged || state.width !== canvas.width || state.height !== canvas.height) {
+        state.buffer.set(context.getImageData(0, 0, canvas.width, canvas.height).data);
+        state.width = canvas.width;
+        state.height = canvas.height;
+      }
       serial += 1;
       state.pending = { id: serial, at: performance.now() };
       state.empty = canvas.height <= 2;
       if (
-        hostSpike.postSurface({
+        hostClient.postSurface({
           ...checkpoint,
           surface,
           frameId: serial,

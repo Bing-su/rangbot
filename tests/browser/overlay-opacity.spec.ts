@@ -41,6 +41,27 @@ test("saves independent background/content opacity and supports keyboard sliders
   await expect(content).toHaveValue("45");
 });
 
+test("keeps opacity thumbs contained at both pointer endpoints", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  const track = page.locator('[data-slot="slider"]').first(),
+    value = page.getByRole("spinbutton", { name: "Background opacity" }),
+    thumb = page.getByRole("slider", { name: "Background opacity" });
+  await expect(thumb).toBeVisible();
+  await track.scrollIntoViewIfNeeded();
+  const bounds = await track.boundingBox();
+  if (bounds === null) {
+    throw new Error("Opacity track is unavailable");
+  }
+  await page.mouse.click(bounds.x + bounds.width - 0.1, bounds.y + bounds.height / 2);
+  await expect(value).toHaveValue("100");
+  await page.mouse.click(bounds.x + 0.1, bounds.y + bounds.height / 2);
+  await expect(value).toHaveValue("0");
+  const thumbBounds = await thumb.boundingBox();
+  expect(thumbBounds?.x).toBeGreaterThanOrEqual(0);
+  expect((thumbBounds?.x ?? 0) + (thumbBounds?.width ?? 0)).toBeLessThanOrEqual(320);
+});
+
 test("fades the timeline's completed content layer independently of its background", async ({
   page,
 }) => {

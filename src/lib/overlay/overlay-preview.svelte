@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { yieldToBrowser } from "$src/lib/yield-to-browser";
+
   import { drawOverlay } from "./draw-overlay";
   import type { OverlayFrame } from "./overlay-frame";
 
@@ -18,13 +20,20 @@
 
   $effect(() => {
     const target = canvas,
-      current = presentation,
+      { overflowLabel, ...frame } = presentation,
+      // Track nested settings before yielding, and preserve the formatter as a callable value.
+      current = { ...$state.snapshot(frame), overflowLabel },
       selected = surface;
     let cancelled = false;
     if (target !== undefined) {
       const scratch = document.createElement("canvas"),
         render = async () => {
           try {
+            // Optional font/canvas work must not extend the first settings layout task.
+            await yieldToBrowser();
+            if (cancelled) {
+              return;
+            }
             const assetFailed = await drawOverlay(scratch, current, selected);
             if (!cancelled) {
               const context = target.getContext("2d");

@@ -17,20 +17,24 @@ const unwrap = (node: ts.Expression): ts.Expression => {
 };
 
 const parseSource = ({ path, source }: Source): ts.SourceFile => {
-  const result = ts.transpileModule(source, {
-    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
-    fileName: path,
-    reportDiagnostics: true,
-  });
-  const errors = result.diagnostics?.filter(
-    ({ category }) => category === ts.DiagnosticCategory.Error,
-  );
-  if (errors !== undefined && errors.length > 0) {
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS),
+    options = {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.ESNext,
+      noLib: true,
+      noResolve: true,
+      noEmit: true,
+    },
+    // Inspect one in-memory source without resolving imports or emitting unused JavaScript.
+    host = { ...ts.createCompilerHost(options), getSourceFile: () => file },
+    program = ts.createProgram([path], options, host),
+    errors = program.getSyntacticDiagnostics(file);
+  if (errors.length > 0) {
     throw new Error(
       ts.flattenDiagnosticMessageText(errors[0]?.messageText ?? "Invalid TypeScript", "\n"),
     );
   }
-  return ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  return file;
 };
 
 const propertyName = (name: ts.PropertyName): string => {

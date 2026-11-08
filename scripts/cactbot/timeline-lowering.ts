@@ -1,22 +1,11 @@
-import { z } from "zod";
-
 import type {
   ParsedTimeline,
   TimelineDiagnostic,
   TimelineEvent,
   TimelineRow,
 } from "./timeline-parser";
-import { triggerMessageSchema } from "./trigger-messages";
 
-const timelineRecipeSchema = z.strictObject({
-  title: z.string().min(1),
-  start: z.string().min(1),
-  wipe: z.string().min(1).optional(),
-  triggerMessages: z
-    .record(z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/), triggerMessageSchema)
-    .default({}),
-});
-type TimelineRecipe = z.input<typeof timelineRecipeSchema>;
+type TimelineOptions = { title: string; start?: string; wipe?: string };
 type RepeatingSection = {
   startMs: number;
   everyMs: number;
@@ -62,23 +51,28 @@ const lifecycleEvent = (
   id: string | undefined,
   wipe: boolean,
 ): TimelineEvent | undefined => {
-  if (id === undefined) {
-    return undefined;
+  const candidates = events.filter(
+    (event) =>
+      event.atMs === 0 &&
+      event.signal !== undefined &&
+      !event.visible &&
+      event.durationMs === 0 &&
+      (wipe ? event.jump?.kind === "jump" && event.jump.target === 0 : event.jump === undefined),
+  );
+  if (id !== undefined) {
+    return candidates.find((event) => event.id === id);
   }
-  const event = events.find((row) => row.id === id);
-  if (
-    event === undefined ||
-    event.atMs !== 0 ||
-    event.signal === undefined ||
-    event.visible ||
-    event.durationMs !== 0
-  ) {
-    return undefined;
-  }
-  if (wipe) {
-    return event.jump?.kind === "jump" && event.jump.target === 0 ? event : undefined;
-  }
-  return event.jump === undefined ? event : undefined;
+  // Infer only explicit combat/reset protocol signals; ability names never establish lifecycle.
+  const matches = candidates.filter(({ signal }) =>
+    wipe
+      ? signal?.kind === "ActorControl" &&
+        signal.fields.command?.length === 1 &&
+        signal.fields.command[0] === "4000000F"
+      : signal?.kind === "InCombat" &&
+        signal.fields.inGameCombat?.length === 1 &&
+        signal.fields.inGameCombat[0] === "1",
+  );
+  return matches.length === 1 ? matches[0] : undefined;
 };
 
 const signalEnd = (event: TimelineEvent): number =>
@@ -157,13 +151,13 @@ const lowerLoop = (
   return { loop: { startMs, everyMs, events: body, terminal, head }, diagnostics: [] };
 };
 
-const lowerTimeline = (parsed: ParsedTimeline, recipe: TimelineRecipe): LoweringResult => {
+const lowerTimeline = (parsed: ParsedTimeline, options: TimelineOptions): LoweringResult => {
   if (parsed.diagnostics.length > 0) {
     return { timeline: undefined, diagnostics: parsed.diagnostics };
   }
   const events = parsed.rows.filter((row) => row.kind === "event"),
-    start = lifecycleEvent(events, recipe.start, false),
-    wipe = lifecycleEvent(events, recipe.wipe, true),
+    start = lifecycleEvent(events, options.start, false),
+    wipe = lifecycleEvent(events, options.wipe, true),
     location = parsed.rows[0] ?? {
       path: "timeline",
       line: 1,
@@ -171,14 +165,14 @@ const lowerTimeline = (parsed: ParsedTimeline, recipe: TimelineRecipe): Lowering
       name: "",
       original: "",
     };
-  if (start === undefined || (recipe.wipe !== undefined && wipe === undefined)) {
+  if (start === undefined || (options.wipe !== undefined && wipe === undefined)) {
     return {
       timeline: undefined,
       diagnostics: [
         diagnose(
           location,
           "Lifecycle decisions must identify hidden zero-time syncs; wipe must be a normal jump to zero.",
-          "Select reviewed start/wipe event IDs in the import recipe. Unusual lifecycle behavior requires an explicit supported contract; do not infer it from ability names.",
+          "Select start/wipe event IDs with --start/--wipe, or author lifecycle manually. Automatic selection requires a unique explicit InCombat start or ActorControl reset.",
         ),
       ],
     };
@@ -221,5 +215,5 @@ const lowerTimeline = (parsed: ParsedTimeline, recipe: TimelineRecipe): Lowering
   return { timeline: undefined, diagnostics: lowered.diagnostics };
 };
 
-export { lowerTimeline, timelineRecipeSchema };
-export type { LoweredTimeline, LoweringResult, TimelineRecipe };
+export { lowerTimeline };
+export type { LoweredTimeline, LoweringResult, TimelineOptions };

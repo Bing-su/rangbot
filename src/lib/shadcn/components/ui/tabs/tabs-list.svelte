@@ -1,5 +1,6 @@
 <script lang="ts" module>
-  import { tv, type VariantProps } from "tailwind-variants";
+  // The final cn call merges conflicts, so variants do not need another Tailwind merger.
+  import { tv, type VariantProps } from "tailwind-variants/lite";
 
   export const tabsListVariants = tv({
     base: "rounded-lg p-[3px] data-horizontal:h-9 data-[variant=line]:rounded-none group/tabs-list inline-flex w-fit items-center justify-center text-muted-foreground data-vertical:h-fit data-vertical:flex-col",

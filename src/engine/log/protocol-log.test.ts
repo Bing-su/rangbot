@@ -1,4 +1,5 @@
 import examples from "$project/tests/fixtures/protocol-log-examples.json";
+import { array, assert, constantFrom, integer, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { protocolLog as protocol } from "./protocol-log";
@@ -20,6 +21,47 @@ const time = "2026-11-03T12:00:00+09:00",
     }
     return [{ display: display.line, name: example.name, network: example.line }];
   });
+
+it("preserves generated chat text in both wire representations, including empty fields and delimiters", () => {
+  // Include separators and Unicode directly, e.g. ':한|😀:', rather than hoping random ASCII reaches them.
+  const text = array(constantFrom("a", "한", "😀", ":", "|", " ", "\t"), { maxLength: 40 }).map(
+    (parts) => parts.join(""),
+  );
+  assert(
+    property(text, (line) => {
+      const expected = {
+        kind: "event",
+        event: { kind: "GameLog", fields: { code: "0038", name: "", line } },
+      };
+      expect(protocol.parse(network(`00|TIME|0038||${line}`))).toMatchObject(expected);
+      expect(protocol.parse(`[12:00:00.000] ChatLog 00:0038::${line}`)).toMatchObject(expected);
+    }),
+    { numRuns: 100, examples: [[""], [":한|😀:"]] },
+  );
+});
+
+it("preserves generated packet words in order and rejects a missing word terminator", () => {
+  const word = integer({ min: 0, max: 0xffffffff }).map((value) =>
+    value.toString(16).padStart(8, "0"),
+  );
+  assert(
+    property(array(word, { minLength: 1, maxLength: 24 }), (words) => {
+      const expected = {
+        kind: "event",
+        event: { kind: "PacketDump", repeating: words.map((value) => [value]) },
+      };
+      expect(protocol.parse(network(`252|TIME|${words.join("|")}|`))).toMatchObject(expected);
+      expect(protocol.parse(`[12:00:00.000] PacketDump FC:${words.join(":")}:`)).toMatchObject(
+        expected,
+      );
+      expect(protocol.parse(network(`252|TIME|${words.join("|")}`)).kind).toBe("invalid");
+      expect(protocol.parse(`[12:00:00.000] PacketDump FC:${words.join(":")}`).kind).toBe(
+        "invalid",
+      );
+    }),
+    { numRuns: 100, examples: [[["00000000", "ffffffff", "00000000"]]] },
+  );
+});
 
 it("keeps the pinned set of paired wire examples", () => {
   expect(wirePairs).toHaveLength(47);

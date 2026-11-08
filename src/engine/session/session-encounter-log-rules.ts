@@ -1,8 +1,10 @@
-import { type PositionOutcome, positionQuery } from "$src/engine/input/position-query";
+import type { PositionOutcome } from "$src/engine/input/position-query";
 import { world } from "$src/engine/world/world";
 import { freeze } from "immer";
 
 import { encounterLogRule } from "./encounter-log-rule";
+import { ruleOutputs } from "./rule-outputs";
+import { ruleScheduling } from "./rule-scheduling";
 import type { prepare } from "./session-input";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
@@ -13,9 +15,11 @@ type Rule = Task["rule"];
 type Observations = Omit<Parameters<NonNullable<Rule["condition"]>>[0], "localState" | "state">;
 type RuleState = NonNullable<ReturnType<Session["logRuleState"]["get"]>>;
 
-const keySchema = schemas.valuesSchema.keyType,
+const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKeyedCues } =
+    ruleOutputs,
+  { prepareSchedule, suppressionDeadline, requestPositions, continueWatch } = ruleScheduling,
+  keySchema = schemas.valuesSchema.keyType,
   emptyState = Object.freeze({}),
-  maximumOwnedEntries = 4096,
   // Keep only per-frame metadata, with no actor data, captured values or log text.
   trace = (
     target: Session,
@@ -39,25 +43,6 @@ const keySchema = schemas.valuesSchema.keyType,
   readState = (input: unknown) => {
     const result = schemas.valuesSchema.safeParse(input);
     return result.success ? Object.freeze(result.data) : undefined;
-  },
-  prepareSchedule = (
-    rule: Rule,
-    continuation: Parameters<NonNullable<Rule["guard"]>>[0],
-    elapsedMs: number,
-  ) => {
-    const delayMs =
-        typeof rule.delayMs === "function" ? rule.delayMs(continuation) : (rule.delayMs ?? 0),
-      dueMs = elapsedMs + delayMs,
-      taskKey = rule.task?.key(continuation);
-    if (
-      !Number.isSafeInteger(delayMs) ||
-      delayMs < 0 ||
-      !Number.isSafeInteger(dueMs) ||
-      (rule.task !== undefined && !keySchema.safeParse(taskKey).success)
-    ) {
-      return "invalidResult";
-    }
-    return { taskKey, dueMs };
   },
   prepareContinuation = (
     rule: Rule,
@@ -96,18 +81,6 @@ const keySchema = schemas.valuesSchema.keyType,
           capture: Object.freeze(capture.data),
           sharedState,
         };
-  },
-  suppressionDeadline = (
-    rule: Rule,
-    context: Parameters<NonNullable<Rule["condition"]>>[0],
-    atMs: number,
-  ) => {
-    const duration =
-        typeof rule.suppressMs === "function" ? rule.suppressMs(context) : (rule.suppressMs ?? 0),
-      deadline = atMs + duration;
-    return Number.isSafeInteger(duration) && duration >= 0 && Number.isSafeInteger(deadline)
-      ? deadline
-      : "invalidResult";
   },
   admit = (
     rule: Rule,
@@ -152,69 +125,6 @@ const keySchema = schemas.valuesSchema.keyType,
     const result = prepareContinuation(rule, Object.freeze({ ...context, localState }), target);
     return typeof result === "string" ? result : { ...result, suppressUntilMs };
   },
-  requestPositions = (
-    task: Task,
-    context: Parameters<NonNullable<Rule["request"]>>[0],
-    elapsedMs: number,
-    issuedSequence: number,
-  ) => {
-    const watch =
-      task.watch ??
-      (task.rule.watch === undefined
-        ? undefined
-        : { expiresMs: task.dueMs + task.rule.watch.timeoutMs, attempt: 0 });
-    if (watch !== undefined && !Number.isSafeInteger(watch.expiresMs)) {
-      return "invalidResult";
-    }
-    if (watch !== undefined && elapsedMs >= watch.expiresMs) {
-      return "watchExpired";
-    }
-    const request = task.rule.request?.(context);
-    if (request === undefined) {
-      return watch === undefined ? undefined : "invalidResult";
-    }
-    const parsed = positionQuery.request.safeParse(request);
-    if (!parsed.success || !Number.isSafeInteger(elapsedMs + parsed.data.timeoutMs)) {
-      return "invalidResult";
-    }
-    return {
-      ...task,
-      dueMs: Math.min(elapsedMs + parsed.data.timeoutMs, watch?.expiresMs ?? Infinity),
-      watch,
-      query: {
-        // A late reply from a previous attempt cannot satisfy a retry.
-        id: `${task.sequence}:${task.invocation}${watch === undefined ? "" : `:${watch.attempt}`}`,
-        request: Object.freeze(parsed.data),
-        issuedSequence,
-      },
-    };
-  },
-  continueWatch = (
-    task: Task,
-    context: Parameters<NonNullable<Rule["guard"]>>[0],
-    elapsedMs: number,
-  ) => {
-    const { watch, rule } = task;
-    if (watch === undefined || rule.watch === undefined) {
-      return undefined;
-    }
-    const matched =
-      (context.query?.kind === "positions" || context.query?.kind === "distance") &&
-      rule.watch.until(context);
-    if (typeof matched !== "boolean") {
-      return "invalidResult";
-    }
-    if (matched) {
-      return undefined;
-    }
-    const dueMs = elapsedMs + rule.watch.intervalMs;
-    if (dueMs >= watch.expiresMs) {
-      return "watchExpired";
-    }
-    const { query: _query, ...scheduled } = task;
-    return { retry: { ...scheduled, dueMs, watch: { ...watch, attempt: watch.attempt + 1 } } };
-  },
-  outputKey = (owner: string, id: string) => JSON.stringify(["encounter", owner, id]),
   territoryOwner = (target: Session) =>
     target.zoneId === target.encounter.zoneId && !target.playerInvalidated
       ? "territory"
@@ -362,21 +272,6 @@ const keySchema = schemas.valuesSchema.keyType,
       hook: "logRule",
       messageKey: rule.alert?.messageKey ?? rule.groupId ?? rule.id,
       reason,
-    });
-  },
-  upsert = (
-    target: Session,
-    ownerId: string,
-    key: string,
-    alert: ReturnType<typeof sessionState.createAlert>,
-  ) => {
-    const id = outputKey(ownerId, key),
-      correction = target.outputOwners.has(id);
-    target.outputOwners.set(id, { ownerId, active: true });
-    target.alertChanges.push({
-      id,
-      kind: "upsert",
-      alert: correction ? { ...alert, speechKey: undefined, sound: undefined } : alert,
     });
   },
   emitDecisionAlerts = (
@@ -783,35 +678,6 @@ const keySchema = schemas.valuesSchema.keyType,
     target.positionRequests = target.positionRequests.filter(({ requestId }) =>
       target.logRuleTasks.some((task) => task.query?.id === requestId),
     );
-  },
-  retractClosedOutputs = (target: Session, previous: Session) => {
-    for (const [id, output] of previous.outputOwners) {
-      if (
-        output.active &&
-        !target.outputOwners.has(id) &&
-        !target.alertChanges.some((change) => change.id === id && change.kind === "retract")
-      ) {
-        target.alertChanges.push({ id, kind: "retract" });
-      }
-    }
-  },
-  deliverKeyedCues = (
-    target: Session,
-    active: (id: string) => boolean,
-    throughMs = target.elapsedMs,
-  ) => {
-    target.pending = target.pending.filter(({ outputId, timelineOwner, dueMs, ...alert }) => {
-      if (outputId === undefined || timelineOwner === undefined || dueMs > throughMs) {
-        return true;
-      }
-      if (active(timelineOwner.scopeId)) {
-        const key = outputKey(timelineOwner.scopeId, outputId);
-        if (target.outputOwners.has(key) || target.outputOwners.size < maximumOwnedEntries) {
-          upsert(target, timelineOwner.scopeId, outputId, { ...alert, dueMs, timelineOwner });
-        }
-      }
-      return false;
-    });
   },
   advanceEarlier = (previous: Session, current: Session) => {
     const due = previous.logRuleTasks.filter((task) => task.dueMs < current.elapsedMs),

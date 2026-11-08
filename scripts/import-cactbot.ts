@@ -1,178 +1,123 @@
 /// <reference types="node" />
-import { execFile } from "node:child_process";
 import { readFile } from "node:fs/promises";
-import nodePath from "node:path";
-import { parseArgs, promisify } from "node:util";
+import path from "node:path";
+import { parseArgs } from "node:util";
 
-import { parse, stringify } from "smol-toml";
+import { stringify } from "smol-toml";
 import { format } from "vite-plus/fmt";
 import { z } from "zod";
 
-import { containedPath, hash, writeGenerated } from "./cactbot/files";
-import { extractResources, resourceCatalog } from "./cactbot/inspect";
+import { containedPath, readOptional, writeGenerated } from "./cactbot/files";
+import { extractResources, inspectTriggers } from "./cactbot/inspect";
 import { inspectEncounter, renderReport } from "./cactbot/report";
-import { timelineRecipeSchema } from "./cactbot/timeline-lowering";
-import { convertTimeline } from "./cactbot/timeline-render";
+import { timelineDraft } from "./cactbot/timeline-draft";
+import { extractTriggerMessages, resourceCatalog } from "./cactbot/trigger-messages";
 
-const recipeSchema = z.strictObject({
-    revision: z.string().regex(/^[a-f0-9]{40}$/),
-    outputs: z.string().min(1),
-    references: z.array(z.string().min(1)),
-    encounters: z.record(z.string().regex(/^[a-z0-9-]+$/), z.string().min(1)),
-    messages: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]*$/), z.string().min(1)),
-    timelines: z.record(z.string(), timelineRecipeSchema).default({}),
-  }),
-  { values, positionals } = parseArgs({
+const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
       source: { type: "string" },
-      recipe: { type: "string" },
       out: { type: "string" },
       encounter: { type: "string" },
+      outputs: { type: "string" },
+      title: { type: "string" },
+      start: { type: "string" },
+      wipe: { type: "string" },
       check: { type: "boolean", default: false },
+      force: { type: "boolean", default: false },
     },
   }),
-  command = positionals[0];
+  text = z.string().trim().min(1),
+  command = z.enum(["inspect", "resources", "timeline"]).parse(positionals[0]),
+  options = z
+    .object({
+      source: text,
+      out: text,
+      encounter: text.optional(),
+      outputs: text.default("resources/outputs.ts"),
+      title: text.optional(),
+      start: text.optional(),
+      wipe: text.optional(),
+      check: z.boolean(),
+      force: z.boolean(),
+    })
+    .parse(values);
 
-if (
-  (command !== "inspect" && command !== "resources" && command !== "timeline") ||
-  positionals.length !== 1 ||
-  values.source === undefined ||
-  values.recipe === undefined ||
-  values.out === undefined
-) {
+if (positionals.length !== 1 || (command !== "resources" && options.encounter === undefined)) {
   throw new Error(
-    "Usage: bun scripts/import-cactbot.ts <inspect|resources|timeline> --source <checkout> --recipe <recipe.toml> --out <directory> [--encounter <key>] [--check]",
+    "Usage: bun run import:cactbot <inspect|timeline> --source <directory> --encounter <relative-path> --out <directory> [--title <name>] [--start <event-id>] [--wipe <event-id>] [--check] [--force]; resources uses [--outputs <relative-file>] instead of --encounter",
   );
 }
 
-const recipeText = await readFile(values.recipe, "utf8"),
-  recipe = recipeSchema.parse(parse(recipeText)),
-  directory = nodePath.resolve(values.source),
-  git = promisify(execFile),
-  { stdout } = await git("git", ["-C", directory, "rev-parse", "HEAD"]);
-if (stdout.trim() !== recipe.revision) {
-  throw new Error(`Source revision differs from recipe: ${stdout.trim()}`);
-}
+const directory = path.resolve(options.source),
+  writeOptions = { check: options.check, force: options.force },
+  readSource = async (name: string) => ({
+    path: name,
+    source: await readFile(containedPath(directory, name), "utf8"),
+  });
 
-const paths =
-    command === "resources"
-      ? [recipe.outputs]
-      : [
-          ...new Set([
-            ...(command === "timeline" ? [] : [recipe.outputs]),
-            ...recipe.references,
-            ...Object.entries(recipe.encounters)
-              .filter(([key]) => command !== "timeline" || key === values.encounter)
-              .flatMap(([, path]) => [`${path}.ts`, `${path}.txt`]),
-          ]),
-        ],
-  sources = await Promise.all(
-    paths.map(async (path) => ({
-      path,
-      source: await readFile(containedPath(directory, path), "utf8"),
-    })),
-  ),
-  { stdout: dirty } = await git("git", [
-    "-C",
-    directory,
-    "status",
-    "--porcelain",
-    "--untracked-files=all",
-    "--",
-    ...paths,
-  ]);
-if (dirty.trim() !== "") {
-  throw new Error(
-    "Pinned source files have local changes; commit or select a clean source before importing",
-  );
-}
-
-const readSource = (path: string) => {
-  const source = sources.find((entry) => entry.path === path);
-  if (source === undefined) {
-    throw new Error(`Missing source: ${path}`);
-  }
-  return source;
-};
-
-if (command === "timeline") {
-  const name = values.encounter ?? "",
-    timelineRecipe = recipe.timelines[name],
-    path = recipe.encounters[name];
-  if (timelineRecipe === undefined || path === undefined) {
-    throw new Error(
-      "Timeline conversion requires --encounter and matching [timelines.<key>] decisions in the recipe",
-    );
-  }
-  const generated = convertTimeline(
-    readSource(`${path}.txt`),
-    readSource(`${path}.ts`),
-    timelineRecipe,
-  );
+if (command === "resources") {
+  const extracted = extractResources(await readSource(options.outputs));
   await writeGenerated(
-    nodePath.resolve(values.out),
+    options.out,
     {
-      "timeline.kdl": generated.kdl,
-      "en.toml": generated.english,
-      "ko.toml": generated.korean,
+      "en.toml": resourceCatalog(extracted.messages, "en"),
+      "ko.toml": resourceCatalog(extracted.messages, "ko"),
+      "messages.toml": stringify(extracted),
     },
-    {
-      conversion: parse(generated.sourceMap),
-      source: {
-        revision: recipe.revision,
-        recipeSha256: hash(recipeText),
-        license: "Apache-2.0",
-        files: sources.map(({ path: sourcePath, source }) => ({
-          path: sourcePath,
-          sha256: hash(source),
-        })),
-      },
-    },
-    values.check,
+    writeOptions,
   );
   process.stdout.write(
-    `${values.check ? "Verified" : "Generated"} timeline: ${name}; KDL and parser-profile validation passed. Trigger logic and live behavior are not verified.\n`,
+    `${extracted.messages.length} message drafts; ${extracted.diagnostics.length} review items. No upstream code executed.\n`,
   );
 } else {
-  const resources = extractResources(readSource(recipe.outputs), recipe.messages),
-    provenance = {
-      revision: recipe.revision,
-      recipeSha256: hash(recipeText),
-      license: "Apache-2.0",
-      files: sources.map(({ path, source }) => ({ path, sha256: hash(source) })),
-      messages: resources.map(({ key, upstreamKey, path, line }) => ({
-        key,
-        upstreamKey,
-        path,
-        line,
-      })),
-    },
-    encounters =
-      command === "resources"
-        ? {}
-        : Object.fromEntries(
-            Object.entries(recipe.encounters).map(([name, path]) => [
-              name,
-              inspectEncounter(readSource(`${path}.ts`), readSource(`${path}.txt`)),
-            ]),
-          ),
-    report = await format("report.md", renderReport(encounters, resources));
-  if (report.errors.length > 0) {
-    throw new Error(`Could not format import report: ${report.errors[0]?.message}`);
+  const selected = options.encounter ?? "",
+    extension = path.extname(selected),
+    base =
+      extension === ".ts" || extension === ".txt" ? selected.slice(0, -extension.length) : selected,
+    triggers = await readSource(`${base}.ts`),
+    timelinePath = `${base}.txt`,
+    timelineText =
+      command === "timeline"
+        ? (await readSource(timelinePath)).source
+        : await readOptional(containedPath(directory, timelinePath)),
+    timeline = { path: timelinePath, source: timelineText ?? "" },
+    extracted = extractTriggerMessages(triggers);
+  let artifacts: Record<string, string> = { "messages.toml": stringify(extracted) };
+  if (command === "inspect") {
+    const encounter = inspectEncounter(triggers, timeline),
+      encounters = { [base]: encounter },
+      report = await format("report.md", renderReport(encounters, extracted.messages));
+    if (report.errors.length > 0) {
+      throw new Error(`Could not format import report: ${report.errors[0]?.message}`);
+    }
+    artifacts = {
+      ...artifacts,
+      "inventory.toml": stringify({ encounters, timelineAvailable: timelineText !== undefined }),
+      "report.md": report.code,
+    };
+  } else {
+    const identity = inspectTriggers(triggers).fields.find(({ name }) => name === "id"),
+      title =
+        options.title ??
+        (identity?.kind === "literal" && typeof identity.value === "string"
+          ? identity.value
+          : path.basename(base)),
+      draft = timelineDraft(timeline, triggers, {
+        title,
+        ...(options.start === undefined ? {} : { start: options.start }),
+        ...(options.wipe === undefined ? {} : { wipe: options.wipe }),
+      });
+    artifacts = { ...artifacts, ...draft.files };
+    if (!draft.complete) {
+      process.stderr.write(
+        "Timeline needs manual authoring; see conversion.toml. No new KDL was written; any existing KDL is unchanged.\n",
+      );
+      process.exitCode = 1;
+    }
   }
-  const artifacts =
-    command === "resources"
-      ? { "en.toml": resourceCatalog(resources, "en"), "ko.toml": resourceCatalog(resources, "ko") }
-      : { "inventory.toml": stringify({ encounters }), "report.md": report.code };
-
-  await writeGenerated(
-    nodePath.resolve(values.out),
-    artifacts,
-    { source: provenance },
-    values.check,
-  );
+  await writeGenerated(options.out, artifacts, writeOptions);
   process.stdout.write(
-    `${values.check ? "Verified" : "Generated"} ${command}: ${Object.keys(artifacts).length + 1} files; ${resources.length} global texts; ${Object.keys(encounters).length} encounter inventories. No upstream code executed.\n`,
+    `${options.check ? "Checked" : "Wrote"} drafts for ${base}; ${extracted.diagnostics.length} message review items.\n`,
   );
 }

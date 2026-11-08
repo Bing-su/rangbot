@@ -9,7 +9,7 @@ import { timelineRuntime as runtime } from "./timeline-runtime";
 vi.setConfig({ testTimeout: 5000 });
 
 const document = timelineDocument.read(example),
-  scheduling = bindings.map(({ beforeMs, id, on }) => ({ beforeMs, id, on })),
+  scheduling = bindings.map(({ id, on: { beforeMs, ...on } }) => ({ beforeMs, id, on })),
   advance = (frame: ReturnType<typeof runtime.create>, atMs: number, ...ids: string[]) =>
     runtime.step(frame, {
       atMs,

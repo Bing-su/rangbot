@@ -1,6 +1,7 @@
 import wireFixture from "$project/tests/fixtures/ordered-input.json";
 import { example } from "$project/tests/fixtures/synthetic-example/encounter";
 import fixture from "$project/tests/fixtures/synthetic-example/replay.toml?raw";
+import { array, assert, constant, integer, oneof, property, record } from "fast-check";
 // Fixed synthetic replay times and event indices are intentional.
 import { parse } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -27,7 +28,81 @@ const testEncounter = {
   ],
 };
 
+const generatedInputs = array(
+  record({
+    advanceMs: integer({ min: 0, max: 6000 }),
+    input: oneof(
+      constant({ kind: "tick" } as const),
+      constant({ kind: "reset" } as const),
+      constant({ kind: "sourceLost" } as const),
+      constant({ kind: "log", line: "[12:00:00.000] Territory 01:86:Zone" } as const),
+      constant({
+        kind: "log",
+        line: "[12:00:00.000] ChatLog 00:0038::rangbot probe",
+      } as const),
+    ),
+  }),
+  { maxLength: 12 },
+).map((steps) => {
+  // Start with an observable alert so even a short reset/loss sequence exercises retained state.
+  let elapsedMs = 1;
+  const events = steps.map(({ advanceMs, input }, index) => {
+    elapsedMs += advanceMs;
+    return { ...input, elapsedMs, sequence: index + 3 };
+  });
+  events.unshift(
+    { kind: "log", line: "[12:00:00.000] Territory 01:86:Zone", elapsedMs: 0, sequence: 1 },
+    {
+      kind: "log",
+      line: "[12:00:00.000] ChatLog 00:0038::rangbot probe",
+      elapsedMs: 1,
+      sequence: 2,
+    },
+  );
+  return events;
+});
+
 describe("encounter replay", () => {
+  it("matches ordered replay for generated event/time/reset sequences without modifying inputs", () => {
+    assert(
+      property(generatedInputs, (events) => {
+        const original = structuredClone(events),
+          plain = replay.run(testEncounter, events),
+          ordered = replay.runOrdered(
+            testEncounter,
+            "source",
+            events.map((event) => {
+              if (event.kind === "log") {
+                return { ...event, sourceId: "source", imported: false };
+              }
+              return { ...event, sourceId: "source" };
+            }),
+          );
+        expect(ordered.frames.map((frame) => frame.state.session)).toStrictEqual(plain.frames);
+        expect(ordered.current.session).toStrictEqual(plain.current);
+        expect(ordered.frames.every((frame) => frame.outcome === "processed")).toBe(true);
+        expect(replay.run(testEncounter, events)).toStrictEqual(plain);
+        expect(events).toStrictEqual(original);
+      }),
+      { numRuns: 100 },
+    );
+  });
+
+  it("retains each generated replay frame after subsequent inputs", () => {
+    assert(
+      property(generatedInputs, (events) => {
+        const result = replay.run(testEncounter, events);
+        // Replaying each prefix checks old Maps and nested state too, without serializing away their contents.
+        for (const [index, frame] of result.frames.entries()) {
+          expect(frame).toStrictEqual(
+            replay.run(testEncounter, events.slice(0, index + 1)).current,
+          );
+        }
+      }),
+      { numRuns: 50 },
+    );
+  });
+
   it("replays language-sensitive triggers with the selected log language", () => {
     const events = [
         { elapsedMs: 0, kind: "log", line: "[12:00:00.000] Territory 01:86:Zone", sequence: 1 },

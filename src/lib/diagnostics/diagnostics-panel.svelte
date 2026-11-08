@@ -1,0 +1,107 @@
+<script lang="ts">
+  import type { diagnostics } from "$src/diagnostics";
+  import type { createLiveConnection } from "$src/lib/live/live-connection.svelte";
+  import type { liveOutput } from "$src/lib/live/live-output.svelte";
+  import {
+    Tabs,
+    TabsContent,
+    List as TabsList,
+    TabsTrigger,
+  } from "$src/lib/shadcn/components/ui/tabs";
+  import Activity from "@lucide/svelte/icons/activity";
+  import ClipboardList from "@lucide/svelte/icons/clipboard-list";
+  import FileText from "@lucide/svelte/icons/file-text";
+  import type { i18n as I18n } from "i18next";
+  import type { Snippet } from "svelte";
+
+  import FullTest from "./diagnostic-checks.svelte";
+  import type { diagnosticController } from "./diagnostic-controller.svelte";
+  import LiveDiagnostics from "./diagnostic-log.svelte";
+  import PacketCapturePanel from "./packet-capture-panel.svelte";
+  let {
+    diagnosticModel,
+    connection,
+    output,
+    uiTranslate,
+    activeUiLanguage,
+    diagnosticEntries,
+    openConnectionDiagnostics,
+    live,
+  }: {
+    diagnosticModel: ReturnType<typeof diagnosticController.create>;
+    connection: ReturnType<typeof createLiveConnection>;
+    output: ReturnType<typeof liveOutput.create>;
+    uiTranslate: I18n["t"];
+    activeUiLanguage: string;
+    diagnosticEntries: ReturnType<typeof diagnostics.append>;
+    openConnectionDiagnostics: () => void;
+    live: Snippet;
+  } = $props();
+  const hostCounts = $derived(connection.counts);
+</script>
+
+<TabsContent value="diagnostics" class="min-h-0 min-w-0 flex-1 overflow-y-auto">
+  <Tabs bind:value={diagnosticModel.state.tab}>
+    <TabsList
+      aria-label={uiTranslate("app.tabDiagnostics")}
+      variant="line"
+      class="max-w-full flex-wrap justify-start border-b data-horizontal:h-auto"
+    >
+      <TabsTrigger value="test"
+        ><Activity aria-hidden="true" />{uiTranslate("app.tabTest")}</TabsTrigger
+      >
+      <TabsTrigger value="log"
+        ><FileText aria-hidden="true" />{uiTranslate("app.tabLog")}</TabsTrigger
+      >
+      <TabsTrigger value="capture"
+        ><ClipboardList aria-hidden="true" />{uiTranslate("app.capture.title")}</TabsTrigger
+      >
+    </TabsList>
+    <TabsContent value="test" class="space-y-4 pt-2">
+      <section
+        class="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-md bg-muted p-3 text-xs text-muted-foreground"
+        aria-label={uiTranslate("diagnostics.input")}
+      >
+        {#if hostCounts}
+          <p>{uiTranslate("app.hostCounts", hostCounts)}</p>
+          {#if hostCounts.shapes}<p>{uiTranslate("app.hostShapes", hostCounts.shapes)}</p>{/if}
+          {#if hostCounts.packetProfile}<p>
+              {uiTranslate(`app.packetProfile.${hostCounts.packetProfile}`)}
+            </p>{/if}
+        {:else}<p>{uiTranslate("app.hostWaiting")}</p>{/if}
+      </section>
+      <FullTest
+        runs={diagnosticModel.state.runs}
+        running={diagnosticModel.state.running}
+        execute={diagnosticModel.executeDiagnostic}
+        showLog={diagnosticModel.showDiagnosticLog}
+        showPackets={() => (diagnosticModel.state.tab = "capture")}
+        preview={diagnosticModel.previewDiagnostic}
+        confirm={(runId, result) =>
+          diagnosticModel.recordDiagnosticAction(runId, {
+            ...result,
+            actual: { ...result.actual, userConfirmed: true },
+            code: "USER_CONFIRMED",
+            status: "passed",
+          })}
+        translate={uiTranslate}
+      />
+      {@render live()}
+    </TabsContent>
+    <TabsContent value="log" class="space-y-4 pt-2">
+      <LiveDiagnostics
+        {activeUiLanguage}
+        {diagnosticEntries}
+        hostLogEntries={diagnosticModel.state.hostLogEntries}
+        recentAlerts={output.state.recentAlerts}
+        {uiTranslate}
+        runs={diagnosticModel.state.runs}
+        filter={diagnosticModel.state.logFilter}
+        clearFilter={() => (diagnosticModel.state.logFilter = undefined)}
+      />
+    </TabsContent>
+    <TabsContent value="capture" class="pt-2">
+      <PacketCapturePanel translate={uiTranslate} showDiagnostics={openConnectionDiagnostics} />
+    </TabsContent>
+  </Tabs>
+</TabsContent>

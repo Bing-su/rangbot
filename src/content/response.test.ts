@@ -1,6 +1,7 @@
 import { alertPresentation } from "$src/engine/alert-presentation";
 import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
+import { assert, constantFrom, integer, property } from "fast-check";
 import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition, ResponseDefinition } from "./authoring";
@@ -97,32 +98,16 @@ it.each([
   expect(() => compile({ response })).toThrow(/Missing response message|Invalid input/);
 });
 
-it.each(["response", "trigger"])(
-  "rejects oversized %s dependencies before creating a session",
-  (owner) => {
-    const key = "k".repeat(65),
-      source = `[messages]\nwarning="Warning"\n${key}="Warning"`;
-    expect(() =>
-      compile(
-        {
-          response: {
-            outputMessages: owner === "response" ? [key] : ["warning"],
-            evaluate: () => ({}),
-          },
-          outputMessages: owner === "trigger" ? [key] : [],
-        },
-        { en: source, ko: source },
-      ),
-    ).toThrow("Too big");
-  },
-);
-
-it("accepts response keys at the engine's length limit", () => {
-  const key = "k".repeat(64),
-    source = `[messages]\n${key}="Warning"`,
-    encounter = compile(
+it.each(["response", "trigger"])("resolves long message keys declared by the %s", (owner) => {
+  const key = "k".repeat(65),
+    source = `[messages]\nwarning="Warning"\n${key}="Warning"`;
+  const encounter = compile(
       {
-        response: { outputMessages: [key], evaluate: () => ({ alerts: [{ messageKey: key }] }) },
+        response: {
+          outputMessages: owner === "response" ? [key] : ["warning"],
+          evaluate: () => ({ alerts: [{ messageKey: key }] }),
+        },
+        outputMessages: owner === "trigger" ? [key] : [],
       },
       { en: source, ko: source },
     ),
@@ -135,6 +120,8 @@ it.each([
   { alerts: [{ messageKey: "spoken" }] },
   { alerts: [{ messageKey: "warning", speechKey: "spoken" }] },
   { alerts: [{ messageKey: "undeclared" }] },
+  { alerts: [{ messageKey: "warning", values: { value: Infinity } }] },
+  { alerts: [{ messageKey: "warning", values: { "": "empty key" } }] },
   { state: { count: 99 } },
   { alerts: [{ messageKey: "warning", durationMs: 0 }] },
   {
@@ -156,17 +143,19 @@ it.each([
   expect(current.sharedState).toEqual({ count: 0 });
 });
 
-it.each([{ alerts: [{ messageKey: "warning" }] }, { localState: { invalid: true } }, null])(
-  "rejects invalid completion %j without delivering the selected alert",
-  (completion) => {
-    const { current } = replay.run(compile({ response: warning, postRun: () => completion }), [
-      zone,
-      chat(2, 1),
-    ]);
-    expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
-    expect(current.alerts).toEqual([]);
-  },
-);
+it.each([
+  { alerts: [{ messageKey: "warning" }] },
+  { localState: { invalid: true } },
+  { localState: { invalid: Infinity } },
+  null,
+])("rejects invalid completion %j without delivering the selected alert", (completion) => {
+  const { current } = replay.run(compile({ response: warning, postRun: () => completion }), [
+    zone,
+    chat(2, 1),
+  ]);
+  expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
+  expect(current.alerts).toEqual([]);
+});
 
 it.each(["response", "completion"])("reports a %s exception without partial output", (stage) => {
   const { current } = replay.run(
@@ -253,22 +242,75 @@ it.each(["sourceLost", "reset", "zone", "wipe"])("cancels delayed responses on %
   expect(current.alerts).toEqual([]);
 });
 
-it.each([false, true])("supports zero or multiple response alerts with multiple=%s", (multiple) => {
-  const { current } = replay.run(
-    compile({
-      response: {
-        ...warning,
-        evaluate: () => ({
-          alerts: multiple ? [{ messageKey: "warning" }, { messageKey: "warning" }] : [],
-          diagnostic: "insufficientEvidence",
+it("preserves the order of generated response batches, including empty and alliance-sized outputs", () => {
+  assert(
+    property(integer({ min: 0, max: 48 }), (count) => {
+      const { current } = replay.run(
+        compile({
+          response: {
+            ...warning,
+            evaluate: () => ({
+              alerts: Array.from({ length: count }, (_, index) => ({
+                messageKey: "warning",
+                values: { index },
+              })),
+              diagnostic: "insufficientEvidence",
+            }),
+          },
         }),
-      },
+        [zone, chat(2, 1)],
+      );
+      expect(current.alerts.map((alert) => alert.values)).toEqual(
+        Array.from({ length: count }, (_, index) => ({ index })),
+      );
+      expect(current.contentFailures).toEqual([]);
+      expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
     }),
-    [zone, chat(2, 1)],
+    { numRuns: 50, examples: [[0], [1], [2], [24], [48]] },
   );
-  expect(current.alerts).toHaveLength(multiple ? 2 : 0);
-  expect(current.contentFailures).toEqual([]);
-  expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
+});
+
+it("rejects an invalid alert anywhere in a response batch without committing valid siblings or completion state", () => {
+  assert(
+    property(
+      integer({ min: 0, max: 24 }),
+      integer({ min: 0, max: 24 }),
+      constantFrom("message", "duration"),
+      (count, slot, invalidKind) => {
+        const valid = Array.from({ length: count }, (_, index) => ({
+            id: `player:${index}`,
+            messageKey: "warning",
+          })),
+          invalid =
+            invalidKind === "message"
+              ? { id: "invalid", messageKey: "undeclared" }
+              : { id: "invalid", messageKey: "warning", durationMs: 0 },
+          index = Math.min(slot, count),
+          alerts = valid.slice(0, index).concat(invalid, valid.slice(index)),
+          { current } = replay.run(
+            compile({
+              response: { ...warning, evaluate: () => ({ alerts }) },
+              postRun: () => ({ state: { count: 1 } }),
+            }),
+            [zone, chat(2, 1)],
+          );
+        expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
+        expect(current.alerts).toEqual([]);
+        expect(current.alertChanges).toEqual([]);
+        expect(current.outputOwners.size).toBe(0);
+        expect(current.sharedState).toEqual({ count: 0 });
+      },
+    ),
+    {
+      numRuns: 50,
+      examples: [
+        [0, 0, "message"],
+        [24, 0, "duration"],
+        [24, 12, "message"],
+        [24, 24, "duration"],
+      ],
+    },
+  );
 });
 
 it("keeps owned response updates on the existing correction-audio path", () => {

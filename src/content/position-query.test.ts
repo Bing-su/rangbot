@@ -1,4 +1,5 @@
 import { replay } from "$src/engine/replay";
+import { assert, integer, property } from "fast-check";
 import { expect, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition } from "./authoring";
@@ -66,6 +67,76 @@ it.each([
     frames.flatMap(({ state }) => state.session.alerts.map(({ values }) => values?.outcome)),
   ).toEqual(outcomes);
 });
+
+it.each([48, 629])("resolves a batch of %i observed actors without a party-size limit", (count) => {
+  const actorIds = Array.from({ length: count }, (_, index) =>
+      (index + 1).toString(16).padStart(8, "0").toUpperCase(),
+    ),
+    configured = {
+      ...definition,
+      triggers: definition.triggers.map((rule) => ({
+        ...rule,
+        request: () => ({ actorIds, maxAgeMs: 10, timeoutMs: 1000 }),
+      })),
+    },
+    { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog }),
+    input = {
+      ...reply(3, 3, 3),
+      result: {
+        kind: "positions",
+        positions: actorIds.map((id) => ({ actorId: id, sampledAtMs: 3, x: 1, y: 2 })),
+      },
+    },
+    { current, frames } = replay.runOrdered(encounter, sourceId, [...opening, input]);
+  expect(frames[2]?.state.session.positionRequests[0]).toMatchObject({ actorIds });
+  expect(current.session.contentFailures).toEqual([]);
+  expect(current.session.alerts[0]?.values).toEqual({ outcome: "positions" });
+});
+
+it("accepts replies at authored deadlines and expires them one millisecond later", () => {
+  assert(
+    property(integer({ min: 1, max: 60_000 }), (timeoutMs) => {
+      const configured = {
+          ...definition,
+          triggers: definition.triggers.map((rule) => ({
+            ...rule,
+            request: () => ({ actorIds: [actorId], maxAgeMs: 10, timeoutMs }),
+          })),
+        },
+        { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog }),
+        deadline = 2 + timeoutMs,
+        accepted = replay.runOrdered(encounter, sourceId, [
+          ...opening,
+          reply(3, deadline, deadline),
+        ]),
+        expired = replay.runOrdered(encounter, sourceId, [
+          ...opening,
+          reply(3, deadline + 1, deadline + 1),
+        ]);
+      expect(accepted.frames[2]?.state.session.positionRequests).toMatchObject([{ timeoutMs }]);
+      expect(accepted.current.session.alerts[0]?.values).toEqual({ outcome: "positions" });
+      expect(expired.current.session.alerts[0]?.values).toEqual({ outcome: "timeout" });
+    }),
+    { numRuns: 50, examples: [[1], [100], [15_000], [60_000]] },
+  );
+});
+
+it.each([0, -1, 0.5, Infinity, Number.NaN, Number.MAX_SAFE_INTEGER])(
+  "rejects an invalid query timeout of %s without issuing a request",
+  (timeoutMs) => {
+    const configured = {
+        ...definition,
+        triggers: definition.triggers.map((rule) => ({
+          ...rule,
+          request: () => ({ actorIds: [actorId], maxAgeMs: 10, timeoutMs }),
+        })),
+      },
+      { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog }),
+      { current } = replay.runOrdered(encounter, sourceId, opening);
+    expect(current.session.positionRequests).toEqual([]);
+    expect(current.session.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
+  },
+);
 
 it("cannot consume a reply on the frame that first issues the request", () => {
   const delayed = {

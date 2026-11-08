@@ -2,9 +2,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Rangbot.Host/Rangbot.Host.csproj" />
+    <ProjectReference Include="../../dotnet/Rangbot.Host/Rangbot.Host.csproj" />
   </ItemGroup>
 </Project>

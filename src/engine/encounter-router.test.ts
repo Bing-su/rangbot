@@ -33,6 +33,43 @@ const definition = (id: string, zoneId: string, messageKey: string) => ({
   });
 
 describe("encounter routing", () => {
+  it("creates independent sources from one detached preparation with fresh contexts", () => {
+    const authoredEntry = definition("a", "86", "alertA"),
+      authored = [authoredEntry],
+      prepared = router.prepare(authored);
+    authoredEntry.id = "changed";
+    const first = router.createPrepared(prepared, "first", { logLanguage: "en" }),
+      second = router.createPrepared(prepared, "second", { logLanguage: "ko" });
+    expect(first.entries).toBe(second.entries);
+    expect(first.entries[0]?.id).toBe("a");
+    expect(first.sourceSession).not.toBe(second.sourceSession);
+    expect(second.sourceSession.context.logLanguage).toBe("ko");
+    expect(first.sourceSession.context.logLanguage).toBe("en");
+  });
+
+  it("reuses the prepared timeline on territory entry without retaining previous combat state", () => {
+    const initial = router.create([definition("a", "86", "alertA")], sourceId),
+      prepared = initial.entries[0]?.initialSession.structured?.frame,
+      enter = (state: typeof initial, sequence: number, zoneId: string) =>
+        router.step(state, {
+          kind: "zoneSnapshot",
+          sourceId,
+          sequence,
+          elapsedMs: sequence,
+          zoneId,
+        }).state,
+      entered = enter(initial, 1, "86"),
+      alerted = router.step(entered, log(2, "[12:00:00.000] ChatLog 00:0038::test")).state,
+      left = enter(alerted, 3, "353"),
+      returned = enter(left, 4, "86");
+    expect(prepared).toBeDefined();
+    expect(entered.sessions[0]?.session.structured?.frame.document).toBe(prepared?.document);
+    expect(alerted.session.alerts).toHaveLength(1);
+    expect(returned.sessions[0]?.session.structured?.frame.document).toBe(prepared?.document);
+    expect(returned.session.alerts).toEqual([]);
+    expect(initial.entries[0]?.initialSession.logRuleState.size).toBe(0);
+  });
+
   it("projects authored timeline names while keeping event IDs and alerts independent", () => {
     const initial = router.create(
         [

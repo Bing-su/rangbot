@@ -1,3 +1,4 @@
+import { array, assert, constantFrom, integer, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { timelineDocument } from "./timeline-document";
@@ -81,11 +82,65 @@ describe("structured timeline clocks", () => {
     expect(restarted.cues[0]?.occurrenceId).not.toBe(started.cues[0]?.occurrenceId);
   });
 
-  it.each(["reset", "sourceLost"])("cancels the timeline on %s", (kind) => {
-    const started = advance(runtime.create(read(source)), 0, "START"),
-      stopped = runtime.step(started, { atMs: 2000, kind });
-    expect(stopped.scopes).toEqual([]);
-    expect(advance(stopped, 20_000).cues).toEqual([]);
+  it("delivers each deadline once regardless of tick spacing, including equal-time ticks", () => {
+    const document = read(`start "Ability" id="START"
+event "one" 1 name="One"
+event "two" 2 name="Two"
+event "three" 3 name="Three"`);
+    assert(
+      property(
+        integer({ min: 0, max: 60_000 }),
+        array(integer({ min: 0, max: 4000 }), { maxLength: 16 }),
+        (startMs, intervals) => {
+          const started = advance(runtime.create(document), startMs, "START"),
+            original = structuredClone(started),
+            cues = [];
+          let current = started;
+          for (const interval of [...intervals, 3000]) {
+            current = advance(current, current.atMs + interval);
+            cues.push(...current.cues);
+          }
+          expect(cues.map((cue) => [cue.eventId, cue.dueMs])).toEqual([
+            ["one", startMs + 1000],
+            ["two", startMs + 2000],
+            ["three", startMs + 3000],
+          ]);
+          expect(new Set(cues.map((cue) => cue.occurrenceId)).size).toBe(3);
+          expect(started).toStrictEqual(original);
+        },
+      ),
+      { numRuns: 100, examples: [[0, [0, 1000, 0, 1000, 1000, 0]]] },
+    );
+  });
+
+  it("cancels pending deadlines through their exact due time and rearms a new pull", () => {
+    const document = read('start "Ability" id="START"\nevent "hit" 10 name="Hit"');
+    assert(
+      property(
+        constantFrom("reset", "sourceLost"),
+        integer({ min: 0, max: 10_000 }),
+        (kind, atMs) => {
+          const started = advance(runtime.create(document), 0, "START"),
+            stopped = runtime.step(started, { atMs, kind }),
+            idle = advance(stopped, 20_000),
+            restarted = advance(idle, 20_000, "START"),
+            due = advance(restarted, 30_000);
+          expect(stopped.scopes).toEqual([]);
+          expect(stopped.cues).toEqual([]);
+          expect(idle.cues).toEqual([]);
+          expect(due.cues.map((cue) => cue.eventId)).toEqual(["hit"]);
+          expect(due.cues[0]?.occurrenceId).not.toBe(started.occurrences[0]?.id);
+        },
+      ),
+      {
+        numRuns: 100,
+        examples: [
+          ["reset", 0],
+          ["reset", 10_000],
+          ["sourceLost", 10_000],
+        ],
+      },
+    );
   });
 
   it("rejects ambiguous phase transitions rather than choosing source order", () => {

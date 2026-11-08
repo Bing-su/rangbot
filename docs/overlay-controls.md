@@ -1,28 +1,40 @@
-# Overlay controls and demo
+# Overlay controls and preview
 
-| Control                 | Behavior                                                                                                                                        |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Timeline / Alerts       | Select either surface with one click.                                                                                                           |
-| Eye                     | Toggle the selected surface's live visibility. It does not open a sample.                                                                       |
-| Move / resize overlay   | Show a sample with a draggable background and resize edges. Finish saves position and physical size; Cancel restores both.                      |
-| Window width / height   | Set each surface independently, including with the keyboard. Width: 240–900; height: 120–1600 physical pixels, within the shared-buffer limits. |
-| Text and icon scale     | Scale content inside the saved window, without changing its width or height.                                                                    |
-| Reset position and size | Restore the selected surface to its default dimensions and position. Off-screen restored positions move onto an available monitor.              |
+Timeline and alerts use separate windows. Select the window you want to change in the overlay settings.
 
-Timeline backgrounds retain the saved height while an encounter is running, even when no events remain. Active mechanics appear first in start order, followed by confirmed upcoming events and then uncertain previews. Limited height drops previews before active mechanics. Countdown tracks span the row; cyan fills use a common 30-second horizon, while orange fills use the mechanic's authored duration. All countdowns omit units; `+4.2` denotes an unconfirmed relative offset. Authored duration is display duration, not proof of an observed cast.
+## Controls
 
-Expired branch choices and finite merge previews disappear without changing runtime selection, synchronization, history, or alert processing. Unbounded merge signals remain eligible until their parent ends. Completed loops no longer produce previews.
+| Control                 | Behavior                                                                                                 |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| Timeline / Alerts       | Select the surface being configured                                                                      |
+| Visibility              | Show or hide its live output; hiding does not start a preview or mute combat audio                       |
+| Move / resize           | Open a draggable sample with resize edges; Finish saves geometry and Cancel restores it                  |
+| Width / height          | Set physical window dimensions, including through keyboard controls                                      |
+| Text and icon scale     | Scale content within the saved window without resizing it                                                |
+| Background opacity      | Change window/card backgrounds independently of foreground content                                       |
+| Content opacity         | Change text, icons, bars and diagrams together                                                           |
+| Reset position and size | Restore the selected surface's default geometry and bring an off-screen sample onto an available monitor |
 
-The Overlay preview uses Rangbot's own 30-second Summerford training, the registered encounter, ordered input adapter, trigger engine and overlay renderers. Full training, unselected route, branches and loops, alert display, and speech and sound scenes need no game commands. Play/Pause, Restart and End preview control the isolated replay. Status shows elapsed time, current stage and whether test output owns the game overlays. The completion cue occurs at 28 seconds and the engine finishes at 30 seconds; press Play to restart after completion. End preview or closing the panel stops its output and restores live presentation. Existing game commands remain available for real input validation.
+Each surface retains its own position, dimensions and opacity. Other preference changes made while positioning do not commit temporary geometry. The positioning border remains visible when content or backgrounds are transparent. Accepted values and defaults are defined by the sources linked from [settings](settings.md#format).
 
-Diagnostics → Full Test shows translated check names, status and a next action for incomplete checks. Raw IDs, result codes and expected/actual values are under Technical details. Sample success establishes engine behavior for supplied inputs; it does not establish real game display or audible output.
+## Preview
 
-Speech requests play in order while still valid; expired queued requests and expired voice-startup requests are dropped. A delayed start event cannot begin an outdated callout. Retraction cancels only speech belonging to that alert. Audio settings show request/playback status, including expiry, cancellation and service failure. A still-valid request that never starts reports failure after three seconds; it is not retried automatically because a late start could produce duplicate speech. This status is browser-service evidence, not confirmation that physical speakers produced sound.
+The overlay preview replays built-in training content without game commands. Select a scene, then use Play/Pause, Restart and End preview. Status identifies elapsed time, the current stage and whether preview output owns the game overlays.
 
-Background and content opacity are independent for each surface. Background opacity affects the timeline window and alert cards; content opacity affects text, icons, bars and instruction graphics. Defaults are 80% background and 100% content, where 0% hides a layer and 100% renders it fully. Positioning borders remain visible at 0% so the window can still be moved or resized. Content fades as a complete layer so overlapping text outlines do not become darker.
+Ending the preview or closing its panel stops its output and restores live presentation. Use it to inspect both surfaces, branch alternatives, loops, alerts and audio. Confirm real game visibility, display scaling, click-through and physical audio separately. For real-input training commands, see the [Summerford test](windows-act-plugin.md#summerford-test).
 
-Settings version 12 preserves earlier language, audio, visibility, theme, trigger, position and size choices. Migration from versions before 11 derives initial physical bounds from the old scale. Width/height and the two opacity preferences are saved independently for each surface. Existing settings receive the recommended opacity defaults. Invalid or unsupported settings remain preserved for recovery.
+## Reading the timeline
 
-Changing another preference during positioning saves that preference without committing the temporary window size. Finish commits geometry; Cancel restores it, including after reloading the settings page.
+| Display                | Meaning                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------- |
+| Active row             | An event is inside its authored display duration                                         |
+| Confirmed upcoming row | The selected path has an absolute predicted time                                         |
+| Uncertain preview      | An unselected path is shown as a prediction; a `+` prefix denotes a relative offset      |
+| Countdown track        | Progress toward the predicted event; duration tracks represent authored display duration |
+| Missing preview        | Limited height favors active mechanics and confirmed events over uncertain alternatives  |
 
-Rendering and diagnostics use the same configured physical dimensions. Text scale does not change the expected window size; diagnostics report a mismatch when the native window differs from its configured width or height.
+Authored duration does not prove that a game cast was observed. Rendering and visibility do not choose branches or advance execution. Hidden timeline rows may still synchronize and trigger cues; author-controlled audience filters are described in [content authoring](content-authoring.md#timeline-cues).
+
+## Placement problems
+
+An unreachable live window is cleared and reported without discarding the saved position. Start positioning to bring its sample onto an available monitor, then Finish. If native dimensions differ from configured dimensions, diagnostics report the mismatch. Recheck placement after changing monitor arrangement or display scaling.

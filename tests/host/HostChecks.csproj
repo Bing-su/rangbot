@@ -2,15 +2,14 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../src/Rangbot.Host/Rangbot.Host.csproj" />
+    <ProjectReference Include="../../dotnet/Rangbot.Host/Rangbot.Host.csproj" />
     <None Include="../fixtures/ordered-input.json" Link="ordered-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/overlay-input.json" Link="overlay-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/zone-snapshot.json" Link="zone-snapshot.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/player-snapshot.json" Link="player-snapshot.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../fixtures/proximity-input.json" Link="proximity-input.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/position-query-input.json" Link="position-query-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/spike-counts.json" Link="spike-counts.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/chat-rules.json" Link="chat-rules.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/summerford-bow.json" Link="summerford-bow.json" CopyToOutputDirectory="PreserveNewest" />

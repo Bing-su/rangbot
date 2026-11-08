@@ -2,109 +2,29 @@ import { castDraft, freeze, produce } from "immer";
 import type { Draft, Immutable } from "immer";
 import { z } from "zod";
 
-import type { timelineDocument } from "./timeline-document";
 import { timelinePlan } from "./timeline-plan";
+import { timelineState } from "./timeline-state";
+import type {
+  Branch,
+  BranchExecution,
+  Budget,
+  Document,
+  Event,
+  Frame,
+  Loop,
+  LoopExecution,
+  Scope,
+  Signal,
+  SyncDestination,
+  Transaction,
+} from "./timeline-state";
+import { timelineUpcoming } from "./timeline-upcoming";
 
-type Document = ReturnType<typeof timelineDocument.read>;
-type Event = Document["events"][number];
-type Signal = Event["syncs"][number];
-type Branch = Document["phases"][number]["branches"][number];
-type Loop = Document["phases"][number]["loops"][number];
 type Observation = z.infer<typeof observationSchema>;
-interface Clock {
-  id: string;
-  originMs: number;
-}
-interface SyncDestination {
-  clockId: string;
-  originMs: number;
-  endMs: number;
-  sourceOffset: number;
-  signalOrder: number;
-}
-interface UpcomingRow {
-  active: boolean;
-  durationMs: number;
-  eventId: string;
-  occurrenceId: string;
-  progress: number;
-  remainingMs: number;
-  scopeId: string;
-}
-interface Scope {
-  id: string;
-  clockId: string;
-  offsetMs: number;
-  activatedAtMs: number;
-  parentId: string | undefined;
-  resumeAtMs: number;
-  sequenceId?: string;
-}
-interface Occurrence {
-  id: string;
-  scopeId: string;
-  definition: Immutable<Event>;
-  points: {
-    bindingId: string | undefined;
-    beforeMs: number;
-    status: "pending" | "emitted" | "skipped";
-  }[];
-}
-interface BranchExecution {
-  id: string;
-  scopeId: string;
-  definition: Immutable<Branch>;
-  status: "waiting" | "open" | "selected" | "unresolved" | "merged";
-  childId: string | undefined;
-}
-interface Choice {
-  id: string;
-  branchId: string;
-  optionId: string | undefined;
-}
-interface LoopExecution {
-  id: string;
-  scopeId: string;
-  definition: Immutable<Loop>;
-  status: "waiting" | "running" | "exited" | "blocked";
-  iteration: number;
-  bodyId: string | undefined;
-  missedExit: boolean;
-}
-interface Budget {
-  remaining: number;
-}
-interface Frame {
-  document: Immutable<Document>;
-  bindings: Immutable<ReturnType<typeof timelinePlan.read>>;
-  atMs: number;
-  generation: number;
-  serial: number;
-  running: boolean;
-  cleared: boolean;
-  phaseId: string | undefined;
-  clocks: Clock[];
-  scopes: Scope[];
-  occurrences: Occurrence[];
-  branches: BranchExecution[];
-  history: Choice[];
-  loops: LoopExecution[];
-  cues: {
-    eventId: string;
-    occurrenceId: string;
-    scopeId: string;
-    atMs: number;
-    dueMs: number;
-    eventDueMs: number;
-    bindingId: string | undefined;
-    beforeMs: number;
-  }[];
-  diagnostics: { kind: "ambiguous" | "skipped" | "unresolved" | "violation"; id: string }[];
-  cancelledScopes: { id: string; atMs: number }[];
-}
-type Transaction = Draft<Frame>;
 
-const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+const { clock, scope, dueTime } = timelineState,
+  { upcoming } = timelineUpcoming,
+  time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
   observationSchema = z.strictObject({
     fields: z.record(z.string().nonempty(), z.string()),
     kind: z.string().nonempty(),
@@ -140,20 +60,6 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     signal.atMs === undefined ||
     (localMs >= signal.atMs - signal.beforeMs &&
       (signal.afterMs === undefined || localMs < signal.atMs + signal.afterMs)),
-  clock = (frame: Immutable<Frame>, id: string) => {
-    const found = frame.clocks.find((item) => item.id === id);
-    if (found === undefined) {
-      throw new Error(`Missing clock: ${id}`);
-    }
-    return found;
-  },
-  scope = (frame: Immutable<Frame>, id: string) => {
-    const found = frame.scopes.find((item) => item.id === id);
-    if (found === undefined) {
-      throw new Error(`Missing scope: ${id}`);
-    }
-    return found;
-  },
   localTime = (frame: Immutable<Frame>, owner: Immutable<Scope>) =>
     frame.atMs - clock(frame, owner.clockId).originMs,
   activationPoint = (frame: Immutable<Frame>, owner: Immutable<Scope>, offsetMs: number) =>
@@ -251,14 +157,6 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
     frame.running = true;
     frame.clocks.push({ id: "fight", originMs: frame.atMs });
     addScope(frame, fightScopeId(frame), "fight", 0, undefined, frame.document.events);
-  },
-  dueTime = (frame: Immutable<Frame>, occurrence: Immutable<Occurrence>) => {
-    const owner = scope(frame, occurrence.scopeId),
-      dueMs = clock(frame, owner.clockId).originMs + owner.offsetMs + occurrence.definition.atMs;
-    if (Math.abs(dueMs) > Number.MAX_SAFE_INTEGER) {
-      throw new RangeError("Predicted timeline time is outside the safe range");
-    }
-    return dueMs;
   },
   spend = (budget: Budget) => {
     budget.remaining -= 1;
@@ -917,89 +815,6 @@ const time = z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
       updateBranches(frame);
       deliver(frame);
     });
-  },
-  previewLoop = (
-    frame: Immutable<Frame>,
-    execution: Immutable<LoopExecution>,
-    includes?: (eventId: string) => boolean,
-  ): UpcomingRow[] => {
-    if (execution.status !== "waiting" && execution.status !== "running") {
-      return [];
-    }
-    const running = execution.status === "running" && execution.bodyId !== undefined,
-      iteration = running ? execution.iteration + 1 : 0;
-    if (execution.definition.count !== undefined && iteration >= execution.definition.count) {
-      return [];
-    }
-    const parent = scope(frame, execution.scopeId),
-      originMs = running
-        ? clock(frame, execution.bodyId).originMs + execution.definition.everyMs
-        : clock(frame, parent.clockId).originMs + parent.offsetMs + execution.definition.startMs,
-      scopeId = JSON.stringify([execution.id, iteration]);
-    // shortcut: Preview one pending iteration; expand by horizon if short cycles need more rows.
-    return execution.definition.events.flatMap((event) => {
-      const dueMs = originMs + event.atMs,
-        remainingMs = dueMs - frame.atMs;
-      if (
-        !event.visible ||
-        includes?.(event.id) === false ||
-        remainingMs < 0 ||
-        Math.abs(dueMs) > Number.MAX_SAFE_INTEGER
-      ) {
-        return [];
-      }
-      return [
-        {
-          active: false,
-          durationMs: event.durationMs,
-          eventId: event.id,
-          occurrenceId: JSON.stringify([frame.generation, scopeId, event.id]),
-          progress: 0,
-          remainingMs,
-          scopeId,
-        },
-      ];
-    });
-  },
-  upcoming = (frame: Immutable<Frame>, limit: number, includes?: (eventId: string) => boolean) => {
-    const count = z.number().int().nonnegative().parse(limit),
-      rows = frame.occurrences.flatMap((occurrence) => {
-        const event = occurrence.definition,
-          remainingMs = dueTime(frame, occurrence) - frame.atMs,
-          active = remainingMs <= 0 && event.durationMs > 0,
-          eligible = occurrence.points.some(
-            (point) =>
-              point.bindingId === undefined &&
-              (point.status === "pending" || (point.status === "emitted" && remainingMs <= 0)),
-          );
-        if (
-          !event.visible ||
-          includes?.(event.id) === false ||
-          !eligible ||
-          (remainingMs < 0 && !active) ||
-          (active && remainingMs + event.durationMs <= 0)
-        ) {
-          return [];
-        }
-        return [
-          {
-            active,
-            durationMs: event.durationMs,
-            eventId: event.id,
-            occurrenceId: occurrence.id,
-            progress: active ? -remainingMs / event.durationMs : 0,
-            remainingMs: active ? remainingMs + event.durationMs : remainingMs,
-            scopeId: occurrence.scopeId,
-          },
-        ];
-      });
-    if (count === 0) {
-      return [];
-    }
-    rows.push(...frame.loops.flatMap((execution) => previewLoop(frame, execution, includes)));
-    // Sort only the projection; rendering never changes branch, clock or cue state.
-    // oxlint-disable-next-line unicorn/no-array-sort
-    return rows.sort((left, right) => left.remainingMs - right.remainingMs).slice(0, count);
   },
   timelineRuntime = { create, step, upcoming };
 

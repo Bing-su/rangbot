@@ -1,9 +1,0 @@
-// Coordinates from TOP's pinned timeline minus Hello, World execution at 441.3s.
-timeline 1 "TOP P3 Hello World pilot" {
-    start "Ability" id="7B55"
-    event "helloWorld" 0.0 name="Hello, World" { sync 0.0 "Ability" id="7B55"; }
-    event "latent1" 23.1 name="Latent Defect 1" { sync 23.1 "Ability" id="7B6F"; }
-    event "latent2" 44.1 name="Latent Defect 2" { sync 44.1 "Ability" id="7B6F"; }
-    event "latent3" 65.2 name="Latent Defect 3" { sync 65.2 "Ability" id="7B6F"; }
-    event "latent4" 86.5 name="Latent Defect 4" { sync 86.5 "Ability" id="7B6F"; }
-}

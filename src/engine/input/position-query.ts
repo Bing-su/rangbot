@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-const milliseconds = z.number().int().nonnegative(),
+// Match the native actor table, not party size; a query can include players and NPCs together.
+const maximumActors = 629,
+  milliseconds = z.number().int().nonnegative(),
   actorId = z
     .string()
     .regex(/^[0-9a-f]{1,8}$/i)
@@ -8,7 +10,7 @@ const milliseconds = z.number().int().nonnegative(),
   requestId = z.string().min(1).max(128),
   timing = {
     maxAgeMs: milliseconds,
-    timeoutMs: milliseconds.min(1000).max(10_000),
+    timeoutMs: milliseconds.positive(),
   },
   request = z.union([
     z.strictObject({
@@ -16,7 +18,7 @@ const milliseconds = z.number().int().nonnegative(),
       actorIds: z
         .array(actorId)
         .min(1)
-        .max(24)
+        .max(maximumActors)
         .refine((ids) => new Set(ids).size === ids.length)
         .readonly(),
     }),
@@ -41,7 +43,7 @@ const milliseconds = z.number().int().nonnegative(),
     sampledAtMs: milliseconds,
   }),
   result = z.discriminatedUnion("kind", [
-    z.strictObject({ kind: z.literal("positions"), positions: z.array(sample).max(24) }),
+    z.strictObject({ kind: z.literal("positions"), positions: z.array(sample).max(maximumActors) }),
     distance,
     z.strictObject({ kind: z.literal("unavailable") }),
   ]),
