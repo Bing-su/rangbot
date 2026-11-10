@@ -7,7 +7,10 @@ import { timelineRuntime as runtime } from "./timeline-runtime";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const read = (body: string) => timelineDocument.read(`timeline 1 "Input" {\n${body}\n}`),
+const read = (body: string) =>
+    timelineDocument.read(`timeline 2 "Input" {
+${body}
+}`),
   map = (line: string) => {
     const parsed = parseLine(line);
     if (parsed.kind !== "event") {
@@ -17,6 +20,52 @@ const read = (body: string) => timelineDocument.read(`timeline 1 "Input" {\n${bo
   };
 
 describe("structured timeline input profile", () => {
+  it("enters a phase from either combatant-add representation with exact producer identifiers", () => {
+    const display =
+      "[00:00:01.000] AddCombatant 03:400000ab:Understudy:1a:46:000000cd:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0";
+    const network =
+      "03|2026-11-02T00:00:01.000Z|400000ab|Understudy|1a|46|000000cd|28|Jenova|123|19200|1|1|0|0|0|0|100|100|0|0|0123456789ABCDEF";
+    const expected = {
+      kind: "AddedCombatant",
+      fields: {
+        id: "400000AB",
+        name: "Understudy",
+        npcBaseId: "19200",
+        npcNameId: "123",
+        job: "1A",
+        level: "46",
+        ownerId: "000000CD",
+        worldId: "28",
+      },
+    };
+    expect(map(display)).toEqual(expected);
+    expect(map(network)).toEqual(expected);
+    const document = read(
+      `start "StartsUsing" id="A123"
+phase first {
+    step main {
+        enter "StartsUsing" id="A123"
+    }
+}
+phase staging {
+    step main {
+        enter "AddedCombatant" name="Understudy" npcBaseId="19200" npcNameId="123" job="1A" level="46" ownerId="000000CD" worldId="28" from="first/main"
+        event clones 0 name="Clones"
+    }
+}
+`,
+    );
+    const active = runtime.step(runtime.create(document), {
+      atMs: 0,
+      kind: "advance",
+      signals: [{ kind: "StartsUsing", fields: { id: "A123" } }],
+    });
+    expect(timelineInput.inspect(document).diagnostics).toEqual([]);
+    for (const line of [display, network]) {
+      const next = runtime.step(active, { atMs: 1000, kind: "advance", signals: [map(line)] });
+      expect(next.cues.map((cue) => cue.eventId)).toEqual(["staging/main/clones"]);
+    }
+  });
   it("uses the existing parser for both network and display cast forms", () => {
     const network =
         "20|2026-11-02T00:00:00.000Z|40000001|Boss|a123|Cast|10000001|Player|3.0|0|0|0|0|0123456789ABCDEF",
@@ -37,12 +86,21 @@ describe("structured timeline input profile", () => {
   });
 
   it("enters a survivor phase from either numbered death record form", () => {
-    const document = read(`start "StartsUsing" id="A123"
-phase "duo" { enter "StartsUsing" id="A123"; }
-phase "solo" {
-  enter "WasDefeated" target="Fallen" targetId="400000AB" from="duo"
-  event "survivor" 0 name="Survivor"
-}`),
+    const document = read(
+        `start "StartsUsing" id="A123"
+phase duo {
+    step main {
+        enter "StartsUsing" id="A123"
+    }
+}
+phase solo {
+    step main {
+        enter "WasDefeated" target="Fallen" targetId="400000AB" from="duo/main"
+        event survivor 0 name="Survivor"
+    }
+}
+`,
+      ),
       start = map(
         "[00:00:00.000] StartsCasting 14:40000001:Boss:a123:Cast:10000001:Player:3.0:0:0:0:0",
       ),
@@ -64,7 +122,7 @@ phase "solo" {
         target: "Fallen",
         targetId: "400000AB",
       });
-      expect(next.cues.map((cue) => cue.eventId)).toEqual(["survivor"]);
+      expect(next.cues.map((cue) => cue.eventId)).toEqual(["solo/main/survivor"]);
     }
   });
 
@@ -113,7 +171,8 @@ phase "solo" {
   it("lets countdown cancellation close an authored preparation schedule", () => {
     const document = read(`start "Countdown" result="00" countdownTime="13"
 finish "CountdownCancel" id="10FF0001"
-event "ready" 13 name="Ready"`),
+event "ready" 13 name="Ready"
+`),
       start = map("[00:00:00.000] 268 10C:10ff0001:0036:13:00:Player"),
       cancel = map("269|2026-11-02T00:00:01.000Z|10ff0001|0036|Player|0123456789ABCDEF"),
       active = runtime.step(runtime.create(document), {
@@ -145,7 +204,8 @@ event "ready" 13 name="Ready"`),
   it("cancels an authored cast schedule only for the matching source and cast", () => {
     const document = read(`start "StartsUsing" id="408D"
 finish "NetworkCancelAbility" id="408D" sourceId="40000001" reason="Cancelled"
-event "impact" 2 name="Impact"`),
+event "impact" 2 name="Impact"
+`),
       cast = map(
         "[00:00:00.000] StartsCasting 14:40000001:Boss:408D:Cast:10000001:Player:2.0:0:0:0:0",
       ),
@@ -265,18 +325,37 @@ event "impact" 2 name="Impact"`),
   });
 
   it("reports every unsupported requirement, including inactive alternatives and exits", () => {
-    const document = read(`start "Ability" id="START"
-phase "one" { enter "Ability" id="START"
-branch "order" open=0 close=1 {
-option "left" { when "Ability" id="LEFT"; }
-option "right" { when "Ability" id="RIGHT"
-loop "loop" start=0 every=5 { until "RSVData" key="EXIT" at=1
-event "event" 1 name="Event" { sync 1 "Ability" x="10"; }
+    const document = read(
+        `start "Ability" id="START"
+phase one {
+    step main {
+        enter "Ability" id="START"
+        branch order open=0 close=1 {
+            option left {
+                when "Ability" id="LEFT"
+            }
+            option right {
+                when "Ability" id="RIGHT"
+                loop loop start=0 every=5 {
+                    until "RSVData" key="EXIT" at=1
+                    event event 1 name="Event" {
+                        sync 1 "Ability" x="10"
+                    }
+                }
+            }
+        }
+    }
 }
+phase next {
+    step main {
+        enter "Ability" id="NEXT" from="one/main"
+        event exit 1 name="Exit" {
+            sync 1 "GainsEffect" id="123"
+        }
+    }
 }
-}
-}
-phase "next" { enter "Ability" id="NEXT" from="one"; event "exit" 1 name="Exit" { sync 1 "GainsEffect" id="123"; }; }`),
+`,
+      ),
       result = timelineInput.inspect(document);
     expect(result.diagnostics).toEqual([
       { field: undefined, kind: "RSVData", reason: "unsupported-kind" },
@@ -286,9 +365,14 @@ phase "next" { enter "Ability" id="NEXT" from="one"; event "exit" 1 name="Exit" 
   });
 
   it("passes GameLog patterns unchanged to the host filter", () => {
-    const source = `start "GameLog" code="0038" { field "line" "start" "begin"; }
+    const source = `start "GameLog" code="0038" {
+    field "line" "start" "begin"
+}
 wipe "GameLog" code="0038" line="start"
-finish "GameLog" code="001D" { regex "line" ".*finished\\\\." ".*finish[.!]"; }`,
+finish "GameLog" code="001D" {
+    regex "line" ".*finished\\\\." ".*finish[.!]"
+}
+`,
       result = timelineInput.inspect(read(source)),
       unsupported = timelineInput.inspect(read(`${source}\nfinish "GameLog" code="0038"`));
     expect(result.chatRules).toEqual([
@@ -313,18 +397,23 @@ finish "GameLog" code="001D" { regex "line" ".*finished\\\\." ".*finish[.!]"; }`
   });
 
   it("maps a Director wipe from either numbered record form", () => {
-    const document = read(`start "InCombat" inGameCombat="1"
+    const document = read(
+        `start "InCombat" inGameCombat="1"
 wipe "ActorControl" command="4000000F"
-phase "opening" {
-  enter "InCombat" inGameCombat="1"
-}`),
+phase opening {
+    step main {
+        enter "InCombat" inGameCombat="1"
+    }
+}
+`,
+      ),
       running = runtime.step(runtime.create(document), {
         atMs: 0,
         kind: "advance",
         signals: [map("[00:00:00.000] 260 104:0:1:0:1")],
       });
     expect(timelineInput.inspect(document).diagnostics).toEqual([]);
-    expect(running.phaseId).toBe("opening");
+    expect(running.phaseId).toBe("opening/main");
     for (const line of [
       "33|2026-11-02T00:00:01.000Z|80034e6c|4000000f|b5d|00|00|00|0123456789ABCDEF",
       "[00:00:01.000] Director 21:80034e6c:4000000f:b5d:00:00:00",
@@ -342,7 +431,9 @@ phase "opening" {
   });
 
   it("feeds mapped observations through the same executor used by synthetic replay", () => {
-    const document = read('start "StartsUsing" id="A123"\nevent "event" 0 name="Event"'),
+    const document = read(`start "StartsUsing" id="A123"
+event "event" 0 name="Event"
+`),
       parsed = map(
         "[00:00:00.000] StartsCasting 14:40000001:Boss:a123:Cast:10000001:Player:3.0:0:0:0:0",
       ),
@@ -370,7 +461,11 @@ phase "opening" {
 
   it("treats inherited object names as unavailable kinds and preserves unsupported field requirements", () => {
     const result = timelineInput.inspect(
-      read('start "constructor"\nwipe "Ability" { field "__proto__" "value"; }'),
+      read(`start "constructor"
+wipe "Ability" {
+    field "__proto__" "value"
+}
+`),
     );
     expect(result.diagnostics).toEqual([
       { field: undefined, kind: "constructor", reason: "unsupported-kind" },

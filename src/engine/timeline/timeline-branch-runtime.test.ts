@@ -22,15 +22,16 @@ const branch = `branch "order" open=1 close=3 {
   }
 }`,
   read = (body = branch) =>
-    timelineDocument.read(`timeline 1 "Branches" {
+    timelineDocument.read(`timeline 2 "Branches" {
 start "Ability" id="START"
 wipe "Ability" id="WIPE"
 boss-complete "Ability" id="DONE"
-phase "one" {
+	phase one {step main {
   enter "Ability" id="START"
-  event "shared" 6 name="Shared"
+  event shared 6 name="Shared"
   ${body}
-}
+		}
+	}
 }`),
   advance = (frame: ReturnType<typeof runtime.create>, atMs: number, ...ids: string[]) =>
     runtime.step(frame, {
@@ -46,8 +47,10 @@ describe("structured timeline branch execution", () => {
       selected = advance(early, 1051, "LEFT"),
       hit = advance(selected, 2100);
     expect(early.history).toEqual([]);
-    expect(selected.cues).toMatchObject([{ eventId: "left-zero", atMs: 1051, dueMs: 1051 }]);
-    expect(hit.cues.map((cue) => cue.eventId)).toEqual(["left-hit"]);
+    expect(selected.cues).toMatchObject([
+      { eventId: "one/main/order/left/left-zero", atMs: 1051, dueMs: 1051 },
+    ]);
+    expect(hit.cues.map((cue) => cue.eventId)).toEqual(["one/main/order/left/left-hit"]);
     expect(hit.history[0]?.optionId).toBe("left");
     expect(advance(started(), 3000, "RIGHT").history[0]?.optionId).toBeUndefined();
   });
@@ -56,7 +59,7 @@ describe("structured timeline branch execution", () => {
     const closed = advance(started(), 3000, "LEFT"),
       merged = advance(closed, 5000, "MERGE");
     expect(closed.diagnostics.map((item) => item.kind)).toEqual(["unresolved"]);
-    expect(merged.cues.map((cue) => cue.eventId)).toEqual(["merged"]);
+    expect(merged.cues.map((cue) => cue.eventId)).toEqual(["one/main/order/merge/merged"]);
     expect(merged.history[0]?.optionId).toBeUndefined();
     expect(merged.branches[0]?.status).toBe("merged");
   });
@@ -64,7 +67,11 @@ describe("structured timeline branch execution", () => {
   it("cancels remaining option work at merge before equal-time delivery", () => {
     const selected = advance(started(), 1000, "LEFT"),
       merged = advance(selected, 6000, "MERGE");
-    expect(merged.cues.map((cue) => cue.eventId)).toEqual(["left-hit", "shared", "merged"]);
+    expect(merged.cues.map((cue) => cue.eventId)).toEqual([
+      "one/main/order/left/left-hit",
+      "one/main/shared",
+      "one/main/order/merge/merged",
+    ]);
     expect(merged.cancelledScopes).toHaveLength(1);
     expect(advance(merged, 8000).cues).toEqual([]);
   });
@@ -73,22 +80,27 @@ describe("structured timeline branch execution", () => {
     const selected = advance(started(), 1000, "LEFT"),
       corrected = advance(selected, 1500, "HIT"),
       shared = advance(corrected, 5500);
-    expect(corrected.cues.map((cue) => cue.eventId)).toEqual(["left-hit"]);
-    expect(shared.cues.map((cue) => cue.eventId)).toEqual(["shared", "left-late"]);
+    expect(corrected.cues.map((cue) => cue.eventId)).toEqual(["one/main/order/left/left-hit"]);
+    expect(shared.cues.map((cue) => cue.eventId)).toEqual([
+      "one/main/shared",
+      "one/main/order/left/left-late",
+    ]);
   });
 
   it("uses only the latest prerequisite and retains choices across boss completion", () => {
-    const document = timelineDocument.read(`timeline 1 "History" {
+    const document = timelineDocument.read(`timeline 2 "History" {
 start "Ability" id="START"
 boss-complete "Ability" id="DONE"
-phase "one" { enter "Ability" id="START"; ${branch} }
-phase "two" {
+	phase one {step main { enter "Ability" id="START"; ${branch} 		}
+	}
+	phase two {step main {
   enter "Ability" id="NEXT"
-  branch "follow" open=0 close=2 {
-    option "yes" { when "Ability" id="CHOOSE"; requires "order" "left"; event "yes" 0 name="Yes"; }
-    option "no" { when "Ability" id="CHOOSE"; requires "order" "right"; event "no" 0 name="No"; }
-  }
-}
+  branch follow open=0 close=2 {
+    option yes { when "Ability" id="CHOOSE"; requires "one/main/order" "left"; event yes 0 name="Yes";				}
+    option no { when "Ability" id="CHOOSE"; requires "one/main/order" "right"; event no 0 name="No";				}
+			}
+		}
+	}
 }`),
       selected = advance(advance(runtime.create(document), 0, "START"), 1000, "LEFT"),
       done = advance(selected, 2000, "DONE"),
@@ -97,7 +109,7 @@ phase "two" {
       reopened = advance(reentered, 5000),
       closed = advance(reopened, 7000),
       latest = advance(closed, 8000, "NEXT", "CHOOSE");
-    expect(next.cues.map((cue) => cue.eventId)).toEqual(["yes"]);
+    expect(next.cues.map((cue) => cue.eventId)).toEqual(["two/main/follow/yes/yes"]);
     expect(next.history.map((item) => item.optionId)).toEqual(["left", "yes"]);
     expect({ cues: latest.cues, status: latest.branches[0]?.status }).toEqual({
       cues: [],
@@ -105,7 +117,9 @@ phase "two" {
     });
     expect(latest.diagnostics.map(({ kind }) => kind)).toEqual(["unresolved"]);
     expect(
-      latest.history.filter((item) => item.branchId === "order").map((item) => item.optionId),
+      latest.history
+        .filter((item) => item.branchId === "one/main/order")
+        .map((item) => item.optionId),
     ).toEqual(["left", undefined]);
   });
 
@@ -126,7 +140,8 @@ option "two" { when "Ability" { regex "id" ".*B"; }; }
 merge { when "Ability" id="AB"; }
 }`),
       frame = advance(runtime.create(document), 0, "START", "AB");
-    expect(frame.branches[0]?.status).toBe("open");
+    expect(frame.timelineError?.kind).toBe("ambiguous");
+    expect(frame.branches).toEqual([]);
     expect(frame.diagnostics).toEqual([{ id: "branch", kind: "ambiguous" }]);
   });
 

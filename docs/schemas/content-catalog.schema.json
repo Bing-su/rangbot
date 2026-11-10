@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Combat content translation catalog",
+  "description": "Authoring support for src/engine/content-catalog.ts. Runtime validation also checks references, parameters and replacement rules.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "logText": {
+      "description": "GameLog literal or pattern aliases used by content matching.",
+      "$ref": "#/$defs/translations"
+    },
+    "messages": {
+      "description": "Alert and speech messages. The first alternative is displayed.",
+      "$ref": "#/$defs/translations"
+    },
+    "settings": {
+      "description": "Localized content setting labels.",
+      "$ref": "#/$defs/texts"
+    },
+    "names": {
+      "description": "Pattern replacements for matching localized game names.",
+      "$ref": "#/$defs/translations"
+    },
+    "terms": {
+      "description": "Reusable text referenced with $t(terms.key).",
+      "$ref": "#/$defs/texts"
+    },
+    "timeline": {
+      "description": "Pattern replacements for displayed timeline labels.",
+      "$ref": "#/$defs/translations"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "translation": {
+      "anyOf": [
+        { "$ref": "#/$defs/text" },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" }
+        }
+      ]
+    },
+    "translations": {
+      "type": "object",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/translation" }
+    },
+    "texts": {
+      "type": "object",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/text" }
+    }
+  }
+}

@@ -4,22 +4,29 @@ import type { EncounterDefinition } from "$src/content/authoring";
 const bindings = [
   {
     id: "opening-roar-warning",
-    on: { kind: "timelineCue", eventId: "opening-roar", beforeMs: 3000 },
+    on: { kind: "timelineCue", eventId: "opening/main/opening-roar", beforeMs: 3000 },
     alert: { messageKey: "raidwideSoon", severity: "alert" },
   },
   {
     id: "pulse-warning",
-    on: { kind: "timelineCue", eventId: "loop-pulse", beforeMs: 1000 },
+    on: { kind: "timelineCue", eventId: "cycle/main/loop/pulse-cycle/loop-pulse", beforeMs: 1000 },
     alert: { messageKey: "pulseSoon", severity: "info" },
   },
   {
     id: "hidden-checkpoint-warning",
-    on: { kind: "timelineCue", eventId: "opening-anchor", beforeMs: 0 },
+    on: { kind: "timelineCue", eventId: "opening/main/opening-anchor", beforeMs: 0 },
     alert: { messageKey: "checkpointDue", severity: "info" },
   },
   {
     id: "cleave-warning",
-    on: { kind: "timelineCue", eventId: ["left-cleave", "right-cleave"], beforeMs: 1000 },
+    on: {
+      kind: "timelineCue",
+      eventId: [
+        "opening/main/cleave-order/left-first/left-cleave",
+        "opening/main/cleave-order/right-first/right-cleave",
+      ],
+      beforeMs: 1000,
+    },
     alert: { messageKey: "cleaveSoon", severity: "alert" },
   },
 ] as const satisfies NonNullable<EncounterDefinition["triggers"]>;

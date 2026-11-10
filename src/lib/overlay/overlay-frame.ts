@@ -24,6 +24,7 @@ interface OverlayFrame {
   maximumHeight?: number | undefined;
   alerts: readonly {
     remainingMs?: number | undefined;
+    countdownRemainingMs?: number | undefined;
     icon?: z.infer<typeof iconSchema> | undefined;
     instruction: z.infer<typeof instruction> | undefined;
     severity?: "info" | "alert" | "alarm" | undefined;
@@ -34,9 +35,12 @@ interface OverlayFrame {
   scale: number;
   style: z.infer<typeof presentation.style>;
   timeline: readonly {
-    kind?: "event" | "choice" | "merge" | "loop" | undefined;
+    kind?: "event" | "choice" | "merge" | "loop" | "truncated" | "error" | undefined;
     relative?: boolean | undefined;
     group?: string | undefined;
+    choiceId?: string | undefined;
+    originBasis?: "observed" | "scheduled" | "unknown" | undefined;
+    route?: "common" | "selected" | "unresolved" | undefined;
     icon?: z.infer<typeof iconSchema> | undefined;
     active?: boolean | undefined;
     durationMs?: number | undefined;

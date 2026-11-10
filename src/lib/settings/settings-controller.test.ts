@@ -1,3 +1,4 @@
+import { contentSettingsSchema } from "$src/settings/content-options";
 import { settings } from "$src/settings/settings";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -17,15 +18,16 @@ const setup = (raw?: string) => {
     setItem: (key: string, value: string) => stored.set(key, value),
   });
   const diagnostic = vi.fn<Options["diagnostic"]>();
+  const setContext = vi.fn<Options["setContext"]>();
   const controller = settingsController.create({
     diagnostic,
     languages: () => ({ uiLanguage: "ko", contentLanguage: "en" }),
     hasHost: () => false,
     hasInput: () => false,
-    setContext: () => undefined,
+    setContext,
   });
   controller.load();
-  return { controller, stored, diagnostic };
+  return { controller, stored, diagnostic, setContext };
 };
 
 describe("settings controller persistence", () => {
@@ -40,6 +42,42 @@ describe("settings controller persistence", () => {
     });
   });
 
+  it("saves an offline content choice before committing or propagating context", () => {
+    const { controller, stored, setContext } = setup();
+    const option = contentSettingsSchema.parse({
+      titleKey: "title",
+      options: [{ id: "enabled", kind: "boolean", labelKey: "enabled", defaultValue: true }],
+    }).options[0];
+    if (option === undefined) {
+      throw new Error("Missing option fixture");
+    }
+    controller.state.triggerOptions = { "other.keep": "preserved" };
+    expect(controller.selectContentOption("example", option, "false")).toBe(true);
+    expect(controller.state.triggerOptions).toEqual({
+      "other.keep": "preserved",
+      "example.enabled": "false",
+    });
+    expect(setContext).toHaveBeenCalledExactlyOnceWith({
+      logLanguage: "unknown",
+      options: controller.state.triggerOptions,
+    });
+    expect(settings.decode(stored.get("rangbot.settings"))).toMatchObject({
+      kind: "loaded",
+      value: { triggerOptions: controller.state.triggerOptions },
+    });
+    const previous = stored.get("rangbot.settings");
+    setContext.mockClear();
+    vi.stubGlobal("localStorage", {
+      setItem: () => {
+        throw new Error("Storage unavailable");
+      },
+    });
+    expect(controller.selectContentOption("example", option, "true")).toBe(false);
+    expect(controller.state.triggerOptions["example.enabled"]).toBe("false");
+    expect(stored.get("rangbot.settings")).toBe(previous);
+    expect(setContext).not.toHaveBeenCalled();
+  });
+
   it("preserves unsupported data when a preference changes", () => {
     const raw = 'version = 999\nprivate = "keep"';
     const { controller, stored, diagnostic } = setup(raw);
@@ -47,6 +85,29 @@ describe("settings controller persistence", () => {
     expect(controller.saveSettings()).toBe(false);
     expect(stored.get("rangbot.settings")).toBe(raw);
     expect(diagnostic).toHaveBeenCalledExactlyOnceWith("settingsError");
+  });
+
+  it("retains saved repairs and reports context application failures until the remaining choices are valid", () => {
+    const { controller, stored, setContext } = setup();
+    const option = contentSettingsSchema.parse({
+      titleKey: "title",
+      options: [{ id: "enabled", kind: "boolean", labelKey: "enabled", defaultValue: false }],
+    }).options[0];
+    if (option === undefined) {
+      throw new Error("Missing option fixture");
+    }
+    controller.state.triggerOptions = { "other.invalid": "preserved" };
+    setContext.mockImplementationOnce(() => {
+      throw new Error("Another active option is invalid");
+    });
+    expect(controller.selectContentOption("example", option, "true")).toBe(false);
+    expect(controller.state.settingsApplyFailed).toBe(true);
+    expect(settings.decode(stored.get("rangbot.settings"))).toMatchObject({
+      kind: "loaded",
+      value: { triggerOptions: { "other.invalid": "preserved", "example.enabled": "true" } },
+    });
+    expect(controller.selectContentOption("example", option, "false")).toBe(true);
+    expect(controller.state.settingsApplyFailed).toBe(false);
   });
 
   it("saves committed geometry while dragging, then commits only when positioning ends", () => {

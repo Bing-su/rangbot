@@ -165,7 +165,7 @@ const definitions = z.array(
     const source = session.setContext(state.sourceSession, context),
       active = state.sessions.map((entry) => ({
         id: entry.id,
-        session: { ...entry.session, context: source.context },
+        session: session.setContext(entry.session, context),
       }));
     return { ...state, sourceSession: source, sessions: active, session: project(source, active) };
   },

@@ -14,11 +14,9 @@ const inspectTimelineState = (
               .filter((event) => event.visible),
       inspectLocale = (locale: "en" | "ko") => {
         const catalog = content.readCatalog(catalogs[locale]),
-          conflicts = content.inspectRules(
-            catalog,
-            "timeline",
-            events.map((event) => event.name),
-          );
+          conflicts = content.inspectRules(catalog, "timeline", [
+            ...new Set(events.map((event) => event.name)),
+          ]);
         if (conflicts.length > 0) {
           throw new Error(
             `Conflicting timeline translations in ${locale}: ${JSON.stringify(conflicts)}`,
@@ -38,9 +36,9 @@ const inspectTimelineState = (
       keys = new Set([
         ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert?.messageKey ?? []),
-        ...current.encounter.encounterLogRules.flatMap(({ outputMessages }) =>
-          Object.keys(outputMessages ?? {}),
-        ),
+        ...Object.keys(content.readCatalog(catalogs.en).messages),
+        ...Object.keys(content.readCatalog(catalogs.ko).messages),
+        ...Object.keys(current.encounter.messageContract),
         ...[
           ...current.encounter.timelineTriggers,
           ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert ?? []),

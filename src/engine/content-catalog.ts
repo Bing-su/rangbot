@@ -7,6 +7,7 @@ const text = z.string().nonempty(),
   schema = z.strictObject({
     logText: dictionary.default({}),
     messages: dictionary.default({}),
+    settings: z.record(text, text).default({}),
     names: dictionary.default({}),
     terms: z.record(text, text).default({}),
     timeline: dictionary.default({}),

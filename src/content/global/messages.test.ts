@@ -93,22 +93,20 @@ it("compiles global keys through the ordinary encounter and catalog validation p
   });
 });
 
-it("reports unknown global references through the existing missing-key validation", async () => {
-  const registration = compileEncounter(
-    {
-      id: "missing-global",
-      zoneId: "123",
-      triggers: [
-        { id: "missing", eventKind: "StartsUsing", alert: { messageKey: "global.missing" } },
-      ],
-    },
-    undefined,
-    empty,
-  );
-  expect(await verifyContent.inspect(registration.encounter, registration.catalogs)).toEqual({
-    en: ["global.missing"],
-    ko: ["global.missing"],
-  });
+it("rejects unknown static global references during compilation", () => {
+  expect(() =>
+    compileEncounter(
+      {
+        id: "missing-global",
+        zoneId: "123",
+        triggers: [
+          { id: "missing", eventKind: "StartsUsing", alert: { messageKey: "global.missing" } },
+        ],
+      },
+      undefined,
+      empty,
+    ),
+  ).toThrow("Unknown alert message: missing-global/global.missing");
 });
 
 it("shares terms across timeline and alert paths with independent numeric rules", async () => {

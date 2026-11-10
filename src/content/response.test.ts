@@ -46,27 +46,25 @@ const catalogs = {
           },
         ],
       },
-      'timeline 1 "Responses" { start "GameLog" code="0038" line="warn"; wipe "GameLog" code="0038" line="wipe"; }',
+      'timeline 2 "Responses" { start "GameLog" code="0038" line="warn"; wipe "GameLog" code="0038" line="wipe";}',
       sources,
     ).encounter,
   fail = () => {
     throw new Error("Callback failure");
   },
   warning: ResponseDefinition = {
-    outputMessages: ["warning"],
     evaluate: () => ({ alerts: [{ messageKey: "warning" }] }),
   };
 
-it("binds response and explicit dependencies without evaluating during compilation", () => {
+it("prepares catalog contracts without evaluating responses during compilation", () => {
   const evaluate = vi.fn<ResponseDefinition["evaluate"]>(() => ({
       alerts: [{ messageKey: "warning", speechKey: "spoken", values: { player: "Player" } }],
     })),
     encounter = compile({
-      response: { outputMessages: ["warning", "spoken"], evaluate },
-      outputMessages: ["warning"],
+      response: { evaluate },
     });
   expect(evaluate).not.toHaveBeenCalled();
-  expect(session.create(encounter).encounter.encounterLogRules[0]?.outputMessages).toEqual({
+  expect(session.create(encounter).encounter.messageContract).toMatchObject({
     warning: [],
     spoken: ["player"],
   });
@@ -83,7 +81,7 @@ it.each(["alert", "resolve", "outputId"])("rejects response combined with %s", (
 it("validates required parameters when a shared factory overrides its speech key", () => {
   const encounter = compile({ response: responses.aoe({ speechKey: "spoken" }) }),
     { current } = replay.run(encounter, [zone, chat(2, 1)]);
-  expect(current.encounter.encounterLogRules[0]?.outputMessages).toEqual({
+  expect(current.encounter.messageContract).toMatchObject({
     "global.aoe": [],
     spoken: ["player"],
   });
@@ -91,23 +89,25 @@ it("validates required parameters when a shared factory overrides its speech key
   expect(current.alerts).toEqual([]);
 });
 
-it.each([
-  { outputMessages: ["missing"], evaluate: () => ({}) },
-  { outputMessages: ["warning"], evaluate: "callback" },
-])("rejects invalid response declarations %j", (response) => {
-  expect(() => compile({ response })).toThrow(/Missing response message|Invalid input/);
+it("rejects a response without an evaluate callback", () => {
+  expect(() => compile({ response: { evaluate: "callback" } })).toThrow("Invalid input");
 });
 
-it.each(["response", "trigger"])("resolves long message keys declared by the %s", (owner) => {
+it("rejects unknown static display and speech keys during compilation", () => {
+  expect(() => compile({ alert: { messageKey: "missing" } })).toThrow("Unknown alert message");
+  expect(() => compile({ alert: { messageKey: "warning", speechKey: "missing" } })).toThrow(
+    "Unknown alert message",
+  );
+});
+
+it("resolves long message keys from the catalog without per-rule declarations", () => {
   const key = "k".repeat(65),
     source = `[messages]\nwarning="Warning"\n${key}="Warning"`;
   const encounter = compile(
       {
         response: {
-          outputMessages: owner === "response" ? [key] : ["warning"],
           evaluate: () => ({ alerts: [{ messageKey: key }] }),
         },
-        outputMessages: owner === "trigger" ? [key] : [],
       },
       { en: source, ko: source },
     ),
@@ -133,7 +133,7 @@ it.each([
 ])("rejects invalid response selection %j without committing completion state", (selection) => {
   const { current } = replay.run(
     compile({
-      response: { outputMessages: ["warning", "spoken"], evaluate: () => selection },
+      response: { evaluate: () => selection },
       postRun: () => ({ state: { count: 1 } }),
     }),
     [zone, chat(2, 1)],
@@ -172,7 +172,6 @@ it.each(["response", "completion"])("reports a %s exception without partial outp
 it("evaluates once at the deadline with current evidence and original capture", () => {
   const calls: string[] = [],
     response: ResponseDefinition = {
-      outputMessages: ["spoken"],
       evaluate: ({ world, capture }) => {
         calls.push("response");
         return {
@@ -346,7 +345,6 @@ it("supports typed event groups and keeps territory response state unavailable",
           gameLog: {
             match: { code: "0038", text: "warn" },
             response: {
-              outputMessages: ["warning"],
               evaluate: ({ event, state }) => {
                 expectTypeOf(event.code).toEqualTypeOf<string>();
                 expectTypeOf(state).toEqualTypeOf<undefined>();
@@ -396,7 +394,6 @@ it("reads typed shared state after admission and commits completion state once",
           match: { code: "0038", text: "warn" },
           updateState: ({ state }) => ({ count: state.count + 1 }),
           response: {
-            outputMessages: ["warning"],
             evaluate: ({ state }) => ({
               alerts: [{ messageKey: "warning", values: { count: state.count } }],
             }),
@@ -464,7 +461,6 @@ it("lets a completion retract an owned alert and cancel pending work in its rule
           delayMs: ({ event }) => (event.text === "pending" ? 10 : 0),
           task: { key: ({ event }) => (event.text === "pending" ? "slow" : "immediate") },
           response: {
-            outputMessages: ["warning"],
             evaluate: ({ event }) => ({
               alerts: event.text === "complete" ? [] : [{ id: "owned", messageKey: "warning" }],
             }),
@@ -519,7 +515,6 @@ export const rejectInvalidResponses = (): NonNullable<EncounterDefinition["trigg
     id: "response-state",
     eventKind: "StartsUsing",
     response: {
-      outputMessages: ["warning"],
       // @ts-expect-error Intent: a response selects output and cannot return a state transition.
       evaluate: () => ({ alerts: [], state: {} }),
     },
@@ -529,7 +524,6 @@ export const rejectInvalidResponses = (): NonNullable<EncounterDefinition["trigg
     scope: "territory",
     eventKind: "StartsUsing",
     response: {
-      outputMessages: [],
       evaluate: ({ state, event }) => {
         expectTypeOf(state).toEqualTypeOf<undefined>();
         expectTypeOf(event.castTimeMs).toEqualTypeOf<number>();

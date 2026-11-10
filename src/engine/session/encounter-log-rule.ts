@@ -45,6 +45,11 @@ type ContinuationContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Rul
   }>;
 type PostRunContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = ContinuationContext<Kind> &
   Readonly<{ values: RuleState | undefined; outputId: string | undefined }>;
+type WatchExpiryContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Omit<
+  ContinuationContext<Kind>,
+  "query"
+> &
+  Readonly<{ lastQuery: PositionOutcome | undefined }>;
 type CancelContext = Readonly<{
   event: Immutable<LogEvent>;
   original: Immutable<LogEvent>;
@@ -190,6 +195,7 @@ type PatternGroups = z.infer<typeof patternGroups>;
 
 export { encounterLogRule };
 export type {
+  WatchExpiryContext,
   CancelContext,
   ContinuationContext,
   Fields,

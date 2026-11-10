@@ -26,6 +26,15 @@ const document = timelineDocument.read(source),
 describe("offline timeline authoring example", () => {
   it("keeps all event IDs and bilingual labels connected to the parsed document", () => {
     expect(events).toHaveLength(14);
+    expect(document.phases.find((phase) => phase.id === "recovery/main")?.after).toEqual([
+      { from: "cycle/main", atMs: 32000 },
+    ]);
+    expect(
+      document.phases
+        .find((phase) => phase.id === "cycle/main")
+        ?.enter.map((signal) => signal.from),
+    ).toEqual(["opening/main", "recovery/main"]);
+    expect(document.phases[0]?.syncs[0]?.signal.fields.id?.values).toEqual(["A004"]);
     for (const event of events.filter((entry) => entry.visible)) {
       expect(content.timelineText(content.readCatalog(english), event.name)).toEqual({
         matched: true,
@@ -48,12 +57,19 @@ describe("offline timeline authoring example", () => {
         expect(koreanMessages[key]).toBeTruthy();
       }
     }
-    expect(events.find((event) => event.id === "opening-anchor")?.visible).toBe(false);
+    expect(events.find((event) => event.id === "opening/main/opening-anchor")?.visible).toBe(false);
     expect(bindings[1]).toMatchObject({
-      on: { beforeMs: 1000, eventId: "loop-pulse", kind: "timelineCue" },
+      on: {
+        beforeMs: 1000,
+        eventId: "cycle/main/loop/pulse-cycle/loop-pulse",
+        kind: "timelineCue",
+      },
     });
     expect(bindings[3].on).toEqual({
-      eventId: ["left-cleave", "right-cleave"],
+      eventId: [
+        "opening/main/cleave-order/left-first/left-cleave",
+        "opening/main/cleave-order/right-first/right-cleave",
+      ],
       beforeMs: 1000,
       kind: "timelineCue",
     });
@@ -94,15 +110,15 @@ describe("offline timeline authoring example", () => {
     expect([opening?.branches[0]?.merge?.when[0], loop?.branches[0]?.merge?.when[0]]).toMatchObject(
       [{ atMs: 26_000 }, { atMs: 9000 }],
     );
-    expect(cycle?.enter[0]).toMatchObject({ atMs: 30_000, from: "opening" });
+    expect(cycle?.enter[0]).toMatchObject({ atMs: 30_000, from: "opening/main" });
     expect(loop).toMatchObject({ everyMs: 12_000, startMs: 5000 });
     expect(recovery?.enter[0]).toMatchObject({
       afterMs: 3000,
       atMs: 29_000,
       beforeMs: 2000,
-      from: "cycle",
+      from: "cycle/main",
     });
-    expect(recovery?.events[0]).toMatchObject({ atMs: 2000, id: "cycle-recovery" });
+    expect(recovery?.events[0]).toMatchObject({ atMs: 2000, id: "recovery/main/cycle-recovery" });
     expect(timelineDocument.unchecked).toContain(
       "Observation-dependent bounds, transitions, clocks and occurrence execution",
     );
@@ -110,8 +126,8 @@ describe("offline timeline authoring example", () => {
 
   it("anchors the flare schedule to the cast observation", () => {
     expect(document.phases[0]?.sequences[0]).toMatchObject({
-      events: [{ atMs: 3000, id: "flare-impact" }],
-      id: "flare-cast",
+      events: [{ atMs: 3000, id: "opening/main/reaction/flare-cast/flare-impact" }],
+      id: "opening/main/reaction/flare-cast",
       on: [{ fields: { id: { values: ["A003"] } }, kind: "StartsUsing" }],
     });
   });

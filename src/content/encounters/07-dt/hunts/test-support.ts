@@ -1,23 +1,14 @@
-import examples from "$project/tests/fixtures/protocol-log-examples.json";
+import { combatInput } from "$project/tests/helpers/combat-input";
 import type { EncounterRegistration } from "$src/content/registration";
 import { registry } from "$src/content/registry";
 import { replay } from "$src/engine/replay";
 
 type TestLog = { kind: "log"; sequence: number; elapsedMs: number; line: string };
 
-const log = (sequence: number, elapsedMs: number, body: string): TestLog => ({
-  kind: "log",
-  sequence,
-  elapsedMs,
-  line: `[12:00:00.000] ${body}`,
-});
+const log = combatInput.log;
 
 const cast = (sequence: number, elapsedMs: number, ability: string, actor = "40000001"): TestLog =>
-  log(
-    sequence,
-    elapsedMs,
-    `StartsCasting 14:${actor}:Boss:${ability}:Action:E0000000::1.50:0:0:0:0`,
-  );
+  log(sequence, elapsedMs, combatInput.cast(ability, { id: actor, name: "Boss" }));
 
 const gain = (
   sequence: number,
@@ -29,23 +20,21 @@ const gain = (
   log(
     sequence,
     elapsedMs,
-    `StatusAdd 1A:${effect}:Effect:${seconds}.00:40000001:Boss:${target}:Target:00:50000:50000`,
+    combatInput.gain(
+      effect,
+      { id: "40000001", name: "Boss" },
+      { id: target, name: "Target" },
+      "00",
+      seconds,
+    ),
   );
 
-const action = (sequence: number, elapsedMs: number, ability: string): TestLog => {
-  const example = examples.find(
-    (entry) => entry.name === "Ability" && entry.line.startsWith("21|"),
-  );
-  if (example === undefined) {
-    throw new Error("Missing action fixture");
-  }
-  return {
-    kind: "log",
+const action = (sequence: number, elapsedMs: number, ability: string): TestLog =>
+  combatInput.log(
     sequence,
     elapsedMs,
-    line: example.line.replace("|F67|", `|${ability}|`).replace("|40024FD1|", "|40000001|"),
-  };
-};
+    combatInput.action(ability, { id: "40000001", name: "Boss" }),
+  );
 
 const run = (
   id: string,

@@ -17,7 +17,7 @@ export const encounter = {
       updateState: ({ event }) => ({
         safe: event.effectId === "F89" ? "intercards" : "cardinals",
       }),
-      outputMessages: ["laterCardinals", "laterIntercards"],
+
       postRun: ({ state }) => ({
         alerts: [
           {
@@ -31,7 +31,7 @@ export const encounter = {
       id: "release",
       eventKind: "LosesEffect",
       match: { effectId: "F8B" },
-      outputMessages: ["cardinals", "intercards"],
+
       postRun: ({ state }) =>
         state.safe === null
           ? { diagnostic: "insufficientEvidence" }

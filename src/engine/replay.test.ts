@@ -14,7 +14,7 @@ import { session } from "./session/session";
 vi.setConfig({ testTimeout: 5000 });
 
 const testEncounter = {
-  timeline: 'timeline 1 "Language probe" {}',
+  timeline: 'timeline 2 "Language probe" {}',
 
   zoneId: "86",
   encounterLogRules: [

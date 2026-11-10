@@ -1,11 +1,27 @@
 import type { Immutable } from "immer";
 
+import { timelinePlan } from "./timeline-plan";
 import { timelineRuntime } from "./timeline-runtime";
+import { eventRoute } from "./timeline-upcoming";
 
 type Frame = ReturnType<typeof timelineRuntime.create>;
 type Event = Frame["document"]["events"][number];
+
+const documentEvents = new WeakMap<Frame["document"], ReadonlyMap<string, Event>>();
+
+// Runtime documents are immutable; cache definitions, while clocks and visible rows remain per-frame.
+function eventDefinitions(document: Frame["document"]): ReadonlyMap<string, Event> {
+  let events = documentEvents.get(document);
+  if (events === undefined) {
+    events = new Map(timelinePlan.definitions(document).map((event) => [event.id, event]));
+    documentEvents.set(document, events);
+  }
+  return events;
+}
 type Branch = Frame["branches"][number];
 type EventRow = {
+  originBasis: "observed" | "scheduled" | "unknown";
+  route: "common" | "selected" | "unresolved";
   kind: "event";
   id: string;
   eventId: string;
@@ -16,12 +32,18 @@ type EventRow = {
   active: boolean;
   relative: boolean;
   group?: string;
+  choiceId?: string;
 };
 type Marker = {
-  kind: "choice" | "merge" | "loop";
+  kind: "choice" | "merge" | "loop" | "truncated" | "error";
   id: string;
   iteration?: number;
   relative?: boolean;
+  group?: string;
+  choiceId?: string;
+  optionIndex?: number;
+  unresolved?: boolean;
+  omitted?: number;
 };
 type DisplayRow = EventRow | Marker;
 type Group = { atMs: number; rows: DisplayRow[]; loop?: Frame["loops"][number] | undefined };
@@ -33,6 +55,8 @@ const eventRow = (
     relative: boolean,
     active = false,
   ): EventRow => ({
+    originBasis: relative ? "unknown" : "observed",
+    route: eventRoute(event, relative),
     kind: "event",
     id,
     eventId: event.id,
@@ -139,18 +163,99 @@ const eventRow = (
     }
     return groups;
   },
-  scheduledGroups = (frame: Frame, includes: (id: string) => boolean): Group[] => {
-    const definitions = new Map(
-      frame.occurrences.map((occurrence) => [occurrence.definition.id, occurrence.definition]),
-    );
-    for (const loop of frame.loops) {
-      for (const event of loop.definition.events) {
-        definitions.set(event.id, event);
+  alternativeRows = (
+    alternative: ReturnType<typeof timelineRuntime.project>["alternatives"][number],
+    optionIndex: number,
+    definitions: ReadonlyMap<string, Event>,
+  ): DisplayRow[] => {
+    const instance = JSON.stringify([alternative.choiceId, alternative.atMs]);
+    const rows: DisplayRow[] = [
+      {
+        kind: "choice",
+        id: `${instance}:${alternative.optionId}`,
+        group: alternative.optionId,
+        choiceId: instance,
+        optionIndex,
+        unresolved: alternative.state === "unresolved",
+      },
+    ];
+    for (const candidate of alternative.rows) {
+      const event = definitions.get(candidate.eventId);
+      if (event === undefined) {
+        throw new Error("Missing choice event");
+      }
+      rows.push({
+        ...eventRow(event, candidate.occurrenceId, candidate.remainingMs, false),
+        group: alternative.optionId,
+        choiceId: instance,
+        originBasis: "scheduled" as const,
+        route: "unresolved" as const,
+      });
+    }
+    if (alternative.omitted > 0) {
+      rows.push({
+        kind: "truncated",
+        id: `${instance}:${alternative.optionId}:omitted`,
+        choiceId: instance,
+        group: alternative.optionId,
+        omitted: alternative.omitted,
+      });
+    }
+    return rows;
+  },
+  addChoiceGroups = (
+    frame: Frame,
+    projection: ReturnType<typeof timelineRuntime.project>,
+    groups: Group[],
+    definitions: ReadonlyMap<string, Event>,
+  ) => {
+    const choices = new Map<string, DisplayRow[]>();
+    for (const alternative of projection.alternatives) {
+      const instance = JSON.stringify([alternative.choiceId, alternative.atMs]);
+      const rows: DisplayRow[] = choices.get(instance) ?? [];
+      const index = rows.filter((row) => row.kind === "choice").length + 1;
+      rows.push(...alternativeRows(alternative, index, definitions));
+      choices.set(instance, rows);
+    }
+    for (const [id, rows] of choices) {
+      const candidates = rows.filter((row) => row.kind === "event");
+      if (candidates.length > 0) {
+        groups.push({
+          atMs: frame.atMs + Math.min(...candidates.map((row) => row.remainingMs)),
+          rows,
+        });
+        const alternative = projection.alternatives.find(
+          (option) => JSON.stringify([option.choiceId, option.atMs]) === id,
+        );
+        const topology = frame.document.choices.find(
+          (choice) => choice.id === alternative?.choiceId,
+        );
+        const successor = frame.document.phases.find((phase) =>
+          phase.after.some((after) => after.from === topology?.stepId),
+        );
+        const joined = groups.find(
+          (group) =>
+            group.atMs > frame.atMs + Math.min(...candidates.map((row) => row.remainingMs)) &&
+            group.rows.some(
+              (row) =>
+                row.kind === "event" &&
+                successor?.events.some((event) => event.id === row.eventId) === true,
+            ),
+        );
+        joined?.rows.unshift({ kind: "merge", id: `merge:${id}`, relative: false });
       }
     }
+  },
+  scheduledGroups = (frame: Frame, includes: (id: string) => boolean): Group[] => {
+    const definitions = eventDefinitions(frame.document);
     const groups: Group[] = [],
       seen = new Set<string>();
-    for (const row of timelineRuntime.upcoming(frame, Number.MAX_SAFE_INTEGER, includes)) {
+    const projection = timelineRuntime.project(
+      frame,
+      { horizonMs: 3_600_000, maxRows: 10_000 },
+      includes,
+    );
+    for (const row of projection.rows) {
       const event = definitions.get(row.eventId);
       if (event === undefined) {
         throw new Error("Missing timeline display definition");
@@ -163,12 +268,20 @@ const eventRow = (
         rows.push({ kind: "merge", id: `merge:${merge.id}`, relative: false });
         seen.add(merge.id);
       }
-      rows.push(eventRow(event, row.occurrenceId, row.remainingMs, false, row.active));
+      rows.push({
+        ...eventRow(event, row.occurrenceId, row.remainingMs, false, row.active),
+        originBasis: row.originBasis,
+        route: row.route,
+      });
       groups.push({
         atMs: frame.atMs + row.remainingMs,
         rows,
         loop: owningLoop(frame, row.scopeId, row.eventId),
       });
+    }
+    addChoiceGroups(frame, projection, groups, definitions);
+    if (projection.truncated) {
+      groups.push({ atMs: Infinity, rows: [{ kind: "truncated", id: "projection-truncated" }] });
     }
     return groups;
   },
@@ -178,6 +291,9 @@ const eventRow = (
   ): DisplayRow[] => {
     if (!frame.running) {
       return [];
+    }
+    if (frame.timelineError !== undefined) {
+      return [{ kind: "error", id: frame.timelineError.id }];
     }
     const groups = [...scheduledGroups(frame, includes), ...branchGroups(frame, includes)],
       seen = new Set<string>();

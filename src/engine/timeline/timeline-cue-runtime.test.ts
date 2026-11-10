@@ -29,7 +29,7 @@ describe("timeline cue bindings", () => {
         bindingId: "opening-roar-warning",
         dueMs: 5000,
         eventDueMs: 8000,
-        eventId: "opening-roar",
+        eventId: "opening/main/opening-roar",
       },
     ]);
     expect(roar.cues).toHaveLength(1);
@@ -39,8 +39,12 @@ describe("timeline cue bindings", () => {
 
   it("emits a hidden-event binding without displaying a row", () => {
     const frame = advance(start(), 12_000);
-    expect(frame.cues.filter((cue) => cue.eventId === "opening-anchor")).toHaveLength(2);
-    expect(runtime.upcoming(frame, 50).some((row) => row.eventId === "opening-anchor")).toBe(false);
+    expect(frame.cues.filter((cue) => cue.eventId === "opening/main/opening-anchor")).toHaveLength(
+      2,
+    );
+    expect(
+      runtime.upcoming(frame, 50).some((row) => row.eventId === "opening/main/opening-anchor"),
+    ).toBe(false);
   });
 
   it("rearms bindings by loop occurrence and preserves root work across phase changes", () => {
@@ -54,10 +58,15 @@ describe("timeline cue bindings", () => {
   });
 
   it("keeps corrections from repeating a warning and skips only crossed pending lead points", () => {
-    const source = timelineDocument.read(`timeline 1 "Corrections" {
-start "Ability" id="START"
-event "hit" 4 name="Hit" { sync 4 "Ability" id="SYNC" before=4 after=4; }
-}`),
+    const source = timelineDocument.read(
+        `timeline 2 "Corrections" {
+    start "Ability" id="START"
+    event "hit" 4 name="Hit" {
+        sync 4 "Ability" id="SYNC" before=4 after=4
+    }
+}
+`,
+      ),
       initial = advance(
         runtime.create(source, [
           { beforeMs: 1000, id: "warn", on: { eventId: "hit", kind: "timelineCue" } },
@@ -73,14 +82,26 @@ event "hit" 4 name="Hit" { sync 4 "Ability" id="SYNC" before=4 after=4; }
   });
 
   it("cancels bindings at phase closure before equal-time delivery", () => {
-    const source = timelineDocument.read(`timeline 1 "Cancellation" {
-start "Ability" id="START"
-phase "one" { enter "Ability" id="START"; event "hit" 4 name="Hit"; }
-phase "two" { enter "Ability" id="NEXT"; }
-}`),
+    const source = timelineDocument.read(
+        `timeline 2 "Cancellation" {
+    start "Ability" id="START"
+    phase one {
+        step main {
+            enter "Ability" id="START"
+            event hit 4 name="Hit"
+        }
+    }
+    phase two {
+        step main {
+            enter "Ability" id="NEXT"
+        }
+    }
+}
+`,
+      ),
       initial = advance(
         runtime.create(source, [
-          { beforeMs: 1000, id: "warn", on: { eventId: "hit", kind: "timelineCue" } },
+          { beforeMs: 1000, id: "warn", on: { eventId: "one/main/hit", kind: "timelineCue" } },
         ]),
         0,
         "START",
@@ -94,7 +115,7 @@ phase "two" { enter "Ability" id="NEXT"; }
     const valid = {
       beforeMs: 1000,
       id: "warning",
-      on: { eventId: "right-cleave", kind: "timelineCue" },
+      on: { eventId: "opening/main/cleave-order/right-first/right-cleave", kind: "timelineCue" },
     };
     expect(() => runtime.create(document, [valid, valid])).toThrow("Duplicate");
     expect(() =>
@@ -118,7 +139,7 @@ phase "two" { enter "Ability" id="NEXT"; }
     const frame = advance(start(), 8500),
       before = JSON.stringify(frame),
       rows = runtime.upcoming(frame, 10),
-      roar = rows.find((row) => row.eventId === "opening-roar");
+      roar = rows.find((row) => row.eventId === "opening/main/opening-roar");
     expect(roar).toMatchObject({ active: true, progress: 0.5, remainingMs: 500 });
     expect(JSON.stringify(frame)).toBe(before);
     expect(runtime.upcoming(frame, 0)).toEqual([]);
@@ -126,25 +147,44 @@ phase "two" { enter "Ability" id="NEXT"; }
   });
 
   it("walks every definition including option-owned loops and later phases", () => {
-    const source = timelineDocument.read(`timeline 1 "Nested definitions" {
-phase "one" { enter "Ability" id="START"
-branch "branch" open=0 close=1 {
-option "left" { when "Ability" id="LEFT"
-loop "loop" start=0 every=5 { until "Ability" id="EXIT" at=1
-event "body" 1 name="Body"
+    const source = timelineDocument.read(
+      `timeline 2 "Nested definitions" {
+    phase one {
+        step main {
+            enter "Ability" id="START"
+            branch branch open=0 close=1 {
+                option left {
+                    when "Ability" id="LEFT"
+                    loop loop start=0 every=5 {
+                        until "Ability" id="EXIT" at=1
+                        event body 1 name="Body"
+                    }
+                }
+                option right {
+                    when "Ability" id="RIGHT"
+                    event alternative 1 name="Alternative"
+                }
+                merge {
+                    when "Ability" id="MERGE"
+                    event merge 1 name="Merge"
+                }
+            }
+        }
+    }
+    phase next {
+        step main {
+            enter "Ability" id="EXIT" from="one/main"
+            event exit 1 name="Exit"
+        }
+    }
 }
-}
-option "right" { when "Ability" id="RIGHT"; event "alternative" 1 name="Alternative"; }
-merge { when "Ability" id="MERGE"; event "merge" 1 name="Merge"; }
-}
-}
-phase "next" { enter "Ability" id="EXIT" from="one"; event "exit" 1 name="Exit"; }
-}`);
+`,
+    );
     expect(timelinePlan.definitions(source).map((event) => event.id)).toEqual([
-      "body",
-      "alternative",
-      "merge",
-      "exit",
+      "one/main/branch/left/loop/loop/body",
+      "one/main/branch/right/alternative",
+      "one/main/branch/merge/merge",
+      "next/main/exit",
     ]);
   });
 });

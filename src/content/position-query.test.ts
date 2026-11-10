@@ -1,4 +1,5 @@
 import { replay } from "$src/engine/replay";
+import type { WatchExpiryContext } from "$src/engine/session/encounter-log-rule";
 import { assert, integer, property } from "fast-check";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -24,11 +25,20 @@ const sourceId = "positions",
       },
     ],
   } satisfies EncounterDefinition,
-  timeline = `timeline 1 "Query" {
+  timeline = `timeline 2 "Query" {
     start "GameLog" code="0038" line="start"
-    phase "first" { enter "GameLog" code="0038" line="start"; }
-    phase "second" { enter "GameLog" code="0038" line="next"; }
-  }`,
+    phase first {
+        step main {
+            enter "GameLog" code="0038" line="start"
+        }
+    }
+    phase second {
+        step main {
+            enter "GameLog" code="0038" line="next"
+        }
+    }
+}
+`,
   catalog = '[messages]\nposition = "{{outcome}}"',
   log = (sequence: number, elapsedMs: number, line: string) => ({
     sourceId,
@@ -217,6 +227,229 @@ const healthWatch = {
     result: { kind: "distance", distance, sampledAtMs },
   });
 
+const expiryCatalog = `${catalog}\nexpired="{{last}}/{{at}}"`;
+const expiryWatch = {
+  ...healthWatch,
+  triggers: healthWatch.triggers.map((rule) => ({
+    ...rule,
+    watch: {
+      ...rule.watch,
+      onExpire: ({ lastQuery, nowMs }: WatchExpiryContext) => ({
+        alerts: [{ messageKey: "expired", values: { last: lastQuery?.kind ?? "none", at: nowMs } }],
+      }),
+    },
+  })),
+} satisfies EncounterDefinition;
+
+it.each([1002, 1200])("expires a territory watch without an encounter owner at %s", (at) => {
+  const territory = {
+    ...expiryWatch,
+    triggers: expiryWatch.triggers.map((rule) =>
+      Object.assign({}, rule, { scope: "territory" as const }),
+    ),
+  };
+  const { encounter } = compileEncounter(territory, undefined, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { current } = replay.runOrdered(encounter, sourceId, [...opening, tick(3, at)]);
+  expect(current.session.mechanicOwner).toBeUndefined();
+  expect(current.session.alerts).toMatchObject([
+    { messageKey: "expired", dueMs: 1002, values: { last: "timeout", at: 1002 } },
+  ]);
+  expect(current.session.logRuleTasks).toEqual([]);
+});
+
+it.each(["reset", "sourceLost"])("does not revive a cancelled territory watch after %s", (kind) => {
+  const territory = {
+    ...expiryWatch,
+    triggers: expiryWatch.triggers.map((rule) =>
+      Object.assign({}, rule, { scope: "territory" as const }),
+    ),
+  };
+  const { encounter } = compileEncounter(territory, undefined, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { frames, current } = replay.runOrdered(encounter, sourceId, [
+    ...opening,
+    { kind, sourceId, sequence: 3, elapsedMs: 1200 },
+    tick(4, 1300),
+  ]);
+  expect(frames.flatMap(({ state }) => state.session.alerts)).toEqual([]);
+  expect(current.session.logRuleTasks).toEqual([]);
+});
+
+it.each([1002, 1200])("expires once at the total deadline, including sparse input at %s", (at) => {
+  const { encounter } = compileEncounter(expiryWatch, timeline, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { frames, current } = replay.runOrdered(encounter, sourceId, [
+    ...opening,
+    watchReply(3, 950, 0, 90),
+    tick(4, 1001),
+    tick(5, at),
+    tick(6, at + 1),
+  ]);
+  expect(frames[3]?.state.session.alerts).toEqual([]);
+  expect(frames[4]?.state.session.alerts).toEqual([]);
+  expect(frames.flatMap(({ state }) => state.session.alerts)).toMatchObject([
+    { messageKey: "expired", dueMs: 1002, values: { last: "positions", at: 1002 } },
+  ]);
+  expect(current.session.logRuleTasks).toEqual([]);
+  expect(frames.flatMap(({ state }) => state.session.contentFailures)).toEqual([]);
+});
+
+it("accepts a successful reply at the deadline before a tick closes it", () => {
+  const { encounter } = compileEncounter(expiryWatch, timeline, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { frames } = replay.runOrdered(encounter, sourceId, [
+    ...opening,
+    watchReply(3, 1002, 0, 80),
+    tick(4, 1002),
+  ]);
+  expect(frames.flatMap(({ state }) => state.session.alerts)).toMatchObject([
+    { messageKey: "position", values: { outcome: "positions" } },
+  ]);
+});
+
+it.each([
+  { input: watchReply(3, 1002, 0, 90), last: "positions" },
+  {
+    input: { ...watchReply(3, 1002, 0, 90), result: { kind: "unavailable" } },
+    last: "unavailable",
+  },
+  { input: tick(3, 1002), last: "timeout" },
+])("passes the final $last result to expiry rather than success", ({ input, last }) => {
+  const { encounter } = compileEncounter(expiryWatch, timeline, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { current } = replay.runOrdered(encounter, sourceId, [...opening, input]);
+  expect(current.session.alerts).toMatchObject([
+    { messageKey: "expired", dueMs: 1002, values: { last, at: 1002 } },
+  ]);
+  expect(current.session.contentFailures).toEqual([]);
+});
+
+it("expires an unissued delayed watch without inventing a last query", () => {
+  const delayed = {
+    ...expiryWatch,
+    triggers: expiryWatch.triggers.map((rule) => ({ ...rule, delayMs: 200 })),
+  };
+  const { encounter } = compileEncounter(delayed, timeline, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { current } = replay.runOrdered(encounter, sourceId, [...opening, tick(3, 1500)]);
+  expect(current.session.alerts).toMatchObject([
+    { messageKey: "expired", dueMs: 1202, values: { last: "none", at: 1202 } },
+  ]);
+  expect(current.session.positionRequests).toEqual([]);
+});
+
+it.each([0, 200])(
+  "orders expiry after intervening state changes on a sparse tick (delay %s)",
+  (delayMs) => {
+    const ordered = {
+      id: "ordered-expiry",
+      zoneId: "123",
+      initialState: () => ({ stage: 0 }),
+      triggers: [
+        {
+          id: "watch",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "query" },
+          delayMs,
+          request: () => ({ actorIds: [actorId], maxAgeMs: 10, timeoutMs: 100 }),
+          watch: {
+            intervalMs: 100,
+            timeoutMs: 1000,
+            until: () => false,
+            onExpire: ({ state }) => ({
+              alerts: [{ messageKey: "position", values: { outcome: state.stage } }],
+            }),
+          },
+        },
+        {
+          id: "advance",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "query" },
+          delayMs: 500,
+          postRun: () => ({ state: { stage: 1 } }),
+        },
+      ],
+    } satisfies EncounterDefinition<{ stage: number }>;
+    const { encounter } = compileEncounter(ordered, timeline, { en: catalog, ko: catalog });
+    const { current } = replay.runOrdered(encounter, sourceId, [...opening, tick(3, 1500)]);
+    expect(current.session.alerts).toMatchObject([
+      { dueMs: 1002 + delayMs, values: { outcome: 1 } },
+    ]);
+  },
+);
+
+it.each([
+  log(3, 1002, "ChatLog 00:0038::next"),
+  { sourceId, kind: "reset", sequence: 3, elapsedMs: 1002 },
+  { sourceId, kind: "sourceLost", sequence: 3, elapsedMs: 1002 },
+])("cancels expiry when its owner closes at the deadline: %j", (end) => {
+  const { encounter } = compileEncounter(expiryWatch, timeline, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { frames, current } = replay.runOrdered(encounter, sourceId, [
+    ...opening,
+    end,
+    tick(4, 1003),
+  ]);
+  expect(frames.flatMap(({ state }) => state.session.alerts)).toEqual([]);
+  expect(current.session.logRuleTasks).toEqual([]);
+});
+
+it("reports an invalid expiry decision without running the success alert", () => {
+  const invalid = {
+    ...expiryWatch,
+    triggers: expiryWatch.triggers.map((rule) =>
+      Object.assign({}, rule, {
+        watch: { ...rule.watch, onExpire: () => ({ alerts: [{ messageKey: "missing" }] }) },
+      }),
+    ),
+  };
+  const { encounter } = compileEncounter(invalid, timeline, {
+    en: expiryCatalog,
+    ko: expiryCatalog,
+  });
+  const { current } = replay.runOrdered(encounter, sourceId, [...opening, tick(3, 1002)]);
+  expect(current.session.alerts).toEqual([]);
+  expect(current.session.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
+});
+
+it("cancels the replaced watch's expiry and gives its replacement a new budget", () => {
+  const keyed = {
+    ...expiryWatch,
+    triggers: expiryWatch.triggers.map((rule) =>
+      Object.assign({}, rule, {
+        task: { key: () => "watch", policy: "replace" as const },
+      }),
+    ),
+  };
+  const { encounter } = compileEncounter(keyed, timeline, { en: expiryCatalog, ko: expiryCatalog });
+  const { frames, current } = replay.runOrdered(encounter, sourceId, [
+    ...opening,
+    log(3, 502, "ChatLog 00:0038::query"),
+    tick(4, 1002),
+    tick(5, 1502),
+  ]);
+  expect(frames[4]?.state.session.alerts).toEqual([]);
+  expect(current.session.alerts).toMatchObject([
+    { messageKey: "expired", dueMs: 1502, values: { at: 1502 } },
+  ]);
+  expect(current.session.contentFailures).toEqual([]);
+});
+
 it("waits for the HP threshold and ignores a late reply from the previous attempt", () => {
   const { encounter } = compileEncounter(healthWatch, timeline, { en: catalog, ko: catalog }),
     { frames } = replay.runOrdered(encounter, sourceId, [
@@ -328,7 +561,7 @@ it("rolls back nested fight state when any output in a batch is invalid", () => 
           scope: "encounter",
           eventKind: "gameLog",
           match: { code: "0038", text: "query" },
-          outputMessages: ["position"],
+
           postRun: () => ({
             state: { counts: { completed: [1] } },
             alerts: [
@@ -358,7 +591,7 @@ it.each([2001, 2501])(
           triggers: [
             {
               id: "cue",
-              on: { kind: "timelineCue", eventId: "pulse" },
+              on: { kind: "timelineCue", eventId: "active/main/loop/repeat/pulse" },
               alert: { messageKey: "cue", outputId: "cue" },
             },
             {
@@ -372,13 +605,18 @@ it.each([2001, 2501])(
             },
           ],
         },
-        `timeline 1 "Loop" {
-        start "GameLog" code="0038" line="start"
-        phase "active" {
-          enter "GameLog" code="0038" line="start"
-          loop "repeat" start=1 every=3 count=2 { event "pulse" 1 name="Pulse"; }
+        `timeline 2 "Loop" {
+    start "GameLog" code="0038" line="start"
+    phase active {
+        step main {
+            enter "GameLog" code="0038" line="start"
+            loop repeat start=1 every=3 count=2 {
+                event pulse 1 name="Pulse"
+            }
         }
-      }`,
+    }
+}
+`,
         { en: '[messages]\ncue = "Cue"\ntask = "Task"', ko: "[messages]" },
       ),
       { current } = replay.runOrdered(encounter, sourceId, [
@@ -402,10 +640,11 @@ it("cancels pre-anchor evidence and requests on a wipe before the fight starts",
           Object.assign({}, trigger, { scope: "encounter" }),
         ),
       },
-      `timeline 1 "Pre-anchor" {
-        start "GameLog" code="0038" line="start"
-        wipe "GameLog" code="0038" line="wipe"
-      }`,
+      `timeline 2 "Pre-anchor" {
+    start "GameLog" code="0038" line="start"
+    wipe "GameLog" code="0038" line="wipe"
+}
+`,
       { en: catalog, ko: catalog },
     ),
     { frames } = replay.runOrdered(encounter, sourceId, [

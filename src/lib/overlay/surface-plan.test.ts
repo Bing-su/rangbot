@@ -69,3 +69,13 @@ it("keeps a title-only timeline alive while a hidden timeline sleeps", () => {
     refreshMs: Infinity,
   });
 });
+
+it("redraws a countdown at tenths while static alerts keep sleeping", () => {
+  const timed = { ...frame, alerts: [{ ...alert, remainingMs: 8000, countdownRemainingMs: 5100 }] };
+  const initial = surfacePlan("alerts", timed, 0, false);
+  expect(initial).toMatchObject({ animated: false, nextChangeMs: 100 });
+  expect(surfacePlan("alerts", timed, 20, false).key).toBe(initial.key);
+  expect(surfacePlan("alerts", timed, 100, false).key).not.toBe(initial.key);
+  expect(surfacePlan("alerts", timed, 6000, false).nextChangeMs).toBe(2000);
+  expect(surfacePlan("alerts", timed, 0, true).nextChangeMs).toBeUndefined();
+});

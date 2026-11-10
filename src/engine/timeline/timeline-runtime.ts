@@ -30,9 +30,28 @@ const { clock, scope, dueTime } = timelineState,
     kind: z.string().nonempty(),
   }),
   inputSchema = z.discriminatedUnion("kind", [
-    z.strictObject({ atMs: time, kind: z.literal("advance"), signals: z.array(observationSchema) }),
-    z.strictObject({ atMs: time, kind: z.enum(["reset", "sourceLost"]) }),
+    z.strictObject({
+      atMs: time,
+      sequence: z.number().int().nonnegative().optional(),
+      kind: z.literal("advance"),
+      signals: z.array(observationSchema),
+    }),
+    z.strictObject({
+      atMs: time,
+      sequence: z.number().int().nonnegative().optional(),
+      kind: z.enum(["reset", "sourceLost"]),
+    }),
   ]),
+  trace = (
+    frame: Transaction,
+    kind: Frame["trace"][number]["kind"],
+    id: string,
+    atMs = frame.atMs,
+  ) => {
+    if (frame.traceEnabled) {
+      frame.trace.push({ kind, id, atMs, inputSequence: frame.inputSequence });
+    }
+  },
   compiledFields = new WeakMap<object, readonly RegExp[]>(),
   matchesField = (field: Immutable<Signal>["fields"][string], value: string): boolean => {
     if (field.kind === "literal") {
@@ -121,6 +140,7 @@ const { clock, scope, dueTime } = timelineState,
     return owner;
   },
   cancel = (frame: Transaction, id: string) => {
+    trace(frame, "cancel", id);
     const removed = new Set([id]);
     for (const owner of frame.scopes) {
       if (owner.parentId !== undefined && removed.has(owner.parentId)) {
@@ -138,6 +158,9 @@ const { clock, scope, dueTime } = timelineState,
     frame.clocks = frame.clocks.filter((item) => used.has(item.id));
   },
   clear = (frame: Transaction) => {
+    for (const owner of frame.scopes) {
+      trace(frame, "cancel", owner.id);
+    }
     frame.cancelledScopes.push(
       ...frame.scopes.map((owner) => ({ atMs: frame.atMs, id: owner.id })),
     );
@@ -150,13 +173,22 @@ const { clock, scope, dueTime } = timelineState,
     frame.loops = [];
     frame.phaseId = undefined;
     frame.running = false;
+    frame.timelineError = undefined;
   },
   start = (frame: Transaction) => {
     clear(frame);
     frame.generation += 1;
     frame.running = true;
-    frame.clocks.push({ id: "fight", originMs: frame.atMs });
-    addScope(frame, fightScopeId(frame), "fight", 0, undefined, frame.document.events);
+    frame.clocks.push({ id: "fight", originMs: frame.atMs, originBasis: "observed" });
+    const owner = addScope(
+      frame,
+      fightScopeId(frame),
+      "fight",
+      0,
+      undefined,
+      frame.document.events,
+    );
+    owner.phaseSyncs = castDraft(frame.document.syncs);
   },
   spend = (budget: Budget) => {
     budget.remaining -= 1;
@@ -178,6 +210,7 @@ const { clock, scope, dueTime } = timelineState,
           )
         ) {
           point.status = "skipped";
+          trace(frame, "skip", occurrence.definition.id);
           frame.diagnostics.push({
             id: JSON.stringify([occurrence.id, point.bindingId]),
             kind: "skipped",
@@ -190,6 +223,8 @@ const { clock, scope, dueTime } = timelineState,
     frame: Transaction,
     phase: Immutable<Document["phases"][number]>,
     resumeAtMs: number,
+    entrySyncs: readonly Immutable<Signal>[] = [],
+    originBasis: "observed" | "scheduled" = "observed",
   ) => {
     if (frame.phaseId !== undefined) {
       const previous = frame.scopes.find((owner) => owner.parentId === fightScopeId(frame));
@@ -200,8 +235,14 @@ const { clock, scope, dueTime } = timelineState,
     frame.serial += 1;
     const id = JSON.stringify(["phase", phase.id, frame.serial]);
     frame.phaseId = phase.id;
-    frame.clocks.push({ id, originMs: frame.atMs - resumeAtMs });
-    addScope(
+    trace(
+      frame,
+      "transition",
+      phase.id,
+      originBasis === "scheduled" ? frame.atMs - resumeAtMs : frame.atMs,
+    );
+    frame.clocks.push({ id, originMs: frame.atMs - resumeAtMs, originBasis });
+    const owner = addScope(
       frame,
       id,
       id,
@@ -212,8 +253,35 @@ const { clock, scope, dueTime } = timelineState,
       phase.loops,
       resumeAtMs,
     );
+    owner.entrySyncs = castDraft(entrySyncs);
+    owner.phaseSyncs = castDraft(phase.syncs);
     if (resumeAtMs > 0) {
       skipPast(frame, id);
+    }
+  },
+  phaseDeadline = (frame: Immutable<Frame>) => {
+    const owner = frame.scopes.find((value) => value.parentId === fightScopeId(frame));
+    if (owner === undefined || frame.phaseId === undefined) {
+      return undefined;
+    }
+    const next = timelineState.scheduledPhase(frame.document, frame.phaseId);
+    if (next !== undefined) {
+      return { ...next, dueMs: clock(frame, owner.clockId).originMs + next.afterMs };
+    }
+    return undefined;
+  },
+  advancePhase = (frame: Transaction, budget: Budget) => {
+    let deadline = phaseDeadline(frame);
+    while (deadline !== undefined && deadline.dueMs <= frame.atMs) {
+      spend(budget);
+      // Sparse ticks enter at the logical deadline; forward syncs skip crossed work in the next phase.
+      // Retain the late half of the observed jump window, e.g. a cast received after its timer.
+      const { afterMs } = deadline,
+        entrySyncs = deadline.phase.enter
+          .filter((signal) => signal.from === frame.phaseId && signal.atMs === afterMs)
+          .map((signal) => Object.assign({}, signal, { atMs: 0, beforeMs: 0 }));
+      enter(frame, deadline.phase, frame.atMs - deadline.dueMs, entrySyncs, "scheduled");
+      deadline = phaseDeadline(frame);
     }
   },
   phaseCandidates = (
@@ -278,6 +346,10 @@ const { clock, scope, dueTime } = timelineState,
       );
     if (lifecycle === "zone-exit" || lifecycle === "wipe" || lifecycle === "finish") {
       clear(frame);
+      frame.diagnostics = [];
+      return true;
+    }
+    if (frame.timelineError !== undefined) {
       return true;
     }
     if (lifecycle === "start" && !frame.running) {
@@ -394,11 +466,18 @@ const { clock, scope, dueTime } = timelineState,
     const childId = JSON.stringify([branch.id, frame.serial]);
     branch.childId = childId;
     branch.status = option === undefined ? "merged" : "selected";
+    trace(
+      frame,
+      "transition",
+      option === undefined
+        ? `${branch.definition.id}/merge`
+        : `${branch.definition.id}/${option.id}`,
+    );
     const choice = frame.history.find((item) => item.id === branch.id);
     if (choice !== undefined && option !== undefined) {
       choice.optionId = option.id;
     }
-    addScope(
+    const child = addScope(
       frame,
       childId,
       owner.clockId,
@@ -411,6 +490,7 @@ const { clock, scope, dueTime } = timelineState,
       option?.loops ?? [],
       offset,
     );
+    child.phaseSyncs = castDraft(option?.syncs ?? branch.definition.merge?.syncs ?? []);
     if (resumeAtMs !== undefined) {
       skipPast(frame, childId);
     }
@@ -451,9 +531,12 @@ const { clock, scope, dueTime } = timelineState,
       }
       frame.serial += 1;
       const id = JSON.stringify(["sequence", sequence.id, frame.serial]);
+      trace(frame, "transition", sequence.id);
       // Each execution owns its clock so a restart or sync cannot move its siblings.
-      frame.clocks.push({ id, originMs: frame.atMs });
-      addScope(frame, id, id, 0, parent.id, sequence.events).sequenceId = sequence.id;
+      frame.clocks.push({ id, originMs: frame.atMs, originBasis: "observed" });
+      const owner = addScope(frame, id, id, 0, parent.id, sequence.events);
+      owner.sequenceId = sequence.id;
+      owner.phaseSyncs = [...sequence.syncs];
       started.add(id);
     }
     return started;
@@ -476,11 +559,35 @@ const { clock, scope, dueTime } = timelineState,
         .filter((item) => item.points.some((point) => point.status === "pending"))
         .map((item) => item.scopeId),
     );
-    for (const occurrence of frame.occurrences) {
-      const owner = scope(frame, occurrence.scopeId),
+    const sources = [
+      ...frame.scopes.flatMap((owner) =>
+        (owner.phaseSyncs ?? []).map((sync) => ({
+          definitionId: owner.sequenceId ?? frame.phaseId ?? "fight",
+          scopeId: owner.id,
+          sourceOffset: sync.sourceOffset,
+          syncs: [sync.signal],
+        })),
+      ),
+      ...frame.occurrences.map((occurrence) => ({
+        definitionId: occurrence.definition.id,
+        scopeId: occurrence.scopeId,
+        sourceOffset: occurrence.definition.sourceOffset,
+        syncs: occurrence.definition.syncs,
+      })),
+      ...frame.scopes
+        .filter((owner) => owner.entrySyncs !== undefined)
+        .map((owner) => ({
+          definitionId: frame.phaseId ?? "fight",
+          scopeId: owner.id,
+          sourceOffset: 0,
+          syncs: owner.entrySyncs ?? [],
+        })),
+    ];
+    for (const source of sources) {
+      const owner = scope(frame, source.scopeId),
         eligible =
           owner.sequenceId === undefined || (!started.has(owner.id) && pending.has(owner.id));
-      for (const [signalOrder, signal] of occurrence.definition.syncs.entries()) {
+      for (const [signalOrder, signal] of source.syncs.entries()) {
         if (
           eligible &&
           signal.atMs !== undefined &&
@@ -490,6 +597,7 @@ const { clock, scope, dueTime } = timelineState,
           const originMs = frame.atMs - owner.offsetMs - signal.atMs,
             key = JSON.stringify([owner.clockId, originMs]),
             candidate = {
+              definitionId: source.definitionId,
               clockId: owner.clockId,
               originMs,
               endMs:
@@ -497,7 +605,7 @@ const { clock, scope, dueTime } = timelineState,
                 owner.offsetMs +
                 signal.atMs +
                 (signal.afterMs ?? Number.POSITIVE_INFINITY),
-              sourceOffset: occurrence.definition.sourceOffset,
+              sourceOffset: source.sourceOffset,
               signalOrder,
             },
             previous = destinations.get(key);
@@ -519,6 +627,35 @@ const { clock, scope, dueTime } = timelineState,
     }
     return destination;
   },
+  consumeEntrySyncs = (frame: Transaction, clockId: string) => {
+    // A successful sync consumes the inherited window so duplicate packets cannot extend it.
+    for (const owner of frame.scopes) {
+      if (owner.clockId === clockId) {
+        delete owner.entrySyncs;
+      }
+    }
+  },
+  skipCrossedCues = (frame: Transaction, clockId: string, beforeMs: number, afterMs: number) => {
+    for (const occurrence of frame.occurrences) {
+      const owner = scope(frame, occurrence.scopeId);
+      for (const point of occurrence.points) {
+        const dueMs = owner.offsetMs + occurrence.definition.atMs - point.beforeMs;
+        if (
+          owner.clockId === clockId &&
+          point.status === "pending" &&
+          dueMs >= beforeMs &&
+          dueMs < afterMs
+        ) {
+          point.status = "skipped";
+          trace(frame, "skip", occurrence.definition.id);
+          frame.diagnostics.push({
+            id: JSON.stringify([occurrence.id, point.bindingId]),
+            kind: "skipped",
+          });
+        }
+      }
+    }
+  },
   synchronize = (frame: Transaction, observation: Observation, started: ReadonlySet<string>) => {
     const destinations = syncDestinations(frame, observation, started);
     if (new Set([...destinations.values()].map((item) => item.clockId)).size > 1) {
@@ -535,32 +672,28 @@ const { clock, scope, dueTime } = timelineState,
     }
     const beforeMs = frame.atMs - current.originMs,
       afterMs = frame.atMs - destination.originMs;
-    current.originMs = destination.originMs;
-    for (const occurrence of frame.occurrences) {
-      const owner = scope(frame, occurrence.scopeId);
-      for (const point of occurrence.points) {
-        const dueMs = owner.offsetMs + occurrence.definition.atMs - point.beforeMs;
-        if (
-          owner.clockId === current.id &&
-          point.status === "pending" &&
-          dueMs >= beforeMs &&
-          dueMs < afterMs
-        ) {
-          point.status = "skipped";
-          frame.diagnostics.push({
-            id: JSON.stringify([occurrence.id, point.bindingId]),
-            kind: "skipped",
-          });
-        }
-      }
+    if (frame.traceEnabled) {
+      frame.trace.push({
+        kind: "sync",
+        id: destination.definitionId,
+        atMs: frame.atMs,
+        inputSequence: frame.inputSequence,
+        previousOriginMs: current.originMs,
+        originMs: destination.originMs,
+      });
     }
+    current.originMs = destination.originMs;
+    current.originBasis = "observed";
+    consumeEntrySyncs(frame, current.id);
+    skipCrossedCues(frame, current.id, beforeMs, afterMs);
   },
   beginIteration = (frame: Transaction, execution: Draft<LoopExecution>, originMs: number) => {
+    trace(frame, "transition", execution.definition.id, originMs);
     const id = JSON.stringify([execution.id, execution.iteration]);
     execution.bodyId = id;
     execution.status = "running";
-    frame.clocks.push({ id, originMs });
-    addScope(
+    frame.clocks.push({ id, originMs, originBasis: "scheduled" });
+    const owner = addScope(
       frame,
       id,
       id,
@@ -569,6 +702,7 @@ const { clock, scope, dueTime } = timelineState,
       execution.definition.events,
       execution.definition.branches,
     );
+    owner.phaseSyncs = castDraft(execution.definition.syncs);
     skipPast(frame, id);
     updateBranches(frame);
   },
@@ -722,29 +856,37 @@ const { clock, scope, dueTime } = timelineState,
       }
     }
   },
+  pendingDeadlines = (frame: Immutable<Frame>) => {
+    const deadlines = frame.occurrences.flatMap((occurrence) =>
+      occurrence.points
+        .filter((point) => point.status === "pending")
+        .map((point) => dueTime(frame, occurrence) - point.beforeMs),
+    );
+    const transition = phaseDeadline(frame);
+    if (transition !== undefined) {
+      deadlines.push(transition.dueMs);
+    }
+    for (const execution of frame.loops) {
+      if (execution.status === "waiting") {
+        const owner = scope(frame, execution.scopeId);
+        deadlines.push(
+          clock(frame, owner.clockId).originMs + owner.offsetMs + execution.definition.startMs,
+        );
+      } else if (execution.status === "running" && execution.bodyId !== undefined) {
+        deadlines.push(clock(frame, execution.bodyId).originMs + execution.definition.everyMs);
+      }
+    }
+    return deadlines;
+  },
   settleBefore = (frame: Transaction, targetMs: number, budget: Budget) => {
     while (budget.remaining >= 0) {
-      const deadlines = frame.occurrences.flatMap((occurrence) =>
-        occurrence.points
-          .filter((point) => point.status === "pending")
-          .map((point) => dueTime(frame, occurrence) - point.beforeMs),
-      );
-      for (const execution of frame.loops) {
-        if (execution.status === "waiting") {
-          const owner = scope(frame, execution.scopeId);
-          deadlines.push(
-            clock(frame, owner.clockId).originMs + owner.offsetMs + execution.definition.startMs,
-          );
-        } else if (execution.status === "running" && execution.bodyId !== undefined) {
-          deadlines.push(clock(frame, execution.bodyId).originMs + execution.definition.everyMs);
-        }
-      }
-      const nextMs = Math.min(...deadlines);
+      const nextMs = Math.min(...pendingDeadlines(frame));
       if (nextMs >= targetMs || !Number.isFinite(nextMs)) {
         break;
       }
       spend(budget);
       frame.atMs = Math.max(frame.atMs, nextMs);
+      advancePhase(frame, budget);
       prepareLoops(frame, budget, true);
       updateBranches(frame);
       deliver(frame);
@@ -752,9 +894,16 @@ const { clock, scope, dueTime } = timelineState,
     frame.atMs = targetMs;
     updateBranches(frame);
   },
-  create = (document: Document, bindings: unknown = []): Immutable<Frame> =>
+  create = (
+    document: Document,
+    bindings: unknown = [],
+    options: { trace?: boolean } = {},
+  ): Immutable<Frame> =>
     freeze(
       {
+        traceEnabled: options.trace === true,
+        trace: [],
+        inputSequence: undefined,
         atMs: 0,
         bindings: timelinePlan.read(document, bindings),
         branches: [],
@@ -770,6 +919,7 @@ const { clock, scope, dueTime } = timelineState,
         occurrences: [],
         phaseId: undefined,
         running: false,
+        timelineError: undefined,
         scopes: [],
         serial: 0,
       },
@@ -790,16 +940,40 @@ const { clock, scope, dueTime } = timelineState,
     }
     updateBranches(frame);
   },
+  suspendOnFault = (frame: Transaction) => {
+    if (frame.timelineError !== undefined) {
+      return;
+    }
+    const fault = frame.diagnostics.find(
+      (item) => (item.kind === "ambiguous" && item.id !== "sync") || item.kind === "violation",
+    );
+    if (fault?.kind !== "ambiguous" && fault?.kind !== "violation") {
+      return;
+    }
+    const root = frame.scopes.find((owner) => owner.parentId === undefined);
+    for (const child of frame.scopes.filter((owner) => owner.parentId === root?.id)) {
+      cancel(frame, child.id);
+    }
+    frame.occurrences = [];
+    frame.phaseId = undefined;
+    frame.timelineError = { kind: fault.kind, id: fault.id };
+    // Encounter triggers keep their lifecycle owner; only timeline work is suspended.
+    frame.cues = [];
+  },
   step = (previous: Immutable<Frame>, input: unknown): Immutable<Frame> => {
     const event = inputSchema.parse(input);
     if (event.atMs < previous.atMs) {
       throw new Error("Timeline clock must not regress");
     }
     return produce(previous, (frame) => {
-      frame.cues = [];
-      frame.diagnostics = [];
-      frame.cancelledScopes = [];
-      frame.cleared = false;
+      Object.assign(frame, {
+        trace: [],
+        inputSequence: event.sequence,
+        cues: [],
+        diagnostics: [],
+        cancelledScopes: [],
+        cleared: false,
+      });
       if (event.kind !== "advance") {
         frame.atMs = event.atMs;
         clear(frame);
@@ -808,14 +982,18 @@ const { clock, scope, dueTime } = timelineState,
       // Earlier deadlines precede this observation; equal-time work waits for control and sync.
       const budget = { remaining: 10_000 };
       settleBefore(frame, event.atMs, budget);
+      suspendOnFault(frame);
       for (const signal of event.signals) {
         processSignal(frame, signal, budget);
+        suspendOnFault(frame);
       }
+      advancePhase(frame, budget);
       prepareLoops(frame, budget, true);
       updateBranches(frame);
+      suspendOnFault(frame);
       deliver(frame);
     });
   },
-  timelineRuntime = { create, step, upcoming };
+  timelineRuntime = { create, step, upcoming, project: timelineUpcoming.project };
 
 export { timelineRuntime };

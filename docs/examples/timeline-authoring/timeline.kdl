@@ -1,76 +1,84 @@
 // Synthetic authoring example: IDs and timings are fictional, not observed game input.
 // Keep predictions in KDL; TypeScript binds warnings by event ID rather than translated labels.
-timeline 1 "Timeline authoring example" {
-    start "Ability" id="A000"
-    wipe "GameLog" code="0038" line="reset-example"
-    boss-complete "Ability" id="D0FF"
-    finish "GameLog" code="0038" line="finish-example"
-
+timeline 2 "Timeline authoring example" {
+    start Ability id=A000
+    wipe GameLog code="0038" line=reset-example
+    boss-complete Ability id=D0FF
+    finish GameLog code="0038" line=finish-example
     // Root time survives phase changes; e.g. this remains at fight time 48 seconds.
-    event "fight-checkpoint" 48.0 name="Fight checkpoint"
-
-    phase "opening" {
-        enter "Ability" id="A000"
-        event "opening-roar" 8.0 name="Opening roar" duration=1.0 {
-            // Cast start and execution are separate observations on the same phase clock.
-            sync 3.0 "StartsUsing" id="A001" before=1.0 after=2.0
-            sync 8.0 "Ability" id="A001" before=1.0 after=2.0
-        }
-        event "opening-anchor" 12.0 name="Hidden checkpoint" visible=#false {
-            sync 12.0 "Ability" id="A002"
-        }
-        // Predict the impact from the cast observation even if its phase time varies.
-        sequence "flare-cast" {
-            on "StartsUsing" id="A003"
-            event "flare-impact" 3.0 name="Flare impact"
-        }
-        branch "cleave-order" open=15.0 close=20.0 {
-            option "left-first" {
-                when "Ability" id="B001"
-                event "left-cleave" 3.0 name="Left cleave" {
-                    sync 3.0 "Ability" id="B003"
+    event fight-checkpoint 48.0 name="Fight checkpoint"
+    phase opening {
+        step main {
+            enter Ability id=A000
+            // Correct this phase without creating a display row or a timeline cue.
+            sync 10.0 Ability id=A004
+            event opening-roar 8.0 name="Opening roar" duration=1.0 {
+                // Cast start and execution are separate observations on the same phase clock.
+                sync 3.0 StartsUsing id=A001 before=1.0 after=2.0
+                sync 8.0 Ability id=A001 before=1.0 after=2.0
+            }
+            event opening-anchor 12.0 name="Hidden checkpoint" visible=#false {
+                sync 12.0 Ability id=A002
+            }
+            // Predict the impact from the cast observation even if its phase time varies.
+            reaction flare-cast {
+                on StartsUsing id=A003
+                event flare-impact 3.0 name="Flare impact"
+            }
+            branch cleave-order open=15.0 close=20.0 {
+                option left-first {
+                    when Ability id=B001
+                    event left-cleave 3.0 name="Left cleave" {
+                        sync 3.0 Ability id=B003
+                    }
+                    event left-stack 7.0 name=Stack
                 }
-                event "left-stack" 7.0 name="Stack"
-            }
-            option "right-first" {
-                when "Ability" id="B002"
-                event "right-cleave" 3.0 name="Right cleave" {
-                    sync 3.0 "Ability" id="B004"
-                }
-                event "right-stack" 7.0 name="Stack"
-            }
-            merge {
-                // The merge window uses opening-phase time, not time since option selection.
-                when "Ability" id="B00F" at=26.0 before=2.0 after=2.0
-                event "opening-convergence" 2.0 name="Convergence"
-            }
-        }
-    }
-
-    phase "cycle" {
-        enter "Ability" id="C000" from="opening" at=30.0 before=2.0 after=2.0
-        loop "pulse-cycle" start=5.0 every=12.0 {
-            event "loop-pulse" 2.0 name="Pulse" duration=0.5 {
-                sync 2.0 "Ability" id="C001"
-            }
-            branch "pulse-order" open=4.0 close=6.0 {
-                option "north" {
-                    when "Ability" id="C101"
-                    event "north-spread" 1.0 name="North spread"
-                }
-                option "south" {
-                    when "Ability" id="C102"
-                    event "south-spread" 1.0 name="South spread"
+                option right-first {
+                    when Ability id=B002
+                    event right-cleave 3.0 name="Right cleave" {
+                        sync 3.0 Ability id=B004
+                    }
+                    event right-stack 7.0 name=Stack
                 }
                 merge {
-                    when "Ability" id="C1FF" at=9.0 before=1.0 after=1.0
-                    event "cycle-stack" 1.0 name="Stack"
+                    // The merge window uses opening-phase time, not time since option selection.
+                    when Ability id=B00F at=26.0 before=2.0 after=2.0
+                    event opening-convergence 2.0 name=Convergence
                 }
             }
         }
     }
-    phase "recovery" {
-        enter "Ability" id="C0FF" from="cycle" at=29.0 before=2.0 after=3.0
-        event "cycle-recovery" 2.0 name="Recovery"
+    phase cycle {
+        step main {
+            enter Ability id=C000 at=30.0 before=2.0 after=2.0 from="opening/main"
+            enter Ability id=C000 at=30.0 before=2.0 after=2.0 from="recovery/main"
+            loop pulse-cycle start=5.0 every=12.0 {
+                event loop-pulse 2.0 name=Pulse duration=0.5 {
+                    sync 2.0 Ability id=C001
+                }
+                branch pulse-order open=4.0 close=6.0 {
+                    option north {
+                        when Ability id=C101
+                        event north-spread 1.0 name="North spread"
+                    }
+                    option south {
+                        when Ability id=C102
+                        event south-spread 1.0 name="South spread"
+                    }
+                    merge {
+                        when Ability id=C1FF at=9.0 before=1.0 after=1.0
+                        event cycle-stack 1.0 name=Stack
+                    }
+                }
+            }
+        }
+    }
+    phase recovery {
+        step main {
+            enter Ability id=C0FF from="cycle/main" at=29.0 before=2.0 after=3.0
+            // Continue at the end of the observation window when its exit packet is absent.
+            after 32.0 from="cycle/main"
+            event cycle-recovery 2.0 name=Recovery
+        }
     }
 }

@@ -1,0 +1,963 @@
+// Adapted from the pinned cactbot R12S source; see docs/content-provenance.md.
+// Sections share their enclosing clock; shared displays keep one identity across nominal and selected routes.
+timeline 2 "AAC Heavyweight M4 (Savage)" {
+    start InCombat inGameCombat="1"
+    start StartsUsing id=B4D7 source=Lindwurm
+    wipe ActorControl command="4000000F"
+    start ActorControl command="80000027"
+    start AddedCombatant name=Lindschrat
+    start StartsUsing id=B528 source=Lindwurm
+    start Ability id=B528 source=Lindwurm
+    phase p1 {
+        step opening {
+            enter InCombat inGameCombat="1" resume-at=0
+            enter StartsUsing id=B4D7 resume-at=10.6 source=Lindwurm
+            section opening at=0 {
+                sync 0 InCombat after=1 before=0 inGameCombat="1"
+                sync 10.6 StartsUsing after=10 before=15 id=B4D7 source=Lindwurm
+                event the-fixer-occurrence-1 15.6 name="The Fixer" {
+                    sync Ability id=B4D7 source=Lindwurm
+                }
+                sync 25.8 Ability id=B7C4 source=Lindwurm
+                sync 40.8 Ability id=B495 source=Lindwurm
+                event mortal-slayer-1-occurrence-1 40.9 name="Mortal Slayer 1"
+                event mortal-slayer-2-occurrence-1 43.9 name="Mortal Slayer 2"
+                event mortal-slayer-3-occurrence-1 46.9 name="Mortal Slayer 3"
+                event mortal-slayer-4-occurrence-1 49.9 name="Mortal Slayer 4"
+                sync 52.9 Ability id=B7C5 source=Lindwurm
+                sync 61 Ability id=B9DB source=Lindwurm
+            }
+            section grotesquerie-act-1 at=70 {
+                event grotesquerie-act-1 0 name="Grotesquerie: Act 1" {
+                    sync Ability after=5 before=70 id=BEBD source=Lindwurm
+                }
+                sync 7.2 Ability source=Lindwurm {
+                    field id B49A B49B
+                }
+                event phagocyte-spotlight-1-occurrence-1 9.2 name="Phagocyte Spotlight 1"
+                event phagocyte-spotlight-2-occurrence-1 11.2 name="Phagocyte Spotlight 2"
+                event phagocyte-spotlight-3-occurrence-1 13.2 name="Phagocyte Spotlight 3"
+                event phagocyte-spotlight-4-occurrence-1 15.2 name="Phagocyte Spotlight 4"
+                event ravenous-reach-occurrence-1 17.7 name="Ravenous Reach" {
+                    sync Ability id=B49D source=Lindwurm
+                }
+                event hemorrhagic-projection-x8 18 name="Hemorrhagic Projection x8"
+                event dramatic-lysis-x4-occurrence-1 18 name="Dramatic Lysis x4"
+                event fourth-wall-fusion-occurrence-1 18 name="Fourth-wall Fusion" {
+                    sync Ability id=B4AE source=Lindwurm
+                }
+                event burst-occurrence-1 26.7 name=Burst {
+                    sync Ability id=B49F source=Lindwurm
+                }
+                event visceral-burst-x2 27.3 name="Visceral Burst x2"
+                event fourth-wall-fusion-occurrence-2 27.3 name="Fourth-wall Fusion" {
+                    sync Ability id=B9B9 source=Lindwurm
+                }
+                event the-fixer-occurrence-2 37.3 name="The Fixer" {
+                    sync Ability id=B4D7 source=Lindwurm
+                }
+            }
+            section grotesquerie-act-2 at=119.5 {
+                event grotesquerie-act-2 0 name="Grotesquerie: Act 2" {
+                    sync Ability after=5 before=120 id=BEBE source=Lindwurm
+                }
+                event phagocyte-spotlight-1-occurrence-2 9.2 name="Phagocyte Spotlight 1"
+                event phagocyte-spotlight-2-occurrence-2 11.2 name="Phagocyte Spotlight 2"
+                event phagocyte-spotlight-3-occurrence-2 13.2 name="Phagocyte Spotlight 3"
+                event cruel-coil 15.2 name="Cruel Coil" {
+                    sync Ability source=Lindwurm {
+                        field id B4B8 B4B9 B4BA B4BB
+                    }
+                }
+                event phagocyte-spotlight-4-occurrence-2 15.2 name="Phagocyte Spotlight 4"
+                event bind 16.2 duration=5 name=--bind-- {
+                    sync Ability id=B472 source=Lindwurm
+                }
+                event skinsplitter-1 21.2 name="Skinsplitter 1" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                sync 24.2 Ability id=B4C1 source=Lindwurm
+                event skinsplitter-2 26.2 name="Skinsplitter 2" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                event tether-1 26.2 name="--tether 1--"
+                event skinsplitter-3 31.2 name="Skinsplitter 3" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                event tether-2 31.2 name="--tether 2--"
+                event roiling-mass-1 33.2 name="Roiling Mass 1" {
+                    sync Ability id=B4B7 source="Blood Vessel"
+                }
+                event skinsplitter-4 36.2 name="Skinsplitter 4" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                event tether-3 36.2 name="--tether 3--"
+                event roiling-mass-2 38.2 name="Roiling Mass 2" {
+                    sync Ability id=B4B7 source="Blood Vessel"
+                }
+                event skinsplitter-5 41.2 name="Skinsplitter 5" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                event tether-4 41.2 name="--tether 4--"
+                event roiling-mass-3 43.2 name="Roiling Mass 3" {
+                    sync Ability id=B4B7 source="Blood Vessel"
+                }
+                event skinsplitter-6 46.2 name="Skinsplitter 6" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                event roiling-mass-4 48.2 name="Roiling Mass 4" {
+                    sync Ability id=B4B7 source="Blood Vessel"
+                }
+                event skinsplitter-7 51.2 name="Skinsplitter 7" {
+                    sync Ability id=B4BC source=Lindwurm
+                }
+                event constrictor 57.2 name=Constrictor {
+                    sync Ability id=B4C2 source=Lindwurm
+                }
+                event splattershed-castbar-occurrence-1 66.3 name="Splattershed (castbar)" {
+                    sync Ability id=B9C4 source=Lindwurm
+                }
+                event splattershed-occurrence-1 68.7 name=Splattershed {
+                    sync Ability id=B9C6 source=Lindwurm
+                }
+                sync 70.4 Ability id=B4CB source=Lindwurm
+            }
+            section grotesquerie-act-3 at=205.9 {
+                event grotesquerie-act-3 0 name="Grotesquerie: Act 3" {
+                    sync Ability after=5 before=205 id=BEBF source=Lindwurm
+                }
+                event untargetable 3.1 name=--untargetable--
+                event feral-fission 5.1 name="Feral Fission" {
+                    sync Ability id=BE09 source=Lindwurm
+                }
+                event grand-entrance 6.1 name="Grand Entrance"
+                event bring-down-the-house 9.7 name="Bring Down the House" {
+                    sync Ability source=Lindwurm {
+                        field id B4A5 B4A4
+                    }
+                }
+                event dramatic-lysis-x8 12.1 name="Dramatic Lysis x8"
+                event metamitosis-x8 12.3 name="Metamitosis x8" {
+                    sync Ability id=B923 source=Lindwurm
+                }
+                event targetable 14.7 name=--targetable--
+                event split-scourge-cast 21 name="Split Scourge (cast)" {
+                    sync Ability id=B4A7 source=Lindwurm
+                }
+                event split-scourge 22.1 name="Split Scourge" {
+                    sync Ability id=B4AB source=Lindwurm
+                }
+                event venomous-scourge 24.5 name="Venomous Scourge" {
+                    sync Ability id=B4A8 source=Lindwurm
+                }
+                sync 25.6 Ability id=B479 source=Lindwurm
+                event the-fixer-occurrence-3 33.7 name="The Fixer" {
+                    sync Ability id=B4D7 source=Lindwurm
+                }
+            }
+            section curtain-call at=251.7 {
+                event grotesquerie-curtain-call 0 name="Grotesquerie: Curtain Call" {
+                    sync Ability after=5 before=251 id=BEC0 source=Lindwurm
+                }
+                event phagocyte-spotlight-1-occurrence-3 4 name="Phagocyte Spotlight 1"
+                sync 4.1 Ability source=Lindwurm {
+                    field id B49A B49B
+                }
+                event phagocyte-spotlight-2-occurrence-3 5.9 name="Phagocyte Spotlight 2"
+                event phagocyte-spotlight-3-occurrence-3 7.9 name="Phagocyte Spotlight 3"
+                event phagocyte-spotlight-4-occurrence-3 9.9 name="Phagocyte Spotlight 4"
+                event phagocyte-spotlight-5 11.9 name="Phagocyte Spotlight 5"
+                sync 14.2 Ability id=B46E source=Lindwurm
+                event ravenous-reach-occurrence-2 14.8 name="Ravenous Reach" {
+                    sync Ability id=B49D source=Lindwurm
+                }
+                event cell-shedding-x4 14.9 name="Cell Shedding x4"
+                event dramatic-lysis-x4-occurrence-2 15.1 name="Dramatic Lysis x4"
+                event burst-occurrence-2 27.7 name=Burst {
+                    sync Ability id=B49F source=Lindwurm
+                }
+                event splattershed-castbar-occurrence-2 34.4 name="Splattershed (castbar)" {
+                    sync Ability id=B9C3 source=Lindwurm
+                }
+                event splattershed-occurrence-2 36.8 name=Splattershed {
+                    sync Ability id=B9C6 source=Lindwurm
+                }
+                sync 38.5 Ability id=B4CC source=Lindwurm
+            }
+            section mortal-slayer-and-slaughtershed-1 at=299.3 {
+                sync 0 Ability id=B7C4 source=Lindwurm
+                sync 15 Ability id=B495 source=Lindwurm
+                event mortal-slayer-1-occurrence-2 15.1 name="Mortal Slayer 1"
+                event mortal-slayer-2-occurrence-2 18.1 name="Mortal Slayer 2"
+                event mortal-slayer-3-occurrence-2 21.1 name="Mortal Slayer 3"
+                event mortal-slayer-4-occurrence-2 24.1 name="Mortal Slayer 4"
+                sync 27.1 Ability id=B7C5 source=Lindwurm
+                event slaughtershed-1-castbar 39.2 name="Slaughtershed 1 (castbar)" {
+                    sync Ability after=5 before=338 source=Lindwurm {
+                        field id B4C3 B4C6
+                    }
+                }
+                event slaughtershed-1 41.6 name="Slaughtershed 1" {
+                    sync Ability id=ADC9 source=Lindwurm
+                }
+            }
+            choice dodge-1 at=342.6 {
+                shared {
+                    event dramatic-lysis-x4 7 name="Dramatic Lysis x4"
+                    event fourth-wall-fusion 7 name="Fourth-wall Fusion" {
+                        sync Ability id=B4D5 source=Lindwurm
+                    }
+                    event burst 7.4 name=Burst {
+                        sync Ability id=B49F source=Lindwurm
+                    }
+                }
+                option scourge-left {
+                    when Ability id=B4CB source=Lindwurm
+                    event serpentine-scourge-left 12.5 name="Serpentine Scourge Left" {
+                        sync Ability id=B4D1 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-1 13.5 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event serpentine-scourge-right 17.2 name="Serpentine Scourge Right" {
+                        sync Ability id=B4D2 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-2 18.2 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                }
+                option scourge-right {
+                    when Ability id=B4CD source=Lindwurm
+                    event serpentine-scourge-right 12.5 name="Serpentine Scourge Right" {
+                        sync Ability id=B4D2 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-1 13.5 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event serpentine-scourge-left 17.1 name="Serpentine Scourge Left" {
+                        sync Ability id=B4D1 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-2 18.1 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                }
+                option raptor-left {
+                    when Ability id=B4CE source=Lindwurm
+                    event raptor-knuckles-northeast 12.5 name="Raptor Knuckles Northeast" {
+                        sync Ability id=B4D0 source=Lindwurm
+                    }
+                    event knockback-occurrence-1 13.3 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event raptor-knuckles-northwest 17.2 name="Raptor Knuckles Northwest" {
+                        sync Ability id=B4CF source=Lindwurm
+                    }
+                    event knockback-occurrence-2 18 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                }
+                option raptor-right {
+                    when Ability id=B4CC source=Lindwurm
+                    event raptor-knuckles-northwest 12.5 name="Raptor Knuckles Northwest" {
+                        sync Ability id=B4CF source=Lindwurm
+                    }
+                    event knockback-occurrence-1 13.4 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event raptor-knuckles-northeast 17.2 name="Raptor Knuckles Northeast" {
+                        sync Ability id=B4D0 source=Lindwurm
+                    }
+                    event knockback-occurrence-2 18 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                }
+                join "p1/slaughtershed-2" after=21.8 {
+                    when StartsUsing source=Lindwurm {
+                        field id B4C3 B4C6
+                    }
+                }
+            }
+        }
+        step slaughtershed-2 {
+            event slaughtershed-2-castbar 3 name="Slaughtershed 2 (castbar)" {
+                sync Ability source=Lindwurm {
+                    field id B4C3 B4C6
+                }
+            }
+            event slaughtershed-2 5.4 name="Slaughtershed 2" {
+                sync Ability id=ADC9 source=Lindwurm
+            }
+            choice dodge-2 at=7.1 {
+                shared {
+                    event dramatic-lysis-x4 7 name="Dramatic Lysis x4"
+                    event fourth-wall-fusion 7 name="Fourth-wall Fusion" {
+                        sync Ability id=B4D5 source=Lindwurm
+                    }
+                    event burst 7.4 name=Burst {
+                        sync Ability id=B49F source=Lindwurm
+                    }
+                }
+                option scourge-left {
+                    when Ability id=B4CB source=Lindwurm
+                    event serpentine-scourge-left 12.5 name="Serpentine Scourge Left" {
+                        sync Ability id=B4D1 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-1 13.5 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event serpentine-scourge-right 17.1 name="Serpentine Scourge Right" {
+                        sync Ability id=B4D2 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-2 18.1 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                }
+                option scourge-right {
+                    when Ability id=B4CD source=Lindwurm
+                    event serpentine-scourge-right 12.5 name="Serpentine Scourge Right" {
+                        sync Ability id=B4D2 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-1 13.5 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event serpentine-scourge-left 17.1 name="Serpentine Scourge Left" {
+                        sync Ability id=B4D1 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-2 18.1 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                }
+                option raptor-left {
+                    when Ability id=B4CE source=Lindwurm
+                    event raptor-knuckles-northeast 12.5 name="Raptor Knuckles Northeast" {
+                        sync Ability id=B4D0 source=Lindwurm
+                    }
+                    event knockback-occurrence-1 13.3 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event raptor-knuckles-northwest 17.1 name="Raptor Knuckles Northwest" {
+                        sync Ability id=B4CF source=Lindwurm
+                    }
+                    event knockback-occurrence-2 17.9 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                }
+                option raptor-right {
+                    when Ability id=B4CC source=Lindwurm
+                    event raptor-knuckles-right 12.5 name="Raptor Knuckles Right" {
+                        sync Ability id=B4CF source=Lindwurm
+                    }
+                    event knockback-occurrence-1 13.3 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event raptor-knuckles-left 17.1 name="Raptor Knuckles Left" {
+                        sync Ability id=B4D0 source=Lindwurm
+                    }
+                    event knockback-occurrence-2 17.9 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                }
+                join "p1/slaughtershed-3" after=21.8 {
+                    when StartsUsing source=Lindwurm {
+                        field id B4C3 B4C6
+                    }
+                }
+            }
+            sync 14.1 Ability id=B4D5 source=Lindwurm
+            sync 14.5 Ability id=B49F source=Lindwurm
+        }
+        step slaughtershed-3 {
+            event slaughtershed-3-castbar 3 name="Slaughtershed 3 (castbar)" {
+                sync Ability source=Lindwurm {
+                    field id B4C3 B4C6
+                }
+            }
+            event slaughtershed-3 5.4 name="Slaughtershed 3" {
+                sync Ability id=ADC9 source=Lindwurm
+            }
+            choice dodge-3 at=7.1 {
+                shared {
+                    event dramatic-lysis-x4 7 name="Dramatic Lysis x4"
+                    event fourth-wall-fusion 7 name="Fourth-wall Fusion" {
+                        sync Ability id=B4D5 source=Lindwurm
+                    }
+                    event burst 7.4 name=Burst {
+                        sync Ability id=B49F source=Lindwurm
+                    }
+                }
+                option scourge-left {
+                    when Ability id=B4CB source=Lindwurm
+                    event serpentine-scourge-left 12.5 name="Serpentine Scourge Left" {
+                        sync Ability id=B4D1 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-1 13.5 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event serpentine-scourge-right 17.1 name="Serpentine Scourge Right" {
+                        sync Ability id=B4D2 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-2 18.1 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event untargetable-occurrence-1 27.7 name=--untargetable?--
+                    event the-fixer-enrage 32.7 name="The Fixer (Enrage)?"
+                    event refreshing-overkill-enrage-occurrence-1 37.9 name="Refreshing Overkill (Enrage)?"
+                    event untargetable-occurrence-2 38 name=--untargetable?--
+                    event refreshing-overkill-enrage-occurrence-2 38 name="Refreshing Overkill (Enrage)?"
+                }
+                option scourge-right {
+                    when Ability id=B4CD source=Lindwurm
+                    event serpentine-scourge-left-right 12.5 name="Serpentine Scourge Left/Right" {
+                        sync Ability id=B4D2 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-1 13.5 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event serpentine-scourge-right-left 17.2 name="Serpentine Scourge Right/Left" {
+                        sync Ability id=B4D1 source=Lindwurm
+                    }
+                    event serpentine-scourge-occurrence-2 18.2 name="Serpentine Scourge" {
+                        sync Ability id=B9BC source=Lindwurm
+                    }
+                    event untargetable-occurrence-1 26.1 name=--untargetable?--
+                    event the-fixer-enrage 31.1 name="The Fixer (Enrage)?"
+                    event refreshing-overkill-enrage-occurrence-1 36.3 name="Refreshing Overkill (Enrage)?"
+                    event untargetable-occurrence-2 36.4 name=--untargetable?--
+                    event refreshing-overkill-enrage-occurrence-2 36.4 name="Refreshing Overkill (Enrage)?"
+                }
+                option raptor-left {
+                    when Ability id=B4CE source=Lindwurm
+                    event raptor-knuckles-northeast 12.5 name="Raptor Knuckles Northeast" {
+                        sync Ability id=B4D0 source=Lindwurm
+                    }
+                    event knockback-occurrence-1 13.3 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event raptor-knuckles-northwest 17.1 name="Raptor Knuckles Northwest" {
+                        sync Ability id=B4CF source=Lindwurm
+                    }
+                    event knockback-occurrence-2 17.9 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event untargetable-occurrence-1 26.1 name=--untargetable?--
+                    event the-fixer-enrage 31.1 name="The Fixer (Enrage)?"
+                    event refreshing-overkill-enrage-occurrence-1 36.3 name="Refreshing Overkill (Enrage)?"
+                    event untargetable-occurrence-2 36.4 name=--untargetable?--
+                    event refreshing-overkill-enrage-occurrence-2 36.4 name="Refreshing Overkill (Enrage)?"
+                }
+                option raptor-right {
+                    when Ability id=B4CC source=Lindwurm
+                    event raptor-knuckles-northwest 12.5 name="Raptor Knuckles Northwest" {
+                        sync Ability id=B4CF source=Lindwurm
+                    }
+                    event knockback-occurrence-1 13.3 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event raptor-knuckles-northeast 17.1 name="Raptor Knuckles Northeast" {
+                        sync Ability id=B4D0 source=Lindwurm
+                    }
+                    event knockback-occurrence-2 17.9 name=--knockback-- {
+                        sync Ability id=B9C7 source=Lindwurm
+                    }
+                    event untargetable-occurrence-1 26.1 name=--untargetable?--
+                    event the-fixer-enrage 31.1 name="The Fixer (Enrage)?"
+                    event refreshing-overkill-enrage-occurrence-1 36.3 name="Refreshing Overkill (Enrage)?"
+                    event untargetable-occurrence-2 36.4 name=--untargetable?--
+                    event refreshing-overkill-enrage-occurrence-2 36.4 name="Refreshing Overkill (Enrage)?"
+                }
+            }
+            sync 14.5 Ability id=B49F source=Lindwurm
+        }
+        step enrage-alt {
+            enter StartsUsing at=27.7 from="p1/slaughtershed-3/dodge-3/scourge-left" id=B2C7 source=Lindwurm
+            enter StartsUsing at=26.1 id=B2C7 source=Lindwurm {
+                from "p1/slaughtershed-3/dodge-3/scourge-right" "p1/slaughtershed-3/dodge-3/raptor-left" "p1/slaughtershed-3/dodge-3/raptor-right"
+            }
+            enter StartsUsing from="p1/slaughtershed-3" id=B2C7 source=Lindwurm
+            event the-fixer-enrage 5 name="The Fixer (Enrage)" {
+                sync Ability id=B2C7 source=Lindwurm
+            }
+        }
+        step enrage-cast {
+            enter StartsUsing after=3 at=47.9 before=20 from="p1/slaughtershed-3/dodge-3/scourge-left" id=B538 source=Lindwurm
+            enter StartsUsing after=3 at=46.3 before=20 id=B538 source=Lindwurm {
+                from "p1/slaughtershed-3/dodge-3/scourge-right" "p1/slaughtershed-3/dodge-3/raptor-left" "p1/slaughtershed-3/dodge-3/raptor-right"
+            }
+            enter StartsUsing from="p1/slaughtershed-3" id=B538 source=Lindwurm
+            after 47.9 from="p1/slaughtershed-3/dodge-3/scourge-left"
+            after 46.3 from="p1/slaughtershed-3/dodge-3/scourge-right"
+            after 46.3 from="p1/slaughtershed-3/dodge-3/raptor-left"
+            after 46.3 from="p1/slaughtershed-3/dodge-3/raptor-right"
+            after 101.2 from="p1/enrage-alt"
+            event refreshing-overkill-enrage-occurrence-1 9 name="Refreshing Overkill (Enrage)?" {
+                sync Ability after=5 before=510 id=B538 source=Lindwurm
+            }
+            event untargetable 9.1 name=--untargetable--
+            event refreshing-overkill-enrage-occurrence-2 9.1 name="Refreshing Overkill (Enrage)?" {
+                sync Ability id=B53A source=Lindwurm
+            }
+            event refreshing-overkill 9.1 name="Refreshing Overkill" {
+                sync Ability id=B539 source=Lindwurm
+            }
+        }
+        step enrage-impact {
+            enter Ability id=B538 source=Lindwurm {
+                from "p1/opening" "p1/opening/dodge-1/scourge-left" "p1/opening/dodge-1/scourge-right" "p1/opening/dodge-1/raptor-left" "p1/opening/dodge-1/raptor-right" "p1/slaughtershed-2" "p1/slaughtershed-2/dodge-2/scourge-left" "p1/slaughtershed-2/dodge-2/scourge-right" "p1/slaughtershed-2/dodge-2/raptor-left" "p1/slaughtershed-2/dodge-2/raptor-right" "p1/slaughtershed-3" "p1/slaughtershed-3/dodge-3/scourge-left" "p1/slaughtershed-3/dodge-3/scourge-right" "p1/slaughtershed-3/dodge-3/raptor-left" "p1/slaughtershed-3/dodge-3/raptor-right" "p1/enrage-alt" "p1/enrage-cast"
+            }
+            after 9 from="p1/enrage-cast"
+            event refreshing-overkill-enrage-occurrence-1 0 name="Refreshing Overkill (Enrage)?" {
+                sync Ability after=5 before=510 id=B538 source=Lindwurm
+            }
+            event untargetable 0.1 name=--untargetable--
+            event refreshing-overkill-enrage-occurrence-2 0.1 name="Refreshing Overkill (Enrage)?" {
+                sync Ability id=B53A source=Lindwurm
+            }
+            event refreshing-overkill 0.1 name="Refreshing Overkill" {
+                sync Ability id=B539 source=Lindwurm
+            }
+            sync 36.3 Ability id=BB9C source=Lindwurm
+            event down-for-the-count 36.8 duration=42 name="Down for the Count"
+            sync 39 Ability id=B53B source=Lindwurm
+            event targetable 81 name=--targetable--
+        }
+        step transition {
+            enter Ability id=B539 source=Lindwurm {
+                from "p1/opening" "p1/opening/dodge-1/scourge-left" "p1/opening/dodge-1/scourge-right" "p1/opening/dodge-1/raptor-left" "p1/opening/dodge-1/raptor-right" "p1/slaughtershed-2" "p1/slaughtershed-2/dodge-2/scourge-left" "p1/slaughtershed-2/dodge-2/scourge-right" "p1/slaughtershed-2/dodge-2/raptor-left" "p1/slaughtershed-2/dodge-2/raptor-right" "p1/slaughtershed-3" "p1/slaughtershed-3/dodge-3/scourge-left" "p1/slaughtershed-3/dodge-3/scourge-right" "p1/slaughtershed-3/dodge-3/raptor-left" "p1/slaughtershed-3/dodge-3/raptor-right" "p1/enrage-alt" "p1/enrage-cast" "p1/enrage-impact"
+            }
+            event untargetable 0 name=--untargetable--
+            event refreshing-overkill 0 name="Refreshing Overkill" {
+                sync Ability id=B539 source=Lindwurm
+            }
+            sync 36.2 Ability id=BB9C source=Lindwurm
+            event down-for-the-count 36.7 duration=42 name="Down for the Count"
+            sync 38.9 Ability id=B53B source=Lindwurm
+            event targetable 80.9 name=--targetable--
+        }
+    }
+    phase p2 {
+        step start {
+            enter ActorControl command="80000027" resume-at=0
+            enter ActorControl command="80000027" from-phase=p1
+            enter AddedCombatant name=Lindschrat resume-at=0
+            enter AddedCombatant name=Lindschrat from-phase=p1
+            event arcadia-aflame 15.2 name="Arcadia Aflame" {
+                sync Ability id=B528 source=Lindwurm
+            }
+        }
+        step opening-cast {
+            enter StartsUsing id=B528 resume-at=0 source=Lindwurm
+            enter StartsUsing id=B528 source=Lindwurm from-phase=p1
+            enter StartsUsing id=B528 source=Lindwurm from="p2/start"
+            after 10.2 from="p2/start"
+            event arcadia-aflame 5 name="Arcadia Aflame" {
+                sync Ability id=B528 source=Lindwurm
+            }
+        }
+        step main {
+            enter Ability id=B528 resume-at=0 source=Lindwurm
+            enter Ability id=B528 source=Lindwurm from-phase=p1
+            enter Ability id=B528 source=Lindwurm {
+                from "p2/start" "p2/opening-cast"
+            }
+            after 5 from="p2/opening-cast"
+            section opening at=0 {
+                event arcadia-aflame-occurrence-1 0 name="Arcadia Aflame" {
+                    sync Ability id=B528 source=Lindwurm
+                }
+                event middle-occurrence-1 7.2 name=--middle-- {
+                    sync Ability after=5 before=5 id=B4D9 source=Lindwurm
+                }
+            }
+            section replication-1 at=12.3 {
+                event replication-1 0 name="Replication 1" {
+                    sync Ability id=B4D8 source=Lindwurm
+                }
+                event top-tier-slam-x2-occurrence-1 11.7 name="Top-tier Slam x2" {
+                    sync Ability id=B4DE source=Lindschrat
+                }
+                event winged-scourge-x4-occurrence-1 12.5 name="Winged Scourge x4" {
+                    sync Ability id=B4DC source=Lindwurm
+                }
+                event mighty-magic-x4-occurrence-1 12.7 name="Mighty Magic x4"
+                event snaking-kick-occurrence-1 17.3 name="Snaking Kick" {
+                    sync Ability id=B527 source=Lindwurm
+                }
+                event clones-move-1 25.7 name="--clones move 1--"
+                event clones-move-2 26.7 name="--clones move 2--"
+                event top-tier-slam-x2-occurrence-2 33 name="Top-tier Slam x2" {
+                    sync Ability id=B4DE source=Lindschrat
+                }
+                event winged-scourge-x4-occurrence-2 33.8 name="Winged Scourge x4" {
+                    sync Ability id=B4DC source=Lindwurm
+                }
+                event mighty-magic-x4-occurrence-2 34.1 name="Mighty Magic x4"
+                event double-sobat-castbar-occurrence-1 41.4 name="Double Sobat (castbar)" {
+                    sync Ability id=B520 source=Lindwurm
+                }
+                event double-sobat-1-occurrence-1 42 name="Double Sobat 1" {
+                    sync Ability source=Lindwurm {
+                        field id B521 B522 B523 B524
+                    }
+                }
+                event double-sobat-2-occurrence-1 46.6 name="Double Sobat 2" {
+                    sync Ability id=B525 source=Lindwurm
+                }
+                event esoteric-finisher-occurrence-1 49 name="Esoteric Finisher" {
+                    sync Ability id=B526 source=Lindwurm
+                }
+            }
+            section staging-and-replication-2 at=75.5 {
+                event staging-occurrence-1 0 name=Staging {
+                    sync Ability id=B4E1 source=Lindwurm
+                }
+                event clones-x2-1 1.3 name="--clones x2 1--"
+                event clones-x2-2 2.8 name="--clones x2 2--"
+                event clones-x2-3 4.3 name="--clones x2 3--"
+                event clones-x2-4 5.8 name="--clones x2 4--"
+                event locked-tethers-occurrence-1 7.9 name="--locked tethers--" {
+                    sync Tether id="0175" source=Understudy
+                }
+                sync 11 Ability id=B4E2 source=Lindwurm
+                event replication-2 14.2 name="Replication 2" {
+                    sync Ability id=B4D8 source=Lindwurm
+                }
+                event boss-clones-x6 17.4 name="--boss clones x6--" {
+                    sync ActorControlExtra category="0197" param1="11D5"
+                }
+                event tethers-occurrence-1 22.6 name=--tethers--
+                event locked-tethers-occurrence-2 30.6 name="--locked tethers--" {
+                    sync Tether id="0175" {
+                        field source Lindschrat Lindwurm
+                    }
+                }
+                event firefall-splash 36.6 name="Firefall Splash" {
+                    sync Ability id=B4E4 source=Lindwurm
+                }
+                event scalding-waves-x4 37.3 name="Scalding Waves x4" {
+                    sync Ability id=B4E5 source=Lindwurm
+                }
+                event mana-burst-x3 38.7 name="Mana Burst x3" {
+                    sync Ability id=B4E7 source=Lindwurm
+                }
+                event heavy-slam-x2 44.3 name="Heavy Slam x2" {
+                    sync Ability id=B4E8 source=Lindschrat
+                }
+                event grotesquerie-x2 45.5 name="Grotesquerie x2" {
+                    sync Ability id=B4EA source=Lindwurm
+                }
+                event hemorrhagic-projection-x2 46.1 name="Hemorrhagic Projection x2" {
+                    sync Ability id=B4EB source=Lindwurm
+                }
+                event snaking-kick-occurrence-2 49.9 name="Snaking Kick" {
+                    sync Ability id=B527 source=Lindwurm
+                }
+            }
+            section reenactment-1 at=135.6 {
+                event reenactment-1 0 name="Reenactment 1" {
+                    sync Ability id=B4EC source=Lindwurm
+                }
+                event n-s-clones 8.1 duration=1.6 name="--n/s clones--"
+                event netherwrath-near-netherwrath-far 8.1 name="Netherwrath Near/Netherwrath Far" {
+                    sync Ability source=Lindwurm {
+                        field id B52E B52F
+                    }
+                }
+                event timeless-spite-x2 9.3 name="Timeless Spite x2" {
+                    sync Ability id=B530 source=Lindwurm
+                }
+                event ne-sw-clones 12 duration=1.6 name="--ne/sw clones--" {
+                    sync Ability source=Lindschrat {
+                        field id B4ED B4EE B4EF B4F1
+                    }
+                }
+                event e-w-clones 16.1 duration=1.6 name="--e/w clones--" {
+                    sync Ability source=Lindschrat {
+                        field id B4ED B4EE B4EF B4F1
+                    }
+                }
+                event se-nw-clones 20.1 duration=1.6 name="--se/nw clones--" {
+                    sync Ability source=Lindschrat {
+                        field id B4ED B4EE B4EF B4F1
+                    }
+                }
+                event middle-occurrence-2 27.3 name=--middle-- {
+                    sync Ability after=5 before=5 id=B4D9 source=Lindwurm
+                }
+            }
+            section blood-mana at=168.1 {
+                event mutating-cells 0 name="Mutating Cells" {
+                    sync Ability after=10 before=10 id=B505 source=Lindwurm
+                }
+                sync 1.2 Ability id=B506 source=Lindwurm
+                event blood-mana 6.2 name="Blood Mana" {
+                    sync Ability id=B4FB source=Lindwurm
+                }
+                event black-holes 9.5 name="--black holes--" {
+                    sync Ability id=BCB0 source="Mana Sphere"
+                }
+                event shapes 9.9 name=--shapes-- {
+                    sync Ability id=B4FD source="Mana Sphere"
+                }
+                event bloody-burst-x2 16.9 name="Bloody Burst x2"
+                event dramatic-lysis-x8-occurrence-1 18.4 name="Dramatic Lysis x8" {
+                    sync Ability id=B507 source=Lindwurm
+                }
+                event close-shapes-eaten 19.4 name="--close shapes eaten--" {
+                    sync Ability id=B4FF source="Mana Sphere"
+                }
+                sync 20.3 Ability id=BCB0 source="Mana Sphere"
+                event far-shapes-eaten 22.4 name="--far shapes eaten--" {
+                    sync Ability id=B4FF source="Mana Sphere"
+                }
+                sync 23.2 Ability id=BCB0 source="Mana Sphere"
+                event soaked-shapes-eaten 25.4 name="--soaked shapes eaten--" {
+                    sync Ability id=B4FF source="Mana Sphere"
+                }
+                sync 26.3 Ability id=BCB0 source="Mana Sphere"
+                event blood-wakening 32.9 name="Blood Wakening" {
+                    sync Ability id=B500 source=Lindwurm
+                }
+                sync 34.1 Ability id=B4FC source="Mana Sphere"
+                event black-hole-1 34.5 name="Black Hole 1" {
+                    sync Ability source=Lindwurm {
+                        field id B501 B502 B503 B504
+                    }
+                }
+                sync 39.1 Ability id=B4FC source="Mana Sphere"
+                event black-hole-2 39.5 name="Black Hole 2" {
+                    sync Ability source=Lindwurm {
+                        field id B501 B502 B503 B504
+                    }
+                }
+                event netherworld-near-netherworld-far 43.8 name="Netherworld Near/Netherworld Far" {
+                    sync Ability source=Lindwurm {
+                        field id B52B B52C
+                    }
+                }
+                event wailing-wave-x3 45 name="Wailing Wave x3" {
+                    sync Ability id=B52D source=Lindwurm
+                }
+                event dramatic-lysis-x8-occurrence-2 48 name="Dramatic Lysis x8" {
+                    sync Ability id=B507 source=Lindwurm
+                }
+                event arcadia-aflame-occurrence-2 52 name="Arcadia Aflame" {
+                    sync Ability id=B528 source=Lindwurm
+                }
+            }
+            section double-sobat-2 at=229.3 {
+                event double-sobat-castbar-occurrence-2 0 name="Double Sobat (castbar)" {
+                    sync Ability id=B520 source=Lindwurm
+                }
+                event double-sobat-1-occurrence-2 0.6 name="Double Sobat 1" {
+                    sync Ability source=Lindwurm {
+                        field id B521 B522 B523 B524
+                    }
+                }
+                event double-sobat-2-occurrence-2 5.2 name="Double Sobat 2" {
+                    sync Ability id=B525 source=Lindwurm
+                }
+                event esoteric-finisher-occurrence-2 7.6 name="Esoteric Finisher" {
+                    sync Ability id=B526 source=Lindwurm
+                }
+                event middle-occurrence-3 15.7 name=--middle--
+            }
+            section idyllic-dream-1 at=253.1 {
+                event idyllic-dream-occurrence-1 0 name="Idyllic Dream" {
+                    sync Ability id=B509 source=Lindwurm
+                }
+                event staging-occurrence-2 6.2 name=Staging {
+                    sync Ability id=B4E1 source=Lindwurm
+                }
+                event clones-x4-1 7.5 name="--clones x4 1--"
+                event clones-x4-2 9.5 name="--clones x4 2--"
+                event locked-tethers-occurrence-3 11.6 name="--locked tethers--" {
+                    sync Tether id="0175" source=Understudy
+                }
+                sync 14.6 Ability id=B4E2 source=Lindwurm
+            }
+            section twisted-visions-and-replication-3-4 at=274.4 {
+                event twisted-vision-1 0 name="Twisted Vision 1" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event replication-3 6.1 name="Replication 3" {
+                    sync Ability id=B4D8 source=Lindwurm
+                }
+                event boss-clones-x3 9.3 name="--boss clones x3--" {
+                    sync ActorControlExtra category="0197" param1="11D5"
+                }
+                event twisted-vision-2 18.5 name="Twisted Vision 2" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event power-gusher-x2 19.5 name="Power Gusher x2"
+                event snaking-kick-occurrence-3 19.5 name="Snaking Kick"
+                event replication-4 24.6 name="Replication 4" {
+                    sync Ability id=B4D8 source=Lindwurm
+                }
+                event boss-clones-x2-1 27.8 name="--boss clones x2 1--"
+                event boss-clones-x2-2 28.8 name="--boss clones x2 2--"
+                event boss-clones-x2-3 29.8 name="--boss clones x2 3--"
+                event boss-clones-x2-4 30.8 name="--boss clones x2 4--"
+                event tethers-occurrence-2 36 name=--tethers--
+                event locked-tethers-occurrence-4 44 name="--locked tethers--" {
+                    sync Tether id="0175" source=Lindschrat
+                }
+                event twisted-vision-3 44.2 name="Twisted Vision 3" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event snaking-kick-occurrence-4 48.6 name="Snaking Kick" {
+                    sync Ability id=BE95 source=Lindwurm
+                }
+                event power-gusher-x4 48.8 name="Power Gusher x4"
+            }
+            section meteor at=327.1 {
+                event lindwurm-s-meteor 0 name="Lindwurm's Meteor" {
+                    sync Ability id=B4F2 source=Lindwurm
+                }
+                event downfall 6.1 name=Downfall {
+                    sync Ability id=B4F3 source=Lindwurm
+                }
+                event arcadian-arcanum-castbar 12.2 name="Arcadian Arcanum (castbar)" {
+                    sync Ability id=B529 source=Lindwurm
+                }
+                event arcadian-arcanum 13.4 name="Arcadian Arcanum" {
+                    sync Ability id=B9D9 source=Lindwurm
+                }
+            }
+            section twisted-vision-4 at=347.3 {
+                event twisted-vision-4 0 name="Twisted Vision 4" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event clone-1-heavy-slam 6.6 name="Clone 1 Heavy Slam?" {
+                    sync Ability id=B519 source=Lindschrat
+                }
+                event clone-1-mana-burst 7.8 name="Clone 1 Mana Burst?" {
+                    sync Ability id=B518 source=Lindwurm
+                }
+                event clone-2-heavy-slam 11.6 name="Clone 2 Heavy Slam?" {
+                    sync Ability id=B519 source=Lindschrat
+                }
+                event clone-2-mana-burst 12.8 name="Clone 2 Mana Burst?" {
+                    sync Ability id=B518 source=Lindwurm
+                }
+                event clone-3-heavy-slam 16.6 name="Clone 3 Heavy Slam?" {
+                    sync Ability id=B519 source=Lindschrat
+                }
+                event clone-3-mana-burst 17.8 name="Clone 3 Mana Burst?" {
+                    sync Ability id=B518 source=Lindwurm
+                }
+                event clone-4-heavy-slam 21.6 name="Clone 4 Heavy Slam?" {
+                    sync Ability id=B519 source=Lindschrat
+                }
+                event clone-4-mana-burst 22.8 name="Clone 4 Mana Burst?" {
+                    sync Ability id=B518 source=Lindwurm
+                }
+            }
+            section twisted-visions-5-6 at=377.9 {
+                event twisted-vision-5 0 name="Twisted Vision 5" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event cosmic-kiss-x8 4.4 name="Cosmic Kiss x8" {
+                    sync Ability id=B4F4 source=Lindwurm
+                }
+                event hot-blooded-x2 5 duration=5 name="--Hot-blooded x2--"
+                event lindwurm-s-dark-ii-x2 5.1 name="Lindwurm's Dark II x2" {
+                    sync Ability id=B4F6 source=Lindwurm
+                }
+                event doom-x2 5.1 duration=8 name="--Doom x2--"
+                event lindwurm-s-stone-iii-x2 10.1 name="Lindwurm's Stone III x2"
+                event lindwurm-s-thunder-ii-x4 15.1 name="Lindwurm's Thunder II x4"
+                event lindwurm-s-glare-x4 15.1 name="Lindwurm's Glare x4"
+                event temporal-curtain 23.5 name="Temporal Curtain" {
+                    sync Ability id=B51C source=Lindwurm
+                }
+                event clone-takes-portal 26.6 name="--clone takes portal--" {
+                    sync Ability id=B51D source=Lindschrat
+                }
+                event clones-on-platform 29.7 name="--clones on platform--" {
+                    sync Ability id=B4D9 source=Lindschrat
+                }
+                event twisted-vision-6 36 name="Twisted Vision 6" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event power-gusher-occurrence-1 37 name="Power Gusher" {
+                    sync Ability source=Lindschrat {
+                        field id B50F B510
+                    }
+                }
+                event snaking-kick-occurrence-5 37 name="Snaking Kick" {
+                    sync Ability id=BCAF source=Lindschrat
+                }
+            }
+            section reenactment-2 at=420 {
+                event reenactment-2 0 name="Reenactment 2" {
+                    sync Ability id=B4EC source=Lindwurm
+                }
+                event clone-mana-burst-x2-occurrence-1 3.3 name="Clone Mana Burst x2" {
+                    sync Ability id=BBE3 source=Lindwurm
+                }
+                event clone-heavy-slam-x2-occurrence-1 3.5 name="Clone Heavy Slam x2" {
+                    sync Ability id=BE5D source=Lindwurm
+                }
+                event twisted-vision-7 9.1 name="Twisted Vision 7" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                event snaking-kick-occurrence-6 13.5 name="Snaking Kick" {
+                    sync Ability id=BE95 source=Lindwurm
+                }
+                event power-gusher-occurrence-2 13.7 name="Power Gusher" {
+                    sync Ability id=B516 source=Lindwurm
+                }
+                event twisted-vision-8 16.6 name="Twisted Vision 8" {
+                    sync Ability id=BBE2 source=Lindwurm
+                }
+                sync 22.9 Ability id=B51E source=Lindschrat
+                event clone-mana-burst-x2-occurrence-2 24.1 name="Clone Mana Burst x2" {
+                    sync Ability id=BBE3 source=Lindwurm
+                }
+                event clone-heavy-slam-x2-occurrence-2 24.3 name="Clone Heavy Slam x2" {
+                    sync Ability id=BE5D source=Lindwurm
+                }
+                event power-gusher-occurrence-3 29.1 name="Power Gusher" {
+                    sync Ability id=B516 source=Lindwurm
+                }
+            }
+            section idyllic-dream-2 at=455 {
+                event idyllic-dream-occurrence-2 0 name="Idyllic Dream" {
+                    sync Ability id=B509 source=Lindwurm
+                }
+                event double-sobat-castbar-occurrence-3 8.1 name="Double Sobat (castbar)" {
+                    sync Ability id=B520 source=Lindwurm
+                }
+                event double-sobat-1-occurrence-3 8.9 name="Double Sobat 1" {
+                    sync Ability source=Lindwurm {
+                        field id B521 B522 B523 B524
+                    }
+                }
+                event double-sobat-2-occurrence-3 13.5 name="Double Sobat 2" {
+                    sync Ability id=B525 source=Lindwurm
+                }
+                event esoteric-finisher-occurrence-3 15.9 name="Esoteric Finisher" {
+                    sync Ability id=B526 source=Lindwurm
+                }
+            }
+            section replication-5-and-enrage at=484.1 {
+                event replication-5 0 name="Replication 5" {
+                    sync Ability id=B46C source=Lindwurm
+                }
+                event arcadian-hell-1-boss 13.4 name="Arcadian Hell 1 (boss) " {
+                    sync Ability id=B533 source=Lindwurm
+                }
+                event arcadian-hell-1-x4-clones 13.4 name="Arcadian Hell 1 x4 (clones)"
+                event arcadian-hell-2-boss 29.6 name="Arcadian Hell 2 (boss)" {
+                    sync Ability id=B533 source=Lindwurm
+                }
+                event arcadian-hell-2-x8-clones 29.6 name="Arcadian Hell 2 x8 (clones)"
+                sync 42.5 StartsUsing id=B537 source=Lindwurm
+                event arcadian-hell-boss-enrage 52.5 name="Arcadian Hell (Boss Enrage)" {
+                    sync Ability id=B537 source=Lindwurm
+                }
+                event arcadian-hell-x16-clones-enrage 52.5 name="Arcadian Hell x16 (Clones Enrage)"
+            }
+        }
+    }
+}

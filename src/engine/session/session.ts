@@ -260,7 +260,13 @@ const { create, createContext } = sessionState,
   },
   // Both input paths keep lifecycle, timeline, rules and delivery in this order.
   finishStep = (current: Session, previous: Session, event: PreparedInput): Session => {
-    const next = updateStructured(updateLifecycle(current), previous, event);
+    const lifecycle = updateLifecycle(current);
+    const invalidated = current.cleared || lifecycle.encounterReset !== undefined;
+    const next = updateStructured(
+      invalidated ? { ...lifecycle, positionSequenceFloor: event.sequence } : lifecycle,
+      previous,
+      event,
+    );
     return deliver(applyEncounterLogRules(next, previous, event));
   },
   // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
@@ -304,7 +310,7 @@ const { create, createContext } = sessionState,
   },
   setContext = (session: Session, context: unknown) => ({
     ...session,
-    context: createContext(context),
+    context: createContext(context, session.encounter),
   }),
   session = { create, setContext, step, stepPrepared, stepObserved, upcoming, display };
 

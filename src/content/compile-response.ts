@@ -6,7 +6,6 @@ const callback = z.custom<(context: PostRunContext) => unknown>(
     (value) => typeof value === "function",
   ),
   responseSchema = z.strictObject({
-    outputMessages: z.array(sessionSchemas.valuesSchema.keyType).readonly(),
     evaluate: callback,
   }),
   selectionSchema = sessionSchemas.postRunSchema.pick({ alerts: true, diagnostic: true }),
@@ -19,9 +18,7 @@ const compileResponse = (binding: {
   resolve?: unknown;
   outputId?: unknown;
   postRun?: unknown;
-  outputMessages?: readonly string[] | undefined;
 }): {
-  outputMessages: string[];
   postRun: (context: PostRunContext) => z.input<typeof sessionSchemas.postRunSchema> | null;
 } => {
   const response = responseSchema.parse(binding.response);
@@ -32,10 +29,8 @@ const compileResponse = (binding: {
   ) {
     throw new Error("A response cannot be combined with alert, resolve or outputId");
   }
-  const complete = binding.postRun === undefined ? undefined : callback.parse(binding.postRun),
-    explicitMessages = responseSchema.shape.outputMessages.parse(binding.outputMessages ?? []);
+  const complete = binding.postRun === undefined ? undefined : callback.parse(binding.postRun);
   return {
-    outputMessages: [...new Set([...response.outputMessages, ...explicitMessages])],
     postRun: (context: PostRunContext) => {
       const selection = selectionSchema.safeParse(response.evaluate(context));
       if (!selection.success) {

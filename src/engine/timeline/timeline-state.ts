@@ -11,8 +11,10 @@ type Loop = Document["phases"][number]["loops"][number];
 interface Clock {
   id: string;
   originMs: number;
+  originBasis: "observed" | "scheduled";
 }
 interface SyncDestination {
+  definitionId: string;
   clockId: string;
   originMs: number;
   endMs: number;
@@ -20,6 +22,8 @@ interface SyncDestination {
   signalOrder: number;
 }
 interface UpcomingRow {
+  originBasis: "observed" | "scheduled" | "unknown";
+  route: "common" | "selected" | "unresolved";
   active: boolean;
   durationMs: number;
   eventId: string;
@@ -36,6 +40,8 @@ interface Scope {
   parentId: string | undefined;
   resumeAtMs: number;
   sequenceId?: string;
+  entrySyncs?: Signal[];
+  phaseSyncs?: { sourceOffset: number; signal: Signal }[];
 }
 interface Occurrence {
   id: string;
@@ -72,12 +78,23 @@ interface Budget {
   remaining: number;
 }
 interface Frame {
+  traceEnabled: boolean;
+  trace: {
+    atMs: number;
+    inputSequence: number | undefined;
+    kind: "transition" | "sync" | "cancel" | "skip";
+    id: string;
+    previousOriginMs?: number;
+    originMs?: number;
+  }[];
+  inputSequence: number | undefined;
   document: Immutable<Document>;
   bindings: Immutable<ReturnType<typeof timelinePlan.read>>;
   atMs: number;
   generation: number;
   serial: number;
   running: boolean;
+  timelineError: { kind: "ambiguous" | "violation"; id: string } | undefined;
   cleared: boolean;
   phaseId: string | undefined;
   clocks: Clock[];
@@ -126,7 +143,17 @@ const dueTime = (frame: Immutable<Frame>, occurrence: Immutable<Occurrence>) => 
   return dueMs;
 };
 
-const timelineState = { clock, scope, dueTime };
+const scheduledPhase = (document: Immutable<Document>, from: string | undefined) => {
+  for (const phase of document.phases) {
+    const transition = phase.after.find((value) => value.from === from);
+    if (transition !== undefined) {
+      return { phase, afterMs: transition.atMs };
+    }
+  }
+  return undefined;
+};
+
+const timelineState = { clock, scope, dueTime, scheduledPhase };
 export { timelineState };
 export type {
   Branch,

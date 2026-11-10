@@ -50,7 +50,11 @@ test("starts on one bow and shows the repository job without a territory change"
   });
   // The first mechanic must already be processed before optional diagnostic controls load.
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
-  await expect(page.getByText("Gather at center", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Live alerts" })
+      .getByText("Gather at center", { exact: true }),
+  ).toBeVisible();
   await send({
     kind: "log",
     imported: false,
@@ -78,7 +82,11 @@ test("starts on one bow and shows the repository job without a territory change"
     line: "[12:00:00.000] ChatLog 00:0038::rangbot role",
   });
   await expect(page.getByText(/Job: White Mage.*Role: Healer/i)).toBeVisible();
-  await expect(page.getByText("Gather at center", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Live alerts" })
+      .getByText("Gather at center", { exact: true }),
+  ).toBeVisible();
 });
 
 test("loads diagnostic controls only when their tab opens", async ({ page }) => {

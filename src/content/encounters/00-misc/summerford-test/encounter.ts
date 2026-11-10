@@ -27,7 +27,7 @@ export const encounter = {
       id: "speech-showcase",
       eventKind: "gameLog",
       match: { code: "0038", text: { logText: "showSpeech" } },
-      outputMessages: ["stackSpeech", "spreadSpeech"],
+
       // A single observation queues two callouts, e.g. to expose cancel-on-speak regressions.
       postRun: () => ({
         alerts: [
@@ -40,7 +40,7 @@ export const encounter = {
       id: "overlay-showcase",
       eventKind: "gameLog",
       match: { code: "0038", text: { logText: "showOverlay" } },
-      outputMessages: ["trainingReady", "dangerInstruction", "gatherAtCenter"],
+
       // One observation deliberately produces all three severities, including a diagram.
       postRun: () => ({
         alerts: [
@@ -65,8 +65,21 @@ export const encounter = {
       id: "silence-probe",
       eventKind: "gameLog",
       match: { code: "0038", text: { logText: "showSilence" } },
-      condition: ({ world }) => world.player.hasCapability("silence"),
-      alert: { messageKey: "silenceAvailable" },
+      postRun: ({ world }) => {
+        const job = world.player.job();
+        if (job.kind !== "available" || job.definition === undefined) {
+          return { alerts: [{ messageKey: "silenceUnknown" }] };
+        }
+        return {
+          alerts: [
+            {
+              messageKey: world.player.hasCapability("silence")
+                ? "silenceAvailable"
+                : "silenceUnavailable",
+            },
+          ],
+        };
+      },
     },
     {
       id: "poke-counter",
@@ -99,6 +112,7 @@ export const encounter = {
         intervalMs: 1000,
         timeoutMs: 9000,
         until: ({ query }) => query?.kind === "distance" && query.distance < 5,
+        onExpire: () => ({ alerts: [{ messageKey: "dummyWatchExpired", severity: "info" }] }),
       },
       alert: { messageKey: "dummyNearby", severity: "info" },
     },
@@ -112,7 +126,7 @@ export const encounter = {
           ? undefined
           : { actorIds: [player.id], maxAgeMs: 1000, timeoutMs: 1000 };
       },
-      outputMessages: ["playerHp", "playerHpUnavailable"],
+
       // A successful position reply can still omit HP on the current memory profile.
       postRun: ({ query }) => {
         const health = query?.kind === "positions" ? query.positions[0]?.health : undefined;
@@ -127,7 +141,7 @@ export const encounter = {
     },
     {
       id: "player-role",
-      on: { kind: "timelineCue", eventId: "playerRole" },
+      on: { kind: "timelineCue", eventId: "opening/main/reaction/roleProbe/playerRole" },
       alert: {
         messageKey: "playerRole",
         resolve: (world) => {
@@ -150,7 +164,7 @@ export const encounter = {
     },
     {
       id: "audio-probe",
-      on: { kind: "timelineCue", eventId: "audioReady" },
+      on: { kind: "timelineCue", eventId: "opening/main/reaction/audio/audioReady" },
       alert: {
         display: false,
         messageKey: "audioReady",
@@ -160,8 +174,12 @@ export const encounter = {
     },
     {
       id: "spread-probe",
-      on: { kind: "timelineCue", eventId: "spreadInstruction" },
-      alert: { messageKey: "spreadInstruction", speechKey: "spreadSpeech", severity: "alert" },
+      on: { kind: "timelineCue", eventId: "opening/main/reaction/spread/spreadInstruction" },
+      alert: {
+        messageKey: "spreadInstruction",
+        speechKey: "spreadSpeech",
+        severity: "alert",
+      },
     },
     {
       id: "stack-warning",

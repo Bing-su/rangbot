@@ -56,6 +56,9 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
         ? translation.text
         : locale.translate("app.missingTranslation", { key: alert.messageKey }),
     remainingMs: alert.dueMs + (alert.durationMs ?? durationMs) - elapsedMs,
+    ...(alert.countdownMs === undefined
+      ? {}
+      : { countdownRemainingMs: alert.dueMs + alert.countdownMs - elapsedMs }),
   }),
   diagnosticRow = (entry: Upcoming, locale: Localization): DiagnosticRow => {
     const translated = content.translateTimeline(locale.contentFor(entry.contentId), entry.name, {
@@ -85,10 +88,19 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
               choice: "app.timelineChoice",
               merge: "app.timelineMerge",
               loop: "app.timelineLoop",
+              truncated: "app.timelineTruncated",
+              error: "app.timelineError",
             }[row.kind];
       return {
+        ...row,
         kind: row.kind,
-        label: locale.translate(key, { count: row.iteration }),
+        label:
+          row.optionIndex === undefined
+            ? locale.translate(key, { count: row.iteration })
+            : locale.translate(
+                row.unresolved === true ? "app.timelineOptionUnresolved" : "app.timelineOption",
+                { count: row.optionIndex },
+              ),
         remaining: "",
       };
     }

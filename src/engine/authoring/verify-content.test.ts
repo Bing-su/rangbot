@@ -14,7 +14,7 @@ describe("content verification", () => {
   it("rejects order-dependent timeline replacements while keeping alert keys separate", async () => {
     const encounter = {
         zoneId: "123",
-        timeline: 'timeline 1 "Collision" { event "different-id" 1 name="Brûlée/Crowd Brûlée"; }',
+        timeline: 'timeline 2 "Collision" { event "different-id" 1 name="Brûlée/Crowd Brûlée";}',
       },
       catalogs = {
         en: "",
@@ -46,12 +46,12 @@ describe("content verification", () => {
       asyncProperty(messages, async (entries) => {
         const encounter = {
             zoneId: "123",
+            messageContract: Object.fromEntries(entries.map(({ key }) => [key, []])),
             encounterLogRules: entries.map(({ key }) => ({
               id: key,
               scope: "encounter",
               on: { eventKind: "gameLog", match: { code: "0038", text: key } },
               alert: { messageKey: key, speechKey: key },
-              outputMessages: { [key]: [] },
             })),
           },
           catalog = (language: "en" | "ko") =>
@@ -122,7 +122,7 @@ describe("content verification", () => {
 
   it("requires the alert text but not the label of a hidden timeline entry", async () => {
     const encounter = {
-      timeline: 'timeline 1 "Hidden" { event "hidden" 1 name="Hidden" visible=#false; }',
+      timeline: 'timeline 2 "Hidden" { event "hidden" 1 name="Hidden" visible=#false;}',
       timelineTriggers: [{ beforeMs: 0, entryId: "hidden", messageKey: "warning" }],
       zoneId: "86",
     };

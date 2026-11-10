@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { diagnostics } from "$src/diagnostics";
+  import type { CompiledTimeline } from "$src/engine/timeline/timeline-document";
   import type { createLiveConnection } from "$src/lib/live/live-connection.svelte";
   import type { liveOutput } from "$src/lib/live/live-output.svelte";
   import {
@@ -18,6 +19,7 @@
   import type { diagnosticController } from "./diagnostic-controller.svelte";
   import LiveDiagnostics from "./diagnostic-log.svelte";
   import PacketCapturePanel from "./packet-capture-panel.svelte";
+  import TimelineAuthoringPanel from "./timeline-authoring-panel.svelte";
   let {
     diagnosticModel,
     connection,
@@ -27,6 +29,7 @@
     diagnosticEntries,
     openConnectionDiagnostics,
     live,
+    timelineSource,
   }: {
     diagnosticModel: ReturnType<typeof diagnosticController.create>;
     connection: ReturnType<typeof createLiveConnection>;
@@ -36,6 +39,7 @@
     diagnosticEntries: ReturnType<typeof diagnostics.append>;
     openConnectionDiagnostics: () => void;
     live: Snippet;
+    timelineSource?: string | CompiledTimeline | undefined;
   } = $props();
   const hostCounts = $derived(connection.counts);
 </script>
@@ -56,6 +60,7 @@
       <TabsTrigger value="capture"
         ><ClipboardList aria-hidden="true" />{uiTranslate("app.capture.title")}</TabsTrigger
       >
+      <TabsTrigger value="timeline">{uiTranslate("timelineAuthoring.title")}</TabsTrigger>
     </TabsList>
     <TabsContent value="test" class="space-y-4 pt-2">
       <section
@@ -103,5 +108,8 @@
     <TabsContent value="capture" class="pt-2">
       <PacketCapturePanel translate={uiTranslate} showDiagnostics={openConnectionDiagnostics} />
     </TabsContent>
+    <TabsContent value="timeline" class="min-w-0 pt-2"
+      ><TimelineAuthoringPanel source={timelineSource} translate={uiTranslate} /></TabsContent
+    >
   </Tabs>
 </TabsContent>

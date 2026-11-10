@@ -78,6 +78,12 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
   },
   compareOrder = (source: string, first: Rule, second: Rule) => {
     const conflicts: { firstAlternative: number; secondAlternative: number }[] = [];
+    // With neither pattern present, both orders leave this state unchanged; large identity catalogs need no replacements.
+    first.pattern.lastIndex = 0;
+    second.pattern.lastIndex = 0;
+    if (!first.pattern.test(source) && !second.pattern.test(source)) {
+      return conflicts;
+    }
     for (const [firstAlternative, firstValue] of first.alternatives.entries()) {
       for (const [secondAlternative, secondValue] of second.alternatives.entries()) {
         const forward = apply(apply(source, first, firstValue), second, secondValue),

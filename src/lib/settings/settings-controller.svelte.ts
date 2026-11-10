@@ -4,6 +4,7 @@ import type { PositionStatus } from "$src/host/host-client";
 import { overlayScale as scaleDefinition } from "$src/lib/overlay/overlay-scale";
 import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
 import { surfaceSize } from "$src/lib/overlay/surface-size";
+import { type ContentOption, optionStorageKey, optionValue } from "$src/settings/content-options";
 import { settings } from "$src/settings/settings";
 import type { Settings as SavedSettings } from "$src/settings/settings";
 import { settingsStore } from "$src/settings/settings-store";
@@ -44,6 +45,7 @@ interface SettingsState extends Omit<
   sizeBeforePositioning: SavedSettings["surfaceSizes"];
   sizeFailed: boolean;
   settingsFailed: boolean;
+  settingsApplyFailed: boolean;
   settingsWritable: boolean;
 }
 const setupStorageKey = "rangbot.act.setup";
@@ -90,6 +92,7 @@ const create = (options: Options) => {
     sizeBeforePositioning: structuredClone(surfaceSize.defaults),
     sizeFailed: false,
     settingsFailed: false,
+    settingsApplyFailed: false,
     soundEnabled: true,
     speechEnabled: true,
     uiLanguage: undefined as SavedSettings["uiLanguage"] | undefined,
@@ -147,7 +150,7 @@ const create = (options: Options) => {
     }
   };
 
-  const saveSettings = () => {
+  const saveSettings = (candidateOptions = state.triggerOptions) => {
     const value = {
       contentLanguage: state.contentLanguage ?? options.languages().contentLanguage,
       logLanguage: state.logLanguage,
@@ -158,7 +161,7 @@ const create = (options: Options) => {
       soundEnabled: state.soundEnabled,
       speechEnabled: state.speechEnabled,
       timelineDensity: state.timelineDensity,
-      triggerOptions: state.triggerOptions,
+      triggerOptions: candidateOptions,
       uiLanguage: state.uiLanguage ?? options.languages().uiLanguage,
       version: settings.version,
       // Finish commits geometry; changing opacity must not save a drag that can still be cancelled.
@@ -182,6 +185,45 @@ const create = (options: Options) => {
     return true;
   };
 
+  const applyContext = () => {
+    try {
+      options.setContext({ logLanguage: state.logLanguage, options: state.triggerOptions });
+      state.settingsApplyFailed = false;
+      return true;
+    } catch {
+      // Keep saved repairs so the remaining invalid choices can be corrected one at a time.
+      state.settingsApplyFailed = true;
+      return false;
+    }
+  };
+
+  const selectContentOption = (encounterId: string, option: ContentOption, value: string) => {
+    const unavailable =
+      option.unavailableReasonKey !== undefined ||
+      (option.kind === "select" &&
+        option.choices.some(
+          (choice) => choice.value === value && choice.unavailableReasonKey !== undefined,
+        ));
+    if (unavailable) {
+      return false;
+    }
+    let candidate: Record<string, string>;
+    try {
+      candidate = {
+        ...state.triggerOptions,
+        [optionStorageKey(encounterId, option.id)]: optionValue(option, value),
+      };
+    } catch {
+      failSettings();
+      return false;
+    }
+    if (!saveSettings(candidate)) {
+      return false;
+    }
+    state.triggerOptions = candidate;
+    return applyContext();
+  };
+
   const finishSetupPosition = () => {
     advanceSetup("audio");
     state.settingsTab = "audio";
@@ -193,7 +235,7 @@ const create = (options: Options) => {
     }
     state.logLanguage = language;
     saveSettings();
-    options.setContext({ logLanguage: state.logLanguage, options: state.triggerOptions });
+    applyContext();
   };
 
   const selectOverlayScale = (scale: (typeof scaleDefinition.values)[number]) => {
@@ -355,6 +397,7 @@ const create = (options: Options) => {
     saveSettings,
     finishSetupPosition,
     selectLogLanguage,
+    selectContentOption,
     selectOverlayScale,
     failOverlay,
     resizeSurface,

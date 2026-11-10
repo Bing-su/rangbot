@@ -24,8 +24,8 @@ const root = fileURLToPath(new URL("../../", import.meta.url)),
 
 assert.equal(result.status, 0, result.error?.message ?? result.stderr);
 assert.match(result.stderr, /Decoder output: 4 emitted records, 1 emitted none, 1 rejected\./u);
-assert.match(result.stderr, /No decoder output: opcode 408, packets 1\./u);
-assert.match(result.stderr, /Decoder rejected payload or frame: opcode 692, packets 1\./u);
+assert.match(result.stderr, /No decoder output: opcode 735, packets 1\./u);
+assert.match(result.stderr, /Decoder rejected payload or frame: opcode 583, packets 1\./u);
 
 const output = result.stdout.trimEnd().split(/\r?\n/u),
   status = overlayEvent.parse(output.at(-1)),
@@ -54,11 +54,12 @@ assert.deepEqual(countdown.parsed.event, {
 const countdownSource = "countdown-fixture",
   countdownReplay = replay.runOrdered(
     {
-      timeline: `timeline 1 "Countdown fixture" {
-        start "Countdown" countdownTime="5" result="00"
-        finish "CountdownCancel" id="10000001"
-        event "ready" 5 name="Ready"
-      }`,
+      timeline: `timeline 2 "Countdown fixture" {
+    start "Countdown" countdownTime="5" result="00"
+    finish "CountdownCancel" id="10000001"
+    event "ready" 5 name="Ready"
+}
+`,
       zoneId: "123",
     },
     countdownSource,
@@ -115,7 +116,7 @@ const observations = positions.map(({ parsed }, index) => {
         match: { id: "40000001", heading: -3.1416 },
         alert: { messageKey: "position-observed" },
         resolve: ({ nowMs, world }) => {
-          const position = world.actorPosition("40000001", 0);
+          const position = world.actorPosition("40000001", { maxAgeMs: 0 });
           assert.equal(position.kind, "available");
           assert.equal(position.observation.sequence, 3);
           return { atMs: nowMs };
@@ -126,7 +127,7 @@ const observations = positions.map(({ parsed }, index) => {
   positionCatalog = '[messages]\nposition-observed = "{{atMs}}"',
   { encounter: positionEncounter } = compileEncounter(
     positionDefinition,
-    'timeline 1 "Position fixture" { start "Countdown" result="00"; }',
+    'timeline 2 "Position fixture" { start "Countdown" result="00";}',
     { en: positionCatalog, ko: positionCatalog },
   ),
   { frames } = replay.runOrdered(positionEncounter, "packet-fixture", [
@@ -150,10 +151,11 @@ const mapEffect = spawnSync(
 assert.equal(mapEffect.status, 0, mapEffect.error?.message ?? mapEffect.stderr);
 const mapSession = replay.runOrdered(
   {
-    timeline: `timeline 1 "Map effect fixture" {
-      start "MapEffect" flags="00030001" location="04"
-      event "platform" 0 name="Platform"
-    }`,
+    timeline: `timeline 2 "Map effect fixture" {
+    start "MapEffect" flags="00030001" location="04"
+    event "platform" 0 name="Platform"
+}
+`,
     zoneId: "123",
   },
   "map-effect",
@@ -330,7 +332,7 @@ const combatantInputs = combatant.stdout
     .current.session,
   position = sharedWorld
     .queries(combatantSession.world, combatantSession.elapsedMs)
-    .actorPosition("40000001", 0);
+    .actorPosition("40000001", { maxAgeMs: 0 });
 assert.equal(position.kind, "available");
 assert.equal(position.observation.event.kind, "CombatantMemory");
 assert.deepEqual(

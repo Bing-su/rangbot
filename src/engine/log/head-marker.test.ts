@@ -18,8 +18,11 @@ const time = "2026-10-30T12:00:00.0000000+09:00",
   definition = (triggers: NonNullable<EncounterDefinition["triggers"]>) =>
     compileEncounter(
       { id: "markers", zoneId: "353", triggers },
-      'timeline 1 "Markers" { start "StartsUsing" id="ABCD"; }',
-      { en: "[messages]", ko: "[messages]" },
+      'timeline 2 "Markers" { start "StartsUsing" id="ABCD";}',
+      {
+        en: '[messages]\nspread="Spread"\nself="Self"\nother="Other"',
+        ko: '[messages]\nspread="Spread"\nself="Self"\nother="Other"',
+      },
     ).encounter,
   encounter = definition([
     {

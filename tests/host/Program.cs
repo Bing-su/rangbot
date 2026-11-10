@@ -9,6 +9,11 @@ internal static class Program
 {
     private static void Main(string[] args)
     {
+        if (args is ["--client-memory", string client])
+        {
+            ClientMemoryChecks.Check(client);
+            return;
+        }
         if (args is ["--packet-capture-fixture"])
         {
             Console.Write(CheckPacketCapture());
@@ -16,12 +21,12 @@ internal static class Program
         }
         if (args is ["--map-effect-fixture"])
         {
-            byte[] packet = ServerPacket(912, 24);
+            byte[] packet = ServerPacket(583, 24);
             packet[32] = 1;
             packet[34] = 1;
             packet[42] = 3;
             packet[50] = 4;
-            Console.WriteLine(new FfxivPacketLogs("2026.10.16.0000.0000", null).Decode(0, packet).Single());
+            Console.WriteLine(new FfxivPacketLogs("2026.11.03.0000.0000", null, "Global").Decode(0, packet).Single());
             return;
         }
         if (args is ["--single-map-effect-fixture"])
@@ -76,6 +81,7 @@ internal static class Program
         CheckPositionQueryBatches();
         CheckInitialZone();
         CheckPlayerSnapshot();
+        CheckSharedMemoryLayout();
         CheckCombatFlagSignature();
         CheckCombatCodeSection();
         CheckContentFinderReferences();
@@ -132,6 +138,23 @@ internal static class Program
         Console.WriteLine("Input buffer checks passed.");
     }
 
+    private static void CheckSharedMemoryLayout()
+    {
+        const string build = "2026.11.03.0000.0000";
+        foreach (string region in new[] { "Global", "Chinese", "Korean" })
+        {
+            Require(FfxivMemoryLayout.SupportsSharedLayout(build, region)
+                && !FfxivMemoryLayout.SupportsSharedLayout("2026.10.16.0000.0000", region)
+                && !FfxivMemoryLayout.SupportsSharedLayout("2099.01.01.0000.0000", region),
+                "share the current memory layout without automatically enabling older or future builds");
+        }
+        Require(!FfxivMemoryLayout.SupportsSharedLayout(build, "TC")
+            && !FfxivMemoryLayout.SupportsSharedLayout(build, null)
+            && !FfxivMemoryLayout.SupportsSharedLayout(build, "ko")
+            && !FfxivMemoryLayout.SupportsSharedLayout(null, "Global"),
+            "unknown build or region and log locales cannot authorize shared memory fields");
+    }
+
     private static void CheckCombatFlagSignature()
     {
         byte[] signature = Convert.FromHexString("7401803D00000000007402488B03488BCBFF50");
@@ -147,6 +170,22 @@ internal static class Program
             "reject ambiguous signatures instead of selecting the first match");
         Require(FfxivMemoryLayout.FindFlag(signature[..^1], 100, 256) is null,
             "truncated instructions cannot establish a flag address");
+        byte[] combined = new byte[128];
+        signature.CopyTo(combined, 10);
+        byte[] gauge = Convert.FromHexString("488D0D00000000E800000000B800000000663BF0");
+        gauge.CopyTo(combined, 80);
+        Require(FfxivMemoryLayout.FindFlag(combined, 100, 512) == 87
+            && FfxivMemoryLayout.FindGaugeManager(combined, 100, 512) == 187,
+            "resolve combat state and gauge references independently");
+        signature.CopyTo(combined, 40);
+        Require(FfxivMemoryLayout.FindFlag(combined, 100, 512) is null
+            && FfxivMemoryLayout.FindGaugeManager(combined, 100, 512) == 187,
+            "an ambiguous combat signature must not disable the gauge reference");
+        combined[40] = 0;
+        combined[80] = 0;
+        Require(FfxivMemoryLayout.FindFlag(combined, 100, 512) == 87
+            && FfxivMemoryLayout.FindGaugeManager(combined, 100, 512) is null,
+            "a missing gauge signature must not disable combat state");
     }
 
     private static void CheckCombatCodeSection()
@@ -878,10 +917,10 @@ internal static class Program
     {
         foreach ((string build, string region, ushort opcode) in new (string, string, ushort)[]
         {
-            ("2026.10.16.0000.0000", "Global", 0x229),
+            ("2026.11.03.0000.0000", "Global", 735),
             ("2026.09.14.0000.0000", "TC", 0x325),
-            ("2026.10.06.0000.0000", "Chinese", 0x198),
-            ("2026.10.06.0000.0000", "Korean", 0x198),
+            ("2026.11.03.0000.0000", "Chinese", 735),
+            ("2026.11.03.0000.0000", "Korean", 735),
         })
         {
             FfxivPacketLogs decoder = new(build, null, region);
@@ -919,10 +958,10 @@ internal static class Program
     {
         foreach ((string build, string region, ushort opcode, int size) in new (string, string, ushort, int)[]
         {
-            ("2026.10.16.0000.0000", "Global", 0x101, 32),
+            ("2026.11.03.0000.0000", "Global", 169, 32),
             ("2026.09.14.0000.0000", "TC", 0x111, 32),
-            ("2026.10.06.0000.0000", "Chinese", 0x1E6, 32),
-            ("2026.10.06.0000.0000", "Korean", 0x1E6, 40),
+            ("2026.11.03.0000.0000", "Chinese", 169, 32),
+            ("2026.11.03.0000.0000", "Korean", 169, 40),
         })
         {
             FfxivPacketLogs decoder = new(build, null, region);
@@ -954,8 +993,8 @@ internal static class Program
 
     private static void CheckFatePackets()
     {
-        FfxivPacketLogs decoder = new("2026.10.06.0000.0000", null, "Korean");
-        byte[] packet = ServerPacket(0x1E6, 40);
+        FfxivPacketLogs decoder = new("2026.11.03.0000.0000", null, "Korean");
+        byte[] packet = ServerPacket(169, 40);
         BitConverter.GetBytes((ushort)0xE601).CopyTo(packet, 34);
         BitConverter.GetBytes(0xDEu).CopyTo(packet, 36);
         BitConverter.GetBytes(7u).CopyTo(packet, 60);
@@ -982,8 +1021,8 @@ internal static class Program
     {
         foreach ((string region, string build) in new[]
         {
-            ("Global", "2026.10.16.0000.0000"), ("Chinese", "2026.10.06.0000.0000"),
-            ("Korean", "2026.10.06.0000.0000"), ("TC", "2026.09.14.0000.0000"),
+            ("Global", "2026.11.03.0000.0000"), ("Chinese", "2026.11.03.0000.0000"),
+            ("Korean", "2026.11.03.0000.0000"), ("TC", "2026.09.14.0000.0000"),
         })
         {
             foreach (KeyValuePair<ushort, FfxivOpcodeProfiles.Layout> entry in FfxivOpcodeProfiles.ForBuild(build, region)!)
@@ -1021,20 +1060,20 @@ internal static class Program
                     "capture quotas use the decoder's minimum, including valid longer payloads");
             }
         }
-        FfxivPacketLogs global = new("2026.10.16.0000.0000", null);
-        byte[] batch = ServerPacket(912, 19);
+        FfxivPacketLogs global = new("2026.11.03.0000.0000", null, "Global");
+        byte[] batch = ServerPacket(583, 19);
         batch[32] = 2;
         Require(global.Decode(0, batch, out _, out bool batchRejected).Count == 0 && batchRejected,
             "a valid batch capacity cannot authorize missing declared location entries");
-        byte[] rsv = ServerPacket(372, 53);
+        byte[] rsv = ServerPacket(594, 53);
         BitConverter.GetBytes(2u).CopyTo(rsv, 32);
         Require(global.Decode(0, rsv, out _, out bool rsvRejected).Count == 0 && rsvRejected,
             "a readable RSV header cannot authorize a value longer than the available bytes");
         BitConverter.GetBytes(1029u).CopyTo(rsv, 32);
         Require(global.Decode(0, rsv, out _, out bool oversizeRejected).Count == 0 && oversizeRejected,
             "RSV values beyond the protocol capacity are rejected rather than silently shortened");
-        PacketCapture tailOnly = new("Global", "2026.10.16.0000.0000", new Version(3, 0), 0);
-        tailOnly.Add(0, ServerPacket(0x385, 3000));
+        PacketCapture tailOnly = new("Global", "2026.11.03.0000.0000", new Version(3, 0), 0);
+        tailOnly.Add(0, ServerPacket(221, 3000));
         tailOnly.Stop();
         using StringWriter writer = new();
         tailOnly.Write(writer);
@@ -1046,8 +1085,8 @@ internal static class Program
 
     private static void CheckActorCastPacket()
     {
-        FfxivPacketLogs global = new("2026.10.16.0000.0000", null);
-        byte[] packet = ServerPacket(0x7F, 32, 0x400000AB);
+        FfxivPacketLogs global = new("2026.11.03.0000.0000", null, "Global");
+        byte[] packet = ServerPacket(352, 32, 0x400000AB);
         BitConverter.GetBytes((ushort)0xA123).CopyTo(packet, 32);
         BitConverter.GetBytes(ushort.MaxValue).CopyTo(packet, 56);
         BitConverter.GetBytes((ushort)32767).CopyTo(packet, 58);
@@ -1055,35 +1094,40 @@ internal static class Program
             "cast position must use ACT axis order, normalized heading and three decimal places");
         Require(global.Registrations(new DateTime(2026, 11, 3)).Contains("[00:00:00.000] 256 100:263:rangbot:ActorCastExtra:1"),
             "advertise the supported cast layout");
-        const string sharedBuild = "2026.10.06.0000.0000";
-        FfxivPacketLogs korean = new(sharedBuild, "en", "Korean");
-        FfxivPacketLogs chinese = new(sharedBuild, "en", "Chinese");
-        BitConverter.GetBytes((ushort)0x301).CopyTo(packet, 18);
+        const string chineseBuild = "2026.11.03.0000.0000";
+        const string koreanBuild = "2026.11.03.0000.0000";
+        FfxivPacketLogs korean = new(koreanBuild, "en", "Korean");
+        FfxivPacketLogs chinese = new(chineseBuild, "en", "Chinese");
+        BitConverter.GetBytes((ushort)352).CopyTo(packet, 18);
         Require(korean.Decode(0, packet).Single().EndsWith("263 107:400000AB:A123:1000.000:-1000.000:-0.015:-3.142", StringComparison.Ordinal)
             && korean.Registrations(new DateTime(2026, 11, 3)).Contains("[00:00:00.000] 256 100:263:rangbot:ActorCastExtra:1"),
             "use the packed Korean cast layout independently of locale");
-        Require(chinese.Decode(0, packet).Count == 0, "a shared build and opcode cannot authorize the Chinese rotation layout");
+        BitConverter.GetBytes((ushort)352).CopyTo(packet, 18);
+        Require(chinese.Decode(0, packet).Single().EndsWith("263 107:400000AB:A123:1000.000:-1000.000:-0.015:-3.142", StringComparison.Ordinal)
+            && chinese.Registrations(new DateTime(2026, 11, 3)).Contains("[00:00:00.000] 256 100:263:rangbot:ActorCastExtra:1"),
+            "the same-build Chinese cast shares the packed position and heading independently of locale");
         FfxivPacketLogs tc = new("2026.09.14.0000.0000", null);
         BitConverter.GetBytes((ushort)0x35D).CopyTo(packet, 18);
         Require(tc.Decode(0, packet).Single().EndsWith("263 107:400000AB:A123:1000.000:-1000.000:-0.015:-3.142", StringComparison.Ordinal)
             && tc.Registrations(DateTime.Now).Any(line => line.Contains(":263:")),
             "use the Global packed cast struct selected by the pinned TC runtime helper");
-        foreach ((string build, string region, ushort opcode, bool captureOnly) in new[]
+        foreach ((string build, string region, ushort opcode) in new[]
         {
-            (sharedBuild, "Chinese", (ushort)0x301, true),
-            (sharedBuild, "Korean", (ushort)0x301, false),
-            ("2026.09.14.0000.0000", "TC", (ushort)0x35D, false),
+            (chineseBuild, "Chinese", (ushort)352),
+            (koreanBuild, "Korean", (ushort)352),
+            ("2026.09.14.0000.0000", "TC", (ushort)0x35D),
         })
         {
             PacketCapture capture = PacketCapture.StartSelected(build, region, new Version(3, 0), 0, true, ["ActorCast"])
                 ?? throw new InvalidOperationException("Expected a regional cast capture.");
             capture.Add(0, ServerPacket(opcode, 29));
-            capture.Add(1, ServerPacket(opcode, 32));
-            capture.Add(2, ServerPacket((ushort)(opcode + 1), 32));
+            capture.Add(1, ServerPacket(opcode, 30));
+            capture.Add(2, ServerPacket(opcode, 32));
+            capture.Add(3, ServerPacket((ushort)(opcode + 1), 32));
             PacketCapture.SampleCount sample = capture.Samples.Single();
-            Require(sample.Family == "ActorCast" && sample.CaptureOnly == captureOnly
-                && sample.Matching == (captureOnly ? 2 : 1) && sample.Mismatched == (captureOnly ? 0 : 1),
-                "check payload length only for the verified regional layout, even when opcode and build match");
+            Require(sample.Family == "ActorCast" && !sample.CaptureOnly
+                && sample.Matching == 2 && sample.Mismatched == 1,
+                "decoded casts accept the minimum prefix and full body while rejecting missing required fields");
         }
     }
 
@@ -1091,9 +1135,9 @@ internal static class Program
     {
         foreach ((string region, string build, ushort[] opcodes) in new (string, string, ushort[])[]
         {
-            ("Global", "2026.10.16.0000.0000", [0x363, 0x262, 0x299, 0x245, 0x385]),
-            ("Chinese", "2026.10.06.0000.0000", [0xBD, 0x13F, 0x390, 0x9E, 0x276]),
-            ("Korean", "2026.10.06.0000.0000", [0xBD, 0x13F, 0x390, 0x9E, 0x276]),
+            ("Global", "2026.11.03.0000.0000", [400, 563, 281, 924, 221]),
+            ("Chinese", "2026.11.03.0000.0000", [400, 563, 281, 924, 221]),
+            ("Korean", "2026.11.03.0000.0000", [400, 563, 281, 924, 221]),
             ("TC", "2026.09.14.0000.0000", [0x1BE, 0x13C, 0x133, 0x7A, 0x1DF]),
         })
         {
@@ -1135,25 +1179,29 @@ internal static class Program
 
     private static void CheckNpcSpawnPacket()
     {
-        const string build = "2026.10.06.0000.0000";
-        foreach ((string region, int payloadSize) in new[] { ("Chinese", 624), ("Korean", 656) })
+        const string chineseBuild = "2026.11.03.0000.0000";
+        const string koreanBuild = "2026.11.03.0000.0000";
+        foreach ((string region, string build, ushort opcode, int payloadSize) in new (string, string, ushort, int)[]
+        {
+            ("Chinese", chineseBuild, 374, 624), ("Korean", koreanBuild, 374, 656),
+        })
         {
             FfxivPacketLogs decoder = new(build, null, region);
-            byte[] packet = ServerPacket(0x114, payloadSize, 0x400000AB);
+            byte[] packet = ServerPacket(opcode, payloadSize, 0x400000AB);
             BitConverter.GetBytes(0x400000CDu).CopyTo(packet, 32 + 0x58);
             BitConverter.GetBytes((ushort)0x00E4).CopyTo(packet, 32 + 0x7C);
             packet[32 + 0x95] = 0xAB;
             Require(decoder.Decode(0, packet).Single().EndsWith("272 110:400000AB:400000CD:00E4:AB", StringComparison.Ordinal),
                 "preserve spawn identity, nonzero parent/tether and both raw animation nibbles");
-            Require(decoder.Decode(0, ServerPacket(0x114, 149)).Count == 0
-                && decoder.Decode(0, ServerPacket(0x114, region == "Chinese" ? 656 : 624)).Count == 1,
+            Require(decoder.Decode(0, ServerPacket(opcode, 149)).Count == 0
+                && decoder.Decode(0, ServerPacket(opcode, region == "Chinese" ? 656 : 624)).Count == 1,
                 "require the field prefix while allowing unconsumed trailing bytes");
         }
         foreach ((string regionBuild, string region, ushort opcode, int payloadSize, bool captureOnly) in new (string, string, ushort, int, bool)[]
         {
-            ("2026.10.16.0000.0000", "Global", 0x17D, 624, false),
-            (build, "Chinese", 0x114, 624, false),
-            (build, "Korean", 0x114, 656, false),
+            ("2026.11.03.0000.0000", "Global", 374, 624, false),
+            (chineseBuild, "Chinese", 374, 624, false),
+            (koreanBuild, "Korean", 374, 656, false),
             ("2026.09.14.0000.0000", "TC", 0x374, 624, false),
         })
         {
@@ -1188,9 +1236,9 @@ internal static class Program
             ?? throw new InvalidOperationException("Missing opcode table.");
         using StreamReader reader = new(stream);
         string table = reader.ReadToEnd();
-        const string globalBuild = "2026.10.16.0000.0000";
+        const string globalBuild = "2026.11.03.0000.0000";
         const string nextBuild = "2099.01.01.0000.0000";
-        const string originalMapping = "ActorMove = { opcode = 310, minimum_payload_bytes = 12 }";
+        const string originalMapping = "ActorMove = { opcode = 174, minimum_payload_bytes = 12 }";
         const string updatedMapping = "ActorMove = { opcode = 0xD431, minimum_payload_bytes = 12 }";
         string edited = table.Replace(originalMapping, updatedMapping, StringComparison.Ordinal)
             .Replace(globalBuild, nextBuild, StringComparison.Ordinal);
@@ -1202,18 +1250,31 @@ internal static class Program
             throw new InvalidOperationException("Manual opcode profile edit did not replace the active mapping.");
         }
 
-        RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 102, minimum_payload_bytes = 12 }", StringComparison.Ordinal));
+        RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 934, minimum_payload_bytes = 12 }", StringComparison.Ordinal));
         RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode = 0xD431, minimum_payload_bytes = 13 }", StringComparison.Ordinal));
         RequireInvalidOpcodeTable(edited.Replace(updatedMapping, "ActorMove = { opcode =", StringComparison.Ordinal));
 
-        const string sharedBuild = "2026.10.06.0000.0000";
-        FfxivPacketLogs koreanDecoder = new(sharedBuild, "en", "Korean");
-        FfxivPacketLogs chineseDecoder = new(sharedBuild, "en", "Chinese");
-        Require(koreanDecoder.Decode(0, ServerPacket(420, 48)).Count == 0 && koreanDecoder.Decode(0, ServerPacket(420, 64)).Count == 1
-            && chineseDecoder.Decode(0, ServerPacket(420, 48)).Count == 0 && chineseDecoder.Decode(0, ServerPacket(420, 64)).Count == 1,
-            "select the declared region independently of locale for shared builds");
-        Require(!new FfxivPacketLogs(sharedBuild, "en", "Global").HasProfile, "reject a mismatched region and build");
-        Require(!new FfxivPacketLogs(sharedBuild, "ko").HasProfile, "do not guess the region from the log locale");
+        const string sharedBuild = "2026.11.03.0000.0000";
+        foreach (string region in new[] { "Global", "Chinese", "Korean" })
+        {
+            FfxivPacketLogs decoder = new(sharedBuild, "en", region);
+            Require(decoder.Decode(0, ServerPacket(604, 48)).Count == 0
+                && decoder.Decode(0, ServerPacket(604, 64)).Count == 1,
+                "all three same-build regions use the verified prefixed countdown");
+            Require(!new FfxivPacketLogs("2026.10.06.0000.0000", "en", region).HasProfile
+                && !new FfxivPacketLogs("2026.10.16.0000.0000", "en", region).HasProfile,
+                "replaced regional builds must not inherit new opcodes");
+            IReadOnlyDictionary<ushort, FfxivOpcodeProfiles.Layout> profile = FfxivOpcodeProfiles.ForBuild(sharedBuild, region)!;
+            IReadOnlyDictionary<ushort, FfxivOpcodeProfiles.Layout> korean = FfxivOpcodeProfiles.ForBuild(sharedBuild, "Korean")!;
+            Require(profile.All(packet => korean.TryGetValue(packet.Key, out FfxivOpcodeProfiles.Layout expected)
+                && packet.Value.Name == expected.Name), "same-build named opcodes must agree across regions");
+        }
+        Require(!new FfxivPacketLogs(sharedBuild, "ko").HasProfile
+            && FfxivOpcodeProfiles.NeedsRegion(sharedBuild)
+            && FfxivOpcodeProfiles.ResolveRegion(sharedBuild, null) is null,
+            "shared opcodes cannot authorize a regional layout from build or locale alone");
+        Require(FfxivOpcodeProfiles.ResolveRegion("2026.09.14.0000.0000", null) == "TC",
+            "a unique build can still resolve its region");
     }
 
     private static void RequireInvalidOpcodeTable(string table)
@@ -1232,7 +1293,7 @@ internal static class Program
     private static void CheckPacketCaptureLifecycle()
     {
         PacketCaptureLifecycle state = new();
-        PacketCapture sample = new("KR", "2026.10.06.0000.0000", new Version(3, 0), 0);
+        PacketCapture sample = new("KR", "2026.11.03.0000.0000", new Version(3, 0), 0);
         state.TryStart(() => null);
         Require(state.GetStatus() == "Unavailable" && !state.Started, "reject an unavailable source");
         state.TryStart(() => sample);
@@ -1251,7 +1312,7 @@ internal static class Program
         state.CompleteSave(sample, PacketCaptureLifecycle.SaveOutcome.Saved);
         Require(state.GetStatus() == "Saved" && state.Saved && state.Sample is null, "successful retry clears the sample");
 
-        state.TryStart(() => new("KR", "2026.10.06.0000.0000", new Version(3, 0), 0));
+        state.TryStart(() => new("KR", "2026.11.03.0000.0000", new Version(3, 0), 0));
         PacketCapture pending = state.BeginSave() ?? throw new InvalidOperationException("Expected a pending sample.");
         state.Reset();
         state.TryStart(() => throw new InvalidOperationException("The pending dialog still owns the save slot."));
@@ -1262,20 +1323,20 @@ internal static class Program
 
     private static void CheckSelectedPacketCapture()
     {
-        const string build = "2026.10.06.0000.0000";
+        const string build = "2026.11.03.0000.0000";
         Require(PacketCapture.StartSelected(build, "Korean", new Version(3, 0), 0, true,
             ["Unknown"]) is null, "reject unknown capture groups");
-        Require(PacketCapture.StartSelected(build, "Global", new Version(3, 0), 0, true,
+        Require(PacketCapture.StartSelected(build, "TC", new Version(3, 0), 0, true,
             ["ActorControlSelf"]) is null, "reject a different build and region");
         Require(FfxivOpcodeProfiles.ResolveRegion(build, null) is null
-            && FfxivOpcodeProfiles.ResolveRegion("2026.10.16.0000.0000", null) == "Global",
+            && FfxivOpcodeProfiles.ResolveRegion("2026.09.14.0000.0000", null) == "TC",
             "a unique build profile supplies the region when packet metadata does not");
         PacketCapture capture = PacketCapture.StartSelected(build, "Korean", new Version(3, 0), 0, false,
             ["ActorControlSelf", "RSVData", "MapEffectSingle"]) ?? throw new InvalidOperationException("Expected selected capture.");
         FfxivPacketLogs decoder = new(build, "ko", "Korean");
         foreach (int size in new[] { 8, 16 })
         {
-            byte[] candidate = ServerPacket(422, size);
+            byte[] candidate = ServerPacket(151, size);
             capture.Add(0, candidate);
             Require(decoder.Decode(0, candidate).Count == (size == 16 ? 1 : 0),
                 "reject only sizes below the required Korean field prefix");
@@ -1287,7 +1348,7 @@ internal static class Program
             capture.Add(index, ServerPacket(self.Opcode, self.MinimumPayloadBytes - 1));
         }
         Require(capture.IsRecording(), "selection remains open for sparse packets");
-        capture.Add(60_000, ServerPacket(274, 1080));
+        capture.Add(60_000, ServerPacket(594, 1080));
         capture.Add(60_001, ServerPacket(65535, 0));
         PacketCapture.SampleCount[] samples = capture.Samples.ToArray();
         Require(samples.Single(sample => sample.Family == "ActorControlSelf") is { Matching: 64, Mismatched: 16 }
@@ -1310,37 +1371,37 @@ internal static class Program
             && PacketCapture.MatchesRegion("TC", "TC") && PacketCapture.MatchesRegion("Global", null)
             && !PacketCapture.MatchesRegion("KR", "Chinese"),
             "capture labels must match the reported region when it is available");
-        PacketCapture capture = new("KR", "2026.10.06.0000.0000", new Version(3, 0, 0, 0), 100);
-        PacketCapture switched = new("KR", "2026.10.06.0000.0000", new Version(3, 0, 0, 0), 100);
-        switched.ObserveSource("2026.10.06.0000.0000", "Korean");
+        PacketCapture capture = new("KR", "2026.11.03.0000.0000", new Version(3, 0, 0, 0), 100);
+        PacketCapture switched = new("KR", "2026.11.03.0000.0000", new Version(3, 0, 0, 0), 100);
+        switched.ObserveSource("2026.11.03.0000.0000", "Korean");
         Require(switched.IsRecording(), "matching metadata keeps a capture running");
-        switched.ObserveSource("2026.10.06.0000.0000", "Chinese");
-        switched.ObserveSource("2026.10.06.0000.0000", "Korean");
+        switched.ObserveSource("2026.11.03.0000.0000", "Chinese");
+        switched.ObserveSource("2026.11.03.0000.0000", "Korean");
         Require(!switched.IsRecording(), "conflicting metadata freezes the sample permanently");
-        PacketCapture confirmed = new("KR", "2026.10.06.0000.0000", new Version(3, 0, 0, 0), 100, regionConfirmed: true);
-        confirmed.Add(100, ServerPacket(274, 1080));
-        confirmed.ObserveSource("2026.10.06.0000.0000", null);
+        PacketCapture confirmed = new("KR", "2026.11.03.0000.0000", new Version(3, 0, 0, 0), 100, regionConfirmed: true);
+        confirmed.Add(100, ServerPacket(594, 1080));
+        confirmed.ObserveSource("2026.11.03.0000.0000", null);
         Require(!confirmed.IsRecording(), "freeze a packet-confirmed capture when the region disappears");
-        confirmed.ObserveSource("2026.10.06.0000.0000", "Korean");
-        confirmed.Add(102, ServerPacket(535, 0));
+        confirmed.ObserveSource("2026.11.03.0000.0000", "Korean");
+        confirmed.Add(102, ServerPacket(174, 0));
         using StringWriter confirmedWriter = new();
         confirmed.Write(confirmedWriter);
         JsonNode confirmedJson = JsonNode.Parse(confirmedWriter.ToString()) ?? throw new InvalidDataException("Missing capture JSON.");
         Require(confirmedJson["packets"]?.AsArray().Count == 1 && confirmedJson["source"]?["region_source"]?.GetValue<string>() == "packet"
             && confirmedJson["packets"]?[0]?["elapsed_ms"]?.GetValue<long>() == 0
-            && confirmedJson["packets"]?[0]?["opcode"]?.GetValue<int>() == 274,
+            && confirmedJson["packets"]?[0]?["opcode"]?.GetValue<int>() == 594,
             "retain the confirmed sample without appending packets after metadata loss");
-        PacketCapture missingBuild = new("KR", "2026.10.06.0000.0000", new Version(3, 0, 0, 0), 100);
+        PacketCapture missingBuild = new("KR", "2026.11.03.0000.0000", new Version(3, 0, 0, 0), 100);
         missingBuild.ObserveSource(null, null);
         Require(!missingBuild.IsRecording(), "an operator label cannot replace missing build evidence");
-        capture.ObserveSource("2026.10.06.0000.0000", null);
+        capture.ObserveSource("2026.11.03.0000.0000", null);
         Require(capture.IsRecording(), "an operator-labeled capture can continue without a packet region");
-        byte[] packet = ServerPacket(274, 1080);
+        byte[] packet = ServerPacket(594, 1080);
         packet[32] = 0xAB;
         packet[packet.Length - 1] = 0xCD;
         capture.Add(104, packet);
         packet[32] = 0;
-        capture.Add(105, ServerPacket(535, 0));
+        capture.Add(105, ServerPacket(174, 0));
         capture.Add(105, ServerPacket(999, 2500));
         capture.Add(106, new byte[32]);
         capture.Stop();
@@ -1351,11 +1412,11 @@ internal static class Program
         Require(json["format_version"]?.GetValue<int>() == 1 && json["kind"]?.GetValue<string>() == "packet_capture"
             && json["source"]?["region"]?.GetValue<string>() == "Korean"
             && json["source"]?["region_source"]?.GetValue<string>() == "operator"
-            && json["source"]?["build"]?.GetValue<string>() == "2026.10.06.0000.0000"
+            && json["source"]?["build"]?.GetValue<string>() == "2026.11.03.0000.0000"
             && json["payload_prefix_bytes"]?.GetValue<int>() == 2364 && json["packets"]?.AsArray().Count == 3,
             "capture must include provenance and only admitted packets");
         JsonNode fields = json["packets"]?[0] ?? throw new InvalidDataException("Missing captured packet.");
-        Require(fields["elapsed_ms"]?.GetValue<long>() == 4 && fields["opcode"]?.GetValue<int>() == 274
+        Require(fields["elapsed_ms"]?.GetValue<long>() == 4 && fields["opcode"]?.GetValue<int>() == 594
             && fields["payload_bytes"]?.GetValue<int>() == 1080 && fields["header_hex"]?.GetValue<string>().Split('-').Length == 32,
             "capture must record relative time, opcode, payload size and full header");
         string payloadHex = fields["payload_prefix_hex"]?.GetValue<string>() ?? throw new InvalidDataException("Missing payload.");
@@ -1370,9 +1431,9 @@ internal static class Program
         PacketCapture.ReplayEvidence replay = PacketCapture.Replay(replayReader);
         Require(replay.ProfileMatched && replay.Packets == 3 && replay.Truncated == 1 && replay.Produced == 1,
             "isolated replay must decode complete rows and report prefixes without inventing payloads");
-        PacketCapture mixed = new("KR", "2026.10.06.0000.0000", new Version(3, 0), 0);
-        mixed.Add(0, ServerPacket(274, 1080));
-        mixed.Add(1, ServerPacket(274, 51));
+        PacketCapture mixed = new("KR", "2026.11.03.0000.0000", new Version(3, 0), 0);
+        mixed.Add(0, ServerPacket(594, 1080));
+        mixed.Add(1, ServerPacket(594, 51));
         mixed.Stop();
         using StringWriter mixedWriter = new();
         mixed.Write(mixedWriter);
@@ -1381,7 +1442,7 @@ internal static class Program
         Require(mixedReplay.Produced == 1 && mixedReplay.Rejected == 1,
             "a valid decoded row must not hide missing required fields in another known packet");
 
-        PacketCapture full = new("KR", "2026.10.06.0000.0000", new Version(3, 0), 0);
+        PacketCapture full = new("KR", "2026.11.03.0000.0000", new Version(3, 0), 0);
         for (int index = 0; index < 2048; index++)
         {
             full.Add(0, packet);
@@ -1437,8 +1498,8 @@ internal static class Program
 
     private static string CheckSingleMapEffect()
     {
-        FfxivPacketLogs korean = new("2026.10.06.0000.0000", "ko", "Korean");
-        byte[] packet = ServerPacket(422, 16);
+        FfxivPacketLogs korean = new("2026.11.03.0000.0000", "ko", "Korean");
+        byte[] packet = ServerPacket(151, 16);
         BitConverter.GetBytes(0x80000001u).CopyTo(packet, 32);
         BitConverter.GetBytes((ushort)0x0020).CopyTo(packet, 36);
         BitConverter.GetBytes((ushort)0x8001).CopyTo(packet, 38);
@@ -1452,13 +1513,13 @@ internal static class Program
             "a zero instance uses the original empty sentinel");
         foreach (int size in new[] { 0, 8 })
         {
-            Require(korean.Decode(0, ServerPacket(422, size)).Count == 0,
+            Require(korean.Decode(0, ServerPacket(151, size)).Count == 0,
                 "reject uncorroborated single-entry lengths");
         }
         foreach ((string build, string region, ushort opcode) in new (string, string, ushort)[]
         {
-            ("2026.10.16.0000.0000", "Global", 510), ("2026.10.06.0000.0000", "Chinese", 422),
-            ("2026.10.06.0000.0000", "Korean", 422), ("2026.09.14.0000.0000", "TC", 593),
+            ("2026.11.03.0000.0000", "Global", 151), ("2026.11.03.0000.0000", "Chinese", 151),
+            ("2026.11.03.0000.0000", "Korean", 151), ("2026.09.14.0000.0000", "TC", 593),
         })
         {
             BitConverter.GetBytes(opcode).CopyTo(packet, 18);
@@ -1466,7 +1527,7 @@ internal static class Program
                 "the pinned producer uses the same single-entry struct in all four regions");
         }
         Require(new FfxivPacketLogs(null, "ko", "Korean").Decode(0, packet).Count == 0
-            && new FfxivPacketLogs("2026.10.06.0000.0000", "ko", "Korean").Decode(0, packet).Count == 0,
+            && new FfxivPacketLogs("2026.11.03.0000.0000", "ko", "Korean").Decode(0, packet).Count == 0,
             "unknown builds and the TC opcode outside its region cannot decode");
         Require(FfxivOpcodeProfiles.CaptureGroups.Distinct(StringComparer.Ordinal).Count() == FfxivOpcodeProfiles.CaptureGroups.Length,
             "a decoded single-entry family retains one separate capture group");
@@ -1476,12 +1537,13 @@ internal static class Program
     private static void CheckPacketProducer()
     {
         static string? DecodeOne(string? build, long epoch, byte[] packet)
-            => new FfxivPacketLogs(build, null).Decode(epoch, packet).SingleOrDefault();
+            => new FfxivPacketLogs(build, null, build == "2026.09.14.0000.0000" ? "TC" : "Global")
+                .Decode(epoch, packet).SingleOrDefault();
 
-        const string global = "2026.10.16.0000.0000";
+        const string global = "2026.11.03.0000.0000";
         const string traditionalChinese = "2026.09.14.0000.0000";
-        FfxivPacketLogs diagnosed = new(global, null);
-        byte[] shortBatch = ServerPacket(912, 18);
+        FfxivPacketLogs diagnosed = new(global, null, "Global");
+        byte[] shortBatch = ServerPacket(583, 18);
         FfxivPacketLogs.PacketEvidence mismatch = diagnosed.ObservePacket(shortBatch)
             ?? throw new InvalidOperationException("A known opcode must retain its size mismatch.");
         Require(mismatch.Family == "MapEffect4" && mismatch.MinimumPayloadBytes == 19
@@ -1490,26 +1552,27 @@ internal static class Program
         Require(diagnosed.ObservePacket(ServerPacket(ushort.MaxValue, 24)) is null
             && diagnosed.ReadEvidence().Any(entry => entry.Family == "Ability32" && entry.Received == 0),
             "unknown traffic must not expand configured coverage or fabricate observed families");
-        byte[] invalidBatch = ServerPacket(912, 24);
+        byte[] invalidBatch = ServerPacket(583, 24);
         invalidBatch[32] = 5;
         Require(diagnosed.Decode(0, invalidBatch, out _, out bool rejected).Count == 0 && rejected,
             "an overfull batch must be reported as a decoder rejection");
         invalidBatch[0] = 0;
         Require(!FfxivPacketLogs.HasValidFrame(0, invalidBatch) && diagnosed.ObservePacket(invalidBatch)?.Family == "MapEffect4",
             "known opcodes with malformed framing must still be attributable to a family");
-        byte[] move = ServerPacket(310, 16);
+        byte[] move = ServerPacket(174, 16);
         BitConverter.GetBytes((ushort)0x12).CopyTo(move, 36);
         BitConverter.GetBytes(ushort.MaxValue).CopyTo(move, 42);
         Require(DecodeOne(global, 0, move)?.EndsWith("270 10E:40000001:-3.1416:0000:0012:-1000.0000:999.9999:-1000.0000", StringComparison.Ordinal) == true, "movement must preserve the source flags and ACT axis order");
         Require(DecodeOne(traditionalChinese, 0, move) is null, "opcodes must be matched to the exact build");
-        const string chineseAndKorean = "2026.10.06.0000.0000";
-        byte[] regionalMove = ServerPacket(535, 16);
-        Require(new FfxivPacketLogs(chineseAndKorean, null, "Chinese").Decode(0, regionalMove).Count == 1 && DecodeOne(global, 0, regionalMove) is null,
-            "the shared Chinese and Korean opcode must decode only for its exact build");
+        const string chineseBuild = "2026.11.03.0000.0000";
+        byte[] regionalMove = ServerPacket(174, 16);
+        Require(new FfxivPacketLogs(chineseBuild, null, "Chinese").Decode(0, regionalMove).Count == 1
+            && DecodeOne(global, 0, regionalMove) is not null,
+            "the shared movement opcode must decode in both same-build regions");
         Require(DecodeOne(null, 0, move) is null, "an unknown build must not decode packets");
         Require(DecodeOne(global, 0, move[..^1]) is null, "truncated packets must be ignored");
-        Require(DecodeOne(global, 0, ServerPacket(310, 17)) is not null, "unused trailing bytes must be accepted");
-        Require(DecodeOne(global, 0, ServerPacket(310, 16, 0x10000001)) is null, "player movement must be filtered");
+        Require(DecodeOne(global, 0, ServerPacket(174, 17)) is not null, "unused trailing bytes must be accepted");
+        Require(DecodeOne(global, 0, ServerPacket(174, 16, 0x10000001)) is null, "player movement must be filtered");
         Require(DecodeOne(global, long.MaxValue, move) is null, "invalid packet clocks must be ignored");
 
         byte[] position = ServerPacket(633, 24);
@@ -1535,22 +1598,29 @@ internal static class Program
             Require(DecodeOne(global, 0, packet) is null, "TC packet opcodes must stay scoped to their own build");
         }
 
-        byte[] yell = ServerPacket(864, 32);
+        byte[] yell = ServerPacket(837, 32);
         BitConverter.GetBytes(0x4001F001u).CopyTo(yell, 32);
         BitConverter.GetBytes((ushort)0x02D2).CopyTo(yell, 40);
         BitConverter.GetBytes((ushort)0x07AF).CopyTo(yell, 44);
         Require(DecodeOne(global, 0, yell)?.EndsWith("266 10A:4001F001:02D2:07AF", StringComparison.Ordinal) == true, "NPC yell must use the payload actor and text IDs");
 
-        byte[] talk = ServerPacket(997, 40);
+        byte[] talk = ServerPacket(236, 40);
         BitConverter.GetBytes(0x80034E2Bu).CopyTo(talk, 40);
         BitConverter.GetBytes(0x02CEu).CopyTo(talk, 44);
         BitConverter.GetBytes(0x840Cu).CopyTo(talk, 48);
         BitConverter.GetBytes(5000u).CopyTo(talk, 52);
         Require(DecodeOne(global, 0, talk)?.EndsWith("267 10B:00000000:80034E2B:02CE:840C:5000:0:0:0:0", StringComparison.Ordinal) == true, "battle dialogue must preserve IDs, milliseconds, and parameter words");
+        FfxivPacketLogs korean = new("2026.11.03.0000.0000", "ko", "Korean");
+        BitConverter.GetBytes((ushort)236).CopyTo(talk, 18);
+        Require(korean.Decode(0, talk).Single().EndsWith("267 10B:00000000:80034E2B:02CE:840C:5000:0:0:0:0", StringComparison.Ordinal),
+            "the new Korean 40-byte BattleTalk branch preserves the decoded fields");
+        Require(korean.Decode(0, ServerPacket(364, 48)).Count == 0
+            && korean.Decode(0, ServerPacket(560, 64)).Count == 0,
+            "the shared native case must not admit the other BattleTalk variants");
 
-        Require(new FfxivPacketLogs(global, null).Decode(0, ServerPacket(510, 11)).Count == 1,
+        Require(new FfxivPacketLogs(global, null, "Global").Decode(0, ServerPacket(151, 11)).Count == 1,
             "single effects need only the nine bytes consumed by the producer");
-        foreach ((ushort opcode, int slots) in new (ushort, int)[] { (912, 4), (292, 8), (269, 12) })
+        foreach ((ushort opcode, int slots) in new (ushort, int)[] { (583, 4), (357, 8), (394, 12) })
         {
             byte[] batch = ServerPacket(opcode, 4 + slots * 5);
             BitConverter.GetBytes((ushort)2).CopyTo(batch, 32);
@@ -1559,7 +1629,7 @@ internal static class Program
             BitConverter.GetBytes((ushort)3).CopyTo(batch, 34 + slots * 2);
             batch[34 + slots * 4] = 4;
             batch[35 + slots * 4] = 5;
-            FfxivPacketLogs mapDecoder = new(global, null);
+            FfxivPacketLogs mapDecoder = new(global, null, "Global");
             IReadOnlyList<string> decoded = mapDecoder.Decode(0, batch, out _, out bool batchRejected);
             Require(decoded.Count == 2 && decoded[0].EndsWith("257 101::00030001:04::", StringComparison.Ordinal)
                 && decoded[1].EndsWith("257 101::00000002:05::", StringComparison.Ordinal) && !batchRejected,
@@ -1573,8 +1643,8 @@ internal static class Program
         }
 
         InputBuffer buffer = new("packet-source", 4, 200, () => 100);
-        FfxivPacketLogs engagementDecoder = new(global, null);
-        byte[] engagement = ServerPacket(847, 16);
+        FfxivPacketLogs engagementDecoder = new(global, null, "Global");
+        byte[] engagement = ServerPacket(622, 16);
         engagement[40] = 7;
         Require(engagementDecoder.Decode(0, engagement).Count == 0, "unknown engagement removals must be ignored");
         engagement[42] = 2;
@@ -1617,9 +1687,9 @@ internal static class Program
     {
         foreach ((string build, string region, ushort start, ushort cancel, int prefix) in new (string, string, ushort, ushort, int)[]
         {
-            ("2026.10.16.0000.0000", "Global", 587, 683, 16),
-            ("2026.10.06.0000.0000", "Korean", 420, 371, 16),
-            ("2026.10.06.0000.0000", "Chinese", 420, 371, 16),
+            ("2026.11.03.0000.0000", "Global", 604, 137, 16),
+            ("2026.11.03.0000.0000", "Korean", 604, 137, 16),
+            ("2026.11.03.0000.0000", "Chinese", 604, 137, 16),
             ("2026.09.14.0000.0000", "TC", 336, 743, 0),
         })
         {
@@ -1640,7 +1710,7 @@ internal static class Program
             Require(decoder.Decode(0, cancellation).Single().EndsWith("269 10D:10FF0001:0036:玩家", StringComparison.Ordinal),
                 "the cancellation must use the producer's build-specific prefix");
         }
-        Require(new FfxivPacketLogs("2026.10.16.0000.0000", null).Decode(0, ServerPacket(587, 48)).Count == 0,
+        Require(new FfxivPacketLogs("2026.11.03.0000.0000", null, "Global").Decode(0, ServerPacket(604, 48)).Count == 0,
             "the Global opcode table's shorter size cannot decode the current producer layout");
 
         FfxivPacketLogs tc = new("2026.09.14.0000.0000", "tc");
@@ -1649,15 +1719,15 @@ internal static class Program
             "supported builds must announce the independent producer's numbered layouts");
         foreach ((string build, string region) in new[]
         {
-            ("2026.10.16.0000.0000", "Global"), ("2026.10.06.0000.0000", "Chinese"),
-            ("2026.10.06.0000.0000", "Korean"), ("2026.09.14.0000.0000", "TC"),
+            ("2026.11.03.0000.0000", "Global"), ("2026.11.03.0000.0000", "Chinese"),
+            ("2026.11.03.0000.0000", "Korean"), ("2026.09.14.0000.0000", "TC"),
         })
         {
             IReadOnlyList<string> memoryRegistrations = new FfxivPacketLogs(build, null, region).MemoryRegistrations(new DateTime(2026, 11, 3));
             Require(memoryRegistrations.Contains("[00:00:00.000] 256 100:260:rangbot:InCombat:1")
                 && memoryRegistrations.Contains("[00:00:00.000] 256 100:265:rangbot:ContentFinderSettings:1")
-                && memoryRegistrations.Contains("[00:00:00.000] 256 100:261:rangbot:CombatantMemory:1") == (region == "Global"),
-                "register the build's memory formats without claiming unavailable regional actor layouts");
+                && memoryRegistrations.Contains("[00:00:00.000] 256 100:261:rangbot:CombatantMemory:1") == (region != "TC"),
+                "register shared memory formats in Global, Chinese and Korean while leaving TC unchanged");
         }
         Require(new FfxivPacketLogs(null, null).Registrations(DateTime.Now).Count == 0,
             "an unknown build must not announce packet layouts");
@@ -1670,6 +1740,11 @@ internal static class Program
         value.CopyTo(rsv, 84);
         Require(tc.Decode(0, rsv).Single().EndsWith("262 106:tc:00000008:_rsv_test:字:句\\n", StringComparison.Ordinal),
             "RSV must preserve locale, original byte count, and escaped value");
+        byte[] koreanRsv = (byte[])rsv.Clone();
+        BitConverter.GetBytes((ushort)594).CopyTo(koreanRsv, 18);
+        Require(new FfxivPacketLogs("2026.11.03.0000.0000", "ko", "Korean").Decode(0, koreanRsv).Single()
+            .EndsWith("262 106:ko:00000008:_rsv_test:字:句\\n", StringComparison.Ordinal),
+            "the new Korean RSV consumer retains length, key and value offsets");
         tc.UpdateLocale("ko");
         Require(tc.Decode(0, rsv).Single().EndsWith("262 106:ko:00000008:_rsv_test:字:句\\n", StringComparison.Ordinal),
             "RSV must use the latest reported locale on the same decoder");
@@ -1822,7 +1897,7 @@ internal static class Program
 
     private static void CheckGameVersion()
     {
-        const string build = "2026.10.16.0000.0000";
+        const string build = "2026.11.03.0000.0000";
         string? version = FfxivSnapshot.TryGetGameVersion(new FakePlugin(true, 0, true, build));
         Require(version == build, "an active public repository must supply the exact build before a territory is known");
         Require(FfxivSnapshot.TryGetGameVersion(new FakePlugin(false, 0, true, build)) is null, "a stopped plugin must not supply a build");

@@ -3,7 +3,9 @@ import { playerSnapshotFields } from "$src/engine/input/player-snapshot";
 import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
 import { instructionSchema } from "$src/engine/instruction";
 import type { LogEvent } from "$src/engine/log/log-event";
+import { CompiledTimeline } from "$src/engine/timeline/timeline-document";
 import type { world } from "$src/engine/world/world";
+import { contentSettingsSchema } from "$src/settings/content-options";
 import { triggerOptions } from "$src/settings/trigger-options";
 import { z } from "zod";
 
@@ -14,6 +16,7 @@ import {
   type RuleContext,
   type RuleState,
   type SharedState,
+  type WatchExpiryContext,
   encounterLogRule,
 } from "./encounter-log-rule";
 
@@ -46,6 +49,7 @@ const maximumLogLanguageLength = 32,
   },
   visibleAlertFields = {
     ...alertFields,
+    countdownMs: milliseconds.positive().optional(),
     display: z.boolean().optional(),
     durationMs: milliseconds.positive().optional(),
   },
@@ -106,7 +110,6 @@ const maximumLogLanguageLength = 32,
     ),
   encounterLogRuleSchema = z
     .strictObject({
-      outputMessages: z.record(valuesSchema.keyType, z.array(z.string())).optional(),
       order: milliseconds.optional(),
       id: z.string().trim().nonempty(),
       on: encounterLogRule.matcherSchema,
@@ -144,6 +147,11 @@ const maximumLogLanguageLength = 32,
           until: z.custom<(context: ContinuationContext) => boolean>(
             (value) => typeof value === "function",
           ),
+          onExpire: z
+            .custom<(context: WatchExpiryContext) => z.input<typeof postRunSchema> | undefined>(
+              (value) => typeof value === "function",
+            )
+            .optional(),
         })
         .optional(),
       guard: z
@@ -218,6 +226,8 @@ const maximumLogLanguageLength = 32,
       path: ["scope"],
     }),
   encounterSchema = z.strictObject({
+    id: z.string().nonempty().default("encounter"),
+    contentSettings: contentSettingsSchema.optional(),
     encounterLogRules: z
       .array(encounterLogRuleSchema)
       .refine((rules) => new Set(rules.map(({ id }) => id)).size === rules.length, {
@@ -230,7 +240,7 @@ const maximumLogLanguageLength = 32,
       .optional(),
     resetOn: z.array(encounterLogRule.matcherSchema).default([]),
 
-    timeline: z.string().nonempty().optional(),
+    timeline: z.union([z.string().nonempty(), z.instanceof(CompiledTimeline)]).optional(),
     timelineAudience: z
       .record(
         z.string().nonempty(),
@@ -243,6 +253,7 @@ const maximumLogLanguageLength = 32,
         }),
       )
       .default({}),
+    messageContract: z.record(valuesSchema.keyType, z.array(z.string())).default({}),
     timelineTriggers: z.array(timelineTriggerSchema).default([]),
     zoneId: zoneIdentifier,
   }),

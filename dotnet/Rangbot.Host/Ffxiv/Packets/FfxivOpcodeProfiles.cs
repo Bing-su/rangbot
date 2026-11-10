@@ -91,16 +91,6 @@ internal static class FfxivOpcodeProfiles
     internal static string[] CaptureGroups { get; } = Layouts.Keys.Select(CaptureGroup)
         .Distinct(StringComparer.Ordinal).ToArray();
 
-    // The pinned OverlayPlugin and Machina tables supply opcodes. Candidate capture does not assume a layout.
-    internal static (string Group, string Family, ushort Opcode)[] CaptureCandidates(string? build, string? region) => (build, region) switch
-    {
-        ("2026.10.06.0000.0000", "Chinese") =>
-        [
-            ("ActorCast", "ActorCast", 0x301),
-        ],
-        _ => [],
-    };
-
     internal static string? ResolveRegion(string? build, string? region)
     {
         IReadOnlyDictionary<ushort, Layout>? profile = ForBuild(build, region);
@@ -130,15 +120,12 @@ internal static class FfxivOpcodeProfiles
         foreach (KeyValuePair<string, object> entry in document)
         {
             string region = entry.Key;
-            // The pinned producer selects the Global packed cast struct for TC; Chinese heading evidence conflicts.
-            bool hasPackedActorCast = region is "Global" or "Korean" or "TC";
-            int expectedPackets = Layouts.Count - (hasPackedActorCast ? 0 : 1);
             if (region is not ("Chinese" or "Global" or "Korean" or "TC") || entry.Value is not TomlTable table || table.Count != 2
                 || !table.TryGetValue("build", out object? buildValue) || buildValue is not string build
                 || !Regex.IsMatch(build, @"\A[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}\.[0-9]{4}\z")
                 || !table.TryGetValue("packets", out object? packetsValue) || packetsValue is not TomlTable packets
-                || packets.Count != expectedPackets
-                || packets.ContainsKey("ActorCast") != hasPackedActorCast
+                || packets.Count != Layouts.Count
+                || !packets.ContainsKey("ActorCast")
                 || !packets.ContainsKey("NpcSpawn")
                 || !packets.ContainsKey("MapEffect")
                 || !packets.ContainsKey("Ability1")

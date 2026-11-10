@@ -27,6 +27,7 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     ActorControl: ["instance", "command", "data0", "data1", "data2", "data3"],
     ActorControlExtra: controlFields,
     ActorControlSelfExtra: [...controlFields, "param5", "param6"],
+    AddedCombatant: ["id", "name", "npcBaseId", "npcNameId", "job", "level", "ownerId", "worldId"],
     BattleTalk2: ["instance", "npcId", "npcNameId", "instanceContentTextId", "displayMs"],
     ChangeZone: ["id", "name"],
     Countdown: ["id", "worldId", "name", "countdownTime", "result"],
@@ -69,6 +70,22 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     return undefined;
   },
   extendedObservation = (event: Event): Observation | undefined => {
+    if (event.kind === "AddedCombatant") {
+      // Preserve producer field meanings; e.g. npcBaseId is not the displayed NPC name ID.
+      return {
+        kind: event.kind,
+        fields: {
+          id: event.id.toUpperCase(),
+          name: event.name,
+          npcBaseId: event.npcBaseId.toUpperCase(),
+          npcNameId: event.npcNameId.toUpperCase(),
+          job: event.job.toUpperCase(),
+          level: event.level.toUpperCase(),
+          ownerId: event.ownerId.toUpperCase(),
+          worldId: event.worldId.toUpperCase(),
+        },
+      };
+    }
     if (event.kind === "NetworkCancelAbility") {
       // Keep the source's cancellation reason available for authored filters.
       return {

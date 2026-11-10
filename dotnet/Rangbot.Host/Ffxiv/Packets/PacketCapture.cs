@@ -60,13 +60,6 @@ public sealed class PacketCapture
             .Where(entry => requested.Contains(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name)))
             .ToDictionary(entry => entry.Key, entry =>
                 new SampleCount(FfxivOpcodeProfiles.CaptureGroup(entry.Value.Name), entry.Value.Name, entry.Value.MinimumBytes));
-        foreach ((string group, string family, ushort opcode) in FfxivOpcodeProfiles.CaptureCandidates(build, region))
-        {
-            if (requested.Contains(group) && !selected.ContainsKey(opcode))
-            {
-                selected.Add(opcode, new SampleCount(group, family, null));
-            }
-        }
         if (!requested.SetEquals(selected.Values.Select(sample => sample.Group)))
         {
             return null;

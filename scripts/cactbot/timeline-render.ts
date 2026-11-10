@@ -101,7 +101,7 @@ const renderDocument = (timeline: LoweredTimeline, options: TimelineOptions): st
   }
   const lines = [
     "// Conversion draft from scripts/import-cactbot.ts; review before adapting for Rangbot.",
-    `timeline 1 ${quote(options.title)} {`,
+    `timeline 2 ${quote(options.title)} {`,
   ];
   lines.push(...signalLines("start", start).map((line) => `    ${line}`));
   if (timeline.wipe?.signal !== undefined) {
@@ -109,21 +109,24 @@ const renderDocument = (timeline: LoweredTimeline, options: TimelineOptions): st
   }
   lines.push(
     '    phase "fight" {',
-    ...signalLines("enter", start).map((line) => `        ${line}`),
+    '        step "main" {',
+    ...signalLines("enter", start).map((line) => `            ${line}`),
   );
   for (const event of timeline.opening) {
-    lines.push(...renderEvent(event, 0).map((line) => `        ${line}`));
+    lines.push(...renderEvent(event, 0).map((line) => `            ${line}`));
   }
   if (timeline.loop !== undefined) {
     lines.push(
-      `        loop "cycle" start=${seconds(timeline.loop.startMs)} every=${seconds(timeline.loop.everyMs)} {`,
+      `            loop "cycle" start=${seconds(timeline.loop.startMs)} every=${seconds(timeline.loop.everyMs)} {`,
     );
     for (const event of timeline.loop.events) {
-      lines.push(...renderEvent(event, timeline.loop.startMs).map((line) => `            ${line}`));
+      lines.push(
+        ...renderEvent(event, timeline.loop.startMs).map((line) => `                ${line}`),
+      );
     }
-    lines.push("        }");
+    lines.push("            }");
   }
-  return lines.concat(["    }", "}", ""]).join("\n");
+  return lines.concat(["        }", "    }", "}", ""]).join("\n");
 };
 
 const renderTimeline = (
@@ -178,7 +181,7 @@ const renderTimeline = (
               everyMs: timeline.loop.everyMs,
               sourceTargetMs: timeline.loop.head.atMs,
               sourceJumpMs: timeline.loop.terminal.atMs,
-              headEvent: timeline.loop.head.id,
+              headEvent: `fight/main/loop/cycle/${timeline.loop.head.id}`,
               reason:
                 "Quiet seam activates the loop one authored tick before the full head sync window; terminal duplicate aliases the next head occurrence.",
             },
@@ -197,6 +200,11 @@ const renderTimeline = (
       if (row === timeline.wipe) {
         eventId = "";
         disposition = "wipe";
+      }
+      if (eventId !== "") {
+        const repeated =
+          row === timeline.loop?.terminal || timeline.loop?.events.includes(row) === true;
+        eventId = `fight/main/${repeated ? "loop/cycle/" : ""}${eventId}`;
       }
       return {
         ...basic,

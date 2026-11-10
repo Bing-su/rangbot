@@ -297,6 +297,13 @@
     if (timelineDiagnostics.some((item) => item.kind === "skipped")) {
       logDiagnostic("timelineSkipped");
     }
+    if (
+      timelineDiagnostics.some(
+        (item) => item.kind === "violation" || (item.kind === "ambiguous" && item.id !== "sync"),
+      )
+    ) {
+      logDiagnostic("timelineError");
+    }
   };
 
   onMount(() => {
@@ -534,6 +541,7 @@
           {diagnosticEntries}
           {openConnectionDiagnostics}
           live={liveStatus}
+          timelineSource={liveState?.session.encounter.timeline}
         />
       {:catch}
         <TabsContent value="diagnostics"

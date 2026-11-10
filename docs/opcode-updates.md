@@ -2,11 +2,15 @@
 
 This guide owns regional profile updates and capture/replay workflow. [Executable comparison](opcode-snapshots.md) describes code correspondence, and [JSON formats](opcode-json.md) defines saved results.
 
+For the complete game-patch checklist, including memory signatures, ACT dependencies and content, start with [game client updates](client-updates.md).
+
 ## Profile selection
 
 The host embeds [ffxiv-opcodes.toml](../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml). Each region declares an exact build and named packet mappings. Use build/region metadata from the subscribed plugin instance; when several regions share a build, build alone is insufficient. Unknown builds report packet decoding unavailable while direct ACT log input continues.
 
 Profile selection and parser acceptance do not establish live compatibility. Verify the affected packet fields on that exact region/build before publishing support.
+
+Shared-build regional opcodes can be updated together when the source confirms equality. Keep the region keys and layout decisions independent; equal opcodes do not prove equal packed structs or native memory fields. The [client update guide](client-updates.md#shared-global-chinese-and-korean-build) records the current sharing evidence and its limits.
 
 ## Update a profile
 

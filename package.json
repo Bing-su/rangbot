@@ -15,6 +15,7 @@
     "test:browser": "playwright test",
     "check": "vp check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "check:content": "bun run check && vp test run src/content src/engine/content src/engine/translation-rules src/engine/authoring/verify-content.test.ts src/engine/authoring/execution-sync.test.ts src/engine/timeline tests/unit/content",
+    "review:translations": "vp test run src/content/timeline-review.test.ts src/content/alert-review.test.ts --silent=false",
     "format": "vp fmt",
     "check:dotnet": "dotnet build Rangbot.slnx && dotnet format Rangbot.slnx --verify-no-changes && dotnet run --project tests/host/HostChecks.csproj && dotnet format tests/host/HostChecks.csproj --verify-no-changes && bun tests/host/packet-trigger-replay.ts",
     "check:act": "dotnet build dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj && dotnet format dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj --verify-no-changes --no-restore && dotnet build dotnet/Rangbot.ActPlugin/tests/HostSmoke.csproj && dotnet format dotnet/Rangbot.ActPlugin/tests/HostSmoke.csproj --verify-no-changes --no-restore",

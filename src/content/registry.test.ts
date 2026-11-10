@@ -111,13 +111,19 @@ describe("bundled encounter registration", () => {
       result: { kind: "distance", distance: 4.9, sampledAtMs: 10_002 },
     }).state;
     expect(expired.session.logRuleTasks).toEqual([]);
+    expect(expired.session.alerts).toContainEqual(
+      expect.objectContaining({ messageKey: "dummyWatchExpired", dueMs: 10_002 }),
+    );
     expect(late.session.alerts).toEqual([]);
   });
 
   it("rejects log text missing from either language catalog", () => {
-    const source = `timeline 1 "Example" {
-      start "GameLog" code="0038" { field "line" "@logText:start"; }
-    }`;
+    const source = `timeline 2 "Example" {
+    start "GameLog" code="0038" {
+        field "line" "@logText:start"
+    }
+}
+`;
     expect(() =>
       resolveTimelineTranslations(source, [
         content.readCatalog('[logText]\nstart="start"'),
@@ -247,10 +253,13 @@ describe("bundled encounter registration", () => {
     const { frames } = replay.run(
       {
         zoneId: "86",
-        timeline: `timeline 1 "Sparse" {
-        start "GameLog" code="0038" { field "line" "start"; }
-        event "check" 1 name="Check"
-      }`,
+        timeline: `timeline 2 "Sparse" {
+    start "GameLog" code="0038" {
+        field "line" "start"
+    }
+    event "check" 1 name="Check"
+}
+`,
         timelineTriggers: [
           {
             entryId: "check",
@@ -382,16 +391,27 @@ describe("bundled encounter registration", () => {
       },
       encounter = {
         zoneId: "86",
-        timeline: `timeline 1 "Rules" {
-          start "GameLog" code="0038" { field "line" "ready"; }
-          event "startCue" 0 name="Start"
-          phase "opening" {
-            enter "GameLog" code="0038" { field "line" "ready"; }
-          }
-          phase "next" {
-            enter "GameLog" code="0038" { field "line" "switch"; }
-          }
-        }`,
+        timeline: `timeline 2 "Rules" {
+    start "GameLog" code="0038" {
+        field "line" "ready"
+    }
+    event "startCue" 0 name="Start"
+    phase opening {
+        step main {
+            enter "GameLog" code="0038" {
+                field "line" "ready"
+            }
+        }
+    }
+    phase next {
+        step main {
+            enter "GameLog" code="0038" {
+                field "line" "switch"
+            }
+        }
+    }
+}
+`,
         timelineTriggers: [{ entryId: "startCue", beforeMs: 0, messageKey: "cue", order: 1 }],
         encounterLogRules: [
           {
@@ -557,7 +577,7 @@ describe("bundled encounter registration", () => {
         }),
       ),
     ]);
-    expect(frames[1]?.structured?.frame.phaseId).toBe("opening");
+    expect(frames[1]?.structured?.frame.phaseId).toBe("opening/main");
     expect(frames[2]?.alerts).toMatchObject([
       { display: false, sound: "powerUp", speechKey: "audioReady" },
     ]);
@@ -605,16 +625,24 @@ describe("bundled encounter registration", () => {
       framesAt = frames.slice(1).map((frame) => frame.structured?.frame),
       cues = framesAt.flatMap((frame) => frame?.cues ?? []);
     expect(
-      cues.filter(({ eventId }) => eventId === "openingSync").map(({ dueMs }) => dueMs),
+      cues
+        .filter(({ eventId }) => eventId === "opening/main/openingSync")
+        .map(({ dueMs }) => dueMs),
     ).toEqual([1800]);
     expect(framesAt[1]?.clocks.map(({ originMs }) => originMs)).toEqual([0, -200]);
     expect(cues.map(({ eventId }) => eventId)).toEqual(
-      expect.arrayContaining(["reactionPulse", `${route}Route`, "convergence"]),
+      expect.arrayContaining([
+        "opening/main/reaction/reaction/reactionPulse",
+        `opening/main/route/${route}/${route}Route`,
+        "opening/main/route/merge/convergence",
+      ]),
     );
     expect(
-      cues.filter(({ eventId }) => eventId === "cyclePulse").map(({ dueMs }) => dueMs),
+      cues
+        .filter(({ eventId }) => eventId === "cycle/main/loop/repeat/cyclePulse")
+        .map(({ dueMs }) => dueMs),
     ).toEqual([9700, 11700]);
-    expect(framesAt[7]?.phaseId).toBe("cycle");
+    expect(framesAt[7]?.phaseId).toBe("cycle/main");
     expect(framesAt[12]).toMatchObject({ phaseId: undefined, running: true });
     expect(framesAt[13]?.running).toBe(false);
   });

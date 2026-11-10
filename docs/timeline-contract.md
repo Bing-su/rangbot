@@ -1,105 +1,113 @@
-# Timeline format and execution
+# Timeline v2 contract
 
-This reference owns Rangbot's KDL 2 `timeline 1` grammar and execution rules. [Content authoring](content-authoring.md) owns registration and TypeScript cues; [translation](translation-contract.md) owns catalog expansion. No sibling project checkout is required.
+Rangbot accepts KDL 2 documents with `timeline 2`. Version 1 and authoring `sequence` are rejected. [Content authoring](content-authoring.md) owns bindings; [translation](translation-contract.md) owns catalogs. Internal names `phaseId` and `sequence` denote a compiled step and reaction, not additional authoring syntax.
 
 ## Minimal document
 
 ```kdl
-// Fictional IDs keep the example independent of a particular game encounter.
-timeline 1 "Example" {
-    start "Ability" id="A000"
-    wipe "GameLog" code="0038" line="reset-example"
-    phase "opening" {
-        enter "Ability" id="A000"
-        event "opening-hit" 4.2 name="Opening hit" duration=1.0 {
-            sync 2.0 "StartsUsing" id="A001" before=1.0 after=2.0
-            sync 4.2 "Ability" id="A001" before=1.0 after=1.0
+timeline 2 "Example" {
+    start Ability id=A000
+    wipe GameLog code="0038" line="reset-example"
+    phase fight {
+        step opening {
+            enter Ability id=A000
+            event hit 4.2 name="Opening hit" {
+                sync StartsUsing id=A001 before=1 after=2
+            }
         }
     }
 }
 ```
 
-The [checked example](examples/timeline-authoring/timeline.kdl) also demonstrates branching, merging, loops, hidden rows and phase-local sequences. Signals use parser-profile names and exact fields; accepted KDL alone does not establish input availability.
+The event reference is `fight/opening/hit`. The [checked example](examples/timeline-authoring/timeline.kdl) also covers branches, loops and reactions. Successful parsing does not establish live availability; the [input profile](../src/engine/timeline/timeline-input.ts) validates signal fields.
 
-## Identity, time and matching
+## Structure and identity
 
-| Concern       | Rule                                                                                                                                           |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Root          | Exactly one `timeline 1 "English name" { ... }`                                                                                                |
-| Authored time | Finite, nonnegative seconds in tenths; converted to milliseconds by the reader                                                                 |
-| Observed time | Preserve received precision and order; do not round input to authored tenths                                                                   |
-| IDs           | Phase/branch/event/loop IDs unique per kind throughout the document; option IDs unique within a branch; sequence IDs unique within their phase |
-| Labels        | `name` is English display source; stable event IDs bind execution and cues                                                                     |
-| Literal match | Entire field, without automatic identifier normalization                                                                                       |
-| Alternatives  | OR within one field; AND across fields                                                                                                         |
-| Windows       | Start-inclusive/end-exclusive; finite windows need positive total width                                                                        |
-| Validation    | Reject unknown structural fields, duplicates, annotations, invalid references and unsupported versions                                         |
+| Declaration                             | Placement and meaning                                                                                                                  |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `phase ID`                              | Root; groups one or more steps, without its own clock or direct events                                                                 |
+| `step ID`                               | Phase; exclusive progression position with `enter`/`after`, events, syncs, sections, reactions, branches, loops and at most one choice |
+| `event ID TIME name=TEXT`               | Root or schedule; optional `duration`, Boolean `visible`, supported `icon`; children are syncs                                         |
+| `sync TIME SIGNAL`                      | Root or schedule; corrects the owner's clock without a display or cue                                                                  |
+| `section ID at=TIME`                    | Step, reaction or option; offsets schedule times and supported control boundaries, without a namespace or execution instance           |
+| `reaction ID`                           | Step; `on` observations and event/sync schedules. Repeated receipt replaces this reaction's pending execution                          |
+| `choice ID at=TIME`                     | Step; independent-clock options, optional shared and join. Selection closes the prior step                                             |
+| `branch ID open=TIME close=TIME`        | Step or loop; at least two options, optional merge, sharing the parent clock                                                           |
+| `loop ID start=TIME every=TIME count=N` | Step or ordinary branch option; positive period, optional positive integer count, `until`, events and branches; no nested loops        |
 
-The [reader](../src/engine/timeline/timeline-document.ts) owns numeric bounds and defaults. `timelineDocument.read` throws on invalid input. `timelineDocument.unchecked` describes categories outside static validation; tools must surface these limits rather than presenting parsing success as proof of full execution compatibility.
+Reaction bodies cannot own control flow. Sections do not relax the enclosing scope's allowed controls. Local IDs cannot contain `/`. Reserved segments `shared`, `reaction`, `loop` are rejected where they would collide with generated paths. Section names may repeat; events must remain distinct within their owner.
 
-## Grammar
+| Owner                          | Canonical event reference                               |
+| ------------------------------ | ------------------------------------------------------- |
+| Root                           | `event`                                                 |
+| Step                           | `phase/step/event`                                      |
+| Choice option                  | `phase/step/choice/option/event`                        |
+| Shared                         | `phase/step/choice/shared/event`                        |
+| Reaction                       | `phase/step/reaction/id/event`                          |
+| Loop                           | `phase/step/loop/id/event`                              |
+| Ordinary branch option / merge | `owner/branch/option/event`, `owner/branch/merge/event` |
 
-| Node                                                    | Arguments / properties                                               | Placement and children                                                                           |
-| ------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `start`, `wipe`, `finish`, `zone-exit`, `boss-complete` | Signal type and string fields; `boss-complete` may name `from` phase | Root lifecycle signals with optional field/regex conditions                                      |
-| `phase`                                                 | ID                                                                   | Root; contains `enter`, events, branches, loops and sequences                                    |
-| `enter`                                                 | Signal; optional `from`, `at`, `before`, `after`, `resume-at`        | Phase; one or more required. `at` requires `from`; windows require `at`; resume excludes `from`. |
-| `event`                                                 | ID, seconds, required `name`; optional `duration`, `visible`, `icon` | Root or supported scope; contains independent syncs                                              |
-| `sync`                                                  | Seconds and signal; optional paired `before` / `after`               | Event; defaults to the reader's symmetric sync window                                            |
-| `sequence`                                              | ID                                                                   | Phase; one or more `on` and events, no nested scopes                                             |
-| `on`                                                    | Signal                                                               | Sequence; no timing window, `from` or resume offset                                              |
-| `branch`                                                | ID, `open`, `close` with `open < close`                              | Phase or loop; at least two options, optional merge                                              |
-| `option`                                                | ID; optional `fallback`                                              | Branch; `when`, optional `requires`, events and loops                                            |
-| `requires`                                              | Branch ID, option ID                                                 | Option; AND across requirements; no missing, contradictory, self or cyclic references            |
-| Option `when`                                           | Signal; optional `at`, `before`, `after`, `resume-at`                | Selection must also fit the branch window                                                        |
-| `merge`                                                 | No arguments/properties                                              | Branch; at least one `when`, plus events                                                         |
-| Merge `when`                                            | Signal; optional `at`, `before`, `after`                             | Parent-clock window                                                                              |
-| `loop`                                                  | ID, `start`, positive `every`, optional positive integer `count`     | Phase or option; `until`, events, branches; no nested loops                                      |
-| `until`                                                 | Signal with `at`; optional `before`, `after`                         | Loop; omitted `after` means until parent closure                                                 |
-| `on-exit`                                               | No arguments/properties                                              | Loop with at least one `until`; events only                                                      |
-| `field`, `regex`                                        | Field name followed by one or more strings                           | Signal conditions; `regex` optionally accepts `ignore-case`                                      |
+Bindings use these references, never labels. Occurrences additionally distinguish pull, scope and iteration. Moving a section or changing translation does not rename a definition.
 
-Signal properties represent input fields, except timing/control properties reserved by that node. Use `field "at" "value"` to match a reserved name literally. Regex patterns have no slash delimiters and match the whole field; validate both raw and wrapped patterns. `ignore-case=#true` enables case-insensitive matching. Cross-engine regex equivalence is not guaranteed.
+## Signals and time
 
-## Clocks and synchronization
+Authored times are finite nonnegative seconds in 0.1-second units. Observations retain original precision and order. Windows include their start and exclude their end. Default sync/choice windows are ±2.5 seconds. Explicit windows require both `before` and `after` and positive total width.
 
-| Situation            | Behavior                                                                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Idle                 | Wait for `start`; `enter` alone does not start a fight. One observation may satisfy both.                                                    |
-| Root event           | Uses fight time, independent of phase transitions                                                                                            |
-| Phase transition     | Check `from`/window against old phase, close it, start the new phase at zero. Repeated enter of the current phase does not restart it.       |
-| Sequence receipt     | Start its event schedule from that observation; repeated `on` replaces that sequence's occurrences                                           |
-| Option/merge         | Origin relative to the nearest phase or loop iteration; no independent corrected clock                                                       |
-| Sync                 | Check window before correction. Same-clock candidates use earliest absolute window end, then declaration order. Identical corrections merge. |
-| Cross-clock conflict | Record a diagnostic and skip correction; preserve ordinary log processing                                                                    |
-| Forward correction   | Skip crossed unprocessed occurrences; events exactly at corrected time may execute                                                           |
-| Backward correction  | Do not repeat processed events/iterations or reopen closed branches                                                                          |
+Signal properties are exact string matches. Alternatives in one `field` are OR; distinct fields are AND. `regex` matches the whole field, accepts `ignore-case=#true`, and has no slash delimiters. Use `field at value` for a reserved property name. Cross-engine regex equivalence is not guaranteed. Unknown structural properties, duplicate fields, annotations and unavailable inputs fail preparation.
 
-Process signals, control transitions and synchronization before emitting due events. A control observation is not reused for event sync. Competing phase/exclusive actions report ambiguity rather than silently selecting by declaration order.
+Event `sync Ability ...` inherits the event time; `sync 2 Ability ...` overrides it. Standalone sync always requires a time. Section offsets shift event and sync times together. Both forms normalize before catalog resolution, including GameLog aliases. Input identifiers preserve producer meanings; `npcBaseId` and `npcNameId` remain distinct observed fields.
 
-`enter resume-at=13.1` resumes only when no phase is active and skips earlier events; events at the checkpoint remain eligible. Option resume skips events through its checkpoint without moving the parent clock, applies only to an unselected branch and cannot be used by an option owning loops.
+## Progression and joins
 
-## Branches and loops
+`enter SIGNAL` enters a step only after root `start`. `from=phase/step` or one child `from` list guards source positions; sources must be steps or choice options. Lists are nonempty and distinct and exclude a `from` property. `from-phase=phase` explicitly permits all progression positions in a grouping phase and excludes `from`. A choice ID is not a progression position.
 
-| Feature          | Behavior                                                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Branch selection | Accept an option signal in `[open, close)`; execute only that option. An unresolved close is recorded.                                                       |
-| Fallback option  | Stops listening once a selection exists                                                                                                                      |
-| Prerequisites    | Use the latest execution of the referenced branch; preserve history across phases, clear on fight reset. No retroactive choice or fallback to older history. |
-| Merge            | Watch from branch open until parent closure, subject to its window. A unique common signal may merge an unresolved branch and cancels remaining option work. |
-| Loop repetition  | End on valid `until`, parent closure or the final corrected iteration when `count` is set                                                                    |
-| Loop-body sync   | Correct current/future iteration origins without moving parent time or until windows                                                                         |
-| Early exit       | Until signals are watched before body start; use a later phase for a separate recovery schedule                                                              |
-| Phase transition | Takes priority over loop exit and cancels the loop body                                                                                                      |
+`enter ... at=TIME before=TIME after=TIME` checks the source clock and requires `from`. `resume-at=TIME` permits recovery only without an active step, excludes `from`, and skips earlier cues. Repeated entry to the current step does not restart it. `after TIME from=phase/step` supplies a positive timed transition; each source has at most one timed successor.
 
-At most one loop body per phase may run. Direct loop events/sync centers precede `every`; a branch close may equal it. Option and merge events must fit even for the latest allowed selection/merge. Loop merge signals require explicit `at`, `before` and `after`. No direct or indirect loop nesting is allowed.
+```kdl
+choice dodge at=5 {
+    shared { event common 3 name="Common attack"; }
+    option left { when Left; event hit 4 name="Left"; }
+    option right { when Right; event hit 4 name="Right"; }
+    join fight/continuation after=6 recover-nominal=#false { when Join; }
+}
+```
 
-After a forward correction, complete missed iterations are skipped and the current iteration starts at the corrected time. Backward corrections do not replay them. Occurrence identity includes scope/iteration context, so a repeated definition does not reuse an earlier execution's cue identity.
+Choice `when` inherits nominal time and may override its paired window. The received observation is the option's zero. Without selection, shared events remain scheduled and real option schedules remain conditional alternatives; no option is guessed at close. Authored `preview` bodies are rejected.
 
-## Closure and presentation
+Shared events retain one definition ID across nominal and selected routes. Nominal copies have no shared syncs; selected copies retain them. Put recovery anchors on the parent step as standalone syncs: an anchor at option-relative 7.4 in a choice at 7.1 becomes `sync 14.5 Ability ...` on the step. Shared events and every bound lead cue must occur at or after selection closes, preventing duplicate delivery during ownership transfer. Variant-specific times remain explicit.
 
-Lifecycle priority is `zone-exit`, `wipe`, `finish`, `boss-complete`, then `start`. Wipe/finish/zone exit/source loss clear pending work and clocks; a new start is required. Boss completion closes its active phase while preserving fight time and branch history. Source loss is an engine input, not an invented KDL signal.
+Join deadlines are `choice at + after` on nominal paths and `after` on selected options. `when` permits selected paths unless `recover-nominal=#true` explicitly enables nominal recovery. Join `when` can set a paired window, not `at`, `from` or `resume-at`. Targets are concrete steps. Timed entry retains matching late-entry anchors for one correction; observed entry does not. Duplicate late observations cannot repeatedly move the origin.
 
-Display duration controls how long a row is active; it does not supply observed cast evidence. `visible=#false` hides a row without disabling synchronization/cues. Labels, icons and localization cannot select a branch or advance a clock. Player-specific audience filtering belongs to the [encounter definition](content-authoring.md#timeline-cues).
+## Execution and closure
 
-Static validation covers references, allowed nesting and checked timing bounds. It does not prove arbitrary regex intersections, every simultaneous control conflict or live field availability. Update reader/runtime tests and the checked example when changing these semantics.
+Lifecycle priority: `zone-exit`, `wipe`, `finish`, `boss-complete`, `start`. Wipe/finish/source loss/zone exit cancel clocks and pending work. Boss completion closes the active step while preserving fight time and branch history; optional `from` guards it. Source loss is an engine input, not an invented KDL signal.
+
+Root schedules use the fight clock. Step transition cancels the old step's descendants and pending cues. A reaction has an independent clock; replacement leaves siblings intact. Ordinary option/merge anchors share the nearest step or iteration clock. Loop body sync corrects the current and future iteration origins without moving parent time or exit windows.
+
+Ordered observations, control and sync precede same-time scheduled events. Control observations cannot also synchronize events. Same-clock sync candidates prefer earliest absolute window end, then original declaration order and stable expansion order. Identical corrections coalesce. Cross-clock conflict skips only that correction.
+
+Forward correction skips crossed unprocessed work but retains exact-target events. Backward correction never repeats work or reopens closed branches. Sparse ticks process timed transitions at logical deadlines. Earlier observed transition cancels the old deadline; same-time lifecycle/control takes priority.
+
+Ordinary options may use `fallback=#true` and `requires BRANCH OPTION`. Requirements use latest branch execution, persist across steps and clear on reset. Missing evidence remains unresolved. Missing, contradictory, self and cyclic references are invalid. Fallback stops listening after selection. Option `resume-at` applies only before selection, skips through its checkpoint, cannot own loops and does not move parent time.
+
+Merge watches from branch opening until parent closure within its window. A unique common signal may merge an unresolved branch and cancel option work. Loop merge windows are explicitly finite. Direct loop events/sync centers precede `every`; branch close may equal it. Option/merge work must fit for the latest permitted selection. `until` requires `at`; omitted `after` watches until parent closure, including before body start. At most one loop body per step runs. Post-loop recovery belongs in a subsequent step, not `on-exit`.
+
+## Compilation, projection and errors
+
+Execution compilation parses once into a located AST, normalizes, resolves catalogs and validates references/input before creating immutable `CompiledTimeline`. No formatted intermediate is reparsed. Events retain original UTF-16 `sourceSpan` (`file`, `start`, `end`) and separate `declarationOrder`. Shared expansions link the same source declaration to distinct owners. Export is separate from execution compilation.
+
+`timelineRuntime.project(frame, { horizonMs, maxRows })` reads state only. Bounds are finite and nonnegative; `maxRows` is an integer. Zero returns no future rows. It includes multiple loop iterations and timed successors, never consumes cues, creates scopes or changes clocks, and never guesses future observed choices/merges/exits. Runtime and projection share step/loop boundary calculations. Sorting precedes row limiting. A 10,000-operation budget bounds traversal; `truncated` and `reason` identify incomplete results. The display shows an omitted-predictions marker.
+
+Rows carry `originBasis: observed | scheduled | unknown` and `route: common | selected | unresolved`. Unknown origins show relative offsets, not countdowns. Observed origin does not prove a future attack occurred. Visibility, duration, audience and translation do not authorize control or sync.
+
+Compiled plans retain `choices` (canonical choice ID, owning step, nominal time and option IDs). Projection returns separate `rows` and `alternatives`; candidates never dispatch cues, activate syncs or enter the committed rows. Each alternative contains `choiceId`, `optionId`, `atMs`, `state` (`waiting`, `open`, `unresolved`), `rows` and `omitted`. Shared rows appear only in the common schedule. Selection removes alternatives and uses the observed option origin. Missing selection does not reopen the selection window. Timed nominal successors can expose subsequent choices without enumerating combinations of all paths.
+
+`maxRows` bounds committed rows and, independently, the total alternative rows. Alternative capacity is distributed one row per option per round; `omitted` reports each option's row-limit omissions. Budget exhaustion sets the global truncation reason because unvisited rows cannot be counted. Consumers must not treat a truncated projection as complete. Rust `forecast` names the two collections `events` and `alternatives`; evaluation scores only `events`.
+
+The overlay preserves common → alternatives → join order. Conditional paths use separate lanes (four on wide surfaces, two at medium widths, stacked on narrow surfaces), without confirmed-event progress fills. `~` marks a scheduled countdown, `+` marks an unknown-origin offset, and lane headers distinguish scheduled from unconfirmed paths. `(+N)` in a lane header counts rows omitted by the available height. Canonical IDs stay out of player-facing labels.
+
+Control ambiguity or concurrent-loop violation suspends only the timeline: owned pending cues/predictions are canceled, `timelineError` and a display marker appear, ordinary triggers and the host connection continue. Wipe/reset/reload allows a fresh run; the same pull is not silently resumed. Missing choice evidence merely remains unresolved. Corrupt input ordering and internal invariant failures retain their strong failure path.
+
+Optional `create(document, bindings, { trace: true })` collects transition/sync/cancel/skip at logical time with input sequence, definition/target and applicable old/new origins. Trace is per advance, not a permanent event store. The authoring panel retains source lines and distinguishes definitions, predictions and observations. Plain recordings remain supplied evidence; projection envelopes require exact original-source SHA-256 equality.
+
+The [migration map](research/timeline-v2-id-map.json) records old references. Settings do not persist event references. Recordings remain unchanged; old hashed projections must be regenerated. Synthetic replay does not establish actual ACT/game accuracy or universal regex overlap safety.

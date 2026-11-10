@@ -64,7 +64,7 @@ hideall "--sync--"
       new Set(["conversion.toml", "en.toml", "ko.toml", "messages.toml", "timeline.kdl"]),
     );
     const kdl = await readFile(path.join(output, "timeline.kdl"), "utf8");
-    expect(kdl).toContain('timeline 1 "ExampleFight"');
+    expect(kdl).toContain('timeline 2 "ExampleFight" {');
     expect(kdl).toContain('wipe "ActorControl"');
     expect(parse(await readFile(path.join(output, "messages.toml"), "utf8"))).toMatchObject({
       messages: [{ key: "Warning.text", variables: ["dir"] }],
@@ -105,7 +105,7 @@ it("saves diagnostics for unsupported flow without generating a playable partial
       "--force",
     ]);
     expect(await readFile(path.join(output, "timeline.kdl"), "utf8")).toContain(
-      'timeline 1 "Authored title"',
+      'timeline 2 "Authored title" {',
     );
   } finally {
     await rm(directory, { recursive: true });

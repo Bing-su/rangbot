@@ -62,9 +62,14 @@ describe("R1N content", () => {
   it("preserves disabled syncs, duration bars and bilingual labels independently", async () => {
     const definitions = timelinePlan.definitions(document),
       instance = await content.createI18n("en", registration.catalogs);
-    expect(definitions.find(({ id }) => id === "leaping-one-two-paw-jump-2416")?.syncs).toEqual([]);
-    expect(definitions.find(({ id }) => id === "mouser-telegraphs-886")?.durationMs).toBe(8700);
-    expect(definitions.find(({ id }) => id === "sync-89")?.visible).toBe(false);
+    expect(
+      definitions.find(({ id }) => id === "fight/main/leaping-one-two-paw-jump-2416")?.syncs,
+    ).toEqual([]);
+    expect(
+      definitions.find(({ id }) => id === "fight/main/mouser-telegraphs-886")?.durationMs,
+    ).toBe(8700);
+    expect(definitions.some(({ id }) => id === "fight/main/sync-89")).toBe(false);
+    expect(document.phases[0]?.syncs.some(({ signal }) => signal.atMs === 8900)).toBe(true);
     expect(content.translateTimeline(instance, "Bloody Scratch", { language: "ko" })).toMatchObject(
       {
         text: "피묻은 손톱자국",
@@ -83,14 +88,18 @@ describe("R1N timeline execution", () => {
       active = advance(before, 270_200);
     const preview = timelineRuntime
       .upcoming(before, 100)
-      .find(({ eventId }) => eventId === "bloody-scratch-2728");
+      .find(({ eventId }) => eventId === "fight/main/loop/cycle/bloody-scratch-2728");
     expect(preview?.remainingMs).toBe(30_000);
     expect(preview?.occurrenceId).toBe(
-      timelineRuntime.upcoming(active, 100).find(({ eventId }) => eventId === "bloody-scratch-2728")
+      timelineRuntime
+        .upcoming(active, 100)
+        .find(({ eventId }) => eventId === "fight/main/loop/cycle/bloody-scratch-2728")
         ?.occurrenceId,
     );
     expect(
-      timelineRuntime.upcoming(active, 100).find(({ eventId }) => eventId === "bloody-scratch-2728")
+      timelineRuntime
+        .upcoming(active, 100)
+        .find(({ eventId }) => eventId === "fight/main/loop/cycle/bloody-scratch-2728")
         ?.remainingMs,
     ).toBe(2600);
   });
@@ -120,10 +129,14 @@ describe("R1N timeline execution", () => {
 
   it("predicts the opening and two later loop heads without duplicate boundary rows", () => {
     const frame = advance(openingFrame, 711_600),
-      heads = frame.cues.filter(({ eventId }) => eventId === "bloody-scratch-2728");
+      heads = frame.cues.filter(
+        ({ eventId }) => eventId === "fight/main/loop/cycle/bloody-scratch-2728",
+      );
     expect(heads.map(({ dueMs }) => dueMs)).toEqual([272_800, 492_200, 711_600]);
     expect(new Set(heads.map(({ occurrenceId }) => occurrenceId)).size).toBe(3);
-    expect(frame.cues.find(({ eventId }) => eventId === "bloody-scratch-136")?.dueMs).toBe(13_600);
+    expect(
+      frame.cues.find(({ eventId }) => eventId === "fight/main/bloody-scratch-136")?.dueMs,
+    ).toBe(13_600);
     expect(frame.cues.some(({ eventId }) => eventId === "bloody-scratch-4922")).toBe(false);
     expect(frame.diagnostics).toEqual([]);
   });
@@ -139,7 +152,7 @@ describe("R1N timeline execution", () => {
         { kind: "Ability", fields: { id: "9340", source: "Black Cat" } },
       ]),
       next = advance(corrected, 510_000),
-      middle = next.cues.find(({ eventId }) => eventId === "middle-2829");
+      middle = next.cues.find(({ eventId }) => eventId === "fight/main/loop/cycle/middle-2829");
     expect(middle?.dueMs).toBe(nextMiddleMs);
     expect(corrected.diagnostics).toEqual([]);
     expect(next.diagnostics).toEqual([]);

@@ -6,9 +6,10 @@ import type { OverlayFrame } from "./overlay-frame";
 import { loadIcon } from "./overlay-icons";
 import { presentation } from "./overlay-presentation";
 import { paintContent } from "./paint-content";
+import { timelineChoiceLayout } from "./timeline-choice-layout";
+import type { Row } from "./timeline-choice-layout";
 
 type Entry = OverlayFrame["timeline"][number];
-type Row = { entry: Entry; top: number; height: number; ordinal: number };
 type PaintedRow = Row & { icon: HTMLImageElement | undefined; failed: boolean };
 type Paint = {
   context: CanvasRenderingContext2D;
@@ -33,15 +34,22 @@ const formats = new Map<string, Intl.NumberFormat>(),
     choice: "structure.choice",
     merge: "structure.merge",
     loop: "structure.loop",
+    truncated: undefined,
+    error: undefined,
   } as const,
   isMarker = (entry: Entry) => entry.kind !== undefined && entry.kind !== "event",
-  layoutRows = (frame: OverlayFrame, maximumHeight: number) => {
+  rowHeight = (entry: Entry, ordinal: number, stride: number) => {
+    if (isMarker(entry)) {
+      return 22;
+    }
+    return stride + (entry.relative !== true && ordinal < 2 ? 4 : 0);
+  },
+  layoutRows = (frame: OverlayFrame, maximumHeight: number, width: number) => {
     const rows: Row[] = [],
       stride = frame.timelineDensity === "compact" ? 24 : 28;
     let top = frame.title === undefined ? 6 : 44,
-      ordinal = 0,
-      previousGroup: string | undefined;
-    // Keep active occurrences in start order, then confirmed events, then uncertain previews.
+      ordinal = 0;
+    // Keep active occurrences first; preserve common / alternatives / join order after them.
     const active = frame.timeline
         .filter((entry) => entry.active === true)
         // Sort a filtered copy so the engine projection stays immutable.
@@ -52,27 +60,34 @@ const formats = new Map<string, Intl.NumberFormat>(),
             (left.durationMs ?? 0) -
             ((right.remainingMs ?? 0) - (right.durationMs ?? 0)),
         ),
-      known = frame.timeline.filter(
-        (entry) => entry.active !== true && entry.relative !== true && !isMarker(entry),
-      ),
-      previews = frame.timeline.filter(
-        (entry) => entry.active !== true && (entry.relative === true || isMarker(entry)),
-      );
-    for (const entry of [...active, ...known, ...previews]) {
-      let height = stride;
-      if (isMarker(entry)) {
-        height = 22;
-      } else if (entry.relative !== true && ordinal < 2) {
-        height += 4;
+      pending = frame.timeline
+        .filter((entry) => entry.active !== true && entry.relative !== true)
+        .concat(frame.timeline.filter((entry) => entry.active !== true && entry.relative === true)),
+      drawnChoices = new Set<string>();
+    for (const entry of [...active, ...pending]) {
+      if (entry.choiceId !== undefined) {
+        if (drawnChoices.has(entry.choiceId)) {
+          continue;
+        }
+        drawnChoices.add(entry.choiceId);
+        const choice = timelineChoiceLayout(
+          pending.filter((row) => row.choiceId === entry.choiceId),
+          top,
+          width,
+          maximumHeight,
+          stride,
+        );
+        rows.push(...choice.rows);
+        top = choice.bottom;
+        continue;
       }
-      const gap = entry.group !== undefined && entry.group !== previousGroup ? 6 : 0;
+      const height = rowHeight(entry, ordinal, stride),
+        gap = entry.group !== undefined && entry.group !== rows.at(-1)?.entry.group ? 6 : 0;
       if (top + gap + height > maximumHeight - 8) {
         break;
       }
-      top += gap;
-      rows.push({ entry, top, height, ordinal });
-      top += height;
-      previousGroup = entry.group;
+      rows.push({ entry, top: top + gap, height, ordinal });
+      top += gap + height;
       if (!isMarker(entry) && entry.relative !== true) {
         ordinal += 1;
       }
@@ -130,7 +145,11 @@ const formats = new Map<string, Intl.NumberFormat>(),
         entry.relative === true
           ? entry.remainingMs
           : Math.max(0, entry.remainingMs - (frame.timeOffsetMs ?? 0));
-    return `${entry.relative === true ? "+" : ""}${numbers.format(remaining / 1000)}`;
+    let prefix = entry.originBasis === "scheduled" ? "~" : "";
+    if (entry.relative === true) {
+      prefix = "+";
+    }
+    return `${prefix}${numbers.format(remaining / 1000)}`;
   },
   paintText = (
     { context, frame, foreground, muted, width }: Paint,
@@ -144,7 +163,8 @@ const formats = new Map<string, Intl.NumberFormat>(),
         entry.active === true || (entry.relative !== true && row.ordinal < 2) ? "600" : "400",
       fontSize = frame.timelineDensity === "compact" ? 13 : 14;
     context.font = `${weight} ${fontSize}px sans-serif`;
-    context.fillStyle = entry.relative === true ? muted : foreground;
+    context.fillStyle =
+      entry.relative === true || entry.route === "unresolved" ? muted : foreground;
     if (row.icon !== undefined) {
       context.drawImage(row.icon, 12, y - 7, 16, 16);
     }
@@ -156,11 +176,15 @@ const formats = new Map<string, Intl.NumberFormat>(),
   paintEvent = (paint: Paint, row: PaintedRow, hasIcons: boolean) => {
     const { context, frame, width } = paint,
       { entry } = row;
-    if (row.ordinal === 0 && entry.relative !== true) {
+    if (row.ordinal === 0 && entry.relative !== true && entry.route !== "unresolved") {
       context.fillStyle = presentation.palettes[frame.style].row;
       context.fillRect(6, row.top, width - 12, row.height - 2);
     }
-    if (entry.relative !== true && entry.remainingMs !== undefined) {
+    if (
+      entry.relative !== true &&
+      entry.route !== "unresolved" &&
+      entry.remainingMs !== undefined
+    ) {
       const horizon = entry.active === true ? (entry.durationMs ?? 1) : 30_000,
         remaining = Math.max(0, entry.remainingMs - (frame.timeOffsetMs ?? 0));
       const palette = presentation.palettes[frame.style];
@@ -190,7 +214,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
         frame.maximumHeight ?? 1600 / scale,
         frame.surfaceSizes.timeline.height / scale,
       ),
-      layout = layoutRows(frame, maximumHeight),
+      layout = layoutRows(frame, maximumHeight, width),
       rows = await Promise.all(layout.rows.map(async (row) => loadRow(row, frame)));
     const context = canvasContext(canvas, width, layout.height, scale);
     if (layout.height === 1) {
@@ -214,11 +238,15 @@ const formats = new Map<string, Intl.NumberFormat>(),
       contentContext.textBaseline = "middle";
       paintHeader(paint);
       for (const row of rows) {
+        contentContext.save();
+        contentContext.translate(row.left ?? 0, 0);
+        const rowPaint = { ...paint, width: row.width ?? width };
         if (isMarker(row.entry)) {
-          paintMarker(paint, row);
+          paintMarker(rowPaint, row);
         } else {
-          paintEvent(paint, row, hasIcons);
+          paintEvent(rowPaint, row, hasIcons);
         }
+        contentContext.restore();
       }
     });
     return rows.some((row) => row.failed);

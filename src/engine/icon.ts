@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-// IDs describe combat meaning so artwork can change without rewriting encounters.
+// IDs describe meaning so artwork can change without rewriting callers.
 const iconSchema = z.enum([
+  "ui.clock",
   "status.info",
   "status.warning",
   "mechanic.spread",

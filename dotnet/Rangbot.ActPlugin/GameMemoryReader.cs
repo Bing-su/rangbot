@@ -10,7 +10,7 @@ namespace Rangbot.ActPlugin;
 
 internal sealed class GameMemoryReader(Process process, IntPtr? combatFlag, (IntPtr Flag, IntPtr Settings)? finder,
     IntPtr? gaugeManager, IntPtr? combatantTable, IntPtr? enmityHud, (IntPtr Aggro, IntPtr Enmity)? enmityTables,
-    IntPtr? targetSystem, bool readGlobalLayout)
+    IntPtr? targetSystem, bool readSharedLayout)
 {
     private const uint ProcessVmRead = 0x0010;
     private const int MaximumCodeSize = 64 * 1024 * 1024;
@@ -18,7 +18,7 @@ internal sealed class GameMemoryReader(Process process, IntPtr? combatFlag, (Int
 
     internal bool MatchesProcess(Process? current) => FfxivSnapshot.SameActiveProcess(process, current);
 
-    internal static GameMemoryReader? TryCreate(Process process, bool readGlobalLayout)
+    internal static GameMemoryReader? TryCreate(Process process, bool readSharedLayout)
     {
         try
         {
@@ -45,19 +45,19 @@ internal sealed class GameMemoryReader(Process process, IntPtr? combatFlag, (Int
             (IntPtr Flag, IntPtr Settings)? contentFinder =
                 FfxivMemoryLayout.FindContentFinder(code, offset, image.ModuleMemorySize) is (int scope, int settings)
                     ? (IntPtr.Add(image.BaseAddress, scope), IntPtr.Add(image.BaseAddress, settings)) : null;
-            IntPtr? gauge = readGlobalLayout && FfxivMemoryLayout.FindGaugeManager(code, offset, image.ModuleMemorySize) is int managerOffset
+            IntPtr? gauge = readSharedLayout && FfxivMemoryLayout.FindGaugeManager(code, offset, image.ModuleMemorySize) is int managerOffset
                 ? IntPtr.Add(image.BaseAddress, managerOffset) : null;
-            IntPtr? actors = readGlobalLayout && FfxivMemoryLayout.FindCombatantTable(code, offset, image.ModuleMemorySize) is int tableOffset
+            IntPtr? actors = readSharedLayout && FfxivMemoryLayout.FindCombatantTable(code, offset, image.ModuleMemorySize) is int tableOffset
                 ? IntPtr.Add(image.BaseAddress, tableOffset) : null;
-            IntPtr? hud = readGlobalLayout && FfxivMemoryLayout.FindEnmityHud(code, offset, image.ModuleMemorySize) is int hudOffset
+            IntPtr? hud = readSharedLayout && FfxivMemoryLayout.FindEnmityHud(code, offset, image.ModuleMemorySize) is int hudOffset
                 ? IntPtr.Add(image.BaseAddress, hudOffset) : null;
             (IntPtr Aggro, IntPtr Enmity)? tables =
-                readGlobalLayout && FfxivMemoryLayout.FindEnmityTables(code, offset, image.ModuleMemorySize) is (int aggroOffset, int enmityOffset)
+                readSharedLayout && FfxivMemoryLayout.FindEnmityTables(code, offset, image.ModuleMemorySize) is (int aggroOffset, int enmityOffset)
                     ? (IntPtr.Add(image.BaseAddress, aggroOffset), IntPtr.Add(image.BaseAddress, enmityOffset)) : null;
-            IntPtr? target = readGlobalLayout && FfxivMemoryLayout.FindTargetSystem(code, offset, image.ModuleMemorySize) is int targetOffset
+            IntPtr? target = readSharedLayout && FfxivMemoryLayout.FindTargetSystem(code, offset, image.ModuleMemorySize) is int targetOffset
                 ? IntPtr.Add(image.BaseAddress, targetOffset) : null;
-            return combat is null && contentFinder is null && !readGlobalLayout
-                ? null : new GameMemoryReader(process, combat, contentFinder, gauge, actors, hud, tables, target, readGlobalLayout);
+            return combat is null && contentFinder is null && !readSharedLayout
+                ? null : new GameMemoryReader(process, combat, contentFinder, gauge, actors, hud, tables, target, readSharedLayout);
         }
         catch (Exception)
         {
@@ -89,7 +89,7 @@ internal sealed class GameMemoryReader(Process process, IntPtr? combatFlag, (Int
     {
         try
         {
-            if (!readGlobalLayout || process.HasExited)
+            if (!readSharedLayout || process.HasExited)
             {
                 return null;
             }

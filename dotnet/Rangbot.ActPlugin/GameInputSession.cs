@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.Linq;
 using System.Threading.Tasks;
 using Advanced_Combat_Tracker;
 using Rangbot.Host;
@@ -276,10 +275,7 @@ internal sealed partial class GameInputSession : IDisposable
             build = packetBuild ?? observedGameBuild,
             region,
             groups = FfxivOpcodeProfiles.CaptureGroups,
-            captureOnlyGroups = profileActive
-                ? FfxivOpcodeProfiles.CaptureCandidates(packetBuild, region)
-                    .Select(candidate => candidate.Group).Distinct(StringComparer.Ordinal).ToArray()
-                : Array.Empty<string>(),
+            captureOnlyGroups = Array.Empty<string>(),
             layouts = profileActive ? packetDecoder?.ReadEvidence() : null,
             samples = Capture.Samples,
         };

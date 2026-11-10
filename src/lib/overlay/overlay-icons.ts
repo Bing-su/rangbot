@@ -1,6 +1,7 @@
 import type { iconSchema } from "$src/engine/icon";
 import {
   CircleDot,
+  Clock,
   Expand,
   GitFork,
   GitMerge,
@@ -18,6 +19,7 @@ import type { z } from "zod";
 type Icon = z.infer<typeof iconSchema>;
 // Register an owned SVG here when a mechanic needs artwork beyond Lucide's vocabulary.
 const sources: Record<Icon, IconNode | string> = {
+  "ui.clock": Clock,
   "status.info": Info,
   "status.warning": TriangleAlert,
   "mechanic.spread": Expand,

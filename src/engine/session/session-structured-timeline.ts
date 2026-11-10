@@ -43,6 +43,7 @@ const observations = (current: Session, event: PreparedInput) => {
     }
     return timelineRuntime.step(previous.frame, {
       atMs,
+      sequence: current.sequence,
       kind: "advance",
       signals: observations(current, event),
     });
@@ -82,7 +83,7 @@ const observations = (current: Session, event: PreparedInput) => {
     }
     try {
       const result = schemas.resolvedAlertSchema.safeParse(
-        trigger.resolve(world.queries(playerFrame.world, atMs)),
+        trigger.resolve(world.queries(playerFrame.world, atMs, playerFrame.positionSequenceFloor)),
       );
       if (
         !result.success ||
@@ -144,6 +145,9 @@ const observations = (current: Session, event: PreparedInput) => {
         if (alert.timelineOwner === undefined) {
           return true;
         }
+        if (frame.timelineError !== undefined) {
+          return false;
+        }
         if (frame.cleared) {
           return active.has(alert.timelineOwner.scopeId);
         }
@@ -151,7 +155,7 @@ const observations = (current: Session, event: PreparedInput) => {
       },
       pending = current.pending.filter(retain),
       contentFailures = [...current.contentFailures],
-      waits = [...previousWaits];
+      waits = frame.timelineError === undefined ? [...previousWaits] : [];
     for (const cue of frame.cues) {
       const binding = bindCue(current, cue);
       if (binding === undefined || !retain(binding.alert)) {
@@ -194,16 +198,14 @@ const observations = (current: Session, event: PreparedInput) => {
         frame: structured.frame,
         zoneId: previous.zoneId,
       });
-      if (
-        frame.diagnostics.some(
-          (item) => (item.kind === "ambiguous" && item.id !== "sync") || item.kind === "violation",
-        )
-      ) {
-        throw new Error("Ambiguous or invalid structured timeline execution");
-      }
-      const { waits, ...delivery } = updatePending(current, previous, frame, structured.waits);
+      // The first timeline start retains pre-pull observations; a restart closes the old pull.
+      const scoped =
+        frame.cleared && (!frame.running || structured.frame.running)
+          ? { ...current, positionSequenceFloor: event.sequence }
+          : current;
+      const { waits, ...delivery } = updatePending(scoped, previous, frame, structured.waits);
       return {
-        ...current,
+        ...scoped,
         cleared: current.cleared || frame.cleared,
         ...delivery,
         structured: { ...structured, frame, waits },

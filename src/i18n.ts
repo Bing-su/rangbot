@@ -1,3 +1,5 @@
+import { registry } from "$src/content/registry";
+import { content } from "$src/engine/content";
 import { createInstance } from "i18next";
 import type { i18n } from "i18next";
 import { parse } from "smol-toml";
@@ -53,6 +55,10 @@ const createI18n = async (
       "speechStates.cancelled": z.string().nonempty(),
       "speechStates.failed": z.string().nonempty(),
       tabCommon: z.string().nonempty(),
+      tabCombat: z.string().nonempty(),
+      combatSettingsHelp: z.string().nonempty(),
+      invalidContentOption: z.string().nonempty(),
+      contentOptionsApplyFailed: z.string().nonempty(),
       soundLabel: z.string().nonempty(),
       speechLabel: z.string().nonempty(),
       audioOnly: z.string().nonempty(),
@@ -167,8 +173,12 @@ const createI18n = async (
       positionDone: z.string().nonempty(),
       positionSurface: z.string().nonempty(),
       timelineChoice: z.string().nonempty(),
+      timelineOption: z.string().nonempty(),
+      timelineOptionUnresolved: z.string().nonempty(),
       timelineMerge: z.string().nonempty(),
       timelineLoop: z.string().nonempty(),
+      timelineTruncated: z.string().nonempty(),
+      timelineError: z.string().nonempty(),
       positionHelp: z.string().nonempty(),
       positionOverlay: z.string().nonempty(),
       positionRestoreFailed: z.string().nonempty(),
@@ -268,14 +278,50 @@ const createI18n = async (
       soundError: z.string().nonempty(),
       speechError: z.string().nonempty(),
       timelineSkipped: z.string().nonempty(),
+      timelineError: z.string().nonempty(),
       timelineUnresolved: z.string().nonempty(),
       timeout: z.string().nonempty(),
       warning: z.string().nonempty(),
     }),
-    catalogSchema = z.strictObject({ app: appMessages, diagnostics: diagnosticMessages }),
+    authoringMessages = z.strictObject({
+      title: z.string().nonempty(),
+      description: z.string().nonempty(),
+      current: z.string().nonempty(),
+      example: z.string().nonempty(),
+      planMode: z.string().nonempty(),
+      replayMode: z.string().nonempty(),
+      empty: z.string().nonempty(),
+      filter: z.string().nonempty(),
+      recording: z.string().nonempty(),
+      cutoff: z.string().nonempty(),
+      rows: z.string().nonempty(),
+      event: z.string().nonempty(),
+      time: z.string().nonempty(),
+      sync: z.string().nonempty(),
+      exit: z.string().nonempty(),
+      line: z.string().nonempty(),
+      relative: z.string().nonempty(),
+      expanded: z.string().nonempty(),
+      duration: z.string().nonempty(),
+      noRows: z.string().nonempty(),
+      phase: z.string().nonempty(),
+      trace: z.string().nonempty(),
+      traceHelp: z.string().nonempty(),
+      changedPhase: z.string().nonempty(),
+      corrected: z.string().nonempty(),
+      cancelled: z.string().nonempty(),
+      tooLarge: z.string().nonempty(),
+      wrongTimeline: z.string().nonempty(),
+    }),
+    catalogSchema = z.strictObject({
+      app: appMessages,
+      diagnostics: diagnosticMessages,
+      timelineAuthoring: authoringMessages,
+    }),
     partialCatalogSchema = z.strictObject({
       app: appMessages.partial().optional(),
       diagnostics: diagnosticMessages.partial().optional(),
+      timelineAuthoring: authoringMessages.partial().optional(),
     });
   await instance.init({
     fallbackLng: "en",
@@ -286,6 +332,17 @@ const createI18n = async (
       ko: { translation: partialCatalogSchema.parse(parse(catalogs.ko)) },
     },
   });
+  for (const encounter of registry) {
+    if (encounter.settings !== undefined) {
+      for (const locale of ["en", "ko"] as const) {
+        instance.addResourceBundle(
+          locale,
+          `content:${encounter.id}`,
+          content.readCatalog(encounter.catalogs[locale]).settings,
+        );
+      }
+    }
+  }
   return instance;
 };
 

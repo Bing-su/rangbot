@@ -1,0 +1,25 @@
+[[schemas]]
+path = "docs/schemas/content-catalog.schema.json"
+include = [
+  "src/content/**/*.toml",
+  "docs/examples/timeline-authoring/*.toml",
+  "tests/fixtures/synthetic-example/en.toml",
+  "tests/fixtures/synthetic-example/ko.toml",
+]
+
+# Replacement rules and alternative translations retain their authored order.
+[schemas.format.rules]
+array-values-order.enabled = false
+table-keys-order.enabled = false
+
+[[overrides]]
+files.include = [
+  "src/content/**/*.toml",
+  "docs/examples/timeline-authoring/*.toml",
+  "tests/fixtures/synthetic-example/en.toml",
+  "tests/fixtures/synthetic-example/ko.toml",
+]
+
+[overrides.format.rules]
+key-quote-style = "preserve"
+string-quote-style = "preserve"

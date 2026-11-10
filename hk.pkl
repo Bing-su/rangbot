@@ -20,6 +20,12 @@ local linters = new Mapping {
         exclusive = true
         check = "bun run check:content"
     }
+
+    ["kdlfmt"] = new Step {
+        glob = List("*.kdl")
+        check = "kdlfmt check {{files}}"
+        fix = "kdlfmt format {{files}}"
+    }
 }
 
 steps = linters

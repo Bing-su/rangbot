@@ -1,3 +1,4 @@
+import { sameActor } from "$src/engine/actor-id";
 import {
   type CombatRole,
   type JobCapability,
@@ -11,6 +12,7 @@ import { observationFreshness } from "./observation-freshness";
 type ActorView = Readonly<{
   id: string | undefined;
   generation: number | undefined;
+  matches: (otherId: string | undefined) => boolean;
   job: (maxAgeMs?: number) => ReturnType<typeof jobResult>;
   isRole: (role: CombatRole, maxAgeMs?: number) => boolean;
   isCategory: (category: JobCategory, maxAgeMs?: number) => boolean;
@@ -44,6 +46,7 @@ const jobResult = (
     return Object.freeze({
       id,
       generation: record?.generation,
+      matches: (otherId) => sameActor(id, otherId),
       job: (maxAgeMs?: number) => jobResult(observation, elapsedMs, maxAgeMs),
       isRole: (role: CombatRole, maxAgeMs?: number) => definition(maxAgeMs)?.combatRole === role,
       isCategory: (category: JobCategory, maxAgeMs?: number) =>

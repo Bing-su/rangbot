@@ -22,17 +22,17 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: "996B" },
       delayMs: 200,
-      outputMessages: ["mouserStay", "mouserReturn"],
+
       postRun: ({ event, state }) => {
         const position = state.positions[event.sourceId.toUpperCase()];
         if (position === undefined || Math.abs(position.y - 105) >= 1) {
           return { diagnostic: "insufficientEvidence" };
         }
         if (Math.abs(position.x - 95) < 1) {
-          return { alerts: [callout("mouserStay", "info", 11000)] };
+          return { alerts: [callout("mouserStay", { severity: "info", durationMs: 11000 })] };
         }
         if (Math.abs(position.x - 105) < 1) {
-          return { alerts: [callout("mouserReturn", "info", 11000)] };
+          return { alerts: [callout("mouserReturn", { severity: "info", durationMs: 11000 })] };
         }
         return { diagnostic: "insufficientEvidence" };
       },
@@ -54,14 +54,14 @@ export const encounter = {
       eventKind: "StartsUsingExtra",
       match: { id: "9311" },
       suppressMs: 5000,
-      outputMessages: ["cardsIntercards", "intercardsCards"],
+
       postRun: ({ event }) => ({
         alerts: [
           callout(
             Math.round(4 - (4 * event.heading) / Math.PI) % 2 === 0
               ? "intercardsCards"
               : "cardsIntercards",
-            "info",
+            { severity: "info" },
           ),
         ],
       }),
@@ -71,7 +71,7 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: "9317", source: ["Black Cat", "Copy Cat"] },
       condition: isYou,
-      alert: callout("uncrackedTile", "info"),
+      alert: callout("uncrackedTile", { severity: "info" }),
     },
     {
       id: "bloody-scratch",
@@ -95,25 +95,25 @@ export const encounter = {
       id: "leaping-west-west-east",
       eventKind: "StartsUsing",
       match: { abilityId: "931F", source: "Black Cat" },
-      alert: callout("leapingWestWestEast", "info", 10500),
+      alert: callout("leapingWestWestEast", { severity: "info", durationMs: 10500 }),
     },
     {
       id: "leaping-west-east-west",
       eventKind: "StartsUsing",
       match: { abilityId: "9320", source: "Black Cat" },
-      alert: callout("leapingWestEastWest", "info", 10500),
+      alert: callout("leapingWestEastWest", { severity: "info", durationMs: 10500 }),
     },
     {
       id: "leaping-east-west-east",
       eventKind: "StartsUsing",
       match: { abilityId: "9321", source: "Black Cat" },
-      alert: callout("leapingEastWestEast", "info", 10500),
+      alert: callout("leapingEastWestEast", { severity: "info", durationMs: 10500 }),
     },
     {
       id: "leaping-east-east-west",
       eventKind: "StartsUsing",
       match: { abilityId: "9322", source: "Black Cat" },
-      alert: callout("leapingEastEastWest", "info", 10500),
+      alert: callout("leapingEastEastWest", { severity: "info", durationMs: 10500 }),
     },
     {
       id: "shockwave",

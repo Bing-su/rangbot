@@ -5,15 +5,17 @@ import type { LogEvent } from "$src/engine/log/log-event";
 import type {
   CancelContext,
   ContinuationContext,
+  RuleContext as EngineRuleContext,
   Fields,
   LogMatcher,
   OneOrMany,
   PostRunContext,
-  RuleContext,
   RuleState,
   SharedState,
+  WatchExpiryContext,
 } from "$src/engine/session/encounter-log-rule";
 import type { sessionSchemas } from "$src/engine/session/session-schema";
+import type { ContentSettingsDefinition } from "$src/settings/content-options";
 import type { Immutable } from "immer";
 import type { z } from "zod";
 
@@ -49,13 +51,24 @@ type GameLogText =
 type AuthoredMatcher =
   | Exclude<LogMatcher, { eventKind: "gameLog" }>
   | {
+      eventKind: "ActionEffect";
+      match?: Fields<Extract<LogEvent, { kind: "Ability" | "NetworkAOEAbility" }>>;
+    }
+  | {
       eventKind: "gameLog";
       match: Omit<ChatFields, "text"> &
         Required<Pick<ChatFields, "code">> & {
           text: GameLogText;
         };
     };
-type Kind = LogEvent["kind"];
+type Kind = LogEvent["kind"] | "ActionEffect";
+type ObservedKind<K extends Kind> = K extends "ActionEffect" ? "Ability" | "NetworkAOEAbility" : K;
+type RuleContext<
+  K extends Kind = Kind,
+  State extends SharedState | undefined = SharedState | undefined,
+> = Omit<EngineRuleContext<ObservedKind<K>>, "state"> & {
+  readonly state: StateSnapshot<State>;
+};
 type MatchPhase = { phase?: OneOrMany<string> };
 // SharedState is already recursively read-only; convert concrete content records only.
 type StateSnapshot<State extends SharedState | undefined> = State extends undefined
@@ -70,7 +83,7 @@ type Context<State extends SharedState | undefined, K extends Kind> = Omit<
   readonly state: StateSnapshot<State>;
 };
 type Continuation<State extends SharedState | undefined, K extends Kind> = Omit<
-  ContinuationContext<K>,
+  ContinuationContext<ObservedKind<K>>,
   "state"
 > & {
   readonly state: StateSnapshot<State>;
@@ -94,7 +107,6 @@ type ResponseDefinition<
   Event = unknown,
   State extends SharedState | undefined = SharedState | undefined,
 > = {
-  readonly outputMessages: readonly string[];
   readonly evaluate: (context: ResponseContext<Event, State>) => Pick<
     Decision,
     "alerts" | "diagnostic"
@@ -110,11 +122,10 @@ type CompletionResult<State extends SharedState | undefined> = Omit<
   "alerts"
 > & { alerts?: never };
 type PostRunInput<State extends SharedState | undefined, K extends Kind> = Omit<
-  PostRunContext<K>,
+  PostRunContext<ObservedKind<K>>,
   "state"
 > & { readonly state: StateSnapshot<State> };
 type Hooks<State extends SharedState | undefined, K extends Kind> = {
-  readonly outputMessages?: readonly string[];
   readonly condition?: (context: Context<State, K>) => boolean;
   readonly capture?: (context: Context<State, K>) => RuleState;
   readonly delayMs?: number | ((context: Continuation<State, K>) => number);
@@ -123,6 +134,11 @@ type Hooks<State extends SharedState | undefined, K extends Kind> = {
     readonly intervalMs: number;
     readonly timeoutMs: number;
     readonly until: (context: Continuation<State, K>) => boolean;
+    readonly onExpire?: (
+      context: Omit<WatchExpiryContext<ObservedKind<K>>, "state"> & {
+        readonly state: StateSnapshot<State>;
+      },
+    ) => PostRunResult<State> | undefined;
   };
   readonly guard?: (context: Continuation<State, K>) => boolean;
   readonly instance?: (event: RuleContext<K>["event"]) => string;
@@ -143,7 +159,7 @@ type Hooks<State extends SharedState | undefined, K extends Kind> = {
   : { readonly updateState?: never }) &
   (
     | {
-        readonly response: ResponseDefinition<Extract<LogEvent, { kind: K }>, State>;
+        readonly response: ResponseDefinition<Extract<LogEvent, { kind: ObservedKind<K> }>, State>;
         readonly alert?: never;
         readonly resolve?: never;
         readonly outputId?: never;
@@ -203,7 +219,7 @@ type GroupRule<
     GroupHooks<State, Groups[Name]> & {
       readonly eventGroup: Name;
       readonly eventKind?: never;
-      readonly match?: Fields<Extract<LogEvent, { kind: Groups[Name] }>> & MatchPhase;
+      readonly match?: Fields<Extract<LogEvent, { kind: ObservedKind<Groups[Name]> }>> & MatchPhase;
     };
 }[keyof Groups];
 
@@ -211,12 +227,18 @@ const { hasJobLabel } = content;
 export { hasJobLabel };
 export type { ResponseDefinition, RuleContext };
 
+export type EncounterTriggers<
+  State extends SharedState = SharedState,
+  Groups extends Record<string, Kind> = never,
+> = NonNullable<EncounterDefinition<State, Groups>["triggers"]>;
+
 export type EncounterDefinition<
   State extends SharedState = SharedState,
   Groups extends Record<string, Kind> = never,
 > = {
   readonly id: string;
   readonly zoneId: string | readonly [string, ...string[]];
+  readonly settings?: ContentSettingsDefinition;
   readonly rootActor?: (event: LogEvent) => string | undefined;
   readonly resetOn?: readonly AuthoredMatcher[];
   readonly timelineAudience?: TimelineAudience;

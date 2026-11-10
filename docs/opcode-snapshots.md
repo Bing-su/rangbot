@@ -54,3 +54,5 @@ cargo test --workspace
 ```
 
 The snapshot stores code fingerprints and provenance, not executable bytes. Keep client executables, full disassemblies and local investigation results outside version control. Change [serializers and parser](../crates/rangbot-util/src/opcode_snapshot.rs), fixtures and the format reference together if snapshot semantics change.
+
+Compare against the previous bundled reference before replacing it. The identity registry resolves names through the current regional host profile; when its build changes, retire the old regional identity instead of retaining an entry that can no longer resolve its profile. See the [game-patch checklist](client-updates.md) for the full update order and memory checks.

@@ -1,0 +1,133 @@
+{
+  "provenance": {
+    "report": "NzcYQ9XPT2W47Vhj",
+    "fight": 10,
+    "input_sha256": "be19c1743ba0c4c842174052d873f069a464362afc75ab78d1869489e53c38fb",
+    "role": "development",
+    "projection": "NPC cast/begincast; Lindschrat case alias only",
+    "scope": "selected first-100s control and clone movement observations; omission tests are synthetic mutations"
+  },
+  "recording": {
+    "version": 1,
+    "end_ms": 100000,
+    "observations": [
+      {
+        "at_ms": 10950,
+        "type": "StartsUsing",
+        "fields": {
+          "id": "B528",
+          "source": "Lindwurm"
+        },
+        "source_event_index": 471
+      },
+      {
+        "at_ms": 15941,
+        "type": "Ability",
+        "fields": {
+          "id": "B528",
+          "source": "Lindwurm"
+        },
+        "source_event_index": 733
+      },
+      {
+        "at_ms": 23197,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindwurm"
+        },
+        "source_event_index": 1141
+      },
+      {
+        "at_ms": 25337,
+        "type": "StartsUsing",
+        "fields": {
+          "id": "B4D8",
+          "source": "Lindwurm"
+        },
+        "source_event_index": 1211
+      },
+      {
+        "at_ms": 28321,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D8",
+          "source": "Lindwurm"
+        },
+        "source_event_index": 1343
+      },
+      {
+        "at_ms": 54086,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2294
+      },
+      {
+        "at_ms": 54086,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2295
+      },
+      {
+        "at_ms": 54086,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2296
+      },
+      {
+        "at_ms": 54086,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2297
+      },
+      {
+        "at_ms": 55109,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2331
+      },
+      {
+        "at_ms": 55109,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2332
+      },
+      {
+        "at_ms": 55109,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2333
+      },
+      {
+        "at_ms": 55109,
+        "type": "Ability",
+        "fields": {
+          "id": "B4D9",
+          "source": "Lindschrat"
+        },
+        "source_event_index": 2334
+      }
+    ]
+  }
+}

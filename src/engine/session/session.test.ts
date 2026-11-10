@@ -12,7 +12,7 @@ const castRule = (abilityId: string, messageKey: string) => ({
     scope: "encounter",
     alert: { messageKey },
   }),
-  castTimeline = 'timeline 1 "Cast alerts" { start "StartsUsing" id="F63"; }';
+  castTimeline = 'timeline 2 "Cast alerts" { start "StartsUsing" id="F63";}';
 
 const parsedAbility = (index: number) =>
   `[23:52:29.585] ActionEffect 15:10000001:Player:406F:Action:40000001:Dummy:722003:858E0000:1B:406F8000:0:0:0:0:0:0:0:0:0:0:0:0:44:44:0:10000:::253.56:-214.08:105.98:-2.43:206712:206712:10000:10000:::245.39:-238.26:111.49:0.42:002118CF:${index}:2:00::01:406F:406F:0.600:8D5A`;
@@ -21,7 +21,7 @@ describe("timeline triggers", () => {
   it("rejects timeline triggers with neither visible nor audible output", () => {
     expect(() =>
       session.create({
-        timeline: 'timeline 1 "Visibility" { event "event" 1 name="Event"; }',
+        timeline: 'timeline 2 "Visibility" { event "event" 1 name="Event";}',
         timelineTriggers: [{ beforeMs: 0, display: false, entryId: "event", messageKey: "event" }],
         zoneId: "86",
       }),
@@ -30,7 +30,7 @@ describe("timeline triggers", () => {
   it("rejects a measured wait without its value key", () => {
     expect(() =>
       session.create({
-        timeline: 'timeline 1 "Wait" { event "cast" 1 name="Cast"; }',
+        timeline: 'timeline 2 "Wait" { event "cast" 1 name="Cast";}',
         timelineTriggers: [{ beforeMs: 0, entryId: "cast", messageKey: "elapsed", waitMs: 1000 }],
         zoneId: "326",
       }),
@@ -44,7 +44,7 @@ describe("timeline triggers", () => {
       },
       encounter = {
         encounterLogRules: [{ ...rule, alert: { durationMs: 0, messageKey: "a" } }],
-        timeline: 'timeline 1 "Alert bounds" {}',
+        timeline: 'timeline 2 "Alert bounds" {}',
 
         zoneId: "326",
       },
@@ -72,21 +72,28 @@ describe("timeline triggers", () => {
   });
   it("rearms only the alerts owned by a restarted sequence", () => {
     const encounter = {
-        timeline: `timeline 1 "Restart" {
-          start "GameLog" code="0038" line="start"
-          event "once" 1 name="Once"
-          phase "opening" {
+        timeline: `timeline 2 "Restart" {
+    start "GameLog" code="0038" line="start"
+    event "once" 1 name="Once"
+    phase opening {
+        step main {
             enter "GameLog" code="0038" line="start"
-            sequence "repeat" {
-              on "GameLog" code="0038" line="loop-start"
-              on "GameLog" code="0038" line="jump"
-              event "loop" 1 name="Loop"
+            reaction repeat {
+                on "GameLog" code="0038" line="loop-start"
+                on "GameLog" code="0038" line="jump"
+                event loop 1 name="Loop"
             }
-          }
-        }`,
+        }
+    }
+}
+`,
         timelineTriggers: [
           { beforeMs: 0, entryId: "once", messageKey: "once" },
-          { beforeMs: 0, entryId: "loop", messageKey: "loop" },
+          {
+            beforeMs: 0,
+            entryId: "opening/main/reaction/repeat/loop",
+            messageKey: "opening/main/reaction/repeat/loop",
+          },
         ],
         zoneId: "326",
       },
@@ -117,12 +124,16 @@ describe("timeline triggers", () => {
       }),
       repeated = session.step(jumped, { elapsedMs: 6000, kind: "tick", sequence: 6 });
     expect(sequence.alerts.map((alert) => alert.messageKey)).toEqual(["once"]);
-    expect(first.alerts.map((alert) => alert.messageKey)).toEqual(["loop"]);
-    expect(repeated.alerts.map((alert) => alert.messageKey)).toEqual(["loop"]);
+    expect(first.alerts.map((alert) => alert.messageKey)).toEqual([
+      "opening/main/reaction/repeat/loop",
+    ]);
+    expect(repeated.alerts.map((alert) => alert.messageKey)).toEqual([
+      "opening/main/reaction/repeat/loop",
+    ]);
   });
   it("rejects unknown entries and lead times before the timeline begins", () => {
     const encounter = {
-      timeline: 'timeline 1 "Binding" { event "mechanic" 6 name="Mechanic"; }',
+      timeline: 'timeline 2 "Binding" { event "mechanic" 6 name="Mechanic";}',
       timelineTriggers: [{ beforeMs: 2000, entryId: "missing", messageKey: "stack" }],
       zoneId: "326",
     };
@@ -136,13 +147,14 @@ describe("timeline triggers", () => {
   });
   it("fires timeline alerts once across resync, and rearms them on a new pull", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Backward correction" {
-          start "StartsUsing" id="F63"
-          event "anchor" 5 name="Anchor" visible=#false {
-            sync 5 "StartsUsing" id="ABC" before=2 after=2
-          }
-          event "mechanic" 6 name="Mechanic"
-        }`,
+        timeline: `timeline 2 "Backward correction" {
+    start "StartsUsing" id="F63"
+    event "anchor" 5 name="Anchor" visible=#false {
+        sync 5 "StartsUsing" id="ABC" before=2 after=2
+    }
+    event "mechanic" 6 name="Mechanic"
+}
+`,
         timelineTriggers: [{ beforeMs: 2000, entryId: "mechanic", messageKey: "stack" }],
         zoneId: "326",
       }),
@@ -182,13 +194,14 @@ describe("timeline triggers", () => {
 
   it("does not emit timeline alerts skipped by a resync", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Forward correction" {
-          start "StartsUsing" id="F63"
-          event "anchor" 5 name="Anchor" visible=#false {
-            sync 5 "StartsUsing" id="ABC" before=3 after=3
-          }
-          event "mechanic" 6 name="Mechanic"
-        }`,
+        timeline: `timeline 2 "Forward correction" {
+    start "StartsUsing" id="F63"
+    event "anchor" 5 name="Anchor" visible=#false {
+        sync 5 "StartsUsing" id="ABC" before=3 after=3
+    }
+    event "mechanic" 6 name="Mechanic"
+}
+`,
         timelineTriggers: [{ beforeMs: 2000, entryId: "mechanic", messageKey: "stack" }],
         zoneId: "326",
       }),
@@ -218,13 +231,14 @@ describe("timeline triggers", () => {
 describe("ability-execution synchronization", () => {
   it("resynchronizes execution anchors only within their configured window", () => {
     const encounter = {
-        timeline: `timeline 1 "Execution sync" {
-          start "GameLog" code="0038" line="start"
-          event "anchor" 5 name="Anchor" visible=#false {
-            sync 5 "Ability" id="406F" before=1 after=1
-          }
-          event "next" 9 name="Next"
-        }`,
+        timeline: `timeline 2 "Execution sync" {
+    start "GameLog" code="0038" line="start"
+    event "anchor" 5 name="Anchor" visible=#false {
+        sync 5 "Ability" id="406F" before=1 after=1
+    }
+    event "next" 9 name="Next"
+}
+`,
         zoneId: "326",
       },
       entered = session.step(session.create(encounter), {
@@ -263,10 +277,11 @@ describe("ability-execution synchronization", () => {
   });
   it("uses the first target of an ability, not its cast or later targets", () => {
     const encounter = {
-        timeline: `timeline 1 "First target" {
-          start "Ability" id="406F"
-          event "next" 5 name="Next"
-        }`,
+        timeline: `timeline 2 "First target" {
+    start "Ability" id="406F"
+    event "next" 5 name="Next"
+}
+`,
         zoneId: "326",
       },
       entered = session.step(session.create(encounter), {
@@ -316,7 +331,7 @@ describe("chat log rules", () => {
             suppressMs: 5000,
           },
         ],
-        timeline: 'timeline 1 "Chat" {}',
+        timeline: 'timeline 2 "Chat" {}',
 
         zoneId: "326",
       },
@@ -363,7 +378,7 @@ describe("chat log rules", () => {
             suppressMs: 10,
           },
         ],
-        timeline: 'timeline 1 "Chat" {}',
+        timeline: 'timeline 2 "Chat" {}',
 
         zoneId: "326",
       },
@@ -418,10 +433,11 @@ describe("pending alert delivery", () => {
 describe("encounter session", () => {
   it("replays network-format zone and cast events through the same session", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Cast" {
-          start "StartsUsing" id="ABCD"
-          event "next" 1 name="Next"
-        }`,
+        timeline: `timeline 2 "Cast" {
+    start "StartsUsing" id="ABCD"
+    event "next" 1 name="Next"
+}
+`,
         encounterLogRules: [castRule("ABCD", "alert")],
         zoneId: "326",
       }),
@@ -445,13 +461,16 @@ describe("encounter session", () => {
 
   it("synchronizes only in the selected zone and resets after source loss", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Resume on cast" {
-          start "StartsUsing" id="F63"
-          phase "main" {
+        timeline: `timeline 2 "Resume on cast" {
+    start "StartsUsing" id="F63"
+    phase main {
+        step main {
             enter "StartsUsing" id="F63" resume-at=5
-            event "next" 9 name="Next"
-          }
-        }`,
+            event next 9 name="Next"
+        }
+    }
+}
+`,
         zoneId: "326",
       }),
       cast = "[12:47:23.174] StartsCasting 14:40024FC4:Boss:F63:Carnage:40024FC4:Boss:4.70:0:0:0:0",
@@ -472,10 +491,14 @@ describe("encounter session", () => {
       lost = session.step(repeatedZone, { elapsedMs: 5000, kind: "sourceLost", sequence: 5 });
 
     expect(session.upcoming(beforeZone, 5)).toStrictEqual([]);
-    expect(session.upcoming(repeatedZone, 5)).toStrictEqual([{ id: "next", remainingMs: 3000 }]);
+    expect(session.upcoming(repeatedZone, 5)).toStrictEqual([
+      { id: "main/main/next", remainingMs: 3000 },
+    ]);
     expect(session.upcoming(lost, 5)).toStrictEqual([]);
     expect(lost.zoneId).toBeUndefined();
-    expect(session.upcoming(synced, 5)).toStrictEqual([{ id: "next", remainingMs: 4000 }]);
+    expect(session.upcoming(synced, 5)).toStrictEqual([
+      { id: "main/main/next", remainingMs: 4000 },
+    ]);
   });
 
   it("rejects malformed and out-of-order input without changing the prior session", () => {
@@ -505,10 +528,11 @@ describe("encounter session", () => {
 
   it("advances without logs and clears a failed pull without losing the zone", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Next after reset" {
-          start "StartsUsing" id="F63"
-          event "next" 5 name="Next"
-        }`,
+        timeline: `timeline 2 "Next after reset" {
+    start "StartsUsing" id="F63"
+    event "next" 5 name="Next"
+}
+`,
         zoneId: "326",
       }),
       entered = session.step(initial, {
@@ -533,10 +557,11 @@ describe("encounter session", () => {
 
   it("keeps the first anchor until a zone change or source loss", () => {
     const initial = session.create({
-        timeline: `timeline 1 "First anchor" {
-          start "StartsUsing" id="F63"
-          event "next" 9 name="Next"
-        }`,
+        timeline: `timeline 2 "First anchor" {
+    start "StartsUsing" id="F63"
+    event "next" 9 name="Next"
+}
+`,
         zoneId: "326",
       }),
       zone = "[14:13:17.993] Territory 01:326:Kugane Ohashi",
@@ -677,13 +702,14 @@ describe("encounter session", () => {
 
   it("resynchronizes only when a cast matches an anchor's time window", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Cast window" {
-          start "StartsUsing" id="F63"
-          event "anchor" 5 name="Anchor" visible=#false {
-            sync 5 "StartsUsing" id="ABC" before=1 after=1
-          }
-          event "next" 9 name="Next"
-        }`,
+        timeline: `timeline 2 "Cast window" {
+    start "StartsUsing" id="F63"
+    event "anchor" 5 name="Anchor" visible=#false {
+        sync 5 "StartsUsing" id="ABC" before=1 after=1
+    }
+    event "next" 9 name="Next"
+}
+`,
         zoneId: "326",
       }),
       zone = "[14:13:17.993] Territory 01:326:Kugane Ohashi",
@@ -710,15 +736,16 @@ describe("encounter session", () => {
 
   it("chooses the earliest-ending matching anchor without mutating the prior session", () => {
     const initial = session.create({
-        timeline: `timeline 1 "Conflicting cast anchors" {
-          start "StartsUsing" id="F63"
-          event "a" 5 name="A" visible=#false {
-            sync 5 "StartsUsing" id="ABC" before=1 after=1
-          }
-          event "b" 5.1 name="B" visible=#false {
-            sync 5.1 "StartsUsing" id="ABC" before=1 after=1
-          }
-        }`,
+        timeline: `timeline 2 "Conflicting cast anchors" {
+    start "StartsUsing" id="F63"
+    event "a" 5 name="A" visible=#false {
+        sync 5 "StartsUsing" id="ABC" before=1 after=1
+    }
+    event "b" 5.1 name="B" visible=#false {
+        sync 5.1 "StartsUsing" id="ABC" before=1 after=1
+    }
+}
+`,
         zoneId: "326",
       }),
       entered = session.step(initial, {

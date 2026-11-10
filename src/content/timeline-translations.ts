@@ -1,6 +1,7 @@
 import { content } from "$src/engine/content";
+import { CompiledTimeline } from "$src/engine/timeline/timeline-document";
 import { translationRules } from "$src/engine/translation-rules";
-import { Node, format, parse } from "@bgotink/kdl";
+import { Node } from "@bgotink/kdl";
 
 type LogText = ReturnType<typeof content.readCatalog>["logText"];
 type Catalog = ReturnType<typeof content.readCatalog>;
@@ -141,8 +142,8 @@ const referencePrefix = "@logText:",
     }
   },
   expandNode = (node: Node, resolveText: ResolveText, catalogs: readonly Catalog[]): void => {
-    // Sync nodes lead with a timestamp before the signal kind.
-    const signalKind = node.getArgument(node.getName() === "sync" ? 1 : 0);
+    const explicitSyncTime = node.getName() === "sync" && typeof node.getArgument(0) === "number";
+    const signalKind = node.getArgument(explicitSyncTime ? 1 : 0);
     if (signalKind === "GameLog") {
       for (const field of [...node.findNodesByName("field"), ...node.findNodesByName("regex")]) {
         expandField(field, resolveText);
@@ -159,13 +160,13 @@ const referencePrefix = "@logText:",
     (logTexts: readonly LogText[]): ResolveText =>
     (key) =>
       matchingValues(logTexts, key, "log text"),
-  resolveTimelineTranslations = (source: string, catalogs: readonly Catalog[]): string => {
-    const document = parse(source),
-      resolveText = resolveLogText(catalogs.map((catalog) => catalog.logText));
-    for (const node of document.nodes) {
-      expandNode(node, resolveText, catalogs);
-    }
-    return format(document);
+  resolveTimelineTranslations = (
+    source: string,
+    catalogs: readonly Catalog[],
+    file?: string,
+  ): CompiledTimeline => {
+    const resolveText = resolveLogText(catalogs.map((catalog) => catalog.logText));
+    return new CompiledTimeline(source, (root) => expandNode(root, resolveText, catalogs), file);
   };
 
 export { nameValues, resolveLogText, resolveTimelineTranslations, timelineNameFields };

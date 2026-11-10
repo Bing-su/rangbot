@@ -9,7 +9,7 @@ const definition = (id: string, zoneId: string, messageKey: string) => ({
     id,
     encounter: {
       zoneId,
-      timeline: 'timeline 1 "Routing probe" {}',
+      timeline: 'timeline 2 "Routing probe" {}',
 
       encounterLogRules: [
         {
@@ -78,7 +78,7 @@ describe("encounter routing", () => {
             encounter: {
               zoneId: "86",
               timeline:
-                'timeline 1 "Names" { start "GameLog" code="0038" line="test"; event "event-id" 2 name="English name"; }',
+                'timeline 2 "Names" { start "GameLog" code="0038" line="test"; event "event-id" 2 name="English name";}',
               timelineTriggers: [{ entryId: "event-id", beforeMs: 0, messageKey: "alert-id" }],
             },
           },
@@ -249,12 +249,12 @@ describe("encounter routing", () => {
 
   it("owns the validated definitions after registration", () => {
     const encounter = {
-        timeline: 'timeline 1 "Ownership" { event "one" 1 name="One"; }',
+        timeline: 'timeline 2 "Ownership" { event "one" 1 name="One";}',
         zoneId: "86",
       },
       initial = router.create([{ encounter, id: "a" }], sourceId);
     encounter.zoneId = "353";
-    encounter.timeline = 'timeline 1 "Changed" {}';
+    encounter.timeline = 'timeline 2 "Changed" {}';
     // Verify that later caller mutations do not change the registered encounter.
     const selected = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example"));
     expect(selected.state.selectedId).toBe("a");

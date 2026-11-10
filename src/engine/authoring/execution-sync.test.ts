@@ -30,17 +30,18 @@ const time = "2026-11-02T12:00:00.000+09:00",
       "0123456789abcdef",
     ].join("|"),
   definition = (additionalEvents = "") => ({
-    timeline: `timeline 1 "Execution anchor" {
+    timeline: `timeline 2 "Execution anchor" {
       start "Ability" id="AAAA"
-      phase "main" {
+	phase main {      step main {
         enter "Ability" id="AAAA" resume-at=1
-        event "anchor" 10 name="Anchor" visible=#false {
+        event anchor 10 name="Anchor" visible=#false {
           sync 10 "Ability" id="BBBB" sourceId="40000001" before=1 after=2
-        }
-        event "later" 20 name="Later"
+			}
+        event later 20 name="Later"
         ${additionalEvents}
-      }
-    }`,
+		}
+	}
+}`,
     zoneId: "123",
   }),
   origin = (frame: ReturnType<typeof session.create>) =>
@@ -83,8 +84,9 @@ describe("execution synchronization", () => {
       }),
       ambiguous = start(
         definition(`event "other" 11 name="Other anchor" visible=#false {
-          sync 11 "Ability" id="BBBB" before=2 after=2
-        }`),
+    sync 11 "Ability" id="BBBB" before=2 after=2
+}
+`),
       );
     expect(origin(laterTarget)).toBe(0);
     expect(origin(otherActor)).toBe(0);
@@ -101,12 +103,14 @@ describe("execution synchronization", () => {
   it("rearms timeline alerts when an execution restarts their sequence", () => {
     const result = replay.run(
       {
-        ...definition(`sequence "repeat" {
+        ...definition(`reaction "repeat" {
           on "Ability" id="CCCC"
           on "Ability" id="BBBB"
           event "repeat" 1 name="Repeat"
         }`),
-        timelineTriggers: [{ beforeMs: 0, entryId: "repeat", messageKey: "repeat" }],
+        timelineTriggers: [
+          { beforeMs: 0, entryId: "main/main/reaction/repeat/repeat", messageKey: "repeat" },
+        ],
       },
       [
         { elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, zoneId: "123" },

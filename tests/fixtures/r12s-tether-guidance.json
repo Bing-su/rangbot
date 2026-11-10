@@ -1,0 +1,110 @@
+{
+  "en": {
+    "clones": {
+      "N": "Tethered to N Clone",
+      "NE": "Tethered to NE Clone",
+      "E": "Tethered to E Clone",
+      "SE": "Tethered to SE Clone",
+      "S": "Tethered to S Clone",
+      "SW": "Tethered to SW Clone",
+      "W": "Tethered to W Clone",
+      "NW": "Tethered to NW Clone"
+    },
+    "guidance": {
+      "none": {
+        "N": "Get Tether (N Clone)",
+        "NE": "Get Tether (NE Clone)",
+        "E": "Get Tether (E Clone)",
+        "SE": "Get Tether (SE Clone)",
+        "S": "Get Tether (S Clone)",
+        "SW": "Get Tether (SW Clone)",
+        "W": "Get Tether (W Clone)",
+        "NW": "Get Tether (NW Clone)"
+      },
+      "dn": {
+        "N": "Get Boss Tether (N)",
+        "NE": "Get Cone Tether (CW) (NE)",
+        "E": "Get Stack Tether (CW) (E)",
+        "SE": "Get Defamation Tether (CW) (SE)",
+        "S": "Get No Tether (S)",
+        "SW": "Get Defamation Tether (CCW) (SW)",
+        "W": "Get Stack Tether (CCW) (W)",
+        "NW": "Get Cone Tether (CCW) (NW)"
+      },
+      "banana": {
+        "N": "Get Cone Tether (CW) (N Clone)",
+        "NE": "Get Defamation Tether (CW) (NE Clone)",
+        "E": "Get No Tether (E Clone)",
+        "SE": "Get Defamation Tether (CCW) (SE Clone)",
+        "S": "Get Cone Tether (CCW) (S Clone)",
+        "SW": "Get Stack Tether (CCW) (SW Clone)",
+        "W": "Get Boss Tether (W Clone)",
+        "NW": "Get Stack Tether (CW) (NW Clone)"
+      },
+      "nukemaru": {
+        "N": "Get Cone Tether (CCW) (N Clone)",
+        "NE": "Get Stack Tether (CCW) (NE Clone)",
+        "E": "Get Boss Tether (E Clone)",
+        "SE": "Get Stack Tether (CW) (SE Clone)",
+        "S": "Get Cone Tether (CW) (S Clone)",
+        "SW": "Get Defamation Tether (CW) (SW Clone)",
+        "W": "Get No Tether (W Clone)",
+        "NW": "Get Defamation Tether (CCW) (NW Clone)"
+      }
+    }
+  },
+  "ko": {
+    "clones": {
+      "N": "북 분신과 연결됨",
+      "NE": "북동 분신과 연결됨",
+      "E": "동 분신과 연결됨",
+      "SE": "남동 분신과 연결됨",
+      "S": "남 분신과 연결됨",
+      "SW": "남서 분신과 연결됨",
+      "W": "서 분신과 연결됨",
+      "NW": "북서 분신과 연결됨"
+    },
+    "guidance": {
+      "none": {
+        "N": "선 가져가기 (북 분신)",
+        "NE": "선 가져가기 (북동 분신)",
+        "E": "선 가져가기 (동 분신)",
+        "SE": "선 가져가기 (남동 분신)",
+        "S": "선 가져가기 (남 분신)",
+        "SW": "선 가져가기 (남서 분신)",
+        "W": "선 가져가기 (서 분신)",
+        "NW": "선 가져가기 (북서 분신)"
+      },
+      "dn": {
+        "N": "보스 선 가져가기 (북)",
+        "NE": "부채꼴 선 가져가기 (시계방향) (북동)",
+        "E": "쉐어징 선 가져가기 (시계방향) (동)",
+        "SE": "광역징 선 가져가기 (시계방향) (남동)",
+        "S": "선 가져가지 않기 (남)",
+        "SW": "광역징 선 가져가기 (반시계방향) (남서)",
+        "W": "쉐어징 선 가져가기 (반시계방향) (서)",
+        "NW": "부채꼴 선 가져가기 (반시계방향) (북서)"
+      },
+      "banana": {
+        "N": "부채꼴 선 받기 (시계) (북 분신)",
+        "NE": "광역징 선 받기 (시계) (북동 분신)",
+        "E": "선 받지 않기 (동 분신)",
+        "SE": "광역징 선 받기 (반시계) (남동 분신)",
+        "S": "부채꼴 선 받기 (반시계) (남 분신)",
+        "SW": "쉐어 선 받기 (반시계) (남서 분신)",
+        "W": "보스 선 받기 (서 분신)",
+        "NW": "쉐어 선 받기 (시계) (북서 분신)"
+      },
+      "nukemaru": {
+        "N": "부채꼴 선 받기 (반시계) (북 분신)",
+        "NE": "쉐어 선 받기 (반시계) (북동 분신)",
+        "E": "보스 선 받기 (동 분신)",
+        "SE": "쉐어 선 받기 (시계) (남동 분신)",
+        "S": "부채꼴 선 받기 (시계) (남 분신)",
+        "SW": "광역징 선 받기 (시계) (남서 분신)",
+        "W": "선 받지 않기 (서 분신)",
+        "NW": "광역징 선 받기 (반시계) (북서 분신)"
+      }
+    }
+  }
+}

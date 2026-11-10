@@ -2,7 +2,6 @@ import type { EncounterDefinition } from "$src/content/authoring";
 
 type Direction = "L" | "R";
 type State = { safe: Direction[] };
-const sequences = ["LLL", "LLR", "LRL", "LRR", "RLL", "RLR", "RRL", "RRR"];
 
 // Retain only observed directions; a partial join must not invent a three-step sequence.
 export const encounter = {
@@ -29,7 +28,7 @@ export const encounter = {
       id: "sequence",
       eventKind: "StartsUsing",
       match: { abilityId: "9132" },
-      outputMessages: ["unknown", ...sequences.map((sequence) => `sequence${sequence}`)],
+
       postRun: ({ state }) => ({
         state: { safe: [] },
         alerts: [

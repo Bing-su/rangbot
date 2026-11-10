@@ -20,7 +20,7 @@ const definition = {
         id: "track-rot",
         scope: "encounter",
         eventGroup: "rot",
-        match: { phase: ["opening", "finale"], effectId: ["D65", "DC6"] },
+        match: { phase: ["opening/main", "finale/main"], effectId: ["D65", "DC6"] },
         condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
         events: {
           GainsEffect: {
@@ -49,13 +49,26 @@ const definition = {
       },
     ],
   } satisfies EncounterDefinition<SharedState, EventGroups>,
-  timeline = `timeline 1 "Mixed triggers" {
+  timeline = `timeline 2 "Mixed triggers" {
     start "GameLog" code="0038" line="start"
     wipe "GameLog" code="0038" line="wipe"
-    phase "opening" { enter "GameLog" code="0038" line="start"; }
-    phase "middle" { enter "GameLog" code="0038" line="middle"; }
-    phase "finale" { enter "GameLog" code="0038" line="finale"; }
-  }`,
+    phase opening {
+        step main {
+            enter "GameLog" code="0038" line="start"
+        }
+    }
+    phase middle {
+        step main {
+            enter "GameLog" code="0038" line="middle"
+        }
+    }
+    phase finale {
+        step main {
+            enter "GameLog" code="0038" line="finale"
+        }
+    }
+}
+`,
   catalog = '[messages]\nrot = "{{duration}} {{count}} {{castTime}}"',
   gain = (effect: string, target: string, duration = 4) =>
     `StatusAdd 1A:${effect}:Rot:${duration}.00:40000001:Boss:${target}:Player:00:50000:50000`,
@@ -89,7 +102,10 @@ it.each(["d65", "D65"])(
           ],
         },
         timeline,
-        { en: "[messages]", ko: "[messages]" },
+        {
+          en: '[messages]\ngained="Gained"\nlost="Lost"\ncast="Cast"',
+          ko: '[messages]\ngained="Gained"\nlost="Lost"\ncast="Cast"',
+        },
       ),
       { frames } = replay.run(
         encounter,

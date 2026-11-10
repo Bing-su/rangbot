@@ -137,8 +137,7 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
             {
                 continue;
             }
-            // Actor memory has a Global candidate only; registration must not imply a regional reader exists.
-            if (registration.Code == 261 && FfxivOpcodeProfiles.ResolveRegion(build, region) != "Global")
+            if (registration.Code == 261 && !FfxivMemoryLayout.SupportsSharedLayout(build, region))
             {
                 continue;
             }

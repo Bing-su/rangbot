@@ -42,7 +42,7 @@ it("narrows real author callbacks to the selected log family", () => {
       },
     ],
   } satisfies EncounterDefinition;
-  const compiled = compileEncounter(definition, 'timeline 1 "Type contracts" {}', {
+  const compiled = compileEncounter(definition, 'timeline 2 "Type contracts" {}', {
     en: "[messages]",
     ko: "[messages]",
   });

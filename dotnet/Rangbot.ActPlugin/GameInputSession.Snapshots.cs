@@ -394,8 +394,7 @@ internal sealed partial class GameInputSession
                     string? region = gameSource.Region;
                     if (FfxivOpcodeProfiles.ForBuild(build, region) is not null)
                     {
-                        // The gauge and actor layout evidence currently covers this Global candidate.
-                        reader = GameMemoryReader.TryCreate(process, build == "2026.10.16.0000.0000" && region == "Global");
+                        reader = GameMemoryReader.TryCreate(process, FfxivMemoryLayout.SupportsSharedLayout(build, region));
                     }
                 }
                 string? finderLine = null;

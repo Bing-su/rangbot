@@ -12,21 +12,34 @@ vi.setConfig({ testTimeout: 5000 });
 const sourceId = "presentation",
   encounter = {
     zoneId: "86",
-    timeline: `timeline 1 "Raid title" {
-      start "GameLog" code="0038" line="start"
-      event "hit" 2 name="Attack" duration=2 icon="mechanic.raidwide"
-      phase "internal_phase" {
-        enter "GameLog" code="0038" line="start"
-        branch "internal_branch" open=1 close=4 {
-          option "internal_left" { when "GameLog" code="0038" line="left"; event "left" 1 name="Attack"; }
-          option "internal_right" { when "GameLog" code="0038" line="right"; event "right" 1 name="Attack"; }
+    timeline: `timeline 2 "Raid title" {
+    start "GameLog" code="0038" line="start"
+    event "hit" 2 name="Attack" duration=2 icon="mechanic.raidwide"
+    phase internal_phase {
+        step main {
+            enter "GameLog" code="0038" line="start"
+            branch internal_branch open=1 close=4 {
+                option internal_left {
+                    when "GameLog" code="0038" line="left"
+                    event left 1 name="Attack"
+                }
+                option internal_right {
+                    when "GameLog" code="0038" line="right"
+                    event right 1 name="Attack"
+                }
+            }
         }
-      }
-      phase "internal_cycle" {
-        enter "GameLog" code="0038" line="loop"
-        loop "internal_repeat" start=0 every=5 count=3 { event "pulse" 1 name="Attack"; }
-      }
-    }`,
+    }
+    phase internal_cycle {
+        step main {
+            enter "GameLog" code="0038" line="loop"
+            loop internal_repeat start=0 every=5 count=3 {
+                event pulse 1 name="Attack"
+            }
+        }
+    }
+}
+`,
   },
   tick = (state: ReturnType<typeof router.create>, elapsedMs: number) =>
     router.step(state, {
@@ -215,4 +228,25 @@ it("returns an empty presentation before a source is connected", async () => {
     model = overlayModel.create(undefined, [], locale, options);
   expect(model).toMatchObject({ alerts: [], timeline: [], frame: { alerts: [], timeline: [] } });
   expect(model.frame.title).toBeUndefined();
+});
+
+it("derives countdowns from the original deadline independently of display duration", async () => {
+  const { state, alerts, locale, options } = await setup();
+  const alert = {
+    ...alerts[0],
+    dueMs: 10000,
+    messageKey: "warning",
+    instruction: undefined,
+    durationMs: 10000,
+    countdownMs: 5100,
+  };
+  const initial = overlayModel.create(state, [alert], locale, options);
+  const later = overlayModel.create(tick(state, 16000), [alert], locale, options);
+  expect(initial.frame.alerts).toMatchObject([
+    { text: "공통 경고", countdownRemainingMs: 4600, remainingMs: 9500 },
+  ]);
+  expect(later.frame.alerts).toMatchObject([
+    { text: "공통 경고", countdownRemainingMs: -900, remainingMs: 4000 },
+  ]);
+  expect(initial.alerts[0]?.translation).toMatchObject({ text: "공통 경고" });
 });

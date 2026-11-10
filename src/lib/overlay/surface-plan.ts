@@ -1,3 +1,4 @@
+import { alertCountdown } from "./alert-countdown";
 import type { OverlayFrame } from "./overlay-frame";
 
 type SurfacePlan = {
@@ -8,7 +9,7 @@ type SurfacePlan = {
   key: string;
 };
 
-// Describe visible data, not pixels; elapsed alert lifetimes only change the image at expiry.
+// Keep static alerts asleep; countdowns wake only to update their numeric label.
 const surfacePlan = (
   surface: "timeline" | "alerts",
   frame: OverlayFrame,
@@ -23,17 +24,20 @@ const surfacePlan = (
         ? frame.timelineVisible === false ||
           (frame.timeline.length === 0 && frame.title === undefined)
         : alerts.length === 0,
+    countdownActive = alerts.some(
+      (alert) => alert.countdownRemainingMs !== undefined && alert.countdownRemainingMs > age,
+    ),
     expirations = positioning
       ? []
       : alerts.flatMap((alert) =>
           alert.remainingMs === undefined ? [] : [alert.remainingMs - age],
-        );
+        ),
+    changes = positioning ? [] : [...expirations, ...(countdownActive ? [100] : [])];
   return {
     empty,
     refreshMs: empty || positioning ? Infinity : 1000,
     animated: surface === "timeline" && !positioning && !empty,
-    nextChangeMs:
-      surface === "alerts" && expirations.length > 0 ? Math.min(...expirations) : undefined,
+    nextChangeMs: surface === "alerts" && changes.length > 0 ? Math.min(...changes) : undefined,
     key: JSON.stringify({
       empty,
       positioning: frame.positioning,
@@ -47,7 +51,13 @@ const surfacePlan = (
       overflow: frame.overflowLabel(alerts.length),
       content:
         surface === "alerts"
-          ? alerts.map(({ remainingMs: _remainingMs, ...alert }) => alert)
+          ? alerts.map((alert) =>
+              Object.assign({}, alert, {
+                remainingMs: undefined,
+                countdownRemainingMs: undefined,
+                countdown: alertCountdown(alert, age, frame.language),
+              }),
+            )
           : frame.timeline,
       title: surface === "timeline" ? frame.title : undefined,
       density: surface === "timeline" ? frame.timelineDensity : undefined,

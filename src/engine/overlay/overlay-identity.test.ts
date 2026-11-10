@@ -55,11 +55,12 @@ const sourceId = "identity-source",
         { id: "move", on: { kind: "timelineCue", eventId: "move" }, alert: { messageKey: "move" } },
       ],
     },
-    `timeline 1 "Marker identity" {
-      start "StartsUsing" id="ABCD"
-      event "move" 1 name="Move"
-    }`,
-    { en: "[messages]", ko: "[messages]" },
+    `timeline 2 "Marker identity" {
+    start "StartsUsing" id="ABCD"
+    event "move" 1 name="Move"
+}
+`,
+    { en: '[messages]\nself="Self"\nmove="Move"', ko: '[messages]\nself="Self"\nmove="Move"' },
   ).encounter;
 
 describe("identity observations from built-in messages", () => {

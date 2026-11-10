@@ -210,7 +210,7 @@ it("uses complete combatant-memory position groups without refreshing from parti
     samples = result.frames.map((frame) =>
       world
         .queries(frame.state.session.world, frame.state.session.elapsedMs)
-        .actorPosition("40000001", 0),
+        .actorPosition("40000001", { maxAgeMs: 0 }),
     );
   expect(samples.map((sample) => sample.kind)).toEqual([
     "unobserved",
@@ -248,14 +248,16 @@ it("retains movement only in its territory and removes explicit actor departures
     position = observed.session.world.actorPositions?.["40000001"];
   expect(beforeZone.session.world.actorPositions).toBeUndefined();
   expect(position).toMatchObject({ elapsedMs: 3, event: { kind: "ActorMove", y: 0 }, sequence: 3 });
-  expect(removedQuery.actorPosition("40000001", 0)).toEqual({
+  expect(removedQuery.actorPosition("40000001", { maxAgeMs: 0 })).toEqual({
     elapsedMs: 4,
     kind: "invalidated",
     reason: "CombatantMemory",
     sequence: 4,
   });
-  expect(removedQuery.actorPosition("40000002", 0)).toEqual({ kind: "unobserved" });
-  expect(world.queries(resumed.session.world, 5).actorPosition("40000001", 0)).toMatchObject({
+  expect(removedQuery.actorPosition("40000002", { maxAgeMs: 0 })).toEqual({ kind: "unobserved" });
+  expect(
+    world.queries(resumed.session.world, 5).actorPosition("40000001", { maxAgeMs: 0 }),
+  ).toMatchObject({
     kind: "available",
     observation: { sequence: 5 },
   });
@@ -265,7 +267,7 @@ it("retains movement only in its territory and removes explicit actor departures
 it("exposes the same ordered position evidence to cast conditions and resolvers", () => {
   const sourceId = "actors",
     definition = {
-      timeline: 'timeline 1 "Positions" { start "StartsUsing" id="ABCD"; }',
+      timeline: 'timeline 2 "Positions" { start "StartsUsing" id="ABCD";}',
       encounterLogRules: [
         {
           id: "position",
@@ -273,7 +275,7 @@ it("exposes the same ordered position evidence to cast conditions and resolvers"
           scope: "encounter",
           alert: { messageKey: "position" },
           resolve: ({ event, world: queries }: RuleContext<"StartsUsing">) => ({
-            availability: queries.actorPosition(event.sourceId, 5).kind,
+            availability: queries.actorPosition(event.sourceId, { maxAgeMs: 5 }).kind,
           }),
         },
         {
@@ -281,7 +283,7 @@ it("exposes the same ordered position evidence to cast conditions and resolvers"
           on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
           scope: "encounter",
           condition: ({ event, world: queries }: RuleContext<"StartsUsing">) =>
-            queries.actorPosition(event.sourceId, 0).kind === "available",
+            queries.actorPosition(event.sourceId, { maxAgeMs: 0 }).kind === "available",
           alert: { messageKey: "sameTimePosition" },
         },
       ],
@@ -361,7 +363,7 @@ it("seeds positions from complete combatant additions and invalidates a reused I
     })),
     { frames } = replay.runOrdered(encounter, sourceId, logs),
     results = frames.map(({ state: { session } }) =>
-      world.queries(session.world, session.elapsedMs).actorPosition(actorId, 0),
+      world.queries(session.world, session.elapsedMs).actorPosition(actorId, { maxAgeMs: 0 }),
     );
   expect(results).toMatchObject([
     { kind: "unobserved" },
@@ -379,7 +381,7 @@ it("checks a delayed cast alert against current world evidence before delivery",
       delayMs: 10,
     },
     definition = {
-      timeline: 'timeline 1 "Guarded positions" { start "StartsUsing" id="ABCD"; }',
+      timeline: 'timeline 2 "Guarded positions" { start "StartsUsing" id="ABCD";}',
       encounterLogRules: [
         {
           ...common,
@@ -399,7 +401,7 @@ it("checks a delayed cast alert against current world evidence before delivery",
           ...common,
           id: "guardedPosition",
           guard: ({ event, world: queries }: RuleContext<"StartsUsing">) =>
-            queries.actorPosition(event.sourceId, 20).kind === "available",
+            queries.actorPosition(event.sourceId, { maxAgeMs: 20 }).kind === "available",
           alert: { messageKey: "guardedPosition" },
         },
       ],
@@ -443,18 +445,22 @@ it("checks a delayed cast alert against current world evidence before delivery",
   expect(removed.alerts).toEqual([]);
   expect(removed.logRuleTasks).toEqual([]);
   expect(removed.sequence).toBe(5);
-  expect(world.queries(removed.world, 12).actorPosition("40000001", 20).kind).toBe("invalidated");
+  expect(world.queries(removed.world, 12).actorPosition("40000001", { maxAgeMs: 20 }).kind).toBe(
+    "invalidated",
+  );
 });
 
 it("arms a one-shot cast watch with chat and consumes it on a matching memory record", () => {
   const sourceId = "cast-watch",
     definition = {
       zoneId: "123",
-      timeline: `timeline 1 "Cast watch" {
-        start "GameLog" code="0038" line="start"
-        wipe "GameLog" code="0038" line="wipe"
-      }`,
+      timeline: `timeline 2 "Cast watch" {
+    start "GameLog" code="0038" line="start"
+    wipe "GameLog" code="0038" line="wipe"
+}
+`,
       initialState: () => ({ watching: false }),
+      messageContract: { castSeen: ["actorId", "spellId"] },
       encounterLogRules: [
         {
           id: "arm",
@@ -467,7 +473,6 @@ it("arms a one-shot cast watch with chat and consumes it on a matching memory re
           on: { eventKind: "CombatantMemory", match: { change: ["Add", "Change"] } },
           scope: "encounter",
           condition: ({ state: fight }: RuleContext<"CombatantMemory">) => fight?.watching === true,
-          outputMessages: { castSeen: ["actorId", "spellId"] },
           postRun: ({ event }: RuleContext<"CombatantMemory">) => {
             const fields = new Map(event.entries),
               spellId = fields.get("CastBuffID");

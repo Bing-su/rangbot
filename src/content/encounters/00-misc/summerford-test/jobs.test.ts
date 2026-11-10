@@ -67,27 +67,27 @@ describe("Summerford job capability probe", () => {
   });
 
   it.each([
-    [jobIds.PLD, true],
-    [jobIds.MNK, false],
-    [jobIds.BRD, true],
-    [jobIds.WHM, false],
-    [jobIds.BLU, true],
-    [jobIds.BST, true],
-    [jobIds.CRP, false],
-    [0, false],
-    [255, false],
-  ] as const)("checks job %s through the content condition", (job, expected) => {
+    [jobIds.PLD, "silenceAvailable"],
+    [jobIds.MNK, "silenceUnavailable"],
+    [jobIds.BRD, "silenceAvailable"],
+    [jobIds.WHM, "silenceUnavailable"],
+    [jobIds.BLU, "silenceAvailable"],
+    [jobIds.BST, "silenceAvailable"],
+    [jobIds.CRP, "silenceUnavailable"],
+    [0, "silenceUnknown"],
+    [255, "silenceUnknown"],
+  ] as const)("reports interrupt capability for job %s", (job, expected) => {
     const { frames, current } = run([
       `PlayerStats 0C:${job}:${stats}`,
       "ChatLog 00:0038::rangbot silence",
     ]);
-    expect(frames.flatMap(({ alerts }) => alerts).map(({ messageKey }) => messageKey)).toEqual(
-      expected ? ["silenceAvailable"] : [],
-    );
+    expect(frames.flatMap(({ alerts }) => alerts).map(({ messageKey }) => messageKey)).toEqual([
+      expected,
+    ]);
     expect(current.job).toBe(job);
   });
 
-  it("waits for an observed job and invalidates it when the player changes", () => {
+  it("reports unknown jobs and invalidates evidence when the player changes", () => {
     const { frames } = run([
       "ChatLog 00:0038::rangbot silence",
       `PlayerStats 0C:${jobIds.PLD}:${stats}`,
@@ -100,7 +100,10 @@ describe("Summerford job capability probe", () => {
       "ChatLog 00:0038::rangbot silence",
     ]);
     expect(frames.flatMap(({ alerts }) => alerts).map(({ messageKey }) => messageKey)).toEqual([
+      "silenceUnknown",
       "silenceAvailable",
+      "silenceUnavailable",
+      "silenceUnknown",
     ]);
   });
 

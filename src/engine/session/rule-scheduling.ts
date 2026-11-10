@@ -58,7 +58,9 @@ const requestPositions = (
     return "invalidResult";
   }
   if (watch !== undefined && elapsedMs >= watch.expiresMs) {
-    return "watchExpired";
+    return task.dueMs < watch.expiresMs
+      ? { retry: { ...task, dueMs: watch.expiresMs, watch } }
+      : { expiredAtMs: watch.expiresMs };
   }
   const request = task.rule.request?.(context);
   if (request === undefined) {
@@ -99,12 +101,22 @@ const continueWatch = (
   if (matched) {
     return undefined;
   }
-  const dueMs = elapsedMs + rule.watch.intervalMs;
-  if (dueMs >= watch.expiresMs) {
-    return "watchExpired";
+  if (task.dueMs >= watch.expiresMs) {
+    return { expiredAtMs: watch.expiresMs };
   }
+  const dueMs = Math.min(elapsedMs + rule.watch.intervalMs, watch.expiresMs);
   const { query: _query, ...scheduled } = task;
-  return { retry: { ...scheduled, dueMs, watch: { ...watch, attempt: watch.attempt + 1 } } };
+  return {
+    retry: {
+      ...scheduled,
+      dueMs,
+      watch: {
+        ...watch,
+        attempt: watch.attempt + 1,
+        ...(context.query === undefined ? {} : { lastQuery: context.query }),
+      },
+    },
+  };
 };
 
 const ruleScheduling = { prepareSchedule, suppressionDeadline, requestPositions, continueWatch };

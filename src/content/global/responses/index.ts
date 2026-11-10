@@ -1,6 +1,31 @@
-import { aoe, knockback, leftThenRight, rightThenLeft } from "./static";
-import { stack, tankBuster } from "./targeted";
+import {
+  aoe,
+  bigAoe,
+  getBehind,
+  goLeft,
+  goRight,
+  knockback,
+  leftThenRight,
+  rightThenLeft,
+  spread,
+  stopMoving,
+} from "./static";
+import { sharedTankBuster, stack, tankBuster } from "./targeted";
 
 export { callout } from "./static";
 export { isYou } from "./targeted";
-export const responses = { aoe, knockback, leftThenRight, rightThenLeft, stack, tankBuster };
+export const responses = {
+  aoe,
+  bigAoe,
+  spread,
+  goLeft,
+  goRight,
+  getBehind,
+  stopMoving,
+  knockback,
+  leftThenRight,
+  rightThenLeft,
+  stack,
+  tankBuster,
+  sharedTankBuster,
+};

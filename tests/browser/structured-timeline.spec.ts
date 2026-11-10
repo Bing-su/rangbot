@@ -123,9 +123,7 @@ for (const { alternate, sparse } of [
   });
 }
 
-test("fails closed on ambiguous control and drops pending alerts and live rows", async ({
-  page,
-}) => {
+test("suspends ambiguous timelines without stopping live input", async ({ page }) => {
   await page.goto("/tests/browser/structured-timeline.html?ambiguous=1");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect
@@ -158,12 +156,15 @@ test("fails closed on ambiguous control and drops pending alerts and live rows",
     sequence: 4,
     sourceId,
   });
-  await expect(page.getByText("Live input stopped.")).toBeVisible();
+  await expect(page.getByText("Live input stopped.")).toHaveCount(0);
   await send({ elapsedMs: 1500, kind: "tick", sequence: 5, sourceId });
   await expect(page.getByText("Opening soon", { exact: true })).toHaveCount(0);
   await expect(rows.getByText("Opening attack", { exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "Plugin Log" }).click();
-  await expect(page.getByText("Input processing failed.", { exact: false })).toBeVisible();
+  await expect(
+    page.getByText("Timeline suspended after conflicting control signals", { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText("Input processing failed.", { exact: false })).toHaveCount(0);
 });
 
 test("drives timeline output and cancellation from status-effect host messages", async ({

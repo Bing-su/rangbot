@@ -38,14 +38,14 @@ const visualForCast = (event: {
     };
   },
   dynamic = {
-    timeline: 'timeline 1 "Dynamic instructions" { start "StartsUsing" id="ABCD"; }',
+    messageContract: { directionUnknown: [], moveLeft: [], moveRight: [] },
+    timeline: 'timeline 2 "Dynamic instructions" { start "StartsUsing" id="ABCD";}',
     encounterLogRules: [
       {
         id: "direction",
         on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
         scope: "encounter",
         delayMs: 1000,
-        outputMessages: { directionUnknown: [], moveLeft: [], moveRight: [] },
         // The continuation retains this cast even if another cast arrives before its deadline.
         postRun: ({ event }: { event: { castTimeMs: number } }) => ({
           alerts: [visualForCast(event)],

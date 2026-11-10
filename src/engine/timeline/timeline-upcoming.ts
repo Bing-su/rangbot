@@ -2,99 +2,326 @@ import type { Immutable } from "immer";
 import { z } from "zod";
 
 import { timelineState } from "./timeline-state";
-import type { Frame, LoopExecution, UpcomingRow } from "./timeline-state";
+import type { Event, Frame, Loop, UpcomingRow } from "./timeline-state";
 
-const { clock, scope, dueTime } = timelineState;
-
-// Project display rows without advancing execution or mutating its clocks.
-const previewLoop = (
-  frame: Immutable<Frame>,
-  execution: Immutable<LoopExecution>,
-  includes?: (eventId: string) => boolean,
-): UpcomingRow[] => {
-  if (execution.status !== "waiting" && execution.status !== "running") {
-    return [];
+const { clock, scope, dueTime, scheduledPhase } = timelineState;
+const optionsSchema = z.strictObject({
+  horizonMs: z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER),
+  maxRows: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+});
+interface Projection {
+  frame: Immutable<Frame>;
+  rows: UpcomingRow[];
+  budget: number;
+  limited: boolean;
+  horizon: number;
+  includes: ((id: string) => boolean) | undefined;
+  alternatives: Alternative[];
+}
+interface Alternative {
+  choiceId: string;
+  optionId: string;
+  atMs: number;
+  state: "waiting" | "open" | "unresolved";
+  rows: UpcomingRow[];
+  omitted: number;
+}
+function eventRoute(event: Immutable<Event>, relative = false): UpcomingRow["route"] {
+  if (relative) {
+    return "unresolved";
   }
-  const running = execution.status === "running" && execution.bodyId !== undefined,
-    iteration = running ? execution.iteration + 1 : 0;
-  if (execution.definition.count !== undefined && iteration >= execution.definition.count) {
-    return [];
+  if (event.shared) {
+    return "common";
   }
-  const parent = scope(frame, execution.scopeId),
-    originMs = running
-      ? clock(frame, execution.bodyId).originMs + execution.definition.everyMs
-      : clock(frame, parent.clockId).originMs + parent.offsetMs + execution.definition.startMs,
-    scopeId = JSON.stringify([execution.id, iteration]);
-  // shortcut: Preview one pending iteration; expand by horizon if short cycles need more rows.
-  return execution.definition.events.flatMap((event) => {
-    const dueMs = originMs + event.atMs,
+  return event.selected ? "selected" : "common";
+}
+function spend(result: Projection) {
+  if (result.budget === 0) {
+    result.limited = true;
+    return false;
+  }
+  result.budget -= 1;
+  return true;
+}
+function append(
+  result: Projection,
+  event: Immutable<Event>,
+  originMs: number,
+  endMs: number,
+  scopeId: string,
+) {
+  if (!spend(result)) {
+    return;
+  }
+  const dueMs = originMs + event.atMs;
+  if (
+    !event.visible ||
+    result.includes?.(event.id) === false ||
+    dueMs < result.frame.atMs ||
+    dueMs > result.horizon ||
+    dueMs >= endMs
+  ) {
+    return;
+  }
+  result.rows.push({
+    active: false,
+    durationMs: event.durationMs,
+    eventId: event.id,
+    occurrenceId: JSON.stringify([result.frame.generation, scopeId, event.id]),
+    progress: 0,
+    remainingMs: dueMs - result.frame.atMs,
+    scopeId,
+    originBasis: "scheduled",
+    route: eventRoute(event),
+  });
+}
+function optionRows(result: Projection, optionId: string, atMs: number, deadline: number) {
+  const option = result.frame.document.phases.find((phase) => phase.id === optionId);
+  if (option === undefined) {
+    throw new Error(`Missing choice option: ${optionId}`);
+  }
+  const rows: UpcomingRow[] = [],
+    candidate = { ...result, rows };
+  const next = scheduledPhase(result.frame.document, optionId);
+  const endMs = next === undefined ? deadline : atMs + next.afterMs;
+  for (const event of option.events) {
+    if (!event.shared) {
+      append(candidate, event, atMs, endMs, JSON.stringify([optionId, atMs]));
+    }
+  }
+  result.budget = candidate.budget;
+  result.limited ||= candidate.limited;
+  for (const row of rows) {
+    row.route = "unresolved";
+  }
+  rows.sort((left, right) => left.remainingMs - right.remainingMs);
+  return rows;
+}
+function choiceState(result: Projection, optionId: string, atMs: number): Alternative["state"] {
+  const option = result.frame.document.phases.find((phase) => phase.id === optionId);
+  if (option === undefined) {
+    throw new Error(`Missing choice option: ${optionId}`);
+  }
+  const openMs = Math.min(...option.enter.map((signal) => atMs - signal.beforeMs));
+  const closeMs = Math.max(...option.enter.map((signal) => atMs + (signal.afterMs ?? 2500)));
+  if (result.frame.atMs < openMs) {
+    return "waiting";
+  }
+  return result.frame.atMs < closeMs ? "open" : "unresolved";
+}
+function choiceRows(result: Projection, stepId: string, originMs: number, deadline: number) {
+  const choice = result.frame.document.choices.find((item) => item.stepId === stepId);
+  if (
+    choice === undefined ||
+    originMs + choice.atMs > result.horizon ||
+    originMs + choice.atMs >= deadline
+  ) {
+    return;
+  }
+  const atMs = originMs + choice.atMs;
+  for (const optionId of choice.optionIds) {
+    if (!spend(result)) {
+      return;
+    }
+    result.alternatives.push({
+      choiceId: choice.id,
+      optionId,
+      atMs,
+      omitted: 0,
+      state: choiceState(result, optionId, atMs),
+      rows: optionRows(result, optionId, atMs, deadline),
+    });
+  }
+}
+function loopRows(
+  result: Projection,
+  definition: Immutable<Loop>,
+  originMs: number,
+  iteration: number,
+  id: string,
+  endMs: number,
+) {
+  let current = iteration,
+    origin = originMs;
+  while (
+    origin <= result.horizon &&
+    origin < endMs &&
+    (definition.count === undefined || current < definition.count)
+  ) {
+    if (!spend(result)) {
+      return;
+    }
+    const scopeId = JSON.stringify([id, current]);
+    for (const event of definition.events) {
+      append(result, event, origin, endMs, scopeId);
+    }
+    current += 1;
+    origin += definition.everyMs;
+  }
+}
+function currentRows(result: Projection, deadline: number) {
+  const { frame } = result;
+  for (const occurrence of frame.occurrences) {
+    if (!spend(result)) {
+      return;
+    }
+    const event = occurrence.definition,
+      owner = scope(frame, occurrence.scopeId);
+    const dueMs = dueTime(frame, occurrence),
       remainingMs = dueMs - frame.atMs;
+    const active = remainingMs <= 0 && event.durationMs > 0;
+    const eligible = occurrence.points.some(
+      (point) =>
+        point.bindingId === undefined &&
+        (point.status === "pending" || (point.status === "emitted" && remainingMs <= 0)),
+    );
     if (
       !event.visible ||
-      includes?.(event.id) === false ||
-      remainingMs < 0 ||
-      Math.abs(dueMs) > Number.MAX_SAFE_INTEGER
+      !eligible ||
+      result.includes?.(event.id) === false ||
+      dueMs > result.horizon ||
+      (owner.parentId !== undefined && dueMs >= deadline) ||
+      (remainingMs < 0 && !active) ||
+      (active && remainingMs + event.durationMs <= 0)
     ) {
-      return [];
+      continue;
     }
-    return [
-      {
-        active: false,
-        durationMs: event.durationMs,
-        eventId: event.id,
-        occurrenceId: JSON.stringify([frame.generation, scopeId, event.id]),
-        progress: 0,
-        remainingMs,
-        scopeId,
-      },
-    ];
-  });
-};
-
-const upcoming = (
-  frame: Immutable<Frame>,
-  limit: number,
-  includes?: (eventId: string) => boolean,
-) => {
-  const count = z.number().int().nonnegative().parse(limit),
-    rows = frame.occurrences.flatMap((occurrence) => {
-      const event = occurrence.definition,
-        remainingMs = dueTime(frame, occurrence) - frame.atMs,
-        active = remainingMs <= 0 && event.durationMs > 0,
-        eligible = occurrence.points.some(
-          (point) =>
-            point.bindingId === undefined &&
-            (point.status === "pending" || (point.status === "emitted" && remainingMs <= 0)),
-        );
-      if (
-        !event.visible ||
-        includes?.(event.id) === false ||
-        !eligible ||
-        (remainingMs < 0 && !active) ||
-        (active && remainingMs + event.durationMs <= 0)
-      ) {
-        return [];
-      }
-      return [
-        {
-          active,
-          durationMs: event.durationMs,
-          eventId: event.id,
-          occurrenceId: occurrence.id,
-          progress: active ? -remainingMs / event.durationMs : 0,
-          remainingMs: active ? remainingMs + event.durationMs : remainingMs,
-          scopeId: occurrence.scopeId,
-        },
-      ];
+    result.rows.push({
+      active,
+      durationMs: event.durationMs,
+      eventId: event.id,
+      occurrenceId: occurrence.id,
+      progress: active ? -remainingMs / event.durationMs : 0,
+      remainingMs: active ? remainingMs + event.durationMs : remainingMs,
+      scopeId: owner.id,
+      originBasis: clock(frame, owner.clockId).originBasis,
+      route: eventRoute(event),
     });
-  if (count === 0) {
-    return [];
   }
-  rows.push(...frame.loops.flatMap((execution) => previewLoop(frame, execution, includes)));
-  // Sort only the projection; rendering never changes branch, clock or cue state.
-  // oxlint-disable-next-line unicorn/no-array-sort
-  return rows.sort((left, right) => left.remainingMs - right.remainingMs).slice(0, count);
-};
-
-const timelineUpcoming = { upcoming };
-export { timelineUpcoming };
+}
+function activeLoops(result: Projection, deadline: number) {
+  const { frame } = result;
+  for (const execution of frame.loops) {
+    if (!spend(result)) {
+      return;
+    }
+    if (execution.status !== "waiting" && execution.status !== "running") {
+      continue;
+    }
+    const parent = scope(frame, execution.scopeId);
+    const running = execution.status === "running" && execution.bodyId !== undefined;
+    const first = running
+      ? clock(frame, execution.bodyId).originMs + execution.definition.everyMs
+      : clock(frame, parent.clockId).originMs + parent.offsetMs + execution.definition.startMs;
+    loopRows(
+      result,
+      execution.definition,
+      first,
+      running ? execution.iteration + 1 : 0,
+      execution.id,
+      deadline,
+    );
+  }
+}
+function scheduledRows(
+  result: Projection,
+  first: ReturnType<typeof scheduledPhase>,
+  startMs: number,
+) {
+  let next = first,
+    origin = startMs;
+  while (next !== undefined && origin <= result.horizon && spend(result)) {
+    const phase = next.phase;
+    next = scheduledPhase(result.frame.document, phase.id);
+    const endMs = next === undefined ? Number.POSITIVE_INFINITY : origin + next.afterMs;
+    const scopeId = JSON.stringify(["preview", phase.id, origin]);
+    choiceRows(result, phase.id, origin, endMs);
+    for (const event of phase.events) {
+      append(result, event, origin, endMs, scopeId);
+    }
+    for (const loop of phase.loops) {
+      loopRows(result, loop, origin + loop.startMs, 0, `${scopeId}/${loop.id}`, endMs);
+    }
+    origin = endMs;
+  }
+}
+function finish(result: Projection, maxRows: number) {
+  let reason: "budget" | "maxRows" | undefined,
+    remaining = maxRows;
+  if (result.limited) {
+    reason = "budget";
+  } else if (result.rows.length > maxRows) {
+    reason = "maxRows";
+  }
+  // Only the new projection is sorted; execution state stays immutable.
+  result.rows.sort((left, right) => left.remainingMs - right.remainingMs);
+  const alternatives = result.alternatives.map((alternative) => ({
+    ...alternative,
+    rows: [] as UpcomingRow[],
+  }));
+  let pending = result.alternatives.map((alternative, option) => ({ alternative, option }));
+  for (let index = 0; remaining > 0 && pending.length > 0; index += 1) {
+    pending = pending.filter(({ alternative }) => index < alternative.rows.length);
+    for (const { option, alternative } of pending) {
+      const row = alternative.rows[index];
+      const target = alternatives[option];
+      if (row !== undefined && target !== undefined && remaining > 0) {
+        target.rows.push(row);
+        remaining -= 1;
+      }
+    }
+  }
+  for (const [index, alternative] of alternatives.entries()) {
+    alternative.omitted = (result.alternatives[index]?.rows.length ?? 0) - alternative.rows.length;
+    if (alternative.omitted > 0) {
+      reason ??= "maxRows";
+    }
+  }
+  return {
+    rows: result.rows.slice(0, maxRows),
+    alternatives,
+    truncated: reason !== undefined,
+    reason,
+  };
+}
+function project(
+  frame: Immutable<Frame>,
+  input: z.input<typeof optionsSchema>,
+  includes?: (id: string) => boolean,
+) {
+  const { horizonMs, maxRows } = optionsSchema.parse(input);
+  const result: Projection = {
+    frame,
+    rows: [],
+    budget: 10_000,
+    limited: false,
+    horizon: frame.atMs + horizonMs,
+    includes,
+    alternatives: [],
+  };
+  if (result.horizon > Number.MAX_SAFE_INTEGER) {
+    throw new RangeError("Projection horizon exceeds the safe time range");
+  }
+  if (frame.timelineError !== undefined) {
+    return finish(result, maxRows);
+  }
+  const root = frame.scopes.find((owner) => owner.parentId === undefined);
+  const activeOwner =
+    root === undefined ? undefined : frame.scopes.find((owner) => owner.parentId === root.id);
+  const next = scheduledPhase(frame.document, frame.phaseId);
+  const deadline =
+    next === undefined || activeOwner === undefined
+      ? Number.POSITIVE_INFINITY
+      : clock(frame, activeOwner.clockId).originMs + next.afterMs;
+  currentRows(result, deadline);
+  if (activeOwner !== undefined && frame.phaseId !== undefined) {
+    choiceRows(result, frame.phaseId, clock(frame, activeOwner.clockId).originMs, deadline);
+  }
+  activeLoops(result, deadline);
+  scheduledRows(result, next, deadline);
+  return finish(result, maxRows);
+}
+const upcoming = (frame: Immutable<Frame>, maxRows: number, includes?: (id: string) => boolean) =>
+  project(frame, { horizonMs: 3_600_000, maxRows }, includes).rows;
+const timelineUpcoming = { project, upcoming };
+export { eventRoute, timelineUpcoming };

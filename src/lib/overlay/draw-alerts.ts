@@ -1,3 +1,4 @@
+import { alertCountdown } from "./alert-countdown";
 import { canvasContext } from "./canvas-context";
 import { drawInstruction } from "./draw-instruction";
 import type { OverlayFrame } from "./overlay-frame";
@@ -12,6 +13,8 @@ type Prepared = {
   lines: MeasuredLine[];
   color: string;
   icon: HTMLImageElement | undefined;
+  countdown: string | undefined;
+  clock: HTMLImageElement | undefined;
   graphic: HTMLCanvasElement | undefined;
   width: number;
   height: number;
@@ -19,7 +22,9 @@ type Prepared = {
   background: string;
 };
 type Row = Prepared & { top: number };
-const textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>(),
+const countdownNumberWidth = 44,
+  countdownWidth = 12 + 16 + 6 + countdownNumberWidth,
+  textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>(),
   graphicCache = new WeakMap<
     NonNullable<Alert["instruction"]>,
     Map<string, Promise<HTMLCanvasElement>>
@@ -100,20 +105,30 @@ const textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>
   ): Promise<Prepared> => {
     const color = presentation.palettes[frame.style].severity[alert.severity ?? "info"],
       icon = alert.icon === undefined ? undefined : await loadIcon(alert.icon, color),
+      countdown = alertCountdown(alert, frame.timeOffsetMs ?? 0, frame.language),
+      clock = countdown === undefined ? undefined : await loadIcon("ui.clock", color),
       graphic =
         alert.instruction === undefined ? undefined : await loadGraphic(alert.instruction, frame),
       iconWidth = icon === undefined ? 0 : 28,
-      layout = measureAlert(measure, alert.text, iconWidth, width);
+      layout = measureAlert(
+        measure,
+        alert.text,
+        iconWidth,
+        width - (countdown === undefined ? 0 : countdownWidth),
+      );
     return {
       lines: layout.lines,
       color,
       background: presentation.palettes[frame.style].alertBackground,
       icon,
+      countdown,
+      clock,
       graphic,
-      width: layout.width,
+      width: layout.width + (countdown === undefined ? 0 : countdownWidth),
       height: layout.height + (graphic === undefined ? 0 : 120),
       failed:
         (alert.icon !== undefined && icon === undefined) ||
+        (countdown !== undefined && clock === undefined) ||
         (alert.instruction !== undefined && graphic === undefined),
     };
   },
@@ -139,7 +154,8 @@ const textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>
     width: number,
   ) => {
     const iconWidth = row.icon !== undefined && index === 0 ? 28 : 0,
-      x = (width - line.width - iconWidth) / 2,
+      timerWidth = row.countdown === undefined ? 0 : countdownWidth,
+      x = (width - timerWidth - line.width - iconWidth) / 2,
       y = row.top + 17 + index * 26;
     if (row.icon !== undefined && index === 0) {
       context.drawImage(row.icon, x, y - 10, 20, 20);
@@ -163,6 +179,24 @@ const textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>
   paintAlert = (context: CanvasRenderingContext2D, row: Row, width: number) => {
     for (const [index, line] of row.lines.entries()) {
       paintLine(context, row, line, index, width);
+    }
+    if (row.countdown !== undefined) {
+      const x = (width + row.width) / 2 - 9 - (countdownWidth - 12),
+        y = row.top + 17;
+      if (row.clock !== undefined) {
+        context.save();
+        context.globalAlpha *= 0.8;
+        context.drawImage(row.clock, x, y - 8, 16, 16);
+        context.restore();
+      }
+      context.font = "600 18px monospace";
+      context.textAlign = "right";
+      context.strokeStyle = "#101318";
+      context.fillStyle = row.color;
+      context.strokeText(row.countdown, x + 22 + countdownNumberWidth, y, countdownNumberWidth);
+      context.fillText(row.countdown, x + 22 + countdownNumberWidth, y, countdownNumberWidth);
+      context.textAlign = "left";
+      context.font = "600 20px sans-serif";
     }
     if (row.graphic !== undefined) {
       const textHeight = row.lines.length * 26 + 8;

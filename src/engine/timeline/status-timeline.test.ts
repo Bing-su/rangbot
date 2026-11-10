@@ -29,7 +29,7 @@ describe("status observations through the ordered session", () => {
   it("declares status fields without claiming snapshots or numeric duration predicates", () => {
     expect(timelineInput.inspect(timelineDocument.read(timeline)).diagnostics).toEqual([]);
     const unsupported = timelineDocument.read(
-      'timeline 1 "Input" { start "GainsEffect" durationMs="5000"; event "event" 0 name="Event"; }',
+      'timeline 2 "Input" { start "GainsEffect" durationMs="5000"; event "event" 0 name="Event";}',
     );
     expect(timelineInput.inspect(unsupported).diagnostics).toContainEqual({
       field: "durationMs",

@@ -1,10 +1,13 @@
 import { iconSchema } from "$src/engine/icon";
-import { getLocation, parse } from "@bgotink/kdl";
 // Keep syntax types separate so importing the contract has no parser side effects.
 import type { Node, Primitive } from "@bgotink/kdl";
+import { freeze } from "immer";
 import { z } from "zod";
 
+import { timelineExpansion } from "./timeline-expansion";
+
 interface BranchOption {
+  readonly syncs: readonly ScheduleSync[];
   readonly fallback: boolean;
   readonly id: string;
   readonly when: readonly Signal[];
@@ -18,10 +21,15 @@ interface Branch {
   readonly closeMs: number;
   readonly options: readonly BranchOption[];
   readonly merge:
-    | { readonly when: readonly Signal[]; readonly events: readonly TimelineEvent[] }
+    | {
+        readonly when: readonly Signal[];
+        readonly events: readonly TimelineEvent[];
+        readonly syncs: readonly ScheduleSync[];
+      }
     | undefined;
 }
 interface Loop {
+  readonly syncs: readonly ScheduleSync[];
   readonly count: number | undefined;
   readonly sourceOffset: number;
   readonly id: string;
@@ -32,6 +40,7 @@ interface Loop {
   readonly branches: readonly Branch[];
 }
 type Signal = z.infer<typeof signalSchema>;
+type ScheduleSync = { sourceOffset: number; signal: Signal };
 type TimelineEvent = z.infer<typeof eventSchema>;
 
 const millisecondsPerSecond = 1000,
@@ -80,10 +89,20 @@ const millisecondsPerSecond = 1000,
   eventSchema = z.strictObject({
     icon: iconSchema.optional(),
     atMs: milliseconds,
+    authoredAtMs: milliseconds,
     durationMs: milliseconds,
     id: text,
     name: text,
     sourceOffset: z.number().int().nonnegative(),
+    sourceSpan: z.object({
+      file: text,
+      start: z.number().int().nonnegative(),
+      end: z.number().int().nonnegative(),
+    }),
+    declarationOrder: z.number().int().nonnegative(),
+    shared: z.boolean(),
+    selected: z.boolean(),
+    selectionEndMs: milliseconds.optional(),
     syncs: z.array(signalSchema),
     visible: z.boolean(),
   }),
@@ -120,7 +139,7 @@ const millisecondsPerSecond = 1000,
   named = (node: Node, name: string) => children(node).filter((child) => child.getName() === name),
   id = (node: Node) => text.parse(node.getArguments()[0]),
   sourceOffset = (node: Node) =>
-    z.number().int().nonnegative().parse(getLocation(node)?.start.offset),
+    z.number().int().nonnegative().parse(timelineExpansion.location(node)?.start.offset),
   reservedFields: Readonly<Record<string, readonly string[]>> = {
     "boss-complete": ["from"],
     enter: ["at", "before", "after", "from", "resume-at"],
@@ -140,8 +159,11 @@ const millisecondsPerSecond = 1000,
         fields.set(key, { kind: "literal", values: [z.string().parse(value)] });
       }
     }
-    only(node, ["field", "regex"]);
+    only(node, node.getName() === "enter" ? ["field", "regex", "from"] : ["field", "regex"]);
     for (const child of children(node)) {
+      if (child.getName() === "from") {
+        continue;
+      }
       shape(
         child,
         z.array(z.string()).min(2),
@@ -210,26 +232,37 @@ const millisecondsPerSecond = 1000,
     );
     return { afterMs, atMs, beforeMs, from, resumeAtMs };
   },
-  signal = (node: Node, role = node.getName()): Signal => {
+  signal = (node: Node, role = node.getName(), from?: string): Signal => {
     const sync = role === "sync",
       args = node.getArguments(),
-      props = properties(node);
+      props = from === undefined ? properties(node) : { ...properties(node), from };
     (sync ? z.tuple([seconds, text]) : idArgs).parse(args);
     const fields = signalFields(node, props, reservedFields[role] ?? []),
-      { afterMs, atMs, beforeMs, from, resumeAtMs } = signalTiming(
-        role,
-        props,
-        sync ? args[0] : props.at,
-      );
+      timing = signalTiming(role, props, sync ? args[0] : props.at);
     return signalSchema.parse({
-      afterMs: role === "until" ? afterMs : (afterMs ?? defaultWindowMs),
-      atMs,
-      beforeMs: beforeMs ?? (role === "until" ? 0 : defaultWindowMs),
+      afterMs: role === "until" ? timing.afterMs : (timing.afterMs ?? defaultWindowMs),
+      atMs: timing.atMs,
+      beforeMs: timing.beforeMs ?? (role === "until" ? 0 : defaultWindowMs),
       fields,
-      from,
+      from: timing.from,
       kind: args[sync ? 1 : 0],
-      resumeAtMs,
+      resumeAtMs: timing.resumeAtMs,
     });
+  },
+  enterSignals = (node: Node): Signal[] => {
+    const lists = named(node, "from");
+    assert(lists.length <= 1, "enter permits one from list");
+    const [list] = lists;
+    if (list === undefined) {
+      return [signal(node)];
+    }
+    assert(!node.hasProperty("from"), "Specify from as a property or a list, not both");
+    shape(list, z.array(text).nonempty(), empty);
+    only(list, []);
+    const sources = z.array(text).nonempty().parse(list.getArguments());
+    assert(new Set(sources).size === sources.length, "Duplicate phase in from list");
+    // Expand authoring shorthand once; runtime entry and late-sync rules stay identical.
+    return sources.map((from) => signal(node, "enter", from));
   },
   event = (node: Node): TimelineEvent => {
     const [eventId, atMs] = z.tuple([text, seconds]).parse(node.getArguments()),
@@ -244,19 +277,39 @@ const millisecondsPerSecond = 1000,
     only(node, ["sync"]);
     return {
       atMs,
+      authoredAtMs: timelineExpansion.authoring(node)?.relativeMs ?? atMs,
       durationMs: props.duration,
       id: eventId,
       ...(props.icon === undefined ? {} : { icon: props.icon }),
       name: props.name,
       sourceOffset: sourceOffset(node),
+      sourceSpan: {
+        file: timelineExpansion.authoring(node)?.file ?? "<timeline>",
+        start: sourceOffset(node),
+        end: timelineExpansion.location(node)?.end.offset ?? sourceOffset(node),
+      },
+      declarationOrder: timelineExpansion.authoring(node)?.declarationOrder ?? sourceOffset(node),
+      shared: timelineExpansion.authoring(node)?.shared ?? false,
+      selected: timelineExpansion.authoring(node)?.selected ?? false,
+      selectionEndMs:
+        timelineExpansion.authoring(node)?.selectionEnd === undefined
+          ? undefined
+          : Math.round(
+              (timelineExpansion.authoring(node)?.selectionEnd ?? 0) * millisecondsPerSecond,
+            ),
       syncs: named(node, "sync").map((child) => signal(child)),
       visible: props.visible,
     };
   },
   events = (node: Node) => named(node, "event").map(event),
+  scheduleSyncs = (node: Node): ScheduleSync[] =>
+    named(node, "sync").map((child) => ({
+      sourceOffset: sourceOffset(child),
+      signal: signal(child),
+    })),
   merge = (node: Node, inLoop: boolean) => {
     shape(node, noArgs, empty);
-    only(node, ["when", "event"]);
+    only(node, ["when", "event", "sync"]);
     const when = named(node, "when").map((child) => {
       if (inLoop) {
         // Loop bounds must use authored windows, e.g. at=2 before=1 after=1.
@@ -268,7 +321,7 @@ const millisecondsPerSecond = 1000,
       return signal(child, "merge-when");
     });
     assert(when.length > 0, "merge requires a when signal");
-    return { events: events(node), when };
+    return { events: events(node), syncs: scheduleSyncs(node), when };
   },
   option = (node: Node, readLoop: (child: Node) => Loop): BranchOption => {
     const props = z
@@ -276,7 +329,7 @@ const millisecondsPerSecond = 1000,
         .parse(shape(node, idArgs, z.unknown())),
       when = named(node, "when").map((child) => signal(child)),
       loops = named(node, "loop").map(readLoop);
-    only(node, ["when", "requires", "event", "loop"]);
+    only(node, ["when", "requires", "event", "sync", "loop"]);
     assert(when.length > 0, "option requires a when signal");
     assert(
       loops.length === 0 || when.every((item) => item.resumeAtMs === undefined),
@@ -285,6 +338,7 @@ const millisecondsPerSecond = 1000,
     return {
       events: events(node),
       fallback: props.fallback,
+      syncs: scheduleSyncs(node),
       id: id(node),
       loops,
       requires: named(node, "requires").map((child) => {
@@ -323,10 +377,11 @@ const millisecondsPerSecond = 1000,
         })
         .parse(shape(node, idArgs, z.unknown())),
       until = named(node, "until").map((child) => signal(child));
-    only(node, ["until", "event", "branch"]);
+    only(node, ["until", "event", "sync", "branch"]);
     return {
       branches: named(node, "branch").map((child) => branch(child, true, loop)),
       count: props.count,
+      syncs: scheduleSyncs(node),
       events: events(node),
       everyMs: props.every,
       id: id(node),
@@ -337,7 +392,7 @@ const millisecondsPerSecond = 1000,
   },
   sequence = (node: Node) => {
     shape(node, idArgs, empty);
-    only(node, ["on", "event"]);
+    only(node, ["on", "event", "sync"]);
     const on = named(node, "on").map((child) => {
         for (const field of ["at", "before", "after", "from", "resume-at"]) {
           assert(!child.hasProperty(field), `sequence on does not support ${field}`);
@@ -346,25 +401,119 @@ const millisecondsPerSecond = 1000,
       }),
       body = events(node);
     assert(on.length > 0 && body.length > 0, "sequence requires on and event");
-    return { events: body, id: id(node), on };
+    return {
+      events: body,
+      id: id(node),
+      on,
+      syncs: named(node, "sync").map((child) => ({
+        sourceOffset: sourceOffset(child),
+        signal: signal(child),
+      })),
+    };
+  },
+  phaseAfter = (node: Node) => {
+    const [atMs] = z
+      .tuple([seconds.refine((value) => value > 0, "Phase delay must be positive")])
+      .parse(node.getArguments());
+    const { from } = z.strictObject({ from: text }).parse(properties(node));
+    only(node, []);
+    return { atMs, from };
+  },
+  shiftProperty = (node: Node, key: string, offsetMs: number) => {
+    const value = node.getProperty(key);
+    if (value !== undefined) {
+      node.setProperty(key, (seconds.parse(value) + offsetMs) / millisecondsPerSecond);
+    }
+  },
+  shiftArgument = (node: Node, index: number, offsetMs: number) => {
+    const entry = node.getArgumentEntries()[index];
+    assert(entry !== undefined, `Missing time in ${node.getName()}`);
+    if (entry !== undefined) {
+      entry.setValue((seconds.parse(entry.getValue()) + offsetMs) / millisecondsPerSecond);
+    }
+  },
+  shiftScheduledNode = (node: Node, offsetMs: number) => {
+    switch (node.getName()) {
+      case "event": {
+        shiftArgument(node, 1, offsetMs);
+        for (const sync of named(node, "sync")) {
+          shiftArgument(sync, 0, offsetMs);
+        }
+        break;
+      }
+      case "sync": {
+        shiftArgument(node, 0, offsetMs);
+        break;
+      }
+      case "branch": {
+        shiftProperty(node, "open", offsetMs);
+        shiftProperty(node, "close", offsetMs);
+        for (const choice of [...named(node, "option"), ...named(node, "merge")]) {
+          for (const when of named(choice, "when")) {
+            shiftProperty(when, "at", offsetMs);
+          }
+        }
+        break;
+      }
+      case "loop": {
+        shiftProperty(node, "start", offsetMs);
+        for (const until of named(node, "until")) {
+          shiftProperty(until, "at", offsetMs);
+        }
+        break;
+      }
+      default: {
+        throw new Error(`Unsupported scheduled sequence child: ${node.getName()}`);
+      }
+    }
+    return node;
+  },
+  expandScheduledSequences = (node: Node) => {
+    const sequences = named(node, "sequence");
+    assert(
+      new Set(sequences.map(id)).size === sequences.length,
+      `Duplicate sequence ID in phase ${id(node)}`,
+    );
+    if (node.children === null) {
+      return;
+    }
+    // These parser-owned nodes retain their source locations for mixed sync precedence.
+    node.children.nodes = children(node).flatMap((child) => {
+      if (child.getName() !== "sequence" || !child.hasProperty("at")) {
+        return [child];
+      }
+      const { at } = z.strictObject({ at: seconds }).parse(shape(child, idArgs, z.unknown()));
+      assert(children(child).length > 0, "Scheduled sequence requires a body");
+      return children(child).map((part) => shiftScheduledNode(part, at));
+    });
   },
   phase = (node: Node) => {
     shape(node, idArgs, empty);
-    only(node, ["enter", "event", "branch", "loop", "sequence"]);
-    const enter = named(node, "enter").map((child) => signal(child)),
+    expandScheduledSequences(node);
+    only(node, ["enter", "after", "sync", "event", "branch", "loop", "sequence"]);
+    const enter = named(node, "enter").flatMap(enterSignals),
+      after = named(node, "after").map(phaseAfter),
       sequences = named(node, "sequence").map(sequence);
-    assert(enter.length > 0, "phase requires an enter signal");
+    assert(
+      enter.length > 0 || after.length > 0,
+      "phase requires an enter signal or after transition",
+    );
     assert(
       new Set(sequences.map((item) => item.id)).size === sequences.length,
       `Duplicate sequence ID in phase ${id(node)}`,
     );
     return {
+      after,
       branches: named(node, "branch").map((child) => branch(child, false, loop)),
       enter,
       events: events(node),
       id: id(node),
       loops: named(node, "loop").map(loop),
       sequences,
+      syncs: named(node, "sync").map((child) => ({
+        sourceOffset: sourceOffset(child),
+        signal: signal(child),
+      })),
     };
   },
   literalOverlap = (left: Signal, right: Signal) => {
@@ -425,13 +574,46 @@ const millisecondsPerSecond = 1000,
     }
   },
   lifecycleRoles = ["start", "wipe", "boss-complete", "finish", "zone-exit"] as const,
+  checkTimedPhases = (phases: readonly ReturnType<typeof phase>[]) => {
+    const ids = new Set(phases.map((item) => item.id));
+    const sources = new Set<string>();
+    for (const item of phases) {
+      for (const transition of item.after) {
+        assert(ids.has(transition.from), `Unknown phase: ${transition.from}`);
+        assert(transition.from !== item.id, "Timed phase transition cannot target itself");
+        assert(
+          !sources.has(transition.from),
+          `Duplicate timed transition from phase: ${transition.from}`,
+        );
+        sources.add(transition.from);
+      }
+    }
+  },
   // Keep document-wide identity and reference validation in a single local pass.
+  checkSyncs = (
+    items: readonly ScheduleSync[],
+    latestMs: number,
+    everyMs: number | undefined,
+    exclusiveLatest = false,
+  ) => {
+    if (everyMs === undefined) {
+      return;
+    }
+    for (const { signal: anchor } of items) {
+      assert(
+        anchor.atMs !== undefined &&
+          (exclusiveLatest ? latestMs + anchor.atMs <= everyMs : latestMs + anchor.atMs < everyMs),
+        "Sync crosses the iteration boundary",
+      );
+    }
+  },
   validate = (document: {
     readonly events: readonly TimelineEvent[];
     readonly lifecycle: Readonly<Record<string, readonly Signal[]>>;
     readonly phases: readonly ReturnType<typeof phase>[];
   }) => {
-    const ids = new Map<string, Set<string>>(),
+    const sharedDefinitions = new Map<string, number>(),
+      ids = new Map<string, Set<string>>(),
       branches = new Map<string, Branch>(),
       phaseIds = new Set(document.phases.map((item) => item.id)),
       resolvedBranches = new Set<string>(),
@@ -448,7 +630,13 @@ const millisecondsPerSecond = 1000,
         exclusiveLatest = false,
       ) => {
         for (const item of items) {
+          if (item.shared && sharedDefinitions.get(item.id) === item.sourceOffset) {
+            continue;
+          }
           unique("event", item.id);
+          if (item.shared) {
+            sharedDefinitions.set(item.id, item.sourceOffset);
+          }
           if (everyMs !== undefined) {
             assert(
               exclusiveLatest ? latestMs + item.atMs <= everyMs : latestMs + item.atMs < everyMs,
@@ -478,6 +666,7 @@ const millisecondsPerSecond = 1000,
         for (const choice of item.options) {
           // Selection can approach close at input precision; validate against that exclusive supremum.
           checkEvents(choice.events, item.closeMs, everyMs, true);
+          checkSyncs(choice.syncs, item.closeMs, everyMs, true);
           assert(
             everyMs === undefined || choice.loops.length === 0,
             "Nested loops are unsupported",
@@ -498,11 +687,13 @@ const millisecondsPerSecond = 1000,
             }
           }
           checkEvents(item.merge.events, latestMs, everyMs, true);
+          checkSyncs(item.merge.syncs, latestMs, everyMs, true);
         }
       },
       checkLoop = (item: Loop) => {
         unique("loop", item.id);
         checkEvents(item.events, 0, item.everyMs);
+        checkSyncs(item.syncs, 0, item.everyMs);
         for (const child of item.branches) {
           checkBranch(child, checkLoop, item.everyMs);
         }
@@ -514,6 +705,7 @@ const millisecondsPerSecond = 1000,
         `Unknown phase: ${completion.from ?? ""}`,
       );
     }
+    checkTimedPhases(document.phases);
     for (const item of document.phases) {
       unique("phase", item.id);
       for (const enter of item.enter) {
@@ -572,28 +764,50 @@ const millisecondsPerSecond = 1000,
     "Observation-dependent bounds, transitions, clocks and occurrence execution",
     "ACT signal availability and ECMAScript regex equivalence with btimeline's regress engine",
   ] as const,
-  read = (source: string) => {
-    const roots = parse(source, { storeLocations: true }).nodes,
+  read = (source: string, transform?: (root: Node) => void, file?: string) => {
+    const roots = timelineExpansion.read(source, transform, file).nodes,
       [root] = roots;
     assert(roots.length === 1 && root?.getName() === "timeline", "Expected one timeline root");
     if (root === undefined) {
       throw new Error("Expected one timeline root");
     }
-    shape(root, z.tuple([z.literal(1), text]), empty);
-    only(root, [...lifecycleRoles, "event", "phase"]);
+    shape(root, z.tuple([z.literal(2), text]), empty);
+    only(root, [...lifecycleRoles, "event", "sync", "phase"]);
     // Construct the document only after validating the versioned root.
     const document = {
+      choices: timelineExpansion.choices(root),
       events: events(root),
+      syncs: named(root, "sync").map((child) => ({
+        sourceOffset: sourceOffset(child),
+        signal: signal(child),
+      })),
       lifecycle: Object.fromEntries(
         lifecycleRoles.map((role) => [role, named(root, role).map((child) => signal(child))]),
       ),
       name: text.parse(root.getArguments()[1]),
       phases: named(root, "phase").map(phase),
-      version: 1 as const,
+      version: 2 as const,
     };
     validate(document);
     return document;
-  },
-  timelineDocument = { defaultWindowMs, read, unchecked };
+  };
 
-export { timelineDocument };
+class CompiledTimeline {
+  public readonly plan: ReturnType<typeof read>;
+  public constructor(
+    public readonly source: string,
+    transform?: (root: Node) => void,
+    file?: string,
+  ) {
+    this.plan = freeze(read(source, transform, file), true);
+    Object.freeze(this);
+  }
+}
+
+function readTimeline(source: string | CompiledTimeline): ReturnType<typeof read> {
+  return typeof source === "string" ? read(source) : source.plan;
+}
+
+const timelineDocument = { defaultWindowMs, read: readTimeline, unchecked };
+
+export { timelineDocument, CompiledTimeline };

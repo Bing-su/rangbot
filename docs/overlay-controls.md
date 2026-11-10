@@ -29,9 +29,9 @@ Ending the preview or closing its panel stops its output and restores live prese
 | ---------------------- | ---------------------------------------------------------------------------------------- |
 | Active row             | An event is inside its authored display duration                                         |
 | Confirmed upcoming row | The selected path has an absolute predicted time                                         |
-| Uncertain preview      | An unselected path is shown as a prediction; a `+` prefix denotes a relative offset      |
+| Alternative lanes      | Real option schedules; `~` is a scheduled countdown and `+` is an unknown-origin offset  |
 | Countdown track        | Progress toward the predicted event; duration tracks represent authored display duration |
-| Missing preview        | Limited height favors active mechanics and confirmed events over uncertain alternatives  |
+| Limited height         | Paths receive equal row depth; `(+N)` counts omitted rows in each lane                   |
 
 Authored duration does not prove that a game cast was observed. Rendering and visibility do not choose branches or advance execution. Hidden timeline rows may still synchronize and trigger cues; author-controlled audience filters are described in [content authoring](content-authoring.md#timeline-cues).
 

@@ -8,6 +8,7 @@ Use the guide for the task you are performing. Instructions describe the source 
 | Configure the plugin                   | [Settings UI](ui-settings.md)                        | [Overlay controls and preview](overlay-controls.md)                                                                              |
 | Add or change an encounter             | [Content authoring](content-authoring.md)            | [Timeline format](timeline-contract.md), [translation](translation-contract.md), [checked examples](examples/timeline-authoring) |
 | Build, test or contribute              | [Development](development.md)                        | [Documentation maintenance](development.md#documentation-maintenance)                                                            |
+| Adapt to a game patch                  | [Game client updates](client-updates.md)             | [Opcode maintenance](opcode-updates.md), [executable comparison](opcode-snapshots.md)                                            |
 | Update packet decoding                 | [Opcode maintenance](opcode-updates.md)              | [Executable comparison](opcode-snapshots.md), [JSON formats](opcode-json.md)                                                     |
 | Check attribution                      | [Content and data provenance](content-provenance.md) | [Third-party notices](licenses)                                                                                                  |
 

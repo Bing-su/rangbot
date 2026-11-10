@@ -24,7 +24,7 @@ if (new URLSearchParams(globalThis.location.search).has("ambiguous")) {
     ...fixture.encounter,
     timeline: ambiguous,
     timelineTriggers: fixture.encounter.timelineTriggers.filter(
-      (trigger) => trigger.entryId === "opening",
+      (trigger) => trigger.entryId === "opening/main/opening",
     ),
   };
 }
@@ -32,9 +32,9 @@ if (new URLSearchParams(globalThis.location.search).has("status")) {
   liveEncounter = {
     ...fixture.encounter,
     timeline: statuses,
-    timelineTriggers: fixture.encounter.timelineTriggers.filter(
-      (trigger) => trigger.entryId === "opening",
-    ),
+    timelineTriggers: fixture.encounter.timelineTriggers
+      .filter((trigger) => trigger.entryId === "opening/main/opening")
+      .map((trigger) => Object.assign({}, trigger, { entryId: "opening" })),
   };
 }
 if (target === null) {
@@ -46,7 +46,7 @@ if (branchFixture || alternate) {
     timelineTriggers: [
       ...liveEncounter.timelineTriggers,
       {
-        entryId: "left",
+        entryId: "opening/main/order/left/left",
         beforeMs: 0,
         outputId: "branch-notice",
         messageKey: "branchNotice",

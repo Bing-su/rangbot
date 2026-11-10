@@ -1,3 +1,4 @@
+import { combatInput } from "$project/tests/helpers/combat-input";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { session } from "$src/engine/session/session";
@@ -10,12 +11,7 @@ const registration = registry.find(({ id }) => id === "dt-raid-r1n");
 if (registration === undefined) {
   throw new Error("Missing R1N registration");
 }
-const log = (sequence: number, elapsedMs: number, body: string) => ({
-    kind: "log",
-    sequence,
-    elapsedMs,
-    line: `[12:00:00.000] ${body}`,
-  }),
+const log = combatInput.log,
   cast = (
     sequence: number,
     elapsedMs: number,
@@ -27,13 +23,13 @@ const log = (sequence: number, elapsedMs: number, body: string) => ({
     log(
       sequence,
       elapsedMs,
-      `StartsCasting 14:40000001:${source}:${ability}:Action:${targetId}:${target}:1.50:0:0:0:0`,
+      combatInput.cast(ability, { id: "40000001", name: source }, { id: targetId, name: target }),
     ),
   position = (sequence: number, elapsedMs: number, x: number, y = 105, id = "40000001") =>
     log(sequence, elapsedMs, `271 10F:${id}:0:00:00:${x}:${y}:0`),
   heading = (sequence: number, elapsedMs: number, angle: number) =>
     log(sequence, elapsedMs, `263 107:40000001:9311:100:100:0:${angle}`),
-  tick = (sequence: number, elapsedMs: number) => ({ kind: "tick", sequence, elapsedMs }),
+  tick = combatInput.tick,
   // Reaction cases share immutable zone entry; ordered replay is covered in timeline.test.ts.
   entered = session.step(session.create(registration.encounter), {
     kind: "zoneSnapshot",

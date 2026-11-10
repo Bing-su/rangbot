@@ -20,6 +20,10 @@ describe("ACT parsed log input", () => {
         ability: "Carnage",
         abilityId: "F63",
         castTimeMs: 4700,
+        x: -0.01531982,
+        y: -13.86256,
+        z: 10.59466,
+        heading: -4.792213e-5,
         kind: "StartsUsing",
         source: "The Manipulator",
         sourceId: "40024FC4",
@@ -42,6 +46,20 @@ describe("ACT parsed log input", () => {
     expect(result.event.ability).toBe("Fire: Ice");
     expect(result.event.target).toBe("");
   });
+
+  it.each(["", "NaN", "Infinity", "1e999"])(
+    "preserves an unavailable cast coordinate and rejects non-finite input %s",
+    (x) => {
+      const result = parseLine(
+        `[12:00:00.000] StartsCasting 14:40000001:Boss:ABCD:Cast:E0000000::1.0:${x}:0:0:0`,
+      );
+      expect(result).toMatchObject(
+        x === ""
+          ? { kind: "event", event: { x: "", y: 0, z: 0, heading: 0 } }
+          : { kind: "invalid" },
+      );
+    },
+  );
 
   it("preserves colons in zone names", () => {
     expect(
@@ -166,6 +184,10 @@ describe("ACT network log input", () => {
         ability: "Attack",
         abilityId: "ABCD",
         castTimeMs: 1500,
+        x: 0,
+        y: 0,
+        z: 0,
+        heading: 0,
         kind: "StartsUsing",
         source: "Boss",
         sourceId: "40000001",

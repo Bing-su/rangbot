@@ -2,6 +2,7 @@
 import englishJobs from "$src/resources/ffxiv/game-data/jobs/global-en.json";
 import koreanJobs from "$src/resources/ffxiv/game-data/jobs/kr-ko.json";
 import { josa } from "es-hangul";
+import { escapeRegExp } from "es-toolkit";
 import { createInstance } from "i18next";
 import { z } from "zod";
 
@@ -13,6 +14,13 @@ type MessageOptions = {
   values?: Record<string, number | string> | undefined;
 };
 type Catalogs = { en: Catalog; ko: Catalog };
+
+type MessageAnalysis = {
+  catalogs: Catalogs;
+  keys: Map<"en" | "ko", readonly string[]>;
+  references: Map<string, readonly string[]>;
+  parameters: Map<string, readonly string[]>;
+};
 
 // Authoring is synchronous; use the runtime's nesting parser without loading resources or a backend.
 const referenceParser = createInstance(
@@ -123,12 +131,54 @@ const josaPairs = [
     }
     return undefined;
   },
+  createMessageAnalysis = (catalogs: Catalogs): MessageAnalysis => ({
+    catalogs,
+    keys: new Map(),
+    references: new Map(),
+    parameters: new Map(),
+  }),
+  referenceKeys = (analysis: MessageAnalysis, locale: "en" | "ko", key: string) => {
+    if (!key.includes("{{")) {
+      return [key];
+    }
+    const identity = `${locale}/${key}`;
+    let matches = analysis.references.get(identity);
+    if (matches === undefined) {
+      let keys = analysis.keys.get(locale);
+      if (keys === undefined) {
+        keys = Object.keys({
+          ...jobLabelCatalogs.en,
+          ...analysis.catalogs.en.messages,
+          ...analysis.catalogs[locale].messages,
+        });
+        analysis.keys.set(locale, keys);
+      }
+      const pattern = new RegExp(
+        `^${key
+          .split(/\{\{[^}]+\}\}/)
+          .map(escapeRegExp)
+          .join(".*")}$`,
+      );
+      matches = keys.filter((candidate) => pattern.test(candidate));
+      if (matches.length === 0) {
+        throw new Error(`Missing message reference: ${locale}/${key}`);
+      }
+      analysis.references.set(identity, matches);
+    }
+    return matches;
+  },
   templateParameters = (
-    catalogs: Catalogs,
+    analysis: MessageAnalysis,
     locale: "en" | "ko",
     message: string,
     visiting = new Set<string>(),
   ): string[] => {
+    const templateKey = `${locale}/${message}`;
+    const cached = analysis.parameters.get(templateKey);
+    if (cached !== undefined) {
+      return [...cached];
+    }
+    const { catalogs } = analysis;
     const expanded = expandMessageTerms(catalogs[locale], message),
       required = new Set(parameters(expanded));
     referenceParser.services.interpolator.nest(
@@ -137,29 +187,29 @@ const josaPairs = [
         const key = z.string().parse(nestedKey),
           options = referenceOptions.parse(rawOptions),
           requested = options.lng === undefined ? locale : displayLocale(options.lng);
-        // Dynamic keys, e.g. job.{{job}}, need bounded author fixtures rather than static expansion.
-        if (key.includes("{{")) {
-          return "reference";
-        }
-        const definition = messageDefinition(catalogs, requested, key);
-        if (definition === undefined) {
-          throw new Error(`Missing message reference: ${requested}/${key}`);
-        }
-        const identity = `${definition.locale}/${key}`;
-        if (visiting.has(identity)) {
-          throw new Error(`Circular message reference: ${[...visiting, identity].join(" -> ")}`);
-        }
-        for (const [index, alternative] of [definition.value].flat().entries()) {
-          const nested = templateParameters(
-            catalogs,
-            definition.locale,
-            alternative,
-            new Set([...visiting, identity]),
-          );
-          // Validate every alternative; rendering and the argument contract use the first one.
-          if (index === 0) {
-            for (const parameter of nested) {
-              required.add(parameter);
+        // Include every catalog branch so a dynamic child cannot hide required values until rendering.
+        const keys = referenceKeys(analysis, requested, key);
+        for (const referenceKey of keys) {
+          const definition = messageDefinition(catalogs, requested, referenceKey);
+          if (definition === undefined) {
+            throw new Error(`Missing message reference: ${requested}/${referenceKey}`);
+          }
+          const identity = `${definition.locale}/${referenceKey}`;
+          if (visiting.has(identity)) {
+            throw new Error(`Circular message reference: ${[...visiting, identity].join(" -> ")}`);
+          }
+          for (const [index, alternative] of [definition.value].flat().entries()) {
+            const nested = templateParameters(
+              analysis,
+              definition.locale,
+              alternative,
+              new Set([...visiting, identity]),
+            );
+            // Validate every alternative; rendering and the argument contract use the first one.
+            if (index === 0) {
+              for (const parameter of nested) {
+                required.add(parameter);
+              }
             }
           }
         }
@@ -167,19 +217,33 @@ const josaPairs = [
       },
       {},
     );
-    return [...required].sort();
+    const result = [...required].sort();
+    // Cache only completed validation; missing references and cycles must still throw.
+    analysis.parameters.set(templateKey, result);
+    return [...result];
   },
-  messageParameters = (catalogs: Catalogs, key: string): string[] => {
+  parametersForMessage = (analysis: MessageAnalysis, key: string): string[] => {
+    const { catalogs } = analysis;
     const value = Object.hasOwn(catalogs.en.messages, key) ? catalogs.en.messages[key] : undefined,
       first = typeof value === "string" ? value : value?.[0];
     return first === undefined
       ? []
-      : templateParameters(catalogs, "en", first, new Set([`en/${key}`]));
+      : templateParameters(analysis, "en", first, new Set([`en/${key}`]));
+  },
+  messageParameters = (catalogs: Catalogs, key: string): string[] =>
+    parametersForMessage(createMessageAnalysis(catalogs), key),
+  messageContract = (catalogs: Catalogs): Record<string, string[]> => {
+    // One analysis owns one validation pass; later edits or another catalog cannot reuse stale results.
+    const analysis = createMessageAnalysis(catalogs);
+    return Object.fromEntries(
+      Object.keys(catalogs.en.messages).map((key) => [key, parametersForMessage(analysis, key)]),
+    );
   },
   inspectParameters = (catalogs: { en: string; ko: string }) => {
     const english = readCatalog(catalogs.en),
       korean = readCatalog(catalogs.ko),
-      baseline = displayDictionary(english.messages);
+      baseline = displayDictionary(english.messages),
+      analysis = createMessageAnalysis({ en: english, ko: korean });
     return Object.entries({ en: english, ko: korean }).flatMap(([locale, entries]) =>
       Object.entries(entries.messages).flatMap(([key, value]) => {
         const source = baseline[key];
@@ -187,15 +251,10 @@ const josaPairs = [
           return [];
         }
         // The first English alternative defines the interpolation contract.
-        const expected = templateParameters(
-          { en: english, ko: korean },
-          "en",
-          source,
-          new Set([`en/${key}`]),
-        );
+        const expected = templateParameters(analysis, "en", source, new Set([`en/${key}`]));
         return [value].flat().flatMap((message, alternative) => {
           const actual = templateParameters(
-            { en: english, ko: korean },
+            analysis,
             displayLocale(locale),
             message,
             new Set([`${locale}/${key}`]),
@@ -216,10 +275,11 @@ const josaPairs = [
       ]),
     ),
   validateMessages = (catalogs: Catalogs): void => {
+    const analysis = createMessageAnalysis(catalogs);
     for (const locale of ["en", "ko"] as const) {
       for (const [key, value] of Object.entries(catalogs[locale].messages)) {
         for (const alternative of [value].flat()) {
-          templateParameters(catalogs, locale, alternative, new Set([`${locale}/${key}`]));
+          templateParameters(analysis, locale, alternative, new Set([`${locale}/${key}`]));
         }
       }
     }
@@ -367,6 +427,7 @@ const josaPairs = [
     namePattern,
     inspectRules,
     messageParameters,
+    messageContract,
     readCatalog,
     term: (catalog: Catalog, key: string): string =>
       contentCatalog.resolveTerms(catalog).lookup(key),

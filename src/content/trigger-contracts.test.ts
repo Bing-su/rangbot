@@ -8,10 +8,11 @@ import { compileEncounter } from "./compile-encounter";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const timeline = `timeline 1 "Trigger contracts" {
+const timeline = `timeline 2 "Trigger contracts" {
     start "GameLog" code="0038" line="start"
     wipe "GameLog" code="0038" line="wipe"
-  }`,
+}
+`,
   catalogs = { en: '[messages]\nwarning="Warning"', ko: '[messages]\nwarning="Warning"' },
   zone = { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "123" },
   chat = (sequence: number, elapsedMs: number, text: string) => ({
@@ -34,7 +35,7 @@ it("defaults rules and groups to encounter scope while keeping shared and local 
           initialLocalState: () => ({ seen: 0 }),
           preRun: ({ localState }) => ({ seen: Number(localState.seen) + 1 }),
           updateState: ({ state }) => ({ total: state.total + 1 }),
-          outputMessages: ["warning"],
+
           postRun: ({ state, localState }) => ({
             state: { total: state.total + 10 },
             localState: { seen: Number(localState.seen) + 10 },
@@ -54,7 +55,7 @@ it("defaults rules and groups to encounter scope while keeping shared and local 
               match: { code: "0038", text: "observe" },
               initialLocalState: () => ({ seen: 100 }),
               preRun: ({ localState }) => ({ seen: Number(localState.seen) + 1 }),
-              outputMessages: ["warning"],
+
               postRun: ({ state, localState }) => ({
                 alerts: [
                   {
@@ -138,7 +139,7 @@ it("emits and retracts a full alliance of owned alerts in one decision", () => {
           id: "warn-alliance",
           eventKind: "gameLog",
           match: { code: "0038", text: "observe" },
-          outputMessages: ["warning"],
+
           postRun: () => ({ alerts: ids.map((id) => ({ id, messageKey: "warning" })) }),
         },
         {
@@ -227,7 +228,7 @@ it.each([false, true])("delivers dynamic audio-only alerts with owned=%s", (owne
         scope: "encounter",
         eventKind: "gameLog",
         match: { code: "0038", text: "warn" },
-        outputMessages: ["warning"],
+
         postRun: () => ({
           alerts: [
             {
@@ -265,7 +266,7 @@ it.each([{ display: false }, { durationMs: 0 }])(
               scope: "encounter",
               eventKind: "gameLog",
               match: { code: "0038", text: "warn" },
-              outputMessages: ["warning"],
+
               postRun: () => ({
                 localState: { committed: 1 },
                 alerts: [{ messageKey: "warning", ...options }],
@@ -282,6 +283,36 @@ it.each([{ display: false }, { durationMs: 0 }])(
     expect([...current.logRuleState.values()]).toEqual([]);
   },
 );
+
+it("rejects missing parameters in dynamic nested branches before committing a decision", () => {
+  const messages =
+      '[messages]\nwarning="$t(target.{{target}})"\n"target.self"="You"\n"target.other"="{{player}}"',
+    { encounter } = compileEncounter(
+      {
+        id: "nested-contract",
+        zoneId: "123",
+        initialState: () => ({ committed: false }),
+        triggers: [
+          {
+            id: "warn",
+            eventKind: "gameLog",
+            match: { code: "0038", text: "warn" },
+            postRun: () => ({
+              state: { committed: true },
+              alerts: [{ messageKey: "warning", values: { target: "other" } }],
+            }),
+          },
+        ],
+      },
+      timeline,
+      { en: messages, ko: messages },
+    ),
+    { current } = replay.run(encounter, [zone, chat(2, 1, "warn")]);
+  expect(current.encounter.messageContract.warning).toEqual(["player", "target"]);
+  expect(current.sharedState).toEqual({ committed: false });
+  expect(current.alerts).toEqual([]);
+  expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
+});
 
 describe.each(["once", "replace"] as const)("%s pending work", (policy) => {
   // Exhaust the small input space so every burst size runs once for each policy.

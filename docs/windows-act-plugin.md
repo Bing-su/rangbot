@@ -55,8 +55,27 @@ This training checks actual game input. For a command-free demo, use the overlay
 | Reset                        | `/echo rangbot reset`                         | `/echo 여름여울 타임라인 초기화`                 |
 | Audio probe during opening   | `/echo rangbot audio`                         | `/echo 여름여울 소리`                            |
 | Spacing probe during opening | `/echo rangbot spread`                        | `/echo 여름여울 산개`                            |
+| Job/role during opening      | `/echo rangbot role`                          | `/echo 여름여울 역할`                            |
+| Two queued speech cues       | `/echo rangbot speech`                        | `/echo 여름여울 음성`                            |
+| Alert surfaces and diagram   | `/echo rangbot overlay`                       | `/echo 여름여울 오버레이`                        |
+| Job interrupt capability     | `/echo rangbot silence`                       | `/echo 여름여울 침묵`                            |
+| Watch dummy distance         | `/echo rangbot watch`                         | `/echo 여름여울 근접 감시`                       |
+| Sample player HP             | `/echo rangbot hp`                            | `/echo 여름여울 HP 확인`                         |
 
 Send synchronization and transition commands while their rows/windows are active. The [training timeline](../src/content/encounters/00-misc/summerford-test/timeline.kdl) defines the schedule and matching windows; [English](../src/content/encounters/00-misc/summerford-test/en.toml) and [Korean](../src/content/encounters/00-misc/summerford-test/ko.toml) catalogs define the command aliases. This table describes actions without duplicating their timing values.
+
+The speech, overlay, interrupt, distance and HP probes do not require a running timeline. Use the overlay probe first to confirm input reaches the session.
+
+| Probe     | Expected result                                                     | Conditions and absent output                                                                                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Speech    | Stack and spread alerts, with two queued spoken cues                | Physical speech requires audio output to be enabled and available; visible alerts alone do not verify it.                                                                                                                                      |
+| Overlay   | Info, alarm and alert samples, with icons and a center-grid diagram | Check both configured surfaces; rendering does not establish game click-through or display scaling.                                                                                                                                            |
+| Interrupt | Whether the observed job has an interrupt capability                | Unknown job data is reported separately; this does not check cooldowns or execute a skill.                                                                                                                                                     |
+| Distance  | A nearby-dummy alert after a successful distance reply below 5      | Requires a player and a matching dummy accessible to the host query. A distant dummy, failed query or expired watch gives no completion alert under the current watch contract. Run again after checking proximity and connection diagnostics. |
+| HP        | Current and maximum HP, or an explicit unavailable message          | Requires player identity and a query profile supplying health; position support alone does not establish HP support.                                                                                                                           |
+| Job/role  | Localized job and role, or unknown values                           | Run during the opening phase; outside it the reaction does not fire.                                                                                                                                                                           |
+
+Target a striking dummy and use `/poke` to increment the poke counter or `/laugh` for an alarm (suppressed for five seconds after firing). `/bow` starts the timeline and `/goodbye` resets it when their localized game-log messages match the dummy aliases. Countdown start/cancel also starts/resets the training timeline.
 
 ## Report a problem
 

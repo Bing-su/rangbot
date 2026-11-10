@@ -41,14 +41,21 @@ const sourceId = "structured-host",
 it("skips only unresolved cross-clock sync corrections while continuing the session", () => {
   const encounter = {
       zoneId: "123",
-      timeline: `timeline 1 "Clock conflict" {
-        start "StartsUsing" id="A000"
-        event "root" 2 name="Root" { sync 2 "StartsUsing" id="A001"; }
-        phase "fight" {
-          enter "StartsUsing" id="A000"
-          event "phase" 3 name="Phase" { sync 3 "StartsUsing" id="A001"; }
+      timeline: `timeline 2 "Clock conflict" {
+    start "StartsUsing" id="A000"
+    event "root" 2 name="Root" {
+        sync 2 "StartsUsing" id="A001"
+    }
+    phase fight {
+        step main {
+            enter "StartsUsing" id="A000"
+            event phase 3 name="Phase" {
+                sync 3 "StartsUsing" id="A001"
+            }
         }
-      }`,
+    }
+}
+`,
     },
     { frames, current } = replay.runOrdered(encounter, sourceId, [
       beginning[0],
@@ -88,7 +95,7 @@ describe("structured timelines in ordered sessions", () => {
     });
     expect(missing.en).toContain("openingWarning");
     expect(verifyContent.inspectTimeline(fixture.encounter, { en: "", ko: "" }).en).toContain(
-      "right",
+      "opening/main/order/right/right",
     );
   });
 
@@ -97,7 +104,10 @@ describe("structured timelines in ordered sessions", () => {
       lead = advance(initial, tick(3, 1000)),
       alert = advance(lead, tick(4, 1500)),
       active = advance(alert, tick(5, 2500));
-    expect(session.upcoming(initial.session).map((row) => row.id)).toEqual(["opening", "root"]);
+    expect(session.upcoming(initial.session).map((row) => row.id)).toEqual([
+      "opening/main/opening",
+      "root",
+    ]);
     expect(lead.session.alerts).toEqual([]);
     expect(alert.session.alerts).toMatchObject([
       {
@@ -110,7 +120,7 @@ describe("structured timelines in ordered sessions", () => {
     expect(active.session.alerts).toEqual([]);
     expect(session.upcoming(active.session)[0]).toMatchObject({
       active: true,
-      id: "opening",
+      id: "opening/main/opening",
       progress: 0.5,
       remainingMs: 500,
     });
@@ -121,11 +131,11 @@ describe("structured timelines in ordered sessions", () => {
         {
           id: "player-audience",
           zoneId: "123",
-          timelineAudience: { opening: { roles: ["tank"], requiresPlayer: true } },
+          timelineAudience: { "opening/main/opening": { roles: ["tank"], requiresPlayer: true } },
           triggers: [
             {
               id: "opening",
-              on: { kind: "timelineCue", eventId: "opening", beforeMs: 1000 },
+              on: { kind: "timelineCue", eventId: "opening/main/opening", beforeMs: 1000 },
               alert: { messageKey: "openingWarning" },
             },
           ],
@@ -142,7 +152,7 @@ describe("structured timelines in ordered sessions", () => {
     expect(session.upcoming(initial.session, 1)).toEqual([{ id: "root", remainingMs: 10_000 }]);
     expect(session.upcoming(player.session, 1)[0]?.id).toBe("root");
     expect(session.upcoming(tank.session, 1)).toEqual([
-      { id: "opening", remainingMs: 1000, values: { player: "One" } },
+      { id: "opening/main/opening", remainingMs: 1000, values: { player: "One" } },
     ]);
     expect(tank.session.alerts).toMatchObject([
       { dueMs: 1000, messageKey: "openingWarning", values: { player: "One" } },
@@ -153,13 +163,14 @@ describe("structured timelines in ordered sessions", () => {
   it("synchronizes a hidden audience row without delivering its cue", () => {
     const encounter = {
         zoneId: "123",
-        timeline: `timeline 1 "Audience" {
-          start "GameLog" code="0038" line="start-structured"
-          event "opening" 2 name="Opening" {
-            sync 2 "GameLog" code="0038" line="sync" before=1 after=1
-          }
-          event "root" 4 name="Root"
-        }`,
+        timeline: `timeline 2 "Audience" {
+    start "GameLog" code="0038" line="start-structured"
+    event "opening" 2 name="Opening" {
+        sync 2 "GameLog" code="0038" line="sync" before=1 after=1
+    }
+    event "root" 4 name="Root"
+}
+`,
         timelineAudience: { opening: { roles: ["healer"] } },
         timelineTriggers: [{ entryId: "opening", beforeMs: 0, messageKey: "openingWarning" }],
       },
@@ -175,7 +186,12 @@ describe("structured timelines in ordered sessions", () => {
       earlier = {
         ...fixture.encounter,
         timelineTriggers: [
-          { beforeMs: 0, delayMs: 1000, entryId: "left", messageKey: "leftWarning" },
+          {
+            beforeMs: 0,
+            delayMs: 1000,
+            entryId: "opening/main/order/left/left",
+            messageKey: "leftWarning",
+          },
         ],
       },
       result = replay.runOrdered(earlier, sourceId, [
@@ -186,7 +202,10 @@ describe("structured timelines in ordered sessions", () => {
     expect(merged.session.pending).toEqual([]);
     expect(after.session.alerts).toEqual([]);
     expect(merged.session.structured?.frame.history[0]?.optionId).toBe("left");
-    expect(session.upcoming(merged.session).map((row) => row.id)).toEqual(["merged", "root"]);
+    expect(session.upcoming(merged.session).map((row) => row.id)).toEqual([
+      "opening/main/order/merge/merged",
+      "root",
+    ]);
     expect(result.current.session.alerts).toMatchObject([
       { dueMs: 5000, messageKey: "leftWarning" },
     ]);
@@ -255,11 +274,12 @@ describe("structured timelines in ordered sessions", () => {
   ])("honors explicit ChangeZone exit on a same-territory $kind notification", (notice) => {
     const encounter = {
         ...fixture.encounter,
-        timeline: `timeline 1 "Territory lifecycle fixture" {
-          start "GameLog" code="0038" line="start-structured"
-          zone-exit "ChangeZone" id="123" name="Fixture"
-          event "opening" 2 name="Opening"
-        }`,
+        timeline: `timeline 2 "Territory lifecycle fixture" {
+    start "GameLog" code="0038" line="start-structured"
+    zone-exit "ChangeZone" id="123" name="Fixture"
+    event "opening" 2 name="Opening"
+}
+`,
         timelineTriggers: [],
       },
       { frames, current } = replay.runOrdered(encounter, sourceId, [...beginning, notice]);
@@ -327,7 +347,7 @@ describe("structured timelines in ordered sessions", () => {
     expect(() =>
       session.create({
         ...fixture.encounter,
-        timeline: 'timeline 1 "Unavailable" { start "RSVData"; }',
+        timeline: 'timeline 2 "Unavailable" { start "RSVData";}',
       }),
     ).toThrow("RSVData");
     expect(() =>
@@ -345,7 +365,14 @@ describe("structured timelines in ordered sessions", () => {
   ] as const)("applies delay %s before the exact scope-closure boundary", (delayMs, delivered) => {
     const encounter = {
         ...fixture.encounter,
-        timelineTriggers: [{ beforeMs: 0, delayMs, entryId: "left", messageKey: "leftWarning" }],
+        timelineTriggers: [
+          {
+            beforeMs: 0,
+            delayMs,
+            entryId: "opening/main/order/left/left",
+            messageKey: "leftWarning",
+          },
+        ],
       },
       result = replay.runOrdered(encounter, sourceId, [
         ...beginning,
@@ -416,11 +443,12 @@ describe("structured timelines in ordered sessions", () => {
   it("uses numbered game combat flags for lifecycle even when the ACT flags disagree", () => {
     const encounter = {
         ...fixture.encounter,
-        timeline: `timeline 1 "Combat lifecycle fixture" {
-          start "InCombat" inGameCombat="1" isGameChanged="1"
-          finish "InCombat" inGameCombat="0" isGameChanged="1"
-          event "opening" 2 name="Opening"
-        }`,
+        timeline: `timeline 2 "Combat lifecycle fixture" {
+    start "InCombat" inGameCombat="1" isGameChanged="1"
+    finish "InCombat" inGameCombat="0" isGameChanged="1"
+    event "opening" 2 name="Opening"
+}
+`,
         timelineTriggers: [],
       },
       inputs = [
@@ -461,7 +489,7 @@ describe("structured timelines in ordered sessions", () => {
   ] as const)("matches callback combat fields with predicate %s", (predicate, running) => {
     const encounter = {
         ...fixture.encounter,
-        timeline: `timeline 1 "Combat callback fixture" {
+        timeline: `timeline 2 "Combat callback fixture" {
           start "InCombat" inACTCombat="0" inGameCombat="1"${predicate}
         }`,
         timelineTriggers: [],
@@ -483,18 +511,26 @@ describe("structured timelines in ordered sessions", () => {
   it("subscribes to sequence starts and replaces pending alerts at an ordered restart", () => {
     const encounter = {
         ...fixture.encounter,
-        timeline: `timeline 1 "Sequence host fixture" {
-          start "GameLog" code="0038" line="start-structured"
-          phase "opening" {
+        timeline: `timeline 2 "Sequence host fixture" {
+    start "GameLog" code="0038" line="start-structured"
+    phase opening {
+        step main {
             enter "GameLog" code="0038" line="start-structured"
-            sequence "reaction" {
-              on "GameLog" code="0038" line="react-structured"
-              event "opening" 1 name="Reaction"
+            reaction reaction {
+                on "GameLog" code="0038" line="react-structured"
+                event opening 1 name="Reaction"
             }
-          }
-        }`,
+        }
+    }
+}
+`,
         timelineTriggers: [
-          { beforeMs: 500, delayMs: 1000, entryId: "opening", messageKey: "openingWarning" },
+          {
+            beforeMs: 500,
+            delayMs: 1000,
+            entryId: "opening/main/reaction/reaction/opening",
+            messageKey: "openingWarning",
+          },
         ],
       },
       first = replay.runOrdered(encounter, sourceId, [
@@ -514,13 +550,20 @@ describe("structured timelines in ordered sessions", () => {
     expect(delivered.session.alerts).toMatchObject([{ dueMs: 4000, messageKey: "openingWarning" }]);
   });
 
-  it("rejects ambiguous execution atomically without mutating the prior session", () => {
+  it("suspends ambiguous timelines while ordinary triggers process the same input", () => {
     const encounter = {
         ...fixture.encounter,
         timeline: ambiguous,
         timelineTriggers: fixture.encounter.timelineTriggers.filter(
-          (trigger) => trigger.entryId === "opening",
+          (trigger) => trigger.entryId === "opening/main/opening",
         ),
+        encounterLogRules: [
+          {
+            id: "ordinary",
+            on: { eventKind: "StartsUsing", match: { abilityId: "AB" } },
+            alert: { messageKey: "stillRunning" },
+          },
+        ],
       },
       pending = replay.runOrdered(encounter, sourceId, [...beginning, tick(3, 1000)]).current,
       before = JSON.stringify(pending),
@@ -530,7 +573,10 @@ describe("structured timelines in ordered sessions", () => {
         "[12:00:00.000] StartsCasting 14:40000001:Boss:AB:Cast:10000001:Player:1.0:0:0:0:0",
       );
     expect(pending.session.pending).toHaveLength(1);
-    expect(() => advance(pending, cast)).toThrow("Ambiguous");
+    const stopped = advance(pending, cast);
+    expect(stopped.session.structured?.frame.timelineError?.kind).toBe("ambiguous");
+    expect(stopped.session.pending).toEqual([]);
+    expect(stopped.session.alerts.map((alert) => alert.messageKey)).toEqual(["stillRunning"]);
     expect(JSON.stringify(pending)).toBe(before);
   });
 });

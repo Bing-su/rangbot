@@ -6,15 +6,16 @@ This reference owns combat-content catalogs, input matching and output translati
 
 Encounter catalogs are sibling `en.toml` and `ko.toml` files. The [content API](../src/engine/content.ts) and [compiler](../src/content/compile-encounter.ts) validate and compose them.
 
-| Table        | Key      | Value / use                                                    |
-| ------------ | -------- | -------------------------------------------------------------- |
-| `[messages]` | Exact ID | i18next text for alerts, speech and text alternatives          |
-| `[timeline]` | Regex    | Replacement template applied to KDL event `name`, never its ID |
-| `[names]`    | Regex    | Replacement pattern applied to authored name conditions        |
-| `[terms]`    | Exact ID | Reusable string or pattern fragment                            |
-| `[logText]`  | Exact ID | Literal/pattern aliases for GameLog matching                   |
+| Table        | Key      | Value / use                                                     |
+| ------------ | -------- | --------------------------------------------------------------- |
+| `[messages]` | Exact ID | i18next text for alerts, speech and text alternatives           |
+| `[timeline]` | Regex    | Replacement template applied to KDL event `name`, never its ID  |
+| `[names]`    | Regex    | Replacement pattern applied to authored name conditions         |
+| `[terms]`    | Exact ID | Reusable string or pattern fragment                             |
+| `[logText]`  | Exact ID | Literal/pattern aliases for GameLog matching                    |
+| `[settings]` | Exact ID | Content option labels/help, displayed in the interface language |
 
-Tables may be omitted; keys and string values must be nonempty. All tables except terms accept a string or a nonempty array of strings. Array order is significant: display uses the first alternative, while validation covers every alternative. Terms accept strings only.
+Tables may be omitted; keys and string values must be nonempty. Messages, timeline, names and logText accept a string or a nonempty array of strings. Array order is significant: display uses the first alternative, while validation covers every alternative. Terms and settings accept strings only. All text referenced by a content option must exist in both English and Korean settings catalogs; these labels do not change combat-content or game-log language.
 
 ```toml
 [terms]
@@ -39,20 +40,20 @@ Use TOML literal strings for regex backslashes. Double-quoted TOML strings requi
 
 ## Message lookup and reuse
 
-| Rule             | Behavior                                                                                                       |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| Lookup           | Exact `messageKey`/`speechKey`; requested language then English; both missing gives an explicit missing result |
-| Alternatives     | Display first entry; all entries preserve the English first entry's required parameters                        |
-| Parameters       | Named `{{player}}` values, including those introduced by static nesting/terms                                  |
-| Local reuse      | `$t(terms.key)`                                                                                                |
-| Shared reuse     | `$t(global.key)`; registration includes global messages and terms                                              |
-| Nested options   | `lng` and translation `ns` supported for nested messages; dynamic keys require bounded fixtures                |
-| Korean particles | For example, `{{target, josa-이/가}}` selects 이/가 from the value                                             |
-| Runtime values   | Never reinterpret interpolated player data as replacement syntax or another template                           |
+| Rule             | Behavior                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Lookup           | Exact `messageKey`/`speechKey`; requested language then English; both missing gives an explicit missing result     |
+| Alternatives     | Display first entry; all entries preserve the English first entry's required parameters                            |
+| Parameters       | Named `{{player}}` values; dynamic nesting contributes the union of required values from matching catalog branches |
+| Local reuse      | `$t(terms.key)`                                                                                                    |
+| Shared reuse     | `$t(global.key)`; registration includes global messages and terms                                                  |
+| Nested options   | `lng` and translation `ns` supported for nested messages; dynamic keys require bounded fixtures                    |
+| Korean particles | For example, `{{target, josa-이/가}}` selects 이/가 from the value                                                 |
+| Runtime values   | Never reinterpret interpolated player data as replacement syntax or another template                               |
 
 The `global.` prefix is reserved in every encounter table. Global messages and terms cannot export the same key. Shared catalogs live under [src/content/global](../src/content/global); [provenance](content-provenance.md) records their origin. Composition does not automatically execute a shared regex replacement list.
 
-Missing/circular static references fail preparation, including unused terms and alternatives. A missing dynamic reference produces an explicit missing result identified by its root message ID without exposing the interpolated key. Term/rule references use simple `$t(terms.key)`/`$t(global.key)` syntax and resolve in their catalog language.
+Missing/circular static references fail preparation, including unused terms and alternatives. Dynamic references with no matching catalog branch also fail preparation. If an observed value selects a missing key among otherwise valid branches, rendering produces an explicit missing result identified by its root message ID without exposing the interpolated key. Term/rule references use simple `$t(terms.key)`/`$t(global.key)` syntax and resolve in their catalog language.
 
 ## Timeline replacement
 
@@ -84,7 +85,17 @@ Use a literal term for an exact-name combatant query, never a `[names]` replacem
 
 ## Validation
 
+The root [Tombi configuration](../tombi.toml) attaches a local [catalog schema](schemas/content-catalog.schema.json) to combat catalogs, authoring examples and synthetic catalog fixtures. It preserves authored quotes and disables schema-driven key/array sorting. UI translations, replay fixtures and other TOML formats are outside this schema's scope.
+
+Run `tombi lint src/content docs/examples/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys/text and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/content-catalog.ts` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
+
 Run `bun run check:content` after catalog or content changes.
+
+Run `bun run review:translations` to compare original and final Korean timeline labels for Summerford and R9S–R12S. The review lists unchanged labels and remaining English words separately from rule matching; a matched rule does not establish complete translation. The review test records approved abbreviations (currently `DPS`) and checks the reviewed content, without changing runtime fallback or the general `inspectTimeline` contract. Review legitimate untranslated words before adding an explicit exception.
+
+The same command compares English and Korean alert/speech output from representative replay inputs: Summerford overlay and audio-only samples, R9S shared messages and named targets, R10S Pyrotation targets, R11S weapon callouts, and R12S mutations, flesh orders and short tether speech. It requires entries in each reviewed language and records the rendered text and actual speech key in snapshots; hidden display text and absent speech remain `null`. These bounded scenarios do not cover every trigger or strategy. Review snapshot changes against the intended wording instead of updating them automatically.
+
+Preserve historical wording, punctuation, alternative order and local/shared message choices when organizing catalogs. R12S uses matching mechanic comment groups in both languages, with speech variants adjacent to display messages. Keep regex rule order unchanged. Prefer literal TOML strings only where they remove backslash or embedded-quote escaping, and compare parsed values before and after such edits.
 
 | Check                           | Coverage                                                                              |
 | ------------------------------- | ------------------------------------------------------------------------------------- |

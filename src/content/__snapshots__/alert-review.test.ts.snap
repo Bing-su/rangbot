@@ -1,0 +1,314 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`reviews rendered alert and speech: R9S named stack target 1`] = `
+[
+  {
+    "display": "Stack on Other Player",
+    "language": "en",
+    "messageKey": "global.stackOnPlayer",
+    "speech": "Stack on Other Player",
+    "speechKey": "global.stackOnPlayer",
+  },
+  {
+    "display": ""Other Player" 쉐어징",
+    "language": "ko",
+    "messageKey": "global.stackOnPlayer",
+    "speech": ""Other Player" 쉐어징",
+    "speechKey": "global.stackOnPlayer",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R9S shared raidwide 1`] = `
+[
+  {
+    "display": "AoE",
+    "language": "en",
+    "messageKey": "global.aoe",
+    "speech": "AoE",
+    "speechKey": "global.aoe",
+  },
+  {
+    "display": "전체 공격",
+    "language": "ko",
+    "messageKey": "global.aoe",
+    "speech": "전체 공격",
+    "speechKey": "global.aoe",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0001 1`] = `
+[
+  {
+    "display": "Stack on YOU",
+    "language": "en",
+    "messageKey": "pyrotationSelf",
+    "speech": "Stack on YOU",
+    "speechKey": "pyrotationSelf",
+  },
+  {
+    "display": "쉐어징 대상자",
+    "language": "ko",
+    "messageKey": "pyrotationSelf",
+    "speech": "쉐어징 대상자",
+    "speechKey": "pyrotationSelf",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0002 1`] = `
+[
+  {
+    "display": "Stack on Other Player",
+    "language": "en",
+    "messageKey": "pyrotationTarget",
+    "speech": "Stack on Other Player",
+    "speechKey": "pyrotationTarget",
+  },
+  {
+    "display": ""Other Player" 쉐어징",
+    "language": "ko",
+    "messageKey": "pyrotationTarget",
+    "speech": ""Other Player" 쉐어징",
+    "speechKey": "pyrotationTarget",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R10S Pyrotation E0000000 1`] = `
+[
+  {
+    "display": "Stack",
+    "language": "en",
+    "messageKey": "pyrotationMarker",
+    "speech": "Stack",
+    "speechKey": "pyrotationMarker",
+  },
+  {
+    "display": "쉐어",
+    "language": "ko",
+    "messageKey": "pyrotationMarker",
+    "speech": "쉐어",
+    "speechKey": "pyrotationMarker",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R11S axe 1`] = `
+[
+  {
+    "display": "Party Spread / Tanks Stack",
+    "language": "en",
+    "messageKey": "rawSteelAxe",
+    "speech": "Party Spread / Tanks Stack",
+    "speechKey": "rawSteelAxe",
+  },
+  {
+    "display": "본대 산개 / 탱커 쉐어",
+    "language": "ko",
+    "messageKey": "rawSteelAxe",
+    "speech": "본대 산개 / 탱커 쉐어",
+    "speechKey": "rawSteelAxe",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R11S scythe 1`] = `
+[
+  {
+    "display": "Party Stack / Tank Cleaves",
+    "language": "en",
+    "messageKey": "rawSteelScythe",
+    "speech": "Party Stack / Tank Cleaves",
+    "speechKey": "rawSteelScythe",
+  },
+  {
+    "display": "본대 쉐어 / 광역 탱버",
+    "language": "ko",
+    "messageKey": "rawSteelScythe",
+    "speech": "본대 쉐어 / 광역 탱버",
+    "speechKey": "rawSteelScythe",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R12S first flesh order 1290 1`] = `
+[
+  {
+    "display": "1α: Wait for Tether 1",
+    "language": "en",
+    "messageKey": "fleshOrderalpha1",
+    "speech": "1α: Wait for Tether 1",
+    "speechKey": "fleshOrderalpha1Speech",
+  },
+  {
+    "display": "1α: 선 1 기다리기",
+    "language": "ko",
+    "messageKey": "fleshOrderalpha1",
+    "speech": "알파 1: 선 1 기다리기",
+    "speechKey": "fleshOrderalpha1Speech",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R12S first flesh order 1292 1`] = `
+[
+  {
+    "display": "1β: Wait for Tether 1",
+    "language": "en",
+    "messageKey": "fleshOrderbeta1",
+    "speech": "1β: Wait for Tether 1",
+    "speechKey": "fleshOrderbeta1Speech",
+  },
+  {
+    "display": "1β: 선 1 기다리기",
+    "language": "ko",
+    "messageKey": "fleshOrderbeta1",
+    "speech": "베타 1: 선 1 기다리기",
+    "speechKey": "fleshOrderbeta1Speech",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R12S mutation 12A1 1`] = `
+[
+  {
+    "display": "Mutation α on YOU",
+    "language": "en",
+    "messageKey": "mutationAlpha",
+    "speech": "Mutation α on YOU",
+    "speechKey": "mutationAlphaSpeech",
+  },
+  {
+    "display": "변이세포 α 대상자",
+    "language": "ko",
+    "messageKey": "mutationAlpha",
+    "speech": "변이세포 알파 대상자",
+    "speechKey": "mutationAlphaSpeech",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R12S mutation 12A3 1`] = `
+[
+  {
+    "display": "Mutation β on YOU",
+    "language": "en",
+    "messageKey": "mutationBeta",
+    "speech": "Mutation β on YOU",
+    "speechKey": "mutationBetaSpeech",
+  },
+  {
+    "display": "변이세포 β 대상자",
+    "language": "ko",
+    "messageKey": "mutationBeta",
+    "speech": "변이세포 베타 대상자",
+    "speechKey": "mutationBetaSpeech",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R12S short tether speech dn 1`] = `
+[
+  {
+    "display": "Stacks later (N Clone) => Get Stack Tether: E Group, Quadrant 1 (N)",
+    "language": "en",
+    "messageKey": "idyllicGetQuadrant",
+    "speech": "Get Stack tether, N",
+    "speechKey": "idyllicGetTetherSpeech",
+  },
+  {
+    "display": "나중에 쉐어 (북 분신) => 쉐어징 선 받기: 동 그룹, 1사분면 (북)",
+    "language": "ko",
+    "messageKey": "idyllicGetQuadrant",
+    "speech": "쉐어징 선 받기, 북",
+    "speechKey": "idyllicGetTetherSpeech",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: R12S short tether speech em 1`] = `
+[
+  {
+    "display": "Stacks later (N Clone) => Get Stack Tether: W Group 1 (N)",
+    "language": "en",
+    "messageKey": "idyllicGetOrder",
+    "speech": "Get Stack tether, N",
+    "speechKey": "idyllicGetTetherSpeech",
+  },
+  {
+    "display": "나중에 쉐어 (북 분신) => 쉐어징 선 받기: 서 그룹 1 (북)",
+    "language": "ko",
+    "messageKey": "idyllicGetOrder",
+    "speech": "쉐어징 선 받기, 북",
+    "speechKey": "idyllicGetTetherSpeech",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: Summerford audio only 1`] = `
+[
+  {
+    "display": null,
+    "language": "en",
+    "messageKey": "audioReady",
+    "speech": "Audio check ready",
+    "speechKey": "audioReady",
+  },
+  {
+    "display": null,
+    "language": "ko",
+    "messageKey": "audioReady",
+    "speech": "소리 확인을 시작합니다",
+    "speechKey": "audioReady",
+  },
+]
+`;
+
+exports[`reviews rendered alert and speech: Summerford overlay 1`] = `
+[
+  {
+    "display": "Training ready: check the information, caution and danger alerts",
+    "language": "en",
+    "messageKey": "trainingReady",
+    "speech": null,
+    "speechKey": null,
+  },
+  {
+    "display": "훈련 준비: 정보·주의·위험 알림을 확인하세요",
+    "language": "ko",
+    "messageKey": "trainingReady",
+    "speech": null,
+    "speechKey": null,
+  },
+  {
+    "display": "Danger alert: move away from the marked area",
+    "language": "en",
+    "messageKey": "dangerInstruction",
+    "speech": null,
+    "speechKey": null,
+  },
+  {
+    "display": "위험 알림: 표시된 구역에서 벗어나세요",
+    "language": "ko",
+    "messageKey": "dangerInstruction",
+    "speech": null,
+    "speechKey": null,
+  },
+  {
+    "display": "Gather at the center marker",
+    "language": "en",
+    "messageKey": "gatherAtCenter",
+    "speech": null,
+    "speechKey": null,
+  },
+  {
+    "display": "중앙 표식에 모이세요",
+    "language": "ko",
+    "messageKey": "gatherAtCenter",
+    "speech": null,
+    "speechKey": null,
+  },
+]
+`;

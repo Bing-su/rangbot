@@ -47,6 +47,17 @@ const target = document.getElementById("app"),
     ],
   };
 let liveEncounter: unknown = sceneEncounter;
+if (new URLSearchParams(globalThis.location.search).has("countdown")) {
+  liveEncounter = {
+    ...sceneEncounter,
+    encounterLogRules: [
+      {
+        ...sceneEncounter.encounterLogRules[0],
+        alert: { messageKey: "moveLeft", durationMs: 8000, countdownMs: 5100 },
+      },
+    ],
+  };
+}
 if (new URLSearchParams(globalThis.location.search).has("dynamic")) {
   liveEncounter = dynamic;
 }
@@ -71,10 +82,10 @@ if (new URLSearchParams(globalThis.location.search).has("transient")) {
 if (new URLSearchParams(globalThis.location.search).has("crowded")) {
   liveEncounter = {
     ...sceneEncounter,
-    timeline: `timeline 1 "Crowded example" {
+    timeline: `timeline 2 "Crowded example" {
       start "StartsUsing" id="ABCD"
       ${crowdedRows}
-    }`,
+}`,
   };
 }
 if (target === null) {

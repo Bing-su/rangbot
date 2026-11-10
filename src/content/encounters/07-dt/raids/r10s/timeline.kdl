@@ -1,0 +1,395 @@
+// Adapted from cactbot R10S; times use one fight clock, including unsynchronized rows.
+// Sections group mechanics without resetting the enclosing clock or changing event IDs.
+timeline 2 "AAC Heavyweight M2 (Savage)" {
+    start InCombat inGameCombat="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1"
+            section red-opening at=0 {
+                event red-opening-hot-impact 14.6 name="Hot Impact" {
+                    sync Ability id=B5B6 source="Red Hot"
+                }
+                event red-opening-intercardinal 20.7 name=--intercardinal-- {
+                    sync Ability id=B578 source="Red Hot"
+                }
+                event red-opening-flame-floater-1 30.3 name="Flame Floater 1" {
+                    sync Ability id=B5BB source="Red Hot"
+                }
+                event red-opening-flame-floater-2 33.5 name="Flame Floater 2" {
+                    sync Ability id=B5BC source="Red Hot"
+                }
+                event red-opening-flame-floater-3 36.8 name="Flame Floater 3" {
+                    sync Ability id=B5BD source="Red Hot"
+                }
+                event red-opening-flame-floater-4 39.9 name="Flame Floater 4" {
+                    sync Ability id=B5BE source="Red Hot"
+                }
+                event red-opening-alley-oop-inferno-1 52.3 name="Alley-oop Inferno" {
+                    sync Ability id=B5C0 source="Red Hot"
+                }
+                event red-opening-alley-oop-inferno-2 53.1 name="Alley-oop Inferno" {
+                    sync Ability id=B5C1 source="Red Hot"
+                }
+                event red-opening-cutback-blaze-1 61.9 name="Cutback Blaze" {
+                    sync Ability id=B5C9 source="Red Hot"
+                }
+                event red-opening-cutback-blaze-2 62.8 name="Cutback Blaze" {
+                    sync Ability id=B5CA source="Red Hot"
+                }
+                event red-opening-pyrotation-x3 68.4 name="Pyrotation x3" duration=4.9 {
+                    sync Ability id=B5C2 source="Red Hot"
+                }
+                event red-opening-divers-dare 82.5 name="Divers' Dare" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+                event red-opening-north 86.6 name=--north-- {
+                    sync Ability id=B578 source="Red Hot"
+                }
+                event red-opening-untargetable 88.8 name=--untargetable--
+            }
+            section blue-opening at=0 {
+                event blue-opening-targetable-1 90.7 name=--targetable--
+                event blue-opening-sick-swell-1 96.9 name="Sick Swell" {
+                    sync Ability id=B5CB source="Deep Blue"
+                }
+                event blue-opening-sickest-take-off-1 106 name="Sickest Take-off" {
+                    sync Ability id=B5CD source="Deep Blue"
+                }
+                event blue-opening-untargetable 106 name=--untargetable--
+                event blue-opening-sickest-take-off-2 115 name="Sickest Take-off" {
+                    sync Ability id=B5CE source="Deep Blue"
+                }
+                event blue-opening-sick-swell-2 115 name="Sick Swell"
+                event blue-opening-targetable-2 117.1 name=--targetable--
+                event blue-opening-awesome-splash-awesome-slab 117.5 name="Awesome Splash/Awesome Slab" {
+                    sync Ability source="Deep Blue" {
+                        field id B5CF B5D0
+                    }
+                }
+                sync 125.2 Ability source="Deep Blue" {
+                    field id B5E0 B5DD
+                }
+                event blue-opening-reverse-alley-oop-alley-oop-double-dip-1 125.9 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event blue-opening-reverse-alley-oop-alley-oop-double-dip-2 128.5 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event blue-opening-deep-impact-bait 136.3 name="Deep Impact (bait)" {
+                    sync Ability id=B5B7 source="Deep Blue"
+                }
+                event blue-opening-deep-impact-damage 136.5 name="Deep Impact (damage)"
+                event blue-opening-divers-dare 143.5 name="Divers' Dare" {
+                    sync Ability id=B5B9 source="Deep Blue"
+                }
+                event blue-opening-west 149.6 name=--west-- {
+                    sync Ability id=B579 source="Deep Blue"
+                }
+                event blue-opening-targetable-3 151.6 name=--targetable--
+                event blue-opening-xtreme-spectacular 160.9 name="Xtreme Spectacular" {
+                    sync Ability id=B5D9 source="Red Hot"
+                }
+            }
+            section transition at=0 {
+                event transition-untargetable 161.7 name=--untargetable--
+                event transition-xtreme-spectacular-line 168.7 name="Xtreme Spectacular (line)" {
+                    sync Ability id=B5A4 source="The Xtremes"
+                }
+                event transition-xtreme-spectacular-x6 169.7 name="Xtreme Spectacular x6" duration=3.5
+                event transition-xtreme-spectacular-big 173.6 name="Xtreme Spectacular (big)" {
+                    sync Ability id=B7CA source="The Xtremes"
+                }
+            }
+            section insane-air-1 at=0 {
+                event insane-air-1-targetable 177.4 name=--targetable--
+                event insane-air-1-epic-brotherhood-x2 178.8 name="Epic Brotherhood x2" {
+                    sync Ability id=B57A source="Red Hot"
+                }
+                sync 186 Ability id=B578 source="Red Hot"
+                event insane-air-1-insane-air-1 194.6 name="Insane Air" {
+                    sync Ability id=B897 source="Red Hot"
+                }
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-bait-1 196.5 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-damage-1 197.6 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                event insane-air-1-insane-air-2 201.9 name="Insane Air" {
+                    sync Ability id=B899 source="Red Hot"
+                }
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-bait-2 203.8 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-damage-2 204.9 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                event insane-air-1-insane-air-3 209.2 name="Insane Air" {
+                    sync Ability id=B899 source="Red Hot"
+                }
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-bait-3 211.1 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-damage-3 212.2 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                event insane-air-1-insane-air-4 216.5 name="Insane Air" {
+                    sync Ability id=B899 source="Red Hot"
+                }
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-bait-4 218.4 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-1-blasting-snap-plunging-snap-re-entry-blast-damage-4 219.5 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                sync 219.9 Ability id=B57D source="Deep Blue"
+                event insane-air-1-divers-dare-x2 229.1 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+            }
+            section snaking at=0 {
+                sync 235.3 Ability id=B578 source="Red Hot"
+                event snaking-epic-brotherhood-x2-1 237.7 name="Epic Brotherhood x2" {
+                    sync Ability id=B57A source="Red Hot"
+                }
+                event snaking-firesnaking-watersnaking 244.8 name="Firesnaking/Watersnaking" {
+                    sync Ability id=B381 source="Red Hot"
+                }
+                sync 250 Ability id=B578 source="Red Hot"
+                event snaking-alley-oop-inferno-1 256.8 name="Alley-oop Inferno" {
+                    sync Ability id=B5C0 source="Red Hot"
+                }
+                sync 257.4 Ability source="Deep Blue" {
+                    field id B5E0 B5DD
+                }
+                event snaking-alley-oop-inferno-2 257.4 name="Alley-oop Inferno"
+                event snaking-reverse-alley-oop-alley-oop-double-dip-1 258 name="Reverse Alley-oop/Alley-oop Double-dip" {
+                    sync Ability source="Deep Blue" {
+                        field id B5E1 B5DE
+                    }
+                }
+                event snaking-reverse-alley-oop-alley-oop-double-dip-2 260.6 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event snaking-sick-swell-1 262.6 name="Sick Swell" {
+                    sync Ability id=B5CB source="Deep Blue"
+                }
+                sync 267.7 Ability id=B579 source="Deep Blue"
+                event snaking-hot-impact 268.8 name="Hot Impact" {
+                    sync Ability id=B580 source="Red Hot"
+                }
+                event snaking-deep-varial-1 275.2 name="Deep Varial" {
+                    sync Ability id=B891 source="Deep Blue"
+                }
+                event snaking-deep-varial-2 276.8 name="Deep Varial" {
+                    sync Ability id=B5D3 source="Deep Blue"
+                }
+                event snaking-alley-oop-inferno-3 279.4 name="Alley-oop Inferno" {
+                    sync Ability id=B5C0 source="Red Hot"
+                }
+                event snaking-awesome-splash-awesome-slab-1 280 name="Awesome Splash/Awesome Slab" {
+                    sync Ability source="Deep Blue" {
+                        field id B5D7 B5D8
+                    }
+                }
+                event snaking-alley-oop-inferno-4 280.1 name="Alley-oop Inferno" {
+                    sync Ability id=B5C1 source="Red Hot"
+                }
+                event snaking-hot-aerial 288.5 name="Hot Aerial" {
+                    sync Ability id=B5C4 source="Red Hot"
+                }
+                event snaking-hot-jump-1 288.9 name="--hot jump--"
+                event snaking-hot-aerial-1 290 name="Hot Aerial 1"
+                event snaking-hot-jump-2 290.9 name="--hot jump--"
+                event snaking-hot-aerial-2 292 name="Hot Aerial 2"
+                event snaking-sickest-take-off-1 292.1 name="Sickest Take-off" {
+                    sync Ability id=B5CD source="Deep Blue"
+                }
+                event snaking-untargetable 292.1 name=--untargetable--
+                event snaking-hot-jump-3 292.9 name="--hot jump--"
+                event snaking-hot-aerial-3 294.1 name="Hot Aerial 3" {
+                    sync Ability id=B920 source="Red Hot"
+                }
+                event snaking-hot-jump-4 295 name="--hot jump--"
+                event snaking-hot-aerial-4 296.2 name="Hot Aerial 4" {
+                    sync Ability id=B921 source="Red Hot"
+                }
+                event snaking-sickest-take-off-2 301.3 name="Sickest Take-off" {
+                    sync Ability id=B5CE source="Deep Blue"
+                }
+                event snaking-sick-swell-2 301.3 name="Sick Swell"
+                event snaking-targetable 303.3 name=--targetable--
+                event snaking-awesome-splash-awesome-slab-2 303.7 name="Awesome Splash/Awesome Slab" {
+                    sync Ability {
+                        field id B5CF B5D0
+                        field source "Red Hot" "Deep Blue"
+                    }
+                }
+                event snaking-cutback-blaze-1 306.3 name="Cutback Blaze" {
+                    sync Ability id=B5C9 source="Red Hot"
+                }
+                event snaking-cutback-blaze-2 307.2 name="Cutback Blaze"
+                event snaking-deep-impact-bait 313.2 name="Deep Impact (bait)" {
+                    sync Ability id=B5B7 source="Deep Blue"
+                }
+                event snaking-deep-impact-damage 313.5 name="Deep Impact (damage)"
+                event snaking-divers-dare-x2 320.5 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+                event snaking-epic-brotherhood-x2-2 326.7 name="Epic Brotherhood x2" {
+                    sync Ability id=B57A source="Red Hot"
+                }
+                event snaking-deep-aerial-tower 328.8 name="Deep Aerial (tower)" duration=5 {
+                    sync StartsUsing id=B5E3 source="Deep Blue"
+                }
+                event snaking-deep-aerial-damage-stun 334.8 name="Deep Aerial (damage + stun)" duration=2 {
+                    sync Ability id=B5E4 source="Deep Blue"
+                }
+                sync 335.9 Ability id=B57D source="Deep Blue"
+            }
+            section bubble at=0 {
+                event bubble-add-targetable 337.3 name=--add-targetable--
+                event bubble-untargetable 337.9 name=--untargetable--
+                sync 337.9 Ability id=B578 source="Red Hot"
+                event bubble-xtreme-wave-1 345.7 name="Xtreme Wave 1" {
+                    sync Ability id=B5C5 source="Red Hot"
+                }
+                event bubble-scathing-steam-1 347.8 name="Scathing Steam 1" {
+                    sync Ability id=ADC7 source="Watery Grave"
+                }
+                event bubble-xtreme-wave-2 354.1 name="Xtreme Wave 2" {
+                    sync Ability id=B5C7 source="Red Hot"
+                }
+                event bubble-scathing-steam-2 356.2 name="Scathing Steam 2" {
+                    sync Ability id=ADC7 source="Watery Grave"
+                }
+                event bubble-xtreme-wave-3 362.6 name="Xtreme Wave 3" {
+                    sync Ability id=B5C7 source="Red Hot"
+                }
+                event bubble-scathing-steam-3 364.7 name="Scathing Steam 3" {
+                    sync Ability id=ADC7 source="Watery Grave"
+                }
+                event bubble-xtreme-wave-4 371.1 name="Xtreme Wave 4" {
+                    sync Ability id=B5C7 source="Red Hot"
+                }
+                event bubble-scathing-steam-4 373.2 name="Scathing Steam 4" {
+                    sync Ability id=ADC7 source="Watery Grave"
+                }
+                event bubble-xtreme-wave-5 379.6 name="Xtreme Wave 5" {
+                    sync Ability id=B5C7 source="Red Hot"
+                }
+                event bubble-scathing-steam-5 381.7 name="Scathing Steam 5" {
+                    sync Ability id=ADC7 source="Watery Grave"
+                }
+                event bubble-xtreme-wave-6 388.3 name="Xtreme Wave 6" {
+                    sync Ability id=B5C7 source="Red Hot"
+                }
+                event bubble-scathing-steam-6 390.4 name="Scathing Steam 6" {
+                    sync Ability id=ADC7 source="Watery Grave"
+                }
+                event bubble-targetable 390.6 name=--targetable--
+                sync 390.6 Ability id=B57D source="Deep Blue"
+                event bubble-add-untargetable 392.8 name=--add-untargetable--
+                event bubble-impact-zone-enrage 393 name="Impact Zone (enrage)"
+                event bubble-impact-zone-x2-enrage 393.2 name="Impact Zone x2 (enrage)"
+            }
+            section arena-split at=0 {
+                event arena-split-divers-dare-x2-1 398.7 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+                event arena-split-epic-brotherhood-x2 404.8 name="Epic Brotherhood x2" {
+                    sync Ability id=B57A source="Red Hot"
+                }
+                event arena-split-red-north 406.9 name="--red north--" {
+                    sync Ability id=B578 source="Red Hot"
+                }
+                event arena-split-sick-swell-1 409.9 name="Sick Swell" {
+                    sync Ability id=B5CB source="Deep Blue"
+                }
+                event arena-split-flame-floater 414.3 name="Flame Floater" {
+                    sync Ability id=B5BF source="Red Hot"
+                }
+                event arena-split-blue-east-west 421.1 name="--blue east/west--" {
+                    sync Ability id=B579 source="Deep Blue"
+                }
+                event arena-split-alley-oop-inferno 423.6 name="Alley-oop Inferno" {
+                    sync Ability id=B5C1 source="Red Hot"
+                }
+                event arena-split-reverse-alley-oop-alley-oop-double-dip-1 429.2 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event arena-split-reverse-alley-oop-alley-oop-double-dip-2 431.8 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event arena-split-sickest-take-off-1 435.8 name="Sickest Take-off" {
+                    sync Ability id=B5CD source="Deep Blue"
+                }
+                event arena-split-blue-untargetable 435.8 name="--blue untargetable--"
+                event arena-split-freaky-pyrotation 436.7 name="Freaky Pyrotation"
+                event arena-split-sickest-take-off-2 444.7 name="Sickest Take-off" {
+                    sync Ability id=B5CE source="Deep Blue"
+                }
+                event arena-split-sick-swell-2 444.7 name="Sick Swell"
+                event arena-split-blue-targetable 446.7 name="--blue targetable--"
+                event arena-split-awesome-slab 447.1 name="Awesome Slab" {
+                    sync Ability id=B5D0 source="Deep Blue"
+                }
+                event arena-split-divers-dare-x2-2 451.8 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+                sync 457.9 Ability id=B578 source="Red Hot"
+            }
+            section insane-air-2 at=0 {
+                event insane-air-2-epic-brotherhood-x2 460.3 name="Epic Brotherhood x2" {
+                    sync Ability id=B57A source="Red Hot"
+                }
+                event insane-air-2-xtreme-firesnaking-xtreme-watersnaking 467.4 name="Xtreme Firesnaking/Xtreme Watersnaking" {
+                    sync Ability id=B5AE source="Red Hot"
+                }
+                sync 472.6 Ability id=B578 source="Red Hot"
+                event insane-air-2-insane-air-1 482.3 name="Insane Air" {
+                    sync Ability id=B5E6 source="Red Hot"
+                }
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-bait-1 484.2 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-damage-1 485.3 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                event insane-air-2-bailout-1 486.9 name=Bailout {
+                    sync Ability id=B5B0 source="Red Hot"
+                }
+                event insane-air-2-insane-air-2 492.8 name="Insane Air" {
+                    sync Ability id=B5E8 source="Red Hot"
+                }
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-bait-2 494.7 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-damage-2 495.8 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                event insane-air-2-bailout-2 497.4 name=Bailout {
+                    sync Ability id=B5B0 source="Red Hot"
+                }
+                event insane-air-2-insane-air-3 503.2 name="Insane Air" {
+                    sync Ability id=B5E8 source="Red Hot"
+                }
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-bait-3 505.1 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-damage-3 506.2 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                event insane-air-2-bailout-3 507.9 name=Bailout {
+                    sync Ability id=B5B1 source="Deep Blue"
+                }
+                event insane-air-2-insane-air-4 513.6 name="Insane Air" {
+                    sync Ability id=B5E8 source="Red Hot"
+                }
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-bait-4 515.5 name="Blasting Snap/Plunging Snap/Re-entry Blast (bait)"
+                event insane-air-2-blasting-snap-plunging-snap-re-entry-blast-damage-4 516.6 name="Blasting Snap/Plunging Snap/Re-entry Blast (damage)"
+                sync 517 Ability id=B57D source="Deep Blue"
+                event insane-air-2-bailout-4 518 name=Bailout {
+                    sync Ability id=B5B0 source="Red Hot"
+                }
+                event insane-air-2-divers-dare-x2 526 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+            }
+            section double-alley-oop at=0 {
+                event double-alley-oop-epic-brotherhood-x2 532.2 name="Epic Brotherhood x2" {
+                    sync Ability id=B57A source="Red Hot"
+                }
+                sync 534.3 Ability id=B579 source="Deep Blue"
+                event double-alley-oop-reverse-alley-oop-alley-oop-double-dip-1 542.1 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event double-alley-oop-alley-oop-inferno 544.3 name="Alley-oop Inferno"
+                event double-alley-oop-reverse-alley-oop-alley-oop-double-dip-2 544.7 name="Reverse Alley-oop/Alley-oop Double-dip"
+                event double-alley-oop-pyrotation-x3 552.3 name="Pyrotation x3" duration=4.9 {
+                    sync Ability id=B5C2 source="Red Hot"
+                }
+                event double-alley-oop-deep-impact-bait 553.2 name="Deep Impact (bait)" {
+                    sync Ability id=B5B7 source="Deep Blue"
+                }
+                event double-alley-oop-deep-impact-damage 553.4 name="Deep Impact (damage)" {
+                    sync Ability id=ADC6 source="Deep Blue"
+                }
+            }
+            section enrage at=0 {
+                event enrage-divers-dare-x2-1 566.5 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+                event enrage-divers-dare-x2-2 575.6 name="Divers' Dare x2" {
+                    sync Ability id=B5B8 source="Red Hot"
+                }
+                sync 585.3 Ability id=B578 source="Red Hot"
+                sync 587.4 StartsUsing id=B5FC source="Red Hot"
+                event enrage-over-the-falls-enrage 596.4 name="Over the Falls (enrage)" {
+                    sync Ability id=B5FC source="Red Hot"
+                }
+            }
+        }
+    }
+}

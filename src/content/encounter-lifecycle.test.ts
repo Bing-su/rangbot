@@ -103,7 +103,7 @@ it("only resets on actor replacement when content opts into one persistent root"
 it("preserves collection when the KDL clock starts later", () => {
   const registration = compileEncounter(
       definition,
-      'timeline 1 "Late clock" { start "GameLog" code="0038" line="start"; }',
+      'timeline 2 "Late clock" { start "GameLog" code="0038" line="start";}',
       catalogs,
     ),
     { current } = replay.run(registration.encounter, [

@@ -11,7 +11,8 @@
 
 ## Design
 
-- Prefer functional programming: use pure functions and immutable data for domain logic. Isolate effects such as timers, I/O, rendering, and host communication at the edges. Use stateful objects where the platform or lifecycle requires them.
+- Prefer pure functions and immutable data for domain calculations. Isolate effects such as timers, I/O, rendering, and host communication at the edges.
+- For content-authoring APIs and platform or lifecycle boundaries, allow objects, methods, and owned mutable state when they make callers easier to write and understand. Encapsulate validation, normalization, and lookup so authors work with domain concepts; for example, an actor-matching method can handle ID normalization internally. Keep mutation within the owning object's state, preserve explicit state-update and decision-return contracts, and treat engine snapshots as read-only.
 - Apply design by contract: make preconditions, postconditions, invariants, and failure modes explicit in types and interfaces. Validate untrusted inputs at boundaries; report invalid or unavailable data rather than inventing values. Avoid repeating validation for values already guaranteed by an internal contract.
 - Use Zod for TypeScript runtime validation of external data, such as configuration, IPC messages, and imported content. Derive TypeScript types from schemas where appropriate.
 - Keep combat logic and content independent of the Windows host and display implementation. Live input and replay should exercise the same engine.

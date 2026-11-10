@@ -19,6 +19,12 @@ const context = {
 
 it.each([
   ["aoe", "global.aoe", "info"],
+  ["bigAoe", "global.bigAoe", "info"],
+  ["spread", "global.spread", "alert"],
+  ["goLeft", "global.goLeft", "alert"],
+  ["goRight", "global.goRight", "alert"],
+  ["getBehind", "global.getBehind", "alert"],
+  ["stopMoving", "global.stopMoving", "alarm"],
   ["knockback", "global.knockback", "alert"],
   ["leftThenRight", "global.leftThenRight", "alert"],
   ["rightThenLeft", "global.rightThenLeft", "alert"],
@@ -35,23 +41,12 @@ it.each([
 );
 
 it.each([
-  [
-    "tankBuster",
-    "global.tankBusterOnPlayer",
-    "info",
-    ["global.tankBuster", "global.tankBusterOnYou", "global.tankBusterOnPlayer"],
-  ],
-  [
-    "stack",
-    "global.stackOnPlayer",
-    "alert",
-    ["global.stackMarker", "global.stackOnYou", "global.stackOnPlayer"],
-  ],
+  ["tankBuster", "global.tankBusterOnPlayer", "info"],
+  ["stack", "global.stackOnPlayer", "alert"],
 ] as const)(
   "keeps the full observed target for %s when local identity is unknown",
-  (name, messageKey, severity, outputMessages) => {
+  (name, messageKey, severity) => {
     const response = responses[name]();
-    expect(response.outputMessages).toEqual(outputMessages);
     expect(response.evaluate(context)).toEqual({
       alerts: [
         {
@@ -80,9 +75,8 @@ it.each(["aoe", "knockback", "leftThenRight", "rightThenLeft", "tankBuster", "st
   },
 );
 
-it.each(["aoe", "stack"] as const)("declares a distinct speech dependency for %s", (name) => {
+it.each(["aoe", "stack"] as const)("selects distinct speech for %s", (name) => {
   const response = responses[name]({ speechKey: "speech" });
-  expect(response.outputMessages).toContain("speech");
   expect(response.evaluate(context).alerts?.[0]).toMatchObject({ speechKey: "speech" });
 });
 
@@ -159,6 +153,43 @@ it("accepts target-bearing event families without coupling responses to StartsUs
     ],
   } satisfies EncounterDefinition;
   expect(definition.triggers).toHaveLength(3);
+});
+
+it.each([
+  [19, "global.sharedTankBusterOnPlayer", "alert"],
+  [24, "global.sharedTankBusterOnPlayer", "alert"],
+  [25, "global.avoidTankCleave", "info"],
+  [undefined, "global.sharedTankBusterOnPlayer", "info"],
+] as const)(
+  "distinguishes sharing and avoiding a tankbuster with local job %s",
+  (job, messageKey, severity) => {
+    const receipt = { elapsedMs: 0, sequence: 1 };
+    const observed = world.observePlayer(world.empty, "10000001", receipt);
+    const jobs =
+      job === undefined ? observed : world.observeLocalJob(observed, job, receipt, "playerStats");
+    const input = { ...context, world: world.queries(jobs, 0) };
+    expect(responses.sharedTankBuster().evaluate(input).alerts?.[0]).toMatchObject({
+      messageKey,
+      severity,
+    });
+    expect(
+      responses
+        .sharedTankBuster({ severity: "alarm", speechKey: undefined })
+        .evaluate({ ...input, event: { ...input.event, targetId: "10000001" } }).alerts?.[0],
+    ).toMatchObject({
+      messageKey: "global.sharedTankBusterOnYou",
+      severity: "alarm",
+      speechKey: undefined,
+    });
+  },
+);
+
+it("uses a generic shared buster when neither the target nor role is observed", () => {
+  expect(
+    responses
+      .sharedTankBuster()
+      .evaluate({ ...context, event: { targetId: "E0000000", target: "" } }).alerts?.[0],
+  ).toMatchObject({ messageKey: "global.sharedTankBuster", severity: "info" });
 });
 
 // Prevent targeted responses from being attached to events that cannot supply target evidence.

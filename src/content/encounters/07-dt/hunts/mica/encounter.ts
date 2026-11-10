@@ -1,4 +1,6 @@
 import type { EncounterDefinition } from "$src/content/authoring";
+import { bearingRadians, direction8, directions8 } from "$src/content/geometry";
+import { memoryNpcId, memoryPosition, readMemoryField } from "$src/content/memory";
 import type { LogEvent } from "$src/engine/log/log-event";
 
 type Direction = "NW" | "N" | "NE" | "SE" | "S" | "SW";
@@ -45,32 +47,26 @@ const directions: readonly Direction[] = ["NW", "N", "NE", "SE", "S", "SW"],
     "970E": ["SW", "N", "SE"],
     "970F": ["S", "NW", "NE"],
   },
-  twoKeys = directions.flatMap((first) => directions.map((second) => `two_${first}_${second}`)),
-  outputMessages = [
-    ...directions,
-    ...directions.map((direction) => `start_${direction}`),
-    ...twoKeys,
-    ...Object.keys(threeCard).map((id) => `three${id}`),
-  ],
   readCard = (event: Extract<LogEvent, { kind: "CombatantMemory" }>) => {
-    const fields = new Map(event.entries),
-      number = cardNumbers[fields.get("BNpcID")?.toUpperCase() ?? ""];
+    const npc = readMemoryField(event, "BNpcID");
+    if (npc.kind === "duplicate") {
+      return "unavailable";
+    }
+    const number = cardNumbers[memoryNpcId(event) ?? ""];
     if (number === undefined) {
       return undefined;
     }
-    const rawX = fields.get("PosX"),
-      rawY = fields.get("PosY");
-    if (rawX === undefined || rawX === "" || rawY === undefined || rawY === "") {
-      return "unavailable";
-    }
-    const x = Number(rawX),
-      y = Number(rawY);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    const position = memoryPosition(event);
+    if (position === undefined) {
       return "unavailable";
     }
     // The arena center and six-slot projection are source-derived Mica geometry.
-    const octant = Math.round(6 - (4 * Math.atan2(x - 791, y - 593)) / Math.PI) % 8,
-      direction = directions[octant >= 4 ? octant - 2 : octant - 1];
+    const bearing = bearingRadians({ x: 791, y: 593 }, position);
+    if (bearing === undefined) {
+      return "unavailable";
+    }
+    const octant = (directions8.indexOf(direction8(bearing)) + 2) % 8;
+    const direction = directions[octant >= 4 ? octant - 2 : octant - 1];
     return direction === undefined
       ? "unavailable"
       : { direction, number, id: event.id.toUpperCase() };
@@ -146,7 +142,6 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: ["970A", "970B", "970C", "970D", "970E", "970F"] },
       condition: ({ state }) => state.drawn.length === 0,
-      outputMessages,
       postRun: ({ state, event }) => {
         const complete =
           !state.conflicting &&
@@ -194,7 +189,6 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: ["9710", "9711", "9712", "9713", "9714", "9715"] },
       condition: ({ state }) => state.drawn.length > 0,
-      outputMessages,
       postRun: ({ state, event }) => {
         const direction = directions.find(
             (candidate) => state.cards[candidate]?.number === laterDraw[event.abilityId],
@@ -222,7 +216,6 @@ export const encounter = {
       id: "card-trick",
       eventKind: "Ability",
       match: { abilityId: "9716" },
-      outputMessages,
       postRun: ({ state }) => {
         const index = state.index + 1,
           direction = state.safe[index];

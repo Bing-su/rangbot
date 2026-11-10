@@ -11,7 +11,7 @@ vi.setConfig({ testTimeout: 5000 });
 const encounter = (
     rules: readonly { code: string; mode?: string; text: string; delayMs?: number }[],
   ) => ({
-    timeline: 'timeline 1 "Chat filters" {}',
+    timeline: 'timeline 2 "Chat filters" {}',
     zoneId: "86",
     encounterLogRules: rules.map(({ code, mode, text, delayMs }, index) => ({
       id: String(index),

@@ -1,5 +1,5 @@
 import type { iconSchema } from "$src/engine/icon";
-import type { PositionRequest } from "$src/engine/input/position-query";
+import type { PositionOutcome, PositionRequest } from "$src/engine/input/position-query";
 import type { instructionSchema } from "$src/engine/instruction";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { logInput } from "$src/engine/log/log-input";
@@ -10,6 +10,7 @@ import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
 import type { CombatRole } from "$src/resources/ffxiv/jobs";
+import { type ContentSettings, resolveContentOptions } from "$src/settings/content-options";
 import type { z } from "zod";
 
 import {
@@ -27,6 +28,7 @@ interface Alert {
   scope?: "territory" | "encounter" | "phase";
   display?: boolean | undefined;
   dueMs: number;
+  countdownMs?: number | undefined;
   durationMs?: number | undefined;
   instruction: z.infer<typeof instructionSchema> | undefined;
   messageKey: string;
@@ -60,7 +62,7 @@ type LogRuleTask = Readonly<{
   sequence: number;
   order: number;
   invocation: number;
-  watch?: Readonly<{ expiresMs: number; attempt: number }> | undefined;
+  watch?: Readonly<{ expiresMs: number; attempt: number; lastQuery?: PositionOutcome }> | undefined;
   query?: Readonly<{ request: PositionRequest; id: string; issuedSequence: number }>;
 }>;
 
@@ -139,9 +141,16 @@ const createAudience = (
       waits: [] as TimelineWait[],
     };
   },
-  createContext = (input: unknown) => {
+  createContext = (
+    input: unknown,
+    encounter?: { id: string; contentSettings?: ContentSettings | undefined },
+  ) => {
     const parsed = schemas.contextSchema.parse(input);
-    return Object.freeze({ ...parsed, options: Object.freeze(parsed.options) });
+    const options =
+      encounter === undefined
+        ? Object.freeze(parsed.options)
+        : resolveContentOptions(encounter.id, encounter.contentSettings, parsed.options);
+    return Object.freeze({ ...parsed, options });
   },
   create = (input: unknown, inputContext: unknown = { logLanguage: "unknown" }) => {
     const encounter = schemas.encounterSchema.parse(input),
@@ -162,7 +171,7 @@ const createAudience = (
         stage: "query" | "cancel" | "resolve";
         reason: string;
       }[],
-      context: createContext(inputContext),
+      context: createContext(inputContext, encounter),
       elapsedMs: 0,
       sharedState: Object.freeze({}) as SharedState | undefined,
       mechanicOwner: undefined as string | undefined,
@@ -192,6 +201,7 @@ const createAudience = (
       sequence: undefined as number | undefined,
       structured,
       world: world.empty,
+      positionSequenceFloor: 0,
       zoneChanged: false,
       zoneId: undefined as string | undefined,
     };
@@ -201,16 +211,23 @@ const createAudience = (
     messageKey: string,
     {
       display,
+      countdownMs,
       durationMs,
       icon,
       severity,
       sound,
       speechKey,
-    }: Pick<Alert, "display" | "durationMs" | "icon" | "severity" | "sound" | "speechKey">,
+    }: Pick<
+      Alert,
+      "display" | "countdownMs" | "durationMs" | "icon" | "severity" | "sound" | "speechKey"
+    >,
     instruction?: Alert["instruction"],
   ): Alert => {
     if (typeof durationMs !== "undefined" && !Number.isSafeInteger(dueMs + durationMs)) {
       throw new RangeError("Alert expiration is outside the safe integer range");
+    }
+    if (countdownMs !== undefined && !Number.isSafeInteger(dueMs + countdownMs)) {
+      throw new RangeError("Alert countdown deadline is outside the safe integer range");
     }
     // Preserve the difference between an omitted field and an explicitly hidden alert.
     const alert: Alert = { dueMs, instruction, messageKey };
@@ -218,6 +235,7 @@ const createAudience = (
       alert,
       icon !== undefined && { icon },
       display === false && { display },
+      countdownMs !== undefined && { countdownMs },
       typeof durationMs !== "undefined" && { durationMs },
       typeof severity !== "undefined" && { severity },
       typeof sound !== "undefined" && { sound },

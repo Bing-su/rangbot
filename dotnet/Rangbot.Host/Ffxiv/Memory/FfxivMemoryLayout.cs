@@ -50,6 +50,10 @@ internal static class FfxivMemoryLayout
     internal const int GaugeManagerSize = 0x60;
     internal const int CombatantTableSize = 629 * sizeof(ulong);
 
+    // Same-build opcodes and Korean signature matches support sharing this layout across these regions.
+    internal static bool SupportsSharedLayout(string? build, string? region)
+        => build == "2026.11.03.0000.0000" && region is "Global" or "Chinese" or "Korean";
+
     internal static (int Offset, int Size)? FindTextSection(byte[] header, int moduleSize)
     {
         if (!BitConverter.IsLittleEndian || header.Length < 64 || BitConverter.ToUInt16(header, 0) != 0x5A4D)

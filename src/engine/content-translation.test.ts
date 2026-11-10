@@ -103,7 +103,7 @@ it("rejects missing and circular static messages, including unused alternatives"
 
 it("reports missing dynamic nested keys without exposing interpolated key values", async () => {
   const instance = await content.createI18n("en", {
-    en: '[messages]\nwarning="$t(choice.{{choice}})"',
+    en: '[messages]\nwarning="$t(choice.{{choice}})"\n"choice.valid"="Valid choice"',
     ko: "",
   });
   expect(content.translate(instance, "warning", { values: { choice: "private-value" } })).toEqual({
@@ -112,6 +112,58 @@ it("reports missing dynamic nested keys without exposing interpolated key values
     language: "en",
     namespace: "translation",
     reason: "reference",
+  });
+});
+
+it("keeps shared message analysis isolated from returned arrays and later catalog edits", () => {
+  const catalogs = {
+    en: content.readCatalog(
+      '[messages]\na="$t(choice.{{choice}})"\nb="$t(choice.{{choice}})"\n"choice.one"="{{player}}"',
+    ),
+    ko: content.readCatalog(""),
+  };
+  const contract = content.messageContract(catalogs);
+  expect(contract.a).toEqual(["choice", "player"]);
+  contract.a?.push("callerOnly");
+  expect(contract.b).toEqual(["choice", "player"]);
+  catalogs.en.messages["choice.two"] = "{{direction}}";
+  expect(content.messageContract(catalogs).a).toEqual(["choice", "direction", "player"]);
+});
+
+it("validates unused alternatives and cycles after reusing a completed template", () => {
+  const catalogs = {
+    en: content.readCatalog(
+      '[messages]\nwarm="$t(inner)"\nwarning="$t(broken)"\ninner="Valid"\nbroken=["Valid", "$t(missing)"]',
+    ),
+    ko: content.readCatalog(""),
+  };
+  expect(() => content.messageContract(catalogs)).toThrow("Missing message reference: en/missing");
+  catalogs.en.messages.broken = ["Valid", "$t(broken)"];
+  expect(() => content.messageContract(catalogs)).toThrow("Circular message reference");
+});
+
+it("rejects dynamic references without any catalog candidate", () => {
+  const catalogs = {
+    en: content.readCatalog('[messages]\nwarning="$t(misspelled.{{direction}})"'),
+    ko: content.readCatalog(""),
+  };
+  expect(() => content.messageContract(catalogs)).toThrow(
+    "Missing message reference: en/misspelled.{{direction}}",
+  );
+});
+
+it("keeps identical reference templates separate for each resolved locale", () => {
+  const catalogs = {
+    en: content.readCatalog(`[messages]
+      first='$t(inner, {"lng":"en"})'
+      second='$t(inner, {"lng":"ko"})'
+      inner="{{player}}"
+    `),
+    ko: content.readCatalog('[messages]\ninner="{{direction}}"'),
+  };
+  expect(content.messageContract(catalogs)).toMatchObject({
+    first: ["player"],
+    second: ["direction"],
   });
 });
 

@@ -2,26 +2,42 @@ import type { ResponseDefinition } from "$src/content/authoring";
 
 type DecisionAlert = NonNullable<ReturnType<ResponseDefinition["evaluate"]>["alerts"]>[number];
 type ResponseOptions = Readonly<
-  Pick<DecisionAlert, "icon" | "severity" | "durationMs" | "speechKey">
+  Pick<DecisionAlert, "icon" | "severity" | "durationMs" | "countdownMs" | "speechKey">
 >;
 
 const callout = (
     messageKey: string,
-    severity: NonNullable<DecisionAlert["severity"]> = "alert",
-    durationMs = 3000,
-  ): DecisionAlert => ({ messageKey, speechKey: messageKey, severity, durationMs }),
+    options: Readonly<Omit<DecisionAlert, "messageKey">> = {},
+  ): DecisionAlert => ({
+    messageKey,
+    speechKey: messageKey,
+    severity: "alert",
+    durationMs: 3000,
+    ...options,
+  }),
   staticResponse = (
     messageKey: string,
     options: ResponseOptions,
     severity: NonNullable<DecisionAlert["severity"]> = "alert",
   ): ResponseDefinition => ({
-    outputMessages: [messageKey, ...(options.speechKey === undefined ? [] : [options.speechKey])],
     evaluate: () => ({
-      alerts: [{ ...callout(messageKey, severity), ...options }],
+      alerts: [callout(messageKey, { severity, ...options })],
     }),
   }),
   aoe = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.aoe", options, "info"),
+  bigAoe = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.bigAoe", options, "info"),
+  spread = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.spread", options),
+  goLeft = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.goLeft", options),
+  goRight = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.goRight", options),
+  getBehind = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.getBehind", options),
+  stopMoving = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.stopMoving", options, "alarm"),
   knockback = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.knockback", options),
   leftThenRight = (options: ResponseOptions = {}): ResponseDefinition =>
@@ -29,5 +45,17 @@ const callout = (
   rightThenLeft = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.rightThenLeft", options);
 
-export { aoe, callout, knockback, leftThenRight, rightThenLeft };
+export {
+  aoe,
+  bigAoe,
+  spread,
+  goLeft,
+  goRight,
+  getBehind,
+  stopMoving,
+  callout,
+  knockback,
+  leftThenRight,
+  rightThenLeft,
+};
 export type { DecisionAlert, ResponseOptions };

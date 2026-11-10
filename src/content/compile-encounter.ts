@@ -1,6 +1,11 @@
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import { content } from "$src/engine/content";
 import { translationRules } from "$src/engine/translation-rules";
+import {
+  contentSettingsSchema,
+  optionStorageKey,
+  optionTextKeys,
+} from "$src/settings/content-options";
 import { z } from "zod";
 
 import type { EncounterDefinition } from "./authoring";
@@ -40,7 +45,7 @@ type Binding = Partial<
   match?: Match | undefined;
   alert?: Alert | undefined;
   response?: unknown;
-  outputMessages?: readonly string[] | undefined;
+  suppressMs?: unknown;
 };
 type Rule = {
   id: string;
@@ -58,6 +63,7 @@ type LogDefinition =
 type Definition = {
   id: string;
   zoneId: string | readonly string[];
+  settings?: EncounterDefinition["settings"];
   initialState?: () => unknown;
   rootActor?: EncounterDefinition["rootActor"];
   resetOn?: EncounterDefinition["resetOn"];
@@ -74,6 +80,8 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     }),
   ]),
   alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
+  observedKinds = (kind: string) =>
+    kind === "ActionEffect" ? ["Ability", "NetworkAOEAbility"] : [kind],
   compileEncounter = (
     definition: Definition,
     timeline: string | undefined,
@@ -98,6 +106,11 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       english = content.readCatalog(resolvedCatalogs.en),
       korean = content.readCatalog(resolvedCatalogs.ko),
       text = resolveLogText([english.logText, korean.logText]),
+      messageContract = content.messageContract({ en: english, ko: korean }),
+      settings =
+        definition.settings === undefined
+          ? undefined
+          : contentSettingsSchema.parse(definition.settings),
       translatedMatch = (match: Match): Match =>
         Object.fromEntries(
           Object.entries(match).map(([field, value]) => {
@@ -122,9 +135,13 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       parametersFor = (alert: Alert) => [
         ...new Set(
           [alert.messageKey, alert.speechKey].flatMap((key) => {
-            return key === undefined
-              ? []
-              : content.messageParameters({ en: english, ko: korean }, key);
+            if (key === undefined) {
+              return [];
+            }
+            if (!Object.hasOwn(messageContract, key)) {
+              throw new Error(`Unknown alert message: ${definition.id}/${key}`);
+            }
+            return messageContract[key] ?? [];
           }),
         ),
       ],
@@ -136,8 +153,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
         common: Match = {},
       ) => {
         const { match: fields, response, ...authored } = binding,
-          { outputMessages, ...hooks } =
-            response === undefined ? authored : { ...authored, ...compileResponse(binding) };
+          hooks = response === undefined ? authored : { ...authored, ...compileResponse(binding) };
         let specific = fields ?? {};
         let textMode: ChatTextMode | undefined;
         if (eventKind === "gameLog") {
@@ -166,17 +182,6 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
         );
         return {
           ...hooks,
-          outputMessages:
-            outputMessages === undefined
-              ? undefined
-              : Object.fromEntries(
-                  outputMessages.map((messageKey) => {
-                    if (response !== undefined && !Object.hasOwn(english.messages, messageKey)) {
-                      throw new Error(`Missing response message ${messageKey} in trigger ${id}`);
-                    }
-                    return [messageKey, parametersFor({ messageKey })];
-                  }),
-                ),
           order,
           phases: phase === undefined ? undefined : alternatives(phase),
           resolveParameters: hooks.alert === undefined ? undefined : parametersFor(hooks.alert),
@@ -187,20 +192,40 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
           },
         };
       };
+    if (settings !== undefined) {
+      for (const option of settings.options) {
+        optionStorageKey(definition.id, option.id);
+      }
+      for (const key of optionTextKeys(settings)) {
+        if (!Object.hasOwn(english.settings, key) || !Object.hasOwn(korean.settings, key)) {
+          throw new Error(`Missing content settings text: ${definition.id}/${key}`);
+        }
+      }
+    }
     return {
       id: definition.id,
       zoneIds,
       catalogs: resolvedCatalogs,
       descriptionKey: "app.liveDescription",
+      ...(settings === undefined ? {} : { settings }),
       encounter: {
+        id: definition.id,
+        contentSettings: settings,
+        messageContract,
         timeline:
           timeline === undefined
             ? undefined
-            : resolveTimelineTranslations(timeline, [english, korean]),
+            : resolveTimelineTranslations(
+                timeline,
+                [english, korean],
+                `${definition.id}/timeline.kdl`,
+              ),
         initialState: definition.initialState,
         rootActor: definition.rootActor,
-        resetOn: definition.resetOn?.map(
-          (rule) => bind({ match: rule.match }, rule.eventKind, 0, `${definition.id}/reset`).on,
+        resetOn: definition.resetOn?.flatMap((rule) =>
+          observedKinds(rule.eventKind).map(
+            (kind) => bind({ match: rule.match }, kind, 0, `${definition.id}/reset`).on,
+          ),
         ),
 
         timelineAudience: definition.timelineAudience,
@@ -211,21 +236,32 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
           }
           if ("eventKind" in rule) {
             const { eventKind, scope, ...binding } = rule;
-            return [{ ...bind(binding, eventKind, order, rule.id), id: rule.id, scope }];
+            return observedKinds(eventKind).map((kind) =>
+              Object.assign(bind(binding, kind, order, rule.id), {
+                id: eventKind === "ActionEffect" ? JSON.stringify([rule.id, kind]) : rule.id,
+                groupId: eventKind === "ActionEffect" ? rule.id : undefined,
+                scope,
+              }),
+            );
           }
           // Runtime dispatch uses the handler keys. The group name exists for contextual typing.
           const entries = Object.entries(rule.events);
           if (entries.length === 0) {
             throw new Error(`Event group requires at least one handler: ${rule.id}`);
           }
-          return entries.map(([eventKind, handler]) =>
-            Object.assign(bind(handler, eventKind, order, rule.id, rule.match), {
-              id: JSON.stringify([rule.id, eventKind]),
-              groupId: rule.id,
-              groupCondition: rule.condition,
-              scope: rule.scope,
-              suppressMs: rule.suppressMs,
-            }),
+          return entries.flatMap(([eventKind, handler]) =>
+            observedKinds(eventKind).map((kind) =>
+              Object.assign(bind(handler, kind, order, rule.id, rule.match), {
+                id:
+                  eventKind === "ActionEffect"
+                    ? JSON.stringify([rule.id, eventKind, kind])
+                    : JSON.stringify([rule.id, kind]),
+                groupId: rule.id,
+                groupCondition: rule.condition,
+                scope: rule.scope,
+                suppressMs: handler.suppressMs ?? rule.suppressMs,
+              }),
+            ),
           );
         }),
         timelineTriggers: triggers.flatMap((rule, order) => {
@@ -242,7 +278,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
               order,
               beforeMs: on.beforeMs ?? 0,
               entryId,
-              resolveParameters: alert.resolve === undefined ? undefined : parametersFor(alert),
+              resolveParameters: parametersFor(alert),
             }),
           );
         }),

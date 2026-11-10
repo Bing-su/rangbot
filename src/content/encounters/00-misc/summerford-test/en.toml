@@ -2,7 +2,10 @@
 dummyTarget = "Striking Dummy"
 
 [messages]
+dummyWatchExpired = "Dummy distance check timed out"
 silenceAvailable = "Your job has an interrupt capability"
+silenceUnavailable = "Your job has no interrupt capability"
+silenceUnknown = "Your job is unavailable; cannot check interrupt capability"
 audioCheckpoint = "Audio checkpoint reached"
 trainingReady = "Training ready: check the information, caution and danger alerts"
 dangerInstruction = "Danger alert: move away from the marked area"
@@ -14,7 +17,7 @@ stackSpeech = "Gather at center"
 audioReady = "Audio check ready"
 spreadInstruction = "Spread out and keep space between players"
 spreadSpeech = "Spread out"
-playerRole = "Job: $t(job.{{job}}, {\"lng\":\"en\"}) · Role: $t(role.{{role}}, {\"lng\":\"en\"})"
+playerRole = 'Job: $t(job.{{job}}, {"lng":"en"}) · Role: $t(role.{{role}}, {"lng":"en"})'
 "job.unknown" = "Unknown"
 "role.unknown" = "Unknown"
 "role.tank" = "Tank"
@@ -46,8 +49,8 @@ enterCycle = "rangbot cycle"
 exitCycle = "rangbot exit"
 completePhase = "rangbot complete"
 finishTimeline = "rangbot finish"
-bowToDummy = ".*You bow courteously to the striking dummy\\.?"
-farewellToDummy = ".*You bid farewell to the striking dummy\\.?"
+bowToDummy = '.*You bow courteously to the striking dummy\.?'
+farewellToDummy = '.*You bid farewell to the striking dummy\.?'
 playAudio = "rangbot audio"
 showSpread = "rangbot spread"
 

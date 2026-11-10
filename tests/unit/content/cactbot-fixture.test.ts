@@ -34,7 +34,11 @@ it("converts the R1N fixture and maps its loop seam without dropping source rows
   expect(new Set(report.rows.map(({ line }) => line)).size).toBe(101);
   expect(timelinePlan.definitions(document)).toHaveLength(96);
   expect(report.rows.filter(({ disposition }) => disposition === "next-loop-head")).toEqual([
-    { line: 144, disposition: "next-loop-head", eventId: "bloody-scratch-2728" },
+    {
+      line: 144,
+      disposition: "next-loop-head",
+      eventId: "fight/main/loop/cycle/bloody-scratch-2728",
+    },
   ]);
   expect(report.rows.filter(({ disposition }) => disposition === "wipe")).toHaveLength(1);
 });

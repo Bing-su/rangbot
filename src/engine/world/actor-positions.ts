@@ -92,7 +92,15 @@ const empty: Positions = Object.freeze({}),
   lookup = (
     positions: Positions,
     actorId: string,
-    { elapsedMs, maxAgeMs }: Readonly<{ elapsedMs: number; maxAgeMs: number }>,
+    {
+      elapsedMs,
+      maxAgeMs,
+      minimumSequence = 0,
+    }: Readonly<{
+      elapsedMs: number;
+      maxAgeMs: number;
+      minimumSequence?: number;
+    }>,
   ) => {
     if (!Number.isSafeInteger(maxAgeMs) || maxAgeMs < 0) {
       throw new RangeError("Position freshness must be a nonnegative integer in milliseconds");
@@ -101,6 +109,9 @@ const empty: Positions = Object.freeze({}),
       observation = positions[key];
     if (observation === undefined || !Object.hasOwn(positions, key)) {
       return Object.freeze({ kind: "unobserved" as const });
+    }
+    if (observation.sequence < minimumSequence) {
+      return Object.freeze({ kind: "invalidated" as const, reason: "encounter" as const });
     }
     if ("kind" in observation) {
       return observation;

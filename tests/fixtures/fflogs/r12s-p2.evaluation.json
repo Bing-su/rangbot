@@ -1,0 +1,355 @@
+{
+  "version": 1,
+  "observations": "all_casts_and_starts",
+  "source_aliases": {
+    "lindschrat": "Lindschrat"
+  },
+  "not_checked": [
+    "ACT equivalence",
+    "UI rendering",
+    "direction correctness; position markers verify their time window only",
+    "all unbound NPC casts"
+  ],
+  "segments": [
+    {
+      "phase": "p2/main",
+      "encounter": 105,
+      "source": "Lindwurm",
+      "other_sources": ["Lindschrat", "Mana Sphere"],
+      "entry": ["B528"],
+      "completion": "fight_end",
+      "targets": {
+        "B4D8": {
+          "name": "Replication",
+          "events": [
+            "p2/main/replication-1",
+            "p2/main/replication-2",
+            "p2/main/replication-3",
+            "p2/main/replication-4"
+          ]
+        },
+        "B4EC": {
+          "name": "Reenactment",
+          "events": ["p2/main/reenactment-1", "p2/main/reenactment-2"]
+        },
+        "B509": {
+          "name": "Idyllic Dream",
+          "events": ["p2/main/idyllic-dream-occurrence-1", "p2/main/idyllic-dream-occurrence-2"]
+        },
+        "B4F2": {
+          "name": "Lindwurm's Meteor",
+          "events": ["p2/main/lindwurm-s-meteor"]
+        },
+        "B537": {
+          "name": "Arcadian Hell",
+          "events": ["p2/main/arcadian-hell-boss-enrage"]
+        },
+        "B4D9": [
+          {
+            "name": "Boss middle",
+            "events": [
+              "p2/main/middle-occurrence-1",
+              "p2/main/middle-occurrence-2",
+              "p2/main/middle-occurrence-3"
+            ],
+            "source": "Lindwurm"
+          },
+          {
+            "name": "Replication 1 clone movement",
+            "events": ["p2/main/clones-move-1", "p2/main/clones-move-2"],
+            "source": "Lindschrat",
+            "window": {
+              "anchor": "B4D8",
+              "occurrence": 1,
+              "duration_ms": 60000
+            }
+          },
+          {
+            "name": "Clone platform",
+            "events": ["p2/main/clones-on-platform"],
+            "source": "Lindschrat",
+            "window": {
+              "anchor": "B51C",
+              "occurrence": 1,
+              "duration_ms": 20000
+            }
+          }
+        ],
+        "B4EA": [
+          {
+            "name": "Grotesquerie x2",
+            "events": ["p2/main/grotesquerie-x2"],
+            "window": {
+              "anchor": "B4D8",
+              "occurrence": 2,
+              "duration_ms": 45000
+            }
+          },
+          {
+            "name": "Reenactment 1 clone wave",
+            "events": [
+              "p2/main/n-s-clones",
+              "p2/main/ne-sw-clones",
+              "p2/main/e-w-clones",
+              "p2/main/se-nw-clones"
+            ],
+            "source": "Lindwurm",
+            "group": "reenactment-1-clone-wave",
+            "group_window_ms": 1600,
+            "reference": "active_window",
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 1,
+              "duration_ms": 40000
+            }
+          }
+        ],
+        "BBE3": [
+          {
+            "name": "Reenactment 1 clone wave",
+            "events": [
+              "p2/main/n-s-clones",
+              "p2/main/ne-sw-clones",
+              "p2/main/e-w-clones",
+              "p2/main/se-nw-clones"
+            ],
+            "source": "Lindwurm",
+            "group": "reenactment-1-clone-wave",
+            "group_window_ms": 1600,
+            "reference": "active_window",
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 1,
+              "duration_ms": 40000
+            }
+          },
+          {
+            "name": "Clone mana-burst",
+            "events": [
+              "p2/main/clone-mana-burst-x2-occurrence-1",
+              "p2/main/clone-mana-burst-x2-occurrence-2"
+            ],
+            "source": "Lindwurm",
+            "group": "reenactment-2-mana-burst",
+            "group_window_ms": 1600,
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 2,
+              "duration_ms": 40000
+            }
+          }
+        ],
+        "BE5D": [
+          {
+            "name": "Reenactment 1 clone wave",
+            "events": [
+              "p2/main/n-s-clones",
+              "p2/main/ne-sw-clones",
+              "p2/main/e-w-clones",
+              "p2/main/se-nw-clones"
+            ],
+            "source": "Lindwurm",
+            "group": "reenactment-1-clone-wave",
+            "group_window_ms": 1600,
+            "reference": "active_window",
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 1,
+              "duration_ms": 40000
+            }
+          },
+          {
+            "name": "Clone heavy-slam",
+            "events": [
+              "p2/main/clone-heavy-slam-x2-occurrence-1",
+              "p2/main/clone-heavy-slam-x2-occurrence-2"
+            ],
+            "source": "Lindwurm",
+            "group": "reenactment-2-heavy-slam",
+            "group_window_ms": 1600,
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 2,
+              "duration_ms": 40000
+            }
+          }
+        ],
+        "B4F1": {
+          "name": "Reenactment 1 clone wave",
+          "events": [
+            "p2/main/n-s-clones",
+            "p2/main/ne-sw-clones",
+            "p2/main/e-w-clones",
+            "p2/main/se-nw-clones"
+          ],
+          "source": "Lindschrat",
+          "group": "reenactment-1-clone-wave",
+          "group_window_ms": 1600,
+          "reference": "active_window",
+          "window": {
+            "anchor": "B4EC",
+            "occurrence": 1,
+            "duration_ms": 40000
+          }
+        },
+        "B4ED": {
+          "name": "Reenactment 1 clone wave",
+          "events": [
+            "p2/main/n-s-clones",
+            "p2/main/ne-sw-clones",
+            "p2/main/e-w-clones",
+            "p2/main/se-nw-clones"
+          ],
+          "source": "Lindschrat",
+          "group": "reenactment-1-clone-wave",
+          "group_window_ms": 1600,
+          "reference": "active_window",
+          "window": {
+            "anchor": "B4EC",
+            "occurrence": 1,
+            "duration_ms": 40000
+          }
+        },
+        "B4EE": [
+          {
+            "name": "Reenactment 1 clone wave",
+            "events": [
+              "p2/main/n-s-clones",
+              "p2/main/ne-sw-clones",
+              "p2/main/e-w-clones",
+              "p2/main/se-nw-clones"
+            ],
+            "source": "Lindschrat",
+            "group": "reenactment-1-clone-wave",
+            "group_window_ms": 1600,
+            "reference": "active_window",
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 1,
+              "duration_ms": 40000
+            }
+          },
+          {
+            "name": "Clone mana-burst",
+            "events": [
+              "p2/main/clone-mana-burst-x2-occurrence-1",
+              "p2/main/clone-mana-burst-x2-occurrence-2"
+            ],
+            "source": "Lindschrat",
+            "group": "reenactment-2-mana-burst",
+            "group_window_ms": 1600,
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 2,
+              "duration_ms": 40000
+            }
+          }
+        ],
+        "B4EF": [
+          {
+            "name": "Reenactment 1 clone wave",
+            "events": [
+              "p2/main/n-s-clones",
+              "p2/main/ne-sw-clones",
+              "p2/main/e-w-clones",
+              "p2/main/se-nw-clones"
+            ],
+            "source": "Lindschrat",
+            "group": "reenactment-1-clone-wave",
+            "group_window_ms": 1600,
+            "reference": "active_window",
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 1,
+              "duration_ms": 40000
+            }
+          },
+          {
+            "name": "Clone heavy-slam",
+            "events": [
+              "p2/main/clone-heavy-slam-x2-occurrence-1",
+              "p2/main/clone-heavy-slam-x2-occurrence-2"
+            ],
+            "source": "Lindschrat",
+            "group": "reenactment-2-heavy-slam",
+            "group_window_ms": 1600,
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 2,
+              "duration_ms": 40000
+            }
+          }
+        ],
+        "B50F": [
+          {
+            "name": "Power Gusher x2",
+            "events": ["p2/main/power-gusher-x2"],
+            "source": "Lindschrat",
+            "group": "power-gusher-x2",
+            "window": {
+              "anchor": "BBE2",
+              "occurrence": 2,
+              "duration_ms": 12000
+            }
+          },
+          {
+            "name": "Power Gusher",
+            "events": ["p2/main/power-gusher-occurrence-1"],
+            "source": "Lindschrat",
+            "group": "power-gusher-late",
+            "window": {
+              "anchor": "BBE2",
+              "occurrence": 6,
+              "duration_ms": 12000
+            }
+          }
+        ],
+        "B510": [
+          {
+            "name": "Power Gusher x2",
+            "events": ["p2/main/power-gusher-x2"],
+            "source": "Lindschrat",
+            "group": "power-gusher-x2",
+            "window": {
+              "anchor": "BBE2",
+              "occurrence": 2,
+              "duration_ms": 12000
+            }
+          },
+          {
+            "name": "Power Gusher",
+            "events": ["p2/main/power-gusher-occurrence-1"],
+            "source": "Lindschrat",
+            "group": "power-gusher-late",
+            "window": {
+              "anchor": "BBE2",
+              "occurrence": 6,
+              "duration_ms": 12000
+            }
+          }
+        ],
+        "B516": [
+          {
+            "name": "Power Gusher x4",
+            "events": ["p2/main/power-gusher-x4"],
+            "group": "power-gusher-x4",
+            "window": {
+              "anchor": "BBE2",
+              "occurrence": 3,
+              "duration_ms": 15000
+            }
+          },
+          {
+            "name": "Power Gusher",
+            "events": ["p2/main/power-gusher-occurrence-2", "p2/main/power-gusher-occurrence-3"],
+            "window": {
+              "anchor": "B4EC",
+              "occurrence": 2,
+              "duration_ms": 40000
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

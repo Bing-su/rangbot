@@ -1,307 +1,299 @@
 // Adapted from cactbot; maintained for Rangbot. See docs/content-provenance.md.
-timeline 1 "AAC Light-heavyweight M1" {
-    start "InCombat" inGameCombat="1"
-    wipe "ActorControl" command="4000000F"
-    phase "fight" {
-        enter "InCombat" inGameCombat="1"
-        event "sync-0" 0.0 name="--sync--" visible=#false {
-            sync 0.0 "InCombat" before=0.0 after=1.0 inGameCombat="1"
-        }
-        event "sync-89" 8.9 name="--sync--" visible=#false {
-            sync 8.9 "StartsUsing" id="9340" source="Black Cat"
-        }
-        event "bloody-scratch-136" 13.6 name="Bloody Scratch" {
-            sync 13.6 "Ability" id="9340" source="Black Cat"
-        }
-        event "middle-187" 18.7 name="--middle--" {
-            sync 18.7 "Ability" id="9308" source="Black Cat"
-        }
-        event "one-two-paw-cast-269" 26.9 name="One-two Paw (cast)" {
-            sync 26.9 "Ability" source="Black Cat" {
-                field "id" "9309" "930C"
+timeline 2 "AAC Light-heavyweight M1" {
+    start InCombat inGameCombat="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 8.9 StartsUsing id="9340" source="Black Cat"
+            event bloody-scratch-136 13.6 name="Bloody Scratch" {
+                sync 13.6 Ability id="9340" source="Black Cat"
             }
-        }
-        event "one-two-paw-damage-278" 27.8 name="One-two Paw (damage)" {
-            sync 27.8 "Ability" source="Black Cat" {
-                field "id" "930A" "930B" "930D" "930E"
+            event middle-187 18.7 name=--middle-- {
+                sync 18.7 Ability id="9308" source="Black Cat"
             }
-        }
-        event "one-two-paw-damage-308" 30.8 name="One-two Paw (damage)" {
-            sync 30.8 "Ability" source="Black Cat" {
-                field "id" "930A" "930B" "930D" "930E"
-            }
-        }
-        event "one-two-paw-cast-380" 38.0 name="One-two Paw (cast)" {
-            sync 38.0 "Ability" source="Black Cat" {
-                field "id" "9309" "930C"
-            }
-        }
-        event "one-two-paw-damage-389" 38.9 name="One-two Paw (damage)" {
-            sync 38.9 "Ability" source="Black Cat" {
-                field "id" "930A" "930B" "930D" "930E"
-            }
-        }
-        event "one-two-paw-damage-419" 41.9 name="One-two Paw (damage)" {
-            sync 41.9 "Ability" source="Black Cat" {
-                field "id" "930A" "930B" "930D" "930E"
-            }
-        }
-        event "middle-481" 48.1 name="--middle--" {
-            sync 48.1 "Ability" id="9308" source="Black Cat"
-        }
-        event "black-cat-crossing-cast-571" 57.1 name="Black Cat Crossing (cast)" {
-            sync 57.1 "Ability" source="Black Cat" {
-                field "id" "930F" "9310"
-            }
-        }
-        event "black-cat-crossing-damage-581" 58.1 name="Black Cat Crossing (damage)" {
-            sync 58.1 "Ability" source="Black Cat" {
-                field "id" "9311" "9312"
-            }
-        }
-        event "black-cat-crossing-cast-601" 60.1 name="Black Cat Crossing (cast)" {
-            sync 60.1 "Ability" source="Black Cat" {
-                field "id" "930F" "9310"
-            }
-        }
-        event "black-cat-crossing-damage-612" 61.2 name="Black Cat Crossing (damage)" {
-            sync 61.2 "Ability" source="Black Cat" {
-                field "id" "9311" "9312"
-            }
-        }
-        event "biscuit-maker-682" 68.2 name="Biscuit Maker" {
-            sync 68.2 "Ability" id="934A" source="Black Cat"
-        }
-        event "clawful-cast-742" 74.2 name="Clawful (cast)" {
-            sync 74.2 "Ability" id="933C" source="Black Cat"
-        }
-        event "clawful-damage-752" 75.2 name="Clawful (damage)" {
-            sync 75.2 "Ability" id="933D" source="Black Cat"
-        }
-        event "middle-853" 85.3 name="--middle--" {
-            sync 85.3 "Ability" id="9308" source="Black Cat"
-        }
-        event "mouser-telegraphs-886" 88.6 name="Mouser (telegraphs)" duration=8.7
-        event "mouser-hits-982" 98.2 name="Mouser (hits)" duration=8.6
-        event "sync-1072" 107.2 name="--sync--" visible=#false {
-            sync 107.2 "Ability" id="9314" source="Black Cat"
-        }
-        event "elevate-and-eviscerate-1272" 127.2 name="Elevate and Eviscerate" {
-            sync 127.2 "Ability" id="9317" source="Black Cat"
-        }
-        event "impact-1309" 130.9 name="Impact" {
-            sync 130.9 "Ability" id="9952" source="Black Cat"
-        }
-        event "elevate-and-eviscerate-1375" 137.5 name="Elevate and Eviscerate" {
-            sync 137.5 "Ability" id="9317" source="Black Cat"
-        }
-        event "impact-1412" 141.2 name="Impact" {
-            sync 141.2 "Ability" id="9952" source="Black Cat"
-        }
-        event "elevate-and-eviscerate-1478" 147.8 name="Elevate and Eviscerate" {
-            sync 147.8 "Ability" id="9317" source="Black Cat"
-        }
-        event "impact-1515" 151.5 name="Impact" {
-            sync 151.5 "Ability" id="9952" source="Black Cat"
-        }
-        event "elevate-and-eviscerate-1581" 158.1 name="Elevate and Eviscerate" {
-            sync 158.1 "Ability" id="9317" source="Black Cat"
-        }
-        event "impact-1618" 161.8 name="Impact" {
-            sync 161.8 "Ability" id="9952" source="Black Cat"
-        }
-        event "middle-1642" 164.2 name="--middle--" {
-            sync 164.2 "Ability" id="9308" source="Black Cat"
-        }
-        event "shockwave-cast-1724" 172.4 name="Shockwave (cast)" {
-            sync 172.4 "Ability" id="931D" source="Black Cat"
-        }
-        event "shockwave-damage-1734" 173.4 name="Shockwave (damage)" {
-            sync 173.4 "Ability" id="931E" source="Black Cat"
-        }
-        event "bloody-scratch-1804" 180.4 name="Bloody Scratch" {
-            sync 180.4 "Ability" id="9340" source="Black Cat"
-        }
-        event "middle-1885" 188.5 name="--middle--" {
-            sync 188.5 "Ability" id="9308" source="Black Cat"
-        }
-        event "predaceous-pounce-telegraphs-1915" 191.5 name="Predaceous Pounce (telegraphs)" duration=10.7 {
-            sync 191.5 "StartsUsing" id="9332" source="Black Cat"
-        }
-        event "predaceous-pounce-hits-2050" 205.0 name="Predaceous Pounce (hits)" duration=5.3
-        event "grimalkin-gale-2181" 218.1 name="Grimalkin Gale" {
-            sync 218.1 "Ability" id="933F" source="Black Cat"
-        }
-        event "biscuit-maker-2252" 225.2 name="Biscuit Maker" {
-            sync 225.2 "Ability" id="934A" source="Black Cat"
-        }
-        event "middle-2313" 231.3 name="--middle--" {
-            sync 231.3 "Ability" id="9308" source="Black Cat"
-        }
-        event "leaping-one-two-paw-cast-2406" 240.6 name="Leaping One-two Paw (cast)" {
-            sync 240.6 "Ability" source="Black Cat" {
-                field "id" "931F" "9320" "9321" "9322"
-            }
-        }
-        event "leaping-one-two-paw-jump-2416" 241.6 name="Leaping One-two Paw (jump)"
-        event "leaping-one-two-paw-damage-2424" 242.4 name="Leaping One-two Paw (damage)"
-        event "leaping-one-two-paw-damage-2444" 244.4 name="Leaping One-two Paw (damage)"
-        event "leaping-black-cat-crossing-cast-2548" 254.8 name="Leaping Black Cat Crossing (cast)" {
-            sync 254.8 "Ability" source="Black Cat" {
-                field "id" "9329" "9810"
-            }
-        }
-        event "leaping-black-cat-crossing-damage-2568" 256.8 name="Leaping Black Cat Crossing (damage)" {
-            sync 256.8 "Ability" id="932C" source="Black Cat"
-        }
-        event "leaping-black-cat-crossing-damage-2588" 258.8 name="Leaping Black Cat Crossing (damage)" {
-            sync 258.8 "Ability" id="932D" source="Black Cat"
-        }
-        event "clawful-cast-2648" 264.8 name="Clawful (cast)" {
-            sync 264.8 "Ability" id="933C" source="Black Cat"
-        }
-        event "clawful-damage-2658" 265.8 name="Clawful (damage)" {
-            sync 265.8 "Ability" id="933D" source="Black Cat"
-        }
-        loop "cycle" start=270.2 every=219.4 {
-            event "bloody-scratch-2728" 2.6 name="Bloody Scratch" {
-                sync 2.6 "Ability" id="9340" source="Black Cat"
-            }
-            event "middle-2829" 12.7 name="--middle--" {
-                sync 12.7 "Ability" id="9308" source="Black Cat"
-            }
-            event "mouser-telegraphs-2863" 16.1 name="Mouser (telegraphs)" duration=8.7
-            event "mouser-hits-2950" 24.8 name="Mouser (hits)" duration=8.6
-            event "sync-3050" 34.8 name="--sync--" visible=#false {
-                sync 34.8 "Ability" id="9314" source="Black Cat"
-            }
-            event "copycat-3170" 46.8 name="Copycat" {
-                sync 46.8 "Ability" id="9318" source="Black Cat"
-            }
-            event "elevate-and-eviscerate-3291" 58.9 name="Elevate and Eviscerate" {
-                sync 58.9 "Ability" id="9317" source="Copy Cat"
-            }
-            event "overshadow-cast-3293" 59.1 name="Overshadow (cast)" {
-                sync 59.1 "Ability" id="9319" source="Black Cat"
-            }
-            event "overshadow-damage-3295" 59.3 name="Overshadow (damage)" {
-                sync 59.3 "Ability" id="931A" source="Black Cat"
-            }
-            event "impact-3328" 62.6 name="Impact" {
-                sync 62.6 "Ability" id="9952" source="Copy Cat"
-            }
-            event "elevate-and-eviscerate-3407" 70.5 name="Elevate and Eviscerate" {
-                sync 70.5 "Ability" id="9317" source="Copy Cat"
-            }
-            event "overshadow-cast-3408" 70.6 name="Overshadow (cast)" {
-                sync 70.6 "Ability" id="9319" source="Black Cat"
-            }
-            event "overshadow-damage-3410" 70.8 name="Overshadow (damage)" {
-                sync 70.8 "Ability" id="931A" source="Black Cat"
-            }
-            event "impact-3443" 74.1 name="Impact" {
-                sync 74.1 "Ability" id="9952" source="Copy Cat"
-            }
-            event "elevate-and-eviscerate-3523" 82.1 name="Elevate and Eviscerate" {
-                sync 82.1 "Ability" id="9317" source="Copy Cat"
-            }
-            event "overshadow-cast-3525" 82.3 name="Overshadow (cast)" {
-                sync 82.3 "Ability" id="9319" source="Black Cat"
-            }
-            event "overshadow-damage-3527" 82.5 name="Overshadow (damage)" {
-                sync 82.5 "Ability" id="931A" source="Black Cat"
-            }
-            event "impact-3558" 85.6 name="Impact" {
-                sync 85.6 "Ability" id="9952" source="Copy Cat"
-            }
-            event "elevate-and-eviscerate-3637" 93.5 name="Elevate and Eviscerate" {
-                sync 93.5 "Ability" id="9317" source="Copy Cat"
-            }
-            event "overshadow-cast-3639" 93.7 name="Overshadow (cast)" {
-                sync 93.7 "Ability" id="9319" source="Black Cat"
-            }
-            event "overshadow-damage-3641" 93.9 name="Overshadow (damage)" {
-                sync 93.9 "Ability" id="931A" source="Black Cat"
-            }
-            event "impact-3673" 97.1 name="Impact" {
-                sync 97.1 "Ability" id="9952" source="Copy Cat"
-            }
-            event "middle-3701" 99.9 name="--middle--" {
-                sync 99.9 "Ability" id="9308" source="Black Cat"
-            }
-            event "shockwave-cast-3783" 108.1 name="Shockwave (cast)" {
-                sync 108.1 "Ability" id="931D" source="Black Cat"
-            }
-            event "shockwave-damage-3793" 109.1 name="Shockwave (damage)" {
-                sync 109.1 "Ability" id="931E" source="Black Cat"
-            }
-            event "biscuit-maker-3863" 116.1 name="Biscuit Maker" {
-                sync 116.1 "Ability" id="934A" source="Black Cat"
-            }
-            event "copycat-3973" 127.1 name="Copycat" {
-                sync 127.1 "Ability" id="9318" source="Black Cat"
-            }
-            event "predaceous-pounce-telegraphs-4021" 131.9 name="Predaceous Pounce (telegraphs)" duration=10.7 {
-                sync 131.9 "StartsUsing" id="9332" source="Black Cat"
-            }
-            event "predaceous-pounce-hits-4156" 145.4 name="Predaceous Pounce (hits)" duration=5.3
-            event "middle-4173" 147.1 name="--middle--" {
-                sync 147.1 "Ability" id="9308" source="Black Cat"
-            }
-            event "one-two-paw-cast-4259" 155.7 name="One-two Paw (cast)" {
-                sync 155.7 "Ability" source="Black Cat" {
-                    field "id" "9309" "930C"
+            event one-two-paw-cast-269 26.9 name="One-two Paw (cast)" {
+                sync 26.9 Ability source="Black Cat" {
+                    field id "9309" "930C"
                 }
             }
-            event "one-two-paw-damage-4268" 156.6 name="One-two Paw (damage)" {
-                sync 156.6 "Ability" source="Black Cat" {
-                    field "id" "930A" "930B" "930D" "930E"
+            event one-two-paw-damage-278 27.8 name="One-two Paw (damage)" {
+                sync 27.8 Ability source="Black Cat" {
+                    field id "930A" "930B" "930D" "930E"
                 }
             }
-            event "one-two-paw-damage-4298" 159.6 name="One-two Paw (damage)" {
-                sync 159.6 "Ability" source="Black Cat" {
-                    field "id" "930A" "930B" "930D" "930E"
+            event one-two-paw-damage-308 30.8 name="One-two Paw (damage)" {
+                sync 30.8 Ability source="Black Cat" {
+                    field id "930A" "930B" "930D" "930E"
                 }
             }
-            event "clawful-cast-4350" 164.8 name="Clawful (cast)" {
-                sync 164.8 "Ability" id="933C" source="Black Cat"
-            }
-            event "clawful-damage-4360" 165.8 name="Clawful (damage)" {
-                sync 165.8 "Ability" id="933D" source="Black Cat"
-            }
-            event "sync-4440" 173.8 name="--sync--" visible=#false {
-                sync 173.8 "Ability" id="9308" source="Black Cat"
-            }
-            event "leaping-one-two-paw-cast-4550" 184.8 name="Leaping One-two Paw (cast)" {
-                sync 184.8 "Ability" source="Black Cat" {
-                    field "id" "931F" "9320" "9321" "9322"
+            event one-two-paw-cast-380 38.0 name="One-two Paw (cast)" {
+                sync 38.0 Ability source="Black Cat" {
+                    field id "9309" "930C"
                 }
             }
-            event "leaping-one-two-paw-jump-4560" 185.8 name="Leaping One-two Paw (jump)"
-            event "leaping-one-two-paw-damage-4568" 186.6 name="Leaping One-two Paw (damage)"
-            event "leaping-one-two-paw-damage-4588" 188.6 name="Leaping One-two Paw (damage)"
-            event "grimalkin-gale-4618" 191.6 name="Grimalkin Gale" {
-                sync 191.6 "Ability" id="933F" source="Black Cat"
-            }
-            event "leaping-black-cat-crossing-cast-4712" 201.0 name="Leaping Black Cat Crossing (cast)" {
-                sync 201.0 "Ability" source="Black Cat" {
-                    field "id" "9329" "9810"
+            event one-two-paw-damage-389 38.9 name="One-two Paw (damage)" {
+                sync 38.9 Ability source="Black Cat" {
+                    field id "930A" "930B" "930D" "930E"
                 }
             }
-            event "leaping-black-cat-crossing-damage-4732" 203.0 name="Leaping Black Cat Crossing (damage)" {
-                sync 203.0 "Ability" id="932C" source="Black Cat"
+            event one-two-paw-damage-419 41.9 name="One-two Paw (damage)" {
+                sync 41.9 Ability source="Black Cat" {
+                    field id "930A" "930B" "930D" "930E"
+                }
             }
-            event "leaping-black-cat-crossing-damage-4752" 205.0 name="Leaping Black Cat Crossing (damage)" {
-                sync 205.0 "Ability" id="932D" source="Black Cat"
+            event middle-481 48.1 name=--middle-- {
+                sync 48.1 Ability id="9308" source="Black Cat"
             }
-            event "grimalkin-gale-4780" 207.8 name="Grimalkin Gale" {
-                sync 207.8 "Ability" id="933F" source="Black Cat"
+            event black-cat-crossing-cast-571 57.1 name="Black Cat Crossing (cast)" {
+                sync 57.1 Ability source="Black Cat" {
+                    field id "930F" "9310"
+                }
             }
-            event "clawful-cast-4842" 214.0 name="Clawful (cast)" {
-                sync 214.0 "Ability" id="933C" source="Black Cat"
+            event black-cat-crossing-damage-581 58.1 name="Black Cat Crossing (damage)" {
+                sync 58.1 Ability source="Black Cat" {
+                    field id "9311" "9312"
+                }
             }
-            event "clawful-damage-4852" 215.0 name="Clawful (damage)" {
-                sync 215.0 "Ability" id="933D" source="Black Cat"
+            event black-cat-crossing-cast-601 60.1 name="Black Cat Crossing (cast)" {
+                sync 60.1 Ability source="Black Cat" {
+                    field id "930F" "9310"
+                }
+            }
+            event black-cat-crossing-damage-612 61.2 name="Black Cat Crossing (damage)" {
+                sync 61.2 Ability source="Black Cat" {
+                    field id "9311" "9312"
+                }
+            }
+            event biscuit-maker-682 68.2 name="Biscuit Maker" {
+                sync 68.2 Ability id="934A" source="Black Cat"
+            }
+            event clawful-cast-742 74.2 name="Clawful (cast)" {
+                sync 74.2 Ability id="933C" source="Black Cat"
+            }
+            event clawful-damage-752 75.2 name="Clawful (damage)" {
+                sync 75.2 Ability id="933D" source="Black Cat"
+            }
+            event middle-853 85.3 name=--middle-- {
+                sync 85.3 Ability id="9308" source="Black Cat"
+            }
+            event mouser-telegraphs-886 88.6 name="Mouser (telegraphs)" duration=8.7
+            event mouser-hits-982 98.2 name="Mouser (hits)" duration=8.6
+            sync 107.2 Ability id="9314" source="Black Cat"
+            event elevate-and-eviscerate-1272 127.2 name="Elevate and Eviscerate" {
+                sync 127.2 Ability id="9317" source="Black Cat"
+            }
+            event impact-1309 130.9 name=Impact {
+                sync 130.9 Ability id="9952" source="Black Cat"
+            }
+            event elevate-and-eviscerate-1375 137.5 name="Elevate and Eviscerate" {
+                sync 137.5 Ability id="9317" source="Black Cat"
+            }
+            event impact-1412 141.2 name=Impact {
+                sync 141.2 Ability id="9952" source="Black Cat"
+            }
+            event elevate-and-eviscerate-1478 147.8 name="Elevate and Eviscerate" {
+                sync 147.8 Ability id="9317" source="Black Cat"
+            }
+            event impact-1515 151.5 name=Impact {
+                sync 151.5 Ability id="9952" source="Black Cat"
+            }
+            event elevate-and-eviscerate-1581 158.1 name="Elevate and Eviscerate" {
+                sync 158.1 Ability id="9317" source="Black Cat"
+            }
+            event impact-1618 161.8 name=Impact {
+                sync 161.8 Ability id="9952" source="Black Cat"
+            }
+            event middle-1642 164.2 name=--middle-- {
+                sync 164.2 Ability id="9308" source="Black Cat"
+            }
+            event shockwave-cast-1724 172.4 name="Shockwave (cast)" {
+                sync 172.4 Ability id="931D" source="Black Cat"
+            }
+            event shockwave-damage-1734 173.4 name="Shockwave (damage)" {
+                sync 173.4 Ability id="931E" source="Black Cat"
+            }
+            event bloody-scratch-1804 180.4 name="Bloody Scratch" {
+                sync 180.4 Ability id="9340" source="Black Cat"
+            }
+            event middle-1885 188.5 name=--middle-- {
+                sync 188.5 Ability id="9308" source="Black Cat"
+            }
+            event predaceous-pounce-telegraphs-1915 191.5 name="Predaceous Pounce (telegraphs)" duration=10.7 {
+                sync 191.5 StartsUsing id="9332" source="Black Cat"
+            }
+            event predaceous-pounce-hits-2050 205.0 name="Predaceous Pounce (hits)" duration=5.3
+            event grimalkin-gale-2181 218.1 name="Grimalkin Gale" {
+                sync 218.1 Ability id="933F" source="Black Cat"
+            }
+            event biscuit-maker-2252 225.2 name="Biscuit Maker" {
+                sync 225.2 Ability id="934A" source="Black Cat"
+            }
+            event middle-2313 231.3 name=--middle-- {
+                sync 231.3 Ability id="9308" source="Black Cat"
+            }
+            event leaping-one-two-paw-cast-2406 240.6 name="Leaping One-two Paw (cast)" {
+                sync 240.6 Ability source="Black Cat" {
+                    field id "931F" "9320" "9321" "9322"
+                }
+            }
+            event leaping-one-two-paw-jump-2416 241.6 name="Leaping One-two Paw (jump)"
+            event leaping-one-two-paw-damage-2424 242.4 name="Leaping One-two Paw (damage)"
+            event leaping-one-two-paw-damage-2444 244.4 name="Leaping One-two Paw (damage)"
+            event leaping-black-cat-crossing-cast-2548 254.8 name="Leaping Black Cat Crossing (cast)" {
+                sync 254.8 Ability source="Black Cat" {
+                    field id "9329" "9810"
+                }
+            }
+            event leaping-black-cat-crossing-damage-2568 256.8 name="Leaping Black Cat Crossing (damage)" {
+                sync 256.8 Ability id="932C" source="Black Cat"
+            }
+            event leaping-black-cat-crossing-damage-2588 258.8 name="Leaping Black Cat Crossing (damage)" {
+                sync 258.8 Ability id="932D" source="Black Cat"
+            }
+            event clawful-cast-2648 264.8 name="Clawful (cast)" {
+                sync 264.8 Ability id="933C" source="Black Cat"
+            }
+            event clawful-damage-2658 265.8 name="Clawful (damage)" {
+                sync 265.8 Ability id="933D" source="Black Cat"
+            }
+            loop cycle start=270.2 every=219.4 {
+                event bloody-scratch-2728 2.6 name="Bloody Scratch" {
+                    sync 2.6 Ability id="9340" source="Black Cat"
+                }
+                event middle-2829 12.7 name=--middle-- {
+                    sync 12.7 Ability id="9308" source="Black Cat"
+                }
+                event mouser-telegraphs-2863 16.1 name="Mouser (telegraphs)" duration=8.7
+                event mouser-hits-2950 24.8 name="Mouser (hits)" duration=8.6
+                sync 34.8 Ability id="9314" source="Black Cat"
+                event copycat-3170 46.8 name=Copycat {
+                    sync 46.8 Ability id="9318" source="Black Cat"
+                }
+                event elevate-and-eviscerate-3291 58.9 name="Elevate and Eviscerate" {
+                    sync 58.9 Ability id="9317" source="Copy Cat"
+                }
+                event overshadow-cast-3293 59.1 name="Overshadow (cast)" {
+                    sync 59.1 Ability id="9319" source="Black Cat"
+                }
+                event overshadow-damage-3295 59.3 name="Overshadow (damage)" {
+                    sync 59.3 Ability id="931A" source="Black Cat"
+                }
+                event impact-3328 62.6 name=Impact {
+                    sync 62.6 Ability id="9952" source="Copy Cat"
+                }
+                event elevate-and-eviscerate-3407 70.5 name="Elevate and Eviscerate" {
+                    sync 70.5 Ability id="9317" source="Copy Cat"
+                }
+                event overshadow-cast-3408 70.6 name="Overshadow (cast)" {
+                    sync 70.6 Ability id="9319" source="Black Cat"
+                }
+                event overshadow-damage-3410 70.8 name="Overshadow (damage)" {
+                    sync 70.8 Ability id="931A" source="Black Cat"
+                }
+                event impact-3443 74.1 name=Impact {
+                    sync 74.1 Ability id="9952" source="Copy Cat"
+                }
+                event elevate-and-eviscerate-3523 82.1 name="Elevate and Eviscerate" {
+                    sync 82.1 Ability id="9317" source="Copy Cat"
+                }
+                event overshadow-cast-3525 82.3 name="Overshadow (cast)" {
+                    sync 82.3 Ability id="9319" source="Black Cat"
+                }
+                event overshadow-damage-3527 82.5 name="Overshadow (damage)" {
+                    sync 82.5 Ability id="931A" source="Black Cat"
+                }
+                event impact-3558 85.6 name=Impact {
+                    sync 85.6 Ability id="9952" source="Copy Cat"
+                }
+                event elevate-and-eviscerate-3637 93.5 name="Elevate and Eviscerate" {
+                    sync 93.5 Ability id="9317" source="Copy Cat"
+                }
+                event overshadow-cast-3639 93.7 name="Overshadow (cast)" {
+                    sync 93.7 Ability id="9319" source="Black Cat"
+                }
+                event overshadow-damage-3641 93.9 name="Overshadow (damage)" {
+                    sync 93.9 Ability id="931A" source="Black Cat"
+                }
+                event impact-3673 97.1 name=Impact {
+                    sync 97.1 Ability id="9952" source="Copy Cat"
+                }
+                event middle-3701 99.9 name=--middle-- {
+                    sync 99.9 Ability id="9308" source="Black Cat"
+                }
+                event shockwave-cast-3783 108.1 name="Shockwave (cast)" {
+                    sync 108.1 Ability id="931D" source="Black Cat"
+                }
+                event shockwave-damage-3793 109.1 name="Shockwave (damage)" {
+                    sync 109.1 Ability id="931E" source="Black Cat"
+                }
+                event biscuit-maker-3863 116.1 name="Biscuit Maker" {
+                    sync 116.1 Ability id="934A" source="Black Cat"
+                }
+                event copycat-3973 127.1 name=Copycat {
+                    sync 127.1 Ability id="9318" source="Black Cat"
+                }
+                event predaceous-pounce-telegraphs-4021 131.9 name="Predaceous Pounce (telegraphs)" duration=10.7 {
+                    sync 131.9 StartsUsing id="9332" source="Black Cat"
+                }
+                event predaceous-pounce-hits-4156 145.4 name="Predaceous Pounce (hits)" duration=5.3
+                event middle-4173 147.1 name=--middle-- {
+                    sync 147.1 Ability id="9308" source="Black Cat"
+                }
+                event one-two-paw-cast-4259 155.7 name="One-two Paw (cast)" {
+                    sync 155.7 Ability source="Black Cat" {
+                        field id "9309" "930C"
+                    }
+                }
+                event one-two-paw-damage-4268 156.6 name="One-two Paw (damage)" {
+                    sync 156.6 Ability source="Black Cat" {
+                        field id "930A" "930B" "930D" "930E"
+                    }
+                }
+                event one-two-paw-damage-4298 159.6 name="One-two Paw (damage)" {
+                    sync 159.6 Ability source="Black Cat" {
+                        field id "930A" "930B" "930D" "930E"
+                    }
+                }
+                event clawful-cast-4350 164.8 name="Clawful (cast)" {
+                    sync 164.8 Ability id="933C" source="Black Cat"
+                }
+                event clawful-damage-4360 165.8 name="Clawful (damage)" {
+                    sync 165.8 Ability id="933D" source="Black Cat"
+                }
+                sync 173.8 Ability id="9308" source="Black Cat"
+                event leaping-one-two-paw-cast-4550 184.8 name="Leaping One-two Paw (cast)" {
+                    sync 184.8 Ability source="Black Cat" {
+                        field id "931F" "9320" "9321" "9322"
+                    }
+                }
+                event leaping-one-two-paw-jump-4560 185.8 name="Leaping One-two Paw (jump)"
+                event leaping-one-two-paw-damage-4568 186.6 name="Leaping One-two Paw (damage)"
+                event leaping-one-two-paw-damage-4588 188.6 name="Leaping One-two Paw (damage)"
+                event grimalkin-gale-4618 191.6 name="Grimalkin Gale" {
+                    sync 191.6 Ability id="933F" source="Black Cat"
+                }
+                event leaping-black-cat-crossing-cast-4712 201.0 name="Leaping Black Cat Crossing (cast)" {
+                    sync 201.0 Ability source="Black Cat" {
+                        field id "9329" "9810"
+                    }
+                }
+                event leaping-black-cat-crossing-damage-4732 203.0 name="Leaping Black Cat Crossing (damage)" {
+                    sync 203.0 Ability id="932C" source="Black Cat"
+                }
+                event leaping-black-cat-crossing-damage-4752 205.0 name="Leaping Black Cat Crossing (damage)" {
+                    sync 205.0 Ability id="932D" source="Black Cat"
+                }
+                event grimalkin-gale-4780 207.8 name="Grimalkin Gale" {
+                    sync 207.8 Ability id="933F" source="Black Cat"
+                }
+                event clawful-cast-4842 214.0 name="Clawful (cast)" {
+                    sync 214.0 Ability id="933C" source="Black Cat"
+                }
+                event clawful-damage-4852 215.0 name="Clawful (damage)" {
+                    sync 215.0 Ability id="933D" source="Black Cat"
+                }
             }
         }
     }

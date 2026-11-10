@@ -198,7 +198,7 @@ const empty: World = Object.freeze({}),
       ),
     });
   },
-  queries = (current: World, elapsedMs: number) =>
+  queries = (current: World, elapsedMs: number, positionSequenceFloor = 0) =>
     Object.freeze({
       player: actorView(
         current.actorJobs ?? actorJobs.empty,
@@ -206,13 +206,21 @@ const empty: World = Object.freeze({}),
         elapsedMs,
         current.unboundJob,
       ),
-      actor: (id: string) =>
-        actorView(current.actorJobs ?? actorJobs.empty, normalizeActorId(id), elapsedMs),
+      actor: (id: string | undefined) =>
+        actorView(
+          current.actorJobs ?? actorJobs.empty,
+          id === undefined ? undefined : normalizeActorId(id),
+          elapsedMs,
+        ),
       jobDiagnostics: () => (current.actorJobs ?? actorJobs.empty).issues,
-      actorPosition: (actorId: string, maxAgeMs: number) =>
+      actorPosition: (
+        actorId: string,
+        { maxAgeMs, scope = "encounter" }: { maxAgeMs: number; scope?: "encounter" | "territory" },
+      ) =>
         actorPositions.lookup(current.actorPositions ?? actorPositions.empty, actorId, {
           elapsedMs,
           maxAgeMs,
+          minimumSequence: scope === "encounter" ? positionSequenceFloor : 0,
         }),
       combatState: (maxAgeMs?: number) => observationFreshness(current.combat, elapsedMs, maxAgeMs),
       jobGauge: () => current.gauge,

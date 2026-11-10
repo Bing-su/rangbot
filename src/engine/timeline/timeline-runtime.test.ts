@@ -6,7 +6,10 @@ import { timelineRuntime as runtime } from "./timeline-runtime";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const read = (body: string) => timelineDocument.read(`timeline 1 "Test" {\n${body}\n}`),
+const read = (body: string) =>
+    timelineDocument.read(`timeline 2 "Test" {
+${body}
+}`),
   signal = (id: string) => ({ fields: { id }, kind: "Ability" }),
   advance = (frame: ReturnType<typeof runtime.create>, atMs: number, ...ids: string[]) =>
     runtime.step(frame, { atMs, kind: "advance", signals: ids.map(signal) }),
@@ -15,21 +18,26 @@ wipe "Ability" id="WIPE"
 finish "Ability" id="FINISH"
 boss-complete "Ability" id="DONE"
 event "root" 10 name="Root"
-phase "one" {
-  enter "Ability" id="START"
-  event "zero" 0 name="Zero"
-  event "first" 2 name="First" visible=#false {
-    sync 2 "Ability" id="SYNC" before=1 after=2
-  }
-  event "skipped" 3 name="Skipped"
-  event "second" 4 name="Second" {
-    sync 4 "Ability" id="FORWARD" before=2 after=2
-  }
+phase one {
+    step main {
+        enter "Ability" id="START"
+        event zero 0 name="Zero"
+        event first 2 name="First" visible=#false {
+            sync 2 "Ability" id="SYNC" before=1 after=2
+        }
+        event skipped 3 name="Skipped"
+        event second 4 name="Second" {
+            sync 4 "Ability" id="FORWARD" before=2 after=2
+        }
+    }
 }
-phase "two" {
-  enter "Ability" id="NEXT" from="one" at=4 before=0 after=1
-  event "next" 0 name="Next"
-}`;
+phase two {
+    step main {
+        enter "Ability" id="NEXT" from="one/main" at=4 before=0 after=1
+        event next 0 name="Next"
+    }
+}
+`;
 
 describe("structured timeline clocks", () => {
   it("requires start, emits zero-offset events, and preserves immutable frames", () => {
@@ -37,7 +45,7 @@ describe("structured timeline clocks", () => {
       unchanged = advance(idle, 0, "NEXT"),
       started = advance(unchanged, 100, "START");
     expect(unchanged.running).toBe(false);
-    expect(started.cues.map((cue) => cue.eventId)).toEqual(["zero"]);
+    expect(started.cues.map((cue) => cue.eventId)).toEqual(["one/main/zero"]);
     expect(idle.scopes).toEqual([]);
     expect(Object.isFrozen(started)).toBe(true);
     expect(advance(started, 100).cues).toEqual([]);
@@ -47,15 +55,15 @@ describe("structured timeline clocks", () => {
     const started = advance(runtime.create(read(source)), 0, "START"),
       synchronized = advance(started, 3000, "SYNC"),
       backward = advance(synchronized, 3500, "SYNC");
-    expect(synchronized.cues.map((cue) => cue.eventId)).toEqual(["first"]);
+    expect(synchronized.cues.map((cue) => cue.eventId)).toEqual(["one/main/first"]);
     expect(backward.cues).toEqual([]);
-    expect(advance(backward, 4500).cues.map((cue) => cue.eventId)).toEqual(["skipped"]);
+    expect(advance(backward, 4500).cues.map((cue) => cue.eventId)).toEqual(["one/main/skipped"]);
   });
 
   it("records forward-crossed occurrences as skipped and emits the destination once", () => {
     const started = advance(runtime.create(read(source)), 0, "START"),
       jumped = advance(started, 2000, "FORWARD");
-    expect(jumped.cues.map((cue) => cue.eventId)).toEqual(["second"]);
+    expect(jumped.cues.map((cue) => cue.eventId)).toEqual(["one/main/second"]);
     expect(jumped.diagnostics.filter((item) => item.kind === "skipped")).toHaveLength(2);
     expect(advance(jumped, 4000).cues).toEqual([]);
   });
@@ -64,8 +72,12 @@ describe("structured timeline clocks", () => {
     const started = advance(runtime.create(read(source)), 0, "START"),
       next = advance(started, 4000, "NEXT"),
       complete = advance(next, 5000, "DONE");
-    expect(next.phaseId).toBe("two");
-    expect(next.cues.map((cue) => cue.eventId)).toEqual(["first", "skipped", "next"]);
+    expect(next.phaseId).toBe("two/main");
+    expect(next.cues.map((cue) => cue.eventId)).toEqual([
+      "one/main/first",
+      "one/main/skipped",
+      "two/main/next",
+    ]);
     expect(next.cancelledScopes).toHaveLength(1);
     expect(complete.running).toBe(true);
     expect(complete.phaseId).toBeUndefined();
@@ -86,7 +98,8 @@ describe("structured timeline clocks", () => {
     const document = read(`start "Ability" id="START"
 event "one" 1 name="One"
 event "two" 2 name="Two"
-event "three" 3 name="Three"`);
+event "three" 3 name="Three"
+`);
     assert(
       property(
         integer({ min: 0, max: 60_000 }),
@@ -114,7 +127,9 @@ event "three" 3 name="Three"`);
   });
 
   it("cancels pending deadlines through their exact due time and rearms a new pull", () => {
-    const document = read('start "Ability" id="START"\nevent "hit" 10 name="Hit"');
+    const document = read(`start "Ability" id="START"
+event "hit" 10 name="Hit"
+`);
     assert(
       property(
         constantFrom("reset", "sourceLost"),
@@ -144,27 +159,50 @@ event "three" 3 name="Three"`);
   });
 
   it("rejects ambiguous phase transitions rather than choosing source order", () => {
-    const document = read(`start "Ability" id="START"
-phase "one" { enter "Ability" id="START"; }
-phase "two" { enter "Ability" id="START"; }`),
+    const document = read(
+        `start "Ability" id="START"
+phase one {
+    step main {
+        enter "Ability" id="START"
+    }
+}
+phase two {
+    step main {
+        enter "Ability" id="START"
+    }
+}
+`,
+      ),
       frame = advance(runtime.create(document), 0, "START");
     expect(frame.phaseId).toBeUndefined();
     expect(frame.diagnostics).toEqual([{ id: "phase", kind: "ambiguous" }]);
   });
 
   it("applies lifecycle priority and never reuses a control signal for event sync", () => {
-    const document = read(`start "Ability" id="START"
+    const document = read(
+        `start "Ability" id="START"
 wipe "Ability" id="START"
-event "event" 2 name="Event" { sync 2 "Ability" id="START"; }`),
+event "event" 2 name="Event" {
+    sync 2 "Ability" id="START"
+}
+`,
+      ),
       frame = advance(runtime.create(document), 0, "START");
     expect(frame.running).toBe(false);
     expect(frame.cues).toEqual([]);
   });
 
   it("compares precise relative times without rounding and deduplicates identical syncs", () => {
-    const document = read(`start "Ability" id="START"
-event "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=1 after=1; }
-event "two" 2 name="Two" { sync 2 "Ability" id="SYNC" before=1 after=1; }`),
+    const document = read(
+        `start "Ability" id="START"
+event "one" 2 name="One" {
+    sync 2 "Ability" id="SYNC" before=1 after=1
+}
+event "two" 2 name="Two" {
+    sync 2 "Ability" id="SYNC" before=1 after=1
+}
+`,
+      ),
       started = advance(runtime.create(document), 10.25, "START"),
       outside = advance(started, 1009.25, "SYNC"),
       edge = advance(outside, 1010.25, "SYNC");
@@ -180,7 +218,11 @@ event "two" 2 name="Two" { sync 2 "Ability" id="SYNC" before=1 after=1; }`),
     [3000, 0],
   ])("uses exact half-open sync bounds at %s", (atMs, originMs) => {
     const document = read(
-        'start "Ability" id="START"\nevent "hit" 2 name="Hit" { sync 2 "Ability" id="SYNC" before=1 after=1; }',
+        `start "Ability" id="START"
+event "hit" 2 name="Hit" {
+    sync 2 "Ability" id="SYNC" before=1 after=1
+}
+`,
       ),
       started = advance(runtime.create(document), 0, "START"),
       corrected = advance(started, atMs, "SYNC");
@@ -188,9 +230,16 @@ event "two" 2 name="Two" { sync 2 "Ability" id="SYNC" before=1 after=1; }`),
   });
 
   it("selects the earliest ending sync window when one clock has multiple destinations", () => {
-    const document = read(`start "Ability" id="START"
-event "one" 2 name="One" { sync 2 "Ability" id="SYNC"; }
-event "two" 3 name="Two" { sync 3 "Ability" id="SYNC"; }`),
+    const document = read(
+        `start "Ability" id="START"
+event "one" 2 name="One" {
+    sync 2 "Ability" id="SYNC"
+}
+event "two" 3 name="Two" {
+    sync 3 "Ability" id="SYNC"
+}
+`,
+      ),
       started = advance(runtime.create(document), 0, "START"),
       ambiguous = advance(started, 1000, "SYNC");
     expect(ambiguous.clocks[0]?.originMs).toBe(-1000);
@@ -199,17 +248,35 @@ event "two" 3 name="Two" { sync 3 "Ability" id="SYNC"; }`),
 
   it.each([
     [
-      'event "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=2 after=2; }\nevent "two" 3 name="Two" { sync 3 "Ability" id="SYNC" before=3 after=0.1; }',
+      `event "one" 2 name="One" {
+    sync 2 "Ability" id="SYNC" before=2 after=2
+}
+event "two" 3 name="Two" {
+    sync 3 "Ability" id="SYNC" before=3 after=0.1
+}
+`,
       2500,
       -500,
     ],
     [
-      'event "two" 3 name="Two" { sync 3 "Ability" id="SYNC" before=3 after=1; }\nevent "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=2 after=2; }',
+      `event "two" 3 name="Two" {
+    sync 3 "Ability" id="SYNC" before=3 after=1
+}
+event "one" 2 name="One" {
+    sync 2 "Ability" id="SYNC" before=2 after=2
+}
+`,
       2200,
       -800,
     ],
     [
-      'event "one" 2 name="One" { sync 2 "Ability" id="SYNC" before=2 after=1.1; }\nevent "two" 3 name="Two" { sync 3 "Ability" id="SYNC" before=3 after=2; }',
+      `event "one" 2 name="One" {
+    sync 2 "Ability" id="SYNC" before=2 after=1.1
+}
+event "two" 3 name="Two" {
+    sync 3 "Ability" id="SYNC" before=3 after=2
+}
+`,
       2800,
       800,
     ],
@@ -228,7 +295,11 @@ event "two" 3 name="Two" { sync 3 "Ability" id="SYNC"; }`),
   );
 
   it("requires exact literal fields and whole-field regex matches without inherited values", () => {
-    const document = read(`start "Ability" { regex "id" "A[0-9]+"; field "source" "Boss"; }`),
+    const document = read(`start "Ability" {
+    regex "id" "A[0-9]+"
+    field "source" "Boss"
+}
+`),
       initial = runtime.create(document),
       send = (fields: Record<string, string>) =>
         runtime.step(initial, { atMs: 0, kind: "advance", signals: [{ fields, kind: "Ability" }] });
@@ -261,28 +332,43 @@ event "two" 3 name="Two" { sync 3 "Ability" id="SYNC"; }`),
   it("delivers overdue deadlines in time order before later control", () => {
     const started = advance(runtime.create(read(source)), 0, "START"),
       late = advance(started, 11_000, "FINISH");
-    expect(late.cues.map((cue) => cue.eventId)).toEqual(["first", "skipped", "second", "root"]);
+    expect(late.cues.map((cue) => cue.eventId)).toEqual([
+      "one/main/first",
+      "one/main/skipped",
+      "one/main/second",
+      "root",
+    ]);
     expect(late.running).toBe(false);
   });
 
   it("combines boss completion and phase entry using the previous phase's window", () => {
-    const document = read(`start "Ability" id="START"
+    const document = read(
+        `start "Ability" id="START"
 boss-complete "Ability" id="NEXT"
-phase "one" { enter "Ability" id="START"; }
-phase "two" {
-  enter "Ability" id="NEXT" from="one" at=2 before=0 after=0.1
-  event "next" 0 name="Next"
-}`),
+phase one {
+    step main {
+        enter "Ability" id="START"
+    }
+}
+phase two {
+    step main {
+        enter "Ability" id="NEXT" from="one/main" at=2 before=0 after=0.1
+        event next 0 name="Next"
+    }
+}
+`,
+      ),
       started = advance(runtime.create(document), 0, "START"),
       next = advance(started, 2000, "NEXT");
-    expect(next.phaseId).toBe("two");
-    expect(next.cues.map((cue) => cue.eventId)).toEqual(["next"]);
+    expect(next.phaseId).toBe("two/main");
+    expect(next.cues.map((cue) => cue.eventId)).toEqual(["two/main/next"]);
   });
 
   it("keeps root cancellation ownership distinct when wipe and restart share one batch", () => {
     const document = read(`start "Ability" id="START"
 wipe "Ability" id="WIPE"
-event "root-zero" 0 name="Root zero"`),
+event "root-zero" 0 name="Root zero"
+`),
       started = advance(runtime.create(document), 0, "START"),
       restarted = advance(started, 1000, "WIPE", "START");
     expect(restarted.cues[0]?.scopeId).not.toBe(started.cues[0]?.scopeId);

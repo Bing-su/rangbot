@@ -13,13 +13,7 @@ const forecasts: Readonly<Record<string, readonly Safe[]>> = {
     "428B": { behind: "intercards" },
     "428C": { under: "out" },
     "428D": { out: "behind" },
-  },
-  directions: readonly Safe[] = ["under", "out", "behind", "intercards"],
-  sequenceKeys = directions.flatMap((first) =>
-    directions.flatMap((second) =>
-      directions.map((third) => `sequence_${first}_${second}_${third}`),
-    ),
-  );
+  };
 
 // Yells revise retained observations, independently of player combat and the clock.
 export const encounter = {
@@ -51,7 +45,7 @@ export const encounter = {
       id: "weather-channel",
       eventKind: "StartsUsing",
       match: { abilityId: ["967C", "967E", "9680", "9682"] },
-      outputMessages: sequenceKeys,
+
       postRun: ({ state }) => ({
         state: { safe: [] },
         alerts:

@@ -224,11 +224,13 @@ describe("converted loop execution", () => {
 
   it("predicts repeated heads and follow-ups without terminal duplicates on sparse ticks", () => {
     const frame = advance(start(), 34_000),
-      heads = frame.cues.filter(({ eventId }) => eventId === "head-100");
+      heads = frame.cues.filter(({ eventId }) => eventId === "fight/main/loop/cycle/head-100");
     expect(heads.map(({ dueMs }) => dueMs)).toEqual([10_000, 20_000, 30_000]);
     expect(new Set(heads.map(({ occurrenceId }) => occurrenceId)).size).toBe(3);
     expect(
-      frame.cues.filter(({ eventId }) => eventId === "follow-140").map(({ dueMs }) => dueMs),
+      frame.cues
+        .filter(({ eventId }) => eventId === "fight/main/loop/cycle/follow-140")
+        .map(({ dueMs }) => dueMs),
     ).toEqual([14_000, 24_000, 34_000]);
     expect(frame.diagnostics).toEqual([]);
   });
@@ -244,7 +246,9 @@ describe("converted loop execution", () => {
         { kind: "Ability", fields: { id: "HEAD", source: "Boss" } },
       ]),
       next = advance(corrected, 27_000),
-      follows = corrected.cues.concat(next.cues).filter(({ eventId }) => eventId === "follow-140");
+      follows = corrected.cues
+        .concat(next.cues)
+        .filter(({ eventId }) => eventId === "fight/main/loop/cycle/follow-140");
     expect(follows.at(-1)?.dueMs).toBe(expectedFollow);
     expect(corrected.diagnostics).toEqual([]);
     expect(next.diagnostics).toEqual([]);
@@ -260,7 +264,7 @@ describe("converted loop execution", () => {
     expect(idle.cues).toEqual([]);
     expect(
       advance(restarted, 51_000)
-        .cues.filter(({ eventId }) => eventId === "head-100")
+        .cues.filter(({ eventId }) => eventId === "fight/main/loop/cycle/head-100")
         .map(({ dueMs }) => dueMs),
     ).toEqual([51_000]);
   });

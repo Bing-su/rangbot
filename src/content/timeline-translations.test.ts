@@ -1,7 +1,7 @@
 import { content } from "$src/engine/content";
 import { replay } from "$src/engine/replay";
 import { encounterLogRule } from "$src/engine/session/encounter-log-rule";
-import { timelineDocument } from "$src/engine/timeline/timeline-document";
+import { CompiledTimeline, timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { expect, it, vi } from "vite-plus/test";
@@ -11,6 +11,16 @@ import { compileEncounter } from "./compile-encounter";
 import { resolveTimelineTranslations } from "./timeline-translations";
 
 vi.setConfig({ testTimeout: 5000 });
+
+it.each(["sync GameLog", "sync 2 GameLog"])("resolves localized chat references in %s", (sync) => {
+  const source = `timeline 2 Example { event hit 2 name=Hit { ${sync} code="0038" { field line "@logText:anchor";		};	};}`;
+  const translated = resolveTimelineTranslations(source, [
+    content.readCatalog('[logText]\nanchor="anchor"'),
+    content.readCatalog('[logText]\nanchor="기준점"'),
+  ]);
+  const document = timelineDocument.read(translated);
+  expect(document.events[0]?.syncs[0]?.fields.line?.values).toEqual(["anchor", "기준점"]);
+});
 
 const catalogs: Parameters<typeof resolveTimelineTranslations>[1] = [
     content.readCatalog('[names]\nBoss="Boss"'),
@@ -74,12 +84,18 @@ it("resolves authored reaction and reset name keys without inventing canonical a
 });
 
 it("translates literal and regex name conditions without translating IDs or display names", () => {
-  const document = read(`timeline 1 "Example" {
+  const document = read(
+    `timeline 2 "Example" {
     start "Ability" id="Boss" source="Boss"
     event "hit" 1 name="Boss" {
-      sync 1 "Ability" { field "target" "Boss" "Other"; regex "source" "Boss.*"; }
+        sync 1 "Ability" {
+            field "target" "Boss" "Other"
+            regex "source" "Boss.*"
+        }
     }
-  }`);
+}
+`,
+  );
   expect(document.lifecycle.start?.[0]?.fields["source"]).toEqual({
     kind: "regex",
     values: ["Boss", "(?:(?:보스)|(?:별칭))"],
@@ -101,12 +117,12 @@ it("translates literal and regex name conditions without translating IDs or disp
 
 it("keeps undeclared literal names literal and rejects partially declared translations", () => {
   expect(
-    read('timeline 1 "Example" { start "Ability" source="Unknown"; }').lifecycle.start?.[0]?.fields[
+    read('timeline 2 "Example" { start "Ability" source="Unknown";}').lifecycle.start?.[0]?.fields[
       "source"
     ]?.values,
   ).toEqual(["Unknown"]);
   expect(() =>
-    resolveTimelineTranslations('timeline 1 "Example" { start "Ability" source="Boss"; }', [
+    resolveTimelineTranslations('timeline 2 "Example" { start "Ability" source="Boss";}', [
       content.readCatalog('[names]\nBoss="Boss"'),
       content.readCatalog(""),
     ]),
@@ -116,20 +132,20 @@ it("keeps undeclared literal names literal and rejects partially declared transl
 it.each(['source="Boss" source="Boss"', 'source="Boss" { field "source" "Boss"; }'])(
   "preserves duplicate condition validation: %s",
   (fields) => {
-    expect(() => read(`timeline 1 "Example" { start "Ability" ${fields}; }`)).toThrow("Duplicate");
+    expect(() => read(`timeline 2 "Example" { start "Ability" ${fields};}`)).toThrow("Duplicate");
   },
 );
 
 it("rejects name replacements that change the result depending on rule order", () => {
   expect(() =>
-    resolveTimelineTranslations('timeline 1 "Example" { start "Ability" source="A"; }', [
+    resolveTimelineTranslations('timeline 2 "Example" { start "Ability" source="A";}', [
       content.readCatalog('[names]\nA="B"\nB="C"'),
     ]),
   ).toThrow("Conflicting name translations");
 });
 
 it("uses catalog edits for actual synchronization and does not invent English identity aliases", () => {
-  const source = 'timeline 1 "Example" { start "Ability" source="Boss"; }',
+  const source = 'timeline 2 "Example" { start "Ability" source="Boss";}',
     compile = (korean: string) =>
       compileEncounter({ id: "localized", zoneId: "123" }, source, {
         en: '[messages]\n[names]\nBoss = "English alias"',
@@ -139,7 +155,7 @@ it("uses catalog edits for actual synchronization and does not invent English id
     updated = compile("Changed"),
     // Read the compiled document rather than the original KDL so the test crosses the registry seam.
     compiled = timelineDocument.read(
-      z.object({ timeline: z.string() }).parse(updated.encounter).timeline,
+      z.object({ timeline: z.instanceof(CompiledTimeline) }).parse(updated.encounter).timeline,
     ),
     starts = (name: string) =>
       timelineRuntime.step(timelineRuntime.create(compiled), {
@@ -216,10 +232,15 @@ it("preserves literal punctuation while translating explicit source regexes", ()
     ],
     document = timelineDocument.read(
       resolveTimelineTranslations(
-        `timeline 1 "Names" {
-      start "Ability" source="Boss.A"
-      event "hit" 1 name="hit" { sync 1 "Ability" { regex "source" "Boss.*"; }; }
-    }`,
+        `timeline 2 "Names" {
+    start "Ability" source="Boss.A"
+    event "hit" 1 name="hit" {
+        sync 1 "Ability" {
+            regex "source" "Boss.*"
+        }
+    }
+}
+`,
         local,
       ),
     ),

@@ -2,7 +2,10 @@
 dummyTarget = "나무인형"
 
 [messages]
+dummyWatchExpired = "나무인형 거리 확인 시간 초과"
 silenceAvailable = "시전 방해 능력이 있는 직업입니다"
+silenceUnavailable = "시전 방해 능력이 없는 직업입니다"
+silenceUnknown = "직업을 확인할 수 없어 시전 방해 능력을 판별할 수 없습니다"
 audioCheckpoint = "음성 확인 지점에 도착했습니다"
 trainingReady = "훈련 준비: 정보·주의·위험 알림을 확인하세요"
 dangerInstruction = "위험 알림: 표시된 구역에서 벗어나세요"
@@ -14,7 +17,7 @@ stackSpeech = "중앙에 집합하세요"
 audioReady = "소리 확인을 시작합니다"
 spreadInstruction = "다른 참가자와 겹치지 않도록 간격을 벌리세요"
 spreadSpeech = "흩어지세요"
-playerRole = "직업 $t(job.{{job}}, {\"lng\":\"ko\"}) · 역할 $t(role.{{role}}, {\"lng\":\"ko\"})"
+playerRole = '직업 $t(job.{{job}}, {"lng":"ko"}) · 역할 $t(role.{{role}}, {"lng":"ko"})'
 "job.unknown" = "알 수 없음"
 "role.unknown" = "알 수 없음"
 "role.tank" = "방어"
@@ -46,8 +49,8 @@ enterCycle = "여름여울 반복"
 exitCycle = "여름여울 반복 종료"
 completePhase = "여름여울 구간 완료"
 finishTimeline = "여름여울 시연 종료"
-bowToDummy = ".*나무인형에게 공손하게 인사합니다\\.?"
-farewellToDummy = ".*나무인형에게 작별 인사를 합니다\\.?"
+bowToDummy = '.*나무인형에게 공손하게 인사합니다\.?'
+farewellToDummy = '.*나무인형에게 작별 인사를 합니다\.?'
 playAudio = "여름여울 소리"
 showSpread = "여름여울 산개"
 

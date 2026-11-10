@@ -7,7 +7,7 @@ type ConnectionOptions = Parameters<ReturnType<typeof createLiveConnection>["sta
 
 vi.setConfig({ testTimeout: 5000 });
 
-const setup = () => {
+const setup = (encounters: ConnectionOptions["encounters"] = []) => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
   const target = new EventTarget();
   const post = vi.fn<(message: string) => void>();
@@ -24,7 +24,7 @@ const setup = () => {
     cleared = vi.fn<ConnectionOptions["cleared"]>(),
     frame = vi.fn<ConnectionOptions["frame"]>();
   const connection = createLiveConnection();
-  const stop = connection.start({ encounters: [], context, diagnostic, connected, cleared, frame });
+  const stop = connection.start({ encounters, context, diagnostic, connected, cleared, frame });
   const send = (data: unknown) => target.dispatchEvent(new MessageEvent("message", { data }));
   const start = (sourceId = "live") => send({ kind: "inputStarted", sourceId });
   const tick = (sequence: number, sourceId = "live", elapsedMs = sequence) =>
@@ -47,6 +47,57 @@ const setup = () => {
 };
 
 describe("live connection lifecycle", () => {
+  it("keeps the host subscription and ordinary triggers after a timeline fault", () => {
+    const timeline = `timeline 2 "Fault" {
+      start GameLog code="0038" line=start
+      phase fight {
+        step one { enter GameLog code="0038" line=start; }
+        step two { enter GameLog code="0038" line=collision from="fight/one"; }
+        step three { enter GameLog code="0038" line=collision from="fight/one"; }
+      }
+    }`;
+    const { connection, start, send, post, diagnostic, heartbeat } = setup([
+      {
+        id: "fault",
+        encounter: {
+          zoneId: "123",
+          timeline,
+          encounterLogRules: [
+            {
+              id: "ordinary",
+              on: { eventKind: "gameLog", match: { code: "0038", text: "collision" } },
+              alert: { messageKey: "ordinary" },
+            },
+          ],
+        },
+      },
+    ]);
+    start();
+    send({ kind: "zoneSnapshot", sourceId: "live", sequence: 1, elapsedMs: 0, zoneId: "123" });
+    send({
+      kind: "log",
+      sourceId: "live",
+      sequence: 2,
+      elapsedMs: 1,
+      imported: false,
+      line: "[12:00:00.000] ChatLog 00:0038::start",
+    });
+    const subscriptions = post.mock.calls.length;
+    send({
+      kind: "log",
+      sourceId: "live",
+      sequence: 3,
+      elapsedMs: 2,
+      imported: false,
+      line: "[12:00:00.000] ChatLog 00:0038::collision",
+    });
+    heartbeat();
+    expect(connection.failed).toBe(false);
+    expect(connection.state?.session.structured?.frame.timelineError?.kind).toBe("ambiguous");
+    expect(connection.state?.session.alerts).toMatchObject([{ messageKey: "ordinary" }]);
+    expect(post).toHaveBeenCalledTimes(subscriptions);
+    expect(diagnostic).not.toHaveBeenCalledWith("inputError");
+  });
   it("prepares once across acknowledgement and recovery while reading the latest context", () => {
     const prepare = vi.spyOn(router, "prepare"),
       { connection, context, start, send, heartbeat } = setup();

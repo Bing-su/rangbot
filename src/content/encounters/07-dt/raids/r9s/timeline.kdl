@@ -1,0 +1,410 @@
+// Adapted from cactbot R9S; real choices replace virtual jumps and repeated previews.
+// Sections group mechanics without resetting the enclosing clock or changing event IDs.
+timeline 2 "AAC Heavyweight M1 (Savage)" {
+    start InCombat inGameCombat="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1"
+            section opening at=0 {
+                sync 5.4 StartsUsing before=10 after=10 id=B384 source="Vamp Fatale"
+                event killer-voice-1 10.4 name="Killer Voice" {
+                    sync Ability id=B384 source="Vamp Fatale"
+                }
+                event hardcore-1 20.5 name=Hardcore {
+                    sync Ability id=B37F source="Vamp Fatale"
+                }
+                event vamp-stomp-1 30.6 name="Vamp Stomp" {
+                    sync Ability id=B374 source="Vamp Fatale"
+                }
+                sync 30.7 Ability id=B34C source="Vamp Fatale"
+                event blast-beat-1 34.7 name="Blast Beat" {
+                    sync Ability id=B375 source="Vampette Fatale"
+                }
+                event blast-beat-2 38.1 name="Blast Beat" {
+                    sync Ability id=B375 source="Vampette Fatale"
+                }
+                event blast-beat-3 41.7 name="Blast Beat" {
+                    sync Ability id=B375 source="Vampette Fatale"
+                }
+                event brutal-rain-x3 46.7 name="Brutal Rain x3+"
+                event middle-1 51.7 name=--middle-- {
+                    sync Ability id=B332 source="Vamp Fatale"
+                }
+                event sadistic-screech-1 60.7 name="Sadistic Screech" {
+                    sync Ability id=B366 source="Vamp Fatale"
+                }
+            }
+            section coffinmaker at=0 {
+                event untargetable 67.5 name=--untargetable--
+                sync 67.5 Ability id=B332 source="Vamp Fatale"
+                event coffinmaker 67.7 name=--coffinmaker--
+                event dead-wake-1 67.9 name="Dead Wake" {
+                    sync Ability id=B367 source=Coffinmaker
+                }
+                sync 74.3 Ability source="Vamp Fatale" {
+                    field id B34E B34F B350 B351
+                }
+                event coffinfiller-1 75.1 name=Coffinfiller
+                event half-moon-1 75.1 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B377 B379 B37B B37D
+                    }
+                }
+                event coffinfiller-2 75.1 name=Coffinfiller
+                event half-moon-2 78.1 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B378 B37A B37C B37E
+                    }
+                }
+                event coffinfiller-3 78.1 name=Coffinfiller
+                sync 84.9 Ability id=B332 source="Vamp Fatale"
+                event dead-wake-2 85.3 name="Dead Wake" {
+                    sync Ability id=B367 source=Coffinmaker
+                }
+                sync 91.7 Ability source="Vamp Fatale" {
+                    field id B34E B34F B350 B351
+                }
+                event coffinfiller-4 92.5 name=Coffinfiller
+                event half-moon-3 92.5 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B377 B379 B37B B37D
+                    }
+                }
+                event coffinfiller-5 92.5 name=Coffinfiller
+                event half-moon-4 95.5 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B378 B37A B37C B37E
+                    }
+                }
+                event coffinfiller-6 95.5 name=Coffinfiller
+                sync 102.2 Ability id=B332 source="Vamp Fatale"
+                event dead-wake-3 102.6 name="Dead Wake" {
+                    sync Ability id=B367 source=Coffinmaker
+                }
+                sync 109 Ability source="Vamp Fatale" {
+                    field id B34E B34F B350 B351
+                }
+                event coffinfiller-7 109.8 name=Coffinfiller
+                event half-moon-5 109.8 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B377 B379 B37B B37D
+                    }
+                }
+                event coffinfiller-8 109.8 name=Coffinfiller
+                event half-moon-6 112.8 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B378 B37A B37C B37E
+                    }
+                }
+                event coffinfiller-9 112.8 name=Coffinfiller
+                sync 119 Ability source="Vamp Fatale" {
+                    field id B34E B34F B350 B351
+                }
+                event coffinfiller-10 119.9 name=Coffinfiller
+                event half-moon-7 119.9 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B377 B379 B37B B37D
+                    }
+                }
+                event coffinfiller-11 119.9 name=Coffinfiller
+                event targetable 120.1 name=--targetable--
+                event half-moon-8 122.9 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B378 B37A B37C B37E
+                    }
+                }
+                event coffinfiller-12 122.9 name=Coffinfiller
+                sync 125 StartsUsing id=B367 source=Coffinmaker
+                event dead-wake-enrage 130 name="Dead Wake (Enrage)" {
+                    sync Ability id=B367 source=Coffinmaker
+                }
+                event sadistic-screech-2 137.9 name="Sadistic Screech" {
+                    sync Ability id=B366 {
+                        field source Coffinmaker "Vamp Fatale"
+                    }
+                }
+            }
+            section crowd-kill-1 at=0 {
+                event middle-2 143.2 name=--middle-- {
+                    sync Ability id=B332 source="Vamp Fatale"
+                }
+                event crowd-kill-1 152.3 name="Crowd Kill" {
+                    sync Ability id=B36D source="Vamp Fatale"
+                }
+                event middle-3 162 name=--middle-- {
+                    sync Ability id=B332 source="Vamp Fatale"
+                }
+                event finale-fatale-1 171.3 name="Finale Fatale" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B36F B370
+                    }
+                }
+            }
+            section aetherletting-and-blast-beat at=0 {
+                event pulping-pulse-1 176.2 name="Pulping Pulse" {
+                    sync Ability id=B373 source="Vamp Fatale"
+                }
+                event aetherletting-proteans-x4 190.3 name="Aetherletting Proteans x4"
+                event aetherletting-1 192.3 name="Aetherletting 1"
+                event aetherletting-2 194.3 name="Aetherletting 2"
+                event aetherletting-3 196.3 name="Aetherletting 3"
+                event aetherletting-4 198.3 name="Aetherletting 4"
+                event hardcore-2 219.7 name=Hardcore {
+                    sync Ability source="Vamp Fatale" {
+                        field id B37F B380
+                    }
+                }
+                event pulping-pulse-2 224.7 name="Pulping Pulse" {
+                    sync Ability id=B373 source="Vamp Fatale"
+                }
+                event vamp-stomp-2 229.8 name="Vamp Stomp" {
+                    sync Ability id=B374 source="Vamp Fatale"
+                }
+                sync 229.9 Ability id=B34C source="Vamp Fatale"
+                event blast-beat-4 233.9 name="Blast Beat" {
+                    sync Ability id=B375 source="Vampette Fatale"
+                }
+                event blast-beat-5 237.3 name="Blast Beat" {
+                    sync Ability id=B375 source="Vampette Fatale"
+                }
+                event blast-beat-6 240.9 name="Blast Beat" {
+                    sync Ability id=B375 source="Vampette Fatale"
+                }
+                sync 245.2 Ability source="Vamp Fatale" {
+                    field id B34E B34F B350 B351
+                }
+                event half-moon-9 245.9 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B377 B379 B37B B37D
+                    }
+                }
+                event half-moon-10 248.9 name="Half Moon" {
+                    sync Ability source="Vamp Fatale" {
+                        field id B378 B37A B37C B37E
+                    }
+                }
+                event brutal-rain-x4 256.1 name="Brutal Rain x4+"
+                event insatiable-thirst 270.1 name="Insatiable Thirst" {
+                    sync Ability id=B372 source="Vamp Fatale"
+                }
+            }
+            section flail-transition at=0 {
+                event middle-4 274.1 name=--middle-- {
+                    sync Ability id=B332 source="Vamp Fatale"
+                }
+                event sadistic-screech-3 283.1 name="Sadistic Screech" {
+                    sync Ability id=B366 source="Vamp Fatale"
+                }
+            }
+            section fatal-flails at=0 {
+                event plummet-1 295.3 name=Plummet {
+                    sync Ability id=B38B source="Fatal Flail"
+                }
+                event flail-x2-1 295.4 name="--flail x2--"
+                event nail-1 296.3 name=--nail--
+                event killer-voice-2 304.3 name="Killer Voice" {
+                    sync Ability id=B384 source="Vamp Fatale"
+                }
+                event plummet-2 313.4 name=Plummet {
+                    sync Ability id=B38B source="Fatal Flail"
+                }
+                event flail-x2-2 313.5 name="--flail x2--"
+                event nail-2 314.4 name=--nail--
+                event killer-voice-3 322.4 name="Killer Voice" {
+                    sync Ability id=B384 source="Vamp Fatale"
+                }
+                event plummet-3 331.5 name=Plummet {
+                    sync Ability id=B38B source="Fatal Flail"
+                }
+                event flail-x2-3 331.6 name="--flail x2--"
+                event nail-3 332.5 name=--nail--
+                event sadistic-screech-4 355.5 name="Sadistic Screech" {
+                    sync Ability id=B366 {
+                        field source Coffinmaker "Vamp Fatale"
+                    }
+                }
+            }
+            section crowd-kill-2 at=0 {
+                sync 360.8 Ability id=B332 source="Vamp Fatale"
+                event crowd-kill-2 369.9 name="Crowd Kill" {
+                    sync Ability id=B36D source="Vamp Fatale"
+                }
+                sync 379.6 Ability id=B332 source="Vamp Fatale"
+                event finale-fatale-2 388.9 name="Finale Fatale" {
+                    sync Ability id=B370 source="Vamp Fatale"
+                }
+            }
+            section hell-in-a-cell-1 at=0 {
+                event pulping-pulse-3 393.8 name="Pulping Pulse" {
+                    sync Ability id=B373 source="Vamp Fatale"
+                }
+                event hell-in-a-cell 398.8 name="Hell in a Cell" {
+                    sync Ability id=B395 source="Vamp Fatale"
+                }
+                event bloody-bondage-1 400 name="Bloody Bondage"
+                event bloody-bondage-2 400 name="Bloody Bondage"
+                event cell-x4 401.6 name="--cell x4--"
+            }
+            choice ultrasonic-order at=407.1 {
+                option spread {
+                    when Ability id=B39C source="Vamp Fatale"
+                    event ultrasonic-spread-healer 0.8 name="Ultrasonic Spread (Healer)"
+                    event ultrasonic-spread-dps 0.8 name="Ultrasonic Spread (DPS)"
+                    event ultrasonic-spread-tank 0.8 name="Ultrasonic Spread (Tank)"
+                    sync 7.1 Ability id=B39D source="Vamp Fatale"
+                    event ultrasonic-amp 7.9 name="Ultrasonic Amp" {
+                        sync Ability id=B39F source="Vamp Fatale"
+                    }
+                }
+                option amp {
+                    when Ability id=B39D source="Vamp Fatale"
+                    event ultrasonic-amp 0.8 name="Ultrasonic Amp" {
+                        sync Ability id=B39F source="Vamp Fatale"
+                    }
+                    sync 7.1 Ability id=B39C source="Vamp Fatale"
+                    event ultrasonic-spread-healer 7.9 name="Ultrasonic Spread (Healer)"
+                    event ultrasonic-spread-dps 7.9 name="Ultrasonic Spread (DPS)"
+                    event ultrasonic-spread-tank 7.9 name="Ultrasonic Spread (Tank)"
+                }
+                // The next common hit follows the complete sync windows of both options.
+                join "fight/second-cell" after=14 recover-nominal=#true {
+                    when Ability id=B395 source="Vamp Fatale"
+                }
+            }
+        }
+        step second-cell {
+            event hell-in-a-cell 0 name="Hell in a Cell" {
+                sync Ability id=B395 source="Vamp Fatale"
+            }
+            event bloody-bondage 1.2 name="Bloody Bondage" {
+                sync Ability id=B396 source="Vamp Fatale"
+            }
+            event cell-x4 2.8 name="--cell x4--"
+            choice ultrasonic-order at=8.3 {
+                option spread {
+                    when Ability id=B39C source="Vamp Fatale"
+                    event ultrasonic-spread-healer 0.8 name="Ultrasonic Spread (Healer)"
+                    event ultrasonic-spread-dps 0.8 name="Ultrasonic Spread (DPS)"
+                    event ultrasonic-spread-tank 0.8 name="Ultrasonic Spread (Tank)"
+                    sync 7.1 Ability id=B39D source="Vamp Fatale"
+                    event ultrasonic-amp 7.9 name="Ultrasonic Amp" {
+                        sync Ability id=B39F source="Vamp Fatale"
+                    }
+                }
+                option amp {
+                    when Ability id=B39D source="Vamp Fatale"
+                    event ultrasonic-amp 0.8 name="Ultrasonic Amp" {
+                        sync Ability id=B39F source="Vamp Fatale"
+                    }
+                    sync 7.1 Ability id=B39C source="Vamp Fatale"
+                    event ultrasonic-spread-healer 7.9 name="Ultrasonic Spread (Healer)"
+                    event ultrasonic-spread-dps 7.9 name="Ultrasonic Spread (DPS)"
+                    event ultrasonic-spread-tank 7.9 name="Ultrasonic Spread (Tank)"
+                }
+                // Keep option anchors alive until the hit; an observed cast can enter pulping-cast earlier.
+                join "fight/ending" after=13 recover-nominal=#true {
+                    when Ability id=B373 source="Vamp Fatale"
+                }
+            }
+        }
+        // An observed cast starts its own four-second clock; duplicate cast lines cannot restart it.
+        step pulping-cast {
+            enter StartsUsing from="fight/second-cell" at=17.3 before=2.5 after=2.5 id=B373 source="Vamp Fatale"
+            enter StartsUsing at=9 before=2.5 after=2.5 id=B373 source="Vamp Fatale" {
+                from "fight/second-cell/ultrasonic-order/spread" "fight/second-cell/ultrasonic-order/amp"
+            }
+        }
+        step ending {
+            after 4 from="fight/pulping-cast"
+            enter Ability from="fight/pulping-cast" at=4 before=2.5 after=2.5 id=B373 source="Vamp Fatale"
+            event pulping-pulse-1 0 name="Pulping Pulse" {
+                sync Ability id=B373 source="Vamp Fatale"
+            }
+            event pulping-pulse-2 4 name="Pulping Pulse" {
+                sync Ability id=B373 source="Vamp Fatale"
+            }
+            event undead-deathmatch 9 name="Undead Deathmatch" {
+                sync Ability before=900 after=3 id=B3A0 source="Vamp Fatale"
+            }
+            event bloody-bondage 10.2 name="Bloody Bondage" {
+                sync Ability id=B3A1 source="Vamp Fatale"
+            }
+            event sanguine-scratch-wave-1-hit-1 17.3 name="Sanguine Scratch 1" {
+                sync Ability id=B3A5 source="Vamp Fatale"
+            }
+            event sanguine-scratch-wave-1-hit-2 19.7 name="Sanguine Scratch 2"
+            event sanguine-scratch-wave-1-hit-3 22 name="Sanguine Scratch 3"
+            event sanguine-scratch-wave-1-hit-4 24.3 name="Sanguine Scratch 4"
+            event sanguine-scratch-wave-1-hit-5 26.6 name="Sanguine Scratch 5"
+            event breakdown-drop-1 29.5 name="Breakdown Drop" {
+                sync Ability id=B3A8 source="Vampette Fatale"
+            }
+            event breakwing-beat-1 29.5 name="Breakwing Beat"
+            event sanguine-scratch-wave-2-hit-1 35.3 name="Sanguine Scratch 1" {
+                sync Ability id=B3A5 source="Vamp Fatale"
+            }
+            event sanguine-scratch-wave-2-hit-2 37.7 name="Sanguine Scratch 2"
+            event sanguine-scratch-wave-2-hit-3 40 name="Sanguine Scratch 3"
+            event sanguine-scratch-wave-2-hit-4 42.3 name="Sanguine Scratch 4"
+            event sanguine-scratch-wave-2-hit-5 44.6 name="Sanguine Scratch 5"
+            event breakdown-drop-2 47.6 name="Breakdown Drop" {
+                sync Ability id=B3AA source="Vampette Fatale"
+            }
+            event breakwing-beat-2 47.6 name="Breakwing Beat"
+            event brutal-rain-x5 54.5 name="Brutal Rain x5+"
+            event vamp-stomp 67.5 name="Vamp Stomp" {
+                sync Ability id=B374 source="Vamp Fatale"
+            }
+            sync 67.6 Ability id=B34C source="Vamp Fatale"
+            event blast-beat-1 71.6 name="Blast Beat" {
+                sync Ability id=B375 source="Vampette Fatale"
+            }
+            event blast-beat-2 75 name="Blast Beat" {
+                sync Ability id=B375 source="Vampette Fatale"
+            }
+            event blast-beat-3 78.6 name="Blast Beat" {
+                sync Ability id=B375 source="Vampette Fatale"
+            }
+            sync 82.8 Ability id=B34F source="Vamp Fatale"
+            event half-moon-1 83.6 name="Half Moon" {
+                sync Ability id=B379 source="Vamp Fatale"
+            }
+            event half-moon-2 86.6 name="Half Moon" {
+                sync Ability id=B37A source="Vamp Fatale"
+            }
+            event hardcore 93.7 name=Hardcore {
+                sync Ability id=B380 source="Vamp Fatale"
+            }
+            event pulping-pulse-3 98.7 name="Pulping Pulse" {
+                sync Ability id=B373 source="Vamp Fatale"
+            }
+            event middle-1 99.8 name=--middle-- {
+                sync Ability id=B332 source="Vamp Fatale"
+            }
+            event sanguine-scratch-wave-3-hit-1 105.9 name="Sanguine Scratch 1" {
+                sync Ability id=B3A5 source="Vamp Fatale"
+            }
+            event sanguine-scratch-wave-3-hit-2 108.3 name="Sanguine Scratch 2"
+            event sanguine-scratch-wave-3-hit-3 110.6 name="Sanguine Scratch 3"
+            event sanguine-scratch-wave-3-hit-4 112.9 name="Sanguine Scratch 4"
+            event sanguine-scratch-wave-3-hit-5 115.2 name="Sanguine Scratch 5"
+            event insatiable-thirst 126 name="Insatiable Thirst" {
+                sync Ability id=B372 source="Vamp Fatale"
+            }
+            event middle-2 131 name=--middle-- {
+                sync Ability id=B332 source="Vamp Fatale"
+            }
+            event crowd-kill 140.1 name="Crowd Kill" {
+                sync Ability id=B36D source="Vamp Fatale"
+            }
+            sync 148.8 StartsUsing before=10 after=10 id=B36E source="Vamp Fatale"
+            event finale-fatale-enrage-1 158.8 name="Finale Fatale (Enrage)" {
+                sync Ability id=B36E source="Vamp Fatale"
+            }
+            event finale-fatale-enrage-2 159.9 name="Finale Fatale (Enrage)" {
+                sync Ability id=B371 source="Vamp Fatale"
+            }
+        }
+    }
+}

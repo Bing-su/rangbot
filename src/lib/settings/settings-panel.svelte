@@ -30,6 +30,7 @@
   import X from "@lucide/svelte/icons/x";
   import type { i18n as I18n } from "i18next";
 
+  import ContentOptions from "./content-options.svelte";
   import SettingSelect from "./setting-select.svelte";
   import type { settingsController } from "./settings-controller.svelte";
   let {
@@ -106,6 +107,7 @@
       <TabsTrigger value="language"
         ><Languages aria-hidden="true" />{uiTranslate("app.tabLanguage")}</TabsTrigger
       >
+      <TabsTrigger value="combat">{uiTranslate("app.tabCombat")}</TabsTrigger>
     </TabsList>
     {#if (hostCounts || setupConnectionLost) && (preferences.state.setupStep !== "done" || observed.inputSequence === undefined)}
       <div class="flex flex-wrap items-center gap-2 text-sm">
@@ -454,6 +456,9 @@
       {/if}
     </TabsContent>
     <TabsContent value="language" class="pt-2">
+      {#if preferences.state.settingsApplyFailed}<p role="alert" class="mb-3 text-sm">
+          {uiTranslate("app.contentOptionsApplyFailed")}
+        </p>{/if}
       {@const languages = [
         { value: "en", label: "English", lang: "en" },
         { value: "ko", label: "한국어", lang: "ko" },
@@ -480,6 +485,9 @@
             preferences.selectLogLanguage(value);
         }}
       />
+    </TabsContent>
+    <TabsContent value="combat" class="pt-2">
+      <ContentOptions {preferences} {uiTranslate} />
     </TabsContent>
   </Tabs>
 </TabsContent>

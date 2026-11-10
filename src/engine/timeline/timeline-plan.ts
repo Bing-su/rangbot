@@ -48,18 +48,29 @@ const text = z.string().nonempty(),
       return [
         ...item.options.flatMap((option) => [
           ...option.when,
+          ...option.syncs.map((sync) => sync.signal),
           ...option.loops.flatMap(nestedSignals),
         ]),
         ...(item.merge?.when ?? []),
+        ...(item.merge?.syncs.map((sync) => sync.signal) ?? []),
       ];
     }
-    return [...item.until, ...item.branches.flatMap(nestedSignals)];
+    return [
+      ...item.until,
+      ...item.syncs.map((sync) => sync.signal),
+      ...item.branches.flatMap(nestedSignals),
+    ];
   },
   signals = (document: Document): readonly Signal[] => [
     ...Object.values(document.lifecycle).flat(),
+    ...document.syncs.map((sync) => sync.signal),
     ...document.phases.flatMap((phase) => [
       ...phase.enter,
-      ...phase.sequences.flatMap((sequence) => sequence.on),
+      ...phase.syncs.map((sync) => sync.signal),
+      ...phase.sequences.flatMap((sequence) => [
+        ...sequence.on,
+        ...sequence.syncs.map((sync) => sync.signal),
+      ]),
       ...phase.branches.flatMap(nestedSignals),
       ...phase.loops.flatMap(nestedSignals),
     ]),
@@ -79,6 +90,14 @@ const text = z.string().nonempty(),
         const event = events.find((candidate) => candidate.id === eventId);
         if (event === undefined) {
           throw new Error(`Unknown timeline event in ${binding.id}: ${eventId}`);
+        }
+        for (const definition of events.filter((candidate) => candidate.id === eventId)) {
+          if (
+            definition.shared &&
+            definition.atMs - binding.beforeMs < (definition.selectionEndMs ?? 0)
+          ) {
+            throw new Error(`Shared cue precedes choice selection close: ${eventId}`);
+          }
         }
         if (binding.beforeMs > event.atMs) {
           throw new Error(`Timeline lead precedes scope activation: ${binding.id}/${eventId}`);

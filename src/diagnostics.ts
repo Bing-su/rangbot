@@ -7,6 +7,7 @@ type DiagnosticKind =
   | "inputLost"
   | "timelineUnresolved"
   | "timelineSkipped"
+  | "timelineError"
   | "overlayError"
   | "speechError"
   | "soundError"
@@ -38,6 +39,7 @@ const limit = 100,
     }
     if (
       kind === "inputError" ||
+      kind === "timelineError" ||
       kind === "overlayError" ||
       kind === "speechError" ||
       kind === "soundError" ||

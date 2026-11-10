@@ -162,7 +162,7 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     outputId: string | undefined,
   ) => {
     const ids = new Set(outputId === undefined ? [] : [outputId]),
-      messages = task.rule.outputMessages ?? {};
+      messages = snapshot.encounter.messageContract;
     for (const alert of transition.alerts ?? []) {
       const keys =
         alert.speechKey === undefined ? [alert.messageKey] : [alert.messageKey, alert.speechKey];
@@ -186,6 +186,18 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     }
     const newIds = [...ids].filter((id) => !snapshot.outputOwners.has(outputKey(task.ownerId, id)));
     return newIds.length === 0 || snapshot.outputOwners.size + newIds.length <= maximumOwnedEntries;
+  },
+  parseTransition = (task: Task, snapshot: Session, result: unknown, outputId?: string) => {
+    const transition = schemas.postRunSchema.safeParse(result === undefined ? {} : result);
+    if (
+      !transition.success ||
+      (task.rule.scope === "territory" && transition.data.state !== undefined) ||
+      (transition.data.state !== undefined && snapshot.encounter.initialState === undefined) ||
+      !validOutputs(snapshot, task, transition.data, outputId)
+    ) {
+      return "invalidResult";
+    }
+    return transition.data;
   },
   prepareDecision = (
     task: Task,
@@ -211,22 +223,14 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
           values: rule.resolve === undefined ? undefined : Object.freeze(values.data),
         }),
       ),
-      transition = schemas.postRunSchema.safeParse(result === undefined ? {} : result);
-    if (
-      !transition.success ||
-      (rule.scope === "territory" &&
-        Object.entries(transition.data).some(
-          ([key, value]) => value !== undefined && key === "state",
-        )) ||
-      (transition.data.state !== undefined && snapshot.encounter.initialState === undefined) ||
-      !validOutputs(snapshot, task, transition.data, outputId)
-    ) {
+      transition = parseTransition(task, snapshot, result, outputId);
+    if (transition === "invalidResult") {
       return "invalidResult";
     }
     return {
       alert: prepareAlert(task, snapshot, rule.resolve === undefined ? undefined : values.data),
       outputId,
-      transition: transition.data,
+      transition,
     };
   },
   resolve = (
@@ -249,7 +253,7 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
         localState,
         state: rule.scope === "territory" ? undefined : snapshot.sharedState,
         ...(query === undefined ? {} : { query }),
-        world: world.queries(snapshot.world, task.dueMs),
+        world: world.queries(snapshot.world, task.dueMs, snapshot.positionSequenceFloor),
       }),
       relevant = rule.guard === undefined ? true : rule.guard(context);
     if (typeof relevant !== "boolean") {
@@ -262,6 +266,30 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
       query === undefined
         ? requestPositions(task, context, elapsedMs, issuedSequence)
         : continueWatch(task, context, elapsedMs);
+    if (continued !== undefined && typeof continued === "object" && "expiredAtMs" in continued) {
+      const { expiredAtMs } = continued;
+      const { query: _query, ...expiryContext } = context;
+      const transition = parseTransition(
+        task,
+        snapshot,
+        rule.watch?.onExpire?.(
+          Object.freeze({
+            ...expiryContext,
+            nowMs: expiredAtMs,
+            world: world.queries(snapshot.world, expiredAtMs, snapshot.positionSequenceFloor),
+            lastQuery: query ?? task.watch?.lastQuery,
+          }),
+        ),
+      );
+      return transition === "invalidResult"
+        ? transition
+        : {
+            alert: undefined,
+            outputId: undefined,
+            transition,
+            expiredAtMs,
+          };
+    }
     if (continued !== undefined) {
       return continued;
     }
@@ -350,10 +378,6 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     return true;
   },
   finish = (target: Session, task: Task, outcome: ReturnType<typeof resolve>) => {
-    if (outcome === "watchExpired") {
-      trace(target, task, "query", "watchExpired", task.dueMs);
-      return true;
-    }
     if (typeof outcome === "string") {
       trace(target, task, "resolve", outcome, task.dueMs);
       report(target, task.rule, outcome);
@@ -369,8 +393,18 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     if ("query" in outcome) {
       return queueQueryTask(target, outcome);
     }
-    applyDecision(target, task, outcome);
-    trace(target, task, "resolve", outcome.transition.diagnostic ?? "committed", task.dueMs);
+    const completed = "expiredAtMs" in outcome ? { ...task, dueMs: outcome.expiredAtMs } : task;
+    if ("expiredAtMs" in outcome) {
+      trace(target, completed, "query", "watchExpired", completed.dueMs);
+    }
+    applyDecision(target, completed, outcome);
+    trace(
+      target,
+      completed,
+      "resolve",
+      outcome.transition.diagnostic ?? "committed",
+      completed.dueMs,
+    );
     return true;
   },
   settle = (target: Session, snapshot: Session, task: Task, outcome?: PositionOutcome) => {
@@ -575,7 +609,7 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
           context: target.context,
           event,
           nowMs: target.elapsedMs,
-          world: world.queries(target.world, target.elapsedMs),
+          world: world.queries(target.world, target.elapsedMs, target.positionSequenceFloor),
         };
       target.logRuleTasks = target.logRuleTasks.filter((task) => !cancel(target, event, task));
       for (const [order, rule] of target.encounter.encounterLogRules.entries()) {
@@ -679,15 +713,24 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
       target.logRuleTasks.some((task) => task.query?.id === requestId),
     );
   },
-  advanceEarlier = (previous: Session, current: Session) => {
-    const due = previous.logRuleTasks.filter((task) => task.dueMs < current.elapsedMs),
+  advanceEarlier = (previous: Session, current: Session, sameEncounter: boolean) => {
+    // A territory task can outlive an encounter, but explicit reset/source loss clears its ledger.
+    const retained = sameEncounter
+        ? previous
+        : {
+            ...current,
+            logRuleTasks: current.logRuleTasks.filter((task) => task.rule.scope === "territory"),
+          },
+      due = retained.logRuleTasks.filter((task) => task.dueMs < current.elapsedMs),
       cues = current.pending.filter(
-        ({ outputId, dueMs }) => outputId !== undefined && dueMs < current.elapsedMs,
+        ({ outputId, dueMs, scope }) =>
+          outputId !== undefined &&
+          dueMs < current.elapsedMs &&
+          (sameEncounter || scope === "territory"),
       );
     if (due.length === 0 && cues.length === 0) {
       return undefined;
     }
-    due.sort(compareDeadlines);
     // Settle in the old scopes and world before applying the record at the end of this interval.
     const logical = {
       ...previous,
@@ -698,12 +741,19 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
       contentFailures: [] as Session["contentFailures"],
       ruleTrace: [] as Session["ruleTrace"],
       positionRequests: [] as Session["positionRequests"],
-      logRuleTasks: [...previous.logRuleTasks],
-      logRuleState: new Map(previous.logRuleState),
-      outputOwners: new Map(previous.outputOwners),
+      logRuleTasks: [...retained.logRuleTasks],
+      logRuleState: new Map(retained.logRuleState),
+      outputOwners: new Map(retained.outputOwners),
     };
     const active = (ownerId: string) => owns(previous, ownerId) || owns(current, ownerId);
-    for (const task of due) {
+    // A timed-out attempt can schedule expiry later in this same sparse interval.
+    for (;;) {
+      const scheduled = logical.logRuleTasks.filter((task) => task.dueMs < current.elapsedMs);
+      scheduled.sort(compareDeadlines);
+      const task = scheduled[0];
+      if (task === undefined) {
+        break;
+      }
       deliverKeyedCues(logical, active, task.dueMs);
       settleScheduled(logical, task);
     }
@@ -764,7 +814,7 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
         ownerId === territoryOwner(current) ||
         current.structured?.frame.scopes.some(({ id }) => id === ownerId) === true,
       sameEncounter = owner !== undefined && owner === previous.mechanicOwner,
-      earlier = sameEncounter ? advanceEarlier(previous, current) : undefined,
+      earlier = advanceEarlier(previous, current, sameEncounter),
       target = projectOwned(current, earlier, active);
     target.mechanicOwner = owner;
     for (const task of (earlier ?? previous).logRuleTasks) {
