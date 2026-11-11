@@ -1,0 +1,381 @@
+timeline 2 "AAC Light-heavyweight M2 (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="9C25" source="Honey B. Lovely" resume-at=247.6
+            enter Ability id="9C26" source="Honey B. Lovely" resume-at=406.5
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event call-me-honey-106 10.6 name="Call Me Honey" {
+                sync 10.6 Ability id="9183" source="Honey B. Lovely"
+            }
+            event splash-of-venom-drop-of-venom-cast-177 17.7 name="Splash of Venom/Drop of Venom (cast)" {
+                sync 17.7 Ability source="Honey B. Lovely" {
+                    field id "9184" "9185"
+                }
+            }
+            event middle-198 19.8 name=--middle-- {
+                sync 19.8 Ability id="9163" source="Honey B. Lovely"
+            }
+            event honey-beeline-tempting-twist-cast-288 28.8 name="Honey Beeline/Tempting Twist (cast)" {
+                sync 28.8 Ability source="Honey B. Lovely" {
+                    field id "9186" "9187"
+                }
+            }
+            event honey-beeline-tempting-twist-damage-296 29.6 name="Honey Beeline/Tempting Twist (damage)" {
+                sync 29.6 Ability source="Honey B. Lovely" {
+                    field id "9AC9" "9ACA"
+                }
+            }
+            event splash-of-venom-drop-of-venom-damage-340 34.0 name="Splash of Venom/Drop of Venom (damage)" {
+                sync 34.0 Ability source="Honey B. Lovely" {
+                    field id "9189" "918A"
+                }
+            }
+            event drop-of-venom-splash-of-venom-cast-400 40.0 name="Drop of Venom/Splash of Venom (cast)" {
+                sync 40.0 Ability source="Honey B. Lovely" {
+                    field id "9185" "9184"
+                }
+            }
+            event tempting-twist-honey-beeline-cast-477 47.7 name="Tempting Twist/Honey Beeline (cast)" {
+                sync 47.7 Ability source="Honey B. Lovely" {
+                    field id "9187" "9186"
+                }
+            }
+            event tempting-twist-honey-beeline-damage-484 48.4 name="Tempting Twist/Honey Beeline (damage)" {
+                sync 48.4 Ability source="Honey B. Lovely" {
+                    field id "9ACA" "9AC9"
+                }
+            }
+            event drop-of-venom-splash-of-venom-damage-530 53.0 name="Drop of Venom/Splash of Venom (damage)" {
+                sync 53.0 Ability source="Honey B. Lovely" {
+                    field id "918A" "9189"
+                }
+            }
+            event killer-sting-stinging-slash-cast-600 60.0 name="Killer Sting/Stinging Slash (cast)" {
+                sync 60.0 Ability source="Honey B. Lovely" {
+                    field id "919C" "919B"
+                }
+            }
+            event killer-sting-stinging-slash-damage-612 61.2 name="Killer Sting/Stinging Slash (damage)" {
+                sync 61.2 Ability source="Honey B. Lovely" {
+                    field id "919E" "919D"
+                }
+            }
+            event middle-691 69.1 name=--middle-- {
+                sync 69.1 Ability id="9163" source="Honey B. Lovely"
+            }
+            event honey-b-live-1st-beat-cast-732 73.2 name="Honey B. Live: 1st Beat (cast)" {
+                sync 73.2 Ability id="9C24" source="Honey B. Lovely"
+            }
+            event honey-b-live-1st-beat-damage-795 79.5 name="Honey B. Live: 1st Beat (damage)" {
+                sync 79.5 Ability id="9A7F" source="Honey B. Lovely"
+            }
+            event centerstage-combo-outerstage-combo-874 87.4 name="Centerstage Combo/Outerstage Combo" {
+                sync 87.4 Ability source="Honey B. Lovely" {
+                    field id "91AC" "91AD"
+                }
+            }
+            event laceration-886 88.6 name=Laceration {
+                sync 88.6 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event laceration-916 91.6 name=Laceration {
+                sync 91.6 Ability id="91B2" source="Honey B. Lovely"
+            }
+            event laceration-949 94.9 name=Laceration {
+                sync 94.9 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event love-me-tender-1030 103.0 name="Love Me Tender" {
+                sync 103.0 Ability id="919F" source="Honey B. Lovely"
+            }
+            event fracture-1132 113.2 name=Fracture {
+                sync 113.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event fracture-1172 117.2 name=Fracture {
+                sync 117.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event fracture-1212 121.2 name=Fracture {
+                sync 121.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event fracture-1252 125.2 name=Fracture {
+                sync 125.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event fracture-1292 129.2 name=Fracture {
+                sync 129.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event fracture-1332 133.2 name=Fracture {
+                sync 133.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event loveseeker-cast-1363 136.3 name="Loveseeker (cast)" {
+                sync 136.3 Ability id="9B7D" source="Honey B. Lovely"
+            }
+            event loveseeker-damage-1373 137.3 name="Loveseeker (damage)" {
+                sync 137.3 Ability id="9B7E" source="Honey B. Lovely"
+            }
+            event love-me-tender-1504 150.4 name="Love Me Tender" {
+                sync 150.4 Ability id="919F" source="Honey B. Lovely"
+            }
+            event heartsick-1585 158.5 name=Heartsick {
+                sync 158.5 Ability id="91A0" source="Honey B. Lovely"
+            }
+            event centerstage-combo-outerstage-combo-1686 168.6 name="Centerstage Combo/Outerstage Combo" {
+                sync 168.6 Ability source="Honey B. Lovely" {
+                    field id "91AC" "91AD"
+                }
+            }
+            event laceration-1698 169.8 name=Laceration {
+                sync 169.8 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event laceration-1728 172.8 name=Laceration {
+                sync 172.8 Ability id="91B2" source="Honey B. Lovely"
+            }
+            event laceration-1761 176.1 name=Laceration {
+                sync 176.1 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event honey-b-finale-1872 187.2 name="Honey B. Finale" {
+                sync 187.2 Ability id="918F" source="Honey B. Lovely"
+            }
+            event killer-sting-stinging-slash-cast-2014 201.4 name="Killer Sting/Stinging Slash (cast)" {
+                sync 201.4 Ability source="Honey B. Lovely" {
+                    field id "919C" "919B"
+                }
+            }
+            event killer-sting-stinging-slash-damage-2024 202.4 name="Killer Sting/Stinging Slash (damage)" {
+                sync 202.4 Ability source="Honey B. Lovely" {
+                    field id "919E" "919D"
+                }
+            }
+            event alarm-pheromones-2096 209.6 name="Alarm Pheromones" {
+                sync 209.6 Ability id="917D" source="Honey B. Lovely"
+            }
+            event blinding-love-2202 220.2 name="Blinding Love" duration=17.5
+            event middle-2433 243.3 name=--middle-- {
+                sync 243.3 Ability id="9163" source="Honey B. Lovely"
+            }
+            event honey-b-live-2nd-beat-2476 247.6 name="Honey B. Live: 2nd Beat" {
+                sync 247.6 Ability id="9C25" source="Honey B. Lovely"
+            }
+            event honey-b-live-2nd-beat-2539 253.9 name="Honey B. Live: 2nd Beat" {
+                sync 253.9 Ability id="9C27" source="Honey B. Lovely"
+            }
+            event spread-love-drop-of-love-cast-2618 261.8 name="Spread Love/Drop of Love (cast)" {
+                sync 261.8 Ability source="Honey B. Lovely" {
+                    field id "9B08" "9B09"
+                }
+            }
+            event love-me-tender-2719 271.9 name="Love Me Tender" {
+                sync 271.9 Ability id="919F" source="Honey B. Lovely"
+            }
+            event heart-struck-2760 276.0 name=Heart-Struck
+            event heart-struck-2780 278.0 name=Heart-Struck
+            event heart-struck-2800 280.0 name=Heart-Struck
+            event heartsick-2800 280.0 name=Heartsick {
+                sync 280.0 Ability id="91A0" source="Honey B. Lovely"
+            }
+            event heart-struck-2820 282.0 name=Heart-Struck
+            event heart-struck-2840 284.0 name=Heart-Struck
+            event heartsore-2860 286.0 name=Heartsore {
+                sync 286.0 Ability id="91A1" source="Honey B. Lovely"
+            }
+            event fracture-2870 287.0 name=Fracture {
+                sync 287.0 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event tempting-twist-honey-beeline-cast-2960 296.0 name="Tempting Twist/Honey Beeline (cast)" {
+                sync 296.0 Ability source="Honey B. Lovely" {
+                    field id "9B0C" "9B0D"
+                }
+            }
+            event tempting-twist-honey-beeline-damage-2968 296.8 name="Tempting Twist/Honey Beeline (damage)" {
+                sync 296.8 Ability source="Honey B. Lovely" {
+                    field id "9B10" "9B11"
+                }
+            }
+            sync 297.0 Ability id="9B0A" source=Sweetheart
+            event spread-love-drop-of-love-cast-3012 301.2 name="Spread Love/Drop of Love (cast)" {
+                sync 301.2 Ability source="Honey B. Lovely" {
+                    field id "9B0E" "9B0F"
+                }
+            }
+            event splinter-3013 301.3 name=Splinter {
+                sync 301.3 Ability id="9B0B" source=Sweetheart
+            }
+            sync 301.6 Ability id="918E" source="Honey B. Lovely"
+            event honey-b-finale-3102 310.2 name="Honey B. Finale" {
+                sync 310.2 Ability id="918F" source="Honey B. Lovely"
+            }
+            event middle-3214 321.4 name=--middle-- {
+                sync 321.4 Ability id="9163" source="Honey B. Lovely"
+            }
+            event splash-of-venom-drop-of-venom-cast-3285 328.5 name="Splash of Venom/Drop of Venom (cast)" {
+                sync 328.5 Ability source="Honey B. Lovely" {
+                    field id "9184" "9185"
+                }
+            }
+            event alarm-pheromones-3336 333.6 name="Alarm Pheromones" {
+                sync 333.6 Ability id="917D" source="Honey B. Lovely"
+            }
+            event poison-sting-cast-3415 341.5 name="Poison Sting (cast)" {
+                sync 341.5 Ability id="9194" source="Honey B. Lovely"
+            }
+            event poison-sting-drop-3417 341.7 name="Poison Sting (drop)" {
+                sync 341.7 Ability id="9195" source="Honey B. Lovely"
+            }
+            event blinding-love-3430 343.0 name="Blinding Love" duration=25.0
+            event poison-sting-drop-3467 346.7 name="Poison Sting (drop)" {
+                sync 346.7 Ability id="9195" source="Honey B. Lovely"
+            }
+            event poison-sting-drop-3517 351.7 name="Poison Sting (drop)" {
+                sync 351.7 Ability id="9195" source="Honey B. Lovely"
+            }
+            event poison-sting-drop-3568 356.8 name="Poison Sting (drop)" {
+                sync 356.8 Ability id="9195" source="Honey B. Lovely"
+            }
+            event bee-sting-cast-3670 367.0 name="Bee Sting (cast)" {
+                sync 367.0 Ability id="91A8" source="Honey B. Lovely"
+            }
+            event bee-sting-damage-3680 368.0 name="Bee Sting (damage)" {
+                sync 368.0 Ability id="91A9" source="Honey B. Lovely"
+            }
+            event killer-sting-stinging-slash-cast-3750 375.0 name="Killer Sting/Stinging Slash (cast)" {
+                sync 375.0 Ability source="Honey B. Lovely" {
+                    field id "919C" "919B"
+                }
+            }
+            event killer-sting-stinging-slash-damage-3762 376.2 name="Killer Sting/Stinging Slash (damage)" {
+                sync 376.2 Ability source="Honey B. Lovely" {
+                    field id "919E" "919D"
+                }
+            }
+            event tempting-twist-honey-beeline-cast-3882 388.2 name="Tempting Twist/Honey Beeline (cast)" {
+                sync 388.2 Ability source="Honey B. Lovely" {
+                    field id "9187" "9186"
+                }
+            }
+            event tempting-twist-honey-beeline-damage-3890 389.0 name="Tempting Twist/Honey Beeline (damage)" {
+                sync 389.0 Ability source="Honey B. Lovely" {
+                    field id "9ACA" "9AC9"
+                }
+            }
+            event splash-of-venom-drop-of-venom-damage-3934 393.4 name="Splash of Venom/Drop of Venom (damage)" {
+                sync 393.4 Ability source="Honey B. Lovely" {
+                    field id "9189" "918A"
+                }
+            }
+            event middle-4024 402.4 name=--middle-- {
+                sync 402.4 Ability id="9163" source="Honey B. Lovely"
+            }
+            event honey-b-live-3rd-beat-4065 406.5 name="Honey B. Live: 3rd Beat" {
+                sync 406.5 Ability id="9C26" source="Honey B. Lovely"
+            }
+            event honey-b-live-3rd-beat-4128 412.8 name="Honey B. Live: 3rd Beat" {
+                sync 412.8 Ability id="9C28" source="Honey B. Lovely"
+            }
+            event spread-love-drop-of-love-cast-4197 419.7 name="Spread Love/Drop of Love (cast)" {
+                sync 419.7 Ability source="Honey B. Lovely" {
+                    field id "9B08" "9B09"
+                }
+            }
+            event centerstage-combo-outerstage-combo-4268 426.8 name="Centerstage Combo/Outerstage Combo" {
+                sync 426.8 Ability source="Honey B. Lovely" {
+                    field id "91AC" "91AD"
+                }
+            }
+            event laceration-4280 428.0 name=Laceration {
+                sync 428.0 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event laceration-4310 431.0 name=Laceration {
+                sync 431.0 Ability id="91B2" source="Honey B. Lovely"
+            }
+            event laceration-4343 434.3 name=Laceration {
+                sync 434.3 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event big-burst-4389 438.9 name="Big Burst" {
+                sync 438.9 Ability id="91B6" source="Honey B. Lovely"
+            }
+            event fracture-4422 442.2 name=Fracture {
+                sync 442.2 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event centerstage-combo-outerstage-combo-4464 446.4 name="Centerstage Combo/Outerstage Combo" {
+                sync 446.4 Ability source="Honey B. Lovely" {
+                    field id "91AC" "91AD"
+                }
+            }
+            event laceration-4476 447.6 name=Laceration {
+                sync 447.6 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event laceration-4506 450.6 name=Laceration {
+                sync 450.6 Ability id="91B2" source="Honey B. Lovely"
+            }
+            event laceration-4539 453.9 name=Laceration {
+                sync 453.9 Ability id="91B3" source="Honey B. Lovely"
+            }
+            event big-burst-4589 458.9 name="Big Burst" {
+                sync 458.9 Ability id="91B6" source="Honey B. Lovely"
+            }
+            event fracture-4619 461.9 name=Fracture {
+                sync 461.9 Ability id="91A3" source="Honey B. Lovely"
+            }
+            event tempting-twist-honey-beeline-cast-4717 471.7 name="Tempting Twist/Honey Beeline (cast)" {
+                sync 471.7 Ability source="Honey B. Lovely" {
+                    field id "9B0C" "9B0D"
+                }
+            }
+            event tempting-twist-honey-beeline-damage-4725 472.5 name="Tempting Twist/Honey Beeline (damage)" {
+                sync 472.5 Ability source="Honey B. Lovely" {
+                    field id "9B10" "9B11"
+                }
+            }
+            sync 472.7 Ability id="9B0A" source=Sweetheart
+            event spread-love-drop-of-love-cast-4769 476.9 name="Spread Love/Drop of Love (cast)" {
+                sync 476.9 Ability source="Honey B. Lovely" {
+                    field id "9B0E" "9B0F"
+                }
+            }
+            event splinter-4770 477.0 name=Splinter {
+                sync 477.0 Ability id="9B0B" source=Sweetheart
+            }
+            event honey-b-finale-4849 484.9 name="Honey B. Finale" {
+                sync 484.9 Ability id="918F" source="Honey B. Lovely"
+            }
+            event killer-sting-stinging-slash-cast-4980 498.0 name="Killer Sting/Stinging Slash (cast)" {
+                sync 498.0 Ability source="Honey B. Lovely" {
+                    field id "919C" "919B"
+                }
+            }
+            event killer-sting-stinging-slash-damage-4992 499.2 name="Killer Sting/Stinging Slash (damage)" {
+                sync 499.2 Ability source="Honey B. Lovely" {
+                    field id "919E" "919D"
+                }
+            }
+            event middle-5082 508.2 name=--middle-- {
+                sync 508.2 Ability id="9163" source="Honey B. Lovely"
+            }
+            event rotten-heart-cast-5113 511.3 name="Rotten Heart (cast)" {
+                sync 511.3 Ability id="91AA" source="Honey B. Lovely"
+            }
+            event rotten-heart-damage-5150 515.0 name="Rotten Heart (damage)" {
+                sync 515.0 Ability id="91D2" source="Honey B. Lovely"
+            }
+            event call-me-honey-5315 531.5 name="Call Me Honey" {
+                sync 531.5 Ability id="9183" source="Honey B. Lovely"
+            }
+            event call-me-honey-5486 548.6 name="Call Me Honey" {
+                sync 548.6 Ability id="9183" source="Honey B. Lovely"
+            }
+            event call-me-honey-5657 565.7 name="Call Me Honey" {
+                sync 565.7 Ability id="9183" source="Honey B. Lovely"
+            }
+            event call-me-honey-5829 582.9 name="Call Me Honey" {
+                sync 582.9 Ability id="9183" source="Honey B. Lovely"
+            }
+            event sheer-heart-attack-stun-for-enrage-6049 604.9 name="Sheer Heart Attack (stun for enrage)" {
+                sync 604.9 Ability id="91B7" source="Honey B. Lovely"
+            }
+            sync 605.9 Ability id="9703" source="Honey B. Lovely"
+            event honey-b-finale-enrage-6081 608.1 name="Honey B. Finale (enrage)" {
+                sync 608.1 Ability id="91B8" source="Honey B. Lovely"
+            }
+        }
+    }
+}

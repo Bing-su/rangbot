@@ -25,7 +25,10 @@ const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<strin
     signals: kind === undefined ? [] : [{ kind, fields }],
   });
 const started = () =>
-  advance(timelineRuntime.create(document), 0, "InCombat", { inGameCombat: "1" });
+  advance(timelineRuntime.create(document), 0, "InCombat", {
+    inGameCombat: "1",
+    isGameEntering: "1",
+  });
 const signature = (signal: (typeof definitions)[number]["syncs"][number]) => ({
   kind: signal.kind,
   atMs: signal.atMs,
@@ -190,7 +193,9 @@ it("wipes all clocks, selections and projected alternatives before the next pull
   const selected = advance(started(), 407100, "Ability", { id: "B39C", source: "Vamp Fatale" });
   const wiped = advance(selected, 408000, "ActorControl", { command: "4000000F" });
   expect(timelineRuntime.project(wiped, { horizonMs: 600000, maxRows: 200 }).rows).toEqual([]);
-  expect(advance(wiped, 410000, "InCombat", { inGameCombat: "1" }).phaseId).toBe("fight/opening");
+  expect(
+    advance(wiped, 410000, "InCombat", { inGameCombat: "1", isGameEntering: "1" }).phaseId,
+  ).toBe("fight/opening");
 });
 
 it("validates all messages and timeline names in both catalogs", async () => {

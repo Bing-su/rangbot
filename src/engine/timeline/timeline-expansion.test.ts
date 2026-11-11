@@ -153,3 +153,88 @@ it.each([
 ])("rejects invalid flow declarations", (invalid) => {
   expect(() => timelineDocument.read(invalid)).toThrow(/Unrecognized|cannot specify|Unsupported/);
 });
+
+it("starts from a resume entry without a duplicate root start declaration", () => {
+  const recoverySource = `timeline 2 "Recovery" {
+    phase fight {
+      step main {
+        enter Ability resume-at=10 source=Boss {
+          field id A001 A002
+        }
+        event past 5 name="Past"
+        event checkpoint 10 name="Checkpoint"
+        event future 12 name="Future"
+      }
+    }
+  }`;
+  const explicit = `timeline 2 "Recovery" {
+    start Ability source=Boss { field id A001 A002; }
+    phase fight {
+      step main {
+        enter Ability resume-at=10 source=Boss { field id A001 A002; }
+        event past 5 name="Past"
+        event checkpoint 10 name="Checkpoint"
+        event future 12 name="Future"
+      }
+    }
+  }`;
+  const recording = {
+    version: 1,
+    end_ms: 4000,
+    observations: [
+      { at_ms: 1000, type: "Ability", fields: { id: "A002", source: "Boss" } },
+      { at_ms: 1001, type: "Ability", fields: { id: "A002", source: "Boss" } },
+    ],
+  };
+  const compiled = timelineDocument.read(recoverySource);
+  const result = replayTimelineRecording(compiled, recording);
+  expect(compiled.lifecycle.start ?? []).toEqual([]);
+  expect(compiled.phases[0]?.enter).toEqual(timelineDocument.read(explicit).phases[0]?.enter);
+  expect(result.events).toEqual([
+    { eventId: "fight/main/checkpoint", atMs: 1000 },
+    { eventId: "fight/main/future", atMs: 3000 },
+  ]);
+  expect(result.events).toEqual(
+    replayTimelineRecording(timelineDocument.read(explicit), recording).events,
+  );
+  expect(result.frame.generation).toBe(1);
+  expect(result.events).toEqual(
+    replayTimelineRecording(
+      timelineDocument.read(timelineExpansion.expand(recoverySource)),
+      recording,
+    ).events,
+  );
+  expect(compiled.phases[0]?.events[0]?.sourceOffset).toBe(recoverySource.indexOf("event past"));
+});
+
+it("rejects the removed recover declaration", () => {
+  expect(() =>
+    timelineDocument.read(`timeline 2 "Invalid" {
+    phase fight {
+      step main {
+        recover Ability at=1 id=A001
+      }
+    }
+  }`),
+  ).toThrow("Unsupported step child: recover");
+});
+
+it.each([undefined, 0])("starts only explicitly resumable entries: %s", (resumeAt) => {
+  const document = timelineDocument.read(`timeline 2 "Entry" {
+    phase fight {
+      step main {
+        enter Ability id=A001 ${resumeAt === undefined ? "" : `resume-at=${resumeAt}`}
+        event hit 0 name="Hit"
+      }
+    }
+  }`);
+  const result = replayTimelineRecording(document, {
+    version: 1,
+    end_ms: 1000,
+    observations: [{ at_ms: 1000, type: "Ability", fields: { id: "A001" } }],
+  });
+  expect(result.frame.running).toBe(resumeAt !== undefined);
+  expect(result.events).toEqual(
+    resumeAt === undefined ? [] : [{ eventId: "fight/main/hit", atMs: 1000 }],
+  );
+});

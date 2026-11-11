@@ -35,12 +35,13 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     GainsEffect: ["effectId", "sourceId", "source", "targetId", "target", "count"],
     GameLog: ["code", "line"],
     HeadMarker: ["id", "targetId", "target"],
-    InCombat: ["inACTCombat", "inGameCombat", "isACTChanged", "isGameChanged"],
+    InCombat: ["inACTCombat", "inGameCombat", "isACTChanged", "isGameChanged", "isGameEntering"],
     LosesEffect: ["effectId", "sourceId", "source", "targetId", "target", "count"],
     MapEffect: ["instance", "flags", "location"],
     NetworkCancelAbility: ["id", "name", "reason", "source", "sourceId"],
     NpcYell: ["npcId", "npcNameId", "npcYellId"],
     StartsUsing: actorFields,
+    SystemLogMessage: ["instance", "id", "param0", "param1", "param2"],
     Tether: actorFields,
     WasDefeated: ["sourceId", "source", "targetId", "target"],
   },
@@ -70,6 +71,18 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     return undefined;
   },
   extendedObservation = (event: Event): Observation | undefined => {
+    if (event.kind === "SystemLogMessage") {
+      return {
+        kind: event.kind,
+        fields: {
+          instance: event.instance.toUpperCase(),
+          id: event.id.toUpperCase(),
+          param0: event.param0.toUpperCase(),
+          param1: event.param1.toUpperCase(),
+          param2: event.param2.toUpperCase(),
+        },
+      };
+    }
     if (event.kind === "AddedCombatant") {
       // Preserve producer field meanings; e.g. npcBaseId is not the displayed NPC name ID.
       return {

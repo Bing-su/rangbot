@@ -14,6 +14,16 @@ import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
 
+it("does not suppress distinct or repeated casts sharing a raidwide rule", () => {
+  const test = driver();
+  const ids = ["B384", "B340", "B384", "B333", "B33E", "B344", "B341", "B333"];
+  for (const [index, id] of ids.entries()) {
+    expect(test.log(100 + index, cast(id)).alerts).toMatchObject([
+      { messageKey: index < 3 ? "global.aoe" : "global.bigAoe", dueMs: 100 + index },
+    ]);
+  }
+});
+
 it.each([
   ["B384", "global.aoe", "info"],
   ["B34A", "out", "alert"],

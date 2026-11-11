@@ -668,10 +668,11 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     if (result.kind === "positions") {
       const ids = new Set(result.positions.map(({ actorId }) => actorId));
       if (
-        !("actorIds" in request) ||
+        "targetName" in request ||
         ids.size !== result.positions.length ||
-        ids.size !== request.actorIds.length ||
-        request.actorIds.some((id) => !ids.has(id))
+        ("actorIds" in request &&
+          (ids.size !== request.actorIds.length || request.actorIds.some((id) => !ids.has(id)))) ||
+        ("bnpcId" in request && result.positions.some(({ bnpcId }) => bnpcId !== request.bnpcId))
       ) {
         outcome = { kind: "unavailable" };
       } else if (result.positions.some(({ sampledAtMs }) => stale(sampledAtMs))) {

@@ -7,6 +7,7 @@ const maximumActors = 629,
     .string()
     .regex(/^[0-9a-f]{1,8}$/i)
     .transform((value) => value.toUpperCase().padStart(8, "0")),
+  bnpcId = z.number().int().positive().max(4_294_967_295),
   requestId = z.string().min(1).max(128),
   timing = {
     maxAgeMs: milliseconds,
@@ -23,9 +24,12 @@ const maximumActors = 629,
         .readonly(),
     }),
     z.strictObject({ ...timing, targetName: z.string().min(1).max(128) }),
+    z.strictObject({ ...timing, bnpcId }),
   ]),
   sample = z.strictObject({
     actorId,
+    bnpcId: bnpcId.optional(),
+    heading: z.number().finite().optional(),
     health: z
       .strictObject({
         current: z.number().int().nonnegative(),

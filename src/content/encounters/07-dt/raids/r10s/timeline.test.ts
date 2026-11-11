@@ -23,7 +23,10 @@ const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<strin
     signals: kind === undefined ? [] : [{ kind, fields }],
   });
 const started = () =>
-  advance(timelineRuntime.create(document), 0, "InCombat", { inGameCombat: "1" });
+  advance(timelineRuntime.create(document), 0, "InCombat", {
+    inGameCombat: "1",
+    isGameEntering: "1",
+  });
 const signature = (signal: (typeof definitions)[number]["syncs"][number]) => ({
   kind: signal.kind,
   atMs: signal.atMs,
@@ -107,7 +110,7 @@ it("clears the schedule on wipe and starts at zero on the next pull", () => {
   const midway = advance(started(), 300000);
   const wiped = advance(midway, 300100, "ActorControl", { command: "4000000F" });
   expect(timelineRuntime.project(wiped, { horizonMs: 600000, maxRows: 200 }).rows).toEqual([]);
-  const next = advance(wiped, 310000, "InCombat", { inGameCombat: "1" });
+  const next = advance(wiped, 310000, "InCombat", { inGameCombat: "1", isGameEntering: "1" });
   expect(
     timelineRuntime.project(next, { horizonMs: 20000, maxRows: 100 }).rows[0]?.remainingMs,
   ).toBe(14600);

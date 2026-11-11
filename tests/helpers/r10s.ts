@@ -1,6 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { registry } from "$src/content/registry";
-import { inputAdapter } from "$src/engine/input/input-adapter";
+
+import { type Driver, encounterDriver } from "./encounter-driver";
 
 const selected = registry.find((entry) => entry.id === "dt-raid-r10s");
 if (selected === undefined) {
@@ -30,31 +31,9 @@ export const mapEffect = (flags: string, location = "0E"): string =>
 export const action = (id: string, source = blue): string => combatInput.action(id, source);
 export const wipe = "Director 21:80000000:4000000F:00:00:00:00";
 
-type Session = ReturnType<typeof inputAdapter.create>["session"];
-type Driver = {
-  next: (input: Record<string, unknown>) => Session;
-  log: (elapsedMs: number, line: string) => Session;
-  tick: (elapsedMs: number) => Session;
-};
-
 export function driver(job = 24, logLanguage = "en"): Driver {
-  let current = inputAdapter.create(registration.encounter, "r10s", { logLanguage, options: {} });
-  let sequence = 0;
-  const next = (input: Record<string, unknown>) => {
-    const result = inputAdapter.step(current, {
-      ...input,
-      sourceId: "r10s",
-      sequence: (sequence += 1),
-    });
-    current = result.state;
-    return current.session;
-  };
-  next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "52B" });
-  next({ kind: "playerSnapshot", elapsedMs: 0, playerId, playerName: "Player", job });
-  return {
-    next,
-    log: (elapsedMs: number, line: string) =>
-      next({ ...combatInput.log(0, elapsedMs, line), imported: false }),
-    tick: (elapsedMs: number) => next(combatInput.tick(0, elapsedMs)),
-  };
+  const run = encounterDriver(registration, "r10s", logLanguage);
+  run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "52B" });
+  run.next({ kind: "playerSnapshot", elapsedMs: 0, playerId, playerName: "Player", job });
+  return run;
 }

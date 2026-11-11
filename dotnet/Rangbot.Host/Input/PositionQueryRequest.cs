@@ -11,13 +11,14 @@ public sealed class PositionQueryRequest
     private const int MaximumActors = FfxivMemoryLayout.CombatantTableSize / sizeof(ulong);
 
     private PositionQueryRequest(string sourceId, string id, long sequence, uint[] actorIds,
-        (string ZoneId, string TargetName)? namedTarget = null)
+        (string ZoneId, string TargetName)? namedTarget = null, uint? bnpcId = null)
     {
         SourceId = sourceId;
         Id = id;
         Sequence = sequence;
         ActorIds = actorIds;
         NamedTarget = namedTarget;
+        BNpcId = bnpcId;
     }
 
     /// <summary>Connection that issued the request.</summary>
@@ -27,6 +28,7 @@ public sealed class PositionQueryRequest
     /// <summary>Sequence of the input that admitted the invocation.</summary>
     public long Sequence { get; }
     private uint[] ActorIds { get; }
+    private uint? BNpcId { get; }
     internal (string ZoneId, string TargetName)? NamedTarget { get; }
 
     /// <summary>Checks wire bounds before reading any snapshot.</summary>
@@ -63,6 +65,17 @@ public sealed class PositionQueryRequest
             return new PositionQueryRequest(fields[0], fields[1], sequence, [],
                 (zoneId.ToString("X", CultureInfo.InvariantCulture), selection[2]));
         }
+        if (fields[2].StartsWith("npc:", StringComparison.Ordinal))
+        {
+            string selection = fields[2].Substring(4);
+            if (selection.Length is < 1 or > 8
+                || !uint.TryParse(selection, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint bnpcId)
+                || bnpcId == 0)
+            {
+                return null;
+            }
+            return new PositionQueryRequest(fields[0], fields[1], sequence, [], bnpcId: bnpcId);
+        }
         string[] names = fields[2].Split(',');
         if (names.Length < 1 || names.Length > MaximumActors)
         {
@@ -90,9 +103,26 @@ public sealed class PositionQueryRequest
     public string FormatReply(IReadOnlyDictionary<uint, Dictionary<string, string>>? actors, long sampledAtMs)
     {
         StringBuilder positions = new();
-        foreach (uint id in ActorIds)
+        if (actors is null)
         {
-            if (actors is null || !actors.TryGetValue(id, out Dictionary<string, string>? fields)
+            return FormattableString.Invariant($"{{\"requestId\":\"{Id}\",\"result\":{{\"kind\":\"unavailable\"}}}}");
+        }
+        List<uint> selected = new(ActorIds);
+        if (BNpcId is uint npcId)
+        {
+            foreach (KeyValuePair<uint, Dictionary<string, string>> actor in actors)
+            {
+                if (actor.Value.TryGetValue("BNpcID", out string? raw)
+                    && uint.TryParse(raw, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint kind)
+                    && kind == npcId)
+                {
+                    selected.Add(actor.Key);
+                }
+            }
+        }
+        foreach (uint id in selected)
+        {
+            if (!actors.TryGetValue(id, out Dictionary<string, string>? fields)
                 || !ReadAxis(fields, "PosX", out double x) || !ReadAxis(fields, "PosY", out double y))
             {
                 return FormattableString.Invariant($"{{\"requestId\":\"{Id}\",\"result\":{{\"kind\":\"unavailable\"}}}}");
@@ -102,6 +132,14 @@ public sealed class PositionQueryRequest
                 positions.Append(',');
             }
             positions.Append(FormattableString.Invariant($"{{\"actorId\":\"{id:X8}\",\"sampledAtMs\":{sampledAtMs},\"x\":{x:R},\"y\":{y:R}"));
+            if (BNpcId is uint selectedNpcId)
+            {
+                positions.Append(FormattableString.Invariant($",\"bnpcId\":{selectedNpcId}"));
+            }
+            if (ReadAxis(fields, "Heading", out double heading))
+            {
+                positions.Append(FormattableString.Invariant($",\"heading\":{heading:R}"));
+            }
             if (ReadHp(fields, "CurrentHP", out uint current) && ReadHp(fields, "MaxHP", out uint maximum)
                 && maximum > 0 && current <= maximum)
             {

@@ -80,7 +80,7 @@ it("closes a counted loop after its last corrected iteration", () => {
 
 it("scopes boss completion and resumes a waiting phase at the observed checkpoint", () => {
   const source = read(
-      '\nboss-complete "Ability" id="DONE" from="second/main" {\t}\n\tphase first {  step main { enter "Ability" id="START";\t\t}\n\t}\n\tphase second {  step main { enter "Ability" id="NEXT" from="first/main" {\t\t\t};\t\t}\n\t}\n\tphase third {  step main {\n    enter "Ability" id="RESUME" resume-at=1.3\n    event past 1 name="Past"\n    event checkpoint 1.3 name="Checkpoint"\n    event future 2 name="Future"\n\t\t}\n\t}\n',
+      '\nboss-complete "Ability" id="DONE" from="second/main" {\t}\n\tphase first {  step main { enter "Ability" id="START"; event pending 10 name="Pending";\t\t}\n\t}\n\tphase second {  step main { enter "Ability" id="NEXT" from="first/main" {\t\t\t};\t\t}\n\t}\n\tphase third {  step main {\n    enter "Ability" id="RESUME" resume-at=1.3\n    event past 1 name="Past"\n    event checkpoint 1.3 name="Checkpoint"\n    event future 2 name="Future"\n\t\t}\n\t}\n',
     ),
     first = step(runtime.create(source), 0, "START"),
     unmatched = step(first, 100, "DONE", "RESUME"),
@@ -93,6 +93,46 @@ it("scopes boss completion and resumes a waiting phase at the observed checkpoin
   expect(resumed.diagnostics.map(({ kind }) => kind)).toEqual(["skipped"]);
   expect(step(resumed, 1105).cues.map(({ eventId }) => eventId)).toEqual(["third/main/future"]);
 });
+
+it.each([
+  { body: "", successor: "", resumable: true },
+  { body: 'event past 0 name="Past"', successor: "", resumable: false },
+  { body: "sync 5 Sync", successor: "", resumable: false },
+  { body: 'reaction echo { on Echo; event hit 1 name="Hit"; }', successor: "", resumable: false },
+  {
+    body: 'loop repeat start=0 every=5 { event hit 1 name="Hit"; }',
+    successor: "",
+    resumable: false,
+  },
+  {
+    body: "branch pick open=0 close=5 { option a { when A; }; option b { when B; }; }",
+    successor: "",
+    resumable: false,
+  },
+  {
+    body: "choice pick at=5 { option a { when A; }; option b { when B; }; }",
+    successor: "",
+    resumable: false,
+  },
+  {
+    body: "",
+    successor: 'phase later { step main { after 5 from="first/main"; } }',
+    resumable: false,
+  },
+])(
+  "resumes only control-only waiting steps: $body $successor",
+  ({ body, successor, resumable }) => {
+    const source = read(`phase first { step main {
+      enter Ability id=START
+      ${body}
+    } }
+    phase recovered { step main { enter Ability id=RESUME resume-at=2; event hit 3 name="Hit"; } }
+    ${successor}`);
+    const first = step(runtime.create(source), 0, "START");
+    const result = step(first, 1000, "RESUME");
+    expect(result.phaseId).toBe(resumable ? "recovered/main" : "first/main");
+  },
+);
 
 it("uses windowed fallback and resumes after the option checkpoint without moving the phase", () => {
   const source = read(
@@ -125,6 +165,49 @@ it("uses windowed fallback and resumes after the option checkpoint without movin
   ]);
   expect(normal.history[0]?.optionId).toBe("normal");
   expect(normal.diagnostics).toEqual([]);
+  expect(step(runtime.create(source), 1051, "RECOVER").running).toBe(false);
+});
+
+it.each(["zone-exit", "wipe", "finish", "boss-complete"])(
+  "gives %s precedence over a cold recovery entry",
+  (lifecycle) => {
+    const source = read(`${lifecycle} Ability id=RESUME
+      phase fight {
+        step main {
+          enter Ability id=RESUME resume-at=1
+          event hit 1 name="Hit"
+        }
+      }`);
+    const result = step(runtime.create(source), 1000, "RESUME");
+    expect(result.running).toBe(false);
+    expect(result.cues).toEqual([]);
+  },
+);
+
+it("suspends ambiguous cold recovery until reset", () => {
+  const source = read(`wipe Ability id=WIPE
+    phase fight {
+      step first {
+        enter Ability id=RESUME resume-at=1
+        event hit 1 name="First"
+      }
+      step second {
+        enter Ability id=RESUME resume-at=2
+        enter Ability id=UNIQUE resume-at=2
+        event hit 2 name="Second"
+      }
+    }`);
+  const ambiguous = step(runtime.create(source), 1000, "RESUME");
+  expect(ambiguous.timelineError).toBeDefined();
+  expect(ambiguous.cues).toEqual([]);
+  const blocked = step(ambiguous, 2000, "UNIQUE");
+  expect(blocked.timelineError).toBeDefined();
+  expect(blocked.cues).toEqual([]);
+  const reset = step(blocked, 3000, "WIPE");
+  const recovered = step(reset, 4000, "UNIQUE");
+  expect(recovered.timelineError).toBeUndefined();
+  expect(recovered.phaseId).toBe("fight/second");
+  expect(recovered.cues.map(({ eventId }) => eventId)).toEqual(["fight/second/hit"]);
 });
 
 it("rejects the same literal discriminator across equally gated options", () => {

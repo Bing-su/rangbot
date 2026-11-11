@@ -1,11 +1,14 @@
 // Adapted from cactbot R10S; times use one fight clock, including unsynchronized rows.
 // Sections group mechanics without resetting the enclosing clock or changing event IDs.
 timeline 2 "AAC Heavyweight M2 (Savage)" {
-    start InCombat inGameCombat="1"
+    start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"
     phase fight {
         step main {
-            enter InCombat inGameCombat="1"
+            enter Ability id=B5D9 source="Red Hot" resume-at=160.9
+            enter Ability id=B381 source="Red Hot" resume-at=244.8
+            enter Ability id=B5AE source="Red Hot" resume-at=467.4
+            enter InCombat inGameCombat="1" isGameEntering="1"
             section red-opening at=0 {
                 event red-opening-hot-impact 14.6 name="Hot Impact" {
                     sync Ability id=B5B6 source="Red Hot"

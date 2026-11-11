@@ -170,11 +170,11 @@ it.each([
   [
     `phase next {
     step main {
-        after 1 from="next/main"
+        after 0 from="next/main"
     }
 }
 `,
-    "Timed phase transition cannot target itself",
+    "Phase delay must be positive",
   ],
   [
     `phase next {

@@ -29,7 +29,7 @@ const observations = (current: Session, event: PreparedInput) => {
   advanceFrame = (
     current: Session,
     event: PreparedInput,
-    previous: { frame: Frame; zoneId: string | undefined },
+    previous: { frame: Frame; zoneId: string | undefined; world: Session["world"] },
   ) => {
     const atMs = current.elapsedMs;
     if (
@@ -45,7 +45,24 @@ const observations = (current: Session, event: PreparedInput) => {
       atMs,
       sequence: current.sequence,
       kind: "advance",
-      signals: observations(current, event),
+      signals: observations(current, event).map((signal) => {
+        if (signal.kind !== "InCombat") {
+          return signal;
+        }
+        return {
+          kind: signal.kind,
+          fields: {
+            ...signal.fields,
+            // First snapshots and restored observations do not establish the pull's origin.
+            isGameEntering: String(
+              Number(
+                previous.world.combat?.event.inGameCombat === false &&
+                  signal.fields.inGameCombat === "1",
+              ),
+            ),
+          },
+        };
+      }),
     });
   },
   bindCue = (current: Session, cue: Frame["cues"][number]) => {
@@ -197,6 +214,7 @@ const observations = (current: Session, event: PreparedInput) => {
       const frame = advanceFrame(current, event, {
         frame: structured.frame,
         zoneId: previous.zoneId,
+        world: previous.world,
       });
       // The first timeline start retains pre-pull observations; a restart closes the old pull.
       const scoped =

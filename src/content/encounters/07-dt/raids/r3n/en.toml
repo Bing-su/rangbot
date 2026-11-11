@@ -1,0 +1,17 @@
+[messages]
+east = "Get Right/East =>"
+west = "<= Get Left/West"
+clockwise = "Clockwise"
+counterclockwise = "Counter-Clockwise"
+towers = "Knockback Towers"
+fuses = "Long => Short"
+eastWest = "East, then West"
+eastEast = "East, stay East"
+westEast = "West, then East"
+westWest = "West, stay West"
+
+[names]
+"Brute Bomber" = "$&"
+"Lit Fuse" = "$&"
+
+[timeline]

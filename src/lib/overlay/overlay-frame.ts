@@ -35,7 +35,7 @@ interface OverlayFrame {
   scale: number;
   style: z.infer<typeof presentation.style>;
   timeline: readonly {
-    kind?: "event" | "choice" | "merge" | "loop" | "truncated" | "error" | undefined;
+    kind?: "event" | "choice" | "merge" | "loop" | "truncated" | "error" | "waiting" | undefined;
     relative?: boolean | undefined;
     group?: string | undefined;
     choiceId?: string | undefined;

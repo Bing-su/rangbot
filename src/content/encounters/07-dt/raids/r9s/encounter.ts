@@ -19,9 +19,10 @@ export const encounter = {
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
     {
-      id: "killer-voice",
+      id: "raidwide",
       eventKind: "StartsUsing",
-      match: { abilityId: "B384", source: "Vamp Fatale" },
+      // Killer Voice and the smaller Finale Fatale share presentation and have no suppression.
+      match: { abilityId: ["B384", "B340"], source: "Vamp Fatale" },
       response: responses.aoe(),
     },
     {
@@ -56,36 +57,13 @@ export const encounter = {
     },
     ...batTriggers,
     {
-      id: "sadistic-screech",
+      id: "heavy-raidwide",
       eventKind: "StartsUsing",
-      match: { abilityId: "B333", source: "Vamp Fatale" },
+      // Sadistic Screech, Crowd Kill, Insatiable Thirst and the larger Finale Fatale.
+      match: { abilityId: ["B333", "B33E", "B344", "B341"], source: "Vamp Fatale" },
       response: responses.bigAoe(),
     },
     ...halfMoonTriggers,
-    {
-      id: "crowd-kill",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B33E", source: "Vamp Fatale" },
-      response: responses.bigAoe(),
-    },
-    {
-      id: "insatiable-thirst",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B344", source: "Vamp Fatale" },
-      response: responses.bigAoe(),
-    },
-    {
-      id: "finale-fatale-small",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B340", source: "Vamp Fatale" },
-      response: responses.aoe(),
-    },
-    {
-      id: "finale-fatale-big",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B341", source: "Vamp Fatale" },
-      response: responses.bigAoe(),
-    },
     {
       id: "headmarker-aetherletting",
       eventKind: "headMarker",

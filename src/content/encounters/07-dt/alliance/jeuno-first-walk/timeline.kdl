@@ -1,0 +1,1210 @@
+timeline 2 "Jeuno: The First Walk" {
+    start SystemLogMessage id="7DC" {
+        field param1 "141E" "141F" "1420" "1418"
+    }
+    wipe ActorControl command="4000000F"
+    wipe SystemLogMessage id="7DE"
+    phase prishe {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="141E"
+            enter SystemLogMessage id="7DD" param1="141E" resume-at=15
+            sync 6.7 StartsUsing after=10 before=6.7 id="9FE7" source="Prishe of the Distant Chains"
+            event banishga-100111 11.1 name=Banishga {
+                sync Ability id="9FE7" source="Prishe of the Distant Chains"
+            }
+            event center-100183 18.3 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event knuckle-sandwich-100325 32.5 name="Knuckle Sandwich" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FE8" "9FE9" "9FEA"
+                }
+            }
+            event brittle-impact-100351 35.1 name="Brittle Impact" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FEE" "9FEF" "9FF0"
+                }
+            }
+            event knuckle-sandwich-100525 52.5 name="Knuckle Sandwich?" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FE8" "9FE9" "9FEA"
+                }
+            }
+            event brittle-impact-100549 54.9 name="Brittle Impact" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FEE" "9FEF" "9FF0"
+                }
+            }
+            sync 58.5 StartsUsing after=10 before=55.5 id="9FFD" source="Prishe of the Distant Chains"
+            event nullifying-dropkick-100647 64.7 name="Nullifying Dropkick" {
+                sync Ability id="9FFD" source="Prishe of the Distant Chains"
+            }
+            event banish-storm-100734 73.4 name="Banish Storm" {
+                sync Ability id="9FF2" source="Prishe of the Distant Chains"
+            }
+            event banish-x15-100853 85.3 duration=11.2 name="Banish x15"
+            event holy-100935 93.5 name=Holy {
+                sync Ability id=A002 source="Prishe of the Distant Chains"
+            }
+            event center-101012 101.2 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event crystalline-thorns-101075 107.5 name="Crystalline Thorns" {
+                sync Ability after=10 before=104.5 id="9FF4" source="Prishe of the Distant Chains"
+            }
+            event auroral-uppercut-101229 122.9 name="Auroral Uppercut" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FF6" "9FF7" "9FF8"
+                }
+            }
+            event banishga-iv-101395 139.5 name="Banishga IV" {
+                sync Ability id="9FFA" source="Prishe of the Distant Chains"
+            }
+            event explosion-1-101473 147.3 name="Explosion 1"
+            event explosion-2-101513 151.3 name="Explosion 2"
+            event explosion-3-101553 155.3 name="Explosion 3"
+            event explosion-4-101593 159.3 name="Explosion 4"
+            event explosion-5-101593 159.3 name="Explosion 5"
+            event crystalline-thorns-101656 165.6 name="Crystalline Thorns" {
+                sync Ability id="9FF4" source="Prishe of the Distant Chains"
+            }
+            event center-101677 167.7 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event auroral-uppercut-101815 181.5 name="Auroral Uppercut" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FF6" "9FF7" "9FF8"
+                }
+            }
+            event asuran-fists-x8-101988 198.8 duration=9 name="Asuran Fists x8" {
+                sync Ability id="9FFC" source="Prishe of the Distant Chains"
+            }
+            sync 207.2 Ability id=A000 source="Prishe of the Distant Chains"
+            choice next at=217.4 {
+                option banishga {
+                    when StartsUsing at=226.3 before=20 after=20 id="9FE7" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga (castbar)" duration=4.7
+                }
+                option banish-storm {
+                    when StartsUsing at=218.1 before=20 after=20 id="9FF2" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banish Storm (castbar)" duration=3
+                }
+                option banishga-iv {
+                    when StartsUsing at=217.4 before=20 after=20 id="9FFA" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga IV (castbar)" duration=4.7
+                }
+            }
+        }
+        step banishga {
+            enter Ability at=4.7 before=2.5 after=2.5 id="9FE7" source="Prishe of the Distant Chains" {
+                from "prishe/arena/next/banishga" "prishe/banishga/next/banishga" "prishe/banish-storm/next/banishga" "prishe/banishga-iv/next/banishga"
+            }
+            after 4.7 from="prishe/arena/next/banishga"
+            after 4.7 from="prishe/banishga/next/banishga"
+            after 4.7 from="prishe/banish-storm/next/banishga"
+            after 4.7 from="prishe/banishga-iv/next/banishga"
+            event banishga-110000 0 name=Banishga {
+                sync Ability id="9FE7" source="Prishe of the Distant Chains"
+            }
+            event center-110072 7.2 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event knuckle-sandwich-110214 21.4 name="Knuckle Sandwich" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FE8" "9FE9" "9FEA"
+                }
+            }
+            event brittle-impact-110238 23.8 name="Brittle Impact" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FEE" "9FEF" "9FF0"
+                }
+            }
+            event nullifying-dropkick-110336 33.6 name="Nullifying Dropkick" {
+                sync Ability id="9FFD" source="Prishe of the Distant Chains"
+            }
+            event banish-storm-110423 42.3 name="Banish Storm" {
+                sync Ability after=15 before=15 id="9FF2" source="Prishe of the Distant Chains"
+            }
+            event banish-x15-110542 54.2 duration=11.2 name="Banish x15"
+            event holy-110624 62.4 name=Holy {
+                sync Ability id=A002 source="Prishe of the Distant Chains"
+            }
+            event center-110701 70.1 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event crystalline-thorns-110763 76.3 name="Crystalline Thorns" {
+                sync Ability id="9FF4" source="Prishe of the Distant Chains"
+            }
+            event auroral-uppercut-110918 91.8 name="Auroral Uppercut" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FF6" "9FF7" "9FF8"
+                }
+            }
+            event banishga-iv-111084 108.4 name="Banishga IV" {
+                sync Ability after=15 before=15 id="9FFA" source="Prishe of the Distant Chains"
+            }
+            event explosion-1-111163 116.3 name="Explosion 1"
+            event explosion-2-111163 116.3 name="Explosion 2"
+            event explosion-3-111203 120.3 name="Explosion 3"
+            event explosion-4-111243 124.3 name="Explosion 4"
+            event explosion-5-111283 128.3 name="Explosion 5 "
+            event asuran-fists-x8-111392 139.2 duration=9 name="Asuran Fists x8" {
+                sync Ability id="9FFC" source="Prishe of the Distant Chains"
+            }
+            sync 147.6 Ability id=A000 source="Prishe of the Distant Chains"
+            choice next at=157.8 {
+                option banishga {
+                    when StartsUsing at=166.7 before=20 after=20 id="9FE7" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga (castbar)" duration=4.7
+                }
+                option banish-storm {
+                    when StartsUsing at=158.5 before=20 after=20 id="9FF2" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banish Storm (castbar)" duration=3
+                }
+                option banishga-iv {
+                    when StartsUsing at=157.8 before=20 after=20 id="9FFA" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga IV (castbar)" duration=4.7
+                }
+            }
+        }
+        step banish-storm {
+            enter Ability at=3 before=2.5 after=2.5 id="9FF2" source="Prishe of the Distant Chains" {
+                from "prishe/arena/next/banish-storm" "prishe/banishga/next/banish-storm" "prishe/banish-storm/next/banish-storm" "prishe/banishga-iv/next/banish-storm"
+            }
+            after 3 from="prishe/arena/next/banish-storm"
+            after 3 from="prishe/banishga/next/banish-storm"
+            after 3 from="prishe/banish-storm/next/banish-storm"
+            after 3 from="prishe/banishga-iv/next/banish-storm"
+            event banish-storm-120000 0 name="Banish Storm" {
+                sync Ability id="9FF2" source="Prishe of the Distant Chains"
+            }
+            event center-120061 6.1 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event banish-x15-120119 11.9 duration=11.2 name="Banish x15"
+            event knuckle-sandwich-120203 20.3 name="Knuckle Sandwich" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FE8" "9FE9" "9FEA"
+                }
+            }
+            event brittle-impact-120227 22.7 name="Brittle Impact" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FEE" "9FEF" "9FF0"
+                }
+            }
+            event nullifying-dropkick-120314 31.4 name="Nullifying Dropkick" {
+                sync Ability id="9FFD" source="Prishe of the Distant Chains"
+            }
+            sync 34.4 StartsUsing after=10 before=10 id="9FFA" source="Prishe of the Distant Chains"
+            event banishga-iv-120391 39.1 name="Banishga IV" {
+                sync Ability id="9FFA" source="Prishe of the Distant Chains"
+            }
+            event center-120462 46.2 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event explosion-1-120469 46.9 name="Explosion 1"
+            event explosion-2-120469 46.9 name="Explosion 2"
+            event explosion-3-120509 50.9 name="Explosion 3"
+            event crystalline-thorns-120526 52.6 name="Crystalline Thorns" {
+                sync Ability id="9FF4" source="Prishe of the Distant Chains"
+            }
+            event explosion-4-120548 54.8 name="Explosion 4"
+            event explosion-5-120588 58.8 name="Explosion 5"
+            event auroral-uppercut-120681 68.1 name="Auroral Uppercut" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FF6" "9FF7" "9FF8"
+                }
+            }
+            event holy-120818 81.8 name=Holy {
+                sync Ability id=A002 source="Prishe of the Distant Chains"
+            }
+            event asuran-fists-x8-120915 91.5 duration=9 name="Asuran Fists x8" {
+                sync Ability id="9FFC" source="Prishe of the Distant Chains"
+            }
+            sync 99.9 Ability id=A000 source="Prishe of the Distant Chains"
+            choice next at=110.2 {
+                option banishga {
+                    when StartsUsing at=119 before=20 after=20 id="9FE7" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga (castbar)" duration=4.7
+                }
+                option banish-storm {
+                    when StartsUsing at=110.8 before=20 after=20 id="9FF2" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banish Storm (castbar)" duration=3
+                }
+                option banishga-iv {
+                    when StartsUsing at=110.2 before=20 after=20 id="9FFA" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga IV (castbar)" duration=4.7
+                }
+            }
+        }
+        step banishga-iv {
+            enter Ability at=4.7 before=2.5 after=2.5 id="9FFA" source="Prishe of the Distant Chains" {
+                from "prishe/arena/next/banishga-iv" "prishe/banishga/next/banishga-iv" "prishe/banish-storm/next/banishga-iv" "prishe/banishga-iv/next/banishga-iv"
+            }
+            after 4.7 from="prishe/arena/next/banishga-iv"
+            after 4.7 from="prishe/banishga/next/banishga-iv"
+            after 4.7 from="prishe/banish-storm/next/banishga-iv"
+            after 4.7 from="prishe/banishga-iv/next/banishga-iv"
+            event banishga-iv-130000 0 name="Banishga IV" {
+                sync Ability id="9FFA" source="Prishe of the Distant Chains"
+            }
+            event center-130021 2.1 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event knuckle-sandwich-130162 16.2 name="Knuckle Sandwich" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FE8" "9FE9" "9FEA"
+                }
+            }
+            event explosion-1-130166 16.6 name="Explosion 1"
+            event explosion-2-130166 16.6 name="Explosion 2"
+            event brittle-impact-130186 18.6 name="Brittle Impact" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FEE" "9FEF" "9FF0"
+                }
+            }
+            event explosion-3-130206 20.6 name="Explosion 3"
+            event explosion-4-130246 24.6 name="Explosion 4"
+            event explosion-5-130286 28.6 name="Explosion 5"
+            event holy-130307 30.7 name=Holy {
+                sync Ability id=A002 source="Prishe of the Distant Chains"
+            }
+            event banish-storm-130408 40.8 name="Banish Storm" {
+                sync Ability after=15 before=15 id="9FF2" source="Prishe of the Distant Chains"
+            }
+            event center-130429 42.9 name=--center-- {
+                sync Ability id="9FE5" source="Prishe of the Distant Chains"
+            }
+            event crystalline-thorns-130492 49.2 name="Crystalline Thorns" {
+                sync Ability id="9FF4" source="Prishe of the Distant Chains"
+            }
+            event banish-x15-130527 52.7 duration=11.2 name="Banish x15"
+            event auroral-uppercut-130647 64.7 name="Auroral Uppercut" {
+                sync Ability source="Prishe of the Distant Chains" {
+                    field id "9FF6" "9FF7" "9FF8"
+                }
+            }
+            event nullifying-dropkick-130860 86 name="Nullifying Dropkick" {
+                sync Ability id="9FFD" source="Prishe of the Distant Chains"
+            }
+            event asuran-fists-x8-130971 97.1 duration=9 name="Asuran Fists x8" {
+                sync Ability id="9FFC" source="Prishe of the Distant Chains"
+            }
+            sync 105.5 Ability id=A000 source="Prishe of the Distant Chains"
+            choice next at=115.7 {
+                option banishga {
+                    when StartsUsing at=124.6 before=20 after=20 id="9FE7" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga (castbar)" duration=4.7
+                }
+                option banish-storm {
+                    when StartsUsing at=116.4 before=20 after=20 id="9FF2" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banish Storm (castbar)" duration=3
+                }
+                option banishga-iv {
+                    when StartsUsing at=115.7 before=20 after=20 id="9FFA" source="Prishe of the Distant Chains"
+                    event cast 0 name="Banishga IV (castbar)" duration=4.7
+                }
+            }
+        }
+    }
+    phase fafnir {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="141F"
+            enter SystemLogMessage id="7DD" param1="141F" resume-at=15
+            event dark-matter-blast-200111 11.1 name="Dark Matter Blast" {
+                sync Ability after=10 before=11.1 id="9F96" source="Fafnir the Forgotten"
+            }
+            event offensive-posture-200242 24.2 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event spike-flail-200252 25.2 name="Spike Flail" {
+                sync Ability id=A09A source="Fafnir the Forgotten"
+            }
+            event offensive-posture-200383 38.3 name="Offensive Posture?" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event touchdown-200395 39.5 name=Touchdown? {
+                sync Ability id=A09C source="Fafnir the Forgotten"
+            }
+            event center-200445 44.5 name=--center-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event offensive-posture-200566 56.6 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event dragon-breath-200578 57.8 duration=4 name="Dragon Breath"
+            event offensive-posture-200751 75.1 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event touchdown-200763 76.3 name=Touchdown {
+                sync Ability id=A09C source="Fafnir the Forgotten"
+            }
+            event offensive-posture-200873 87.3 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event spike-flail-200883 88.3 name="Spike Flail" {
+                sync Ability id=A09A source="Fafnir the Forgotten"
+            }
+            event baleful-breath-x5-200987 98.7 duration=7 name="Baleful Breath x5" {
+                sync Ability id="9F94" source="Fafnir the Forgotten"
+            }
+            sync 105.5 Ability id="9B76" source="Fafnir the Forgotten"
+            event sharp-spike-201126 112.6 name="Sharp Spike" {
+                sync Ability id="9F97" source="Fafnir the Forgotten"
+            }
+            event darters-spawn-201140 114 name="--Darters spawn--"
+            event center-201237 123.7 name=--center-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-x10-raidwides-201308 130.8 duration=11 name="Hurricane Wing x10 (raidwides)" {
+                sync Ability id="9F71" source="Fafnir the Forgotten"
+            }
+            event north-201434 143.4 name=--north-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-1-rings-201490 149 name="Hurricane Wing 1 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F78" "9F7D"
+                }
+            }
+            event hurricane-wing-2-rings-201510 151 name="Hurricane Wing 2 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F79" "9F7E"
+                }
+            }
+            event horrid-roar-1-puddles-201529 152.9 name="Horrid Roar 1 (puddles)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-3-rings-201529 152.9 name="Hurricane Wing 3 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F7A" "9F7F"
+                }
+            }
+            event hurricane-wing-4-rings-201549 154.9 name="Hurricane Wing 4 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F7B" "9F80"
+                }
+            }
+            event horrid-roar-1-explode-201579 157.9 name="Horrid Roar 1 (explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event horrid-roar-2-puddles-201599 159.9 name="Horrid Roar 2 (puddles)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-1-rings-201599 159.9 name="Hurricane Wing 1 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F82" "9F87"
+                }
+            }
+            event hurricane-wing-2-rings-201619 161.9 name="Hurricane Wing 2 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F83" "9F88"
+                }
+            }
+            event hurricane-wing-3-rings-201639 163.9 name="Hurricane Wing 3 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F84" "9F89"
+                }
+            }
+            event horrid-roar-2-explode-201649 164.9 name="Horrid Roar 2 (explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-4-rings-201659 165.9 name="Hurricane Wing 4 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F85" "9F8A"
+                }
+            }
+            event horrid-roar-3-spread-201670 167 name="Horrid Roar 3 (spread)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-1-rings-201710 171 name="Hurricane Wing 1 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F82" "9F87"
+                }
+            }
+            event hurricane-wing-2-rings-201730 173 name="Hurricane Wing 2 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F83" "9F88"
+                }
+            }
+            event horrid-roar-3-spreads-explode-201731 173.1 name="Horrid Roar 3 (spreads explode)" {
+                sync Ability id="9F93" source="Fafnir the Forgotten"
+            }
+            event horrid-roar-4-puddles-201741 174.1 name="Horrid Roar 4 (puddles)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-3-rings-201750 175 name="Hurricane Wing 3 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F84" "9F89"
+                }
+            }
+            event hurricane-wing-4-rings-201770 177 name="Hurricane Wing 4 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F85" "9F8A"
+                }
+            }
+            event horrid-roar-4-explode-201793 179.3 name="Horrid Roar 4 (explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event center-201813 181.3 name=--center-- {
+                sync Ability after=15 before=15 id="9F6D" source="Fafnir the Forgotten"
+            }
+            event offensive-posture-201933 193.3 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event spike-flail-201943 194.3 name="Spike Flail" {
+                sync Ability id=A09A source="Fafnir the Forgotten"
+            }
+            event baleful-breath-x5-202046 204.6 duration=7 name="Baleful Breath x5" {
+                sync Ability id="9F94" source="Fafnir the Forgotten"
+            }
+            sync 211.5 Ability id="9B76" source="Fafnir the Forgotten"
+            event north-202197 219.7 name=--north-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event absolute-terror-winged-terror-202301 230.1 name="Absolute Terror/Winged Terror" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F8D" "9F8F"
+                }
+            }
+            event winged-terror-absolute-terror-202483 248.3 name="Winged Terror/Absolute Terror?" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F8F" "9F8D"
+                }
+            }
+            event dark-matter-blast-202595 259.5 name="Dark Matter Blast" {
+                sync Ability after=30 before=30 id="9F96" source="Fafnir the Forgotten"
+            }
+        }
+        step rotation {
+            enter Ability after=2.5 at=268.7 before=2.5 from="fafnir/arena" id="9F91" source="Fafnir the Forgotten"
+            after 268.7 from="fafnir/arena"
+            enter Ability after=30 at=172.3 before=30 from="fafnir/rotation" id="9F91" source="Fafnir the Forgotten"
+            after 172.3 from="fafnir/rotation"
+            event horrid-roar-puddles-202687 0 name="Horrid Roar (puddles)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event center-202718 3.1 name=--center-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event horrid-roar-explode-202738 5.1 name="Horrid Roar (explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event horrid-roar-202818 13.1 name="Horrid Roar"
+            event offensive-posture-202847 16 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event horrid-roar-explode-202858 17.1 name="Horrid Roar (explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event dragon-breath-202859 17.2 duration=4 name="Dragon Breath"
+            event offensive-posture-203010 32.3 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event spike-flail-touchdown-203022 33.5 name="Spike Flail/Touchdown" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id A09A A09C
+                }
+            }
+            event sharp-spike-203092 40.5 name="Sharp Spike" {
+                sync Ability id="9F97" source="Fafnir the Forgotten"
+            }
+            event center-203183 49.6 name=--center-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-x10-raidwides-203254 56.7 duration=11 name="Hurricane Wing x10 (raidwides)" {
+                sync Ability id="9F71" source="Fafnir the Forgotten"
+            }
+            event north-203381 69.4 name=--north-- {
+                sync Ability id="9F99" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-1-rings-203437 75 name="Hurricane Wing 1 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F78" "9F7D"
+                }
+            }
+            event horrid-roar-1-puddles-203456 76.9 name="Horrid Roar 1 (puddles)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-2-rings-203457 77 name="Hurricane Wing 2 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F79" "9F7E"
+                }
+            }
+            event hurricane-wing-3-rings-203477 79 name="Hurricane Wing 3 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F7A" "9F7F"
+                }
+            }
+            event hurricane-wing-4-rings-203497 81 name="Hurricane Wing 4 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F7B" "9F80"
+                }
+            }
+            event horrid-roar-1-explode-203507 82 name="Horrid Roar 1(explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event horrid-roar-2-puddles-203527 84 name="Horrid Roar 2 (puddles)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-1-rings-203547 86 name="Hurricane Wing 1 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F82" "9F87"
+                }
+            }
+            event hurricane-wing-2-rings-203567 88 name="Hurricane Wing 2 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F83" "9F88"
+                }
+            }
+            event horrid-roar-2-explode-203578 89.1 name="Horrid Roar 2 (explode)" {
+                sync Ability id="9F92" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-3-rings-203587 90 name="Hurricane Wing 3 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F84" "9F89"
+                }
+            }
+            event horrid-roar-3-spread-203598 91.1 name="Horrid Roar 3 (spread)" {
+                sync Ability id="9F91" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-4-rings-203607 92 name="Hurricane Wing 4 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F85" "9F8A"
+                }
+            }
+            event hurricane-wing-1-rings-203657 97 name="Hurricane Wing 1 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F82" "9F87"
+                }
+            }
+            event horrid-roar-3-spreads-explode-203658 97.1 name="Horrid Roar 3 (spreads explode)" {
+                sync Ability id="9F93" source="Fafnir the Forgotten"
+            }
+            event hurricane-wing-2-rings-203677 99 name="Hurricane Wing 2 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F83" "9F88"
+                }
+            }
+            event hurricane-wing-3-rings-203697 101 name="Hurricane Wing 3 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F84" "9F89"
+                }
+            }
+            event hurricane-wing-4-rings-203717 103 name="Hurricane Wing 4 (rings)" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F85" "9F8A"
+                }
+            }
+            event absolute-terror-winged-terror-203808 112.1 name="Absolute Terror/Winged Terror" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F8D" "9F8F"
+                }
+            }
+            event darters-spawn-203828 114.1 name="--Darters spawn--"
+            event center-203850 116.3 name=--center-- {
+                sync Ability id="9F6D" source="Fafnir the Forgotten"
+            }
+            event offensive-posture-203970 128.3 name="Offensive Posture" {
+                sync Ability source="Fafnir the Forgotten" {
+                    field id "9F6B" "9F6E" "9F70"
+                }
+            }
+            event spike-flail-203980 129.3 name="Spike Flail" {
+                sync Ability id=A09A source="Fafnir the Forgotten"
+            }
+            event baleful-breath-x5-204084 139.7 duration=7 name="Baleful Breath x5" {
+                sync Ability id="9F94" source="Fafnir the Forgotten"
+            }
+            sync 148.1 Ability id="9B76" source="Fafnir the Forgotten"
+            event dark-matter-blast-204289 160.2 name="Dark Matter Blast" {
+                sync Ability id="9F96" source="Fafnir the Forgotten"
+            }
+        }
+    }
+    phase ark-angels {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1420"
+            enter SystemLogMessage id="7DD" param1="1420" resume-at=15
+            sync 4.1 Ability {
+                field id A062 A063 A064
+                field source "Ark Angel TT" "Ark Angel GK" "Ark Angel MR"
+            }
+            event cloudsplitter-300132 13.2 name=Cloudsplitter {
+                sync Ability id=A076 source="Ark Angel MR"
+            }
+            event meikyo-shisui-300222 22.2 name="Meikyo Shisui" {
+                sync Ability id=A078 source="Ark Angel GK"
+            }
+            event tachi-yukikaze-300262 26.2 name="Tachi: Yukikaze" {
+                sync Ability id=A079 source="Ark Angel GK"
+            }
+            event tachi-gekko-300302 30.2 name="Tachi: Gekko" {
+                sync Ability id=A07A source="Ark Angel GK"
+            }
+            event tachi-yukikaze-300308 30.8 name="Tachi: Yukikaze" {
+                sync Ability id=A079 source="Ark Angel GK"
+            }
+            event tachi-kasha-300351 35.1 name="Tachi: Kasha" {
+                sync Ability id=A07B source="Ark Angel GK"
+            }
+            event concerted-dissolution-300381 38.1 name="Concerted Dissolution" {
+                sync Ability id=A07C source="Ark Angel GK"
+            }
+            event light-s-chain-300437 43.7 name="Light's Chain" {
+                sync Ability id=A07D source="Ark Angel GK"
+            }
+            event tt-jump-300438 43.8 name="--TT jump--" {
+                sync Ability id=A064 source="Ark Angel TT"
+            }
+            event meteor-castbar-300464 46.4 duration=10.7 name="Meteor (castbar)" {
+                sync StartsUsing id=A08A source="Ark Angel TT"
+            }
+            event meteor-300571 57.1 name=Meteor? {
+                sync Ability id=A08A source="Ark Angel TT"
+            }
+            event mr-center-300589 58.9 name="--MR center--" {
+                sync Ability id=A06A source="Ark Angel MR"
+            }
+            event havoc-spiral-300651 65.1 duration=8 name="Havoc Spiral" {
+                sync Ability id=A06B source="Ark Angel MR"
+            }
+            event spiral-finish-300769 76.9 name="Spiral Finish" {
+                sync Ability id=A06C source="Ark Angel MR"
+            }
+            event dragonfall-cast-300923 92.3 name="Dragonfall (cast)" {
+                sync Ability id=A07E source="Ark Angel GK"
+            }
+            event dragonfall-1-stack-300925 92.5 name="Dragonfall 1 (stack)"
+            event dragonfall-2-stack-300948 94.8 name="Dragonfall 2 (stack)"
+            event dragonfall-3-stack-300971 97.1 name="Dragonfall 3 (stack)"
+            event tt-jump-300974 97.4 name="--TT jump--" {
+                sync Ability id=A064 source="Ark Angel TT"
+            }
+            event guillotine-301102 110.2 duration=5 name=Guillotine {
+                sync Ability id=A067 source="Ark Angel TT"
+            }
+            sync 114.4 Ability id=A069 source="Ark Angel TT"
+            event all-untargetable-301246 124.6 name="--all untargetable--"
+            event ev-hm-targetable-301288 128.8 name="--EV + HM targetable--"
+            event utsusemi-301350 135 name=Utsusemi {
+                sync Ability id=A080 source="Ark Angel HM"
+            }
+            event dominion-slash-301370 137 name="Dominion Slash" {
+                sync Ability id=A085 source="Ark Angel EV"
+            }
+            event mighty-strikes-301431 143.1 name="Mighty Strikes" {
+                sync Ability id=A081 source="Ark Angel HM"
+            }
+            event critical-strikes-301501 150.1 name="Critical Strikes" {
+                sync Ability id=A082 source="Ark Angel HM"
+            }
+            sync 152.5 Ability id=A083 source="Ark Angel HM"
+            event divine-dominion-301557 155.7 name="Divine Dominion" {
+                sync Ability id=A086 source="Ark Angel EV"
+            }
+            event critical-strikes-301559 155.9 name="Critical Strikes" {
+                sync Ability id=A082 source="Ark Angel HM"
+            }
+            event cross-reaver-301593 159.3 name="Cross Reaver" {
+                sync Ability id=A084 source="Ark Angel HM"
+            }
+            event holy-301685 168.5 name=Holy {
+                sync Ability id=A089 source="Ark Angel EV"
+            }
+            event ev-hm-center-301748 174.8 name="--EV + HM center--" {
+                sync Ability {
+                    field id "9EA9" A356
+                    field source "Ark Angel EV" "Ark Angel HM"
+                }
+            }
+            event ev-untargetable-301762 176.2 name="--EV untargetable--"
+            event proud-palisade-301762 176.2 name="Proud Palisade" {
+                sync Ability id=A448 source="Ark Angel EV"
+            }
+            event mijin-gakure-cast-301773 177.3 duration=29.7 name="Mijin Gakure (cast)" {
+                sync StartsUsing id=A08C source="Ark Angel HM"
+            }
+            event mijin-gakure-302083 208.3 name="Mijin Gakure" {
+                sync Ability id=A08C source="Ark Angel HM"
+            }
+            sync 217.6 Ability after=10 before=50 id=A06A source="Ark Angel MR"
+            event rampage-x4-line-indicators-302218 221.8 duration=3 name="Rampage x4 (line indicators)"
+            event rampage-circle-indicator-302258 225.8 name="Rampage (circle indicator)" {
+                sync Ability id=A072 source="Ark Angel MR"
+            }
+            sync 226.7 Ability id=A070 source="Ark Angel MR"
+            event rampage-x4-line-aoe-302269 226.9 duration=3 name="Rampage x4 (line AoE)"
+            event rampage-circle-aoe-302313 231.3 name="Rampage (circle AoE)" {
+                sync Ability id=A074 source="Ark Angel MR"
+            }
+            event mr-targetable-302355 235.5 name="--MR targetable--"
+            event tt-jump-302355 235.5 name="--TT jump--" {
+                sync Ability id=A064 source="Ark Angel TT"
+            }
+            event guillotine-302483 248.3 duration=5 name=Guillotine {
+                sync Ability id=A067 source="Ark Angel TT"
+            }
+            sync 252.5 Ability id=A069 source="Ark Angel TT"
+            event gk-targetable-302567 256.7 name="--GK targetable--"
+            event meikyo-shisui-302608 260.8 name="Meikyo Shisui" {
+                sync Ability id=A078 source="Ark Angel GK"
+            }
+            event tachi-yukikaze-1-302648 264.8 name="Tachi: Yukikaze 1" {
+                sync Ability id=A079 source="Ark Angel GK"
+            }
+            event tachi-gekko-302688 268.8 name="Tachi: Gekko" {
+                sync Ability id=A07A source="Ark Angel GK"
+            }
+            event tachi-yukikaze-2-302693 269.3 name="Tachi: Yukikaze 2" {
+                sync Ability id=A079 source="Ark Angel GK"
+            }
+            event tachi-kasha-302736 273.6 name="Tachi: Kasha" {
+                sync Ability id=A07B source="Ark Angel GK"
+            }
+            event concerted-dissolution-302766 276.6 name="Concerted Dissolution" {
+                sync Ability id=A07C source="Ark Angel GK"
+            }
+            sync 279.2 Ability id=A083 source="Ark Angel HM"
+            event tt-jump-302812 281.2 name="--TT jump--" {
+                sync Ability id=A064 source="Ark Angel TT"
+            }
+            event light-s-chain-302822 282.2 name="Light's Chain" {
+                sync Ability id=A07D source="Ark Angel GK"
+            }
+            event meteor-castbar-302838 283.8 duration=10.7 name="Meteor (castbar)" {
+                sync StartsUsing id=A08A source="Ark Angel TT"
+            }
+            event cross-reaver-302862 286.2 name="Cross Reaver" {
+                sync Ability id=A084 source="Ark Angel HM"
+            }
+            event meteor-302945 294.5 name=Meteor? {
+                sync Ability id=A08A source="Ark Angel TT"
+            }
+            event arrogance-incarnate-x5-303036 303.6 duration=5 name="Arrogance Incarnate x5" {
+                sync Ability id=A087 source="Ark Angel EV"
+            }
+            event cloudsplitter-303144 314.4 name=Cloudsplitter {
+                sync Ability id=A076 source="Ark Angel MR"
+            }
+        }
+        step rotation {
+            enter Ability after=2.5 at=325.7 before=2.5 from="ark-angels/arena" id=A06A source="Ark Angel MR"
+            after 325.7 from="ark-angels/arena"
+            enter Ability after=2.5 at=251.9 before=2.5 from="ark-angels/rotation" id=A06A source="Ark Angel MR"
+            after 251.9 from="ark-angels/rotation"
+            event mr-jump-303257 0 name="--MR jump--" {
+                sync Ability id=A06A source="Ark Angel MR"
+            }
+            event rampage-x4-line-indicators-303301 4.4 duration=3 name="Rampage x4 (line indicators)"
+            event rampage-circle-indicator-303341 8.4 name="Rampage (circle indicator)" {
+                sync Ability id=A072 source="Ark Angel MR"
+            }
+            sync 9.3 Ability id=A070 source="Ark Angel MR"
+            event rampage-x4-line-aoe-303352 9.5 duration=3 name="Rampage x4 (line AoE)"
+            event tt-jump-303385 12.8 name="--TT jump--" {
+                sync Ability id=A064 source="Ark Angel TT"
+            }
+            event rampage-circle-aoe-303396 13.9 name="Rampage (circle AoE)" {
+                sync Ability id=A074 source="Ark Angel MR"
+            }
+            event guillotine-303511 25.4 duration=5 name=Guillotine {
+                sync Ability id=A067 source="Ark Angel TT"
+            }
+            sync 29.6 Ability id=A069 source="Ark Angel TT"
+            event hm-center-303610 35.3 name="--HM center--" {
+                sync Ability id="9EA9" source="Ark Angel HM"
+            }
+            event mighty-strikes-303673 41.6 name="Mighty Strikes" {
+                sync Ability id=A194 source="Ark Angel HM"
+            }
+            event critical-reaver-x4-raidwide-303694 43.7 duration=4 name="Critical Reaver x4 (raidwide)"
+            event critical-reaver-big-raidwide-303872 61.5 name="Critical Reaver (big raidwide)?" {
+                sync Ability id=A13B source="Ark Angel HM"
+            }
+            event dominion-slash-304013 75.6 name="Dominion Slash?" {
+                sync Ability id=A085 source="Ark Angel EV"
+            }
+            event mr-center-304033 77.6 name="--MR center--" {
+                sync Ability after=30 before=30 id=A06A source="Ark Angel MR"
+            }
+            event havoc-spiral-304095 83.8 duration=8 name="Havoc Spiral" {
+                sync Ability id=A06B source="Ark Angel MR"
+            }
+            event divine-dominion-304199 94.2 name="Divine Dominion" {
+                sync Ability id=A086 source="Ark Angel EV"
+            }
+            event spiral-finish-304216 95.9 name="Spiral Finish" {
+                sync Ability id=A06C source="Ark Angel MR"
+            }
+            event tt-jump-304272 101.5 name="--TT jump--" {
+                sync Ability id=A064 source="Ark Angel TT"
+            }
+            event meteor-castbar-304296 103.9 duration=10.7 name="Meteor (castbar)" {
+                sync StartsUsing id=A08A source="Ark Angel TT"
+            }
+            event meteor-304403 114.6 name=Meteor? {
+                sync Ability id=A08A source="Ark Angel TT"
+            }
+            event meikyo-shisui-304506 124.9 name="Meikyo Shisui" {
+                sync Ability id=A078 source="Ark Angel GK"
+            }
+            event tachi-yukikaze-1-grid-304546 128.9 name="Tachi: Yukikaze 1 (grid)" {
+                sync Ability id=A079 source="Ark Angel GK"
+            }
+            event tachi-gekko-gaze-304586 132.9 name="Tachi: Gekko (gaze)" {
+                sync Ability id=A07A source="Ark Angel GK"
+            }
+            event tachi-yukikaze-2-grid-304592 133.5 name="Tachi: Yukikaze 2 (grid)" {
+                sync Ability id=A079 source="Ark Angel GK"
+            }
+            event tachi-kasha-circle-304635 137.8 name="Tachi: Kasha (circle)" {
+                sync Ability id=A07B source="Ark Angel GK"
+            }
+            event concerted-dissolution-304665 140.8 name="Concerted Dissolution" {
+                sync Ability id=A07C source="Ark Angel GK"
+            }
+            sync 141.7 Ability id=A083 source="Ark Angel HM"
+            event light-s-chain-304721 146.4 name="Light's Chain" {
+                sync Ability id=A07D source="Ark Angel GK"
+            }
+            event cross-reaver-304744 148.7 name="Cross Reaver" {
+                sync Ability id=A084 source="Ark Angel HM"
+            }
+            event cloudsplitter-304822 156.5 name=Cloudsplitter {
+                sync Ability id=A076 source="Ark Angel MR"
+            }
+            event raiton-304959 170.2 name=Raiton {
+                sync Ability id=A095 source="Ark Angel HM"
+            }
+            event dominion-slash-305042 178.5 name="Dominion Slash" {
+                sync Ability id=A085 source="Ark Angel EV"
+            }
+            sync 190.5 Ability id=A083 source="Ark Angel HM"
+            event divine-dominion-305230 197.3 name="Divine Dominion" {
+                sync Ability id=A086 source="Ark Angel EV"
+            }
+            event cross-reaver-305232 197.5 name="Cross Reaver" {
+                sync Ability id=A084 source="Ark Angel HM"
+            }
+            event dragonfall-cast-305334 207.7 name="Dragonfall (cast)" {
+                sync Ability id=A07E source="Ark Angel GK"
+            }
+            event dragonfall-1-stack-305337 208 name="Dragonfall 1 (stack)"
+            event dragonfall-2-stack-305361 210.4 name="Dragonfall 2 (stack)"
+            event dragonfall-3-stack-305384 212.7 name="Dragonfall 3 (stack)"
+            event arrogance-incarnate-305588 233.1 name="Arrogance Incarnate" {
+                sync Ability id=A087 source="Ark Angel EV"
+            }
+        }
+    }
+    phase shadow-lord {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1418"
+            enter SystemLogMessage id="7DD" param1="1418" resume-at=15
+            event giga-slash-1-400221 22.1 name="Giga Slash 1" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F40" "94F2"
+                }
+            }
+            event giga-slash-2-400241 24.1 name="Giga Slash 2" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F41" "94F3"
+                }
+            }
+            event center-400281 28.1 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event umbra-smash-400344 34.4 duration=12 name="Umbra Smash" {
+                sync Ability id="9F5B" source="Shadow Lord"
+            }
+            event giga-slash-1-400558 55.8 name="Giga Slash 1" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F40" "94F2"
+                }
+            }
+            event giga-slash-2-400578 57.8 name="Giga Slash 2" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F41" "94F3"
+                }
+            }
+            event flames-of-hatred-400668 66.8 name="Flames of Hatred" {
+                sync Ability id="9F69" source="Shadow Lord"
+            }
+            event implosion-400779 77.9 name=Implosion {
+                sync Ability source="Shadow Lord" {
+                    field id "9F44" "9F45"
+                }
+            }
+            event center-400810 81 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event cthonic-fury-400893 89.3 name="Cthonic Fury" {
+                sync Ability after=10 before=89 id="9F4A" source="Shadow Lord"
+            }
+            event burning-moat-401044 104.4 name="Burning Moat" {
+                sync Ability id="9F4D" source="Shadow Lord"
+            }
+            event burning-court-401144 114.4 name="Burning Court" {
+                sync Ability id="9F4C" source="Shadow Lord"
+            }
+            event dark-nebula-cast-401234 123.4 name="Dark Nebula (cast)" {
+                sync Ability id="9F50" source="Shadow Lord"
+            }
+            event dark-nebula-knockback-401295 129.5 name="Dark Nebula (knockback)" {
+                sync Ability id=A23C source="Shadow Lord"
+            }
+            event implosion-401415 141.5 name=Implosion {
+                sync Ability source="Shadow Lord" {
+                    field id "9F44" "9F45"
+                }
+            }
+            event burning-court-burning-moat-401516 151.6 name="Burning Court/Burning Moat" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F4C" "9F4D"
+                }
+            }
+            event burning-keep-burning-battlements-401516 151.6 name="Burning Keep/Burning Battlements" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F4E" "9F4F"
+                }
+            }
+            event echoes-of-agony-x5-401636 163.6 duration=5 name="Echoes of Agony x5" {
+                sync Ability id=A3AB source="Shadow Lord"
+            }
+            event cthonic-fury-401777 177.7 name="Cthonic Fury" {
+                sync Ability id="9F4B" source="Shadow Lord"
+            }
+            event north-401808 180.8 name=--north-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event nightfall-401875 187.5 name=Nightfall {
+                sync Ability id=A0B8 source="Shadow Lord"
+            }
+            event tera-slash-402216 221.6 name="Tera Slash" {
+                sync Ability after=10 before=221 id=A0B9 source="Shadow Lord"
+            }
+            event center-402277 227.7 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event giga-slash-nightfall-1-402487 248.7 name="Giga Slash: Nightfall 1" {
+                sync Ability source="Shadow Lord" {
+                    field id A42B A42D
+                }
+            }
+            event giga-slash-nightfall-2-402507 250.7 name="Giga Slash: Nightfall 2" {
+                sync Ability source="Shadow Lord" {
+                    field id A42C A42E
+                }
+            }
+            event giga-slash-nightfall-3-402527 252.7 name="Giga Slash: Nightfall 3" {
+                sync Ability source="Shadow Lord" {
+                    field id A428 A429
+                }
+            }
+        }
+        step rotation {
+            enter Ability after=2.5 at=256.7 before=2.5 from="shadow-lord/arena" id="9F6A" source="Shadow Lord"
+            after 256.7 from="shadow-lord/arena"
+            enter Ability after=2.5 at=307.4 before=2.5 from="shadow-lord/rotation" id="9F6A" source="Shadow Lord"
+            after 307.4 from="shadow-lord/rotation"
+            event center-402567 0 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event shadow-spawn-402610 4.3 name="Shadow Spawn" {
+                sync Ability id="9F52" source="Shadow Lord"
+            }
+            event giga-slash-nightfall-1-402791 22.4 name="Giga Slash: Nightfall 1" {
+                sync Ability source="Shadow Lord" {
+                    field id A42B A42D
+                }
+            }
+            event giga-slash-nightfall-2-402811 24.4 name="Giga Slash: Nightfall 2" {
+                sync Ability source="Shadow Lord" {
+                    field id A42C A42E
+                }
+            }
+            event giga-slash-nightfall-3-402831 26.4 name="Giga Slash: Nightfall 3" {
+                sync Ability source="Shadow Lord" {
+                    field id A428 A429
+                }
+            }
+            event center-402891 32.4 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event giga-slash-1-add-402921 35.4 name="Giga Slash 1 (add)" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F40" "94F2"
+                }
+            }
+            event giga-slash-2-add-402941 37.4 name="Giga Slash 2 (add)" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F41" "94F3"
+                }
+            }
+            event implosion-boss-402984 41.7 name="Implosion (boss)" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F44" "9F45"
+                }
+            }
+            event implosion-add-403031 46.4 name="Implosion (add)" {
+                sync Ability source="Lordly Shadow" {
+                    field id "9F44" "9F45"
+                }
+            }
+            event unbridled-rage-403115 54.8 name="Unbridled Rage" {
+                sync Ability id="9F67" source="Shadow Lord"
+            }
+            event dark-nova-403185 61.8 name="Dark Nova" {
+                sync Ability after=10 before=318 id=A177 source="Shadow Lord"
+            }
+            event echoes-of-agony-x7-403276 70.9 duration=7 name="Echoes of Agony x7" {
+                sync Ability id=A3AB source="Shadow Lord"
+            }
+            event binding-indicator-1-403417 85 name="--Binding Indicator 1--"
+            event binding-indicator-2-403441 87.4 name="--Binding Indicator 2--"
+            event binding-indicator-3-403465 89.8 name="--Binding Indicator 3--"
+            event binding-sigil-castbar-403496 92.9 name="Binding Sigil (castbar)" {
+                sync Ability id="9F55" source="Shadow Lord"
+            }
+            event soul-binding-1-403517 95 name="Soul Binding 1"
+            event soul-binding-2-403541 97.4 name="Soul Binding 2"
+            event soul-binding-3-403567 100 name="Soul Binding 3"
+            event center-403577 101 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event burst-403611 104.4 name=Burst {
+                sync Ability id=A23B source="Shadow Lord"
+            }
+            event damning-strikes-castbar-403681 111.4 name="Damning Strikes (castbar)" {
+                sync Ability id="9F57" source="Shadow Lord"
+            }
+            event impact-1-403706 113.9 name="Impact 1" {
+                sync Ability id="9F58" source="Shadow Lord"
+            }
+            event impact-2-403731 116.4 name="Impact 2" {
+                sync Ability id=A096 source="Shadow Lord"
+            }
+            event impact-3-403758 119.1 name="Impact 3" {
+                sync Ability id=A097 source="Shadow Lord"
+            }
+            event center-403835 126.8 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event cthonic-fury-403918 135.1 name="Cthonic Fury" {
+                sync Ability after=30 before=30 id="9F4A" source="Shadow Lord"
+            }
+            event dark-nebula-castbar-403979 141.2 name="Dark Nebula (castbar)" {
+                sync Ability id="9F50" source="Shadow Lord"
+            }
+            event dark-nebula-1-knockback-404120 155.3 name="Dark Nebula 1 (knockback)" {
+                sync Ability id="9F51" source="Shadow Lord"
+            }
+            event corner-404140 157.3 name=--corner-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event dark-nebula-2-knockback-404150 158.3 name="Dark Nebula 2 (knockback)" {
+                sync Ability id="9F51" source="Shadow Lord"
+            }
+            event dark-nebula-3-knockback-404180 161.3 name="Dark Nebula 3 (knockback)" {
+                sync Ability id="9F51" source="Shadow Lord"
+            }
+            event dark-nebula-4-knockback-404210 164.3 name="Dark Nebula 4 (knockback)" {
+                sync Ability id="9F51" source="Shadow Lord"
+            }
+            event giga-slash-nightfall-1-404314 174.7 name="Giga Slash: Nightfall 1" {
+                sync Ability source="Shadow Lord" {
+                    field id A42B A42D
+                }
+            }
+            event giga-slash-nightfall-2-404334 176.7 name="Giga Slash: Nightfall 2" {
+                sync Ability source="Shadow Lord" {
+                    field id A42C A42E
+                }
+            }
+            event giga-slash-nightfall-3-404354 178.7 name="Giga Slash: Nightfall 3" {
+                sync Ability source="Shadow Lord" {
+                    field id A428 A429
+                }
+            }
+            event center-404384 181.7 name=--center-- {
+                sync Ability id="9F6A" source="Shadow Lord"
+            }
+            event burning-court-burning-moat-404454 188.7 name="Burning Court/Burning Moat" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F4C" "9F4D"
+                }
+            }
+            event burning-keep-burning-battlements-404454 188.7 name="Burning Keep/Burning Battlements" {
+                sync Ability source="Shadow Lord" {
+                    field id "9F4E" "9F4F"
+                }
+            }
+            event dark-nova-404568 200.1 name="Dark Nova" {
+                sync Ability id=A177 source="Shadow Lord"
+            }
+            event cthonic-fury-404658 209.1 name="Cthonic Fury" {
+                sync Ability id="9F4B" source="Shadow Lord"
+            }
+            sync 212.3 Ability id="9F6A" source="Shadow Lord"
+            event shadow-spawn-404733 216.6 name="Shadow Spawn" {
+                sync Ability id="9F52" source="Shadow Lord"
+            }
+            event umbra-smash-single-lines-404814 224.7 duration=12 name="Umbra Smash (single lines)" {
+                sync Ability id="9F5B" source="Shadow Lord"
+            }
+            event umbra-smash-exalines-404949 238.2 duration=7 name="Umbra Smash (exalines)" {
+                sync Ability id="9F53" source="Lordly Shadow"
+            }
+            event giga-slash-nightfall-1-405089 252.2 name="Giga Slash: Nightfall 1" {
+                sync Ability source="Shadow Lord" {
+                    field id A42B A42D
+                }
+            }
+            event giga-slash-nightfall-2-405109 254.2 name="Giga Slash: Nightfall 2" {
+                sync Ability source="Shadow Lord" {
+                    field id A42C A42E
+                }
+            }
+            event giga-slash-nightfall-3-405129 256.2 name="Giga Slash: Nightfall 3" {
+                sync Ability source="Shadow Lord" {
+                    field id A428 A429
+                }
+            }
+            event doom-arc-405309 274.2 name="Doom Arc" {
+                sync Ability id="9F66" source="Shadow Lord"
+            }
+            event giga-slash-nightfall-1-405561 299.4 name="Giga Slash: Nightfall 1" {
+                sync Ability source="Shadow Lord" {
+                    field id A42B A42D
+                }
+            }
+            event giga-slash-nightfall-2-405581 301.4 name="Giga Slash: Nightfall 2" {
+                sync Ability source="Shadow Lord" {
+                    field id A42C A42E
+                }
+            }
+            event giga-slash-nightfall-3-405601 303.4 name="Giga Slash: Nightfall 3" {
+                sync Ability source="Shadow Lord" {
+                    field id A428 A429
+                }
+            }
+        }
+    }
+}

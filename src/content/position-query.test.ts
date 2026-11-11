@@ -78,6 +78,54 @@ it.each([
   ).toEqual(outcomes);
 });
 
+it.each(["positions", "unavailable", "timeout"] as const)(
+  "rechecks guard before postRun when a pending query returns %s",
+  (outcome) => {
+    const postRun = vi.fn<() => object>(() => ({}));
+    const configured = {
+      ...definition,
+      initialState: () => ({ enabled: true }),
+      triggers: [
+        {
+          id: "ask-position",
+          scope: "phase",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "query" },
+          guard: ({ state }) => state.enabled,
+          request: () => ({ actorIds: [actorId], maxAgeMs: 10, timeoutMs: 1000 }),
+          alert: { messageKey: "position" },
+          resolve: ({ query }) => ({ outcome: query?.kind ?? "none" }),
+          postRun,
+        },
+        {
+          id: "disable",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "disable" },
+          updateState: () => ({ enabled: false }),
+        },
+      ],
+    } satisfies EncounterDefinition<{ enabled: boolean }>;
+    const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
+    const input =
+      outcome === "timeout"
+        ? { kind: "tick", sourceId, sequence: 4, elapsedMs: 1003 }
+        : {
+            ...reply(4, 4, 4),
+            ...(outcome === "unavailable" ? { result: { kind: "unavailable" } } : {}),
+          };
+    const { frames, current } = replay.runOrdered(encounter, sourceId, [
+      ...opening,
+      log(3, 3, "ChatLog 00:0038::disable"),
+      input,
+    ]);
+    expect(frames[2]?.state.session.positionRequests).toHaveLength(1);
+    expect(current.session.alerts).toEqual([]);
+    expect(current.session.positionRequests).toEqual([]);
+    expect(current.session.contentFailures).toEqual([]);
+    expect(postRun).not.toHaveBeenCalled();
+  },
+);
+
 it.each([48, 629])("resolves a batch of %i observed actors without a party-size limit", (count) => {
   const actorIds = Array.from({ length: count }, (_, index) =>
       (index + 1).toString(16).padStart(8, "0").toUpperCase(),
@@ -700,3 +748,29 @@ it.each([{ sparse: true }, { sparse: false }])(
     ).toEqual(["a"]);
   },
 );
+
+it.each([
+  { positions: [], outcome: "positions" },
+  { positions: [{ actorId, bnpcId: 17327, sampledAtMs: 3, x: 1, y: 2 }], outcome: "positions" },
+  { positions: [{ actorId, bnpcId: 17328, sampledAtMs: 3, x: 1, y: 2 }], outcome: "unavailable" },
+  { positions: [{ actorId, sampledAtMs: 3, x: 1, y: 2 }], outcome: "unavailable" },
+  { positions: [{ actorId, bnpcId: 17327, sampledAtMs: 4, x: 1, y: 2 }], outcome: "stale" },
+])("validates discovered NPC samples: $outcome", ({ positions, outcome }) => {
+  const rule = definition.triggers[0];
+  if (rule === undefined) {
+    throw new Error("Missing query rule");
+  }
+  const configured = {
+    ...definition,
+    triggers: [
+      {
+        ...rule,
+        request: () => ({ bnpcId: 17327, maxAgeMs: 10, timeoutMs: 1000 }),
+      },
+    ],
+  } satisfies EncounterDefinition;
+  const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
+  const input = { ...reply(3, 3, 3), result: { kind: "positions", positions } };
+  const { current } = replay.runOrdered(encounter, sourceId, [...opening, input]);
+  expect(current.session.alerts[0]?.values).toEqual({ outcome });
+});

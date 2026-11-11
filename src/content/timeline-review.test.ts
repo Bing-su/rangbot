@@ -31,7 +31,21 @@ it("flags identity and partial translations without rejecting approved abbreviat
   expect(reviewLabel("Enrage", "Enrage", ["DPS"]).needsReview).toBe(true);
 });
 
-const reviewedIds = ["summerford", "dt-raid-r9s", "dt-raid-r10s", "dt-raid-r11s", "dt-raid-r12s"];
+const reviewedIds = [
+  "summerford",
+  "dt-alliance-jeuno-first-walk",
+  "dt-raid-r1s",
+  "dt-raid-r2n",
+  "dt-raid-r2s",
+  "dt-raid-r3n",
+  "dt-raid-r3s",
+  "dt-raid-r4n",
+  "dt-raid-r4s",
+  "dt-raid-r9s",
+  "dt-raid-r10s",
+  "dt-raid-r11s",
+  "dt-raid-r12s",
+];
 
 it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) => {
   const entry = registry.find((registration) => registration.id === id);
@@ -54,7 +68,11 @@ it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) =
     if (result.kind !== "translated") {
       throw new Error(`Missing timeline translation: ${id}/${source}`);
     }
-    return reviewLabel(source, result.text, ["DPS"]);
+    return reviewLabel(
+      source,
+      result.text,
+      id === "dt-alliance-jeuno-first-walk" ? ["TT", "HM", "MR", "EV", "GK", "IV"] : ["DPS"],
+    );
   });
   // oxlint-disable-next-line no-console -- The review command intentionally prints original and final labels.
   console.table(rows);

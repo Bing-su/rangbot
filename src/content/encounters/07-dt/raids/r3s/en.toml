@@ -1,0 +1,35 @@
+[messages]
+outSpread = "Out + Spread"
+inSpread = "In + Spread"
+awaySpread = "Away + Spread"
+knockbackSpread = "Knockback + Spread"
+awayPartners = "Away + Partners"
+knockbackPartners = "Knockback + Partners"
+outPartners = "Out + Partners"
+inPartners = "In + Partners"
+shortFuse = "Short Fuse"
+longFuse = "Long Fuse"
+specialSpread = "Out => In => Knockback => Spread"
+specialPartners = "Out => In => Knockback => Partners"
+tethered = "Tethered to $t(global.dir{{dir}}) clone"
+comboGo = "Knockback $t(global.dir{{firstDir1}})/$t(global.dir{{firstDir2}}) => Go $t(global.dir{{secondDir}})"
+comboStay = "Knockback $t(global.dir{{firstDir1}})/$t(global.dir{{firstDir2}}), Stay $t(global.dir{{secondDir}})"
+safeOne = "Safe: $t(global.dir{{first}}) => $t(global.dir{{last}})"
+safeTwo = "Safe: $t(global.dir{{first}})/$t(global.dir{{second}}) => $t(global.dir{{last}})"
+partners = "Stack With Partner"
+
+[names]
+"Brute Bomber" = "$&"
+"Brute Distortion" = "$&"
+"Lit Fuse" = "$&"
+
+[timeline]
+
+[settings]
+title = "AAC Light-heavyweight M3 (Savage)"
+knockback = "Barbarous Barrage Uptime Knockback"
+description = "Select towers to dodge with knockback immunity."
+none = "None (No Callout)"
+first = "First Tower"
+two = "First Two Towers (Recommended)"
+all = "All three towers"

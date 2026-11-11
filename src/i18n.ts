@@ -179,6 +179,7 @@ const createI18n = async (
       timelineLoop: z.string().nonempty(),
       timelineTruncated: z.string().nonempty(),
       timelineError: z.string().nonempty(),
+      timelineWaiting: z.string().nonempty(),
       positionHelp: z.string().nonempty(),
       positionOverlay: z.string().nonempty(),
       positionRestoreFailed: z.string().nonempty(),

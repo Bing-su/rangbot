@@ -94,6 +94,7 @@ interface Frame {
   generation: number;
   serial: number;
   running: boolean;
+  awaitingSync: boolean;
   timelineError: { kind: "ambiguous" | "violation"; id: string } | undefined;
   cleared: boolean;
   phaseId: string | undefined;

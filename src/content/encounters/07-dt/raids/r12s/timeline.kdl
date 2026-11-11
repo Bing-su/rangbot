@@ -1,17 +1,15 @@
 // Adapted from the pinned cactbot R12S source; see docs/content-provenance.md.
 // Sections share their enclosing clock; shared displays keep one identity across nominal and selected routes.
 timeline 2 "AAC Heavyweight M4 (Savage)" {
-    start InCombat inGameCombat="1"
-    start StartsUsing id=B4D7 source=Lindwurm
+    start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"
-    start ActorControl command="80000027"
-    start AddedCombatant name=Lindschrat
-    start StartsUsing id=B528 source=Lindwurm
-    start Ability id=B528 source=Lindwurm
     phase p1 {
         step opening {
-            enter InCombat inGameCombat="1" resume-at=0
-            enter StartsUsing id=B4D7 resume-at=10.6 source=Lindwurm
+            enter Ability id=BEBD source=Lindwurm resume-at=70
+            enter Ability id=BEBE source=Lindwurm resume-at=119.5
+            enter Ability id=BEBF source=Lindwurm resume-at=205.9
+            enter Ability id=BEC0 source=Lindwurm resume-at=251.7
+            enter InCombat inGameCombat="1" resume-at=0 isGameEntering="1"
             section opening at=0 {
                 sync 0 InCombat after=1 before=0 inGameCombat="1"
                 sync 10.6 StartsUsing after=10 before=15 id=B4D7 source=Lindwurm
@@ -538,14 +536,12 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
         step start {
             enter ActorControl command="80000027" resume-at=0
             enter ActorControl command="80000027" from-phase=p1
-            enter AddedCombatant name=Lindschrat resume-at=0
             enter AddedCombatant name=Lindschrat from-phase=p1
             event arcadia-aflame 15.2 name="Arcadia Aflame" {
                 sync Ability id=B528 source=Lindwurm
             }
         }
         step opening-cast {
-            enter StartsUsing id=B528 resume-at=0 source=Lindwurm
             enter StartsUsing id=B528 source=Lindwurm from-phase=p1
             enter StartsUsing id=B528 source=Lindwurm from="p2/start"
             after 10.2 from="p2/start"
@@ -554,7 +550,9 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
             }
         }
         step main {
-            enter Ability id=B528 resume-at=0 source=Lindwurm
+            enter Ability id=B505 source=Lindwurm resume-at=168.1
+            enter Ability id=B4F2 source=Lindwurm resume-at=327.1
+            enter Ability id=B51C source=Lindwurm resume-at=401.4
             enter Ability id=B528 source=Lindwurm from-phase=p1
             enter Ability id=B528 source=Lindwurm {
                 from "p2/start" "p2/opening-cast"

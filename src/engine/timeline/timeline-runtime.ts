@@ -173,6 +173,7 @@ const { clock, scope, dueTime } = timelineState,
     frame.loops = [];
     frame.phaseId = undefined;
     frame.running = false;
+    frame.awaitingSync = false;
     frame.timelineError = undefined;
   },
   start = (frame: Transaction) => {
@@ -284,21 +285,37 @@ const { clock, scope, dueTime } = timelineState,
       deadline = phaseDeadline(frame);
     }
   },
+  canResume = (frame: Transaction) => {
+    const active = frame.document.phases.find((phase) => phase.id === frame.phaseId);
+    if (active === undefined) {
+      return true;
+    }
+    // A control-only waiting step has no schedule or timed progression to interrupt.
+    return (
+      active.events.length === 0 &&
+      active.syncs.length === 0 &&
+      active.sequences.length === 0 &&
+      active.branches.length === 0 &&
+      active.loops.length === 0 &&
+      !frame.document.choices.some((choice) => choice.stepId === active.id) &&
+      timelineState.scheduledPhase(frame.document, active.id) === undefined
+    );
+  },
   phaseCandidates = (
     frame: Transaction,
     observation: Observation,
     previous: Draft<Scope> | undefined,
   ) => {
+    const resumable = canResume(frame);
     return frame.document.phases.flatMap((phase) => {
-      if (phase.id === frame.phaseId) {
-        return [];
-      }
       const offsets = new Set(
         phase.enter
           .filter(
             (signal) =>
               matches(signal, observation) &&
-              (signal.resumeAtMs === undefined || frame.phaseId === undefined) &&
+              (phase.id !== frame.phaseId ||
+                (signal.from === phase.id && signal.atMs !== undefined)) &&
+              (signal.resumeAtMs === undefined || resumable) &&
               (signal.from === undefined || signal.from === frame.phaseId) &&
               (signal.atMs === undefined ||
                 (previous !== undefined && inWindow(signal, localTime(frame, previous)))),
@@ -335,6 +352,13 @@ const { clock, scope, dueTime } = timelineState,
     return lifecycle !== undefined;
   },
   control = (frame: Transaction, observation: Observation) => {
+    if (!frame.running && observation.kind === "InCombat") {
+      frame.awaitingSync =
+        observation.fields.inGameCombat === "1" &&
+        frame.document.lifecycle.start?.some(
+          (signal) => signal.kind === "InCombat" && signal.fields.isGameEntering !== undefined,
+        ) === true;
+    }
     const alreadyRunning = frame.running,
       lifecycle = ["zone-exit", "wipe", "finish", "boss-complete", "start"].find(
         (role) =>
@@ -352,7 +376,15 @@ const { clock, scope, dueTime } = timelineState,
     if (frame.timelineError !== undefined) {
       return true;
     }
-    if (lifecycle === "start" && !frame.running) {
+    const resumes =
+      lifecycle === undefined &&
+      !frame.running &&
+      frame.document.phases.some((phase) =>
+        phase.enter.some(
+          (signal) => signal.resumeAtMs !== undefined && matches(signal, observation),
+        ),
+      );
+    if (!frame.running && (lifecycle === "start" || resumes)) {
       start(frame);
     }
     if (!frame.running) {
@@ -919,6 +951,7 @@ const { clock, scope, dueTime } = timelineState,
         occurrences: [],
         phaseId: undefined,
         running: false,
+        awaitingSync: false,
         timelineError: undefined,
         scopes: [],
         serial: 0,

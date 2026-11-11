@@ -35,7 +35,7 @@ type EventRow = {
   choiceId?: string;
 };
 type Marker = {
-  kind: "choice" | "merge" | "loop" | "truncated" | "error";
+  kind: "choice" | "merge" | "loop" | "truncated" | "error" | "waiting";
   id: string;
   iteration?: number;
   relative?: boolean;
@@ -168,7 +168,7 @@ const eventRow = (
     optionIndex: number,
     definitions: ReadonlyMap<string, Event>,
   ): DisplayRow[] => {
-    const instance = JSON.stringify([alternative.choiceId, alternative.atMs]);
+    const instance = JSON.stringify([alternative.choiceId, alternative.choiceAtMs]);
     const rows: DisplayRow[] = [
       {
         kind: "choice",
@@ -211,7 +211,7 @@ const eventRow = (
   ) => {
     const choices = new Map<string, DisplayRow[]>();
     for (const alternative of projection.alternatives) {
-      const instance = JSON.stringify([alternative.choiceId, alternative.atMs]);
+      const instance = JSON.stringify([alternative.choiceId, alternative.choiceAtMs]);
       const rows: DisplayRow[] = choices.get(instance) ?? [];
       const index = rows.filter((row) => row.kind === "choice").length + 1;
       rows.push(...alternativeRows(alternative, index, definitions));
@@ -225,7 +225,7 @@ const eventRow = (
           rows,
         });
         const alternative = projection.alternatives.find(
-          (option) => JSON.stringify([option.choiceId, option.atMs]) === id,
+          (option) => JSON.stringify([option.choiceId, option.choiceAtMs]) === id,
         );
         const topology = frame.document.choices.find(
           (choice) => choice.id === alternative?.choiceId,
@@ -290,7 +290,7 @@ const eventRow = (
     includes: (id: string) => boolean = () => true,
   ): DisplayRow[] => {
     if (!frame.running) {
-      return [];
+      return frame.awaitingSync ? [{ kind: "waiting", id: "awaiting-sync" }] : [];
     }
     if (frame.timelineError !== undefined) {
       return [{ kind: "error", id: frame.timelineError.id }];

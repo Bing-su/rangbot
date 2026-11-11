@@ -2,11 +2,11 @@
 // Times are relative to the current step or selected option; route names refer to the first Raw Steel.
 // Sections group mechanics without resetting the enclosing clock or changing event IDs.
 timeline 2 "AAC Heavyweight M3 (Savage)" {
-    start InCombat inGameCombat="1"
+    start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"
     phase fight {
         step opening {
-            enter InCombat inGameCombat="1"
+            enter InCombat inGameCombat="1" isGameEntering="1"
             sync 5.6 StartsUsing after=10 before=10 id=B406 source="The Tyrant"
             event crown-of-arcadia 10.6 name="Crown of Arcadia" {
                 sync Ability id=B406 source="The Tyrant"
@@ -515,6 +515,10 @@ timeline 2 "AAC Heavyweight M3 (Savage)" {
             }
         }
         step charybdistopia-onward {
+            enter StartsUsing id=B425 source="The Tyrant" resume-at=0
+            enter Ability id=B434 source="The Tyrant" resume-at=118.2
+            enter Ability id=B448 source="The Tyrant" resume-at=271.4
+            enter Ability id=B452 source="The Tyrant" resume-at=360.2
             // Cast entry corrects timing; timed entry preserves the source's forced-jump fallback.
             enter StartsUsing at=56.7 from="fight/dance-after-axe" id=B425 source="The Tyrant"
             enter StartsUsing at=56.7 from="fight/dance-after-scythe" id=B425 source="The Tyrant"

@@ -7,6 +7,104 @@ vi.setConfig({ testTimeout: 5000 });
 
 describe("experimental host messages", () => {
   afterEach(() => vi.unstubAllGlobals());
+  it.each([
+    [
+      () => hostClient.requestStart([{ code: "003a", mode: "exact", text: "Ready" }]),
+      'rangbot:start:[{"code":"003A","mode":"exact","text":"Ready"}]',
+    ],
+    [() => hostClient.setScale(125), "rangbot:scale:125"],
+    [() => hostClient.setPositioning("cancel", "alerts"), "rangbot:position:alerts:cancel"],
+    [() => hostClient.previewSurface("alerts"), "rangbot:surface-preview:alerts"],
+    [
+      () =>
+        hostClient.restorePosition({ left: -10, top: 20 }, "alerts", { width: 300, height: 200 }),
+      "rangbot:position:alerts:set:-10,20,300,200",
+    ],
+    [
+      () => hostClient.requestPacketCapture({ build: "7.3", region: "Global", groups: ["Actor"] }),
+      "rangbot:capture:start:7.3:Global:Actor",
+    ],
+  ] as const)("preserves command encoding and reports send failures: %s", (send, encoded) => {
+    vi.stubGlobal("chrome", undefined);
+    expect(send()).toBe(false);
+    const events = new EventTarget(),
+      postMessage = vi.fn<(message: string) => void>();
+    vi.stubGlobal("chrome", {
+      webview: {
+        addEventListener: events.addEventListener.bind(events),
+        removeEventListener: events.removeEventListener.bind(events),
+        postMessage,
+      },
+    });
+    expect(send()).toBe(true);
+    expect(postMessage).toHaveBeenCalledExactlyOnceWith(encoded);
+    postMessage.mockImplementation(() => {
+      throw new Error("Disconnected");
+    });
+    expect(send()).toBe(false);
+  });
+  it("keeps invalid settings and oversized start payloads out of the transport", () => {
+    const events = new EventTarget(),
+      postMessage = vi.fn<(message: string) => void>();
+    vi.stubGlobal("chrome", {
+      webview: {
+        addEventListener: events.addEventListener.bind(events),
+        removeEventListener: events.removeEventListener.bind(events),
+        postMessage,
+      },
+    });
+    expect(hostClient.requestStart(null)).toBe(false);
+    expect(
+      hostClient.requestStart(
+        Array.from({ length: 256 }, () => ({ code: "0038", mode: "exact", text: "x".repeat(256) })),
+      ),
+    ).toBe(false);
+    expect(hostClient.setScale(126)).toBe(false);
+    expect(hostClient.restorePosition({ left: 0.5, top: 0 })).toBe(false);
+    expect(
+      hostClient.restorePosition({ left: 0, top: 0 }, "alerts", { width: 1, height: 200 }),
+    ).toBe(false);
+    expect(postMessage).not.toHaveBeenCalled();
+  });
+  it("validates preview and capture messages and removes both listeners", () => {
+    const events = new EventTarget(),
+      preview = vi.fn<Parameters<typeof hostClient.listenSurfacePreview>[0]>(),
+      capture = vi.fn<Parameters<typeof hostClient.listenPacketCapture>[0]>(),
+      replay = vi.fn<Parameters<typeof hostClient.listenPacketCapture>[1]>(),
+      emit = (data: unknown) => events.dispatchEvent(new MessageEvent("message", { data }));
+    vi.stubGlobal("chrome", {
+      webview: {
+        addEventListener: events.addEventListener.bind(events),
+        removeEventListener: events.removeEventListener.bind(events),
+      },
+    });
+    const stopPreview = hostClient.listenSurfacePreview(preview),
+      stopCapture = hostClient.listenPacketCapture(capture, replay),
+      status = {
+        kind: "packetCaptureStatus",
+        status: "Idle",
+        build: null,
+        region: null,
+        groups: [],
+        captureOnlyGroups: [],
+        layouts: null,
+        samples: [],
+      };
+    emit({ kind: "surfacePreviewStatus", surface: "alerts", ok: true });
+    emit({ kind: "surfacePreviewStatus", surface: "unknown", ok: true });
+    emit(status);
+    emit({ ...status, status: "unknown" });
+    emit({ kind: "packetReplayStatus", status: "Completed" });
+    emit({ kind: "packetReplayStatus", status: "unknown" });
+    stopPreview();
+    stopCapture();
+    emit({ kind: "surfacePreviewStatus", surface: "alerts", ok: true });
+    emit(status);
+    emit({ kind: "packetReplayStatus", status: "Completed" });
+    expect(preview).toHaveBeenCalledExactlyOnceWith("alerts", true);
+    expect(capture).toHaveBeenCalledExactlyOnceWith(status);
+    expect(replay).toHaveBeenCalledExactlyOnceWith("Completed");
+  });
   it("matches the current diagnostic request and removes the response listener", async () => {
     const target = new EventTarget();
     const remove = vi.fn<EventTarget["removeEventListener"]>(
@@ -146,4 +244,27 @@ describe("experimental host messages", () => {
     vi.stubGlobal("chrome", { webview: bridge });
     verify();
   });
+});
+
+it("encodes NPC discovery independently from actor IDs and names", () => {
+  const postMessage = vi.fn<(message: string) => void>();
+  const events = new EventTarget();
+  vi.stubGlobal("chrome", {
+    webview: {
+      postMessage,
+      addEventListener: events.addEventListener.bind(events),
+      removeEventListener: events.removeEventListener.bind(events),
+    },
+  });
+  try {
+    hostClient.requestPositions("source", "4D0", {
+      requestId: "2:0",
+      bnpcId: 17327,
+      maxAgeMs: 1000,
+      timeoutMs: 1000,
+    });
+    expect(postMessage).toHaveBeenCalledWith("rangbot:query-positions:source|2:0|npc:43AF");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

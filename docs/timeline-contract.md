@@ -55,13 +55,33 @@ Authored times are finite nonnegative seconds in 0.1-second units. Observations 
 
 Signal properties are exact string matches. Alternatives in one `field` are OR; distinct fields are AND. `regex` matches the whole field, accepts `ignore-case=#true`, and has no slash delimiters. Use `field at value` for a reserved property name. Cross-engine regex equivalence is not guaranteed. Unknown structural properties, duplicate fields, annotations and unavailable inputs fail preparation.
 
+The session derives `InCombat isGameEntering="1"` only when a known non-combat observation is followed by an in-game combat observation. First snapshots and observations following unavailable combat state use `"0"`, independently of the producer's change flags. Raw runtime recordings must supply this derived field explicitly when they establish a known pull start. R9S–R12S require it for combat-based starts and opening entry. An initial combat snapshot displays a synchronization-wait marker until an authored start or recovery entry matches.
+
 Event `sync Ability ...` inherits the event time; `sync 2 Ability ...` overrides it. Standalone sync always requires a time. Section offsets shift event and sync times together. Both forms normalize before catalog resolution, including GameLog aliases. Input identifiers preserve producer meanings; `npcBaseId` and `npcNameId` remain distinct observed fields.
 
 ## Progression and joins
 
-`enter SIGNAL` enters a step only after root `start`. `from=phase/step` or one child `from` list guards source positions; sources must be steps or choice options. Lists are nonempty and distinct and exclude a `from` property. `from-phase=phase` explicitly permits all progression positions in a grouping phase and excludes `from`. A choice ID is not a progression position.
+`enter SIGNAL` without `resume-at` enters a step only after root `start`. `from=phase/step` or one child `from` list guards source positions; sources must be steps or choice options. Lists are nonempty and distinct and exclude a `from` property. `from-phase=phase` explicitly permits all progression positions in a grouping phase and excludes `from`. A choice ID is not a progression position.
 
-`enter ... at=TIME before=TIME after=TIME` checks the source clock and requires `from`. `resume-at=TIME` permits recovery only without an active step, excludes `from`, and skips earlier cues. Repeated entry to the current step does not restart it. `after TIME from=phase/step` supplies a positive timed transition; each source has at most one timed successor.
+`enter ... at=TIME before=TIME after=TIME` checks the source clock and requires `from`. `resume-at=TIME` permits recovery without an active step or from a control-only waiting step, excludes `from`, and skips earlier cues. Repeated unguarded entry to the current step does not restart it. An entry explicitly naming its own step in `from` requires `at` and a window opening strictly after zero. It closes the previous execution and creates a new execution of that step, including fresh event occurrences and cancellation of previous timeline work.
+
+`after TIME from=phase/step` supplies a positive timed transition, including to the same step. Each source has at most one timed successor. A matching self-entry anchor at the timed deadline retains its late correction window after scheduled entry. That window must end at or before the earliest potentially matching self-entry window opens in the new execution. Different signal kinds and disjoint literal constraints do not conflict; literal values are checked against regex constraints, while two regexes are conservatively treated as potentially overlapping unless another field proves them disjoint. Late correction adjusts the existing execution once without replaying delivered cues. Projection follows positive-time self transitions within its horizon and operation budget.
+
+For mid-combat recovery, declare `enter SIGNAL resume-at=TIME` in the target step. If the timeline is stopped, a matching recovery entry starts it and enters that checkpoint without a duplicate root `start`. A waiting step qualifies only when it declares no events (including hidden or already delivered events), syncs, reactions, branches, loops or choices, and has no timed successor. Other active steps remain protected. The checkpoint uses the step's clock; lifecycle stop signals and timeline faults take precedence. Multiple matching target steps suspend the timeline as ambiguous, just as ordinary entry does. No separate recovery declaration is supported.
+
+```kdl
+phase fight {
+    step ending {
+        enter Ability id=B3A0 source="Vamp Fatale" resume-at=9
+        event undead-deathmatch 9 name="Undead Deathmatch"
+        event bloody-bondage 10.2 name="Bloody Bondage"
+    }
+}
+```
+
+The recovery signal must identify that progress position across all encounter routes. Recovery skips crossed cues and leaves unobserved branch choices unresolved. Ordinary sync windows still apply after recovery, and repeated observations cannot re-enter an active step. A recovered step's clock does not reconstruct the original pull time or ordinary trigger history.
+
+R9S uses the Undead Deathmatch ending, R10S uses distinct mechanic IDs throughout its single step, R11S uses the common Charybdistopia-onward step, and R12S uses unique P1 acts and P2 mechanics. R12S `B528`, `B4D7` and Lindschrat spawns are insufficient for cold-start recovery because they recur. Existing P1-to-P2 transitions may use those signals with a known source step. Candidate evidence is from cactbot and collected FFLogs casts, which does not establish live ACT equivalence.
 
 ```kdl
 choice dodge at=5 {
@@ -72,11 +92,11 @@ choice dodge at=5 {
 }
 ```
 
-Choice `when` inherits nominal time and may override its paired window. The received observation is the option's zero. Without selection, shared events remain scheduled and real option schedules remain conditional alternatives; no option is guessed at close. Authored `preview` bodies are rejected.
+Choice `when` inherits the nominal `choice.at` unless it specifies `at`, measured on the owning step clock. All `when` signals in one option must resolve to the same nominal time; their windows may differ. Each option uses its own nominal time for prediction and window matching, while display lanes retain one choice execution identity. The received observation is the option's zero. Without selection, shared events remain scheduled and real option schedules remain conditional alternatives; no option is guessed at close. Authored `preview` bodies are rejected.
 
-Shared events retain one definition ID across nominal and selected routes. Nominal copies have no shared syncs; selected copies retain them. Put recovery anchors on the parent step as standalone syncs: an anchor at option-relative 7.4 in a choice at 7.1 becomes `sync 14.5 Ability ...` on the step. Shared events and every bound lead cue must occur at or after selection closes, preventing duplicate delivery during ownership transfer. Variant-specific times remain explicit.
+Shared events retain one definition ID across nominal and selected routes. Nominal copies have no shared syncs; selected copies retain them. Put recovery anchors on the parent step as standalone syncs: an anchor at option-relative 7.4 in a choice at 7.1 becomes `sync 14.5 Ability ...` on the step. Shared events and every bound lead cue must occur at or after the latest option window closes on the nominal step schedule, preventing duplicate delivery during ownership transfer. Shared offsets remain relative to `choice.at` before selection and to the observed option origin afterward. Variant-specific times remain explicit.
 
-Join deadlines are `choice at + after` on nominal paths and `after` on selected options. `when` permits selected paths unless `recover-nominal=#true` explicitly enables nominal recovery. Join `when` can set a paired window, not `at`, `from` or `resume-at`. Targets are concrete steps. Timed entry retains matching late-entry anchors for one correction; observed entry does not. Duplicate late observations cannot repeatedly move the origin.
+Join deadlines are `choice at + after` on nominal paths and `after` on selected options. `when` permits selected paths unless `recover-nominal=#true` explicitly enables nominal recovery. Join `when` can set a paired window, not `at`, `from` or `resume-at`. The nominal join deadline must be at or after the latest option selection window closes. Targets are concrete steps. Timed entry retains matching late-entry anchors for one correction; observed entry does not. Duplicate late observations cannot repeatedly move the origin.
 
 ## Execution and closure
 
@@ -100,7 +120,7 @@ Execution compilation parses once into a located AST, normalizes, resolves catal
 
 Rows carry `originBasis: observed | scheduled | unknown` and `route: common | selected | unresolved`. Unknown origins show relative offsets, not countdowns. Observed origin does not prove a future attack occurred. Visibility, duration, audience and translation do not authorize control or sync.
 
-Compiled plans retain `choices` (canonical choice ID, owning step, nominal time and option IDs). Projection returns separate `rows` and `alternatives`; candidates never dispatch cues, activate syncs or enter the committed rows. Each alternative contains `choiceId`, `optionId`, `atMs`, `state` (`waiting`, `open`, `unresolved`), `rows` and `omitted`. Shared rows appear only in the common schedule. Selection removes alternatives and uses the observed option origin. Missing selection does not reopen the selection window. Timed nominal successors can expose subsequent choices without enumerating combinations of all paths.
+Compiled plans retain `choices` (canonical choice ID, owning step, nominal time and option IDs). Projection returns separate `rows` and `alternatives`; candidates never dispatch cues, activate syncs or enter the committed rows. Each alternative contains `choiceId`, `choiceAtMs` (the common nominal choice time used for display grouping), `optionId`, `atMs` (the candidate nominal time), `state` (`waiting`, `open`, `unresolved`), `rows` and `omitted`. Shared rows appear only in the common schedule. Selection removes alternatives and uses the observed option origin. Missing selection does not reopen the selection window. Timed nominal successors can expose subsequent choices without enumerating combinations of all paths.
 
 `maxRows` bounds committed rows and, independently, the total alternative rows. Alternative capacity is distributed one row per option per round; `omitted` reports each option's row-limit omissions. Budget exhaustion sets the global truncation reason because unvisited rows cannot be counted. Consumers must not treat a truncated projection as complete. Rust `forecast` names the two collections `events` and `alternatives`; evaluation scores only `events`.
 
@@ -110,4 +130,4 @@ Control ambiguity or concurrent-loop violation suspends only the timeline: owned
 
 Optional `create(document, bindings, { trace: true })` collects transition/sync/cancel/skip at logical time with input sequence, definition/target and applicable old/new origins. Trace is per advance, not a permanent event store. The authoring panel retains source lines and distinguishes definitions, predictions and observations. Plain recordings remain supplied evidence; projection envelopes require exact original-source SHA-256 equality.
 
-The [migration map](research/timeline-v2-id-map.json) records old references. Settings do not persist event references. Recordings remain unchanged; old hashed projections must be regenerated. Synthetic replay does not establish actual ACT/game accuracy or universal regex overlap safety.
+Settings do not persist event references. Recordings remain unchanged; old hashed projections must be regenerated. Synthetic replay does not establish actual ACT/game accuracy or universal regex overlap safety.

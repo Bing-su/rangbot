@@ -1,0 +1,11 @@
+[messages]
+sides = "Sides"
+getUnder = "Get Under"
+awayFromFront = "Away From Front"
+getOut = "Out"
+stacks = "Stacks"
+
+[names]
+'Honey B\\\. Lovely' = "$&"
+
+[timeline]

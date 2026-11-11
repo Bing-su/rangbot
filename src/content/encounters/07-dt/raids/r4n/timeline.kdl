@@ -1,0 +1,270 @@
+// Rotate the final loop into the quiet gap after the first cannon; the two slams repeat with it.
+timeline 2 "AAC Light-heavyweight M4" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="92AD" source="Wicked Thunder" resume-at=101.4
+            enter Ability id="92B0" source="Wicked Thunder" resume-at=101.4
+            sync 0 InCombat before=0 after=1 inGameCombat="1"
+            sync 6.9 StartsUsing before=10 after=10 id="92C7" source="Wicked Thunder"
+            event wrath-of-zeus-116 11.6 name="Wrath of Zeus" {
+                sync 11.6 Ability before=2.5 after=2.5 id="92C7" source="Wicked Thunder"
+            }
+            event sidewise-spark-247 24.7 name="Sidewise Spark" {
+                sync 24.7 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                    field id "92BC" "92BD" "92BE" "92BF"
+                }
+            }
+            event middle-308 30.8 name=--middle-- {
+                sync 30.8 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            event shadows-sabbath-351 35.1 name="Shadows' Sabbath" {
+                sync 35.1 Ability before=2.5 after=2.5 id="9BBF" source="Wicked Thunder"
+            }
+            event sidewise-spark-clone-443 44.3 name="Sidewise Spark (clone)" {
+                sync 44.3 Ability before=2.5 after=2.5 source="Wicked Replica" {
+                    field id "9A05" "9A0F"
+                }
+            }
+            event shadows-sabbath-463 46.3 name="Shadows' Sabbath" {
+                sync 46.3 Ability before=2.5 after=2.5 id="9BBF" source="Wicked Thunder"
+            }
+            event sidewise-spark-clone-555 55.5 name="Sidewise Spark (clone)" {
+                sync 55.5 Ability before=2.5 after=2.5 source="Wicked Replica" {
+                    field id "9A05" "9A0F"
+                }
+            }
+            event wicked-jolt-626 62.6 name="Wicked Jolt" {
+                sync 62.6 Ability before=2.5 after=2.5 id="92C8" source="Wicked Thunder"
+            }
+            event north-687 68.7 name=--north-- {
+                sync 68.7 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            sync 70.1 Ability before=2.5 after=2.5 id="92A7" source="Wicked Thunder"
+            event right-roll-left-roll-772 77.2 name="Right Roll/Left Roll" {
+                sync 77.2 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                    field id "92AB" "92AC"
+                }
+            }
+            event stampeding-thunder-x7-792 79.2 name="Stampeding Thunder x7" duration=7.1 {
+                sync 79.2 Ability before=2.5 after=2.5 id="8A06" source="Wicked Thunder"
+            }
+            event east-west-891 89.1 name="--east/west--" {
+                sync 89.1 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            event threefold-blast-1014 101.4 name="Threefold Blast" {
+                sync 101.4 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                    field id "92AD" "92B0"
+                }
+            }
+            event wicked-cannon-1018 101.8 name="Wicked Cannon" {
+                sync 101.8 Ability before=2 after=0.5 source="Wicked Thunder" {
+                    field id "4E40" "92AE" "92AF" "9BAC" "9BBE"
+                }
+            }
+            event wicked-cannon-1032 103.2 name="Wicked Cannon"
+            event wicked-cannon-1051 105.1 name="Wicked Cannon"
+            event fourfold-blast-1218 121.8 name="Fourfold Blast" {
+                sync 121.8 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                    field id "9B4F" "9B55"
+                }
+            }
+            event wicked-cannon-1222 122.2 name="Wicked Cannon" {
+                sync 122.2 Ability before=2 after=0.5 source="Wicked Thunder" {
+                    field id "4E40" "92AE" "92AF" "9BAC" "9BBE"
+                }
+            }
+            event wicked-cannon-1236 123.6 name="Wicked Cannon"
+            event wicked-cannon-1255 125.5 name="Wicked Cannon"
+            event wicked-cannon-1274 127.4 name="Wicked Cannon"
+            sync 130.5 Ability before=2.5 after=2.5 id="92A8" source="Wicked Thunder"
+            event thunderslam-1313 131.3 name=Thunderslam {
+                sync 131.3 Ability before=2.5 after=2.5 id="92C6" source="Wicked Thunder"
+            }
+            event wicked-bolt-x5-1396 139.6 name="Wicked Bolt x5" duration=5 {
+                sync 139.6 Ability before=2.5 after=2.5 id="92C2" source="Wicked Thunder"
+            }
+            event middle-1487 148.7 name=--middle-- {
+                sync 148.7 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            sync 150 Ability before=2.5 after=2.5 id="92A9" source="Wicked Thunder"
+            event north-1571 157.1 name=--north-- {
+                sync 157.1 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            event bewitching-flight-cast-1644 164.4 name="Bewitching Flight (cast)" {
+                sync 164.4 Ability before=2.5 after=2.5 id="8DE4" source="Wicked Thunder"
+            }
+            event bewitching-flight-damage-1654 165.4 name="Bewitching Flight (damage)" {
+                sync 165.4 Ability before=2.5 after=2.5 id="92B8" source="Wicked Thunder"
+            }
+            event burst-1754 175.4 name=Burst {
+                sync 175.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+            }
+            event thunderslam-1784 178.4 name=Thunderslam {
+                sync 178.4 Ability before=2.5 after=2.5 id="92C6" source="Wicked Thunder"
+            }
+            event burst-1794 179.4 name=Burst {
+                sync 179.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+            }
+            event thunderslam-1824 182.4 name=Thunderslam {
+                sync 182.4 Ability before=2.5 after=2.5 id="92C6" source="Wicked Thunder"
+            }
+            event burst-1833 183.3 name=Burst {
+                sync 183.3 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+            }
+            event middle-1854 185.4 name=--middle-- {
+                sync 185.4 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            event thunderslam-1864 186.4 name=Thunderslam {
+                sync 186.4 Ability before=2.5 after=2.5 id="92C6" source="Wicked Thunder"
+            }
+            event burst-1873 187.3 name=Burst {
+                sync 187.3 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+            }
+            event burst-1913 191.3 name=Burst {
+                sync 191.3 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+            }
+            event sidewise-spark-1937 193.7 name="Sidewise Spark" {
+                sync 193.7 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                    field id "92BC" "92BD" "92BE" "92BF"
+                }
+            }
+            sync 196.8 Ability before=2.5 after=2.5 id="92AA" source="Wicked Thunder"
+            event wrath-of-zeus-2069 206.9 name="Wrath of Zeus" {
+                sync 206.9 Ability before=2.5 after=2.5 id="92C7" source="Wicked Thunder"
+            }
+            event middle-2141 214.1 name=--middle-- {
+                sync 214.1 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+            }
+            loop cycle start=215.6 every=213.5 {
+                event shadows-sabbath-2182 2.6 name="Shadows' Sabbath" {
+                    sync 2.6 Ability before=2.5 after=2.5 id="9BBF" source="Wicked Thunder"
+                }
+                event sidewise-spark-clone-2274 11.8 name="Sidewise Spark (clone)" {
+                    sync 11.8 Ability before=2 after=1 source="Wicked Replica" {
+                        field id "9A05" "9A0F"
+                    }
+                }
+                event sidewise-spark-clone-2294 13.8 name="Sidewise Spark (clone)"
+                event sidewise-spark-clone-2314 15.8 name="Sidewise Spark (clone)"
+                event sidewise-spark-clone-2334 17.8 name="Sidewise Spark (clone)"
+                event sidewise-spark-2354 19.8 name="Sidewise Spark" {
+                    sync 19.8 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                        field id "92BC" "92BD" "92BE" "92BF"
+                    }
+                }
+                event wrath-of-zeus-2445 28.9 name="Wrath of Zeus" {
+                    sync 28.9 Ability before=2.5 after=2.5 id="92C7" source="Wicked Thunder"
+                }
+                event wicked-jolt-2527 37.1 name="Wicked Jolt" {
+                    sync 37.1 Ability before=2.5 after=2.5 id="92C8" source="Wicked Thunder"
+                }
+                event north-2598 44.2 name=--north-- {
+                    sync 44.2 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+                }
+                sync 45.6 Ability before=2.5 after=2.5 id="92A7" source="Wicked Thunder"
+                event right-roll-left-roll-2682 52.6 name="Right Roll/Left Roll" {
+                    sync 52.6 Ability before=2.5 after=2.5 source="Wicked Thunder" {
+                        field id "92AB" "92AC"
+                    }
+                }
+                event stampeding-thunder-x7-2702 54.6 name="Stampeding Thunder x7" duration=7.1 {
+                    sync 54.6 Ability before=2.5 after=2.5 id="8A06" source="Wicked Thunder"
+                }
+                sync 64.5 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+                event fivefold-blast-2974 81.8 name="Fivefold Blast" {
+                    sync 81.8 Ability before=2.5 after=2.5 id="9B56" source="Wicked Thunder"
+                }
+                event wicked-cannon-2978 82.2 name="Wicked Cannon" {
+                    sync 82.2 Ability before=2 after=0.5 source="Wicked Thunder" {
+                        field id "4E40" "92AE" "92AF" "9BAC" "9BBE"
+                    }
+                }
+                event wicked-cannon-2992 83.6 name="Wicked Cannon"
+                event wicked-cannon-3011 85.5 name="Wicked Cannon"
+                event wicked-cannon-3030 87.4 name="Wicked Cannon"
+                event wicked-cannon-3049 89.3 name="Wicked Cannon"
+                sync 92.4 Ability before=2.5 after=2.5 id="92A8" source="Wicked Thunder"
+                event thunderstorm-3138 98.2 name=Thunderstorm {
+                    sync 98.2 Ability before=2.5 after=2.5 id="92C5" source="Wicked Thunder"
+                }
+                event wicked-bolt-x5-3201 104.5 name="Wicked Bolt x5" duration=5 {
+                    sync 104.5 Ability before=2.5 after=2.5 id="92C2" source="Wicked Thunder"
+                }
+                event middle-3302 114.6 name=--middle-- {
+                    sync 114.6 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+                }
+                sync 115.8 Ability before=2.5 after=2.5 id="92A9" source="Wicked Thunder"
+                event shadows-sabbath-3414 125.8 name="Shadows' Sabbath" {
+                    sync 125.8 Ability before=2.5 after=2.5 id="949C" source="Wicked Thunder"
+                }
+                event north-3456 130 name=--north-- {
+                    sync 130 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+                }
+                event bewitching-flight-cast-3530 137.4 name="Bewitching Flight (cast)" {
+                    sync 137.4 Ability before=2.5 after=2.5 id="8DE4" source="Wicked Thunder"
+                }
+                event bewitching-flight-damage-3540 138.4 name="Bewitching Flight (damage)"
+                event burst-3640 148.4 name=Burst {
+                    sync 148.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+                }
+                event burst-3680 152.4 name=Burst {
+                    sync 152.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+                }
+                event burst-3720 156.4 name=Burst {
+                    sync 156.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+                }
+                event burst-3760 160.4 name=Burst {
+                    sync 160.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+                }
+                event middle-3761 160.5 name=--middle-- {
+                    sync 160.5 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+                }
+                event burst-3800 164.4 name=Burst {
+                    sync 164.4 Ability before=2.5 after=2.5 id="92B9" source="Wicked Thunder"
+                }
+                event witch-hunt-3804 164.8 name="Witch Hunt" duration=11 {
+                    sync 164.8 Ability before=2.5 after=2.5 id="92B4" source="Wicked Thunder"
+                }
+                event soaring-soulpress-cast-3985 182.9 name="Soaring Soulpress (cast)" {
+                    sync 182.9 Ability before=2.5 after=2.5 id="92C0" source="Wicked Thunder"
+                }
+                event soaring-soulpress-damage-3989 183.3 name="Soaring Soulpress (damage)" {
+                    sync 183.3 Ability before=2.5 after=2.5 id="92C1" source="Wicked Thunder"
+                }
+                sync 186.4 Ability before=2.5 after=2.5 id="92AA" source="Wicked Thunder"
+                event wrath-of-zeus-4121 196.5 name="Wrath of Zeus" {
+                    sync 196.5 Ability before=2.5 after=2.5 id="92C7" source="Wicked Thunder"
+                }
+                event wicked-jolt-4205 204.9 name="Wicked Jolt" {
+                    sync 204.9 Ability before=2.5 after=2.5 id="92C8" source="Wicked Thunder"
+                }
+                event middle-4276 212 name=--middle-- {
+                    sync 212 Ability before=2.5 after=2.5 id="92C9" source="Wicked Thunder"
+                }
+            }
+        }
+    }
+    phase ending {
+        step main {
+            enter StartsUsing id="92B1" source="Wicked Thunder" from-phase=fight
+            enter StartsUsing id="92B1" source="Wicked Thunder" resume-at=0
+            event wicked-hypercannon-x10-10050 5 name="Wicked Hypercannon x10" duration=9.7 {
+                sync 5 Ability before=2.5 after=2.5 id="92B1" source="Wicked Thunder"
+            }
+            loop cannon start=16 every=25.3 {
+                event thunderslam-10263 10.3 name=Thunderslam {
+                    sync 10.3 Ability before=2.5 after=2.5 id="92C6" source="Wicked Thunder"
+                }
+                event thunderslam-10293 13.3 name=Thunderslam {
+                    sync 13.3 Ability before=2.5 after=2.5 id="92C6" source="Wicked Thunder"
+                }
+                event wicked-hypercannon-x10-10303 14.3 name="Wicked Hypercannon x10" duration=9.7 {
+                    sync 14.3 Ability before=2.5 after=2.5 id="92B2" source="Wicked Thunder"
+                }
+            }
+        }
+    }
+}

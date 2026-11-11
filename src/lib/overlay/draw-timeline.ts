@@ -36,6 +36,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
     loop: "structure.loop",
     truncated: undefined,
     error: undefined,
+    waiting: undefined,
   } as const,
   isMarker = (entry: Entry) => entry.kind !== undefined && entry.kind !== "event",
   rowHeight = (entry: Entry, ordinal: number, stride: number) => {

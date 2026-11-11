@@ -30,7 +30,10 @@ const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<strin
     signals: kind === undefined ? [] : [{ kind, fields }],
   });
 const started = () =>
-  advance(timelineRuntime.create(document), 0, "InCombat", { inGameCombat: "1" });
+  advance(timelineRuntime.create(document), 0, "InCombat", {
+    inGameCombat: "1",
+    isGameEntering: "1",
+  });
 
 it("recovers from an omitted observed P2 cast start and ignores duplicate entry packets", () => {
   const observations = recorded.recording.observations.filter(
@@ -38,10 +41,13 @@ it("recovers from an omitted observed P2 cast start and ignores duplicate entry 
   );
   const result = replayTimelineRecording(document, {
     ...recorded.recording,
-    observations: observations.flatMap((row) => [row, { ...row }]),
+    observations: [
+      { at_ms: 0, type: "ActorControl", fields: { command: "80000027" } },
+      ...observations.flatMap((row) => [row, { ...row }]),
+    ],
   });
   expect(result.frame.phaseId).toBe("p2/main");
-  expect(result.phases.map((phase) => phase.phaseId)).toEqual(["p2/main"]);
+  expect(result.phases.map((phase) => phase.phaseId)).toEqual(["p2/start", "p2/main"]);
   expect(result.events.length).toBeGreaterThan(0);
   expect(new Set(result.events.map((event) => event.eventId)).size).toBe(result.events.length);
   expect(result.diagnostics).toEqual([]);
@@ -213,11 +219,13 @@ it.each([
   "AddCombatant 03:400000AB:Lindschrat:00:64:0000:00::14380:19200:1:1:0:0:0:0:100:100:0:0",
   "AddCombatant 03:400000AB:Lindschrat:1A:46:000000CD:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0",
   "03|2026-11-09T00:00:00.000Z|400000AB|Lindschrat|1A|46|000000CD|28|Jenova|123|19200|1|1|0|0|0|0|100|100|0|0|0123456789ABCDEF",
-])("enters P2 directly through production input %s", (line) => {
+])("enters P2 from an observed P1 pull through production input %s", (line) => {
   const { current } = replay.run(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
-    combatInput.log(2, 0, line),
-    combatInput.tick(3, 15200),
+    combatInput.log(2, 0, "260 104:0:0:1:1"),
+    combatInput.log(3, 0, "260 104:0:1:0:1"),
+    combatInput.log(4, 0, line),
+    combatInput.tick(5, 15200),
   ]);
   expect(current.structured?.frame.phaseId).toBe("p2/main");
   expect(current.structured?.frame.atMs).toBe(15200);
@@ -229,7 +237,8 @@ it.each([
   { kind: "ActorControl", fields: { command: "80000027", data0: "FF" } },
   { kind: "AddedCombatant", fields: { name: "Lindschrat", ownerId: "400000CD" } },
 ])("accepts minimal P2 markers from every P1 phase without restarting P2: %j", (marker) => {
-  const sources = document.phases.filter((phase) => phase.id.startsWith("p1-"));
+  const sources = document.phases.filter((phase) => phase.id.startsWith("p1/"));
+  expect(sources.length).toBeGreaterThan(0);
   for (const phase of sources) {
     // Add a test-only entry to exercise each source with a real owned phase clock.
     const fixture = {
@@ -253,7 +262,10 @@ it.each([
           : candidate,
       ),
     };
-    const baseline = advance(timelineRuntime.create(fixture), 0, "InCombat", { inGameCombat: "1" });
+    const baseline = advance(timelineRuntime.create(fixture), 0, "InCombat", {
+      inGameCombat: "1",
+      isGameEntering: "1",
+    });
     const active = advance(baseline, 100, "Ability", { id: "TEST_ENTRY" });
     expect(active.phaseId).toBe(phase.id);
     const entered = advance(active, 1000, marker.kind, marker.fields);
@@ -273,7 +285,10 @@ it.each(["StartsUsing", "Ability"])(
     const recovered = advance(started(), 1000, kind, { id: "B528", source: "Lindwurm" });
     expect(recovered.phaseId).toBe(phase);
     const running = advance(recovered, 20000);
-    const repeated = advance(running, 21000, "InCombat", { inGameCombat: "1" });
+    const repeated = advance(running, 21000, "InCombat", {
+      inGameCombat: "1",
+      isGameEntering: "1",
+    });
     const late = advance(repeated, 22000, kind, { id: "B528", source: "Lindwurm" });
     expect(late.phaseId).toBe("p2/main");
     expect(late.diagnostics.filter((entry) => entry.kind === "ambiguous")).toEqual([]);
@@ -281,16 +296,19 @@ it.each(["StartsUsing", "Ability"])(
 );
 
 it("finishes P2 predictions without a virtual fifty-minute wait and clears them on wipe", () => {
-  const start = advance(timelineRuntime.create(document), 0, "Ability", {
+  const transition = advance(timelineRuntime.create(document), 0, "ActorControl", {
+    command: "80000027",
+  });
+  const start = advance(transition, 15200, "Ability", {
     id: "B528",
     source: "Lindwurm",
   });
-  const end = advance(start, 536600);
+  const end = advance(start, 551800);
   expect(end.cues.map((cue) => definitions.get(cue.eventId)?.name)).toContain(
     "Arcadian Hell (Boss Enrage)",
   );
   expect(end.diagnostics).toEqual([]);
-  const wiped = advance(end, 537000, "ActorControl", { command: "4000000F" });
+  const wiped = advance(end, 552200, "ActorControl", { command: "4000000F" });
   expect(timelineRuntime.upcoming(wiped, 1000)).toEqual([]);
   expect(wiped.phaseId).toBeUndefined();
 });

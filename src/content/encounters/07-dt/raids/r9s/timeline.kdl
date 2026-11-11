@@ -1,11 +1,11 @@
 // Adapted from cactbot R9S; real choices replace virtual jumps and repeated previews.
 // Sections group mechanics without resetting the enclosing clock or changing event IDs.
 timeline 2 "AAC Heavyweight M1 (Savage)" {
-    start InCombat inGameCombat="1"
+    start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"
     phase fight {
         step opening {
-            enter InCombat inGameCombat="1"
+            enter InCombat inGameCombat="1" isGameEntering="1"
             section opening at=0 {
                 sync 5.4 StartsUsing before=10 after=10 id=B384 source="Vamp Fatale"
                 event killer-voice-1 10.4 name="Killer Voice" {
@@ -316,6 +316,7 @@ timeline 2 "AAC Heavyweight M1 (Savage)" {
             }
         }
         step ending {
+            enter Ability id=B3A0 source="Vamp Fatale" resume-at=9
             after 4 from="fight/pulping-cast"
             enter Ability from="fight/pulping-cast" at=4 before=2.5 after=2.5 id=B373 source="Vamp Fatale"
             event pulping-pulse-1 0 name="Pulping Pulse" {

@@ -1,0 +1,18 @@
+[messages]
+west = "<= Get Left/West"
+east = "Get Right/East =>"
+stay = "$t(global.dir{{dir}}) => Stay"
+twice = "$t(global.dir{{dir}}) x2"
+sequence1 = "$t(global.dir{{dir1}})"
+sequence2 = "$t(global.dir{{dir1}}) => $t(global.dir{{dir2}})"
+sequence3 = "$t(global.dir{{dir1}}) => $t(global.dir{{dir2}}) => $t(global.dir{{dir3}})"
+sequence4 = "$t(global.dir{{dir1}}) => $t(global.dir{{dir2}}) => $t(global.dir{{dir3}}) => $t(global.dir{{dir4}})"
+sequence5 = "$t(global.dir{{dir1}}) => $t(global.dir{{dir2}}) => $t(global.dir{{dir3}}) => $t(global.dir{{dir4}}) => $t(global.dir{{dir5}})"
+outToIn = "$t(global.dir{{dir}}), Out => In"
+inToOut = "$t(global.dir{{dir}}), In => Out"
+
+[names]
+"Wicked Replica" = "$&"
+"Wicked Thunder" = "$&"
+
+[timeline]

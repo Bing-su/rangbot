@@ -2156,7 +2156,7 @@ internal static class Program
         InputBuffer buffer = new(sourceId, 4, 1024, () => 15);
         Dictionary<uint, Dictionary<string, string>> actors = new()
         {
-            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5", ["CurrentHP"] = "0", ["MaxHP"] = "100" },
+            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5", ["Heading"] = "0", ["CurrentHP"] = "0", ["MaxHP"] = "100" },
         };
         Require(buffer.AddPositionQueryResult(request.FormatReply(actors, 10)), "position reply must enter the ordered queue");
         InputEvent input = buffer.Drain().Single();
@@ -2165,15 +2165,54 @@ internal static class Program
         Require(reply?["requestId"]?.GetValue<string>() == "2:0"
             && reply["result"]?["positions"]?[0]?["sampledAtMs"]?.GetValue<int>() == 10
             && reply["result"]?["positions"]?[0]?["x"]?.GetValue<double>() == -1.5
+            && reply["result"]?["positions"]?[0]?["heading"]?.GetValue<double>() == 0
             && reply["result"]?["positions"]?[0]?["health"]?["current"]?.GetValue<uint>() == 0
             && reply["result"]?["positions"]?[0]?["health"]?["maximum"]?.GetValue<uint>() == 100,
-            "reply must retain sample time, coordinates, and zero current HP");
+            "reply must retain sample time, coordinates, zero heading, and zero current HP");
+        actors[0x10FF0001]["Heading"] = "-1.5707963267948966";
+        Require(JsonNode.Parse(request.FormatReply(actors, 10))?["result"]?["positions"]?[0]?["heading"]?.GetValue<double>() == -Math.PI / 2,
+            "query headings retain ACT radians without changing orientation");
+        foreach (string? heading in new string?[] { null, "", "NaN", "Infinity", "-Infinity", "invalid" })
+        {
+            if (heading is null)
+            {
+                actors[0x10FF0001].Remove("Heading");
+            }
+            else
+            {
+                actors[0x10FF0001]["Heading"] = heading;
+            }
+            JsonNode? sample = JsonNode.Parse(request.FormatReply(actors, 10))?["result"]?["positions"]?[0];
+            Require(sample?["heading"] is null && sample?["x"]?.GetValue<double>() == -1.5,
+                "missing or nonfinite heading must not discard valid coordinates");
+        }
         actors[0x10FF0001]["CurrentHP"] = "101";
         JsonNode? invalidHealth = JsonNode.Parse(request.FormatReply(actors, 10))?["result"]?["positions"]?[0];
         Require(invalidHealth?["x"]?.GetValue<double>() == -1.5 && invalidHealth["health"] is null,
             "inconsistent HP must stay unavailable without suppressing valid coordinates");
         Require(JsonNode.Parse(request.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
             "unavailable snapshots must not invent coordinates");
+        PositionQueryRequest discovery = PositionQueryRequest.Parse(sourceId + "|2:0|npc:43AF")
+            ?? throw new InvalidOperationException("NPC selector did not parse.");
+        foreach (string invalid in new[] { "0", "", "-1", "100000000", "xyz", "43AF,43B0" })
+        {
+            Require(PositionQueryRequest.Parse(sourceId + "|2:0|npc:" + invalid) is null,
+                "invalid NPC kinds must be rejected");
+        }
+        Require(JsonNode.Parse(discovery.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
+            "missing snapshots are not empty discoveries");
+        Require(JsonNode.Parse(discovery.FormatReply(actors, 10))?["result"]?["positions"]?.AsArray().Count == 0,
+            "a valid snapshot with no matching NPCs is empty");
+        actors[0x10FF0001]["BNpcID"] = "43af";
+        actors[0x40000002] = new() { ["BNpcID"] = "43B0", ["PosX"] = "2", ["PosY"] = "3" };
+        JsonArray? discovered = JsonNode.Parse(discovery.FormatReply(actors, 10))?["result"]?["positions"]?.AsArray();
+        Require(discovered?.Count == 1 && discovered[0]?["bnpcId"]?.GetValue<uint>() == 17327
+            && discovered[0]?["actorId"]?.GetValue<string>() == "10FF0001",
+            "discovery filters hexadecimal memory IDs and returns numeric NPC kinds");
+        actors[0x40000002]["BNpcID"] = "43AF";
+        actors[0x40000002]["PosX"] = "NaN";
+        Require(JsonNode.Parse(discovery.FormatReply(actors, 10))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
+            "an unreadable matching actor must not silently produce a partial discovery");
     }
 
     private static void CheckPositionQueryBatches()

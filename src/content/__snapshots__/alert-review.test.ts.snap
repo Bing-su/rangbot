@@ -1,314 +1,884 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`reviews rendered alert and speech: Jeuno Touchdown direction 1`] = `
+"{"language":"en","messageKey":"fafnir-touchdown.outAtDirection","speechKey":"fafnir-touchdown.outAtDirection","display":"Get out toward East","speech":"Get out toward East"}
+{"language":"ko","messageKey":"fafnir-touchdown.outAtDirection","speechKey":"fafnir-touchdown.outAtDirection","display":"동쪽 바깥으로","speech":"동쪽 바깥으로"}"
+`;
+
+exports[`reviews rendered alert and speech: Jeuno burning combinations 1`] = `
+"{"language":"en","messageKey":"shadow-lord-burning-moat.moatWithKeep","speechKey":"shadow-lord-burning-moat.moatWithKeep","display":"In circles + Away from boss","speech":"In circles + Away from boss"}
+{"language":"ko","messageKey":"shadow-lord-burning-moat.moatWithKeep","speechKey":"shadow-lord-burning-moat.moatWithKeep","display":"원 안으로 + 보스 멀리","speech":"원 안으로 + 보스 멀리"}"
+`;
+
+exports[`reviews rendered alert and speech: R1S stored leap directions 1`] = `
+"{"language":"en","messageKey":"outsideInside","speechKey":"outsideInside","display":"W, Outside => Inside","speech":"W, Outside => Inside"}
+{"language":"ko","messageKey":"outsideInside","speechKey":"outsideInside","display":"서, 밖으로 => 안으로","speech":"서, 밖으로 => 안으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R2N movement 9AC1 1`] = `
+"{"language":"en","messageKey":"getOut","speechKey":"getOut","display":"Out","speech":"Out"}
+{"language":"ko","messageKey":"getOut","speechKey":"getOut","display":"밖으로","speech":"밖으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R2N movement 9B3A 1`] = `
+"{"language":"en","messageKey":"getUnder","speechKey":"getUnder","display":"Get Under","speech":"Get Under"}
+{"language":"ko","messageKey":"getUnder","speechKey":"getUnder","display":"대상 아래로","speech":"대상 아래로"}"
+`;
+
+exports[`reviews rendered alert and speech: R2N movement 9B8D 1`] = `
+"{"language":"en","messageKey":"stacks","speechKey":"stacks","display":"Stacks","speech":"Stacks"}
+{"language":"ko","messageKey":"stacks","speechKey":"stacks","display":"쉐어","speech":"쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R2N movement 9B39 1`] = `
+"{"language":"en","messageKey":"sides","speechKey":"sides","display":"Sides","speech":"Sides"}
+{"language":"ko","messageKey":"sides","speechKey":"sides","display":"양옆으로","speech":"양옆으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R2N movement 9173 1`] = `
+"{"language":"en","messageKey":"awayFromFront","speechKey":"awayFromFront","display":"Away From Front","speech":"Away From Front"}
+{"language":"ko","messageKey":"awayFromFront","speechKey":"awayFromFront","display":"대상 전방 피하기","speech":"대상 전방 피하기"}"
+`;
+
+exports[`reviews rendered alert and speech: R2S named venom partner 1`] = `
+"{"language":"en","messageKey":"mergePlayer","speechKey":"mergePlayer","display":"Merge Soon w/ Partner","speech":"Merge Soon w/ Partner"}
+{"language":"ko","messageKey":"mergePlayer","speechKey":"mergePlayer","display":"Partner 과 융합하기","speech":"Partner 과 융합하기"}"
+`;
+
+exports[`reviews rendered alert and speech: R2S stored resolution 9186 9184 1`] = `
+"{"language":"en","messageKey":"resolve.middle.spread","speechKey":"resolve.middle.spread","display":"Middle + Spread","speech":"Middle + Spread"}
+{"language":"ko","messageKey":"resolve.middle.spread","speechKey":"resolve.middle.spread","display":"중앙 + 산개","speech":"중앙 + 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R2S stored resolution 9186 9185 1`] = `
+"{"language":"en","messageKey":"resolve.middle.partners","speechKey":"resolve.middle.partners","display":"Middle + Partners","speech":"Middle + Partners"}
+{"language":"ko","messageKey":"resolve.middle.partners","speechKey":"resolve.middle.partners","display":"중앙 + 쉐어","speech":"중앙 + 쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R2S stored resolution 9187 9184 1`] = `
+"{"language":"en","messageKey":"resolve.out.spread","speechKey":"resolve.out.spread","display":"Out + Spread","speech":"Out + Spread"}
+{"language":"ko","messageKey":"resolve.out.spread","speechKey":"resolve.out.spread","display":"밖으로 + 산개","speech":"밖으로 + 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R2S stored resolution 9187 9185 1`] = `
+"{"language":"en","messageKey":"resolve.out.partners","speechKey":"resolve.out.partners","display":"Out + Partners","speech":"Out + Partners"}
+{"language":"ko","messageKey":"resolve.out.partners","speechKey":"resolve.out.partners","display":"밖으로 + 쉐어","speech":"밖으로 + 쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 9AD4 1`] = `
+"{"language":"en","messageKey":"east","speechKey":"east","display":"Get Right/East =>","speech":"Get Right/East =>"}
+{"language":"ko","messageKey":"east","speechKey":"east","display":"오른쪽/동쪽 =>","speech":"오른쪽/동쪽 =>"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 9AD5 1`] = `
+"{"language":"en","messageKey":"west","speechKey":"west","display":"<= Get Left/West","speech":"<= Get Left/West"}
+{"language":"ko","messageKey":"west","speechKey":"west","display":"<= 왼쪽/서쪽","speech":"<= 왼쪽/서쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 9ADC 1`] = `
+"{"language":"en","messageKey":"eastWest","speechKey":"eastWest","display":"East, then West","speech":"East, then West"}
+{"language":"ko","messageKey":"eastWest","speechKey":"eastWest","display":"동쪽 => 서쪽","speech":"동쪽 => 서쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 9ADD 1`] = `
+"{"language":"en","messageKey":"eastEast","speechKey":"eastEast","display":"East, stay East","speech":"East, stay East"}
+{"language":"ko","messageKey":"eastEast","speechKey":"eastEast","display":"동쪽 => 동쪽 그대로","speech":"동쪽 => 동쪽 그대로"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 9ADE 1`] = `
+"{"language":"en","messageKey":"westEast","speechKey":"westEast","display":"West, then East","speech":"West, then East"}
+{"language":"ko","messageKey":"westEast","speechKey":"westEast","display":"서쪽 => 동쪽","speech":"서쪽 => 동쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 9ADF 1`] = `
+"{"language":"en","messageKey":"westWest","speechKey":"westWest","display":"West, stay West","speech":"West, stay West"}
+{"language":"ko","messageKey":"westWest","speechKey":"westWest","display":"서쪽 => 서쪽 그대로","speech":"서쪽 => 서쪽 그대로"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 93B2 1`] = `
+"{"language":"en","messageKey":"towers","speechKey":"towers","display":"Knockback Towers","speech":"Knockback Towers"}
+{"language":"ko","messageKey":"towers","speechKey":"towers","display":"넉백 기둥","speech":"넉백 기둥"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 93B6 1`] = `
+"{"language":"en","messageKey":"fuses","speechKey":"fuses","display":"Long => Short","speech":"Long => Short"}
+{"language":"ko","messageKey":"fuses","speechKey":"fuses","display":"도화선이 긴 쪽 => 짧은 쪽","speech":"도화선이 긴 쪽 => 짧은 쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 93D0 1`] = `
+"{"language":"en","messageKey":"clockwise","speechKey":"clockwise","display":"Clockwise","speech":"Clockwise"}
+{"language":"ko","messageKey":"clockwise","speechKey":"clockwise","display":"시계방향","speech":"시계방향"}"
+`;
+
+exports[`reviews rendered alert and speech: R3N mechanic 93D1 1`] = `
+"{"language":"en","messageKey":"counterclockwise","speechKey":"counterclockwise","display":"Counter-Clockwise","speech":"Counter-Clockwise"}
+{"language":"ko","messageKey":"counterclockwise","speechKey":"counterclockwise","display":"반시계방향","speech":"반시계방향"}"
+`;
+
+exports[`reviews rendered alert and speech: R3S Tag Team 1 1`] = `
+"{"language":"en","messageKey":"tethered","speechKey":"tethered","display":"Tethered to N clone","speech":"Tethered to N clone"}
+{"language":"ko","messageKey":"tethered","speechKey":"tethered","display":"북쪽 분신과 선 연결","speech":"북쪽 분신과 선 연결"}
+{"language":"en","messageKey":"safeTwo","speechKey":"safeTwo","display":"Safe: N/NW => SW","speech":"Safe: N/NW => SW"}
+{"language":"ko","messageKey":"safeTwo","speechKey":"safeTwo","display":"안전: 북/북서 => 남서","speech":"안전: 북/북서 => 남서"}"
+`;
+
+exports[`reviews rendered alert and speech: R3S Tag Team 2 1`] = `
+"{"language":"en","messageKey":"tethered","speechKey":"tethered","display":"Tethered to N clone","speech":"Tethered to N clone"}
+{"language":"ko","messageKey":"tethered","speechKey":"tethered","display":"북쪽 분신과 선 연결","speech":"북쪽 분신과 선 연결"}
+{"language":"en","messageKey":"safeOne","speechKey":"safeOne","display":"Safe: NW => SW","speech":"Safe: NW => SW"}
+{"language":"ko","messageKey":"safeOne","speechKey":"safeOne","display":"안전: 북서 => 남서","speech":"안전: 북서 => 남서"}"
+`;
+
+exports[`reviews rendered alert and speech: R3S tower combo 9AE8 1`] = `
+"{"language":"en","messageKey":"comboGo","speechKey":"comboGo","display":"Knockback NE/SE => Go W","speech":"Knockback NE/SE => Go W"}
+{"language":"ko","messageKey":"comboGo","speechKey":"comboGo","display":"북동/남동 넉백 => 서 으로 이동","speech":"북동/남동 넉백 => 서 으로 이동"}"
+`;
+
+exports[`reviews rendered alert and speech: R3S tower combo 9AE9 1`] = `
+"{"language":"en","messageKey":"comboStay","speechKey":"comboStay","display":"Knockback NE/SE, Stay E","speech":"Knockback NE/SE, Stay E"}
+{"language":"ko","messageKey":"comboStay","speechKey":"comboStay","display":"북동/남동 넉백 => 동 그대로 있기","speech":"북동/남동 넉백 => 동 그대로 있기"}"
+`;
+
+exports[`reviews rendered alert and speech: R3S tower combo 9AEA 1`] = `
+"{"language":"en","messageKey":"comboGo","speechKey":"comboGo","display":"Knockback SW/NW => Go E","speech":"Knockback SW/NW => Go E"}
+{"language":"ko","messageKey":"comboGo","speechKey":"comboGo","display":"남서/북서 넉백 => 동 으로 이동","speech":"남서/북서 넉백 => 동 으로 이동"}"
+`;
+
+exports[`reviews rendered alert and speech: R3S tower combo 9AEB 1`] = `
+"{"language":"en","messageKey":"comboStay","speechKey":"comboStay","display":"Knockback SW/NW, Stay W","speech":"Knockback SW/NW, Stay W"}
+{"language":"ko","messageKey":"comboStay","speechKey":"comboStay","display":"남서/북서 넉백 => 서 그대로 있기","speech":"남서/북서 넉백 => 서 그대로 있기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4N 3 blast directions 1`] = `
+"{"language":"en","messageKey":"sequence3","speechKey":"sequence3","display":"S => N => S","speech":"S => N => S"}
+{"language":"ko","messageKey":"sequence3","speechKey":"sequence3","display":"남 => 북 => 남","speech":"남 => 북 => 남"}"
+`;
+
+exports[`reviews rendered alert and speech: R4N 4 blast directions 1`] = `
+"{"language":"en","messageKey":"sequence4","speechKey":"sequence4","display":"S => N => S => N","speech":"S => N => S => N"}
+{"language":"ko","messageKey":"sequence4","speechKey":"sequence4","display":"남 => 북 => 남 => 북","speech":"남 => 북 => 남 => 북"}"
+`;
+
+exports[`reviews rendered alert and speech: R4N 5 blast directions 1`] = `
+"{"language":"en","messageKey":"sequence5","speechKey":"sequence5","display":"S => N => S => N => S","speech":"S => N => S => N => S"}
+{"language":"ko","messageKey":"sequence5","speechKey":"sequence5","display":"남 => 북 => 남 => 북 => 남","speech":"남 => 북 => 남 => 북 => 남"}"
+`;
+
+exports[`reviews rendered alert and speech: R4N Witch Hunt distance 5 1`] = `
+"{"language":"en","messageKey":"outToIn","speechKey":"outToIn","display":"SW, Out => In","speech":"SW, Out => In"}
+{"language":"ko","messageKey":"outToIn","speechKey":"outToIn","display":"남서, 밖 => 안","speech":"남서, 밖 => 안"}"
+`;
+
+exports[`reviews rendered alert and speech: R4N Witch Hunt distance 20 1`] = `
+"{"language":"en","messageKey":"inToOut","speechKey":"inToOut","display":"N, In => Out","speech":"N, In => Out"}
+{"language":"ko","messageKey":"inToOut","speechKey":"inToOut","display":"북, 안 => 밖","speech":"북, 안 => 밖"}"
+`;
+
+exports[`reviews rendered alert and speech: R4N clone direction 1`] = `
+"{"language":"en","messageKey":"sequence1","speechKey":"sequence1","display":"E","speech":"E"}
+{"language":"ko","messageKey":"sequence1","speechKey":"sequence1","display":"동","speech":"동"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Midnight 11D1 962B 1`] = `
+"{"language":"en","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"Intercards + Avoid Line + Stack With Partner","speech":"Intercards + Avoid Line + Stack With Partner"}
+{"language":"ko","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"대각선 + 직선 장판 피하기 + 파트너와 쉐어","speech":"대각선 + 직선 장판 피하기 + 파트너와 쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Midnight 11D1 962C 1`] = `
+"{"language":"en","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"Intercards + Avoid Line + Spread","speech":"Intercards + Avoid Line + Spread"}
+{"language":"ko","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"대각선 + 직선 장판 피하기 + 산개","speech":"대각선 + 직선 장판 피하기 + 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Midnight 11D3 962B 1`] = `
+"{"language":"en","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"Cardinals + Donut + Stack With Partner","speech":"Cardinals + Donut + Stack With Partner"}
+{"language":"ko","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"십자방향 + 도넛 장판 + 파트너와 쉐어","speech":"십자방향 + 도넛 장판 + 파트너와 쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Midnight 11D3 962C 1`] = `
+"{"language":"en","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"Cardinals + Donut + Spread","speech":"Cardinals + Donut + Spread"}
+{"language":"ko","messageKey":"midnightCombo","speechKey":"midnightCombo","display":"십자방향 + 도넛 장판 + 산개","speech":"십자방향 + 도넛 장판 + 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 none false 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 none false 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 none true 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 none true 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 snakePrio false 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E)","speech":"Soak Tower (E)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동)","speech":"기둥 밟기 (동)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 snakePrio false 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (W)","speech":"Soak Tower (W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (서)","speech":"기둥 밟기 (서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 snakePrio true 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E)","speech":"Soak Tower (E)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동)","speech":"기둥 밟기 (동)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 23 snakePrio true 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (W)","speech":"Soak Tower (W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (서)","speech":"기둥 밟기 (서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 none false 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Blue Cannon (NE/SW) - Point N/S","speech":"Blue Cannon (NE/SW) - Point N/S"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"파란 대포 (북동/남서) - 남/북쪽으로","speech":"파란 대포 (북동/남서) - 남/북쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 none false 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Blue Cannon (NE/SW) - Point N/S","speech":"Blue Cannon (NE/SW) - Point N/S"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"파란 대포 (북동/남서) - 남/북쪽으로","speech":"파란 대포 (북동/남서) - 남/북쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 none true 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Blue Cannon (NE/SW) - Stand E/W side","speech":"Blue Cannon (NE/SW) - Stand E/W side"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"파란 대포 (북동/남서) - 동/서쪽 면에 서기","speech":"파란 대포 (북동/남서) - 동/서쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 none true 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Blue Cannon (NE/SW) - Stand E/W side","speech":"Blue Cannon (NE/SW) - Stand E/W side"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"파란 대포 (북동/남서) - 동/서쪽 면에 서기","speech":"파란 대포 (북동/남서) - 동/서쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 snakePrio false 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Blue Cannon (NE) - Point N","speech":"Blue Cannon (NE) - Point N"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"파란 대포 (북동) - 북쪽으로","speech":"파란 대포 (북동) - 북쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 snakePrio false 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Blue Cannon (SW) - Point S","speech":"Blue Cannon (SW) - Point S"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"파란 대포 (남서) - 남쪽으로","speech":"파란 대포 (남서) - 남쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 snakePrio true 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Blue Cannon (NE) - Stand E side","speech":"Blue Cannon (NE) - Stand E side"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"파란 대포 (북동) - 동쪽 면에 서기","speech":"파란 대포 (북동) - 동쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA0 38 snakePrio true 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Blue Cannon (SW) - Stand W side","speech":"Blue Cannon (SW) - Stand W side"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"파란 대포 (남서) - 서쪽 면에 서기","speech":"파란 대포 (남서) - 서쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 none false 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 none false 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 none true 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 none true 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E/W)","speech":"Soak Tower (E/W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동/서)","speech":"기둥 밟기 (동/서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 snakePrio false 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E)","speech":"Soak Tower (E)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동)","speech":"기둥 밟기 (동)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 snakePrio false 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (W)","speech":"Soak Tower (W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (서)","speech":"기둥 밟기 (서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 snakePrio true 23 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (E)","speech":"Soak Tower (E)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (동)","speech":"기둥 밟기 (동)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 23 snakePrio true 24 1`] = `
+"{"language":"en","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"Soak Tower (W)","speech":"Soak Tower (W)"}
+{"language":"ko","messageKey":"sunriseTower","speechKey":"sunriseTower","display":"기둥 밟기 (서)","speech":"기둥 밟기 (서)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 none false 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Yellow Cannon (SE/NW) - Point N/S","speech":"Yellow Cannon (SE/NW) - Point N/S"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"노란 대포 (남동/북서) - 남/북쪽으로","speech":"노란 대포 (남동/북서) - 남/북쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 none false 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Yellow Cannon (SE/NW) - Point N/S","speech":"Yellow Cannon (SE/NW) - Point N/S"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"노란 대포 (남동/북서) - 남/북쪽으로","speech":"노란 대포 (남동/북서) - 남/북쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 none true 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Yellow Cannon (SE/NW) - Stand E/W side","speech":"Yellow Cannon (SE/NW) - Stand E/W side"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"노란 대포 (남동/북서) - 동/서쪽 면에 서기","speech":"노란 대포 (남동/북서) - 동/서쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 none true 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"Yellow Cannon (SE/NW) - Stand E/W side","speech":"Yellow Cannon (SE/NW) - Stand E/W side"}
+{"language":"ko","messageKey":"sunriseCannons","speechKey":"sunriseCannons","display":"노란 대포 (남동/북서) - 동/서쪽 면에 서기","speech":"노란 대포 (남동/북서) - 동/서쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 snakePrio false 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Yellow Cannon (SE) - Point S","speech":"Yellow Cannon (SE) - Point S"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"노란 대포 (남동) - 남쪽으로","speech":"노란 대포 (남동) - 남쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 snakePrio false 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Yellow Cannon (NW) - Point N","speech":"Yellow Cannon (NW) - Point N"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"노란 대포 (북서) - 북쪽으로","speech":"노란 대포 (북서) - 북쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 snakePrio true 23 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Yellow Cannon (SE) - Stand E side","speech":"Yellow Cannon (SE) - Stand E side"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"노란 대포 (남동) - 동쪽 면에 서기","speech":"노란 대포 (남동) - 동쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise FA1 38 snakePrio true 24 1`] = `
+"{"language":"en","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"Yellow Cannon (NW) - Stand W side","speech":"Yellow Cannon (NW) - Stand W side"}
+{"language":"ko","messageKey":"sunriseCannon","speechKey":"sunriseCannon","display":"노란 대포 (북서) - 서쪽 면에 서기","speech":"노란 대포 (북서) - 서쪽 면에 서기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise debuff FA0 23 1`] = `
+"{"language":"en","messageKey":"sunriseDebuffyellowShort","speechKey":"sunriseDebuffyellowShort","display":"Short Yellow Debuff (Cannons First)","speech":"Short Yellow Debuff (Cannons First)"}
+{"language":"ko","messageKey":"sunriseDebuffyellowShort","speechKey":"sunriseDebuffyellowShort","display":"짧은 노란색 디버프 (대포 먼저)","speech":"짧은 노란색 디버프 (대포 먼저)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise debuff FA0 38 1`] = `
+"{"language":"en","messageKey":"sunriseDebuffyellowLong","speechKey":"sunriseDebuffyellowLong","display":"Long Yellow Debuff (Towers First)","speech":"Long Yellow Debuff (Towers First)"}
+{"language":"ko","messageKey":"sunriseDebuffyellowLong","speechKey":"sunriseDebuffyellowLong","display":"긴 노란색 디버프 (기둥 먼저)","speech":"긴 노란색 디버프 (기둥 먼저)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise debuff FA1 23 1`] = `
+"{"language":"en","messageKey":"sunriseDebuffblueShort","speechKey":"sunriseDebuffblueShort","display":"Short Blue Debuff (Cannons First)","speech":"Short Blue Debuff (Cannons First)"}
+{"language":"ko","messageKey":"sunriseDebuffblueShort","speechKey":"sunriseDebuffblueShort","display":"짧은 파란색 디버프 (대포 먼저)","speech":"짧은 파란색 디버프 (대포 먼저)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Sunrise debuff FA1 38 1`] = `
+"{"language":"en","messageKey":"sunriseDebuffblueLong","speechKey":"sunriseDebuffblueLong","display":"Long Blue Debuff (Towers First)","speech":"Long Blue Debuff (Towers First)"}
+{"language":"ko","messageKey":"sunriseDebuffblueLong","speechKey":"sunriseDebuffblueLong","display":"긴 파란색 디버프 (기둥 먼저)","speech":"긴 파란색 디버프 (기둥 먼저)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Twilight sequence 1`] = `
+"{"language":"en","messageKey":"twilightSequence","speechKey":"twilightSequence","display":"Bait Puddles => NW => SE","speech":"Bait Puddles => NW => SE"}
+{"language":"ko","messageKey":"twilightSequence","speechKey":"twilightSequence","display":"장판 유도 => 북서 => 남동","speech":"장판 유도 => 북서 => 남동"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Twilight special 9610 1`] = `
+"{"language":"en","messageKey":"twilightSpecial","speechKey":"twilightSpecial","display":"SE => Sides","speech":"SE => Sides"}
+{"language":"ko","messageKey":"twilightSpecial","speechKey":"twilightSpecial","display":"남동 => 양옆으로","speech":"남동 => 양옆으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Twilight special 9612 1`] = `
+"{"language":"en","messageKey":"twilightSpecial","speechKey":"twilightSpecial","display":"SE => Middle","speech":"SE => Middle"}
+{"language":"ko","messageKey":"twilightSpecial","speechKey":"twilightSpecial","display":"남동 => 중앙","speech":"남동 => 중앙"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 DN 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: Out (Tanks) => In (Healers) => Out (Melee) => In (Ranged)","speech":"Baits: Out (Tanks) => In (Healers) => Out (Melee) => In (Ranged)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 밖 (탱커) => 안 (힐러) => 밖 (근딜) => 안 (원딜)","speech":"유도: 밖 (탱커) => 안 (힐러) => 밖 (근딜) => 안 (원딜)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 DN 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Tanks Close (Party Far)","speech":"Out => Tanks Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 탱커 가까이 (본대 멀리)","speech":"밖 => 탱커 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 DN 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Healers Far (Party Close)","speech":"In => Healers Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 힐러 멀리 (본대 가까이)","speech":"안 => 힐러 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 DN 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Melee Close (Party Far)","speech":"Out => Melee Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 근딜 가까이 (본대 멀리)","speech":"밖 => 근딜 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 DN 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Ranged Far (Party Close)","speech":"In => Ranged Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 원딜 멀리 (본대 가까이)","speech":"안 => 원딜 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 none 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: Out (Close) => In (Far) => Out (Close) => In (Far)","speech":"Baits: Out (Close) => In (Far) => Out (Close) => In (Far)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 밖 (가까이) => 안 (멀리) => 밖 (가까이) => 안 (멀리)","speech":"유도: 밖 (가까이) => 안 (멀리) => 밖 (가까이) => 안 (멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 none 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Close (Party Far)","speech":"Out => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 가까이 유도 (본대 멀리)","speech":"밖 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 none 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Far (Party Close)","speech":"In => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 멀리 유도 (본대 가까이)","speech":"안 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 none 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Close (Party Far)","speech":"Out => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 가까이 유도 (본대 멀리)","speech":"밖 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F6 none 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Far (Party Close)","speech":"In => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 멀리 유도 (본대 가까이)","speech":"안 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 DN 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: Out (Healers) => In (Tanks) => Out (Ranged) => In (Melee)","speech":"Baits: Out (Healers) => In (Tanks) => Out (Ranged) => In (Melee)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 밖 (힐러) => 안 (탱커) => 밖 (원딜) => 안 (근딜)","speech":"유도: 밖 (힐러) => 안 (탱커) => 밖 (원딜) => 안 (근딜)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 DN 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Healers Far (Party Close)","speech":"Out => Healers Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 힐러 멀리 (본대 가까이)","speech":"밖 => 힐러 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 DN 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Tanks Close (Party Far)","speech":"In => Tanks Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 탱커 가까이 (본대 멀리)","speech":"안 => 탱커 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 DN 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Ranged Far (Party Close)","speech":"Out => Ranged Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 원딜 멀리 (본대 가까이)","speech":"밖 => 원딜 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 DN 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Melee Close (Party Far)","speech":"In => Melee Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 근딜 가까이 (본대 멀리)","speech":"안 => 근딜 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 none 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: Out (Far) => In (Close) => Out (Far) => In (Close)","speech":"Baits: Out (Far) => In (Close) => Out (Far) => In (Close)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 밖 (멀리) => 안 (가까이) => 밖 (멀리) => 안 (가까이)","speech":"유도: 밖 (멀리) => 안 (가까이) => 밖 (멀리) => 안 (가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 none 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Far (Party Close)","speech":"Out => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 멀리 유도 (본대 가까이)","speech":"밖 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 none 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Close (Party Far)","speech":"In => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 가까이 유도 (본대 멀리)","speech":"안 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 none 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Far (Party Close)","speech":"Out => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 멀리 유도 (본대 가까이)","speech":"밖 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E0 2F7 none 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Close (Party Far)","speech":"In => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 가까이 유도 (본대 멀리)","speech":"안 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 DN 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: In (Tanks) => Out (Healers) => In (Melee) => Out (Ranged)","speech":"Baits: In (Tanks) => Out (Healers) => In (Melee) => Out (Ranged)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 안 (탱커) => 밖 (힐러) => 안 (근딜) => 밖 (원딜)","speech":"유도: 안 (탱커) => 밖 (힐러) => 안 (근딜) => 밖 (원딜)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 DN 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Tanks Close (Party Far)","speech":"In => Tanks Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 탱커 가까이 (본대 멀리)","speech":"안 => 탱커 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 DN 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Healers Far (Party Close)","speech":"Out => Healers Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 힐러 멀리 (본대 가까이)","speech":"밖 => 힐러 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 DN 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Melee Close (Party Far)","speech":"In => Melee Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 근딜 가까이 (본대 멀리)","speech":"안 => 근딜 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 DN 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Ranged Far (Party Close)","speech":"Out => Ranged Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 원딜 멀리 (본대 가까이)","speech":"밖 => 원딜 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 none 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: In (Close) => Out (Far) => In (Close) => Out (Far)","speech":"Baits: In (Close) => Out (Far) => In (Close) => Out (Far)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 안 (가까이) => 밖 (멀리) => 안 (가까이) => 밖 (멀리)","speech":"유도: 안 (가까이) => 밖 (멀리) => 안 (가까이) => 밖 (멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 none 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Close (Party Far)","speech":"In => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 가까이 유도 (본대 멀리)","speech":"안 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 none 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Far (Party Close)","speech":"Out => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 멀리 유도 (본대 가까이)","speech":"밖 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 none 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Close (Party Far)","speech":"In => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 가까이 유도 (본대 멀리)","speech":"안 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F6 none 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Far (Party Close)","speech":"Out => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 멀리 유도 (본대 가까이)","speech":"밖 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 DN 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: In (Healers) => Out (Tanks) => In (Ranged) => Out (Melee)","speech":"Baits: In (Healers) => Out (Tanks) => In (Ranged) => Out (Melee)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 안 (힐러) => 밖 (탱커) => 안 (원딜) => 밖 (근딜)","speech":"유도: 안 (힐러) => 밖 (탱커) => 안 (원딜) => 밖 (근딜)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 DN 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Healers Far (Party Close)","speech":"In => Healers Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 힐러 멀리 (본대 가까이)","speech":"안 => 힐러 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 DN 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Tanks Close (Party Far)","speech":"Out => Tanks Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 탱커 가까이 (본대 멀리)","speech":"밖 => 탱커 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 DN 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Ranged Far (Party Close)","speech":"In => Ranged Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 원딜 멀리 (본대 가까이)","speech":"안 => 원딜 멀리 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 DN 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Melee Close (Party Far)","speech":"Out => Melee Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 근딜 가까이 (본대 멀리)","speech":"밖 => 근딜 가까이 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 none 1200 1`] = `
+"{"language":"en","messageKey":"witchOrder","speechKey":"witchOrder","display":"Baits: In (Far) => Out (Close) => In (Far) => Out (Close)","speech":"Baits: In (Far) => Out (Close) => In (Far) => Out (Close)"}
+{"language":"ko","messageKey":"witchOrder","speechKey":"witchOrder","display":"유도: 안 (멀리) => 밖 (가까이) => 안 (멀리) => 밖 (가까이)","speech":"유도: 안 (멀리) => 밖 (가까이) => 안 (멀리) => 밖 (가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 none 8000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Far (Party Close)","speech":"In => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 멀리 유도 (본대 가까이)","speech":"안 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 none 15000 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Close (Party Far)","speech":"Out => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 가까이 유도 (본대 멀리)","speech":"밖 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 none 18400 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"In => Baits Far (Party Close)","speech":"In => Baits Far (Party Close)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"안 => 멀리 유도 (본대 가까이)","speech":"안 => 멀리 유도 (본대 가까이)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S Witch Hunt 95E1 2F7 none 21800 1`] = `
+"{"language":"en","messageKey":"witchStep","speechKey":"witchStep","display":"Out => Baits Close (Party Far)","speech":"Out => Baits Close (Party Far)"}
+{"language":"ko","messageKey":"witchStep","speechKey":"witchStep","display":"밖 => 가까이 유도 (본대 멀리)","speech":"밖 => 가까이 유도 (본대 멀리)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S condenser 20 600 1`] = `
+"{"language":"en","messageKey":"condenserShort","speechKey":"condenserShort","display":"Short Debuff (w/ Other Player)","speech":"Short Debuff (w/ Other Player)"}
+{"language":"ko","messageKey":"condenserShort","speechKey":"condenserShort","display":"짧은 디버프 (+ Other Player)","speech":"짧은 디버프 (+ Other Player)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S condenser 20 3200 1`] = `
+"{"language":"en","messageKey":"electropePlayer","speechKey":"electropePlayer","display":"W => Spread","speech":"W => Spread"}
+{"language":"ko","messageKey":"electropePlayer","speechKey":"electropePlayer","display":"서 => 산개","speech":"서 => 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S condenser 20 13100 1`] = `
+"{"language":"en","messageKey":"condenserSpread","speechKey":"condenserSpread","display":"Spread (1 stacks)","speech":"Spread (1 stacks)"}
+{"language":"ko","messageKey":"condenserSpread","speechKey":"condenserSpread","display":"산개 (1 스택)","speech":"산개 (1 스택)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S condenser 40 600 1`] = `
+"{"language":"en","messageKey":"condenserLong","speechKey":"condenserLong","display":"Long Debuff (w/ Other Player)","speech":"Long Debuff (w/ Other Player)"}
+{"language":"ko","messageKey":"condenserLong","speechKey":"condenserLong","display":"긴 디버프 (+ Other Player)","speech":"긴 디버프 (+ Other Player)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S condenser 40 3200 1`] = `
+"{"language":"en","messageKey":"electropePlayerLong","speechKey":"electropePlayerLong","display":"W => Spread (2 stacks after)","speech":"W => Spread (2 stacks after)"}
+{"language":"ko","messageKey":"electropePlayerLong","speechKey":"electropePlayerLong","display":"서 => 산개 (나중에 2 스택)","speech":"서 => 산개 (나중에 2 스택)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S condenser 40 33100 1`] = `
+"{"language":"en","messageKey":"condenserSpread","speechKey":"condenserSpread","display":"Spread (2 stacks)","speech":"Spread (2 stacks)"}
+{"language":"ko","messageKey":"condenserSpread","speechKey":"condenserSpread","display":"산개 (2 스택)","speech":"산개 (2 스택)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA2 19 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA2","speechKey":"conductor.DN.FA2","display":"Front of Middle (Far Cone)","speech":"Front of Middle (Far Cone)"}
+{"language":"ko","messageKey":"conductor.DN.FA2","speechKey":"conductor.DN.FA2","display":"앞 가운데 (멀리 화살표)","speech":"앞 가운데 (멀리 화살표)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA2 23 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA2","speechKey":"conductor.DN.FA2","display":"Front of Middle (Far Cone)","speech":"Front of Middle (Far Cone)"}
+{"language":"ko","messageKey":"conductor.DN.FA2","speechKey":"conductor.DN.FA2","display":"앞 가운데 (멀리 화살표)","speech":"앞 가운데 (멀리 화살표)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA3 19 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA3","speechKey":"conductor.DN.FA3","display":"Front of Middle (Near Cone)","speech":"Front of Middle (Near Cone)"}
+{"language":"ko","messageKey":"conductor.DN.FA3","speechKey":"conductor.DN.FA3","display":"앞 가운데 (가까이 화살표)","speech":"앞 가운데 (가까이 화살표)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA3 23 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA3","speechKey":"conductor.DN.FA3","display":"Front of Middle (Near Cone)","speech":"Front of Middle (Near Cone)"}
+{"language":"ko","messageKey":"conductor.DN.FA3","speechKey":"conductor.DN.FA3","display":"앞 가운데 (가까이 화살표)","speech":"앞 가운데 (가까이 화살표)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA4 19 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA4Support","speechKey":"conductor.DN.FA4Support","display":"Front Left (Small AoE)","speech":"Front Left (Small AoE)"}
+{"language":"ko","messageKey":"conductor.DN.FA4Support","speechKey":"conductor.DN.FA4Support","display":"앞 왼쪽 (작은 원형징)","speech":"앞 왼쪽 (작은 원형징)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA4 23 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA4Dps","speechKey":"conductor.DN.FA4Dps","display":"Front Right (Small AoE)","speech":"Front Right (Small AoE)"}
+{"language":"ko","messageKey":"conductor.DN.FA4Dps","speechKey":"conductor.DN.FA4Dps","display":"앞 오른쪽 (작은 원형징)","speech":"앞 오른쪽 (작은 원형징)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA5 19 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA5Support","speechKey":"conductor.DN.FA5Support","display":"Front Left (Donut AoE)","speech":"Front Left (Donut AoE)"}
+{"language":"ko","messageKey":"conductor.DN.FA5Support","speechKey":"conductor.DN.FA5Support","display":"앞 왼쪽 (도넛징)","speech":"앞 왼쪽 (도넛징)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA5 23 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA5Dps","speechKey":"conductor.DN.FA5Dps","display":"Front Right (Donut AoE)","speech":"Front Right (Donut AoE)"}
+{"language":"ko","messageKey":"conductor.DN.FA5Dps","speechKey":"conductor.DN.FA5Dps","display":"앞 오른쪽 (도넛징)","speech":"앞 오른쪽 (도넛징)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA6 19 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA6","speechKey":"conductor.DN.FA6","display":"Middle, Behind Current (Get Hit by Cone)","speech":"Middle, Behind Current (Get Hit by Cone)"}
+{"language":"ko","messageKey":"conductor.DN.FA6","speechKey":"conductor.DN.FA6","display":"가운데, 화살표 뒤 (화살표 장판 맞기)","speech":"가운데, 화살표 뒤 (화살표 장판 맞기)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor DN FA6 23 1`] = `
+"{"language":"en","messageKey":"conductor.DN.FA6","speechKey":"conductor.DN.FA6","display":"Middle, Behind Current (Get Hit by Cone)","speech":"Middle, Behind Current (Get Hit by Cone)"}
+{"language":"ko","messageKey":"conductor.DN.FA6","speechKey":"conductor.DN.FA6","display":"가운데, 화살표 뒤 (화살표 장판 맞기)","speech":"가운데, 화살표 뒤 (화살표 장판 맞기)"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA2 19 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA2","speechKey":"conductor.none.FA2","display":"Far Cone on You","speech":"Far Cone on You"}
+{"language":"ko","messageKey":"conductor.none.FA2","speechKey":"conductor.none.FA2","display":"멀리 화살표 대상자","speech":"멀리 화살표 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA2 23 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA2","speechKey":"conductor.none.FA2","display":"Far Cone on You","speech":"Far Cone on You"}
+{"language":"ko","messageKey":"conductor.none.FA2","speechKey":"conductor.none.FA2","display":"멀리 화살표 대상자","speech":"멀리 화살표 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA3 19 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA3","speechKey":"conductor.none.FA3","display":"Near Cone on You","speech":"Near Cone on You"}
+{"language":"ko","messageKey":"conductor.none.FA3","speechKey":"conductor.none.FA3","display":"가까이 화살표 대상자","speech":"가까이 화살표 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA3 23 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA3","speechKey":"conductor.none.FA3","display":"Near Cone on You","speech":"Near Cone on You"}
+{"language":"ko","messageKey":"conductor.none.FA3","speechKey":"conductor.none.FA3","display":"가까이 화살표 대상자","speech":"가까이 화살표 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA4 19 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA4","speechKey":"conductor.none.FA4","display":"Small AoE on You","speech":"Small AoE on You"}
+{"language":"ko","messageKey":"conductor.none.FA4","speechKey":"conductor.none.FA4","display":"작은 원형징 대상자","speech":"작은 원형징 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA4 23 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA4","speechKey":"conductor.none.FA4","display":"Small AoE on You","speech":"Small AoE on You"}
+{"language":"ko","messageKey":"conductor.none.FA4","speechKey":"conductor.none.FA4","display":"작은 원형징 대상자","speech":"작은 원형징 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA5 19 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA5","speechKey":"conductor.none.FA5","display":"Donut AoE on You","speech":"Donut AoE on You"}
+{"language":"ko","messageKey":"conductor.none.FA5","speechKey":"conductor.none.FA5","display":"도넛징 대상자","speech":"도넛징 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA5 23 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA5","speechKey":"conductor.none.FA5","display":"Donut AoE on You","speech":"Donut AoE on You"}
+{"language":"ko","messageKey":"conductor.none.FA5","speechKey":"conductor.none.FA5","display":"도넛징 대상자","speech":"도넛징 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA6 19 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA6","speechKey":"conductor.none.FA6","display":"Get Hit by Cone","speech":"Get Hit by Cone"}
+{"language":"ko","messageKey":"conductor.none.FA6","speechKey":"conductor.none.FA6","display":"화살표 장판 맞기","speech":"화살표 장판 맞기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S conductor none FA6 23 1`] = `
+"{"language":"en","messageKey":"conductor.none.FA6","speechKey":"conductor.none.FA6","display":"Get Hit by Cone","speech":"Get Hit by Cone"}
+{"language":"ko","messageKey":"conductor.none.FA6","speechKey":"conductor.none.FA6","display":"화살표 장판 맞기","speech":"화살표 장판 맞기"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S mines 95EC 2F0 1`] = `
+"{"language":"en","messageKey":"electropeMine","speechKey":"electropeMine","display":"NW => Stack With Partner","speech":"NW => Stack With Partner"}
+{"language":"ko","messageKey":"electropeMine","speechKey":"electropeMine","display":"북서 => 파트너와 쉐어","speech":"북서 => 파트너와 쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S mines 95EC 2F1 1`] = `
+"{"language":"en","messageKey":"electropeMine","speechKey":"electropeMine","display":"NW => Spread","speech":"NW => Spread"}
+{"language":"ko","messageKey":"electropeMine","speechKey":"electropeMine","display":"북서 => 산개","speech":"북서 => 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S mines 95ED 2F0 1`] = `
+"{"language":"en","messageKey":"electropeMine","speechKey":"electropeMine","display":"NE => Stack With Partner","speech":"NE => Stack With Partner"}
+{"language":"ko","messageKey":"electropeMine","speechKey":"electropeMine","display":"북동 => 파트너와 쉐어","speech":"북동 => 파트너와 쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S mines 95ED 2F1 1`] = `
+"{"language":"en","messageKey":"electropeMine","speechKey":"electropeMine","display":"NE => Spread","speech":"NE => Spread"}
+{"language":"ko","messageKey":"electropeMine","speechKey":"electropeMine","display":"북동 => 산개","speech":"북동 => 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S stream 19 95D6 1`] = `
+"{"language":"en","messageKey":"streamTank","speechKey":"streamTank","display":"N - Be in Front","speech":"N - Be in Front"}
+{"language":"ko","messageKey":"streamTank","speechKey":"streamTank","display":"북 - 맨 앞으로","speech":"북 - 맨 앞으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S stream 19 95D7 1`] = `
+"{"language":"en","messageKey":"streamTank","speechKey":"streamTank","display":"S - Be in Front","speech":"S - Be in Front"}
+{"language":"ko","messageKey":"streamTank","speechKey":"streamTank","display":"남 - 맨 앞으로","speech":"남 - 맨 앞으로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S stream 23 95D6 1`] = `
+"{"language":"en","messageKey":"streamOther","speechKey":"streamOther","display":"N - Behind Tank","speech":"N - Behind Tank"}
+{"language":"ko","messageKey":"streamOther","speechKey":"streamOther","display":"북 - 탱커 뒤로","speech":"북 - 탱커 뒤로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S stream 23 95D7 1`] = `
+"{"language":"en","messageKey":"streamOther","speechKey":"streamOther","display":"S - Behind Tank","speech":"S - Behind Tank"}
+{"language":"ko","messageKey":"streamOther","speechKey":"streamOther","display":"남 - 탱커 뒤로","speech":"남 - 탱커 뒤로"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S swords 90 complete route 1`] = `
+"{"language":"en","messageKey":"swordsRoute","speechKey":"swordsRoute","display":"Left Side: 1 => 2 => 3 => 4","speech":"Left Side: 1 => 2 => 3 => 4"}
+{"language":"ko","messageKey":"swordsRoute","speechKey":"swordsRoute","display":"왼쪽: 1 => 2 => 3 => 4","speech":"왼쪽: 1 => 2 => 3 => 4"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S swords 90 start 1`] = `
+"{"language":"en","messageKey":"swordsStart","speechKey":"swordsStart","display":"Left Side: Start at 1","speech":"Left Side: Start at 1"}
+{"language":"ko","messageKey":"swordsStart","speechKey":"swordsStart","display":"왼쪽: 1에서 시작","speech":"왼쪽: 1에서 시작"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S swords 110 complete route 1`] = `
+"{"language":"en","messageKey":"swordsRoute","speechKey":"swordsRoute","display":"Right Side: 4 => 3 => 2 => 1","speech":"Right Side: 4 => 3 => 2 => 1"}
+{"language":"ko","messageKey":"swordsRoute","speechKey":"swordsRoute","display":"오른쪽: 4 => 3 => 2 => 1","speech":"오른쪽: 4 => 3 => 2 => 1"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S swords 110 start 1`] = `
+"{"language":"en","messageKey":"swordsStart","speechKey":"swordsStart","display":"Right Side: Start at 4","speech":"Right Side: Start at 4"}
+{"language":"ko","messageKey":"swordsStart","speechKey":"swordsStart","display":"오른쪽: 4에서 시작","speech":"오른쪽: 4에서 시작"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S tail 9602 1`] = `
+"{"language":"en","messageKey":"tail.fireLeft","speechKey":"tail.fireLeft","display":"Fire - Start Front + Right ==>","speech":"Fire - Start Front + Right ==>"}
+{"language":"ko","messageKey":"tail.fireLeft","speechKey":"tail.fireLeft","display":"불 - 오른쪽 앞에서 시작 ==>","speech":"불 - 오른쪽 앞에서 시작 ==>"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S tail 9603 1`] = `
+"{"language":"en","messageKey":"tail.iceLeft","speechKey":"tail.iceLeft","display":"<== (Start on Left) Double Knockback","speech":"<== (Start on Left) Double Knockback"}
+{"language":"ko","messageKey":"tail.iceLeft","speechKey":"tail.iceLeft","display":"<== (왼쪽에서 시작) 넉백 2번","speech":"<== (왼쪽에서 시작) 넉백 2번"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S tail 9604 1`] = `
+"{"language":"en","messageKey":"tail.fireRight","speechKey":"tail.fireRight","display":"<== Fire - Start Front + Left","speech":"<== Fire - Start Front + Left"}
+{"language":"ko","messageKey":"tail.fireRight","speechKey":"tail.fireRight","display":"<== 불 - 왼쪽 앞에서 시작","speech":"<== 불 - 왼쪽 앞에서 시작"}"
+`;
+
+exports[`reviews rendered alert and speech: R4S tail 9605 1`] = `
+"{"language":"en","messageKey":"tail.iceRight","speechKey":"tail.iceRight","display":"(Start on Right) Double Knockback ==>","speech":"(Start on Right) Double Knockback ==>"}
+{"language":"ko","messageKey":"tail.iceRight","speechKey":"tail.iceRight","display":"(오른쪽에서 시작) 넉백 2번 ==>","speech":"(오른쪽에서 시작) 넉백 2번 ==>"}"
+`;
+
 exports[`reviews rendered alert and speech: R9S named stack target 1`] = `
-[
-  {
-    "display": "Stack on Other Player",
-    "language": "en",
-    "messageKey": "global.stackOnPlayer",
-    "speech": "Stack on Other Player",
-    "speechKey": "global.stackOnPlayer",
-  },
-  {
-    "display": ""Other Player" 쉐어징",
-    "language": "ko",
-    "messageKey": "global.stackOnPlayer",
-    "speech": ""Other Player" 쉐어징",
-    "speechKey": "global.stackOnPlayer",
-  },
-]
+"{"language":"en","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"Stack on Other Player","speech":"Stack on Other Player"}
+{"language":"ko","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"\\"Other Player\\" 쉐어징","speech":"\\"Other Player\\" 쉐어징"}"
 `;
 
 exports[`reviews rendered alert and speech: R9S shared raidwide 1`] = `
-[
-  {
-    "display": "AoE",
-    "language": "en",
-    "messageKey": "global.aoe",
-    "speech": "AoE",
-    "speechKey": "global.aoe",
-  },
-  {
-    "display": "전체 공격",
-    "language": "ko",
-    "messageKey": "global.aoe",
-    "speech": "전체 공격",
-    "speechKey": "global.aoe",
-  },
-]
+"{"language":"en","messageKey":"global.aoe","speechKey":"global.aoe","display":"AoE","speech":"AoE"}
+{"language":"ko","messageKey":"global.aoe","speechKey":"global.aoe","display":"전체 공격","speech":"전체 공격"}"
 `;
 
 exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0001 1`] = `
-[
-  {
-    "display": "Stack on YOU",
-    "language": "en",
-    "messageKey": "pyrotationSelf",
-    "speech": "Stack on YOU",
-    "speechKey": "pyrotationSelf",
-  },
-  {
-    "display": "쉐어징 대상자",
-    "language": "ko",
-    "messageKey": "pyrotationSelf",
-    "speech": "쉐어징 대상자",
-    "speechKey": "pyrotationSelf",
-  },
-]
+"{"language":"en","messageKey":"pyrotationSelf","speechKey":"pyrotationSelf","display":"Stack on YOU","speech":"Stack on YOU"}
+{"language":"ko","messageKey":"pyrotationSelf","speechKey":"pyrotationSelf","display":"쉐어징 대상자","speech":"쉐어징 대상자"}"
 `;
 
 exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0002 1`] = `
-[
-  {
-    "display": "Stack on Other Player",
-    "language": "en",
-    "messageKey": "pyrotationTarget",
-    "speech": "Stack on Other Player",
-    "speechKey": "pyrotationTarget",
-  },
-  {
-    "display": ""Other Player" 쉐어징",
-    "language": "ko",
-    "messageKey": "pyrotationTarget",
-    "speech": ""Other Player" 쉐어징",
-    "speechKey": "pyrotationTarget",
-  },
-]
+"{"language":"en","messageKey":"pyrotationTarget","speechKey":"pyrotationTarget","display":"Stack on Other Player","speech":"Stack on Other Player"}
+{"language":"ko","messageKey":"pyrotationTarget","speechKey":"pyrotationTarget","display":"\\"Other Player\\" 쉐어징","speech":"\\"Other Player\\" 쉐어징"}"
 `;
 
 exports[`reviews rendered alert and speech: R10S Pyrotation E0000000 1`] = `
-[
-  {
-    "display": "Stack",
-    "language": "en",
-    "messageKey": "pyrotationMarker",
-    "speech": "Stack",
-    "speechKey": "pyrotationMarker",
-  },
-  {
-    "display": "쉐어",
-    "language": "ko",
-    "messageKey": "pyrotationMarker",
-    "speech": "쉐어",
-    "speechKey": "pyrotationMarker",
-  },
-]
+"{"language":"en","messageKey":"pyrotationMarker","speechKey":"pyrotationMarker","display":"Stack","speech":"Stack"}
+{"language":"ko","messageKey":"pyrotationMarker","speechKey":"pyrotationMarker","display":"쉐어","speech":"쉐어"}"
 `;
 
 exports[`reviews rendered alert and speech: R11S axe 1`] = `
-[
-  {
-    "display": "Party Spread / Tanks Stack",
-    "language": "en",
-    "messageKey": "rawSteelAxe",
-    "speech": "Party Spread / Tanks Stack",
-    "speechKey": "rawSteelAxe",
-  },
-  {
-    "display": "본대 산개 / 탱커 쉐어",
-    "language": "ko",
-    "messageKey": "rawSteelAxe",
-    "speech": "본대 산개 / 탱커 쉐어",
-    "speechKey": "rawSteelAxe",
-  },
-]
+"{"language":"en","messageKey":"rawSteelAxe","speechKey":"rawSteelAxe","display":"Party Spread / Tanks Stack","speech":"Party Spread / Tanks Stack"}
+{"language":"ko","messageKey":"rawSteelAxe","speechKey":"rawSteelAxe","display":"본대 산개 / 탱커 쉐어","speech":"본대 산개 / 탱커 쉐어"}"
 `;
 
 exports[`reviews rendered alert and speech: R11S scythe 1`] = `
-[
-  {
-    "display": "Party Stack / Tank Cleaves",
-    "language": "en",
-    "messageKey": "rawSteelScythe",
-    "speech": "Party Stack / Tank Cleaves",
-    "speechKey": "rawSteelScythe",
-  },
-  {
-    "display": "본대 쉐어 / 광역 탱버",
-    "language": "ko",
-    "messageKey": "rawSteelScythe",
-    "speech": "본대 쉐어 / 광역 탱버",
-    "speechKey": "rawSteelScythe",
-  },
-]
+"{"language":"en","messageKey":"rawSteelScythe","speechKey":"rawSteelScythe","display":"Party Stack / Tank Cleaves","speech":"Party Stack / Tank Cleaves"}
+{"language":"ko","messageKey":"rawSteelScythe","speechKey":"rawSteelScythe","display":"본대 쉐어 / 광역 탱버","speech":"본대 쉐어 / 광역 탱버"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S first flesh order 1290 1`] = `
-[
-  {
-    "display": "1α: Wait for Tether 1",
-    "language": "en",
-    "messageKey": "fleshOrderalpha1",
-    "speech": "1α: Wait for Tether 1",
-    "speechKey": "fleshOrderalpha1Speech",
-  },
-  {
-    "display": "1α: 선 1 기다리기",
-    "language": "ko",
-    "messageKey": "fleshOrderalpha1",
-    "speech": "알파 1: 선 1 기다리기",
-    "speechKey": "fleshOrderalpha1Speech",
-  },
-]
+"{"language":"en","messageKey":"fleshOrderalpha1","speechKey":"fleshOrderalpha1Speech","display":"1α: Wait for Tether 1","speech":"1α: Wait for Tether 1"}
+{"language":"ko","messageKey":"fleshOrderalpha1","speechKey":"fleshOrderalpha1Speech","display":"1α: 선 1 기다리기","speech":"알파 1: 선 1 기다리기"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S first flesh order 1292 1`] = `
-[
-  {
-    "display": "1β: Wait for Tether 1",
-    "language": "en",
-    "messageKey": "fleshOrderbeta1",
-    "speech": "1β: Wait for Tether 1",
-    "speechKey": "fleshOrderbeta1Speech",
-  },
-  {
-    "display": "1β: 선 1 기다리기",
-    "language": "ko",
-    "messageKey": "fleshOrderbeta1",
-    "speech": "베타 1: 선 1 기다리기",
-    "speechKey": "fleshOrderbeta1Speech",
-  },
-]
+"{"language":"en","messageKey":"fleshOrderbeta1","speechKey":"fleshOrderbeta1Speech","display":"1β: Wait for Tether 1","speech":"1β: Wait for Tether 1"}
+{"language":"ko","messageKey":"fleshOrderbeta1","speechKey":"fleshOrderbeta1Speech","display":"1β: 선 1 기다리기","speech":"베타 1: 선 1 기다리기"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S mutation 12A1 1`] = `
-[
-  {
-    "display": "Mutation α on YOU",
-    "language": "en",
-    "messageKey": "mutationAlpha",
-    "speech": "Mutation α on YOU",
-    "speechKey": "mutationAlphaSpeech",
-  },
-  {
-    "display": "변이세포 α 대상자",
-    "language": "ko",
-    "messageKey": "mutationAlpha",
-    "speech": "변이세포 알파 대상자",
-    "speechKey": "mutationAlphaSpeech",
-  },
-]
+"{"language":"en","messageKey":"mutationAlpha","speechKey":"mutationAlphaSpeech","display":"Mutation α on YOU","speech":"Mutation α on YOU"}
+{"language":"ko","messageKey":"mutationAlpha","speechKey":"mutationAlphaSpeech","display":"변이세포 α 대상자","speech":"변이세포 알파 대상자"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S mutation 12A3 1`] = `
-[
-  {
-    "display": "Mutation β on YOU",
-    "language": "en",
-    "messageKey": "mutationBeta",
-    "speech": "Mutation β on YOU",
-    "speechKey": "mutationBetaSpeech",
-  },
-  {
-    "display": "변이세포 β 대상자",
-    "language": "ko",
-    "messageKey": "mutationBeta",
-    "speech": "변이세포 베타 대상자",
-    "speechKey": "mutationBetaSpeech",
-  },
-]
+"{"language":"en","messageKey":"mutationBeta","speechKey":"mutationBetaSpeech","display":"Mutation β on YOU","speech":"Mutation β on YOU"}
+{"language":"ko","messageKey":"mutationBeta","speechKey":"mutationBetaSpeech","display":"변이세포 β 대상자","speech":"변이세포 베타 대상자"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S short tether speech dn 1`] = `
-[
-  {
-    "display": "Stacks later (N Clone) => Get Stack Tether: E Group, Quadrant 1 (N)",
-    "language": "en",
-    "messageKey": "idyllicGetQuadrant",
-    "speech": "Get Stack tether, N",
-    "speechKey": "idyllicGetTetherSpeech",
-  },
-  {
-    "display": "나중에 쉐어 (북 분신) => 쉐어징 선 받기: 동 그룹, 1사분면 (북)",
-    "language": "ko",
-    "messageKey": "idyllicGetQuadrant",
-    "speech": "쉐어징 선 받기, 북",
-    "speechKey": "idyllicGetTetherSpeech",
-  },
-]
+"{"language":"en","messageKey":"idyllicGetQuadrant","speechKey":"idyllicGetTetherSpeech","display":"Stacks later (N Clone) => Get Stack Tether: E Group, Quadrant 1 (N)","speech":"Get Stack tether, N"}
+{"language":"ko","messageKey":"idyllicGetQuadrant","speechKey":"idyllicGetTetherSpeech","display":"나중에 쉐어 (북 분신) => 쉐어징 선 받기: 동 그룹, 1사분면 (북)","speech":"쉐어징 선 받기, 북"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S short tether speech em 1`] = `
-[
-  {
-    "display": "Stacks later (N Clone) => Get Stack Tether: W Group 1 (N)",
-    "language": "en",
-    "messageKey": "idyllicGetOrder",
-    "speech": "Get Stack tether, N",
-    "speechKey": "idyllicGetTetherSpeech",
-  },
-  {
-    "display": "나중에 쉐어 (북 분신) => 쉐어징 선 받기: 서 그룹 1 (북)",
-    "language": "ko",
-    "messageKey": "idyllicGetOrder",
-    "speech": "쉐어징 선 받기, 북",
-    "speechKey": "idyllicGetTetherSpeech",
-  },
-]
+"{"language":"en","messageKey":"idyllicGetOrder","speechKey":"idyllicGetTetherSpeech","display":"Stacks later (N Clone) => Get Stack Tether: W Group 1 (N)","speech":"Get Stack tether, N"}
+{"language":"ko","messageKey":"idyllicGetOrder","speechKey":"idyllicGetTetherSpeech","display":"나중에 쉐어 (북 분신) => 쉐어징 선 받기: 서 그룹 1 (북)","speech":"쉐어징 선 받기, 북"}"
 `;
 
 exports[`reviews rendered alert and speech: Summerford audio only 1`] = `
-[
-  {
-    "display": null,
-    "language": "en",
-    "messageKey": "audioReady",
-    "speech": "Audio check ready",
-    "speechKey": "audioReady",
-  },
-  {
-    "display": null,
-    "language": "ko",
-    "messageKey": "audioReady",
-    "speech": "소리 확인을 시작합니다",
-    "speechKey": "audioReady",
-  },
-]
+"{"language":"en","messageKey":"audioReady","speechKey":"audioReady","display":null,"speech":"Audio check ready"}
+{"language":"ko","messageKey":"audioReady","speechKey":"audioReady","display":null,"speech":"소리 확인을 시작합니다"}"
 `;
 
 exports[`reviews rendered alert and speech: Summerford overlay 1`] = `
-[
-  {
-    "display": "Training ready: check the information, caution and danger alerts",
-    "language": "en",
-    "messageKey": "trainingReady",
-    "speech": null,
-    "speechKey": null,
-  },
-  {
-    "display": "훈련 준비: 정보·주의·위험 알림을 확인하세요",
-    "language": "ko",
-    "messageKey": "trainingReady",
-    "speech": null,
-    "speechKey": null,
-  },
-  {
-    "display": "Danger alert: move away from the marked area",
-    "language": "en",
-    "messageKey": "dangerInstruction",
-    "speech": null,
-    "speechKey": null,
-  },
-  {
-    "display": "위험 알림: 표시된 구역에서 벗어나세요",
-    "language": "ko",
-    "messageKey": "dangerInstruction",
-    "speech": null,
-    "speechKey": null,
-  },
-  {
-    "display": "Gather at the center marker",
-    "language": "en",
-    "messageKey": "gatherAtCenter",
-    "speech": null,
-    "speechKey": null,
-  },
-  {
-    "display": "중앙 표식에 모이세요",
-    "language": "ko",
-    "messageKey": "gatherAtCenter",
-    "speech": null,
-    "speechKey": null,
-  },
-]
+"{"language":"en","messageKey":"trainingReady","speechKey":null,"display":"Training ready: check the information, caution and danger alerts","speech":null}
+{"language":"ko","messageKey":"trainingReady","speechKey":null,"display":"훈련 준비: 정보·주의·위험 알림을 확인하세요","speech":null}
+{"language":"en","messageKey":"dangerInstruction","speechKey":null,"display":"Danger alert: move away from the marked area","speech":null}
+{"language":"ko","messageKey":"dangerInstruction","speechKey":null,"display":"위험 알림: 표시된 구역에서 벗어나세요","speech":null}
+{"language":"en","messageKey":"gatherAtCenter","speechKey":null,"display":"Gather at the center marker","speech":null}
+{"language":"ko","messageKey":"gatherAtCenter","speechKey":null,"display":"중앙 표식에 모이세요","speech":null}"
 `;

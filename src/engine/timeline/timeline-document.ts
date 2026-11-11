@@ -530,6 +530,30 @@ const millisecondsPerSecond = 1000,
       return other === undefined || field.values.some((value) => other.values.includes(value));
     });
   },
+  fieldAccepts = (field: Signal["fields"][string], value: string) =>
+    field.kind === "literal"
+      ? field.values.includes(value)
+      : field.values.some((pattern) =>
+          new RegExp(`^(?:${pattern})(?![\\s\\S])`, field.ignoreCase === true ? "i" : "").test(
+            value,
+          ),
+        ),
+  signalsMayOverlap = (left: Signal, right: Signal) =>
+    left.kind === right.kind &&
+    Object.entries(left.fields).every(([key, field]) => {
+      const other = Object.hasOwn(right.fields, key) ? right.fields[key] : undefined;
+      if (other === undefined) {
+        return true;
+      }
+      if (field.kind === "literal") {
+        return field.values.some((value) => fieldAccepts(other, value));
+      }
+      if (other.kind === "literal") {
+        return other.values.some((value) => fieldAccepts(field, value));
+      }
+      // Two regexes may intersect; a different literal field can still prove the signals disjoint.
+      return true;
+    }),
   optionOverlap = (left: Signal, right: Signal, item?: Branch) => {
     const lower = (value: Signal) => (value.atMs ?? 0) - value.beforeMs,
       upper = (value: Signal) => {
@@ -580,12 +604,32 @@ const millisecondsPerSecond = 1000,
     for (const item of phases) {
       for (const transition of item.after) {
         assert(ids.has(transition.from), `Unknown phase: ${transition.from}`);
-        assert(transition.from !== item.id, "Timed phase transition cannot target itself");
         assert(
           !sources.has(transition.from),
           `Duplicate timed transition from phase: ${transition.from}`,
         );
         sources.add(transition.from);
+      }
+      const repeats = item.enter.filter((entry) => entry.from === item.id);
+      for (const entry of repeats) {
+        assert(
+          entry.atMs !== undefined && entry.atMs > entry.beforeMs,
+          "Self entry requires a window strictly after the new execution origin",
+        );
+      }
+      const timer = item.after.find((transition) => transition.from === item.id);
+      if (timer !== undefined && repeats.length > 0) {
+        for (const anchor of repeats.filter((entry) => entry.atMs === timer.atMs)) {
+          const firstOpening = Math.min(
+            ...repeats
+              .filter((entry) => signalsMayOverlap(anchor, entry))
+              .map((entry) => (entry.atMs ?? 0) - entry.beforeMs),
+          );
+          assert(
+            anchor.afterMs !== undefined && anchor.afterMs <= firstOpening,
+            "Late self entry correction overlaps the next execution entry window",
+          );
+        }
       }
     }
   },

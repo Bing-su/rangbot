@@ -1,5 +1,5 @@
 import { driver, extraCast } from "$project/tests/helpers/r9s";
-import { expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -45,29 +45,47 @@ it.each([
   expect(driver().log(100, extraCast("B368", x)).sharedState).toMatchObject({ coffins: [lane] });
 });
 
-it.each(["B377", "B379", "B37B", "B37D"])(
-  "combines %s with all four boss headings and all six coffin pairs",
-  (id) => {
-    const lanes = [90, 97, 102, 110];
-    for (const heading of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-      for (let first = 0; first < lanes.length; first += 1) {
-        for (let second = first + 1; second < lanes.length; second += 1) {
-          const test = driver();
-          test.log(100, extraCast("B368", lanes[first]));
-          test.log(101, extraCast("B368", lanes[second]));
-          test.log(200, extraCast(id, 100, 100, heading));
-          const result = test.tick(500);
-          expect(result.alerts).toHaveLength(1);
-          expect(result.alerts[0]?.messageKey).toBe(
-            id === "B379" || id === "B37D" ? "halfMoonCombinedBig" : "halfMoonCombined",
-          );
-          expect(result.sharedState).toMatchObject({ coffins: [] });
-          expect(result.contentFailures).toEqual([]);
-        }
-      }
-    }
-  },
+// Danger lanes, then safe lanes for N/S, W/E and E/W movements. Empty sides stay unknown.
+const coffinPairs = [
+  [90, 97, ["innerEast", "innerWest"], ["unknown", "unknown"], ["innerEast", "innerWest"]],
+  [90, 102, ["innerWest", "innerEast"], ["inside", "inside"], ["outside", "outside"]],
+  [90, 110, ["inside", "outside"], ["inside", "outside"], ["inside", "outside"]],
+  [97, 102, ["outside", "inside"], ["outside", "inside"], ["outside", "inside"]],
+  [97, 110, ["innerEast", "innerWest"], ["outside", "outside"], ["inside", "inside"]],
+  [102, 110, ["innerWest", "innerEast"], ["innerWest", "innerEast"], ["unknown", "unknown"]],
+] as const;
+const combinations = coffinPairs.flatMap(([firstX, secondX, northSouth, westEast, eastWest]) =>
+  [
+    { heading: 0, first: "N", second: "S", safe: northSouth },
+    { heading: Math.PI, first: "S", second: "N", safe: northSouth },
+    { heading: Math.PI / 2, first: "W", second: "E", safe: westEast },
+    { heading: -Math.PI / 2, first: "E", second: "W", safe: eastWest },
+  ].map(({ heading, first, second, safe }) => ({ firstX, secondX, heading, first, second, safe })),
 );
+describe.each([
+  ["B377", "halfMoonCombined"],
+  ["B379", "halfMoonCombinedBig"],
+  ["B37B", "halfMoonCombined"],
+  ["B37D", "halfMoonCombinedBig"],
+])("Half Moon %s", (id, messageKey) => {
+  it.each(combinations)(
+    "resolves lanes $firstX/$secondX towards $first then $second",
+    (scenario) => {
+      const { firstX, secondX, heading, first, second, safe } = scenario;
+      const test = driver();
+      test.log(100, extraCast("B368", firstX));
+      test.log(101, extraCast("B368", secondX));
+      test.log(200, extraCast(id, 100, 100, heading));
+      expect(test.tick(499).alerts).toEqual([]);
+      const result = test.tick(500);
+      expect(result.alerts).toMatchObject([
+        { messageKey, dueMs: 500, values: { first, second, coffin1: safe[0], coffin2: safe[1] } },
+      ]);
+      expect(result.sharedState).toMatchObject({ coffins: [] });
+      expect(result.contentFailures).toEqual([]);
+    },
+  );
+});
 
 it("does not turn an empty coffin candidate set into a false inside instruction", () => {
   const test = driver();

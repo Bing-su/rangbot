@@ -46,6 +46,20 @@ const maximumStartPayloadLength = 65_536,
     }
     return bridgeSchema.safeParse(Reflect.get(chrome, "webview"));
   },
+  sendCommand = (message: string): boolean => {
+    const bridge = findBridge();
+    if (bridge?.success !== true || typeof bridge.data.postMessage !== "function") {
+      return false;
+    }
+    try {
+      // WebView2 sends one local message argument, unlike window.postMessage.
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin
+      bridge.data.postMessage(message);
+      return true;
+    } catch {
+      return false;
+    }
+  },
   // Register and validate ordinary messages consistently; input and shared buffers keep their own failure contracts.
   listenMessage = <Schema extends z.ZodType>(
     schema: Schema,
@@ -116,29 +130,20 @@ const maximumStartPayloadLength = 65_536,
   listenPacketCapture = (
     receive: (capture: z.output<typeof packetCaptureSchema>) => void,
     receiveReplay: (status: z.output<typeof replayStatusSchema>) => void,
-  ) => {
-    const bridge = findBridge(),
-      onMessage = (event: MessageEvent<unknown>) => {
-        const parsed = packetCaptureSchema.safeParse(event.data);
-        if (parsed.success) {
-          receive(parsed.data);
-          return;
+  ) =>
+    listenMessage(
+      z.union([
+        packetCaptureSchema,
+        z.strictObject({ kind: z.literal("packetReplayStatus"), status: replayStatusSchema }),
+      ]),
+      (message) => {
+        if (message.kind === "packetReplayStatus") {
+          receiveReplay(message.status);
+        } else {
+          receive(message);
         }
-        const replay = z
-          .strictObject({ kind: z.literal("packetReplayStatus"), status: replayStatusSchema })
-          .safeParse(event.data);
-        if (replay.success) {
-          receiveReplay(replay.data.status);
-        }
-      };
-    if (bridge === undefined || !bridge.success) {
-      return () => {
-        /* No host listener was registered. */
-      };
-    }
-    bridge.data.addEventListener("message", onMessage);
-    return () => bridge.data.removeEventListener("message", onMessage);
-  },
+      },
+    ),
   requestPacketCapture = (
     command:
       | { build: string; region: string; groups: string[] }
@@ -148,22 +153,11 @@ const maximumStartPayloadLength = 65_536,
       | "status"
       | "replay",
   ) => {
-    const bridge = findBridge();
-    if (bridge === undefined || !bridge.success || typeof bridge.data.postMessage !== "function") {
-      return false;
-    }
-    try {
-      const payload =
-        typeof command === "string"
-          ? command
-          : `start:${command.build}:${command.region}:${command.groups.join(",")}`;
-      // WebView2 sends a single message argument.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:capture:${payload}`);
-      return true;
-    } catch {
-      return false;
-    }
+    const payload =
+      typeof command === "string"
+        ? command
+        : `start:${command.build}:${command.region}:${command.groups.join(",")}`;
+    return sendCommand(`rangbot:capture:${payload}`);
   },
   listenOverlay = (receive: (ok: boolean) => void) =>
     listenMessage(overlayStatusSchema, (message) => receive(message.ok)),
@@ -190,80 +184,30 @@ const maximumStartPayloadLength = 65_536,
   listenScale = (receive: (ok: boolean) => void) =>
     listenMessage(scaleStatusSchema, (message) => receive(message.ok)),
   setScale = (scale: unknown) => {
-    const bridge = findBridge(),
-      parsed = overlayScale.schema.safeParse(scale);
-    if (
-      bridge === undefined ||
-      !bridge.success ||
-      !parsed.success ||
-      typeof bridge.data.postMessage !== "function"
-    ) {
-      return false;
-    }
-    try {
-      // The host validates the same bounded scale values independently.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:scale:${parsed.data}`);
-      return true;
-    } catch {
-      return false;
-    }
+    const parsed = overlayScale.schema.safeParse(scale);
+    return parsed.success && sendCommand(`rangbot:scale:${parsed.data}`);
   },
   restorePosition = (
     position: unknown,
     surface: "timeline" | "alerts" = "timeline",
     size?: unknown,
   ) => {
-    const bridge = findBridge(),
-      parsed = z.strictObject({ left: z.int32(), top: z.int32() }).safeParse(position),
+    const parsed = z.strictObject({ left: z.int32(), top: z.int32() }).safeParse(position),
       parsedSize = size === undefined ? undefined : surfaceSize.schema.safeParse(size);
-    if (
-      bridge === undefined ||
-      !bridge.success ||
-      !parsed.success ||
-      parsedSize?.success === false ||
-      typeof bridge.data.postMessage !== "function"
-    ) {
+    if (!parsed.success || parsedSize?.success === false) {
       return false;
     }
-    try {
-      const dimensions =
-          parsedSize?.success === true ? `,${parsedSize.data.width},${parsedSize.data.height}` : "",
-        message = `rangbot:position:${surface === "alerts" ? "alerts:" : ""}set:${parsed.data.left},${parsed.data.top}${dimensions}`;
-      // WebView2 accepts a single local host message.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(message);
-      return true;
-    } catch {
-      return false;
-    }
+    const dimensions =
+      parsedSize?.success === true ? `,${parsedSize.data.width},${parsedSize.data.height}` : "";
+    return sendCommand(
+      `rangbot:position:${surface === "alerts" ? "alerts:" : ""}set:${parsed.data.left},${parsed.data.top}${dimensions}`,
+    );
   },
-  setPositioning = (
-    action: "on" | "off" | "cancel",
-    surface: "timeline" | "alerts" = "timeline",
-  ) => {
-    const bridge = findBridge();
-    if (bridge === undefined || !bridge.success || typeof bridge.data.postMessage !== "function") {
-      return false;
-    }
-    try {
-      // WebView2 accepts a single local host message.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:position:${surface === "alerts" ? "alerts:" : ""}${action}`);
-      return true;
-    } catch {
-      return false;
-    }
-  },
+  setPositioning = (action: "on" | "off" | "cancel", surface: "timeline" | "alerts" = "timeline") =>
+    sendCommand(`rangbot:position:${surface === "alerts" ? "alerts:" : ""}${action}`),
   requestStart = (rules: unknown) => {
-    const bridge = findBridge(),
-      parsed = chatRules.rulesSchema.safeParse(rules);
-    if (
-      bridge === undefined ||
-      !bridge.success ||
-      !parsed.success ||
-      typeof bridge.data.postMessage !== "function"
-    ) {
+    const parsed = chatRules.rulesSchema.safeParse(rules);
+    if (!parsed.success) {
       return false;
     }
     try {
@@ -271,10 +215,7 @@ const maximumStartPayloadLength = 65_536,
       if (encoded.length > maximumStartPayloadLength) {
         return false;
       }
-      // WebView2's postMessage takes one argument, unlike window.postMessage.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:start:${encoded}`);
-      return true;
+      return sendCommand(`rangbot:start:${encoded}`);
     } catch {
       return false;
     }
@@ -289,11 +230,15 @@ const maximumStartPayloadLength = 65_536,
       return;
     }
     try {
-      const selection =
-          "actorIds" in request
-            ? request.actorIds.join(",")
-            : `name:${zoneId}:${request.targetName}`,
-        message = `rangbot:query-positions:${sourceId}|${request.requestId}|${selection}`;
+      let selection: string;
+      if ("actorIds" in request) {
+        selection = request.actorIds.join(",");
+      } else if ("bnpcId" in request) {
+        selection = `npc:${request.bnpcId.toString(16).toUpperCase()}`;
+      } else {
+        selection = `name:${zoneId}:${request.targetName}`;
+      }
+      const message = `rangbot:query-positions:${sourceId}|${request.requestId}|${selection}`;
       // oxlint-disable-next-line unicorn/require-post-message-target-origin -- WebView2 uses a single argument.
       bridge.data.postMessage(message);
     } catch {
@@ -474,42 +419,17 @@ const maximumStartPayloadLength = 65_536,
       }
     };
   },
-  listenSurfacePreview = (receive: (surface: "timeline" | "alerts", ok: boolean) => void) => {
-    const bridge = findBridge();
-    if (bridge === undefined || !bridge.success) {
-      return () => {
-        /* No host preview listener. */
-      };
-    }
-    const listener = ({ data }: MessageEvent<unknown>) => {
-      const result = z
-        .strictObject({
-          kind: z.literal("surfacePreviewStatus"),
-          surface: z.enum(["timeline", "alerts"]),
-          ok: z.boolean(),
-        })
-        .safeParse(data);
-      if (result.success) {
-        receive(result.data.surface, result.data.ok);
-      }
-    };
-    bridge.data.addEventListener("message", listener);
-    return () => bridge.data.removeEventListener("message", listener);
-  },
-  previewSurface = (surface: "timeline" | "alerts") => {
-    const bridge = findBridge();
-    if (bridge === undefined || !bridge.success || bridge.data.postMessage === undefined) {
-      return false;
-    }
-    try {
-      // This explicit request grants only a short native preview window.
-      // oxlint-disable-next-line unicorn/require-post-message-target-origin
-      bridge.data.postMessage(`rangbot:surface-preview:${surface}`);
-      return true;
-    } catch {
-      return false;
-    }
-  },
+  listenSurfacePreview = (receive: (surface: "timeline" | "alerts", ok: boolean) => void) =>
+    listenMessage(
+      z.strictObject({
+        kind: z.literal("surfacePreviewStatus"),
+        surface: z.enum(["timeline", "alerts"]),
+        ok: z.boolean(),
+      }),
+      (message) => receive(message.surface, message.ok),
+    ),
+  previewSurface = (surface: "timeline" | "alerts") =>
+    sendCommand(`rangbot:surface-preview:${surface}`),
   postSurface = (frame: unknown) => {
     const bridge = findBridge();
     if (bridge === undefined || !bridge.success || bridge.data.postMessage === undefined) {

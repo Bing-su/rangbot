@@ -441,17 +441,30 @@ function normalizeBody(node: Node, owner: string, allowed: readonly string[]) {
   }
 }
 
+function optionSelectionEnd(option: Node, nominalAt: number): number {
+  const windows = named(option, "when").map((when) => ({
+    at: time.parse(when.getProperty("at") ?? nominalAt),
+    after: time.parse(when.getProperty("after") ?? 2.5),
+  }));
+  requireCondition(new Set(windows.map(({ at }) => at)).size <= 1, "Option when times must agree");
+  return Math.max(0, ...windows.map(({ at, after }) => at - nominalAt + after));
+}
+
 function normalizeChoice(node: Node, owner: string) {
   const id = qualify(node, owner);
+  const nominalAt = time.parse(node.getProperty("at"));
   let selectionEnd = 0;
   for (const option of named(node, "option")) {
     const optionId = qualify(option, id);
     normalizeBody(option, optionId, ["when", "event", "sync", "section"]);
     markSelected(option);
-    for (const when of named(option, "when")) {
-      requireCondition(!when.hasProperty("at"), "choice when inherits at");
-      selectionEnd = Math.max(selectionEnd, time.parse(when.getProperty("after") ?? 2.5));
-    }
+    selectionEnd = Math.max(selectionEnd, optionSelectionEnd(option, nominalAt));
+  }
+  for (const join of named(node, "join")) {
+    requireCondition(
+      time.parse(join.getProperty("after")) >= selectionEnd,
+      "Nominal join precedes choice selection close",
+    );
   }
   for (const group of named(node, "shared")) {
     normalizeBody(group, `${id}/shared`, ["event"]);

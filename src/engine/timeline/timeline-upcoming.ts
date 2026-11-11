@@ -20,6 +20,7 @@ interface Projection {
 }
 interface Alternative {
   choiceId: string;
+  choiceAtMs: number;
   optionId: string;
   atMs: number;
   state: "waiting" | "open" | "unresolved";
@@ -111,20 +112,25 @@ function choiceState(result: Projection, optionId: string, atMs: number): Altern
 }
 function choiceRows(result: Projection, stepId: string, originMs: number, deadline: number) {
   const choice = result.frame.document.choices.find((item) => item.stepId === stepId);
-  if (
-    choice === undefined ||
-    originMs + choice.atMs > result.horizon ||
-    originMs + choice.atMs >= deadline
-  ) {
+  if (choice === undefined) {
     return;
   }
-  const atMs = originMs + choice.atMs;
   for (const optionId of choice.optionIds) {
     if (!spend(result)) {
       return;
     }
+    const option = result.frame.document.phases.find((phase) => phase.id === optionId);
+    const expectedAtMs = option?.enter[0]?.atMs;
+    if (expectedAtMs === undefined) {
+      throw new Error(`Missing choice option time: ${optionId}`);
+    }
+    const atMs = originMs + expectedAtMs;
+    if (atMs > result.horizon || atMs >= deadline) {
+      continue;
+    }
     result.alternatives.push({
       choiceId: choice.id,
+      choiceAtMs: originMs + choice.atMs,
       optionId,
       atMs,
       omitted: 0,

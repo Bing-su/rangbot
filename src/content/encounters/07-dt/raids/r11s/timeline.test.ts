@@ -26,7 +26,10 @@ const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<strin
     signals: kind === undefined ? [] : [{ kind, fields }],
   });
 const started = () =>
-  advance(timelineRuntime.create(document), 0, "InCombat", { inGameCombat: "1" });
+  advance(timelineRuntime.create(document), 0, "InCombat", {
+    inGameCombat: "1",
+    isGameEntering: "1",
+  });
 const danceStarted = (weaponId: string) => {
   const weapon = advance(started(), 15700, "StartsUsing", { id: weaponId, source: "The Tyrant" });
   const comets = advance(weapon, 83900);
@@ -205,6 +208,6 @@ it("clears predictions on wipe and starts a fresh pull", () => {
   const selected = advance(started(), 15700, "StartsUsing", { id: "B422", source: "The Tyrant" });
   const wiped = advance(selected, 20000, "ActorControl", { command: "4000000F" });
   expect(timelineRuntime.project(wiped, { horizonMs: 100000, maxRows: 100 }).rows).toEqual([]);
-  const next = advance(wiped, 21000, "InCombat", { inGameCombat: "1" });
+  const next = advance(wiped, 21000, "InCombat", { inGameCombat: "1", isGameEntering: "1" });
   expect(next.phaseId).toBe("fight/opening");
 });

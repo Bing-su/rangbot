@@ -20,6 +20,31 @@ ${body}
   };
 
 describe("structured timeline input profile", () => {
+  it("starts and resets a timeline from numbered system messages", () => {
+    const document = read(`start SystemLogMessage id="7DC" param1="141E"
+wipe SystemLogMessage id="7DE"
+phase prishe {
+    step opening {
+        enter SystemLogMessage id="7DC" param1="141E"
+    }
+}
+`);
+    const initial = runtime.create(document);
+    const unrelated = map("41|2026-11-02T00:00:01.000Z|80000001|7dc|0|141f|0|0123456789ABCDEF");
+    const opening = map("41|2026-11-02T00:00:02.000Z|80000001|7dc|0|141e|0|0123456789ABCDEF");
+    const reset = map("41|2026-11-02T00:00:03.000Z|80000001|7de|0|0|0|0123456789ABCDEF");
+
+    expect(timelineInput.inspect(document).diagnostics).toEqual([]);
+    expect(
+      runtime.step(initial, { atMs: 1000, kind: "advance", signals: [unrelated] }).running,
+    ).toBe(false);
+    const running = runtime.step(initial, { atMs: 2000, kind: "advance", signals: [opening] });
+    expect(running.phaseId).toBe("prishe/opening");
+    expect(runtime.step(running, { atMs: 3000, kind: "advance", signals: [reset] }).running).toBe(
+      false,
+    );
+  });
+
   it("enters a phase from either combatant-add representation with exact producer identifiers", () => {
     const display =
       "[00:00:01.000] AddCombatant 03:400000ab:Understudy:1a:46:000000cd:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0";

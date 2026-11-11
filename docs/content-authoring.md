@@ -92,7 +92,7 @@ Callbacks are synchronous and receive read-only observations. Return replacement
 | `initialLocalState`, `preRun` | Initialize/replace private rule-instance state                                    |
 | `capture`                     | Retain plain values from receipt for later use                                    |
 | `delayMs`                     | Schedule work on the engine clock                                                 |
-| `guard`                       | Recheck evidence at execution; false drops the continuation                       |
+| `guard`                       | Recheck before execution, replies and timeouts; false drops the continuation      |
 | `resolve`                     | Supply values for a static log alert                                              |
 | `postRun`                     | Return a validated decision: output, next state, retractions or task cancellation |
 
@@ -115,14 +115,19 @@ Use `world.player.matches(event.targetId)` for self checks and `world.actor(even
 
 Actor views belong to one callback snapshot. After a delay, read a new view. If the original actor must still be present, capture its `generation` and compare it in `guard`; a reused ID must not inherit the previous actor's warning. Identify actors by their IDs rather than translated names.
 
-| Query feature                                        | Contract                                                                                             |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `request` with `actorIds`, `maxAgeMs`, `timeoutMs`   | Request a batch of actor position evidence after delay/guard                                         |
-| `request` with `targetName` instead                  | Request distance to the nearest exact-name combatant from the local player                           |
-| `watch: { intervalMs, timeoutMs, until, onExpire? }` | Repeat requests within a total budget; success runs normal output hooks, expiry runs only `onExpire` |
-| Query outcome                                        | Distinguish fresh, stale, unavailable and timed-out evidence; do not manufacture coordinates or HP   |
+| Query feature                                        | Contract                                                                                                |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `request` with `actorIds`, `maxAgeMs`, `timeoutMs`   | Request a batch of actor position evidence after delay/guard                                            |
+| `request` with `targetName` instead                  | Request distance to the nearest exact-name combatant from the local player                              |
+| `request` with `bnpcId` instead                      | Discover all actors of a numeric game BNpcID in the current snapshot; returned samples include `bnpcId` |
+| `watch: { intervalMs, timeoutMs, until, onExpire? }` | Repeat requests within a total budget; success runs normal output hooks, expiry runs only `onExpire`    |
+| Query outcome                                        | Distinguish fresh, stale, unavailable and timed-out evidence; do not manufacture coordinates or HP      |
 
-The host may supply valid health alongside positions. Query support depends on the active region/build; a distance result does not establish native HP support. A watch must issue a request on each attempt. Its next interval begins after a reply or attempt timeout, and only successful `until` evaluation runs output/completion hooks. Scope closure, task replacement and source loss cancel it. See the [Summerford implementation](../src/content/encounters/00-misc/summerford-test/encounter.ts) for concrete distance and HP queries; [query schemas](../src/engine/input/position-query.ts) own batch and timing limits.
+Position samples may include optional `heading` and `health`. Heading uses ACT radians (south zero, east π/2), shares the sample's `sampledAtMs`, and is omitted when unavailable or nonfinite; zero is a valid heading. Missing heading or health does not discard valid coordinates. Query replies use host snapshots rather than forcing a fresh memory read, so preserve `maxAgeMs` checks. A delayed actor-dependent calculation must also check actor generation and that its mechanic still owns the result.
+
+Query support depends on the active region/build; a distance result does not establish native heading or HP support. A watch must issue a request on each attempt. Its next interval begins after a reply or attempt timeout, and only successful `until` evaluation runs output/completion hooks. Scope closure, task replacement and source loss cancel it. See the [Summerford implementation](../src/content/encounters/00-misc/summerford-test/encounter.ts) for concrete distance and HP queries; [query schemas](../src/engine/input/position-query.ts) own batch and timing limits.
+
+NPC discovery uses a positive integer `bnpcId` (for example, `17327`), not an actor ID or BNpcNameID. An empty `positions` result means a valid snapshot contained no matches; an unavailable snapshot or a matching actor with unreadable coordinates yields `unavailable`. The engine rejects duplicate actors, mismatched or missing NPC kinds, and stale/future samples. Content must validate the count and layout its mechanic needs; an empty discovery does not prove mechanic completion.
 
 The total watch budget starts at its scheduled first request time, after `delayMs`. If the next interval would reach or cross the deadline, the task waits for the deadline without issuing another request. Optional `watch.onExpire` runs once with `nowMs` set to that deadline and `lastQuery` set to the latest validated outcome (including `stale`, `unavailable` or `timeout`), or `undefined` if no request ran. It receives the original event/capture and current owned state, but no `query`, and returns the same validated decision shape as `postRun`. Expiry does not execute the success `alert`, `response`, `resolve` or `postRun`; omitting `onExpire` keeps expiry silent. A false guard or owner/task cancellation cancels expiry too. A successful reply exactly at the deadline wins if processed before a tick closes that instant; failed replies at that instant expire. Late ticks retain the logical expiry time rather than moving it to receipt time.
 

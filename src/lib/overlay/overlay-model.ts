@@ -90,6 +90,7 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
               loop: "app.timelineLoop",
               truncated: "app.timelineTruncated",
               error: "app.timelineError",
+              waiting: "app.timelineWaiting",
             }[row.kind];
       return {
         ...row,

@@ -1,0 +1,371 @@
+timeline 2 "AAC Light-heavyweight M3 (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="9427" source="Brute Bomber" resume-at=370.8
+            enter Ability id="9407" source="Brute Bomber" resume-at=109.3
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 6.8 StartsUsing before=7.0 after=0.0 id="9425" source="Brute Bomber"
+            event brutal-impact-x4-115 11.5 name="Brutal Impact x4" duration=3.2 {
+                sync 11.5 Ability id="9425" source="Brute Bomber"
+            }
+            event knuckle-sandwich-x4-209 20.9 name="Knuckle Sandwich x4" duration=3.0 {
+                sync 20.9 Ability id="9423" source="Brute Bomber"
+            }
+            event middle-281 28.1 name=--middle-- {
+                sync 28.1 Ability id="93F4" source="Brute Bomber"
+            }
+            event quadruple-lariat-octuple-lariat-cast-370 37.0 name="Quadruple Lariat/Octuple Lariat (cast)" {
+                sync 37.0 Ability source="Brute Bomber" {
+                    field id "93DA" "93D8"
+                }
+            }
+            event blazing-lariat-377 37.7 name="Blazing Lariat" {
+                sync 37.7 Ability id="93DD" source="Brute Bomber"
+            }
+            event quadruple-lariat-octuple-lariat-damage-377 37.7 name="Quadruple Lariat/Octuple Lariat (damage)" {
+                sync 37.7 Ability source="Brute Bomber" {
+                    field id "93EA" "93E8"
+                }
+            }
+            event octoboom-dive-quadroboom-dive-cast-478 47.8 name="Octoboom Dive/Quadroboom Dive (cast)" {
+                sync 47.8 Ability source="Brute Bomber" {
+                    field id "93DE" "93E0"
+                }
+            }
+            event octoboom-dive-quadroboom-dive-damage-487 48.7 name="Octoboom Dive/Quadroboom Dive (damage)" {
+                sync 48.7 Ability source="Brute Bomber" {
+                    field id "93EC" "93F6"
+                }
+            }
+            event diveboom-518 51.8 name=Diveboom {
+                sync 51.8 Ability id="93E2" source="Brute Bomber"
+            }
+            event middle-524 52.4 name=--middle-- {
+                sync 52.4 Ability id="93F4" source="Brute Bomber"
+            }
+            event brutal-impact-x4-600 60.0 name="Brutal Impact x4" duration=3.2 {
+                sync 60.0 Ability id="9425" source="Brute Bomber"
+            }
+            event barbarous-barrage-764 76.4 name="Barbarous Barrage" {
+                sync 76.4 Ability id="93FB" source="Brute Bomber"
+            }
+            event middle-868 86.8 name=--middle-- {
+                sync 86.8 Ability id="93F4" source="Brute Bomber"
+            }
+            event explosion-875 87.5 name=Explosion {
+                sync 87.5 Ability id="968E" source="Brute Bomber"
+            }
+            event explosion-905 90.5 name=Explosion {
+                sync 90.5 Ability id="93FC" source="Brute Bomber"
+            }
+            event explosion-935 93.5 name=Explosion {
+                sync 93.5 Ability id="968F" source="Brute Bomber"
+            }
+            event murderous-mist-955 95.5 name="Murderous Mist" {
+                sync 95.5 Ability id="93FE" source="Brute Bomber"
+            }
+            event middle-1026 102.6 name=--middle-- {
+                sync 102.6 Ability id="93F4" source="Brute Bomber"
+            }
+            event doping-draught-1093 109.3 name="Doping Draught" {
+                sync 109.3 Ability id="9407" source="Brute Bomber"
+            }
+            event middle-1340 134.0 name=--middle-- {
+                sync 134.0 Ability id="93F4" source="Brute Bomber"
+            }
+            event quadruple-lariat-octuple-lariat-cast-1429 142.9 name="Quadruple Lariat/Octuple Lariat (cast)" {
+                sync 142.9 Ability source="Brute Bomber" {
+                    field id "93D9" "93DB"
+                }
+            }
+            event blazing-lariat-1437 143.7 name="Blazing Lariat" {
+                sync 143.7 Ability id="93DC" source="Brute Bomber"
+            }
+            event quadruple-lariat-octuple-lariat-damage-1438 143.8 name="Quadruple Lariat/Octuple Lariat (damage)" {
+                sync 143.8 Ability source="Brute Bomber" {
+                    field id "93E9" "93EB"
+                }
+            }
+            event octoboom-dive-quadroboom-dive-cast-1538 153.8 name="Octoboom Dive/Quadroboom Dive (cast)" {
+                sync 153.8 Ability source="Brute Bomber" {
+                    field id "93DF" "93E1"
+                }
+            }
+            event octoboom-dive-quadroboom-dive-damage-1547 154.7 name="Octoboom Dive/Quadroboom Dive (damage)" {
+                sync 154.7 Ability source="Brute Bomber" {
+                    field id "93ED" "93F6"
+                }
+            }
+            event diveboom-1579 157.9 name=Diveboom {
+                sync 157.9 Ability id="93E3" source="Brute Bomber"
+            }
+            event middle-1586 158.6 name=--middle-- {
+                sync 158.6 Ability id="93F4" source="Brute Bomber"
+            }
+            event brutal-impact-x6-1663 166.3 name="Brutal Impact x6" duration=5.2 {
+                sync 166.3 Ability id="9425" source="Brute Bomber"
+            }
+            event knuckle-sandwich-x6-1776 177.6 name="Knuckle Sandwich x6" duration=5.1 {
+                sync 177.6 Ability id="9423" source="Brute Bomber"
+            }
+            event middle-1890 189.0 name=--middle-- {
+                sync 189.0 Ability id="93F4" source="Brute Bomber"
+            }
+            event tag-team-1954 195.4 name="Tag Team" {
+                sync 195.4 Ability id="93E7" source="Brute Bomber"
+            }
+            event chain-deathmatch-2046 204.6 name="Chain Deathmatch" {
+                sync 204.6 Ability id="93E5" source="Brute Bomber"
+            }
+            event lariat-combo-2140 214.0 name="Lariat Combo" {
+                sync 214.0 Ability id="9B35" source="Brute Distortion"
+            }
+            event middle-2169 216.9 name=--middle-- {
+                sync 216.9 Ability id="93F4" source="Brute Bomber"
+            }
+            event lariat-combo-2183 218.3 name="Lariat Combo" {
+                sync 218.3 Ability id="9B37" source="Brute Distortion"
+            }
+            event quadruple-lariat-octuple-lariat-cast-2257 225.7 name="Quadruple Lariat/Octuple Lariat (cast)" {
+                sync 225.7 Ability source="Brute Bomber" {
+                    field id "93D9" "93DB" "93DA" "93D8"
+                }
+            }
+            event blazing-lariat-2265 226.5 name="Blazing Lariat"
+            event quadruple-lariat-octuple-lariat-damage-2265 226.5 name="Quadruple Lariat/Octuple Lariat (damage)" {
+                sync 226.5 Ability source="Brute Bomber" {
+                    field id "93E9" "93EB" "93EA" "93E8"
+                }
+            }
+            event brutal-impact-x6-2336 233.6 name="Brutal Impact x6" duration=5.2 {
+                sync 233.6 Ability id="9425" source="Brute Bomber"
+            }
+            event middle-2460 246.0 name=--middle-- {
+                sync 246.0 Ability id="93F4" source="Brute Bomber"
+            }
+            event final-fusedown-2530 253.0 name="Final Fusedown" {
+                sync 253.0 Ability id="9406" source="Brute Bomber"
+            }
+            event self-destruct-2651 265.1 name=Self-Destruct {
+                sync 265.1 Ability id="9401" source="Lit Fuse"
+            }
+            event explosion-2652 265.2 name=Explosion {
+                sync 265.2 Ability id="9404" source="Brute Bomber"
+            }
+            event self-destruct-2701 270.1 name=Self-Destruct {
+                sync 270.1 Ability id="9402" source="Lit Fuse"
+            }
+            event explosion-2702 270.2 name=Explosion {
+                sync 270.2 Ability id="9405" source="Brute Bomber"
+            }
+            event octoboom-dive-quadroboom-dive-cast-2772 277.2 name="Octoboom Dive/Quadroboom Dive (cast)" {
+                sync 277.2 Ability source="Brute Bomber" {
+                    field id "93DE" "93E0" "93DF" "93E1"
+                }
+            }
+            event octoboom-dive-quadroboom-dive-damage-2780 278.0 name="Octoboom Dive/Quadroboom Dive (damage)" {
+                sync 278.0 Ability source="Brute Bomber" {
+                    field id "93EC" "93F6" "93ED" "93F6"
+                }
+            }
+            event diveboom-2812 281.2 name=Diveboom {
+                sync 281.2 Ability id="93E2" source="Brute Bomber"
+            }
+            event middle-2900 290.0 name=--middle-- {
+                sync 290.0 Ability id="93F4" source="Brute Bomber"
+            }
+            event fusefield-2970 297.0 name=Fusefield {
+                sync 297.0 Ability id="93EE" source="Brute Bomber"
+            }
+            event bombarian-flame-3031 303.1 name="Bombarian Flame" {
+                sync 303.1 Ability id="93EF" source="Brute Bomber"
+            }
+            sync 305.3 Ability id="93F0" source="Brute Bomber"
+            event mana-explosion-x8-3053 305.3 name="Mana Explosion x8" duration=30.0
+            sync 345.5 Ability id="93F1" source="Brute Bomber"
+            event knuckle-sandwich-x6-3537 353.7 name="Knuckle Sandwich x6" duration=5.1 {
+                sync 353.7 Ability id="9423" source="Brute Bomber"
+            }
+            event middle-3640 364.0 name=--middle-- {
+                sync 364.0 Ability id="93F4" source="Brute Bomber"
+            }
+            event doping-draught-3708 370.8 name="Doping Draught" {
+                sync 370.8 Ability id="9427" source="Brute Bomber"
+            }
+            event octoboom-bombarian-special-quadroboom-bombarian-special-3899 389.9 name="Octoboom Bombarian Special/Quadroboom Bombarian Special" {
+                sync 389.9 Ability source="Brute Bomber" {
+                    field id "9752" "940A"
+                }
+            }
+            event bombarian-special-x10-3910 391.0 name="Bombarian Special x10" duration=19.0 {
+                sync 391.0 Ability id="940B" source="Brute Bomber"
+            }
+            event bombariboom-4137 413.7 name=Bombariboom {
+                sync 413.7 Ability id="9753" source="Brute Bomber"
+            }
+            event middle-4187 418.7 name=--middle-- {
+                sync 418.7 Ability id="93F4" source="Brute Bomber"
+            }
+            event fuses-of-fury-4255 425.5 name="Fuses of Fury" {
+                sync 425.5 Ability id="93FF" source="Brute Bomber"
+            }
+            event tag-team-4315 431.5 name="Tag Team" {
+                sync 431.5 Ability id="93E7" source="Brute Bomber"
+            }
+            event chain-deathmatch-4417 441.7 name="Chain Deathmatch" {
+                sync 441.7 Ability id="93E5" source="Brute Bomber"
+            }
+            event self-destruct-4446 444.6 name=Self-Destruct {
+                sync 444.6 Ability id="9401" source="Lit Fuse"
+            }
+            event self-destruct-4496 449.6 name=Self-Destruct {
+                sync 449.6 Ability id="9402" source="Lit Fuse"
+            }
+            event murderous-mist-4566 456.6 name="Murderous Mist" {
+                sync 456.6 Ability id="9BD7" source="Brute Bomber"
+            }
+            event lariat-combo-4566 456.6 name="Lariat Combo" {
+                sync 456.6 Ability id="9BED" source="Brute Distortion"
+            }
+            event lariat-combo-4566-2 456.6 name="Lariat Combo" {
+                sync 456.6 Ability id="9BEE" source="Brute Distortion"
+            }
+            event lariat-combo-4609 460.9 name="Lariat Combo" {
+                sync 460.9 Ability id="9BEF" source="Brute Distortion"
+            }
+            event lariat-combo-4609-2 460.9 name="Lariat Combo" {
+                sync 460.9 Ability id="9BF0" source="Brute Distortion"
+            }
+            event octoboom-dive-quadroboom-dive-cast-4693 469.3 name="Octoboom Dive/Quadroboom Dive (cast)" {
+                sync 469.3 Ability source="Brute Bomber" {
+                    field id "93DE" "93E0" "93DF" "93E1"
+                }
+            }
+            event octoboom-dive-quadroboom-dive-damage-4702 470.2 name="Octoboom Dive/Quadroboom Dive (damage)" {
+                sync 470.2 Ability source="Brute Bomber" {
+                    field id "93EC" "93F6" "93ED" "93F6"
+                }
+            }
+            event diveboom-4734 473.4 name=Diveboom {
+                sync 473.4 Ability id="93E3" source="Brute Bomber"
+            }
+            event middle-4745 474.5 name=--middle-- {
+                sync 474.5 Ability id="93F4" source="Brute Bomber"
+            }
+            event brutal-impact-x8-4827 482.7 name="Brutal Impact x8" duration=7.3 {
+                sync 482.7 Ability id="9425" source="Brute Bomber"
+            }
+            event knuckle-sandwich-x8-4961 496.1 name="Knuckle Sandwich x8" duration=7.4 {
+                sync 496.1 Ability id="9423" source="Brute Bomber"
+            }
+            event middle-5085 508.5 name=--middle-- {
+                sync 508.5 Ability id="93F4" source="Brute Bomber"
+            }
+            event fuse-or-foe-5153 515.3 name="Fuse or Foe" {
+                sync 515.3 Ability id="9403" source="Brute Bomber"
+            }
+            event explosive-rain-5247 524.7 name="Explosive Rain" {
+                sync 524.7 Ability id="9416" source="Brute Bomber"
+            }
+            event infernal-spin-5247 524.7 name="Infernal Spin" duration=6.8 {
+                sync 524.7 Ability id="9BAF" source="Brute Bomber"
+            }
+            event explosion-5357 535.7 name=Explosion {
+                sync 535.7 Ability id="9404" source="Brute Bomber"
+            }
+            event middle-5368 536.8 name=--middle-- {
+                sync 536.8 Ability id="93F4" source="Brute Bomber"
+            }
+            event explosion-5408 540.8 name=Explosion
+            event quadruple-lariat-octuple-lariat-cast-5456 545.6 name="Quadruple Lariat/Octuple Lariat (cast)" {
+                sync 545.6 Ability source="Brute Bomber" {
+                    field id "93D9" "93DB" "93DA" "93D8"
+                }
+            }
+            event blazing-lariat-5464 546.4 name="Blazing Lariat" {
+                sync 546.4 Ability id="93DC" source="Brute Bomber"
+            }
+            event quadruple-lariat-octuple-lariat-damage-5464 546.4 name="Quadruple Lariat/Octuple Lariat (damage)" {
+                sync 546.4 Ability source="Brute Bomber" {
+                    field id "93E9" "93EB" "93EA" "93E8"
+                }
+            }
+            event brutal-impact-x8-5537 553.7 name="Brutal Impact x8" duration=7.3 {
+                sync 553.7 Ability id="9425" source="Brute Bomber"
+            }
+            event barbarous-barrage-5732 573.2 name="Barbarous Barrage" {
+                sync 573.2 Ability id="93FB" source="Brute Bomber"
+            }
+            event explosion-5842 584.2 name=Explosion {
+                sync 584.2 Ability id="968E" source="Brute Bomber"
+            }
+            event middle-5846 584.6 name=--middle-- {
+                sync 584.6 Ability id="93F4" source="Brute Bomber"
+            }
+            event explosion-5870 587.0 name=Explosion
+            event explosion-5900 590.0 name=Explosion {
+                sync 590.0 Ability id="968F" source="Brute Bomber"
+            }
+            event lariat-combo-5920 592.0 name="Lariat Combo" {
+                sync 592.0 Ability id="9AE9" source="Brute Bomber"
+            }
+            event lariat-combo-5932 593.2 name="Lariat Combo" {
+                sync 593.2 Ability id="9AF0" source="Brute Bomber"
+            }
+            event lariat-combo-5976 597.6 name="Lariat Combo" {
+                sync 597.6 Ability id="9AED" source="Brute Bomber"
+            }
+            event lariat-combo-5976-2 597.6 name="Lariat Combo" {
+                sync 597.6 Ability id="9AF3" source="Brute Bomber"
+            }
+            event middle-6002 600.2 name=--middle-- {
+                sync 600.2 Ability id="93F4" source="Brute Bomber"
+            }
+            event knuckle-sandwich-x8-6130 613.0 name="Knuckle Sandwich x8" duration=7.4 {
+                sync 613.0 Ability id="9423" source="Brute Bomber"
+            }
+            event middle-6284 628.4 name=--middle-- {
+                sync 628.4 Ability id="93F4" source="Brute Bomber"
+            }
+            event doping-draught-6354 635.4 name="Doping Draught" {
+                sync 635.4 Ability id="9998" source="Brute Bomber"
+            }
+            event special-bombarian-special-6546 654.6 name="Special Bombarian Special" {
+                sync 654.6 Ability id="942B" source="Brute Bomber"
+            }
+            event special-bombarian-special-6556 655.6 name="Special Bombarian Special" {
+                sync 655.6 Ability id="942C" source="Brute Bomber"
+            }
+            event special-bombarian-special-6572 657.2 name="Special Bombarian Special" {
+                sync 657.2 Ability id="942D" source="Brute Bomber"
+            }
+            event special-bombarian-special-6592 659.2 name="Special Bombarian Special" {
+                sync 659.2 Ability id="942E" source="Brute Bomber"
+            }
+            event special-bombarian-special-6613 661.3 name="Special Bombarian Special" {
+                sync 661.3 Ability id="942F" source="Brute Bomber"
+            }
+            event special-bombarian-special-6626 662.6 name="Special Bombarian Special" {
+                sync 662.6 Ability id="9430" source="Brute Bomber"
+            }
+            event special-bombarian-special-6644 664.4 name="Special Bombarian Special" {
+                sync 664.4 Ability id="9431" source="Brute Bomber"
+            }
+            event special-bombarian-special-6671 667.1 name="Special Bombarian Special" {
+                sync 667.1 Ability id="9432" source="Brute Bomber"
+            }
+            event special-bombarian-special-6685 668.5 name="Special Bombarian Special" {
+                sync 668.5 Ability id="9433" source="Brute Bomber"
+            }
+            event special-bombarian-special-6752 675.2 name="Special Bombarian Special" {
+                sync 675.2 Ability id="9434" source="Brute Bomber"
+            }
+            event special-bombarian-special-enrage-6752 675.2 name="Special Bombarian Special (enrage)" {
+                sync 675.2 Ability id="9435" source="Brute Bomber"
+            }
+        }
+    }
+}
