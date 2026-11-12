@@ -1,12 +1,12 @@
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { alertPresentation } from "$src/engine/alert-presentation";
-import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
 import { assert, constantFrom, integer, property } from "fast-check";
 import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition, ResponseDefinition } from "./authoring";
 import { compileEncounter } from "./compile-encounter";
-import { responses } from "./global/responses";
+import { callout, responses } from "./global/responses";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -20,16 +20,6 @@ const catalogs = {
     elapsedMs,
     sequence,
     line: `[12:00:00.000] ChatLog 00:0038::${text}`,
-  }),
-  watchReply = (sequence: number, elapsedMs: number, attempt: number, x: number) => ({
-    kind: "positionQueryResult",
-    sequence,
-    elapsedMs,
-    requestId: `2:0:${attempt}`,
-    result: {
-      kind: "positions",
-      positions: [{ actorId: "10000001", sampledAtMs: elapsedMs, x, y: 0 }],
-    },
   }),
   compile = (options: Record<string, unknown>, sources = catalogs) =>
     compileEncounter(
@@ -68,7 +58,7 @@ it("prepares catalog contracts without evaluating responses during compilation",
     warning: [],
     spoken: ["player"],
   });
-  const { current } = replay.run(encounter, [zone, chat(2, 1)]);
+  const { current } = runEncounter(encounter, [zone, chat(2, 1)]);
   expect(evaluate).toHaveBeenCalledTimes(1);
   expect(current.contentFailures).toEqual([]);
   expect(current.alerts).toMatchObject([{ messageKey: "warning", speechKey: "spoken" }]);
@@ -80,7 +70,7 @@ it.each(["alert", "resolve", "outputId"])("rejects response combined with %s", (
 
 it("validates required parameters when a shared factory overrides its speech key", () => {
   const encounter = compile({ response: responses.aoe({ speechKey: "spoken" }) }),
-    { current } = replay.run(encounter, [zone, chat(2, 1)]);
+    { current } = runEncounter(encounter, [zone, chat(2, 1)]);
   expect(current.encounter.messageContract).toMatchObject({
     "global.aoe": [],
     spoken: ["player"],
@@ -111,7 +101,7 @@ it("resolves long message keys from the catalog without per-rule declarations", 
       },
       { en: source, ko: source },
     ),
-    { current } = replay.run(encounter, [zone, chat(2, 1)]);
+    { current } = runEncounter(encounter, [zone, chat(2, 1)]);
   expect(current.alerts).toMatchObject([{ messageKey: key }]);
   expect(current.contentFailures).toEqual([]);
 });
@@ -131,7 +121,7 @@ it.each([
     ],
   },
 ])("rejects invalid response selection %j without committing completion state", (selection) => {
-  const { current } = replay.run(
+  const { current } = runEncounter(
     compile({
       response: { evaluate: () => selection },
       postRun: () => ({ state: { count: 1 } }),
@@ -149,7 +139,7 @@ it.each([
   { localState: { invalid: Infinity } },
   null,
 ])("rejects invalid completion %j without delivering the selected alert", (completion) => {
-  const { current } = replay.run(compile({ response: warning, postRun: () => completion }), [
+  const { current } = runEncounter(compile({ response: warning, postRun: () => completion }), [
     zone,
     chat(2, 1),
   ]);
@@ -158,7 +148,7 @@ it.each([
 });
 
 it.each(["response", "completion"])("reports a %s exception without partial output", (stage) => {
-  const { current } = replay.run(
+  const { current } = runEncounter(
     compile({
       response: stage === "response" ? { ...warning, evaluate: fail } : warning,
       postRun: stage === "completion" ? fail : undefined,
@@ -187,7 +177,7 @@ it("evaluates once at the deadline with current evidence and original capture", 
         };
       },
     },
-    { frames, current } = replay.run(
+    { frames, current } = runEncounter(
       compile({
         response,
         capture: () => ({ value: 7 }),
@@ -219,7 +209,7 @@ it("evaluates once at the deadline with current evidence and original capture", 
 
 it.each(["sourceLost", "reset", "zone", "wipe"])("cancels delayed responses on %s", (kind) => {
   const evaluate = vi.fn<ResponseDefinition["evaluate"]>(warning.evaluate);
-  let invalidation: unknown = { kind, elapsedMs: 5, sequence: 3 };
+  let invalidation: Record<string, unknown> = { kind, elapsedMs: 5, sequence: 3 };
   if (kind === "zone") {
     invalidation = {
       kind: "log",
@@ -231,7 +221,7 @@ it.each(["sourceLost", "reset", "zone", "wipe"])("cancels delayed responses on %
   if (kind === "wipe") {
     invalidation = chat(3, 5, "wipe");
   }
-  const { current } = replay.run(compile({ response: { ...warning, evaluate }, delayMs: 10 }), [
+  const { current } = runEncounter(compile({ response: { ...warning, evaluate }, delayMs: 10 }), [
     zone,
     chat(2, 1),
     invalidation,
@@ -244,7 +234,7 @@ it.each(["sourceLost", "reset", "zone", "wipe"])("cancels delayed responses on %
 it("preserves the order of generated response batches, including empty and alliance-sized outputs", () => {
   assert(
     property(integer({ min: 0, max: 48 }), (count) => {
-      const { current } = replay.run(
+      const { current } = runEncounter(
         compile({
           response: {
             ...warning,
@@ -286,7 +276,7 @@ it("rejects an invalid alert anywhere in a response batch without committing val
               : { id: "invalid", messageKey: "warning", durationMs: 0 },
           index = Math.min(slot, count),
           alerts = valid.slice(0, index).concat(invalid, valid.slice(index)),
-          { current } = replay.run(
+          { current } = runEncounter(
             compile({
               response: { ...warning, evaluate: () => ({ alerts }) },
               postRun: () => ({ state: { count: 1 } }),
@@ -313,7 +303,7 @@ it("rejects an invalid alert anywhere in a response batch without committing val
 });
 
 it("keeps owned response updates on the existing correction-audio path", () => {
-  const { frames } = replay.run(
+  const { frames } = runEncounter(
       compile({
         response: {
           ...warning,
@@ -361,7 +351,7 @@ it("supports typed event groups and keeps territory response state unavailable",
     ],
   } satisfies EncounterDefinition<{ count: number }, { chat: "gameLog" }>;
   const { encounter } = compileEncounter(definition, undefined, catalogs),
-    { current } = replay.run(encounter, [zone, chat(2, 1)]);
+    { current } = runEncounter(encounter, [zone, chat(2, 1)]);
   expect(current.alerts).toMatchObject([{ messageKey: "warning" }]);
   expect(current.contentFailures).toEqual([]);
 });
@@ -369,11 +359,11 @@ it("supports typed event groups and keeps territory response state unavailable",
 it("keeps condition, guard and suppression ahead of response evaluation", () => {
   const evaluate = vi.fn<ResponseDefinition["evaluate"]>(warning.evaluate),
     encounter = compile({ response: { ...warning, evaluate }, suppressMs: 10 }),
-    { frames } = replay.run(encounter, [zone, chat(2, 1), chat(3, 10), chat(4, 11)]);
+    { frames } = runEncounter(encounter, [zone, chat(2, 1), chat(3, 10), chat(4, 11)]);
   expect(evaluate).toHaveBeenCalledTimes(2);
   expect(frames.map((frame) => frame.alerts.length)).toEqual([0, 1, 0, 1]);
   for (const gate of ["condition", "guard"]) {
-    const blocked = replay.run(compile({ response: warning, [gate]: () => false }), [
+    const blocked = runEncounter(compile({ response: warning, [gate]: () => false }), [
       zone,
       chat(2, 1),
     ]);
@@ -403,11 +393,8 @@ it("reads typed shared state after admission and commits completion state once",
       ],
     } satisfies EncounterDefinition<{ count: number }>,
     { encounter } = compileEncounter(definition, undefined, catalogs),
-    { frames, current } = replay.run(encounter, [zone, chat(2, 1), chat(3, 2)]);
-  expect(frames.flatMap((frame) => frame.alerts.map((alert) => alert.values))).toEqual([
-    { count: 1 },
-    { count: 12 },
-  ]);
+    { alerts, current } = runEncounter(encounter, [zone, chat(2, 1), chat(3, 2)]);
+  expect(alerts.map((alert) => alert.values)).toEqual([{ count: 1 }, { count: 12 }]);
   expect(current.sharedState).toEqual({ count: 22 });
   expect(current.contentFailures).toEqual([]);
 });
@@ -435,18 +422,21 @@ it("waits for a successful watch result before evaluating a response", () => {
       ],
     } satisfies EncounterDefinition,
     { encounter } = compileEncounter(definition, undefined, catalogs),
-    { frames, current } = replay.run(encounter, [
-      zone,
-      chat(2, 1),
-      watchReply(3, 2, 0, 0),
-      { kind: "tick", sequence: 4, elapsedMs: 102 },
-      watchReply(5, 103, 1, 1),
-    ]);
-  expect(frames[1]?.positionRequests).toMatchObject([{ requestId: "2:0:0" }]);
-  expect(frames[2]?.alerts).toEqual([]);
+    run = runEncounter(encounter, [zone, chat(2, 1)]);
+  run.reply(2, run.request(), {
+    kind: "positions",
+    positions: [{ actorId: "10000001", sampledAtMs: 2, x: 0, y: 0 }],
+  });
+  expect(run.alerts).toEqual([]);
+  expect(evaluate).not.toHaveBeenCalled();
+  run.tick(102);
+  run.reply(103, run.request(1), {
+    kind: "positions",
+    positions: [{ actorId: "10000001", sampledAtMs: 103, x: 1, y: 0 }],
+  });
   expect(evaluate).toHaveBeenCalledTimes(1);
-  expect(current.alerts).toMatchObject([{ values: { outcome: "positions" } }]);
-  expect(current.contentFailures).toEqual([]);
+  expect(run.alerts).toMatchObject([{ values: { outcome: "positions" } }]);
+  expect(run.failures).toEqual([]);
 });
 
 it("lets a completion retract an owned alert and cancel pending work in its rule", () => {
@@ -471,7 +461,7 @@ it("lets a completion retract an owned alert and cancel pending work in its rule
       ],
     } satisfies EncounterDefinition,
     { encounter } = compileEncounter(definition, undefined, catalogs),
-    { frames, current } = replay.run(encounter, [
+    { frames, current } = runEncounter(encounter, [
       zone,
       chat(2, 1, "own"),
       chat(3, 2, "pending"),
@@ -534,3 +524,72 @@ export const rejectInvalidResponses = (): NonNullable<EncounterDefinition["trigg
     postRun: () => ({ state: {} }),
   },
 ];
+
+it.each(["postRun", "response"] as const)(
+  "preserves absolute expiry through sparse %s delivery",
+  (hook) => {
+    const alerts = [callout("warning", { expiresAtMs: 30, sound: "powerUp" })];
+    const output =
+      hook === "response"
+        ? { response: { evaluate: () => ({ alerts }) } }
+        : { postRun: () => ({ alerts }) };
+    const run = runEncounter(compile({ ...output, delayMs: 10 }), [zone, chat(2, 1)]);
+    run.tick(20);
+    expect(run.alerts).toMatchObject([
+      { messageKey: "warning", dueMs: 11, durationMs: 19, speechKey: "warning", sound: "powerUp" },
+    ]);
+    expect(run.failures).toEqual([]);
+  },
+);
+
+it.each([11, 20])(
+  "silences expired output at %s ms while committing completed mechanic state",
+  (expiresAtMs) => {
+    const encounter = compile({
+      delayMs: 10,
+      postRun: () => ({
+        state: { count: 1 },
+        alerts: [callout("warning", { expiresAtMs, sound: "powerUp" })],
+      }),
+    });
+    const run = runEncounter(encounter, [zone, chat(2, 1)]);
+    run.tick(20);
+    expect(run.alerts).toEqual([]);
+    expect(run.changes).toEqual([]);
+    expect(run.current.sharedState).toEqual({ count: 1 });
+    expect(run.failures).toEqual([]);
+  },
+);
+
+it("retracts an owned alert when its replacement has already expired", () => {
+  const encounter = compile({
+    postRun: ({ nowMs }: { nowMs: number }) => ({
+      alerts: [callout("warning", { id: "owned", expiresAtMs: nowMs === 1 ? 50 : 20 })],
+    }),
+  });
+  const run = runEncounter(encounter, [zone, chat(2, 1)]);
+  const shown = alertPresentation.apply([], run.current.alertChanges);
+  run.log(20, "ChatLog 00:0038::warn");
+  const cleared = alertPresentation.apply(shown.visible, run.current.alertChanges);
+  expect(shown.visible).toHaveLength(1);
+  expect(run.current.alertChanges).toMatchObject([{ kind: "retract" }]);
+  expect(cleared).toEqual({ visible: [], announce: [] });
+  expect(run.failures).toEqual([]);
+});
+
+it.each([
+  { expiresAtMs: 30, durationMs: 10 },
+  { expiresAtMs: -1 },
+  { expiresAtMs: Number.MAX_SAFE_INTEGER + 1 },
+])("rolls back a batch with invalid expiry %j even when another output is valid", (invalid) => {
+  const encounter = compile({
+    postRun: () => ({
+      state: { count: 1 },
+      alerts: [callout("warning"), { messageKey: "warning", ...invalid }],
+    }),
+  });
+  const run = runEncounter(encounter, [zone, chat(2, 1)]);
+  expect(run.alerts).toEqual([]);
+  expect(run.current.sharedState).toEqual({ count: 0 });
+  expect(run.failures).toMatchObject([{ reason: "invalidResult" }]);
+});

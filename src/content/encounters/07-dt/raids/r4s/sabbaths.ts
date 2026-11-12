@@ -1,4 +1,9 @@
-import { type Direction8, type EncounterTriggers, callout } from "$src/content/api";
+import {
+  type Direction8,
+  type EncounterTrigger,
+  type EncounterTriggers,
+  callout,
+} from "$src/content/api";
 import { replicaPoint, replicaRequest } from "$src/content/encounters/07-dt/raids/replica-position";
 
 import { isCardinal, replicaDirection, twilightSafe } from "./replicas";
@@ -37,9 +42,9 @@ export const sabbaths = [
     id: "twilight-directions",
     eventKind: "ActorControlExtra",
     match: { category: "0197", param1: ["11D6", "11D7", "11D8", "11D9"] },
+    capture: ({ state, nowMs }) => ({ sequence: state.sabbathSequence, dueAtMs: nowMs + 100 }),
     condition: ({ state }) =>
       state.phase === "twilight" && !state.twilightResolved && state.twilightCleaves.length === 4,
-    capture: ({ state, nowMs }) => ({ sequence: state.sabbathSequence, dueAtMs: nowMs + 100 }),
     delayMs: 100,
     suppressMs: 1000,
     guard: ({ state, capture }) =>
@@ -54,7 +59,7 @@ export const sabbaths = [
         matches: () => true,
       },
     },
-    postRun: ({ state, world, query, capture, nowMs }) => {
+    postRun: ({ state, world, query, capture }) => {
       const placed: (Cleave & { direction: Direction8 })[] = [];
       for (const cleave of state.twilightCleaves) {
         const point = replicaPoint(cleave, world, query);
@@ -71,29 +76,29 @@ export const sabbaths = [
         twilightCleaves: [],
         twilightSecond: second ?? null,
       };
-      const durationMs = 9000 - (nowMs - Number(capture.dueAtMs));
+      const expiresAtMs = capture.dueAtMs + 9000;
       if (first === undefined || second === undefined) {
         return {
           state: next,
           diagnostic: "insufficientEvidence",
-          alerts: [callout("twilightBait", { durationMs })],
+          alerts: [callout("twilightBait", { expiresAtMs })],
         };
       }
       return {
         state: next,
-        alerts: [callout("twilightSequence", { durationMs, values: { first, second } })],
+        alerts: [callout("twilightSequence", { expiresAtMs, values: { first, second } })],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { sequence: number; dueAtMs: number }>,
   {
     id: "midnight-first",
     eventKind: "ActorControlExtra",
     match: { category: "0197", param1: ["11D1", "11D3"] },
-    condition: ({ state }) => state.phase === "midnight",
     capture: ({ state, event, world }) => ({
       sequence: state.sabbathSequence,
-      generation: world.actor(event.id).generation ?? -1,
+      generation: world.actor(event.id).generation ?? null,
     }),
+    condition: ({ state }) => state.phase === "midnight",
     delayMs: 500,
     suppressMs: 1000,
     guard: ({ state, capture }) =>
@@ -103,14 +108,17 @@ export const sabbaths = [
         [
           {
             id: event.id,
-            generation: capture.generation === -1 ? null : Number(capture.generation),
+            generation: capture.generation,
           },
         ],
         world,
       ),
     postRun: ({ state, event, world, query, capture }) => {
       const point = replicaPoint(
-        { id: event.id, generation: capture.generation === -1 ? null : Number(capture.generation) },
+        {
+          id: event.id,
+          generation: capture.generation,
+        },
         world,
         query,
       );
@@ -126,7 +134,7 @@ export const sabbaths = [
         },
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { sequence: number; generation: number | null }>,
   {
     id: "midnight-second",
     eventKind: "ActorControlExtra",
@@ -140,7 +148,7 @@ export const sabbaths = [
     postRun: ({ state, event }) => ({
       state: { ...state, midnightSecond: event.param1 === "11D4" ? "wings" : "gun" },
     }),
-  },
+  } satisfies EncounterTrigger<State, { sequence: number }>,
   {
     id: "midnight-first-burst",
     eventKind: "StartsUsing",

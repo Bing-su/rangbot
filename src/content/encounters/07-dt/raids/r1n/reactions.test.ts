@@ -1,7 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { session } from "$src/engine/session/session";
 import { assert, integer, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -30,22 +30,8 @@ const log = combatInput.log,
   heading = (sequence: number, elapsedMs: number, angle: number) =>
     log(sequence, elapsedMs, `263 107:40000001:9311:100:100:0:${angle}`),
   tick = combatInput.tick,
-  // Reaction cases share immutable zone entry; ordered replay is covered in timeline.test.ts.
-  entered = session.step(session.create(registration.encounter), {
-    kind: "zoneSnapshot",
-    sequence: 1,
-    elapsedMs: 0,
-    zoneId: "4C9",
-  }),
-  run = (inputs: readonly unknown[]) => {
-    let current = entered;
-    const frames = [current];
-    for (const input of inputs) {
-      current = session.step(current, input);
-      frames.push(current);
-    }
-    return { current, frames };
-  },
+  run = (inputs: readonly Record<string, unknown>[]) =>
+    runEncounter(registration.encounter, [combatInput.zone(1, 0, "4C9"), ...inputs]),
   player = log(2, 0, "ChangePrimaryPlayer 02:10FF0001:Player");
 
 describe("R1N reaction source parity", () => {
@@ -223,7 +209,7 @@ describe("R1N reaction source parity", () => {
   it.each(["wipe", "reset", "sourceLost", "zone"])(
     "clears delayed Mouser work and observations on %s",
     (kind) => {
-      let invalidation: unknown = { kind, sequence: 4, elapsedMs: 150 };
+      let invalidation: Record<string, unknown> = { kind, sequence: 4, elapsedMs: 150 };
       if (kind === "wipe") {
         invalidation = log(4, 150, "Director 21:80034E6C:4000000F:B5D:00:00:00");
       }

@@ -1,0 +1,421 @@
+timeline 2 "AAC Cruiserweight M1" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A6FF source="Dancing Green" resume-at=74.3
+            enter Ability id=A719 source="Dancing Green" resume-at=233.3
+            sync 0 InCombat before=0 after=1 inGameCombat="1"
+            event middle-79 7.9 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            sync 10.4 StartsUsing source="Dancing Green" before=10.6 after=2 {
+                field id A6C9 A6CA
+            }
+            event do-the-hustle-153 15.3 name="Do the Hustle" {
+                sync Ability source="Dancing Green" {
+                    field id A6C9 A6CA
+                }
+            }
+            event middle-214 21.4 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event twist-2-snap-twist-285 28.5 name="2-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A4D5 A6CC A6CD A6D0
+                }
+            }
+            event twist-2-snap-twist-301 30.1 name="2-snap Twist" {
+                sync Ability id=A6D1 source="Dancing Green"
+            }
+            event twist-2-snap-twist-opposite-321 32.1 name="2-snap Twist (opposite)" {
+                sync Ability id=A6D2 source="Dancing Green"
+            }
+            event twist-4-snap-twist-397 39.7 name="4-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A6DC A6DE A6E1
+                }
+            }
+            event twist-4-snap-twist-407 40.7 name="4-snap Twist" {
+                sync Ability id=A6E2 source="Dancing Green"
+            }
+            event twist-4-snap-twist-411 41.1 name="4-snap Twist" {
+                sync Ability id=A6E3 source="Dancing Green"
+            }
+            event twist-4-snap-twist-415 41.5 name="4-snap Twist" {
+                sync Ability id=A6E4 source="Dancing Green"
+            }
+            event twist-4-snap-twist-opposite-431 43.1 name="4-snap Twist (opposite)" {
+                sync Ability id=A6E5 source="Dancing Green"
+            }
+            event deep-cut-504 50.4 name="Deep Cut" {
+                sync Ability id=A6C7 source="Dancing Green"
+            }
+            event middle-560 56.0 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event funky-floor-613 61.3 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-653 65.3 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-693 69.3 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-733 73.3 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event full-beat-743 74.3 name="Full Beat" {
+                sync Ability id=A6FF source="Dancing Green"
+            }
+            event middle-764 76.4 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event funky-floor-774 77.4 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event disco-infernal-825 82.5 name="Disco Infernal" {
+                sync Ability id=A6F9 source="Dancing Green"
+            }
+            event middle-996 99.6 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event do-the-hustle-1088 108.8 name="Do the Hustle" {
+                sync Ability source="Dancing Green" {
+                    field id A6C9 A6CA
+                }
+            }
+            event celebrate-good-times-1280 128.0 name="Celebrate Good Times" {
+                sync Ability id=A6C8 source="Dancing Green"
+            }
+            event ride-the-waves-1377 137.7 name="Ride the Waves" duration=34.3 {
+                sync Ability id=A6F7 source="Dancing Green"
+            }
+            event middle-1576 157.6 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event twist-2-snap-twist-1648 164.8 name="2-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A4D5 A6CC A6CD A6D0
+                }
+            }
+            event twist-2-snap-twist-1663 166.3 name="2-snap Twist" {
+                sync Ability id=A6D1 source="Dancing Green"
+            }
+            event twist-2-snap-twist-opposite-1684 168.4 name="2-snap Twist (opposite)" {
+                sync Ability id=A6D2 source="Dancing Green"
+            }
+            event celebrate-good-times-1740 174.0 name="Celebrate Good Times" {
+                sync Ability id=A6C8 source="Dancing Green"
+            }
+            event north-1802 180.2 name=--north-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event ensemble-assemble-1855 185.5 name="Ensemble Assemble" {
+                sync Ability id="9A30" source="Dancing Green"
+            }
+            event arcady-night-fever-1924 192.4 name="Arcady Night Fever" {
+                sync Ability id=A705 source="Dancing Green"
+            }
+            event stone-2038 203.8 name=Stone {
+                sync Ability id="98B4" source="Dancing Green"
+            }
+            event let-s-dance-2127 212.7 name="Let's Dance!"
+            event let-s-dance-2147 214.7 name="Let's Dance!"
+            event let-s-dance-2166 216.6 name="Let's Dance!"
+            event let-s-dance-2185 218.5 name="Let's Dance!"
+            event let-s-dance-2204 220.4 name="Let's Dance!"
+            event let-s-dance-2223 222.3 name="Let's Dance!"
+            event let-s-dance-2242 224.2 name="Let's Dance!"
+            event let-s-dance-2261 226.1 name="Let's Dance!"
+            event let-s-pose-2333 233.3 name="Let's Pose!" {
+                sync Ability id=A719 source="Dancing Green"
+            }
+            event middle-2475 247.5 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event frogtourage-2528 252.8 name=Frogtourage {
+                sync Ability id=A704 source="Dancing Green"
+            }
+            event moonburn-2674 267.4 name=Moonburn {
+                sync Ability id=A720 source="Dancing Green"
+            }
+            event eighth-beats-2694 269.4 name="Eighth Beats" {
+                sync Ability id=A703 source="Dancing Green"
+            }
+            event funky-floor-2777 277.7 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-2817 281.7 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event middle-2847 284.7 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event funky-floor-2857 285.7 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-2897 289.7 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event twist-4-snap-twist-2918 291.8 name="4-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A6DC A6DE A6E1
+                }
+            }
+            event twist-4-snap-twist-2928 292.8 name="4-snap Twist" {
+                sync Ability id=A6E2 source="Dancing Green"
+            }
+            event twist-4-snap-twist-2932 293.2 name="4-snap Twist" {
+                sync Ability id=A6E3 source="Dancing Green"
+            }
+            event funky-floor-2935 293.5 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event twist-4-snap-twist-2935 293.5 name="4-snap Twist" {
+                sync Ability id=A6E4 source="Dancing Green"
+            }
+            event twist-4-snap-twist-opposite-2951 295.1 name="4-snap Twist (opposite)" {
+                sync Ability id=A6E5 source="Dancing Green"
+            }
+            event funky-floor-2975 297.5 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event celebrate-good-times-3036 303.6 name="Celebrate Good Times" {
+                sync Ability id=A6C8 source="Dancing Green"
+            }
+            event middle-3097 309.7 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event disco-infernal-3158 315.8 name="Disco Infernal" {
+                sync Ability id=A6F9 source="Dancing Green"
+            }
+            event frogtourage-3209 320.9 name=Frogtourage {
+                sync Ability id=A704 source="Dancing Green"
+            }
+            event twist-4-snap-twist-3352 335.2 name="4-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A6DC A6DE A6E1
+                }
+            }
+            event moonburn-3354 335.4 name=Moonburn {
+                sync Ability source="Dancing Green" {
+                    field id A71F A720
+                }
+            }
+            event twist-4-snap-twist-3363 336.3 name="4-snap Twist" {
+                sync Ability id=A6E2 source="Dancing Green"
+            }
+            event twist-4-snap-twist-3367 336.7 name="4-snap Twist" {
+                sync Ability id=A6E3 source="Dancing Green"
+            }
+            event twist-4-snap-twist-3371 337.1 name="4-snap Twist" {
+                sync Ability id=A6E4 source="Dancing Green"
+            }
+            event twist-4-snap-twist-opposite-3387 338.7 name="4-snap Twist (opposite)" {
+                sync Ability id=A6E5 source="Dancing Green"
+            }
+            event twist-2-snap-twist-3485 348.5 name="2-snap Twist" {
+                sync Ability source="Dancing Green" before=5 after=5 {
+                    field id A4D5 A6CC A6CD A6D0
+                }
+            }
+            event twist-2-snap-twist-3501 350.1 name="2-snap Twist" {
+                sync Ability id=A6D1 source="Dancing Green"
+            }
+            event twist-2-snap-twist-opposite-3521 352.1 name="2-snap Twist (opposite)" {
+                sync Ability id=A6D2 source="Dancing Green"
+            }
+            event moonburn-3591 359.1 name=Moonburn {
+                sync Ability source="Dancing Green" {
+                    field id A71F A720
+                }
+            }
+            event twist-2-snap-twist-3688 368.8 name="2-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A4D5 A6CC A6CD A6D0
+                }
+            }
+            event twist-2-snap-twist-3704 370.4 name="2-snap Twist" {
+                sync Ability id=A6D1 source="Dancing Green"
+            }
+            event twist-2-snap-twist-opposite-3724 372.4 name="2-snap Twist (opposite)" {
+                sync Ability id=A6D2 source="Dancing Green"
+            }
+            event deep-cut-3787 378.7 name="Deep Cut" {
+                sync Ability id=A6C7 source="Dancing Green"
+            }
+        }
+        step encore {
+            enter Ability id=A6C5 source="Dancing Green" from="fight/opening" at=384.3 before=2.5 after=2.5
+            after 384.3 from="fight/opening"
+            // Both source branches wait for the next center move before restarting.
+            enter Ability id=A6C5 source="Dancing Green" {
+                from "fight/encore/twist/two-snap" "fight/encore/twist/four-snap"
+            }
+            event middle-3843 0.0 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event ensemble-assemble-3896 5.3 name="Ensemble Assemble" {
+                sync Ability id="9A30" source="Dancing Green"
+            }
+            event arcady-night-fever-3966 12.3 name="Arcady Night Fever" {
+                sync Ability id=A705 source="Dancing Green"
+            }
+            event stone-4081 23.8 name=Stone {
+                sync Ability id="98B4" source="Dancing Green"
+            }
+            event let-s-dance-4171 32.8 name="Let's Dance!"
+            event let-s-dance-4191 34.8 name="Let's Dance!"
+            event let-s-dance-4210 36.7 name="Let's Dance!"
+            event let-s-dance-4229 38.6 name="Let's Dance!"
+            event let-s-dance-4248 40.5 name="Let's Dance!"
+            event let-s-dance-4267 42.4 name="Let's Dance!"
+            event let-s-dance-4286 44.3 name="Let's Dance!"
+            event let-s-dance-4305 46.2 name="Let's Dance!"
+            event let-s-pose-4377 53.4 name="Let's Pose!" {
+                sync Ability id=A71A source="Dancing Green"
+            }
+            event ride-the-waves-4555 71.2 name="Ride the Waves" duration=34.3 {
+                sync Ability id=A6F7 source="Dancing Green"
+            }
+            event middle-4754 91.1 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event twist-2-snap-twist-4826 98.3 name="2-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A4D5 A6CC A6CD A6D0
+                }
+            }
+            event twist-2-snap-twist-4842 99.9 name="2-snap Twist" {
+                sync Ability id=A6D1 source="Dancing Green"
+            }
+            event twist-2-snap-twist-opposite-4862 101.9 name="2-snap Twist (opposite)" {
+                sync Ability id=A6D2 source="Dancing Green"
+            }
+            event celebrate-good-times-4918 107.5 name="Celebrate Good Times" {
+                sync Ability id=A6C8 source="Dancing Green"
+            }
+            event middle-4979 113.6 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event disco-infernal-5040 119.7 name="Disco Infernal" {
+                sync Ability id=A6F9 source="Dancing Green"
+            }
+            event frogtourage-5091 124.8 name=Frogtourage {
+                sync Ability id=A704 source="Dancing Green"
+            }
+            event twist-4-snap-twist-5233 139.0 name="4-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A6DC A6DE A6E1
+                }
+            }
+            event moonburn-5237 139.4 name=Moonburn {
+                sync Ability source="Dancing Green" {
+                    field id A71F A720
+                }
+            }
+            event twist-4-snap-twist-5244 140.1 name="4-snap Twist" {
+                sync Ability id=A6E2 source="Dancing Green"
+            }
+            event twist-4-snap-twist-5248 140.5 name="4-snap Twist" {
+                sync Ability id=A6E3 source="Dancing Green"
+            }
+            event twist-4-snap-twist-5252 140.9 name="4-snap Twist" {
+                sync Ability id=A6E4 source="Dancing Green"
+            }
+            event twist-4-snap-twist-opposite-5268 142.5 name="4-snap Twist (opposite)" {
+                sync Ability id=A6E5 source="Dancing Green"
+            }
+            event twist-2-snap-twist-5366 152.3 name="2-snap Twist" {
+                sync Ability source="Dancing Green" {
+                    field id A4D5 A6CC A6CD A6D0
+                }
+            }
+            event twist-2-snap-twist-5382 153.9 name="2-snap Twist" {
+                sync Ability id=A6D1 source="Dancing Green"
+            }
+            event twist-2-snap-twist-opposite-5402 155.9 name="2-snap Twist (opposite)" {
+                sync Ability id=A6D2 source="Dancing Green"
+            }
+            event moonburn-5472 162.9 name=Moonburn {
+                sync Ability source="Dancing Green" {
+                    field id A71F A720
+                }
+            }
+            event funky-floor-5548 170.5 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-5588 174.5 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event middle-5618 177.5 name=--middle-- {
+                sync Ability id=A6C5 source="Dancing Green"
+            }
+            event funky-floor-5628 178.5 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            event funky-floor-5668 182.5 name="Funky Floor" {
+                sync Ability id=A6F6 source="Dancing Green"
+            }
+            choice twist at=184.6 {
+                option two-snap {
+                    when Ability source="Dancing Green" {
+                        field id A4D5 A6CC A6CD A6D0
+                    }
+                    event twist-2-snap-twist-6500 0.0 name="2-snap Twist"
+                    event twist-2-snap-twist-6516 1.6 name="2-snap Twist" {
+                        sync Ability id=A6D1 source="Dancing Green"
+                    }
+                    event funky-floor-6520 2.0 name="Funky Floor" {
+                        sync Ability id=A6F6 source="Dancing Green"
+                    }
+                    event twist-2-snap-twist-opposite-6537 3.7 name="2-snap Twist (opposite)" {
+                        sync Ability id=A6D2 source="Dancing Green"
+                    }
+                    event funky-floor-6561 6.1 name="Funky Floor" {
+                        sync Ability id=A6F6 source="Dancing Green"
+                    }
+                    event celebrate-good-times-6632 13.2 name="Celebrate Good Times" {
+                        sync Ability id=A6C8 source="Dancing Green"
+                    }
+                    event deep-cut-6710 21.0 name="Deep Cut" {
+                        sync Ability id=A6C7 source="Dancing Green"
+                    }
+                }
+                option four-snap {
+                    when Ability source="Dancing Green" {
+                        field id A6DC A6DE A6E1
+                    }
+                    event twist-4-snap-twist-7500 0.0 name="4-snap Twist"
+                    event twist-4-snap-twist-7510 1.0 name="4-snap Twist" {
+                        sync Ability id=A6E2 source="Dancing Green"
+                    }
+                    event twist-4-snap-twist-7514 1.4 name="4-snap Twist" {
+                        sync Ability id=A6E3 source="Dancing Green"
+                    }
+                    event funky-floor-7517 1.7 name="Funky Floor" {
+                        sync Ability id=A6F6 source="Dancing Green"
+                    }
+                    event twist-4-snap-twist-7518 1.8 name="4-snap Twist" {
+                        sync Ability id=A6E4 source="Dancing Green"
+                    }
+                    event twist-4-snap-twist-opposite-7534 3.4 name="4-snap Twist (opposite)" {
+                        sync Ability id=A6E5 source="Dancing Green"
+                    }
+                    event funky-floor-7558 5.8 name="Funky Floor" {
+                        sync Ability id=A6F6 source="Dancing Green"
+                    }
+                    event celebrate-good-times-7629 12.9 name="Celebrate Good Times" {
+                        sync Ability id=A6C8 source="Dancing Green"
+                    }
+                    event deep-cut-7707 20.7 name="Deep Cut" {
+                        sync Ability id=A6C7 source="Dancing Green"
+                    }
+                }
+            }
+        }
+    }
+}

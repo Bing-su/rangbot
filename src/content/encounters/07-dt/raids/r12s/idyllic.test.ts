@@ -1,9 +1,9 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { idyllicInputs as inputs, slot } from "$project/tests/helpers/r12s-idyllic";
 import { directions8 } from "$src/content/geometry";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 import {
@@ -90,31 +90,24 @@ it("replays stored staging and locked assignments through all four pairs and clo
     combatInput.action("B519", { id: "40000012", name: "Lindschrat" }),
     combatInput.action("B517", { id: "40000013", name: "Lindschrat" }),
   ];
-  const { current, frames } = replay.run(registration.encounter, [
-    ...inputs(),
-    combatInput.tick(99, 10000),
-    ...directions8.map((_, index) =>
-      combatInput.log(100 + index, 10100 + index, `261 105:Remove:${slot(index).cloneId}`),
-    ),
-    ...scripted.flatMap((line, index) => {
-      const input = combatInput.log(index * 2 + 110, 11000 + index * 1200, line);
-      return index === 4
-        ? [
-            input,
-            combatInput.log(
-              index * 2 + 111,
-              11001 + index * 1200,
-              combatInput.action("B519", { id: "40000014", name: "Lindschrat" }),
-            ),
-          ]
-        : [input];
-    }),
-  ]);
+  const run = runEncounter(registration.encounter, inputs());
+  run.tick(10000);
+  for (const [index] of directions8.entries()) {
+    run.log(10100 + index, `261 105:Remove:${slot(index).cloneId}`);
+  }
+  for (const [index, line] of scripted.entries()) {
+    run.log(11000 + index * 1200, line);
+    if (index === 4) {
+      run.log(
+        11001 + index * 1200,
+        combatInput.action("B519", { id: "40000014", name: "Lindschrat" }),
+      );
+    }
+  }
+  const { current, alerts } = run;
   expect(current.sharedState).toMatchObject({ idyllic: { vision: 4, pair: 4 } });
   expect(current.contentFailures).toEqual([]);
-  const pairs = frames
-    .flatMap((frame) => frame.alerts)
-    .filter((alert) => alert.messageKey === "idyllicPair");
+  const pairs = alerts.filter((alert) => alert.messageKey === "idyllicPair");
   expect(pairs.map((alert) => alert.values?.first)).toEqual([
     "stackSelf",
     "defamation",
@@ -133,11 +126,11 @@ it("replays stored staging and locked assignments through all four pairs and clo
 it.each(["none", "dn", "em", "caro", "nukemaru"])(
   "renders the selected %s Replication 4 tether plan from protocol observations",
   async (strategy) => {
-    const { frames, current } = replay.run(
-      registration.encounter,
-      [...inputs(), combatInput.tick(99, 10000)],
-      { logLanguage: "unknown", options: { "dt-raid-r12s.replication4Strategy": strategy } },
-    );
+    const run = runEncounter(registration.encounter, inputs(), "r12s", {
+      logLanguage: "unknown",
+      options: { "dt-raid-r12s.replication4Strategy": strategy },
+    });
+    const current = run.tick(10000);
     let messageKey = "idyllicGetQuadrant";
     if (strategy === "none") {
       messageKey = "idyllicGetLaterClone";
@@ -145,9 +138,7 @@ it.each(["none", "dn", "em", "caro", "nukemaru"])(
     if (strategy === "em") {
       messageKey = "idyllicGetOrder";
     }
-    const alert = frames
-      .flatMap((frame) => frame.alerts)
-      .find((value) => value.messageKey === messageKey);
+    const alert = run.alerts.find((value) => value.messageKey === messageKey);
     expect(alert).toMatchObject({ values: { clone: "N", later: "stack" } });
     expect(alert?.speechKey).toBe(strategy === "none" ? messageKey : "idyllicGetTetherSpeech");
     const i18n = await content.createI18n("ko", registration.catalogs);
@@ -182,19 +173,16 @@ it.each(["frontBack", "sides"])(
       combatInput.action("B51D", actor),
       ...Array.from({ length: 7 }, () => combatInput.cast("BBE2", boss)),
     ];
-    const { current, frames } = replay.run(registration.encounter, [
-      ...inputs(),
-      combatInput.tick(99, 10000),
-      ...lines.map((line, index) => combatInput.log(index + 100, 11000 + index * 1200, line)),
-    ]);
+    const run = runEncounter(registration.encounter, inputs());
+    run.tick(10000);
+    for (const [index, line] of lines.entries()) {
+      run.log(11000 + index * 1200, line);
+    }
+    const { current } = run;
     expect(current.alerts).toMatchObject([
       { messageKey: `idyllicPlatform${sides}E`, durationMs: 6000 },
     ]);
-    expect(
-      frames
-        .flatMap((frame) => frame.alerts)
-        .some((alert) => alert.messageKey === `idyllicLater${sides}E`),
-    ).toBe(true);
+    expect(run.alerts.some((alert) => alert.messageKey === `idyllicLater${sides}E`)).toBe(true);
     expect(current.sharedState).toMatchObject({ idyllic: { visionEight: sides } });
     expect(current.contentFailures).toEqual([]);
     const i18n = await content.createI18n("ko", registration.catalogs);

@@ -1,4 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import {
   r4sBoss,
   r4sInputs,
@@ -7,8 +8,6 @@ import {
   r4sSunriseSecond,
 } from "$project/tests/helpers/r4s";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
-import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 
 import { sunriseTowerAxis } from "./sunrise";
@@ -23,7 +22,7 @@ const run = (
   strategy = "none",
   uptime = false,
 ) =>
-  replay.run(encounter, r4sInputs(events), {
+  runEncounter(encounter, r4sInputs(events), "r4s", {
     logLanguage: "unknown",
     options: { "dt-raid-r4s.sunrise": strategy, "dt-raid-r4s.sunriseUptime": String(uptime) },
   });
@@ -116,27 +115,17 @@ for (const effect of ["FA0", "FA1"]) {
   }
 }
 function pending() {
-  return run(r4sSunriseEvents("FA0", 23, 23, false)).current;
-}
-function reply(frame: ReturnType<typeof pending>, positions = r4sSunrisePositions) {
-  const request = frame.positionRequests[0];
-  if (request === undefined) {
-    throw new Error("Missing sunrise position query");
-  }
-  return {
-    kind: "positionQueryResult",
-    sequence: 100,
-    elapsedMs: 700,
-    requestId: request.requestId,
-    result: { kind: "positions", positions },
-  };
+  return run(r4sSunriseEvents("FA0", 23, 23, false));
 }
 it("queries missing clone heading and cannon positions together without extending expiry", () => {
-  const frame = pending();
-  expect(frame.positionRequests).toMatchObject([
+  const result = pending();
+  expect(result.current.positionRequests).toMatchObject([
     { actorIds: ["40000010", "40000011", "40000012", "40000013", "40000020"] },
   ]);
-  expect(session.step(frame, reply(frame)).alerts).toMatchObject([
+  expect(
+    result.reply(700, result.request(), { kind: "positions", positions: r4sSunrisePositions })
+      .alerts,
+  ).toMatchObject([
     {
       messageKey: "sunriseCannons",
       durationMs: 4900,
@@ -145,7 +134,7 @@ it("queries missing clone heading and cannon positions together without extendin
   ]);
 });
 it("keeps known cannon colors when position lookup times out", () => {
-  expect(session.step(pending(), combatInput.tick(100, 1604)).alerts).toMatchObject([
+  expect(pending().tick(1604).alerts).toMatchObject([
     {
       messageKey: "sunriseCannon",
       values: { color: "blue", first: "unknown", second: "unknown", bait: "unknown" },
@@ -153,18 +142,21 @@ it("keeps known cannon colors when position lookup times out", () => {
   ]);
 });
 it.each(["phase", "wipe", "sourceLost"] as const)("ignores a sunrise query after %s", (reason) => {
-  const frame = pending();
-  const input =
-    reason === "sourceLost"
-      ? { kind: "sourceLost", sequence: 50, elapsedMs: 650 }
-      : combatInput.log(
-          50,
-          650,
-          reason === "phase"
-            ? combatInput.cast("9AB9", r4sBoss)
-            : "Director 21:80034E6C:4000000F:4D0:00:00:00",
-        );
-  expect(session.step(session.step(frame, input), reply(frame)).alerts).toEqual([]);
+  const result = pending();
+  const request = result.request();
+  if (reason === "sourceLost") {
+    result.next({ kind: "sourceLost", elapsedMs: 650 });
+  } else {
+    result.log(
+      650,
+      reason === "phase"
+        ? combatInput.cast("9AB9", r4sBoss)
+        : "Director 21:80034E6C:4000000F:4D0:00:00:00",
+    );
+  }
+  expect(
+    result.reply(700, request, { kind: "positions", positions: r4sSunrisePositions }).alerts,
+  ).toEqual([]);
 });
 it("does not choose a support cannon when the player's job is unavailable", () => {
   expect(run(r4sSunriseEvents("FA0", 23, 0), "snakePrio").current.alerts).toMatchObject([
@@ -198,22 +190,22 @@ it("deduplicates cannon statuses and ignores late repeats from a resolved wave",
   ]);
 });
 it("retains known cannon locations when the queried clone heading is absent", () => {
-  const frame = pending();
-  const input = reply(frame);
-  const positions = input.result.positions.map(({ heading: _heading, ...point }) => point);
+  const result = pending();
+  const positions = r4sSunrisePositions.map(({ heading: _heading, ...point }) => point);
   expect(
-    session.step(frame, { ...input, result: { kind: "positions", positions } }).alerts,
+    result.reply(700, result.request(), { kind: "positions", positions }).alerts,
   ).toMatchObject([
     { messageKey: "sunriseCannons", values: { first: "NE", second: "SW", bait: "unknown" } },
   ]);
 });
 it("rejects a recycled cannon's pending coordinates", () => {
-  const frame = pending();
-  const removed = session.step(frame, combatInput.log(50, 650, "261 105:Remove:40000010"));
-  const replaced = session.step(removed, combatInput.log(51, 660, "261 105:Add:40000010"));
-  expect(session.step(replaced, reply(frame)).alerts).toMatchObject([
-    { messageKey: "sunriseCannon", values: { first: "unknown", bait: "EW" } },
-  ]);
+  const result = pending();
+  const request = result.request();
+  result.log(650, "261 105:Remove:40000010");
+  result.log(660, "261 105:Add:40000010");
+  expect(
+    result.reply(700, request, { kind: "positions", positions: r4sSunrisePositions }).alerts,
+  ).toMatchObject([{ messageKey: "sunriseCannon", values: { first: "unknown", bait: "EW" } }]);
 });
 it.each([
   [30, "Short"],

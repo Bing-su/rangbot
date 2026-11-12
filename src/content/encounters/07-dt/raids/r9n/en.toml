@@ -1,0 +1,21 @@
+[messages]
+lines = "Dodge Lines"
+out = "Out"
+rightMax = "Right max melee => Left max melee"
+leftMax = "Left max melee => Right max melee"
+healers = "Healer Groups"
+middle = "Go Middle"
+avoidBats = "Avoid bats"
+batInner = "Away from bats $t(global.dir{{first}})/$t(global.dir{{second}})"
+batMiddle = "Away from bats $t(global.dir{{first}})/$t(global.dir{{second}})/$t(global.dir{{third}})"
+flails = "Flails $t(range{{range1}}) $t(global.dir{{first}})/$t(range{{range2}}) $t(global.dir{{second}})"
+rangeNear = "Near"
+rangeFar = "Far"
+
+[names]
+"Coffinmaker" = "$&"
+"Fatal Flail" = "$&"
+"Vamp Fatale" = "$&"
+"Vampette Fatale" = "$&"
+
+[timeline]

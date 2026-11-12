@@ -1,8 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
-import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 
 import {
@@ -31,7 +30,7 @@ it("collects stage-specific blob geometry and refuses missing or duplicate coord
   const stack = observeBlob(curtainPattern, { x: 111, y: 96.5 });
   expect(stack).toMatchObject({ act1Corner: "NW", curtainCorner: "NW", stackCorner: "NE" });
   expect(observeBlob(initialDoorboss(), { x: 113, y: 87.9 }).act1Corner).toBeNull();
-  const { current } = replay.run(registration.encounter, [
+  const { current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     log(2, 0, blob("", "88.5")),
     log(3, 1, blob("113", "88.5", ":PosX:88")),
@@ -69,7 +68,7 @@ it.each(["NE", "NW"] as const)("solves every Curtain Call quadrant for %s", (cor
 });
 
 const curtain = (strategy: "none" | "ns") => {
-  return replay.run(
+  return runEncounter(
     registration.encounter,
     [
       combatInput.zone(1, 0, "52F"),
@@ -84,12 +83,13 @@ const curtain = (strategy: "none" | "ns") => {
         `StatusRemove 1E:1291:Chains:0.00:${boss.id}:${boss.name}:${player.id}:${player.name}:00:50000:50000`,
       ),
     ],
+    "r12s",
     { logLanguage: "unknown", options: { "dt-raid-r12s.curtainCallStrat": strategy } },
-  ).current;
+  );
 };
 
 it("keeps basic Curtain Call guidance independent of host position support", () => {
-  const current = curtain("none");
+  const { current } = curtain("none");
   expect(current.positionRequests).toEqual([]);
   expect(current.alerts).toMatchObject([
     { messageKey: "curtainSafeTwo", values: { first: "NW", second: "SE" } },
@@ -100,41 +100,34 @@ it("keeps basic Curtain Call guidance independent of host position support", () 
 it.each(["positions", "unavailable", "timeout", "stale"] as const)(
   "handles a self-position query outcome %s without guessing a location",
   (kind) => {
-    let current = curtain("ns");
-    const request = current.positionRequests[0];
-    if (request === undefined) {
-      throw new Error("Missing self-position query");
-    }
+    const run = curtain("ns");
     if (kind === "timeout") {
-      current = session.step(current, combatInput.tick(8, 1300));
+      run.tick(1300);
     } else {
-      current = session.step(current, {
-        kind: "positionQueryResult",
-        sequence: 8,
-        elapsedMs: 400,
-        requestId: request.requestId,
-        result:
-          kind === "unavailable"
-            ? { kind }
-            : {
-                kind: "positions",
-                positions: [
-                  { actorId: player.id, sampledAtMs: kind === "stale" ? 0 : 400, x: 110, y: 110 },
-                ],
-              },
-      });
+      run.reply(
+        400,
+        run.request(),
+        kind === "unavailable"
+          ? { kind }
+          : {
+              kind: "positions",
+              positions: [
+                { actorId: player.id, sampledAtMs: kind === "stale" ? 0 : 400, x: 110, y: 110 },
+              ],
+            },
+      );
     }
-    expect(current.alerts).toMatchObject([
+    expect(run.current.alerts).toMatchObject([
       { messageKey: kind === "positions" ? "global.dirSE" : "avoidBlobs" },
     ]);
-    expect(current.contentFailures).toEqual([]);
+    expect(run.failures).toEqual([]);
   },
 );
 
 it.each(["40C", "40D", "40E", "40F"])(
   "combines personal %s cleave evidence with the delayed spread call",
   async (count) => {
-    const { current } = replay.run(registration.encounter, [
+    const { current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       log(2, 0, `ChangePrimaryPlayer 02:${player.id}:${player.name}`),
       log(3, 1, combatInput.gain("1299", boss, player)),

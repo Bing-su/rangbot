@@ -1,5 +1,6 @@
 import {
   type Direction8,
+  type EncounterTrigger,
   type EncounterTriggers,
   type Point2,
   type RuleContext,
@@ -252,7 +253,7 @@ export const sunrise: EncounterTriggers<State> = [
         cannons,
         readR4sOptions(context.options),
         world,
-        5000 - (nowMs - Number(capture.dueAtMs)),
+        5000 - (nowMs - capture.dueAtMs),
       );
       return {
         state: next,
@@ -262,5 +263,5 @@ export const sunrise: EncounterTriggers<State> = [
         alerts: alert === undefined ? [] : [alert],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { phase: number; round: number; dueAtMs: number }>,
 ];

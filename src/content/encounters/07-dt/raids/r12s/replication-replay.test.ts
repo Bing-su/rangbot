@@ -1,9 +1,9 @@
 import expectedGuidance from "$project/tests/fixtures/r12s-tether-guidance.json";
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { type Driver, runEncounter } from "$project/tests/helpers/encounter-driver";
 import { directions8 } from "$src/content/api";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -74,8 +74,8 @@ function observations(
 }
 
 it("collects real protocol input before a sparse tick assigns the observed no-tether player", () => {
-  const inputs = observations();
-  const { current } = replay.run(registration.encounter, [...inputs, combatInput.tick(100, 10000)]);
+  const run = runEncounter(registration.encounter, observations());
+  const current = run.tick(10000);
   expect(current.contentFailures).toEqual([]);
   expect(current.alerts).toMatchObject([{ messageKey: "replicationAssignednone" }]);
   expect(current.sharedState).toMatchObject({
@@ -90,12 +90,14 @@ it.each(["en", "ko"] as const)(
     const i18n = await content.createI18n(language, registration.catalogs);
     for (const strategy of ["none", "dn", "banana", "nukemaru"] as const) {
       for (const [index, direction] of directions8.entries()) {
-        const { frames } = replay.run(
+        const run = runEncounter(
           registration.encounter,
-          [...observations(undefined, "dn", index), combatInput.tick(100, 10000)],
+          observations(undefined, "dn", index),
+          "r12s",
           { logLanguage: "unknown", options: { "dt-raid-r12s.replication2Strategy": strategy } },
         );
-        const alerts = frames.flatMap((frame) => frame.alerts);
+        run.tick(10000);
+        const { alerts } = run;
         const clone = alerts.find((alert) => alert.messageKey.startsWith("replicationClone"));
         const guidance = alerts.find((alert) => alert.messageKey.startsWith("replicationGet"));
         expect(clone).toBeDefined();
@@ -115,31 +117,34 @@ it.each(["en", "ko"] as const)(
   },
 );
 
+function resolveLockedAssignments(run: Driver) {
+  run.tick(10000);
+  run.log(10100, combatInput.action("B4E7", boss));
+  run.log(11000, combatInput.cast("B4EC", boss));
+  run.log(12000, combatInput.cast("B52E", boss));
+  run.log(13000, combatInput.cast("B52F", boss));
+  run.log(14000, combatInput.action("B922", boss));
+  run.log(15000, combatInput.action("BE5D", boss));
+  run.log(16000, combatInput.action("B8E1", boss));
+  return run;
+}
+
 it.each(["banana", "nukemaru"] as const)(
   "detects and replays every %s assignment from protocol evidence",
   async (strategy) => {
     const i18n = await content.createI18n("ko", registration.catalogs);
     for (let playerIndex = 0; playerIndex < 8; playerIndex += 1) {
-      const { current, frames } = replay.run(
+      const run = runEncounter(
         registration.encounter,
-        [
-          ...observations(undefined, strategy, playerIndex),
-          combatInput.tick(100, 10000),
-          combatInput.log(101, 10100, combatInput.action("B4E7", boss)),
-          combatInput.log(102, 11000, combatInput.cast("B4EC", boss)),
-          combatInput.log(103, 12000, combatInput.cast("B52E", boss)),
-          combatInput.log(104, 13000, combatInput.cast("B52F", boss)),
-          combatInput.log(105, 14000, combatInput.action("B922", boss)),
-          combatInput.log(106, 15000, combatInput.action("BE5D", boss)),
-          combatInput.log(107, 16000, combatInput.action("B8E1", boss)),
-        ],
+        observations(undefined, strategy, playerIndex),
+        "r12s",
         { logLanguage: "unknown", options: { "dt-raid-r12s.replication2Strategy": strategy } },
       );
+      const { current, alerts } = resolveLockedAssignments(run);
       expect(current.contentFailures).toEqual([]);
       expect(current.sharedState).toMatchObject({
         replication2: { plan: { detectedStrategy: strategy } },
       });
-      const alerts = frames.flatMap((frame) => frame.alerts);
       const placement = alerts.find((alert) => alert.messageKey.startsWith("replicationPlacement"));
       expect(placement).toBeDefined();
       const expectedPositions =
@@ -170,36 +175,29 @@ it.each(["banana", "nukemaru"] as const)(
 it.each(["10000005", "10000002"])(
   "keeps an observed personal cone warning when staging ownership %s is missing",
   (omitted) => {
-    const { current, frames } = replay.run(registration.encounter, [
-      ...observations(omitted, "dn", 1),
-      combatInput.tick(100, 10000),
-      combatInput.log(101, 10100, combatInput.action("B4E7", boss)),
-    ]);
+    const run = runEncounter(registration.encounter, observations(omitted, "dn", 1));
+    run.tick(10000);
+    const current = run.log(10100, combatInput.action("B4E7", boss));
     expect(current.sharedState).toMatchObject({ replication2: { plan: null } });
     const key =
       omitted === "10000002" ? "replicationAssignedprojection" : "replicationPlacementDirection";
-    expect(
-      frames.flatMap((frame) => frame.alerts).filter((alert) => alert.messageKey === key),
-    ).toHaveLength(1);
+    expect(run.alerts.filter((alert) => alert.messageKey === key)).toHaveLength(1);
     expect(current.alerts).toMatchObject([{ messageKey: "replicationHeavySlamLookAway" }]);
     expect(current.contentFailures).toEqual([]);
   },
 );
 
 it("replays the stored assignment after clone positions have been removed", async () => {
-  const { current } = replay.run(
-    registration.encounter,
-    [
-      ...observations(),
-      combatInput.tick(100, 10000),
-      ...slots.map((slot, index) =>
-        combatInput.log(101 + index, 10100 + index, `261 105:Remove:${slot.cloneId}`),
-      ),
-      combatInput.log(110, 11000, combatInput.cast("B4EC", boss)),
-      combatInput.log(111, 12000, combatInput.cast("B52E", boss)),
-    ],
-    { logLanguage: "unknown", options: { "dt-raid-r12s.replication2Strategy": "dn" } },
-  );
+  const run = runEncounter(registration.encounter, observations(), "r12s", {
+    logLanguage: "unknown",
+    options: { "dt-raid-r12s.replication2Strategy": "dn" },
+  });
+  run.tick(10000);
+  for (const [index, slot] of slots.entries()) {
+    run.log(10100 + index, `261 105:Remove:${slot.cloneId}`);
+  }
+  run.log(11000, combatInput.cast("B4EC", boss));
+  const current = run.log(12000, combatInput.cast("B52E", boss));
   expect(current.contentFailures).toEqual([]);
   expect(current.alerts).toMatchObject([{ messageKey: "replicationReplayNearStacks" }]);
   const instance = await content.createI18n("ko", registration.catalogs);
@@ -214,10 +212,8 @@ it("replays the stored assignment after clone positions have been removed", asyn
 });
 
 it("does not infer no-tether from seven locked tethers when staging ownership is missing", () => {
-  const { current } = replay.run(registration.encounter, [
-    ...observations("10000005"),
-    combatInput.tick(100, 10000),
-  ]);
+  const run = runEncounter(registration.encounter, observations("10000005"));
+  const current = run.tick(10000);
   expect(current.alerts).toEqual([]);
   expect(current.sharedState).toMatchObject({ replication2: { plan: null } });
   expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);

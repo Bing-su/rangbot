@@ -39,7 +39,7 @@ export const blasts = [
       }
       return {
         state: { ...state, blasts: directions, expectedBlasts: ready ? 0 : state.expectedBlasts },
-        alerts: ready ? [sequenceAlert(directions, durationMs)] : [],
+        alerts: ready ? [sequenceAlert(directions, { durationMs })] : [],
       };
     },
   },

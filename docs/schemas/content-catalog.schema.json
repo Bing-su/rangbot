@@ -26,8 +26,15 @@
       "$ref": "#/$defs/texts"
     },
     "timeline": {
-      "description": "Pattern replacements for displayed timeline labels.",
-      "$ref": "#/$defs/translations"
+      "description": "Pattern replacements for displayed timeline labels. An empty result hides the row in this language.",
+      "type": "object",
+      "propertyNames": { "minLength": 1 },
+      "additionalProperties": {
+        "anyOf": [
+          { "type": "string" },
+          { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        ]
+      }
     }
   },
   "$defs": {

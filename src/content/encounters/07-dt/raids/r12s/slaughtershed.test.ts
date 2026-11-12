@@ -1,7 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -26,7 +26,7 @@ it.each([
 ] as const)(
   "preserves %s collection, sequence and cleanup",
   (collect, sequence, followup, messageKey, due, deliveryFrame) => {
-    const { frames, current } = replay.run(registration.encounter, [
+    const { frames, current } = runEncounter(registration.encounter, [
       ...beginning,
       combatInput.log(3, 100, action(collect)),
       combatInput.log(4, 200, action("B4D4").replace("21|", "22|")),
@@ -41,7 +41,7 @@ it.each([
 );
 
 it.each([false, true])("schedules the optional immunity timing only when enabled=%s", (enabled) => {
-  const { frames, current } = replay.run(
+  const { frames, current } = runEncounter(
     registration.encounter,
     [
       ...beginning,
@@ -49,6 +49,7 @@ it.each([false, true])("schedules the optional immunity timing only when enabled
       combatInput.tick(4, 11599),
       combatInput.tick(5, 11600),
     ],
+    "r12s",
     { logLanguage: "unknown", options: { "dt-raid-r12s.uptimeKnockbackStrat": String(enabled) } },
   );
   expect(frames[3]?.alerts).toEqual([]);
@@ -58,7 +59,7 @@ it.each([false, true])("schedules the optional immunity timing only when enabled
 });
 
 it("keeps sequence suppression per ability and clears the plan before delayed followup delivery", () => {
-  const { frames, current } = replay.run(registration.encounter, [
+  const { frames, current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 100, action("B4CC")),
     combatInput.log(4, 200, action("B4D4")),
@@ -77,7 +78,7 @@ it("keeps sequence suppression per ability and clears the plan before delayed fo
 });
 
 it("combines self spread, observed spot and a late dodge without relying on declaration order", async () => {
-  const { current } = replay.run(registration.encounter, [
+  const { current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(4, 2, "261 105:Add:40000010:BNpcID:1EBF29:PosX:113:PosY:88.5"),
@@ -102,7 +103,7 @@ it("combines self spread, observed spot and a late dodge without relying on decl
 });
 
 it("clears the used stack spot after delivering delayed marker output", () => {
-  const { frames, current } = replay.run(registration.encounter, [
+  const { frames, current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(4, 2, "261 105:Add:40000010:BNpcID:1EBF29:PosX:113:PosY:88.5"),
@@ -123,7 +124,7 @@ it.each([
   ["18", "Party"],
   ["19", "Party"],
 ] as const)("keeps head baits and later spread distinct for job %s", (job, suffix) => {
-  const { frames, current } = replay.run(registration.encounter, [
+  const { frames, current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(
@@ -145,7 +146,7 @@ it.each([
 it("rearms the same immunity and sequence rules across three Slaughtershed occurrences", () => {
   const rounds = Array.from({ length: 3 }, (_, round) => {
     const at = round * 29000;
-    const sequence = round * 10 + 3;
+    const sequence = round * 5 + 3;
     return [
       combatInput.log(sequence, at, combatInput.cast(round === 0 ? "B4C6" : "B4C3", boss)),
       combatInput.log(sequence + 1, at + 100, action("B4CC")),
@@ -159,7 +160,7 @@ it("rearms the same immunity and sequence rules across three Slaughtershed occur
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     ...rounds,
   ];
-  const { frames, current } = replay.run(registration.encounter, inputs, {
+  const { frames, current } = runEncounter(registration.encounter, inputs, "r12s", {
     logLanguage: "unknown",
     options: { "dt-raid-r12s.uptimeKnockbackStrat": "true" },
   });

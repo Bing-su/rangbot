@@ -40,7 +40,7 @@ type RuleContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Readonly<{
 
 type ContinuationContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = RuleContext<Kind> &
   Readonly<{
-    capture: Readonly<Record<string, string | number | boolean>>;
+    capture: SharedState;
     query?: PositionOutcome;
   }>;
 type PostRunContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = ContinuationContext<Kind> &

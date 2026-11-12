@@ -1,8 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { inputAdapter } from "$src/engine/input/input-adapter";
-import { replay } from "$src/engine/replay";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -27,16 +26,16 @@ const player = "ChangePrimaryPlayer 02:10FF0001:Player",
     combatInput.action(ability, { id: "40000001", name: source }),
   run = (observations: readonly (readonly [number, string])[]) => {
     const sourceId = "r12s-test";
-    return replay.runOrdered(registration.encounter, sourceId, [
-      { ...combatInput.zone(1, 0, "52F"), sourceId },
-      ...observations.map(([elapsedMs, body], index) => ({
-        ...combatInput.log(index + 2, elapsedMs, body),
-        sourceId,
-        sequence: index + 2,
-        elapsedMs,
-        imported: false,
-      })),
-    ]);
+    return runEncounter(
+      registration.encounter,
+      [
+        combatInput.zone(1, 0, "52F"),
+        ...observations.map(([elapsedMs, body], index) =>
+          combatInput.log(index + 2, elapsedMs, body),
+        ),
+      ],
+      sourceId,
+    );
   };
 
 describe("R12S partial reaction port", () => {
@@ -56,12 +55,12 @@ describe("R12S partial reaction port", () => {
     (ability, messageKey, severity, durationMs) => {
       for (const source of ["Lindwurm", "린드블룸"]) {
         const { current } = run([[100, cast(ability, source)]]);
-        expect(current.session.alerts).toMatchObject([
+        expect(current.alerts).toMatchObject([
           { messageKey, severity, durationMs, speechKey: messageKey },
         ]);
-        expect(current.session.contentFailures).toEqual([]);
+        expect(current.contentFailures).toEqual([]);
       }
-      expect(run([[100, cast(ability, "Other")]]).current.session.alerts).toEqual([]);
+      expect(run([[100, cast(ability, "Other")]]).current.alerts).toEqual([]);
     },
   );
 
@@ -73,12 +72,12 @@ describe("R12S partial reaction port", () => {
       [400, cast("B535", "인간형 분열체")],
       [500, cast("B535", "Lindschrat")],
     ]);
-    expect(frames[2]?.state.session.alerts).toEqual([]);
-    expect(frames[3]?.state.session.alerts).toEqual([]);
-    expect(frames[4]?.state.session.alerts).toMatchObject([
+    expect(frames[2]?.alerts).toEqual([]);
+    expect(frames[3]?.alerts).toEqual([]);
+    expect(frames[4]?.alerts).toMatchObject([
       { messageKey: "global.bigAoe", severity: "info", durationMs: 4700 },
     ]);
-    expect(current.session.alerts).toEqual([]);
+    expect(current.alerts).toEqual([]);
   });
 
   it.each([
@@ -96,12 +95,10 @@ describe("R12S partial reaction port", () => {
         [5199, cast("B4A2")],
         [5200, cast("B4A2")],
       ]);
-      expect(frames[2]?.state.session.alerts).toMatchObject([
-        { messageKey: tower, durationMs: 10000 },
-      ]);
-      expect(frames[3]?.state.session.alerts).toMatchObject([{ messageKey: cardinal }]);
-      expect(frames[4]?.state.session.alerts).toEqual([]);
-      expect(frames[5]?.state.session.alerts).toMatchObject([{ messageKey: intercardinal }]);
+      expect(frames[2]?.alerts).toMatchObject([{ messageKey: tower, durationMs: 10000 }]);
+      expect(frames[3]?.alerts).toMatchObject([{ messageKey: cardinal }]);
+      expect(frames[4]?.alerts).toEqual([]);
+      expect(frames[5]?.alerts).toMatchObject([{ messageKey: intercardinal }]);
     },
   );
 
@@ -118,10 +115,10 @@ describe("R12S partial reaction port", () => {
       ],
     ] as const) {
       const { current } = run([...prefix, [100, cast("B4A1")]]);
-      expect(current.session.alerts).toEqual([]);
-      expect(current.session.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
+      expect(current.alerts).toEqual([]);
+      expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
     }
-    expect(run([[1, gain("DE6", "436")]]).current.session.alerts).toEqual([]);
+    expect(run([[1, gain("DE6", "436")]]).current.alerts).toEqual([]);
   });
 
   it.each([
@@ -138,10 +135,8 @@ describe("R12S partial reaction port", () => {
       observations.push([200, gain("129B")]);
     }
     observations.push([300, action(ability, "린드블룸")]);
-    expect(run(observations).current.session.alerts).toMatchObject([
-      { messageKey, severity: "alert" },
-    ]);
-    expect(run([[100, action(ability)]]).current.session.alerts).toMatchObject([
+    expect(run(observations).current.alerts).toMatchObject([{ messageKey, severity: "alert" }]);
+    expect(run([[100, action(ability)]]).current.alerts).toMatchObject([
       { messageKey: ability === "B49A" ? "global.dirW" : "global.dirE" },
     ]);
     expect(
@@ -150,7 +145,7 @@ describe("R12S partial reaction port", () => {
         [100, cast("BEC0")],
         [200, gain("129B", "00", "10FF0002")],
         [300, action(ability)],
-      ]).current.session.alerts,
+      ]).current.alerts,
     ).toMatchObject([{ messageKey: ability === "B49A" ? "safeWest" : "safeEast" }]);
   });
 
@@ -160,9 +155,9 @@ describe("R12S partial reaction port", () => {
       run([
         [0, player],
         [100, gain(effect)],
-      ]).current.session.alerts,
+      ]).current.alerts,
     ).toMatchObject([{ messageKey: prefix, speechKey: `${prefix}Speech`, severity: "info" }]);
-    expect(run([[100, gain(effect)]]).current.session.alerts).toEqual([]);
+    expect(run([[100, gain(effect)]]).current.alerts).toEqual([]);
   });
 
   it("uses the observed Hot-blooded duration and alarm severity only on self", () => {
@@ -170,13 +165,13 @@ describe("R12S partial reaction port", () => {
       run([
         [0, player],
         [100, gain("12A0", "00", "10FF0001", 5)],
-      ]).current.session.alerts,
+      ]).current.alerts,
     ).toMatchObject([{ messageKey: "global.stopMoving", severity: "alarm", durationMs: 5000 }]);
     expect(
       run([
         [0, player],
         [100, gain("12A0", "00", "10FF0002", 5)],
-      ]).current.session.alerts,
+      ]).current.alerts,
     ).toEqual([]);
   });
 
@@ -188,17 +183,15 @@ describe("R12S partial reaction port", () => {
       [300, "Director 21:80034E6C:4000000F:B5D:00:00:00"],
       [400, action("B539")],
     ]);
-    expect(frames[1]?.state.session.alerts).toEqual([]);
-    expect(frames[2]?.state.session.alerts).toMatchObject([
-      { messageKey: "global.bigAoe", durationMs: 5000 },
-    ]);
-    expect(frames[3]?.state.session.alerts).toEqual([]);
-    expect(current.session.alerts).toMatchObject([{ messageKey: "global.bigAoe" }]);
+    expect(frames[1]?.alerts).toEqual([]);
+    expect(frames[2]?.alerts).toMatchObject([{ messageKey: "global.bigAoe", durationMs: 5000 }]);
+    expect(frames[3]?.alerts).toEqual([]);
+    expect(current.alerts).toMatchObject([{ messageKey: "global.bigAoe" }]);
   });
 
   it("clears phase, personal evidence and suppression on lifecycle invalidation", () => {
     for (const kind of ["reset", "sourceLost", "wipe", "zone"] as const) {
-      const { current } = run([
+      const result = run([
         [0, player],
         [100, cast("BEC0")],
         [200, gain("129B")],
@@ -212,14 +205,12 @@ describe("R12S partial reaction port", () => {
               line: `[12:00:00.000] ${kind === "wipe" ? "Director 21:80034E6C:4000000F:B5D:00:00:00" : "Territory 01:123:Other"}`,
             }
           : { kind };
-      const cleared = inputAdapter.step(current, {
+      const cleared = result.next({
         ...invalidation,
-        sourceId: "r12s-test",
-        sequence: 6,
         elapsedMs: 400,
       });
-      expect(cleared.state.session.sharedState).toEqual({});
-      expect(cleared.state.session.alerts).toEqual([]);
+      expect(cleared.sharedState).toEqual({});
+      expect(cleared.alerts).toEqual([]);
     }
   });
 

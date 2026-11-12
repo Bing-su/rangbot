@@ -1,0 +1,432 @@
+timeline 2 "AAC Cruiserweight M3 (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A57C source="Brute Abombinator" resume-at=148
+            enter Ability id=A59E source="Brute Abombinator" resume-at=352.1
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event brutal-impact-x6-105 10.5 name="Brutal Impact x6" duration=5.2 {
+                sync 10.5 Ability id=A55B source="Brute Abombinator"
+            }
+            event stoneringer-231 23.1 name=Stoneringer {
+                sync 23.1 Ability source="Brute Abombinator" {
+                    field id A55D A55E
+                }
+            }
+            event smash-here-smash-there-320 32.0 name="Smash Here/Smash There" {
+                sync 32.0 Ability source="Brute Abombinator" {
+                    field id A55F A560
+                }
+            }
+            event brutish-swing-330 33.0 name="Brutish Swing" {
+                sync 33.0 Ability source="Brute Abombinator" {
+                    field id A561 A562
+                }
+            }
+            event brutal-smash-341 34.1 name="Brutal Smash" {
+                sync 34.1 Ability source="Brute Abombinator" {
+                    field id A565 A566
+                }
+            }
+            event spore-sac-cast-433 43.3 name="Spore Sac (cast)" {
+                sync 43.3 Ability id=A569 source="Brute Abombinator"
+            }
+            event middile-464 46.4 name=--middile-- {
+                sync 46.4 Ability id=A516 source="Brute Abombinator"
+            }
+            event spore-sac-484 48.4 name="Spore Sac" {
+                sync 48.4 Ability id=A56A source="Brute Abombinator"
+            }
+            event sinister-seeds-cast-528 52.8 name="Sinister Seeds (cast)" {
+                sync 52.8 Ability id=A56D source="Brute Abombinator"
+            }
+            event pollen-539 53.9 name=Pollen {
+                sync 53.9 Ability id=A56B source="Brute Abombinator"
+            }
+            event adds-targetable-560 56.0 name="--adds targetable--"
+            event sinister-seeds-puddles-1-568 56.8 name="Sinister Seeds (puddles 1)"
+            event sinister-seeds-puddles-2-588 58.8 name="Sinister Seeds (puddles 2)"
+            event sinister-seeds-seeds-drop-608 60.8 name="Sinister Seeds (seeds drop)" {
+                sync 60.8 Ability id=A56E source="Brute Abombinator"
+            }
+            event sinister-seeds-puddles-3-608 60.8 name="Sinister Seeds (puddles 3)"
+            event sinister-seeds-puddles-4-628 62.8 name="Sinister Seeds (puddles 4)"
+            event impact-654 65.4 name=Impact {
+                sync 65.4 Ability id=A573 source="Brute Abombinator"
+            }
+            event tendrils-of-terror-654 65.4 name="Tendrils of Terror" {
+                sync 65.4 Ability source="Brute Abombinator" {
+                    field id A56F A570
+                }
+            }
+            event roots-of-evil-707 70.7 name="Roots of Evil" {
+                sync 70.7 Ability id=A572 source="Brute Abombinator"
+            }
+            event winding-wildwinds-crossing-crosswinds-adds-784 78.4 name="Winding Wildwinds/Crossing Crosswinds (adds)"
+            event hurricane-force-adds-enrage-902 90.2 name="Hurricane Force (adds enrage)"
+            event quarry-swamp-934 93.4 name="Quarry Swamp" {
+                sync 93.4 Ability id=A575 source="Brute Abombinator"
+            }
+            event explosion-1-1054 105.4 name="Explosion 1" {
+                sync 105.4 Ability id=A576 source="Brute Abombinator"
+            }
+            event explosion-2-1080 108.0 name="Explosion 2"
+            event stoneringer-1086 108.6 name=Stoneringer {
+                sync 108.6 Ability source="Brute Abombinator" {
+                    field id A55D A55E
+                }
+            }
+            event explosion-3-1106 110.6 name="Explosion 3"
+            event smash-here-smash-there-1175 117.5 name="Smash Here/Smash There" {
+                sync 117.5 Ability source="Brute Abombinator" {
+                    field id A55F A560
+                }
+            }
+            event brutish-swing-1185 118.5 name="Brutish Swing" {
+                sync 118.5 Ability source="Brute Abombinator" {
+                    field id A561 A562
+                }
+            }
+            event brutal-smash-1196 119.6 name="Brutal Smash" {
+                sync 119.6 Ability source="Brute Abombinator" {
+                    field id A565 A566
+                }
+            }
+            event pulp-smash-1273 127.3 name="Pulp Smash" {
+                sync 127.3 Ability id=A579 source="Brute Abombinator"
+            }
+            event the-unpotted-1293 129.3 name="The Unpotted" {
+                sync 129.3 Ability id=A57B source="Brute Abombinator"
+            }
+            event middle-1376 137.6 name=--middle-- {
+                sync 137.6 Ability id=A516 source="Brute Abombinator"
+            }
+            event neo-bombarian-special-1480 148.0 name="Neo Bombarian Special" {
+                sync 148.0 Ability id=A57C source="Brute Abombinator"
+            }
+            event untargetable-1480 148.0 name=--untargetable--
+            event grappling-ivy-1586 158.6 name="Grappling Ivy" {
+                sync 158.6 Ability id=A57D source="Brute Abombinator"
+            }
+            event targetable-1633 163.3 name=--targetable--
+            event stoneringer-1704 170.4 name=Stoneringer {
+                sync 170.4 Ability source="Brute Abombinator" {
+                    field id A57F A580
+                }
+            }
+            event brutish-swing-1844 184.4 name="Brutish Swing" {
+                sync 184.4 Ability source="Brute Abombinator" {
+                    field id A592 A593
+                }
+            }
+            event electrogenetic-force-1892 189.2 name="Electrogenetic Force" {
+                sync 189.2 Ability id=A586 source="Brute Abombinator"
+            }
+            event glower-power-1893 189.3 name="Glower Power" {
+                sync 189.3 Ability id=A94C source="Brute Abombinator"
+            }
+            event revenge-of-the-vines-1952 195.2 name="Revenge of the Vines" {
+                sync 195.2 Ability id=A587 source="Brute Abombinator"
+            }
+            event thorny-deathmatch-2063 206.3 name="Thorny Deathmatch" {
+                sync 206.3 Ability id=A588 source="Brute Abombinator"
+            }
+            event stoneringer-2104 210.4 name=Stoneringer {
+                sync 210.4 Ability source="Brute Abombinator" {
+                    field id A57F A580
+                }
+            }
+            event abominable-blink-2225 222.5 name="Abominable Blink" {
+                sync 222.5 Ability id=A894 source="Brute Abombinator"
+            }
+            event sporesplosion-cast-2316 231.6 name="Sporesplosion (cast)" {
+                sync 231.6 Ability id=A58A source="Brute Abombinator"
+            }
+            event sporesplosion-1-2376 237.6 name="Sporesplosion 1"
+            event sporesplosion-2-2396 239.6 name="Sporesplosion 2"
+            event sporesplosion-3-2416 241.6 name="Sporesplosion 3"
+            event brutish-swing-2468 246.8 name="Brutish Swing" {
+                sync 246.8 Ability source="Brute Abombinator" {
+                    field id A592 A593
+                }
+            }
+            event electrogenetic-force-2516 251.6 name="Electrogenetic Force" {
+                sync 251.6 Ability id=A586 source="Brute Abombinator"
+            }
+            event glower-power-2517 251.7 name="Glower Power" {
+                sync 251.7 Ability id=A94C source="Brute Abombinator"
+            }
+            event revenge-of-the-vines-2576 257.6 name="Revenge of the Vines" {
+                sync 257.6 Ability id=A587 source="Brute Abombinator"
+            }
+            event demolition-deathmatch-2667 266.7 name="Demolition Deathmatch" {
+                sync 266.7 Ability id=A596 source="Brute Abombinator"
+            }
+            event abominable-blink-2811 281.1 name="Abominable Blink" {
+                sync 281.1 Ability id=A894 source="Brute Abombinator"
+            }
+            event strange-seeds-cast-2881 288.1 name="Strange Seeds (cast)" {
+                sync 288.1 Ability id=A597 source="Brute Abombinator"
+            }
+            event strange-seeds-1-2942 294.2 name="Strange Seeds 1" {
+                sync 294.2 Ability id=A598 source="Brute Abombinator"
+            }
+            event stoneringer-2952 295.2 name=Stoneringer {
+                sync 295.2 Ability source="Brute Abombinator" {
+                    field id A57F A580
+                }
+            }
+            event tendrils-of-terror-1-2989 298.9 name="Tendrils of Terror 1" {
+                sync 298.9 Ability source="Brute Abombinator" {
+                    field id A599 A59A
+                }
+            }
+            event strange-seeds-2-2992 299.2 name="Strange Seeds 2" {
+                sync 299.2 Ability id=A598 source="Brute Abombinator"
+            }
+            event tendrils-of-terror-2-3039 303.9 name="Tendrils of Terror 2" {
+                sync 303.9 Ability source="Brute Abombinator" {
+                    field id A599 A59A
+                }
+            }
+            event strange-seeds-3-3042 304.2 name="Strange Seeds 3" {
+                sync 304.2 Ability id=A598 source="Brute Abombinator"
+            }
+            event tendrils-of-terror-3-3089 308.9 name="Tendrils of Terror 3" {
+                sync 308.9 Ability source="Brute Abombinator" {
+                    field id A599 A59A
+                }
+            }
+            event strange-seeds-4-3092 309.2 name="Strange Seeds 4" {
+                sync 309.2 Ability id=A598 source="Brute Abombinator"
+            }
+            event tendrils-of-terror-4-3139 313.9 name="Tendrils of Terror 4" {
+                sync 313.9 Ability source="Brute Abombinator" {
+                    field id A599 A59A
+                }
+            }
+            event killer-seeds-3191 319.1 name="Killer Seeds" {
+                sync 319.1 Ability id=A59B source="Brute Abombinator"
+            }
+            event tendrils-of-terror-5-3238 323.8 name="Tendrils of Terror 5" {
+                sync 323.8 Ability source="Brute Abombinator" {
+                    field id A59C A59D
+                }
+            }
+            event brutish-swing-3292 329.2 name="Brutish Swing" {
+                sync 329.2 Ability source="Brute Abombinator" {
+                    field id A592 A593
+                }
+            }
+            event electrogenetic-force-3340 334.0 name="Electrogenetic Force" {
+                sync 334.0 Ability id=A586 source="Brute Abombinator"
+            }
+            event glower-power-3341 334.1 name="Glower Power" {
+                sync 334.1 Ability id=A94C source="Brute Abombinator"
+            }
+            event revenge-of-the-vines-3400 340.0 name="Revenge of the Vines" {
+                sync 340.0 Ability id=A587 source="Brute Abombinator"
+            }
+            event powerslam-3521 352.1 name=Powerslam {
+                sync 352.1 Ability id=A59E source="Brute Abombinator"
+            }
+            event untargetable-3521 352.1 name=--untargetable--
+            event targetable-3695 369.5 name=--targetable--
+            event brutal-impact-x7-3815 381.5 name="Brutal Impact x7" duration=6.2 {
+                sync 381.5 Ability id=A55B source="Brute Abombinator"
+            }
+            event middle-3913 391.3 name=--middle-- {
+                sync 391.3 Ability id=A516 source="Brute Abombinator"
+            }
+            event stoneringer-2-stoneringers-3953 395.3 name="Stoneringer 2: Stoneringers" {
+                sync 395.3 Ability source="Brute Abombinator" {
+                    field id A5A0 A5A1
+                }
+            }
+            event brutish-swing-4079 407.9 name="Brutish Swing" {
+                sync 407.9 Ability source="Brute Abombinator" {
+                    field id A5A3 A5A5
+                }
+            }
+            event revenge-of-the-vines-4090 409.0 name="Revenge of the Vines" {
+                sync 409.0 Ability id=A639 source="Brute Abombinator"
+            }
+            event lashing-lariat-4150 415.0 name="Lashing Lariat" {
+                sync 415.0 Ability source="Brute Abombinator" {
+                    field id A5A8 A5AA
+                }
+            }
+            event brutish-swing-4233 423.3 name="Brutish Swing" {
+                sync 423.3 Ability source="Brute Abombinator" {
+                    field id A5A3 A5A5
+                }
+            }
+            event electrogenetic-force-4263 426.3 name="Electrogenetic Force" {
+                sync 426.3 Ability id=A586 source="Brute Abombinator"
+            }
+            event glower-power-4264 426.4 name="Glower Power" {
+                sync 426.4 Ability id=A95E source="Brute Abombinator"
+            }
+            event slaminator-4323 432.3 name=Slaminator {
+                sync 432.3 Ability id=A5AE source="Brute Abombinator"
+            }
+            event brutal-impact-x8-4415 441.5 name="Brutal Impact x8" duration=7.2 {
+                sync 441.5 Ability id=A55B source="Brute Abombinator"
+            }
+            event stoneringer-4543 454.3 name=Stoneringer {
+                sync 454.3 Ability source="Brute Abombinator" {
+                    field id A55D A55E
+                }
+            }
+            event smash-here-smash-there-4632 463.2 name="Smash Here/Smash There" {
+                sync 463.2 Ability source="Brute Abombinator" {
+                    field id A55F A560
+                }
+            }
+            event brutish-swing-4642 464.2 name="Brutish Swing" {
+                sync 464.2 Ability source="Brute Abombinator" {
+                    field id A561 A562
+                }
+            }
+            event brutal-smash-4653 465.3 name="Brutal Smash" {
+                sync 465.3 Ability source="Brute Abombinator" {
+                    field id A565 A566
+                }
+            }
+            event debris-deathmatch-4765 476.5 name="Debris Deathmatch" {
+                sync 476.5 Ability id=A5B0 source="Brute Abombinator"
+            }
+            event spore-sac-cast-4816 481.6 name="Spore Sac (cast)" {
+                sync 481.6 Ability id=A569 source="Brute Abombinator"
+            }
+            event middle-4837 483.7 name=--middle-- {
+                sync 483.7 Ability id=A516 source="Brute Abombinator"
+            }
+            event spore-sac-4867 486.7 name="Spore Sac" {
+                sync 486.7 Ability id=A56A source="Brute Abombinator"
+            }
+            event pollen-4923 492.3 name=Pollen {
+                sync 492.3 Ability id=A56B source="Brute Abombinator"
+            }
+            event adds-targetable-4944 494.4 name="--adds targetable--"
+            event killer-seeds-4957 495.7 name="Killer Seeds" {
+                sync 495.7 Ability id=A59B source="Brute Abombinator"
+            }
+            event tendrils-of-terror-5004 500.4 name="Tendrils of Terror" {
+                sync 500.4 Ability source="Brute Abombinator" {
+                    field id A59C A59D
+                }
+            }
+            event quarry-swamp-5127 512.7 name="Quarry Swamp" {
+                sync 512.7 Ability id=A575 source="Brute Abombinator"
+            }
+            event sinister-seeds-cast-5238 523.8 name="Sinister Seeds (cast)" {
+                sync 523.8 Ability id=A56D source="Brute Abombinator"
+            }
+            event sinister-seeds-puddles-1-5278 527.8 name="Sinister Seeds (puddles 1)"
+            event sinister-seeds-puddles-2-5298 529.8 name="Sinister Seeds (puddles 2)"
+            event sinister-seeds-seeds-drop-5318 531.8 name="Sinister Seeds (seeds drop)" {
+                sync 531.8 Ability id=A56E source="Brute Abombinator"
+            }
+            event sinister-seeds-puddles-3-5318 531.8 name="Sinister Seeds (puddles 3)"
+            event sinister-seeds-puddles-4-5338 533.8 name="Sinister Seeds (puddles 4)"
+            event tendrils-of-terror-5384 538.4 name="Tendrils of Terror" {
+                sync 538.4 Ability source="Brute Abombinator" {
+                    field id A56F A570
+                }
+            }
+            event roots-of-evil-5385 538.5 name="Roots of Evil" {
+                sync 538.5 Ability id=A572 source="Brute Abombinator"
+            }
+            event pulp-smash-5417 541.7 name="Pulp Smash" {
+                sync 541.7 Ability id=A579 source="Brute Abombinator"
+            }
+            event the-unpotted-5437 543.7 name="The Unpotted" {
+                sync 543.7 Ability id=A57B source="Brute Abombinator"
+            }
+            event brutal-impact-x8-5500 550.0 name="Brutal Impact x8" duration=7.2 {
+                sync 550.0 Ability id=A55B source="Brute Abombinator"
+            }
+            event stoneringer-2-stoneringers-5677 567.7 name="Stoneringer 2: Stoneringers" {
+                sync 567.7 Ability source="Brute Abombinator" {
+                    field id A5A0 A5A1
+                }
+            }
+            event middle-5736 573.6 name=--middle-- {
+                sync 573.6 Ability id=A516 source="Brute Abombinator"
+            }
+            event strange-seeds-cast-5796 579.6 name="Strange Seeds (cast)" {
+                sync 579.6 Ability id=A90A source="Brute Abombinator"
+            }
+            event strange-seeds-seeds-drop-5857 585.7 name="Strange Seeds (seeds drop)" {
+                sync 585.7 Ability id=A598 source="Brute Abombinator"
+            }
+            event brutish-swing-5904 590.4 name="Brutish Swing" {
+                sync 590.4 Ability source="Brute Abombinator" {
+                    field id A5A3 A5A5
+                }
+            }
+            event tendrils-of-terror-5908 590.8 name="Tendrils of Terror" {
+                sync 590.8 Ability source="Brute Abombinator" {
+                    field id A599 A59A
+                }
+            }
+            event lashing-lariat-5954 595.4 name="Lashing Lariat" {
+                sync 595.4 Ability source="Brute Abombinator" {
+                    field id A5A8 A5AA
+                }
+            }
+            event strange-seeds-seeds-drop-5998 599.8 name="Strange Seeds (seeds drop)" {
+                sync 599.8 Ability id=A598 source="Brute Abombinator"
+            }
+            event brutish-swing-6047 604.7 name="Brutish Swing" {
+                sync 604.7 Ability source="Brute Abombinator" {
+                    field id A5A3 A5A5
+                }
+            }
+            event tendrils-of-terror-6049 604.9 name="Tendrils of Terror" {
+                sync 604.9 Ability source="Brute Abombinator" {
+                    field id A599 A59A
+                }
+            }
+            event slaminator-6112 611.2 name=Slaminator {
+                sync 611.2 Ability id=A5AE source="Brute Abombinator"
+            }
+            event stoneringer-6174 617.4 name=Stoneringer {
+                sync 617.4 Ability source="Brute Abombinator" {
+                    field id A55D A55E
+                }
+            }
+            event smash-here-smash-there-6263 626.3 name="Smash Here/Smash There" {
+                sync 626.3 Ability source="Brute Abombinator" {
+                    field id A55F A560
+                }
+            }
+            event brutish-swing-6273 627.3 name="Brutish Swing" {
+                sync 627.3 Ability source="Brute Abombinator" {
+                    field id A561 A562
+                }
+            }
+            event brutal-smash-6284 628.4 name="Brutal Smash" {
+                sync 628.4 Ability source="Brute Abombinator" {
+                    field id A565 A566
+                }
+            }
+            event brutal-impact-x8-6374 637.4 name="Brutal Impact x8" duration=7.2 {
+                sync 637.4 Ability id=A55B source="Brute Abombinator"
+            }
+            event middle-6533 653.3 name=--middle-- {
+                sync 653.3 Ability id=A516 source="Brute Abombinator"
+            }
+            event special-bombarian-special-enrage-cast-6656 665.6 name="Special Bombarian Special (enrage cast)" {
+                sync 665.6 Ability id=A5B1 source="Brute Abombinator"
+            }
+            event untargetable-6656 665.6 name=--untargetable--
+            event special-bombarian-special-enrage-6695 669.5 name="Special Bombarian Special (enrage)" {
+                sync 669.5 Ability id=A5B3 source="Brute Abombinator"
+            }
+        }
+    }
+}

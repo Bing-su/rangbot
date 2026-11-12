@@ -65,6 +65,7 @@ const josaPairs = [
       names: rules("names"),
       resolve,
       timeline: rules("timeline"),
+      timelineTemplates: new Map<string, ReturnType<typeof translationRules.replace>>(),
     };
   },
   prepared = new WeakMap<Catalog, ReturnType<typeof prepareCatalog>>(),
@@ -410,7 +411,13 @@ const josaPairs = [
       throw new Error("Timeline translation requires a content i18next instance");
     }
     const locale = displayLocale(language),
-      result = timelineText(catalogs[locale], source);
+      catalog = catalogs[locale],
+      { timeline, timelineTemplates } = catalogRules(catalog);
+    let result = timelineTemplates.get(source);
+    if (result === undefined) {
+      result = translationRules.replace(source, timeline);
+      timelineTemplates.set(source, result);
+    }
     return renderContent(
       instance,
       source,

@@ -8,7 +8,6 @@ import {
   r4sSwordTower,
 } from "$project/tests/helpers/r4s";
 import { swordScenario } from "$project/tests/helpers/r4s-swords";
-import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -17,10 +16,10 @@ it.each([
   [90, "left", "1 => 2 => 3 => 4"],
   [110, "right", "4 => 3 => 2 => 1"],
 ] as const)("discovers swords and calls the %s route", (x, side, order) => {
-  const frame = start();
-  expect(frame.positionRequests).toMatchObject([{ bnpcId: 17327 }]);
-  const discovered = session.step(frame, reply(frame));
-  expect(advance(discovered, x, r4sSwordTethers(1)).current.alerts).toMatchObject([
+  const run = start();
+  expect(run.current.positionRequests).toMatchObject([{ bnpcId: 17327 }]);
+  reply(run);
+  expect(advance(run, x, r4sSwordTethers(1)).current.alerts).toMatchObject([
     {
       messageKey: "swordsStart",
       severity: "alert",
@@ -28,19 +27,20 @@ it.each([
       values: { side, first: Number(order[0]) },
     },
   ]);
-  expect(advance(discovered, x, r4sSwordTethers(3)).current.alerts).toMatchObject([
+  const full = start();
+  reply(full);
+  expect(advance(full, x, r4sSwordTethers(3)).current.alerts).toMatchObject([
     { messageKey: "swordsRoute", severity: "info", durationMs: 24000, values: { side, order } },
   ]);
 });
 it("retains all tethers while discovery is pending without extending the route expiry", () => {
-  const frame = start();
-  let pending = session.step(frame, combatInput.log(10, 200, r4sSwordTower(90)));
+  const run = start();
+  run.log(200, r4sSwordTower(90));
   for (const [index, [, line]] of r4sSwordTethers().entries()) {
-    pending = session.step(pending, combatInput.log(11 + index, 300 + index, line));
+    run.log(300 + index, line);
   }
-  expect(pending.alerts).toEqual([]);
-  const input = { ...reply(frame, r4sSwordPositions, 500), sequence: 50 };
-  expect(session.step(pending, input).alerts).toMatchObject([
+  expect(run.current.alerts).toEqual([]);
+  expect(reply(run, r4sSwordPositions, 500).alerts).toMatchObject([
     { messageKey: "swordsRoute", durationMs: 23817 },
   ]);
 });
@@ -54,37 +54,39 @@ it.each([
   },
   { positions: [] },
 ])("does not guess a route from an incomplete or nonconsecutive sword set", ({ positions }) => {
-  const frame = start();
-  expect(advance(session.step(frame, reply(frame, positions)), 90).current.alerts).toEqual([]);
+  const run = start();
+  reply(run, positions);
+  expect(advance(run, 90).current.alerts).toEqual([]);
 });
 it.each(["", 100] as const)("does not guess the player's side from %s", (x) => {
-  const frame = start();
-  expect(advance(session.step(frame, reply(frame)), x).current.alerts).toEqual([]);
+  const run = start();
+  reply(run);
+  expect(advance(run, x).current.alerts).toEqual([]);
 });
 it.each(["wipe", "phase", "repeat", "sourceLost"] as const)(
   "discards old discovery after %s",
   (reason) => {
-    const frame = start();
-    let cancelled;
+    const run = start();
     if (reason === "sourceLost") {
-      cancelled = session.step(frame, { kind: "sourceLost", sequence: 4, elapsedMs: 120 });
+      run.next({ kind: "sourceLost", elapsedMs: 120 });
     } else {
       const lines = {
         wipe: "Director 21:80034E6C:4000000F:4D0:00:00:00",
         phase: combatInput.cast("9AB9", r4sBoss),
         repeat: combatInput.cast("9616", r4sBoss),
       };
-      cancelled = session.step(frame, combatInput.log(4, 120, lines[reason]));
+      run.log(120, lines[reason]);
     }
-    const settled = session.step(cancelled, { ...reply(frame), sequence: 5 });
-    expect(advance(settled, 90).current.alerts).toEqual([]);
+    reply(run);
+    expect(advance(run, 90).current.alerts).toEqual([]);
   },
 );
 
 type TetherInput = readonly [number, string];
 function collect(events: readonly TetherInput[], x = 90) {
-  const frame = start();
-  return advance(session.step(frame, reply(frame)), x, events).frames.flatMap((current) =>
+  const run = start();
+  reply(run);
+  return advance(run, x, events).frames.flatMap((current) =>
     current.alerts.map((alert) => ({
       atMs: current.elapsedMs,
       key: alert.messageKey,
@@ -191,21 +193,21 @@ it("rejects a repeated opposite-side safe spot despite a valid player-side route
   expect(collect(events)).toMatchObject([{ key: "swordsStart" }]);
 });
 it("does not announce expired predictions when the side arrives late", () => {
-  const frame = start();
-  let current = session.step(frame, reply(frame));
-  for (const [index, [atMs, line]] of r4sSwordTethers().entries()) {
-    current = session.step(current, combatInput.log(11 + index, atMs, line));
+  const run = start();
+  reply(run);
+  for (const [atMs, line] of r4sSwordTethers()) {
+    const current = run.log(atMs, line);
     expect(current.alerts).toEqual([]);
   }
-  expect(session.step(current, combatInput.log(50, 40000, r4sSwordTower(90))).alerts).toEqual([]);
+  expect(run.log(40000, r4sSwordTower(90)).alerts).toEqual([]);
 });
 it("uses the remaining start duration when the side arrives late", () => {
-  const frame = start();
-  let current = session.step(frame, reply(frame));
-  for (const [index, [atMs, line]] of r4sSwordTethers(1).entries()) {
-    current = session.step(current, combatInput.log(11 + index, atMs, line));
+  const run = start();
+  reply(run);
+  for (const [atMs, line] of r4sSwordTethers(1)) {
+    run.log(atMs, line);
   }
-  expect(session.step(current, combatInput.log(50, 3300, r4sSwordTower(90))).alerts).toMatchObject([
+  expect(run.log(3300, r4sSwordTower(90)).alerts).toMatchObject([
     { messageKey: "swordsStart", durationMs: 7000 },
   ]);
 });

@@ -1,4 +1,4 @@
-import type { Point2, RuleContext } from "$src/content/api";
+import { type Point2, type RuleContext, positionEvidence } from "$src/content/api";
 import type { PositionOutcome, PositionRequest } from "$src/engine/input/position-query";
 
 export type Replica = { id: string; generation: number | null };
@@ -29,21 +29,14 @@ export function replicaPoint(
   query?: PositionOutcome,
   required: "position" | "heading" = "position",
 ): (Point2 & { heading?: number | undefined }) | undefined {
-  if (!sameActor(replica, world)) {
-    return undefined;
-  }
-  const observed = world.actorPosition(replica.id, { maxAgeMs: observedMaxAgeMs });
-  const queried =
-    query?.kind === "positions"
-      ? query.positions.find(({ actorId }) => world.actor(replica.id).matches(actorId))
-      : undefined;
-  if (
-    observed.kind === "available" &&
-    (queried === undefined ||
-      (required === "heading" && queried.heading === undefined) ||
-      observed.observation.elapsedMs >= queried.sampledAtMs)
-  ) {
-    return observed.observation.event;
-  }
-  return queried;
+  return positionEvidence(
+    world,
+    replica.id,
+    {
+      maxAgeMs: observedMaxAgeMs,
+      generation: replica.generation,
+      required,
+    },
+    query,
+  );
 }

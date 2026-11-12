@@ -1,4 +1,4 @@
-import { replay } from "$src/engine/replay";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { expect, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition } from "./authoring";
@@ -58,7 +58,7 @@ it.each(["0", ["123", "0123"] as const])("rejects invalid eligible regions %j", 
 
 it("runs a field follow-up without combat, a prior add record or a timeline", () => {
   const registration = compileEncounter(definition, undefined, catalogs),
-    { frames, current } = replay.run(registration.encounter, [
+    { frames, current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       tick(3, 1300),
@@ -71,14 +71,14 @@ it("runs a field follow-up without combat, a prior add record or a timeline", ()
 
 it("shares state across multiple bosses and preserves it when the actor changes", () => {
   const registration = compileEncounter(definition, undefined, catalogs),
-    { current, frames } = replay.run(registration.encounter, [
+    { current, alerts } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       cast(3, 200, "40000002"),
       tick(4, 1400),
     ]);
   expect(current.sharedState).toEqual({ actors: ["40000001", "40000002"] });
-  expect(frames.flatMap((frame) => frame.alerts)).toHaveLength(2);
+  expect(alerts).toHaveLength(2);
 });
 
 it("only resets on actor replacement when content opts into one persistent root", () => {
@@ -90,14 +90,14 @@ it("only resets on actor replacement when content opts into one persistent root"
       undefined,
       catalogs,
     ),
-    { current, frames } = replay.run(registration.encounter, [
+    { current, alerts } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       cast(3, 200, "40000002"),
       tick(4, 1400),
     ]);
   expect(current.sharedState).toEqual({ actors: ["40000002"] });
-  expect(frames.flatMap((frame) => frame.alerts)).toHaveLength(1);
+  expect(alerts).toHaveLength(1);
 });
 
 it("preserves collection when the KDL clock starts later", () => {
@@ -106,7 +106,7 @@ it("preserves collection when the KDL clock starts later", () => {
       'timeline 2 "Late clock" { start "GameLog" code="0038" line="start";}',
       catalogs,
     ),
-    { current } = replay.run(registration.encounter, [
+    { current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       {
@@ -130,7 +130,7 @@ it("uses explicit reset signals without needing a KDL file", () => {
       undefined,
       catalogs,
     ),
-    { current } = replay.run(registration.encounter, [
+    { current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       {
@@ -160,7 +160,7 @@ it.each([
         undefined,
         catalogs,
       ),
-      { current } = replay.run(registration.encounter, [
+      { current } = runEncounter(registration.encounter, [
         zone,
         cast(2, 100, "40000001"),
         {
@@ -195,7 +195,7 @@ it("keeps territory-owned delayed alarms across an encounter reset", () => {
       undefined,
       catalogs,
     ),
-    { current } = replay.run(registration.encounter, [
+    { current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       {
@@ -228,12 +228,12 @@ it("retains the suppression deadline of the accepted effect instead of a repeate
       undefined,
       catalogs,
     ),
-    { frames } = replay.run(registration.encounter, [
+    { alerts } = runEncounter(registration.encounter, [
       zone,
       effect(2, 1, 5),
       effect(3, 2000, 1),
       effect(4, 5001, 1),
     ]);
   expect(registration.zoneIds).toEqual(["123", "124"]);
-  expect(frames.flatMap((frame) => frame.alerts).map((alert) => alert.dueMs)).toEqual([1, 5001]);
+  expect(alerts.map((alert) => alert.dueMs)).toEqual([1, 5001]);
 });

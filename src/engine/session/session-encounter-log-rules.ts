@@ -15,7 +15,7 @@ type Rule = Task["rule"];
 type Observations = Omit<Parameters<NonNullable<Rule["condition"]>>[0], "localState" | "state">;
 type RuleState = NonNullable<ReturnType<Session["logRuleState"]["get"]>>;
 
-const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKeyedCues } =
+const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, deliverKeyedCues } =
     ruleOutputs,
   { prepareSchedule, suppressionDeadline, requestPositions, continueWatch } = ruleScheduling,
   keySchema = schemas.valuesSchema.keyType,
@@ -68,17 +68,18 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     if (!capture.success) {
       return "invalidResult";
     }
-    const schedule = prepareSchedule(
-      rule,
-      Object.freeze({ ...captured, capture: Object.freeze(capture.data) }),
-      target.elapsedMs,
-    );
+    const snapshot = freeze(capture.data, true),
+      schedule = prepareSchedule(
+        rule,
+        Object.freeze({ ...captured, capture: snapshot }),
+        target.elapsedMs,
+      );
     return typeof schedule === "string"
       ? schedule
       : {
           ...schedule,
           localState: context.localState,
-          capture: Object.freeze(capture.data),
+          capture: snapshot,
           sharedState,
         };
   },
@@ -309,7 +310,16 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
     active: boolean,
   ) => {
     const authorOrder = alertOrder(task, target);
-    for (const { id, messageKey, instruction, values, ...options } of alerts) {
+    for (const { id, messageKey, instruction, values, expiresAtMs, ...options } of alerts) {
+      if (expiresAtMs !== undefined) {
+        if (expiresAtMs <= target.elapsedMs) {
+          if (id !== undefined && active) {
+            retract(target, task.ownerId, id);
+          }
+          continue;
+        }
+        options.durationMs = expiresAtMs - task.dueMs;
+      }
       const alert = sessionState.createAlert(task.dueMs, messageKey, options, instruction);
       alert.scope = task.rule.scope;
       if (values !== undefined) {
@@ -331,11 +341,7 @@ const { maximumOwnedEntries, outputKey, upsert, retractClosedOutputs, deliverKey
       active = owns(target, task.ownerId);
     if (active) {
       for (const id of transition.retract ?? []) {
-        const key = outputKey(task.ownerId, id);
-        if (target.outputOwners.get(key)?.active === true) {
-          target.outputOwners.set(key, { ownerId: task.ownerId, active: false });
-          target.alertChanges.push({ id: key, kind: "retract" });
-        }
+        retract(target, task.ownerId, id);
       }
       if (transition.cancelTasks !== undefined) {
         const keys = new Set(transition.cancelTasks);

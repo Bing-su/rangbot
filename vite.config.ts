@@ -73,6 +73,8 @@ export default defineConfig({
     },
   },
   plugins: [tailwindcss(), svelte()],
+  // Lazy tabs load icon subpaths individually, which can invalidate Vite's optimized dependencies.
+  optimizeDeps: { exclude: ["@lucide/svelte"] },
   build: {
     rolldownOptions: {
       output: {

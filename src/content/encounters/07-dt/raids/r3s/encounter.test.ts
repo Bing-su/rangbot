@@ -1,8 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { tagTeamInputs } from "$project/tests/helpers/r3s";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
-import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 vi.setConfig({ testTimeout: 5000 });
 const entry = registry.find(({ id }) => id === "dt-raid-r3s");
@@ -31,7 +30,7 @@ it.each([
   ["940A", "specialPartners"],
 ])("preserves the info warning for %s in both log languages", (id, messageKey) => {
   for (const name of ["Brute Bomber", "브루트 봄버"]) {
-    const result = replay.run(encounter, [
+    const result = runEncounter(encounter, [
       ...opening,
       combatInput.log(3, 100, combatInput.cast(id, { ...boss, name })),
     ]).current;
@@ -44,7 +43,7 @@ it.each([
   ["two", 12000],
   ["all", 15000],
 ] as const)("warns for %s towers at the configured deadline", (option, delay) => {
-  const result = replay.run(
+  const result = runEncounter(
     encounter,
     [
       ...opening,
@@ -52,6 +51,7 @@ it.each([
       combatInput.tick(4, delay + 99),
       combatInput.tick(5, delay + 100),
     ],
+    "test",
     { logLanguage: "unknown", options: { "dt-raid-r3s.barbarousBarrageKnockback": option } },
   );
   expect(result.frames[3]?.alerts).toEqual([]);
@@ -60,12 +60,12 @@ it.each([
   ]);
 });
 it("keeps the default knockback option silent", () => {
-  const result = replay.run(encounter, [
+  const result = runEncounter(encounter, [
     ...opening,
     combatInput.log(3, 100, combatInput.cast("93FB", boss)),
     combatInput.tick(4, 20000),
   ]);
-  expect(result.frames.flatMap((frame) => frame.alerts)).toEqual([]);
+  expect(result.alerts).toEqual([]);
 });
 it.each([
   ["FB8", 40, "shortFuse", "info"],
@@ -73,7 +73,7 @@ it.each([
   ["FB4", 29.99, "shortFuse", "alert"],
   ["FB4", 30, "longFuse", "alert"],
 ] as const)("handles %s at %s seconds only on self", (id, duration, key, severity) => {
-  const result = replay.run(encounter, [
+  const result = runEncounter(encounter, [
     ...opening,
     combatInput.log(3, 100, combatInput.gain(id, boss, player, "00", duration)),
     combatInput.log(
@@ -91,10 +91,10 @@ it.each([
 ])("delivers %s reminder after 20 seconds and cancels on wipe", (id, key) => {
   const inputs = [...opening, combatInput.log(3, 100, combatInput.cast(id, boss))];
   expect(
-    replay.run(encounter, [...inputs, combatInput.tick(4, 20100)]).current.alerts,
+    runEncounter(encounter, [...inputs, combatInput.tick(4, 20100)]).current.alerts,
   ).toMatchObject([{ messageKey: key, durationMs: 7000 }]);
   expect(
-    replay.run(encounter, [
+    runEncounter(encounter, [
       ...inputs,
       combatInput.log(4, 200, "Director 21:80034E6C:4000000F:4CE:00:00:00"),
       combatInput.tick(5, 20100),
@@ -103,7 +103,7 @@ it.each([
 });
 it("warns for a shared tankbuster on self", () => {
   expect(
-    replay.run(encounter, [
+    runEncounter(encounter, [
       ...opening,
       combatInput.log(3, 100, combatInput.cast("9423", boss, player)),
     ]).current.alerts,
@@ -111,7 +111,7 @@ it("warns for a shared tankbuster on self", () => {
 });
 it("does not fabricate tower directions from absent cast coordinates", () => {
   const cast = "StartsCasting 14:40000001:Brute Bomber:9AE8:Action:E0000000::10.0::::";
-  const result = replay.run(encounter, [...opening, combatInput.log(3, 100, cast)]).current;
+  const result = runEncounter(encounter, [...opening, combatInput.log(3, 100, cast)]).current;
   expect(result.alerts).toEqual([]);
   expect(result.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
 });
@@ -121,12 +121,12 @@ it.each([
   [true, true],
 ])("resolves Tag Team second=%s mistFirst=%s without a phase counter", (second, mistFirst) => {
   const inputs = tagTeamInputs(second, mistFirst);
-  const result = replay.run(encounter, [
+  const result = runEncounter(encounter, [
     combatInput.zone(1, 0, "4CE"),
     ...inputs,
-    combatInput.tick(20, 300),
+    combatInput.tick(inputs.length + 2, 300),
   ]);
-  const alerts = result.frames.flatMap((frame) => frame.alerts);
+  const alerts = result.alerts;
   expect(alerts.find((alert) => alert.messageKey === "tethered")).toMatchObject({
     values: { dir: "N" },
   });
@@ -137,7 +137,7 @@ it.each([
       values: second ? { first: "NW", last: "SW" } : { first: "N", second: "NW", last: "SW" },
     },
   ]);
-  expect(result.frames.flatMap((frame) => frame.contentFailures)).toEqual([]);
+  expect(result.failures).toEqual([]);
 });
 it("clears old clone evidence at the next Tag Team and ignores duplicate clone casts", () => {
   const inputs = tagTeamInputs();
@@ -145,44 +145,32 @@ it("clears old clone evidence at the next Tag Team and ignores duplicate clone c
   if (last === undefined) {
     throw new Error("Missing clone cast");
   }
-  const result = replay.run(encounter, [
-    combatInput.zone(1, 0, "4CE"),
-    ...inputs,
-    combatInput.log(20, 200, last.line),
-    combatInput.log(21, 300, combatInput.cast("93E7", boss)),
-    combatInput.log(22, 400, "263 107:40000001:9BD7:100:100:0:0"),
-    combatInput.tick(23, 500),
-  ]);
-  expect(
-    result.frames
-      .flatMap((frame) => frame.alerts)
-      .filter((alert) => alert.messageKey.startsWith("safe")),
-  ).toHaveLength(1);
+  const result = runEncounter(encounter, [combatInput.zone(1, 0, "4CE"), ...inputs]);
+  result.log(200, last.line);
+  result.log(300, combatInput.cast("93E7", boss));
+  result.log(400, "263 107:40000001:9BD7:100:100:0:0");
+  result.tick(500);
+  expect(result.alerts.filter((alert) => alert.messageKey.startsWith("safe"))).toHaveLength(1);
   expect(result.current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
 });
 it.each(["positions", "unavailable"] as const)("handles tether position query %s", (kind) => {
-  let frame = replay.run(encounter, [
+  const run = runEncounter(encounter, [
     ...opening,
     combatInput.log(
       3,
       100,
       "Tether 23:40000002:Brute Distortion:10000001:Player:0000:0000:0112:0000:0000:0000",
     ),
-  ]).current;
-  const request = frame.positionRequests[0];
-  if (request === undefined) {
-    throw new Error("Missing tether position query");
-  }
-  frame = session.step(frame, {
-    kind: "positionQueryResult",
-    sequence: 4,
-    elapsedMs: 200,
-    requestId: request.requestId,
-    result:
-      kind === "positions"
-        ? { kind, positions: [{ actorId: "40000002", sampledAtMs: 200, x: 100, y: 80 }] }
-        : { kind },
-  });
+  ]);
+  const request = run.request();
+
+  const frame = run.reply(
+    200,
+    request,
+    kind === "positions"
+      ? { kind, positions: [{ actorId: "40000002", sampledAtMs: 200, x: 100, y: 80 }] }
+      : { kind },
+  );
   expect(frame.alerts).toMatchObject(
     kind === "positions" ? [{ messageKey: "tethered", values: { dir: "N" } }] : [],
   );
@@ -191,40 +179,29 @@ it.each(["positions", "unavailable"] as const)("handles tether position query %s
   );
 });
 it("cancels a pending tether query when the next Tag Team begins", () => {
-  let frame = replay.run(encounter, [
+  const run = runEncounter(encounter, [
     ...opening,
     combatInput.log(
       3,
       100,
       "Tether 23:40000002:Brute Distortion:10000001:Player:0000:0000:0112:0000:0000:0000",
     ),
-  ]).current;
-  const request = frame.positionRequests[0];
-  if (request === undefined) {
-    throw new Error("Missing tether position query");
-  }
-  frame = session.step(frame, combatInput.log(4, 200, combatInput.cast("93E7", boss)));
-  frame = session.step(frame, {
-    kind: "positionQueryResult",
-    sequence: 5,
-    elapsedMs: 300,
-    requestId: request.requestId,
-    result: {
-      kind: "positions",
-      positions: [{ actorId: "40000002", sampledAtMs: 300, x: 100, y: 80 }],
-    },
+  ]);
+  const request = run.request();
+
+  run.log(200, combatInput.cast("93E7", boss));
+  const frame = run.reply(300, request, {
+    kind: "positions",
+    positions: [{ actorId: "40000002", sampledAtMs: 300, x: 100, y: 80 }],
   });
   expect(frame.alerts).toEqual([]);
 });
 it("does not reuse a first Tag Team result after a wipe", () => {
   const inputs = tagTeamInputs();
-  const result = replay.run(encounter, [
-    combatInput.zone(1, 0, "4CE"),
-    ...inputs,
-    combatInput.log(20, 300, "Director 21:80034E6C:4000000F:4CE:00:00:00"),
-    combatInput.log(21, 400, "263 107:40000001:9BD7:100:100:0:0"),
-    combatInput.tick(22, 500),
-  ]);
+  const result = runEncounter(encounter, [combatInput.zone(1, 0, "4CE"), ...inputs]);
+  result.log(300, "Director 21:80034E6C:4000000F:4CE:00:00:00");
+  result.log(400, "263 107:40000001:9BD7:100:100:0:0");
+  result.tick(500);
   expect(result.current.alerts).toEqual([]);
   expect(result.current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
 });

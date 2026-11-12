@@ -71,6 +71,32 @@ type Definition = {
   triggers?: readonly (Cue | LogDefinition)[];
 };
 
+type Captured<T> = T extends { capture: (...args: never[]) => infer Capture }
+  ? Capture
+  : Record<string, never>;
+// Collection types erase captures, so recheck concrete consumers before compiling them.
+type CheckedConsumer<Value, Capture> = Value extends (context: infer Context) => unknown
+  ? Context extends { readonly capture: infer Expected }
+    ? // shortcut: erased contexts cannot be rechecked; retain concrete declarations for capture safety.
+      [Expected] extends [never]
+      ? Value
+      : [Capture] extends [Expected]
+        ? Value
+        : (context: Omit<Context, "capture"> & { readonly capture: Capture }) => unknown
+    : Value
+  : Value extends object
+    ? { [Key in keyof Value]: CheckedConsumer<Value[Key], Capture> }
+    : Value;
+type CheckedTrigger<Trigger> = Trigger extends { events: infer Events }
+  ? Trigger & {
+      events: { [Kind in keyof Events]: CheckedConsumer<Events[Kind], Captured<Events[Kind]>> };
+    }
+  : CheckedConsumer<Trigger, Captured<Trigger>>;
+type CheckedTriggers<Triggers> = { [Index in keyof Triggers]: CheckedTrigger<Triggers[Index]> };
+type CheckedDefinition<D> = {
+  [Key in keyof D]: Key extends "triggers" ? CheckedTriggers<D[Key]> : D[Key];
+};
+
 const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
   textOptionsSchema = z.union([
     z.strictObject({ logText: z.string().nonempty(), mode: textModeSchema }),
@@ -82,8 +108,8 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
   alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
   observedKinds = (kind: string) =>
     kind === "ActionEffect" ? ["Ability", "NetworkAOEAbility"] : [kind],
-  compileEncounter = (
-    definition: Definition,
+  compileEncounter = <const D extends Definition>(
+    definition: D & CheckedDefinition<D>,
     timeline: string | undefined,
     catalogs: EncounterRegistration["catalogs"],
   ): EncounterRegistration => {

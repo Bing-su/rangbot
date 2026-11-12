@@ -38,11 +38,11 @@ export function collapseCleaves(directions: readonly Direction8[]): readonly Dir
 }
 export function sequenceAlert(
   directions: readonly Direction8[],
-  durationMs: number,
+  timing: { durationMs: number; expiresAtMs?: never } | { expiresAtMs: number; durationMs?: never },
 ): ReturnType<typeof callout> {
   return callout(`sequence${directions.length}`, {
     severity: "info",
-    durationMs,
+    ...timing,
     values: Object.fromEntries(
       directions.map((direction, index) => [`dir${index + 1}`, direction]),
     ),

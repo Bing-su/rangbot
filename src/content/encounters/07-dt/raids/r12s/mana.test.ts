@@ -1,7 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 import { type ManaState, type SphereElement, solveMana } from "./mana-model";
@@ -61,7 +61,7 @@ it("preserves source rounding at the close-distance boundary and requires one pl
 it.each(["alpha", "beta"] as const)(
   "remembers the %s shape plan for black-hole and movement followups",
   async (mutation) => {
-    const { frames, current } = replay.run(registration.encounter, [
+    const { frames, current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
       combatInput.log(
@@ -103,7 +103,7 @@ it.each(["alpha", "beta"] as const)(
 );
 
 it("does not turn repeated position packets for one sphere into a two-sphere plan", () => {
-  const { current } = replay.run(registration.encounter, [
+  const { current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(3, 1, combatInput.gain("12A1", boss, { id: "10000001", name: "Player" })),
@@ -118,7 +118,7 @@ it("does not turn repeated position packets for one sphere into a two-sphere pla
 });
 
 it("does not select beta instructions without a personal mutation observation", () => {
-  const { current } = replay.run(registration.encounter, [
+  const { current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 1, combatInput.cast("B52B", boss)),
   ]);
@@ -134,7 +134,7 @@ it.each([
 ] as const)(
   "keeps personal %s %s/%s display and speech separate",
   async (effect, mutation, ability, distance, spoken) => {
-    const { current } = replay.run(registration.encounter, [
+    const { current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
       combatInput.log(3, 1, combatInput.gain(effect, boss, { id: "10000001", name: "Player" })),

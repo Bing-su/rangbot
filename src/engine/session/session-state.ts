@@ -54,7 +54,7 @@ type TimelineWait = {
 type LogRuleTask = Readonly<{
   rule: z.output<typeof schemas.encounterSchema>["encounterLogRules"][number];
   event: ContinuationContext["event"];
-  capture: Readonly<Record<string, string | number | boolean>>;
+  capture: SharedState;
   ownerId: string;
   stateKey: string;
   taskKey: string | undefined;

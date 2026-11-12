@@ -1,7 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { r4sBoss as boss, r4sPlayer as player, r4sInputs } from "$project/tests/helpers/r4s";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -10,7 +10,7 @@ if (registration === undefined) {
   throw new Error("Missing R4S");
 }
 const run = (events: readonly (readonly [number, string | null])[], strategy = "none") =>
-  replay.run(registration.encounter, r4sInputs(events), {
+  runEncounter(registration.encounter, r4sInputs(events), "test", {
     logLanguage: "unknown",
     options: { "dt-raid-r4s.witchHunt": strategy },
   });
@@ -78,9 +78,7 @@ it.each(["95E0", "95E1"])("keeps %s reminders independent of later bait observat
     [18400, null],
     [21800, null],
   ]);
-  const alerts = result.frames
-    .flatMap((frame) => frame.alerts)
-    .filter(({ messageKey }) => messageKey === "witchStep");
+  const alerts = result.alerts.filter(({ messageKey }) => messageKey === "witchStep");
   expect(alerts.map(({ values }) => values?.inOut)).toEqual(
     id === "95E0" ? ["out", "in", "out", "in"] : ["in", "out", "in", "out"],
   );
@@ -164,7 +162,7 @@ it("keeps every reminder's order and original due time on a late tick", () => {
 });
 
 it("cancels the entire Witch Hunt sequence after input loss", () => {
-  const result = replay.run(registration.encounter, [
+  const result = runEncounter(registration.encounter, [
     ...r4sInputs([
       [100, bait("2F6")],
       [1000, cast("95E1")],

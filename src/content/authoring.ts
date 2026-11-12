@@ -82,11 +82,21 @@ type Context<State extends SharedState | undefined, K extends Kind> = Omit<
 > & {
   readonly state: StateSnapshot<State>;
 };
-type Continuation<State extends SharedState | undefined, K extends Kind> = Omit<
-  ContinuationContext<ObservedKind<K>>,
-  "state"
-> & {
+// The generic JSON record is already readonly; only concrete capture shapes need conversion.
+type IsSharedCapture<Capture extends SharedState> = string extends keyof Capture
+  ? SharedState extends Capture
+    ? true
+    : false
+  : false;
+type CaptureSnapshot<Capture extends SharedState> =
+  IsSharedCapture<Capture> extends true ? SharedState : Immutable<Capture>;
+type Continuation<
+  State extends SharedState | undefined,
+  K extends Kind,
+  Capture extends SharedState = SharedState,
+> = Omit<ContinuationContext<ObservedKind<K>>, "state" | "capture"> & {
   readonly state: StateSnapshot<State>;
+  readonly capture: CaptureSnapshot<Capture>;
 };
 type Decision = z.input<typeof sessionSchemas.postRunSchema>;
 type PostRunResult<State extends SharedState | undefined> = Omit<Decision, "state"> & {
@@ -96,18 +106,21 @@ type PostRunResult<State extends SharedState | undefined> = Omit<Decision, "stat
       : Immutable<State>
     : never;
 };
-type ResponseContext<Event, State extends SharedState | undefined> = Omit<
-  ContinuationContext,
-  "event" | "state"
-> & {
+type ResponseContext<
+  Event,
+  State extends SharedState | undefined,
+  Capture extends SharedState,
+> = Omit<ContinuationContext, "event" | "state" | "capture"> & {
   readonly event: Immutable<Event>;
+  readonly capture: CaptureSnapshot<Capture>;
   readonly state: StateSnapshot<State>;
 };
 type ResponseDefinition<
   Event = unknown,
   State extends SharedState | undefined = SharedState | undefined,
+  Capture extends SharedState = SharedState,
 > = {
-  readonly evaluate: (context: ResponseContext<Event, State>) => Pick<
+  readonly evaluate: (context: ResponseContext<Event, State, Capture>) => Pick<
     Decision,
     "alerts" | "diagnostic"
   > & {
@@ -121,33 +134,45 @@ type CompletionResult<State extends SharedState | undefined> = Omit<
   PostRunResult<State>,
   "alerts"
 > & { alerts?: never };
-type PostRunInput<State extends SharedState | undefined, K extends Kind> = Omit<
-  PostRunContext<ObservedKind<K>>,
-  "state"
-> & { readonly state: StateSnapshot<State> };
-type Hooks<State extends SharedState | undefined, K extends Kind> = {
+type PostRunInput<
+  State extends SharedState | undefined,
+  K extends Kind,
+  Capture extends SharedState,
+> = Omit<PostRunContext<ObservedKind<K>>, "state" | "capture"> & {
+  readonly state: StateSnapshot<State>;
+  readonly capture: CaptureSnapshot<Capture>;
+};
+type Hooks<
+  State extends SharedState | undefined,
+  K extends Kind,
+  Capture extends SharedState = SharedState,
+> = {
   readonly condition?: (context: Context<State, K>) => boolean;
-  readonly capture?: (context: Context<State, K>) => RuleState;
-  readonly delayMs?: number | ((context: Continuation<State, K>) => number);
-  readonly request?: (context: Continuation<State, K>) => PositionRequest | undefined;
+  readonly delayMs?: number | ((context: Continuation<State, K, Capture>) => number);
+  readonly request?: (context: Continuation<State, K, Capture>) => PositionRequest | undefined;
   readonly watch?: {
     readonly intervalMs: number;
     readonly timeoutMs: number;
-    readonly until: (context: Continuation<State, K>) => boolean;
+    readonly until: (context: Continuation<State, K, Capture>) => boolean;
     readonly onExpire?: (
-      context: Omit<WatchExpiryContext<ObservedKind<K>>, "state"> & {
+      context: Omit<WatchExpiryContext<ObservedKind<K>>, "state" | "capture"> & {
         readonly state: StateSnapshot<State>;
+        readonly capture: CaptureSnapshot<Capture>;
       },
     ) => PostRunResult<State> | undefined;
   };
-  readonly guard?: (context: Continuation<State, K>) => boolean;
+  readonly guard?: (context: Continuation<State, K, Capture>) => boolean;
   readonly instance?: (event: RuleContext<K>["event"]) => string;
   readonly task?: {
-    readonly key: (context: Continuation<State, K>) => string;
+    readonly key: (context: Continuation<State, K, Capture>) => string;
     readonly policy?: "once" | "replace";
     readonly cancelOn?: {
       readonly on: LogMatcher;
-      readonly matches: (context: CancelContext) => boolean;
+      readonly matches: (
+        context: Omit<CancelContext, "capture"> & {
+          readonly capture: CaptureSnapshot<Capture>;
+        },
+      ) => boolean;
     };
   };
   readonly initialLocalState?: () => RuleState;
@@ -159,20 +184,28 @@ type Hooks<State extends SharedState | undefined, K extends Kind> = {
   : { readonly updateState?: never }) &
   (
     | {
-        readonly response: ResponseDefinition<Extract<LogEvent, { kind: ObservedKind<K> }>, State>;
+        readonly response: ResponseDefinition<
+          Extract<LogEvent, { kind: ObservedKind<K> }>,
+          State,
+          Capture
+        >;
         readonly alert?: never;
         readonly resolve?: never;
         readonly outputId?: never;
-        readonly postRun?: (context: PostRunInput<State, K>) => CompletionResult<State> | undefined;
+        readonly postRun?: (
+          context: PostRunInput<State, K, Capture>,
+        ) => CompletionResult<State> | undefined;
       }
     | ({
         readonly response?: never;
-        readonly postRun?: (context: PostRunInput<State, K>) => PostRunResult<State> | undefined;
+        readonly postRun?: (
+          context: PostRunInput<State, K, Capture>,
+        ) => PostRunResult<State> | undefined;
       } & (
         | {
             readonly alert: LogAlert;
-            readonly resolve?: (context: Continuation<State, K>) => RuleState;
-            readonly outputId?: (context: Continuation<State, K>) => string;
+            readonly resolve?: (context: Continuation<State, K, Capture>) => RuleState;
+            readonly outputId?: (context: Continuation<State, K, Capture>) => string;
           }
         | { readonly alert?: never; readonly resolve?: never; readonly outputId?: never }
       ))
@@ -181,21 +214,32 @@ type Ownership = {
   readonly id: string;
   readonly scope?: "encounter" | "phase";
 };
-type RuleHooks<State extends SharedState | undefined, K extends Kind> = Hooks<State, K> & {
+type RuleHooks<
+  State extends SharedState | undefined,
+  K extends Kind,
+  Capture extends SharedState = SharedState,
+> = Hooks<State, K, Capture> & {
   readonly suppressMs?: number | ((context: Context<State, K>) => number);
-};
+} & ([Capture] extends [never]
+    ? { readonly capture?: (context: Context<State, K>) => SharedState }
+    : IsSharedCapture<Capture> extends true
+      ? {
+          readonly capture?: (context: Context<State, K>) => CaptureSnapshot<Capture> & SharedState;
+        }
+      : {
+          readonly capture: (context: Context<State, K>) => CaptureSnapshot<Capture> & SharedState;
+        });
 type TerritoryOwnership = Omit<Ownership, "scope"> & { readonly scope: "territory" };
 type LogRule<
   State extends SharedState | undefined,
   Owner extends Ownership | TerritoryOwnership = Ownership,
+  Capture extends SharedState = SharedState,
 > = {
   [K in Kind]: Owner &
-    RuleHooks<State, K> & { readonly eventGroup?: never } & Extract<
+    RuleHooks<State, K, Capture> & { readonly eventGroup?: never } & Extract<
       AuthoredMatcher,
       { eventKind: K }
-    > & {
-      readonly match?: MatchPhase;
-    };
+    > & { readonly match?: MatchPhase };
 }[Kind];
 
 type HandlerMatcher<Matcher> = Matcher extends AuthoredMatcher
@@ -206,8 +250,7 @@ type GroupHooks<State extends SharedState | undefined, Kinds extends Kind> = {
   readonly suppressMs?: number | ((context: Context<State, Kinds>) => number);
   readonly condition?: (context: Context<State, Kinds>) => boolean;
   readonly events: {
-    readonly [K in Kinds]: RuleHooks<State, K> &
-      HandlerMatcher<Extract<AuthoredMatcher, { eventKind: K }>>;
+    readonly [K in Kinds]: EncounterHandler<State, K, never>;
   };
 };
 type GroupRule<
@@ -223,6 +266,17 @@ type GroupRule<
     };
 }[keyof Groups];
 
+export type EncounterTrigger<
+  State extends SharedState = SharedState,
+  Capture extends SharedState = SharedState,
+> = LogRule<State, Ownership, Capture> | LogRule<undefined, TerritoryOwnership, Capture>;
+
+export type EncounterHandler<
+  State extends SharedState | undefined,
+  K extends Kind,
+  Capture extends SharedState = SharedState,
+> = RuleHooks<State, K, Capture> & HandlerMatcher<Extract<AuthoredMatcher, { eventKind: K }>>;
+
 const { hasJobLabel } = content;
 export { hasJobLabel };
 export type { ResponseDefinition, RuleContext };
@@ -232,6 +286,7 @@ export type EncounterTriggers<
   Groups extends Record<string, Kind> = never,
 > = NonNullable<EncounterDefinition<State, Groups>["triggers"]>;
 
+// Collections store independently checked captures; never prevents invoking their callbacks here.
 export type EncounterDefinition<
   State extends SharedState = SharedState,
   Groups extends Record<string, Kind> = never,
@@ -244,8 +299,7 @@ export type EncounterDefinition<
   readonly timelineAudience?: TimelineAudience;
   readonly triggers?: readonly (
     | CueRule
-    | LogRule<State>
-    | LogRule<undefined, TerritoryOwnership>
+    | EncounterTrigger<State, never>
     | ([Groups] extends [never] ? never : GroupRule<State, Groups>)
     | ([Groups] extends [never] ? never : GroupRule<undefined, Groups, TerritoryOwnership>)
   )[];

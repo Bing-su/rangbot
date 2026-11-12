@@ -1,7 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { type EncounterDefinition, callout, responses } from "$src/content/api";
 import { alertPresentation } from "$src/engine/alert-presentation";
-import { replay } from "$src/engine/replay";
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { sessionState } from "$src/engine/session/session-state";
 import { expect, it, vi } from "vite-plus/test";
@@ -69,7 +69,7 @@ const chat = (sequence: number, elapsedMs: number, text: string) =>
 it.each(["static", "decision", "response"])(
   "retains the %s alert's logical due time on sparse delivery",
   (kind) => {
-    const { current } = replay.run(registration.encounter, [
+    const { current } = runEncounter(registration.encounter, [
       zone,
       chat(2, 1000, kind),
       combatInput.tick(3, 5000),
@@ -80,13 +80,13 @@ it.each(["static", "decision", "response"])(
 );
 
 it("keeps timeline countdown timing and cancels pending countdowns on wipe", () => {
-  const { current } = replay.run(registration.encounter, [
+  const { current } = runEncounter(registration.encounter, [
     zone,
     chat(2, 1000, "start"),
     combatInput.tick(3, 5000),
   ]);
   expect(current.alerts).toMatchObject([{ dueMs: 3000, countdownMs: 5100 }]);
-  const wiped = replay.run(registration.encounter, [
+  const wiped = runEncounter(registration.encounter, [
     zone,
     chat(2, 1000, "start"),
     chat(3, 1500, "static"),
@@ -97,7 +97,7 @@ it("keeps timeline countdown timing and cancels pending countdowns on wipe", () 
 });
 
 it("replaces an owned countdown silently and removes it with its encounter", () => {
-  const { frames } = replay.run(registration.encounter, [
+  const { frames } = runEncounter(registration.encounter, [
     zone,
     chat(2, 1000, "keyed"),
     chat(3, 3000, "keyed"),

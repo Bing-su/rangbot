@@ -22,3 +22,19 @@ Converter tests exercise these source examples without an upstream checkout. The
 `r4n.txt` is copied from `ui/raidboss/data/07-dt/raid/r4n.txt` at the same revision for independent R4N normal-loop and HP-triggered soft-enrage timing comparisons.
 
 `r4s.txt` is copied from `ui/raidboss/data/07-dt/raid/r4s.txt` at the same revision for independent R4S timing, duration and visible/hidden synchronization comparisons.
+
+`r5n.txt` is copied from `ui/raidboss/data/07-dt/raid/r5n.txt` at the same revision for R5N row, duration and encore branch comparisons.
+
+`r5s.txt` is copied from `ui/raidboss/data/07-dt/raid/r5s.txt` at the same revision for R5S row, duration, and synchronization-window comparisons.
+
+`r6n.txt` is copied from `ui/raidboss/data/07-dt/raid/r6n.txt` at the same revision for R6N row, duration, and synchronization-window comparisons.
+
+`r6s.txt` is copied from `ui/raidboss/data/07-dt/raid/r6s.txt` at the same revision for R6S row, duration, and synchronization-window comparisons.
+
+`r7s.txt` is copied from `ui/raidboss/data/07-dt/raid/r7s.txt` at the same revision for source row, timing and synchronization comparisons.
+
+`r8n.txt` is copied from `ui/raidboss/data/07-dt/raid/r8n.txt` at the same revision for source row, timing and synchronization comparisons.
+
+`r8s.txt` is copied from `ui/raidboss/data/07-dt/raid/r8s.txt` at the same revision for source row, timing and synchronization comparisons.
+
+`r9n.txt` is copied from `ui/raidboss/data/07-dt/raid/r9n.txt` at the same revision for source row, timing and synchronization comparisons after normalizing phase clocks and repeats.

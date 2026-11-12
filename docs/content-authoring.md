@@ -100,6 +100,48 @@ For shared state, give `EncounterDefinition<State>` a concrete state type and de
 
 Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state, and `task.key` identifies pending work inside that instance.
 
+`capture` returns a record of JSON values: strings, finite numbers, booleans, `null`, arrays, and nested records. The engine validates, copies, and deeply freezes it before scheduling; later changes to the returned data cannot change the captured snapshot. Use `null` for absent values rather than sentinel numbers. Functions, actor views, `undefined`, and non-JSON objects are not capture data. Private `localState` and resolved message parameters remain flat string/number records.
+
+Declare a capture on the individual trigger with `satisfies EncounterTrigger<State, Capture>`. A named type, an inline object type, or an entry from a local type map all work. The type name does not need to match the trigger ID.
+
+```ts
+type Captures = {
+  landing: { castEnd: number };
+};
+
+const landing = {
+  id: "reign-landing",
+  eventKind: "StartsUsing",
+  capture: ({ nowMs, event }) => ({ castEnd: nowMs + event.castTimeMs }),
+  delayMs: ({ capture, nowMs }) => capture.castEnd - nowMs,
+  postRun: ({ capture }) => ({
+    alerts: [callout("warning", { expiresAtMs: capture.castEnd + 3000 })],
+  }),
+} satisfies EncounterTrigger<State, Captures["landing"]>;
+
+const triggers = [
+  landing,
+  { id: "simple-warning", eventKind: "StartsUsing", alert: { messageKey: "warning" } },
+] satisfies EncounterTriggers<State>;
+```
+
+Only capture-consuming declarations need the individual annotation; ordinary triggers need no type-map entries or `null` placeholders. `EncounterTrigger<State>` remains available for the general JSON record contract. A concrete capture shape requires a producer, and optional fields must be omitted when absent rather than set to `undefined`.
+
+For a grouped trigger, annotate each capture-consuming handler inside `events`:
+
+```ts
+StartsUsing: {
+  capture: ({ event }) => ({ castEnd: event.castTimeMs }),
+  delayMs: ({ capture }) => capture.castEnd,
+} satisfies EncounterHandler<State, "StartsUsing", Captures["landing"]>
+```
+
+Use `undefined` as the handler's state type for territory groups. Each handler retains its own event and capture types; `ActionEffect` accepts both action-effect protocol kinds. `EncounterDefinition<State, Groups>` and `EncounterTriggers<State, Groups>` compose these declarations directly, including spreads from other modules. Their second argument maps event-group names to event kinds; no capture map is needed on the collection.
+
+The declared, deeply readonly capture reaches `delayMs`, `guard`, `request`, watch callbacks, task keys/cancellation, `resolve`, `outputId`, `response.evaluate`, and `postRun`, regardless of property order. Receipt hooks still see state/event only. Collection types store the individually checked callbacks without exposing a common capture shape; add the individual annotation before reading capture fields in an inline trigger or handler.
+
+`compileEncounter` also checks that a producer's return type satisfies reused responses and continuation callbacks, including grouped handlers. Prefer `satisfies` over widening a declaration to `: EncounterDefinition` or `: EncounterTriggers`, so the compiler can retain those concrete types. This check cannot recover types already erased by a broad annotation, or inspect what an unannotated callback does with its capture; the individual `EncounterTrigger<State, Capture>` / `EncounterHandler<State, Kind, Capture>` check remains the authoring boundary.
+
 | Task policy         | Repeated receipt with the same key                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `replace` (default) | Replace the pending invocation and deadline                                                                                        |
@@ -164,6 +206,8 @@ Shared factories include `aoe`, `bigAoe`, `spread`, `knockback`, `goLeft`, `goRi
 
 For local decisions, `callout("warning", { severity: "info", durationMs: 10000 })` creates an alert with the same display and speech key. Its default is `alert` for 3000 ms; its options accept the decision alert fields, including values and explicit speech suppression.
 
+Decision alerts from `postRun`, `response.evaluate` or `watch.onExpire` can use `expiresAtMs` instead of `durationMs` to preserve an absolute end time across delayed queries or sparse input. For example, `callout("warning", { expiresAtMs: originalDueMs + 8000 })` does not receive the default 3000 ms duration. The fields are mutually exclusive. The engine preserves the alert's logical `dueMs` and derives its duration so that `dueMs + durationMs` equals `expiresAtMs`. If the expiry is at or before the current input time, the alert produces neither display nor audio; a keyed replacement retracts its previous output. Valid state updates and task completion still commit. Invalid alert fields still reject the entire decision, including when the alert has expired. Static alerts and timeline cues continue to use relative durations.
+
 For a numeric screen countdown, use `callout("warning", { durationMs: 8000, countdownMs: 5100 })`. The overlay shows a Lucide Clock icon and a fixed-width number such as `5.1` beside the translated text, updates at 100 ms intervals, and holds `0.0` if the alert remains visible after the countdown ends. Numbers follow the UI language; the speech text remains unchanged. Omit `countdownMs` to disable the icon and numeric display. It does not extend `durationMs`: set the display duration explicitly if the countdown must remain visible to its deadline. Delayed delivery uses the original `dueMs + countdownMs` deadline rather than restarting the timer. Keyed replacements supply their own countdown; retraction, wipe and source loss remove it with the owning alert. Static log alerts, decision alerts, shared responses and timeline cue alerts accept the same field.
 
 ## Coordinates and memory evidence
@@ -179,6 +223,8 @@ For a numeric screen countdown, use `callout("warning", { durationMs: 8000, coun
 | `memoryPosition`, `memoryNpcId`                               | Narrow decoders; invalid or duplicate fields return `undefined`. Positions require both coordinates in the same record.        |
 
 Keep arena centers, exclusion radii and mechanic slot projections local. Use `world.actorPosition(id, { maxAgeMs })` for current actor evidence rather than assembling partial memory deltas. The default `scope: "encounter"` rejects observations from before the latest encounter invalidation with `{ kind: "invalidated", reason: "encounter" }`. It retains pre-pull observations received after that boundary, even when the timeline has not started yet. Sequence numbers distinguish observations received at the same timestamp. Wipes, encounter completion/root replacement, explicit resets and player replacement advance the boundary independently for each session.
+
+Use `positionEvidence(world, actorId, { maxAgeMs, notBeforeMs?, required?, generation? }, query)` from the content API to select between encounter-scoped observations and the current callback's validated query result. It returns one complete sample with `sampledAtMs`, or `undefined`; observations win timestamp ties. `required: "heading"` excludes position-only replies, and `notBeforeMs` is an inclusive lower bound for both sources. `maxAgeMs` applies to world observations; the session already validates query freshness against the request's separate budget. An optional captured `generation` rejects reused actor IDs (`null` represents an unobserved generation). This helper does not issue requests, merge samples, or replace task guards and cancellation. Keep request timing and batch selection explicit in the trigger.
 
 Use `world.actorPosition(id, { maxAgeMs, scope: "territory" })` explicitly when field content needs observations across encounter lifetimes. Trigger scope does not select position scope automatically. Territory/source loss still clears the shared evidence; actor removal/reuse and freshness checks apply to both scopes. Neither scope assembles partial memory deltas into a new observation.
 

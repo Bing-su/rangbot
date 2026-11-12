@@ -22,7 +22,6 @@ import { idyllicInputs } from "$project/tests/helpers/r12s-idyllic";
 import { content } from "$src/engine/content";
 import { contentCatalog } from "$src/engine/content-catalog";
 import { replay } from "$src/engine/replay";
-import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 
 import { registry } from "./registry";
@@ -71,6 +70,23 @@ const sunriseOptions = ["none", "snakePrio"].flatMap((strategy) =>
 const cases = [
   ...(
     [
+      ["Hustle west", combatInput.cast("A6C9", { id: "40000001", name: "Dancing Green" })],
+      ["Hustle east", combatInput.cast("A6CA", { id: "40000001", name: "Dancing Green" })],
+      ["Deep Cut on you", "TargetIcon 1B:10000001:Player:0000:0000:01D7:0000:0000:0000"],
+    ] as const
+  ).map(([name, line]) => ({
+    name: `R5N ${name}`,
+    id: "dt-raid-r5n",
+    run: () =>
+      replay.run(registration("dt-raid-r5n").encounter, [
+        combatInput.zone(1, 0, "4E8"),
+        combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
+        combatInput.log(3, 100, "TargetIcon 1B:10000002:Other:0000:0000:01D7:0000:0000:0000"),
+        combatInput.log(4, 200, line),
+      ]).current,
+  })),
+  ...(
+    [
       ["FA0", 23],
       ["FA0", 38],
       ["FA1", 23],
@@ -111,8 +127,8 @@ const cases = [
       id: "dt-raid-r4s",
       run: () => {
         const frame = swordScenario.start();
-        const discovered = session.step(frame, swordScenario.reply(frame));
-        return swordScenario.advance(discovered, x, r4sSwordTethers(waves)).current;
+        swordScenario.reply(frame);
+        return swordScenario.advance(frame, x, r4sSwordTethers(waves)).current;
       },
     })),
   ),

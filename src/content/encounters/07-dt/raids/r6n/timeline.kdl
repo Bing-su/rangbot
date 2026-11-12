@@ -1,0 +1,218 @@
+timeline 2 "AAC Cruiserweight M2" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            sync 6.7 StartsUsing before=6.7 after=2 id=A66F source="Sugar Riot"
+            event mousse-mural-114 11.4 name="Mousse Mural" {
+                sync Ability id=A66F source="Sugar Riot"
+            }
+            event north-228 22.8 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event single-style-309 30.9 name="Single Style" {
+                sync Ability id=A654 source="Sugar Riot"
+            }
+            event burst-356 35.6 name=Burst {
+                sync Ability id=A655 source="Paint Bomb"
+            }
+            event single-style-482 48.2 name="Single Style" {
+                sync Ability id=A656 source="Sugar Riot"
+            }
+            event burst-529 52.9 name=Burst {
+                sync Ability id=A657 source="Heaven Bomb"
+            }
+            event single-style-635 63.5 name="Single Style" {
+                sync Ability id=A658 source="Sugar Riot"
+            }
+            event rush-682 68.2 name=Rush
+            event single-style-748 74.8 name="Single Style" {
+                sync Ability id=A65A source="Sugar Riot"
+            }
+            event single-style-889 88.9 name="Single Style" {
+                sync Ability id=A658 source="Sugar Riot"
+            }
+            event rush-946 94.6 name=Rush {
+                sync Ability id=A659 source="Sweet Shot"
+            }
+            event pudding-party-992 99.2 name="Pudding Party" {
+                sync Ability id=A66D source="Sugar Riot"
+            }
+            event pudding-party-x5-1002 100.2 name="Pudding Party x5" duration=4
+            event color-riot-1101 110.1 name="Color Riot" {
+                sync Ability id=A670 source="Sugar Riot"
+            }
+            event warm-bomb-cool-bomb-1121 112.1 name="Warm Bomb/Cool Bomb" {
+                sync Ability source="Sugar Riot" {
+                    field id A671 A672
+                }
+            }
+            event north-1213 121.3 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+        }
+        step desert {
+            after 122.8 from="fight/opening"
+            enter Ability id=A668 source="Sugar Riot" resume-at=0.7
+            // The upstream late desert branch is conditional on this cast.
+            enter StartsUsing id=A668 source="Sugar Riot" from="fight/river" at=181.7 before=2.5 after=2.5
+            event sugarscape-1235 0.7 name=Sugarscape {
+                sync Ability id=A668 source="Sugar Riot"
+            }
+            event layer-1439 21.1 name=Layer {
+                sync Ability id=A669 source="Sugar Riot"
+            }
+            event layer-1613 38.5 name=Layer {
+                sync Ability id=A66A source="Sugar Riot"
+            }
+            event spray-pain-1755 52.7 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event spray-pain-1785 55.7 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event spray-pain-1815 58.7 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event spray-pain-1845 61.7 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event spray-pain-1875 64.7 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event spray-pain-1905 67.7 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event layer-1965 73.7 name=Layer {
+                sync Ability id=A66C source="Sugar Riot"
+            }
+            event spray-pain-2207 97.9 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event mousse-touch-up-cast-2227 99.9 name="Mousse Touch-up (cast)" {
+                sync Ability id=A674 source="Sugar Riot"
+            }
+            event spray-pain-2237 100.9 name="Spray Pain" {
+                sync Ability id=A66B source="Sugar Riot"
+            }
+            event mousse-touch-up-spread-2287 105.9 name="Mousse Touch-up (spread)" {
+                sync Ability id=A675 source="Sugar Riot"
+            }
+            event mousse-mural-2378 115.0 name="Mousse Mural" {
+                sync Ability id=A66F source="Sugar Riot"
+            }
+            event color-riot-2449 122.1 name="Color Riot" {
+                sync Ability id=A670 source="Sugar Riot"
+            }
+            event warm-bomb-cool-bomb-2469 124.1 name="Warm Bomb/Cool Bomb" {
+                sync Ability source="Sugar Riot" {
+                    field id A671 A672
+                }
+            }
+            event north-2553 132.5 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event double-style-2644 141.6 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id A65F A660 A661 A662
+                }
+            }
+            event rush-burst-2691 146.3 name="Rush/Burst"
+            event double-style-2797 156.9 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id A65F A660 A661 A662
+                }
+            }
+            event rush-burst-2844 161.6 name="Rush/Burst"
+            event pudding-party-2920 169.2 name="Pudding Party" {
+                sync Ability id=A66D source="Sugar Riot"
+            }
+            event pudding-party-x6-2930 170.2 name="Pudding Party x6" duration=5
+            event north-3059 183.1 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+        }
+        step river {
+            after 185.3 from="fight/desert"
+            enter Ability id=A663 source="Sugar Riot" resume-at=0
+            enter Ability id=A663 source="Sugar Riot" from="fight/river" at=182.4 before=2.5 after=2.5
+            event sugarscape-3081 0.0 name=Sugarscape {
+                sync Ability id=A663 source="Sugar Riot"
+            }
+            event taste-of-fire-taste-of-thunder-cast-3302 22.1 name="Taste of Fire/Taste of Thunder (cast)" {
+                sync Ability source="Sugar Riot" {
+                    field id A65B A65D
+                }
+            }
+            event taste-of-fire-taste-of-thunder-snapshot-3313 23.2 name="Taste of Fire/Taste of Thunder (snapshot)" {
+                sync Ability source="Sugar Riot" {
+                    field id A65C A65E
+                }
+            }
+            event taste-of-fire-taste-of-thunder-cast-3433 35.2 name="Taste of Fire/Taste of Thunder (cast)" {
+                sync Ability source="Sugar Riot" {
+                    field id A65B A65D
+                }
+            }
+            event taste-of-fire-taste-of-thunder-snapshot-3444 36.3 name="Taste of Fire/Taste of Thunder (snapshot)" {
+                sync Ability source="Sugar Riot" {
+                    field id A65C A65E
+                }
+            }
+            event mousse-mural-3514 43.3 name="Mousse Mural" {
+                sync Ability id=A66F source="Sugar Riot"
+            }
+            event layer-3598 51.7 name=Layer {
+                sync Ability id=A664 source="Sugar Riot"
+            }
+            event lightning-bolt-3709 62.8 name="Lightning Bolt" duration=49.5
+            event layer-3842 76.1 name=Layer {
+                sync Ability id=A666 source="Sugar Riot"
+            }
+            event highlightning-3979 89.8 name=Highlightning {
+                sync Ability id=A667 source="Tempest Piece"
+            }
+            event highlightning-4080 99.9 name=Highlightning {
+                sync Ability id=A667 source="Tempest Piece"
+            }
+            event highlightning-4180 109.9 name=Highlightning {
+                sync Ability id=A667 source="Tempest Piece"
+            }
+            event mousse-mural-4254 117.3 name="Mousse Mural" {
+                sync Ability id=A66F source="Sugar Riot"
+            }
+            event color-riot-4315 123.4 name="Color Riot" {
+                sync Ability id=A670 source="Sugar Riot"
+            }
+            event warm-bomb-cool-bomb-4335 125.4 name="Warm Bomb/Cool Bomb" {
+                sync Ability source="Sugar Riot" {
+                    field id A671 A672
+                }
+            }
+            event north-4419 133.8 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event double-style-4510 142.9 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id A65F A660 A661 A662
+                }
+            }
+            event rush-burst-4557 147.6 name="Rush/Burst"
+            event double-style-4663 158.2 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id A65F A660 A661 A662
+                }
+            }
+            event rush-burst-4710 162.9 name="Rush/Burst"
+            event pudding-party-4786 170.5 name="Pudding Party" {
+                sync Ability id=A66D source="Sugar Riot"
+            }
+            event pudding-party-x6-4796 171.5 name="Pudding Party x6" duration=5
+            event north-4883 180.2 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+        }
+    }
+}

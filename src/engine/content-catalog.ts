@@ -10,7 +10,9 @@ const text = z.string().nonempty(),
     settings: z.record(text, text).default({}),
     names: dictionary.default({}),
     terms: z.record(text, text).default({}),
-    timeline: dictionary.default({}),
+    timeline: z
+      .record(text, z.union([z.string(), z.tuple([z.string()]).rest(z.string())]))
+      .default({}),
   });
 
 type Catalog = z.infer<typeof schema>;

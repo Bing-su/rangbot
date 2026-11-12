@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -22,7 +22,7 @@ it.each([
 ])(
   "consumes the Court combination before the next %s to %s combination",
   (first, next, expected) => {
-    const { frames } = replay.run(encounter, [
+    const { frames } = runEncounter(encounter, [
       zone,
       combatInput.log(2, 100, combatInput.cast("9F4C", shadow)),
       combatInput.log(3, 100, combatInput.cast(first, shadow)),
@@ -54,7 +54,8 @@ it.each([
     if (ability !== undefined) {
       inputs.push(combatInput.log(3, origin, combatInput.cast(ability, prishe)));
     }
-    const { current } = replay.run(encounter, [...inputs, combatInput.tick(4, origin + elapsed)]);
+    const run = runEncounter(encounter, inputs);
+    const current = run.tick(origin + elapsed);
     const frame = current.structured?.frame;
     if (frame === undefined) {
       throw new Error("Missing Jeuno timeline");
@@ -106,7 +107,7 @@ it.each([
 ])(
   "recovers %s from the seal at fifteen seconds without resetting on duplicate seals",
   (place, phase) => {
-    const { frames, current } = replay.run(encounter, [
+    const { frames, current } = runEncounter(encounter, [
       zone,
       combatInput.log(2, 20000, `SystemLogMessage 29:80000001:7DD:0:${place}:0`),
       combatInput.log(3, 20100, `SystemLogMessage 29:80000001:7DD:0:${place}:0`),
@@ -124,11 +125,11 @@ it("waits for Prishe's charge cue and cancels the delayed warning on unseal", ()
     combatInput.log(3, 100, combatInput.cast("9FE8", prishe)),
     combatInput.tick(4, 4099),
   ];
-  expect(replay.run(encounter, opening).current.alerts).toEqual([]);
+  expect(runEncounter(encounter, opening).current.alerts).toEqual([]);
   expect(
-    replay.run(encounter, [...opening, combatInput.tick(5, 4100)]).current.alerts,
+    runEncounter(encounter, [...opening, combatInput.tick(5, 4100)]).current.alerts,
   ).toMatchObject([{ messageKey: "prishe-knuckle-sandwich.smallCircle", durationMs: 7700 }]);
-  const { current } = replay.run(encounter, [
+  const { current } = runEncounter(encounter, [
     ...opening,
     combatInput.log(5, 4100, "SystemLogMessage 29:80000001:7DE:0:141E:0"),
     combatInput.tick(6, 6100),
@@ -138,7 +139,7 @@ it("waits for Prishe's charge cue and cancels the delayed warning on unseal", ()
 });
 
 it("uses the Rage marker for its own cleave and clears it after the call", () => {
-  const { frames } = replay.run(encounter, [
+  const { frames } = runEncounter(encounter, [
     zone,
     player,
     combatInput.log(3, 10, "TargetIcon 1B:10000001:Player:0000:0000:01D7:0000:0000:0000"),
@@ -154,7 +155,7 @@ it("uses the Rage marker for its own cleave and clears it after the call", () =>
 });
 
 it("collects simultaneous burning casts before calling the safe area and clears consumed flags", () => {
-  const { frames } = replay.run(encounter, [
+  const { frames } = runEncounter(encounter, [
     zone,
     combatInput.log(2, 10, combatInput.cast("9F4D", shadow)),
     combatInput.log(3, 100, combatInput.cast("9F4E", shadow)),
@@ -169,7 +170,7 @@ it("collects simultaneous burning casts before calling the safe area and clears 
 });
 
 it("resets the repeated knockback state between arena attempts", () => {
-  const { frames } = replay.run(encounter, [
+  const { frames } = runEncounter(encounter, [
     zone,
     combatInput.log(2, 10, "SystemLogMessage 29:80000001:7DC:0:1418:F"),
     combatInput.log(3, 100, combatInput.cast("9F50", shadow)),
@@ -193,7 +194,7 @@ it.each([
   const fafnir = { id: "40000003", name: "Fafnir The Forgotten" };
   const action = combatInput.action("9F6E", fafnir).split("|");
   action[43] = heading;
-  const { current } = replay.run(encounter, [
+  const { current } = runEncounter(encounter, [
     zone,
     combatInput.log(2, 10, combatInput.cast("9F6E", fafnir)),
     combatInput.log(3, 20, action.join("|")),
@@ -213,7 +214,7 @@ it("discards an older Fafnir direction when the next action has no heading", () 
   const first = [...action];
   first[43] = "0";
   action[43] = "";
-  const { current } = replay.run(encounter, [
+  const { current } = runEncounter(encounter, [
     zone,
     combatInput.log(2, 10, first.join("|")),
     combatInput.log(3, 20, action.join("|")),

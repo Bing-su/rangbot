@@ -1,14 +1,23 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
+import { recordingSchema } from "$src/engine/timeline/timeline-recording";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
 for (const width of [320, 1024]) {
   test(`inspects declarations and bounded replay at ${width}px`, async ({ page }) => {
     const sample = z
-      .object({ recording: z.unknown() })
+      .object({ recording: recordingSchema })
       .parse(JSON.parse(await readFile("tests/fixtures/fflogs/r12s-p2-observations.json", "utf8")));
+    const recording = {
+      ...sample.recording,
+      observations: [
+        // The cast-only projection omits the packet that opens P2.
+        { at_ms: 0, type: "ActorControl", fields: { command: "80000027" } },
+        ...sample.recording.observations,
+      ],
+    };
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 800 });
@@ -32,7 +41,7 @@ for (const width of [320, 1024]) {
         JSON.stringify({
           version: 1,
           timeline_sha256: "0".repeat(64),
-          recording: sample.recording,
+          recording,
         }),
       ),
     });
@@ -45,9 +54,7 @@ for (const width of [320, 1024]) {
       mimeType: "application/json",
       buffer: Buffer.from(
         JSON.stringify(
-          width === 320
-            ? { version: 1, timeline_sha256: hash, recording: sample.recording }
-            : sample.recording,
+          width === 320 ? { version: 1, timeline_sha256: hash, recording } : recording,
         ),
       ),
     });

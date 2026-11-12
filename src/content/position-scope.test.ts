@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { router } from "$src/engine/encounter-router";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition, RuleContext } from "./authoring";
@@ -45,12 +45,12 @@ const position = (sequence: number) =>
 const opening = [combatInput.zone(1, 0, "123"), position(2), chat(3, "start")];
 
 it("keeps pre-pull evidence through the first timeline start", () => {
-  const { current } = replay.run(encounter, [...opening, chat(4, "probe")]);
+  const { current } = runEncounter(encounter, [...opening, chat(4, "probe")]);
   expect(current.alerts[0]?.values).toEqual({ encounter: "available", territory: "available" });
 });
 
 it("preserves new observations between a wipe and the next pull", () => {
-  const { current } = replay.run(encounter, [
+  const { current } = runEncounter(encounter, [
     ...opening,
     chat(4, "wipe"),
     position(5),
@@ -78,7 +78,7 @@ it("invalidates positions when the encounter root is replaced", () => {
     undefined,
     catalogs,
   );
-  const { frames } = replay.run(scoped.encounter, [
+  const { frames } = runEncounter(scoped.encounter, [
     combatInput.zone(1, 0, "123"),
     position(2),
     cast(3, "40000001"),
@@ -92,7 +92,7 @@ it("invalidates positions when the encounter root is replaced", () => {
 });
 
 it("invalidates the encounter view on player replacement without clearing territory positions", () => {
-  const { current } = replay.run(encounter, [
+  const { current } = runEncounter(encounter, [
     ...opening,
     combatInput.log(4, 10, "ChangePrimaryPlayer 02:10000001:First"),
     combatInput.log(5, 10, "ChangePrimaryPlayer 02:10000002:Second"),
@@ -104,7 +104,7 @@ it("invalidates the encounter view on player replacement without clearing territ
 it.each([chat(4, "wipe"), chat(4, "end"), { kind: "reset", sequence: 4, elapsedMs: 10 }])(
   "invalidates old positions by sequence at an encounter boundary: %j",
   (boundary) => {
-    const { frames, current } = replay.run(encounter, [
+    const { frames, current } = runEncounter(encounter, [
       ...opening,
       boundary,
       chat(5, "probe"),

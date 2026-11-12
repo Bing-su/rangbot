@@ -1,5 +1,6 @@
 import {
   type Direction8,
+  type EncounterTrigger,
   type EncounterTriggers,
   type RuleContext,
   callout,
@@ -91,9 +92,9 @@ export const cleaves = [
     delayMs: 500,
     suppressMs: 1000,
     guard: ({ state, capture }) =>
-      cleaveKey(state.cleaves.slice(0, Number(capture.count))) === capture.cleaves,
+      cleaveKey(state.cleaves.slice(0, capture.count)) === capture.cleaves,
     request: ({ state, world, capture }) =>
-      replicaRequest(state.cleaves.slice(0, Number(capture.count)), world),
+      replicaRequest(state.cleaves.slice(0, capture.count), world),
     task: {
       key: () => "preview",
       cancelOn: {
@@ -104,27 +105,28 @@ export const cleaves = [
         matches: () => true,
       },
     },
-    postRun: ({ state, world, capture, query, nowMs }) => {
-      const collected = state.cleaves.slice(0, Number(capture.count));
+    postRun: ({ state, world, capture, query }) => {
+      const collected = state.cleaves.slice(0, capture.count);
       // A reply belongs to the collected prefix; later clone observations remain available to the combo.
       const next =
-        capture.opening === 1
-          ? { ...state, cleaves: state.cleaves.slice(Number(capture.count)) }
-          : state;
+        capture.opening === 1 ? { ...state, cleaves: state.cleaves.slice(capture.count) } : state;
       const directions = directionsFor(collected, world, query);
       if (directions === undefined || directions.length === 0) {
         return { state: next, diagnostic: "insufficientEvidence" };
       }
       const collapsed = collapseCleaves(directions);
       const first = collapsed[0];
-      const durationMs = 7300 - (nowMs - Number(capture.dueAtMs));
+      const expiresAtMs = capture.dueAtMs + 7300;
       const alert =
         collapsed.length === 1 && collected.length === 2 && first !== undefined
-          ? callout("twice", { severity: "info", durationMs, values: { dir: first } })
-          : sequenceAlert(collapsed, durationMs);
+          ? callout("twice", { severity: "info", expiresAtMs, values: { dir: first } })
+          : sequenceAlert(collapsed, { expiresAtMs });
       return { state: next, alerts: [alert] };
     },
-  },
+  } satisfies EncounterTrigger<
+    State,
+    { cleaves: string; count: number; opening: number; dueAtMs: number }
+  >,
   {
     id: "sidewise-spark",
     eventKind: "StartsUsing",
@@ -136,12 +138,12 @@ export const cleaves = [
     }),
     guard: ({ state, capture }) => cleaveKey(state.cleaves) === capture.cleaves,
     request: (context) => replicaRequest(sparkCleaves(context), context.world),
-    postRun: ({ event, state, world, capture, query, nowMs }) => {
+    postRun: ({ event, state, world, capture, query }) => {
       if ((world.actor(event.sourceId).generation ?? -1) !== capture.bossGeneration) {
         return {};
       }
       const side = event.abilityId === "92BC" || event.abilityId === "92BE" ? "right" : "left";
-      const durationMs = 7300 - (nowMs - Number(capture.dueAtMs));
+      const expiresAtMs = capture.dueAtMs + 7300;
       const next = { ...state, cleaves: [] };
       if (state.cleaves.length === 0) {
         return {
@@ -149,7 +151,7 @@ export const cleaves = [
           alerts: [
             callout(side === "right" ? "global.goLeft" : "global.goRight", {
               severity: "info",
-              durationMs,
+              expiresAtMs,
             }),
           ],
         };
@@ -164,10 +166,10 @@ export const cleaves = [
         state: next,
         alerts: [
           collapsed.length === 1 && first !== undefined
-            ? callout("stay", { severity: "info", durationMs, values: { dir: first } })
-            : sequenceAlert(collapsed, durationMs),
+            ? callout("stay", { severity: "info", expiresAtMs, values: { dir: first } })
+            : sequenceAlert(collapsed, { expiresAtMs }),
         ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { cleaves: string; bossGeneration: number; dueAtMs: number }>,
 ] satisfies EncounterTriggers<State>;

@@ -39,7 +39,7 @@ const maximumLogLanguageLength = 32,
   // Authored state and decisions have no protocol-sized quota, e.g. an alliance needs 24 outputs.
   valuesSchema = z.record(z.string().nonempty(), z.union([z.string(), z.number().finite()])),
   sharedStateSchema = z.record(valuesSchema.keyType, z.json()),
-  captureSchema = z.record(valuesSchema.keyType, z.union([valuesSchema.valueType, z.boolean()])),
+  captureSchema = sharedStateSchema,
   alertFields = {
     icon: iconSchema.optional(),
     messageKey: z.string().nonempty(),
@@ -61,13 +61,17 @@ const maximumLogLanguageLength = 32,
   decisionAlertSchema = z
     .strictObject({
       ...visibleAlertFields,
+      expiresAtMs: milliseconds.optional(),
       id: valuesSchema.keyType.optional(),
       instruction: instructionSchema.optional(),
       messageKey: valuesSchema.keyType,
       speechKey: valuesSchema.keyType.optional(),
       values: valuesSchema.optional(),
     })
-    .refine(hasOutput, { message: "An invisible trigger must request audio" }),
+    .refine(hasOutput, { message: "An invisible trigger must request audio" })
+    .refine((alert) => alert.expiresAtMs === undefined || alert.durationMs === undefined, {
+      message: "Choose durationMs or expiresAtMs, not both",
+    }),
   postRunSchema = z.strictObject({
     localState: valuesSchema.optional(),
     state: sharedStateSchema.optional(),
@@ -125,7 +129,7 @@ const maximumLogLanguageLength = 32,
         .custom<(context: RuleContext) => boolean>((value) => typeof value === "function")
         .optional(),
       capture: z
-        .custom<(context: RuleContext) => RuleState>((value) => typeof value === "function")
+        .custom<(context: RuleContext) => SharedState>((value) => typeof value === "function")
         .optional(),
       delayMs: z
         .union([

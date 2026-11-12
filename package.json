@@ -22,12 +22,12 @@
     "update:resources": "bun scripts/update-game-resources.ts"
   },
   "dependencies": {
-    "@bgotink/kdl": "^0.4.1",
+    "@bgotink/kdl": "^0.4.2",
     "@catppuccin/palette": "^1.8.0",
     "es-hangul": "^2.4.0",
     "es-toolkit": "^1.53.2",
-    "i18next": "^27.0.1",
-    "immer": "^11.2.9",
+    "i18next": "^27.1.1",
+    "immer": "^11.2.10",
     "lucide": "1.70.0",
     "smol-toml": "^1.9.1",
     "zod": "^4.6.7"
@@ -35,28 +35,29 @@
   "devDependencies": {
     "@fontsource-variable/inter": "^5.3.0",
     "@internationalized/date": "^3.12.4",
-    "@lucide/svelte": "^1.70.0",
+    "@lucide/svelte": "^1.72.0",
     "@playwright/test": "^1.65.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "5.1.0",
-    "bits-ui": "^2.20.6",
+    "bits-ui": "^2.21.0",
     "cn": "^0.5.2",
     "fast-check": "^4.10.2",
-    "shadcn-svelte": "^1.8.0",
+    "shadcn-svelte": "^1.8.1",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8",
-    "tailwind-variants": "^4.0.1",
+    "tailwind-variants": "^4.0.2",
     "tailwindcss": "^4.3.5",
+    "tsrs": "0.25.0-ts7.1.0-beta",
     "tw-animate-css": "^1.4.0",
     "typescript": "~6",
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
-    "vite-plus": "1.5.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
+    "vite-plus": "1.6.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@1.5.0",
-    "vitest": "5.1.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@1.6.0",
+    "vitest": "^5.1.0"
   },
   "packageManager": "bun@1.4.4"
 }

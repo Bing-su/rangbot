@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -15,8 +15,8 @@ const cast = (
   name = "Honey B. Lovely",
   target = { id: "E0000000", name: "" },
 ) => combatInput.log(sequence, atMs, combatInput.cast(id, { id: "40000001", name }, target));
-const run = (inputs: readonly unknown[]) =>
-  replay.run(registration.encounter, [combatInput.zone(1, 0, "4CB"), ...inputs]);
+const run = (inputs: readonly Record<string, unknown>[]) =>
+  runEncounter(registration.encounter, [combatInput.zone(1, 0, "4CB"), ...inputs]);
 
 it.each([
   ["9164", "global.aoe", "info"],

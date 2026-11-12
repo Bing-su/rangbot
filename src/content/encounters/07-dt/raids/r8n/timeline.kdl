@@ -1,0 +1,312 @@
+timeline 2 "AAC Cruiserweight M4" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A37C source="Howling Blade" resume-at=156
+            enter StartsUsing id=A743 source="Howling Blade" resume-at=253.4
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event extraplanar-pursuit-116 11.6 name="Extraplanar Pursuit" {
+                sync 11.6 Ability before=10.0 after=10.0 id=A74E source="Howling Blade"
+            }
+            event great-divide-195 19.5 name="Great Divide" {
+                sync 19.5 Ability id=A38D source="Howling Blade"
+            }
+            event middle-236 23.6 name=--middle-- {
+                sync 23.6 Ability id=A36B source="Howling Blade"
+            }
+            event wolves-reign-castbar-318 31.8 name="Wolves' Reign (castbar)" {
+                sync 31.8 Ability id=A96D source="Howling Blade"
+            }
+            event wolves-reign-circles-332 33.2 name="Wolves' Reign (circles)" {
+                sync 33.2 Ability id=A976 source="Howling Blade"
+            }
+            sync 36.3 Ability id=A977 source="Howling Blade"
+            event wolves-reign-line-369 36.9 name="Wolves' Reign (line)" {
+                sync 36.9 Ability id=A978 source="Howling Blade"
+            }
+            sync 40.9 Ability id=A979 source="Howling Blade"
+            event wolves-reign-cone-415 41.5 name="Wolves' Reign (cone)" {
+                sync 41.5 Ability id=A97A source="Howling Blade"
+            }
+            event middle-436 43.6 name=--middle-- {
+                sync 43.6 Ability id=A36B source="Howling Blade"
+            }
+            event wolves-reign-castbar-517 51.7 name="Wolves' Reign (castbar)" {
+                sync 51.7 Ability id=A96E source="Howling Blade"
+            }
+            event wolves-reign-circles-531 53.1 name="Wolves' Reign (circles)" {
+                sync 53.1 Ability id=A976 source="Howling Blade"
+            }
+            sync 56.2 Ability id=A977 source="Howling Blade"
+            event wolves-reign-line-568 56.8 name="Wolves' Reign (line)" {
+                sync 56.8 Ability id=A978 source="Howling Blade"
+            }
+            sync 60.8 Ability id=A979 source="Howling Blade"
+            event wolves-reign-cone-614 61.4 name="Wolves' Reign (cone)" {
+                sync 61.4 Ability id=A97A source="Howling Blade"
+            }
+            event middle-641 64.1 name=--middle-- {
+                sync 64.1 Ability id=A36B source="Howling Blade"
+            }
+            event heavensearth-712 71.2 name=Heavensearth {
+                sync 71.2 Ability id=A389 source="Howling Blade"
+            }
+            event middle-784 78.4 name=--middle-- {
+                sync 78.4 Ability id=A36B source="Howling Blade"
+            }
+            event beckon-moonlight-845 84.5 name="Beckon Moonlight" {
+                sync 84.5 Ability id=A97B source="Howling Blade"
+            }
+            event moonbeam-s-bite-1-939 93.9 name="Moonbeam's Bite 1"
+            event moonbeam-s-bite-2-959 95.9 name="Moonbeam's Bite 2"
+            event moonbeam-s-bite-3-979 97.9 name="Moonbeam's Bite 3"
+            event moonbeam-s-bite-4-999 99.9 name="Moonbeam's Bite 4"
+            event shadowchase-1067 106.7 name=Shadowchase {
+                sync 106.7 Ability id=A980 source="Howling Blade"
+            }
+            event untargetable-1079 107.9 name=--untargetable--
+            event shadowchase-1139 113.9 name=Shadowchase {
+                sync 113.9 Ability id=A981 source="Howling Blade"
+            }
+            event targetable-1150 115.0 name=--targetable--
+            event bare-fangs-1222 122.2 name="Bare Fangs" {
+                sync 122.2 Ability id=A384 source="Howling Blade"
+            }
+            event terrestrial-rage-1283 128.3 name="Terrestrial Rage" {
+                sync 128.3 Ability id=A386 source="Howling Blade"
+            }
+            event fanged-charge-1-1293 129.3 name="Fanged Charge 1"
+            event fanged-charge-2-1317 131.7 name="Fanged Charge 2"
+            sync 132.4 Ability id=A785 source="Howling Blade"
+            event targeted-quake-1-1343 134.3 name="Targeted Quake 1"
+            event targeted-quake-2-1363 136.3 name="Targeted Quake 2"
+            event targeted-quake-3-1383 138.3 name="Targeted Quake 3"
+            event heavensearth-1425 142.5 name=Heavensearth {
+                sync 142.5 Ability id=A389 source="Howling Blade"
+            }
+            event middle-1507 150.7 name=--middle-- {
+                sync 150.7 Ability id=A36B source="Howling Blade"
+            }
+            event tactical-pack-1560 156.0 name="Tactical Pack" {
+                sync 156.0 Ability id=A37C source="Howling Blade"
+            }
+            sync 158.1 Ability id=A37D source="Howling Blade"
+            event untargetable-1601 160.1 name=--untargetable--
+            event adds-targetable-1601 160.1 name="--adds targetable--"
+            event gust-heavensearth-1731 173.1 name="Gust/Heavensearth" {
+                sync 173.1 Ability source="Howling Blade" {
+                    field id A382 A383
+                }
+            }
+            event weal-of-stone-1741 174.1 name="Weal of Stone" {
+                sync 174.1 Ability id=A3A6 source="Wolf of Stone"
+            }
+            event growling-wind-1741 174.1 name="Growling Wind"
+            event heavensearth-gust-1892 189.2 name="Heavensearth/Gust" {
+                sync 189.2 Ability source="Howling Blade" {
+                    field id A383 A382
+                }
+            }
+            event weal-of-stone-1902 190.2 name="Weal of Stone" {
+                sync 190.2 Ability id=A3A6 source="Wolf of Stone"
+            }
+            event growling-wind-1902 190.2 name="Growling Wind"
+            event gust-heavensearth-2054 205.4 name="Gust/Heavensearth" {
+                sync 205.4 Ability source="Howling Blade" {
+                    field id A382 A383
+                }
+            }
+            event weal-of-stone-2064 206.4 name="Weal of Stone" {
+                sync 206.4 Ability id=A3A6 source="Wolf of Stone"
+            }
+            event growling-wind-2064 206.4 name="Growling Wind"
+            event ravenous-saber-1-enrage-2263 226.3 name="Ravenous Saber 1 (Enrage)" {
+                sync 226.3 Ability id=A746 source="Howling Blade"
+            }
+            event ravenous-saber-2-enrage-2264 226.4 name="Ravenous Saber 2 (Enrage)" {
+                sync 226.4 Ability id=A747 source="Howling Blade"
+            }
+            event ravenous-saber-3-enrage-2267 226.7 name="Ravenous Saber 3 (Enrage)" {
+                sync 226.7 Ability id=A748 source="Howling Blade"
+            }
+            event ravenous-saber-4-enrage-2288 228.8 name="Ravenous Saber 4 (Enrage)" {
+                sync 228.8 Ability id=A9FD source="Howling Blade"
+            }
+            event ravenous-saber-5-enrage-2300 230.0 name="Ravenous Saber 5 (Enrage)" {
+                sync 230.0 Ability id=A380 source="Howling Blade"
+            }
+            sync 253.4 StartsUsing before=300.0 after=10.0 id=A743 source="Howling Blade"
+            event ravenous-saber-1-2568 256.8 name="Ravenous Saber 1" {
+                sync 256.8 Ability id=A743 source="Howling Blade"
+            }
+            event ravenous-saber-2-2569 256.9 name="Ravenous Saber 2" {
+                sync 256.9 Ability id=A744 source="Howling Blade"
+            }
+            event ravenous-saber-3-2572 257.2 name="Ravenous Saber 3" {
+                sync 257.2 Ability id=A745 source="Howling Blade"
+            }
+            event ravenous-saber-4-2592 259.2 name="Ravenous Saber 4" {
+                sync 259.2 Ability id=A9FC source="Howling Blade"
+            }
+            event ravenous-saber-5-2604 260.4 name="Ravenous Saber 5" {
+                sync 260.4 Ability id=A37F source="Howling Blade"
+            }
+            event targetable-2668 266.8 name=--targetable--
+            event middle-2739 273.9 name=--middle-- {
+                sync 273.9 Ability id=A36B source="Howling Blade"
+            }
+        }
+        step post-adds {
+            after 281.7 from="fight/main"
+            enter Ability source="Howling Blade" from="fight/main" at=281.7 before=2.5 after=2.5 {
+                field id A90F A910
+            }
+            enter Ability source="Howling Blade" from="fight/post-adds" at=206 before=2.5 after=2.5 {
+                field id A90F A910
+            }
+            event wolves-reign-castbar-2817 0.0 name="Wolves' Reign (castbar)" {
+                sync 0.0 Ability source="Howling Blade" {
+                    field id A90F A910
+                }
+            }
+            event wolves-reign-circles-2831 1.4 name="Wolves' Reign (circles)" {
+                sync 1.4 Ability id=A928 source="Howling Blade"
+            }
+            sync 3.4 Ability id=A371 source="Howling Blade"
+            event wolves-reign-line-2857 4.0 name="Wolves' Reign (line)" {
+                sync 4.0 Ability id=A968 source="Howling Blade"
+            }
+            sync 7.0 Ability id=A372 source="Howling Blade"
+            event wolves-reign-cone-2893 7.6 name="Wolves' Reign (cone)" {
+                sync 7.6 Ability id=A7B0 source="Howling Blade"
+            }
+            event weal-of-stone-2912 9.5 name="Weal of Stone" {
+                sync 9.5 Ability id=A989 source="Wolf of Stone"
+            }
+            event middle-2915 9.8 name=--middle--
+            event terrestrial-titans-2966 14.9 name="Terrestrial Titans" {
+                sync 14.9 Ability id=A935 source="Howling Blade"
+            }
+            event titanic-pursuit-3020 20.3 name="Titanic Pursuit" {
+                sync 20.3 Ability id=A750 source="Howling Blade"
+            }
+            event towerfall-3060 24.3 name=Towerfall {
+                sync 24.3 Ability id=A933 source="Howling Blade"
+            }
+            event terrestrial-titans-3074 25.7 name="Terrestrial Titans" {
+                sync 25.7 Ability id=A935 source="Howling Blade"
+            }
+            event titanic-pursuit-3103 28.6 name="Titanic Pursuit" {
+                sync 28.6 Ability id=A750 source="Howling Blade"
+            }
+            event towerfall-3143 32.6 name=Towerfall {
+                sync 32.6 Ability id=A933 source="Howling Blade"
+            }
+            event terrestrial-titans-3157 34.0 name="Terrestrial Titans" {
+                sync 34.0 Ability id=A935 source="Howling Blade"
+            }
+            event titanic-pursuit-3186 36.9 name="Titanic Pursuit" {
+                sync 36.9 Ability id=A750 source="Howling Blade"
+            }
+            event towerfall-3226 40.9 name=Towerfall {
+                sync 40.9 Ability id=A933 source="Howling Blade"
+            }
+            event extraplanar-pursuit-3328 51.1 name="Extraplanar Pursuit" {
+                sync 51.1 Ability id=A74E source="Howling Blade"
+            }
+            event great-divide-3398 58.1 name="Great Divide" {
+                sync 58.1 Ability id=A38D source="Howling Blade"
+            }
+            event middle-3469 65.2 name=--middle-- {
+                sync 65.2 Ability id=A36B source="Howling Blade"
+            }
+            event bare-fangs-3521 70.4 name="Bare Fangs" {
+                sync 70.4 Ability id=A384 source="Howling Blade"
+            }
+            event fanged-charge-1-3592 77.5 name="Fanged Charge 1"
+            event fanged-charge-2-3616 79.9 name="Fanged Charge 2"
+            event wolves-reign-castbar-3623 80.6 name="Wolves' Reign (castbar)" {
+                sync 80.6 Ability source="Howling Blade" {
+                    field id A90F A910
+                }
+            }
+            event wolves-reign-circles-3637 82.0 name="Wolves' Reign (circles)" {
+                sync 82.0 Ability id=A928 source="Howling Blade"
+            }
+            sync 84.0 Ability id=A371 source="Howling Blade"
+            event wolves-reign-line-3663 84.6 name="Wolves' Reign (line)" {
+                sync 84.6 Ability id=A968 source="Howling Blade"
+            }
+            sync 87.6 Ability id=A372 source="Howling Blade"
+            event wolves-reign-cone-3699 88.2 name="Wolves' Reign (cone)" {
+                sync 88.2 Ability id=A7B0 source="Howling Blade"
+            }
+            event weal-of-stone-3718 90.1 name="Weal of Stone" {
+                sync 90.1 Ability id=A989 source="Wolf of Stone"
+            }
+            event shadowchase-3807 99.0 name=Shadowchase {
+                sync 99.0 Ability id=A373 source="Howling Blade"
+            }
+            event fanged-charge-1-3818 100.1 name="Fanged Charge 1"
+            event untargetable-3819 100.2 name=--untargetable--
+            event fanged-charge-2-3842 102.5 name="Fanged Charge 2"
+            event shadowchase-3869 105.2 name=Shadowchase {
+                sync 105.2 Ability id=A374 source="Howling Blade"
+            }
+            event targetable-3888 107.1 name=--targetable--
+            sync 109.2 Ability id=A785 source="Howling Blade"
+            event roaring-wind-3917 110.0 name="Roaring Wind" {
+                sync 110.0 Ability id=A984 source="Wolf of Wind"
+            }
+            event extraplanar-pursuit-3985 116.8 name="Extraplanar Pursuit" {
+                sync 116.8 Ability id=A74E source="Howling Blade"
+            }
+            event tracking-tremors-4043 122.6 name="Tracking Tremors" {
+                sync 122.6 Ability id=A4E2 source="Howling Blade"
+            }
+            event tracking-tremors-1-4052 123.5 name="Tracking Tremors 1"
+            event tracking-tremors-2-4062 124.5 name="Tracking Tremors 2"
+            event tracking-tremors-3-4072 125.5 name="Tracking Tremors 3"
+            event tracking-tremors-4-4082 126.5 name="Tracking Tremors 4"
+            event tracking-tremors-5-4092 127.5 name="Tracking Tremors 5"
+            event middle-4172 135.5 name=--middle-- {
+                sync 135.5 Ability id=A36B source="Howling Blade"
+            }
+            event beckon-moonlight-4223 140.6 name="Beckon Moonlight" {
+                sync 140.6 Ability id=A375 source="Howling Blade"
+            }
+            event moonbeam-s-bite-1-4309 149.2 name="Moonbeam's Bite 1"
+            event moonbeam-s-bite-2-4325 150.8 name="Moonbeam's Bite 2"
+            event moonbeam-s-bite-3-4339 152.2 name="Moonbeam's Bite 3"
+            event moonbeam-s-bite-4-4355 153.8 name="Moonbeam's Bite 4"
+            event terrestrial-rage-4387 157.0 name="Terrestrial Rage" {
+                sync 157.0 Ability id=A386 source="Howling Blade"
+            }
+            event weal-of-stone-4403 158.6 name="Weal of Stone" {
+                sync 158.6 Ability id=A98D source="Wolf of Stone"
+            }
+            event targeted-quake-1-4433 161.6 name="Targeted Quake 1"
+            event targeted-quake-2-4453 163.6 name="Targeted Quake 2"
+            event targeted-quake-3-4473 165.6 name="Targeted Quake 3"
+            event extraplanar-pursuit-4510 169.3 name="Extraplanar Pursuit" {
+                sync 169.3 Ability id=A74E source="Howling Blade"
+            }
+            event tracking-tremors-4568 175.1 name="Tracking Tremors" {
+                sync 175.1 Ability id=A4E2 source="Howling Blade"
+            }
+            event tracking-tremors-1-4577 176.0 name="Tracking Tremors 1"
+            event tracking-tremors-2-4587 177.0 name="Tracking Tremors 2"
+            event tracking-tremors-3-4597 178.0 name="Tracking Tremors 3"
+            event tracking-tremors-4-4607 179.0 name="Tracking Tremors 4"
+            event tracking-tremors-5-4617 180.0 name="Tracking Tremors 5"
+            event great-divide-4688 187.1 name="Great Divide" {
+                sync 187.1 Ability id=A38D source="Howling Blade"
+            }
+            event middle-4799 198.2 name=--middle-- {
+                sync 198.2 Ability id=A36B source="Howling Blade"
+            }
+        }
+    }
+}

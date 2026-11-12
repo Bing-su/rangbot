@@ -41,6 +41,14 @@ const reviewedIds = [
   "dt-raid-r3s",
   "dt-raid-r4n",
   "dt-raid-r4s",
+  "dt-raid-r5n",
+  "dt-raid-r5s",
+  "dt-raid-r6n",
+  "dt-raid-r6s",
+  "dt-raid-r7s",
+  "dt-raid-r8n",
+  "dt-raid-r8s",
+  "dt-raid-r9n",
   "dt-raid-r9s",
   "dt-raid-r10s",
   "dt-raid-r11s",
@@ -80,6 +88,7 @@ it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) =
 });
 
 it.each([
+  ["dt-raid-r5n", "Stone", ""],
   ["dt-raid-r11s", "--middle--", "--중앙--"],
   ["dt-raid-r11s", "--untargetable--", "--타겟 불가--"],
   ["dt-raid-r12s", "The Fixer (Enrage)?", "아르카디아의 배후자 (전멸기)?"],

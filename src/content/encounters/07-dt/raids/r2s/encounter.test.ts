@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -18,7 +18,7 @@ const gain = (id: string, seconds = 10, target = player) =>
 const marker = (id: string, target = player) =>
   `TargetIcon 1B:${target.id}:${target.name}:0000:0000:${id}:0000:0000:0000`;
 function run(events: readonly (readonly [number, string | null])[]) {
-  return replay.run(encounter, [
+  return runEncounter(encounter, [
     combatInput.zone(1, 0, "4CC"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     ...events.map(([atMs, line], index) =>
@@ -200,9 +200,7 @@ it.each([
     ]);
     expect(result.frames[4]?.alerts).toMatchObject([{ messageKey: first, durationMs: 6000 }]);
     expect(result.frames[6]?.alerts).toMatchObject([{ messageKey: second, durationMs: 6000 }]);
-    const towers = result.frames
-      .flatMap((frame) => frame.alerts)
-      .filter((alert) => alert.messageKey === "towers");
+    const towers = result.alerts.filter((alert) => alert.messageKey === "towers");
     expect(towers).toMatchObject([{ dueMs: towerAt }]);
   },
 );
@@ -273,9 +271,7 @@ it("keeps all four merge deadlines when the eight debuffs arrive together", () =
     events.push([atMs, null]);
   }
   const result = run(events);
-  const merges = result.frames
-    .flatMap((frame) => frame.alerts)
-    .filter((alert) => alert.messageKey === "mergeOthers");
+  const merges = result.alerts.filter((alert) => alert.messageKey === "mergeOthers");
   expect(merges.map((alert) => [alert.dueMs, alert.values])).toEqual([
     [2100, { alpha: "Alpha 0", beta: "Beta 0" }],
     [18100, { alpha: "Alpha 1", beta: "Beta 1" }],

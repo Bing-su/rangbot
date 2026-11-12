@@ -1,4 +1,4 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import type { EncounterDefinition, EncounterTrigger } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
@@ -31,7 +31,7 @@ const definition = {
         },
         alert: { messageKey: "heal" },
         resolve: ({ event }) => ({ player: event.target }),
-      },
+      } satisfies EncounterTrigger,
     ],
   } satisfies EncounterDefinition,
   { encounter } = compileEncounter(definition, undefined, {

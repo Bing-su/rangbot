@@ -71,20 +71,45 @@ it("accepts numeric rules without relying on declaration order", async () => {
   expect(content.inspectRules(conflicting, "timeline", ["20"])).not.toEqual([]);
 });
 
-it("interpolates player-specific row labels after replacement and reports missing values", async () => {
-  const instance = await content.createI18n("ko", {
-    en: "",
-    ko: '[timeline]\nCleave="{{player}}: 휩쓸기"',
-  });
-  expect(
-    content.translateTimeline(instance, "Cleave", { values: { player: "$1 $t(other)" } }),
-  ).toMatchObject({ text: "$1 $t(other): 휩쓸기" });
-  expect(content.translateTimeline(instance, "Cleave")).toMatchObject({
-    kind: "missing",
-    reason: "parameters",
-    parameters: ["player"],
-  });
-});
+it.each(["messages", "timeline"] as const)(
+  "%s rendering keeps locale and values specific to each call",
+  async (section) => {
+    const instance = await content.createI18n("ko", {
+      en: `[${section}]\nCleave="Cleave {{player}}"`,
+      ko: `[${section}]\nCleave="{{player}}: 휩쓸기"`,
+    });
+    const render = section === "messages" ? content.translate : content.translateTimeline;
+    const cases = [
+      {
+        language: "ko",
+        values: { player: "$1 $t(other)" },
+        expected: { kind: "translated", language: "ko", text: "$1 $t(other): 휩쓸기" },
+      },
+      {
+        language: "ko",
+        values: { player: "Alice" },
+        expected: { kind: "translated", language: "ko", text: "Alice: 휩쓸기" },
+      },
+      {
+        language: "en",
+        values: { player: "Bob" },
+        expected: { kind: "translated", language: "en", text: "Cleave Bob" },
+      },
+      {
+        language: "ko",
+        expected: { kind: "missing", reason: "parameters", parameters: ["player"] },
+      },
+      {
+        language: "ko",
+        values: { player: "Carol" },
+        expected: { kind: "translated", language: "ko", text: "Carol: 휩쓸기" },
+      },
+    ];
+    for (const { expected, ...options } of cases) {
+      expect(render(instance, "Cleave", options)).toMatchObject(expected);
+    }
+  },
+);
 
 it("rejects missing and circular static messages, including unused alternatives", async () => {
   await expect(

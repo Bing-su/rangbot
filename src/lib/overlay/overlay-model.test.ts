@@ -148,6 +148,18 @@ it("keeps interface and content languages independent and resolves each content 
   ]);
 });
 
+it("hides an empty timeline label only in the selected content language", async () => {
+  const { state, locale, options } = await setup();
+  const catalog = await content.createI18n("en", { en: "", ko: '[timeline]\n"^Attack$"=""' });
+  const korean = { ...locale, contentFor: () => catalog };
+  const hidden = overlayModel.create(state, [], korean, options);
+  expect(hidden.timeline).toEqual([]);
+  expect(hidden.frame.timeline).toEqual([expect.objectContaining({ kind: "choice" })]);
+  const english = overlayModel.create(state, [], { ...korean, contentLanguage: "en" }, options);
+  expect(english.timeline).toMatchObject([{ label: "Attack", remainingMs: 1500 }]);
+  expect(english.frame.timeline).toContainEqual(expect.objectContaining({ label: "Attack" }));
+});
+
 it("hides only game output while keeping diagnostics and their translation failures", async () => {
   const { state, alerts, locale, options } = await setup(),
     model = overlayModel.create(state, alerts, locale, {

@@ -1,4 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import {
   r4sBoss as boss,
   r4sPlayer as player,
@@ -6,7 +7,6 @@ import {
   r4sInputs,
 } from "$project/tests/helpers/r4s";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -15,7 +15,7 @@ if (registration === undefined) {
   throw new Error("Missing R4S");
 }
 const run = (events: readonly (readonly [number, string | null])[], strategy = "none") =>
-  replay.run(registration.encounter, r4sInputs(events), {
+  runEncounter(registration.encounter, r4sInputs(events), "r4s", {
     logLanguage: "unknown",
     options: { "dt-raid-r4s.ionCluster": strategy },
   });

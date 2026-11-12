@@ -804,6 +804,21 @@ exports[`reviews rendered alert and speech: R4S tail 9605 1`] = `
 {"language":"ko","messageKey":"tail.iceRight","speechKey":"tail.iceRight","display":"(오른쪽에서 시작) 넉백 2번 ==>","speech":"(오른쪽에서 시작) 넉백 2번 ==>"}"
 `;
 
+exports[`reviews rendered alert and speech: R5N Deep Cut on you 1`] = `
+"{"language":"en","messageKey":"deepCutOnYou","speechKey":"deepCutOnYou","display":"Tank Cleave on YOU","speech":"Tank Cleave on YOU"}
+{"language":"ko","messageKey":"deepCutOnYou","speechKey":"deepCutOnYou","display":"나에게 광역 탱버","speech":"나에게 광역 탱버"}"
+`;
+
+exports[`reviews rendered alert and speech: R5N Hustle east 1`] = `
+"{"language":"en","messageKey":"east","speechKey":"east","display":"East","speech":"East"}
+{"language":"ko","messageKey":"east","speechKey":"east","display":"동쪽","speech":"동쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: R5N Hustle west 1`] = `
+"{"language":"en","messageKey":"west","speechKey":"west","display":"West","speech":"West"}
+{"language":"ko","messageKey":"west","speechKey":"west","display":"서쪽","speech":"서쪽"}"
+`;
+
 exports[`reviews rendered alert and speech: R9S named stack target 1`] = `
 "{"language":"en","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"Stack on Other Player","speech":"Stack on Other Player"}
 {"language":"ko","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"\\"Other Player\\" 쉐어징","speech":"\\"Other Player\\" 쉐어징"}"

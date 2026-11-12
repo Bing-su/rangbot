@@ -29,7 +29,7 @@ export const wipe = "Director 21:80000000:4000000F:00:00:00:00";
 export function driver(
   options: Record<string, string> = {},
   job = 24,
-): Omit<Driver, "session"> & {
+): Pick<Driver, "next" | "log" | "tick"> & {
   reply: (elapsedMs: number, x?: number, y?: number) => Session;
 } {
   const run = encounterDriver(registration, "r11s", "en", options);

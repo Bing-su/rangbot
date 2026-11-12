@@ -1,4 +1,10 @@
-import { type EncounterTriggers, bearingRadians, callout, direction8 } from "$src/content/api";
+import {
+  type EncounterTrigger,
+  type EncounterTriggers,
+  bearingRadians,
+  callout,
+  direction8,
+} from "$src/content/api";
 
 import type { State, Weapon } from "./state";
 
@@ -51,9 +57,9 @@ export const weaponTriggers = [
     condition: ({ state }) => state.weaponMechCount >= 2 && state.weaponMechCount < 8,
     instance: (event) => event.id,
     capture: ({ state }) => ({ index: state.weaponMechCount }),
-    delayMs: ({ capture }) => ultimateTimings[Number(capture.index) - 2]?.delay ?? 0,
+    delayMs: ({ capture }) => ultimateTimings[capture.index - 2]?.delay ?? 0,
     postRun: ({ event, state, capture }) => {
-      const index = Number(capture.index);
+      const index = capture.index;
       const type = weaponType(event.param1);
       const timing = ultimateTimings[index - 2];
       if (timing === undefined) {
@@ -78,7 +84,7 @@ export const weaponTriggers = [
         ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { index: number }>,
   {
     id: "trophy-weapons-early",
     eventKind: "ActorControlExtra",

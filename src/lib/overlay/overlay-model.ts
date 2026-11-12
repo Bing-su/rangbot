@@ -145,8 +145,17 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
       timeline =
         state === undefined
           ? []
-          : router.upcoming(state).map((entry) => diagnosticRow(entry, locale)),
-      rows = state === undefined ? [] : router.display(state).map((row) => displayRow(row, locale));
+          : router
+              .upcoming(state)
+              .map((entry) => diagnosticRow(entry, locale))
+              .filter(({ label }) => label !== ""),
+      rows =
+        state === undefined
+          ? []
+          : router
+              .display(state)
+              .map((row) => displayRow(row, locale))
+              .filter(({ label }) => label !== "");
     // Presentation has no timers or host calls; visibility changes only the game frame, not diagnostics.
     return {
       alerts: translated,

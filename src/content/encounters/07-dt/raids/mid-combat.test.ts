@@ -1,7 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { inputAdapter } from "$src/engine/input/input-adapter";
-import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
 import { timelineDisplay } from "$src/engine/timeline/timeline-display";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
@@ -79,48 +78,29 @@ const raids = [
 
 it.each(raids)("waits, recovers and resets through the ordered input adapter for $id", (raid) => {
   const sourceId = "late-connection";
-  let state = inputAdapter.create(raid.encounter, sourceId);
   const inputs = [
     combatInput.zone(1, 0, raid.encounter.zoneId),
     combatInput.log(2, 0, "260 104:0:1:1:1"),
     combatInput.tick(3, 10000),
   ];
-  for (const input of inputs) {
-    state = inputAdapter.step(state, {
-      ...input,
-      sourceId,
-      ...(input.kind === "log" ? { imported: false } : {}),
-    }).state;
-  }
-  expect(session.display(state.session)).toEqual([{ kind: "waiting", id: "awaiting-sync" }]);
-  expect(state.session.alerts).toEqual([]);
+  const run = runEncounter(raid.encounter, inputs, sourceId);
+  expect(session.display(run.current)).toEqual([{ kind: "waiting", id: "awaiting-sync" }]);
+  expect(run.current.alerts).toEqual([]);
   const hit = combatInput.action(raid.ability, { id: "40000001", name: raid.source });
-  state = inputAdapter.step(state, {
-    ...combatInput.log(4, 11000, hit),
-    sourceId,
-    imported: false,
-  }).state;
-  const recovered = state.session.structured?.frame;
+  const recovered = run.log(11000, hit).structured?.frame;
   expect(recovered?.phaseId).toBe(raid.phase);
   expect(recovered?.awaitingSync).toBe(false);
   expect(recovered?.clocks.some((clock) => clock.originMs === 11000 - raid.offsetMs)).toBe(true);
-  state = inputAdapter.step(state, {
-    ...combatInput.log(5, 11001, hit),
-    sourceId,
-    imported: false,
-  }).state;
-  expect(state.session.structured?.frame).toMatchObject({
+  expect(run.log(11001, hit).structured?.frame).toMatchObject({
     serial: recovered?.serial,
     generation: recovered?.generation,
   });
-  state = inputAdapter.step(state, {
+  run.next({
     kind: "sourceLost",
-    sequence: 6,
     elapsedMs: 12000,
-    sourceId,
-  }).state;
-  expect(session.display(state.session)).toEqual([]);
-  expect(state.session.structured?.frame.running).toBe(false);
+  });
+  expect(session.display(run.current)).toEqual([]);
+  expect(run.current.structured?.frame.running).toBe(false);
 });
 
 it.each(raids)(
@@ -129,11 +109,11 @@ it.each(raids)(
     const zone = combatInput.zone(1, 0, raid.encounter.zoneId);
     const idle = combatInput.log(2, 0, "260 104:0:0:1:1");
     const combat = combatInput.log(4, 100, "260 104:0:1:0:1");
-    const started = replay.run(raid.encounter, [zone, idle, combat]).current;
+    const started = runEncounter(raid.encounter, [zone, idle, { ...combat, sequence: 3 }]).current;
     expect(started.structured?.frame.running).toBe(true);
     expect(started.structured?.frame.awaitingSync).toBe(false);
     const unavailable = { kind: "combatStateUnavailable", sequence: 3, elapsedMs: 50 };
-    const unknown = replay.run(raid.encounter, [zone, idle, unavailable, combat]).current;
+    const unknown = runEncounter(raid.encounter, [zone, idle, unavailable, combat]).current;
     expect(unknown.structured?.frame.running).toBe(false);
     expect(unknown.structured?.frame.awaitingSync).toBe(true);
   },
@@ -209,7 +189,7 @@ it.each(["B528", "B4D7", "B4D8", "B509", "BBE2"])(
     if (raid === undefined) {
       throw new Error("Missing R12S");
     }
-    const result = replay.run(raid.encounter, [
+    const result = runEncounter(raid.encounter, [
       combatInput.zone(1, 0, raid.encounter.zoneId),
       combatInput.log(2, 0, "260 104:0:1:1:1"),
       combatInput.log(3, 1000, combatInput.cast(id, { id: "40000001", name: "Lindwurm" })),

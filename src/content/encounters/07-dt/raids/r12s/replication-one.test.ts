@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 import {
@@ -37,23 +37,17 @@ it.each([false, true])("reports an unmarked player only with complete roster=%s"
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000008:Player"),
   ];
-  const inputs = [
-    ...prefix,
-    ...(roster ? [combatInput.log(3, 0, `PartyList 0B:8:${party.join(":")}`)] : []),
-  ];
-  const { current } = replay.run(registration.encounter, [
-    ...inputs,
-    ...party
-      .slice(0, 6)
-      .map((id, index) =>
-        combatInput.log(
-          4 + index,
-          1 + index * 200,
-          combatInput.gain(index < 2 ? "B79" : "CFB", boss, { id, name: "Other" }),
-        ),
-      ),
-    combatInput.tick(10, 1301),
-  ]);
+  const run = runEncounter(registration.encounter, prefix);
+  if (roster) {
+    run.log(0, `PartyList 0B:8:${party.join(":")}`);
+  }
+  for (const [index, id] of party.slice(0, 6).entries()) {
+    run.log(
+      1 + index * 200,
+      combatInput.gain(index < 2 ? "B79" : "CFB", boss, { id, name: "Other" }),
+    );
+  }
+  const current = run.tick(1301);
   expect(current.alerts).toMatchObject([
     { messageKey: roster ? "replicationDebuffUnmarked" : "replicationDebuffUncertain" },
   ]);
@@ -87,7 +81,7 @@ it.each([
     fields[41] = "105.5";
     fields[42] = "0";
     fields[43] = "0";
-    const { current } = replay.run(registration.encounter, [
+    const { current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
       combatInput.log(3, 1, combatInput.gain(effect, boss, { id: "10000001", name: "Player" })),
@@ -114,7 +108,7 @@ it.each([
   ] as const) {
     const fields = combatInput.cast(ability, clone).split(":");
     fields[8] = String(x);
-    const { current } = replay.run(registration.encounter, [
+    const { current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       combatInput.log(2, 100, fields.join(":")),
     ]);

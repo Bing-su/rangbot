@@ -1,4 +1,5 @@
 import protocolExamples from "$project/tests/fixtures/protocol-log-examples.json";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { resolveTimelineTranslations } from "$src/content/timeline-translations";
 import { content } from "$src/engine/content";
@@ -42,10 +43,8 @@ const document = timelineDocument.read(
     line,
     imported: false,
   }),
-  beginning = [
-    { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "4C9" },
-    log(2, 0, startLine),
-  ];
+  zone = { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "4C9" },
+  beginning = [zone, log(2, 0, startLine)];
 
 if (registration === undefined) {
   throw new Error(
@@ -183,82 +182,96 @@ describe("R1N ordinary ordered session", () => {
     const fields = example.line.split("|");
     fields[3] = "Black Cat";
     fields[4] = "930A";
-    const { current } = replay.runOrdered(registration.encounter, sourceId, [
-      ...beginning,
-      log(3, 29_000, fields.join("|")),
-    ]);
-    expect(
-      current.session.structured?.frame.clocks.find(({ id }) => id !== "fight")?.originMs,
-    ).toBe(1200);
+    const { current } = runEncounter(
+      registration.encounter,
+      [...beginning, log(3, 29_000, fields.join("|"))],
+      sourceId,
+    );
+    expect(current.structured?.frame.clocks.find(({ id }) => id !== "fight")?.originMs).toBe(1200);
   });
 
   it.each(["Black Cat", "블랙 캣"])("starts and syncs parsed logs from %s", (boss) => {
-    const { current } = replay.runOrdered(registration.encounter, sourceId, [
-      ...beginning,
-      log(
-        3,
-        9000,
-        `[12:00:00.000] StartsCasting 14:40000001:${boss}:9340:Action:E0000000::4.70:0:0:0:0`,
-      ),
-    ]);
-    expect(current.session.structured?.frame.running).toBe(true);
-    expect(
-      current.session.structured?.frame.clocks.find(({ id }) => id !== "fight")?.originMs,
-    ).toBe(100);
-    expect(current.session.alerts).toMatchObject([{ messageKey: "global.aoe" }]);
+    const { current } = runEncounter(
+      registration.encounter,
+      [
+        ...beginning,
+        log(
+          3,
+          9000,
+          `[12:00:00.000] StartsCasting 14:40000001:${boss}:9340:Action:E0000000::4.70:0:0:0:0`,
+        ),
+      ],
+      sourceId,
+    );
+    expect(current.structured?.frame.running).toBe(true);
+    expect(current.structured?.frame.clocks.find(({ id }) => id !== "fight")?.originMs).toBe(100);
+    expect(current.alerts).toMatchObject([{ messageKey: "global.aoe" }]);
   });
 
   it("does not infer a start from a cast or an imported combat record", () => {
-    const noStart = replay.runOrdered(registration.encounter, sourceId, [
-        beginning[0],
-        log(
-          2,
-          9000,
-          "[12:00:00.000] StartsCasting 14:40000001:Black Cat:9340:Action:E0000000::4.70:0:0:0:0",
-        ),
-      ]),
+    const noStart = runEncounter(
+        registration.encounter,
+        [
+          zone,
+          log(
+            2,
+            9000,
+            "[12:00:00.000] StartsCasting 14:40000001:Black Cat:9340:Action:E0000000::4.70:0:0:0:0",
+          ),
+        ],
+        sourceId,
+      ),
       imported = replay.runOrdered(registration.encounter, sourceId, [
-        beginning[0],
+        zone,
         { ...log(2, 0, startLine), imported: true },
       ]);
-    expect(noStart.current.session.structured?.frame.running).toBe(false);
+    expect(noStart.current.structured?.frame.running).toBe(false);
     expect(imported.current.session.structured?.frame.running).toBe(false);
     expect(imported.frames[1]?.outcome).toBe("skippedImport");
   });
 
   it("wipes, stays idle and starts a fresh pull through the same parser and session", () => {
-    const { current, frames } = replay.runOrdered(registration.encounter, sourceId, [
-      ...beginning,
-      log(3, 10_000, "[17:23:28.678] Director 21:80034E6C:4000000F:B5D:00:00:00"),
-      { kind: "tick", sourceId, sequence: 4, elapsedMs: 20_000 },
-      log(5, 21_000, startLine),
-    ]);
-    expect(frames[2]?.state.session.structured?.frame.running).toBe(false);
-    expect(frames[3]?.state.session.structured?.frame.running).toBe(false);
-    expect(current.session.structured?.frame.running).toBe(true);
-    expect(
-      current.session.structured?.frame.clocks.find(({ id }) => id === "fight")?.originMs,
-    ).toBe(21_000);
+    const { current, frames } = runEncounter(
+      registration.encounter,
+      [
+        ...beginning,
+        log(3, 10_000, "[17:23:28.678] Director 21:80034E6C:4000000F:B5D:00:00:00"),
+        { kind: "tick", sourceId, sequence: 4, elapsedMs: 20_000 },
+        log(5, 21_000, startLine),
+      ],
+      sourceId,
+    );
+    expect(frames[2]?.structured?.frame.running).toBe(false);
+    expect(frames[3]?.structured?.frame.running).toBe(false);
+    expect(current.structured?.frame.running).toBe(true);
+    expect(current.structured?.frame.clocks.find(({ id }) => id === "fight")?.originMs).toBe(
+      21_000,
+    );
   });
 
   it.each(["sourceLost", "reset"])("clears the timeline on %s", (kind) => {
-    const { current } = replay.runOrdered(registration.encounter, sourceId, [
-      ...beginning,
-      {
-        kind,
-        sourceId,
-        sequence: 3,
-        elapsedMs: 1000,
-      },
-    ]);
-    expect(current.session.structured?.frame.running).toBe(false);
+    const { current } = runEncounter(
+      registration.encounter,
+      [
+        ...beginning,
+        {
+          kind,
+          sourceId,
+          sequence: 3,
+          elapsedMs: 1000,
+        },
+      ],
+      sourceId,
+    );
+    expect(current.structured?.frame.running).toBe(false);
   });
 
   it("clears the timeline when an actual territory record leaves the encounter", () => {
-    const { current } = replay.runOrdered(registration.encounter, sourceId, [
-      ...beginning,
-      log(3, 1000, "[12:00:00.000] Territory 01:123:Other"),
-    ]);
-    expect(current.session.structured?.frame.running).toBe(false);
+    const { current } = runEncounter(
+      registration.encounter,
+      [...beginning, log(3, 1000, "[12:00:00.000] Territory 01:123:Other")],
+      sourceId,
+    );
+    expect(current.structured?.frame.running).toBe(false);
   });
 });

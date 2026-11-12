@@ -1,4 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import {
   r4nBoss as boss,
   r4nCleave as cleave,
@@ -8,7 +9,6 @@ import {
   r4nWitch as witch,
 } from "$project/tests/helpers/r4n";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 vi.setConfig({ testTimeout: 5000 });
 const entry = registry.find(({ id }) => id === "dt-raid-r4n");
@@ -17,7 +17,7 @@ if (entry === undefined) {
 }
 const { encounter } = entry;
 const run = (events: readonly (readonly [number, string | null])[]) =>
-  replay.run(encounter, r4nInputs(events));
+  runEncounter(encounter, r4nInputs(events));
 const cast = (id: string) => combatInput.cast(id, boss);
 const gain = (count: string) => combatInput.gain("B9A", boss, boss, count);
 const marker = (id: string, target = player) =>
@@ -136,7 +136,7 @@ it("collects four distinct clones and excludes the two previewed hits from the b
   expect(result.current.alerts).toMatchObject([
     { messageKey: "sequence3", values: { dir1: "E", dir2: "W", dir3: "E" } },
   ]);
-  expect(result.frames.flatMap((frame) => frame.contentFailures)).toEqual([]);
+  expect(result.failures).toEqual([]);
 });
 it("ignores central Witch Hunt casts and resets its first point between successive waves", () => {
   const result = run([
@@ -184,7 +184,7 @@ it("keeps disabled Bewitching Flight guidance inactive and clears pending clone 
     [400, "Director 21:80034E6C:4000000F:4CF:00:00:00"],
     [800, null],
   ]);
-  expect(result.frames.flatMap((frame) => frame.alerts)).toEqual([]);
+  expect(result.alerts).toEqual([]);
 });
 it("does not reuse a removed clone's heading after its actor ID is recycled", () => {
   const result = run([

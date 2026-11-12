@@ -8,6 +8,14 @@ const maximumOwnedEntries = 4096;
 
 const outputKey = (owner: string, id: string) => JSON.stringify(["encounter", owner, id]);
 
+const retract = (target: OwnedOutputs, ownerId: string, id: string) => {
+  const key = outputKey(ownerId, id);
+  if (target.outputOwners.get(key)?.active === true) {
+    target.outputOwners.set(key, { ownerId, active: false });
+    target.alertChanges.push({ id: key, kind: "retract" });
+  }
+};
+
 const upsert = (
   target: OwnedOutputs,
   ownerId: string,
@@ -58,6 +66,7 @@ const deliverKeyedCues = (
 const ruleOutputs = {
   maximumOwnedEntries,
   outputKey,
+  retract,
   upsert,
   retractClosedOutputs,
   deliverKeyedCues,

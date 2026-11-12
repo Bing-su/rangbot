@@ -1,7 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { r4sBoss as boss, r4sHit, r4sInputs } from "$project/tests/helpers/r4s";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -12,7 +12,7 @@ if (registration === undefined) {
 const encounter = registration.encounter;
 const cast = (id: string) => combatInput.cast(id, boss);
 const run = (events: readonly (readonly [number, string | null])[]) =>
-  replay.run(registration.encounter, r4sInputs(events));
+  runEncounter(registration.encounter, r4sInputs(events));
 
 it.each([
   ["9602", "fireLeft"],
@@ -84,7 +84,7 @@ function mustard(self: "tank" | "receiver" | "kindling", missing = false, roster
   if (missing) {
     hits.pop();
   }
-  return replay.run(encounter, [
+  const result = runEncounter(encounter, [
     ...r4sInputs([]),
     ...(roster
       ? [
@@ -107,15 +107,15 @@ function mustard(self: "tank" | "receiver" | "kindling", missing = false, roster
           },
         ]
       : []),
-    ...hits.map(([id, index], offset) => {
-      const member = party[index];
-      if (member === undefined) {
-        throw new Error("Missing mustard target");
-      }
-      return combatInput.log(4 + offset, 100, r4sHit(id, member));
-    }),
-    combatInput.tick(20, 300),
-  ]).current;
+  ]);
+  for (const [id, index] of hits) {
+    const member = party[index];
+    if (member === undefined) {
+      throw new Error("Missing mustard target");
+    }
+    result.log(100, r4sHit(id, member));
+  }
+  return result.tick(300);
 }
 it("names the two unhit mustard receivers from the full party roster", () => {
   expect(mustard("tank").alerts).toMatchObject([

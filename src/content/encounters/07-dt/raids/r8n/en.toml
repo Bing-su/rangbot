@@ -1,0 +1,19 @@
+[messages]
+inLater = "(In Later)"
+inDirection = "In $t(global.dir{{dir}})"
+behind = "Behind Clones"
+lines = "Avoid Lines"
+rotate = "Rotate"
+stackFive = "Stack x5"
+cardinals = "Cardinals"
+quadrant = "$t(global.dir{{dir}})"
+quadrants = "$t(global.dir{{first}}) => $t(global.dir{{second}})"
+
+[names]
+"Gleaming Fang" = "$&"
+"Howling Blade" = "$&"
+"Moonlit Shadow" = "$&"
+"Wolf of Stone" = "$&"
+"Wolf of Wind" = "$&"
+
+[timeline]

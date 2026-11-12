@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -15,7 +15,7 @@ const { encounter } = registration;
 const boss = { id: "40000001", name: "블랙 캣" };
 
 function openingFrame() {
-  const { current } = replay.run(encounter, [combatInput.zone(1, 0, "4CA")]);
+  const { current } = runEncounter(encounter, [combatInput.zone(1, 0, "4CA")]);
   const frame = current.structured?.frame;
   if (frame === undefined) {
     throw new Error("Missing R1S timeline");
@@ -64,7 +64,7 @@ it("takes the source's default cleave route when the branch observations are mis
 });
 
 it("uses the position received during Mouser's delay", () => {
-  const { current } = replay.run(encounter, [
+  const { current } = runEncounter(encounter, [
     combatInput.zone(1, 0, "4CA"),
     combatInput.log(2, 100, combatInput.cast("996C", boss)),
     combatInput.log(3, 200, "271 10F:40000001:0:00:00:105:105:0"),
@@ -76,7 +76,7 @@ it("uses the position received during Mouser's delay", () => {
 it("uses the tethering clone's observed half and only warns once per stored leap", () => {
   const north = "Tether 23:40000002:그림자 영혼:10000001:Player:0000:0000:0066:0000:0000:0000";
   const south = "Tether 23:40000003:그림자 영혼:10000001:Player:0000:0000:0066:0000:0000:0000";
-  const { frames } = replay.run(encounter, [
+  const { frames } = runEncounter(encounter, [
     combatInput.zone(1, 0, "4CA"),
     combatInput.log(2, 10, "271 10F:40000002:0:00:00:100:90:0"),
     combatInput.log(3, 20, "271 10F:40000003:0:00:00:100:110:0"),

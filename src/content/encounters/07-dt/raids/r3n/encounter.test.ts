@@ -1,6 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -10,7 +10,7 @@ if (registration === undefined) {
 }
 const { encounter } = registration;
 function cast(id: string, name = "Brute Bomber", target = { id: "E0000000", name: "" }) {
-  return replay.run(encounter, [
+  return runEncounter(encounter, [
     combatInput.zone(1, 0, "4CD"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(3, 100, combatInput.cast(id, { id: "40000001", name }, target)),

@@ -2,7 +2,10 @@ import type { ResponseDefinition } from "$src/content/authoring";
 
 type DecisionAlert = NonNullable<ReturnType<ResponseDefinition["evaluate"]>["alerts"]>[number];
 type ResponseOptions = Readonly<
-  Pick<DecisionAlert, "icon" | "severity" | "durationMs" | "countdownMs" | "speechKey">
+  Pick<
+    DecisionAlert,
+    "icon" | "severity" | "durationMs" | "expiresAtMs" | "countdownMs" | "speechKey"
+  >
 >;
 
 const callout = (
@@ -12,7 +15,7 @@ const callout = (
     messageKey,
     speechKey: messageKey,
     severity: "alert",
-    durationMs: 3000,
+    ...(options.expiresAtMs === undefined ? { durationMs: 3000 } : {}),
     ...options,
   }),
   staticResponse = (

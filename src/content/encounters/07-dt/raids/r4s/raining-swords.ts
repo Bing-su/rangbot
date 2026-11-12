@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, produce } from "$src/content/api";
+import { type EncounterTrigger, type EncounterTriggers, callout, produce } from "$src/content/api";
 import type { Immutable } from "immer";
 
 import type { State } from "./state";
@@ -75,7 +75,7 @@ function safeSpots(swords: Immutable<State["swords"]>, count: 6 | 18): number[] 
   }
   return spots;
 }
-function announce(state: Immutable<State>, nowMs: number) {
+function announce(state: Immutable<State>) {
   const swords = state.swords;
   const route = swords.routeAtMs !== null;
   const atMs = route ? swords.routeAtMs : swords.startAtMs;
@@ -86,17 +86,14 @@ function announce(state: Immutable<State>, nowMs: number) {
   if (spots === undefined || swords.side === null || spots[0] === undefined) {
     return { diagnostic: "insufficientEvidence" as const };
   }
-  const durationMs = (route ? 24000 : 8000) - (nowMs - atMs);
+  const expiresAtMs = atMs + (route ? 24000 : 8000);
   const next = { ...state, swords: { ...swords, startAnnounced: true, announced: route } };
-  if (durationMs <= 0) {
-    return { state: next };
-  }
   return {
     state: next,
     alerts: [
       callout(route ? "swordsRoute" : "swordsStart", {
         severity: route ? "info" : "alert",
-        durationMs,
+        expiresAtMs,
         values: { side: swords.side, order: spots.join(" => "), first: spots[0] },
       }),
     ],
@@ -130,7 +127,7 @@ export const rainingSwords = [
     capture: ({ state }) => ({ sequence: state.swords.sequence }),
     request: () => ({ bnpcId: 17327, maxAgeMs: 1000, timeoutMs: 1000 }),
     task: { key: () => "swords-discovery" },
-    postRun: ({ state, query, capture, nowMs }) => {
+    postRun: ({ state, query, capture }) => {
       if (!state.swords.active || state.swords.sequence !== capture.sequence) {
         return {};
       }
@@ -143,16 +140,16 @@ export const rainingSwords = [
         return { diagnostic: "insufficientEvidence" };
       }
       const next = { ...state, swords: { ...state.swords, firstId: first } };
-      return { state: next, ...announce(next, nowMs) };
+      return { state: next, ...announce(next) };
     },
-  },
+  } satisfies EncounterTrigger<State, { sequence: number }>,
   {
     id: "swords-side",
     eventKind: "ActionEffect",
     match: { abilityId: "9617" },
     condition: ({ state, event, world }) =>
       state.swords.active && world.player.matches(event.targetId),
-    postRun: ({ state, event, nowMs }) => {
+    postRun: ({ state, event }) => {
       const x = event.sourceSnapshot.x;
       if (x === "" || x === 100) {
         return { diagnostic: "insufficientEvidence" };
@@ -161,7 +158,7 @@ export const rainingSwords = [
         ...state,
         swords: { ...state.swords, side: x < 100 ? "left" : "right" },
       };
-      return { state: next, ...announce(next, nowMs) };
+      return { state: next, ...announce(next) };
     },
   },
   {
@@ -198,7 +195,7 @@ export const rainingSwords = [
           draft.swords.routeAtMs = nowMs;
         }
       });
-      return { state: next, ...announce(next, nowMs) };
+      return { state: next, ...announce(next) };
     },
   },
   {

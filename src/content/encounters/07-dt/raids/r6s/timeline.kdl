@@ -1,0 +1,286 @@
+timeline 2 "AAC Cruiserweight M2 (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A668 source="Sugar Riot" resume-at=91.3
+            enter Ability id=A663 source="Sugar Riot" resume-at=428.3
+            sync 0 InCombat before=0 after=1 inGameCombat="1"
+            event mousse-mural-113 11.3 name="Mousse Mural" {
+                sync Ability id=A6BC source="Sugar Riot"
+            }
+            event color-riot-224 22.4 name="Color Riot" {
+                sync Ability source="Sugar Riot" {
+                    field id A691 A692
+                }
+            }
+            event cool-bomb-warm-bomb-245 24.5 name="Cool Bomb/Warm Bomb"
+            event middle-297 29.7 name=--middle-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event wingmark-351 35.1 name=Wingmark {
+                sync Ability id=A676 source="Sugar Riot"
+            }
+            event color-clash-412 41.2 name="Color Clash" {
+                sync Ability source="Sugar Riot" {
+                    field id A68B A68D
+                }
+            }
+            event double-style-576 57.6 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id "93CA" "9408" A67D A67E A67F A680 A681 A682
+                }
+            }
+            event bad-breath-dark-mist-burst-617 61.7 name="Bad Breath/Dark Mist/Burst"
+            event color-clash-621 62.1 name="Color Clash" {
+                sync Ability source="Sugar Riot" {
+                    field id A68F A690
+                }
+            }
+            event sticky-mousse-cast-697 69.7 name="Sticky Mousse (cast)" {
+                sync Ability id=A695 source="Sugar Riot"
+            }
+            event sticky-mousse-snapshot-706 70.6 name="Sticky Mousse (snapshot)"
+            event burst-766 76.6 name=Burst {
+                sync Ability id=A697 source="Sugar Riot"
+            }
+            event color-riot-819 81.9 name="Color Riot" {
+                sync Ability source="Sugar Riot" {
+                    field id A691 A692
+                }
+            }
+            event cool-bomb-warm-bomb-839 83.9 name="Cool Bomb/Warm Bomb"
+            event north-891 89.1 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event sugarscape-913 91.3 name=Sugarscape {
+                sync Ability id=A668 source="Sugar Riot"
+            }
+            event layer-1075 107.5 name=Layer {
+                sync Ability id=A66A source="Sugar Riot"
+            }
+            event spray-pain-1217 121.7 name="Spray Pain" duration=15 {
+                sync Ability id=A6A1 source="Sugar Riot"
+            }
+            event br-l-e-crowd-br-l-e-1411 141.1 name="Brûlée/Crowd Brûlée" {
+                sync Ability source="Sugar Riot" {
+                    field id A6A2 "9A2D"
+                }
+            }
+            event middle-1424 142.4 name=--middle-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event sticky-mousse-cast-1488 148.8 name="Sticky Mousse (cast)" {
+                sync Ability id=A695 source="Sugar Riot"
+            }
+            event sticky-mousse-snapshot-1497 149.7 name="Sticky Mousse (snapshot)" {
+                sync Ability id=A696 source="Sugar Riot"
+            }
+            event burst-1557 155.7 name=Burst {
+                sync Ability id=A697 source="Sugar Riot"
+            }
+            event layer-1573 157.3 name=Layer {
+                sync Ability id=A66C source="Sugar Riot"
+            }
+            event br-l-e-1723 172.3 name=Brûlée {
+                sync Ability id=A6A2 source="Sugar Riot"
+            }
+            event spray-pain-1731 173.1 name="Spray Pain" {
+                sync Ability id="9A2C" source="Sugar Riot"
+            }
+            event pudding-graf-1767 176.7 name="Pudding Graf" {
+                sync Ability id=A6B5 source="Sugar Riot"
+            }
+            event middle-1798 179.8 name=--middle-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event double-style-1890 189.0 name="Double Style" {
+                sync Ability id=A683 source="Sugar Riot"
+            }
+            event pudding-graf-1900 190.0 name="Pudding Graf" {
+                sync Ability id=A6B6 source="Sugar Riot"
+            }
+            event mousse-mural-1990 199.0 name="Mousse Mural" {
+                sync Ability id=A6BC source="Sugar Riot"
+            }
+            event color-riot-2071 207.1 name="Color Riot" {
+                sync Ability source="Sugar Riot" {
+                    field id A691 A692
+                }
+            }
+            event cool-bomb-warm-bomb-2091 209.1 name="Cool Bomb/Warm Bomb"
+            event soul-sugar-2172 217.2 name="Soul Sugar" {
+                sync Ability id=A6A5 source="Sugar Riot"
+            }
+            event live-painting-2243 224.3 name="Live Painting" {
+                sync Ability id=A6A6 source="Sugar Riot"
+            }
+            event yan-targetable-2274 227.4 name="--Yan targetable--"
+            event adds-2x-mu-targetable-2274 227.4 name="--2x Mu targetable--"
+            event gimme-cat-targetable-2294 229.4 name="--Gimme Cat targetable--"
+            event live-painting-2534 253.4 name="Live Painting" {
+                sync Ability id=A6A7 source="Sugar Riot"
+            }
+            event adds-2x-feather-ray-targetable-2565 256.5 name="--2x Feather Ray targetable--"
+            event adds-2x-mu-targetable-2565 256.5 name="--2x Mu targetable--"
+            event live-painting-2755 275.5 name="Live Painting" {
+                sync Ability id=A6A8 source="Sugar Riot"
+            }
+            event yan-targetable-2786 278.6 name="--Yan targetable--"
+            event gimme-cat-targetable-2806 280.6 name="--Gimme Cat targetable--"
+            event jabberwock-targetable-2866 286.6 name="--Jabberwock targetable--"
+            event ready-ore-not-3055 305.5 name="Ready Ore Not" {
+                sync Ability id=A6AA source="Sugar Riot"
+            }
+            event live-painting-3146 314.6 name="Live Painting" {
+                sync Ability id=A6A9 source="Sugar Riot"
+            }
+            event yan-targetable-3177 317.7 name="--Yan targetable--"
+            event adds-2x-feather-ray-targetable-3177 317.7 name="--2x Feather Ray targetable--"
+            event adds-2x-mu-targetable-3177 317.7 name="--2x Mu targetable--"
+            event gimme-cat-targetable-3197 319.7 name="--Gimme Cat targetable--"
+            event jabberwock-targetable-3257 325.7 name="--Jabberwock targetable--"
+            event ready-ore-not-3887 388.7 name="Ready Ore Not" {
+                sync Ability id=A6AA source="Sugar Riot"
+            }
+            event single-style-3978 397.8 name="Single Style" {
+                sync Ability id="9A3D" source="Sugar Riot"
+            }
+            event rush-4019 401.9 name=Rush {
+                sync Ability id=A686 source="Sweet Shot"
+            }
+            event color-riot-4109 410.9 name="Color Riot" {
+                sync Ability source="Sugar Riot" {
+                    field id A691 A692
+                }
+            }
+            event cool-bomb-warm-bomb-4129 412.9 name="Cool Bomb/Warm Bomb"
+            event mousse-mural-4189 418.9 name="Mousse Mural" {
+                sync Ability id=A6BC source="Sugar Riot"
+            }
+            event north-4261 426.1 name=--north-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event sugarscape-4283 428.3 name=Sugarscape {
+                sync Ability id=A663 source="Sugar Riot"
+            }
+            event double-style-4484 448.4 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id A687 A689
+                }
+            }
+            event rush-taste-of-thunder-taste-of-fire-4525 452.5 name="Rush+Taste of Thunder/Taste of Fire"
+            event layer-4545 454.5 name=Layer {
+                sync Ability id=A698 source="Sugar Riot"
+            }
+            event taste-of-thunder-4666 466.6 name="Taste of Thunder"
+            event lightning-bolt-4730 473.0 name="Lightning Bolt" duration=34.4 {
+                sync Ability id=A69A source="Sugar Riot"
+            }
+            event lightning-storm-cast-4790 479.0 name="Lightning Storm (cast)" {
+                sync Ability id=A69E source="Sugar Riot"
+            }
+            event levin-drop-snapshot-4797 479.7 name="Levin Drop (snapshot)" {
+                sync Ability id=A69F source="Sugar Riot"
+            }
+            event lightning-storm-cast-4896 489.6 name="Lightning Storm (cast)" {
+                sync Ability id=A69E source="Sugar Riot"
+            }
+            event levin-drop-snapshot-4903 490.3 name="Levin Drop (snapshot)" {
+                sync Ability id=A69F source="Sugar Riot"
+            }
+            event lightning-storm-cast-5002 500.2 name="Lightning Storm (cast)" {
+                sync Ability id=A69E source="Sugar Riot"
+            }
+            event levin-drop-snapshot-5009 500.9 name="Levin Drop (snapshot)" {
+                sync Ability id=A69F source="Sugar Riot"
+            }
+            event lightning-storm-cast-5108 510.8 name="Lightning Storm (cast)" {
+                sync Ability id=A69E source="Sugar Riot"
+            }
+            event levin-drop-snapshot-5115 511.5 name="Levin Drop (snapshot)" {
+                sync Ability id=A69F source="Sugar Riot"
+            }
+            event pudding-party-x5-5159 515.9 name="Pudding Party x5" duration=5 {
+                sync Ability id=A66D source="Sugar Riot"
+            }
+            event layer-5299 529.9 name=Layer {
+                sync Ability id=A699 source="Sugar Riot"
+            }
+            event mousse-drip-5460 546.0 name="Mousse Drip" {
+                sync Ability id=A6B7 source="Sugar Riot"
+            }
+            event mousse-drip-5510 551.0 name="Mousse Drip"
+            event mousse-drip-5530 553.0 name="Mousse Drip"
+            event mousse-drip-5550 555.0 name="Mousse Drip"
+            event moussacre-cast-5560 556.0 name="Moussacre (cast)" {
+                sync Ability id=A6BA source="Sugar Riot"
+            }
+            event moussacre-snapshot-5569 556.9 name="Moussacre (snapshot)" {
+                sync Ability id=A6BB source="Sugar Riot"
+            }
+            event mousse-drip-5571 557.1 name="Mousse Drip"
+            event taste-of-thunder-5631 563.1 name="Taste of Thunder"
+            event explosion-5649 564.9 name=Explosion {
+                sync Ability id=A6A3 source="Sugar Riot"
+            }
+            event wingmark-5691 569.1 name=Wingmark {
+                sync Ability id=A676 source="Sugar Riot"
+            }
+            event taste-of-thunder-5893 589.3 name="Taste of Thunder" {
+                sync Ability id=A69D source="Sugar Riot"
+            }
+            event explosion-5913 591.3 name=Explosion {
+                sync Ability id=A6A3 source="Sugar Riot"
+            }
+            event mousse-mural-5963 596.3 name="Mousse Mural" {
+                sync Ability id=A6BC source="Sugar Riot"
+            }
+            event sticky-mousse-cast-6064 606.4 name="Sticky Mousse (cast)" {
+                sync Ability id=A695 source="Sugar Riot"
+            }
+            event sticky-mousse-snapshot-6073 607.3 name="Sticky Mousse (snapshot)" {
+                sync Ability id=A696 source="Sugar Riot"
+            }
+            event burst-6133 613.3 name=Burst {
+                sync Ability id=A697 source="Sugar Riot"
+            }
+            event color-riot-6186 618.6 name="Color Riot" {
+                sync Ability source="Sugar Riot" {
+                    field id A691 A692
+                }
+            }
+            event cool-bomb-warm-bomb-6206 620.6 name="Cool Bomb/Warm Bomb"
+            event middle-6258 625.8 name=--middle-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event wingmark-6310 631.0 name=Wingmark {
+                sync Ability id=A676 source="Sugar Riot"
+            }
+            event color-clash-6371 637.1 name="Color Clash" {
+                sync Ability source="Sugar Riot" {
+                    field id A68B A68D
+                }
+            }
+            event double-style-6532 653.2 name="Double Style" {
+                sync Ability source="Sugar Riot" {
+                    field id "93CA" "9408" A67D A67E A67F A680 A681 A682
+                }
+            }
+            event bad-breath-dark-mist-burst-6573 657.3 name="Bad Breath/Dark Mist/Burst"
+            event color-clash-6581 658.1 name="Color Clash" {
+                sync Ability source="Sugar Riot" {
+                    field id A68F A690
+                }
+            }
+            event jump-6653 665.3 name=--jump?-- {
+                sync Ability id=A673 source="Sugar Riot"
+            }
+            event artistic-anarchy-6746 674.6 name="Artistic Anarchy" {
+                sync Ability id=A6BD source="Sugar Riot"
+            }
+            event enrage-6807 680.7 name=Enrage
+        }
+    }
+}

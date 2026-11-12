@@ -1,6 +1,6 @@
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { sameActor } from "$src/engine/actor-id";
 import { chatRules } from "$src/engine/chat/chat-rules";
-import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
 import type { EncounterDefinition } from "./authoring";
@@ -107,7 +107,7 @@ it.each(["d65", "D65"])(
           ko: '[messages]\ngained="Gained"\nlost="Lost"\ncast="Cast"',
         },
       ),
-      { frames } = replay.run(
+      { alerts } = runEncounter(
         encounter,
         [
           "Territory 01:123:Example",
@@ -122,19 +122,14 @@ it.each(["d65", "D65"])(
           sequence: index + 1,
         })),
       );
-    expect(frames.flatMap(({ alerts }) => alerts.map(({ messageKey }) => messageKey))).toEqual([
-      "gained",
-      "lost",
-      "cast",
-    ]);
+    expect(alerts.map(({ messageKey }) => messageKey)).toEqual(["gained", "lost", "cast"]);
   },
 );
 
 it("dispatches mixed rules once and preserves fight state across phases until wipe", () => {
   const { encounter } = compileEncounter(definition, timeline, { en: catalog, ko: catalog }),
-    { frames } = replay.runOrdered(
+    { alerts } = runEncounter(
       encounter,
-      "mixed-rot",
       [
         "Territory 01:123:Example",
         "ChangePrimaryPlayer 02:10FF0001:Player",
@@ -160,8 +155,9 @@ it("dispatches mixed rules once and preserves fight state across phases until wi
         sequence: index + 1,
         elapsedMs: index,
       })),
+      "mixed-rot",
     );
-  expect(frames.flatMap(({ state }) => state.session.alerts.map(({ values }) => values))).toEqual([
+  expect(alerts.map(({ values }) => values)).toEqual([
     { duration: 4000, count: 1, castTime: 2000 },
     { duration: "unknown", count: 1, castTime: 2000 },
     { duration: "unknown", count: 0, castTime: 2000 },
@@ -184,7 +180,7 @@ it("contains a failed fight initializer and retries on a new fight", () => {
     timeline,
     { en: catalog, ko: catalog },
   );
-  const { frames } = replay.run(
+  const { frames } = runEncounter(
     encounter,
     [
       "Territory 01:123:Example",
@@ -237,7 +233,7 @@ it("uses the narrower catalog prefix for host subscriptions and replay", () => {
       en: readyCatalog,
       ko: readyCatalog,
     }),
-    { frames } = replay.run(
+    { frames } = runEncounter(
       encounter,
       [
         "Territory 01:123:Example",

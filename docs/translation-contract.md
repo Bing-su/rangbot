@@ -15,7 +15,7 @@ Encounter catalogs are sibling `en.toml` and `ko.toml` files. The [content API](
 | `[logText]`  | Exact ID | Literal/pattern aliases for GameLog matching                    |
 | `[settings]` | Exact ID | Content option labels/help, displayed in the interface language |
 
-Tables may be omitted; keys and string values must be nonempty. Messages, timeline, names and logText accept a string or a nonempty array of strings. Array order is significant: display uses the first alternative, while validation covers every alternative. Terms and settings accept strings only. All text referenced by a content option must exist in both English and Korean settings catalogs; these labels do not change combat-content or game-log language.
+Tables may be omitted. Keys must be nonempty. String values must be nonempty except in `[timeline]`. An empty timeline replacement removes the matching text. A fully empty label hides the row in that language while retaining its timeline timing and synchronization. Messages, timeline, names and logText accept a string or a nonempty array of strings. Array order is significant: display uses the first alternative, while validation covers every alternative. Terms and settings accept strings only. All text referenced by a content option must exist in both English and Korean settings catalogs; these labels do not change combat-content or game-log language.
 
 ```toml
 [terms]
@@ -87,7 +87,7 @@ Use a literal term for an exact-name combatant query, never a `[names]` replacem
 
 The root [Tombi configuration](../tombi.toml) attaches a local [catalog schema](schemas/content-catalog.schema.json) to combat catalogs, authoring examples and synthetic catalog fixtures. It preserves authored quotes and disables schema-driven key/array sorting. UI translations, replay fixtures and other TOML formats are outside this schema's scope.
 
-Run `tombi lint src/content docs/examples/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys/text and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/content-catalog.ts` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
+Run `tombi lint src/content docs/examples/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys, text outside the timeline table, and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/content-catalog.ts` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
 
 Run `bun run check:content` after catalog or content changes.
 

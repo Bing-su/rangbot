@@ -1,5 +1,6 @@
 import {
   type Direction8,
+  type EncounterTrigger,
   type EncounterTriggers,
   type Point2,
   callout,
@@ -91,7 +92,7 @@ export const tagTeam = [
       }
       return { alerts: [callout("tethered", { severity: "info", values: { dir } })] };
     },
-  },
+  } satisfies EncounterTrigger<State, { generation?: number }>,
   {
     id: "tag-team-clone",
     eventKind: "StartsUsing",

@@ -1,8 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
-import { replay } from "$src/engine/replay";
-import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 
 import { avoidEarthDirection, initialMeteor, observeMeteor } from "./meteor-model";
@@ -54,38 +53,33 @@ it.each([
 it.each(["positions", "unavailable", "timeout", "stale"] as const)(
   "resumes Stone III with %s position evidence",
   (kind) => {
-    let current = replay.run(registration.encounter, [
+    const run = runEncounter(registration.encounter, [
       ...prefix,
       combatInput.log(3, 0, pattern),
       combatInput.log(4, 100, combatInput.cast("B4F7", boss)),
-    ]).current;
-    const request = current.positionRequests[0];
-    if (request === undefined) {
-      throw new Error("Missing Stone III self query");
-    }
-    current =
+    ]);
+    const request = run.request();
+
+    const current =
       kind === "timeout"
-        ? session.step(current, combatInput.tick(5, 1100))
-        : session.step(current, {
-            kind: "positionQueryResult",
-            sequence: 5,
-            elapsedMs: 200,
-            requestId: request.requestId,
-            result:
-              kind === "unavailable"
-                ? { kind }
-                : {
-                    kind: "positions",
-                    positions: [
-                      {
-                        actorId: player.id,
-                        sampledAtMs: kind === "stale" ? 0 : 200,
-                        x: 110,
-                        y: 100,
-                      },
-                    ],
-                  },
-          });
+        ? run.tick(1100)
+        : run.reply(
+            200,
+            request,
+            kind === "unavailable"
+              ? { kind }
+              : {
+                  kind: "positions",
+                  positions: [
+                    {
+                      actorId: player.id,
+                      sampledAtMs: kind === "stale" ? 0 : 200,
+                      x: 110,
+                      y: 100,
+                    },
+                  ],
+                },
+          );
     expect(current.alerts).toMatchObject([
       {
         messageKey: "meteorAvoidEarth",
@@ -104,7 +98,7 @@ it.each([1, 2, 3])(
       id: `1000000${index + 2}`,
       name: `Target${index + 1}`,
     }));
-    let current = replay.run(registration.encounter, [
+    const run = runEncounter(registration.encounter, [
       ...prefix,
       combatInput.log(
         3,
@@ -117,19 +111,11 @@ it.each([1, 2, 3])(
           ? []
           : [combatInput.log(index + 5, index, combatInput.gain("D24", boss, target))],
       ),
-      combatInput.tick(10, 100),
-    ]).current;
-    const request = current.positionRequests[0];
-    if (request === undefined) {
-      throw new Error("Missing Doom self query");
-    }
-    current = session.step(current, {
-      kind: "positionQueryResult",
-      sequence: 11,
-      elapsedMs: 110,
-      requestId: request.requestId,
-      result: { kind: "unavailable" },
-    });
+      combatInput.tick(count + 6, 100),
+    ]);
+    const request = run.request();
+
+    const current = run.reply(110, request, { kind: "unavailable" });
     const key = `meteorCleanse${["", "One", "Two", "Many"][count]}Avoid`;
     expect(current.alerts).toMatchObject([{ messageKey: key, values: { direction: "south" } }]);
     expect(current.contentFailures).toEqual([]);
@@ -147,7 +133,7 @@ it.each(["doom", "missing"])("uses the shared query contract for %s Doom handlin
       mechanic === "doom"
         ? combatInput.gain("D24", boss, { id: "10000002", name: "Other" })
         : combatInput.action("B4F6", boss);
-    let current = replay.run(registration.encounter, [
+    const run = runEncounter(registration.encounter, [
       ...prefix,
       combatInput.log(
         3,
@@ -157,34 +143,29 @@ it.each(["doom", "missing"])("uses the shared query contract for %s Doom handlin
       combatInput.log(4, 0, pattern),
       combatInput.log(5, 0, trigger),
       combatInput.tick(6, due),
-    ]).current;
-    const request = current.positionRequests[0];
-    if (request === undefined) {
-      throw new Error("Missing healer self query");
-    }
-    current =
+    ]);
+    const request = run.request();
+
+    const current =
       kind === "timeout"
-        ? session.step(current, combatInput.tick(7, due + 1000))
-        : session.step(current, {
-            kind: "positionQueryResult",
-            sequence: 7,
-            elapsedMs: due + 100,
-            requestId: request.requestId,
-            result:
-              kind === "unavailable"
-                ? { kind }
-                : {
-                    kind: "positions",
-                    positions: [
-                      {
-                        actorId: player.id,
-                        sampledAtMs: kind === "stale" ? 0 : due + 100,
-                        x: 110,
-                        y: 100,
-                      },
-                    ],
-                  },
-          });
+        ? run.tick(due + 1000)
+        : run.reply(
+            due + 100,
+            request,
+            kind === "unavailable"
+              ? { kind }
+              : {
+                  kind: "positions",
+                  positions: [
+                    {
+                      actorId: player.id,
+                      sampledAtMs: kind === "stale" ? 0 : due + 100,
+                      x: 110,
+                      y: 100,
+                    },
+                  ],
+                },
+          );
     expect(current.alerts).toMatchObject([
       {
         messageKey: mechanic === "doom" ? "meteorCleanseOneAvoid" : "meteorAvoidEarth",
@@ -205,21 +186,23 @@ it.each([
     (0x10000001 + index).toString(16).toUpperCase(),
   );
   const hits = self ? [player.id] : party.slice(1, 5);
-  const { current } = replay.run(registration.encounter, [
-    ...prefix,
-    ...(roster ? [combatInput.log(3, 0, `PartyList 0B:8:${party.join(":")}`)] : []),
-    ...Array.from({ length: 3 }, (_, index) =>
-      combatInput.log(4 + index, index * 1200, combatInput.cast("BBE2", boss)),
-    ),
-    ...hits.map((id, index) =>
-      combatInput.log(
-        7 + index,
-        3000 + index,
-        combatInput.gain("1044", boss, { id: distinct ? id : "10000002", name: "Other" }),
-      ),
-    ),
-    combatInput.tick(20, 3100),
-  ]);
+  const run = runEncounter(registration.encounter, prefix);
+  if (roster) {
+    run.log(0, `PartyList 0B:8:${party.join(":")}`);
+  }
+  for (const atMs of [0, 1200, 2400]) {
+    run.log(atMs, combatInput.cast("BBE2", boss));
+  }
+  for (const [index, id] of hits.entries()) {
+    run.log(
+      3000 + index,
+      combatInput.gain("1044", boss, {
+        id: distinct ? id : "10000002",
+        name: "Other",
+      }),
+    );
+  }
+  const current = run.tick(3100);
   expect(current.alerts.map((alert) => alert.messageKey)).toEqual(
     expected === undefined ? [] : [expected],
   );
@@ -229,7 +212,7 @@ it.each([
 it.each(["none", "dn", "zenith", "nukemaru"])(
   "uses %s Portent guidance only at the configured deadline",
   async (strategy) => {
-    const { frames, current } = replay.run(
+    const { frames, current } = runEncounter(
       registration.encounter,
       [
         ...prefix,
@@ -237,6 +220,7 @@ it.each(["none", "dn", "zenith", "nukemaru"])(
         combatInput.tick(4, 4699),
         combatInput.tick(5, 4700),
       ],
+      "r12s",
       { logLanguage: "unknown", options: { "dt-raid-r12s.portentStrategy": strategy } },
     );
     expect(frames.slice(0, -1).flatMap((frame) => frame.alerts)).toEqual([]);
@@ -260,12 +244,12 @@ it.each(["none", "dn", "zenith", "nukemaru"])(
       if (element === "Fire") {
         inputs.push(combatInput.log(4, 1, combatInput.gain("12A0", boss, player)));
       }
-      const { current } = replay.run(
+      const { current } = runEncounter(
         registration.encounter,
         [
           ...inputs,
           combatInput.log(
-            5,
+            inputs.length + 1,
             2,
             combatInput.gain(
               "129F",
@@ -275,8 +259,9 @@ it.each(["none", "dn", "zenith", "nukemaru"])(
               10,
             ),
           ),
-          combatInput.tick(6, 4702),
+          combatInput.tick(inputs.length + 2, 4702),
         ],
+        "r12s",
         { logLanguage: "unknown", options: { "dt-raid-r12s.portentStrategy": strategy } },
       );
       expect(current.alerts).toMatchObject([{ messageKey: `portent${element}${strategy}` }]);
