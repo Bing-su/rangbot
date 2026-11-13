@@ -159,6 +159,7 @@ const { count, decimal } = wire,
     return {
       kind: "headMarker",
       markerId: fields.id,
+      ...(fields.data0 === undefined ? {} : { data0: fields.data0 }),
       target: fields.target,
       targetId: fields.targetId,
       time,

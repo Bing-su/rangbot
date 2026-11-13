@@ -192,8 +192,8 @@ timeline 2 "AAC Heavyweight M1" {
         }
         step final-cycle {
             after 188.9 from="fight/return"
-            enter Ability id=B332 source="Vamp Fatale" from="fight/return" at=188.9 before=2.5 after=2.5
-            enter Ability id=B332 source="Vamp Fatale" from="fight/final-cycle" at=186.2 before=2.5 after=2.5
+            enter Ability id=B332 source="Vamp Fatale" from="fight/return" at=188.9
+            enter Ability id=B332 source="Vamp Fatale" from="fight/final-cycle" at=186.2
             event middle-4830 0.0 name=--middle-- {
                 sync Ability id=B332 source="Vamp Fatale"
             }

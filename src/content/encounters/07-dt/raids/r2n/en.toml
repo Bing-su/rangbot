@@ -1,9 +1,7 @@
 [messages]
-sides = "Sides"
-getUnder = "Get Under"
+getUnder = "$t(global.getUnder)"
 awayFromFront = "Away From Front"
-getOut = "Out"
-stacks = "Stacks"
+stacks = "$t(global.stacks)"
 
 [names]
 'Honey B\\\. Lovely' = "$&"

@@ -67,7 +67,108 @@ function r4sWitchHunt(ability: string, count: string, strategy: string, atMs: nu
 const sunriseOptions = ["none", "snakePrio"].flatMap((strategy) =>
   [false, true].flatMap((uptime) => [23, 24].map((job) => ({ strategy, uptime, job }))),
 );
+const normalRaidCases = [
+  [
+    "Windurst Stone Crusher",
+    "dt-alliance-windurst-third-walk",
+    "558",
+    [[100, "257 101:800375A9:00800040:3E:F3:0000"]],
+  ],
+  [
+    "Windurst Circumscribed Fire",
+    "dt-alliance-windurst-third-walk",
+    "558",
+    [
+      [100, combatInput.cast("C418", { id: boss.id, name: "Shantotto the Demon" })],
+      [110, "271 10F:40000010:0:00:00:100:100:0"],
+      [120, "271 10F:40000011:0:00:00:90:100:0"],
+      [130, "Tether 23:40000010:Ley Line:40000011:Ley Line:0000:0000:017F:00000000:0000:0000"],
+      [200, combatInput.cast("C419", { id: boss.id, name: "Shantotto the Demon" })],
+      [300, combatInput.action("C419", { id: boss.id, name: "Shantotto the Demon" })],
+    ],
+  ],
+  [
+    "Windurst Divine Spear",
+    "dt-alliance-windurst-third-walk",
+    "558",
+    [
+      [90, "263 107:40000002:C3DF:0:360:0:0.785"],
+      [91, "263 107:40000003:C3DF:0:360:0:-0.785"],
+      [92, "263 107:40000004:C3DF:0:340:0:0"],
+      [93, "263 107:40000005:C3DF:0:380:0:0"],
+      [100, combatInput.cast("C3DF", { id: boss.id, name: "Alexander Resurrected" })],
+      [600, null],
+    ],
+  ],
+  [
+    "Windurst Explosion",
+    "dt-alliance-windurst-third-walk",
+    "558",
+    [
+      [100, combatInput.cast("C490", { id: boss.id, name: "Promathia" })],
+      [101, "263 107:40000002:C490:-820:-835:0:0"],
+      [102, "263 107:40000003:C490:-820:-805:0:0"],
+      [600, null],
+    ],
+  ],
+  [
+    "R10N Sick Swell",
+    "dt-raid-r10n",
+    "52A",
+    [
+      [100, "271 10F:40000010:0:00:00:120:100:0"],
+      [200, "Tether 23:40000002:Deep Blue:40000010:Wave:0000:0000:0174:00000000:0000:0000"],
+      [400, "263 107:40000002:B593:100:90:0:0"],
+    ],
+  ],
+  [
+    "R10N Snaking",
+    "dt-raid-r10n",
+    "52A",
+    [[100, "TargetIcon 1B:10000001:Player:0000:0000:0296:0000:0000:0000"]],
+  ],
+  [
+    "R11N Smashdown",
+    "dt-raid-r11n",
+    "52C",
+    [[100, combatInput.cast("B3BE", { id: boss.id, name: "The Tyrant" })]],
+  ],
+  [
+    "R12N Cruel Coil",
+    "dt-raid-r12n",
+    "52E",
+    [
+      [100, combatInput.action("B11B", boss)],
+      [3100, null],
+    ],
+  ],
+  ["R12N Projection", "dt-raid-r12n", "52E", [[100, combatInput.gain("808", boss, player, "408")]]],
+  [
+    "R12N Wyrm Heads",
+    "dt-raid-r12n",
+    "52E",
+    [
+      [100, "271 10F:40000010:0:00:00:80:100:0"],
+      [110, "271 10F:40000011:0:00:00:105:100:0"],
+      [200, "273 111:40000010:0197:11D3:0:0:0"],
+      [300, "273 111:40000011:0197:11D3:0:0:0"],
+    ],
+  ],
+] as const;
+
 const cases = [
+  ...normalRaidCases.map(([name, id, zone, inputs]) => ({
+    name,
+    id,
+    run: () =>
+      replay.run(registration(id).encounter, [
+        combatInput.zone(1, 0, zone),
+        combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
+        ...inputs.map(([at, line], index) =>
+          line === null ? combatInput.tick(index + 3, at) : combatInput.log(index + 3, at, line),
+        ),
+      ]).current,
+  })),
   ...(
     [
       ["Hustle west", combatInput.cast("A6C9", { id: "40000001", name: "Dancing Green" })],

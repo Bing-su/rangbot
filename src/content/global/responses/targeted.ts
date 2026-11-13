@@ -28,8 +28,7 @@ const targeted = (kind: "tankBuster" | "stack", { event, world }: TargetContext)
   const messages = targetMessages[kind],
     noTarget = event.target === "" || world.actor(event.sourceId).matches(event.targetId);
   if (noTarget) {
-    const job = world.player.job(),
-      role = job.kind === "available" ? job.definition?.combatRole : undefined,
+    const role = world.player.role(),
       severity = kind === "stack" || role === "tank" || role === "healer" ? "alert" : "info";
     return callout(messages.noTarget, { severity });
   }
@@ -64,8 +63,7 @@ function sharedBuster(
   if (world.player.matches(event.targetId)) {
     return callout("global.sharedTankBusterOnYou");
   }
-  const job = world.player.job();
-  const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+  const role = world.player.role();
   if (role === "dps") {
     return callout("global.avoidTankCleave", { severity: "info" });
   }

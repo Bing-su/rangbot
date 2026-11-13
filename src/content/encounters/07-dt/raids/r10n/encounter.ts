@@ -1,0 +1,172 @@
+import { type EncounterDefinition, callout, directions8, isYou, responses } from "$src/content/api";
+import {
+  type Cardinal,
+  swellAvoid,
+  waveDirection,
+} from "$src/content/encounters/07-dt/raids/xtremes-wave";
+
+type State = {
+  wave: Cardinal | "unknown";
+  snakingCount: number;
+  snakeMid: "fire" | "water" | null;
+};
+
+const snakeMarkers = ["027B", "027C", "0295", "0296"] as const;
+const info = { severity: "info" } as const;
+
+export const encounter = {
+  id: "dt-raid-r10n",
+  zoneId: "52A",
+  initialState: () => ({ wave: "unknown", snakingCount: -1, snakeMid: null }),
+  resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
+  triggers: [
+    {
+      id: "hot-impact",
+      eventKind: "headMarker",
+      match: { markerId: "0103" },
+      response: responses.sharedTankBuster(),
+    },
+    {
+      id: "deep-impact",
+      eventKind: "headMarker",
+      match: { markerId: "0158" },
+      response: responses.tankBuster(),
+    },
+    {
+      id: "pyrotation",
+      eventKind: "headMarker",
+      match: { markerId: "0293" },
+      response: responses.stack(),
+    },
+    {
+      id: "inferno",
+      eventKind: "headMarker",
+      match: { markerId: "0294" },
+      condition: isYou,
+      response: responses.spread(info),
+    },
+    {
+      id: "cutback",
+      eventKind: "headMarker",
+      match: { markerId: "0298" },
+      condition: ({ event, world }) =>
+        /^1[0-9A-F]{7}$/i.test(event.data0 ?? "") && world.player.matches(event.data0),
+      alert: callout("coneSpread", info),
+    },
+    {
+      id: "raidwide",
+      eventKind: "StartsUsing",
+      match: { abilityId: ["B582", "B57E"], source: "Red Hot" },
+      response: responses.aoe(),
+    },
+    {
+      id: "wave",
+      eventKind: "Tether",
+      match: { source: "Deep Blue", id: "0174" },
+      delayMs: 100,
+      postRun: ({ event, state, world }) => {
+        const position = world.actorPosition(event.targetId, { maxAgeMs: 30000 });
+        if (position.kind !== "available") {
+          return { state: { ...state, wave: "unknown" }, diagnostic: "insufficientEvidence" };
+        }
+        const { x, y } = position.observation.event;
+        return { state: { ...state, wave: waveDirection(x, y) ?? "unknown" } };
+      },
+    },
+    {
+      id: "sick-swell",
+      eventKind: "StartsUsingExtra",
+      match: { id: "B593" },
+      postRun: ({ event, state }) => {
+        const { wave } = state;
+        if (wave === "unknown") {
+          return { alerts: [callout("swellUnknown", info)], diagnostic: "insufficientEvidence" };
+        }
+        const avoid = swellAvoid(wave, event.x, event.y);
+        return { alerts: [callout("swell", { ...info, values: { wave, avoid } })] };
+      },
+    },
+    {
+      id: "deep-varial",
+      eventKind: "StartsUsingExtra",
+      match: { id: "B598" },
+      postRun: ({ event }) => ({
+        alerts: [callout(`edge.${waveDirection(event.x, event.y) ?? "unknown"}`, info)],
+      }),
+    },
+    {
+      id: "spectacular",
+      eventKind: "StartsUsing",
+      match: { abilityId: "B5A1", source: "Red Hot" },
+      delayMs: ({ event }) => event.castTimeMs,
+      alert: callout("spectacular"),
+    },
+    {
+      id: "hot-aerial",
+      eventKind: "StartsUsing",
+      match: { abilityId: "B58A", source: "Red Hot" },
+      alert: callout("towers", { ...info, durationMs: 12000 }),
+    },
+    {
+      id: "steam-burst",
+      eventKind: "ActorControlExtra",
+      match: { category: "0197", param1: "11D4" },
+      condition: ({ event }) => /^4[0-9A-F]{7}$/i.test(event.id),
+      suppressMs: 5000,
+      alert: callout("orbs", info),
+    },
+    {
+      id: "maelstrom",
+      eventKind: "StartsUsing",
+      match: { abilityId: "B59E" },
+      suppressMs: 10000,
+      alert: callout("dodgeCones", info),
+    },
+    {
+      id: "firesnaking-tether",
+      eventKind: "Tether",
+      match: { id: "017D" },
+      condition: ({ event, world }) => world.player.matches(event.sourceId),
+      alert: callout("baitFire", info),
+    },
+    {
+      id: "watersnaking-tether",
+      eventKind: "Tether",
+      match: { id: "017C" },
+      condition: ({ event, world }) => world.player.matches(event.sourceId),
+      alert: callout("baitWater", info),
+    },
+    {
+      id: "snaking-count",
+      eventKind: "headMarker",
+      match: { markerId: snakeMarkers },
+      suppressMs: 3000,
+      updateState: ({ state }) => ({ ...state, snakingCount: state.snakingCount + 1 }),
+    },
+    {
+      id: "snaking-pattern",
+      eventKind: "MapEffect",
+      match: { location: ["06", "08"], flags: "00020001" },
+      suppressMs: 9999000,
+      updateState: ({ state, event }) => ({
+        ...state,
+        snakeMid: event.location === "06" ? "fire" : "water",
+      }),
+    },
+    {
+      id: "snaking-bait",
+      eventKind: "headMarker",
+      match: { markerId: snakeMarkers },
+      condition: isYou,
+      postRun: ({ state, event }) => {
+        const element = event.markerId === "027C" || event.markerId === "0296" ? "fire" : "water";
+        const round = state.snakingCount;
+        const dir =
+          element === state.snakeMid && round === 3
+            ? "middle"
+            : (directions8[round + (element === "fire" ? 4 : 0)] ?? "unknown");
+        return { alerts: [callout("snake", { ...info, values: { element, dir } })] };
+      },
+    },
+  ],
+} satisfies EncounterDefinition<State>;

@@ -162,6 +162,7 @@ internal sealed partial class GameInputSession
 
     private void InvalidateGameSource(bool processChanged = false)
     {
+        CancelPositionQueries();
         zoneRevision++;
         gameMemoryReader = null;
         observedGameProcess = null;
@@ -195,6 +196,7 @@ internal sealed partial class GameInputSession
             }
             catch (Exception)
             {
+                CancelPositionQueries();
                 input = null;
                 ReplaceChatFilter(null);
             }
@@ -274,6 +276,7 @@ internal sealed partial class GameInputSession
             catch (Exception)
             {
                 // Stop publishing if the source clock or sequence is exhausted.
+                CancelPositionQueries();
                 input = null;
                 ReplaceChatFilter(null);
                 gameInputObserved = false;

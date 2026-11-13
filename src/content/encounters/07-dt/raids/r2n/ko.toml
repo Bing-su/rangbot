@@ -1,9 +1,7 @@
 [messages]
-sides = "양옆으로"
-getUnder = "대상 아래로"
+getUnder = "$t(global.getUnder)"
 awayFromFront = "대상 전방 피하기"
-getOut = "밖으로"
-stacks = "쉐어"
+stacks = "$t(global.stacks)"
 
 [names]
 'Honey B\\\. Lovely' = '허니 B\. 러블리'

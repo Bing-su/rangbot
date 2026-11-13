@@ -1,7 +1,6 @@
 [messages]
 west = "West"
 east = "East"
-deepCutOnYou = "Tank Cleave on YOU"
 
 [names]
 "Dancing Green" = "$&"

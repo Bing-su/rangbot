@@ -53,7 +53,7 @@ export const angelsTriggers = [
     postRun: ({ state, world }) => ({
       alerts: [
         state.splitterTargets.some((id) => world.player.matches(id))
-          ? callout("angels-cloudsplitter-call.cleaveOnYou", {
+          ? callout("global.tankCleaveOnYou", {
               severity: "alert",
               durationMs: 3000,
             })

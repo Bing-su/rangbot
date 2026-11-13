@@ -249,7 +249,7 @@ timeline 2 "AAC Cruiserweight M1" {
             }
         }
         step encore {
-            enter Ability id=A6C5 source="Dancing Green" from="fight/opening" at=384.3 before=2.5 after=2.5
+            enter Ability id=A6C5 source="Dancing Green" from="fight/opening" at=384.3
             after 384.3 from="fight/opening"
             // Both source branches wait for the next center move before restarting.
             enter Ability id=A6C5 source="Dancing Green" {

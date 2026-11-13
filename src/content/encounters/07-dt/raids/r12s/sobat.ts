@@ -10,7 +10,6 @@ import {
   rotate16,
 } from "$src/content/api";
 
-import { playerRole } from "./party";
 import type { State } from "./state";
 
 const turns: Readonly<Record<string, number>> = { B521: 0, B522: -4, B523: -8, B524: -12 };
@@ -85,7 +84,7 @@ export const sobatTriggers = [
     match: { abilityId: "B525", source: "Lindwurm" },
     delayMs: ({ event }) => event.castTimeMs,
     postRun: ({ world }) => {
-      const role = playerRole(world);
+      const role = world.player.role();
       if (role === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }

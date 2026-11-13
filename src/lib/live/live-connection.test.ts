@@ -47,6 +47,57 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
 };
 
 describe("live connection lifecycle", () => {
+  it.each(["zone", "timeout", "stop"])(
+    "cancels host acquisition from a secondary encounter on %s",
+    (end) => {
+      const { start, send, tick, post, stop } = setup([
+        { id: "first", encounter: { zoneId: "123" } },
+        {
+          id: "second",
+          encounter: {
+            zoneId: "123",
+            encounterLogRules: [
+              {
+                id: "query",
+                scope: "territory",
+                on: { eventKind: "gameLog", match: { code: "0038", text: "query" } },
+                request: () => ({ actorIds: ["10FF0001"], maxAgeMs: 10, timeoutMs: 1000 }),
+              },
+            ],
+          },
+        },
+      ]);
+      start();
+      send({ kind: "zoneSnapshot", sourceId: "live", sequence: 1, elapsedMs: 0, zoneId: "123" });
+      send({
+        kind: "log",
+        sourceId: "live",
+        sequence: 2,
+        elapsedMs: 1,
+        imported: false,
+        line: "[12:00:00.000] ChatLog 00:0038::query",
+      });
+      expect(post).toHaveBeenCalledWith("rangbot:query-positions:live|2|2:0|10|1001|0||10FF0001");
+      tick(3, "live", 5);
+      expect(post).not.toHaveBeenCalledWith("rangbot:cancel-position-query:live|2:0");
+      if (end === "stop") {
+        stop();
+      } else if (end === "timeout") {
+        tick(4, "live", 1002);
+      } else {
+        send({
+          kind: "log",
+          sourceId: "live",
+          sequence: 4,
+          elapsedMs: 6,
+          imported: false,
+          line: "[12:00:00.000] Territory 01:456:Other",
+        });
+      }
+      expect(post).toHaveBeenCalledWith("rangbot:cancel-position-query:live|2:0");
+    },
+  );
+
   it("keeps the host subscription and ordinary triggers after a timeline fault", () => {
     const timeline = `timeline 2 "Fault" {
       start GameLog code="0038" line=start

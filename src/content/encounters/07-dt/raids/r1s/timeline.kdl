@@ -269,7 +269,7 @@ timeline 2 "AAC Light-heavyweight M1 (Savage)" {
             }
         }
         step cleaves-first {
-            enter Ability after=2.5 at=318.6 before=2.5 from="fight/opening" id="87A2" source="Black Cat"
+            enter Ability at=318.6 from="fight/opening" id="87A2" source="Black Cat"
             // The source continues on this route when the earlier Soulshade jump is absent.
             after 318.6 from="fight/opening"
             event tempestuous-tear-cast-3236 5 name="Tempestuous Tear (cast)" {
@@ -308,7 +308,7 @@ timeline 2 "AAC Light-heavyweight M1 (Savage)" {
             }
         }
         step baits-first {
-            enter Ability after=2.5 at=311.6 before=2.5 from="fight/opening" id="9463" source=Soulshade
+            enter Ability at=311.6 from="fight/opening" id="9463" source=Soulshade
             event nailchipper-cast-4130 13 name="Nailchipper (cast)" {
                 sync Ability id="9485" source="Black Cat"
             }
@@ -346,8 +346,8 @@ timeline 2 "AAC Light-heavyweight M1 (Savage)" {
             }
         }
         step second-mouser {
-            enter Ability after=2.5 at=51.1 before=2.5 from="fight/cleaves-first" id="9494" source="Black Cat"
-            enter Ability after=2.5 at=58 before=2.5 from="fight/baits-first" id="9494" source="Black Cat"
+            enter Ability at=51.1 from="fight/cleaves-first" id="9494" source="Black Cat"
+            enter Ability at=58 from="fight/baits-first" id="9494" source="Black Cat"
             after 51.1 from="fight/cleaves-first"
             after 58 from="fight/baits-first"
             event bloody-scratch-5000 0 name="Bloody Scratch" {

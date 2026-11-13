@@ -1,3 +1,4 @@
+import { logInput } from "$src/engine/log/log-input";
 import { expect, it, vi } from "vite-plus/test";
 
 import { actorPositions } from "./actor-positions";
@@ -18,6 +19,45 @@ const observed = actorPositions.observe(actorPositions.empty, first, {
   elapsedMs: 100,
   sequence: 1,
 });
+
+it("keeps the position collection immutable at runtime", () => {
+  expect(Object.isFrozen(observed)).toBe(true);
+  if (!(observed instanceof Map)) {
+    throw new Error("Expected the internal position map");
+  }
+  expect(() => observed.clear()).toThrow(/frozen/);
+  expect(actorPositions.lookup(observed, first.id, { elapsedMs: 100, maxAgeMs: 0 })).toMatchObject({
+    kind: "available",
+  });
+});
+
+it.each([
+  { fields: "PosX:-1.8E-09:PosY:0:PosZ:0:Heading:0", available: true },
+  { fields: "PosX:0:PosY:0:PosZ:0:Heading:0:PosX:0", available: false },
+  { fields: "PosX:0:PosY:0", available: false },
+  { fields: "PosX:1e999:PosY:0:PosZ:0:Heading:0", available: false },
+])(
+  "reads ACT memory numbers while requiring a complete unique sample: $fields",
+  ({ fields, available }) => {
+    const parsed = logInput.read(`[12:00:00.000] 261 105:Change:${first.id}:${fields}`).parsed;
+    if (parsed.kind !== "event") {
+      throw new Error("Invalid memory fixture");
+    }
+    const positions = actorPositions.observe(actorPositions.empty, parsed.event, {
+      elapsedMs: 200,
+      sequence: 2,
+    });
+    const result = actorPositions.lookup(positions, first.id, { elapsedMs: 200, maxAgeMs: 1000 });
+    expect(result).toMatchObject(
+      available
+        ? {
+            kind: "available",
+            observation: { event: { x: -1.8e-9, y: 0, z: 0, heading: 0 }, sequence: 2 },
+          }
+        : { kind: "unobserved" },
+    );
+  },
+);
 
 it("returns the latest coordinates, heading and receipt without changing older observations", () => {
   const event = { ...first, x: 75, y: 110, z: 2, heading: Math.PI };

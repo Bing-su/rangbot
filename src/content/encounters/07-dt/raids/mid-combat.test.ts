@@ -11,6 +11,20 @@ import { expect, it, vi } from "vite-plus/test";
 vi.setConfig({ testTimeout: 10000 });
 const raids = [
   {
+    id: "dt-raid-r11n",
+    ability: "B3DA",
+    source: "The Tyrant",
+    phase: "fight/main",
+    offsetMs: 236800,
+  },
+  {
+    id: "dt-raid-r10n",
+    ability: "B5A1",
+    source: "Red Hot",
+    phase: "fight/main",
+    offsetMs: 156800,
+  },
+  {
     id: "dt-raid-r4n",
     ability: "92AD",
     source: "Wicked Thunder",

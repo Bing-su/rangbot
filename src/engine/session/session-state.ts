@@ -1,5 +1,9 @@
 import type { iconSchema } from "$src/engine/icon";
-import type { PositionOutcome, PositionRequest } from "$src/engine/input/position-query";
+import type {
+  IssuedPositionRequest,
+  PositionOutcome,
+  PositionRequest,
+} from "$src/engine/input/position-query";
 import type { instructionSchema } from "$src/engine/instruction";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { logInput } from "$src/engine/log/log-input";
@@ -175,7 +179,7 @@ const createAudience = (
       elapsedMs: 0,
       sharedState: Object.freeze({}) as SharedState | undefined,
       mechanicOwner: undefined as string | undefined,
-      positionRequests: [] as Readonly<PositionRequest & { requestId: string }>[],
+      positionRequests: [] as IssuedPositionRequest[],
       logRuleTasks: [] as LogRuleTask[],
       logRuleState: new Map<
         string,

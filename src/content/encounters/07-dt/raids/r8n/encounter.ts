@@ -1,4 +1,5 @@
 import {
+  type ActorReference,
   type Direction8,
   type EncounterDefinition,
   type EncounterTrigger,
@@ -8,7 +9,9 @@ import {
   direction16,
   direction8,
   headingBearingRadians,
-  positionEvidence,
+  inspectPositionEvidence,
+  intercardinals as intercards,
+  missingPositionRequest,
   responses,
   rotate16,
   rotate8,
@@ -26,7 +29,6 @@ const boss = "Howling Blade";
 const reign = ["A96D", "A96E", "A90F", "A910"] as const;
 const shadows = ["A97E", "A3DE", "A97F", "A3DF"] as const;
 const bites = ["A97C", "A376", "A97D", "A377"] as const;
-const intercards = ["NE", "SE", "SW", "NW"] as const;
 
 function quadrant(first: Direction8 | undefined, second: Direction8 | undefined) {
   if (first === undefined || second === undefined) {
@@ -78,20 +80,20 @@ export const encounter = {
       match: { abilityId: reign, source: boss },
       delayMs: ({ event }) => event.castTimeMs + 1200,
       capture: ({ event, nowMs, world }) => ({
-        generation: world.actor(event.sourceId).generation ?? null,
+        actor: world.actor(event.sourceId).reference,
         castEnd: nowMs + event.castTimeMs,
       }),
       guard: ({ event, capture, world }) =>
-        (world.actor(event.sourceId).generation ?? null) === capture.generation,
-      request: ({ event, world, capture }) => {
-        const sample = world.actorPosition(event.sourceId, { maxAgeMs: 1200 });
-        if (sample.kind === "available" && sample.observation.elapsedMs >= capture.castEnd) {
-          return undefined;
-        }
-        return { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 };
-      },
+        world.actor(event.sourceId).matchesReference(capture.actor),
+      request: ({ world, capture }) =>
+        missingPositionRequest(
+          world,
+          [capture.actor],
+          { maxAgeMs: 1200, notBeforeMs: capture.castEnd, required: "heading" },
+          { maxAgeMs: 1000, timeoutMs: 1000 },
+        ),
       postRun: ({ event, world, capture, query }) => {
-        const heading = positionEvidence(
+        const evidence = inspectPositionEvidence(
           world,
           event.sourceId,
           {
@@ -100,14 +102,15 @@ export const encounter = {
             required: "heading",
           },
           query,
-        )?.heading;
-        if (heading === undefined) {
-          return { diagnostic: "insufficientEvidence" };
+        );
+        if (evidence.kind === "missing") {
+          return { diagnostic: `position.${evidence.reason}` };
         }
+        const heading = evidence.sample.heading;
         const dir = rotate16(direction16(headingBearingRadians(heading)), 8);
         return { alerts: [callout("inDirection", { severity: "info", values: { dir } })] };
       },
-    } satisfies EncounterTrigger<State, { generation: number | null; castEnd: number }>,
+    } satisfies EncounterTrigger<State, { actor: ActorReference | null; castEnd: number }>,
     {
       id: "heavensearth",
       eventKind: "headMarker",
@@ -141,11 +144,11 @@ export const encounter = {
       capture: ({ state, event, world }) => ({
         wave: state.moonlight,
         slot: state.received,
-        generation: world.actor(event.sourceId).generation ?? null,
+        actor: world.actor(event.sourceId).reference,
       }),
       guard: ({ state, capture, event, world }) =>
         state.moonlight === capture.wave &&
-        (world.actor(event.sourceId).generation ?? null) === capture.generation,
+        world.actor(event.sourceId).matchesReference(capture.actor),
       request: ({ event, world }) =>
         world.actorPosition(event.sourceId, { maxAgeMs: 30000 }).kind === "available"
           ? undefined
@@ -189,7 +192,10 @@ export const encounter = {
         }
         return { state: next };
       },
-    } satisfies EncounterTrigger<State, { wave: number; slot: number; generation: number | null }>,
+    } satisfies EncounterTrigger<
+      State,
+      { wave: number; slot: number; actor: ActorReference | null }
+    >,
     {
       id: "moonlight-dash-count",
       eventKind: "StartsUsing",

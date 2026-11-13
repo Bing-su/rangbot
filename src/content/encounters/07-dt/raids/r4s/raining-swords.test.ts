@@ -67,6 +67,7 @@ it.each(["wipe", "phase", "repeat", "sourceLost"] as const)(
   "discards old discovery after %s",
   (reason) => {
     const run = start();
+    const discovery = run.request();
     if (reason === "sourceLost") {
       run.next({ kind: "sourceLost", elapsedMs: 120 });
     } else {
@@ -77,7 +78,7 @@ it.each(["wipe", "phase", "repeat", "sourceLost"] as const)(
       };
       run.log(120, lines[reason]);
     }
-    reply(run);
+    run.reply(150, discovery, { kind: "positions", positions: r4sSwordPositions });
     expect(advance(run, 90).current.alerts).toEqual([]);
   },
 );

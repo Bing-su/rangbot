@@ -1,8 +1,12 @@
 import type { PositionOutcome } from "$src/engine/input/position-query";
 import { logInput } from "$src/engine/log/log-input";
-import { expect, it, vi } from "vite-plus/test";
+import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import { positionEvidence } from "./position-evidence";
+import {
+  inspectPositionEvidence,
+  missingPositionRequest,
+  positionEvidence,
+} from "./position-evidence";
 import { world } from "./world";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -16,6 +20,79 @@ const view = world.queries(observed, 200);
 const query = (sampledAtMs: number, heading?: number): PositionOutcome => ({
   kind: "positions",
   positions: [{ actorId: id.toLowerCase(), x: 120, y: 165, sampledAtMs, heading }],
+});
+
+it("guarantees heading only for successful heading-required evidence", () => {
+  const result = inspectPositionEvidence(view, id, { maxAgeMs: 1000, required: "heading" });
+  if (result.kind !== "available") {
+    throw new Error("Expected observed heading");
+  }
+  expectTypeOf(result.sample.heading).toEqualTypeOf<number>();
+  expect(result.sample.heading).toBe(0);
+  const position = positionEvidence(view, id, { maxAgeMs: 1000, required: "heading" });
+  if (position === undefined) {
+    throw new Error("Expected observed position");
+  }
+  expectTypeOf(position.heading).toEqualTypeOf<number>();
+  const optional = inspectPositionEvidence(view, id, { maxAgeMs: 1000 });
+  if (optional.kind !== "available") {
+    throw new Error("Expected observed position");
+  }
+  expectTypeOf(optional.sample.heading).toEqualTypeOf<number | undefined>();
+});
+
+it("explains rejected evidence without accepting coordinates from another actor lifetime", () => {
+  expect(inspectPositionEvidence(view, undefined, { maxAgeMs: 1000 })).toEqual({
+    kind: "missing",
+    reason: "invalidActor",
+  });
+  expect(inspectPositionEvidence(view, id, { maxAgeMs: 1000, generation: 999 })).toEqual({
+    kind: "missing",
+    reason: "actorChanged",
+  });
+  expect(inspectPositionEvidence(view, id, { maxAgeMs: 99 })).toEqual({
+    kind: "missing",
+    reason: "stale",
+  });
+  expect(inspectPositionEvidence(world.queries(observed, 200, 2), id, { maxAgeMs: 1000 })).toEqual({
+    kind: "missing",
+    reason: "invalidated",
+  });
+  expect(inspectPositionEvidence(view, id, { maxAgeMs: 1000, notBeforeMs: 101 })).toEqual({
+    kind: "missing",
+    reason: "beforeWindow",
+  });
+  const empty = world.queries(world.empty, 200);
+  expect(inspectPositionEvidence(empty, id, { maxAgeMs: 1000 })).toEqual({
+    kind: "missing",
+    reason: "unobserved",
+  });
+  expect(
+    inspectPositionEvidence(empty, id, { maxAgeMs: 1000, required: "heading" }, query(150)),
+  ).toEqual({ kind: "missing", reason: "heading" });
+});
+
+it("requests only missing evidence with a separate query age budget", () => {
+  const actor = view.actor(id).reference;
+  const options = { maxAgeMs: 1000, notBeforeMs: 101, required: "heading" as const };
+  const timing = { maxAgeMs: 500, timeoutMs: 1000 };
+  expect(missingPositionRequest(view, [actor], { maxAgeMs: 1000 }, timing)).toBeUndefined();
+  expect(missingPositionRequest(view, [actor], options, timing)).toEqual({
+    actorIds: [id],
+    ...timing,
+    notBeforeMs: 101,
+    required: ["heading"],
+  });
+  expect(
+    missingPositionRequest(
+      view,
+      [actor, { id: id.toLowerCase(), generation: actor?.generation ?? null }],
+      options,
+      timing,
+    ),
+  ).toEqual({ actorIds: [id], ...timing, notBeforeMs: 101, required: ["heading"] });
+  expect(missingPositionRequest(view, [{ id, generation: 999 }], options, timing)).toBeUndefined();
+  expect(missingPositionRequest(view, [null], options, timing)).toBeUndefined();
 });
 
 it.each([

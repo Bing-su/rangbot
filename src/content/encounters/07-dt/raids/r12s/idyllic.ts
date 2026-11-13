@@ -1,4 +1,4 @@
-import { type EncounterTriggers, type RuleContext, callout } from "$src/content/api";
+import { type EncounterTriggers, type RuleContext, callout, isCardinal } from "$src/content/api";
 
 import { actorDirection } from "./arena";
 import { solveIdyllic, visionFour, visionStacks } from "./idyllic-model";
@@ -39,7 +39,7 @@ function stackAlert(state: State, second: boolean) {
   if (first === undefined) {
     return { diagnostic: "insufficientEvidence" as const };
   }
-  const cardinal = ["N", "E", "S", "W"].includes(first.direction) !== second;
+  const cardinal = isCardinal(first.direction) !== second;
   return { alerts: [callout(cardinal ? "idyllicStackCardinals" : "idyllicStackIntercardinals")] };
 }
 
@@ -160,9 +160,7 @@ export const idyllicTriggers = [
         localState: { announced: 1 },
         alerts: [
           callout(
-            ["N", "E", "S", "W"].includes(first.direction)
-              ? "idyllicFirstCardinal"
-              : "idyllicFirstIntercardinal",
+            isCardinal(first.direction) ? "idyllicFirstCardinal" : "idyllicFirstIntercardinal",
             { severity: "info" },
           ),
         ],

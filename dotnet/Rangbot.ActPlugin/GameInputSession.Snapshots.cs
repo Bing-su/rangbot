@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 using Advanced_Combat_Tracker;
 using Rangbot.Host;
@@ -33,7 +34,11 @@ internal sealed partial class GameInputSession
     private (InputBuffer Source, long Zone, long Player, long SampledAt,
         Dictionary<uint, Dictionary<string, string>> Actors)? positionSnapshot;
 
-    private bool memoryReadPending;
+    private Task memoryReadTask = Task.CompletedTask;
+
+    private TaskCompletionSource<bool> memorySampleUpdated = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private readonly Dictionary<string, CancellationTokenSource> positionQueries = new();
 
     private long nextMemoryScan;
 
@@ -181,6 +186,7 @@ internal sealed partial class GameInputSession
                 if (zone is not null && !initialZoneResolved && !input.HasLostInput)
                 {
                     // Reject polls started before this territory became the session baseline.
+                    CancelPositionQueries();
                     zoneRevision++;
                     packetDecoder?.ResetTerritory(isTransition: false);
                     input.AddZoneSnapshot(zone);
@@ -191,6 +197,7 @@ internal sealed partial class GameInputSession
                 {
                     if (input.ObservePrimaryPlayer(player.Id))
                     {
+                        CancelPositionQueries();
                         playerRevision++;
                     }
                     if (!input.AddPlayerSnapshot(player.Id, player.Name, player.Job))
@@ -212,26 +219,105 @@ internal sealed partial class GameInputSession
         {
             return QueryDistanceAsync(request, named.ZoneId, named.TargetName);
         }
-        QueryPositions(request);
-        return Task.CompletedTask;
+        return QueryPositionsAsync(request);
     }
 
-    private void QueryPositions(PositionQueryRequest request)
+    private async Task QueryPositionsAsync(PositionQueryRequest request)
     {
+        InputBuffer source;
+        long revision;
+        long identityRevision;
+        using CancellationTokenSource cancelled = new();
         lock (SyncRoot)
         {
-            if (input is not { HasLostInput: false } active || request.SourceId != inputSource
-                || request.Sequence > lastSentSequence + 1)
+            if (input is not { HasLostInput: false } active || inputClock is null || request.SourceId != inputSource
+                || request.Sequence > lastSentSequence + 1 || inputClock.ElapsedMilliseconds > request.ExpiresAtMs
+                || positionQueries.ContainsKey(request.Id) || positionQueries.Count >= 4096)
             {
                 return;
             }
-            if (positionSnapshot is { } cached && ReferenceEquals(cached.Source, active)
-                && cached.Zone == zoneRevision && cached.Player == playerRevision)
+            source = active;
+            revision = zoneRevision;
+            identityRevision = playerRevision;
+            positionQueries.Add(request.Id, cancelled);
+        }
+        try
+        {
+            bool refresh = true;
+            while (!cancelled.IsCancellationRequested)
             {
-                active.AddPositionQueryResult(request.FormatReply(cached.Actors, cached.SampledAt));
-                return;
+                Task updated;
+                long remaining;
+                lock (SyncRoot)
+                {
+                    if (cancelled.IsCancellationRequested || !ReferenceEquals(input, source) || source.HasLostInput || inputClock is null
+                        || revision != zoneRevision || identityRevision != playerRevision)
+                    {
+                        return;
+                    }
+                    remaining = request.ExpiresAtMs - inputClock.ElapsedMilliseconds;
+                    if (remaining < 0)
+                    {
+                        return;
+                    }
+                    if (positionSnapshot is { } sample && ReferenceEquals(sample.Source, source)
+                        && sample.Zone == revision && sample.Player == identityRevision
+                        && request.AcceptsSample(sample.SampledAt, inputClock.ElapsedMilliseconds)
+                        && request.TryFormatReply(sample.Actors, sample.SampledAt, out string reply))
+                    {
+                        source.AddPositionQueryResult(reply);
+                        return;
+                    }
+                    if (remaining == 0)
+                    {
+                        return;
+                    }
+                    updated = memorySampleUpdated.Task;
+                }
+                // Only the first attempt requests a scan; later attempts reuse periodic samples.
+                if (refresh)
+                {
+                    _ = PollGameMemoryAsync();
+                    refresh = false;
+                }
+                using CancellationTokenSource wait = CancellationTokenSource.CreateLinkedTokenSource(cancelled.Token);
+                await Task.WhenAny(updated, Task.Delay((int)Math.Min(remaining, int.MaxValue), wait.Token));
+                wait.Cancel();
             }
-            active.AddPositionQueryResult(request.FormatReply(null, 0));
+        }
+        finally
+        {
+            lock (SyncRoot)
+            {
+                if (positionQueries.TryGetValue(request.Id, out CancellationTokenSource? current)
+                    && ReferenceEquals(current, cancelled))
+                {
+                    positionQueries.Remove(request.Id);
+                }
+            }
+        }
+    }
+
+    internal void CancelPositionQuery(string value)
+    {
+        string[] fields = value.Split(['|'], 2);
+        lock (SyncRoot)
+        {
+            if (fields.Length == 2 && fields[0] == inputSource
+                && positionQueries.TryGetValue(fields[1], out CancellationTokenSource? cancelled))
+            {
+                cancelled.Cancel();
+            }
+        }
+    }
+
+    private void CancelPositionQueries()
+    {
+        List<CancellationTokenSource> pending = new(positionQueries.Values);
+        positionQueries.Clear();
+        foreach (CancellationTokenSource query in pending)
+        {
+            query.Cancel();
         }
     }
 
@@ -249,6 +335,7 @@ internal sealed partial class GameInputSession
             {
                 if (input is not { HasLostInput: false } active || inputClock is null || request.SourceId != inputSource
                     || request.Sequence > lastSentSequence + 1 || inputClock.ElapsedMilliseconds < nextDistanceAttempt
+                    || inputClock.ElapsedMilliseconds > request.ExpiresAtMs
                     || (distanceTask is not null && !distanceTask.IsCompleted)
                     || (snapshotTask is not null && !snapshotTask.IsCompleted))
                 {
@@ -282,6 +369,8 @@ internal sealed partial class GameInputSession
             {
                 if (distance is double value && generation == startGeneration && revision == zoneRevision
                     && identityRevision == playerRevision
+                    && inputClock is not null && inputClock.ElapsedMilliseconds <= request.ExpiresAtMs
+                    && request.AcceptsSample(sampledAt, inputClock.ElapsedMilliseconds)
                     && ReferenceEquals(input, captured) && ReferenceEquals(distanceTask, task)
                     && captured.LossRevision == lossRevision)
                 {
@@ -336,7 +425,36 @@ internal sealed partial class GameInputSession
         }
     }
 
-    private async Task PollGameMemoryAsync()
+    private Task PollGameMemoryAsync()
+    {
+        lock (SyncRoot)
+        {
+            if (memoryReadTask.IsCompleted)
+            {
+                memoryReadTask = RefreshGameMemoryAsync();
+            }
+            return memoryReadTask;
+        }
+    }
+
+    private async Task RefreshGameMemoryAsync()
+    {
+        try
+        {
+            await ReadGameMemoryAsync();
+        }
+        finally
+        {
+            lock (SyncRoot)
+            {
+                TaskCompletionSource<bool> updated = memorySampleUpdated;
+                memorySampleUpdated = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                updated.SetResult(true);
+            }
+        }
+    }
+
+    private async Task ReadGameMemoryAsync()
     {
         InputBuffer source;
         object plugin;
@@ -348,7 +466,7 @@ internal sealed partial class GameInputSession
         bool readContentFinder;
         lock (SyncRoot)
         {
-            if (memoryReadPending || input is not { HasLostInput: false } active
+            if (input is not { HasLostInput: false } active
                 || processPlugin is not object current || act is null
                 || (gameMemoryReader is null && Clock.ElapsedMilliseconds < nextMemoryScan))
             {
@@ -362,7 +480,6 @@ internal sealed partial class GameInputSession
             zoneName = act.CurrentZone;
             readContentFinder = contentFinderRevision != revision && !string.IsNullOrWhiteSpace(zoneName);
             reader = gameMemoryReader;
-            memoryReadPending = true;
             if (reader is null)
             {
                 nextMemoryScan = Clock.ElapsedMilliseconds + 5000;
@@ -406,7 +523,7 @@ internal sealed partial class GameInputSession
                     finderLine = FfxivMemoryLayout.FormatContentFinder(DateTimeOffset.Now, zone, zoneName, inside, fields);
                 }
                 bool? combat = reader?.ReadCombat();
-                // shortcut: use the 500 ms host poll until Windows measurements support a faster actor scan.
+                // Periodic polls and stale-cache queries share this actor scan.
                 string? aggro = null;
                 string? targetPayload = null;
                 string? enemies = null;
@@ -487,13 +604,6 @@ internal sealed partial class GameInputSession
                 {
                     positionSnapshot = null;
                 }
-            }
-        }
-        finally
-        {
-            lock (SyncRoot)
-            {
-                memoryReadPending = false;
             }
         }
     }

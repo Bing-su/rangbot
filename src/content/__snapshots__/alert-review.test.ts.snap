@@ -16,8 +16,8 @@ exports[`reviews rendered alert and speech: R1S stored leap directions 1`] = `
 `;
 
 exports[`reviews rendered alert and speech: R2N movement 9AC1 1`] = `
-"{"language":"en","messageKey":"getOut","speechKey":"getOut","display":"Out","speech":"Out"}
-{"language":"ko","messageKey":"getOut","speechKey":"getOut","display":"밖으로","speech":"밖으로"}"
+"{"language":"en","messageKey":"global.getOut","speechKey":"global.getOut","display":"Out","speech":"Out"}
+{"language":"ko","messageKey":"global.getOut","speechKey":"global.getOut","display":"밖으로","speech":"밖으로"}"
 `;
 
 exports[`reviews rendered alert and speech: R2N movement 9B3A 1`] = `
@@ -31,8 +31,8 @@ exports[`reviews rendered alert and speech: R2N movement 9B8D 1`] = `
 `;
 
 exports[`reviews rendered alert and speech: R2N movement 9B39 1`] = `
-"{"language":"en","messageKey":"sides","speechKey":"sides","display":"Sides","speech":"Sides"}
-{"language":"ko","messageKey":"sides","speechKey":"sides","display":"양옆으로","speech":"양옆으로"}"
+"{"language":"en","messageKey":"global.sides","speechKey":"global.sides","display":"Sides","speech":"Sides"}
+{"language":"ko","messageKey":"global.sides","speechKey":"global.sides","display":"양옆으로","speech":"양옆으로"}"
 `;
 
 exports[`reviews rendered alert and speech: R2N movement 9173 1`] = `
@@ -805,8 +805,8 @@ exports[`reviews rendered alert and speech: R4S tail 9605 1`] = `
 `;
 
 exports[`reviews rendered alert and speech: R5N Deep Cut on you 1`] = `
-"{"language":"en","messageKey":"deepCutOnYou","speechKey":"deepCutOnYou","display":"Tank Cleave on YOU","speech":"Tank Cleave on YOU"}
-{"language":"ko","messageKey":"deepCutOnYou","speechKey":"deepCutOnYou","display":"나에게 광역 탱버","speech":"나에게 광역 탱버"}"
+"{"language":"en","messageKey":"global.tankCleaveOnYou","speechKey":"global.tankCleaveOnYou","display":"Tank Cleave on YOU","speech":"Tank Cleave on YOU"}
+{"language":"ko","messageKey":"global.tankCleaveOnYou","speechKey":"global.tankCleaveOnYou","display":"나에게 광역 탱버","speech":"나에게 광역 탱버"}"
 `;
 
 exports[`reviews rendered alert and speech: R5N Hustle east 1`] = `
@@ -821,12 +821,22 @@ exports[`reviews rendered alert and speech: R5N Hustle west 1`] = `
 
 exports[`reviews rendered alert and speech: R9S named stack target 1`] = `
 "{"language":"en","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"Stack on Other Player","speech":"Stack on Other Player"}
-{"language":"ko","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"\\"Other Player\\" 쉐어징","speech":"\\"Other Player\\" 쉐어징"}"
+{"language":"ko","messageKey":"global.stackOnPlayer","speechKey":"global.stackOnPlayer","display":"Other Player 쉐어징","speech":"Other Player 쉐어징"}"
 `;
 
 exports[`reviews rendered alert and speech: R9S shared raidwide 1`] = `
 "{"language":"en","messageKey":"global.aoe","speechKey":"global.aoe","display":"AoE","speech":"AoE"}
 {"language":"ko","messageKey":"global.aoe","speechKey":"global.aoe","display":"전체 공격","speech":"전체 공격"}"
+`;
+
+exports[`reviews rendered alert and speech: R10N Sick Swell 1`] = `
+"{"language":"en","messageKey":"swell","speechKey":"swell","display":"KB from E + away from N","speech":"KB from E + away from N"}
+{"language":"ko","messageKey":"swell","speechKey":"swell","display":"동에서 넉백 + 북쪽 피하기","speech":"동에서 넉백 + 북쪽 피하기"}"
+`;
+
+exports[`reviews rendered alert and speech: R10N Snaking 1`] = `
+"{"language":"en","messageKey":"snake","speechKey":"snake","display":"Bait Fire cone from S","speech":"Bait Fire cone from S"}
+{"language":"ko","messageKey":"snake","speechKey":"snake","display":"남에서 오는 불 부채꼴 유도","speech":"남에서 오는 불 부채꼴 유도"}"
 `;
 
 exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0001 1`] = `
@@ -836,12 +846,17 @@ exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0001 1`] = `
 
 exports[`reviews rendered alert and speech: R10S Pyrotation 10FF0002 1`] = `
 "{"language":"en","messageKey":"pyrotationTarget","speechKey":"pyrotationTarget","display":"Stack on Other Player","speech":"Stack on Other Player"}
-{"language":"ko","messageKey":"pyrotationTarget","speechKey":"pyrotationTarget","display":"\\"Other Player\\" 쉐어징","speech":"\\"Other Player\\" 쉐어징"}"
+{"language":"ko","messageKey":"pyrotationTarget","speechKey":"pyrotationTarget","display":"Other Player 쉐어징","speech":"Other Player 쉐어징"}"
 `;
 
 exports[`reviews rendered alert and speech: R10S Pyrotation E0000000 1`] = `
 "{"language":"en","messageKey":"pyrotationMarker","speechKey":"pyrotationMarker","display":"Stack","speech":"Stack"}
 {"language":"ko","messageKey":"pyrotationMarker","speechKey":"pyrotationMarker","display":"쉐어","speech":"쉐어"}"
+`;
+
+exports[`reviews rendered alert and speech: R11N Smashdown 1`] = `
+"{"language":"en","messageKey":"global.intercards","speechKey":"global.intercards","display":"Intercards","speech":"Intercards"}
+{"language":"ko","messageKey":"global.intercards","speechKey":"global.intercards","display":"대각선","speech":"대각선"}"
 `;
 
 exports[`reviews rendered alert and speech: R11S axe 1`] = `
@@ -852,6 +867,21 @@ exports[`reviews rendered alert and speech: R11S axe 1`] = `
 exports[`reviews rendered alert and speech: R11S scythe 1`] = `
 "{"language":"en","messageKey":"rawSteelScythe","speechKey":"rawSteelScythe","display":"Party Stack / Tank Cleaves","speech":"Party Stack / Tank Cleaves"}
 {"language":"ko","messageKey":"rawSteelScythe","speechKey":"rawSteelScythe","display":"본대 쉐어 / 광역 탱버","speech":"본대 쉐어 / 광역 탱버"}"
+`;
+
+exports[`reviews rendered alert and speech: R12N Cruel Coil 1`] = `
+"{"language":"en","messageKey":"coil","speechKey":"coil","display":"Escape (NW CW)","speech":"Escape (NW CW)"}
+{"language":"ko","messageKey":"coil","speechKey":"coil","display":"탈출 (북서 시계방향)","speech":"탈출 (북서 시계방향)"}"
+`;
+
+exports[`reviews rendered alert and speech: R12N Projection 1`] = `
+"{"language":"en","messageKey":"projection","speechKey":"projection","display":"Cleaving Front, point out","speech":"Cleaving Front, point out"}
+{"language":"ko","messageKey":"projection","speechKey":"projection","display":"앞 부채꼴, 바깥쪽으로 향하기","speech":"앞 부채꼴, 바깥쪽으로 향하기"}"
+`;
+
+exports[`reviews rendered alert and speech: R12N Wyrm Heads 1`] = `
+"{"language":"en","messageKey":"tiles","speechKey":"tiles","display":"In West/Out East","speech":"In West/Out East"}
+{"language":"ko","messageKey":"tiles","speechKey":"tiles","display":"서쪽 안/동쪽 바깥","speech":"서쪽 안/동쪽 바깥"}"
 `;
 
 exports[`reviews rendered alert and speech: R12S first flesh order 1290 1`] = `
@@ -896,4 +926,24 @@ exports[`reviews rendered alert and speech: Summerford overlay 1`] = `
 {"language":"ko","messageKey":"dangerInstruction","speechKey":null,"display":"위험 알림: 표시된 구역에서 벗어나세요","speech":null}
 {"language":"en","messageKey":"gatherAtCenter","speechKey":null,"display":"Gather at the center marker","speech":null}
 {"language":"ko","messageKey":"gatherAtCenter","speechKey":null,"display":"중앙 표식에 모이세요","speech":null}"
+`;
+
+exports[`reviews rendered alert and speech: Windurst Circumscribed Fire 1`] = `
+"{"language":"en","messageKey":"fireDirection","speechKey":"fireDirection","display":"Move West + Get Under","speech":"Move West + Get Under"}
+{"language":"ko","messageKey":"fireDirection","speechKey":"fireDirection","display":"서쪽으로 이동 + 대상 아래로","speech":"서쪽으로 이동 + 대상 아래로"}"
+`;
+
+exports[`reviews rendered alert and speech: Windurst Divine Spear 1`] = `
+"{"language":"en","messageKey":"spearClose","speechKey":"spearClose","display":"Go North close","speech":"Go North close"}
+{"language":"ko","messageKey":"spearClose","speechKey":"spearClose","display":"북쪽 가까이 붙기","speech":"북쪽 가까이 붙기"}"
+`;
+
+exports[`reviews rendered alert and speech: Windurst Explosion 1`] = `
+"{"language":"en","messageKey":"explosionPair","speechKey":"explosionPair","display":"East / West","speech":"East / West"}
+{"language":"ko","messageKey":"explosionPair","speechKey":"explosionPair","display":"동쪽 / 서쪽","speech":"동쪽 / 서쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: Windurst Stone Crusher 1`] = `
+"{"language":"en","messageKey":"stoneCrusher","speechKey":"stoneCrusher","display":"East + Get close","speech":"East + Get close"}
+{"language":"ko","messageKey":"stoneCrusher","speechKey":"stoneCrusher","display":"동쪽 + 가까이 붙기","speech":"동쪽 + 가까이 붙기"}"
 `;

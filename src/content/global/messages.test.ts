@@ -12,6 +12,22 @@ vi.setConfig({ testTimeout: 5000 });
 
 const empty = { en: "[messages]", ko: "[messages]" };
 
+it.each([
+  ["en", "Knockback"],
+  ["ko", "넉백"],
+])(
+  "shares global.knockback between alerts and timeline labels in %s",
+  async (language, expected) => {
+    const local =
+      '[messages]\nwarning="$t(global.knockback)"\n[timeline]\n"--knockback--"="$t(global.knockback)"';
+    const catalogs = includeGlobalText({ en: local, ko: local });
+    const instance = await content.createI18n(language, catalogs);
+    expect(content.translate(instance, "global.knockback").text).toBe(expected);
+    expect(content.translate(instance, "warning").text).toBe(expected);
+    expect(content.translateTimeline(instance, "--knockback--").text).toBe(expected);
+  },
+);
+
 it("keeps every extracted global message bilingual with matching interpolation parameters", () => {
   expect(Object.keys(content.readCatalog(english).messages)).toEqual(
     Object.keys(content.readCatalog(korean).messages),

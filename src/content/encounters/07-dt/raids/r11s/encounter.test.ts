@@ -31,7 +31,7 @@ it.each([
   ["B450", "towerWest", "info", 3000],
   ["B44A", "towerEast", "info", 3000],
   ["B44C", "towerEast", "info", 3000],
-  ["B456", "getTowers", "info", 3000],
+  ["B456", "global.getTowers", "info", 3000],
 ] as const)("preserves %s callout", (id, messageKey, severity, durationMs) => {
   const result = driver().log(100, cast(id));
   expect(result.alerts).toMatchObject([

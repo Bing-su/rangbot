@@ -1,0 +1,356 @@
+// The final Divers' Dare cast returns to the start of the repeating sequence.
+timeline 2 "AAC Heavyweight M2" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=B5A1 source="Red Hot" resume-at=156.8
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            sync 9.9 StartsUsing before=9.9 after=5 id=B580 source="Red Hot"
+            event hot-impact-15 14.6 name="Hot Impact" {
+                sync 14.6 Ability id=B580 source="Red Hot"
+            }
+            event alley-oop-inferno-16 25.8 name="Alley-oop Inferno" {
+                sync 25.8 Ability id=B587 source="Red Hot"
+            }
+            event middle-17 31.2 name=--middle-- {
+                sync 31.2 Ability id=B578 source="Red Hot"
+            }
+            event cutback-blaze-18 38.8 name="Cutback Blaze" {
+                sync 38.8 Ability id=B58F source="Red Hot"
+            }
+            event divers-dare-19 47.0 name="Divers' Dare" {
+                sync 47.0 Ability id=B582 source="Red Hot"
+            }
+            event middle-20 50.1 name=--middle-- {
+                sync 50.1 Ability id=B578 source="Red Hot"
+            }
+            event cutback-blaze-21 57.7 name="Cutback Blaze" {
+                sync 57.7 Ability id=B58F source="Red Hot"
+            }
+            event alley-oop-inferno-22 64.1 name="Alley-oop Inferno" {
+                sync 64.1 Ability id=B587 source="Red Hot"
+            }
+            event divers-dare-23 73.5 name="Divers' Dare" {
+                sync 73.5 Ability id=B582 source="Red Hot"
+            }
+            event middle-24 77.6 name=--middle-- {
+                sync 77.6 Ability id=B578 source="Red Hot"
+            }
+            event untargetable-25 79.8 name=--untargetable--
+            event targetable-28 81.7 name=--targetable--
+            event sick-swell-29 87.9 name="Sick Swell" {
+                sync 87.9 Ability id=B590 source="Deep Blue"
+            }
+            event sickest-take-off-30 96.0 name="Sickest Take-off" {
+                sync 96.0 Ability id=B592 source="Deep Blue"
+            }
+            event untargetable-31 96.0 name=--untargetable--
+            event sickest-take-off-32 105.0 name="Sickest Take-off" {
+                sync 105.0 Ability id=B593 source="Deep Blue"
+            }
+            event sick-swell-33 105.0 name="Sick Swell" {
+                sync 105.0 Ability id=B591 source="Deep Blue"
+            }
+            event targetable-34 107.0 name=--targetable--
+            event middle-35 109.0 name=--middle-- {
+                sync 109.0 Ability id=B579 source="Deep Blue"
+            }
+            event deep-varial-jump-36 116.4 name="Deep Varial (jump)" {
+                sync 116.4 Ability id=B88F source="Deep Blue"
+            }
+            event deep-varial-cone-37 118.0 name="Deep Varial (cone)" {
+                sync 118.0 Ability id=B598 source="Deep Blue"
+            }
+            event middle-38 121.7 name=--middle-- {
+                sync 121.7 Ability id=B579 source="Deep Blue"
+            }
+            event deep-varial-jump-39 129.1 name="Deep Varial (jump)" {
+                sync 129.1 Ability id=B88F source="Deep Blue"
+            }
+            event deep-varial-cone-40 130.7 name="Deep Varial (cone)" {
+                sync 130.7 Ability id=B598 source="Deep Blue"
+            }
+            event deep-impact-41 139.4 name="Deep Impact" {
+                sync 139.4 Ability id=B581 source="Deep Blue"
+            }
+            event middle-42 145.5 name=--middle-- {
+                sync 145.5 Ability id=B579 source="Deep Blue"
+            }
+            event targetable-45 147.5 name=--targetable--
+            event xtreme-spectacular-46 156.8 name="Xtreme Spectacular" {
+                sync 156.8 Ability id=B5A1 source="Red Hot"
+            }
+            event untargetable-49 157.6 name=--untargetable--
+            event xtreme-spectacular-line-51 164.6 name="Xtreme Spectacular (line)" {
+                sync 164.6 Ability id=B5A3 source="The Xtremes"
+            }
+            event xtreme-spectacular-x7-52 165.6 name="Xtreme Spectacular x7" duration=3.9
+            event targetable-57 173.3 name=--targetable--
+            event epic-brotherhood-58 178.7 name="Epic Brotherhood" {
+                sync 178.7 Ability id=B57A source="Red Hot"
+            }
+            event hot-aerial-59 186.8 name="Hot Aerial"
+            event hot-aerial-60 188.8 name="Hot Aerial"
+            event hot-aerial-61 190.8 name="Hot Aerial"
+            event sick-swell-62 191.8 name="Sick Swell" {
+                sync 191.8 Ability id=B590 source="Deep Blue"
+            }
+            event hot-aerial-63 192.7 name="Hot Aerial"
+            event sickest-take-off-64 197.9 name="Sickest Take-off" {
+                sync 197.9 Ability id=B592 source="Deep Blue"
+            }
+            event untargetable-65 197.9 name=--untargetable--
+            event hot-impact-66 199.9 name="Hot Impact" {
+                sync 199.9 Ability id=B580 source="Red Hot"
+            }
+            event sickest-take-off-67 207.0 name="Sickest Take-off" {
+                sync 207.0 Ability id=B593 source="Deep Blue"
+            }
+            event sick-swell-68 207.0 name="Sick Swell" {
+                sync 207.0 Ability id=B591 source="Deep Blue"
+            }
+            event targetable-69 209.0 name=--targetable--
+            event steam-burst-70 211.1 name="Steam Burst" {
+                sync 211.1 Ability id=B5AB source="Xtreme Aether"
+            }
+            event pyrotation-71 220.0 name=Pyrotation {
+                sync 220.0 Ability id=B589
+            }
+            event blue-middle-72 222.0 name="--Blue middle--" {
+                sync 222.0 Ability id=B579 source="Deep Blue"
+            }
+            event alley-oop-maelstrom-73 227.2 name="Alley-oop Maelstrom"
+            event alley-oop-maelstrom-74 229.2 name="Alley-oop Maelstrom"
+            event steam-burst-75 231.8 name="Steam Burst" {
+                sync 231.8 Ability id=B5AB source="Xtreme Aether"
+            }
+            event divers-dare-80 238.4 name="Divers' Dare" {
+                sync 238.4 Ability id=B582 source="Red Hot"
+            }
+            event middle-81 246.5 name=--middle-- {
+                sync 246.5 Ability id=B578 source="Red Hot"
+            }
+            event epic-brotherhood-82 248.7 name="Epic Brotherhood" {
+                sync 248.7 Ability id=B57A source="Red Hot"
+            }
+            event firesnaking-watersnaking-83 255.8 name="Firesnaking/Watersnaking" {
+                sync 255.8 Ability id=B57E source="Red Hot"
+            }
+            event middle-84 258.0 name=--middle-- {
+                sync 258.0 Ability id=B578 source="Red Hot"
+            }
+            event insane-air-85 266.7 name="Insane Air" {
+                sync 266.7 Ability source="Red Hot" {
+                    field id B893 B895
+                }
+            }
+            event blasting-snap-plunging-snap-86 269.7 name="Blasting Snap/Plunging Snap" {
+                sync 269.7 Ability id=B5A9
+            }
+            event insane-air-87 274.0 name="Insane Air" {
+                sync 274.0 Ability source="Red Hot" {
+                    field id B893 B895
+                }
+            }
+            event blasting-snap-plunging-snap-88 277.0 name="Blasting Snap/Plunging Snap" {
+                sync 277.0 Ability id=B5A9
+            }
+            event insane-air-89 281.3 name="Insane Air" {
+                sync 281.3 Ability source="Red Hot" {
+                    field id B893 B895
+                }
+            }
+            event blasting-snap-plunging-snap-90 284.3 name="Blasting Snap/Plunging Snap" {
+                sync 284.3 Ability id=B5A9
+            }
+            event insane-air-91 288.6 name="Insane Air" {
+                sync 288.6 Ability source="Red Hot" {
+                    field id B893 B895
+                }
+            }
+            event blasting-snap-plunging-snap-92 291.6 name="Blasting Snap/Plunging Snap" {
+                sync 291.6 Ability id=B5A9
+            }
+            sync 292.0 Ability id=B57D source="Deep Blue"
+            event divers-dare-96 300.1 name="Divers' Dare" {
+                sync 300.1 Ability id=B582 source="Red Hot"
+            }
+            event epic-brotherhood-97 308.3 name="Epic Brotherhood" {
+                sync 308.3 Ability id=B57A source="Red Hot"
+            }
+            event blue-middle-98 310.4 name="--Blue middle--" {
+                sync 310.4 Ability id=B579 source="Deep Blue"
+            }
+            event deep-varial-jump-99 318.0 name="Deep Varial (jump)" {
+                sync 318.0 Ability id=B88F source="Deep Blue"
+            }
+            event deep-varial-cone-100 319.4 name="Deep Varial (cone)" {
+                sync 319.4 Ability id=B598 source="Deep Blue"
+            }
+            event red-middle-101 323.4 name="--Red middle--" {
+                sync 323.4 Ability id=B578 source="Red Hot"
+            }
+            event cutback-blaze-102 330.9 name="Cutback Blaze" {
+                sync 330.9 Ability id=B58F source="Red Hot"
+            }
+            event blue-middle-103 334.1 name="--Blue middle--" {
+                sync 334.1 Ability id=B579 source="Deep Blue"
+            }
+            event alley-oop-maelstrom-104 339.3 name="Alley-oop Maelstrom" {
+                sync 339.3 Ability id=B59F source="Deep Blue"
+            }
+            event alley-oop-maelstrom-105 341.3 name="Alley-oop Maelstrom" {
+                sync 341.3 Ability id=B5A0 source="Deep Blue"
+            }
+            event steam-burst-106 343.9 name="Steam Burst"
+            event red-middle-107 343.9 name="--Red middle--" {
+                sync 343.9 Ability id=B578 source="Red Hot"
+            }
+            event steam-burst-108 345.9 name="Steam Burst"
+            event cutback-blaze-109 351.5 name="Cutback Blaze" {
+                sync 351.5 Ability id=B58F source="Red Hot"
+            }
+            event alley-oop-inferno-110 357.9 name="Alley-oop Inferno" {
+                sync 357.9 Ability id=B587 source="Red Hot"
+            }
+            event divers-dare-113 366.3 name="Divers' Dare" {
+                sync 366.3 Ability id=B582 source="Red Hot"
+            }
+            event epic-brotherhood-114 374.5 name="Epic Brotherhood" {
+                sync 374.5 Ability id=B57A source="Red Hot"
+            }
+            event hot-aerial-115 382.6 name="Hot Aerial"
+            event hot-aerial-116 384.6 name="Hot Aerial"
+            event hot-aerial-117 386.6 name="Hot Aerial"
+            event sick-swell-118 387.7 name="Sick Swell" {
+                sync 387.7 Ability id=B590 source="Deep Blue"
+            }
+            event hot-aerial-119 388.6 name="Hot Aerial"
+            event sickest-take-off-120 393.9 name="Sickest Take-off" {
+                sync 393.9 Ability id=B592 source="Deep Blue"
+            }
+            event untargetable-121 393.9 name=--untargetable--
+            event hot-impact-122 395.9 name="Hot Impact" {
+                sync 395.9 Ability id=B580 source="Red Hot"
+            }
+            event sickest-take-off-123 403.0 name="Sickest Take-off" {
+                sync 403.0 Ability id=B593 source="Deep Blue"
+            }
+            event sick-swell-124 403.0 name="Sick Swell" {
+                sync 403.0 Ability id=B591 source="Deep Blue"
+            }
+            event targetable-125 405.0 name=--targetable--
+            event steam-burst-126 407.1 name="Steam Burst" {
+                sync 407.1 Ability id=B5AB source="Xtreme Aether"
+            }
+            event pyrotation-127 413.0 name=Pyrotation {
+                sync 413.0 Ability id=B589
+            }
+            event blue-middle-128 415.0 name="--Blue middle--" {
+                sync 415.0 Ability id=B579 source="Deep Blue"
+            }
+            event alley-oop-maelstrom-129 420.3 name="Alley-oop Maelstrom" {
+                sync 420.3 Ability id=B59F source="Deep Blue"
+            }
+            event alley-oop-maelstrom-130 422.3 name="Alley-oop Maelstrom" {
+                sync 422.3 Ability id=B5A0 source="Deep Blue"
+            }
+            event steam-burst-131 424.9 name="Steam Burst" {
+                sync 424.9 Ability id=B5AB source="Xtreme Aether"
+            }
+            // Open before the earliest Divers' Dare sync so early casts can correct the next cycle.
+            loop cycle start=424.2 every=152.5 {
+                sync 2.6 StartsUsing id=B582 source="Red Hot"
+                event divers-dare-135 7.3 name="Divers' Dare" {
+                    sync 7.3 Ability id=B582 source="Red Hot"
+                }
+                event epic-brotherhood-136 15.6 name="Epic Brotherhood" {
+                    sync 15.6 Ability id=B57A source="Red Hot"
+                }
+                event hot-aerial-137 23.7 name="Hot Aerial"
+                event hot-aerial-138 25.7 name="Hot Aerial"
+                event hot-aerial-139 27.7 name="Hot Aerial"
+                event hot-aerial-140 29.7 name="Hot Aerial"
+                event blue-middle-141 31.7 name="--Blue middle--" {
+                    sync 31.7 Ability id=B579 source="Deep Blue"
+                }
+                event deep-varial-142 39.1 name="Deep Varial" {
+                    sync 39.1 Ability id=B88F source="Deep Blue"
+                }
+                event deep-varial-143 40.5 name="Deep Varial" {
+                    sync 40.5 Ability id=B598 source="Deep Blue"
+                }
+                event steam-burst-144 44.7 name="Steam Burst" {
+                    sync 44.7 Ability id=B5AB source="Xtreme Aether"
+                }
+                event alley-oop-inferno-145 50.6 name="Alley-oop Inferno" {
+                    sync 50.6 Ability id=B587 source="Red Hot"
+                }
+                event blue-middle-146 55.2 name="--Blue middle--" {
+                    sync 55.2 Ability id=B579 source="Deep Blue"
+                }
+                event alley-oop-maelstrom-147 60.5 name="Alley-oop Maelstrom" {
+                    sync 60.5 Ability id=B59F source="Deep Blue"
+                }
+                event alley-oop-maelstrom-148 62.5 name="Alley-oop Maelstrom" {
+                    sync 62.5 Ability id=B5A0 source="Deep Blue"
+                }
+                event steam-burst-149 65.1 name="Steam Burst" {
+                    sync 65.1 Ability id=B5AB source="Xtreme Aether"
+                }
+                event hot-impact-150 71.1 name="Hot Impact" {
+                    sync 71.1 Ability id=B580 source="Red Hot"
+                }
+                event divers-dare-152 78.2 name="Divers' Dare" {
+                    sync 78.2 Ability id=B582 source="Red Hot"
+                }
+                event epic-brotherhood-153 84.4 name="Epic Brotherhood" {
+                    sync 84.4 Ability id=B57A source="Red Hot"
+                }
+                event blue-middle-154 86.5 name="--Blue middle--" {
+                    sync 86.5 Ability id=B579 source="Deep Blue"
+                }
+                event deep-varial-155 93.9 name="Deep Varial" {
+                    sync 93.9 Ability id=B88F source="Deep Blue"
+                }
+                event deep-varial-156 95.5 name="Deep Varial" {
+                    sync 95.5 Ability id=B598 source="Deep Blue"
+                }
+                event red-middle-157 99.5 name="--Red middle--" {
+                    sync 99.5 Ability id=B578 source="Red Hot"
+                }
+                event cutback-blaze-158 106.9 name="Cutback Blaze" {
+                    sync 106.9 Ability id=B58F source="Red Hot"
+                }
+                event blue-middle-159 110.0 name="--Blue middle--" {
+                    sync 110.0 Ability id=B579 source="Deep Blue"
+                }
+                event alley-oop-maelstrom-160 115.4 name="Alley-oop Maelstrom" {
+                    sync 115.4 Ability id=B59F source="Deep Blue"
+                }
+                event alley-oop-maelstrom-161 117.4 name="Alley-oop Maelstrom" {
+                    sync 117.4 Ability id=B5A0 source="Deep Blue"
+                }
+                event steam-burst-162 120.0 name="Steam Burst"
+                event red-middle-163 120.0 name="--Red middle--" {
+                    sync 120.0 Ability id=B578 source="Red Hot"
+                }
+                event steam-burst-164 122.0 name="Steam Burst"
+                event cutback-blaze-165 127.6 name="Cutback Blaze" {
+                    sync 127.6 Ability id=B58F source="Red Hot"
+                }
+                event deep-impact-166 133.6 name="Deep Impact" {
+                    sync 133.6 Ability id=B581 source="Deep Blue"
+                }
+                event alley-oop-inferno-167 140.8 name="Alley-oop Inferno" {
+                    sync 140.8 Ability id=B587 source="Red Hot"
+                }
+                event pyrotation-168 150.5 name=Pyrotation {
+                    sync 150.5 Ability id=B589
+                }
+            }
+        }
+    }
+}

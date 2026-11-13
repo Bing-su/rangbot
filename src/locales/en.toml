@@ -223,6 +223,8 @@ MapEffect = "Try Ambujam’s Tentacle Dig in Alzadaal’s Legacy or Ordeal of Pu
 MapEffectSingle = "Reproduction candidate: in Recollection (Zelenia Normal), record an idle sample and two separate bloom transitions. Use the same packet selection and compare the observed lengths."
 
 [diagnostics]
+engineExecution = "Combat decision recorded"
+contentError = "Combat content failed — see execution record"
 help = "Check the connection, input and output paths. Sample results exercise recorded inputs; confirm the picture and audio on your own device."
 technical = "Technical details"
 "next.connection" = "Enable Rangbot in ACT, then run the connection check."

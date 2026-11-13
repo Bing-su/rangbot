@@ -1,18 +1,11 @@
 import type { world } from "$src/engine/world/world";
-import type { CombatRole } from "$src/resources/ffxiv/jobs";
 
 type World = ReturnType<typeof world.queries>;
 
-export function playerRole(current: World): CombatRole | undefined {
-  const job = current.player.job();
-  return job.kind === "available" ? job.definition?.combatRole : undefined;
-}
-
 // The mechanic divides DPS and support; missing jobs do not establish either group.
 export function roleGroup(current: World, targetId: string): boolean | undefined {
-  const role = playerRole(current);
-  const targetJob = current.actor(targetId).job();
-  const targetRole = targetJob.kind === "available" ? targetJob.definition?.combatRole : undefined;
+  const role = current.player.role();
+  const targetRole = current.actor(targetId).role();
   if (role === undefined || targetRole === undefined) {
     return undefined;
   }

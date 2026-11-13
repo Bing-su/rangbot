@@ -47,7 +47,7 @@ export const fafnirTriggers = [
       return {
         alerts: [
           state.dragonBreathDirection === null
-            ? callout("fafnir-touchdown.getOut", { severity: "alert", durationMs: 7000 })
+            ? callout("global.getOut", { severity: "alert", durationMs: 7000 })
             : callout("fafnir-touchdown.outAtDirection", {
                 severity: "alert",
                 durationMs: 7000,
@@ -80,7 +80,7 @@ export const fafnirTriggers = [
     postRun: ({ state, world }) => ({
       alerts: [
         state.spikeTargets.some((id) => world.player.matches(id))
-          ? callout("fafnir-sharp-spike-call.cleaveOnYou", { severity: "alert", durationMs: 6500 })
+          ? callout("global.tankCleaveOnYou", { severity: "alert", durationMs: 6500 })
           : callout("fafnir-sharp-spike-call.avoidCleave", { severity: "alert", durationMs: 6500 }),
       ],
       state: { ...state, spikeTargets: [], dragonBreathDirection: null },
@@ -97,7 +97,7 @@ export const fafnirTriggers = [
     id: "fafnir-absolute-terror",
     eventKind: "StartsUsing",
     match: { source: "Fafnir The Forgotten", abilityId: "9F8D" },
-    alert: callout("common.sides", { severity: "alert", durationMs: 5000 }),
+    alert: callout("global.sides", { severity: "alert", durationMs: 5000 }),
   },
   {
     id: "fafnir-winged-terror",

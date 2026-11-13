@@ -184,7 +184,7 @@ export const shadowTriggers = [
     postRun: ({ state, world }) => ({
       alerts: [
         state.rageTargets.some((id) => world.player.matches(id))
-          ? callout("shadow-lord-unbridled-rage-call.cleaveOnYou", {
+          ? callout("global.tankCleaveOnYou", {
               severity: "alert",
               durationMs: 3000,
             })
@@ -213,7 +213,7 @@ export const shadowTriggers = [
     id: "shadow-lord-damning-strikes",
     eventKind: "StartsUsing",
     match: { abilityId: "9F57" },
-    alert: callout("shadow-lord-damning-strikes.towers", { severity: "info", durationMs: 7000 }),
+    alert: callout("global.getTowers", { severity: "info", durationMs: 7000 }),
   },
   {
     id: "shadow-lord-nightfall-slash",

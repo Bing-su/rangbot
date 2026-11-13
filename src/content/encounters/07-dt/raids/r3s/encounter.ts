@@ -136,7 +136,7 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: "940A", source: "Brute Bomber" },
       delayMs: 20000,
-      alert: callout("partners", { durationMs: 7000 }),
+      alert: callout("global.stackWithPartner", { durationMs: 7000 }),
     },
     {
       id: "towers-lariat",

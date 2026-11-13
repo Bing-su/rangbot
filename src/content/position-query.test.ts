@@ -71,7 +71,14 @@ it.each([
   const { encounter } = compileEncounter(definition, timeline, { en: catalog, ko: catalog }),
     { frames } = runEncounter(encounter, [...opening, ...inputs], sourceId);
   expect(frames[2]?.positionRequests).toEqual([
-    { requestId: "2:0", actorIds: [actorId], maxAgeMs: 10, timeoutMs: 1000 },
+    {
+      requestId: "2:0",
+      issuedSequence: 2,
+      expiresAtMs: 1002,
+      actorIds: [actorId],
+      maxAgeMs: 10,
+      timeoutMs: 1000,
+    },
   ]);
   expect(frames.flatMap((frame) => frame.alerts.map(({ values }) => values?.outcome))).toEqual(
     outcomes,
@@ -235,6 +242,60 @@ it("delivers health from the same ordered snapshot as positions", () => {
   expect(current.alerts[0]?.values).toEqual({ outcome: 0 });
 });
 
+it.each([
+  { required: ["heading"] as const, sample: {}, lower: 0, sampledAt: 100, outcome: "unavailable" },
+  {
+    required: ["heading"] as const,
+    sample: { heading: 0 },
+    lower: 0,
+    sampledAt: 100,
+    outcome: "positions",
+  },
+  { required: ["health"] as const, sample: {}, lower: 0, sampledAt: 100, outcome: "unavailable" },
+  {
+    required: ["health"] as const,
+    sample: { health: { current: 0, maximum: 100 } },
+    lower: 0,
+    sampledAt: 100,
+    outcome: "positions",
+  },
+  { required: [] as const, sample: {}, lower: 100, sampledAt: 99, outcome: "stale" },
+  { required: [] as const, sample: {}, lower: 100, sampledAt: 100, outcome: "positions" },
+])(
+  "validates requested fields and sample bounds: %j",
+  ({ required, sample, lower, sampledAt, outcome }) => {
+    const configured = {
+      ...definition,
+      triggers: definition.triggers.map((rule) => ({
+        ...rule,
+        request: () => ({
+          actorIds: [actorId],
+          maxAgeMs: 10,
+          timeoutMs: 1000,
+          notBeforeMs: lower,
+          required,
+        }),
+      })),
+    };
+    const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
+    const { current } = runEncounter(
+      encounter,
+      [
+        ...opening,
+        {
+          ...reply(3, 100, sampledAt),
+          result: {
+            kind: "positions",
+            positions: [{ actorId, sampledAtMs: sampledAt, x: 1, y: 2, ...sample }],
+          },
+        },
+      ],
+      sourceId,
+    );
+    expect(current.alerts).toMatchObject([{ values: { outcome } }]);
+  },
+);
+
 const healthWatch = {
     ...definition,
     triggers: definition.triggers.map((rule) =>
@@ -274,6 +335,18 @@ const healthWatch = {
   });
 
 const expiryCatalog = `${catalog}\nexpired="{{last}}/{{at}}"`;
+it("issues retries with the original watch deadline rather than a renewed timeout", () => {
+  const { encounter } = compileEncounter(healthWatch, timeline, { en: catalog, ko: catalog });
+  const { frames } = runEncounter(
+    encounter,
+    [...opening, watchReply(3, 850, 0, 90), tick(4, 950)],
+    sourceId,
+  );
+  expect(frames[4]?.positionRequests).toMatchObject([
+    { requestId: "2:0:1", timeoutMs: 1000, expiresAtMs: 1002 },
+  ]);
+});
+
 const expiryWatch = {
   ...healthWatch,
   triggers: healthWatch.triggers.map((rule) => ({
@@ -509,8 +582,7 @@ it("waits for the HP threshold and ignores a late reply from the previous attemp
     kind: "positions",
     positions: [{ actorId, sampledAtMs: 3, x: 1, y: 2, health: { current: 90, maximum: 100 } }],
   });
-  run.tick(103);
-  const retry = run.request(1);
+  const retry = run.request(run.tick(103));
   expect(retry.requestId).not.toBe(first.requestId);
   const healthy = {
     kind: "positions" as const,

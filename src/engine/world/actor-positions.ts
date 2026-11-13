@@ -1,5 +1,6 @@
-import { wire } from "$src/engine/log/events/wire";
 import type { LogEvent } from "$src/engine/log/log-event";
+import { memoryNumber } from "$src/engine/log/memory-fields";
+import { freeze } from "immer";
 
 type AddedCombatant = Extract<LogEvent, { kind: "AddedCombatant" }>;
 type Movement = Extract<LogEvent, { kind: "ActorMove" | "ActorSetPos" }>;
@@ -19,37 +20,30 @@ type Invalidated = Readonly<{
   sequence: number;
 }>;
 type Receipt = Pick<Position, "elapsedMs" | "sequence">;
-type Positions = Readonly<Partial<Record<string, Position | Invalidated>>>;
+type Positions = ReadonlyMap<string, Position | Invalidated>;
 
-const empty: Positions = Object.freeze({}),
+const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
   hasPosition = (event: AddedCombatant): event is PlacedCombatant =>
     event.heading !== "" && event.x !== "" && event.y !== "" && event.z !== "",
   memoryPosition = (event: CombatantMemory) => {
     // A delta can omit coordinates. Only a complete, unambiguous group is a fresh sample.
-    const coordinate = (key: string) => {
-        const entries = event.entries.filter(([name]) => name === key);
-        if (entries.length !== 1) {
-          return undefined;
-        }
-        return wire.decimal.safeParse(entries[0]?.[1]).data;
-      },
-      posX = coordinate("PosX"),
-      posY = coordinate("PosY"),
-      posZ = coordinate("PosZ"),
-      heading = coordinate("Heading");
+    const posX = memoryNumber(event, "PosX"),
+      posY = memoryNumber(event, "PosY"),
+      posZ = memoryNumber(event, "PosZ"),
+      heading = memoryNumber(event, "Heading");
     if (posX === undefined || posY === undefined || posZ === undefined || heading === undefined) {
       return undefined;
     }
     return Object.freeze({ ...event, heading, x: posX, y: posY, z: posZ });
   },
   invalidate = (positions: Positions, actorId: string, invalidation: Invalidated): Positions => {
-    const previous = positions[actorId];
+    const previous = positions.get(actorId);
     if (previous === undefined || "kind" in previous) {
       return positions;
     }
     // Keep the first invalidation of a tracked position without retaining its coordinates.
     // shortcut: removal markers live until reobservation or territory reset, revisit if long captures show growth.
-    return Object.freeze({ ...positions, [actorId]: Object.freeze(invalidation) });
+    return freeze(new Map(positions).set(actorId, Object.freeze(invalidation)));
   },
   positionEvent = (event: LogEvent): PositionEvent | undefined => {
     if (event.kind === "CombatantMemory" && event.change !== "Remove") {
@@ -84,10 +78,12 @@ const empty: Positions = Object.freeze({}),
       return positions;
     }
     // Keep the emitted axes and heading from the complete observation.
-    return Object.freeze({
-      ...positions,
-      [sample.id.toUpperCase()]: Object.freeze({ elapsedMs, event: sample, sequence }),
-    });
+    return freeze(
+      new Map(positions).set(
+        sample.id.toUpperCase(),
+        Object.freeze({ elapsedMs, event: sample, sequence }),
+      ),
+    );
   },
   lookup = (
     positions: Positions,
@@ -106,8 +102,8 @@ const empty: Positions = Object.freeze({}),
       throw new RangeError("Position freshness must be a nonnegative integer in milliseconds");
     }
     const key = actorId.toUpperCase(),
-      observation = positions[key];
-    if (observation === undefined || !Object.hasOwn(positions, key)) {
+      observation = positions.get(key);
+    if (observation === undefined) {
       return Object.freeze({ kind: "unobserved" as const });
     }
     if (observation.sequence < minimumSequence) {

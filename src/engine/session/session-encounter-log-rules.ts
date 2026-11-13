@@ -138,24 +138,6 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     task.rule.order === undefined || frame.sequence === undefined
       ? undefined
       : { sequence: frame.sequence, order: task.rule.order },
-  prepareAlert = (task: Task, snapshot: Session, values: RuleState["localState"] | undefined) => {
-    const { rule } = task;
-    if (rule.alert === undefined) {
-      return undefined;
-    }
-    const authorOrder = alertOrder(task, snapshot);
-    return {
-      ...sessionState.createAlert(
-        task.dueMs,
-        rule.alert.messageKey,
-        rule.alert,
-        rule.alert.instruction,
-      ),
-      ...(values === undefined ? {} : { values }),
-      scope: rule.scope,
-      ...(authorOrder === undefined ? {} : { authorOrder }),
-    };
-  },
   validOutputs = (
     snapshot: Session,
     task: Task,
@@ -228,11 +210,17 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     if (transition === "invalidResult") {
       return "invalidResult";
     }
-    return {
-      alert: prepareAlert(task, snapshot, rule.resolve === undefined ? undefined : values.data),
-      outputId,
-      transition,
-    };
+    if (rule.alert !== undefined) {
+      transition.alerts = [
+        {
+          ...rule.alert,
+          id: outputId,
+          ...(rule.resolve === undefined ? {} : { values: values.data }),
+        },
+        ...(transition.alerts ?? []),
+      ];
+    }
+    return { transition };
   },
   resolve = (
     task: Task,
@@ -285,8 +273,6 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       return transition === "invalidResult"
         ? transition
         : {
-            alert: undefined,
-            outputId: undefined,
             transition,
             expiredAtMs,
           };
@@ -303,20 +289,16 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       reason,
     });
   },
-  emitDecisionAlerts = (
+  prepareDecisionAlerts = (
     target: Session,
     task: Task,
     alerts: NonNullable<ReturnType<typeof schemas.postRunSchema.parse>["alerts"]>,
-    active: boolean,
   ) => {
     const authorOrder = alertOrder(task, target);
-    for (const { id, messageKey, instruction, values, expiresAtMs, ...options } of alerts) {
+    return alerts.map(({ id, messageKey, instruction, values, expiresAtMs, ...options }) => {
       if (expiresAtMs !== undefined) {
         if (expiresAtMs <= target.elapsedMs) {
-          if (id !== undefined && active) {
-            retract(target, task.ownerId, id);
-          }
-          continue;
+          return { id, alert: undefined };
         }
         options.durationMs = expiresAtMs - task.dueMs;
       }
@@ -325,19 +307,17 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       if (values !== undefined) {
         alert.values = values;
       }
-      if (id === undefined) {
-        target.pending.push(authorOrder === undefined ? alert : { ...alert, authorOrder });
-      } else if (active) {
-        upsert(target, task.ownerId, id, alert);
-      }
-    }
+      return { id, alert: authorOrder === undefined ? alert : { ...alert, authorOrder } };
+    });
   },
   applyDecision = (
     target: Session,
     task: Task,
     decision: Exclude<ReturnType<typeof prepareDecision>, string>,
   ) => {
-    const { alert, outputId, transition } = decision,
+    const { transition } = decision,
+      // Construct every output before committing retractions or task cancellation.
+      alerts = prepareDecisionAlerts(target, task, transition.alerts ?? []),
       active = owns(target, task.ownerId);
     if (active) {
       for (const id of transition.retract ?? []) {
@@ -357,15 +337,17 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
           return true;
         });
       }
-      if (alert !== undefined && outputId !== undefined) {
-        upsert(target, task.ownerId, outputId, alert);
+    }
+    for (const { id, alert } of alerts) {
+      if (alert === undefined) {
+        if (id !== undefined && active) {
+          retract(target, task.ownerId, id);
+        }
+      } else if (id === undefined) {
+        target.pending.push(alert);
+      } else if (active) {
+        upsert(target, task.ownerId, id, alert);
       }
-    }
-    if (alert !== undefined && outputId === undefined) {
-      target.pending.push(alert);
-    }
-    if (transition.alerts !== undefined) {
-      emitDecisionAlerts(target, task, transition.alerts, active);
     }
   },
   queueQueryTask = (target: Session, task: Task) => {
@@ -379,7 +361,12 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     target.logRuleTasks.push(task);
     if (task.query !== undefined) {
       trace(target, task, "query", "issued");
-      target.positionRequests.push({ ...task.query.request, requestId: task.query.id });
+      target.positionRequests.push({
+        ...task.query.request,
+        requestId: task.query.id,
+        issuedSequence: task.query.issuedSequence,
+        expiresAtMs: task.dueMs,
+      });
     }
     return true;
   },
@@ -669,16 +656,20 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     const { request } = task.query,
       { result } = event,
       stale = (sampledAtMs: number) =>
-        sampledAtMs > target.elapsedMs || target.elapsedMs - sampledAtMs > request.maxAgeMs;
+        sampledAtMs > target.elapsedMs ||
+        sampledAtMs < (request.notBeforeMs ?? 0) ||
+        target.elapsedMs - sampledAtMs > request.maxAgeMs;
     let outcome: PositionOutcome = result;
     if (result.kind === "positions") {
       const ids = new Set(result.positions.map(({ actorId }) => actorId));
+      const required = "required" in request ? (request.required ?? []) : [];
       if (
         "targetName" in request ||
         ids.size !== result.positions.length ||
         ("actorIds" in request &&
           (ids.size !== request.actorIds.length || request.actorIds.some((id) => !ids.has(id)))) ||
-        ("bnpcId" in request && result.positions.some(({ bnpcId }) => bnpcId !== request.bnpcId))
+        ("bnpcId" in request && result.positions.some(({ bnpcId }) => bnpcId !== request.bnpcId)) ||
+        required.some((field) => result.positions.some((sample) => sample[field] === undefined))
       ) {
         outcome = { kind: "unavailable" };
       } else if (result.positions.some(({ sampledAtMs }) => stale(sampledAtMs))) {

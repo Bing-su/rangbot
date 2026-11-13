@@ -1,4 +1,10 @@
-import { type Direction8, type Point2, bearingRadians, rotate8 } from "$src/content/api";
+import {
+  type Direction8,
+  type Point2,
+  bearingRadians,
+  intercardinals as quadrants,
+  rotate8,
+} from "$src/content/api";
 
 export type InLineOrder = 1 | 2 | 3 | 4;
 export type FleshState = {
@@ -28,7 +34,6 @@ const towerPatterns: Readonly<Partial<Record<Direction8, readonly Direction8[]>>
   NW: ["NW", "SE", "NE", "SW"],
   SW: ["SW", "NE", "SE", "NW"],
 };
-const quadrants: readonly Direction8[] = ["NE", "SE", "SW", "NW"];
 
 export function initialFlesh(): FleshState {
   return { orders: {}, bond: null, towers: [], coilStart: null, splits: 0, chainLinks: [] };

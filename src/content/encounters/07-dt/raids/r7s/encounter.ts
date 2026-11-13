@@ -78,8 +78,7 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: ["A55F", "A560"], source: boss },
       postRun: ({ event, state, world }) => {
-        const job = world.player.job();
-        const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+        const role = world.player.role();
         const tank = role === "tank";
         const inside = tank === (event.abilityId === "A55F");
         const roleKey = tank ? "smashTank" : "smashParty";
@@ -125,7 +124,7 @@ export const encounter = {
       match: { abilityId: "A56E", source: boss },
       condition: ({ state }) => state.hits < 8,
       suppressMs: 1000,
-      alert: callout("healers"),
+      alert: callout("global.healerGroups"),
     },
     {
       id: "explosion",
@@ -211,7 +210,7 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: "A59B", source: boss },
       suppressMs: 1000,
-      alert: callout("partner"),
+      alert: callout("global.stackWithPartner"),
     },
     {
       id: "paired-stoneringer",

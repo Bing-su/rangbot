@@ -49,7 +49,7 @@ it("uses the Pudding Party target and consumes Color Riot markers in pairs by ac
   ]);
   expect(run.log(200, marker("0156", "10FF0002")).alerts).toEqual([]);
   expect(run.log(300, marker("0156", playerId)).alerts).toMatchObject([
-    { messageKey: "cleaveOnYou", severity: "info" },
+    { messageKey: "global.tankCleaveOnYou", severity: "info" },
   ]);
   expect(run.log(400, marker("0156", "10FF0002")).alerts).toEqual([]);
   expect(run.log(500, marker("0156", "10FF0003")).alerts).toMatchObject([

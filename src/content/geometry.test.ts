@@ -3,17 +3,27 @@ import { expect, it, vi } from "vite-plus/test";
 
 import {
   bearingRadians,
+  cardinals,
   direction16,
   direction8,
   directions16,
   directions8,
   distance2d,
   headingBearingRadians,
+  intercardinals,
+  isCardinal,
   rotate16,
   rotate8,
 } from "./geometry";
 
 vi.setConfig({ testTimeout: 5000 });
+
+it("partitions compass directions in clockwise order", () => {
+  expect(directions8.filter(isCardinal)).toEqual(cardinals);
+  expect(directions8.filter((direction) => !isCardinal(direction))).toEqual(intercardinals);
+  expect(cardinals).toEqual(["N", "E", "S", "W"]);
+  expect(intercardinals).toEqual(["NE", "SE", "SW", "NW"]);
+});
 
 it("uses north zero and clockwise bearings independently of log heading", () => {
   expect(bearingRadians({ x: 100, y: 100 }, { x: 100, y: 100 })).toBeUndefined();

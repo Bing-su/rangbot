@@ -3,6 +3,7 @@ import {
   type EncounterTriggers,
   bearingRadians,
   callout,
+  intercardinals as corners,
   direction8,
 } from "$src/content/api";
 
@@ -22,7 +23,7 @@ const [firstStyleId, ...otherStyleIds] = styles.keys();
 if (firstStyleId === undefined) {
   throw new Error("Double Style requires at least one cast ID");
 }
-const corners = ["NE", "SE", "SW", "NW"] as const;
+
 const opposite = { NE: "SW", SE: "NW", SW: "NE", NW: "SE" } as const;
 const mirror = { NE: "NW", NW: "NE", SE: "SW", SW: "SE" } as const;
 const sameSide = new Map<Direction8, readonly Direction8[]>([

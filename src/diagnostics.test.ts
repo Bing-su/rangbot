@@ -1,3 +1,5 @@
+import { executionRecord } from "$src/engine/session/execution-record";
+import { session } from "$src/engine/session/session";
 import {
   array,
   assert,
@@ -17,6 +19,89 @@ import { diagnostics } from "./diagnostics";
 vi.setConfig({ testTimeout: 5000 });
 
 describe("diagnostics", () => {
+  it("bounds execution and diagnostic histories independently while preserving arrival order", () => {
+    const frame = session.create({ id: "diagnostic", zoneId: "123" });
+    frame.cleared = true;
+    let entries: ReturnType<typeof diagnostics.append> = [];
+    for (let time = 0; time < 100; time += 1) {
+      entries = diagnostics.append(entries, "inputError", time);
+      entries = diagnostics.appendExecution(entries, frame, time);
+    }
+    const before = entries;
+    entries = diagnostics.appendExecution(entries, frame, 100);
+    expect(entries.filter(({ kind }) => kind === "inputError").map(({ time }) => time)).toEqual(
+      Array.from({ length: 100 }, (_, index) => index),
+    );
+    expect(
+      entries.filter(({ kind }) => kind === "engineExecution").map(({ time }) => time),
+    ).toEqual(Array.from({ length: 100 }, (_, index) => index + 1));
+    entries = diagnostics.append(entries, "connected", 101);
+    expect(entries).toHaveLength(200);
+    expect(entries.filter(({ kind }) => kind === "engineExecution")).toHaveLength(100);
+    expect(entries[0]).toMatchObject({ kind: "inputError", time: 1 });
+    expect(entries.at(-1)).toMatchObject({ kind: "connected", time: 101 });
+    expect(before[0]).toMatchObject({ kind: "inputError", time: 0 });
+  });
+  it("shares bounded execution records with tests without retaining raw input or values", () => {
+    const frame = session.create({ id: "diagnostic", zoneId: "123" });
+    const empty: ReturnType<typeof diagnostics.append> = [];
+    expect(diagnostics.appendExecution(empty, frame, 0)).toBe(empty);
+    frame.sequence = 4;
+    frame.elapsedMs = 20;
+    frame.alerts = [
+      {
+        messageKey: "warning",
+        dueMs: 10,
+        instruction: undefined,
+        values: { player: "Private name" },
+      },
+    ];
+    frame.alertChanges = [
+      {
+        id: "owned",
+        kind: "upsert",
+        alert: {
+          messageKey: "ownedWarning",
+          dueMs: 15,
+          instruction: undefined,
+          values: { player: "Private name" },
+        },
+      },
+      { id: "previous", kind: "retract" },
+    ];
+    frame.positionRequests = [
+      {
+        requestId: "query-A",
+        issuedSequence: 4,
+        expiresAtMs: 100,
+        targetName: "Private target",
+        maxAgeMs: 10,
+        timeoutMs: 100,
+      },
+    ];
+    frame.contentFailures = [{ hook: "logRule", messageKey: "warning", reason: "exception" }];
+    let entries = empty;
+    for (let time = 0; time < 101; time += 1) {
+      entries = diagnostics.appendExecution(entries, frame, time);
+    }
+    expect(entries).toHaveLength(100);
+    expect(entries[0]?.time).toBe(1);
+    expect(entries.at(-1)).toMatchObject({
+      level: "error",
+      kind: "contentError",
+      execution: executionRecord(frame),
+    });
+    expect(JSON.stringify(entries)).not.toContain("Private");
+    expect(entries.at(-1)?.execution?.changes).toEqual([
+      {
+        id: "owned",
+        kind: "upsert",
+        alert: { contentId: undefined, messageKey: "ownedWarning", dueMs: 15 },
+      },
+      { id: "previous", kind: "retract" },
+    ]);
+    expect(empty).toEqual([]);
+  });
   it.each(["timelineUnresolved", "timelineSkipped"] as const)("reports %s as a warning", (kind) => {
     expect(diagnostics.append([], kind, 1)).toEqual([{ kind, level: "warning", time: 1 }]);
   });

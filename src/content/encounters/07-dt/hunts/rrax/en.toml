@@ -1,7 +1,7 @@
 # DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
-left = "Left"
-right = "Right"
+left = "$t(global.goLeft)"
+right = "$t(global.goRight)"
 unknown = "Direction sequence unknown"
 sequenceLLL = "$t(left) → $t(left) → $t(left)"
 sequenceLLR = "$t(left) → $t(left) → $t(right)"

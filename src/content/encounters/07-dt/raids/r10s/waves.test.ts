@@ -7,9 +7,8 @@ import {
   tether,
   wipe,
 } from "$project/tests/helpers/r10s";
+import { waveDirection } from "$src/content/encounters/07-dt/raids/xtremes-wave";
 import { expect, it, vi } from "vite-plus/test";
-
-import { waveDirection } from "./waves";
 
 vi.setConfig({ testTimeout: 5000 });
 const directions = [

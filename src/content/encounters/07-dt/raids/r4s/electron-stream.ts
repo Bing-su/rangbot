@@ -33,8 +33,7 @@ export const electronStream = [
       const side: State["streamSide"] =
         (state.streamColor === "yellow") === (event.abilityId === "95D6") ? "N" : "S";
       const next = { ...state, streamSide: side };
-      const job = world.player.job();
-      const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+      const role = world.player.role();
       if (role === undefined) {
         return { state: next, diagnostic: "insufficientEvidence" };
       }
@@ -64,8 +63,7 @@ export const electronStream = [
       const strategy = readR4sOptions(context.options).ionCluster;
       let suffix = "";
       if (strategy === "DN" && (event.effectId === "FA4" || event.effectId === "FA5")) {
-        const job = world.player.job();
-        const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+        const role = world.player.role();
         if (role === undefined) {
           return { state: next, diagnostic: "insufficientEvidence" };
         }
@@ -85,8 +83,7 @@ export const electronStream = [
       if (world.player.matches(event.targetId)) {
         return { alerts: [callout("global.tankBusterOnYou")] };
       }
-      const job = world.player.job();
-      const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+      const role = world.player.role();
       if (role === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }

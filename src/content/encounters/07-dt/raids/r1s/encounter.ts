@@ -4,7 +4,7 @@ import { callout, isYou, responses } from "$src/content/global/responses";
 import { type State, leaps } from "./leaps";
 
 const partnerStacks = callout("partnerStacks", { severity: "info" });
-const healerGroups = callout("healerGroups", { severity: "info" });
+const healerGroups = callout("global.healerGroups", { severity: "info" });
 
 export const encounter = {
   id: "dt-raid-r1s",

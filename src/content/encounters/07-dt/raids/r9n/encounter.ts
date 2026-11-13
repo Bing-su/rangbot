@@ -6,6 +6,7 @@ import {
   bearingRadians,
   callout,
   direction16,
+  intercardinals as directions,
   headingBearingRadians,
   responses,
 } from "$src/content/api";
@@ -23,7 +24,7 @@ const rings = [
   ["inner", "batInner", 4100, 5500],
   ["middle", "batMiddle", 9700, 3400],
 ] as const;
-const directions = ["NE", "SE", "SW", "NW"] as const;
+
 const flailDirection = (point: Point2) => {
   const angle = bearingRadians(center, point);
   return angle === undefined ? undefined : directions[Math.floor(angle / (Math.PI / 2))];
@@ -95,7 +96,7 @@ export const encounter = {
       id: "vamp-stomp",
       eventKind: "StartsUsing",
       match: { abilityId: "B34A", source: boss },
-      alert: callout("out"),
+      alert: callout("global.getOut"),
     },
     {
       id: "bat-collect",
@@ -160,7 +161,7 @@ export const encounter = {
       id: "penetrating-pitch",
       eventKind: "StartsUsing",
       match: { abilityId: "B364", source: boss },
-      alert: callout("healers", info),
+      alert: callout("global.healerGroups", info),
     },
     {
       id: "plummet",

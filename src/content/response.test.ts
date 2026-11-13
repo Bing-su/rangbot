@@ -429,8 +429,8 @@ it("waits for a successful watch result before evaluating a response", () => {
   });
   expect(run.alerts).toEqual([]);
   expect(evaluate).not.toHaveBeenCalled();
-  run.tick(102);
-  run.reply(103, run.request(1), {
+  const retry = run.request(run.tick(102));
+  run.reply(103, retry, {
     kind: "positions",
     positions: [{ actorId: "10000001", sampledAtMs: 103, x: 1, y: 0 }],
   });
@@ -592,4 +592,30 @@ it.each([
   expect(run.alerts).toEqual([]);
   expect(run.current.sharedState).toEqual({ count: 0 });
   expect(run.failures).toMatchObject([{ reason: "invalidResult" }]);
+});
+
+it("prepares the entire output batch before retracting alerts or committing completion state", () => {
+  const encounter = compile({
+    postRun: ({ nowMs }: { nowMs: number }) =>
+      nowMs === 1
+        ? { alerts: [callout("warning", { id: "owned" })] }
+        : {
+            state: { count: 1 },
+            retract: ["owned"],
+            alerts: [
+              callout("warning"),
+              callout("warning", { durationMs: Number.MAX_SAFE_INTEGER }),
+            ],
+          },
+  });
+  const run = runEncounter(encounter, [zone, chat(2, 1)]);
+  const shown = alertPresentation.apply([], run.current.alertChanges);
+  run.log(2, "ChatLog 00:0038::warn");
+  expect(run.current.alerts).toEqual([]);
+  expect(run.current.alertChanges).toEqual([]);
+  expect(run.current.sharedState).toEqual({ count: 0 });
+  expect(run.failures).toMatchObject([{ reason: "exception" }]);
+  expect(alertPresentation.apply(shown.visible, run.current.alertChanges).visible).toEqual(
+    shown.visible,
+  );
 });

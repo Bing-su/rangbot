@@ -124,10 +124,10 @@ export const encounter = {
         const player = world.primaryPlayer();
         return player === undefined
           ? undefined
-          : { actorIds: [player.id], maxAgeMs: 1000, timeoutMs: 1000 };
+          : { actorIds: [player.id], maxAgeMs: 1000, timeoutMs: 1000, required: ["health"] };
       },
 
-      // A successful position reply can still omit HP on the current memory profile.
+      // An unsupported memory profile expires without inventing HP.
       postRun: ({ query }) => {
         const health = query?.kind === "positions" ? query.positions[0]?.health : undefined;
         return {

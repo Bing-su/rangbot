@@ -1,4 +1,10 @@
-import { type EncounterTriggers, bearingRadians, callout, isYou } from "$src/content/api";
+import {
+  type EncounterTriggers,
+  bearingRadians,
+  beforeEffectExpires,
+  callout,
+  isYou,
+} from "$src/content/api";
 
 import type { State } from "./state";
 
@@ -192,7 +198,7 @@ export const electrope = [
     eventKind: "GainsEffect",
     match: { effectId: "F9F" },
     condition: isYou,
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 7000),
+    delayMs: beforeEffectExpires(7000),
     postRun: ({ state, event }) => ({
       alerts: [
         callout("condenserSpread", {

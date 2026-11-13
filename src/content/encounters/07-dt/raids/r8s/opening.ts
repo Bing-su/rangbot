@@ -1,4 +1,5 @@
 import {
+  type ActorReference,
   type EncounterTrigger,
   type EncounterTriggers,
   type Point2,
@@ -7,7 +8,8 @@ import {
   direction16,
   direction8,
   headingBearingRadians,
-  positionEvidence,
+  inspectPositionEvidence,
+  missingPositionRequest,
   rotate16,
   rotate8,
 } from "$src/content/api";
@@ -52,7 +54,7 @@ function safeCorner(point: Point2, state: Pick<State, "diagonal" | "towerAxis">)
   return undefined;
 }
 const control = { category: "0197", param1: "11D1" };
-type LandingCapture = { generation: number | null; castEnd: number };
+type LandingCapture = { actor: ActorReference | null; castEnd: number };
 export const opening = [
   {
     id: "reign-later",
@@ -67,21 +69,21 @@ export const opening = [
     eventKind: "StartsUsing",
     match: { abilityId: reign, source: boss },
     capture: ({ event, world, nowMs }) => ({
-      generation: world.actor(event.sourceId).generation ?? null,
+      actor: world.actor(event.sourceId).reference,
       castEnd: nowMs + event.castTimeMs,
     }),
     delayMs: ({ event }) => event.castTimeMs + 1200,
     guard: ({ event, world, capture }) =>
-      (world.actor(event.sourceId).generation ?? null) === capture.generation,
-    request: ({ event, world, capture }) => {
-      const position = world.actorPosition(event.sourceId, { maxAgeMs: 1200 });
-      if (position.kind === "available" && position.observation.elapsedMs >= capture.castEnd) {
-        return undefined;
-      }
-      return { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 };
-    },
+      world.actor(event.sourceId).matchesReference(capture.actor),
+    request: ({ world, capture }) =>
+      missingPositionRequest(
+        world,
+        [capture.actor],
+        { maxAgeMs: 1200, notBeforeMs: capture.castEnd, required: "heading" },
+        { maxAgeMs: 1000, timeoutMs: 1000 },
+      ),
     postRun: ({ event, world, capture, query }) => {
-      const heading = positionEvidence(
+      const evidence = inspectPositionEvidence(
         world,
         event.sourceId,
         {
@@ -90,10 +92,11 @@ export const opening = [
           required: "heading",
         },
         query,
-      )?.heading;
-      if (heading === undefined) {
-        return { diagnostic: "insufficientEvidence" };
+      );
+      if (evidence.kind === "missing") {
+        return { diagnostic: `position.${evidence.reason}` };
       }
+      const heading = evidence.sample.heading;
       const inward = inside(event.abilityId);
       const dir = rotate16(direction16(headingBearingRadians(heading)), inward ? 8 : 0);
       return {

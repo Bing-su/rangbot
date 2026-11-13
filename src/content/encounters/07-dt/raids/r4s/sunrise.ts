@@ -104,8 +104,7 @@ function sunriseCallout(
   if (debuff === null) {
     return undefined;
   }
-  const job = world.player.job();
-  const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+  const role = world.player.role();
   const priority = options.sunrise === "snakePrio";
   const towers = debuff.long === (sunrise.round === 0);
   if (towers) {

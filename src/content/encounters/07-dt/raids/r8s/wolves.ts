@@ -1,9 +1,11 @@
 import {
+  type ActorReference,
   type Direction8,
   type EncounterTrigger,
   type EncounterTriggers,
   bearingRadians,
   callout,
+  intercardinals as corners,
   direction8,
   rotate8,
 } from "$src/content/api";
@@ -24,7 +26,7 @@ const elements = ["1127", "1128"] as const;
 const markers = ["005D", "008B"] as const;
 const shadows = ["A3E0", "A3E1"] as const;
 const dashes = ["A3C2", "A3C3"] as const;
-const corners = ["NE", "SE", "SW", "NW"] as const;
+
 function quadrant(first: Direction8 | undefined, second: Direction8 | undefined) {
   if (first === undefined || second === undefined) {
     return undefined;
@@ -218,11 +220,11 @@ export const wolves = [
     capture: ({ state, world, event }) => ({
       wave: state.moonlightWave,
       slot: state.shadowCount,
-      generation: world.actor(event.sourceId).generation ?? null,
+      actor: world.actor(event.sourceId).reference,
     }),
     guard: ({ state, capture, world, event }) =>
       state.moonlightWave === capture.wave &&
-      (world.actor(event.sourceId).generation ?? null) === capture.generation,
+      world.actor(event.sourceId).matchesReference(capture.actor),
     request: ({ event, world }) =>
       world.actorPosition(event.sourceId, { maxAgeMs: 30000 }).kind === "available"
         ? undefined
@@ -256,7 +258,7 @@ export const wolves = [
           }
         : { state: next };
     },
-  } satisfies EncounterTrigger<State, { wave: number; slot: number; generation: number | null }>,
+  } satisfies EncounterTrigger<State, { wave: number; slot: number; actor: ActorReference | null }>,
   {
     id: "moonlight-dash",
     eventKind: "StartsUsing",

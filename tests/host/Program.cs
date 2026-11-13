@@ -2132,8 +2132,49 @@ internal static class Program
     private static void CheckPositionQueryInput()
     {
         const string sourceId = "0123456789abcdef0123456789abcdef";
-        PositionQueryRequest request = PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001")
+        PositionQueryRequest request = PositionQueryRequest.Parse(sourceId + "|2|2:0|1000|10000|0||10FF0001")
             ?? throw new InvalidOperationException("Position request did not parse.");
+        Require(request.MaxAgeMs == 1000 && request.AcceptsSample(100, 1100)
+            && !request.AcceptsSample(100, 1101) && !request.AcceptsSample(101, 100)
+            && !request.AcceptsSample(-1, 0), "cache freshness includes its boundary but rejects stale and future samples");
+        foreach (string invalidAge in new[] { "-1", "1.5", "9007199254740992", "", "word" })
+        {
+            Require(PositionQueryRequest.Parse(sourceId + "|2|query|" + invalidAge + "|10000|0||10FF0001") is null,
+                "freshness must be a nonnegative JavaScript safe integer");
+        }
+        PositionQueryRequest immediate = PositionQueryRequest.Parse(sourceId + "|2|query|0|10000|0||10FF0001")
+            ?? throw new InvalidOperationException("Zero-age requests must remain valid.");
+        Require(immediate.AcceptsSample(100, 100) && !immediate.AcceptsSample(99, 100),
+            "zero age requires a sample from the current instant");
+        Require(request.ExpiresAtMs == 10000, "the source-clock deadline must reach acquisition unchanged");
+        foreach (string invalidDeadline in new[] { "-1", "1.5", "9007199254740992", "", "word" })
+        {
+            Require(PositionQueryRequest.Parse(sourceId + "|2|query|1000|" + invalidDeadline + "|0||10FF0001") is null,
+                "acquisition deadlines must be nonnegative JavaScript safe integers");
+        }
+        Require(!request.TryFormatReply(null, 0, out _), "unavailable samples cannot complete acquisition");
+        PositionQueryRequest constrained = PositionQueryRequest.Parse(sourceId + "|2|query|1000|10000|500|heading,health|10FF0001")
+            ?? throw new InvalidOperationException("Evidence requirements must parse.");
+        Require(!constrained.AcceptsSample(499, 600) && constrained.AcceptsSample(500, 600),
+            "the lower measurement bound is inclusive and independent of freshness");
+        Dictionary<uint, Dictionary<string, string>> incomplete = new()
+        {
+            [0x10FF0001] = new() { ["PosX"] = "1", ["PosY"] = "2" },
+        };
+        Require(!constrained.TryFormatReply(incomplete, 500, out _), "coordinates alone do not satisfy required fields");
+        incomplete[0x10FF0001]["Heading"] = "0";
+        Require(!constrained.TryFormatReply(incomplete, 500, out _), "all required fields must belong to the sample");
+        incomplete[0x10FF0001]["CurrentHP"] = "0";
+        incomplete[0x10FF0001]["MaxHP"] = "100";
+        Require(constrained.TryFormatReply(incomplete, 500, out _), "zero heading and zero current HP remain valid");
+        foreach (string fields in new[] { "unknown", "heading,", ",health" })
+        {
+            Require(PositionQueryRequest.Parse(sourceId + "|2|query|1000|10000|0|" + fields + "|10FF0001") is null,
+                "unknown and empty field names must not silently weaken requirements");
+        }
+        Require(PositionQueryRequest.Parse(sourceId + "|2|query|1000|10000|-1||10FF0001") is null
+            && PositionQueryRequest.Parse(sourceId + "|2|query|1000|10000|0|heading|name:86:Dummy") is null,
+            "invalid time bounds and position fields on distance selections must be rejected");
         InputBuffer distanceBuffer = new("act-1", 2, 1024, () => 0);
         Require(distanceBuffer.AddPositionQueryResult(request.FormatDistance(4.5, 0)), "queue a shared distance reply");
         InputEvent distanceInput = distanceBuffer.Drain().Single();
@@ -2146,12 +2187,26 @@ internal static class Program
             && JsonNode.DeepEquals(distanceReply?["requestId"], distanceFixture?["requestId"])
             && JsonNode.DeepEquals(distanceReply?["result"], distanceFixture?["result"]),
             "the shared distance reply must agree with the engine fixture after bridge normalization");
-        Require(PositionQueryRequest.Parse(sourceId + "|2:0|10FF0001,10ff0001") is null, "duplicate actor IDs must be rejected");
-        Require(PositionQueryRequest.Parse(sourceId + "|2:0:1|10FF0001")?.Id == "2:0:1"
-            && PositionQueryRequest.Parse(sourceId + "|2:0:-1|10FF0001") is null,
-            "watch retries carry a bounded attempt number in the correlation token");
-        Require(PositionQueryRequest.Parse(sourceId + "|2:0:1|name:0086:Dummy: A|B")?.NamedTarget == ("86", "Dummy: A|B")
-            && PositionQueryRequest.Parse(sourceId + "|2:0:1|name:0:Dummy") is null,
+        Require(PositionQueryRequest.Parse(sourceId + "|2|2:0|1000|10000|0||10FF0001,10ff0001") is null, "duplicate actor IDs must be rejected");
+        Require(PositionQueryRequest.Parse(sourceId + "|7|2:0:1|1000|10000|0||10FF0001")?.Id == "2:0:1"
+            && PositionQueryRequest.Parse(sourceId + "|-1|2:0:1|1000|10000|0||10FF0001") is null,
+            "ordering must be validated independently of the correlation token");
+        PositionQueryRequest opaque = PositionQueryRequest.Parse(sourceId + "|7|query-A_1.2|1000|10000|0||10FF0001")
+            ?? throw new InvalidOperationException("Opaque request ID did not parse.");
+        Require(opaque.Id == "query-A_1.2" && opaque.Sequence == 7,
+            "correlation IDs do not encode sequence or invocation numbers");
+        foreach (string invalid in new[] { "-1", "1.5", "9007199254740992", "", "word" })
+        {
+            Require(PositionQueryRequest.Parse(sourceId + "|" + invalid + "|query-A|1000|10000|0||10FF0001") is null,
+                "query order must be a nonnegative JavaScript safe integer");
+        }
+        foreach (string invalid in new[] { "", "quote\"", "line\n", "pipe|", new string('x', 129) })
+        {
+            Require(PositionQueryRequest.Parse(sourceId + "|7|" + invalid + "|1000|10000|0||10FF0001") is null,
+                "query IDs must remain bounded and safe in the wire and JSON reply");
+        }
+        Require(PositionQueryRequest.Parse(sourceId + "|7|2:0:1|1000|10000|0||name:0086:Dummy: A|B")?.NamedTarget == ("86", "Dummy: A|B")
+            && PositionQueryRequest.Parse(sourceId + "|7|2:0:1|1000|10000|0||name:0:Dummy") is null,
             "split the named selection without interpreting delimiters inside the exact name");
         InputBuffer buffer = new(sourceId, 4, 1024, () => 15);
         Dictionary<uint, Dictionary<string, string>> actors = new()
@@ -2192,11 +2247,11 @@ internal static class Program
             "inconsistent HP must stay unavailable without suppressing valid coordinates");
         Require(JsonNode.Parse(request.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
             "unavailable snapshots must not invent coordinates");
-        PositionQueryRequest discovery = PositionQueryRequest.Parse(sourceId + "|2:0|npc:43AF")
+        PositionQueryRequest discovery = PositionQueryRequest.Parse(sourceId + "|2|2:0|1000|10000|0||npc:43AF")
             ?? throw new InvalidOperationException("NPC selector did not parse.");
         foreach (string invalid in new[] { "0", "", "-1", "100000000", "xyz", "43AF,43B0" })
         {
-            Require(PositionQueryRequest.Parse(sourceId + "|2:0|npc:" + invalid) is null,
+            Require(PositionQueryRequest.Parse(sourceId + "|2|2:0|1000|10000|0||npc:" + invalid) is null,
                 "invalid NPC kinds must be rejected");
         }
         Require(JsonNode.Parse(discovery.FormatReply(null, 0))?["result"]?["kind"]?.GetValue<string>() == "unavailable",
@@ -2217,7 +2272,7 @@ internal static class Program
 
     private static void CheckPositionQueryBatches()
     {
-        const string prefix = "0123456789abcdef0123456789abcdef|2:0|";
+        const string prefix = "0123456789abcdef0123456789abcdef|2|2:0|1000|10000|0||";
         foreach (int count in new[] { 48, 629 })
         {
             uint[] ids = Enumerable.Range(1, count).Select(index => (uint)index).ToArray();

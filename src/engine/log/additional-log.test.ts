@@ -115,6 +115,7 @@ describe("additional ACT network records", () => {
     ).toEqual({
       event: {
         kind: "headMarker",
+        data0: "0000",
         markerId: "00A9",
         target: "Player",
         targetId: "10000001",
@@ -127,6 +128,7 @@ describe("additional ACT network records", () => {
     ).toEqual({
       event: {
         kind: "headMarker",
+        data0: "0000",
         markerId: "00A9",
         target: "Player",
         targetId: "10000001",
@@ -134,10 +136,14 @@ describe("additional ACT network records", () => {
       },
       kind: "event",
     });
-    expect(parseLine("[12:00:00.000] TargetIcon 1B:10000001:Player:0000:0000:00A9")).toMatchObject({
-      event: { kind: "headMarker", markerId: "00A9" },
-      kind: "event",
-    });
+  });
+
+  it("distinguishes absent and blank head marker payloads", () => {
+    const marker = "[12:00:00.000] TargetIcon 1B:10000001:Player:0000:0000:00A9";
+    const short = parseLine(marker);
+    expect(short).toMatchObject({ event: { kind: "headMarker", markerId: "00A9" } });
+    expect(short).not.toHaveProperty("event.data0");
+    expect(parseLine(marker + ":")).toMatchObject({ event: { data0: "" } });
   });
 
   it("preserves action identity and target indices for both ability types", () => {

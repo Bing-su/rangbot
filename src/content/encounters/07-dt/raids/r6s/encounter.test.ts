@@ -42,7 +42,9 @@ it("remembers Color Clash and warns eighteen seconds after receipt", () => {
   const run = driver();
   expect(run.log(100, cast("A68D")).alerts).toMatchObject([{ messageKey: "storedPartners" }]);
   expect(run.tick(18099).alerts).toEqual([]);
-  expect(run.tick(18100).alerts).toMatchObject([{ messageKey: "partners", dueMs: 18100 }]);
+  expect(run.tick(18100).alerts).toMatchObject([
+    { messageKey: "global.stackWithPartner", dueMs: 18100 },
+  ]);
 });
 
 it.each([true, false])("resolves Double Style only with both actor positions: %s", (complete) => {

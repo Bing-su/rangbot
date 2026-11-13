@@ -57,7 +57,7 @@ timeline 2 "AAC Cruiserweight M2" {
             after 122.8 from="fight/opening"
             enter Ability id=A668 source="Sugar Riot" resume-at=0.7
             // The upstream late desert branch is conditional on this cast.
-            enter StartsUsing id=A668 source="Sugar Riot" from="fight/river" at=181.7 before=2.5 after=2.5
+            enter StartsUsing id=A668 source="Sugar Riot" from="fight/river" at=181.7
             event sugarscape-1235 0.7 name=Sugarscape {
                 sync Ability id=A668 source="Sugar Riot"
             }
@@ -137,7 +137,7 @@ timeline 2 "AAC Cruiserweight M2" {
         step river {
             after 185.3 from="fight/desert"
             enter Ability id=A663 source="Sugar Riot" resume-at=0
-            enter Ability id=A663 source="Sugar Riot" from="fight/river" at=182.4 before=2.5 after=2.5
+            enter Ability id=A663 source="Sugar Riot" from="fight/river" at=182.4
             event sugarscape-3081 0.0 name=Sugarscape {
                 sync Ability id=A663 source="Sugar Riot"
             }

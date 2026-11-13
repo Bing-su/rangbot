@@ -14,6 +14,8 @@ Use the guide for the task you are performing. Instructions describe the source 
 
 ## Reading the references
 
+For the proposed architecture and staged improvement roadmap, see [Reliable combat assistance](combat-assistance-design.md). It distinguishes planned work from the current contracts below.
+
 | Value                                        | Where to find it                                                                                                        |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Toolchain and dependency versions            | Project manifests linked from [development](development.md#requirements)                                                |

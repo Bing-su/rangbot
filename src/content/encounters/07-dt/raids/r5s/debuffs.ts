@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout } from "$src/content/api";
+import { type EncounterTriggers, beforeEffectExpires, callout } from "$src/content/api";
 
 import type { State } from "./state";
 
@@ -36,7 +36,7 @@ export const debuffs = [
     match: { effectId: "116D" },
     condition: ({ event, state, world }) =>
       state.disco === 1 && world.player.matches(event.targetId),
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 5000),
+    delayMs: beforeEffectExpires(5000),
     alert: callout("cleanse", { countdownMs: 5000 }),
   },
   {
@@ -77,7 +77,7 @@ export const debuffs = [
     eventKind: "GainsEffect",
     match: { effectId: ["116E", "116F"] },
     condition: ({ event, world }) => world.player.matches(event.targetId),
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 5000),
+    delayMs: beforeEffectExpires(5000),
     alert: callout("merge"),
   },
 ] satisfies EncounterTriggers<State>;

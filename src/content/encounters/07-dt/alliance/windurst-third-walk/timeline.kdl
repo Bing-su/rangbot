@@ -1,0 +1,766 @@
+timeline 2 "Windurst: The Third Walk" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1594" "1597" "1591" "1592"
+    }
+    finish InCombat isGameLeaving="1"
+    wipe ActorControl command="4000000F"
+    wipe SystemLogMessage id="7DE"
+    phase shantotto {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1594"
+            enter Ability id=C40B source="Shantotto the Demon" resume-at=159.2
+            event flare-play-10131 13.1 name="Flare Play" {
+                sync Ability id=C427 source="Shantotto the Demon"
+            }
+            sync 22.3 Ability id=C425 source="Shantotto the Demon"
+            event vidohunir-10232 23.2 name=Vidohunir {
+                sync Ability id=C426 source="Shantotto the Demon"
+            }
+            sync 30.2 Ability id=C41E source="Shantotto the Demon"
+            event empirical-research-10311 31.1 name="Empirical Research" {
+                sync Ability id=C420 source="Shantotto the Demon"
+            }
+            sync 40.0 Ability id=C411 source="Shantotto the Demon"
+            event superior-stone-ii-10408 40.8 name="Superior Stone II" {
+                sync Ability id=C412 source="Shantotto the Demon"
+            }
+            sync 52.1 Ability id=C413 source="Shantotto the Demon"
+            event groundbreaking-quake-10531 53.1 name="Groundbreaking Quake" {
+                sync Ability id=C414 source="Shantotto the Demon"
+            }
+            event painful-pressure-10535 53.5 name="Painful Pressure" {
+                sync Ability id=C415 source="Shantotto the Demon"
+            }
+            sync 59.4 Ability id=C41E source="Shantotto the Demon"
+            event empirical-research-10602 60.2 name="Empirical Research" {
+                sync Ability id=C420 source="Shantotto the Demon"
+            }
+            event middle-10636 63.6 name=--middle-- {
+                sync Ability id=C410 source="Shantotto the Demon"
+            }
+            event diagrammatic-doorway-10677 67.7 name="Diagrammatic Doorway" {
+                sync Ability id=C418 source="Shantotto the Demon"
+            }
+            event circumscribed-fire-1-10827 82.7 name="Circumscribed Fire 1" {
+                sync Ability id=C419 source="Shantotto the Demon"
+            }
+            event circumscribed-fire-2-10858 85.8 name="Circumscribed Fire 2" {
+                sync Ability id=C41A source="Shantotto the Demon"
+            }
+            event circumscribed-fire-3-10889 88.9 name="Circumscribed Fire 3" {
+                sync Ability id=C41A source="Shantotto the Demon"
+            }
+            event circumscribed-fire-4-10920 92.0 name="Circumscribed Fire 4" {
+                sync Ability id=C41A source="Shantotto the Demon"
+            }
+            event localized-blizzard-10953 95.3 name="Localized Blizzard" {
+                sync Ability id=C41B source="Shantotto the Demon"
+            }
+            event thunder-and-error-10996 99.6 name="Thunder and Error"
+            event middle-11036 103.6 name=--middle--
+            event meteoric-rhyme-11078 107.8 name="Meteoric Rhyme" {
+                sync Ability id=C406 source="Shantotto the Demon"
+            }
+            event small-specimen-x12-11149 114.9 name="Small Specimen x12" duration=22.6
+            event large-specimen-11219 121.9 name="Large Specimen"
+            event stardust-specimen-11367 136.7 name="Stardust Specimen" {
+                sync Ability id=C409 source="Shantotto the Demon"
+            }
+            event east-west-11448 144.8 name="--east/west--" {
+                sync Ability id=C407 source="Shantotto the Demon"
+            }
+            event untargetable-11504 150.4 name=--untargetable--
+            sync 150.5 Ability id=C5D8 source="Shantotto the Demon"
+            event shockwave-11592 159.2 name=Shockwave {
+                sync Ability before=30 after=30 id=C40B source="Shantotto the Demon"
+            }
+            event targetable-11614 161.4 name=--targetable--
+            event falling-rubble-11671 167.1 name="Falling Rubble" duration=6
+            event middle-11787 178.7 name=--middle--
+            sync 183.3 Ability id=C411 source="Shantotto the Demon"
+            event superior-stone-ii-11841 184.1 name="Superior Stone II" {
+                sync Ability id=C412 source="Shantotto the Demon"
+            }
+            event aero-dynamics-11884 188.4 name="Aero Dynamics" {
+                sync Ability id=C416 source="Shantotto the Demon"
+            }
+            loop cycle start=195.9 every=136.3 {
+                event middle-11985 2.6 name=--middle-- {
+                    sync Ability id=C410 source="Shantotto the Demon"
+                }
+                event aero-dynamics-11994 3.5 name="Aero Dynamics" {
+                    sync Ability id=C417 source="Shantotto the Demon"
+                }
+                sync 11.9 Ability id=C413 source="Shantotto the Demon"
+                event groundbreaking-quake-12088 12.9 name="Groundbreaking Quake" {
+                    sync Ability id=C414 source="Shantotto the Demon"
+                }
+                event painful-pressure-12092 13.3 name="Painful Pressure" {
+                    sync Ability id=C415 source="Shantotto the Demon"
+                }
+                sync 18.3 Ability id=C41E source="Shantotto the Demon"
+                event empirical-research-12150 19.1 name="Empirical Research" {
+                    sync Ability id=C420 source="Shantotto the Demon"
+                }
+                event middle-12194 23.5 name=--middle-- {
+                    sync Ability id=C410 source="Shantotto the Demon"
+                }
+                event diagrammatic-doorway-12234 27.5 name="Diagrammatic Doorway" {
+                    sync Ability id=C418 source="Shantotto the Demon"
+                }
+                event circumscribed-fire-1-12403 44.4 name="Circumscribed Fire 1" {
+                    sync Ability id=C419 source="Shantotto the Demon"
+                }
+                event circumscribed-fire-2-12434 47.5 name="Circumscribed Fire 2" {
+                    sync Ability id=C41A source="Shantotto the Demon"
+                }
+                event circumscribed-fire-3-12465 50.6 name="Circumscribed Fire 3" {
+                    sync Ability id=C41A source="Shantotto the Demon"
+                }
+                event circumscribed-fire-4-12496 53.7 name="Circumscribed Fire 4" {
+                    sync Ability id=C41A source="Shantotto the Demon"
+                }
+                event circumscribed-fire-5-12527 56.8 name="Circumscribed Fire 5" {
+                    sync Ability id=C41A source="Shantotto the Demon"
+                }
+                event circumscribed-fire-6-12558 59.9 name="Circumscribed Fire 6" {
+                    sync Ability id=C41A source="Shantotto the Demon"
+                }
+                event localized-blizzard-12591 63.2 name="Localized Blizzard" {
+                    sync Ability id=C41B source="Shantotto the Demon"
+                }
+                event thunder-and-error-12630 67.1 name="Thunder and Error"
+                event flare-play-12773 81.4 name="Flare Play" {
+                    sync Ability id=C427 source="Shantotto the Demon"
+                }
+                event final-exam-x3-12869 91.0 name="Final Exam x3" duration=3 {
+                    sync Ability id=C422 source="Shantotto the Demon"
+                }
+                sync 99.3 Ability id=C41E source="Shantotto the Demon"
+                event empirical-research-12960 100.1 name="Empirical Research" {
+                    sync Ability id=C420 source="Shantotto the Demon"
+                }
+                sync 110.7 Ability id=C425 source="Shantotto the Demon"
+                event vidohunir-13075 111.6 name=Vidohunir {
+                    sync Ability id=C426 source="Shantotto the Demon"
+                }
+                sync 123.6 Ability id=C411 source="Shantotto the Demon"
+                event superior-stone-ii-13204 124.5 name="Superior Stone II" {
+                    sync Ability id=C412 source="Shantotto the Demon"
+                }
+                event aero-dynamics-13247 128.8 name="Aero Dynamics" {
+                    sync Ability id=C416 source="Shantotto the Demon"
+                }
+            }
+        }
+    }
+    phase alexander {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1597"
+            enter StartsUsing id=C3E5 source="Alexander Resurrected" resume-at=142.6
+            enter Ability id=C3E9 source="Alexander Resurrected" resume-at=200.3
+            event banishga-iv-raidwide-20131 13.1 name="Banishga IV (raidwide)" {
+                sync Ability id=C3F1 source="Alexander Resurrected"
+            }
+            event middle-20219 21.9 name=--middle-- {
+                sync Ability id=C3CB source="Alexander Resurrected"
+            }
+            event divine-arrow-castbar-20351 35.1 name="Divine Arrow (castbar)" {
+                sync Ability source="Alexander Resurrected" {
+                    field id C3CC C3CD
+                }
+            }
+            event divine-arrow-cone-20383 38.3 name="Divine Arrow (cone)" duration=12 {
+                sync Ability id=C3D2 source="Alexander Resurrected"
+            }
+            event divine-arrow-1-in-out-ring-20458 45.8 name="Divine Arrow 1 (in/out ring)" {
+                sync Ability source="Alexander Resurrected" {
+                    field id C3D3 C3D8
+                }
+            }
+            event divine-arrow-2-mid-ring-20478 47.8 name="Divine Arrow 2 (mid ring)" {
+                sync Ability source="Alexander Resurrected" {
+                    field id C3D4 C3D7
+                }
+            }
+            event divine-arrow-3-out-in-ring-20498 49.8 name="Divine Arrow 3 (out/in ring)" {
+                sync Ability source="Alexander Resurrected" {
+                    field id C3D5 C3D6
+                }
+            }
+            event banishga-iv-spreads-20551 55.1 name="Banishga IV (spreads)" {
+                sync Ability id=C3F3 source="Alexander Resurrected"
+            }
+            event impartial-ruling-castbar-20688 68.8 name="Impartial Ruling (castbar)" {
+                sync Ability source="Alexander Resurrected" {
+                    field id C3E0 C3E1
+                }
+            }
+            event impartial-ruling-left-right-20696 69.6 name="Impartial Ruling (left/right)" {
+                sync Ability id=C3E2 source="Alexander Resurrected"
+            }
+            event impartial-ruling-right-left-20726 72.6 name="Impartial Ruling (right/left)" {
+                sync Ability id=C3E3 source="Alexander Resurrected"
+            }
+            event canonize-coordinates-20791 79.1 name="Canonize Coordinates" {
+                sync Ability id=C3DB source="Alexander Resurrected"
+            }
+            event radiant-sacrament-castbar-20872 87.2 name="Radiant Sacrament (castbar)" {
+                sync Ability id=C3DC source="Alexander Resurrected"
+            }
+            event radiant-sacrament-explosions-21002 100.2 name="Radiant Sacrament (explosions)" duration=3
+            event divine-spear-castbar-21094 109.4 name="Divine Spear (castbar)" {
+                sync Ability id=C3DE source="Alexander Resurrected"
+            }
+            event divine-spear-explosion-21195 119.5 name="Divine Spear (explosion)" {
+                sync Ability id=C3DF source="Alexander Resurrected"
+            }
+            event mega-holy-castbar-21240 124.0 name="Mega Holy (castbar)" {
+                sync Ability id=C3ED source="Alexander Resurrected"
+            }
+            event mega-holy-x3-21245 124.5 name="Mega Holy x3" duration=3.3 {
+                sync Ability id=C3EE source="Alexander Resurrected"
+            }
+            event middle-21332 133.2 name=--middle-- {
+                sync Ability id=C3CB source="Alexander Resurrected"
+            }
+            event sacred-assembly-21394 139.4 name="Sacred Assembly" {
+                sync Ability id=C3E4 source="Alexander Resurrected"
+            }
+            event activate-21414 141.4 name=Activate {
+                sync Ability id=C42B source="Alexander Resurrected"
+            }
+            sync 142.6 StartsUsing before=142.6 after=10 id=C3E5 source="Alexander Resurrected"
+            event perfect-defense-21485 148.5 name="Perfect Defense" {
+                sync Ability id=C3E5 source="Alexander Resurrected"
+            }
+            event karmic-shielding-21586 158.6 name="Karmic Shielding" {
+                sync Ability id=C5FE source="Gordius System"
+            }
+            event holy-flame-21626 162.6 name="Holy Flame"
+            sync 168.6 Ability id=C3F9 source="Gordius System"
+            event shock-21686 168.6 name=Shock {
+                sync Ability id=C3E8 source="Gordius System"
+            }
+            event karmic-shielding-21746 174.6 name="Karmic Shielding" {
+                sync Ability id=C5FE source="Gordius System"
+            }
+            event holy-flame-21786 178.6 name="Holy Flame"
+            event shock-21846 184.6 name=Shock {
+                sync Ability id=C3E8 source="Gordius System"
+            }
+            sync 184.6 Ability id=C3F9 source="Gordius System"
+            sync 190.3 StartsUsing before=70 after=20 id=C3E9 source="Alexander Resurrected"
+            event divine-judgment-22003 200.3 name="Divine Judgment" {
+                sync Ability id=C3E9 source="Alexander Resurrected"
+            }
+            event middle-22135 213.5 name=--middle-- {
+                sync Ability id=C3CB source="Alexander Resurrected"
+            }
+            event divine-arrow-castbar-22268 226.8 name="Divine Arrow (castbar)" {
+                sync Ability id=C3CD source="Alexander Resurrected"
+            }
+            event divine-arrow-cone-22300 230.0 name="Divine Arrow (cone)" duration=12 {
+                sync Ability id=C3D2 source="Alexander Resurrected"
+            }
+            event divine-arrow-1-grid-22316 231.6 name="Divine Arrow 1 (grid)"
+            event divine-arrow-2-grid-22336 233.6 name="Divine Arrow 2 (grid)"
+            event divine-arrow-3-grid-22376 237.6 name="Divine Arrow 3 (grid)"
+            event divine-arrow-4-grid-22396 239.6 name="Divine Arrow 4 (grid)"
+            event banishga-iv-spreads-22448 244.8 name="Banishga IV (spreads)" {
+                sync Ability id=C3F3 source="Alexander Resurrected"
+            }
+            event sacred-assembly-22523 252.3 name="Sacred Assembly" {
+                sync Ability id=C3E4 source="Alexander Resurrected"
+            }
+            event activate-22543 254.3 name=Activate
+            event reinforcements-22584 258.4 name=Reinforcements {
+                sync Ability id=C3EA source="Alexander Resurrected"
+            }
+            event electrify-1-22685 268.5 name="Electrify 1"
+            event electrify-2-22715 271.5 name="Electrify 2"
+            loop cycle start=279.1 every=145.3 {
+                event banishga-iv-spread-22816 2.5 name="Banishga IV (spread)" {
+                    sync Ability id=C3F3 source="Alexander Resurrected"
+                }
+                event divine-bolt-22817 2.6 name="Divine Bolt" {
+                    sync Ability id=C3F0 source="Alexander Resurrected"
+                }
+                event canonize-coordinates-22879 8.8 name="Canonize Coordinates" {
+                    sync Ability id=C3DB source="Alexander Resurrected"
+                }
+                event radiant-sacrament-castbar-22960 16.9 name="Radiant Sacrament (castbar)" {
+                    sync Ability id=C3DC source="Alexander Resurrected"
+                }
+                event middle-23042 25.1 name=--middle-- {
+                    sync Ability id=C3CB source="Alexander Resurrected"
+                }
+                event radiant-sacrament-explosions-23062 27.1 name="Radiant Sacrament (explosions)" duration=3
+                event impartial-ruling-castbar-23138 34.7 name="Impartial Ruling (castbar)" {
+                    sync Ability source="Alexander Resurrected" {
+                        field id C3E0 C3E1
+                    }
+                }
+                event impartial-ruling-left-right-23145 35.4 name="Impartial Ruling (left/right)" {
+                    sync Ability id=C3E2 source="Alexander Resurrected"
+                }
+                event impartial-ruling-right-left-23175 38.4 name="Impartial Ruling (right/left)" {
+                    sync Ability id=C3E3 source="Alexander Resurrected"
+                }
+                event banishga-iv-23175 38.4 name="Banishga IV" {
+                    sync Ability id=C3F3 source="Alexander Resurrected"
+                }
+                event sacred-assembly-23261 47.0 name="Sacred Assembly" {
+                    sync Ability id=C3E4 source="Alexander Resurrected"
+                }
+                event activate-23281 49.0 name=Activate {
+                    sync Ability id=C42B source="Alexander Resurrected"
+                }
+                event reinforcements-23322 53.1 name=Reinforcements {
+                    sync Ability id=C3EA source="Alexander Resurrected"
+                }
+                event electrify-1-23423 63.2 name="Electrify 1"
+                event electrify-2-23453 66.2 name="Electrify 2"
+                event impartial-ruling-castbar-23489 69.8 name="Impartial Ruling (castbar)" {
+                    sync Ability source="Alexander Resurrected" {
+                        field id C3E0 C3E1
+                    }
+                }
+                event impartial-ruling-left-right-23498 70.7 name="Impartial Ruling (left/right)" {
+                    sync Ability id=C3E2 source="Alexander Resurrected"
+                }
+                event impartial-ruling-right-left-23528 73.7 name="Impartial Ruling (right/left)" {
+                    sync Ability id=C3E3 source="Alexander Resurrected"
+                }
+                event banishga-iv-23622 83.1 name="Banishga IV" {
+                    sync Ability id=C3F1 source="Alexander Resurrected"
+                }
+                event divine-spear-castbar-23713 92.2 name="Divine Spear (castbar)" {
+                    sync Ability id=C3DE source="Alexander Resurrected"
+                }
+                event divine-spear-explosion-23814 102.3 name="Divine Spear (explosion)" {
+                    sync Ability id=C3DF source="Alexander Resurrected"
+                }
+                event mega-holy-castbar-23854 106.3 name="Mega Holy (castbar)" {
+                    sync Ability id=C3ED source="Alexander Resurrected"
+                }
+                event mega-holy-x3-23858 106.7 name="Mega Holy x3" {
+                    sync Ability id=C3EE source="Alexander Resurrected"
+                }
+                event middle-23957 116.6 name=--middle-- {
+                    sync Ability id=C3CB source="Alexander Resurrected"
+                }
+                event divine-arrow-castbar-24090 129.9 name="Divine Arrow (castbar)" {
+                    sync Ability source="Alexander Resurrected" {
+                        field id C3CC C3CD
+                    }
+                }
+                event divine-arrow-cone-24122 133.1 name="Divine Arrow (cone)" duration=12 {
+                    sync Ability id=C3D2 source="Alexander Resurrected"
+                }
+                event divine-arrow-1-grid-24136 134.5 name="Divine Arrow 1 (grid)"
+                event divine-arrow-2-grid-24156 136.5 name="Divine Arrow 2 (grid)"
+                event divine-arrow-3-grid-24196 140.5 name="Divine Arrow 3 (grid)"
+                event divine-arrow-4-grid-24216 142.5 name="Divine Arrow 4 (grid)"
+            }
+        }
+    }
+    phase promathia {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1591"
+            enter Ability id=C4A9 source=Promathia resume-at=115.2
+            enter Ability id=C4AB source=Promathia resume-at=312.4
+            event middle-30072 7.2 name=--middle-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            event empty-salvation-30135 13.5 name="Empty Salvation" {
+                sync Ability id=C48D source=Promathia
+            }
+            event fleeting-eternity-30202 20.2 name="Fleeting Eternity" {
+                sync Ability id=C48E source=Promathia
+            }
+            event explosion-30290 29.0 name=Explosion {
+                sync Ability id=C490 source=Promathia
+            }
+            event middle-30313 31.3 name=--middle-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            event fleeting-eternity-30360 36.0 name="Fleeting Eternity" {
+                sync Ability id=C48E source=Promathia
+            }
+            event explosion-30418 41.8 name=Explosion {
+                sync Ability id=C490 source=Promathia
+            }
+            event middle-30442 44.2 name=--middle-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            event wheel-of-impregnability-castbar-30474 47.4 name="Wheel of Impregnability (castbar)" {
+                sync Ability id=C491 source=Promathia
+            }
+            event wheel-of-impregnability-explosion-30581 58.1 name="Wheel of Impregnability (explosion)" {
+                sync Ability id=C493 source=Promathia
+            }
+            event bastion-of-twilight-castbar-30610 61.0 name="Bastion of Twilight (castbar)" {
+                sync Ability id=C492 source=Promathia
+            }
+            event jump-30631 63.1 name=--jump-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            event bastion-of-twilight-explosion-30716 71.6 name="Bastion of Twilight (explosion)" {
+                sync Ability id=C494 source=Promathia
+            }
+            event pestilent-penance-30717 71.7 name="Pestilent Penance" {
+                sync Ability id=C49B source=Promathia
+            }
+            event middle-30787 78.7 name=--middle-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            event empty-salvation-30850 85.0 name="Empty Salvation" {
+                sync Ability id=C48D source=Promathia
+            }
+            event fleeting-eternity-30917 91.7 name="Fleeting Eternity" {
+                sync Ability id=C48E source=Promathia
+            }
+            event explosion-1-30975 97.5 name="Explosion 1" {
+                sync Ability id=C490 source=Promathia
+            }
+            event fleeting-eternity-30978 97.8 name="Fleeting Eternity" {
+                sync Ability id=C48F source=Promathia
+            }
+            event explosion-2-31006 100.6 name="Explosion 2" {
+                sync Ability id=C490 source=Promathia
+            }
+            event explosion-3-31036 103.6 name="Explosion 3" {
+                sync Ability id=C490 source=Promathia
+            }
+            event comet-31071 107.1 name=Comet {
+                sync Ability id=C4A2 source=Promathia
+            }
+            event middle-31121 112.1 name=--middle-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            event untargetable-31121 112.1 name=--untargetable--
+            sync 115.2 Ability before=115 after=10 id=C4A9 source=Promathia
+            event false-genesis-31238 123.8 name="False Genesis" {
+                sync Ability id=C4A7 source=Promathia
+            }
+            event winds-of-promyvion-31360 136.0 name="Winds of Promyvion" duration=5 {
+                sync Ability id=C4B0 source="Empty Thinker"
+            }
+            event empty-beleaguer-1-31381 138.1 name="Empty Beleaguer 1" {
+                sync Ability id=C4AF source="Empty Wanderer"
+            }
+            event auroral-drape-31392 139.2 name="Auroral Drape" {
+                sync Ability id=C4B3 source="Empty Weeper"
+            }
+            event empty-beleaguer-2-31412 141.2 name="Empty Beleaguer 2" {
+                sync Ability id=C4AF source="Empty Wanderer"
+            }
+            event empty-seed-31512 151.2 name="Empty Seed" {
+                sync Ability id=C4AD source="Memory Receptacle"
+            }
+            event winds-of-promyvion-31552 155.2 name="Winds of Promyvion" duration=5 {
+                sync Ability id=C4B0 source="Empty Thinker"
+            }
+            event empty-beleaguer-1-31573 157.3 name="Empty Beleaguer 1" {
+                sync Ability id=C4AF source="Empty Wanderer"
+            }
+            event auroral-drape-31584 158.4 name="Auroral Drape" {
+                sync Ability id=C4B3 source="Empty Weeper"
+            }
+            event empty-beleaguer-2-31604 160.4 name="Empty Beleaguer 2" {
+                sync Ability id=C4AF source="Empty Wanderer"
+            }
+            event empty-seed-31724 172.4 name="Empty Seed" {
+                sync Ability id=C4AD source="Memory Receptacle"
+            }
+            event winds-of-promyvion-31764 176.4 name="Winds of Promyvion"
+            event empty-beleaguer-1-31787 178.7 name="Empty Beleaguer 1"
+            event auroral-drape-31796 179.6 name="Auroral Drape"
+            event empty-beleaguer-2-31818 181.8 name="Empty Beleaguer 2"
+            event empty-seed-31924 192.4 name="Empty Seed" {
+                sync Ability id=C4AD source="Memory Receptacle"
+            }
+            event deadly-rebirth-enrage-32033 203.3 name="Deadly Rebirth Enrage" {
+                sync Ability id=C4AC source=Promathia
+            }
+            sync 293.6 ActorControl before=250 after=10 command="80000027" data0="73"
+            event targetable-32996 299.6 name=--targetable--
+            sync 310.4 Ability id=C606 source=Promathia
+            event deadly-rebirth-33124 312.4 name="Deadly Rebirth" {
+                sync Ability id=C4AB source=Promathia
+            }
+            event middle-33206 320.6 name=--middle-- {
+                sync Ability id=C4A6 source=Promathia
+            }
+            loop cycle start=324.3 every=148.7 {
+                event empty-salvation-33269 2.6 name="Empty Salvation" {
+                    sync Ability id=C48D source=Promathia
+                }
+                event earthbound-heaven-33320 7.7 name="Earthbound Heaven" {
+                    sync Ability id=C49D source=Promathia
+                }
+                event explosion-33409 16.6 name=Explosion {
+                    sync Ability id=C490 source=Promathia
+                }
+                event middle-33410 16.7 name=--middle-- {
+                    sync Ability id=C4A6 source=Promathia
+                }
+                event malevolent-blessing-33479 23.6 name="Malevolent Blessing" {
+                    sync Ability source=Promathia {
+                        field id C496 C497
+                    }
+                }
+                event empty-salvation-33571 32.8 name="Empty Salvation" {
+                    sync Ability id=C48D source=Promathia
+                }
+                event earthbound-heaven-33622 37.9 name="Earthbound Heaven" {
+                    sync Ability id=C49D source=Promathia
+                }
+                event bastion-of-twilight-33663 42.0 name="Bastion of Twilight" {
+                    sync Ability id=C492 source=Promathia
+                }
+                event jump-33684 44.1 name=--jump-- {
+                    sync Ability id=C4A6 source=Promathia
+                }
+                event explosion-33710 46.7 name=Explosion {
+                    sync Ability id=C490 source=Promathia
+                }
+                event bastion-of-twilight-33768 52.5 name="Bastion of Twilight" {
+                    sync Ability id=C494 source=Promathia
+                }
+                event pestilent-penance-33769 52.6 name="Pestilent Penance" {
+                    sync Ability id=C49B source=Promathia
+                }
+                event middle-33849 60.6 name=--middle-- {
+                    sync Ability id=C4A6 source=Promathia
+                }
+                event empty-salvation-33911 66.8 name="Empty Salvation" {
+                    sync Ability id=C48D source=Promathia
+                }
+                sync 75.5 Ability id=C49E source=Promathia
+                event infernal-deliverance-towers-34014 77.1 name="Infernal Deliverance (towers)"
+                event middle-34060 81.7 name=--middle-- {
+                    sync Ability id=C4A6 source=Promathia
+                }
+                event infernal-deliverance-puddles-34066 82.3 name="Infernal Deliverance (puddles)" {
+                    sync Ability id=C585 source=Promathia
+                }
+                event fleeting-eternity-34106 86.3 name="Fleeting Eternity" {
+                    sync Ability id=C48E source=Promathia
+                }
+                event explosion-1-34164 92.1 name="Explosion 1" {
+                    sync Ability id=C490 source=Promathia
+                }
+                event fleeting-eternity-34167 92.4 name="Fleeting Eternity" {
+                    sync Ability id=C48F source=Promathia
+                }
+                event explosion-2-34195 95.2 name="Explosion 2" {
+                    sync Ability id=C490 source=Promathia
+                }
+                event explosion-3-34225 98.2 name="Explosion 3" {
+                    sync Ability id=C490 source=Promathia
+                }
+                sync 102.1 Ability id=C4A3 source=Promathia
+                event meteor-34270 102.7 name=Meteor {
+                    sync Ability id=C4A4 source=Promathia
+                }
+                event middle-34380 113.7 name=--middle-- {
+                    sync Ability id=C4A6 source=Promathia
+                }
+                event empty-salvation-34442 119.9 name="Empty Salvation" {
+                    sync Ability id=C48D source=Promathia
+                }
+                event earthbound-heaven-34493 125.0 name="Earthbound Heaven" {
+                    sync Ability id=C49D source=Promathia
+                }
+                event wheel-of-impregnability-34534 129.1 name="Wheel of Impregnability" {
+                    sync Ability id=C491 source=Promathia
+                }
+                event explosion-34582 133.9 name=Explosion {
+                    sync Ability id=C490 source=Promathia
+                }
+                event malevolent-blessing-34632 138.9 name="Malevolent Blessing" {
+                    sync Ability source=Promathia {
+                        field id C496 C497
+                    }
+                }
+                event wheel-of-impregnability-34642 139.9 name="Wheel of Impregnability" {
+                    sync Ability id=C493 source=Promathia
+                }
+                event middle-34693 145.0 name=--middle-- {
+                    sync Ability id=C4A6 source=Promathia
+                }
+            }
+        }
+    }
+    phase king {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1592"
+            enter Ability id=BFF3 source="Hollow King" resume-at=211.2
+            event cosmic-breath-cosmic-tail-40132 13.2 name="Cosmic Breath/Cosmic Tail" {
+                sync Ability source="Shinryu Paradox" {
+                    field id BFD1 BFD4
+                }
+            }
+            event cosmic-breath-cosmic-tail-40289 28.9 name="Cosmic Breath/Cosmic Tail" {
+                sync Ability source="Shinryu Paradox" {
+                    field id BFD1 BFD4
+                }
+            }
+            event cloak-of-twilight-40366 36.6 name="Cloak of Twilight" {
+                sync Ability id=BFD7 source="Shinryu Paradox"
+            }
+            event twilight-nebula-40503 50.3 name="Twilight Nebula" {
+                sync Ability id=BFD9 source="Shinryu Paradox"
+            }
+            event starflare-castbar-40579 57.9 name="Starflare (castbar)" {
+                sync Ability id=BFE4 source="Shinryu Paradox"
+            }
+            event starflare-1-lines-40629 62.9 name="Starflare 1 (lines)" {
+                sync Ability id=BFE6 source="Shinryu Paradox"
+            }
+            event starflare-2-lines-40649 64.9 name="Starflare 2 (lines)" {
+                sync Ability id=BFE7 source="Shinryu Paradox"
+            }
+            event cosmic-breath-cosmic-tail-40685 68.5 name="Cosmic Breath/Cosmic Tail" {
+                sync Ability source="Shinryu Paradox" {
+                    field id BFD1 BFD4
+                }
+            }
+            event cataclysmic-vortex-40822 82.2 name="Cataclysmic Vortex" {
+                sync Ability id=BFE1 source="Shinryu Paradox"
+            }
+            event cloak-of-twilight-40908 90.8 name="Cloak of Twilight" {
+                sync Ability id=BFD7 source="Shinryu Paradox"
+            }
+            event cosmic-breath-cosmic-tail-41006 100.6 name="Cosmic Breath/Cosmic Tail" {
+                sync Ability source="Shinryu Paradox" {
+                    field id BFD1 BFD4
+                }
+            }
+            event twilight-nebula-41102 110.2 name="Twilight Nebula" {
+                sync Ability id=BFD9 source="Shinryu Paradox"
+            }
+            event starflare-castbar-41168 116.8 name="Starflare (castbar)" {
+                sync Ability id=BFE4 source="Shinryu Paradox"
+            }
+            event starflare-1-lines-41218 121.8 name="Starflare 1 (lines)" {
+                sync Ability id=BFE6 source="Shinryu Paradox"
+            }
+            event starflare-2-lines-41238 123.8 name="Starflare 2 (lines)" {
+                sync Ability id=BFE7 source="Shinryu Paradox"
+            }
+            event cataclysmic-vortex-41274 127.4 name="Cataclysmic Vortex" {
+                sync Ability id=BFE1 source="Shinryu Paradox"
+            }
+            event dark-nova-castbar-41360 136.0 name="Dark Nova (castbar)" {
+                sync Ability id=BFEE source="Shinryu Paradox"
+            }
+            event dark-nova-buster-41371 137.1 name="Dark Nova (buster)" {
+                sync Ability id=BFF0 source="Shinryu Paradox"
+            }
+            event atomic-tail-41497 149.7 name="Atomic Tail" {
+                sync Ability id=BFE8 source="Shinryu Paradox"
+            }
+            event gyre-charge-41561 156.1 name="Gyre Charge" {
+                sync Ability id=BFED source="Shinryu Paradox"
+            }
+            event untargetable-41562 156.2 name=--untargetable--
+            event targetable-42090 209.0 name=--targetable--
+            event celestial-trail-42112 211.2 name="Celestial Trail" {
+                sync Ability before=200 after=10 id=BFF3 source="Hollow King"
+            }
+            event celestial-trail-1-towers-42379 237.9 name="Celestial Trail 1 (towers)"
+            event celestial-trail-1-damage-42407 240.7 name="Celestial Trail 1 (damage)"
+            event celestial-trail-1-knockback-42451 245.1 name="Celestial Trail 1 (knockback)"
+            event celestial-trail-2-towers-42571 257.1 name="Celestial Trail 2 (towers)"
+            event celestial-trail-2-damage-42599 259.9 name="Celestial Trail 2 (damage)"
+            event celestial-trail-2-knockback-42643 264.3 name="Celestial Trail 2 (knockback)"
+            event empty-proclamation-42939 293.9 name="Empty Proclamation" {
+                sync Ability before=300 after=30 id=C01B source="Hollow King"
+            }
+            event left-swordscross-right-swordscross-43050 305.0 name="Left Swordscross/Right Swordscross" {
+                sync Ability source="Hollow King" {
+                    field id C000 BFFF
+                }
+            }
+            event twin-blaze-43167 316.7 name="Twin Blaze" {
+                sync Ability source="Hollow King" {
+                    field id C005 C006
+                }
+            }
+            event cataclysmic-blade-43309 330.9 name="Cataclysmic Blade" {
+                sync Ability id=C009 source="Hollow King"
+            }
+            loop cycle start=339.4 every=157.0 {
+                event burst-castbar-43420 2.6 name="Burst (castbar)" {
+                    sync Ability id=C012 source="Hollow King"
+                }
+                event burst-1-small-43470 7.6 name="Burst 1 (small)" {
+                    sync Ability id=C013 source="Hollow King"
+                }
+                event burst-2-medium-43490 9.6 name="Burst 2 (medium)" {
+                    sync Ability id=C014 source="Hollow King"
+                }
+                event burst-3-large-43510 11.6 name="Burst 3 (large)" {
+                    sync Ability id=C015 source="Hollow King"
+                }
+                event twin-blaze-43541 14.7 name="Twin Blaze" {
+                    sync Ability source="Hollow King" {
+                        field id C005 C006
+                    }
+                }
+                event cosmic-flame-43633 23.9 name="Cosmic Flame" duration=15 {
+                    sync Ability id=C00E source="Hollow King"
+                }
+                event atomic-ray-castbar-43735 34.1 name="Atomic Ray (castbar)" {
+                    sync Ability id=C00C source="Hollow King"
+                }
+                event atomic-ray-lines-43863 46.9 name="Atomic Ray (lines)" {
+                    sync Ability id=C00D source="Arcane Sphere"
+                }
+                event cataclysmic-blade-43926 53.2 name="Cataclysmic Blade" {
+                    sync Ability id=C009 source="Hollow King"
+                }
+                event super-nova-x3-44047 65.3 name="Super Nova x3" duration=5 {
+                    sync Ability id=C01E source="Hollow King"
+                }
+                event empty-proclamation-44118 72.4 name="Empty Proclamation" {
+                    sync Ability id=C01B source="Hollow King"
+                }
+                event cosmic-flame-44260 86.6 name="Cosmic Flame" duration=15 {
+                    sync Ability id=C00E source="Hollow King"
+                }
+                event left-swordscross-right-swordscross-44412 101.8 name="Left Swordscross/Right Swordscross" {
+                    sync Ability source="Hollow King" {
+                        field id C000 BFFF
+                    }
+                }
+                event starflare-castbar-44499 110.5 name="Starflare (castbar)" {
+                    sync Ability id=C016 source="Hollow King"
+                }
+                event starflare-1-lines-44549 115.5 name="Starflare 1 (lines)" {
+                    sync Ability id=C017 source="Hollow King"
+                }
+                event starflare-2-lines-44569 117.5 name="Starflare 2 (lines)" {
+                    sync Ability id=C018 source="Hollow King"
+                }
+                event left-swordscross-right-swordscross-44640 124.6 name="Left Swordscross/Right Swordscross" {
+                    sync Ability source="Hollow King" {
+                        field id C000 BFFF
+                    }
+                }
+                event super-nova-x3-44747 135.3 name="Super Nova x3" duration=5 {
+                    sync Ability id=C01E source="Hollow King"
+                }
+                event dark-nova-castbar-44848 145.4 name="Dark Nova (castbar)" {
+                    sync Ability id=C019 source="Hollow King"
+                }
+                event dark-nova-buster-44859 146.5 name="Dark Nova (buster)" {
+                    sync Ability id=C01A source="Hollow King"
+                }
+            }
+        }
+    }
+}

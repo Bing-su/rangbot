@@ -134,7 +134,7 @@ export const encounter = {
       postRun: ({ event, state }) => {
         let key = "waterStack";
         if (event.count === "3ED") {
-          key = "healerGroups";
+          key = "global.healerGroups";
         } else if (event.count === "3EE") {
           key = "global.spread";
         } else if (event.count === "3F0") {

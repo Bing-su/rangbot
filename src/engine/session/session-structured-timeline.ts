@@ -49,17 +49,15 @@ const observations = (current: Session, event: PreparedInput) => {
         if (signal.kind !== "InCombat") {
           return signal;
         }
+        const wasInGameCombat = previous.world.combat?.event.inGameCombat;
+        const { inGameCombat } = signal.fields;
         return {
           kind: signal.kind,
           fields: {
             ...signal.fields,
-            // First snapshots and restored observations do not establish the pull's origin.
-            isGameEntering: String(
-              Number(
-                previous.world.combat?.event.inGameCombat === false &&
-                  signal.fields.inGameCombat === "1",
-              ),
-            ),
+            // First snapshots and restored observations do not establish a transition.
+            isGameEntering: String(Number(wasInGameCombat === false && inGameCombat === "1")),
+            isGameLeaving: String(Number(wasInGameCombat === true && inGameCombat === "0")),
           },
         };
       }),

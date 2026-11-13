@@ -1,5 +1,29 @@
 # Keep adapted messages and authored terms together; see docs/content-provenance.md.
 [messages]
+getUnder = "대상 아래로"
+stacks = "쉐어"
+intercards = "대각선"
+cardinals = "십자방향"
+clockwise = "시계방향"
+counterclockwise = "반시계방향"
+outSpread = "밖으로 + 산개"
+tankTethers = "탱커가 선 가로채기"
+baitPuddles = "장판 유도"
+protean = "8방향 산개"
+move = "이동하기!"
+spreadThenStack = "산개 => 집합"
+defamationOnYou = "광역징 대상자"
+rolePositions = "직업군별 위치로"
+getIn = "안으로"
+near = "가까이"
+far = "멀리"
+avoidTankCleaves = "광역 탱버 피하기"
+getOut = "밖으로"
+tankCleaveOnYou = "나에게 광역 탱버"
+sides = "양옆으로"
+getTowers = "탑 들어가기"
+healerGroups = "힐러 그룹"
+stackWithPartner = "파트너와 쉐어"
 "aoe" = "전체 공격"
 "bigAoe" = "강한 전체 공격!"
 "spread" = "산개"
@@ -15,10 +39,10 @@
 "tankBusterOnPlayer" = '"{{player}}" 탱버'
 "stackMarker" = "쉐어"
 "stackOnYou" = "쉐어징 대상자"
-"stackOnPlayer" = '"{{player}}" 쉐어징'
+"stackOnPlayer" = '{{player}} 쉐어징'
 "sharedTankBuster" = "쉐어 탱버"
 "sharedTankBusterOnYou" = "쉐어 탱버 대상자"
-"sharedTankBusterOnPlayer" = '"{{player}}" 쉐어 탱버'
+"sharedTankBusterOnPlayer" = '{{player}} 쉐어 탱버'
 "avoidTankCleave" = "광역 탱버 피하기"
 "dirSW" = "남서"
 "dirSE" = "남동"
@@ -43,4 +67,3 @@ damage = "(피해)"
 targetable = "타겟 가능"
 untargetable = "타겟 불가"
 middle = "중앙"
-knockbackMarker = "넉백"

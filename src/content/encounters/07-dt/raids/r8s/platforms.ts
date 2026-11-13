@@ -1,4 +1,5 @@
 import {
+  type ActorReference,
   type EncounterTrigger,
   type EncounterTriggers,
   type Point2,
@@ -177,13 +178,13 @@ export const platforms = [
     capture: ({ event, world, nowMs }) => {
       const earliest = nowMs - heroHeadingLeadMs;
       const sample = heroHeading(world, event.sourceId, earliest);
-      const generation = world.actor(event.sourceId).generation ?? null;
+      const actor = world.actor(event.sourceId).reference;
       return sample === undefined
-        ? { generation, earliest }
-        : { generation, earliest, heading: sample.heading };
+        ? { actor, earliest }
+        : { actor, earliest, heading: sample.heading };
     },
     guard: ({ event, world, capture }) =>
-      (world.actor(event.sourceId).generation ?? null) === capture.generation,
+      world.actor(event.sourceId).matchesReference(capture.actor),
     request: ({ event, world, capture }) =>
       typeof capture.heading === "number" ||
       heroHeading(world, event.sourceId, capture.earliest) !== undefined
@@ -219,7 +220,7 @@ export const platforms = [
     },
   } satisfies EncounterTrigger<
     State,
-    { generation: number | null; earliest: number; heading?: number }
+    { actor: ActorReference | null; earliest: number; heading?: number }
   >,
   {
     id: "twofold-target",

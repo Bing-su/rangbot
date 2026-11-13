@@ -8,7 +8,12 @@ import { registry } from "./registry";
 vi.setConfig({ testTimeout: 5000 });
 
 function reviewLabel(source: string, translated: string, allowedWords: readonly string[] = []) {
-  const words = translated.match(/[A-Za-z]{2,}/g) ?? [];
+  const withoutRanks = translated.replace(
+    /(\p{Script=Hangul})\s+([IVXLCDM]+)\b/gu,
+    (match, nameEnd: string, rank: string) =>
+      /^(?=.)M{0,3}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/.test(rank) ? nameEnd : match,
+  );
+  const words = withoutRanks.match(/[A-Za-z]{2,}/g) ?? [];
   const remainingWords = [...new Set(words.filter((word) => !allowedWords.includes(word)))];
   const unchanged = source === translated;
   return {
@@ -31,9 +36,20 @@ it("flags identity and partial translations without rejecting approved abbreviat
   expect(reviewLabel("Enrage", "Enrage", ["DPS"]).needsReview).toBe(true);
 });
 
+it("allows Roman ranks after a translated name and still flags English text", () => {
+  expect(reviewLabel("Banishga IV (spread)", "배니시 IV (산개)").needsReview).toBe(false);
+  expect(reviewLabel("Banishga IV", "Banishga IV").remainingWords).toContain("Banishga");
+  expect(reviewLabel("Banishga IV (spread)", "배니시 IV (spread)").remainingWords).toEqual([
+    "spread",
+  ]);
+  expect(reviewLabel("IV", "IV").needsReview).toBe(true);
+  expect(reviewLabel("Banishga IV", "배니시 IVXL").remainingWords).toEqual(["IVXL"]);
+});
+
 const reviewedIds = [
   "summerford",
   "dt-alliance-jeuno-first-walk",
+  "dt-alliance-windurst-third-walk",
   "dt-raid-r1s",
   "dt-raid-r2n",
   "dt-raid-r2s",
@@ -50,8 +66,11 @@ const reviewedIds = [
   "dt-raid-r8s",
   "dt-raid-r9n",
   "dt-raid-r9s",
+  "dt-raid-r10n",
   "dt-raid-r10s",
+  "dt-raid-r11n",
   "dt-raid-r11s",
+  "dt-raid-r12n",
   "dt-raid-r12s",
 ];
 
@@ -79,7 +98,7 @@ it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) =
     return reviewLabel(
       source,
       result.text,
-      id === "dt-alliance-jeuno-first-walk" ? ["TT", "HM", "MR", "EV", "GK", "IV"] : ["DPS"],
+      id === "dt-alliance-jeuno-first-walk" ? ["TT", "HM", "MR", "EV", "GK"] : ["DPS"],
     );
   });
   // oxlint-disable-next-line no-console -- The review command intentionally prints original and final labels.

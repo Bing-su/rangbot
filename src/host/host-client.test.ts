@@ -246,7 +246,19 @@ describe("experimental host messages", () => {
   });
 });
 
-it("encodes NPC discovery independently from actor IDs and names", () => {
+it.each([
+  { selection: { bnpcId: 17327 }, selectionWire: "0||npc:43AF" },
+  { selection: { actorIds: ["10FF0001"] }, selectionWire: "0||10FF0001" },
+  { selection: { targetName: "Dummy: A|B" }, selectionWire: "0||name:4D0:Dummy: A|B" },
+  {
+    selection: {
+      actorIds: ["10FF0001"],
+      notBeforeMs: 300,
+      required: ["heading", "health"] as const,
+    },
+    selectionWire: "300|heading,health|10FF0001",
+  },
+])("sends freshness with the $selectionWire selection", ({ selection, selectionWire }) => {
   const postMessage = vi.fn<(message: string) => void>();
   const events = new EventTarget();
   vi.stubGlobal("chrome", {
@@ -259,11 +271,15 @@ it("encodes NPC discovery independently from actor IDs and names", () => {
   try {
     hostClient.requestPositions("source", "4D0", {
       requestId: "2:0",
-      bnpcId: 17327,
-      maxAgeMs: 1000,
+      issuedSequence: 7,
+      expiresAtMs: 1200,
+      ...selection,
+      maxAgeMs: 100,
       timeoutMs: 1000,
     });
-    expect(postMessage).toHaveBeenCalledWith("rangbot:query-positions:source|2:0|npc:43AF");
+    expect(postMessage).toHaveBeenCalledWith(
+      `rangbot:query-positions:source|7|2:0|100|1200|${selectionWire}`,
+    );
   } finally {
     vi.unstubAllGlobals();
   }

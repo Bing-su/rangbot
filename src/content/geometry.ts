@@ -1,5 +1,7 @@
 export type Point2 = Readonly<{ x: number; y: number }>;
 export const directions8 = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+export const cardinals = ["N", "E", "S", "W"] as const;
+export const intercardinals = ["NE", "SE", "SW", "NW"] as const;
 export const directions16 = [
   "N",
   "NNE",
@@ -25,6 +27,10 @@ export type RelativeDirection = "front" | "right" | "back" | "left";
 
 const fullTurn = Math.PI * 2;
 const modulo = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
+
+export function isCardinal(direction: Direction8): direction is (typeof cardinals)[number] {
+  return direction === "N" || direction === "E" || direction === "S" || direction === "W";
+}
 
 // Inputs are finite game coordinates; e.g. north of the center has bearing zero.
 export function bearingRadians(origin: Point2, point: Point2): number | undefined {

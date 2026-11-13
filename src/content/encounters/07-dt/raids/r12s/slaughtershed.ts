@@ -1,6 +1,6 @@
 import { type EncounterTriggers, callout } from "$src/content/api";
 
-import { playerRole, roleGroup } from "./party";
+import { roleGroup } from "./party";
 import { readR12sOptions } from "./settings";
 import type { State } from "./state";
 
@@ -152,7 +152,7 @@ export const slaughtershedTriggers = [
         suppressMs: 9999000,
         instance: () => "heads",
         postRun: ({ world }) => {
-          const role = playerRole(world);
+          const role = world.player.role();
           return role === undefined
             ? { diagnostic: "insufficientEvidence" }
             : {
@@ -170,7 +170,7 @@ export const slaughtershedTriggers = [
         suppressMs: 9999000,
         instance: () => "venom",
         postRun: ({ world }) => {
-          const role = playerRole(world);
+          const role = world.player.role();
           return role === undefined
             ? { diagnostic: "insufficientEvidence" }
             : {

@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   type EncounterTriggers,
+  beforeCastEnds,
   callout,
   responses,
 } from "$src/content/api";
@@ -116,7 +117,7 @@ export const encounter = {
       id: "howling-havoc",
       eventKind: "StartsUsing",
       match: { abilityId: "A3DD", source: "Wolf of Stone" },
-      delayMs: ({ event }) => Math.max(0, event.castTimeMs - 2000),
+      delayMs: beforeCastEnds(2000),
       response: responses.aoe(),
     },
     {
@@ -138,7 +139,7 @@ export const encounter = {
       id: "quake",
       eventKind: "StartsUsing",
       match: { abilityId: "A45A", source: boss },
-      alert: callout("healerGroups"),
+      alert: callout("global.healerGroups"),
     },
     {
       id: "twinbite",

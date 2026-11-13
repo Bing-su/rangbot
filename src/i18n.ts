@@ -222,6 +222,8 @@ const createI18n = async (
       versionsUnavailable: z.string().nonempty(),
     }),
     diagnosticMessages = z.strictObject({
+      engineExecution: z.string().nonempty(),
+      contentError: z.string().nonempty(),
       help: z.string().nonempty(),
       technical: z.string().nonempty(),
       "next.connection": z.string().nonempty(),

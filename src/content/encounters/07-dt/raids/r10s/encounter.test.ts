@@ -105,7 +105,7 @@ it.each([
 );
 
 it.each([
-  ["3ED", null, "healerGroups"],
+  ["3ED", null, "global.healerGroups"],
   ["3EE", null, "global.spread"],
   ["3EF", null, "waterStack"],
   ["3EF", "136E", "waterStack"],
@@ -265,7 +265,7 @@ it.each([
   ["en", "pyrotationTarget", "Stack on Other Player"],
   ["en", "pyrotationMarker", "Stack"],
   ["ko", "pyrotationSelf", "쉐어징 대상자"],
-  ["ko", "pyrotationTarget", '"Other Player" 쉐어징'],
+  ["ko", "pyrotationTarget", "Other Player 쉐어징"],
   ["ko", "pyrotationMarker", "쉐어"],
 ])("preserves %s/%s text through global reuse", async (language, messageKey, text) => {
   const i18n = await content.createI18n(language, registration.catalogs);

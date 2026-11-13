@@ -1,6 +1,7 @@
 import type { EncounterRegistration } from "$src/content/registration";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import type { positionQuery } from "$src/engine/input/position-query";
+import { executionRecord } from "$src/engine/session/execution-record";
 import { session } from "$src/engine/session/session";
 import type { z } from "zod";
 
@@ -14,10 +15,11 @@ export type Driver = {
   readonly alerts: Session["alerts"];
   readonly failures: Session["contentFailures"];
   readonly changes: Session["alertChanges"];
+  readonly records: ReturnType<typeof executionRecord>[];
   next: (input: Record<string, unknown>) => Session;
   log: (elapsedMs: number, line: string) => Session;
   tick: (elapsedMs: number) => Session;
-  request: (index?: number) => Session["positionRequests"][number];
+  request: (frame?: Session) => Session["positionRequests"][number];
   reply: (
     elapsedMs: number,
     request: Session["positionRequests"][number],
@@ -69,16 +71,19 @@ export function encounterDriver(
     get changes() {
       return frames.flatMap((frame) => frame.alertChanges);
     },
+    get records() {
+      return frames.map(executionRecord);
+    },
     next,
     log: (elapsedMs: number, line: string) =>
       next({ kind: "log", elapsedMs, line: combatInput.log(0, elapsedMs, line).line }),
     tick: (elapsedMs: number) => next({ kind: "tick", elapsedMs }),
-    request(index = 0) {
-      const requests = frames.flatMap((frame) => frame.positionRequests);
-      const request = requests[index];
-      if (request === undefined) {
+    request(frame) {
+      const requests = frame?.positionRequests ?? frames.flatMap((item) => item.positionRequests);
+      const request = requests[0];
+      if (request === undefined || requests.length !== 1) {
         throw new Error(
-          `Missing position request ${index} at ${current.session.elapsedMs}ms; issued ${requests.length}; trace ${JSON.stringify(frames.flatMap((frame) => frame.ruleTrace))}`,
+          `Expected one position request at ${current.session.elapsedMs}ms; issued ${requests.length}; pass its originating frame when multiple requests exist; execution ${JSON.stringify(frames.map(executionRecord))}`,
         );
       }
       return request;

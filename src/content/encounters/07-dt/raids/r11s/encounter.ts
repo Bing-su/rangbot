@@ -1,6 +1,7 @@
 import {
   type Direction8,
   type EncounterDefinition,
+  beforeCastEnds,
   callout,
   direction8,
   headingBearingRadians,
@@ -278,14 +279,14 @@ export const encounter = {
       id: "avalanche-north",
       eventKind: "StartsUsing",
       match: { abilityId: ["B44B", "B451"], source: "The Tyrant" },
-      delayMs: ({ event }) => Math.max(0, event.castTimeMs - 6000),
+      delayMs: beforeCastEnds(6000),
       alert: callout("global.dirN", { severity: "info" }),
     },
     {
       id: "avalanche-south",
       eventKind: "StartsUsing",
       match: { abilityId: ["B44D", "B44F"], source: "The Tyrant" },
-      delayMs: ({ event }) => Math.max(0, event.castTimeMs - 6000),
+      delayMs: beforeCastEnds(6000),
       alert: callout("global.dirS", { severity: "info" }),
     },
     {
@@ -327,7 +328,7 @@ export const encounter = {
       match: { abilityId: "B456", source: "The Tyrant" },
       condition: ({ state }) => !state.hasAtomic,
       suppressMs: 1000,
-      alert: callout("getTowers", { severity: "info" }),
+      alert: callout("global.getTowers", { severity: "info" }),
     },
     {
       id: "two-way-fireball",

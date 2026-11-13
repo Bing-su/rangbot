@@ -1,9 +1,9 @@
 # DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
 under = "Get under"
-out = "Out"
+"out" = "$t(global.getOut)"
 behind = "Get behind"
-intercards = "Intercards"
+intercards = "$t(global.intercards)"
 sequence_under_under_under = "$t(under) → $t(under) → $t(under)"
 sequence_under_under_out = "$t(under) → $t(under) → $t(out)"
 sequence_under_under_behind = "$t(under) → $t(under) → $t(behind)"

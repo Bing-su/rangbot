@@ -96,7 +96,7 @@ timeline 2 "Jeuno: The First Walk" {
             }
         }
         step banishga {
-            enter Ability at=4.7 before=2.5 after=2.5 id="9FE7" source="Prishe of the Distant Chains" {
+            enter Ability at=4.7 id="9FE7" source="Prishe of the Distant Chains" {
                 from "prishe/arena/next/banishga" "prishe/banishga/next/banishga" "prishe/banish-storm/next/banishga" "prishe/banishga-iv/next/banishga"
             }
             after 4.7 from="prishe/arena/next/banishga"
@@ -168,7 +168,7 @@ timeline 2 "Jeuno: The First Walk" {
             }
         }
         step banish-storm {
-            enter Ability at=3 before=2.5 after=2.5 id="9FF2" source="Prishe of the Distant Chains" {
+            enter Ability at=3 id="9FF2" source="Prishe of the Distant Chains" {
                 from "prishe/arena/next/banish-storm" "prishe/banishga/next/banish-storm" "prishe/banish-storm/next/banish-storm" "prishe/banishga-iv/next/banish-storm"
             }
             after 3 from="prishe/arena/next/banish-storm"
@@ -238,7 +238,7 @@ timeline 2 "Jeuno: The First Walk" {
             }
         }
         step banishga-iv {
-            enter Ability at=4.7 before=2.5 after=2.5 id="9FFA" source="Prishe of the Distant Chains" {
+            enter Ability at=4.7 id="9FFA" source="Prishe of the Distant Chains" {
                 from "prishe/arena/next/banishga-iv" "prishe/banishga/next/banishga-iv" "prishe/banish-storm/next/banishga-iv" "prishe/banishga-iv/next/banishga-iv"
             }
             after 4.7 from="prishe/arena/next/banishga-iv"
@@ -489,7 +489,7 @@ timeline 2 "Jeuno: The First Walk" {
             }
         }
         step rotation {
-            enter Ability after=2.5 at=268.7 before=2.5 from="fafnir/arena" id="9F91" source="Fafnir the Forgotten"
+            enter Ability at=268.7 from="fafnir/arena" id="9F91" source="Fafnir the Forgotten"
             after 268.7 from="fafnir/arena"
             enter Ability after=30 at=172.3 before=30 from="fafnir/rotation" id="9F91" source="Fafnir the Forgotten"
             after 172.3 from="fafnir/rotation"
@@ -805,9 +805,9 @@ timeline 2 "Jeuno: The First Walk" {
             }
         }
         step rotation {
-            enter Ability after=2.5 at=325.7 before=2.5 from="ark-angels/arena" id=A06A source="Ark Angel MR"
+            enter Ability at=325.7 from="ark-angels/arena" id=A06A source="Ark Angel MR"
             after 325.7 from="ark-angels/arena"
-            enter Ability after=2.5 at=251.9 before=2.5 from="ark-angels/rotation" id=A06A source="Ark Angel MR"
+            enter Ability at=251.9 from="ark-angels/rotation" id=A06A source="Ark Angel MR"
             after 251.9 from="ark-angels/rotation"
             event mr-jump-303257 0 name="--MR jump--" {
                 sync Ability id=A06A source="Ark Angel MR"
@@ -1020,9 +1020,9 @@ timeline 2 "Jeuno: The First Walk" {
             }
         }
         step rotation {
-            enter Ability after=2.5 at=256.7 before=2.5 from="shadow-lord/arena" id="9F6A" source="Shadow Lord"
+            enter Ability at=256.7 from="shadow-lord/arena" id="9F6A" source="Shadow Lord"
             after 256.7 from="shadow-lord/arena"
-            enter Ability after=2.5 at=307.4 before=2.5 from="shadow-lord/rotation" id="9F6A" source="Shadow Lord"
+            enter Ability at=307.4 from="shadow-lord/rotation" id="9F6A" source="Shadow Lord"
             after 307.4 from="shadow-lord/rotation"
             event center-402567 0 name=--center-- {
                 sync Ability id="9F6A" source="Shadow Lord"

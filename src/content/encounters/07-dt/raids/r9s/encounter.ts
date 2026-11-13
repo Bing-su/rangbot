@@ -40,14 +40,14 @@ export const encounter = {
       match: { markerId: "01D4" },
       condition: isYou,
       postRun: ({ state }) => ({
-        alerts: [callout(state.satisfiedCount >= 8 ? "bigTankCleave" : "tankCleave")],
+        alerts: [callout(state.satisfiedCount >= 8 ? "bigTankCleave" : "global.tankCleaveOnYou")],
       }),
     },
     {
       id: "vamp-stomp",
       eventKind: "StartsUsing",
       match: { abilityId: "B34A", source: "Vamp Fatale" },
-      alert: callout("out"),
+      alert: callout("global.getOut"),
     },
     {
       id: "headmarker-party-multi-stack",
@@ -136,7 +136,7 @@ export const encounter = {
       id: "undead-deathmatch",
       eventKind: "StartsUsing",
       match: { abilityId: "B3A0", source: "Vamp Fatale" },
-      alert: callout("getTowers"),
+      alert: callout("global.getTowers"),
     },
   ],
 } satisfies EncounterDefinition<State>;

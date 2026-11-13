@@ -1,11 +1,11 @@
 # DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
-NW = "북서"
+NW = "$t(global.dirNW)"
 N = "북쪽"
-NE = "북동"
-SE = "남동"
+NE = "$t(global.dirNE)"
+SE = "$t(global.dirSE)"
 S = "남쪽"
-SW = "남서"
+SW = "$t(global.dirSW)"
 start_NW = "$t(NW) 시작"
 start_N = "$t(N) 시작"
 start_NE = "$t(NE) 시작"

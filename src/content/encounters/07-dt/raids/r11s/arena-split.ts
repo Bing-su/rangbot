@@ -3,6 +3,7 @@ import {
   type EncounterTriggers,
   type RuleContext,
   bearingRadians,
+  beforeCastEnds,
   callout,
   direction8,
   rotate8,
@@ -99,7 +100,7 @@ export const arenaSplitTriggers = [
     eventKind: "StartsUsing",
     match: { abilityId: "B444", source: "The Tyrant" },
     condition: ({ state }) => state.phase === "arenaSplit",
-    delayMs: ({ event }) => Math.max(0, event.castTimeMs - 6000),
+    delayMs: beforeCastEnds(6000),
     suppressMs: 1000,
     request: (context) => {
       const { state, world } = context;

@@ -7,7 +7,7 @@ import {
 } from "$src/content/api";
 
 import { actOneSafeSpots, curtainSafeSpot, observeBlob, observeOrb } from "./doorboss-model";
-import { playerRole, roleGroup } from "./party";
+import { roleGroup } from "./party";
 import { readR12sOptions } from "./settings";
 import type { State } from "./state";
 
@@ -91,7 +91,7 @@ export const doorbossTriggers = [
           if (nowMs < Number(localState.notifiedAtMs) + 12000) {
             return undefined;
           }
-          const role = playerRole(current);
+          const role = current.player.role();
           return {
             localState: { notifiedAtMs: nowMs },
             alerts: [
@@ -158,7 +158,7 @@ export const doorbossTriggers = [
     delayMs: 300,
     suppressMs: 9999000,
     postRun: ({ state, world: current }) => {
-      const role = playerRole(current);
+      const role = current.player.role();
       const directions = actOneSafeSpots(state.doorboss, role === "tank");
       return role === undefined || directions.length === 0
         ? { diagnostic: "insufficientEvidence" }
@@ -171,7 +171,7 @@ export const doorbossTriggers = [
     match: { markerId: ["00A1", "0158"] },
     postRun: ({ event, state, world: current }) => {
       const self = current.player.matches(event.targetId);
-      const role = playerRole(current);
+      const role = current.player.role();
       const tankbuster = event.markerId === "0158";
       if ((tankbuster && !self) || (!tankbuster && role === "tank")) {
         return undefined;

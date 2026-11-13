@@ -8,14 +8,26 @@ const maximumActors = 629,
     .regex(/^[0-9a-f]{1,8}$/i)
     .transform((value) => value.toUpperCase().padStart(8, "0")),
   bnpcId = z.number().int().positive().max(4_294_967_295),
-  requestId = z.string().min(1).max(128),
+  // Opaque wire token: exclude delimiters and JSON escapes, without encoding input order.
+  requestId = z
+    .string()
+    .min(1)
+    .max(128)
+    .regex(/^[A-Za-z0-9_.:-]+$/),
   timing = {
     maxAgeMs: milliseconds,
     timeoutMs: milliseconds.positive(),
+    notBeforeMs: milliseconds.optional(),
   },
+  requiredFields = z
+    .array(z.enum(["heading", "health"]))
+    .transform((fields) => [...new Set(fields)])
+    .readonly()
+    .optional(),
   request = z.union([
     z.strictObject({
       ...timing,
+      required: requiredFields,
       actorIds: z
         .array(actorId)
         .min(1)
@@ -24,7 +36,7 @@ const maximumActors = 629,
         .readonly(),
     }),
     z.strictObject({ ...timing, targetName: z.string().min(1).max(128) }),
-    z.strictObject({ ...timing, bnpcId }),
+    z.strictObject({ ...timing, required: requiredFields, bnpcId }),
   ]),
   sample = z.strictObject({
     actorId,
@@ -55,10 +67,13 @@ const maximumActors = 629,
   positionQuery = { reply, request };
 
 type PositionRequest = z.output<typeof request>;
+type IssuedPositionRequest = Readonly<
+  PositionRequest & { requestId: string; issuedSequence: number; expiresAtMs: number }
+>;
 type PositionOutcome =
   | Readonly<{ kind: "positions"; positions: readonly Readonly<z.output<typeof sample>>[] }>
   | Readonly<z.output<typeof distance>>
   | Readonly<{ kind: "unavailable" | "timeout" | "stale" }>;
 
 export { positionQuery };
-export type { PositionOutcome, PositionRequest };
+export type { IssuedPositionRequest, PositionOutcome, PositionRequest };

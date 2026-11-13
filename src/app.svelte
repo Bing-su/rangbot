@@ -272,6 +272,11 @@
   };
 
   const observeTransition = (next: RoutedFrame, event: RecordInput): void => {
+    diagnosticEntries = diagnostics.appendExecution(
+      diagnosticEntries,
+      next.state.session,
+      Date.now(),
+    );
     const timelineDiagnostics = next.state.timelineDiagnostics;
     // Log this receipt once before a following observation can clear its transient issues.
     if (

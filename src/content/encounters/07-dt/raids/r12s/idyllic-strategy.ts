@@ -1,3 +1,4 @@
+import { cardinals as cardinal, intercardinals as intercardinal } from "$src/content/api";
 import type { Direction8 } from "$src/content/api";
 
 import type { IdyllicAbility } from "./idyllic-model";
@@ -91,8 +92,7 @@ export function idyllicTetherPlan(
   if (assignment === undefined) {
     return undefined;
   }
-  const cardinal = ["N", "E", "S", "W"] as const;
-  const intercardinal = ["NE", "SE", "SW", "NW"] as const;
+
   const destinations = assignment.ability === first ? cardinal : intercardinal;
   const direction = destinations[assignment.quadrant - 1];
   if (direction === undefined) {

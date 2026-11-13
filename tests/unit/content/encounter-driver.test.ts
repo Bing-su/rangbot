@@ -2,6 +2,32 @@ import { encounterDriver } from "$project/tests/helpers/encounter-driver";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { expect, it } from "vite-plus/test";
 
+it("selects queries from their originating frame and rejects ambiguous history", () => {
+  const registration = compileEncounter(
+    {
+      id: "driver",
+      zoneId: "123",
+      triggers: [
+        {
+          id: "query",
+          eventKind: "gameLog",
+          match: { code: "0038", text: "query" },
+          request: () => ({ actorIds: ["40000001"], maxAgeMs: 100, timeoutMs: 1000 }),
+        },
+      ],
+    },
+    undefined,
+    { en: "", ko: "" },
+  );
+  const run = encounterDriver(registration, "driver");
+  run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "123" });
+  const first = run.log(1, "ChatLog 00:0038::query");
+  const second = run.log(2, "ChatLog 00:0038::query");
+  expect(() => run.request()).toThrow("issued 2");
+  expect(run.request(first).requestId).not.toBe(run.request(second).requestId);
+  expect(run.request(second).issuedSequence).toBe(second.sequence);
+}, 5000);
+
 it.each([
   { input: { sequence: 12 }, error: "Unexpected input sequence gap: 10 -> 12" },
   { input: { sequence: 9 }, error: "Input sequence is out of order" },
@@ -55,5 +81,10 @@ it("records logical deadlines separately from receipt time, including imported t
   expect(run.alerts).toHaveLength(1);
   expect(run.current.alerts).toEqual([]);
   expect(run.failures).toEqual([]);
-  expect(() => run.request()).toThrow("Missing position request 0 at 40ms");
+  expect(run.records[2]).toMatchObject({
+    sequence: 3,
+    receivedAtMs: 20,
+    alerts: [{ messageKey: "warning", dueMs: 11 }],
+  });
+  expect(() => run.request()).toThrow("Expected one position request at 40ms");
 }, 5000);

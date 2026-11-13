@@ -4,6 +4,30 @@ import { z } from "zod";
 import { positionQuery } from "./position-query";
 vi.setConfig({ testTimeout: 5000 });
 const schema = z.strictObject(positionQuery.reply);
+it("preserves optional evidence requirements without constraining ordinary requests", () => {
+  const request = { actorIds: ["40000001"], maxAgeMs: 1000, timeoutMs: 1000 };
+  expect(positionQuery.request.parse(request)).toEqual(request);
+  expect(
+    positionQuery.request.parse({
+      ...request,
+      notBeforeMs: 500,
+      required: ["heading", "health", "heading"],
+    }),
+  ).toEqual({ ...request, notBeforeMs: 500, required: ["heading", "health"] });
+  expect(positionQuery.request.safeParse({ ...request, notBeforeMs: -1 }).success).toBe(false);
+  expect(positionQuery.request.safeParse({ ...request, required: ["unknown"] }).success).toBe(
+    false,
+  );
+});
+it.each(["query-A_1.2", "2:0:1"])("accepts opaque correlation token %s", (requestId) => {
+  expect(schema.parse({ requestId, result: { kind: "unavailable" } }).requestId).toBe(requestId);
+});
+it.each(["", 'quote"', "line\n", "pipe|", "x".repeat(129)])(
+  "rejects unsafe correlation token %j",
+  (requestId) => {
+    expect(schema.safeParse({ requestId, result: { kind: "unavailable" } }).success).toBe(false);
+  },
+);
 const reply = (heading: unknown) => ({
   requestId: "2:0",
   result: {

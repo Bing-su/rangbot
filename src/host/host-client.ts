@@ -1,6 +1,6 @@
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { inputProtocol } from "$src/engine/input/input-protocol";
-import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
+import { type IssuedPositionRequest, positionQuery } from "$src/engine/input/position-query";
 import { overlayScale } from "$src/lib/overlay/overlay-scale";
 import { surfaceSize } from "$src/lib/overlay/surface-size";
 import { z } from "zod";
@@ -220,11 +220,7 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
-  requestPositions = (
-    sourceId: string,
-    zoneId: string,
-    request: PositionRequest & { requestId: string },
-  ) => {
+  requestPositions = (sourceId: string, zoneId: string, request: IssuedPositionRequest) => {
     const bridge = findBridge();
     if (bridge?.success !== true || typeof bridge.data.postMessage !== "function") {
       return;
@@ -238,7 +234,8 @@ const maximumStartPayloadLength = 65_536,
       } else {
         selection = `name:${zoneId}:${request.targetName}`;
       }
-      const message = `rangbot:query-positions:${sourceId}|${request.requestId}|${selection}`;
+      const required = "required" in request ? (request.required?.join(",") ?? "") : "";
+      const message = `rangbot:query-positions:${sourceId}|${request.issuedSequence}|${request.requestId}|${request.maxAgeMs}|${request.expiresAtMs}|${request.notBeforeMs ?? 0}|${required}|${selection}`;
       // oxlint-disable-next-line unicorn/require-post-message-target-origin -- WebView2 uses a single argument.
       bridge.data.postMessage(message);
     } catch {
@@ -444,7 +441,10 @@ const maximumStartPayloadLength = 65_536,
       return false;
     }
   },
+  cancelPositionQuery = (sourceId: string, requestId: string) =>
+    sendCommand(`rangbot:cancel-position-query:${sourceId}|${requestId}`),
   hostClient = {
+    cancelPositionQuery,
     listenSurfacePreview,
     previewSurface,
     connectSurfaces,

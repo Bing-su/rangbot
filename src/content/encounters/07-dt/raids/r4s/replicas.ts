@@ -3,18 +3,17 @@ import {
   type Point2,
   bearingRadians,
   direction8,
+  intercardinals as intercards,
+  isCardinal,
   rotate8,
 } from "$src/content/api";
 
 import type { Cleave } from "./state";
 
-export const intercards = ["NE", "SE", "SW", "NW"] as const;
+export { intercards, isCardinal };
 export function replicaDirection(point: Point2): Direction8 | undefined {
   const bearing = bearingRadians({ x: 100, y: 165 }, point);
   return bearing === undefined ? undefined : direction8(bearing);
-}
-export function isCardinal(dir: Direction8): boolean {
-  return dir === "N" || dir === "E" || dir === "S" || dir === "W";
 }
 
 export function twilightSafe(

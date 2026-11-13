@@ -9,11 +9,16 @@ import {
 import type { ActorJobs, JobObservation } from "./actor-jobs";
 import { observationFreshness } from "./observation-freshness";
 
+export type ActorReference = Readonly<{ id: string; generation: number | null }>;
+
 type ActorView = Readonly<{
   id: string | undefined;
   generation: number | undefined;
+  reference: ActorReference | null;
   matches: (otherId: string | undefined) => boolean;
+  matchesReference: (reference: ActorReference | null) => boolean;
   job: (maxAgeMs?: number) => ReturnType<typeof jobResult>;
+  role: (maxAgeMs?: number) => CombatRole | undefined;
   isRole: (role: CombatRole, maxAgeMs?: number) => boolean;
   isCategory: (category: JobCategory, maxAgeMs?: number) => boolean;
   hasCapability: (capability: JobCapability, maxAgeMs?: number) => boolean;
@@ -46,8 +51,18 @@ const jobResult = (
     return Object.freeze({
       id,
       generation: record?.generation,
+      get reference() {
+        return id === undefined
+          ? null
+          : Object.freeze({ id, generation: record?.generation ?? null });
+      },
       matches: (otherId) => sameActor(id, otherId),
+      matchesReference: (reference) =>
+        reference !== null &&
+        sameActor(id, reference.id) &&
+        (record?.generation ?? null) === reference.generation,
       job: (maxAgeMs?: number) => jobResult(observation, elapsedMs, maxAgeMs),
+      role: (maxAgeMs?: number) => definition(maxAgeMs)?.combatRole,
       isRole: (role: CombatRole, maxAgeMs?: number) => definition(maxAgeMs)?.combatRole === role,
       isCategory: (category: JobCategory, maxAgeMs?: number) =>
         definition(maxAgeMs)?.category === category,

@@ -1,0 +1,328 @@
+timeline 2 "AAC Heavyweight M4" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase p1 {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=B7C6 source=Lindwurm resume-at=148.3
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            sync 6.7 StartsUsing before=6.7 after=10 id=B494 source=Lindwurm
+            event the-fixer-114 11.4 name="The Fixer" {
+                sync 11.4 Ability id=B494 source=Lindwurm
+            }
+            event bloodshed-192 19.2 name=Bloodshed {
+                sync 19.2 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event serpentine-scourge-273 27.3 name="Serpentine Scourge" {
+                sync 27.3 Ability id=B9BB source=Lindwurm
+            }
+            event ravenous-reach-410 41.0 name="Ravenous Reach" {
+                sync 41.0 Ability id=B46D source=Lindwurm
+            }
+            event burst-500 50.0 name=Burst {
+                sync 50.0 Ability id=B46F source=Lindwurm
+            }
+            event cruel-coil-587 58.7 name="Cruel Coil" {
+                sync 58.7 Ability source=Lindwurm {
+                    field id B11B B11C
+                }
+            }
+            event skinsplitter-648 64.8 name=Skinsplitter {
+                sync 64.8 Ability id=B473 source=Lindwurm
+            }
+            event skinsplitter-699 69.9 name=Skinsplitter {
+                sync 69.9 Ability id=B473 source=Lindwurm
+            }
+            event skinsplitter-749 74.9 name=Skinsplitter {
+                sync 74.9 Ability id=B473 source=Lindwurm
+            }
+            event constrictor-800 80.0 name=Constrictor {
+                sync 80.0 Ability source=Lindwurm {
+                    field id B53D B53F BDF3 BDF4
+                }
+            }
+            event visceral-burst-920 92.0 name="Visceral Burst" {
+                sync 92.0 Ability id=B493 source=Lindwurm
+            }
+            event bloodshed-966 96.6 name=Bloodshed {
+                sync 96.6 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event serpentine-scourge-1047 104.7 name="Serpentine Scourge" {
+                sync 104.7 Ability id=B9BB source=Lindwurm
+            }
+            event grotesquerie-1098 109.8 name=Grotesquerie {
+                sync 109.8 Ability id=B481 source=Lindwurm
+            }
+            event ravenous-reach-1245 124.5 name="Ravenous Reach" {
+                sync 124.5 Ability id=B46D source=Lindwurm
+            }
+            event burst-1335 133.5 name=Burst {
+                sync 133.5 Ability id=B46F source=Lindwurm
+            }
+            event dramatic-lysis-1389 138.9 name="Dramatic Lysis" {
+                sync 138.9 Ability id=B483 source=Lindwurm
+            }
+            event splattershed-1465 146.5 name=Splattershed {
+                sync 146.5 Ability id=B9C5 source=Lindwurm
+            }
+            sync 148.3 Ability id=B7C6 source=Lindwurm
+            event feral-fission-1613 161.3 name="Feral Fission" {
+                sync 161.3 Ability id=B478 source=Lindwurm
+            }
+            event grand-entrance-x8-1629 162.9 name="Grand Entrance x8" duration=2
+            event bring-down-the-house-1696 169.6 name="Bring Down the House" {
+                sync 169.6 Ability id=B47D source=Lindwurm
+            }
+            event split-scourge-1828 182.8 name="Split Scourge" {
+                sync 182.8 Ability id=B47F source=Lindwurm
+            }
+            sync 187.8 Ability id=B479 source=Lindwurm
+            event venomous-scourge-1910 191.0 name="Venomous Scourge" {
+                sync 191.0 Ability id=B480 source=Lindwurm
+            }
+            event grotesquerie-1940 194.0 name=Grotesquerie {
+                sync 194.0 Ability id=B481 source=Lindwurm
+            }
+            event shockwave-2021 202.1 name=Shockwave {
+                sync 202.1 Ability id=B482 source=Lindwurm
+            }
+            event ravenous-reach-2107 210.7 name="Ravenous Reach" {
+                sync 210.7 Ability id=B46D source=Lindwurm
+            }
+            event fourth-wall-fusion-2111 211.1 name="Fourth-Wall Fusion" {
+                sync 211.1 Ability id=B484 source=Lindwurm
+            }
+            event burst-2197 219.7 name=Burst {
+                sync 219.7 Ability id=B46F source=Lindwurm
+            }
+            event bloodshed-2268 226.8 name=Bloodshed {
+                sync 226.8 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event hemorrhagic-projection-2271 227.1 name="Hemorrhagic Projection" {
+                sync 227.1 Ability id=B485 source=Lindwurm
+            }
+            event serpentine-scourge-2350 235.0 name="Serpentine Scourge" {
+                sync 235.0 Ability id=B9BB source=Lindwurm
+            }
+            event splattershed-2425 242.5 name=Splattershed {
+                sync 242.5 Ability id=B9C5 source=Lindwurm
+            }
+            sync 244.2 Ability id=B490 source=Lindwurm
+            event visceral-burst-2588 258.8 name="Visceral Burst" {
+                sync 258.8 Ability id=B493 source=Lindwurm
+            }
+            event cruel-coil-2679 267.9 name="Cruel Coil" {
+                sync 267.9 Ability source=Lindwurm {
+                    field id B11B B11C
+                }
+            }
+            event skinsplitter-2740 274.0 name=Skinsplitter {
+                sync 274.0 Ability id=B473 source=Lindwurm
+            }
+            event skinsplitter-2790 279.0 name=Skinsplitter {
+                sync 279.0 Ability id=B473 source=Lindwurm
+            }
+            event constrictor-2840 284.0 name=Constrictor {
+                sync 284.0 Ability source=Lindwurm {
+                    field id B53D B53F BDF3 BDF4
+                }
+            }
+            event grotesquerie-2970 297.0 name=Grotesquerie {
+                sync 297.0 Ability id=B481 source=Lindwurm
+            }
+            event shockwave-3052 305.2 name=Shockwave {
+                sync 305.2 Ability id=B482 source=Lindwurm
+            }
+            event burst-3065 306.5 name=Burst {
+                sync 306.5 Ability id=B46F source=Lindwurm
+            }
+            event dramatic-lysis-3122 312.2 name="Dramatic Lysis" {
+                sync 312.2 Ability id=B483 source=Lindwurm
+            }
+            event bloodshed-3136 313.6 name=Bloodshed {
+                sync 313.6 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event serpentine-scourge-3217 321.7 name="Serpentine Scourge" {
+                sync 321.7 Ability id=B9BB source=Lindwurm
+            }
+            event bloodshed-3244 324.4 name=Bloodshed {
+                sync 324.4 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event serpentine-scourge-3325 332.5 name="Serpentine Scourge" {
+                sync 332.5 Ability id=B9BB source=Lindwurm
+            }
+            event burst-3343 334.3 name=Burst {
+                sync 334.3 Ability id=B46F source=Lindwurm
+            }
+            event the-fixer-3396 339.6 name="The Fixer" {
+                sync 339.6 Ability id=B494 source=Lindwurm
+            }
+        }
+        step repeat {
+            enter StartsUsing from="p1/opening" at=349 id=B478 source=Lindwurm
+            enter StartsUsing from="p1/repeat" at=190.4 id=B478 source=Lindwurm
+            after 349 from="p1/opening"
+            after 190.4 from="p1/repeat"
+            event feral-fission-1613 2.7 name="Feral Fission" {
+                sync 2.7 Ability id=B478 source=Lindwurm
+            }
+            event grand-entrance-x8-1629 4.3 name="Grand Entrance x8" duration=2
+            event bring-down-the-house-1696 11.0 name="Bring Down the House" {
+                sync 11.0 Ability id=B47D source=Lindwurm
+            }
+            event split-scourge-1828 24.2 name="Split Scourge" {
+                sync 24.2 Ability id=B47F source=Lindwurm
+            }
+            sync 29.2 Ability id=B479 source=Lindwurm
+            event venomous-scourge-1910 32.4 name="Venomous Scourge" {
+                sync 32.4 Ability id=B480 source=Lindwurm
+            }
+            event grotesquerie-1940 35.4 name=Grotesquerie {
+                sync 35.4 Ability id=B481 source=Lindwurm
+            }
+            event shockwave-2021 43.5 name=Shockwave {
+                sync 43.5 Ability id=B482 source=Lindwurm
+            }
+            event ravenous-reach-2107 52.1 name="Ravenous Reach" {
+                sync 52.1 Ability id=B46D source=Lindwurm
+            }
+            event fourth-wall-fusion-2111 52.5 name="Fourth-Wall Fusion" {
+                sync 52.5 Ability id=B484 source=Lindwurm
+            }
+            event burst-2197 61.1 name=Burst {
+                sync 61.1 Ability id=B46F source=Lindwurm
+            }
+            event bloodshed-2268 68.2 name=Bloodshed {
+                sync 68.2 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event hemorrhagic-projection-2271 68.5 name="Hemorrhagic Projection" {
+                sync 68.5 Ability id=B485 source=Lindwurm
+            }
+            event serpentine-scourge-2350 76.4 name="Serpentine Scourge" {
+                sync 76.4 Ability id=B9BB source=Lindwurm
+            }
+            event splattershed-2425 83.9 name=Splattershed {
+                sync 83.9 Ability id=B9C5 source=Lindwurm
+            }
+            sync 85.6 Ability id=B490 source=Lindwurm
+            event visceral-burst-2588 100.2 name="Visceral Burst" {
+                sync 100.2 Ability id=B493 source=Lindwurm
+            }
+            event cruel-coil-2679 109.3 name="Cruel Coil" {
+                sync 109.3 Ability source=Lindwurm {
+                    field id B11B B11C
+                }
+            }
+            event skinsplitter-2740 115.4 name=Skinsplitter {
+                sync 115.4 Ability id=B473 source=Lindwurm
+            }
+            event skinsplitter-2790 120.4 name=Skinsplitter {
+                sync 120.4 Ability id=B473 source=Lindwurm
+            }
+            event constrictor-2840 125.4 name=Constrictor {
+                sync 125.4 Ability source=Lindwurm {
+                    field id B53D B53F BDF3 BDF4
+                }
+            }
+            event grotesquerie-2970 138.4 name=Grotesquerie {
+                sync 138.4 Ability id=B481 source=Lindwurm
+            }
+            event shockwave-3052 146.6 name=Shockwave {
+                sync 146.6 Ability id=B482 source=Lindwurm
+            }
+            event burst-3065 147.9 name=Burst {
+                sync 147.9 Ability id=B46F source=Lindwurm
+            }
+            event dramatic-lysis-3122 153.6 name="Dramatic Lysis" {
+                sync 153.6 Ability id=B483 source=Lindwurm
+            }
+            event bloodshed-3136 155.0 name=Bloodshed {
+                sync 155.0 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event serpentine-scourge-3217 163.1 name="Serpentine Scourge" {
+                sync 163.1 Ability id=B9BB source=Lindwurm
+            }
+            event bloodshed-3244 165.8 name=Bloodshed {
+                sync 165.8 Ability source=Lindwurm {
+                    field id B465 B466
+                }
+            }
+            event serpentine-scourge-3325 173.9 name="Serpentine Scourge" {
+                sync 173.9 Ability id=B9BB source=Lindwurm
+            }
+            event burst-3343 175.7 name=Burst {
+                sync 175.7 Ability id=B46F source=Lindwurm
+            }
+            event the-fixer-3396 181.0 name="The Fixer" {
+                sync 181.0 Ability id=B494 source=Lindwurm
+            }
+        }
+        // B492 enters the soft-enrage pattern only in the source timeline windows.
+        step enrage {
+            enter StartsUsing from="p1/opening" at=253 before=159 after=0 id=B492
+            enter StartsUsing from="p1/opening" at=348.9 before=87.5 after=0 id=B492
+            enter StartsUsing from="p1/repeat" at=94.4 before=94.4 after=0 id=B492
+            enter StartsUsing from="p1/repeat" at=190.3 before=87.5 after=0 id=B492
+            enter StartsUsing from="p1/enrage" at=63.3 id=B492
+            after 63.3 from="p1/enrage"
+            event visceral-burst-5047 4.7 name="Visceral Burst" {
+                sync 4.7 Ability id=B493 source=Lindwurm
+            }
+            event the-fixer-5177 17.7 name="The Fixer" {
+                sync 17.7 Ability id=B494 source=Lindwurm
+            }
+            event the-fixer-5298 29.8 name="The Fixer" {
+                sync 29.8 Ability id=B494 source=Lindwurm
+            }
+            event grotesquerie-5409 40.9 name=Grotesquerie {
+                sync 40.9 Ability id=B481 source=Lindwurm
+            }
+            event shockwave-5481 48.1 name=Shockwave {
+                sync 48.1 Ability id=B482 source=Lindwurm
+            }
+            event burst-5493 49.3 name=Burst {
+                sync 49.3 Ability id=B46F source=Lindwurm
+            }
+            event hemorrhagic-projection-5560 56.0 name="Hemorrhagic Projection" {
+                sync 56.0 Ability id=B485 source=Lindwurm
+            }
+        }
+    }
+    phase p2 {
+        step main {
+            enter ActorControl from-phase=p1 command="80000027"
+            enter ActorControl resume-at=0 command="80000027"
+            event targetable-10202 20.2 name=--targetable--
+            loop cycle start=23.7 every=34.7 {
+                event mindless-flesh-x5-10263 2.6 name="Mindless Flesh x5" duration=7.2 {
+                    sync 2.6 Ability source=Lindwurm {
+                        field id BBD8 BBD9
+                    }
+                }
+                event dramatic-lysis-10325 8.8 name="Dramatic Lysis" {
+                    sync 8.8 Ability id=BCF3 source=Lindwurm
+                }
+                event mindless-flesh-huge-10395 15.8 name="Mindless Flesh (huge)" {
+                    sync 15.8 Ability id=BBDF source=Lindwurm
+                }
+                event splattershed-10500 26.3 name=Splattershed {
+                    sync 26.3 Ability id=BBE1 source=Lindwurm
+                }
+            }
+        }
+    }
+}

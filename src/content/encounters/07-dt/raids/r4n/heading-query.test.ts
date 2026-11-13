@@ -151,8 +151,7 @@ it("keeps a pending preview separate from later clones and queries only missing 
   expect(run.current.alerts).toMatchObject([{ messageKey: "twice", values: { dir: "NE" } }]);
   run.log(3000, cleave("40000005", "right"));
   run.log(3100, position(boss.id, 0));
-  run.log(3200, combatInput.cast("92BC", boss));
-  const combo = run.request(1);
+  const combo = run.request(run.log(3200, combatInput.cast("92BC", boss)));
   expect(run.current.positionRequests).toMatchObject([{ actorIds: ["40000004", "40000005"] }]);
   run.reply(3300, combo, {
     kind: "positions",

@@ -24,7 +24,7 @@ function personalOrder(state: State, playerId: string | undefined) {
 function fleshChains(state: State, playerId: string | undefined, alpha: boolean) {
   const order = personalOrder(state, playerId);
   if (order === undefined) {
-    return { alerts: [callout("fleshGetTowers")] };
+    return { alerts: [callout("global.getTowers")] };
   }
   const direction = alpha ? state.flesh.towers[towerIndex[order]] : undefined;
   const key = `fleshChains${alpha ? "alpha" : "beta"}${order}${alpha && order < 3 && direction !== undefined ? "Direction" : ""}`;

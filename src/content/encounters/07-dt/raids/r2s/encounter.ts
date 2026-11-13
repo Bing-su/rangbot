@@ -35,7 +35,7 @@ export const encounter = {
       id: "beeline",
       eventKind: "StartsUsing",
       match: { abilityId: ["9186", "9B0C"], source: "Honey B. Lovely" },
-      alert: callout("sides"),
+      alert: callout("global.sides"),
     },
     {
       id: "beeline-reminder",
@@ -77,7 +77,7 @@ export const encounter = {
       id: "loveseeker",
       eventKind: "StartsUsing",
       match: { abilityId: "9B7D", source: "Honey B. Lovely" },
-      alert: callout("out"),
+      alert: callout("global.getOut"),
     },
     {
       id: "centerstage",

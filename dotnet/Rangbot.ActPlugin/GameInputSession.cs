@@ -94,6 +94,7 @@ internal sealed partial class GameInputSession : IDisposable
             Capture.Reset();
             processPlugin = null;
             gameInputObserved = false;
+            CancelPositionQueries();
             input = null;
             ReplaceChatFilter(null);
         }
@@ -112,6 +113,7 @@ internal sealed partial class GameInputSession : IDisposable
         {
             startGeneration++;
             positionSnapshot = null;
+            CancelPositionQueries();
             input = null;
             ReplaceChatFilter(null);
             gameInputObserved = false;
@@ -178,6 +180,7 @@ internal sealed partial class GameInputSession : IDisposable
             packetRegion = null;
             gameInputObserved = false;
             nextDistanceAttempt = 0;
+            CancelPositionQueries();
             input = null;
             ReplaceChatFilter(nextFilter);
             onStarted(sourceId);
@@ -350,6 +353,7 @@ internal sealed partial class GameInputSession : IDisposable
                 catch (Exception)
                 {
                     // Match live input failure handling without retaining imported text in diagnostics.
+                    CancelPositionQueries();
                     input = null;
                     ReplaceChatFilter(null);
                     gameInputObserved = false;
@@ -363,6 +367,7 @@ internal sealed partial class GameInputSession : IDisposable
             string? line = LogShapeClassifier.SelectCallbackLine(args.originalLogLine, args.logLine, chatFilter, out shape);
             if (line is null || shape == LogShape.NetworkZone || shape == LogShape.ParsedZone)
             {
+                CancelPositionQueries();
                 zoneRevision++;
                 packetDecoder?.ResetTerritory(isTransition: line is not null);
                 input?.ClearTerritorySnapshots();
@@ -383,11 +388,13 @@ internal sealed partial class GameInputSession : IDisposable
                             && active.ObservePrimaryPlayer(player))
                         {
                             // Drop any player-scoped poll started before this identity record.
+                            CancelPositionQueries();
                             playerRevision++;
                         }
                         if (accepted && LogShapeClassifier.IsPlayerStats(line))
                         {
                             // An older asynchronous repository read must not overwrite a newer job log.
+                            CancelPositionQueries();
                             playerRevision++;
                         }
                         // Opaque startup records do not establish a game session. Player records can arrive before territory.
@@ -400,6 +407,7 @@ internal sealed partial class GameInputSession : IDisposable
                 catch (Exception)
                 {
                     // A stopped heartbeat invalidates the page's session without exposing log content.
+                    CancelPositionQueries();
                     input = null;
                     ReplaceChatFilter(null);
                     gameInputObserved = false;

@@ -1,16 +1,7 @@
 import { type EncounterTriggers, type RuleContext, callout, rotate8 } from "$src/content/api";
+import { swellAvoid, waveDirection } from "$src/content/encounters/07-dt/raids/xtremes-wave";
 
-import type { Cardinal, State } from "./state";
-
-export function waveDirection(x: number, y: number): Cardinal | undefined {
-  if (x === 100 && y === 100) {
-    return undefined;
-  }
-  const cardinals = ["N", "E", "S", "W"] as const;
-  // Use the source's four-sector rounding directly to preserve intercardinal ties.
-  const index = Math.round(2 - (2 * Math.atan2(x - 100, y - 100)) / Math.PI) % 4;
-  return cardinals[index];
-}
+import type { State } from "./state";
 
 function observedWaveDirection({ event, world }: RuleContext<"Tether", State>) {
   const actor = world.actorPosition(event.targetId, { maxAgeMs: 30000 });
@@ -69,18 +60,7 @@ export const waveTriggers = [
           diagnostic: "insufficientEvidence",
         };
       }
-      let avoid = "middle";
-      if (wave === "E" || wave === "W") {
-        if (event.y < 95) {
-          avoid = "N";
-        } else if (event.y > 105) {
-          avoid = "S";
-        }
-      } else if (event.x < 95) {
-        avoid = "W";
-      } else if (event.x > 105) {
-        avoid = "E";
-      }
+      const avoid = swellAvoid(wave, event.x, event.y);
       return { alerts: [callout("sickSwell", { values: { wave, avoid } })] };
     },
   },

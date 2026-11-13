@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout } from "$src/content/api";
+import { type EncounterTriggers, callout, cardinals } from "$src/content/api";
 
 import type { Cleave, State } from "./state";
 
@@ -8,7 +8,7 @@ const feverDirections = new Map([
   ["A70C", "W"],
   ["A70D", "E"],
 ]);
-const cardinals = ["N", "E", "S", "W"];
+
 const isBoss = ({ id }: Cleave) => id === "A724" || id === "A725";
 
 function cloneSafe({ id, heading }: Cleave) {

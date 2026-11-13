@@ -160,10 +160,10 @@ timeline 2 "AAC Cruiserweight M4" {
         }
         step post-adds {
             after 281.7 from="fight/main"
-            enter Ability source="Howling Blade" from="fight/main" at=281.7 before=2.5 after=2.5 {
+            enter Ability source="Howling Blade" from="fight/main" at=281.7 {
                 field id A90F A910
             }
-            enter Ability source="Howling Blade" from="fight/post-adds" at=206 before=2.5 after=2.5 {
+            enter Ability source="Howling Blade" from="fight/post-adds" at=206 {
                 field id A90F A910
             }
             event wolves-reign-castbar-2817 0.0 name="Wolves' Reign (castbar)" {

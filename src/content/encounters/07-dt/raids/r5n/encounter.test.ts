@@ -50,7 +50,7 @@ it("consumes each Deep Cut pair and identifies the local target by actor ID", ()
   const run = driver();
   expect(run.log(100, marker("10FF0002")).alerts).toEqual([]);
   expect(run.log(200, marker(playerId)).alerts).toMatchObject([
-    { messageKey: "deepCutOnYou", severity: "info", dueMs: 200 },
+    { messageKey: "global.tankCleaveOnYou", severity: "info", dueMs: 200 },
   ]);
   expect(run.log(300, marker("10FF0002")).alerts).toEqual([]);
   expect(run.log(400, marker("10FF0003")).alerts).toMatchObject([

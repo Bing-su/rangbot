@@ -1,3 +1,4 @@
+import { beforeEffectExpires } from "$src/content/api";
 import type { EncounterDefinition } from "$src/content/authoring";
 import { responses } from "$src/content/global/responses";
 import { sameActor } from "$src/engine/actor-id";
@@ -20,7 +21,7 @@ export const encounter = {
       eventKind: "GainsEffect",
       match: { effectId: "102D" },
       condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
-      delayMs: ({ event }) => Math.max(0, event.durationMs - 3000),
+      delayMs: beforeEffectExpires(3000),
       suppressMs: ({ event }) => event.durationMs,
       alert: { messageKey: "stop" },
     },
@@ -29,7 +30,7 @@ export const encounter = {
       eventKind: "GainsEffect",
       match: { effectId: "102E" },
       condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
-      delayMs: ({ event }) => Math.max(0, event.durationMs - 3000),
+      delayMs: beforeEffectExpires(3000),
       suppressMs: ({ event }) => event.durationMs,
       alert: { messageKey: "frozen", severity: "info" },
     },

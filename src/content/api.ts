@@ -9,8 +9,12 @@ export type {
 } from "./authoring";
 export { hasJobLabel } from "./authoring";
 export { callout, isYou, responses } from "./global/responses";
+export { beforeCastEnds, beforeEffectExpires } from "./global/timing";
 export {
   bearingRadians,
+  cardinals,
+  intercardinals,
+  isCardinal,
   direction8,
   direction16,
   directions8,
@@ -24,6 +28,11 @@ export {
 export type { Direction8, Direction16, Point2, RelativeDirection, Side } from "./geometry";
 export { memoryNpcId, memoryNumber, memoryPosition, readMemoryField } from "./memory";
 export { produce } from "immer";
-export { positionEvidence } from "$src/engine/world/position-evidence";
+export {
+  inspectPositionEvidence,
+  missingPositionRequest,
+  positionEvidence,
+} from "$src/engine/world/position-evidence";
+export type { ActorReference } from "$src/engine/world/actor-view";
 export { createContentOptionsReader } from "$src/settings/content-options";
 export type { ContentSettingsDefinition } from "$src/settings/content-options";

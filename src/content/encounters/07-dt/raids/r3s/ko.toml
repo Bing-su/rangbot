@@ -1,5 +1,5 @@
 [messages]
-outSpread = "밖으로 + 산개"
+outSpread = "$t(global.outSpread)"
 inSpread = "안으로 + 산개"
 awaySpread = "멀리 + 산개"
 knockbackSpread = "넉백 + 산개"
@@ -16,7 +16,6 @@ comboGo = "$t(global.dir{{firstDir1}})/$t(global.dir{{firstDir2}}) 넉백 => $t(
 comboStay = "$t(global.dir{{firstDir1}})/$t(global.dir{{firstDir2}}) 넉백 => $t(global.dir{{secondDir}}) 그대로 있기"
 safeOne = "안전: $t(global.dir{{first}}) => $t(global.dir{{last}})"
 safeTwo = "안전: $t(global.dir{{first}})/$t(global.dir{{second}}) => $t(global.dir{{last}})"
-partners = "파트너와 쉐어"
 
 [names]
 "Brute Bomber" = "브루트 봄버"

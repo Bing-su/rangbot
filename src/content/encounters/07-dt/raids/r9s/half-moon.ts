@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout } from "$src/content/api";
+import { type EncounterTriggers, callout, cardinals } from "$src/content/api";
 
 import { type CoffinLane, type State, coffinLanes } from "./state";
 
@@ -69,7 +69,7 @@ export const halfMoonTriggers = [
           ],
         };
       }
-      const cardinals = ["N", "E", "S", "W"] as const;
+
       const heading = ((Math.round(2 - (event.heading * 2) / Math.PI) % 4) + 4) % 4;
       const first = cardinals[(heading + 2) % 4];
       const second = cardinals[heading];

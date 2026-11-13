@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, isYou } from "$src/content/api";
+import { type EncounterTriggers, beforeEffectExpires, callout, isYou } from "$src/content/api";
 
 import type { State, VenomType } from "./state";
 
@@ -54,7 +54,7 @@ export const venom = [
     condition: isYou,
     // Towers follow the opposite duration group's explosion.
     delayMs: ({ event }) => (event.durationMs > 30000 ? 26000 : 46000),
-    alert: callout("towers"),
+    alert: callout("global.getTowers"),
   },
   {
     id: "beeloved-collect",
@@ -77,7 +77,7 @@ export const venom = [
     eventKind: "GainsEffect",
     match: { effectId: ["F5C", "F5D"] },
     condition: isYou,
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 10000),
+    delayMs: beforeEffectExpires(10000),
     postRun: ({ event, state }) => {
       const type = venomType(event.effectId) === "alpha" ? "beta" : "alpha";
       const partner = state.venom[type][venomOrder(event.durationMs)];
@@ -88,7 +88,7 @@ export const venom = [
     id: "beeloved-others",
     eventKind: "GainsEffect",
     match: { effectId: "F5C" },
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 10000),
+    delayMs: beforeEffectExpires(10000),
     postRun: ({ event, state, world }) => {
       const order = venomOrder(event.durationMs);
       if (order === -1) {

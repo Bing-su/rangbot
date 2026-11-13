@@ -78,7 +78,7 @@ const maximumLogLanguageLength = 32,
     retract: z.array(valuesSchema.keyType).readonly().optional(),
     cancelTasks: z.array(valuesSchema.keyType).readonly().optional(),
     alerts: z.array(decisionAlertSchema).readonly().optional(),
-    diagnostic: z.literal("insufficientEvidence").optional(),
+    diagnostic: valuesSchema.keyType.optional(),
   }),
   resolvedAlertSchema = z.strictObject({
     instruction: instructionSchema.optional(),

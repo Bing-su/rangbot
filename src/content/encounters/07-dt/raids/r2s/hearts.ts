@@ -75,7 +75,9 @@ export const hearts = [
       state: { ...state, tankTargets: [] },
       alerts: [
         callout(
-          state.tankTargets.some((id) => world.player.matches(id)) ? "cleaveOnYou" : "avoidCleave",
+          state.tankTargets.some((id) => world.player.matches(id))
+            ? "global.tankCleaveOnYou"
+            : "avoidCleave",
         ),
       ],
     }),
@@ -97,7 +99,7 @@ export const hearts = [
     suppressMs: 1000,
     postRun: ({ state, world }) => {
       const marked = state.spreadTargets.some((id) => world.player.matches(id));
-      const unmarked = state.oneHeartStart ? "towers" : null;
+      const unmarked = state.oneHeartStart ? "global.getTowers" : null;
       const message = marked ? "avoidTowers" : unmarked;
       return {
         state: { ...state, spreadTargets: [], oneHeartStart: false },

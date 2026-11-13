@@ -1,4 +1,5 @@
-export type Cardinal = "N" | "E" | "S" | "W";
+import type { Cardinal } from "$src/content/encounters/07-dt/raids/xtremes-wave";
+
 export type Snaking = {
   element: "water" | "fire";
   mechanic: "protean" | "stack" | "buster";

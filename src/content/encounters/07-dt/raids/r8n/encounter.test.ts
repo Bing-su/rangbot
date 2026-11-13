@@ -25,6 +25,22 @@ function driver(job = 24) {
 
 const boss = { id: "40000001", name: "Howling Blade" };
 
+it("rejects a landing reply that violates its required heading contract", () => {
+  const run = driver();
+  run.log(100, combatInput.cast("A96D", boss));
+  const request = run.request(run.tick(2800));
+  run.reply(2850, request, {
+    kind: "positions",
+    positions: [{ actorId: boss.id, sampledAtMs: 2840, x: 100, y: 85 }],
+  });
+  expect(run.current.alerts).toEqual([]);
+  expect(run.current.ruleTrace).toMatchObject([
+    { stage: "query", reason: "unavailable" },
+    { stage: "resolve", reason: "position.unobserved" },
+  ]);
+  expect(run.current.logRuleTasks).toEqual([]);
+});
+
 it("requests landing heading at cast end plus 1.2 seconds and uses the reply", () => {
   const run = driver();
   run.log(50, "271 10F:40000001:0:00:00:100:100:0");
@@ -36,7 +52,7 @@ it("requests landing heading at cast end plus 1.2 seconds and uses the reply", (
   if (request === undefined) {
     throw new Error("Missing landing query");
   }
-  expect(request).toMatchObject({ actorIds: [boss.id] });
+  expect(request).toMatchObject({ actorIds: [boss.id], required: ["heading"], notBeforeMs: 1600 });
   const resolved = run.next({
     kind: "positionQueryResult",
     elapsedMs: 2850,

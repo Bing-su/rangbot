@@ -36,7 +36,7 @@ it.each([
   ["9C26", "global.aoe", "info", 3000],
   ["918F", "global.aoe", "info", 3000],
   ["91AA", "global.bigAoe", "info", 3000],
-  ["9B7D", "out", "alert", 3000],
+  ["9B7D", "global.getOut", "alert", 3000],
   ["91AC", "centerstage", "info", 9000],
   ["91AD", "outerstage", "info", 9000],
 ] as const)(
@@ -58,8 +58,8 @@ it.each([
   ["9B08", "spread"],
 ] as const)("stores %s and reads it at the delayed reminder and resolution", (storeId, stored) => {
   for (const [id, direction, initial] of [
-    ["9186", "middle", "sides"],
-    ["9B0C", "middle", "sides"],
+    ["9186", "middle", "global.sides"],
+    ["9B0C", "middle", "global.sides"],
     ["9187", "out", "getUnder"],
     ["9B0D", "out", "getUnder"],
   ] as const) {
@@ -151,13 +151,13 @@ it("collects both tank markers and consumes the target list before the next call
     [6000, marker("01D7", other)],
     [6100, null],
   ]);
-  expect(result.frames[4]?.alerts).toMatchObject([{ messageKey: "cleaveOnYou" }]);
+  expect(result.frames[4]?.alerts).toMatchObject([{ messageKey: "global.tankCleaveOnYou" }]);
   expect(keys(result)).toEqual(["avoidCleave"]);
 });
 
 it.each([
   [true, "avoidTowers"],
-  [false, "towers"],
+  [false, "global.getTowers"],
 ] as const)("uses the spread markers with the one-heart role (marked=%s)", (marked, expected) => {
   const result = run([
     [10, cast("9C25")],
@@ -200,7 +200,7 @@ it.each([
     ]);
     expect(result.frames[4]?.alerts).toMatchObject([{ messageKey: first, durationMs: 6000 }]);
     expect(result.frames[6]?.alerts).toMatchObject([{ messageKey: second, durationMs: 6000 }]);
-    const towers = result.alerts.filter((alert) => alert.messageKey === "towers");
+    const towers = result.alerts.filter((alert) => alert.messageKey === "global.getTowers");
     expect(towers).toMatchObject([{ dueMs: towerAt }]);
   },
 );

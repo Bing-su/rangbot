@@ -245,7 +245,7 @@ it("retains movement only in its territory and removes explicit actor departures
     removed = stepLog(observed, line("261", ["Remove", "40000001"], "network"), 4),
     resumed = stepLog(removed, move, 5),
     removedQuery = world.queries(removed.session.world, 4),
-    position = observed.session.world.actorPositions?.["40000001"];
+    position = observed.session.world.actorPositions?.get("40000001");
   expect(beforeZone.session.world.actorPositions).toBeUndefined();
   expect(position).toMatchObject({ elapsedMs: 3, event: { kind: "ActorMove", y: 0 }, sequence: 3 });
   expect(removedQuery.actorPosition("40000001", { maxAgeMs: 0 })).toEqual({
@@ -261,7 +261,7 @@ it("retains movement only in its territory and removes explicit actor departures
     kind: "available",
     observation: { sequence: 5 },
   });
-  expect(observed.session.world.actorPositions?.["40000001"]).toBe(position);
+  expect(observed.session.world.actorPositions?.get("40000001")).toBe(position);
 });
 
 it("exposes the same ordered position evidence to cast conditions and resolvers", () => {

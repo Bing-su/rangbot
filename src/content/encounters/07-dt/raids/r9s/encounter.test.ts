@@ -26,13 +26,13 @@ it("does not suppress distinct or repeated casts sharing a raidwide rule", () =>
 
 it.each([
   ["B384", "global.aoe", "info"],
-  ["B34A", "out", "alert"],
+  ["B34A", "global.getOut", "alert"],
   ["B333", "global.bigAoe", "info"],
   ["B33E", "global.bigAoe", "info"],
   ["B344", "global.bigAoe", "info"],
   ["B340", "global.aoe", "info"],
   ["B341", "global.bigAoe", "info"],
-  ["B3A0", "getTowers", "alert"],
+  ["B3A0", "global.getTowers", "alert"],
 ] as const)("preserves %s severity, text and duration", (id, messageKey, severity) => {
   const result = driver().log(100, cast(id));
   expect(result.alerts).toMatchObject([
@@ -46,11 +46,13 @@ it.each([0, 7, 8, 9, 10])("uses Satisfied count %s for the personal tank cleave"
   const test = driver();
   test.log(100, gain("1277", count.toString(16).toUpperCase().padStart(2, "0"), boss.id));
   expect(test.log(200, marker("01D4")).alerts).toMatchObject([
-    { messageKey: count >= 8 ? "bigTankCleave" : "tankCleave", severity: "alert" },
+    { messageKey: count >= 8 ? "bigTankCleave" : "global.tankCleaveOnYou", severity: "alert" },
   ]);
   expect(test.log(300, marker("01D4", "10FF0002")).alerts).toEqual([]);
   test.log(400, wipe);
-  expect(test.log(500, marker("01D4")).alerts).toMatchObject([{ messageKey: "tankCleave" }]);
+  expect(test.log(500, marker("01D4")).alerts).toMatchObject([
+    { messageKey: "global.tankCleaveOnYou" },
+  ]);
 });
 
 it.each([

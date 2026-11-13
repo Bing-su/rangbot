@@ -27,6 +27,48 @@ R7S / AAC Cruiserweight M3 (Savage) adapts `Bing-su/cactbot2`, revision `e79ea7f
 R6S / AAC Cruiserweight M2 (Savage) adapts the active triggers and timeline from `Bing-su/cactbot2`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r6s.{ts,txt}` under [Apache-2.0](licenses/cactbot-apache-2.0.txt). Double Style reads positions from the shared actor world and reports missing or ambiguous evidence without guessing a corner. Cloud rotation uses the signed wrapped angular difference, and second-wave towers count distinct locations once. Desert and river Sugarscape are timeline recovery checkpoints. The Korean Brûlée rule excludes Crowd Brûlée to preserve the two source labels without an overlapping replacement. Tests cover source rows, timing, synchronization and synthetic trigger sequences. Live ACT coordinates, cloud movement timing and tower-map classification remain unverified. Upstream mechanic TODOs remain outside the active trigger scope.
 
 R6N / AAC Cruiserweight M2 adapts the six active triggers and timeline from `Bing-su/cactbot2`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r6n.{ts,txt}` under [Apache-2.0](licenses/cactbot-apache-2.0.txt). Color Riot consumes two markers and identifies the local player by actor ID. Fire and Thunder retain their separate suppression windows and original cast IDs. Desert and river Sugarscape resolutions are recovery checkpoints. The ordinary progression uses timed entries, and the late cycle waits for a river resolution or the source’s speculative desert cast near the cycle boundary. The repeated Sugarscape cue belongs to the next river execution. The bounded KDL re-entry window and both late routes are covered by synthetic replay. Live evidence for the speculative desert repeat remains unavailable.
+Windurst: The Third Walk adapts `Bing-su/cactbot` revision
+`e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`,
+`ui/raidboss/data/07-dt/alliance/windurst-third-walk.{ts,txt}`, under
+[Apache-2.0](licenses/cactbot-apache-2.0.txt). The four arenas use local clocks,
+periodic loops with bounded sync windows, and recovery anchors at Shockwave,
+Perfect Defense, Divine Judgment, the pre-intermission tether, Deadly Rebirth and
+Celestial Trail. An observed transition out of game combat closes the current
+timeline so a later boss can recover without its arena seal. Recovery cannot reconstruct
+earlier trigger state in general. Shockwave restores Shantotto’s later Blizzard
+counting mode. Promathia's intermission uses player-ID position queries
+in place of the source's name-based OverlayPlugin callback. The first platform
+call can be unavailable if its position reply has not arrived by cast receipt.
+After a platform-change signal, calls wait for a position sampled at or after
+that signal.
+
+This pass includes basic reactions, Superior Stone, delayed Divine Arrow,
+Comet/Dark Nova, platform-specific intermission calls and Shinryu aspect guidance.
+Shantotto's ley-line route and fire/blizzard sequence use recent world positions.
+Alexander's Divine Spear and Promathia's Explosion preserve the source's
+position collection and delayed calls. Promathia's Deadly Rebirth recovery also
+restores the intermission flag for subsequent Explosion waves. The source's loop
+jumps are represented by periodic schedules with sync correction. Hollow King’s
+loop opens before the Burst castbar window so the first hit can correct the clock
+even if the castbar packet is absent. Live combat-state transitions, ACT receipt
+timing and position availability remain unverified.
+
+R10N / AAC Heavyweight M2 adapts the timeline and active triggers from `Bing-su/cactbot` revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r10n.{ts,txt}`, under [Apache-2.0](licenses/cactbot-apache-2.0.txt). The final Divers’ Dare cast resynchronizes the repeating sequence. Xtreme Spectacular is a recovery anchor. Cutback Blaze checks the player ID in the marker payload. Live ACT timing and repeat behavior remain unverified.
+
+R11N / AAC Heavyweight M3 adapts the timeline and active triggers from `Bing-su/cactbot` revision
+`e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r11n.{ts,txt}`, under
+[Apache-2.0](licenses/cactbot-apache-2.0.txt). The loop starts between the Heartbreak Kick sets so
+the center teleport can keep its full sync window. Immortal Reign and the platform fall are recovery
+anchors. Assault Evolved follows the observed tether links. Actual ACT combat remains unverified.
+
+R12N / AAC Heavyweight M4 adapts the timeline and active triggers from `Bing-su/cactbot` revision
+`e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r12n.{ts,txt}`, under
+[Apache-2.0](licenses/cactbot-apache-2.0.txt). The timeline models normal and soft-enrage repeats
+as separate steps. The transition matches Director command `80000027` within the R12N territory. B7C6 and the transition
+are recovery anchors. Wyrm head advice uses complete, recent world observations and omits
+direction advice when a head position is missing. The B492 windows follow the source
+schedule; late-repeat correction uses bounded windows. Actual ACT combat remains unverified.
+
 R5S / AAC Cruiserweight M1 (Savage) adapts the active triggers and timeline from `Bing-su/cactbot2`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r5s.{ts,txt}` under [Apache-2.0](licenses/cactbot-apache-2.0.txt). It preserves the single timeline, stored record side, Disco cleanse and bait reminders, Wavelength receipt order, both eight-direction dance calls and four Hustle waves. Deep Cut uses actor IDs for player identity. Missing dance or cleave evidence produces unknown guidance instead of a guessed direction. Arcady Night Encore and Let’s Pose! are timeline recovery checkpoints. Recovery does not recreate earlier trigger observations. The upstream follow-up cleave and first/third Frogtourage safety TODOs remain outside the active source behavior. Source parity and synthetic mechanics were tested. Live ACT delivery order and clone heading availability remain unverified.
 
 R5N / AAC Cruiserweight M1 adapts all seven active trigger declarations and the timeline from `Bing-su/cactbot2`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r5n.{ts,txt}` under [Apache-2.0](licenses/cactbot-apache-2.0.txt). Deep Cut collects the same two markers and identifies the local player by actor ID. The encore uses real 2-snap and 4-snap selections in place of the combined preview label. Both branches wait for the next observed center move before restarting, as in the source forcejump. Full Beat and the first Let's Pose! are recovery checkpoints based on distinct ability IDs in the source. Stone retains its synchronization and uses the source empty Korean replacement to hide its Korean timeline row. Commented dance syncs remain timing-only rows, and the source's potentially incomplete twist ID lists are preserved. Recovery and branch selection were tested with synthetic observations. Live ACT timing and additional twist IDs remain unverified.

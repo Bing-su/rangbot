@@ -1,4 +1,8 @@
+import { executionRecord } from "$src/engine/session/execution-record";
+
 type DiagnosticKind =
+  | "engineExecution"
+  | "contentError"
   | "connecting"
   | "connected"
   | "timeout"
@@ -17,6 +21,7 @@ interface DiagnosticEntry {
   readonly kind: DiagnosticKind;
   readonly level: "info" | "warning" | "error";
   readonly time: number;
+  readonly execution?: ReturnType<typeof executionRecord>;
 }
 
 interface AlertEntry {
@@ -27,6 +32,23 @@ interface AlertEntry {
 }
 
 const limit = 100,
+  appendEntry = (
+    entries: readonly DiagnosticEntry[],
+    entry: DiagnosticEntry,
+  ): DiagnosticEntry[] => {
+    // Frequent successful decisions must not evict errors or connection history.
+    const execution = entry.kind === "engineExecution";
+    const sameGroup = (item: DiagnosticEntry) => (item.kind === "engineExecution") === execution;
+    let discard = entries.filter(sameGroup).length - limit + 1;
+    const retained = entries.filter((item) => {
+      if (discard > 0 && sameGroup(item)) {
+        discard -= 1;
+        return false;
+      }
+      return true;
+    });
+    return [...retained, entry];
+  },
   append = (entries: readonly DiagnosticEntry[], kind: DiagnosticKind, time: number) => {
     let level: DiagnosticEntry["level"] = "info";
     if (
@@ -39,6 +61,7 @@ const limit = 100,
     }
     if (
       kind === "inputError" ||
+      kind === "contentError" ||
       kind === "timelineError" ||
       kind === "overlayError" ||
       kind === "speechError" ||
@@ -47,10 +70,34 @@ const limit = 100,
     ) {
       level = "error";
     }
-    return [...entries, { kind, level, time }].slice(-limit);
+    return appendEntry(entries, { kind, level, time });
   },
   appendAlert = (entries: readonly AlertEntry[], entry: AlertEntry) =>
     [...entries, entry].slice(-limit),
-  diagnostics = { append, appendAlert };
+  appendExecution = (
+    entries: DiagnosticEntry[],
+    frame: Parameters<typeof executionRecord>[0],
+    time: number,
+  ): DiagnosticEntry[] => {
+    if (
+      frame.ruleTrace.length +
+        frame.alerts.length +
+        frame.alertChanges.length +
+        frame.contentFailures.length +
+        frame.positionRequests.length ===
+        0 &&
+      !frame.cleared
+    ) {
+      return entries;
+    }
+    return appendEntry(entries, {
+      kind:
+        frame.contentFailures.length > 0 ? ("contentError" as const) : ("engineExecution" as const),
+      level: frame.contentFailures.length > 0 ? ("error" as const) : ("info" as const),
+      time,
+      execution: executionRecord(frame),
+    });
+  },
+  diagnostics = { append, appendAlert, appendExecution };
 
 export { diagnostics };

@@ -86,6 +86,7 @@ internal static class Program
                 CheckInitialZoneRetry(assembly);
                 CheckInitialPlayer(assembly);
                 CheckProximityQuery(assembly);
+                CheckPositionQueryRefresh(assembly);
             }).GetAwaiter().GetResult();
             CheckProcessSource(assembly);
             CheckOverlayMessage(assembly);
@@ -882,7 +883,7 @@ internal static class Program
         field("lastSentSequence").SetValue(host, 2L);
         Type combatantRequestType = assembly.GetType("Rangbot.Host.PositionQueryRequest", true)!;
         object combatantRequest = combatantRequestType.GetMethod("Parse")!
-            .Invoke(null, [source + "|2:0:1|name:86:Dummy"])!;
+            .Invoke(null, [source + "|2|2:0:1|1000|10000|0||name:86:Dummy"])!;
         Task combatantQuery = (Task)hostType.GetMethod("QueryCombatantsAsync", BindingFlags.NonPublic | BindingFlags.Instance)!
             .Invoke(host, [combatantRequest])!;
         if (!combatantQuery.Wait(2000))
@@ -899,6 +900,139 @@ internal static class Program
             || Convert.ToInt64(observation["sampledAtMs"], System.Globalization.CultureInfo.InvariantCulture) < 0)
         {
             throw new InvalidOperationException("The named combatant reply must correlate the measurement and sample time.");
+        }
+    }
+
+    private static void CheckPositionQueryRefresh(Assembly assembly)
+    {
+        const string source = "0123456789abcdef0123456789abcdef";
+        Type hostType = assembly.GetType("Rangbot.ActPlugin.GameInputSession", true)!;
+        object host = Activator.CreateInstance(hostType, BindingFlags.NonPublic | BindingFlags.Instance, null,
+            [(Func<string, string, string, long>)((_, _, _) => 0)], null)!;
+        FieldInfo field(string name) => hostType.GetField(name, BindingFlags.NonPublic | BindingFlags.Instance)!;
+        Type bufferType = assembly.GetType("Rangbot.Host.InputBuffer", true)!;
+        object buffer = Activator.CreateInstance(bufferType, source, 10, 200, (Func<long>)(() => 0), null, null)!;
+        Stopwatch clock = Stopwatch.StartNew();
+        System.Threading.SpinWait.SpinUntil(() => clock.ElapsedMilliseconds > 0);
+        clock.Stop();
+        field("input").SetValue(host, buffer);
+        field("inputClock").SetValue(host, clock);
+        field("inputSource").SetValue(host, source);
+        Type requestType = assembly.GetType("Rangbot.Host.PositionQueryRequest", true)!;
+        Task query(string id, long deadline = 10000, string required = "")
+        {
+            object request = requestType.GetMethod("Parse")!.Invoke(null, [$"{source}|0|{id}|0|{deadline}|0|{required}|10FF0001"])!;
+            return (Task)hostType.GetMethod("QueryCombatantsAsync", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .Invoke(host, [request])!;
+        }
+        void snapshot(long sampledAt, string? heading = null)
+        {
+            Dictionary<uint, Dictionary<string, string>> actors = new()
+            {
+                [0x10FF0001] = new() { ["PosX"] = "12", ["PosY"] = "34" },
+            };
+            if (heading is not null)
+            {
+                actors[0x10FF0001]["Heading"] = heading;
+            }
+            Type snapshotType = Nullable.GetUnderlyingType(field("positionSnapshot").FieldType)!;
+            field("positionSnapshot").SetValue(host,
+                Activator.CreateInstance(snapshotType, buffer, 0L, 0L, sampledAt, actors));
+        }
+        string[] drain() => ((System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!)
+            .Cast<object>().Select(item => (string)item.GetType().GetProperty("Payload")!.GetValue(item)!).ToArray();
+        void published()
+        {
+            TaskCompletionSource<bool> updated = (TaskCompletionSource<bool>)field("memorySampleUpdated").GetValue(host)!;
+            field("memorySampleUpdated").SetValue(host, new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously));
+            updated.SetResult(true);
+        }
+
+        snapshot(0);
+        TaskCompletionSource<bool> scan = new();
+        field("memoryReadTask").SetValue(host, scan.Task);
+        Task first = query("first");
+        Task second = query("second");
+        if (first.IsCompleted || second.IsCompleted || drain().Length != 0
+            || !ReferenceEquals(field("memoryReadTask").GetValue(host), scan.Task))
+        {
+            throw new InvalidOperationException("Stale queries must share the pending scan without replying early.");
+        }
+        snapshot(clock.ElapsedMilliseconds);
+        scan.SetResult(true);
+        published();
+        if (!Task.WaitAll([first, second], 2000))
+        {
+            throw new InvalidOperationException("Fresh samples must wake all pending acquisitions.");
+        }
+        string[] replies = drain();
+        if (replies.Length != 2 || replies.Any(reply => !reply.Contains("\"x\":12,\"y\":34"))
+            || !replies.Any(reply => reply.Contains("\"requestId\":\"first\""))
+            || !replies.Any(reply => reply.Contains("\"requestId\":\"second\"")))
+        {
+            throw new InvalidOperationException("Both queries must receive the refreshed coordinates with their own IDs.");
+        }
+        scan = new();
+        field("memoryReadTask").SetValue(host, scan.Task);
+        if (!query("cached").IsCompleted || drain().Length != 1)
+        {
+            throw new InvalidOperationException("A fresh cache must reply without waiting for another scan.");
+        }
+        snapshot(0);
+        Task invalidated = query("invalidated");
+        field("zoneRevision").SetValue(host, 1L);
+        scan.SetResult(true);
+        published();
+        if (!invalidated.Wait(2000))
+        {
+            throw new InvalidOperationException("Invalidated acquisition did not finish.");
+        }
+        if (drain().Length != 0)
+        {
+            throw new InvalidOperationException("A territory change must discard the pending query.");
+        }
+        field("zoneRevision").SetValue(host, 0L);
+        Task missing = query("missing");
+        if (missing.IsCompleted || drain().Length != 0)
+        {
+            throw new InvalidOperationException("A failed refresh must keep acquisition pending.");
+        }
+        hostType.GetMethod("CancelPositionQuery", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(host, ["fedcba9876543210fedcba9876543210|missing"]);
+        if (missing.IsCompleted)
+        {
+            throw new InvalidOperationException("A foreign source must not cancel acquisition.");
+        }
+        hostType.GetMethod("CancelPositionQuery", BindingFlags.NonPublic | BindingFlags.Instance)!
+            .Invoke(host, [source + "|missing"]);
+        if (!missing.Wait(2000) || drain().Length != 0)
+        {
+            throw new InvalidOperationException("Cancellation must end acquisition without a reply.");
+        }
+        Task later = query("later");
+        snapshot(clock.ElapsedMilliseconds);
+        published();
+        if (!later.Wait(2000) || drain().Length != 1)
+        {
+            throw new InvalidOperationException("A later periodic sample must satisfy a previously unsuitable cache.");
+        }
+        Task headingQuery = query("heading", required: "heading");
+        if (headingQuery.IsCompleted || drain().Length != 0)
+        {
+            throw new InvalidOperationException("Fresh coordinates without a required heading must stay pending.");
+        }
+        snapshot(clock.ElapsedMilliseconds, "0");
+        published();
+        if (!headingQuery.Wait(2000) || drain().Length != 1)
+        {
+            throw new InvalidOperationException("A later complete sample must satisfy required heading acquisition.");
+        }
+        field("positionSnapshot").SetValue(host, null);
+        clock.Start();
+        Task expired = query("expired", clock.ElapsedMilliseconds + 30);
+        if (!expired.Wait(2000) || drain().Length != 0)
+        {
+            throw new InvalidOperationException("Acquisition must expire even when no memory scan completes.");
         }
     }
 

@@ -20,13 +20,13 @@ const run = (inputs: readonly Record<string, unknown>[]) =>
 
 it.each([
   ["9164", "global.aoe", "info"],
-  ["9B39", "sides", "alert"],
-  ["9B3B", "sides", "alert"],
+  ["9B39", "global.sides", "alert"],
+  ["9B3B", "global.sides", "alert"],
   ["9B3A", "getUnder", "info"],
   ["9B3C", "getUnder", "info"],
   ["9173", "awayFromFront", "alert"],
   ["917A", "global.spread", "alert"],
-  ["9AC1", "getOut", "alert"],
+  ["9AC1", "global.getOut", "alert"],
   ["917B", "global.aoe", "info"],
   ["9B8D", "stacks", "info"],
 ])("preserves %s wording, priority and source matching", (id, messageKey, severity) => {

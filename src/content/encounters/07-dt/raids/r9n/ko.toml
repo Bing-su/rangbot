@@ -1,16 +1,14 @@
 [messages]
 lines = "직선장판 피하기"
-out = "밖으로"
 rightMax = "오른쪽 칼끝딜 => 왼쪽 칼끝딜"
 leftMax = "왼쪽 칼끝딜 => 오른쪽 칼끝딜"
-healers = "힐러 그룹"
 middle = "가운데로"
 avoidBats = "박쥐 피하기"
 batInner = "박쥐 피하기 $t(global.dir{{first}})/$t(global.dir{{second}})"
 batMiddle = "박쥐 피하기 $t(global.dir{{first}})/$t(global.dir{{second}})/$t(global.dir{{third}})"
 flails = "철퇴 $t(range{{range1}}) $t(global.dir{{first}})/$t(range{{range2}}) $t(global.dir{{second}})"
-rangeNear = "가까이"
-rangeFar = "멀리"
+rangeNear = "$t(global.near)"
+rangeFar = "$t(global.far)"
 
 [names]
 "Coffinmaker" = "파탈 톱"

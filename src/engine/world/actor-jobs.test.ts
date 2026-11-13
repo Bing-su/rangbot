@@ -74,6 +74,21 @@ const id = "10000001",
   };
 
 describe("actor job observations", () => {
+  it("reads roles without inventing missing, expired or unknown job evidence", () => {
+    const { views } = run(
+      roster([{ id, job: 19 }]),
+      { kind: "tick" },
+      memory("Change", ":Job:255"),
+      memory("Remove"),
+    );
+    expect(views[0]?.actor(id).role()).toBe("tank");
+    expect(views[1]?.actor(id).role(0)).toBeUndefined();
+    expect(views[1]?.actor(id).role()).toBe("tank");
+    expect(views[2]?.actor(id).role()).toBeUndefined();
+    expect(views[3]?.actor(id).role()).toBeUndefined();
+    expect(views[0]?.actor(otherId).role()).toBeUndefined();
+    expect(views[0]?.actor(id).role()).toBe("tank");
+  });
   it.each(["0", "E0000000"])(
     "retains known jobs when several roster members share sentinel %s",
     (sentinel) => {

@@ -1,6 +1,7 @@
 import {
   type EncounterTriggers,
   type RuleContext,
+  beforeEffectExpires,
   callout,
   isYou,
   memoryNpcId,
@@ -215,7 +216,7 @@ export const meteorTriggers = [
     eventKind: "GainsEffect",
     match: { effectId: ["129E", "129F"] },
     condition: isYou,
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 5300),
+    delayMs: beforeEffectExpires(5300),
     postRun: ({ event, context }) => ({
       alerts: [
         callout(
@@ -231,7 +232,7 @@ export const meteorTriggers = [
     match: { effectId: ["129E", "129F"] },
     condition: ({ state }) => state.meteor.lightResistanceDown,
     suppressMs: 1000,
-    delayMs: ({ event }) => Math.max(0, event.durationMs - 5300),
+    delayMs: beforeEffectExpires(5300),
     postRun: ({ state, context }) => ({
       alerts: [
         callout(

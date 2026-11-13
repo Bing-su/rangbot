@@ -47,7 +47,9 @@ export const encounter = {
         return {
           state: { ...state, firstDeepCut: null },
           alerts: [
-            callout(targeted ? "deepCutOnYou" : "global.avoidTankCleave", { severity: "info" }),
+            callout(targeted ? "global.tankCleaveOnYou" : "global.avoidTankCleave", {
+              severity: "info",
+            }),
           ],
         };
       },

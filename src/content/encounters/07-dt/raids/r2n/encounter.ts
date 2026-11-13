@@ -14,7 +14,7 @@ export const encounter = {
       id: "honey-beeline",
       eventKind: "StartsUsing",
       match: { abilityId: ["9B39", "9B3B"], source: "Honey B. Lovely" },
-      alert: callout("sides"),
+      alert: callout("global.sides"),
     },
     {
       id: "tempting-twist",
@@ -51,7 +51,7 @@ export const encounter = {
       id: "loveseeker",
       eventKind: "StartsUsing",
       match: { abilityId: "9AC1", source: "Honey B. Lovely" },
-      alert: callout("getOut"),
+      alert: callout("global.getOut"),
     },
     {
       id: "honey-b-finale",

@@ -57,8 +57,7 @@ export const wallBoss = [
     match: { abilityId: "961E", source: "Wicked Thunder" },
     postRun: ({ state, world }) => {
       const next = { ...state, mustardTargets: [], kindlingTargets: [] };
-      const job = world.player.job();
-      const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+      const role = world.player.role();
       if (role === undefined) {
         return { state: next, diagnostic: "insufficientEvidence" };
       }
@@ -184,8 +183,7 @@ export const wallBoss = [
     eventKind: "StartsUsing",
     match: { abilityId: "95F2", source: "Wicked Thunder" },
     condition: ({ world }) => {
-      const job = world.player.job();
-      return job.kind === "available" && job.definition?.combatRole === "tank";
+      return world.player.isRole("tank");
     },
     delayMs: 3000,
     alert: callout("tankLimitBreak", { severity: "alarm" }),
@@ -210,13 +208,13 @@ export const wallBoss = [
     match: { markerId: "013C" },
     condition: ({ state }) => state.phase === "crosstail",
     suppressMs: 1000,
-    alert: callout("healerGroups", { severity: "info" }),
+    alert: callout("global.healerGroups", { severity: "info" }),
   },
   {
     id: "flame-slash",
     eventKind: "StartsUsing",
     match: { abilityId: "9614", source: "Wicked Thunder" },
-    alert: callout("specialSides"),
+    alert: callout("global.sides"),
   },
   {
     id: "raining-swords-towers",

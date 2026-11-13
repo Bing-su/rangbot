@@ -35,7 +35,9 @@ export const encounter = {
         return {
           state: { firstColorRiotTarget: null },
           alerts: [
-            callout(targeted ? "cleaveOnYou" : "global.avoidTankCleave", { severity: "info" }),
+            callout(targeted ? "global.tankCleaveOnYou" : "global.avoidTankCleave", {
+              severity: "info",
+            }),
           ],
         };
       },

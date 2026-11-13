@@ -87,7 +87,7 @@ it.each([
 });
 it.each([
   ["9752", "global.spread"],
-  ["940A", "partners"],
+  ["940A", "global.stackWithPartner"],
 ])("delivers %s reminder after 20 seconds and cancels on wipe", (id, key) => {
   const inputs = [...opening, combatInput.log(3, 100, combatInput.cast(id, boss))];
   expect(

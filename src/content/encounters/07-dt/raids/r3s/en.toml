@@ -1,5 +1,5 @@
 [messages]
-outSpread = "Out + Spread"
+outSpread = "$t(global.outSpread)"
 inSpread = "In + Spread"
 awaySpread = "Away + Spread"
 knockbackSpread = "Knockback + Spread"
@@ -16,7 +16,6 @@ comboGo = "Knockback $t(global.dir{{firstDir1}})/$t(global.dir{{firstDir2}}) => 
 comboStay = "Knockback $t(global.dir{{firstDir1}})/$t(global.dir{{firstDir2}}), Stay $t(global.dir{{secondDir}})"
 safeOne = "Safe: $t(global.dir{{first}}) => $t(global.dir{{last}})"
 safeTwo = "Safe: $t(global.dir{{first}})/$t(global.dir{{second}}) => $t(global.dir{{last}})"
-partners = "Stack With Partner"
 
 [names]
 "Brute Bomber" = "$&"

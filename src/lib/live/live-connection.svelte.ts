@@ -33,7 +33,25 @@ interface LiveConnection {
   readonly observed: Observations;
 }
 
-const requestPositions = (next: RoutedFrame) => {
+const pendingQueries = (state: LiveState | undefined) =>
+  state?.sessions.flatMap(({ session }) =>
+    session.logRuleTasks.flatMap((task) => task.query?.id ?? []),
+  ) ?? [];
+
+const cancelPositionQueries = (previous: LiveState | undefined, current?: LiveState) => {
+  if (previous === undefined) {
+    return;
+  }
+  const pending = new Set(pendingQueries(current));
+  for (const id of pendingQueries(previous)) {
+    if (previous.sourceId !== current?.sourceId || !pending.has(id)) {
+      hostClient.cancelPositionQuery(previous.sourceId, id);
+    }
+  }
+};
+
+const requestPositions = (previous: LiveState, next: RoutedFrame) => {
+  cancelPositionQueries(previous, next.state);
   if (next.state.session.zoneId === undefined) {
     return;
   }
@@ -66,6 +84,7 @@ const createLiveConnection = (): LiveConnection => {
       prepared: ReturnType<typeof router.prepare> | undefined;
     const inputTimeoutMs = 3000;
     const clear = () => {
+      cancelPositionQueries(state);
       state = undefined;
       observed = {
         ...observed,
@@ -169,7 +188,7 @@ const createLiveConnection = (): LiveConnection => {
       const next = router.step(current, event);
       options.frame(next, event);
       state = next.state;
-      requestPositions(next);
+      requestPositions(current, next);
       observeInput(next, event);
     };
     const receive = (event: LiveInput) => {
@@ -240,6 +259,7 @@ const createLiveConnection = (): LiveConnection => {
     );
     const watchdog = globalThis.setInterval(checkTimeout, 250);
     return () => {
+      cancelPositionQueries(state);
       stopHost();
       stopInput();
       globalThis.clearInterval(watchdog);

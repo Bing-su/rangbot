@@ -319,6 +319,12 @@ internal sealed partial class Host
                     return;
                 }
                 const string positionQueryPrefix = "rangbot:query-positions:";
+                const string cancelPositionQueryPrefix = "rangbot:cancel-position-query:";
+                if (message.StartsWith(cancelPositionQueryPrefix, StringComparison.Ordinal))
+                {
+                    gameInput.CancelPositionQuery(message.Substring(cancelPositionQueryPrefix.Length));
+                    return;
+                }
                 if (message.StartsWith(positionQueryPrefix, StringComparison.Ordinal))
                 {
                     PositionQueryRequest? request = PositionQueryRequest.Parse(message.Substring(positionQueryPrefix.Length));

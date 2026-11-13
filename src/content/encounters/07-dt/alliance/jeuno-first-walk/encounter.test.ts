@@ -149,7 +149,7 @@ it("uses the Rage marker for its own cleave and clears it after the call", () =>
     combatInput.tick(7, 1500),
   ]);
   expect(frames.flatMap(({ alerts }) => alerts).map(({ messageKey }) => messageKey)).toEqual([
-    "shadow-lord-unbridled-rage-call.cleaveOnYou",
+    "global.tankCleaveOnYou",
     "shadow-lord-unbridled-rage-call.avoidCleave",
   ]);
 });
@@ -220,5 +220,5 @@ it("discards an older Fafnir direction when the next action has no heading", () 
     combatInput.log(3, 20, action.join("|")),
     combatInput.log(4, 30, combatInput.cast("A09C", fafnir)),
   ]);
-  expect(current.alerts).toMatchObject([{ messageKey: "fafnir-touchdown.getOut" }]);
+  expect(current.alerts).toMatchObject([{ messageKey: "global.getOut" }]);
 });

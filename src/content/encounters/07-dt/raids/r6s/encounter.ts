@@ -1,6 +1,7 @@
 import {
   type EncounterDefinition,
   type EncounterTriggers,
+  beforeEffectExpires,
   callout,
   responses,
 } from "$src/content/api";
@@ -69,13 +70,12 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: ["A691", "A692"], source: boss },
       postRun: ({ event, state, world }) => {
-        const job = world.player.job();
-        const role = job.kind === "available" ? job.definition?.combatRole : undefined;
+        const role = world.player.role();
         if (role !== undefined && role !== "tank") {
           return { alerts: [callout("avoidCleave")] };
         }
         if (state.tint === null || role === undefined) {
-          return { alerts: [callout("cleave")] };
+          return { alerts: [callout("global.tankCleaveOnYou")] };
         }
         const color = state.tint === "warm" ? "blue" : "red";
         const inside = event.abilityId === (color === "blue" ? "A691" : "A692");
@@ -84,18 +84,18 @@ export const encounter = {
     },
     ...(
       [
-        ["healers", "A68B", "storedHealers"],
-        ["partners", "A68D", "storedPartners"],
+        ["healers", "global.healerGroups", "A68B", "storedHealers"],
+        ["partners", "global.stackWithPartner", "A68D", "storedPartners"],
       ] as const
-    ).flatMap(([key, abilityId, stored]): EncounterTriggers<State> => [
+    ).flatMap(([id, key, abilityId, stored]): EncounterTriggers<State> => [
       {
-        id: `color-clash-${key}`,
+        id: `color-clash-${id}`,
         eventKind: "StartsUsing",
         match: { abilityId, source: boss },
         alert: callout(stored, { severity: "info" }),
       },
       {
-        id: `color-clash-${key}-followup`,
+        id: `color-clash-${id}-followup`,
         eventKind: "StartsUsing",
         match: { abilityId, source: boss },
         delayMs: 18000,
@@ -120,7 +120,7 @@ export const encounter = {
       eventKind: "GainsEffect",
       match: { effectId: "1166" },
       condition: ({ event, world }) => world.player.matches(event.targetId),
-      delayMs: ({ event }) => Math.max(0, event.durationMs - 5000),
+      delayMs: beforeEffectExpires(5000),
       alert: callout("defamation", { countdownMs: 5000 }),
     },
     {
