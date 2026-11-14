@@ -152,7 +152,7 @@ it("isolates grouped handlers and executes their captures through the existing e
     ]);
   expect(result.failures).toEqual([]);
   expect(result.frames.find((frame) => frame.elapsedMs === 11)?.sharedState).toEqual({ count: 2 });
-  expect(result.current.sharedState).toEqual({ count: 1500 });
+  expect(result.session.sharedState).toEqual({ count: 1500 });
   expect(result.alerts).toMatchObject([{ messageKey: "warning", dueMs: 11 }]);
 });
 

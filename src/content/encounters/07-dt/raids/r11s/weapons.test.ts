@@ -20,6 +20,35 @@ function collect(test: ReturnType<typeof driver>, at: number) {
   }
 }
 
+it.each([0, 1])(
+  "does not attach replacement actor positions to pending weapon sequence %s",
+  (round) => {
+    const test = driver();
+    if (round === 1) {
+      collect(test, 100);
+      test.tick(212);
+    }
+    collect(test, 1000);
+    test.log(1050, "261 105:Remove:40000010");
+    test.log(1060, "261 105:Add:40000010");
+    test.log(1070, position("40000010", 100, 80, 0));
+    const dueMs = round === 0 ? 1112 : 11612;
+    const result = test.tick(dueMs);
+    expect(result.alerts).toEqual([]);
+    expect(result.sharedState).toMatchObject({ weaponMechCount: round });
+    test.log(dueMs + 100, control("40000010", "11D1"));
+    const nextDueMs = dueMs + 100 + (round === 0 ? 100 : 10600);
+    expect(test.tick(nextDueMs).alerts).toMatchObject([
+      {
+        messageKey: "weaponOrder",
+        dueMs: nextDueMs,
+        durationMs: 20900,
+        values: { first: "healerGroups", second: "stack", third: "protean" },
+      },
+    ]);
+  },
+);
+
 it("orders weapon axes independently of packet order", () => {
   for (const candidates of [
     weapons,
@@ -34,6 +63,26 @@ it("orders weapon axes independently of packet order", () => {
   }
   expect(weaponOrder([])).toBeUndefined();
   expect(weaponOrder(weapons.slice(0, 2))).toBeUndefined();
+});
+
+it("does not count a differently cased signal as a second weapon", () => {
+  const test = driver();
+  test.log(100, position("4000001A", 100, 80, 0));
+  test.log(110, control("4000001A", "11D1"));
+  test.tick(210);
+  test.log(220, control("4000001a", "11D1"));
+  test.tick(320);
+  test.log(330, position("4000001B", 120, 100, Math.PI / 4));
+  test.log(340, control("4000001B", "11D2"));
+  expect(test.tick(440).alerts).toEqual([]);
+  test.log(450, position("4000001C", 80, 100, 0));
+  test.log(460, control("4000001C", "11D3"));
+  expect(test.tick(560).alerts).toMatchObject([
+    {
+      messageKey: "weaponOrder",
+      values: { first: "healerGroups", second: "stack", third: "protean" },
+    },
+  ]);
 });
 
 it("collects both normal sequences, calls the second early, and delays it 10.6 seconds", () => {

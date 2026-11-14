@@ -4,10 +4,13 @@ import { freeze } from "immer";
 
 type AddedCombatant = Extract<LogEvent, { kind: "AddedCombatant" }>;
 type Movement = Extract<LogEvent, { kind: "ActorMove" | "ActorSetPos" }>;
-type PlacedCombatant = AddedCombatant & Pick<Movement, "heading" | "x" | "y" | "z">;
+type PlacedCombatant = AddedCombatant & Pick<Movement, "x" | "y" | "z">;
 type CombatantMemory = Extract<LogEvent, { kind: "CombatantMemory" }>;
-type Coordinates = Pick<Movement, "heading" | "x" | "y" | "z">;
-type PositionEvent = Movement | PlacedCombatant | (CombatantMemory & Coordinates);
+type Coordinates = Pick<Movement, "x" | "y" | "z"> & { heading: number | undefined };
+type PositionEvent =
+  | Movement
+  | (Omit<PlacedCombatant, "heading"> & Coordinates)
+  | (CombatantMemory & Coordinates);
 type Position = Readonly<{
   elapsedMs: number;
   event: Readonly<PositionEvent>;
@@ -24,14 +27,14 @@ type Positions = ReadonlyMap<string, Position | Invalidated>;
 
 const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
   hasPosition = (event: AddedCombatant): event is PlacedCombatant =>
-    event.heading !== "" && event.x !== "" && event.y !== "" && event.z !== "",
+    event.x !== "" && event.y !== "" && event.z !== "",
   memoryPosition = (event: CombatantMemory) => {
-    // A delta can omit coordinates. Only a complete, unambiguous group is a fresh sample.
+    // Keep one complete coordinate group; never borrow heading from an older delta.
     const posX = memoryNumber(event, "PosX"),
       posY = memoryNumber(event, "PosY"),
       posZ = memoryNumber(event, "PosZ"),
       heading = memoryNumber(event, "Heading");
-    if (posX === undefined || posY === undefined || posZ === undefined || heading === undefined) {
+    if (posX === undefined || posY === undefined || posZ === undefined) {
       return undefined;
     }
     return Object.freeze({ ...event, heading, x: posX, y: posY, z: posZ });
@@ -53,7 +56,7 @@ const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
       return event;
     }
     if (event.kind === "AddedCombatant" && hasPosition(event)) {
-      return event;
+      return Object.freeze({ ...event, heading: event.heading === "" ? undefined : event.heading });
     }
     return undefined;
   },
@@ -77,7 +80,7 @@ const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
     if (sample === undefined) {
       return positions;
     }
-    // Keep the emitted axes and heading from the complete observation.
+    // Keep only fields measured together in this observation.
     return freeze(
       new Map(positions).set(
         sample.id.toUpperCase(),

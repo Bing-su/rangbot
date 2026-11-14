@@ -2,6 +2,7 @@ timeline 2 "Jeuno: The First Walk" {
     start SystemLogMessage id="7DC" {
         field param1 "141E" "141F" "1420" "1418"
     }
+    finish InCombat isGameLeaving="1"
     wipe ActorControl command="4000000F"
     wipe SystemLogMessage id="7DE"
     phase prishe {
@@ -918,6 +919,7 @@ timeline 2 "Jeuno: The First Walk" {
         step arena {
             enter SystemLogMessage id="7DC" param1="1418"
             enter SystemLogMessage id="7DD" param1="1418" resume-at=15
+            enter Ability id=A0B9 source="Shadow Lord" resume-at=221.6
             event giga-slash-1-400221 22.1 name="Giga Slash 1" {
                 sync Ability source="Shadow Lord" {
                     field id "9F40" "94F2"

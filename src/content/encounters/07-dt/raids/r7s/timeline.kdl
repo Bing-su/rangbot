@@ -6,6 +6,8 @@ timeline 2 "AAC Cruiserweight M3 (Savage)" {
             enter InCombat inGameCombat="1" isGameEntering="1"
             enter Ability id=A57C source="Brute Abombinator" resume-at=148
             enter Ability id=A59E source="Brute Abombinator" resume-at=352.1
+            enter Ability id=A5B0 source="Brute Abombinator" resume-at=476.5
+            enter Ability id=A90A source="Brute Abombinator" resume-at=579.6
             sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
             event brutal-impact-x6-105 10.5 name="Brutal Impact x6" duration=5.2 {
                 sync 10.5 Ability id=A55B source="Brute Abombinator"

@@ -50,6 +50,7 @@
 "outCardinals" = "Out + Cards + Protean"
 "outIntercards" = "Out + InterCards + Protean"
 "changePlatform" = "Change Platform"
+"unknownPlatform" = "Move if another platform remains"
 "stackEight" = "Stack x8"
 "rotate" = "Rotate"
 "lines" = "Avoid Lines"

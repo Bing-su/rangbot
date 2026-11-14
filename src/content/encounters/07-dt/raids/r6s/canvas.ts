@@ -1,6 +1,7 @@
 import {
   type Direction8,
   type EncounterTriggers,
+  type RuleContext,
   bearingRadians,
   callout,
   intercardinals as corners,
@@ -60,7 +61,50 @@ function isSafeCorner(corner: (typeof corners)[number], actorDir: Direction8, ac
   return actor === "marl" ? same : !same;
 }
 
+function clearDrawing({
+  state,
+  event,
+}: RuleContext<"AddedCombatant" | "RemovedCombatant" | "CombatantMemory", State>) {
+  const id = event.id.toUpperCase();
+  if (!(id in state.drawingPlacements) && !(id in state.tethers)) {
+    return state;
+  }
+  const { [id]: _placement, ...drawingPlacements } = state.drawingPlacements;
+  const { [id]: _tether, ...tethers } = state.tethers;
+  return { ...state, drawingPlacements, tethers };
+}
+
 export const canvas = [
+  {
+    id: "drawing-placement",
+    eventKind: "ActorSetPos",
+    condition: ({ event }) => event.id.startsWith("4"),
+    updateState: ({ state, event }) => {
+      const bearing = bearingRadians({ x: 100, y: 100 }, event);
+      const direction = bearing === undefined ? null : direction8(bearing);
+      // Double Style uses the last placement, not the actor's current moving position.
+      return {
+        ...state,
+        drawingPlacements: { ...state.drawingPlacements, [event.id.toUpperCase()]: direction },
+      };
+    },
+  },
+  {
+    id: "drawing-added",
+    eventKind: "AddedCombatant",
+    updateState: clearDrawing,
+  },
+  {
+    id: "drawing-removed",
+    eventKind: "RemovedCombatant",
+    updateState: clearDrawing,
+  },
+  {
+    id: "drawing-memory-lifecycle",
+    eventKind: "CombatantMemory",
+    condition: ({ event }) => event.change === "Add" || event.change === "Remove",
+    updateState: clearDrawing,
+  },
   {
     id: "double-style",
     eventKind: "StartsUsing",
@@ -76,27 +120,22 @@ export const canvas = [
     eventKind: "Tether",
     match: { id: ["013F", "0140"] },
     condition: ({ event, state }) => state.style !== null && event.sourceId.startsWith("4"),
-    postRun: ({ event, state, world }) => {
+    postRun: ({ event, state }) => {
       if (state.style === null) {
         return {};
       }
       const { red, blue, tetherCount } = state.style;
-      const tethers = { ...state.tethers, [event.sourceId]: event.id };
+      const tethers = { ...state.tethers, [event.sourceId.toUpperCase()]: event.id };
       if (Object.keys(tethers).length < tetherCount) {
         return { state: { ...state, tethers } };
       }
       const next = { ...state, style: null, tethers: {} };
       let safe = [...corners];
       for (const [actorId, tether] of Object.entries(tethers)) {
-        const sample = world.actorPosition(actorId, { maxAgeMs: 30000 });
-        const bearing =
-          sample.kind === "available"
-            ? bearingRadians({ x: 100, y: 100 }, sample.observation.event)
-            : undefined;
-        if (bearing === undefined) {
+        const dir = state.drawingPlacements[actorId];
+        if (dir === undefined || dir === null) {
           return { state: next, diagnostic: "insufficientEvidence" };
         }
-        const dir = direction8(bearing);
         safe = safe.filter((corner) => isSafeCorner(corner, dir, tether === "013F" ? red : blue));
       }
       const [dir] = safe;

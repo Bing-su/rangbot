@@ -49,13 +49,13 @@ function observations(
   }));
   const lines = [
     `ChangePrimaryPlayer 02:${slots[playerIndex]?.playerId ?? "10000005"}:Player`,
-    combatInput.cast("B4D8", boss),
+    combatInput.action("B4DC", boss),
     ...scenarioSlots.map((slot) => add(slot.cloneId, "Understudy", slot.x, slot.y)),
     combatInput.cast("B4E1", boss),
     ...scenarioSlots.flatMap((slot) =>
       slot.playerId === omittedPlayer ? [] : [tether("0175", slot.cloneId, slot.playerId)],
     ),
-    combatInput.cast("B4D8", boss),
+    combatInput.action("B4D8", boss),
     ...scenarioSlots.flatMap((slot) =>
       slot.ability === null
         ? []
@@ -117,10 +117,91 @@ it.each(["en", "ko"] as const)(
   },
 );
 
+it.each([
+  { playerIndex: 0, personalAt: 3000, messageKey: "replicationAssignedboss" },
+  { playerIndex: 7, personalAt: 3150, messageKey: "replicationPlacementDirection" },
+])(
+  "announces a personal lock at $personalAt plus 100 ms independently of the collection window",
+  ({ playerIndex, personalAt, messageKey }) => {
+    const run = runEncounter(
+      registration.encounter,
+      observations(undefined, "dn", playerIndex).slice(0, -7),
+    );
+    for (const [index, slot] of slots.entries()) {
+      if (slot.ability !== null && index !== playerIndex) {
+        run.log(
+          3000,
+          tether("0175", slot.ability === "0176" ? boss.id : slot.cloneId, slot.playerId),
+        );
+      }
+    }
+    const personal = slots[playerIndex];
+    if (personal === undefined) {
+      throw new Error("Missing personal slot");
+    }
+    run.log(
+      personalAt,
+      tether("0175", playerIndex === 0 ? boss.id : personal.cloneId, personal.playerId),
+    );
+    expect(run.tick(personalAt + 99).alerts).toEqual([]);
+    expect(run.tick(personalAt + 100).alerts).toMatchObject([
+      { messageKey, dueMs: personalAt + 100, durationMs: 3000, severity: "info" },
+    ]);
+    run.tick(4000);
+    expect(run.alerts.filter((alert) => alert.messageKey === messageKey)).toHaveLength(1);
+    expect(run.session.sharedState).toMatchObject({
+      replication2: { plan: { detectedStrategy: "dn" } },
+    });
+    expect(run.failures).toEqual([]);
+  },
+);
+
+it("waits 200 ms before announcing the observed no-tether assignment", () => {
+  const run = runEncounter(registration.encounter, observations().slice(0, -7));
+  for (const slot of slots) {
+    if (slot.ability !== null) {
+      run.log(
+        3000,
+        tether("0175", slot.ability === "0176" ? boss.id : slot.cloneId, slot.playerId),
+      );
+    }
+  }
+  expect(run.tick(3199).alerts).toEqual([]);
+  expect(run.tick(3200).alerts).toMatchObject([
+    { messageKey: "replicationAssignednone", dueMs: 3200, durationMs: 3000, severity: "info" },
+  ]);
+  expect(run.failures).toEqual([]);
+});
+
+it.each([
+  ["en", "B52E", "replicationReplayNear", "Near Baits"],
+  ["en", "B52F", "replicationReplayFar", "Far Baits"],
+  ["ko", "B52E", "replicationReplayNear", "가까운 유도"],
+  ["ko", "B52F", "replicationReplayFar", "먼 유도"],
+] as const)(
+  "keeps observed %s %s bait guidance without clone assignments",
+  async (language, ability, messageKey, text) => {
+    const run = runEncounter(registration.encounter, [
+      combatInput.zone(1, 0, "52F"),
+      combatInput.log(2, 400, combatInput.cast(ability, boss)),
+    ]);
+    expect(run.session.alerts).toMatchObject([
+      { messageKey, speechKey: messageKey, dueMs: 400, severity: "info", durationMs: 3000 },
+    ]);
+    const i18n = await content.createI18n(language, registration.catalogs);
+    expect(content.translate(i18n, messageKey).text).toBe(text);
+    expect(run.session.sharedState).toMatchObject({
+      phase: "doorboss",
+      replication2: { plan: null },
+    });
+    expect(run.failures).toEqual([]);
+  },
+);
+
 function resolveLockedAssignments(run: Driver) {
   run.tick(10000);
   run.log(10100, combatInput.action("B4E7", boss));
-  run.log(11000, combatInput.cast("B4EC", boss));
+  run.log(11000, combatInput.action("B4EC", boss));
   run.log(12000, combatInput.cast("B52E", boss));
   run.log(13000, combatInput.cast("B52F", boss));
   run.log(14000, combatInput.action("B922", boss));
@@ -128,6 +209,55 @@ function resolveLockedAssignments(run: Driver) {
   run.log(16000, combatInput.action("B8E1", boss));
   return run;
 }
+
+it("recovers the first reenactment from its action and ignores delayed duplicate casts", () => {
+  const run = runEncounter(registration.encounter, observations());
+  run.tick(10000);
+  expect(run.log(11000, combatInput.action("B4EC", boss)).sharedState?.phase).toBe("reenactment1");
+  expect(run.log(12300, combatInput.cast("B4EC", boss)).sharedState?.phase).toBe("reenactment1");
+  expect(run.log(13600, combatInput.cast("B4EC", boss)).sharedState?.phase).toBe("reenactment1");
+});
+
+it.each([
+  {
+    boundary: "reenactment",
+    signal: combatInput.action("B4EC", boss),
+    expectedState: { phase: "reenactment1", replication2: { plan: { detectedStrategy: "dn" } } },
+    expectedAlerts: [{ messageKey: "replicationReplayNearStacks" }],
+  },
+  {
+    boundary: "wipe",
+    signal: "Director 21:80000001:4000000F:52F:00:00:00",
+    expectedState: { phase: "doorboss", replication2: { plan: null } },
+    expectedAlerts: [{ messageKey: "replicationReplayNear" }],
+  },
+])(
+  "resolves collected replication evidence across $boundary with its encounter lifetime",
+  ({ signal, expectedState, expectedAlerts }) => {
+    const run = runEncounter(registration.encounter, observations(), "r12s", {
+      options: { "dt-raid-r12s.replication2Strategy": "dn" },
+    });
+    const end = run.session.elapsedMs;
+    expect(run.session.logRuleTasks).toHaveLength(1);
+    run.log(end + 50, signal);
+    run.tick(end + 200);
+    const replay = run.log(end + 300, combatInput.cast("B52E", boss));
+    expect(replay.sharedState).toMatchObject(expectedState);
+    expect(replay.alerts).toMatchObject(expectedAlerts);
+    expect(run.session.logRuleTasks).toEqual([]);
+    expect(run.failures).toEqual([]);
+  },
+);
+
+it("retains the second replication and collected assignments across late repeated signals", () => {
+  const run = runEncounter(registration.encounter, observations());
+  const collected = run.tick(10000).sharedState?.replication2;
+  run.log(11000, combatInput.cast("B4D8", boss));
+  run.log(12000, combatInput.action("B4D8", boss));
+  const current = run.log(13000, combatInput.action("B4DC", boss));
+  expect(current.sharedState).toMatchObject({ phase: "replication2", replicationCounter: 2 });
+  expect(current.sharedState?.replication2).toEqual(collected);
+});
 
 it.each(["banana", "nukemaru"] as const)(
   "detects and replays every %s assignment from protocol evidence",
@@ -140,7 +270,7 @@ it.each(["banana", "nukemaru"] as const)(
         "r12s",
         { logLanguage: "unknown", options: { "dt-raid-r12s.replication2Strategy": strategy } },
       );
-      const { current, alerts } = resolveLockedAssignments(run);
+      const { session: current, alerts } = resolveLockedAssignments(run);
       expect(current.contentFailures).toEqual([]);
       expect(current.sharedState).toMatchObject({
         replication2: { plan: { detectedStrategy: strategy } },

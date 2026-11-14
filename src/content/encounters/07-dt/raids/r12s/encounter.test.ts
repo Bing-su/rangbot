@@ -38,7 +38,151 @@ const player = "ChangePrimaryPlayer 02:10FF0001:Player",
     );
   };
 
+describe("R12S cut-start recovery", () => {
+  it.each([
+    { id: "B4F2", source: "Lindwurm", phase: "idyllic", vision: 3 },
+    { id: "B51C", source: "Lindwurm", phase: "idyllic", vision: 5 },
+    { id: "B51E", source: "Lindschrat", phase: "reenactment2", vision: 8 },
+    { id: "B51E", source: "인간형 분열체", phase: "reenactment2", vision: 8 },
+  ])(
+    "recovers both timeline and trigger progress from a cut start at $id from $source",
+    ({ id, source, phase, vision }) => {
+      const { session: current } = run([[100, action(id, source)]]);
+      expect(current.structured?.frame.phaseId).toBe("p2/main");
+      expect(current.sharedState).toMatchObject({ phase, idyllic: { vision } });
+      expect(current.alerts).toEqual([]);
+      expect(current.contentFailures).toEqual([]);
+    },
+  );
+
+  it("retains final progress and forecasts across duplicate and earlier recovery signals", () => {
+    const recovered = run([[100, action("B51E", "Lindschrat")]]);
+    const generation = recovered.session.structured?.frame.generation;
+    const forecast = recovered
+      .upcoming()
+      .find((row) => row.id.endsWith("/clone-mana-burst-x2-occurrence-2"));
+    expect(forecast?.remainingMs).toBe(1200);
+    recovered.log(100, action("B51E", "Lindschrat"));
+    recovered.log(200, action("B4F2"));
+    const current = recovered.log(300, action("B51C"));
+    expect(current.sharedState).toMatchObject({ phase: "reenactment2", idyllic: { vision: 8 } });
+    expect(current.structured?.frame.generation).toBe(generation);
+    expect(current.alerts).toEqual([]);
+  });
+
+  it("uses personal evidence received after a Meteor cut start for subsequent tower advice", () => {
+    const recovered = run([
+      [0, player],
+      [100, action("B4F2")],
+      [200, gain("1044")],
+    ]);
+    expect(recovered.session.alerts).toMatchObject([
+      { messageKey: "idyllicFireEarthTowerLater", dueMs: 200, severity: "info" },
+    ]);
+    expect(recovered.tick(300).alerts).toEqual([]);
+  });
+});
+
 describe("R12S partial reaction port", () => {
+  it("keeps a bare repeated Replication unknown and recovers from Winged Scourge", () => {
+    const { session: current, frames } = run([
+      [100, cast("B4D8")],
+      [1300, cast("B4D8")],
+      [1400, action("B4DC")],
+      [2500, cast("B4D8")],
+      [2600, action("B4DC")],
+    ]);
+    expect(frames[2]?.sharedState).toMatchObject({ phase: "doorboss", replicationCounter: null });
+    expect(frames[3]?.sharedState).toMatchObject({ phase: "replication1", replicationCounter: 1 });
+    expect(current.sharedState).toMatchObject({ phase: "replication1", replicationCounter: 1 });
+  });
+
+  it("does not infer replication progress from Idyllic Dream or repeated Replication starts", () => {
+    const { session: current } = run([
+      [100, cast("B509")],
+      [200, cast("B4D8")],
+      [1300, cast("B4D8")],
+    ]);
+    expect(current.sharedState).toMatchObject({ phase: "idyllic", replicationCounter: null });
+  });
+
+  it("does not restart early replication tracking from Staging during Idyllic", () => {
+    const { session: current } = run([
+      [100, action("B509")],
+      [150, cast("B4E1")],
+      [200, cast("B4D8")],
+      [300, cast("B509")],
+      [1400, cast("B4D8")],
+      [1500, action("B509")],
+    ]);
+    expect(current.sharedState).toMatchObject({ phase: "idyllic", replicationCounter: null });
+  });
+
+  it("does not assign an unobserved reenactment or advance twice on its cast and action", () => {
+    const { session: current, frames } = run([
+      [100, action("B4EC")],
+      [200, cast("B4EC")],
+      [300, action("B509")],
+      [1400, cast("B4EC")],
+      [1500, action("B4EC")],
+      [2600, cast("B4EC")],
+    ]);
+    expect(frames[2]?.sharedState?.phase).toBe("doorboss");
+    expect(frames[4]?.sharedState?.phase).toBe("reenactment2");
+    expect(current.sharedState?.phase).toBe("reenactment2");
+  });
+
+  it.each([
+    ["BEC0", "curtainCall"],
+    ["B4C6", "slaughtershed"],
+    ["B509", "idyllic"],
+  ])("recovers %s from its action without repeating the cast warning", (ability, phase) => {
+    for (const source of ["Lindwurm", "린드블룸"]) {
+      const { session: current } = run([[100, action(ability, source)]]);
+      expect(current.sharedState?.phase).toBe(phase);
+      expect(current.alerts).toEqual([]);
+    }
+    expect(run([[100, action(ability, "Other")]]).session.sharedState?.phase).not.toBe(phase);
+  });
+
+  it("uses observed personal evidence after recovering curtain call", () => {
+    const { session: current } = run([
+      [0, player],
+      [100, action("BEC0")],
+      [200, gain("129B")],
+      [300, action("B49A")],
+    ]);
+    expect(current.alerts).toMatchObject([{ messageKey: "getHitEast", dueMs: 300 }]);
+  });
+
+  it("collects a dodge after recovering slaughtershed and preserves it across duplicate transitions", () => {
+    const { session: current } = run([
+      [100, action("B4C6")],
+      [200, action("B4CB")],
+      [300, action("B4C6")],
+      [400, action("BEC0")],
+      [500, action("B4D4")],
+    ]);
+    expect(current.sharedState?.phase).toBe("slaughtershed");
+    expect(current.alerts).toMatchObject([
+      { messageKey: "global.rightThenLeft", dueMs: 500, durationMs: 5500 },
+    ]);
+  });
+
+  it("keeps later progress across stale transitions and recovers anew after wipe", () => {
+    const { session: current, frames } = run([
+      [100, action("B509")],
+      [200, cast("B4C6")],
+      [300, action("BEC0")],
+      [400, "Director 21:80000000:4000000F:00:00:00:00"],
+      [500, action("BEC0")],
+    ]);
+    expect(frames[3]?.sharedState?.phase).toBe("idyllic");
+    expect(frames[4]?.sharedState).toEqual({});
+    expect(current.sharedState?.phase).toBe("curtainCall");
+    expect(current.sharedState?.hasRot).toBeNull();
+  });
+
   it.each([
     ["B4D7", "global.bigAoe", "alert", 4700],
     ["B9C3", "global.aoe", "info", 3000],
@@ -47,25 +191,25 @@ describe("R12S partial reaction port", () => {
     ["B4C3", "global.bigAoe", "alert", 3000],
     ["B528", "global.bigAoe", "alert", 3000],
     ["B509", "global.bigAoe", "alert", 4700],
-    ["B529", "global.spread", "alert", 3000],
+    ["B529", "global.spread", "info", 3000],
     ["BEC0", "baitPuddles", "info", 3000],
     ["B533", "global.aoe", "info", 4700],
   ] as const)(
     "preserves %s filters, severity and duration",
     (ability, messageKey, severity, durationMs) => {
       for (const source of ["Lindwurm", "린드블룸"]) {
-        const { current } = run([[100, cast(ability, source)]]);
+        const { session: current } = run([[100, cast(ability, source)]]);
         expect(current.alerts).toMatchObject([
           { messageKey, severity, durationMs, speechKey: messageKey },
         ]);
         expect(current.contentFailures).toEqual([]);
       }
-      expect(run([[100, cast(ability, "Other")]]).current.alerts).toEqual([]);
+      expect(run([[100, cast(ability, "Other")]]).session.alerts).toEqual([]);
     },
   );
 
   it("keeps the second Hell on the clone and suppresses each Hell independently", () => {
-    const { current, frames } = run([
+    const { session: current, frames } = run([
       [100, cast("B533")],
       [200, cast("B533")],
       [300, cast("B535", "Lindwurm")],
@@ -114,11 +258,11 @@ describe("R12S partial reaction port", () => {
         [1, gain("DE6", "436", "10FF0002")],
       ],
     ] as const) {
-      const { current } = run([...prefix, [100, cast("B4A1")]]);
+      const { session: current } = run([...prefix, [100, cast("B4A1")]]);
       expect(current.alerts).toEqual([]);
       expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
     }
-    expect(run([[1, gain("DE6", "436")]]).current.alerts).toEqual([]);
+    expect(run([[1, gain("DE6", "436")]]).session.alerts).toEqual([]);
   });
 
   it.each([
@@ -131,12 +275,10 @@ describe("R12S partial reaction port", () => {
       [0, player],
       [100, cast("BEC0")],
     ];
-    if (rot) {
-      observations.push([200, gain("129B")]);
-    }
+    observations.push([200, gain(rot ? "129B" : "1299")]);
     observations.push([300, action(ability, "린드블룸")]);
-    expect(run(observations).current.alerts).toMatchObject([{ messageKey, severity: "alert" }]);
-    expect(run([[100, action(ability)]]).current.alerts).toMatchObject([
+    expect(run(observations).session.alerts).toMatchObject([{ messageKey, severity: "alert" }]);
+    expect(run([[100, action(ability)]]).session.alerts).toMatchObject([
       { messageKey: ability === "B49A" ? "global.dirW" : "global.dirE" },
     ]);
     expect(
@@ -145,8 +287,42 @@ describe("R12S partial reaction port", () => {
         [100, cast("BEC0")],
         [200, gain("129B", "00", "10FF0002")],
         [300, action(ability)],
-      ]).current.alerts,
-    ).toMatchObject([{ messageKey: ability === "B49A" ? "safeWest" : "safeEast" }]);
+      ]).session.alerts,
+    ).toMatchObject([{ messageKey: ability === "B49A" ? "rotUnknownEast" : "rotUnknownWest" }]);
+  });
+
+  it.each(["B49A", "B49B"])(
+    "keeps conditional advice for %s when the personal debuff is missing",
+    (ability) => {
+      const { session: current } = run([
+        [0, player],
+        [50, gain("1299")],
+        [1000, action("BEC0")],
+        [1300, action(ability)],
+      ]);
+      expect(current.alerts).toMatchObject([
+        { messageKey: ability === "B49A" ? "rotUnknownEast" : "rotUnknownWest", dueMs: 1300 },
+      ]);
+      expect(current.ruleTrace).toContainEqual(
+        expect.objectContaining({ reason: "insufficientEvidence" }),
+      );
+    },
+  );
+
+  it.each(["en", "ko"])("renders conditional cleave advice in %s", async (language) => {
+    const i18n = await content.createI18n(language, registration.catalogs);
+    expect(content.translate(i18n, "rotUnknownEast")).toMatchObject({
+      text:
+        language === "en"
+          ? "Spread — East Cleave: Rot In, Others Out"
+          : "산개 — 동쪽 부채꼴: 치사세포는 맞기, 나머지는 피하기",
+    });
+    expect(content.translate(i18n, "rotUnknownWest")).toMatchObject({
+      text:
+        language === "en"
+          ? "Spread — West Cleave: Rot In, Others Out"
+          : "산개 — 서쪽 부채꼴: 치사세포는 맞기, 나머지는 피하기",
+    });
   });
 
   it.each(["12A1", "12A3"])("keeps %s display and speech separate", (effect) => {
@@ -155,9 +331,9 @@ describe("R12S partial reaction port", () => {
       run([
         [0, player],
         [100, gain(effect)],
-      ]).current.alerts,
+      ]).session.alerts,
     ).toMatchObject([{ messageKey: prefix, speechKey: `${prefix}Speech`, severity: "info" }]);
-    expect(run([[100, gain(effect)]]).current.alerts).toEqual([]);
+    expect(run([[100, gain(effect)]]).session.alerts).toEqual([]);
   });
 
   it("uses the observed Hot-blooded duration and alarm severity only on self", () => {
@@ -165,18 +341,18 @@ describe("R12S partial reaction port", () => {
       run([
         [0, player],
         [100, gain("12A0", "00", "10FF0001", 5)],
-      ]).current.alerts,
+      ]).session.alerts,
     ).toMatchObject([{ messageKey: "global.stopMoving", severity: "alarm", durationMs: 5000 }]);
     expect(
       run([
         [0, player],
         [100, gain("12A0", "00", "10FF0002", 5)],
-      ]).current.alerts,
+      ]).session.alerts,
     ).toEqual([]);
   });
 
   it("warns on the resolved Refreshing Overkill and permits it again after a wipe", () => {
-    const { frames, current } = run([
+    const { frames, session: current } = run([
       [0, cast("B538")],
       [100, action("B539")],
       [200, action("B539")],

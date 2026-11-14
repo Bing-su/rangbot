@@ -15,7 +15,7 @@ function start() {
 }
 
 function reply(run: Driver, positions = r4sSwordPositions, elapsedMs = 150) {
-  return run.reply(elapsedMs, run.request(), { kind: "positions", positions });
+  return run.reply(elapsedMs, run.request(), { kind: "positions", positions, sampledAtMs: 150 });
 }
 
 // Keep each tether's frame so tests can inspect both early and final warnings.
@@ -29,7 +29,7 @@ function advance(
   for (const [atMs, line] of events) {
     run.log(atMs, line);
   }
-  return { current: run.current, frames: run.frames.slice(from) };
+  return { current: run.session, frames: run.frames.slice(from) };
 }
 
 export const swordScenario = { start, reply, advance };

@@ -1,4 +1,5 @@
 [messages]
+cloneSequenceUnknown = "Watch cleaves (sequence unknown)"
 west = "<= Get Left/West"
 east = "Get Right/East =>"
 stay = "$t(global.dir{{dir}}) => Stay"

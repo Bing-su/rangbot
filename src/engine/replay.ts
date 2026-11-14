@@ -1,7 +1,15 @@
 import { z } from "zod";
 
+import { router } from "./encounter-router";
 import { inputAdapter } from "./input/input-adapter";
+import { replayRecordingSchema } from "./replay-recording";
 import { session } from "./session/session";
+
+interface ReplayEncounter {
+  id: string;
+  encounter: unknown;
+  zoneIds?: readonly string[] | undefined;
+}
 
 const run = (encounter: unknown, input: unknown, context?: unknown) => {
     const events = z.array(z.unknown()).parse(input),
@@ -25,6 +33,48 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     }
     return { current, frames };
   },
-  replay = { run, runOrdered };
+  runRouted = (encounters: unknown, sourceId: unknown, input: unknown, context?: unknown) => {
+    const events = z.array(z.unknown()).parse(input),
+      frames: ReturnType<typeof router.step>[] = [];
+    let current = router.create(encounters, sourceId, context);
+    for (const event of events) {
+      const frame = router.step(current, event);
+      current = frame.state;
+      frames.push(frame);
+    }
+    return { current, frames };
+  },
+  recordingFrames = function* (encounters: readonly ReplayEncounter[], input: unknown) {
+    const recording = replayRecordingSchema.parse(input);
+    const available = new Map(encounters.map((entry) => [entry.id, entry]));
+    if (available.size !== encounters.length) {
+      throw new Error("Available encounter IDs must be unique");
+    }
+    const ordered = recording.encounterIds.map((id) => {
+      const entry = available.get(id);
+      if (entry === undefined) {
+        throw new Error(`Recording encounter is unavailable: ${id}`);
+      }
+      return { id, encounter: entry.encounter, zoneIds: entry.zoneIds };
+    });
+    let current = router.create(ordered, recording.sourceId, recording.context);
+    for (const event of recording.inputs) {
+      const frame = router.step(current, event);
+      current = frame.state;
+      yield frame;
+    }
+    return current;
+  },
+  runRecording = (encounters: readonly ReplayEncounter[], input: unknown) => {
+    const playback = recordingFrames(encounters, input);
+    const frames: ReturnType<typeof router.step>[] = [];
+    let next = playback.next();
+    while (next.done !== true) {
+      frames.push(next.value);
+      next = playback.next();
+    }
+    return { current: next.value, frames };
+  },
+  replay = { run, runOrdered, runRouted, runRecording, recordingFrames };
 
 export { replay };

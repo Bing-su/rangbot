@@ -72,7 +72,12 @@ export const encounter = {
       id: "phase-two",
       eventKind: "ActionEffect",
       match: { abilityId: "A82D", source: boss },
-      updateState: ({ state }) => ({ ...state, phase: "two", purgeTarget: null }),
+      updateState: ({ state }) => ({
+        ...state,
+        phase: "two",
+        platforms: state.platforms ?? 5,
+        purgeTarget: null,
+      }),
     },
     {
       id: "circuit-end",
@@ -80,13 +85,19 @@ export const encounter = {
       match: { abilityId: "A45A", source: boss },
       condition: ({ state }) => state.phase === "champion",
       // Quake III follows Circuit's last Barrage, which shares the UV beam signal.
-      updateState: ({ state }) => ({ ...state, phase: "two", beams: [], uv: false }),
+      updateState: ({ state }) => ({ ...state, phase: "two", beams: [], barrage: [], uv: false }),
     },
     {
       id: "heavy-raidwide",
       eventKind: "StartsUsing",
-      match: { abilityId: ["A3DA", "A3B2", "A749"], source: boss },
+      match: { abilityId: ["A3DA", "A3B2"], source: boss },
       response: responses.bigAoe(),
+    },
+    {
+      id: "ravenous-saber",
+      eventKind: "StartsUsing",
+      match: { abilityId: "A749", source: boss },
+      response: responses.bigAoe({ durationMs: 7000 }),
     },
     {
       id: "titanic-pursuit",
@@ -181,32 +192,47 @@ export const encounter = {
       id: "howling-eight",
       eventKind: "StartsUsing",
       match: { abilityId: ["AA02", "A494"], source: boss },
-      condition: ({ state }) => state.platforms > 0,
+      condition: ({ state }) => state.platforms !== 0,
+      updateState: ({ state, event }) => ({
+        ...state,
+        platforms: event.abilityId === "AA02" ? (state.platforms ?? 5) : state.platforms,
+      }),
       alert: callout("stackEight", { ...info, durationMs: 15000 }),
     },
     {
       id: "platform-count",
       eventKind: "StartsUsing",
       match: { abilityId: ["AA0A", "A49C"], source: boss },
-      updateState: ({ state }) => ({ ...state, platforms: Math.max(0, state.platforms - 1) }),
+      updateState: ({ state, event, world }) => {
+        if (event.abilityId === "AA0A") {
+          return { ...state, platforms: Math.min(state.platforms ?? 4, 4) };
+        }
+        const remaining = state.platforms ?? (world.combatStart() === undefined ? null : 5);
+        return { ...state, platforms: remaining === null ? null : Math.max(0, remaining - 1) };
+      },
     },
     {
       id: "enrage-platform-change",
       eventKind: "StartsUsing",
       match: { abilityId: ["AA0A", "A49C"], source: boss },
-      condition: ({ state }) => state.platforms > 0,
+      condition: ({ state }) => state.platforms !== 0,
       capture: ({ state }) => ({ remaining: state.platforms }),
       delayMs: ({ event }) => event.castTimeMs,
-      postRun: ({ capture }) => ({
-        alerts: [
-          capture.remaining === 1
-            ? callout("finalPlatform", info)
-            : callout("numberedPlatform", {
-                ...info,
-                values: { number: 5 - capture.remaining },
-              }),
-        ],
-      }),
-    } satisfies EncounterTrigger<State, { remaining: number }>,
+      postRun: ({ capture }) => {
+        if (capture.remaining === null) {
+          return { alerts: [callout("unknownPlatform", info)] };
+        }
+        return {
+          alerts: [
+            capture.remaining === 1
+              ? callout("finalPlatform", info)
+              : callout("numberedPlatform", {
+                  ...info,
+                  values: { number: 5 - capture.remaining },
+                }),
+          ],
+        };
+      },
+    } satisfies EncounterTrigger<State, { remaining: number | null }>,
   ],
 } satisfies EncounterDefinition<State>;

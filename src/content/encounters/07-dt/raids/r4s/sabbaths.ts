@@ -54,10 +54,7 @@ export const sabbaths = [
     request: ({ state, world }) => replicaRequest(state.twilightCleaves, world),
     task: {
       key: () => "twilight",
-      cancelOn: {
-        on: { eventKind: "StartsUsing", match: { abilityId: ["9610", "9612"] } },
-        matches: () => true,
-      },
+      cancelOn: { triggerId: "wicked-special" },
     },
     postRun: ({ state, world, query, capture }) => {
       const placed: (Cleave & { direction: Direction8 })[] = [];

@@ -10,7 +10,8 @@ export type State = {
   dareCount: number;
   waveDirection: Cardinal | "unknown";
   snakings: readonly Snaking[];
-  snakingRound: number;
+  snakingRound: number | null;
+  snakingStarted: boolean;
   snakingDebuff: "fire" | "water" | null;
 };
 
@@ -19,6 +20,7 @@ export const initialState = (): State => ({
   dareCount: 0,
   waveDirection: "unknown",
   snakings: [],
-  snakingRound: 0,
+  snakingRound: null,
+  snakingStarted: false,
   snakingDebuff: null,
 });

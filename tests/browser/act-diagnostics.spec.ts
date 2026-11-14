@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
@@ -108,6 +110,86 @@ test.beforeEach(async ({ page }) => {
       value: { writeText: (text: string) => Reflect.set(globalThis, "diagnosticCopy", text) },
     });
   });
+});
+
+test("records combat decisions only on request and resets recording after reload", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const send = async (data: unknown) =>
+    page.evaluate(
+      (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+      data,
+    );
+  const cast = async (sequence: number) =>
+    send({
+      kind: "log",
+      sourceId: "decision-test",
+      sequence,
+      elapsedMs: sequence * 100,
+      imported: false,
+      line: "[12:00:00.000] StartsCasting 14:40000001:Honey B. Lovely:9164:Call Me Honey:E0000000::5.00:100:100:0:0",
+    });
+  await send({ kind: "inputStarted", sourceId: "decision-test" });
+  await send({
+    kind: "zoneSnapshot",
+    sourceId: "decision-test",
+    sequence: 1,
+    elapsedMs: 0,
+    zoneId: "4CB",
+  });
+  await cast(2);
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
+  const recording = page.getByRole("switch", { name: "Record combat decisions" });
+  const decisions = page
+    .getByRole("list", { name: "Recent diagnostics" })
+    .getByText(/Combat decision recorded/);
+  await expect(recording).not.toBeChecked();
+  await expect(decisions).toHaveCount(0);
+  await test.step("record only while enabled and retain stopped records", async () => {
+    await recording.focus();
+    await page.keyboard.press("Space");
+    await expect(recording).toBeChecked();
+    await cast(3);
+    await expect(decisions).toHaveCount(1);
+    await recording.click();
+    await cast(4);
+    await expect(decisions).toHaveCount(1);
+    await page.getByRole("button", { name: "Copy filtered logs" }).click();
+    const copied = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
+    expect(copied).toContain('"messageKey": "global.aoe"');
+    expect(copied).not.toContain("Honey B. Lovely");
+    await page.screenshot({ path: "artifacts/decision-recording-wide.png" });
+    await page.setViewportSize({ width: 640, height: 720 });
+    await page.screenshot({ path: "artifacts/decision-recording-narrow.png" });
+  });
+  await test.step("do not persist recording across restarts", async () => {
+    await recording.click();
+    await page.reload();
+    await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+    await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
+    await expect(recording).not.toBeChecked();
+  });
+});
+
+test("shows the recording control and explanation in Korean at narrow width", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "rangbot.settings",
+      'version = 12\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\n[triggerOptions]',
+    );
+  });
+  await page.setViewportSize({ width: 640, height: 720 });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "진단", exact: true }).click();
+  await page.getByRole("tab", { name: "플러그인 로그", exact: true }).click();
+  const recording = page.getByRole("switch", { name: "전투 판단 기록" });
+  await expect(recording).not.toBeChecked();
+  await expect(recording).toHaveAccessibleDescription(/최근 판단 100개/);
+  await recording.click();
+  await expect(recording).toBeChecked();
+  await page.screenshot({ path: "artifacts/decision-recording-ko.png" });
 });
 
 test("does not invent an unresolved layout for the MapEffectSingle capture group", async ({
@@ -550,4 +632,138 @@ test("keeps positioning incomplete when the settings cannot be saved", async ({ 
       localStorage.getItem("rangbot.act.setup"),
     ]),
   ).toEqual([invalid, "position"]);
+});
+
+test("exports raw replay inputs only on request and discards retained evidence", async ({
+  page,
+}, testInfo) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
+  const save = page.getByRole("button", { name: "Save raw recording" });
+  await expect(save).toBeDisabled();
+  await expect(save).toHaveAccessibleDescription(/not anonymized/);
+  await page.getByRole("button", { name: "Record next connection" }).click();
+  await test.step("use the language at connection start even after the recording panel is closed", async () => {
+    await page.getByRole("tab", { name: "Encounter", exact: true }).click();
+    await page.getByRole("tab", { name: "Language", exact: true }).click();
+    await page.getByRole("combobox", { name: "Encounter language", exact: true }).click();
+    await page.getByRole("option", { name: "한국어", exact: true }).click();
+    await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+    await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
+  });
+  await page.evaluate(() => {
+    for (const data of [
+      { kind: "inputStarted", sourceId: "replay-browser" },
+      { kind: "tick", sourceId: "replay-browser", sequence: 1, elapsedMs: 0 },
+      {
+        kind: "log",
+        sourceId: "replay-browser",
+        sequence: 2,
+        elapsedMs: 10,
+        imported: false,
+        line: "[12:00:00.000] StartsCasting 14:40000001:새 보스:9164:새 번역:10000001:Private Player:5.00:100:100:0:0",
+      },
+    ]) {
+      globalThis.dispatchEvent(new MessageEvent("message", { data }));
+    }
+  });
+  await expect(page.getByText("Recording inputs.", { exact: false })).toBeVisible();
+  await test.step("download contains the observed source and input", async () => {
+    const downloaded = page.waitForEvent("download");
+    await save.click();
+    const download = await downloaded;
+    const file = testInfo.outputPath("replay.json");
+    await download.saveAs(file);
+    const recording = z
+      .object({
+        revision: z.string(),
+        sourceId: z.string(),
+        contentLanguage: z.string(),
+        inputs: z.array(
+          z.object({ kind: z.string(), sequence: z.number(), line: z.string().optional() }),
+        ),
+      })
+      .parse(JSON.parse(await readFile(file, "utf8")));
+    expect(recording).toEqual({
+      revision: expect.stringMatching(/^source-sha256:[0-9a-f]{64}$/),
+      sourceId: "replay-browser",
+      contentLanguage: "ko",
+      inputs: [
+        { kind: "tick", sequence: 1 },
+        {
+          kind: "log",
+          sequence: 2,
+          line: "[12:00:00.000] StartsCasting 14:40000001:새 보스:9164:새 번역:10000001:Private Player:5.00:100:100:0:0",
+        },
+      ],
+    });
+  });
+  await test.step("stop retains evidence, discard and reload clear it", async () => {
+    await page.getByRole("button", { name: "Stop / cancel waiting" }).click();
+    await expect(save).toBeEnabled();
+    await page.screenshot({ path: "artifacts/replay-recording-wide.png" });
+    await page.getByRole("button", { name: "Discard recording" }).click();
+    await expect(save).toBeDisabled();
+    await page.getByRole("button", { name: "Record next connection" }).click();
+    await page.reload();
+    await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+    await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
+    await expect(page.getByText("Recording is off.", { exact: true })).toBeVisible();
+  });
+});
+
+test("explains raw replay privacy and waiting in Korean at narrow width", async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "rangbot.settings",
+      'version = 12\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\n[triggerOptions]',
+    ),
+  );
+  await page.setViewportSize({ width: 640, height: 720 });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "진단", exact: true }).click();
+  await page.getByRole("tab", { name: "리플레이 녹화", exact: true }).click();
+  const arm = page.getByRole("button", { name: "다음 연결 녹화" });
+  await arm.focus();
+  await page.keyboard.press("Space");
+  await expect(arm).toBeDisabled();
+  await expect(page.getByText(/다음 입력 연결을 기다립니다/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "원본 녹화 저장" })).toHaveAccessibleDescription(
+    /익명화되지 않은/,
+  );
+  await page.screenshot({ path: "artifacts/replay-recording-ko.png" });
+});
+
+test(`closing the recording panel cancels raw export`, async ({ page }) => {
+  await page.addInitScript(() => {
+    const NativeWorker = globalThis.Worker;
+    globalThis.Worker = class extends NativeWorker {
+      public constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        // Hold the response indefinitely to exercise panel teardown during conversion.
+        super.terminate();
+      }
+      public override terminate() {
+        super.terminate();
+        document.documentElement.dataset.exportTerminated = "true";
+      }
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
+  await page.getByRole("button", { name: "Record next connection" }).click();
+  await page.evaluate(() => {
+    for (const data of [
+      { kind: "inputStarted", sourceId: "pending-export" },
+      { kind: "tick", sourceId: "pending-export", sequence: 1, elapsedMs: 0 },
+    ]) {
+      globalThis.dispatchEvent(new MessageEvent("message", { data }));
+    }
+  });
+  await page.getByRole("button", { name: "Save raw recording", exact: true }).click();
+  await expect(page.getByText("Preparing download…", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Full Test", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-export-terminated", "true");
 });

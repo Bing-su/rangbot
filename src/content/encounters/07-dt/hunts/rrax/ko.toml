@@ -1,5 +1,5 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
+awayFromFront = "대상 전방 피하기"
 left = "$t(global.goLeft)"
 right = "$t(global.goRight)"
 unknown = "방향 순서 확인 불가"
@@ -11,3 +11,6 @@ sequenceRLL = "$t(right) → $t(left) → $t(left)"
 sequenceRLR = "$t(right) → $t(left) → $t(right)"
 sequenceRRL = "$t(right) → $t(right) → $t(left)"
 sequenceRRR = "$t(right) → $t(right) → $t(right)"
+
+[names]
+"Rrax Yity'a" = "라슈이챠"

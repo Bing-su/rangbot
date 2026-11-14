@@ -41,6 +41,36 @@ it("guarantees heading only for successful heading-required evidence", () => {
   expectTypeOf(optional.sample.heading).toEqualTypeOf<number | undefined>();
 });
 
+it.each(["", ":Heading:invalid", ":Heading:0:Heading:1"])(
+  "preserves coordinates without borrowing an older heading: %s",
+  (heading) => {
+    const input = logInput.read(
+      `[12:00:00.000] 261 105:Change:${id}:PosX:120:PosY:165:PosZ:0${heading}`,
+    ).parsed;
+    if (input.kind !== "event") {
+      throw new Error("Invalid memory fixture");
+    }
+    const next = world.observeActor(observed, input.event, { elapsedMs: 150, sequence: 2 });
+    const current = world.queries(next, 200);
+    expect(positionEvidence(current, id, { maxAgeMs: 1000 })).toMatchObject({
+      x: 120,
+      y: 165,
+      heading: undefined,
+      sampledAtMs: 150,
+    });
+    expect(inspectPositionEvidence(current, id, { maxAgeMs: 1000, required: "heading" })).toEqual({
+      kind: "missing",
+      reason: "heading",
+    });
+    const timing = { maxAgeMs: 500, timeoutMs: 1000 };
+    const actors = [current.actor(id).reference];
+    expect(missingPositionRequest(current, actors, { maxAgeMs: 1000 }, timing)).toBeUndefined();
+    expect(
+      missingPositionRequest(current, actors, { maxAgeMs: 1000, required: "heading" }, timing),
+    ).toEqual({ actorIds: [id], ...timing, required: ["heading"] });
+  },
+);
+
 it("explains rejected evidence without accepting coordinates from another actor lifetime", () => {
   expect(inspectPositionEvidence(view, undefined, { maxAgeMs: 1000 })).toEqual({
     kind: "missing",

@@ -58,7 +58,7 @@ it.each(["alpha", "beta"] as const)(
   async (bond) => {
     const i18n = await content.createI18n("ko", registration.catalogs);
     for (const [index, effect] of effects.entries()) {
-      const { current } = runEncounter(registration.encounter, [
+      const { session: current } = runEncounter(registration.encounter, [
         ...beginning,
         combatInput.log(3, 1, gain(effect)),
         combatInput.log(4, 200, gain(bond === "alpha" ? "1290" : "1292")),
@@ -75,7 +75,7 @@ it.each(["alpha", "beta"] as const)(
 );
 
 it("keeps the first alpha receipt scheduled while later receipts update the bond", () => {
-  const { frames, current } = runEncounter(registration.encounter, [
+  const { frames, session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, gain("1290", 35)),
     combatInput.log(4, 200, gain("1290", 40.01)),
@@ -90,7 +90,7 @@ it("keeps the first alpha receipt scheduled while later receipts update the bond
 });
 
 it("keeps the earlier alpha receipt ahead of an order reminder with the same deadline", () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, gain("1290", 35)),
     combatInput.log(4, 25501, gain("BBC")),
@@ -112,7 +112,7 @@ it.each([
 ] as const)(
   "preserves independent duration thresholds for %s-second alpha",
   (duration, dueMs, order) => {
-    const { frames, current } = runEncounter(registration.encounter, [
+    const { frames, session: current } = runEncounter(registration.encounter, [
       ...beginning,
       combatInput.log(3, 1, gain("1290", duration)),
       combatInput.tick(4, dueMs - 1),
@@ -133,7 +133,7 @@ it.each([
   async (language, bond, exit) => {
     const i18n = await content.createI18n(language, registration.catalogs);
     for (const [index, effect] of effects.entries()) {
-      const { current } = runEncounter(registration.encounter, [
+      const { session: current } = runEncounter(registration.encounter, [
         ...beginning,
         combatInput.log(3, 1, gain(effect)),
         combatInput.log(4, 2, gain(bond === "alpha" ? "1290" : "1292")),
@@ -160,7 +160,7 @@ it.each([
 );
 
 it("collects all order packets before the shared delayed task resolves", () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, combatInput.gain("BBC", boss, { id: "10000002", name: "Other" })),
     combatInput.log(4, 200, gain("D7B")),
@@ -182,7 +182,7 @@ it.each([
       `Tether 23:1000001${index}:One:1000002${index}:Two:0000:0000:016E:0000:0000:0000`,
     ),
   );
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 0, gain(effect)),
     combatInput.log(4, 1, gain("1292")),
@@ -197,7 +197,7 @@ it.each([
   [4, "fleshMiddle"],
   [5, "fleshOut"],
 ] as const)("updates a beta tower exit after %i Skinsplitters", (splits, key) => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 0, gain("1292")),
     ...Array.from({ length: splits }, (_, index) =>
@@ -225,12 +225,12 @@ it.each(effects)(
       ...inputs,
       combatInput.tick(order + 5, 5500),
       combatInput.log(order + 6, 6000, soak("B4B7", "10000002")),
-    ]).current;
+    ]).session;
     const self = runEncounter(registration.encounter, [
       ...inputs,
       combatInput.tick(order + 5, 5500),
       combatInput.log(order + 6, 6000, soak("B4B7")),
-    ]).current;
+    ]).session;
     expect(other.alerts).toEqual([]);
     expect(self.alerts).toMatchObject([{ messageKey: "fleshMiddle", severity: "info" }]);
     expect(self.contentFailures).toEqual([]);

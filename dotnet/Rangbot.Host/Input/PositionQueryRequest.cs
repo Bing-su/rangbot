@@ -204,7 +204,7 @@ public sealed class PositionQueryRequest
             }
             positions.Append('}');
         }
-        reply = FormattableString.Invariant($"{{\"requestId\":\"{Id}\",\"result\":{{\"kind\":\"positions\",\"positions\":[{positions}]}}}}");
+        reply = FormattableString.Invariant($"{{\"requestId\":\"{Id}\",\"result\":{{\"kind\":\"positions\",\"sampledAtMs\":{sampledAtMs},\"positions\":[{positions}]}}}}");
         return true;
     }
 

@@ -22,6 +22,7 @@ interface DiagnosticEntry {
   readonly level: "info" | "warning" | "error";
   readonly time: number;
   readonly execution?: ReturnType<typeof executionRecord>;
+  readonly failures?: ReturnType<typeof executionRecord>["failures"];
 }
 
 interface AlertEntry {
@@ -78,7 +79,18 @@ const limit = 100,
     entries: DiagnosticEntry[],
     frame: Parameters<typeof executionRecord>[0],
     time: number,
+    recordExecution = false,
   ): DiagnosticEntry[] => {
+    if (!recordExecution) {
+      return frame.contentFailures.length > 0
+        ? appendEntry(entries, {
+            kind: "contentError",
+            level: "error",
+            time,
+            failures: frame.contentFailures,
+          })
+        : entries;
+    }
     if (
       frame.ruleTrace.length +
         frame.alerts.length +

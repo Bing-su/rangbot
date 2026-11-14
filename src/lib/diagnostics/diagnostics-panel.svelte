@@ -19,6 +19,7 @@
   import type { diagnosticController } from "./diagnostic-controller.svelte";
   import LiveDiagnostics from "./diagnostic-log.svelte";
   import PacketCapturePanel from "./packet-capture-panel.svelte";
+  import ReplayRecordingPanel from "./replay-recording-panel.svelte";
   import TimelineAuthoringPanel from "./timeline-authoring-panel.svelte";
   let {
     diagnosticModel,
@@ -61,6 +62,7 @@
         ><ClipboardList aria-hidden="true" />{uiTranslate("app.capture.title")}</TabsTrigger
       >
       <TabsTrigger value="timeline">{uiTranslate("timelineAuthoring.title")}</TabsTrigger>
+      <TabsTrigger value="replay">{uiTranslate("replayRecording.title")}</TabsTrigger>
     </TabsList>
     <TabsContent value="test" class="space-y-4 pt-2">
       <section
@@ -95,6 +97,7 @@
     </TabsContent>
     <TabsContent value="log" class="space-y-4 pt-2">
       <LiveDiagnostics
+        bind:recordExecution={diagnosticModel.state.recordExecution}
         {activeUiLanguage}
         {diagnosticEntries}
         hostLogEntries={diagnosticModel.state.hostLogEntries}
@@ -107,6 +110,12 @@
     </TabsContent>
     <TabsContent value="capture" class="pt-2">
       <PacketCapturePanel translate={uiTranslate} showDiagnostics={openConnectionDiagnostics} />
+    </TabsContent>
+    <TabsContent value="replay" class="pt-2">
+      {#if diagnosticModel.state.tab === "replay"}<ReplayRecordingPanel
+          {connection}
+          translate={uiTranslate}
+        />{/if}
     </TabsContent>
     <TabsContent value="timeline" class="min-w-0 pt-2"
       ><TimelineAuthoringPanel source={timelineSource} translate={uiTranslate} /></TabsContent

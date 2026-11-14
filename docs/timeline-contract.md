@@ -81,6 +81,8 @@ phase fight {
 
 The recovery signal must identify that progress position across all encounter routes. Recovery skips crossed cues and leaves unobserved branch choices unresolved. Ordinary sync windows still apply after recovery, and repeated observations cannot re-enter an active step. A recovered step's clock does not reconstruct the original pull time or ordinary trigger history.
 
+A backward clock correction can make an already displayed row upcoming again. Projection displays that row at its corrected time, while its delivered cue and warning bindings remain consumed. This does not restore rows whose cues were skipped by recovery or forward correction.
+
 R9S uses the Undead Deathmatch ending, R10S uses distinct mechanic IDs throughout its single step, R11S uses the common Charybdistopia-onward step, and R12S uses unique P1 acts and P2 mechanics. R12S `B528`, `B4D7` and Lindschrat spawns are insufficient for cold-start recovery because they recur. Existing P1-to-P2 transitions may use those signals with a known source step. Candidate evidence is from cactbot and collected FFLogs casts, which does not establish live ACT equivalence.
 
 ```kdl

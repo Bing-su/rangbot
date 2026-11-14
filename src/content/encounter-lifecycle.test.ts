@@ -58,7 +58,7 @@ it.each(["0", ["123", "0123"] as const])("rejects invalid eligible regions %j", 
 
 it("runs a field follow-up without combat, a prior add record or a timeline", () => {
   const registration = compileEncounter(definition, undefined, catalogs),
-    { frames, current } = runEncounter(registration.encounter, [
+    { frames, session: current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       tick(3, 1300),
@@ -71,7 +71,7 @@ it("runs a field follow-up without combat, a prior add record or a timeline", ()
 
 it("shares state across multiple bosses and preserves it when the actor changes", () => {
   const registration = compileEncounter(definition, undefined, catalogs),
-    { current, alerts } = runEncounter(registration.encounter, [
+    { session: current, alerts } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       cast(3, 200, "40000002"),
@@ -90,7 +90,7 @@ it("only resets on actor replacement when content opts into one persistent root"
       undefined,
       catalogs,
     ),
-    { current, alerts } = runEncounter(registration.encounter, [
+    { session: current, alerts } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       cast(3, 200, "40000002"),
@@ -106,7 +106,7 @@ it("preserves collection when the KDL clock starts later", () => {
       'timeline 2 "Late clock" { start "GameLog" code="0038" line="start";}',
       catalogs,
     ),
-    { current } = runEncounter(registration.encounter, [
+    { session: current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       {
@@ -130,7 +130,7 @@ it("uses explicit reset signals without needing a KDL file", () => {
       undefined,
       catalogs,
     ),
-    { current } = runEncounter(registration.encounter, [
+    { session: current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       {
@@ -160,7 +160,7 @@ it.each([
         undefined,
         catalogs,
       ),
-      { current } = runEncounter(registration.encounter, [
+      { session: current } = runEncounter(registration.encounter, [
         zone,
         cast(2, 100, "40000001"),
         {
@@ -195,7 +195,7 @@ it("keeps territory-owned delayed alarms across an encounter reset", () => {
       undefined,
       catalogs,
     ),
-    { current } = runEncounter(registration.encounter, [
+    { session: current } = runEncounter(registration.encounter, [
       zone,
       cast(2, 100, "40000001"),
       {

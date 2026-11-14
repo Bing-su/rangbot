@@ -18,6 +18,10 @@ const prefix = [
   combatInput.log(2, 0, `ChangePrimaryPlayer 02:${player.id}:${player.name}`),
 ];
 const pattern = "261 105:Add:40000010:BNpcID:1EBF27:PosX:82";
+const playerPosition = (sampledAtMs: number) => ({
+  kind: "positions" as const,
+  positions: [{ actorId: player.id, sampledAtMs, x: 110, y: 100 }],
+});
 
 it.each(["earth", "wind", "dark", "fire"] as const)(
   "derives %s tower columns and rejects conflicting evidence",
@@ -59,8 +63,18 @@ it.each(["positions", "unavailable", "timeout", "stale"] as const)(
       combatInput.log(4, 100, combatInput.cast("B4F7", boss)),
     ]);
     const request = run.request();
+    const early = run.session.alertChanges[0];
+    expect(early).toMatchObject({
+      kind: "upsert",
+      alert: {
+        messageKey: "meteorAvoidEarthPending",
+        speechKey: "meteorAvoidEarthPending",
+        dueMs: 100,
+        durationMs: 1500,
+      },
+    });
 
-    const current =
+    const firstResult =
       kind === "timeout"
         ? run.tick(1100)
         : run.reply(
@@ -80,16 +94,124 @@ it.each(["positions", "unavailable", "timeout", "stale"] as const)(
                   ],
                 },
           );
-    expect(current.alerts).toMatchObject([
-      {
-        messageKey: "meteorAvoidEarth",
-        durationMs: 1500,
-        values: { direction: kind === "positions" ? "southIn" : "south" },
-      },
-    ]);
-    expect(current.contentFailures).toEqual([]);
+    expect(firstResult.alerts).toMatchObject(
+      kind === "positions"
+        ? [
+            {
+              messageKey: "meteorDirection.southIn",
+              speechKey: "meteorDirection.southIn",
+              display: false,
+              dueMs: 200,
+              durationMs: 1400,
+            },
+          ]
+        : [],
+    );
+    expect(firstResult.alertChanges).toMatchObject(
+      kind === "positions"
+        ? [
+            {
+              id: early?.id,
+              kind: "upsert",
+              alert: {
+                messageKey: "meteorAvoidEarth",
+                speechKey: undefined,
+                dueMs: 200,
+                durationMs: 1400,
+                values: { direction: "southIn" },
+              },
+            },
+          ]
+        : [],
+    );
+    expect(run.failures).toEqual([]);
   },
 );
+
+it.each([
+  { language: "en", early: "Avoid Earth Tower", refined: "South + In (Avoid Earth Tower)" },
+  { language: "ko", early: "땅 탑 피하기", refined: "남쪽 + 안쪽 (땅 탑 피하기)" },
+])(
+  "refines Stone III and speaks only its new direction after a stale sample in $language",
+  async ({ language, early, refined }) => {
+    const run = runEncounter(registration.encounter, [
+      ...prefix,
+      combatInput.log(3, 0, pattern),
+      combatInput.log(4, 100, combatInput.cast("B4F7", boss)),
+    ]);
+    const request = run.request();
+    expect(run.reply(300, request, playerPosition(0)).alertChanges).toEqual([]);
+    run.reply(500, request, playerPosition(500));
+    const updates = run.changes.flatMap((change) => (change.kind === "upsert" ? [change] : []));
+    expect(updates).toHaveLength(2);
+    expect(updates[1]).toMatchObject({
+      id: updates[0]?.id,
+      alert: { dueMs: 500, durationMs: 1100, speechKey: undefined, sound: undefined },
+    });
+    const i18n = await content.createI18n(language, registration.catalogs);
+    expect(
+      updates.map(({ alert }) =>
+        content.translate(i18n, alert.messageKey, { values: alert.values }),
+      ),
+    ).toMatchObject([
+      { kind: "translated", text: early },
+      { kind: "translated", text: refined },
+    ]);
+    expect(run.reply(600, request, playerPosition(600)).alertChanges).toEqual([]);
+    expect(run.alerts).toMatchObject([
+      {
+        messageKey: "meteorDirection.southIn",
+        speechKey: "meteorDirection.southIn",
+        display: false,
+        dueMs: 500,
+        durationMs: 1100,
+      },
+    ]);
+    expect(content.translate(i18n, "meteorDirection.southIn")).toMatchObject({
+      kind: "translated",
+      text: language === "en" ? "South + In" : "남쪽 + 안쪽",
+    });
+    expect(run.failures).toEqual([]);
+  },
+);
+
+it("does not extend a short Stone III cast when its position reply arrives late", () => {
+  const run = runEncounter(registration.encounter, [
+    ...prefix,
+    combatInput.log(3, 0, pattern),
+    combatInput.log(
+      4,
+      100,
+      "StartsCasting 14:40000001:Lindwurm:B4F7:Action:E0000000::0.50:0:0:0:0",
+    ),
+  ]);
+  const request = run.request();
+  expect(request).toMatchObject({ expiresAtMs: 600, timeoutMs: 500 });
+  const current = run.reply(700, request, {
+    kind: "positions",
+    positions: [{ actorId: player.id, sampledAtMs: 700, x: 110, y: 100 }],
+  });
+  expect(current.alertChanges).toEqual([]);
+  expect(current.alerts).toEqual([]);
+  expect(current.logRuleTasks).toEqual([]);
+  expect(run.failures).toEqual([]);
+});
+
+it("retracts Stone III and ignores its pending refinement after a wipe", () => {
+  const run = runEncounter(registration.encounter, [
+    ...prefix,
+    combatInput.log(3, 0, pattern),
+    combatInput.log(4, 100, combatInput.cast("B4F7", boss)),
+  ]);
+  const request = run.request();
+  const id = run.session.alertChanges[0]?.id;
+  expect(run.log(200, "Director 21:80034E6C:4000000F:52F:00:00:00").alertChanges).toEqual([
+    { id, kind: "retract" },
+  ]);
+  expect(run.reply(300, request, playerPosition(300)).alertChanges).toEqual([]);
+  expect(run.session.alerts).toEqual([]);
+  expect(run.session.logRuleTasks).toEqual([]);
+});
 
 it.each([1, 2, 3])(
   "collects %i distinct Doom targets without counting duplicates",
@@ -115,16 +237,38 @@ it.each([1, 2, 3])(
     ]);
     const request = run.request();
 
+    const key = `meteorCleanse${["", "One", "Two", "Many"][count]}AvoidPending`;
+    const early = run.session.alertChanges[0];
+    expect(early).toMatchObject({
+      kind: "upsert",
+      alert: { messageKey: key, dueMs: 100, durationMs: 3000 },
+    });
     const current = run.reply(110, request, { kind: "unavailable" });
-    const key = `meteorCleanse${["", "One", "Two", "Many"][count]}Avoid`;
-    expect(current.alerts).toMatchObject([{ messageKey: key, values: { direction: "south" } }]);
+    expect(current.alertChanges).toEqual([]);
+    expect(current.alerts).toEqual([]);
     expect(current.contentFailures).toEqual([]);
     const i18n = await content.createI18n("ko", registration.catalogs);
-    expect(content.translate(i18n, key, { values: current.alerts[0]?.values }).kind).toBe(
-      "translated",
-    );
+    expect(
+      content.translate(i18n, key, { values: { target1: "Target1", target2: "Target2" } }).kind,
+    ).toBe("translated");
   },
 );
+
+it.each([
+  { language: "en", count: "One", text: "Cleanse Target1 + Avoid Earth Tower" },
+  { language: "en", count: "Two", text: "Cleanse Target1/Target2 + Avoid Earth Tower" },
+  { language: "en", count: "Many", text: "Cleanse Doom(s) + Avoid Earth Tower" },
+  { language: "ko", count: "One", text: "Target1 에스나 + 땅 탑 피하기" },
+  { language: "ko", count: "Two", text: "Target1/Target2 에스나 + 땅 탑 피하기" },
+  { language: "ko", count: "Many", text: "죽음의 선고 에스나 + 땅 탑 피하기" },
+])("translates early Doom $count guidance in $language", async ({ language, count, text }) => {
+  const i18n = await content.createI18n(language, registration.catalogs);
+  expect(
+    content.translate(i18n, `meteorCleanse${count}AvoidPending`, {
+      values: { target1: "Target1", target2: "Target2" },
+    }),
+  ).toMatchObject({ kind: "translated", text });
+});
 
 it.each(["doom", "missing"])("uses the shared query contract for %s Doom handling", (mechanic) => {
   for (const kind of ["positions", "unavailable", "timeout", "stale"] as const) {
@@ -145,8 +289,18 @@ it.each(["doom", "missing"])("uses the shared query contract for %s Doom handlin
       combatInput.tick(6, due),
     ]);
     const request = run.request();
+    const early = run.session.alertChanges[0];
+    expect(early).toMatchObject({
+      kind: "upsert",
+      alert: {
+        messageKey:
+          mechanic === "doom" ? "meteorCleanseOneAvoidPending" : "meteorAvoidEarthPending",
+        dueMs: due,
+        durationMs: 3000,
+      },
+    });
 
-    const current =
+    const firstResult =
       kind === "timeout"
         ? run.tick(due + 1000)
         : run.reply(
@@ -166,14 +320,81 @@ it.each(["doom", "missing"])("uses the shared query contract for %s Doom handlin
                   ],
                 },
           );
-    expect(current.alerts).toMatchObject([
-      {
-        messageKey: mechanic === "doom" ? "meteorCleanseOneAvoid" : "meteorAvoidEarth",
-        values: { direction: kind === "positions" ? "southIn" : "south" },
-      },
-    ]);
-    expect(current.contentFailures).toEqual([]);
+    expect(firstResult.alerts).toMatchObject(
+      kind === "positions"
+        ? [
+            {
+              messageKey: "meteorDirection.southIn",
+              display: false,
+              speechKey: "meteorDirection.southIn",
+              dueMs: due + 100,
+              durationMs: 2900,
+            },
+          ]
+        : [],
+    );
+    expect(firstResult.alertChanges).toMatchObject(
+      kind === "positions"
+        ? [
+            {
+              id: early?.id,
+              kind: "upsert",
+              alert: {
+                messageKey: mechanic === "doom" ? "meteorCleanseOneAvoid" : "meteorAvoidEarth",
+                values: { direction: "southIn" },
+                speechKey: undefined,
+                dueMs: due + 100,
+                durationMs: 2900,
+              },
+            },
+          ]
+        : [],
+    );
+    const recovered =
+      kind === "stale" ? run.reply(due + 200, request, playerPosition(due + 200)) : undefined;
+    expect(recovered?.alertChanges ?? []).toMatchObject(
+      kind === "stale"
+        ? [
+            {
+              id: early?.id,
+              kind: "upsert",
+              alert: {
+                messageKey: mechanic === "doom" ? "meteorCleanseOneAvoid" : "meteorAvoidEarth",
+                dueMs: due + 200,
+                durationMs: 2800,
+                speechKey: undefined,
+              },
+            },
+          ]
+        : [],
+    );
+    expect(run.failures).toEqual([]);
   }
+});
+
+it("announces Doom cleansing without requesting movement evidence during Pyretic", () => {
+  const run = runEncounter(registration.encounter, prefix);
+  run.log(
+    0,
+    "PlayerStats 0C:24:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:4000174AE14AB6",
+  );
+  run.log(0, combatInput.gain("12A0", boss, player));
+  run.log(0, combatInput.gain("D24", boss, { id: "10000002", name: "Other" }));
+  const current = run.tick(100);
+  expect(current.positionRequests).toEqual([]);
+  expect(current.alertChanges).toMatchObject([
+    {
+      kind: "upsert",
+      alert: {
+        messageKey: "meteorCleanseOne",
+        speechKey: "meteorCleanseOne",
+        values: { target1: "Other" },
+        dueMs: 100,
+        durationMs: 3000,
+      },
+    },
+  ]);
+  expect(run.failures).toEqual([]);
 });
 
 it.each([
@@ -190,9 +411,8 @@ it.each([
   if (roster) {
     run.log(0, `PartyList 0B:8:${party.join(":")}`);
   }
-  for (const atMs of [0, 1200, 2400]) {
-    run.log(atMs, combatInput.cast("BBE2", boss));
-  }
+  run.log(0, combatInput.cast("B509", boss));
+  run.log(2400, combatInput.action("BE95", boss));
   for (const [index, id] of hits.entries()) {
     run.log(
       3000 + index,
@@ -203,16 +423,29 @@ it.each([
     );
   }
   const current = run.tick(3100);
-  expect(current.alerts.map((alert) => alert.messageKey)).toEqual(
-    expected === undefined ? [] : [expected],
+  expect(run.alerts.filter((alert) => alert.messageKey.endsWith("TowerLater"))).toMatchObject(
+    expected === undefined
+      ? []
+      : [{ messageKey: expected, dueMs: self ? 3000 : 3100, durationMs: 3000, severity: "info" }],
   );
   expect(current.contentFailures).toEqual([]);
+});
+
+it("announces a personal light hit immediately during another player's collection window", () => {
+  const run = runEncounter(registration.encounter, prefix);
+  run.log(0, combatInput.action("B4F2", boss));
+  run.log(3000, combatInput.gain("1044", boss, { id: "10000002", name: "Other" }));
+  expect(run.log(3050, combatInput.gain("1044", boss, player)).alerts).toMatchObject([
+    { messageKey: "idyllicFireEarthTowerLater", dueMs: 3050, durationMs: 3000, severity: "info" },
+  ]);
+  expect(run.tick(3200).alerts).toEqual([]);
+  expect(run.failures).toEqual([]);
 });
 
 it.each(["none", "dn", "zenith", "nukemaru"])(
   "uses %s Portent guidance only at the configured deadline",
   async (strategy) => {
-    const { frames, current } = runEncounter(
+    const { frames, session: current } = runEncounter(
       registration.encounter,
       [
         ...prefix,
@@ -244,7 +477,7 @@ it.each(["none", "dn", "zenith", "nukemaru"])(
       if (element === "Fire") {
         inputs.push(combatInput.log(4, 1, combatInput.gain("12A0", boss, player)));
       }
-      const { current } = runEncounter(
+      const { session: current } = runEncounter(
         registration.encounter,
         [
           ...inputs,

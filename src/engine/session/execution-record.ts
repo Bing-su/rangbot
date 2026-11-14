@@ -10,8 +10,8 @@ interface ExecutionRecord {
   trace: Session["ruleTrace"];
   requests: (Pick<
     Session["positionRequests"][number],
-    "requestId" | "issuedSequence" | "maxAgeMs" | "timeoutMs" | "expiresAtMs"
-  > & { selection: string })[];
+    "requestId" | "issuedSequence" | "maxAgeMs" | "timeoutMs" | "expiresAtMs" | "notBeforeMs"
+  > & { selection: string; required: readonly string[] | undefined })[];
   alerts: RecordedAlert[];
   changes: (
     | { id: string; kind: "retract" }
@@ -34,14 +34,31 @@ const executionRecord = (frame: Session): ExecutionRecord => {
     cleared: frame.cleared,
     trace: frame.ruleTrace,
     requests: frame.positionRequests.map(
-      ({ requestId, issuedSequence, maxAgeMs, timeoutMs, expiresAtMs, ...selection }) => {
+      ({
+        requestId,
+        issuedSequence,
+        maxAgeMs,
+        timeoutMs,
+        expiresAtMs,
+        notBeforeMs,
+        ...selection
+      }) => {
         let kind = "name";
         if ("actorIds" in selection) {
           kind = "actors";
         } else if ("bnpcId" in selection) {
           kind = "npc";
         }
-        return { requestId, issuedSequence, maxAgeMs, timeoutMs, expiresAtMs, selection: kind };
+        return {
+          requestId,
+          issuedSequence,
+          maxAgeMs,
+          timeoutMs,
+          expiresAtMs,
+          notBeforeMs,
+          required: "required" in selection ? selection.required : undefined,
+          selection: kind,
+        };
       },
     ),
     alerts: frame.alerts.map(recordAlert),

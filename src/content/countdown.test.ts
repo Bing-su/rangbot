@@ -69,7 +69,7 @@ const chat = (sequence: number, elapsedMs: number, text: string) =>
 it.each(["static", "decision", "response"])(
   "retains the %s alert's logical due time on sparse delivery",
   (kind) => {
-    const { current } = runEncounter(registration.encounter, [
+    const { session: current } = runEncounter(registration.encounter, [
       zone,
       chat(2, 1000, kind),
       combatInput.tick(3, 5000),
@@ -80,7 +80,7 @@ it.each(["static", "decision", "response"])(
 );
 
 it("keeps timeline countdown timing and cancels pending countdowns on wipe", () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     zone,
     chat(2, 1000, "start"),
     combatInput.tick(3, 5000),
@@ -93,7 +93,7 @@ it("keeps timeline countdown timing and cancels pending countdowns on wipe", () 
     chat(4, 2000, "wipe"),
     combatInput.tick(5, 5000),
   ]);
-  expect(wiped.current.alerts).toEqual([]);
+  expect(wiped.session.alerts).toEqual([]);
 });
 
 it("replaces an owned countdown silently and removes it with its encounter", () => {

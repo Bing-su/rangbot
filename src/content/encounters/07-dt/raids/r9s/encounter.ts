@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  type RuleContext,
+  callout,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import { batTriggers } from "./bats";
 import { halfMoonTriggers } from "./half-moon";
@@ -10,6 +16,20 @@ function flailDirection(x: number, y: number): string {
   }
   const index = Math.round(2 - (2 * (Math.PI / 4 + Math.atan2(x - 100, y - 100))) / Math.PI) % 4;
   return ["NE", "SE", "SW", "NW"][index] ?? "unknown";
+}
+
+function hellAwaitsMessage(
+  { state, nowMs, world }: RuleContext<"StartsUsing", State>,
+  normal: "rolePositions" | "stack",
+  avoid: "avoidRolePositions" | "avoidStack",
+) {
+  const untilMs = state.hellAwaitsAvoidUntilMs;
+  if (untilMs === null) {
+    return world.player.id === undefined || world.combatStart() === undefined
+      ? `${normal}Unknown`
+      : normal;
+  }
+  return nowMs < untilMs ? avoid : normal;
 }
 
 export const encounter = {
@@ -101,24 +121,16 @@ export const encounter = {
       eventKind: "GainsEffect",
       match: { effectId: "127A" },
       condition: isYou,
-      updateState: ({ state }) => ({ ...state, hasHellAwaits: true }),
-    },
-    {
-      id: "hell-awaits-expiry",
-      eventKind: "GainsEffect",
-      match: { effectId: "127A" },
-      condition: isYou,
       // The actual loss arrives after the third cast; match the source's early cutoff.
-      delayMs: 13000,
-      postRun: ({ state }) => ({ state: { ...state, hasHellAwaits: false } }),
+      updateState: ({ state, nowMs }) => ({ ...state, hellAwaitsAvoidUntilMs: nowMs + 13000 }),
     },
     {
       id: "ultrasonic-spread",
       eventKind: "StartsUsing",
       match: { abilityId: "B39C", source: "Vamp Fatale" },
-      postRun: ({ state }) => ({
+      postRun: (context) => ({
         alerts: [
-          callout(state.hasHellAwaits ? "avoidRolePositions" : "rolePositions", {
+          callout(hellAwaitsMessage(context, "rolePositions", "avoidRolePositions"), {
             severity: "info",
           }),
         ],
@@ -128,8 +140,12 @@ export const encounter = {
       id: "ultrasonic-amp",
       eventKind: "StartsUsing",
       match: { abilityId: "B39D", source: "Vamp Fatale" },
-      postRun: ({ state }) => ({
-        alerts: [callout(state.hasHellAwaits ? "avoidStack" : "stack", { severity: "info" })],
+      postRun: (context) => ({
+        alerts: [
+          callout(hellAwaitsMessage(context, "stack", "avoidStack"), {
+            severity: "info",
+          }),
+        ],
       }),
     },
     {

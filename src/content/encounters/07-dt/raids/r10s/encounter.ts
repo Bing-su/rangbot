@@ -1,8 +1,30 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  type RuleContext,
+  callout,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import { snakingTriggers } from "./snaking";
 import { type State, initialState } from "./state";
 import { waveTriggers } from "./waves";
+
+const observedPhases = new Map<string, State["phase"]>([
+  ["B381", "snaking"],
+  ["B5D4", "arenaSplit"],
+  ["B5BF", "arenaSplit"],
+  ["B5AE", "xtremeSnaking"],
+]);
+const phaseOrder: readonly State["phase"][] = ["one", "snaking", "arenaSplit", "xtremeSnaking"];
+
+function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  const phase = observedPhases.get(event.abilityId);
+  if (phase === undefined || phaseOrder.indexOf(phase) <= phaseOrder.indexOf(state.phase)) {
+    return state;
+  }
+  return { ...state, phase };
+}
 
 export const encounter = {
   id: "dt-raid-r10s",
@@ -14,13 +36,13 @@ export const encounter = {
       id: "phase-tracker",
       eventKind: "StartsUsing",
       match: { abilityId: ["B381", "B5D4", "B5AE"], source: "Red Hot" },
-      suppressMs: 1000,
-      updateState: ({ event, state }) => {
-        if (event.abilityId === "B381") {
-          return { ...state, phase: "snaking" };
-        }
-        return { ...state, phase: event.abilityId === "B5D4" ? "arenaSplit" : "xtremeSnaking" };
-      },
+      updateState: observePhase,
+    },
+    {
+      id: "phase-recovery",
+      eventKind: "ActionEffect",
+      match: { abilityId: ["B381", "B5BF", "B5AE"], source: "Red Hot" },
+      updateState: observePhase,
     },
     {
       id: "divers-dare-collect",

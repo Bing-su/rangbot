@@ -52,6 +52,8 @@ it("preserves every visible source row, duration and synchronization window", ()
 it.each([
   ["A57C", 148000, "grappling-ivy-1586", 10600],
   ["A59E", 352100, "stoneringer-2-stoneringers-3953", 43200],
+  ["A5B0", 476500, "spore-sac-cast-4816", 5100],
+  ["A90A", 579600, "strange-seeds-seeds-drop-5857", 6100],
 ] as const)("recovers at %s with the same future as a full pull", (id, atMs, next, delay) => {
   const fields = { id, source: "Brute Abombinator" };
   const full = advance(start(), atMs, "Ability", fields);

@@ -15,11 +15,12 @@ const observedMaxAgeMs = 30000;
 export function replicaRequest(
   replicas: readonly Replica[],
   world: RuleContext["world"],
+  required: "position" | "heading" = "position",
 ): PositionRequest | undefined {
   return missingPositionRequest(
     world,
     replicas,
-    { maxAgeMs: observedMaxAgeMs },
+    { maxAgeMs: observedMaxAgeMs, required },
     { maxAgeMs: 1000, timeoutMs: 1000 },
   );
 }

@@ -4,7 +4,7 @@ import {
   r4nBoss as boss,
   r4nCleave as cleave,
   r4nPosition as position,
-  r4nInputs,
+  r4nOpeningInputs,
 } from "$project/tests/helpers/r4n";
 import { registry } from "$src/content/registry";
 import { expect, it, vi } from "vite-plus/test";
@@ -15,7 +15,7 @@ if (registration === undefined) {
 }
 const { encounter } = registration;
 const createRun = (events: readonly (readonly [number, string | null])[]) =>
-  runEncounter(encounter, r4nInputs(events));
+  runEncounter(encounter, r4nOpeningInputs(events));
 function pending() {
   return createRun([
     [100, cleave("40000002", "left")],
@@ -42,7 +42,7 @@ it.each([
   [-Math.PI / 2, "N"],
 ] as const)("recovers missing heading %s and keeps the original expiry", (heading, direction) => {
   const run = pending();
-  expect(run.current.positionRequests).toMatchObject([
+  expect(run.session.positionRequests).toMatchObject([
     { actorIds: ["40000002"], maxAgeMs: 1000, timeoutMs: 1000 },
   ]);
   const resolved = run.reply(700, run.request(), headingResult(heading));
@@ -56,8 +56,8 @@ it("uses an observed fresh heading without querying", () => {
     [200, position("40000002", Math.PI)],
     [600, null],
   ]);
-  expect(run.current.positionRequests).toEqual([]);
-  expect(run.current.alerts).toMatchObject([{ values: { dir1: "E" }, durationMs: 7300 }]);
+  expect(run.session.positionRequests).toEqual([]);
+  expect(run.session.alerts).toMatchObject([{ values: { dir1: "E" }, durationMs: 7300 }]);
 });
 it("queries when the last observed heading is stale", () => {
   const run = createRun([
@@ -65,7 +65,7 @@ it("queries when the last observed heading is stale", () => {
     [31000, cleave("40000002", "left")],
     [31500, null],
   ]);
-  expect(run.current.positionRequests).toMatchObject([{ actorIds: ["40000002"] }]);
+  expect(run.session.positionRequests).toMatchObject([{ actorIds: ["40000002"] }]);
 });
 it.each([true, false])(
   "uses newer observed evidence when the query includes heading=%s",
@@ -74,7 +74,7 @@ it.each([true, false])(
     const request = run.request();
     run.log(650, position("40000002", Math.PI));
     run.reply(700, request, headingResult(includeHeading ? 0 : undefined, 600));
-    expect(run.current.alerts).toMatchObject([{ values: { dir1: "E" } }]);
+    expect(run.session.alerts).toMatchObject([{ values: { dir1: "E" } }]);
   },
 );
 it("does not manufacture a direction from a position-only reply", () => {
@@ -102,7 +102,11 @@ it.each(["stale", "future", "unavailable", "timeout"] as const)(
     }
     expect(resolved.alerts).toEqual([]);
     expect(resolved.ruleTrace).toEqual(
-      expect.arrayContaining([expect.objectContaining({ reason: "insufficientEvidence" })]),
+      expect.arrayContaining([
+        expect.objectContaining({
+          reason: kind === "stale" || kind === "future" ? "stale" : "insufficientEvidence",
+        }),
+      ]),
     );
   },
 );
@@ -116,7 +120,14 @@ it("rejects a query result for an actor ID recycled while waiting", () => {
   run.log(620, "261 105:Remove:40000002");
   run.log(630, "261 105:Add:40000002:Name:Other");
   run.reply(700, request, headingResult(0));
-  expect(run.current.alerts).toEqual([]);
+  expect(run.session.alerts).toEqual([]);
+});
+
+it("rejects a late heading for a removed clone without an observed spawn", () => {
+  const run = pending();
+  const request = run.request();
+  run.log(650, "261 105:Remove:40000002");
+  expect(run.reply(700, request, headingResult(0)).alerts).toEqual([]);
 });
 it.each(["wipe", "sourceLost"])("cancels a pending heading query on %s", (kind) => {
   const run = pending();
@@ -127,7 +138,7 @@ it.each(["wipe", "sourceLost"])("cancels a pending heading query on %s", (kind) 
     run.next({ kind, elapsedMs: 650 });
   }
   run.reply(700, request, headingResult(0));
-  expect(run.current.alerts).toEqual([]);
+  expect(run.session.alerts).toEqual([]);
 });
 it("keeps a pending preview separate from later clones and queries only missing combo headings", () => {
   const run = createRun([
@@ -139,7 +150,7 @@ it("keeps a pending preview separate from later clones and queries only missing 
     [2700, null],
   ]);
   const preview = run.request();
-  expect(run.current.positionRequests).toMatchObject([{ actorIds: ["40000002", "40000003"] }]);
+  expect(run.session.positionRequests).toMatchObject([{ actorIds: ["40000002", "40000003"] }]);
   run.log(2800, cleave("40000004", "left"));
   run.reply(2900, preview, {
     kind: "positions",
@@ -148,11 +159,11 @@ it("keeps a pending preview separate from later clones and queries only missing 
       { actorId: "40000003", sampledAtMs: 2900, x: 100, y: 100, heading: Math.PI / 2 },
     ],
   });
-  expect(run.current.alerts).toMatchObject([{ messageKey: "twice", values: { dir: "NE" } }]);
+  expect(run.session.alerts).toMatchObject([{ messageKey: "twice", values: { dir: "NE" } }]);
   run.log(3000, cleave("40000005", "right"));
   run.log(3100, position(boss.id, 0));
   const combo = run.request(run.log(3200, combatInput.cast("92BC", boss)));
-  expect(run.current.positionRequests).toMatchObject([{ actorIds: ["40000004", "40000005"] }]);
+  expect(run.session.positionRequests).toMatchObject([{ actorIds: ["40000004", "40000005"] }]);
   run.reply(3300, combo, {
     kind: "positions",
     positions: [
@@ -160,7 +171,7 @@ it("keeps a pending preview separate from later clones and queries only missing 
       { actorId: "40000005", sampledAtMs: 3300, x: 100, y: 100, heading: Math.PI },
     ],
   });
-  expect(run.current.alerts).toMatchObject([
+  expect(run.session.alerts).toMatchObject([
     { messageKey: "sequence3", durationMs: 7200, values: { dir1: "E", dir2: "W", dir3: "E" } },
   ]);
 });
@@ -171,12 +182,20 @@ it("cancels a late preview when the boss combo takes ownership", () => {
   const resolved = run.reply(700, request, headingResult(0));
   expect(resolved.alerts).toEqual([]);
 });
+it("keeps the preview when an unrelated actor casts the combo ID", () => {
+  const run = pending();
+  const request = run.request();
+  run.log(650, combatInput.cast("92BC", { id: "40000003", name: "Other" }));
+  expect(run.reply(700, request, headingResult(0)).alerts).toMatchObject([
+    { messageKey: "sequence1", durationMs: 7200, values: { dir1: "W" } },
+  ]);
+});
 it("uses an updated cleave side for the same collected actor while the query is pending", () => {
   const run = pending();
   const request = run.request();
   run.log(650, cleave("40000002", "right"));
   run.reply(700, request, headingResult(0));
-  expect(run.current.alerts).toMatchObject([{ messageKey: "sequence1", values: { dir1: "E" } }]);
+  expect(run.session.alerts).toMatchObject([{ messageKey: "sequence1", values: { dir1: "E" } }]);
 });
 it("rejects a boss combo reply if the boss actor is replaced during the query", () => {
   const run = createRun([
@@ -192,5 +211,5 @@ it("rejects a boss combo reply if the boss actor is replaced during the query", 
       { actorId: boss.id, sampledAtMs: 300, x: 100, y: 100, heading: Math.PI },
     ],
   });
-  expect(run.current.alerts).toEqual([]);
+  expect(run.session.alerts).toEqual([]);
 });

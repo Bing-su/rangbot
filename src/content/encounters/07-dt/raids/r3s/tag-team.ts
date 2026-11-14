@@ -71,10 +71,7 @@ export const tagTeam = [
         : { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 },
     task: {
       key: () => "tether",
-      cancelOn: {
-        on: { eventKind: "StartsUsing", match: { abilityId: "93E7" } },
-        matches: () => true,
-      },
+      cancelOn: { triggerId: "tag-team-reset" },
     },
     postRun: ({ event, world, query, capture }) => {
       if (world.actor(event.sourceId).generation !== capture.generation) {
@@ -120,6 +117,7 @@ export const tagTeam = [
     eventKind: "StartsUsingExtra",
     match: { id: "9BD7" },
     delayMs: 100,
+    task: { cancelOn: { triggerId: "tag-team-reset" } },
     postRun: ({ event, state }) => {
       return resolveClones(state, direction8(headingBearingRadians(event.heading)));
     },

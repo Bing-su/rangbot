@@ -30,7 +30,7 @@ it("collects stage-specific blob geometry and refuses missing or duplicate coord
   const stack = observeBlob(curtainPattern, { x: 111, y: 96.5 });
   expect(stack).toMatchObject({ act1Corner: "NW", curtainCorner: "NW", stackCorner: "NE" });
   expect(observeBlob(initialDoorboss(), { x: 113, y: 87.9 }).act1Corner).toBeNull();
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     log(2, 0, blob("", "88.5")),
     log(3, 1, blob("113", "88.5", ":PosX:88")),
@@ -89,10 +89,18 @@ const curtain = (strategy: "none" | "ns") => {
 };
 
 it("keeps basic Curtain Call guidance independent of host position support", () => {
-  const { current } = curtain("none");
+  const { session: current } = curtain("none");
   expect(current.positionRequests).toEqual([]);
-  expect(current.alerts).toMatchObject([
-    { messageKey: "curtainSafeTwo", values: { first: "NW", second: "SE" } },
+  expect(current.alertChanges).toMatchObject([
+    {
+      kind: "upsert",
+      alert: {
+        messageKey: "curtainSafeTwo",
+        values: { first: "NW", second: "SE" },
+        dueMs: 300,
+        durationMs: 3000,
+      },
+    },
   ]);
   expect(current.contentFailures).toEqual([]);
 });
@@ -101,6 +109,16 @@ it.each(["positions", "unavailable", "timeout", "stale"] as const)(
   "handles a self-position query outcome %s without guessing a location",
   (kind) => {
     const run = curtain("ns");
+    const early = run.session.alertChanges[0];
+    expect(early).toMatchObject({
+      kind: "upsert",
+      alert: {
+        messageKey: "avoidBlobs",
+        speechKey: "avoidBlobs",
+        dueMs: 300,
+        durationMs: 3000,
+      },
+    });
     if (kind === "timeout") {
       run.tick(1300);
     } else {
@@ -117,17 +135,79 @@ it.each(["positions", "unavailable", "timeout", "stale"] as const)(
             },
       );
     }
-    expect(run.current.alerts).toMatchObject([
-      { messageKey: kind === "positions" ? "global.dirSE" : "avoidBlobs" },
-    ]);
+    expect(run.session.alerts).toMatchObject(
+      kind === "positions"
+        ? [
+            {
+              messageKey: "global.dirSE",
+              speechKey: "global.dirSE",
+              display: false,
+              dueMs: 400,
+              durationMs: 2900,
+            },
+          ]
+        : [],
+    );
+    expect(run.session.alertChanges).toMatchObject(
+      kind === "positions"
+        ? [
+            {
+              id: early?.id,
+              kind: "upsert",
+              alert: {
+                messageKey: "global.dirSE",
+                speechKey: undefined,
+                dueMs: 400,
+                durationMs: 2900,
+              },
+            },
+          ]
+        : [],
+    );
     expect(run.failures).toEqual([]);
   },
 );
 
+it("recovers Curtain Call direction once and retracts it on wipe", () => {
+  const run = curtain("ns");
+  const request = run.request();
+  const id = run.session.alertChanges[0]?.id;
+  expect(
+    run.reply(400, request, {
+      kind: "positions",
+      positions: [{ actorId: player.id, sampledAtMs: 0, x: 110, y: 110 }],
+    }).alertChanges,
+  ).toEqual([]);
+  const fresh = {
+    kind: "positions" as const,
+    positions: [{ actorId: player.id, sampledAtMs: 600, x: 110, y: 110 }],
+  };
+  expect(run.reply(600, request, fresh).alertChanges).toMatchObject([
+    {
+      id,
+      kind: "upsert",
+      alert: {
+        messageKey: "global.dirSE",
+        speechKey: undefined,
+        dueMs: 600,
+        durationMs: 2700,
+      },
+    },
+  ]);
+  run.reply(700, request, fresh);
+  expect(run.alerts.filter(({ messageKey }) => messageKey === "global.dirSE")).toMatchObject([
+    { speechKey: "global.dirSE", display: false, dueMs: 600 },
+  ]);
+  expect(run.log(800, "Director 21:80034E6C:4000000F:52F:00:00:00").alertChanges).toEqual([
+    { id, kind: "retract" },
+  ]);
+  expect(run.failures).toEqual([]);
+});
+
 it.each(["40C", "40D", "40E", "40F"])(
   "combines personal %s cleave evidence with the delayed spread call",
   async (count) => {
-    const { current } = runEncounter(registration.encounter, [
+    const { session: current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       log(2, 0, `ChangePrimaryPlayer 02:${player.id}:${player.name}`),
       log(3, 1, combatInput.gain("1299", boss, player)),

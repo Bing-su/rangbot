@@ -1,6 +1,8 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
 cardinals = "$t(global.cardinals)"
 intercards = "$t(global.intercards)"
-laterCardinals = "나중에 십자방향"
-laterIntercards = "나중에 대각선"
+laterCardinals = "(나중에 십자방향)"
+laterIntercards = "(나중에 대각선)"
+
+[names]
+"Heshuala" = "헤쉬왈라"

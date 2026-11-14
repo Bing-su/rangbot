@@ -35,6 +35,7 @@ export const slaughtershedTriggers = [
     },
     instance: (event) => event.abilityId,
     condition: ({ state }) => state.phase === "slaughtershed",
+    guard: ({ state }) => state.phase === "slaughtershed",
     delayMs: ({ event, context }) =>
       isKnockback(event.abilityId) && readR12sOptions(context.options).uptimeKnockbackStrat
         ? 11500
@@ -66,6 +67,7 @@ export const slaughtershedTriggers = [
     match: { abilityId: ["B4D1", "B4D2", "B4D0", "B4CF"], source: "Lindwurm" },
     instance: (event) => event.abilityId,
     condition: ({ state }) => state.slaughterDodge !== null,
+    guard: ({ state }) => state.phase === "slaughtershed",
     delayMs: ({ event }) => (event.abilityId === "B4D0" || event.abilityId === "B4CF" ? 800 : 0),
     updateState: ({ state }) => ({ ...state, slaughterDodge: null }),
     postRun: ({ event }) => {
@@ -91,15 +93,14 @@ export const slaughtershedTriggers = [
     id: "slaughtershed-markers",
     eventKind: "headMarker",
     match: { markerId: ["013D", "0177"] },
+    condition: ({ event, world }) =>
+      event.markerId !== "0177" || world.player.matches(event.targetId),
     instance: (event) => event.markerId,
     delayMs: 100,
     suppressMs: ({ event }) => (event.markerId === "0177" ? 1000 : 0),
     postRun: ({ event, state, world }) => {
       const self = world.player.matches(event.targetId);
       const spread = event.markerId === "0177";
-      if (spread && !self) {
-        return undefined;
-      }
       if (!spread && !self) {
         const group = roleGroup(world, event.targetId);
         if (group === undefined) {

@@ -11,7 +11,7 @@ type JobSource =
   | "combatantMemory"
   | "partyRoster";
 type JobObservation = Receipt & Readonly<{ job: number; source: JobSource }>;
-type ActorRecord = Readonly<{ generation: number; observation?: JobObservation }>;
+type ActorRecord = Readonly<{ generation: number; observation?: JobObservation; removed?: true }>;
 type Records = Readonly<Partial<Record<string, ActorRecord>>>;
 type Issue = Receipt & Readonly<{ reason: string; actorId?: string }>;
 type State = Readonly<{ records: Records; issues: readonly Issue[] }>;
@@ -25,15 +25,17 @@ const jobSchema = z.number().int().min(0).max(255),
     .transform((value) => Number.parseInt(value, 16))
     .pipe(jobSchema),
   empty: State = Object.freeze({ records: Object.freeze({}), issues: Object.freeze([]) }),
-  remove = (records: Records, id: string): Records => {
-    const { [id]: _removed, ...remaining } = records;
-    return Object.freeze(remaining);
+  withoutJob = (record: ActorRecord): ActorRecord => {
+    const { observation: _job, ...identity } = record;
+    return Object.freeze(identity);
   },
   put = (records: Records, id: string, observation: JobObservation): Records =>
     Object.freeze({
       ...records,
       [id]: Object.freeze({
-        generation: records[id]?.generation ?? observation.sequence,
+        generation: records[id]?.removed
+          ? observation.sequence
+          : (records[id]?.generation ?? observation.sequence),
         observation,
       }),
     }),
@@ -41,9 +43,10 @@ const jobSchema = z.number().int().min(0).max(255),
     Object.freeze({
       records: Object.freeze(
         Object.fromEntries(
-          Object.entries(previous.records).filter(
-            ([, record]) => record?.observation?.source !== "partyRoster",
-          ),
+          Object.entries(previous.records).map(([id, record]) => [
+            id,
+            record?.observation?.source === "partyRoster" ? withoutJob(record) : record,
+          ]),
         ),
       ),
       issues: Object.freeze(issue === undefined ? [] : [Object.freeze(issue)]),
@@ -55,15 +58,18 @@ const jobSchema = z.number().int().min(0).max(255),
       );
     // Withdraw only roster-dependent values; a newer memory/log observation survives roster omission.
     const records: Partial<Record<string, ActorRecord>> = Object.fromEntries(
-      Object.entries(previous.records).filter(
-        ([id, record]) => record?.observation?.source !== "partyRoster" || ids.has(id),
-      ),
+      Object.entries(previous.records).map(([id, record]) => [
+        id,
+        record?.observation?.source === "partyRoster" && !ids.has(id) ? withoutJob(record) : record,
+      ]),
     );
     for (const member of members) {
       if (member.actorId !== undefined) {
         // Mutate only the private batch; older snapshots and their records remain immutable.
         records[member.actorId] = Object.freeze({
-          generation: records[member.actorId]?.generation ?? receipt.sequence,
+          generation: records[member.actorId]?.removed
+            ? receipt.sequence
+            : (records[member.actorId]?.generation ?? receipt.sequence),
           observation: Object.freeze({ ...receipt, job: member.job, source: "partyRoster" }),
         });
       }
@@ -101,7 +107,7 @@ const jobSchema = z.number().int().min(0).max(255),
   ): State => {
     const isAdd = event.kind === "AddedCombatant" || event.change === "Add",
       fields = jobFields(event),
-      records = isAdd
+      records: Records = isAdd
         ? { ...previous.records, [id]: Object.freeze({ generation: receipt.sequence }) }
         : previous.records;
     if (fields.length === 0) {
@@ -109,8 +115,9 @@ const jobSchema = z.number().int().min(0).max(255),
     }
     const decoded = (event.kind === "AddedCombatant" ? hexJob : decimalJob).safeParse(fields[0]);
     if (fields.length !== 1 || !decoded.success) {
+      const record: ActorRecord = records[id] ?? { generation: receipt.sequence };
       return Object.freeze({
-        records: remove(records, id),
+        records: Object.freeze({ ...records, [id]: withoutJob(record) }),
         issues: Object.freeze([
           Object.freeze({
             ...receipt,
@@ -149,7 +156,13 @@ const jobSchema = z.number().int().min(0).max(255),
       event.kind === "RemovedCombatant" ||
       (event.kind === "CombatantMemory" && event.change === "Remove")
     ) {
-      return Object.freeze({ records: remove(previous.records, id), issues: Object.freeze([]) });
+      return Object.freeze({
+        records: Object.freeze({
+          ...previous.records,
+          [id]: Object.freeze({ generation: receipt.sequence, removed: true as const }),
+        }),
+        issues: Object.freeze([]),
+      });
     }
     return observeJobField(previous, id, event, receipt);
   },

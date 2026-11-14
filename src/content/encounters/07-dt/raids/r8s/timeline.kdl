@@ -4,6 +4,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
     phase fight {
         step main {
             enter InCombat inGameCombat="1" isGameEntering="1"
+            enter MapEffect flags="00080004" location="01" resume-at=343.8
             enter Ability id=A749 source="Howling Blade" resume-at=356.8
             sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
             event extraplanar-pursuit-147 14.7 name="Extraplanar Pursuit" {

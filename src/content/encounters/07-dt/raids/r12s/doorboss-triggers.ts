@@ -1,4 +1,5 @@
 import {
+  type EncounterTrigger,
   type EncounterTriggers,
   type RuleContext,
   callout,
@@ -59,6 +60,61 @@ function grotesquerie({ event, state, world: current }: RuleContext<"GainsEffect
     ],
   };
 }
+
+type CurtainCapture = { outputId: string; expiresAtMs: number };
+const curtainRelease = {
+  id: "curtain-release",
+  eventKind: "LosesEffect",
+  match: { effectId: "1291" },
+  condition: ({ event, state, world }) =>
+    state.phase === "curtainCall" && world.player.matches(event.targetId),
+  capture: ({ nowMs }) => ({ outputId: `curtain-release:${nowMs}`, expiresAtMs: nowMs + 3000 }),
+  postRun: ({ context, state, capture }) => {
+    const corner = state.doorboss.curtainCorner;
+    const alert =
+      corner === null || readR12sOptions(context.options).curtainCallStrat === "ns"
+        ? callout("avoidBlobs")
+        : safeSpotAlert("curtainSafe", [corner, corner === "NE" ? "SW" : "SE"]);
+    return {
+      alerts: [
+        { ...alert, durationMs: undefined, id: capture.outputId, expiresAtMs: capture.expiresAtMs },
+      ],
+    };
+  },
+} satisfies EncounterTrigger<State, CurtainCapture>;
+
+const curtainDirection = {
+  ...curtainRelease,
+  id: "curtain-direction",
+  eventKind: "LosesEffect",
+  guard: ({ context, state }) =>
+    readR12sOptions(context.options).curtainCallStrat === "ns" &&
+    state.doorboss.curtainCorner !== null,
+  request: ({ world }) =>
+    world.player.id === undefined
+      ? undefined
+      : { actorIds: [world.player.id], maxAgeMs: 100, timeoutMs: 1000 },
+  postRun: ({ state, query, world, capture }) => {
+    const point =
+      query?.kind === "positions"
+        ? query.positions.find((sample) => world.player.matches(sample.actorId))
+        : undefined;
+    const direction =
+      point === undefined ? undefined : curtainSafeSpot(state.doorboss.curtainCorner, point);
+    if (direction === undefined) {
+      return undefined;
+    }
+    return {
+      alerts: [
+        callout(`global.dir${direction}`, {
+          id: capture.outputId,
+          expiresAtMs: capture.expiresAtMs,
+        }),
+        callout(`global.dir${direction}`, { display: false, expiresAtMs: capture.expiresAtMs }),
+      ],
+    };
+  },
+} satisfies EncounterTrigger<State, CurtainCapture>;
 
 export const doorbossTriggers = [
   {
@@ -194,51 +250,21 @@ export const doorbossTriggers = [
   },
   {
     id: "curtain-chains",
-    eventGroup: "curtainChains",
+    eventKind: "GainsEffect",
     condition: ({ event, state, world: current }) =>
       state.phase === "curtainCall" && current.player.matches(event.targetId),
     match: { effectId: "1291" },
-    events: {
-      GainsEffect: {
-        postRun: ({ state }) => {
-          const corner = state.doorboss.curtainCorner;
-          const directions = corner === null ? [] : [corner, corner === "NE" ? "SW" : "SE"];
-          return { alerts: [{ ...safeSpotAlert("curtainChains", directions), severity: "info" }] };
-        },
-      },
-      LosesEffect: {
-        request: ({ context, state, world: current }) =>
-          readR12sOptions(context.options).curtainCallStrat === "ns" &&
-          state.doorboss.curtainCorner !== null &&
-          current.player.id !== undefined
-            ? { actorIds: [current.player.id], maxAgeMs: 100, timeoutMs: 1000 }
-            : undefined,
-        postRun: ({ context, state, query, world: current }) => {
-          const corner = state.doorboss.curtainCorner;
-          if (corner === null) {
-            return { alerts: [callout("avoidBlobs")] };
-          }
-          if (readR12sOptions(context.options).curtainCallStrat !== "ns") {
-            return {
-              alerts: [safeSpotAlert("curtainSafe", [corner, corner === "NE" ? "SW" : "SE"])],
-            };
-          }
-          const point =
-            query?.kind === "positions" && query.positions.length === 1
-              ? query.positions.find((sample) => current.player.matches(sample.actorId))
-              : undefined;
-          const direction = point === undefined ? undefined : curtainSafeSpot(corner, point);
-          return {
-            alerts: [callout(direction === undefined ? "avoidBlobs" : `global.dir${direction}`)],
-          };
-        },
-      },
+    postRun: ({ state }) => {
+      const corner = state.doorboss.curtainCorner;
+      const directions = corner === null ? [] : [corner, corner === "NE" ? "SW" : "SE"];
+      return { alerts: [{ ...safeSpotAlert("curtainChains", directions), severity: "info" }] };
     },
   },
+  curtainRelease,
+  curtainDirection,
 ] satisfies EncounterTriggers<
   State,
   {
     mortalSlayer: "AddedCombatant" | "ActionEffect";
-    curtainChains: "GainsEffect" | "LosesEffect";
   }
 >;

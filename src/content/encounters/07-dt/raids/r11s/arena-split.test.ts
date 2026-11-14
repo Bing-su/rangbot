@@ -26,6 +26,46 @@ function collect(test: ReturnType<typeof driver>, personal: boolean) {
   }
 }
 
+it.each(["B442", "B448"])("rejects a pending fire-breath refinement after %s", (boundary) => {
+  const test = driver();
+  test.log(100, cast("B43F"));
+  test.log(200, mapEffect("16"));
+  const pending = test.log(300, marker("00F4"));
+  const request = pending.positionRequests[0];
+  if (request === undefined) {
+    throw new Error("Missing fire-breath query");
+  }
+  test.log(350, action(boundary));
+  test.log(360, mapEffect("17"));
+  const result = test.next({
+    kind: "positionQueryResult",
+    elapsedMs: 400,
+    requestId: request.requestId,
+    result: {
+      kind: "positions",
+      positions: [{ actorId: "10FF0001", sampledAtMs: 400, x: 70, y: 100 }],
+    },
+  });
+  expect(result.alertChanges).toEqual([]);
+  expect(result.contentFailures).toEqual([]);
+});
+
+it("cancels old stretch work at reset but preserves new work on a suppressed duplicate", () => {
+  const test = driver();
+  test.log(100, cast("B43F"));
+  test.log(200, position("40000010", 131, 85));
+  test.log(300, tether());
+  test.log(350, action("B442"));
+  const old = test.tick(400);
+  expect(old.alerts).toEqual([]);
+  expect(old.sharedState).toMatchObject({ stretch: null, calledTether: false });
+  test.log(500, tether());
+  test.log(550, action("B442"));
+  expect(test.tick(600).alerts).toMatchObject([
+    { messageKey: "tetherDirectionLater", dueMs: 600, values: { direction: "SW" } },
+  ]);
+});
+
 it.each(portals)(
   "stretches from portal $x/$y and chooses a tower using current platform",
   ({ x, y, stretch, destination }) => {
@@ -39,11 +79,34 @@ it.each(portals)(
       ]);
       test.log(1000, cast("B444", 10));
       expect(test.tick(4999).positionRequests).toEqual([]);
-      expect(test.tick(5000).positionRequests).toMatchObject([{ actorIds: ["10FF0001"] }]);
+      const early = test.tick(5000);
+      expect(early).toMatchObject({
+        positionRequests: [{ actorIds: ["10FF0001"] }],
+        alertChanges: [
+          {
+            kind: "upsert",
+            alert: {
+              messageKey: "knockbackTowers",
+              speechKey: "knockbackTowers",
+              dueMs: 5000,
+              durationMs: 6000,
+            },
+          },
+        ],
+      });
       const same = (playerX < 100 ? "west" : "east") === destination;
       const across = destination === "east" ? "eastTowers" : "westTowers";
-      expect(test.reply(5001, playerX).alerts).toMatchObject([
-        { messageKey: same ? "sameTowers" : across, durationMs: 6000 },
+      expect(test.reply(5800, playerX).alertChanges).toMatchObject([
+        {
+          kind: "upsert",
+          id: early.alertChanges[0]?.id,
+          alert: {
+            messageKey: same ? "sameTowers" : across,
+            speechKey: undefined,
+            dueMs: 5800,
+            durationMs: 5200,
+          },
+        },
       ]);
     }
   },
@@ -64,10 +127,30 @@ it.each([
       collect(test, personal);
       test.tick(400);
       test.log(500, mapEffect(location));
-      test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001"));
       const key = personal ? "tetherPuddles" : "fireBreath";
-      expect(test.reply(1001, playerX).alerts).toMatchObject([
-        { messageKey: `${key}${expectedPosition}`, durationMs: 6000 },
+      const early = test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001"));
+      expect(early.alertChanges).toMatchObject([
+        {
+          kind: "upsert",
+          alert: {
+            messageKey: `${key}Fallback`,
+            speechKey: `${key}Fallback`,
+            dueMs: 1000,
+            durationMs: 6000,
+          },
+        },
+      ]);
+      expect(test.reply(1800, playerX).alertChanges).toMatchObject([
+        {
+          kind: "upsert",
+          id: early.alertChanges[0]?.id,
+          alert: {
+            messageKey: `${key}${expectedPosition}`,
+            speechKey: undefined,
+            dueMs: 1800,
+            durationMs: 5200,
+          },
+        },
       ]);
     }
   },
@@ -85,8 +168,8 @@ it("calls bait later for the four untethered players, then uses same-platform to
   expect(test.tick(4999).alerts).toEqual([]);
   const towers = test.tick(5000);
   expect(towers.positionRequests).toEqual([]);
-  expect(towers.alerts).toMatchObject([
-    { messageKey: "baitTowers", dueMs: 5000, durationMs: 6000 },
+  expect(towers.alertChanges).toMatchObject([
+    { kind: "upsert", alert: { messageKey: "baitTowers", dueMs: 5000, durationMs: 6000 } },
   ]);
   expect(test.tick(6000).alerts).toEqual([]);
 });
@@ -104,7 +187,9 @@ it.each([
     test.tick(400);
     test.log(1000, cast("B444", 10));
     test.tick(5000);
-    expect(test.reply(5001, playerX).alerts).toMatchObject([{ messageKey, durationMs: 6000 }]);
+    expect(test.reply(5001, playerX).alertChanges).toMatchObject([
+      { kind: "upsert", alert: { messageKey, durationMs: 5999 } },
+    ]);
   },
 );
 
@@ -116,7 +201,9 @@ it("does not infer an untethered assignment from an incomplete recipient list", 
   test.log(1000, cast("B444", 10));
   const towers = test.tick(5000);
   expect(towers.positionRequests).toEqual([]);
-  expect(towers.alerts).toMatchObject([{ messageKey: "knockbackTowers", dueMs: 5000 }]);
+  expect(towers.alertChanges).toMatchObject([
+    { kind: "upsert", alert: { messageKey: "knockbackTowers", dueMs: 5000 } },
+  ]);
 });
 
 it("falls back without inventing a platform or Meteorain pattern", () => {
@@ -127,13 +214,44 @@ it("falls back without inventing a platform or Meteorain pattern", () => {
   test.log(500, cast("B444", 10));
   const towers = test.tick(4500);
   expect(towers.positionRequests).toEqual([]);
-  expect(towers.alerts).toMatchObject([{ messageKey: "knockbackTowers", dueMs: 4500 }]);
-  test.log(5000, marker("00F4", "10FF0005"));
-  expect(test.reply(5001, 70).alerts).toMatchObject([{ messageKey: "tetherPuddlesFallback" }]);
+  expect(towers.alertChanges).toMatchObject([
+    { kind: "upsert", alert: { messageKey: "knockbackTowers", dueMs: 4500 } },
+  ]);
+  expect(test.log(5000, marker("00F4", "10FF0005"))).toMatchObject({
+    positionRequests: [],
+    alertChanges: [
+      {
+        kind: "upsert",
+        alert: { messageKey: "tetherPuddlesFallback", dueMs: 5000, durationMs: 6000 },
+      },
+    ],
+  });
   const breath = driver();
   breath.log(100, cast("B43F"));
-  breath.log(200, marker("00F4"));
-  expect(breath.reply(201).alerts).toMatchObject([{ messageKey: "fireBreathFallback" }]);
+  expect(breath.log(200, marker("00F4"))).toMatchObject({
+    positionRequests: [],
+    alertChanges: [
+      { kind: "upsert", alert: { messageKey: "fireBreathFallback", dueMs: 200, durationMs: 6000 } },
+    ],
+  });
+});
+
+it("does not query a platform when the tether destination is unknown even with a known pattern", () => {
+  const test = driver();
+  test.log(100, cast("B43F"));
+  collect(test, true);
+  test.tick(400);
+  test.log(500, mapEffect("16"));
+  expect(test.log(1000, marker("00F4", "10FF0005"))).toMatchObject({
+    positionRequests: [],
+    alertChanges: [
+      {
+        kind: "upsert",
+        alert: { messageKey: "tetherPuddlesFallback", dueMs: 1000, durationMs: 6000 },
+      },
+    ],
+  });
+  expect(test.tick(2000).alertChanges).toEqual([]);
 });
 
 it("falls back when a personal tower assignment needs an unavailable platform query", () => {
@@ -143,8 +261,35 @@ it("falls back when a personal tower assignment needs an unavailable platform qu
   collect(test, true);
   test.tick(400);
   test.log(1000, cast("B444", 10));
-  expect(test.tick(5000).positionRequests).toMatchObject([{ actorIds: ["10FF0001"] }]);
-  expect(test.reply(5001).alerts).toMatchObject([{ messageKey: "knockbackTowers" }]);
+  expect(test.tick(5000)).toMatchObject({
+    positionRequests: [{ actorIds: ["10FF0001"] }],
+    alertChanges: [
+      { kind: "upsert", alert: { messageKey: "knockbackTowers", dueMs: 5000, durationMs: 6000 } },
+    ],
+  });
+  expect(test.reply(5001).alertChanges).toEqual([]);
+});
+
+it.each([false, true])("keeps the puddle deadline after query timeout (tether=%s)", (personal) => {
+  const test = driver();
+  test.log(100, cast("B43F"));
+  test.log(200, position("40000010", 131, 85));
+  collect(test, personal);
+  test.tick(400);
+  test.log(500, mapEffect("16"));
+  expect(
+    test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001")).alertChanges,
+  ).toMatchObject([
+    {
+      kind: "upsert",
+      alert: {
+        messageKey: personal ? "tetherPuddlesFallback" : "fireBreathFallback",
+        dueMs: 1000,
+        durationMs: 6000,
+      },
+    },
+  ]);
+  expect(test.tick(2000).alertChanges).toEqual([]);
 });
 
 it("resets the first tether set once and accepts the second set", () => {
@@ -164,10 +309,39 @@ it("resets the first tether set once and accepts the second set", () => {
 it("drops queries on source loss and does not reuse them after reset", () => {
   const test = driver();
   test.log(100, cast("B43F"));
-  test.log(200, marker("00F4"));
+  test.log(150, mapEffect("16"));
+  expect(test.log(200, marker("00F4")).positionRequests).toMatchObject([
+    { actorIds: ["10FF0001"] },
+  ]);
   expect(test.next({ kind: "sourceLost", elapsedMs: 300 }).positionRequests).toEqual([]);
   test.log(400, wipe);
-  expect(test.tick(2000).alerts).toEqual([]);
+  expect(test.tick(2000)).toMatchObject({ alerts: [], alertChanges: [] });
+});
+
+it("retracts early guidance on wipe and ignores the pending directional reply", () => {
+  const test = driver();
+  test.log(100, cast("B43F"));
+  test.log(150, mapEffect("16"));
+  const early = test.log(200, marker("00F4"));
+  const request = early.positionRequests[0];
+  if (request === undefined) {
+    throw new Error("Expected a pending platform query");
+  }
+  expect(test.log(300, wipe).alertChanges).toContainEqual({
+    kind: "retract",
+    id: early.alertChanges[0]?.id,
+  });
+  expect(
+    test.next({
+      kind: "positionQueryResult",
+      elapsedMs: 400,
+      requestId: request.requestId,
+      result: {
+        kind: "positions",
+        positions: [{ actorId: "10FF0001", sampledAtMs: 400, x: 70, y: 100 }],
+      },
+    }),
+  ).toMatchObject({ alerts: [], alertChanges: [] });
 });
 
 it("computes domination safe spots once from orthogonal explosions", () => {

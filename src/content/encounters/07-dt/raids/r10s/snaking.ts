@@ -13,8 +13,16 @@ const snakingFlags: Readonly<Record<string, Snaking>> = {
 
 const openingSnakingRounds = 4;
 
-function advanceSnakingRound(round: number, snaking: Snaking): number {
-  if (snaking.element !== "fire") {
+function advanceSnakingRound(
+  round: number | null,
+  snaking: Snaking,
+  phase: State["phase"],
+): number | null {
+  // Firesnaking follows all four opening map rounds; a shorter history is incomplete.
+  if (phase !== "one" && round !== null && round < openingSnakingRounds) {
+    return null;
+  }
+  if (round === null || snaking.element !== "fire") {
     return round;
   }
   // Later busters interrupt the healer/melee/ranged swap order without advancing it.
@@ -24,7 +32,31 @@ function advanceSnakingRound(round: number, snaking: Snaking): number {
   return round + 1;
 }
 
+function swapRole(round: number, mechanic: Snaking["mechanic"]) {
+  if (mechanic === "buster") {
+    return "tank";
+  }
+  if (round === openingSnakingRounds + 1) {
+    return "healer";
+  }
+  return round === openingSnakingRounds + 2 ? "melee" : "ranged";
+}
+
 export const snakingTriggers = [
+  {
+    id: "snaking-opening-cast",
+    eventKind: "StartsUsing",
+    match: { abilityId: "B5D9", source: "Red Hot" },
+    condition: ({ state }) => state.phase === "one" && !state.snakingStarted,
+    updateState: ({ state }) => ({ ...state, snakingRound: 0 }),
+  },
+  {
+    id: "snaking-opening-action",
+    eventKind: "ActionEffect",
+    match: { abilityId: "B5D9", source: "Red Hot" },
+    condition: ({ state }) => state.phase === "one" && !state.snakingStarted,
+    updateState: ({ state }) => ({ ...state, snakingRound: 0 }),
+  },
   {
     id: "snaking-flags",
     eventKind: "MapEffect",
@@ -32,25 +64,40 @@ export const snakingTriggers = [
       location: ["16", "0F", "10", "15", "0E", "11", "14", "13", "12"],
       flags: ["00020001", "00200010", "00800040", "02000100", "08000400", "20001000"],
     },
-    postRun: ({ event, state }) => {
+    postRun: ({ event, state, world }) => {
       const snaking = snakingFlags[event.flags];
       if (snaking === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
+      if (state.snakings.some((pending) => pending.element === snaking.element)) {
+        return {
+          state: { ...state, snakings: [snaking], snakingRound: null, snakingStarted: true },
+          diagnostic: "insufficientEvidence",
+        };
+      }
       // Water is always presented first, regardless of packet arrival order.
       const snakings =
         snaking.element === "water" ? [snaking, ...state.snakings] : [...state.snakings, snaking];
-      const snakingRound = advanceSnakingRound(state.snakingRound, snaking);
-      const next = { ...state, snakings: snakings.length > 1 ? [] : snakings, snakingRound };
+      const opening =
+        !state.snakingStarted && state.phase === "one" && world.combatStart() !== undefined
+          ? 0
+          : null;
+      const snakingRound = advanceSnakingRound(state.snakingRound ?? opening, snaking, state.phase);
+      const next = {
+        ...state,
+        snakings: snakings.length > 1 ? [] : snakings,
+        snakingRound,
+        snakingStarted: true,
+      };
       const [first, second] = snakings;
       if (first === undefined || second === undefined) {
         return { state: next };
       }
-      if (snakingRound <= openingSnakingRounds) {
+      if (snakingRound === null || snakingRound <= openingSnakingRounds) {
         return {
           state: next,
           alerts: [
-            callout("snakingPair", {
+            callout(snakingRound === null ? "snakingPairUnknown" : "snakingPair", {
               severity: "info",
               durationMs: 6000,
               values: {
@@ -63,22 +110,13 @@ export const snakingTriggers = [
           ],
         };
       }
-      let role = "ranged";
-      const swapRound = snakingRound - openingSnakingRounds;
-      if (first.mechanic === "buster") {
-        role = "tank";
-      } else if (swapRound === 1) {
-        role = "healer";
-      } else if (swapRound === 2) {
-        role = "melee";
-      }
       return {
         state: next,
         alerts: [
           callout("snakingSwap", {
             severity: "info",
             durationMs: 6000,
-            values: { mechanic: first.mechanic, role },
+            values: { mechanic: first.mechanic, role: swapRole(snakingRound, first.mechanic) },
           }),
         ],
       };

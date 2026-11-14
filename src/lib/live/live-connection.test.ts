@@ -1,4 +1,9 @@
+import { combatInput } from "$project/tests/helpers/combat-input";
+import { registry } from "$src/content/registry";
+import { content } from "$src/engine/content";
 import { router } from "$src/engine/encounter-router";
+import { replay } from "$src/engine/replay";
+import { buildRevision } from "virtual:rangbot-build";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createLiveConnection } from "./live-connection.svelte";
@@ -24,7 +29,16 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
     cleared = vi.fn<ConnectionOptions["cleared"]>(),
     frame = vi.fn<ConnectionOptions["frame"]>();
   const connection = createLiveConnection();
-  const stop = connection.start({ encounters, context, diagnostic, connected, cleared, frame });
+  const contentLanguage = vi.fn<ConnectionOptions["contentLanguage"]>(() => "en");
+  const stop = connection.start({
+    encounters,
+    context,
+    contentLanguage,
+    diagnostic,
+    connected,
+    cleared,
+    frame,
+  });
   const send = (data: unknown) => target.dispatchEvent(new MessageEvent("message", { data }));
   const start = (sourceId = "live") => send({ kind: "inputStarted", sourceId });
   const tick = (sequence: number, sourceId = "live", elapsedMs = sequence) =>
@@ -33,6 +47,7 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
   return {
     connection,
     context,
+    contentLanguage,
     diagnostic,
     connected,
     cleared,
@@ -46,8 +61,199 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
   };
 };
 
+describe("live replay recording", () => {
+  it("stops before recording inputs under a different content language while live input continues", () => {
+    const live = setup();
+    live.connection.recordNextSession();
+    live.start();
+    live.tick(1);
+    live.contentLanguage.mockReturnValue("ko");
+    live.tick(2);
+    expect(live.connection.recording.status).toBe("stopped");
+    expect(live.connection.recordingSnapshot()).toMatchObject({
+      contentLanguage: "en",
+      inputs: [{ sequence: 1 }],
+    });
+    expect(live.frame).toHaveBeenCalledTimes(2);
+    live.contentLanguage.mockReturnValue("en");
+    live.tick(3);
+    expect(live.connection.recordingSnapshot()?.inputs).toHaveLength(1);
+    live.stop();
+  });
+
+  it("rejects invalid recording language without failing live input", () => {
+    const live = setup();
+    live.connection.recordNextSession();
+    live.contentLanguage.mockReturnValue("");
+    live.start();
+    live.tick(1);
+    expect(live.connection.recording.status).toBe("invalidInput");
+    expect(live.connection.recordingSnapshot()).toBeUndefined();
+    expect(live.connection.failed).toBe(false);
+    expect(live.frame).toHaveBeenCalledTimes(1);
+    live.stop();
+  });
+
+  it("discards retained inputs and cancels a pending recording without resetting live input", () => {
+    const live = setup();
+    live.connection.recordNextSession();
+    live.start();
+    live.tick(1);
+    live.connection.recordNextSession();
+    live.connection.discardRecording();
+    expect(live.connection.recording).toEqual({ status: "idle", bytes: 0 });
+    expect(live.connection.recordingSnapshot()).toBeUndefined();
+    live.tick(2);
+    expect(live.frame).toHaveBeenCalledTimes(2);
+    live.start("next");
+    live.tick(1, "next");
+    expect(live.connection.recordingSnapshot()).toBeUndefined();
+    live.stop();
+  });
+
+  it("defaults off and arms a mid-session request for the next source only", () => {
+    const live = setup();
+    live.start();
+    live.tick(1);
+    expect(live.connection.recordingSnapshot()).toBeUndefined();
+    expect(live.contentLanguage).not.toHaveBeenCalled();
+    live.connection.recordNextSession();
+    live.tick(2);
+    expect(live.connection.recording).toMatchObject({ status: "armed", bytes: 0 });
+    live.contentLanguage.mockReturnValue("ko");
+    live.start("next");
+    live.tick(1, "next");
+    expect(live.connection.recordingSnapshot()).toMatchObject({
+      revision: buildRevision,
+      contentLanguage: "ko",
+      sourceId: "next",
+      inputs: [{ sequence: 1, sourceId: "next", kind: "tick" }],
+    });
+    live.stop();
+    expect(live.connection.recording.status).toBe("stopped");
+  });
+
+  it.each(["context", "source", "lost", "stop", "unsubscribe"] as const)(
+    "closes recording on %s without collecting a later context or source",
+    (reason) => {
+      const live = setup();
+      live.connection.recordNextSession();
+      live.start();
+      live.tick(1);
+      if (reason === "context") {
+        live.connection.setContext({ logLanguage: "ko" });
+      }
+      if (reason === "source") {
+        live.start("next");
+      }
+      if (reason === "lost") {
+        live.send({ kind: "sourceLost", sourceId: "live", sequence: 2, elapsedMs: 2 });
+      }
+      if (reason === "stop") {
+        live.connection.stopRecording();
+      }
+      if (reason === "unsubscribe") {
+        live.stop();
+      }
+      live.tick(3, reason === "source" ? "next" : "live");
+      expect(live.connection.recording.status).toBe("stopped");
+      expect(live.connection.recordingSnapshot()?.inputs.map(({ kind }) => kind)).toEqual(
+        reason === "lost" ? ["tick", "sourceLost"] : ["tick"],
+      );
+      live.stop();
+    },
+  );
+
+  it.each(["timeout", "invalid"])(
+    "preserves the recorded prefix after connection failure: %s",
+    (reason) => {
+      const live = setup();
+      live.connection.recordNextSession();
+      live.start();
+      live.tick(1);
+      if (reason === "timeout") {
+        vi.advanceTimersByTime(3500);
+      } else {
+        live.send({ kind: "tick", sourceId: "live", sequence: "invalid", elapsedMs: 2 });
+      }
+      live.tick(3);
+      expect(live.connection.failed).toBe(true);
+      expect(live.connection.recording.status).toBe("stopped");
+      expect(live.connection.recordingSnapshot()?.inputs).toHaveLength(1);
+      live.stop();
+    },
+  );
+
+  it("keeps recording through an equivalent context update and ignores foreign sources", () => {
+    const live = setup();
+    live.connection.recordNextSession();
+    live.start();
+    live.tick(1);
+    live.connection.setContext({ options: {}, logLanguage: "unknown" });
+    live.tick(2, "other");
+    live.tick(2);
+    expect(live.connection.recording.status).toBe("recording");
+    expect(live.connection.recordingSnapshot()?.inputs).toHaveLength(2);
+    live.stop();
+  });
+
+  it("replays actual host records and query replies through the same router", () => {
+    const encounters = [
+      {
+        id: "query",
+        encounter: {
+          zoneId: "123",
+          encounterLogRules: [
+            {
+              id: "position",
+              scope: "territory",
+              on: { eventKind: "gameLog", match: { code: "0038", text: "query" } },
+              request: () => ({ actorIds: ["10FF0001"], maxAgeMs: 10, timeoutMs: 1000 }),
+              alert: { messageKey: "queried" },
+            },
+          ],
+        },
+      },
+    ];
+    const live = setup(encounters);
+    live.connection.recordNextSession();
+    live.start();
+    live.send({ kind: "zoneSnapshot", sourceId: "live", sequence: 1, elapsedMs: 0, zoneId: "123" });
+    live.send({
+      kind: "log",
+      sourceId: "live",
+      sequence: 2,
+      elapsedMs: 1,
+      imported: false,
+      line: "[12:00:00.000] ChatLog 00:0038::query",
+    });
+    live.send({
+      kind: "positionQueryResult",
+      sourceId: "live",
+      sequence: 3,
+      elapsedMs: 2,
+      requestId: "2:0",
+      result: {
+        kind: "positions",
+        positions: [{ actorId: "10FF0001", sampledAtMs: 2, x: 1, y: 2 }],
+      },
+    });
+    live.connection.stopRecording();
+    const recording = live.connection.recordingSnapshot();
+    if (recording === undefined) {
+      throw new Error("Missing live recording");
+    }
+    const replayed = replay.runRecording(encounters, recording);
+    expect(replayed.frames).toStrictEqual(live.frame.mock.calls.map(([frame]) => frame));
+    expect(replayed.current.session.alerts).toMatchObject([
+      { contentId: "query", messageKey: "queried", dueMs: 2 },
+    ]);
+    live.stop();
+  });
+});
+
 describe("live connection lifecycle", () => {
-  it.each(["zone", "timeout", "stop"])(
+  it.each(["zone", "timeout", "stop", "accepted"])(
     "cancels host acquisition from a secondary encounter on %s",
     (end) => {
       const { start, send, tick, post, stop } = setup([
@@ -78,18 +284,43 @@ describe("live connection lifecycle", () => {
         line: "[12:00:00.000] ChatLog 00:0038::query",
       });
       expect(post).toHaveBeenCalledWith("rangbot:query-positions:live|2|2:0|10|1001|0||10FF0001");
-      tick(3, "live", 5);
+      send({
+        kind: "positionQueryResult",
+        sourceId: "live",
+        sequence: 3,
+        elapsedMs: 20,
+        requestId: "2:0",
+        result: {
+          kind: "positions",
+          positions: [{ actorId: "10FF0001", x: 1, y: 2, sampledAtMs: 1 }],
+        },
+      });
       expect(post).not.toHaveBeenCalledWith("rangbot:cancel-position-query:live|2:0");
+      expect(
+        post.mock.calls.filter(([message]) => message.startsWith("rangbot:query-positions:")),
+      ).toHaveLength(1);
       if (end === "stop") {
         stop();
       } else if (end === "timeout") {
         tick(4, "live", 1002);
+      } else if (end === "accepted") {
+        send({
+          kind: "positionQueryResult",
+          sourceId: "live",
+          sequence: 4,
+          elapsedMs: 30,
+          requestId: "2:0",
+          result: {
+            kind: "positions",
+            positions: [{ actorId: "10FF0001", x: 1, y: 2, sampledAtMs: 30 }],
+          },
+        });
       } else {
         send({
           kind: "log",
           sourceId: "live",
           sequence: 4,
-          elapsedMs: 6,
+          elapsedMs: 30,
           imported: false,
           line: "[12:00:00.000] Territory 01:456:Other",
         });
@@ -288,5 +519,196 @@ describe("live connection lifecycle", () => {
     expect(diagnostic).toHaveBeenLastCalledWith("connected");
     expect(post).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+function recordingAction(id: string, boss: string, name: string) {
+  const fields = combatInput.action(id, { id: "40FF0001", name: boss }).split("|");
+  fields[5] = name;
+  fields[6] = "E0000000";
+  fields[7] = "";
+  fields[47] = "0";
+  fields[48] = "";
+  return fields.join("|");
+}
+
+const recordingScenarios = [
+  {
+    id: "dt-raid-r8n",
+    zoneId: "4EE",
+    key: "inDirection",
+    dueMs: 2900,
+    texts: { en: "In N", ko: "북 안" },
+    before: [
+      [
+        100,
+        "StartsCasting 14:40FF0001:Howling Blade:A96D:Wolves' Reign:E0000000::1.50:100:100:0:0",
+      ],
+    ],
+    query: { at: 2800, replyAt: 2900, actorId: "40FF0001", x: 100, y: 85, heading: 0 },
+    after: [],
+  },
+  {
+    id: "dt-alliance-windurst-third-walk",
+    zoneId: "558",
+    key: "global.counterclockwise",
+    dueMs: 700,
+    texts: { en: "Counter-Clockwise", ko: "반시계방향" },
+    before: [
+      [
+        100,
+        "StatusAdd 1A:A12:Transfiguration:10.00:40FF0001:Promathia:10FF0001:Private Player:00:50000:50000",
+      ],
+    ],
+    query: { at: 600, replyAt: 650, actorId: "10FF0001", x: -808, y: -826, heading: 0 },
+    after: [
+      [
+        700,
+        "StartsCasting 14:40FF0002:Empty Thinker:C4B1:Winds of Promyvion:E0000000::1.50:-808:-826:0:0",
+      ],
+    ],
+  },
+  {
+    id: "dt-raid-r11s",
+    zoneId: "52D",
+    key: "fourWayBehind",
+    dueMs: 300,
+    texts: { en: "Intercardinal Line Stack, Get behind", ko: "대각선 쉐어, 뒤로 가기" },
+    before: [
+      [100, recordingAction("B452", "The Tyrant", "Ecliptic Stampede")],
+      // An unavailable portal name must remain absent, not be invented from the fixture.
+      [200, "Tether 23:40FF0010::10FF0001:Private Player:0000:0000:0039:00000000:0000:0000"],
+      [
+        300,
+        "StartsCasting 14:40FF0001:The Tyrant:B45A:Four-way Fireball:E0000000::1.50:100:100:0:0",
+      ],
+    ],
+    query: undefined,
+    after: [],
+  },
+  {
+    id: "dt-raid-r12s",
+    zoneId: "52F",
+    key: "idyllicFireEarthTowerLater",
+    dueMs: 200,
+    texts: { en: "Soak Fire/Earth Meteor (later)", ko: "불/땅 메테오 밟기 (나중에)" },
+    before: [
+      [100, recordingAction("B4F2", "Lindwurm", "Meteor")],
+      [
+        200,
+        "StatusAdd 1A:1044:Light Resistance Down II:10.00:40FF0001:Lindwurm:10FF0001:Private Player:00:50000:50000",
+      ],
+    ],
+    query: undefined,
+    after: [],
+  },
+] as const;
+
+function replyToRecordingQuery(
+  live: ReturnType<typeof setup>,
+  send: (input: object) => void,
+  query: (typeof recordingScenarios)[number]["query"],
+) {
+  if (query !== undefined) {
+    send({ kind: "tick", elapsedMs: query.at });
+    const request = live.frame.mock.calls.at(-1)?.[0].state.session.positionRequests[0];
+    if (request === undefined) {
+      throw new Error("Expected representative host query");
+    }
+    const { replyAt, actorId, x, y, heading } = query;
+    send({
+      kind: "positionQueryResult",
+      elapsedMs: query.at + 25,
+      requestId: request.requestId,
+      result: {
+        kind: "positions",
+        positions: [{ actorId, x: 0, y: 0, heading: 1, sampledAtMs: 0 }],
+      },
+    });
+    send({
+      kind: "positionQueryResult",
+      elapsedMs: replyAt,
+      requestId: request.requestId,
+      result: { kind: "positions", positions: [{ actorId, x, y, heading, sampledAtMs: replyAt }] },
+    });
+  }
+}
+
+function captureRecordingScenario(
+  scenario: (typeof recordingScenarios)[number],
+  language: "en" | "ko",
+) {
+  const live = setup(registry.map(({ id, encounter, zoneIds }) => ({ id, encounter, zoneIds })));
+  live.contentLanguage.mockReturnValue(language);
+  live.connection.recordNextSession();
+  live.start("private-recording-source");
+  if (live.connection.recording.status !== "recording") {
+    throw new Error("Expected live recording to start");
+  }
+  let sequence = 0;
+  const send = (input: object) => {
+    sequence += 1;
+    live.send({ ...input, sourceId: "private-recording-source", sequence });
+  };
+  const logs = (rows: readonly (readonly [number, string])[]) => {
+    for (const [elapsedMs, body] of rows) {
+      send({
+        kind: "log",
+        elapsedMs,
+        imported: false,
+        line: body.includes("|") ? body : `[12:00:00.000] ${body}`,
+      });
+    }
+  };
+  send({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: scenario.zoneId });
+  send({
+    kind: "playerSnapshot",
+    elapsedMs: 0,
+    playerId: "10FF0001",
+    playerName: "Private Player",
+    job: 24,
+  });
+  logs(scenario.before);
+  replyToRecordingQuery(live, send, scenario.query);
+  logs(scenario.after);
+  live.connection.stopRecording();
+  live.stop();
+  return live;
+}
+
+describe("representative live recordings", () => {
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  it.each(
+    recordingScenarios.flatMap((scenario) =>
+      (["en", "ko"] as const).map((language) => ({ scenario, language })),
+    ),
+  )("captures and replays $scenario.id in $language", async ({ scenario, language }) => {
+    const live = captureRecordingScenario(scenario, language);
+    const recording = live.connection.recordingSnapshot();
+    const original = replay.runRecording(registry, recording);
+    const replayed = replay.runRecording(registry, JSON.parse(JSON.stringify(recording)));
+    const alerts = replayed.frames.flatMap(({ state }) => state.session.alerts);
+    const entry = registry.find(({ id }) => id === scenario.id);
+    if (entry === undefined) {
+      throw new Error("Missing representative registration");
+    }
+    const i18n = await content.createI18n(language, entry.catalogs);
+    const warning = alerts.find(({ messageKey }) => messageKey === scenario.key);
+    expect(original.frames).toEqual(live.frame.mock.calls.map(([frame]) => frame));
+    expect(alerts).toEqual(original.frames.flatMap(({ state }) => state.session.alerts));
+    expect(alerts.filter(({ messageKey }) => messageKey === scenario.key)).toMatchObject([
+      { messageKey: scenario.key, dueMs: scenario.dueMs },
+    ]);
+    expect(content.translate(i18n, scenario.key, { values: warning?.values })).toMatchObject({
+      text: scenario.texts[language],
+    });
+    expect(router.upcoming(replayed.current)).toEqual(router.upcoming(original.current));
+    expect(replayed.frames).toHaveLength(original.frames.length);
+    expect(JSON.stringify(recording)).toContain("Private Player");
+    expect(replayed.current.session.contentFailures).toEqual([]);
   });
 });

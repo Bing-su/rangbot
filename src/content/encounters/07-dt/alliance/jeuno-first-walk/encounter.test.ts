@@ -1,6 +1,7 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
+import { content } from "$src/engine/content";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -107,7 +108,7 @@ it.each([
 ])(
   "recovers %s from the seal at fifteen seconds without resetting on duplicate seals",
   (place, phase) => {
-    const { frames, current } = runEncounter(encounter, [
+    const { frames, session: current } = runEncounter(encounter, [
       zone,
       combatInput.log(2, 20000, `SystemLogMessage 29:80000001:7DD:0:${place}:0`),
       combatInput.log(3, 20100, `SystemLogMessage 29:80000001:7DD:0:${place}:0`),
@@ -125,11 +126,11 @@ it("waits for Prishe's charge cue and cancels the delayed warning on unseal", ()
     combatInput.log(3, 100, combatInput.cast("9FE8", prishe)),
     combatInput.tick(4, 4099),
   ];
-  expect(runEncounter(encounter, opening).current.alerts).toEqual([]);
+  expect(runEncounter(encounter, opening).session.alerts).toEqual([]);
   expect(
-    runEncounter(encounter, [...opening, combatInput.tick(5, 4100)]).current.alerts,
+    runEncounter(encounter, [...opening, combatInput.tick(5, 4100)]).session.alerts,
   ).toMatchObject([{ messageKey: "prishe-knuckle-sandwich.smallCircle", durationMs: 7700 }]);
-  const { current } = runEncounter(encounter, [
+  const { session: current } = runEncounter(encounter, [
     ...opening,
     combatInput.log(5, 4100, "SystemLogMessage 29:80000001:7DE:0:141E:0"),
     combatInput.tick(6, 6100),
@@ -186,6 +187,46 @@ it("resets the repeated knockback state between arena attempts", () => {
   ]);
 });
 
+it.each(["A23C", "9F51", "A0B9", "A177"])(
+  "recovers repeated Nebula from %s without observing its first cast",
+  async (ability) => {
+    const i18n = await content.createI18n("en", registration.catalogs);
+    for (const [language, name, text] of [
+      ["en", "Shadow Lord", "4x knockback from lines"],
+      ["ko", "어둠의 왕", "4연속 선에서 넉백"],
+    ] as const) {
+      const source = { ...shadow, name };
+      const run = runEncounter(encounter, [zone], "jeuno", { logLanguage: language });
+      expect(run.log(100, combatInput.action(ability, source)).alerts).toEqual([]);
+      const current = run.log(200, combatInput.cast("9F50", source));
+      expect(current.alerts).toMatchObject([
+        {
+          messageKey: "shadow-lord-dark-nebula.lineMultiKnockback",
+          dueMs: 200,
+          durationMs: 3000,
+          severity: "alert",
+        },
+      ]);
+      expect(content.translate(i18n, current.alerts[0]?.messageKey ?? "", { language }).text).toBe(
+        text,
+      );
+      run.log(300, "Director 21:80000001:4000000F:4E0:00:00:00");
+      expect(run.log(400, combatInput.cast("9F50", source)).alerts).toMatchObject([
+        { messageKey: "shadow-lord-dark-nebula.lineSingleKnockback" },
+      ]);
+      expect(run.failures).toEqual([]);
+    }
+  },
+);
+
+it("does not infer Shadow Lord progress from another actor's action", () => {
+  const run = runEncounter(encounter, [zone]);
+  run.log(100, combatInput.action("A0B9", prishe));
+  expect(run.log(200, combatInput.cast("9F50", shadow)).alerts).toMatchObject([
+    { messageKey: "shadow-lord-dark-nebula.lineSingleKnockback" },
+  ]);
+});
+
 it.each([
   [String(Math.PI), "N"],
   ["0", "S"],
@@ -194,7 +235,7 @@ it.each([
   const fafnir = { id: "40000003", name: "Fafnir The Forgotten" };
   const action = combatInput.action("9F6E", fafnir).split("|");
   action[43] = heading;
-  const { current } = runEncounter(encounter, [
+  const { session: current } = runEncounter(encounter, [
     zone,
     combatInput.log(2, 10, combatInput.cast("9F6E", fafnir)),
     combatInput.log(3, 20, action.join("|")),
@@ -214,7 +255,7 @@ it("discards an older Fafnir direction when the next action has no heading", () 
   const first = [...action];
   first[43] = "0";
   action[43] = "";
-  const { current } = runEncounter(encounter, [
+  const { session: current } = runEncounter(encounter, [
     zone,
     combatInput.log(2, 10, first.join("|")),
     combatInput.log(3, 20, action.join("|")),

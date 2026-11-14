@@ -7,7 +7,7 @@ type PlannedClone = { direction: Direction8; playerId: string; ability: IdyllicA
 export type IdyllicState = {
   collection: ReplicationCollection;
   spawned: readonly { id: string; direction: Direction8 }[];
-  vision: number;
+  vision: number | null;
   pair: number;
   plan: readonly PlannedClone[] | null;
   actors: { ew: string | null; ns: string | null; snaking: string | null };
@@ -23,7 +23,7 @@ export type IdyllicState = {
 export const initialIdyllic = (): IdyllicState => ({
   collection: emptyReplication(),
   spawned: [],
-  vision: 0,
+  vision: null,
   pair: 0,
   plan: null,
   actors: { ew: null, ns: null, snaking: null },
@@ -110,6 +110,9 @@ export function visionFour(
   const index = state.pair;
   if (index > 3) {
     return { first: "towers", second: "towers", personal: false };
+  }
+  if (state.collection.conflicting) {
+    return undefined;
   }
   const current = pairAssignment(state, index, playerId);
   const next = index === 3 ? { message: "towers" } : pairAssignment(state, index + 1, playerId);

@@ -42,6 +42,13 @@ const weaponTriggers = [
     }),
   },
   {
+    id: "trophy-recovery",
+    eventKind: "ActionEffect",
+    match: { abilityId: ["B7EB", "B7EC"], source: boss },
+    condition: ({ state }) => !state.trophyActive,
+    updateState: ({ state }) => ({ ...state, trophyActive: true, models: {}, links: {} }),
+  },
+  {
     id: "weapon-model",
     eventKind: "ActorControlExtra",
     match: { category: "0197", param1: weaponIds },
@@ -189,7 +196,7 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: "0137" },
       condition: isYou,
-      response: responses.spread(info),
+      response: responses.spread(),
     },
     {
       id: "charybdistopia",

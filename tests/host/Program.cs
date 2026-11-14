@@ -2258,6 +2258,8 @@ internal static class Program
             "missing snapshots are not empty discoveries");
         Require(JsonNode.Parse(discovery.FormatReply(actors, 10))?["result"]?["positions"]?.AsArray().Count == 0,
             "a valid snapshot with no matching NPCs is empty");
+        Require(JsonNode.Parse(discovery.FormatReply(actors, 10))?["result"]?["sampledAtMs"]?.GetValue<long>() == 10,
+            "empty discoveries retain the actor table measurement time");
         actors[0x10FF0001]["BNpcID"] = "43af";
         actors[0x40000002] = new() { ["BNpcID"] = "43B0", ["PosX"] = "2", ["PosY"] = "3" };
         JsonArray? discovered = JsonNode.Parse(discovery.FormatReply(actors, 10))?["result"]?["positions"]?.AsArray();

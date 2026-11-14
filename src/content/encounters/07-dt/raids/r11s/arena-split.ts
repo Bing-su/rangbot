@@ -1,5 +1,6 @@
 import {
   type Direction8,
+  type EncounterTrigger,
   type EncounterTriggers,
   type RuleContext,
   bearingRadians,
@@ -11,6 +12,78 @@ import {
 
 import { readR11sOptions } from "./settings";
 import type { State } from "./state";
+
+type GuidanceCapture = { outputId: string; expiresAtMs: number };
+const arenaTask = { cancelOn: { triggerId: "arena-tethers-reset" } };
+
+const towersEarly = {
+  id: "explosion-towers-early",
+  eventKind: "StartsUsing",
+  match: { abilityId: "B444", source: "The Tyrant" },
+  condition: ({ state }) => state.phase === "arenaSplit",
+  guard: ({ state }) => state.phase === "arenaSplit",
+  task: arenaTask,
+  delayMs: beforeCastEnds(6000),
+  capture: ({ nowMs, event }) => ({
+    outputId: `explosion-towers:${nowMs}`,
+    expiresAtMs:
+      nowMs + Math.max(0, event.castTimeMs - 6000) + Math.max(1, event.castTimeMs - 4000),
+  }),
+  suppressMs: 1000,
+  postRun: ({ state, world, capture }) => ({
+    alerts: [
+      callout(
+        world.player.id !== undefined &&
+          state.tethers.length === 4 &&
+          !state.tethers.includes(world.player.id)
+          ? "baitTowers"
+          : "knockbackTowers",
+        { id: capture.outputId, expiresAtMs: capture.expiresAtMs },
+      ),
+    ],
+  }),
+} satisfies EncounterTrigger<State, GuidanceCapture>;
+
+const fireBreathEarly = {
+  id: "fire-breath-and-puddles-early",
+  eventKind: "headMarker",
+  match: { markerId: "00F4" },
+  condition: ({ event, state, world }) =>
+    state.phase === "arenaSplit" && world.player.matches(event.targetId),
+  guard: ({ state }) => state.phase === "arenaSplit",
+  task: arenaTask,
+  capture: ({ nowMs }) => ({
+    outputId: `fire-breath:${nowMs}`,
+    expiresAtMs: nowMs + 6000,
+  }),
+  postRun: ({ capture }) => ({
+    alerts: [
+      callout("fireBreathFallback", { id: capture.outputId, expiresAtMs: capture.expiresAtMs }),
+    ],
+  }),
+} satisfies EncounterTrigger<State, GuidanceCapture>;
+
+const tetherPuddlesEarly = {
+  id: "tether-bait-puddles-early",
+  eventKind: "headMarker",
+  match: { markerId: "00F4" },
+  condition: ({ state, world }) =>
+    state.phase === "arenaSplit" &&
+    world.player.id !== undefined &&
+    state.tethers.includes(world.player.id),
+  suppressMs: 1000,
+  capture: ({ nowMs }) => ({
+    outputId: `tether-puddles:${nowMs}`,
+    expiresAtMs: nowMs + 6000,
+  }),
+  guard: ({ state }) => state.phase === "arenaSplit",
+  task: arenaTask,
+  postRun: ({ capture }) => ({
+    alerts: [
+      callout("tetherPuddlesFallback", { id: capture.outputId, expiresAtMs: capture.expiresAtMs }),
+    ],
+  }),
+} satisfies EncounterTrigger<State, GuidanceCapture>;
 
 const requestPlayer = ({ world }: RuleContext<"StartsUsing" | "headMarker", State>) => {
   const id = world.player.id;
@@ -45,10 +118,11 @@ export const arenaSplitTriggers = [
     }),
   },
   {
-    id: "arena-tethers-collect",
+    id: "meteor-tethers-collect",
     eventKind: "Tether",
     match: { id: ["0039", "00F9"] },
-    condition: ({ state }) => state.phase === "arenaSplit" && state.tethers.length < 4,
+    condition: ({ state }) =>
+      (state.phase === "arenaSplit" && state.tethers.length < 4) || state.phase === "ecliptic",
     updateState: ({ event, state, world }) => {
       const id = world.actor(event.targetId).id;
       return id === undefined || state.tethers.includes(id)
@@ -64,6 +138,8 @@ export const arenaSplitTriggers = [
       state.phase === "arenaSplit" && world.player.matches(event.targetId) && !state.calledTether,
     updateState: ({ state }) => ({ ...state, calledTether: true }),
     delayMs: 100,
+    guard: ({ state }) => state.phase === "arenaSplit",
+    task: arenaTask,
     postRun: ({ event, state, world }) => {
       const position = world.actorPosition(event.sourceId, { maxAgeMs: 30000 });
       const stretch =
@@ -93,15 +169,15 @@ export const arenaSplitTriggers = [
       !state.tethers.includes(world.player.id),
     updateState: ({ state }) => ({ ...state, calledBait: true }),
     delayMs: 100,
+    guard: ({ state }) => state.phase === "arenaSplit",
+    task: arenaTask,
     alert: callout("fireBreathLater", { severity: "info" }),
   },
+  towersEarly,
   {
+    ...towersEarly,
     id: "explosion-towers",
     eventKind: "StartsUsing",
-    match: { abilityId: "B444", source: "The Tyrant" },
-    condition: ({ state }) => state.phase === "arenaSplit",
-    delayMs: beforeCastEnds(6000),
-    suppressMs: 1000,
     request: (context) => {
       const { state, world } = context;
       if (
@@ -113,25 +189,21 @@ export const arenaSplitTriggers = [
       }
       return requestPlayer(context);
     },
-    postRun: ({ event, state, world, query }) => {
+    postRun: ({ state, world, query, capture }) => {
       const player =
         query?.kind === "positions"
           ? query.positions.find((position) => world.player.matches(position.actorId))
           : undefined;
-      const durationMs = Math.max(1, event.castTimeMs - 4000);
+      const { expiresAtMs } = capture;
       if (world.player.id === undefined) {
-        return {
-          alerts: [callout("knockbackTowers", { durationMs })],
-          diagnostic: "insufficientEvidence",
-        };
+        return { diagnostic: "insufficientEvidence" };
       }
       const hasTether = state.tethers.includes(world.player.id);
       if (!hasTether && state.tethers.length === 4) {
-        return { alerts: [callout("baitTowers", { durationMs })] };
+        return undefined;
       }
       if (!hasTether || player === undefined || state.stretch === null) {
         return {
-          alerts: [callout("knockbackTowers", { durationMs })],
           diagnostic: "insufficientEvidence",
         };
       }
@@ -144,62 +216,70 @@ export const arenaSplitTriggers = [
       return {
         alerts: [
           callout(messageKey, {
-            durationMs,
+            id: capture.outputId,
+            speechKey: undefined,
+            expiresAtMs,
           }),
         ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, GuidanceCapture>,
+  fireBreathEarly,
   {
+    ...fireBreathEarly,
     id: "fire-breath-and-puddles",
     eventKind: "headMarker",
-    match: { markerId: "00F4" },
-    condition: ({ event, state, world }) =>
-      state.phase === "arenaSplit" && world.player.matches(event.targetId),
-    request: requestPlayer,
-    postRun: ({ state, world, query }) => {
+    request: (context) => (context.state.meteorain === null ? undefined : requestPlayer(context)),
+    postRun: ({ state, world, query, capture }) => {
       const player =
         query?.kind === "positions"
           ? query.positions.find((position) => world.player.matches(position.actorId))
           : undefined;
       if (state.meteorain === null || player === undefined) {
-        return { alerts: [callout("fireBreathFallback", { durationMs: 6000 })] };
+        return undefined;
       }
       const front = isFrontOfMeteorLines(player.x, state.meteorain);
       return {
-        alerts: [callout(front ? "fireBreathFront" : "fireBreathBack", { durationMs: 6000 })],
+        alerts: [
+          callout(front ? "fireBreathFront" : "fireBreathBack", {
+            id: capture.outputId,
+            speechKey: undefined,
+            expiresAtMs: capture.expiresAtMs,
+          }),
+        ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, GuidanceCapture>,
+  tetherPuddlesEarly,
   {
+    ...tetherPuddlesEarly,
     id: "tether-bait-puddles",
     eventKind: "headMarker",
-    match: { markerId: "00F4" },
-    condition: ({ state, world }) =>
-      state.phase === "arenaSplit" &&
-      world.player.id !== undefined &&
-      state.tethers.includes(world.player.id),
-    suppressMs: 1000,
-    request: requestPlayer,
-    postRun: ({ state, world, query }) => {
+    request: (context) =>
+      context.state.meteorain === null || context.state.stretch === null
+        ? undefined
+        : requestPlayer(context),
+    postRun: ({ state, world, query, capture }) => {
       const player =
         query?.kind === "positions"
           ? query.positions.find((position) => world.player.matches(position.actorId))
           : undefined;
       if (state.meteorain === null || player === undefined || state.stretch === null) {
-        return { alerts: [callout("tetherPuddlesFallback", { durationMs: 6000 })] };
+        return undefined;
       }
       const front = isFrontOfMeteorLines(player.x, state.meteorain);
       return {
         alerts: [
           callout(front ? "tetherPuddlesFront" : "tetherPuddlesBack", {
-            durationMs: 6000,
+            id: capture.outputId,
+            speechKey: undefined,
+            expiresAtMs: capture.expiresAtMs,
             values: { direction: state.stretch },
           }),
         ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, GuidanceCapture>,
   {
     id: "arena-tethers-reset",
     eventKind: "ActionEffect",
@@ -216,13 +296,12 @@ export const arenaSplitTriggers = [
     }),
   },
   {
-    id: "ecliptic-tether-collect",
+    id: "ecliptic-tether-stretch",
     eventKind: "Tether",
     match: { id: ["0039", "00F9"] },
     condition: ({ event, state, world }) =>
       state.phase === "ecliptic" && world.player.matches(event.targetId),
     suppressMs: 9999000,
-    updateState: ({ state }) => ({ ...state, hadEclipticTether: true }),
     postRun: ({ event, world, context }) => {
       const position = world.actorPosition(event.sourceId, { maxAgeMs: 30000 });
       if (position.kind !== "available") {

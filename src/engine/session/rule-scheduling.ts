@@ -18,12 +18,12 @@ const prepareSchedule = (
   const delayMs =
       typeof rule.delayMs === "function" ? rule.delayMs(continuation) : (rule.delayMs ?? 0),
     dueMs = elapsedMs + delayMs,
-    taskKey = rule.task?.key(continuation);
+    taskKey = rule.task?.key?.(continuation);
   if (
     !Number.isSafeInteger(delayMs) ||
     delayMs < 0 ||
     !Number.isSafeInteger(dueMs) ||
-    (rule.task !== undefined && !keySchema.safeParse(taskKey).success)
+    (rule.task?.key !== undefined && !keySchema.safeParse(taskKey).success)
   ) {
     return "invalidResult";
   }

@@ -1,5 +1,6 @@
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
 import { content } from "$src/engine/content";
+import { sessionSchemas } from "$src/engine/session/session-schema";
 import { translationRules } from "$src/engine/translation-rules";
 import {
   contentSettingsSchema,
@@ -202,12 +203,26 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
           }
         }
         const { phase, ...match } = triggerMatch.combine(
-          translatedMatch(common),
-          translatedMatch(specific),
-          { eventKind, id, textMode },
-        );
+            translatedMatch(common),
+            translatedMatch(specific),
+            { eventKind, id, textMode },
+          ),
+          task = sessionSchemas.taskSchema.parse(hooks.task);
         return {
           ...hooks,
+          task:
+            task?.cancelOn === undefined || "triggerId" in task.cancelOn
+              ? task
+              : {
+                  ...task,
+                  cancelOn: {
+                    ...task.cancelOn,
+                    on: {
+                      ...task.cancelOn.on,
+                      match: translatedMatch(task.cancelOn.on.match),
+                    },
+                  },
+                },
           order,
           phases: phase === undefined ? undefined : alternatives(phase),
           resolveParameters: hooks.alert === undefined ? undefined : parametersFor(hooks.alert),

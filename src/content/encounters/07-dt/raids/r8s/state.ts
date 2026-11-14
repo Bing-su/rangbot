@@ -2,7 +2,7 @@ import type { Direction8 } from "$src/content/api";
 
 export type Phase = "one" | "adds" | "rage" | "moonlight" | "two" | "twofold" | "champion";
 export type State = {
-  platforms: number;
+  platforms: number | null;
   phase: Phase;
   purgeTarget: string | null;
   group: number;
@@ -13,10 +13,9 @@ export type State = {
   markerWave: number;
   spread: boolean;
   stack: { id: string; name: string } | null;
-  moonlightWave: number;
-  shadowCount: number;
+  shadowCount: number | null;
   cleaves: Record<string, Direction8>;
-  dash: number;
+  dash: number | null;
   galeCount: number;
   galePersonal: boolean;
   decayCount: number;
@@ -37,7 +36,7 @@ export type State = {
 };
 
 export const initialState = (): State => ({
-  platforms: 5,
+  platforms: null,
   phase: "one",
   purgeTarget: null,
   group: 0,
@@ -48,10 +47,9 @@ export const initialState = (): State => ({
   markerWave: 0,
   spread: false,
   stack: null,
-  moonlightWave: 0,
-  shadowCount: 0,
+  shadowCount: null,
   cleaves: {},
-  dash: 0,
+  dash: null,
   galeCount: 0,
   galePersonal: false,
   decayCount: 0,

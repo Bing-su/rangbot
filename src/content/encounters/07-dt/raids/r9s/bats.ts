@@ -5,6 +5,7 @@ import {
   type RuleContext,
   callout,
   directions16,
+  positionEvidence,
 } from "$src/content/api";
 import { sortBy } from "es-toolkit/compat";
 
@@ -104,12 +105,12 @@ export const batTriggers = [
     match: { category: "0197", param1: "11D1" },
     condition: ({ event }) => event.id.startsWith("4"),
     postRun: ({ event, state, world }) => {
-      const actor = world.actorPosition(event.id, { maxAgeMs: 30000 });
+      const actor = positionEvidence(world, event.id, { maxAgeMs: 30000, required: "heading" });
       const id = world.actor(event.id).id;
-      if (id === undefined || actor.kind !== "available") {
+      if (id === undefined || actor === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
-      const destination = batDestination(actor.observation.event);
+      const destination = batDestination(actor);
       const previousRing = state.bats.inner.some((bat) => bat.actorId === id) ? "inner" : "middle";
       const previous = state.bats[previousRing].find((bat) => bat.actorId === id);
       if (previous !== undefined) {

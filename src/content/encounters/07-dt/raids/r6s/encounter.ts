@@ -18,6 +18,7 @@ export const encounter = {
     tint: null,
     style: null,
     tethers: {},
+    drawingPlacements: {},
     cloud: null,
     firstTowersGone: false,
     towers: [],
@@ -71,10 +72,13 @@ export const encounter = {
       match: { abilityId: ["A691", "A692"], source: boss },
       postRun: ({ event, state, world }) => {
         const role = world.player.role();
-        if (role !== undefined && role !== "tank") {
+        if (role === undefined) {
+          return { diagnostic: "insufficientEvidence" };
+        }
+        if (role !== "tank") {
           return { alerts: [callout("avoidCleave")] };
         }
-        if (state.tint === null || role === undefined) {
+        if (state.tint === null) {
           return { alerts: [callout("global.tankCleaveOnYou")] };
         }
         const color = state.tint === "warm" ? "blue" : "red";

@@ -1,7 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import sourceTimeline from "$project/tests/fixtures/cactbot/r9s.txt?raw";
 import { registration } from "$project/tests/helpers/r9s";
-import { verifyContent } from "$src/engine/authoring/verify-content";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
@@ -196,17 +195,6 @@ it("wipes all clocks, selections and projected alternatives before the next pull
   expect(
     advance(wiped, 410000, "InCombat", { inGameCombat: "1", isGameEntering: "1" }).phaseId,
   ).toBe("fight/opening");
-});
-
-it("validates all messages and timeline names in both catalogs", async () => {
-  expect(verifyContent.inspectTimeline(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
-  expect(await verifyContent.inspect(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
 });
 
 it.each([

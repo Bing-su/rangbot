@@ -1,9 +1,11 @@
 import {
+  action,
   cast,
   combatant,
   driver,
   extraCast,
   position,
+  red,
   tether,
   wipe,
 } from "$project/tests/helpers/r10s";
@@ -17,6 +19,58 @@ const directions = [
   { x: 100, y: 120, wave: "S", cone: "N" },
   { x: 80, y: 100, wave: "W", cone: "E" },
 ] as const;
+
+it("consumes a wave at its final Take-off hit and learns a later wave afresh", () => {
+  const test = driver();
+  test.log(100, position("40000010", 100, 80));
+  test.log(200, tether());
+  test.log(1000, extraCast(80, 100));
+  expect(test.tick(2000).alerts).toMatchObject([
+    { messageKey: "sickSwell", dueMs: 2000, values: { wave: "N", avoid: "W" } },
+  ]);
+  test.log(8000, action("B5CE"));
+  test.log(10000, extraCast(80, 100));
+  expect(test.tick(11000).alerts).toMatchObject([{ messageKey: "swellUnknown", dueMs: 11000 }]);
+  test.log(12000, position("40000010", 120, 100));
+  test.log(12100, tether());
+  test.log(13000, extraCast(100, 80));
+  expect(test.tick(14000).alerts).toMatchObject([
+    { messageKey: "sickSwell", dueMs: 14000, values: { wave: "E", avoid: "N" } },
+  ]);
+  expect(test.failures).toEqual([]);
+});
+
+it("retains the tether's historical direction through intermediate hits until the final cast", () => {
+  const test = driver();
+  test.log(100, position("40000010", 100, 80));
+  test.log(200, tether());
+  test.log(1000, action("B5CB"));
+  test.log(2000, action("B5CD"));
+  test.log(3000, position("40000010", 120, 100));
+  test.log(40000, extraCast(80, 100));
+  expect(test.tick(40999).alerts).toEqual([]);
+  expect(test.tick(41000).alerts).toMatchObject([
+    { messageKey: "sickSwell", dueMs: 41000, values: { wave: "N", avoid: "W" } },
+  ]);
+  expect(test.failures).toEqual([]);
+});
+
+it.each([
+  ["Deep Blue", ["global.bigAoe"]],
+  ["Red Hot", ["global.bigAoe", "waveCone", "sickSwell"]],
+] as const)("only the final hit from %s closes pending wave work", (source, keys) => {
+  const test = driver();
+  test.log(10, cast("B381"));
+  test.log(20, position("40000010", 100, 80));
+  test.log(100, tether());
+  test.log(150, extraCast(80, 100));
+  test.log(175, action("B5CE", { ...red, name: source }));
+  test.tick(200);
+  test.tick(1150);
+  expect(test.alerts.map(({ messageKey }) => messageKey)).toEqual(keys);
+  expect(test.session.sharedState?.waveDirection).toBe(source === "Deep Blue" ? "unknown" : "N");
+  expect(test.failures).toEqual([]);
+});
 
 it.each(directions)("uses $wave waves from both position sources", ({ x, y, wave, cone }) => {
   for (const placed of [position("40000010", x, y), combatant("Add", "40000010", x, y)]) {

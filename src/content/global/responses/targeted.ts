@@ -1,4 +1,5 @@
 import type { ResponseDefinition } from "$src/content/authoring";
+import { jobIds } from "$src/resources/ffxiv/job-ids";
 
 import { type DecisionAlert, type ResponseOptions, callout } from "./static";
 
@@ -81,4 +82,22 @@ function sharedTankBuster(options: ResponseOptions = {}): ResponseDefinition<Sha
   return { evaluate: (context) => ({ alerts: [{ ...sharedBuster(context), ...options }] }) };
 }
 
-export { isYou, sharedTankBuster, stack, tankBuster };
+function tankCleave(options: ResponseOptions = {}): ResponseDefinition<{ targetId: string }> {
+  return {
+    evaluate: ({ event, world }) => {
+      const job = world.player.job();
+      let key = "global.avoidTankCleave";
+      if (world.player.matches(event.targetId)) {
+        key = "global.tankCleaveOnYou";
+      } else if (
+        world.player.isRole("tank") ||
+        (job.kind === "available" && job.observation.job === jobIds.BLU)
+      ) {
+        key = "global.tankCleave";
+      }
+      return { alerts: [callout(key, { severity: "info", ...options })] };
+    },
+  };
+}
+
+export { isYou, sharedTankBuster, stack, tankBuster, tankCleave };

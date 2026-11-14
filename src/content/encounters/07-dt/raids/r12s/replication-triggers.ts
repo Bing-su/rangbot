@@ -18,7 +18,7 @@ import {
   solveReplication,
 } from "./replication-two";
 import { readR12sOptions } from "./settings";
-import { type State, initialReplication } from "./state";
+import type { State } from "./state";
 
 const tetherAbilities: Readonly<Record<string, TetherAbility>> = {
   "016F": "projection",
@@ -61,13 +61,12 @@ function assignmentAlert(assignment: PlayerAssignment, strategy: ReplicationStra
   });
 }
 
-function resolveAssignment(
+function announceAssignment(
   state: State,
   playerId: string | undefined,
   strategy: ReplicationStrategy,
 ) {
   const current = state.replication2;
-  const plan = solveReplication(current.collection, true);
   const tether = playerTether(current.collection, playerId);
   const clone = playerClone(current.collection, playerId);
   const personal =
@@ -79,27 +78,50 @@ function resolveAssignment(
           ability: tether.ability,
           tetherDirection: tether.direction,
         };
-  const assignment = playerAssignment(plan ?? null, playerId) ?? personal;
-  const next = { ...state, replication2: { ...current, plan: plan ?? null } };
+  const assignment = playerAssignment(current.plan, playerId) ?? personal;
   if (current.assignmentAnnounced) {
-    return { state: next };
+    return { state };
   }
   if (current.collection.conflicting) {
-    return { state: next, diagnostic: "insufficientEvidence" as const };
+    return { state, diagnostic: "insufficientEvidence" as const };
   }
   if (assignment === undefined) {
     if (tether === undefined) {
-      return { state: next, diagnostic: "insufficientEvidence" as const };
+      return { state, diagnostic: "insufficientEvidence" as const };
     }
     return {
-      state: { ...next, replication2: { ...next.replication2, assignmentAnnounced: true } },
+      state: { ...state, replication2: { ...current, assignmentAnnounced: true } },
       alerts: [callout(`replicationAssigned${tether.ability}`, { severity: "info" })],
     };
   }
   return {
-    state: { ...next, replication2: { ...next.replication2, assignmentAnnounced: true } },
+    state: { ...state, replication2: { ...current, assignmentAnnounced: true } },
     alerts: [assignmentAlert(assignment, strategy)],
   };
+}
+
+function observeReenactment({ state }: { state: State }): State {
+  if (state.phase === "replication2") {
+    return { ...state, phase: "reenactment1" };
+  }
+  if (state.phase === "idyllic") {
+    return { ...state, phase: "reenactment2" };
+  }
+  return state;
+}
+
+function observeReplication(state: State): State {
+  if (state.phase === "replication2") {
+    return { ...state, replicationCounter: 2 };
+  }
+  return state;
+}
+
+function observeStaging(state: State, bossId: string): State {
+  if (state.phase === "replication2") {
+    return { ...state, replication2: { ...state.replication2, bossId } };
+  }
+  return state;
 }
 
 export const replicationTriggers = [
@@ -113,20 +135,24 @@ export const replicationTriggers = [
         instance: (event) => event.abilityId,
         updateState: ({ event, state }) => {
           if (event.abilityId === "B4D8") {
-            const count = state.replicationCounter + 1;
-            return {
-              ...state,
-              replicationCounter: count,
-              phase: count === 1 ? "replication1" : state.phase,
-              replication2: count === 1 ? initialReplication() : state.replication2,
-            };
+            return observeReplication(state);
           }
-          if (event.abilityId === "B4E1" && state.phase === "replication2") {
-            return { ...state, replication2: { ...state.replication2, bossId: event.sourceId } };
+          if (event.abilityId === "B4E1") {
+            return observeStaging(state, event.sourceId);
           }
-          return event.abilityId === "B4EC"
-            ? { ...state, phase: state.phase === "replication2" ? "reenactment1" : "reenactment2" }
-            : state;
+          return event.abilityId === "B4EC" ? observeReenactment({ state }) : state;
+        },
+      },
+      ActionEffect: {
+        match: { abilityId: ["B4D8", "B4E1", "B4EC"], source: "Lindwurm" },
+        updateState: ({ event, state }) => {
+          if (event.abilityId === "B4D8") {
+            return observeReplication(state);
+          }
+          if (event.abilityId === "B4E1") {
+            return observeStaging(state, event.sourceId);
+          }
+          return observeReenactment({ state });
         },
       },
       AddedCombatant: {
@@ -218,14 +244,34 @@ export const replicationTriggers = [
           alerts: [initialTetherAlert(clone?.direction, strategy)],
         };
       }
-      return resolveAssignment(state, world.player.id, strategy);
+      const plan = solveReplication(current.collection, true);
+      const next = { ...state, replication2: { ...current, plan: plan ?? null } };
+      // Personal locks have their own 100 ms warning; only absence needs the full collection.
+      return playerTether(current.collection, world.player.id) === undefined
+        ? announceAssignment(next, world.player.id, strategy)
+        : { state: next };
     },
+  },
+  {
+    id: "replication-two-personal-lock",
+    eventKind: "Tether",
+    match: { id: "0175" },
+    condition: ({ event, state, world }) =>
+      state.phase === "replication2" &&
+      state.replicationCounter === 2 &&
+      world.player.matches(event.targetId),
+    delayMs: 100,
+    postRun: ({ state, world, context }) =>
+      announceAssignment(
+        state,
+        world.player.id,
+        readR12sOptions(context.options).replication2Strategy,
+      ),
   },
   {
     id: "replication-two-first-clone-replay",
     eventKind: "StartsUsing",
     match: { abilityId: ["B52E", "B52F"], source: "Lindwurm" },
-    condition: ({ state }) => state.phase === "reenactment1",
     postRun: ({ event, state, world }) => {
       const plan = state.replication2.plan;
       const output =
@@ -233,7 +279,17 @@ export const replicationTriggers = [
           ? undefined
           : firstCloneReplay(plan, world.player.id, event.abilityId === "B52E");
       return output === undefined
-        ? { diagnostic: "insufficientEvidence" }
+        ? {
+            alerts: [
+              callout(
+                event.abilityId === "B52E" ? "replicationReplayNear" : "replicationReplayFar",
+                {
+                  severity: "info",
+                },
+              ),
+            ],
+            diagnostic: "insufficientEvidence",
+          }
         : { alerts: [callout(output.messageKey, { severity: "info", values: output.values })] };
     },
   },
@@ -301,4 +357,7 @@ export const replicationTriggers = [
       };
     },
   },
-] satisfies EncounterTriggers<State, { replicationLifecycle: "StartsUsing" | "AddedCombatant" }>;
+] satisfies EncounterTriggers<
+  State,
+  { replicationLifecycle: "StartsUsing" | "ActionEffect" | "AddedCombatant" }
+>;

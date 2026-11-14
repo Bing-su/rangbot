@@ -12,7 +12,7 @@ import {
   string,
   stringMatching,
 } from "fast-check";
-import { parse, stringify } from "smol-toml";
+import { stringify } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { settings } from "./settings";
@@ -54,25 +54,7 @@ const position = record({
     ),
   });
 
-// Keep migration coverage together so older saved versions remain visible.
 describe("settings format", () => {
-  it("preserves version-eleven window geometry and adds recommended opacity defaults", () => {
-    assert(
-      property(persistedSettings, positions, (preferences, windows) => {
-        const value = { ...preferences, ...windows },
-          old = parse(settings.encode(value));
-        old.version = 11;
-        delete old.surfaceOpacity;
-        // Persistence preserves values; an absent optional position may be returned as undefined.
-        expect(settings.decode(stringify(old))).toEqual({
-          kind: "loaded",
-          value: { ...value, surfaceOpacity: surfaceOpacity.defaults },
-        });
-      }),
-      { numRuns: 100 },
-    );
-  });
-
   it("rejects invalid opacity percentages and overlay scales", () => {
     const defaults = settings.decode(undefined);
     if (defaults.kind !== "missing") {
@@ -108,30 +90,26 @@ describe("settings format", () => {
     );
   });
 
-  it.each([6, 11, 12])(
-    "preserves version %s source text when an option key would be dropped",
+  it("preserves source text when an option key would be dropped", () => {
+    const defaults = settings.decode(undefined);
+    if (defaults.kind !== "missing") {
+      throw new Error("Expected default settings");
+    }
+    const triggerOptions = Object.fromEntries([["__proto__", "keep this value"]]),
+      value = { ...defaults.value, triggerOptions },
+      source = value;
+    const raw = stringify(source);
+    expect(settings.decode(stringify({ ...source, triggerOptions: {} })).kind).toBe("loaded");
+    expect(() => settings.encode(value)).toThrow("Unsupported option key");
+    expect(settings.decode(raw)).toEqual({ kind: "invalid", raw });
+    expect(Object.entries(triggerOptions)).toEqual([["__proto__", "keep this value"]]);
+  });
+
+  it.each([0, 1, 6, 11, 13, 99])(
+    "preserves unsupported version %s without migration",
     (version) => {
-      const defaults = settings.decode(undefined);
-      if (defaults.kind !== "missing") {
-        throw new Error("Expected default settings");
-      }
-      const triggerOptions = Object.fromEntries([["__proto__", "keep this value"]]),
-        value = { ...defaults.value, triggerOptions },
-        source = parse(stringify({ ...value, version }));
-      if (version < 12) {
-        delete source.surfaceOpacity;
-      }
-      if (version === 6) {
-        delete source.overlayScale;
-        delete source.timelineDensity;
-        delete source.overlayStyle;
-        delete source.surfaceSizes;
-      }
-      const raw = stringify(source);
-      expect(settings.decode(stringify({ ...source, triggerOptions: {} })).kind).toBe("loaded");
-      expect(() => settings.encode(value)).toThrow("Unsupported option key");
-      expect(settings.decode(raw)).toEqual({ kind: "invalid", raw });
-      expect(Object.entries(triggerOptions)).toEqual([["__proto__", "keep this value"]]);
+      const raw = `version = ${version}\nprivate = "keep"`;
+      expect(settings.decode(raw)).toEqual({ kind: "unsupported", raw, version });
     },
   );
 
@@ -174,133 +152,6 @@ describe("settings format", () => {
     });
   });
 
-  it("reads older version-one settings without a speech preference", () => {
-    expect(
-      settings.decode(
-        'version = 1\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: { soundEnabled: true, speechEnabled: true, uiLanguage: "ko", version: 12 },
-    });
-  });
-
-  it("migrates version two without overwriting its speech preference", () => {
-    expect(
-      settings.decode(
-        'version = 2\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = false',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: { soundEnabled: true, speechEnabled: false, version: 12 },
-    });
-  });
-
-  it("migrates version three without losing the saved overlay position", () => {
-    expect(
-      settings.decode(
-        'version = 3\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = false\n[overlayPosition]\nleft = -1200\ntop = 45',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: {
-        overlayPosition: { left: -1200, top: 45 },
-        soundEnabled: true,
-        speechEnabled: false,
-        version: 12,
-      },
-    });
-  });
-
-  it("migrates version four with both overlay sections visible", () => {
-    expect(
-      settings.decode(
-        'version = 4\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = false\nsoundEnabled = false',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: { overlayAlerts: true, overlayTimeline: true, soundEnabled: false, version: 12 },
-    });
-  });
-
-  it("migrates version five without overwriting the existing preferences", () => {
-    expect(
-      settings.decode(
-        'version = 5\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = false\nsoundEnabled = true\noverlayAlerts = false\noverlayTimeline = true',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: { overlayAlerts: false, triggerOptions: {}, version: 12 },
-    });
-  });
-
-  it("migrates version six with the previous default scale", () => {
-    expect(
-      settings.decode(
-        'version = 6\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = false\nsoundEnabled = true\noverlayAlerts = false\noverlayTimeline = true\n[triggerOptions]\n"summerford.testTriggerOutput" = "Hello"',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: {
-        overlayAlerts: false,
-        overlayScale: 100,
-        triggerOptions: { "summerford.testTriggerOutput": "Hello" },
-        version: 12,
-      },
-    });
-  });
-
-  it("migrates version seven without changing overlay size", () => {
-    expect(
-      settings.decode(
-        'version = 7\nuiLanguage = "en"\ncontentLanguage = "en"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 125\n[triggerOptions]',
-      ),
-    ).toMatchObject({
-      kind: "loaded",
-      value: { overlayScale: 125, timelineDensity: "comfortable", version: 12 },
-    });
-  });
-
-  it("migrates version eight to the original light overlay", () => {
-    const raw =
-      'version = 8\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = false\noverlayTimeline = true\noverlayScale = 125\ntimelineDensity = "compact"\n[triggerOptions]';
-    expect(settings.decode(raw)).toMatchObject({
-      kind: "loaded",
-      value: {
-        overlayAlerts: false,
-        overlayScale: 125,
-        overlayStyle: "light",
-        timelineDensity: "compact",
-        version: 12,
-      },
-    });
-  });
-
-  it("migrates version nine without losing its theme, options or timeline position", () => {
-    const decoded = settings.decode(undefined);
-    if (decoded.kind !== "missing") {
-      throw new Error("Expected default settings");
-    }
-    const raw = settings
-      .encode({
-        ...decoded.value,
-        overlayStyle: "dark",
-        overlayPosition: { left: -1200, top: 45 },
-        triggerOptions: { "summerford.testTriggerOutput": "Hello" },
-      })
-      .replace("version = 12", "version = 9")
-      .split("[surfaceSizes.timeline]")[0];
-    expect(settings.decode(raw)).toMatchObject({
-      kind: "loaded",
-      value: {
-        version: 12,
-        overlayStyle: "dark",
-        overlayPosition: { left: -1200, top: 45 },
-        triggerOptions: { "summerford.testTriggerOutput": "Hello" },
-      },
-    });
-  });
-
   it("preserves malformed or unsupported settings for recovery", () => {
     const malformed = "[broken",
       unsupported = "version = 99\nuiLanguage = 'ko'";
@@ -310,44 +161,9 @@ describe("settings format", () => {
       raw: unsupported,
       version: 99,
     });
-    expect(settings.decode("version = 1")).toStrictEqual({ kind: "invalid", raw: "version = 1" });
+    expect(settings.decode("version = 12")).toStrictEqual({ kind: "invalid", raw: "version = 12" });
     expect(() => settings.encode({ version: 1 })).toThrow(
       /Invalid option: expected one of.*en.*ko/,
     );
-  });
-
-  it("migrates version ten with the previous physical scale and preserves both positions", () => {
-    const raw = `version = 10
-uiLanguage = "ko"
-contentLanguage = "en"
-logLanguage = "ko"
-speechEnabled = false
-soundEnabled = true
-overlayAlerts = true
-overlayTimeline = false
-overlayScale = 125
-overlayStyle = "dark"
-timelineDensity = "compact"
-[triggerOptions]
-[overlayPosition]
-left = -1200
-top = 45
-[alertsPosition]
-left = 500
-top = 80`;
-    expect(settings.decode(raw)).toMatchObject({
-      kind: "loaded",
-      value: {
-        version: 12,
-        overlayPosition: { left: -1200, top: 45 },
-        alertsPosition: { left: 500, top: 80 },
-        speechEnabled: false,
-        overlayTimeline: false,
-        surfaceSizes: {
-          timeline: { width: 475, height: 550 },
-          alerts: { width: 700, height: 550 },
-        },
-      },
-    });
   });
 });

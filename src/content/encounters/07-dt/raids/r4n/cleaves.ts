@@ -14,6 +14,12 @@ import type { Cleave, State } from "./state";
 const cleaveKey = (cleaves: readonly Cleave[]) =>
   JSON.stringify(cleaves.map(({ id, generation }) => [id, generation]));
 
+const sparkProgressKnown = ({
+  state,
+  world,
+}: Pick<RuleContext<"StartsUsing", State>, "state" | "world">) =>
+  state.sparkCount >= 2 || state.sparkOpeningKnown || world.combatStart() !== undefined;
+
 function directionsFor(
   cleaves: readonly Cleave[],
   world: RuleContext["world"],
@@ -57,8 +63,20 @@ export const cleaves = [
   {
     id: "spark-counter-recovery",
     eventKind: "ActionEffect",
-    match: { abilityId: ["92AD", "92B0"], source: "Wicked Thunder" },
-    updateState: ({ state }) => ({ ...state, sparkCount: Math.max(1, state.sparkCount) }),
+    match: {
+      abilityId: ["92AD", "92B0", "9B4F", "9B55", "9B56", "9B57", "92AA"],
+      source: "Wicked Thunder",
+    },
+    updateState: ({ state, event }) => {
+      // Fivefold and the post-flight transition follow the second boss cleave.
+      const minimum = ["9B56", "9B57", "92AA"].includes(event.abilityId) ? 2 : 1;
+      return {
+        ...state,
+        sparkCount: Math.max(minimum, state.sparkCount),
+        sparkOpeningKnown: true,
+        cleaves: minimum > state.sparkCount ? [] : state.cleaves,
+      };
+    },
   },
   {
     id: "clone-collect",
@@ -79,14 +97,28 @@ export const cleaves = [
     },
   },
   {
+    id: "clone-preview-unknown",
+    eventKind: "ActorControlExtra",
+    match: { category: "0197", param1: ["11D6", "11D8"] },
+    condition: (context) => !sparkProgressKnown(context) && context.state.cleaves.length === 1,
+    delayMs: 500,
+    suppressMs: 1000,
+    guard: ({ event, state, world }) =>
+      state.cleaves.some((cleave) => world.actor(event.id).matches(cleave.id)),
+    task: { cancelOn: { triggerId: "sidewise-spark" } },
+    alert: callout("cloneSequenceUnknown", { severity: "info", durationMs: 7300 }),
+  },
+  {
     id: "clone-preview",
     eventKind: "ActorControlExtra",
     match: { category: "0197", param1: ["11D6", "11D8"] },
-    condition: ({ state }) => state.sparkCount < 2 || state.cleaves.length === 2,
+    condition: (context) =>
+      sparkProgressKnown(context) &&
+      (context.state.sparkCount < 2 || context.state.cleaves.length === 2),
     capture: ({ state, nowMs }) => ({
       cleaves: cleaveKey(state.cleaves),
       count: state.cleaves.length,
-      opening: state.sparkCount < 2 ? 1 : 0,
+      opening: state.sparkCount < 2,
       dueAtMs: nowMs + 500,
     }),
     delayMs: 500,
@@ -94,22 +126,17 @@ export const cleaves = [
     guard: ({ state, capture }) =>
       cleaveKey(state.cleaves.slice(0, capture.count)) === capture.cleaves,
     request: ({ state, world, capture }) =>
-      replicaRequest(state.cleaves.slice(0, capture.count), world),
+      replicaRequest(state.cleaves.slice(0, capture.count), world, "heading"),
     task: {
       key: () => "preview",
-      cancelOn: {
-        on: {
-          eventKind: "StartsUsing",
-          match: { abilityId: ["92BC", "92BD", "92BE", "92BF"] },
-        },
-        matches: () => true,
-      },
+      cancelOn: { triggerId: "sidewise-spark" },
     },
     postRun: ({ state, world, capture, query }) => {
       const collected = state.cleaves.slice(0, capture.count);
       // A reply belongs to the collected prefix; later clone observations remain available to the combo.
-      const next =
-        capture.opening === 1 ? { ...state, cleaves: state.cleaves.slice(capture.count) } : state;
+      const next = capture.opening
+        ? { ...state, cleaves: state.cleaves.slice(capture.count) }
+        : state;
       const directions = directionsFor(collected, world, query);
       if (directions === undefined || directions.length === 0) {
         return { state: next, diagnostic: "insufficientEvidence" };
@@ -125,7 +152,7 @@ export const cleaves = [
     },
   } satisfies EncounterTrigger<
     State,
-    { cleaves: string; count: number; opening: number; dueAtMs: number }
+    { cleaves: string; count: number; opening: boolean; dueAtMs: number }
   >,
   {
     id: "sidewise-spark",
@@ -134,10 +161,16 @@ export const cleaves = [
     capture: ({ state, event, world, nowMs }) => ({
       cleaves: cleaveKey(state.cleaves),
       bossGeneration: world.actor(event.sourceId).generation ?? -1,
+      sequenceKnown:
+        sparkProgressKnown({ state, world }) &&
+        (state.sparkCount < 2 || state.cleaves.length === 4),
       dueAtMs: nowMs,
     }),
     guard: ({ state, capture }) => cleaveKey(state.cleaves) === capture.cleaves,
-    request: (context) => replicaRequest(sparkCleaves(context), context.world),
+    request: (context) =>
+      context.capture.sequenceKnown
+        ? replicaRequest(sparkCleaves(context), context.world, "heading")
+        : undefined,
     postRun: ({ event, state, world, capture, query }) => {
       if ((world.actor(event.sourceId).generation ?? -1) !== capture.bossGeneration) {
         return {};
@@ -145,6 +178,12 @@ export const cleaves = [
       const side = event.abilityId === "92BC" || event.abilityId === "92BE" ? "right" : "left";
       const expiresAtMs = capture.dueAtMs + 7300;
       const next = { ...state, cleaves: [] };
+      if (!capture.sequenceKnown) {
+        return {
+          state: next,
+          alerts: [callout("cloneSequenceUnknown", { severity: "info", expiresAtMs })],
+        };
+      }
       if (state.cleaves.length === 0) {
         return {
           state: next,
@@ -171,5 +210,8 @@ export const cleaves = [
         ],
       };
     },
-  } satisfies EncounterTrigger<State, { cleaves: string; bossGeneration: number; dueAtMs: number }>,
+  } satisfies EncounterTrigger<
+    State,
+    { cleaves: string; bossGeneration: number; sequenceKnown: boolean; dueAtMs: number }
+  >,
 ] satisfies EncounterTriggers<State>;

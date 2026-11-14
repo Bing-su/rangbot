@@ -1,4 +1,10 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
-stop = "Stop moving"
 frozen = "Frozen soon"
+awayFromFront = "Away From Front"
+rightUnder = "Right => Get Under"
+leftUnder = "Left => Get Under"
+leftOut = "Left => Out"
+rightOut = "Right => Out"
+
+[names]
+"Arch Aethereater" = "$&"

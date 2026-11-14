@@ -24,8 +24,8 @@ export type State = {
   calledTether: boolean;
   calledBait: boolean;
   hasAtomic: boolean;
-  hadEclipticTether: boolean;
   heartbreakerCount: number;
+  heartbreakerKnown: boolean;
 };
 
 export const initialState = (): State => ({
@@ -44,6 +44,6 @@ export const initialState = (): State => ({
   calledTether: false,
   calledBait: false,
   hasAtomic: false,
-  hadEclipticTether: false,
   heartbreakerCount: 0,
+  heartbreakerKnown: false,
 });

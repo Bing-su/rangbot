@@ -1,6 +1,7 @@
 import {
   type EncounterDefinition,
   type EncounterTriggers,
+  type RuleContext,
   callout,
   responses,
 } from "$src/content/api";
@@ -8,11 +9,11 @@ import {
 type Move = "In" | "Out";
 type Side = "left" | "right";
 type State = {
-  hits: number;
+  hits: number | null;
   seeds: string[];
   stone: Move | null;
-  paired: number;
-  sword: Side | null;
+  pairedPhase: "first" | "later" | null;
+  pairedWeapons: { sword: Side; resolved: boolean } | null;
 };
 
 const boss = "Brute Abombinator";
@@ -26,12 +27,31 @@ const simple = [
   ["slaminator", "A5AE", "tower", "info"],
   ["lariat-right", "A5A8", "lariatRight", "alert"],
   ["lariat-left", "A5AA", "lariatLeft", "alert"],
+  ["powerslam", "A59E", "global.bigAoe", "alert"],
 ] as const;
+
+function observeLaterWeapons({ state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  return { ...state, pairedPhase: "later" as const, hits: 8 };
+}
+
+function observeFirstWeapons({ state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  return {
+    ...state,
+    hits: Math.max(7, state.hits ?? 7),
+    pairedPhase: state.pairedPhase ?? ("first" as const),
+  };
+}
 
 export const encounter = {
   id: "dt-raid-r7s",
   zoneId: "4ED",
-  initialState: () => ({ hits: 6, seeds: [], stone: null, paired: 0, sword: null }),
+  initialState: () => ({
+    hits: null,
+    seeds: [],
+    stone: null,
+    pairedPhase: null,
+    pairedWeapons: null,
+  }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
     ...simple.map(([id, abilityId, key, severity]): EncounterTriggers<State>[number] => ({
@@ -44,16 +64,41 @@ export const encounter = {
       id: "brutal-impact",
       eventKind: "StartsUsing",
       match: { abilityId: "A55B", source: boss },
-      postRun: ({ state }) => ({
-        state: { ...state, hits: Math.min(state.hits + 1, 8) },
-        alerts: [callout("brutal", { ...info, values: { count: state.hits } })],
-      }),
+      postRun: ({ state, world }) => {
+        const hits = state.hits ?? (world.combatStart() === undefined ? null : 6);
+        return {
+          state: { ...state, hits: hits === null ? null : Math.min(hits + 1, 8) },
+          alerts: [
+            hits === null
+              ? callout("global.aoe", info)
+              : callout("brutal", { ...info, values: { count: hits } }),
+          ],
+        };
+      },
+    },
+    {
+      id: "first-weapons-cast",
+      eventKind: "StartsUsing",
+      match: { abilityId: ["A57C", "A59E"], source: boss },
+      updateState: observeFirstWeapons,
     },
     {
       id: "brutal-impact-recovery",
       eventKind: "ActionEffect",
       match: { abilityId: ["A57C", "A59E"], source: boss },
-      updateState: ({ state }) => ({ ...state, hits: Math.max(7, state.hits) }),
+      updateState: observeFirstWeapons,
+    },
+    {
+      id: "later-weapons-cast",
+      eventKind: "StartsUsing",
+      match: { abilityId: ["A5B0", "A90A"], source: boss },
+      updateState: observeLaterWeapons,
+    },
+    {
+      id: "later-weapons-action",
+      eventKind: "ActionEffect",
+      match: { abilityId: ["A5B0", "A90A"], source: boss },
+      updateState: observeLaterWeapons,
     },
     {
       id: "stoneringer",
@@ -105,6 +150,7 @@ export const encounter = {
       id: "sinister-seeds",
       eventKind: "StartsUsing",
       match: { abilityId: "A56E", source: boss },
+      condition: ({ event, state }) => !state.seeds.includes(event.targetId),
       postRun: ({ event, state, world }) => {
         const seeds = [...state.seeds, event.targetId];
         const complete = seeds.length === 4;
@@ -119,10 +165,17 @@ export const encounter = {
       },
     },
     {
+      id: "sinister-seeds-resolved",
+      eventKind: "ActionEffect",
+      match: { abilityId: "A56E", source: boss },
+      condition: ({ state }) => state.seeds.length > 0,
+      updateState: ({ state }) => ({ ...state, seeds: [] }),
+    },
+    {
       id: "impact",
       eventKind: "ActionEffect",
       match: { abilityId: "A56E", source: boss },
-      condition: ({ state }) => state.hits < 8,
+      condition: ({ state }) => state.hits !== null && state.hits < 8,
       suppressMs: 1000,
       alert: callout("global.healerGroups"),
     },
@@ -157,23 +210,34 @@ export const encounter = {
       postRun: ({ state, event }) => {
         const inside = event.abilityId === "A593" || event.abilityId === "A5A5";
         const wall = inside ? "wallIn" : "wallOut";
-        const next = { ...state, stone: null, sword: null };
+        const weapons = state.pairedWeapons;
+        const next = {
+          ...state,
+          stone: null,
+          pairedWeapons: weapons === null ? null : { ...weapons, resolved: true },
+        };
         if (event.abilityId === "A592" || event.abilityId === "A593") {
           return { state: next, alerts: [callout(wall)] };
         }
-        if (state.sword === null) {
-          return { state: next, alerts: [callout(state.paired <= 1 ? `${wall}.spread` : wall)] };
+        if (weapons === null) {
+          return { state: next, alerts: [callout(wall)] };
         }
-        const left = inside === (state.sword === "left");
+        if (weapons.resolved) {
+          return {
+            state: next,
+            alerts: [callout(state.pairedPhase === "first" ? `${wall}.spread` : wall)],
+          };
+        }
+        const left = inside === (weapons.sword === "left");
         const side = left ? "left" : "right";
-        const followup = state.paired <= 1 ? "raidwide" : "lariat";
+        const followup = state.pairedPhase === "first" ? "raidwide" : "lariat";
         return { state: next, alerts: [callout(`${wall}.${followup}.${side}`)] };
       },
     },
     {
-      id: "vines-and-powerslam",
+      id: "revenge-of-the-vines",
       eventKind: "StartsUsing",
-      match: { abilityId: ["A587", "A59E"], source: boss },
+      match: { abilityId: "A587", source: boss },
       response: responses.bigAoe(),
     },
     {
@@ -218,8 +282,10 @@ export const encounter = {
       match: { abilityId: ["A5A0", "A5A1"], source: boss },
       updateState: ({ event, state }) => ({
         ...state,
-        paired: state.paired + 1,
-        sword: event.abilityId === "A5A0" ? "left" : "right",
+        // Every paired-weapon sequence follows the seven-hit Brutal Impact.
+        hits: 8,
+        pairedPhase: state.pairedWeapons?.resolved === true ? "later" : state.pairedPhase,
+        pairedWeapons: { sword: event.abilityId === "A5A0" ? "left" : "right", resolved: false },
       }),
     },
     {

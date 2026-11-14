@@ -1,3 +1,7 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
-behind = "Get behind"
+outThenBehind = "Out (then behind)"
+followJump = "Follow jump (then out => behind)"
+outBehind = "Out => Behind"
+
+[names]
+"Pkuucha" = "$&"

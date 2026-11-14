@@ -154,12 +154,11 @@ const live = (
     const denied = settingsStore.save(() => {
       throw new Error("Storage unavailable");
     }, baseline.value);
-    const legacy = settings.decode(
-      'version = 1\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"',
-    );
+    const legacyRaw = 'version = 1\nuiLanguage = "ko"';
+    const legacy = settings.decode(legacyRaw);
     return {
       denied,
-      migrated: legacy.kind === "loaded" && legacy.value.version === baseline.value.version,
+      unsupportedPreserved: legacy.kind === "unsupported" && legacy.raw === legacyRaw,
       languagesIndependent:
         restored.kind === "loaded" &&
         restored.value.uiLanguage === "en" &&
@@ -567,7 +566,7 @@ const live = (
           sample(
             "settings.round-trip",
             "settings.isolated",
-            { denied: false, languagesIndependent: true, migrated: true, save: true },
+            { denied: false, languagesIndependent: true, unsupportedPreserved: true, save: true },
             settingsRoundTrip,
           ),
           live("settings.restart", host === undefined ? "unavailable" : "manual", "ACT_RESTART"),

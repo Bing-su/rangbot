@@ -1,5 +1,8 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
+dodgePuddles = "Dodge puddles"
+inThenOut = "In => Out"
+outThenIn = "Out => In"
+proteanTwice = "Protean x2 (avoid => move into first cleaves)"
 NW = "$t(global.dirNW)"
 N = "North"
 NE = "$t(global.dirNE)"
@@ -54,3 +57,6 @@ three970C = "$t(NW) → $t(NE) → $t(S)"
 three970D = "$t(NE) → $t(S) → $t(NW)"
 three970E = "$t(SW) → $t(N) → $t(SE)"
 three970F = "$t(S) → $t(NW) → $t(NE)"
+
+[names]
+"Mica the Magical Mu" = "$&"

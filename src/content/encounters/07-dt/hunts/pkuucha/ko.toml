@@ -1,3 +1,7 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
-behind = "뒤로 이동"
+outThenBehind = "밖으로 (그리고 뒤로)"
+followJump = "돌진 따라가기 (그리고 밖 => 뒤로)"
+outBehind = "밖 => 뒤로"
+
+[names]
+"Pkuucha" = "프쿠차"

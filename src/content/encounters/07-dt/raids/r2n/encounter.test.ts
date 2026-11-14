@@ -25,19 +25,19 @@ it.each([
   ["9B3A", "getUnder", "info"],
   ["9B3C", "getUnder", "info"],
   ["9173", "awayFromFront", "alert"],
-  ["917A", "global.spread", "alert"],
+  ["917A", "global.spread", "info"],
   ["9AC1", "global.getOut", "alert"],
   ["917B", "global.aoe", "info"],
   ["9B8D", "stacks", "info"],
 ])("preserves %s wording, priority and source matching", (id, messageKey, severity) => {
   for (const name of ["Honey B. Lovely", "허니 B. 러블리"]) {
-    const { current } = run([cast(2, 100, id, name)]);
+    const { session: current } = run([cast(2, 100, id, name)]);
     expect(current.alerts).toMatchObject([
       { messageKey, speechKey: messageKey, severity, durationMs: 3000 },
     ]);
     expect(current.contentFailures).toEqual([]);
   }
-  expect(run([cast(2, 100, id, "Unrelated")]).current.alerts).toEqual([]);
+  expect(run([cast(2, 100, id, "Unrelated")]).session.alerts).toEqual([]);
 });
 
 it.each([
@@ -46,12 +46,12 @@ it.each([
 ])("keeps self, other and absent targets distinct for %s", (id, self, other, missing, severity) => {
   const player = combatInput.log(2, 0, "ChangePrimaryPlayer 02:10FF0001:Player");
   expect(
-    run([player, cast(3, 100, id, undefined, { id: "10FF0001", name: "Player" })]).current.alerts,
+    run([player, cast(3, 100, id, undefined, { id: "10FF0001", name: "Player" })]).session.alerts,
   ).toMatchObject([{ messageKey: self, severity: "alert" }]);
   expect(
-    run([player, cast(3, 100, id, undefined, { id: "10FF0002", name: "Player" })]).current.alerts,
+    run([player, cast(3, 100, id, undefined, { id: "10FF0002", name: "Player" })]).session.alerts,
   ).toMatchObject([{ messageKey: other, severity, values: { player: "Player" } }]);
-  expect(run([cast(2, 100, id)]).current.alerts).toMatchObject([{ messageKey: missing }]);
+  expect(run([cast(2, 100, id)]).session.alerts).toMatchObject([{ messageKey: missing }]);
 });
 
 it.each([

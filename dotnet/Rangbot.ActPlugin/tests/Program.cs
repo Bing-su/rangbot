@@ -941,6 +941,28 @@ internal static class Program
         }
         string[] drain() => ((System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!)
             .Cast<object>().Select(item => (string)item.GetType().GetProperty("Payload")!.GetValue(item)!).ToArray();
+        string[] receive(int count)
+        {
+            List<string> replies = new();
+            if (!System.Threading.SpinWait.SpinUntil(() =>
+            {
+                replies.AddRange(drain());
+                return replies.Count >= count;
+            }, 2000))
+            {
+                throw new InvalidOperationException("Acquisition did not publish the expected replies.");
+            }
+            return replies.ToArray();
+        }
+        void cancel(string id, Task task)
+        {
+            hostType.GetMethod("CancelPositionQuery", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .Invoke(host, [source + "|" + id]);
+            if (!task.Wait(2000))
+            {
+                throw new InvalidOperationException("Accepted acquisition did not stop after cancellation.");
+            }
+        }
         void published()
         {
             TaskCompletionSource<bool> updated = (TaskCompletionSource<bool>)field("memorySampleUpdated").GetValue(host)!;
@@ -961,23 +983,30 @@ internal static class Program
         snapshot(clock.ElapsedMilliseconds);
         scan.SetResult(true);
         published();
-        if (!Task.WaitAll([first, second], 2000))
-        {
-            throw new InvalidOperationException("Fresh samples must wake all pending acquisitions.");
-        }
-        string[] replies = drain();
+        string[] replies = receive(2);
         if (replies.Length != 2 || replies.Any(reply => !reply.Contains("\"x\":12,\"y\":34"))
             || !replies.Any(reply => reply.Contains("\"requestId\":\"first\""))
             || !replies.Any(reply => reply.Contains("\"requestId\":\"second\"")))
         {
             throw new InvalidOperationException("Both queries must receive the refreshed coordinates with their own IDs.");
         }
+        cancel("first", first);
+        cancel("second", second);
         scan = new();
         field("memoryReadTask").SetValue(host, scan.Task);
-        if (!query("cached").IsCompleted || drain().Length != 1)
+        Task cached = query("cached");
+        if (cached.IsCompleted || drain().Length != 1
+            || !ReferenceEquals(field("memoryReadTask").GetValue(host), scan.Task))
         {
             throw new InvalidOperationException("A fresh cache must reply without waiting for another scan.");
         }
+        snapshot(clock.ElapsedMilliseconds);
+        published();
+        if (receive(1).Length != 1 || cached.IsCompleted)
+        {
+            throw new InvalidOperationException("An unacknowledged reply must allow a newer sample with the same request ID.");
+        }
+        cancel("cached", cached);
         snapshot(0);
         Task invalidated = query("invalidated");
         field("zoneRevision").SetValue(host, 1L);
@@ -1012,10 +1041,11 @@ internal static class Program
         Task later = query("later");
         snapshot(clock.ElapsedMilliseconds);
         published();
-        if (!later.Wait(2000) || drain().Length != 1)
+        if (receive(1).Length != 1 || later.IsCompleted)
         {
             throw new InvalidOperationException("A later periodic sample must satisfy a previously unsuitable cache.");
         }
+        cancel("later", later);
         Task headingQuery = query("heading", required: "heading");
         if (headingQuery.IsCompleted || drain().Length != 0)
         {
@@ -1023,12 +1053,22 @@ internal static class Program
         }
         snapshot(clock.ElapsedMilliseconds, "0");
         published();
-        if (!headingQuery.Wait(2000) || drain().Length != 1)
+        if (receive(1).Length != 1 || headingQuery.IsCompleted)
         {
             throw new InvalidOperationException("A later complete sample must satisfy required heading acquisition.");
         }
-        field("positionSnapshot").SetValue(host, null);
+        cancel("heading", headingQuery);
+        Task unacknowledged = query("unacknowledged", clock.ElapsedMilliseconds + 30);
+        if (drain().Length != 1)
+        {
+            throw new InvalidOperationException("A fresh candidate must precede acknowledgement expiry.");
+        }
         clock.Start();
+        if (!unacknowledged.Wait(2000))
+        {
+            throw new InvalidOperationException("Acquisition must expire even after publishing an unacknowledged candidate.");
+        }
+        field("positionSnapshot").SetValue(host, null);
         Task expired = query("expired", clock.ElapsedMilliseconds + 30);
         if (!expired.Wait(2000) || drain().Length != 0)
         {

@@ -10,7 +10,6 @@ import { combatInput } from "./combat-input";
 export type Session = ReturnType<typeof inputAdapter.create>["session"];
 export type Driver = {
   readonly session: Session;
-  readonly current: Session;
   readonly frames: readonly Session[];
   readonly alerts: Session["alerts"];
   readonly failures: Session["contentFailures"];
@@ -54,9 +53,6 @@ export function encounterDriver(
   };
   return {
     get session() {
-      return current.session;
-    },
-    get current() {
       return current.session;
     },
     get frames() {

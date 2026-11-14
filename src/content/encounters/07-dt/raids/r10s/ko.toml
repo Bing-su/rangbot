@@ -53,6 +53,7 @@ sickSwell = "$t(global.dir{{wave}})에서 넉백 + $t(avoid{{avoid}})쪽 피하�
 swellUnknown = "넉백 + 파도오름 장판 피하기"
 snakingPair = "$t(element{{firstElement}}): $t(mechanic{{firstMechanic}})/$t(element{{secondElement}}): $t(mechanic{{secondMechanic}})"
 snakingSwap = "$t(mechanic{{mechanic}}) ($t(role{{role}}) 교대)"
+snakingPairUnknown = "$t(snakingPair) (교대 순서 알 수 없음)"
 deepVarial = "$t(global.dir{{direction}}) + $t(waterMechanic{{mechanic}}) + 불 산개"
 
 [names]

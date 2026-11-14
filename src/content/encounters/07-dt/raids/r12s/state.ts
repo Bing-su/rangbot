@@ -22,11 +22,11 @@ export type State = {
     | "idyllic"
     | "reenactment2";
   towerAssignment: TowerAssignment | null;
-  hasRot: boolean;
+  hasRot: boolean | null;
   doorboss: DoorbossState;
   flesh: FleshState;
   slaughterDodge: "left" | "right" | "knockbackNE" | "knockbackNW" | null;
-  replicationCounter: number;
+  replicationCounter: number | null;
   replication1: ReplicationOne;
   mutation: "alpha" | "beta" | null;
   mana: ManaState;
@@ -42,6 +42,35 @@ export type State = {
   };
 };
 
+const phaseOrder: readonly State["phase"][] = [
+  "doorboss",
+  "curtainCall",
+  "slaughtershed",
+  "replication1",
+  "replication2",
+  "reenactment1",
+  "idyllic",
+  "reenactment2",
+];
+
+export function advancePhase(state: State, phase: State["phase"]): State {
+  if (phaseOrder.indexOf(phase) <= phaseOrder.indexOf(state.phase)) {
+    return state;
+  }
+  let replicationCounter = state.replicationCounter;
+  if (phase === "replication1") {
+    replicationCounter = 1;
+  } else if (phase === "idyllic" || phase === "reenactment2") {
+    replicationCounter = null;
+  }
+  return {
+    ...state,
+    phase,
+    replicationCounter,
+    slaughterDodge: state.phase === "slaughtershed" ? null : state.slaughterDodge,
+  };
+}
+
 export const initialReplication = (): State["replication2"] => ({
   collection: emptyReplication(),
   plan: null,
@@ -52,12 +81,12 @@ export const initialReplication = (): State["replication2"] => ({
 });
 export const initialState = (): State => ({
   phase: "doorboss",
-  hasRot: false,
+  hasRot: null,
   doorboss: initialDoorboss(),
   flesh: initialFlesh(),
   slaughterDodge: null,
   towerAssignment: null,
-  replicationCounter: 0,
+  replicationCounter: null,
   replication1: initialReplicationOne(),
   mutation: null,
   mana: initialMana(),

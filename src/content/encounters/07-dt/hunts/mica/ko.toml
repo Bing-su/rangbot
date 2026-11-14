@@ -1,5 +1,8 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
+dodgePuddles = "장판 피하기"
+inThenOut = "안으로 => 밖으로"
+outThenIn = "밖으로 => 안으로"
+proteanTwice = "부채꼴 2번 (피하고 => 첫 부채꼴 자리로)"
 NW = "$t(global.dirNW)"
 N = "북쪽"
 NE = "$t(global.dirNE)"
@@ -54,3 +57,6 @@ three970C = "$t(NW) → $t(NE) → $t(S)"
 three970D = "$t(NE) → $t(S) → $t(NW)"
 three970E = "$t(SW) → $t(N) → $t(SE)"
 three970F = "$t(S) → $t(NW) → $t(NE)"
+
+[names]
+"Mica the Magical Mu" = "마술다람쥐 마이카"

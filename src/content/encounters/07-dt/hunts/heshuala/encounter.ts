@@ -1,4 +1,5 @@
 import type { EncounterDefinition } from "$src/content/authoring";
+import { callout, responses } from "$src/content/global/responses";
 
 type State = { safe: "cardinals" | "intercards" | null };
 
@@ -7,37 +8,48 @@ export const encounter = {
   id: "dt-hunt-heshuala",
   zoneId: "4A7",
   initialState: (): State => ({ safe: null }),
-  rootActor: (event) =>
-    event.kind === "GainsEffect" || event.kind === "LosesEffect" ? event.targetId : undefined,
+  rootActor: (event) => {
+    if (event.kind === "StartsUsing") {
+      return event.sourceId;
+    }
+    return event.kind === "GainsEffect" || event.kind === "LosesEffect"
+      ? event.targetId
+      : undefined;
+  },
   triggers: [
+    {
+      id: "electrical-overload",
+      eventKind: "StartsUsing",
+      match: { abilityId: "98C1", source: "Heshuala" },
+      response: responses.aoe(),
+    },
     {
       id: "stored",
       eventKind: "GainsEffect",
-      match: { effectId: ["F89", "F8A"] },
+      match: { effectId: ["F89", "F8A"], target: "Heshuala" },
       updateState: ({ event }) => ({
         safe: event.effectId === "F89" ? "intercards" : "cardinals",
       }),
 
       postRun: ({ state }) => ({
         alerts: [
-          {
-            messageKey: state.safe === "cardinals" ? "laterCardinals" : "laterIntercards",
+          callout(state.safe === "cardinals" ? "laterCardinals" : "laterIntercards", {
             severity: "info",
-          },
+          }),
         ],
       }),
     },
     {
       id: "release",
       eventKind: "LosesEffect",
-      match: { effectId: "F8B" },
+      match: { effectId: "F8B", target: "Heshuala" },
 
       postRun: ({ state }) =>
         state.safe === null
           ? { diagnostic: "insufficientEvidence" }
           : {
               state: { safe: null },
-              alerts: [{ messageKey: state.safe }],
+              alerts: [callout(state.safe)],
             },
     },
   ],

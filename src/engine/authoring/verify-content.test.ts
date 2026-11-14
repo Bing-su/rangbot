@@ -85,26 +85,28 @@ describe("content verification", () => {
   ])(
     "verifies English coverage independently of Korean fallback: $missing",
     async ({ catalogs, missing }) => {
-      await expect(verifyContent.verify(example, catalogs)).resolves.toStrictEqual(missing);
+      await expect(verifyContent.inspect(example, catalogs)).resolves.toMatchObject({
+        en: missing,
+      });
     },
   );
 
   it("rejects invalid encounter definitions and catalogs", async () => {
-    await expect(verifyContent.verify({}, { en: english, ko: korean })).rejects.toThrow(
+    await expect(verifyContent.inspect({}, { en: english, ko: korean })).rejects.toThrow(
       "Invalid input: expected string, received undefined",
     );
     await expect(
-      verifyContent.verify(example, { en: "[messages]\nmove = 1", ko: korean }),
+      verifyContent.inspect(example, { en: "[messages]\nmove = 1", ko: korean }),
     ).rejects.toThrow("Invalid input");
   });
 
   it("checks every declared resolver message key", async () => {
     await expect(
-      verifyContent.verify(dynamic, {
+      verifyContent.inspect(dynamic, {
         en: '[messages]\ndirectionUnknown = "Unknown"\nmoveLeft = "Left"',
         ko: "[messages]",
       }),
-    ).resolves.toEqual(["moveRight"]);
+    ).resolves.toMatchObject({ en: ["moveRight"] });
   });
 
   it("reports missing speech text independently of visible alert text", async () => {
@@ -115,9 +117,10 @@ describe("content verification", () => {
           { ...trigger, alert: { ...trigger.alert, speechKey: "missingSpeech" } },
         ],
       };
-    await expect(verifyContent.verify(encounter, { en: english, ko: korean })).resolves.toEqual([
-      "missingSpeech",
-    ]);
+    await expect(verifyContent.inspect(encounter, { en: english, ko: korean })).resolves.toEqual({
+      en: ["missingSpeech"],
+      ko: ["missingSpeech"],
+    });
   });
 
   it("requires the alert text but not the label of a hidden timeline entry", async () => {
@@ -127,10 +130,10 @@ describe("content verification", () => {
       zoneId: "86",
     };
     await expect(
-      verifyContent.verify(encounter, { en: '[messages]\nwarning = "Warning"', ko: "[messages]" }),
-    ).resolves.toEqual([]);
+      verifyContent.inspect(encounter, { en: '[messages]\nwarning = "Warning"', ko: "[messages]" }),
+    ).resolves.toEqual({ en: [], ko: ["warning"] });
     await expect(
-      verifyContent.verify(encounter, { en: "[messages]", ko: "[messages]" }),
-    ).resolves.toEqual(["warning"]);
+      verifyContent.inspect(encounter, { en: "[messages]", ko: "[messages]" }),
+    ).resolves.toEqual({ en: ["warning"], ko: ["warning"] });
   });
 });

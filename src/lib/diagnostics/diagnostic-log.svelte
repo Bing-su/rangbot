@@ -4,11 +4,12 @@
   import * as Accordion from "$src/lib/shadcn/components/ui/accordion";
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import * as Select from "$src/lib/shadcn/components/ui/select";
+  import { Switch } from "$src/lib/shadcn/components/ui/switch";
   import type { Run } from "$src/settings/act-diagnostics";
   import Copy from "@lucide/svelte/icons/copy";
   import type { TFunction } from "i18next";
 
-  const {
+  let {
     activeUiLanguage,
     diagnosticEntries,
     hostLogEntries,
@@ -17,6 +18,7 @@
     runs,
     filter,
     clearFilter,
+    recordExecution = $bindable(),
   }: {
     activeUiLanguage: string;
     diagnosticEntries: ReturnType<typeof diagnostics.append>;
@@ -26,6 +28,7 @@
     runs: readonly Run[];
     filter: { runId: string; testId: string } | undefined;
     clearFilter: () => void;
+    recordExecution: boolean;
   } = $props();
 
   type Entry = ReturnType<typeof diagnostics.append>[number];
@@ -141,6 +144,21 @@
 
 <section class="space-y-3" aria-labelledby="diagnostics-title">
   <h2 id="diagnostics-title" class="sr-only">{uiTranslate("app.tabLog")}</h2>
+  <div class="flex items-start gap-3 py-2">
+    <Switch
+      id="record-execution"
+      bind:checked={recordExecution}
+      aria-describedby="record-execution-help"
+    />
+    <div class="min-w-0 space-y-1">
+      <label for="record-execution" class="text-sm font-medium"
+        >{uiTranslate("diagnostics.recordExecution")}</label
+      >
+      <p id="record-execution-help" class="max-w-prose text-sm text-muted-foreground">
+        {uiTranslate("diagnostics.recordExecutionHelp")}
+      </p>
+    </div>
+  </div>
   <div class="flex flex-wrap items-end justify-between gap-3">
     {#if filter !== undefined}
       <div class="flex flex-wrap items-center gap-2">

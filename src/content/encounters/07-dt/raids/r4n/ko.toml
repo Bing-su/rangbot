@@ -1,4 +1,5 @@
 [messages]
+cloneSequenceUnknown = "측면 공격 확인 (순서 불명)"
 west = "<= 왼쪽/서쪽"
 east = "오른쪽/동쪽 =>"
 stay = "$t(global.dir{{dir}}) => 대기"

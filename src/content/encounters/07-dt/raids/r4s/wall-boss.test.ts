@@ -14,6 +14,34 @@ const cast = (id: string) => combatInput.cast(id, boss);
 const run = (events: readonly (readonly [number, string | null])[]) =>
   runEncounter(registration.encounter, r4sInputs(events));
 
+it("recovers wall-boss marker interpretation from Cross Tail damage", () => {
+  const result = run([
+    [100, r4sHit("95F2", boss)],
+    [200, "TargetIcon 1B:10000001:Player:0000:0000:013C:0000:0000:0000"],
+  ]);
+  expect(result.session.alerts).toMatchObject([{ messageKey: "global.healerGroups" }]);
+});
+
+it("recovers Sunrise debuffs without replaying or regressing phase initialization", () => {
+  const result = run([
+    [100, r4sHit("9622", boss)],
+    [200, combatInput.gain("FA0", boss, { id: "10000001", name: "Player" }, "00", 23)],
+  ]);
+  expect(result.session.alerts).toMatchObject([{ messageKey: "sunriseDebuffyellowShort" }]);
+  result.log(300, r4sHit("9622", boss));
+  result.log(400, cast("9622"));
+  result.log(500, r4sHit("95F2", boss));
+  result.log(600, cast("9623"));
+  expect(result.session.sharedState).toMatchObject({
+    phase: "sunrise",
+    sabbathSequence: 1,
+    sunrise: { debuff: { color: "yellow", long: false } },
+  });
+  result.log(700, "Director 21:80034E6C:4000000F:4D0:00:00:00");
+  result.log(800, r4sHit("95F2", boss));
+  expect(result.session.sharedState).toMatchObject({ phase: "crosstail", sabbathSequence: 1 });
+});
+
 it.each([
   ["9602", "fireLeft"],
   ["9603", "iceLeft"],
@@ -29,12 +57,12 @@ it.each([
   expect(result.frames.at(-4)?.alerts).toEqual([]);
   expect(result.frames.at(-3)?.alerts).toMatchObject([{ messageKey: `tail.${effect}` }]);
   expect(result.frames.at(-2)?.alerts).toMatchObject([{ messageKey: `tail.${effect}` }]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "aetherialStored", values: { effect } },
   ]);
 });
 it("does not guess a tail conversion on a mid-combat start", () => {
-  const frame = run([[100, cast("9606")]]).current;
+  const frame = run([[100, cast("9606")]]).session;
   expect(frame.alerts).toEqual([]);
   expect(frame.ruleTrace).toEqual(
     expect.arrayContaining([expect.objectContaining({ reason: "insufficientEvidence" })]),
@@ -52,14 +80,14 @@ it.each([
     [100 + delay, null],
   ]);
   expect(result.frames.at(-2)?.alerts).toEqual([]);
-  expect(result.current.alerts).toMatchObject([{ messageKey: key }]);
+  expect(result.session.alerts).toMatchObject([{ messageKey: key }]);
 });
 it.each([
   ["95F9", "swordSidesBack"],
   ["95FA", "swordFrontBack"],
   ["95FB", "swordFrontSides"],
 ])("calls the safe region for sword quiver %s", (id, key) => {
-  expect(run([[100, r4sHit(id, boss)]]).current.alerts).toMatchObject([{ messageKey: key }]);
+  expect(run([[100, r4sHit(id, boss)]]).session.alerts).toMatchObject([{ messageKey: key }]);
 });
 const party = Array.from({ length: 8 }, (_, index) => ({
   id: `1000000${index + 1}`,

@@ -6,6 +6,7 @@ export type State = {
   expectedBlasts: number;
   blasts: Direction8[];
   sparkCount: number;
+  sparkOpeningKnown: boolean;
   cleaves: Cleave[];
   witchFirst: (Point2 & { atMs: number }) | null;
   witchUntilMs: number;
@@ -14,6 +15,7 @@ export const initialState = (): State => ({
   expectedBlasts: 0,
   blasts: [],
   sparkCount: 0,
+  sparkOpeningKnown: false,
   cleaves: [],
   witchFirst: null,
   witchUntilMs: 0,

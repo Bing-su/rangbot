@@ -211,24 +211,30 @@ export const opening = [
     condition: ({ state, event }) =>
       state.phase === "one" && state.crossing.length === 2 && state.crossing.at(-1) === event.id,
     suppressMs: 1000,
-    request: ({ state, world }) => {
-      const missing = state.crossing.filter(
-        (id) => world.actorPosition(id, { maxAgeMs: 2000 }).kind !== "available",
-      );
-      return missing.length === 0
-        ? undefined
-        : { actorIds: missing, maxAgeMs: 1000, timeoutMs: 1000 };
-    },
+    capture: ({ state, world }) => ({
+      actors: state.crossing.map((id) => world.actor(id).reference),
+    }),
+    guard: ({ state, world, capture }) =>
+      state.phase === "one" &&
+      capture.actors.every(
+        (actor) => actor !== null && world.actor(actor.id).matchesReference(actor),
+      ),
+    request: ({ world, capture }) =>
+      missingPositionRequest(
+        world,
+        capture.actors,
+        { maxAgeMs: 2000, required: "heading" },
+        { maxAgeMs: 1000, timeoutMs: 1000 },
+      ),
     postRun: ({ state, world, query }) => {
       const points = state.crossing.flatMap((id) => {
-        const sample = world.actorPosition(id, { maxAgeMs: 3000 });
-        const point =
-          query?.kind === "positions"
-            ? query.positions.find(({ actorId }) => world.actor(id).matches(actorId))
-            : undefined;
-        const position =
-          point ?? (sample.kind === "available" ? sample.observation.event : undefined);
-        return position?.heading === undefined ? [] : [{ ...position, heading: position.heading }];
+        const evidence = inspectPositionEvidence(
+          world,
+          id,
+          { maxAgeMs: 3000, required: "heading" },
+          query,
+        );
+        return evidence.kind === "available" ? [evidence.sample] : [];
       });
       const fangs = points.filter(({ heading }) =>
         diagonal(direction8(headingBearingRadians(heading))),
@@ -241,5 +247,5 @@ export const opening = [
         ? { diagnostic: "insufficientEvidence" }
         : { alerts: [callout("direction", { ...info, values: { dir } })] };
     },
-  },
+  } satisfies EncounterTrigger<State, { actors: (ActorReference | null)[] }>,
 ] satisfies EncounterTriggers<State>;

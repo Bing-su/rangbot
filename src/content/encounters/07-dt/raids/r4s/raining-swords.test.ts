@@ -17,7 +17,7 @@ it.each([
   [110, "right", "4 => 3 => 2 => 1"],
 ] as const)("discovers swords and calls the %s route", (x, side, order) => {
   const run = start();
-  expect(run.current.positionRequests).toMatchObject([{ bnpcId: 17327 }]);
+  expect(run.session.positionRequests).toMatchObject([{ bnpcId: 17327 }]);
   reply(run);
   expect(advance(run, x, r4sSwordTethers(1)).current.alerts).toMatchObject([
     {
@@ -39,7 +39,7 @@ it("retains all tethers while discovery is pending without extending the route e
   for (const [index, [, line]] of r4sSwordTethers().entries()) {
     run.log(300 + index, line);
   }
-  expect(run.current.alerts).toEqual([]);
+  expect(run.session.alerts).toEqual([]);
   expect(reply(run, r4sSwordPositions, 500).alerts).toMatchObject([
     { messageKey: "swordsRoute", durationMs: 23817 },
   ]);

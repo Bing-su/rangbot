@@ -6,6 +6,7 @@ type Half = "north" | "south";
 type Leap = { side: Side; half: Half | null; resolved: boolean };
 
 export type State = {
+  placements: Record<string, { x: number; y: number }>;
   pawprint: { id: string; name: string } | null;
   paw: (Leap & { outsideFirst: boolean }) | null;
   crossing: Leap | null;
@@ -65,13 +66,12 @@ export const leaps = [
     id: "soulshade-leaps",
     eventKind: "Tether",
     match: { id: "0066" },
-    postRun: ({ event, state, world }) => {
-      // The first Soulshade can wait over a minute before its stored leap resolves.
-      const sample = world.actorPosition(event.sourceId, { maxAgeMs: 90000 });
-      if (sample.kind !== "available") {
+    postRun: ({ event, state }) => {
+      const placement = state.placements[event.sourceId.toUpperCase()];
+      if (placement === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
-      const half = sample.observation.event.y < 100 ? "north" : "south";
+      const half = placement.y < 100 ? "north" : "south";
       const { paw, crossing } = state;
       if (paw !== null && paw.half === null) {
         return { state: { ...state, paw: { ...paw, half } } };

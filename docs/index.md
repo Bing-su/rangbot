@@ -19,7 +19,7 @@ For the proposed architecture and staged improvement roadmap, see [Reliable comb
 | Value                                        | Where to find it                                                                                                        |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | Toolchain and dependency versions            | Project manifests linked from [development](development.md#requirements)                                                |
-| Accepted settings and migration rules        | [Settings format and codec](settings.md)                                                                                |
+| Accepted settings and version handling       | [Settings format and codec](settings.md)                                                                                |
 | Supported decoder builds and packet mappings | The [bundled profile](../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml); diagnostics identify the active profile |
 | Import commands and source attribution       | [Import workflow](development.md#import-tooling) and [provenance](content-provenance.md)                                |
 

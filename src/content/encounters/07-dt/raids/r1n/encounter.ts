@@ -1,40 +1,60 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import type { EncounterDefinition, SharedState } from "$src/content/authoring";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
-type State = { positions: Record<string, { x: number; y: number }> };
+function mouserTile(x: number, y: number) {
+  if (Math.abs(y - 105) >= 1) {
+    return undefined;
+  }
+  if (Math.abs(x - 95) < 1) {
+    return "SW";
+  }
+  return Math.abs(x - 105) < 1 ? "SE" : undefined;
+}
 
-// The source's two delayed Mouser handlers form one decision on the latest observed position.
+const clearMouser = {
+  instance: (event: { id: string }) => event.id.toUpperCase(),
+  postRun: () => ({ localState: {}, cancelTasks: true as const }),
+};
+
+// Mouser remembers the teleport tile; ordinary movement must not overwrite that mechanic fact.
 export const encounter = {
   id: "dt-raid-r1n",
   zoneId: "4C9",
-  initialState: (): State => ({ positions: {} }),
   triggers: [
     {
-      id: "actor-positions",
-      eventKind: "ActorSetPos",
-      condition: ({ event }) => /^4[0-9A-F]{7}$/i.test(event.id),
-      updateState: ({ event, state }) => ({
-        positions: { ...state.positions, [event.id.toUpperCase()]: { x: event.x, y: event.y } },
-      }),
-    },
-    {
       id: "mouser",
-      eventKind: "StartsUsing",
-      match: { abilityId: "996B" },
-      delayMs: 200,
-
-      postRun: ({ event, state }) => {
-        const position = state.positions[event.sourceId.toUpperCase()];
-        if (position === undefined || Math.abs(position.y - 105) >= 1) {
-          return { diagnostic: "insufficientEvidence" };
-        }
-        if (Math.abs(position.x - 95) < 1) {
-          return { alerts: [callout("mouserStay", { severity: "info", durationMs: 11000 })] };
-        }
-        if (Math.abs(position.x - 105) < 1) {
-          return { alerts: [callout("mouserReturn", { severity: "info", durationMs: 11000 })] };
-        }
-        return { diagnostic: "insufficientEvidence" };
+      eventGroup: "mouser",
+      events: {
+        ActorSetPos: {
+          condition: ({ event }) => /^4[0-9A-F]{7}$/i.test(event.id),
+          instance: clearMouser.instance,
+          preRun: ({ event }) => ({ tile: mouserTile(event.x, event.y) ?? "" }),
+        },
+        StartsUsing: {
+          match: { abilityId: "996B" },
+          instance: (event) => event.sourceId.toUpperCase(),
+          delayMs: 200,
+          postRun: ({ localState }) => {
+            const tile = localState.tile;
+            if (tile !== "SW" && tile !== "SE") {
+              return { diagnostic: "insufficientEvidence" };
+            }
+            return {
+              alerts: [
+                callout(tile === "SW" ? "mouserStay" : "mouserReturn", {
+                  severity: "info",
+                  durationMs: 11000,
+                }),
+              ],
+            };
+          },
+        },
+        AddedCombatant: clearMouser,
+        RemovedCombatant: clearMouser,
+        CombatantMemory: {
+          ...clearMouser,
+          condition: ({ event }) => event.change === "Add" || event.change === "Remove",
+        },
       },
     },
     {
@@ -122,4 +142,14 @@ export const encounter = {
       response: responses.knockback(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<
+  SharedState,
+  {
+    mouser:
+      | "ActorSetPos"
+      | "StartsUsing"
+      | "AddedCombatant"
+      | "RemovedCombatant"
+      | "CombatantMemory";
+  }
+>;

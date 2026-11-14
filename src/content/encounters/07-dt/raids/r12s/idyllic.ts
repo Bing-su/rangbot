@@ -4,13 +4,19 @@ import { actorDirection } from "./arena";
 import { solveIdyllic, visionFour, visionStacks } from "./idyllic-model";
 import { idyllicTetherPlan } from "./idyllic-strategy";
 import { meteorTowerAssignment } from "./meteor";
-import { collectAbility, collectClone, collectLock, playerClone } from "./replication-two";
+import {
+  collectAbility,
+  collectClone,
+  collectLock,
+  playerClone,
+  playerTether,
+} from "./replication-two";
 import { readR12sOptions } from "./settings";
-import type { State } from "./state";
+import { type State, advancePhase } from "./state";
 
 function fourAlert(state: State, playerId: string | undefined, durationMs = 3000) {
   const assignment = visionFour(state.idyllic, playerId);
-  if (assignment === undefined || state.idyllic.collection.conflicting) {
+  if (assignment === undefined) {
     return { diagnostic: "insufficientEvidence" as const };
   }
   return {
@@ -43,7 +49,10 @@ function stackAlert(state: State, second: boolean) {
   return { alerts: [callout(cardinal ? "idyllicStackCardinals" : "idyllicStackIntercardinals")] };
 }
 
-function collectIdyllicTether({ event, world, state }: RuleContext<"Tether", State>): State {
+function collectIdyllicTether(
+  { event, world, state }: RuleContext<"Tether", State>,
+  kind: "clone" | "lock" | "ability",
+): State {
   const sourceId = world.actor(event.sourceId).id;
   const playerId = world.actor(event.targetId).id;
   const direction = actorDirection(world, event.sourceId);
@@ -51,13 +60,10 @@ function collectIdyllicTether({ event, world, state }: RuleContext<"Tether", Sta
     return state;
   }
   let collection = state.idyllic.collection;
-  if (event.id === "0175") {
-    if (state.replicationCounter === 2) {
-      collection = collectClone(collection, { cloneId: sourceId, playerId, direction });
-    }
-    if (state.replicationCounter === 4) {
-      collection = collectLock(collection, { sourceId, playerId, direction });
-    }
+  if (kind === "clone") {
+    collection = collectClone(collection, { cloneId: sourceId, playerId, direction });
+  } else if (kind === "lock") {
+    collection = collectLock(collection, { sourceId, playerId, direction });
   } else {
     collection = collectAbility(collection, {
       sourceId,
@@ -65,7 +71,12 @@ function collectIdyllicTether({ event, world, state }: RuleContext<"Tether", Sta
       ability: event.id === "0170" ? "defamation" : "stack",
     });
   }
-  const idyllic = { ...state.idyllic, collection };
+  const idyllic = {
+    ...state.idyllic,
+    collection,
+    // Understudy assignments precede the first vision; repeated tethers cannot reset progress.
+    vision: kind === "clone" ? (state.idyllic.vision ?? 0) : state.idyllic.vision,
+  };
   return { ...state, idyllic: { ...idyllic, plan: idyllic.plan ?? solveIdyllic(idyllic) ?? null } };
 }
 
@@ -87,17 +98,50 @@ function initialTether(state: State, playerId: string | undefined, strategy: str
   });
 }
 
+function observeVision(state: State, vision: number): State {
+  if (state.idyllic.vision !== null && state.idyllic.vision >= vision) {
+    return state;
+  }
+  return { ...state, idyllic: { ...state.idyllic, vision } };
+}
+
 export const idyllicTriggers = [
+  {
+    id: "idyllic-vision-progress",
+    eventKind: "ActionEffect",
+    match: { abilityId: ["BE95", "B4F2", "B51C", "B4EC"], source: "Lindwurm" },
+    updateState: ({ event, state }) => {
+      if (event.abilityId === "BE95") {
+        return state.phase === "idyllic" ? observeVision(state, 3) : state;
+      }
+      if (event.abilityId === "B4F2") {
+        return observeVision(advancePhase(state, "idyllic"), 3);
+      }
+      if (event.abilityId === "B51C") {
+        return observeVision(advancePhase(state, "idyllic"), 5);
+      }
+      return state.phase === "idyllic" || state.phase === "reenactment2"
+        ? observeVision(state, 6)
+        : state;
+    },
+  },
+  {
+    id: "idyllic-final-vision-progress",
+    eventKind: "ActionEffect",
+    match: { abilityId: "B51E", source: "Lindschrat" },
+    updateState: ({ state }) => observeVision(advancePhase(state, "reenactment2"), 8),
+  },
   {
     id: "twisted-vision",
     eventKind: "StartsUsing",
     match: { abilityId: "BBE2", source: "Lindwurm" },
     suppressMs: 1000,
-    updateState: ({ state }) => ({
-      ...state,
-      idyllic: { ...state.idyllic, vision: state.idyllic.vision + 1 },
-    }),
+    updateState: ({ state }) =>
+      state.idyllic.vision === null ? state : observeVision(state, state.idyllic.vision + 1),
     postRun: ({ state, event, world }) => {
+      if (state.idyllic.vision === null) {
+        return { diagnostic: "insufficientEvidence" };
+      }
       if (state.idyllic.vision === 4) {
         return fourAlert(state, world.player.id, 10000);
       }
@@ -131,7 +175,7 @@ export const idyllicTriggers = [
     id: "idyllic-spawn-order",
     eventKind: "ActorControlExtra",
     match: { category: "0197", param1: "11D2" },
-    condition: ({ state }) => state.phase === "idyllic" && state.replicationCounter === 2,
+    condition: ({ state }) => state.phase === "idyllic",
     initialLocalState: () => ({ announced: 0 }),
     updateState: ({ state, event, world }) => {
       const direction = actorDirection(world, event.id);
@@ -168,43 +212,65 @@ export const idyllicTriggers = [
     },
   },
   {
-    id: "idyllic-tethers",
+    id: "idyllic-clone-tethers",
     eventKind: "Tether",
-    match: { id: ["0175", "0170", "0171"] },
+    match: { id: "0175", source: "Understudy" },
     condition: ({ state }) => state.phase === "idyllic",
-    updateState: collectIdyllicTether,
-    delayMs: 100,
-    instance: (event) => `${event.id}:${event.targetId}`,
+    updateState: (context) => collectIdyllicTether(context, "clone"),
+    instance: (event) => event.targetId,
     suppressMs: 1000,
-    postRun: ({ state, event, world, context }) => {
+    postRun: ({ event, world }) => {
       if (!world.player.matches(event.targetId)) {
         return undefined;
       }
       const direction = actorDirection(world, event.sourceId);
-      if (event.id !== "0175") {
-        return {
-          alerts: [
-            initialTether(
-              state,
-              world.player.id,
-              readR12sOptions(context.options).replication4Strategy,
-            ),
-          ],
-        };
+      return {
+        alerts: [
+          callout(direction === undefined ? "idyllicCloneTether" : "idyllicCloneTetherDirection", {
+            severity: "info",
+            values: { direction: direction ?? "N" },
+          }),
+        ],
+      };
+    },
+  },
+  {
+    id: "idyllic-ability-tethers",
+    eventKind: "Tether",
+    match: { id: ["0170", "0171"] },
+    condition: ({ state }) => state.phase === "idyllic",
+    updateState: (context) => collectIdyllicTether(context, "ability"),
+    delayMs: 100,
+    instance: (event) => `${event.id}:${event.targetId}`,
+    suppressMs: 1000,
+    postRun: ({ event, state, world, context }) =>
+      world.player.matches(event.targetId)
+        ? {
+            alerts: [
+              initialTether(
+                state,
+                world.player.id,
+                readR12sOptions(context.options).replication4Strategy,
+              ),
+            ],
+          }
+        : undefined,
+  },
+  {
+    id: "idyllic-locked-tethers",
+    eventKind: "Tether",
+    match: { id: "0175", source: "Lindschrat" },
+    condition: ({ state }) => state.phase === "idyllic",
+    updateState: (context) => collectIdyllicTether(context, "lock"),
+    delayMs: 100,
+    instance: (event) => event.targetId,
+    suppressMs: 1000,
+    postRun: ({ state, event, world }) => {
+      if (!world.player.matches(event.targetId)) {
+        return undefined;
       }
-      if (state.replicationCounter === 2) {
-        return {
-          alerts: [
-            callout(
-              direction === undefined ? "idyllicCloneTether" : "idyllicCloneTetherDirection",
-              { severity: "info", values: { direction: direction ?? "N" } },
-            ),
-          ],
-        };
-      }
-      const ability = state.idyllic.collection.abilities.find(
-        (value) => value.direction === direction,
-      )?.ability;
+      const direction = actorDirection(world, event.sourceId);
+      const ability = playerTether(state.idyllic.collection, world.player.id)?.ability;
       if (
         state.idyllic.collection.conflicting ||
         (ability !== "stack" && ability !== "defamation")

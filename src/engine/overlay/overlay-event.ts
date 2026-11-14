@@ -362,6 +362,6 @@ const hasUnsupportedStructure = (input: unknown): boolean => {
       return { kind: "invalid", reason: "Cyclic or unsupported payload structure" };
     }
   },
-  overlayEvent = { combatant, effect, parse, schema, schemas };
+  overlayEvent = { combatant, effect, parse, schema, schemas, signed64 };
 
 export { overlayEvent };

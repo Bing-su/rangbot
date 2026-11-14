@@ -1,7 +1,10 @@
 import type { EncounterDefinition } from "$src/content/authoring";
 import { bearingRadians, direction8, directions8 } from "$src/content/geometry";
+import { callout } from "$src/content/global/responses";
 import { memoryNpcId, memoryPosition, readMemoryField } from "$src/content/memory";
 import type { LogEvent } from "$src/engine/log/log-event";
+
+import { reactions } from "./reactions";
 
 type Direction = "NW" | "N" | "NE" | "SE" | "S" | "SW";
 type Card = { id: string; number: number };
@@ -72,6 +75,12 @@ const directions: readonly Direction[] = ["NW", "N", "NE", "SE", "S", "SW"],
       : { direction, number, id: event.id.toUpperCase() };
   };
 
+function withoutCard(cards: State["cards"], actorId: string): State["cards"] {
+  return Object.fromEntries(
+    Object.entries(cards).filter(([, card]) => card.id !== actorId.toUpperCase()),
+  );
+}
+
 // Cards are evidence for this FATE, not separate encounters or primary actors.
 export const encounter = {
   id: "dt-fate-mica",
@@ -85,12 +94,15 @@ export const encounter = {
     index: 0,
   }),
   rootActor: (event) =>
-    event.kind === "StartsUsing" || event.kind === "Ability" ? event.sourceId : undefined,
+    event.kind === "StartsUsing" || event.kind === "Ability" || event.kind === "NetworkAOEAbility"
+      ? event.sourceId
+      : undefined,
   triggers: [
+    ...reactions,
     {
       id: "deal",
       eventKind: "StartsUsing",
-      match: { abilityId: "9709" },
+      match: { abilityId: "9709", source: "Mica the Magical Mu" },
       // Each Deal begins a new board; previous cards cannot justify the next call.
       updateState: () => ({
         cards: {},
@@ -110,11 +122,7 @@ export const encounter = {
           return {
             state: {
               ...state,
-              cards: Object.fromEntries(
-                Object.entries(state.cards).filter(
-                  ([, card]) => card.id !== event.id.toUpperCase(),
-                ),
-              ),
+              cards: withoutCard(state.cards, event.id),
             },
           };
         }
@@ -132,7 +140,10 @@ export const encounter = {
         return {
           state: {
             ...state,
-            cards: { ...state.cards, [card.direction]: { id: card.id, number: card.number } },
+            cards: {
+              ...withoutCard(state.cards, card.id),
+              [card.direction]: { id: card.id, number: card.number },
+            },
           },
         };
       },
@@ -140,7 +151,10 @@ export const encounter = {
     {
       id: "first-draw",
       eventKind: "StartsUsing",
-      match: { abilityId: ["970A", "970B", "970C", "970D", "970E", "970F"] },
+      match: {
+        abilityId: ["970A", "970B", "970C", "970D", "970E", "970F"],
+        source: "Mica the Magical Mu",
+      },
       condition: ({ state }) => state.drawn.length === 0,
       postRun: ({ state, event }) => {
         const complete =
@@ -170,7 +184,7 @@ export const encounter = {
             start === undefined
               ? []
               : [
-                  { messageKey: `start_${start}`, durationMs: 21_000 },
+                  callout(`start_${start}`, { durationMs: 21_000 }),
                   ...(pattern === "three"
                     ? [
                         {
@@ -187,7 +201,10 @@ export const encounter = {
     {
       id: "later-draw",
       eventKind: "StartsUsing",
-      match: { abilityId: ["9710", "9711", "9712", "9713", "9714", "9715"] },
+      match: {
+        abilityId: ["9710", "9711", "9712", "9713", "9714", "9715"],
+        source: "Mica the Magical Mu",
+      },
       condition: ({ state }) => state.drawn.length > 0,
       postRun: ({ state, event }) => {
         const direction = directions.find(
@@ -202,11 +219,10 @@ export const encounter = {
           alerts:
             state.pattern === "two" && safe.length === 2
               ? [
-                  {
-                    messageKey: `two_${safe.join("_")}`,
+                  callout(`two_${safe.join("_")}`, {
                     severity: "info" as const,
                     durationMs: 12_000,
-                  },
+                  }),
                 ]
               : [],
         };
@@ -214,14 +230,14 @@ export const encounter = {
     },
     {
       id: "card-trick",
-      eventKind: "Ability",
-      match: { abilityId: "9716" },
+      eventKind: "ActionEffect",
+      match: { abilityId: "9716", source: "Mica the Magical Mu" },
       postRun: ({ state }) => {
         const index = state.index + 1,
           direction = state.safe[index];
         return {
           state: { ...state, index },
-          alerts: direction === undefined ? [] : [{ messageKey: direction, durationMs: 7000 }],
+          alerts: direction === undefined ? [] : [callout(direction, { durationMs: 7000 })],
         };
       },
     },

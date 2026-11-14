@@ -28,12 +28,13 @@ const document = timelineDocument.read(
     atMs: number,
     signals: { kind: string; fields: Record<string, string> }[] = [],
   ) => timelineRuntime.step(frame, { kind: "advance", atMs, signals }),
-  startSignal = { kind: "InCombat", fields: { inGameCombat: "1" } },
+  startSignal = { kind: "InCombat", fields: { inGameCombat: "1", isGameEntering: "1" } },
   // Frozen runtime frames let independent cases share the large compiled opening safely.
   openingFrame = advance(timelineRuntime.create(document), 0, [startSignal]),
   // Every seam sample is later than this prefix; do not replay the first eight minutes for each boundary.
   beforeLoopSeam = advance(openingFrame, 489_000),
   startLine = "260|2026-11-06T00:00:00Z|0|1|0|1|0123456789abcdef",
+  idleLine = "260|2026-11-06T00:00:00Z|0|0|0|0|0123456789abcdef",
   sourceId = "r1n-timeline",
   log = (sequence: number, elapsedMs: number, line: string) => ({
     kind: "log",
@@ -44,7 +45,7 @@ const document = timelineDocument.read(
     imported: false,
   }),
   zone = { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "4C9" },
-  beginning = [zone, log(2, 0, startLine)];
+  beginning = [zone, log(2, 0, idleLine), log(3, 0, startLine)];
 
 if (registration === undefined) {
   throw new Error(
@@ -172,6 +173,38 @@ describe("R1N timeline execution", () => {
 });
 
 describe("R1N ordinary ordered session", () => {
+  it.each(["initial", "restored"])(
+    "does not treat a %s in-combat snapshot as a new pull",
+    (kind) => {
+      const run = runEncounter(
+        registration.encounter,
+        kind === "initial" ? [zone] : beginning,
+        sourceId,
+      );
+      if (kind === "restored") {
+        run.next({ kind: "sourceLost", elapsedMs: 1000 });
+        run.log(1100, "Territory 01:4C9:AAC Light-heavyweight M1");
+      }
+      run.log(2000, startLine);
+      run.log(2500, startLine);
+      expect(run.session.structured?.frame.running).toBe(false);
+      expect(run.upcoming()).toEqual([]);
+      run.log(3000, "StartsCasting 14:40000001:Black Cat:9309:Action:E0000000::4.70:0:0:0:0");
+      expect(run.session.alerts).toMatchObject([
+        { messageKey: "global.leftThenRight", dueMs: 3000 },
+      ]);
+      expect(run.session.structured?.frame.running).toBe(false);
+      run.log(4000, idleLine);
+      run.log(5000, startLine);
+      expect(run.session.structured?.frame.running).toBe(true);
+      expect(run.upcoming()).toContainEqual({
+        id: "fight/main/bloody-scratch-136",
+        remainingMs: 13600,
+      });
+      expect(run.failures).toEqual([]);
+    },
+  );
+
   it("resolves overlapping source windows through the ordinary session", () => {
     const example = protocolExamples.find(
       ({ name, line }) => name === "Ability" && line.startsWith("21|"),
@@ -182,21 +215,21 @@ describe("R1N ordinary ordered session", () => {
     const fields = example.line.split("|");
     fields[3] = "Black Cat";
     fields[4] = "930A";
-    const { current } = runEncounter(
+    const { session: current } = runEncounter(
       registration.encounter,
-      [...beginning, log(3, 29_000, fields.join("|"))],
+      [...beginning, log(4, 29_000, fields.join("|"))],
       sourceId,
     );
     expect(current.structured?.frame.clocks.find(({ id }) => id !== "fight")?.originMs).toBe(1200);
   });
 
   it.each(["Black Cat", "블랙 캣"])("starts and syncs parsed logs from %s", (boss) => {
-    const { current } = runEncounter(
+    const { session: current } = runEncounter(
       registration.encounter,
       [
         ...beginning,
         log(
-          3,
+          4,
           9000,
           `[12:00:00.000] StartsCasting 14:40000001:${boss}:9340:Action:E0000000::4.70:0:0:0:0`,
         ),
@@ -225,24 +258,25 @@ describe("R1N ordinary ordered session", () => {
         zone,
         { ...log(2, 0, startLine), imported: true },
       ]);
-    expect(noStart.current.structured?.frame.running).toBe(false);
+    expect(noStart.session.structured?.frame.running).toBe(false);
     expect(imported.current.session.structured?.frame.running).toBe(false);
     expect(imported.frames[1]?.outcome).toBe("skippedImport");
   });
 
   it("wipes, stays idle and starts a fresh pull through the same parser and session", () => {
-    const { current, frames } = runEncounter(
+    const { session: current, frames } = runEncounter(
       registration.encounter,
       [
         ...beginning,
-        log(3, 10_000, "[17:23:28.678] Director 21:80034E6C:4000000F:B5D:00:00:00"),
-        { kind: "tick", sourceId, sequence: 4, elapsedMs: 20_000 },
-        log(5, 21_000, startLine),
+        log(4, 10_000, "[17:23:28.678] Director 21:80034E6C:4000000F:B5D:00:00:00"),
+        { kind: "tick", sourceId, sequence: 5, elapsedMs: 20_000 },
+        log(6, 20_500, idleLine),
+        log(7, 21_000, startLine),
       ],
       sourceId,
     );
-    expect(frames[2]?.structured?.frame.running).toBe(false);
     expect(frames[3]?.structured?.frame.running).toBe(false);
+    expect(frames[4]?.structured?.frame.running).toBe(false);
     expect(current.structured?.frame.running).toBe(true);
     expect(current.structured?.frame.clocks.find(({ id }) => id === "fight")?.originMs).toBe(
       21_000,
@@ -250,14 +284,14 @@ describe("R1N ordinary ordered session", () => {
   });
 
   it.each(["sourceLost", "reset"])("clears the timeline on %s", (kind) => {
-    const { current } = runEncounter(
+    const { session: current } = runEncounter(
       registration.encounter,
       [
         ...beginning,
         {
           kind,
           sourceId,
-          sequence: 3,
+          sequence: 4,
           elapsedMs: 1000,
         },
       ],
@@ -267,9 +301,9 @@ describe("R1N ordinary ordered session", () => {
   });
 
   it("clears the timeline when an actual territory record leaves the encounter", () => {
-    const { current } = runEncounter(
+    const { session: current } = runEncounter(
       registration.encounter,
-      [...beginning, log(3, 1000, "[12:00:00.000] Territory 01:123:Other")],
+      [...beginning, log(4, 1000, "[12:00:00.000] Territory 01:123:Other")],
       sourceId,
     );
     expect(current.structured?.frame.running).toBe(false);

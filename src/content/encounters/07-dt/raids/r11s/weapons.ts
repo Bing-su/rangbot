@@ -1,9 +1,11 @@
 import {
+  type ActorReference,
   type EncounterTrigger,
   type EncounterTriggers,
   bearingRadians,
   callout,
   direction8,
+  positionEvidence,
 } from "$src/content/api";
 
 import type { State, Weapon } from "./state";
@@ -93,14 +95,10 @@ export const weaponTriggers = [
       if (state.weaponMechCount !== 1) {
         return false;
       }
-      const position = world.actorPosition(event.id, { maxAgeMs: 30000 });
+      const position = positionEvidence(world, event.id, { maxAgeMs: 30000, required: "heading" });
       return (
-        position.kind === "available" &&
-        faces(
-          { ...position.observation.event, id: event.id, type: weaponType(event.param1) },
-          100,
-          100,
-        )
+        position !== undefined &&
+        faces({ ...position, id: event.id, type: weaponType(event.param1) }, 100, 100)
       );
     },
     suppressMs: 9999000,
@@ -133,15 +131,17 @@ export const weaponTriggers = [
     match: { category: "0197", param1: ["11D1", "11D2", "11D3"] },
     condition: ({ state }) => state.weaponMechCount < 2,
     instance: (event) => event.id,
+    capture: ({ event, world }) => ({ actor: world.actor(event.id).reference }),
     delayMs: ({ state }) => (state.weaponMechCount === 0 ? 100 : 10600),
+    guard: ({ event, world, capture }) => world.actor(event.id).matchesReference(capture.actor),
     postRun: ({ event, state, world }) => {
-      const position = world.actorPosition(event.id, { maxAgeMs: 30000 });
-      if (position.kind !== "available") {
+      const position = positionEvidence(world, event.id, { maxAgeMs: 30000, required: "heading" });
+      if (position === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
       const weapon = {
-        ...position.observation.event,
-        id: position.observation.event.id,
+        ...position,
+        id: event.id.toUpperCase(),
         type: weaponType(event.param1),
       };
       const weapons = [...state.weapons.filter((entry) => entry.id !== weapon.id), weapon];
@@ -164,5 +164,5 @@ export const weaponTriggers = [
         ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { actor: ActorReference | null }>,
 ] satisfies EncounterTriggers<State>;

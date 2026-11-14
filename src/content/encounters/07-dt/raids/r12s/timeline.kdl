@@ -553,6 +553,7 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
             enter Ability id=B505 source=Lindwurm resume-at=168.1
             enter Ability id=B4F2 source=Lindwurm resume-at=327.1
             enter Ability id=B51C source=Lindwurm resume-at=401.4
+            enter Ability id=B51E source=Lindschrat resume-at=442.9
             enter Ability id=B528 source=Lindwurm from-phase=p1
             enter Ability id=B528 source=Lindwurm {
                 from "p2/start" "p2/opening-cast"

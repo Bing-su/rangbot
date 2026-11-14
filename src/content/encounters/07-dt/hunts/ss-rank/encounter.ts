@@ -1,7 +1,6 @@
 import { beforeEffectExpires } from "$src/content/api";
 import type { EncounterDefinition } from "$src/content/authoring";
-import { responses } from "$src/content/global/responses";
-import { sameActor } from "$src/engine/actor-id";
+import { callout, isYou, responses } from "$src/content/global/responses";
 
 // Reapplied effects retain the first accepted duration's suppression deadline.
 export const encounter = {
@@ -12,27 +11,74 @@ export const encounter = {
     {
       id: "raidwide",
       eventKind: "StartsUsing",
-      match: { abilityId: ["9A57", "9A58", "9B9F", "9BA0"] },
-      // Keep this warning silent and retain the host's duration and unstyled text.
-      response: responses.aoe({ severity: undefined, durationMs: undefined, speechKey: undefined }),
+      match: { abilityId: ["9A57", "9A58", "9B9F", "9BA0"], source: "Arch Aethereater" },
+      response: responses.aoe(),
+    },
+    {
+      id: "obliterate",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9A5B", source: "Arch Aethereater" },
+      response: responses.stack(),
+    },
+    {
+      id: "meltdown",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9A5C", source: "Arch Aethereater" },
+      alert: callout("awayFromFront"),
     },
     {
       id: "heat",
       eventKind: "GainsEffect",
       match: { effectId: "102D" },
-      condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
+      condition: isYou,
       delayMs: beforeEffectExpires(3000),
       suppressMs: ({ event }) => event.durationMs,
-      alert: { messageKey: "stop" },
+      response: responses.stopMoving(),
     },
     {
       id: "cold",
       eventKind: "GainsEffect",
       match: { effectId: "102E" },
-      condition: ({ event, world }) => sameActor(event.targetId, world.player.id),
+      condition: isYou,
       delayMs: beforeEffectExpires(3000),
       suppressMs: ({ event }) => event.durationMs,
-      alert: { messageKey: "frozen", severity: "info" },
+      alert: callout("frozen", { severity: "info" }),
+    },
+    {
+      id: "blizzard",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9B96", source: "Arch Aethereater" },
+      alert: callout("global.getUnder"),
+    },
+    {
+      id: "fire",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9B9D", source: "Arch Aethereater" },
+      alert: callout("global.getOut"),
+    },
+    {
+      id: "ice-left",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9A53", source: "Arch Aethereater" },
+      alert: callout("rightUnder", { durationMs: 7500 }),
+    },
+    {
+      id: "ice-right",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9A56", source: "Arch Aethereater" },
+      alert: callout("leftUnder", { durationMs: 7500 }),
+    },
+    {
+      id: "fire-right",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9A54", source: "Arch Aethereater" },
+      alert: callout("leftOut", { durationMs: 7500 }),
+    },
+    {
+      id: "fire-left",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9A55", source: "Arch Aethereater" },
+      alert: callout("rightOut", { durationMs: 7500 }),
     },
   ],
 } satisfies EncounterDefinition;

@@ -5,7 +5,7 @@ export type State = {
   rageTargets: string[];
   burningBattlements: boolean;
   burningKeep: boolean;
-  seenNebula: boolean;
+  pastFirstNebula: boolean;
 };
 
 export const initialState = (): State => ({
@@ -15,5 +15,5 @@ export const initialState = (): State => ({
   rageTargets: [],
   burningBattlements: false,
   burningKeep: false,
-  seenNebula: false,
+  pastFirstNebula: false,
 });

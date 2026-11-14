@@ -26,6 +26,12 @@ const elements = ["1127", "1128"] as const;
 const markers = ["005D", "008B"] as const;
 const shadows = ["A3E0", "A3E1"] as const;
 const dashes = ["A3C2", "A3C3"] as const;
+const cancelPhaseWork = { triggerId: ["phase", "phase-two"] };
+
+function nextMoonlightCount(count: number | null, observedPull: boolean) {
+  const previous = count ?? (observedPull ? 0 : null);
+  return previous === null ? null : previous + 1;
+}
 
 function quadrant(first: Direction8 | undefined, second: Direction8 | undefined) {
   if (first === undefined || second === undefined) {
@@ -55,13 +61,21 @@ export const wolves = [
     updateState: ({ state, event }) => ({
       ...state,
       phase: phases.get(event.abilityId) ?? state.phase,
+      group: 0,
+      element: null,
+      predation: 0,
+      surges: 0,
+      firstTarget: null,
       markerWave: 0,
       spread: false,
       stack: null,
-      moonlightWave: state.moonlightWave + 1,
-      shadowCount: 0,
+      shadowCount: event.abilityId === "A3C1" ? 0 : null,
       cleaves: {},
-      dash: 0,
+      dash: event.abilityId === "A3C1" ? 0 : null,
+      barrage: [],
+      circuitStart: null,
+      circuitPlatform: null,
+      circuitWave: 0,
     }),
   },
   {
@@ -121,6 +135,8 @@ export const wolves = [
     match: { effectId: "B7D" },
     condition: ({ state, event }) => state.phase === "adds" && event.durationMs < 2000,
     delayMs: ({ event }) => event.durationMs,
+    task: { cancelOn: cancelPhaseWork },
+    guard: ({ state }) => state.phase === "adds",
     suppressMs: 1000,
     postRun: ({ state }) =>
       state.element !== null && state.group === state.predation
@@ -148,6 +164,8 @@ export const wolves = [
     match: { effectId: "B7D" },
     condition: ({ state, event }) => state.phase === "adds" && event.durationMs > 2000,
     delayMs: ({ event }) => event.durationMs,
+    task: { cancelOn: cancelPhaseWork },
+    guard: ({ state }) => state.phase === "adds",
     suppressMs: 1000,
     postRun: ({ state }) =>
       state.element !== null && state.group === state.predation && [1, 3, 5].includes(state.surges)
@@ -176,9 +194,7 @@ export const wolves = [
     eventKind: "headMarker",
     match: { markerId: markers },
     condition: ({ state }) => state.phase === "rage" || state.phase === "moonlight",
-    capture: ({ state }) => ({ phase: state.phase, wave: state.moonlightWave }),
-    guard: ({ state, capture }) =>
-      state.phase === capture.phase && state.moonlightWave === capture.wave,
+    task: { cancelOn: { triggerId: ["phase", "phase-two", "circuit-end"] } },
     delayMs: 100,
     suppressMs: 1000,
     postRun: ({ state, world }) => {
@@ -204,32 +220,37 @@ export const wolves = [
         alerts: [callout(key, you ? info : { ...info, values: { player: state.stack.name } })],
       };
     },
-  } satisfies EncounterTrigger<State, { phase: State["phase"]; wave: number }>,
+  },
   {
     id: "moonlight-count",
     eventKind: "ActionEffect",
     match: { abilityId: shadows, source: "Moonlit Shadow" },
-    updateState: ({ state }) => ({ ...state, shadowCount: state.shadowCount + 1 }),
+    updateState: ({ state, world }) => ({
+      ...state,
+      shadowCount: nextMoonlightCount(state.shadowCount, world.combatStart() !== undefined),
+    }),
   },
   {
     id: "moonlight-quadrants",
     eventKind: "ActionEffect",
     match: { abilityId: shadows, source: "Moonlit Shadow" },
-    condition: ({ state }) => state.shadowCount <= 4,
+    condition: ({ state }) => state.shadowCount !== null && state.shadowCount <= 4,
     delayMs: 100,
+    task: { cancelOn: cancelPhaseWork },
     capture: ({ state, world, event }) => ({
-      wave: state.moonlightWave,
       slot: state.shadowCount,
       actor: world.actor(event.sourceId).reference,
     }),
-    guard: ({ state, capture, world, event }) =>
-      state.moonlightWave === capture.wave &&
+    guard: ({ capture, world, event }) =>
       world.actor(event.sourceId).matchesReference(capture.actor),
     request: ({ event, world }) =>
       world.actorPosition(event.sourceId, { maxAgeMs: 30000 }).kind === "available"
         ? undefined
         : { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 },
     postRun: ({ event, state, capture, world, query }) => {
+      if (capture.slot === null) {
+        return { diagnostic: "insufficientEvidence" };
+      }
       const sample = world.actorPosition(event.sourceId, { maxAgeMs: 30000 });
       const found =
         query?.kind === "positions"
@@ -258,20 +279,22 @@ export const wolves = [
           }
         : { state: next };
     },
-  } satisfies EncounterTrigger<State, { wave: number; slot: number; actor: ActorReference | null }>,
+  } satisfies EncounterTrigger<State, { slot: number | null; actor: ActorReference | null }>,
   {
     id: "moonlight-dash",
     eventKind: "StartsUsing",
     match: { abilityId: dashes, source: "Moonlit Shadow" },
-    updateState: ({ state }) => ({ ...state, dash: state.dash + 1 }),
+    updateState: ({ state, world }) => ({
+      ...state,
+      dash: nextMoonlightCount(state.dash, world.combatStart() !== undefined),
+    }),
   },
   {
     id: "moonlight-second",
     eventKind: "StartsUsing",
     match: { abilityId: dashes, source: "Moonlit Shadow" },
     condition: ({ state }) => state.dash === 2,
-    capture: ({ state }) => ({ wave: state.moonlightWave }),
-    guard: ({ state, capture }) => state.moonlightWave === capture.wave,
+    task: { cancelOn: cancelPhaseWork },
     delayMs: ({ event }) => event.castTimeMs,
     postRun: ({ state }) => {
       const dir = quadrant(state.cleaves["3"], state.cleaves["4"]);
@@ -279,15 +302,14 @@ export const wolves = [
         ? { diagnostic: "insufficientEvidence" }
         : { alerts: [callout("direction", { ...info, values: { dir } })] };
     },
-  } satisfies EncounterTrigger<State, { wave: number }>,
+  },
   {
     id: "moonlight-cardinals",
     eventKind: "StartsUsing",
     match: { abilityId: dashes, source: "Moonlit Shadow" },
     condition: ({ state }) => state.dash === 4,
-    capture: ({ state }) => ({ wave: state.moonlightWave }),
-    guard: ({ state, capture }) => state.moonlightWave === capture.wave,
+    task: { cancelOn: cancelPhaseWork },
     delayMs: ({ event }) => event.castTimeMs + 1000,
     alert: callout("cardinals"),
-  } satisfies EncounterTrigger<State, { wave: number }>,
+  },
 ] satisfies EncounterTriggers<State>;

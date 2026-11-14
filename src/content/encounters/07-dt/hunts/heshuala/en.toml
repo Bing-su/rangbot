@@ -1,6 +1,8 @@
-# DT hunt examples adapted from cactbot; see docs/content-provenance.md.
 [messages]
 cardinals = "$t(global.cardinals)"
 intercards = "$t(global.intercards)"
-laterCardinals = "Cardinals later"
-laterIntercards = "Intercards later"
+laterCardinals = "(cardinals later)"
+laterIntercards = "(intercards later)"
+
+[names]
+"Heshuala" = "$&"

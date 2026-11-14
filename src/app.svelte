@@ -276,6 +276,7 @@
       diagnosticEntries,
       next.state.session,
       Date.now(),
+      diagnosticModel.state.recordExecution,
     );
     const timelineDiagnostics = next.state.timelineDiagnostics;
     // Log this receipt once before a following observation can clear its transient issues.
@@ -360,6 +361,7 @@
         }
       }),
       stopConnection = connection.start({
+        contentLanguage: () => activeContentLanguage,
         encounters: liveContents.map(({ id, encounter, zoneIds }) => ({
           id,
           encounter,

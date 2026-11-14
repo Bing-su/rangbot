@@ -1,4 +1,5 @@
 import type { EncounterDefinition } from "$src/content/authoring";
+import { callout } from "$src/content/global/responses";
 
 type Safe = "under" | "out" | "behind" | "intercards";
 type State = { safe: Safe[] };
@@ -28,6 +29,30 @@ export const encounter = {
   },
   triggers: [
     {
+      id: "wildfire",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9684", source: "The Forecaster" },
+      alert: callout("global.getUnder"),
+    },
+    {
+      id: "hyperelectricity",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9685", source: "The Forecaster" },
+      alert: callout("outOfMelee"),
+    },
+    {
+      id: "gale-force-winds",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9686", source: "The Forecaster" },
+      alert: callout("global.getBehind"),
+    },
+    {
+      id: "blizzard",
+      eventKind: "StartsUsing",
+      match: { abilityId: "9687", source: "The Forecaster" },
+      alert: callout("global.intercards"),
+    },
+    {
       id: "forecast",
       eventKind: "NpcYell",
       match: { npcNameId: "347D", npcYellId: ["425E", "425F", "4260", "4261"] },
@@ -44,16 +69,23 @@ export const encounter = {
     {
       id: "weather-channel",
       eventKind: "StartsUsing",
-      match: { abilityId: ["967C", "967E", "9680", "9682"] },
+      match: { abilityId: ["967C", "967E", "9680", "9682"], source: "The Forecaster" },
 
-      postRun: ({ state }) => ({
-        state: { safe: [] },
-        alerts:
-          state.safe.length === 3
-            ? [{ messageKey: `sequence_${state.safe.join("_")}`, durationMs: 11_000 }]
-            : [],
-        diagnostic: state.safe.length === 3 ? undefined : "insufficientEvidence",
-      }),
+      postRun: ({ state }) => {
+        const [first, second, third] = state.safe;
+        if (
+          state.safe.length !== 3 ||
+          first === undefined ||
+          second === undefined ||
+          third === undefined
+        ) {
+          return { state: { safe: [] }, diagnostic: "insufficientEvidence" };
+        }
+        return {
+          state: { safe: [] },
+          alerts: [callout("sequence", { durationMs: 11000, values: { first, second, third } })],
+        };
+      },
     },
   ],
 } satisfies EncounterDefinition<State>;

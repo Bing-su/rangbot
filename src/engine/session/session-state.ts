@@ -129,7 +129,7 @@ const createAudience = (
         ...profile.chatRules,
         ...encounter.encounterLogRules.flatMap(({ on, task }) => [
           ...encounterLogRule.chatSubscriptions(on),
-          ...(task?.cancelOn === undefined
+          ...(task?.cancelOn === undefined || "triggerId" in task.cancelOn
             ? []
             : encounterLogRule.chatSubscriptions(task.cancelOn.on)),
         ]),
@@ -156,6 +156,23 @@ const createAudience = (
         : resolveContentOptions(encounter.id, encounter.contentSettings, parsed.options);
     return Object.freeze({ ...parsed, options });
   },
+  cancellationTriggers = (encounter: Encounter) => {
+    const ids = new Set(encounter.encounterLogRules.map((rule) => rule.groupId ?? rule.id));
+    const triggers = new Set<string>();
+    for (const rule of encounter.encounterLogRules) {
+      const cancellation = rule.task?.cancelOn;
+      if (cancellation === undefined || !("triggerId" in cancellation)) {
+        continue;
+      }
+      for (const id of [cancellation.triggerId].flat()) {
+        if (!ids.has(id)) {
+          throw new Error(`Unknown cancellation trigger ${id} in ${rule.id}`);
+        }
+        triggers.add(id);
+      }
+    }
+    return triggers;
+  },
   create = (input: unknown, inputContext: unknown = { logLanguage: "unknown" }) => {
     const encounter = schemas.encounterSchema.parse(input),
       structured = createStructured(encounter);
@@ -179,6 +196,7 @@ const createAudience = (
       elapsedMs: 0,
       sharedState: Object.freeze({}) as SharedState | undefined,
       mechanicOwner: undefined as string | undefined,
+      cancellationTriggers: cancellationTriggers(encounter),
       positionRequests: [] as IssuedPositionRequest[],
       logRuleTasks: [] as LogRuleTask[],
       logRuleState: new Map<

@@ -52,10 +52,6 @@ const inspectTimelineState = (
       ko: [...keys].filter((key) => i18n.getResource("ko", "translation", key) === undefined),
     };
   },
-  verify = async (encounter: unknown, catalogs: { en: string; ko: string }) => {
-    const result = await inspect(encounter, catalogs);
-    return result.en;
-  },
-  verifyContent = { inspect, inspectTimeline, verify };
+  verifyContent = { inspect, inspectTimeline };
 
 export { verifyContent };

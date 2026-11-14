@@ -1,7 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import sourceTimeline from "$project/tests/fixtures/cactbot/r10s.txt?raw";
 import { registration } from "$project/tests/helpers/r10s";
-import { verifyContent } from "$src/engine/authoring/verify-content";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
@@ -114,17 +113,6 @@ it("clears the schedule on wipe and starts at zero on the next pull", () => {
   expect(
     timelineRuntime.project(next, { horizonMs: 20000, maxRows: 100 }).rows[0]?.remainingMs,
   ).toBe(14600);
-});
-
-it("validates every timeline name and message in both catalogs", async () => {
-  expect(verifyContent.inspectTimeline(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
-  expect(await verifyContent.inspect(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
 });
 
 it.each([

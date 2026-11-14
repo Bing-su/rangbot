@@ -1,7 +1,8 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import type { ActorReference, EncounterDefinition, EncounterTrigger } from "$src/content/api";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
 import { type State, leaps } from "./leaps";
+import { placements } from "./placements";
 
 const partnerStacks = callout("partnerStacks", { severity: "info" });
 const healerGroups = callout("global.healerGroups", { severity: "info" });
@@ -9,8 +10,9 @@ const healerGroups = callout("global.healerGroups", { severity: "info" });
 export const encounter = {
   id: "dt-raid-r1s",
   zoneId: "4CA",
-  initialState: (): State => ({ pawprint: null, paw: null, crossing: null }),
+  initialState: (): State => ({ placements: {}, pawprint: null, paw: null, crossing: null }),
   triggers: [
+    ...placements,
     {
       id: "shockwave-safe-tiles",
       eventKind: "MapEffect",
@@ -52,12 +54,15 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: "996C" },
       delayMs: 200,
-      postRun: ({ event, world }) => {
-        const sample = world.actorPosition(event.sourceId, { maxAgeMs: 30000 });
-        if (sample.kind !== "available") {
+      capture: ({ event, world }) => ({ actor: world.actor(event.sourceId).reference }),
+      guard: ({ event, world, capture }) =>
+        world.actor(event.sourceId).matchesReference(capture.actor),
+      postRun: ({ event, state }) => {
+        const placement = state.placements[event.sourceId.toUpperCase()];
+        if (placement === undefined) {
           return { diagnostic: "insufficientEvidence" };
         }
-        const { x, y } = sample.observation.event;
+        const { x, y } = placement;
         if (Math.abs(y - 105) >= 1) {
           return {};
         }
@@ -69,7 +74,7 @@ export const encounter = {
         }
         return {};
       },
-    },
+    } satisfies EncounterTrigger<State, { actor: ActorReference | null }>,
     {
       id: "nailchipper",
       eventKind: "headMarker",

@@ -70,7 +70,7 @@ it("defaults rules and groups to encounter scope while keeping shared and local 
       ],
     } satisfies EncounterDefinition<{ total: number }, { chat: "gameLog" }>,
     { encounter } = compileEncounter(definition, undefined, catalogs),
-    { current, frames } = runEncounter(encounter, [
+    { session: current, frames } = runEncounter(encounter, [
       zone,
       chat(2, 1, "observe"),
       chat(3, 2, "observe"),
@@ -119,7 +119,7 @@ it("preserves authored state and captures beyond the former field and text limit
       ],
     } satisfies EncounterDefinition<Record<string, string | number | boolean>>,
     { encounter } = compileEncounter(definition, undefined, catalogs),
-    { current } = runEncounter(encounter, [
+    { session: current } = runEncounter(encounter, [
       zone,
       chat(2, 1, "observe"),
       { kind: "tick", sequence: 3, elapsedMs: 2 },
@@ -190,8 +190,8 @@ it.each([undefined, Number.NaN, Number.POSITIVE_INFINITY, () => 1, new Date(0)])
       result = runEncounter(encounter, [zone, chat(2, 1, "observe")]);
     expect(result.failures).toMatchObject([{ reason: "invalidResult" }]);
     expect(result.alerts).toEqual([]);
-    expect(result.current.sharedState).toEqual({ count: 0 });
-    expect(result.current.logRuleTasks).toEqual([]);
+    expect(result.session.sharedState).toEqual({ count: 0 });
+    expect(result.session.logRuleTasks).toEqual([]);
   },
 );
 
@@ -266,7 +266,7 @@ it("keeps territory state across pulls without exposing uninitialized fight data
     ],
   } satisfies EncounterDefinition<{ count: number }, { chat: "gameLog" }>;
   const { encounter } = compileEncounter(definition, timeline, catalogs),
-    { current, frames } = runEncounter(encounter, [
+    { session: current, frames } = runEncounter(encounter, [
       zone,
       chat(2, 1, "observe"),
       chat(3, 2, "start"),
@@ -310,7 +310,7 @@ it.each([false, true])("delivers dynamic audio-only alerts with owned=%s", (owne
     ],
   } satisfies EncounterDefinition;
   const { encounter } = compileEncounter(definition, timeline, catalogs),
-    { current } = runEncounter(encounter, [zone, chat(2, 1, "warn")]),
+    { session: current } = runEncounter(encounter, [zone, chat(2, 1, "warn")]),
     presented = alertPresentation.apply([], current.alertChanges),
     announcements = [...current.alerts, ...presented.announce];
   expect(current.contentFailures).toEqual([]);
@@ -343,7 +343,7 @@ it.each([{ display: false }, { durationMs: 0 }])(
         timeline,
         catalogs,
       ),
-      { current } = runEncounter(encounter, [zone, chat(2, 1, "warn")]);
+      { session: current } = runEncounter(encounter, [zone, chat(2, 1, "warn")]);
     expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
     expect(current.alerts).toEqual([]);
     expect([...current.logRuleState.values()]).toEqual([]);
@@ -373,7 +373,7 @@ it("rejects missing parameters in dynamic nested branches before committing a de
       timeline,
       { en: messages, ko: messages },
     ),
-    { current } = runEncounter(encounter, [zone, chat(2, 1, "warn")]);
+    { session: current } = runEncounter(encounter, [zone, chat(2, 1, "warn")]);
   expect(current.encounter.messageContract.warning).toEqual(["player", "target"]);
   expect(current.sharedState).toEqual({ committed: false });
   expect(current.alerts).toEqual([]);
@@ -403,7 +403,7 @@ describe.each(["once", "replace"] as const)("%s pending work", (policy) => {
       ],
     } satisfies EncounterDefinition;
     const { encounter } = compileEncounter(definition, timeline, catalogs),
-      { alerts, current } = runEncounter(encounter, [
+      { alerts, session: current } = runEncounter(encounter, [
         zone,
         ...Array.from({ length: count }, (_, index) => chat(index + 2, index + 1, "collect")),
         { kind: "tick", sequence: count + 2, elapsedMs: count + 10 },
@@ -442,7 +442,7 @@ it.each([-1, 0.5, Number.NaN, Infinity, Number.MAX_SAFE_INTEGER])(
         undefined,
         catalogs,
       ),
-      { current } = runEncounter(encounter, [zone, chat(2, 1, "observe")]);
+      { session: current } = runEncounter(encounter, [zone, chat(2, 1, "observe")]);
     expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
     expect(current.sharedState).toEqual({ count: 0 });
     expect([...current.logRuleState.values()]).toEqual([]);
@@ -476,7 +476,7 @@ it.each(["invalid", "exception"] as const)(
         timeline,
         catalogs,
       ),
-      { current, frames } = runEncounter(encounter, [
+      { session: current, frames } = runEncounter(encounter, [
         zone,
         chat(2, 1, "start"),
         chat(3, 2, "observe"),
@@ -530,7 +530,7 @@ it("rejects a territory post-run fight replacement without committing its state"
       timeline,
       catalogs,
     ),
-    { current } = runEncounter(encounter, [zone, chat(2, 1, "observe")]);
+    { session: current } = runEncounter(encounter, [zone, chat(2, 1, "observe")]);
   expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
   expect(current.sharedState).toEqual({});
   expect([...current.logRuleState.values()]).toEqual([]);

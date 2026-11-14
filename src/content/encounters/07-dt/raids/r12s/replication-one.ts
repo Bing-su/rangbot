@@ -10,7 +10,9 @@ function fireClone(world: RuleContext["world"], actorId: string): boolean {
     return false;
   }
   const point = position.observation.event;
-  return point.x % 1 !== 0 || point.y % 1 !== 0 || point.heading !== 0;
+  return (
+    point.x % 1 !== 0 || point.y % 1 !== 0 || (point.heading !== undefined && point.heading !== 0)
+  );
 }
 
 export const replicationOneTriggers = [
@@ -108,31 +110,31 @@ export const replicationOneTriggers = [
     condition: ({ event, state, world, localState }) =>
       state.replication1.followup &&
       localState.finished !== 1 &&
-      (state.replication1.fireActorId !== null || fireClone(world, event.sourceId)),
+      (state.replication1.fireActor !== null || fireClone(world, event.sourceId)),
     initialLocalState: () => ({ finished: 0 }),
     delayMs: 1000,
     task: { key: () => "locations", policy: "once" },
     updateState: ({ event, state, world }) => {
-      if (!fireClone(world, event.sourceId)) {
+      // Either fire clone determines the pattern; retain the first like the source collector.
+      if (state.replication1.fireActor !== null || !fireClone(world, event.sourceId)) {
         return state;
       }
-      const id = world.actor(event.sourceId).id;
-      const previous = state.replication1.fireActorId;
       return {
         ...state,
         replication1: {
           ...state.replication1,
-          fireActorId: id ?? null,
-          fireActorConflict:
-            state.replication1.fireActorConflict || (previous !== null && previous !== id),
+          fireActor: world.actor(event.sourceId).reference,
         },
       };
     },
     postRun: ({ state, world }) => {
-      const actorId = state.replication1.fireActorId;
-      const point = actorId === null ? undefined : world.actorPosition(actorId, { maxAgeMs: 1000 });
-      const layout = point?.kind === "available" ? fireLayout(point.observation.event) : undefined;
-      if (layout === undefined || state.replication1.fireActorConflict) {
+      const actor = state.replication1.fireActor;
+      if (actor === null || !world.actor(actor.id).matchesReference(actor)) {
+        return { diagnostic: "insufficientEvidence" };
+      }
+      const point = world.actorPosition(actor.id, { maxAgeMs: 1000 });
+      const layout = point.kind === "available" ? fireLayout(point.observation.event) : undefined;
+      if (layout === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
       const assignment = replicationAssignment(

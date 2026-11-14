@@ -22,6 +22,183 @@ if (registration === undefined) {
 }
 const boss = { id: "40000001", name: "Lindwurm" };
 
+it("does not count unanchored Twisted Vision starts as the beginning of the mechanic", () => {
+  const run = runEncounter(registration.encounter, [
+    combatInput.zone(1, 0, "52F"),
+    combatInput.log(2, 0, combatInput.cast("B509", boss)),
+  ]);
+  for (let index = 0; index < 8; index += 1) {
+    const current = run.log(11000 + index * 1200, combatInput.cast("BBE2", boss));
+    expect(current.alerts).toEqual([]);
+    expect(current.sharedState?.idyllic).toMatchObject({ vision: null });
+    expect(current.ruleTrace).toContainEqual(
+      expect.objectContaining({ reason: "insufficientEvidence" }),
+    );
+  }
+});
+
+it("counts normal visions after observed staging and does not reset on a repeated clone tether", () => {
+  const run = runEncounter(registration.encounter, inputs());
+  run.tick(10000);
+  for (const atMs of [11000, 12200, 13400]) {
+    run.log(atMs, combatInput.cast("BBE2", boss));
+  }
+  const current = run.log(
+    14000,
+    "Tether 23:40000010:Understudy:10000001:Player:0000:0000:0175:0000:0000:0000",
+  );
+  expect(current.sharedState?.idyllic).toMatchObject({ vision: 3 });
+});
+
+it("recovers the sixth vision from Temporal Curtain without replaying earlier warnings", () => {
+  const run = runEncounter(registration.encounter, inputs());
+  run.tick(10000);
+  expect(run.log(11000, combatInput.action("B51C", boss)).alerts).toEqual([]);
+  run.log(11100, combatInput.action("B4F2", boss));
+  expect(run.log(12000, combatInput.cast("BBE2", boss)).sharedState?.idyllic).toMatchObject({
+    vision: 6,
+  });
+  run.log(12100, combatInput.action("B51C", boss));
+  expect(run.log(13000, combatInput.action("BBE2", boss)).alerts).toMatchObject([
+    { messageKey: "idyllicStackCardinals", dueMs: 13000 },
+  ]);
+});
+
+it("does not use earlier-phase reenactment as Idyllic progress", () => {
+  const run = runEncounter(registration.encounter, [combatInput.zone(1, 0, "52F")]);
+  run.log(100, combatInput.action("B4EC", boss));
+  expect(run.log(1200, combatInput.cast("BBE2", boss)).sharedState?.idyllic).toMatchObject({
+    vision: null,
+  });
+});
+
+it("recovers the final dodge after missing the eighth vision", () => {
+  const clone = { id: "40000011", name: "Lindschrat" };
+  const run = runEncounter(registration.encounter, inputs());
+  run.tick(10000);
+  run.log(11000, combatInput.cast("B50F", clone));
+  run.log(12000, combatInput.action("B51D", clone));
+  expect(run.log(13000, combatInput.action("B51E", clone)).alerts).toEqual([]);
+  expect(run.log(14000, combatInput.action("BE5D", boss)).alerts).toMatchObject([
+    { messageKey: "idyllicDodgefrontBack", dueMs: 14000 },
+  ]);
+  expect(run.log(15000, combatInput.action("BE5D", boss)).alerts).toEqual([]);
+});
+
+it.each([
+  ["Understudy", "Lindschrat"],
+  ["모방세포", "인간형 분열체"],
+])(
+  "distinguishes clone and locked tethers from %s and %s without Replication casts",
+  (cloneName, lockName) => {
+    const run = runEncounter(registration.encounter, inputs(cloneName, lockName));
+    const state = run.tick(10000).sharedState;
+    expect(state?.idyllic).toMatchObject({
+      collection: { conflicting: false },
+    });
+    expect(state?.idyllic).toHaveProperty("plan.length", 8);
+    expect(run.alerts).toContainEqual(
+      expect.objectContaining({
+        messageKey: "idyllicCloneTetherDirection",
+        dueMs: 3300,
+        severity: "info",
+        values: { direction: "N" },
+      }),
+    );
+    expect(run.alerts).toContainEqual(
+      expect.objectContaining({
+        messageKey: "idyllicLockedstack",
+        dueMs: 7900,
+        durationMs: 8000,
+        severity: "alert",
+      }),
+    );
+    expect(run.session.contentFailures).toEqual([]);
+  },
+);
+
+it("does not classify an unknown tether source as a clone or a locked assignment", () => {
+  const run = runEncounter(registration.encounter, inputs("Other", "Other"));
+  run.tick(10000);
+  expect(run.alerts.some((alert) => alert.messageKey.startsWith("idyllicCloneTether"))).toBe(false);
+  expect(run.alerts.some((alert) => alert.messageKey.startsWith("idyllicLocked"))).toBe(false);
+  expect(run.session.sharedState?.idyllic).toMatchObject({ plan: null });
+});
+
+it("keeps immediate clone and delayed locked-tether advice tied to their own observed roles", () => {
+  const lines = [
+    "ChangePrimaryPlayer 02:10000001:Player",
+    combatInput.cast("B509", boss),
+    "271 10F:40000010:0:00:00:100:80:0",
+    "271 10F:40000011:0:00:00:100:80:0",
+    "Tether 23:40000010:Understudy:10000001:Player:0000:0000:0175:0000:0000:0000",
+    "Tether 23:40000011:Lindschrat:10000001:Player:0000:0000:0171:0000:0000:0000",
+    "Tether 23:40000011:Lindschrat:10000001:Player:0000:0000:0175:0000:0000:0000",
+  ];
+  const run = runEncounter(registration.encounter, [
+    combatInput.zone(1, 0, "52F"),
+    ...lines.map((line, index) => combatInput.log(index + 2, index * 10, line)),
+  ]);
+  run.tick(200);
+  expect(run.alerts.filter((alert) => alert.messageKey.startsWith("idyllic"))).toMatchObject([
+    { messageKey: "idyllicCloneTetherDirection", dueMs: 40 },
+    { messageKey: "idyllicGetLaterClone", dueMs: 150 },
+    { messageKey: "idyllicLockedstack", dueMs: 160 },
+  ]);
+});
+
+it.each([
+  ["moves", "271 10F:40000011:0:00:00:120:80:0"],
+  ["disappears", "261 105:Remove:40000011"],
+])("remembers the locked ability when its actor %s before the warning", (_label, change) => {
+  const lines = [
+    "ChangePrimaryPlayer 02:10000001:Player",
+    combatInput.cast("B509", boss),
+    "271 10F:40000011:0:00:00:100:80:0",
+    "271 10F:40000012:0:00:00:120:80:0",
+    "Tether 23:40000011:Lindschrat:40000001:Lindwurm:0000:0000:0171:0000:0000:0000",
+    "Tether 23:40000012:Lindschrat:40000001:Lindwurm:0000:0000:0170:0000:0000:0000",
+  ];
+  const run = runEncounter(registration.encounter, [
+    combatInput.zone(1, 0, "52F"),
+    ...lines.map((line, index) => combatInput.log(index + 2, index * 10, line)),
+  ]);
+  run.log(200, "Tether 23:40000011:Lindschrat:10000001:Player:0000:0000:0175:0000:0000:0000");
+  run.log(250, change);
+  expect(run.tick(299).alerts).toEqual([]);
+  expect(run.tick(300).alerts).toMatchObject([
+    { messageKey: "idyllicLockedstack", dueMs: 300, durationMs: 8000, severity: "alert" },
+  ]);
+  expect(run.failures).toEqual([]);
+});
+
+it.each([
+  ["en", "Tower Positions"],
+  ["ko", "탑 자리잡기"],
+] as const)(
+  "keeps the %s tower reminder after conflicting clone assignments",
+  async (language, text) => {
+    const run = runEncounter(registration.encounter, inputs());
+    run.tick(10000);
+    run.log(10100, "Tether 23:40000010:Lindschrat:10000002:Other:0000:0000:0175:0000:0000:0000");
+    run.log(11000, combatInput.action("B4F2", boss));
+    run.log(12200, combatInput.cast("BBE2", boss));
+    for (const atMs of [13400, 14600, 15800, 17000]) {
+      run.log(atMs, combatInput.action("B519", { id: "40000010", name: "Lindschrat" }));
+    }
+    expect(run.session.sharedState).toMatchObject({
+      idyllic: { pair: 4, collection: { conflicting: true } },
+    });
+    expect(run.alerts.filter((alert) => alert.messageKey === "idyllicPair")).toEqual([]);
+    expect(run.session.alerts).toMatchObject([
+      { messageKey: "idyllicTowers", dueMs: 17000, durationMs: 5000, severity: "info" },
+    ]);
+    const i18n = await content.createI18n(language, registration.catalogs);
+    expect(content.translate(i18n, "idyllicTowers").text).toBe(text);
+    expect(run.failures).toEqual([]);
+  },
+);
+
 function completeModel(first = 0): IdyllicState {
   let collection = initialIdyllic().collection;
   for (let index = 0; index < 8; index += 1) {
@@ -84,7 +261,8 @@ it("announces current and next personal assignments for all eight players and fo
 
 it("replays stored staging and locked assignments through all four pairs and clone removal", async () => {
   const scripted = [
-    ...Array.from({ length: 4 }, () => combatInput.cast("BBE2", boss)),
+    combatInput.action("B4F2", boss),
+    combatInput.cast("BBE2", boss),
     combatInput.action("B519", { id: "40000010", name: "Lindschrat" }),
     combatInput.action("B517", { id: "40000011", name: "Lindschrat" }),
     combatInput.action("B519", { id: "40000012", name: "Lindschrat" }),
@@ -97,14 +275,14 @@ it("replays stored staging and locked assignments through all four pairs and clo
   }
   for (const [index, line] of scripted.entries()) {
     run.log(11000 + index * 1200, line);
-    if (index === 4) {
+    if (index === 2) {
       run.log(
         11001 + index * 1200,
         combatInput.action("B519", { id: "40000014", name: "Lindschrat" }),
       );
     }
   }
-  const { current, alerts } = run;
+  const { session: current, alerts } = run;
   expect(current.sharedState).toMatchObject({ idyllic: { vision: 4, pair: 4 } });
   expect(current.contentFailures).toEqual([]);
   const pairs = alerts.filter((alert) => alert.messageKey === "idyllicPair");
@@ -171,14 +349,15 @@ it.each(["frontBack", "sides"])(
       `264 108:${actor.id}:B4D9:00000001:1:90:100:0:0:E0000000`,
       `264 108:${snake.id}:B4D9:00000002:1:90:100:0:0:E0000000`,
       combatInput.action("B51D", actor),
-      ...Array.from({ length: 7 }, () => combatInput.cast("BBE2", boss)),
+      combatInput.action("B4EC", boss),
+      combatInput.cast("BBE2", boss),
     ];
     const run = runEncounter(registration.encounter, inputs());
     run.tick(10000);
     for (const [index, line] of lines.entries()) {
       run.log(11000 + index * 1200, line);
     }
-    const { current } = run;
+    const { session: current } = run;
     expect(current.alerts).toMatchObject([
       { messageKey: `idyllicPlatform${sides}E`, durationMs: 6000 },
     ]);

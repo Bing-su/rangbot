@@ -15,7 +15,7 @@ const rulesSchema = chatRulesSchema,
             encounterLogRule
               .chatSubscriptions(on)
               .concat(
-                task?.cancelOn === undefined
+                task?.cancelOn === undefined || !("on" in task.cancelOn)
                   ? []
                   : encounterLogRule.chatSubscriptions(task.cancelOn.on),
               ),

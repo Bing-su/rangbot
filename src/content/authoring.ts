@@ -164,16 +164,18 @@ type Hooks<
   readonly guard?: (context: Continuation<State, K, Capture>) => boolean;
   readonly instance?: (event: RuleContext<K>["event"]) => string;
   readonly task?: {
-    readonly key: (context: Continuation<State, K, Capture>) => string;
+    readonly key?: (context: Continuation<State, K, Capture>) => string;
     readonly policy?: "once" | "replace";
-    readonly cancelOn?: {
-      readonly on: LogMatcher;
-      readonly matches: (
-        context: Omit<CancelContext, "capture"> & {
-          readonly capture: CaptureSnapshot<Capture>;
-        },
-      ) => boolean;
-    };
+    readonly cancelOn?:
+      | { readonly triggerId: string | readonly string[] }
+      | {
+          readonly on: LogMatcher;
+          readonly matches: (
+            context: Omit<CancelContext, "capture"> & {
+              readonly capture: CaptureSnapshot<Capture>;
+            },
+          ) => boolean;
+        };
   };
   readonly initialLocalState?: () => RuleState;
   readonly preRun?: (context: Context<State, K>) => RuleState;
@@ -279,7 +281,7 @@ export type EncounterHandler<
 
 const { hasJobLabel } = content;
 export { hasJobLabel };
-export type { ResponseDefinition, RuleContext };
+export type { ResponseDefinition, RuleContext, SharedState };
 
 export type EncounterTriggers<
   State extends SharedState = SharedState,

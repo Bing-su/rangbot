@@ -28,6 +28,61 @@ it.each([
   expect(result.contentFailures).toEqual([]);
 });
 
+it.each([
+  ["B381", "proteanMove", 3000],
+  ["B5BF", "splitReverse", 8000],
+  ["B5AE", "proteanStay", 3000],
+] as const)("recovers phase-dependent guidance from action %s", (id, messageKey, durationMs) => {
+  const test = driver();
+  test.log(100, action(id, red));
+  expect(test.log(200, cast("B5E0", blue)).alerts).toMatchObject([
+    { messageKey, durationMs, dueMs: 200 },
+  ]);
+});
+
+it.each([
+  ["B381", "snaking-alley-oop-inferno-1", 12000],
+  ["B5AE", "insane-air-2-insane-air-1", 14900],
+] as const)("recovers the timeline from %s without its cast", (id, next, delay) => {
+  const test = driver();
+  test.log(100, action(id, red));
+  expect(test.upcoming().find((row) => row.id.endsWith(`/${next}`))?.remainingMs).toBe(delay);
+});
+
+it.each([
+  ["en", "Out + Spread => Stack Near Blue"],
+  ["ko", "밖으로 + 산개 => 블루 가까이 모이기"],
+])(
+  "retains recovered final-phase guidance in %s despite duplicate and earlier signals",
+  async (language, text) => {
+    const test = driver();
+    test.log(100, action("B5AE", red));
+    test.log(110, cast("B381"));
+    test.log(120, action("B5BF", red));
+    test.log(130, cast("B5AE"));
+    const alert = test.log(200, marker("0294")).alerts[0];
+    if (alert === undefined) {
+      throw new Error("Missing recovered final spread");
+    }
+    expect(alert).toMatchObject({ messageKey: "finalSpreadStack", dueMs: 200, severity: "alert" });
+    const locale = await content.createI18n(language, registration.catalogs);
+    expect(content.translate(locale, alert.messageKey)).toMatchObject({ text });
+    test.log(300, wipe);
+    expect(test.log(400, marker("0294")).alerts).toMatchObject([{ messageKey: "global.spread" }]);
+  },
+);
+
+it("accepts distinct phase casts within a second and rejects the wrong source", () => {
+  const test = driver();
+  test.log(100, action("B5AE", blue));
+  expect(test.log(200, marker("0294")).alerts).toMatchObject([{ messageKey: "global.spread" }]);
+  test.log(300, cast("B381"));
+  test.log(400, cast("B5D4"));
+  expect(test.log(500, cast("B5E0", blue)).alerts).toMatchObject([{ messageKey: "splitReverse" }]);
+  test.log(600, cast("B5AE"));
+  expect(test.log(700, marker("0294")).alerts).toMatchObject([{ messageKey: "finalSpreadStack" }]);
+});
+
 it("collects both Divers' Dare casts before the delayed warning and resets the count", () => {
   const test = driver();
   test.log(100, cast("B5B8"));

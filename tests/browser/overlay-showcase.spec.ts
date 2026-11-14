@@ -9,7 +9,7 @@ test("renders Summerford candidates, concurrent colored alerts and an observed l
   await page.addInitScript(() => {
     localStorage.setItem(
       "rangbot.settings",
-      `version = 10
+      `version = 12
 uiLanguage = "ko"
 contentLanguage = "ko"
 logLanguage = "ko"

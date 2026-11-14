@@ -137,12 +137,20 @@ export const shadowTriggers = [
     },
   },
   {
+    id: "shadow-lord-nebula-progress",
+    eventKind: "ActionEffect",
+    // Both knockback actions and these later milestones follow the first Nebula cast.
+    match: { source: "Shadow Lord", abilityId: ["A23C", "9F51", "A0B9", "A177"] },
+    updateState: ({ state }) =>
+      state.pastFirstNebula ? state : { ...state, pastFirstNebula: true },
+  },
+  {
     id: "shadow-lord-dark-nebula",
     eventKind: "StartsUsing",
     match: { source: "Shadow Lord", abilityId: "9F50" },
     postRun: ({ state }) => ({
       alerts: [
-        state.seenNebula
+        state.pastFirstNebula
           ? callout("shadow-lord-dark-nebula.lineMultiKnockback", {
               severity: "alert",
               durationMs: 3000,
@@ -152,7 +160,7 @@ export const shadowTriggers = [
               durationMs: 3000,
             }),
       ],
-      state: { ...state, seenNebula: true },
+      state: { ...state, pastFirstNebula: true },
     }),
   },
   {

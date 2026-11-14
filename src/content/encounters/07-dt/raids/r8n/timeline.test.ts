@@ -12,6 +12,16 @@ vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authored);
 const parsed = parseTimeline({ path: "r8n.txt", source });
 const rows = parsed.rows.filter((row) => row.kind === "event");
+const sourceSync = (row: (typeof rows)[number]) => ({
+  ...row.signal,
+  atMs: row.atMs,
+  beforeMs: row.beforeMs,
+  afterMs: row.afterMs,
+});
+const offsetSignature = (signal: Parameters<typeof signature>[0], offset: number) => ({
+  ...signature(signal),
+  atMs: (signal.atMs ?? 0) + offset,
+});
 const start = () =>
   advance(runtime.create(document), 0, "InCombat", { inGameCombat: "1", isGameEntering: "1" });
 
@@ -24,10 +34,7 @@ it("preserves every visible source row, duration and synchronization window", ()
         name: event.name,
         atMs: event.atMs + offset,
         durationMs: event.durationMs,
-        syncs: event.syncs.map((signal) => ({
-          ...signature(signal),
-          atMs: (signal.atMs ?? 0) + offset,
-        })),
+        syncs: event.syncs.map((signal) => offsetSignature(signal, offset)),
       };
     }),
   ).toEqual(
@@ -37,11 +44,19 @@ it("preserves every visible source row, duration and synchronization window", ()
         name: row.name,
         atMs: row.atMs,
         durationMs: row.durationMs,
-        syncs:
-          row.signal === undefined
-            ? []
-            : [{ ...row.signal, atMs: row.atMs, beforeMs: row.beforeMs, afterMs: row.afterMs }],
+        syncs: row.signal === undefined ? [] : [sourceSync(row)],
       })),
+  );
+});
+
+it("preserves hidden source syncs in both timeline sections", () => {
+  const actual = document.phases.flatMap((phase) =>
+    phase.syncs.map(({ signal }) =>
+      offsetSignature(signal, phase.id === "fight/post-adds" ? 281700 : 0),
+    ),
+  );
+  expect(actual).toEqual(
+    rows.filter((row) => !row.visible && row.jump === undefined).map(sourceSync),
   );
 });
 

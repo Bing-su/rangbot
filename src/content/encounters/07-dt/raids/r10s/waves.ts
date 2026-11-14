@@ -12,10 +12,17 @@ function observedWaveDirection({ event, world }: RuleContext<"Tether", State>) {
 
 export const waveTriggers = [
   {
+    id: "wave-end",
+    eventKind: "ActionEffect",
+    match: { abilityId: "B5CE", source: "Deep Blue" },
+    updateState: ({ state }) => ({ ...state, waveDirection: "unknown" }),
+  },
+  {
     id: "wave-direction",
     eventKind: "Tether",
     match: { source: "Deep Blue", id: "0174" },
     delayMs: 100,
+    task: { cancelOn: { triggerId: "wave-end" } },
     postRun: (context) => {
       const { state } = context;
       const direction = observedWaveDirection(context);
@@ -31,6 +38,7 @@ export const waveTriggers = [
     condition: ({ state }) => state.phase === "snaking",
     delayMs: 100,
     suppressMs: 9999000,
+    task: { cancelOn: { triggerId: "wave-end" } },
     postRun: (context) => {
       const wave = observedWaveDirection(context);
       if (wave === undefined) {
@@ -52,6 +60,7 @@ export const waveTriggers = [
     eventKind: "StartsUsingExtra",
     match: { id: "B5CE" },
     delayMs: 1000,
+    task: { cancelOn: { triggerId: "wave-end" } },
     postRun: ({ event, state }) => {
       const wave = state.waveDirection;
       if (wave === "unknown") {

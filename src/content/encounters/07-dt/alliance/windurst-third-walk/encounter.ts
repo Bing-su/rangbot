@@ -9,7 +9,6 @@ import {
   responses,
 } from "$src/content/api";
 import type { PostRunContext } from "$src/engine/session/encounter-log-rule";
-import { jobIds } from "$src/resources/ffxiv/job-ids";
 
 import {
   type PuddleDirection,
@@ -32,8 +31,8 @@ export type State = {
   platform: number | null;
   platformChangedAtMs: number | null;
   leyLineActive: boolean;
-  fireCount: number;
-  seenBlizzard: boolean;
+  fireCount: number | null;
+  fireSequenceLength: 4 | 6 | null;
   fireDirections: readonly (string | null)[];
 };
 
@@ -45,6 +44,16 @@ function platformAt(x: number, y: number): number | null {
     return null;
   }
   return x < -820 ? 1 : 2;
+}
+
+function afterBlizzard(state: Readonly<State>): State {
+  return {
+    ...state,
+    fireSequenceLength: 6,
+    leyLineActive: false,
+    fireCount: null,
+    fireDirections: [],
+  };
 }
 
 function platformRequest({
@@ -91,20 +100,6 @@ function onPlatform({ state, event }: RuleContext<"StartsUsing", State>) {
   );
 }
 
-function tankCleave(context: RuleContext<"headMarker">) {
-  const job = context.world.player.job();
-  let key = "global.avoidTankCleave";
-  if (isYou(context)) {
-    key = "global.tankCleaveOnYou";
-  } else if (
-    context.world.player.isRole("tank") ||
-    (job.kind === "available" && job.observation.job === jobIds.BLU)
-  ) {
-    key = "tankCleave";
-  }
-  return { alerts: [callout(key, { severity: "info" })] };
-}
-
 export const encounter = {
   id: "dt-alliance-windurst-third-walk",
   zoneId: "558",
@@ -123,8 +118,8 @@ export const encounter = {
     platform: null,
     platformChangedAtMs: null,
     leyLineActive: false,
-    fireCount: 0,
-    seenBlizzard: false,
+    fireCount: null,
+    fireSequenceLength: null,
     fireDirections: [],
   }),
   resetOn: [
@@ -134,16 +129,27 @@ export const encounter = {
   triggers: [
     ...alexanderAndPromathiaTriggers,
     {
+      id: "shantotto-opening",
+      eventKind: "SystemLogMessage",
+      match: { id: "7DC", param1: "1594" },
+      updateState: ({ state }) => ({ ...state, fireSequenceLength: 4 }),
+    },
+    {
       id: "shockwave-recovery",
       eventKind: "ActionEffect",
       match: { abilityId: "C40B", source: "Shantotto the Demon" },
-      updateState: ({ state }) => ({ ...state, seenBlizzard: true }),
+      updateState: ({ state }) => afterBlizzard(state),
     },
     {
       id: "ley-line-start",
       eventKind: "StartsUsing",
       match: { abilityId: "C418", source: "Shantotto the Demon" },
-      updateState: ({ state }) => ({ ...state, leyLineActive: true, fireDirections: [] }),
+      updateState: ({ state }) => ({
+        ...state,
+        leyLineActive: true,
+        fireCount: 0,
+        fireDirections: [],
+      }),
     },
     {
       id: "ley-line-route",
@@ -171,15 +177,30 @@ export const encounter = {
       id: "fire-count",
       eventKind: "StartsUsing",
       match: { abilityId: ["C419", "C41A"], source: "Shantotto the Demon" },
-      updateState: ({ state }) => ({ ...state, fireCount: state.fireCount + 1 }),
+      updateState: ({ state, event }) => {
+        if (event.abilityId === "C419") {
+          return { ...state, fireCount: 1 };
+        }
+        return state.fireCount === null ? state : { ...state, fireCount: state.fireCount + 1 };
+      },
     },
     {
       id: "fire-next-circle",
       eventKind: "ActionEffect",
       match: { abilityId: ["C419", "C41A"], source: "Shantotto the Demon" },
-      condition: ({ state }) => state.fireCount < (state.seenBlizzard ? 6 : 4),
+      condition: ({ state }) =>
+        state.fireCount === null ||
+        state.fireSequenceLength === null ||
+        state.fireCount < state.fireSequenceLength,
       suppressMs: 1000,
       postRun: ({ state }) => {
+        // Both known game patterns continue after their first three hits.
+        if (
+          state.fireCount === null ||
+          (state.fireSequenceLength === null && state.fireCount >= 4)
+        ) {
+          return { alerts: [callout("avoidFire", { severity: "info" })] };
+        }
         const [direction, ...remaining] = state.fireDirections;
         const alert =
           direction === null || direction === undefined
@@ -189,20 +210,21 @@ export const encounter = {
       },
     },
     {
+      id: "blizzard-recovery",
+      eventKind: "ActionEffect",
+      match: { abilityId: "C41B", source: "Shantotto the Demon" },
+      updateState: ({ state }) => afterBlizzard(state),
+    },
+    {
       id: "localized-blizzard",
       eventKind: "ActionEffect",
       match: { abilityId: "C41A", source: "Shantotto the Demon" },
-      condition: ({ state }) => state.fireCount === (state.seenBlizzard ? 6 : 4),
+      condition: ({ state }) =>
+        state.fireSequenceLength !== null && state.fireCount === state.fireSequenceLength,
       suppressMs: 1000,
       delayMs: 500,
       postRun: ({ state }) => ({
-        state: {
-          ...state,
-          seenBlizzard: true,
-          leyLineActive: false,
-          fireCount: 0,
-          fireDirections: [],
-        },
+        state: afterBlizzard(state),
         alerts: [callout("global.getOut")],
       }),
     },
@@ -383,7 +405,7 @@ export const encounter = {
       id: "shantotto-vidohunir",
       eventKind: "headMarker",
       match: { markerId: "023A" },
-      postRun: tankCleave,
+      response: responses.tankCleave(),
     },
     {
       id: "shantotto-empirical-research",
@@ -408,7 +430,7 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: "022E" },
       condition: isYou,
-      response: responses.spread({ severity: "info" }),
+      response: responses.spread(),
     },
     {
       id: "shantotto-large-specimen",
@@ -454,7 +476,7 @@ export const encounter = {
       id: "lamia-no-2-pinning-shot",
       eventKind: "headMarker",
       match: { markerId: "01F2" },
-      postRun: tankCleave,
+      response: responses.tankCleave(),
     },
     {
       id: "nemean-lion-fulmination-khalkeos",
@@ -497,7 +519,7 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: "00D7" },
       condition: isYou,
-      response: responses.spread({ severity: "info" }),
+      response: responses.spread(),
     },
     {
       id: "alexander-impartial-ruling-left",
@@ -528,14 +550,14 @@ export const encounter = {
       id: "alexander-divine-bolt",
       eventKind: "headMarker",
       match: { markerId: "01D7" },
-      postRun: tankCleave,
+      response: responses.tankCleave(),
     },
     {
       id: "aw-aern-auroral-wind",
       eventKind: "headMarker",
       match: { markerId: "008B" },
       condition: isYou,
-      response: responses.spread({ severity: "info" }),
+      response: responses.spread(),
     },
     {
       id: "aw-aern-impact-stream",
@@ -554,7 +576,7 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: "01D2" },
       condition: isYou,
-      response: responses.spread({ severity: "info" }),
+      response: responses.spread(),
     },
     {
       id: "promathia-infernal-deliverance-towers",

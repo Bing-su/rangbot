@@ -53,6 +53,7 @@ sickSwell = "KB from $t(global.dir{{wave}}) + away from $t(avoid{{avoid}})"
 swellUnknown = "Knockback + avoid Take-off AoE"
 snakingPair = "$t(element{{firstElement}}): $t(mechanic{{firstMechanic}})/$t(element{{secondElement}}): $t(mechanic{{secondMechanic}})"
 snakingSwap = "$t(mechanic{{mechanic}}) ($t(role{{role}}) Swap)"
+snakingPairUnknown = "$t(snakingPair) (Swap order unknown)"
 deepVarial = "$t(global.dir{{direction}}) + $t(waterMechanic{{mechanic}}) + Fire Spread"
 
 [names]

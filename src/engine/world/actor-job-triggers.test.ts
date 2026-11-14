@@ -1,4 +1,5 @@
-import type { EncounterDefinition, EncounterTrigger } from "$src/content/authoring";
+import type { ActorReference } from "$src/content/api";
+import type { EncounterDefinition, EncounterTrigger, SharedState } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
@@ -58,6 +59,51 @@ const definition = {
   tick = (sequence: number) => ({ sourceId, kind: "tick", elapsedMs: 13, sequence });
 
 describe("actor-aware trigger authoring", () => {
+  it.each([
+    { lines: [], expected: true },
+    { lines: ["261 105:Remove:10000002"], expected: false },
+    { lines: ["261 105:Add:10000002", "261 105:Remove:10000002"], expected: false },
+    { lines: ["261 105:Add:10000002", "261 105:Change:10000002:Job:invalid"], expected: false },
+  ])(
+    "does not revive delayed work with an initially unobserved target %#",
+    ({ lines, expected }) => {
+      const compiled = compileEncounter(
+        {
+          id: "actor-reference-reminder",
+          zoneId: "86",
+          triggers: [
+            {
+              id: "reminder",
+              eventKind: "StartsUsing",
+              match: { abilityId: "934A" },
+              capture: ({ world, event }) => ({ actor: world.actor(event.targetId).reference }),
+              guard: ({ world, event, capture }) =>
+                world.actor(event.targetId).matchesReference(capture.actor),
+              delayMs: 10,
+              alert: { messageKey: "ready" },
+            } satisfies EncounterTrigger<SharedState, { actor: ActorReference | null }>,
+          ],
+        },
+        undefined,
+        { en: '[messages]\nready = "Ready"', ko: '[messages]\nready = "준비"' },
+      );
+      const result = replay.runOrdered(compiled.encounter, sourceId, [
+        { sourceId, kind: "zoneSnapshot", zoneId: "86", elapsedMs: 0, sequence: 1 },
+        log(
+          "StartsCasting 14:40000001:Black Cat:934A:Biscuit Maker:10000002:Tank:5.0:0:0:0:0",
+          2,
+          3,
+        ),
+        ...lines.map((line, index) => log(line, index + 3, 5)),
+        tick(lines.length + 3),
+      ]);
+      expect(result.current.session.contentFailures).toEqual([]);
+      expect(result.current.session.alerts.map(({ messageKey }) => messageKey)).toEqual(
+        expected ? ["ready"] : [],
+      );
+    },
+  );
+
   it.each([
     { lines: [], expected: true },
     { lines: ["261 105:Change:10000002:Job:21"], expected: true },

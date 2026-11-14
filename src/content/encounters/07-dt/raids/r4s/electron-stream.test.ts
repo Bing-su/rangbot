@@ -41,7 +41,7 @@ it.each([
         [100, job(jobId)],
         [200, gain(effect)],
         [300, cast(ability)],
-      ]).current.alerts,
+      ]).session.alerts,
     ).toMatchObject([{ messageKey, severity: "alert", values: { move } }]);
   }
 });
@@ -68,15 +68,15 @@ it("uses an absolute direction after a cold start with no previous stream", () =
     [300, gain("FA2")],
     [400, cast("95D6")],
   ]);
-  expect(result.current.alerts).toMatchObject([{ values: { move: "N" } }]);
+  expect(result.session.alerts).toMatchObject([{ values: { move: "N" } }]);
 });
 it.each([false, true])("does not invent stream color or role (role observed: %s)", (hasRole) => {
   const result = run([
     [100, hasRole ? job(19) : gain("FA1")],
     [200, cast("95D6")],
   ]);
-  expect(result.current.alerts).toEqual([]);
-  expect(result.current.ruleTrace).toEqual(
+  expect(result.session.alerts).toEqual([]);
+  expect(result.session.ruleTrace).toEqual(
     expect.arrayContaining([expect.objectContaining({ reason: "insufficientEvidence" })]),
   );
 });
@@ -88,12 +88,12 @@ it("does not let wall-boss ion debuffs overwrite the door-boss color", () => {
     [400, gain("FA0")],
     [500, cast("95D6")],
   ]);
-  expect(result.current.alerts).toMatchObject([{ values: { move: "N" } }]);
+  expect(result.session.alerts).toMatchObject([{ values: { move: "N" } }]);
 });
 it.each(["FA2", "FA3", "FA4", "FA5", "FA6"])(
   "keeps %s basic guidance independent of role",
   (effect) => {
-    expect(run([[100, gain(effect)]]).current.alerts).toMatchObject([
+    expect(run([[100, gain(effect)]]).session.alerts).toMatchObject([
       { messageKey: `conductor.none.${effect}`, durationMs: 5000 },
     ]);
   },
@@ -111,13 +111,13 @@ it.each(["FA4", "FA5"])("chooses DN %s positions from observed roles", (effect) 
           [200, gain(effect)],
         ],
         "DN",
-      ).current.alerts,
+      ).session.alerts,
     ).toMatchObject([{ messageKey: `conductor.DN.${effect}${suffix}` }]);
   }
-  expect(run([[100, gain(effect)]], "DN").current.alerts).toEqual([]);
+  expect(run([[100, gain(effect)]], "DN").session.alerts).toEqual([]);
 });
 it.each(["FA2", "FA3", "FA6"])("keeps DN %s guidance when it does not depend on role", (effect) => {
-  expect(run([[100, gain(effect)]], "DN").current.alerts).toMatchObject([
+  expect(run([[100, gain(effect)]], "DN").session.alerts).toMatchObject([
     { messageKey: `conductor.DN.${effect}` },
   ]);
 });
@@ -137,6 +137,24 @@ it("resets the seven-hit counter on the next wave and suppresses duplicate targe
   );
   expect(warnings.map(({ elapsedMs }) => elapsedMs)).toEqual([6100, 36000]);
 });
+it("keeps the spread ordinal unknown until the initial Field hit is observed", () => {
+  const result = run([
+    [100, hit("98CD")],
+    [3100, hit("98CD")],
+    [6100, hit("98CD")],
+  ]);
+  expect(result.alerts).toEqual([]);
+  result.log(10000, hit("90FE"));
+  result.log(13000, hit("98CD"));
+  expect(result.log(16000, hit("98CD")).alerts).toMatchObject([
+    { messageKey: "global.spread", dueMs: 16000, durationMs: 3000, severity: "info" },
+  ]);
+  result.log(17000, "Director 21:80034E6C:4000000F:4D0:00:00:00");
+  result.log(20000, hit("98CD"));
+  result.log(23000, hit("98CD"));
+  expect(result.log(26000, hit("98CD")).alerts).toEqual([]);
+});
+
 it("collects a late self target by actor ID and consumes each conduction group", () => {
   const result = run([
     [100, r4sHit("98CE", { ...other, name: player.name })],
@@ -146,30 +164,30 @@ it("collects a late self target by actor ID and consumes each conduction group",
     [2200, null],
   ]);
   expect(result.frames[4]?.alerts).toMatchObject([{ messageKey: "fieldBehind" }]);
-  expect(result.current.alerts).toMatchObject([{ messageKey: "fieldFront" }]);
+  expect(result.session.alerts).toEqual([]);
 });
 it.each([
   ["95D2", "rollEast"],
   ["95D3", "rollWest"],
   ["98D3", "fieldDodge"],
 ])("reacts to resolution %s", (ability, messageKey) => {
-  expect(run([[100, r4sHit(ability, player)]]).current.alerts).toMatchObject([{ messageKey }]);
+  expect(run([[100, r4sHit(ability, player)]]).session.alerts).toMatchObject([{ messageKey }]);
 });
 it("keeps Wicked Jolt self, off-tank and non-tank priorities distinct", () => {
-  expect(run([[100, combatInput.cast("95F0", boss, player)]]).current.alerts).toMatchObject([
+  expect(run([[100, combatInput.cast("95F0", boss, player)]]).session.alerts).toMatchObject([
     { messageKey: "global.tankBusterOnYou", severity: "alert" },
   ]);
   expect(
     run([
       [100, job(19)],
       [200, combatInput.cast("95F0", boss, other)],
-    ]).current.alerts,
+    ]).session.alerts,
   ).toMatchObject([{ messageKey: "tankSwap", severity: "alarm" }]);
   expect(
     run([
       [100, job(23)],
       [200, combatInput.cast("95F0", boss, other)],
-    ]).current.alerts,
+    ]).session.alerts,
   ).toMatchObject([
     { messageKey: "global.tankBusterOnPlayer", severity: "alert", values: { player: other.name } },
   ]);

@@ -5,8 +5,8 @@ import { world } from "./world";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const input = (change: string) => {
-  const parsed = logInput.read(`[12:00:00.000] 261 105:${change}:400000AB`).parsed;
+const input = (change: string, fields = "") => {
+  const parsed = logInput.read(`[12:00:00.000] 261 105:${change}:400000AB${fields}`).parsed;
   if (parsed.kind !== "event") {
     throw new Error("Invalid actor fixture");
   }
@@ -61,4 +61,43 @@ it("binds player comparison to the callback snapshot", () => {
   );
   expect(changed.player.matches("ab")).toBe(false);
   expect(after.player.matches("ab")).toBe(true);
+});
+
+it.each([
+  "261 105:Remove:400000AB",
+  "RemoveCombatant 04:400000AB:Actor:0:64:0000:0::0:0:1:1:0:0:0:0:100:100:0:0",
+])("does not revive an unobserved reference after %s", (line) => {
+  const before = world.queries(world.empty, 0).actor("400000AB");
+  const parsed = logInput.read(`[12:00:00.000] ${line}`).parsed;
+  if (parsed.kind !== "event") {
+    throw new Error("Invalid removal fixture");
+  }
+  for (const initial of [
+    world.empty,
+    world.observeActor(world.empty, input("Add"), { elapsedMs: 1, sequence: 1 }),
+  ]) {
+    const removed = world.observeActor(initial, parsed.event, { elapsedMs: 2, sequence: 2 });
+    const actor = world.queries(removed, 2).actor("400000AB");
+    expect(actor.matchesReference(before.reference)).toBe(false);
+    expect(actor.reference).toBeNull();
+    expect(actor.generation).toBeUndefined();
+    expect(actor.job()).toEqual({ kind: "unobserved" });
+    const replacement = world.observeActor(removed, input("Add"), { elapsedMs: 3, sequence: 3 });
+    expect(world.queries(replacement, 3).actor("400000AB").matchesReference(before.reference)).toBe(
+      false,
+    );
+  }
+  expect(before.matchesReference(before.reference)).toBe(true);
+});
+
+it("does not erase actor identity when a job field is invalid", () => {
+  const before = world.queries(world.empty, 0).actor("400000AB");
+  const added = world.observeActor(world.empty, input("Add"), { elapsedMs: 1, sequence: 1 });
+  const invalid = world.observeActor(added, input("Change", ":Job:invalid"), {
+    elapsedMs: 2,
+    sequence: 2,
+  });
+  expect(world.queries(invalid, 2).actor("400000AB").matchesReference(before.reference)).toBe(
+    false,
+  );
 });

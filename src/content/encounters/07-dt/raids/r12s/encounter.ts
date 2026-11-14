@@ -1,5 +1,6 @@
 import {
   type EncounterDefinition,
+  type RuleContext,
   callout,
   directionMessageKey,
   isYou,
@@ -17,7 +18,19 @@ import { replicationTriggers } from "./replication-triggers";
 import { r12sSettings } from "./settings";
 import { slaughtershedTriggers } from "./slaughtershed";
 import { sobatTriggers } from "./sobat";
-import { type State, initialState } from "./state";
+import { type State, advancePhase, initialState } from "./state";
+
+const phaseActions: Readonly<Record<string, State["phase"]>> = {
+  BEC0: "curtainCall",
+  B4C6: "slaughtershed",
+  B4DC: "replication1",
+  B509: "idyllic",
+};
+
+function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  const phase = phaseActions[event.abilityId];
+  return phase === undefined ? state : advancePhase(state, phase);
+}
 
 // shortcut: source mappings have synthetic coverage; finish the branch matrix and actual ACT validation before claiming complete R12S support.
 export const encounter = {
@@ -38,20 +51,11 @@ export const encounter = {
     ...replicationTriggers,
     {
       id: "phase-tracker",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["BEC0", "B4C6", "B509"], source: "Lindwurm" },
-      suppressMs: 1000,
-      updateState: ({ event, state }) => {
-        switch (event.abilityId) {
-          case "BEC0":
-            return { ...state, phase: "curtainCall" };
-          case "B4C6":
-            return { ...state, phase: "slaughtershed" };
-          case "B509":
-            return { ...state, phase: "idyllic" };
-          default:
-            return state;
-        }
+      eventGroup: "phaseTransition",
+      match: { abilityId: ["BEC0", "B4C6", "B4DC", "B509"], source: "Lindwurm" },
+      events: {
+        StartsUsing: { updateState: observePhase },
+        ActionEffect: { updateState: observePhase },
       },
     },
     {
@@ -113,12 +117,26 @@ export const encounter = {
       alert: callout("rottingFlesh", { severity: "info", durationMs: 10000 }),
     },
     {
+      id: "curtain-call-bursting-collect",
+      eventKind: "GainsEffect",
+      match: { effectId: "1299" },
+      condition: (context) => context.state.phase === "curtainCall" && isYou(context),
+      // Bursting Grotesquerie is the complementary personal assignment to Rotting Flesh.
+      updateState: ({ state }) => (state.hasRot === true ? state : { ...state, hasRot: false }),
+    },
+    {
       id: "ravenous-reach-2",
       eventKind: "ActionEffect",
       match: { abilityId: ["B49A", "B49B"], source: "Lindwurm" },
       condition: ({ state }) => state.phase === "curtainCall",
 
       postRun: ({ event, state }) => {
+        if (state.hasRot === null) {
+          return {
+            alerts: [callout(event.abilityId === "B49A" ? "rotUnknownEast" : "rotUnknownWest")],
+            diagnostic: "insufficientEvidence",
+          };
+        }
         if (event.abilityId === "B49A") {
           return { alerts: [callout(state.hasRot ? "getHitEast" : "safeWest")] };
         }
@@ -211,10 +229,10 @@ export const encounter = {
 } satisfies EncounterDefinition<
   State,
   {
+    phaseTransition: "StartsUsing" | "ActionEffect";
     entrance: "GainsEffect" | "StartsUsing";
-    replicationLifecycle: "StartsUsing" | "AddedCombatant";
+    replicationLifecycle: "StartsUsing" | "ActionEffect" | "AddedCombatant";
     mortalSlayer: "AddedCombatant" | "ActionEffect";
-    curtainChains: "GainsEffect" | "LosesEffect";
     splitScourge: "ActorControl" | "ActionEffect";
     manaSpheres: "AddedCombatant" | "AbilityExtra" | "RemovedCombatant";
   }

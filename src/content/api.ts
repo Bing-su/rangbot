@@ -6,6 +6,7 @@ export type {
   EncounterTriggers,
   ResponseDefinition,
   RuleContext,
+  SharedState,
 } from "./authoring";
 export { hasJobLabel } from "./authoring";
 export { callout, isYou, responses } from "./global/responses";

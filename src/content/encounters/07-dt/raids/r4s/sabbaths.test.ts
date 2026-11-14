@@ -29,34 +29,39 @@ const replicaPositions = {
     { actorId: "40000013", x: 80, y: 165, sampledAtMs: 500 },
   ],
 };
-it("combines both Twilight waves and consumes the second safe spot at Wicked Special", () => {
-  const result = run(r4sTwilightEvents());
-  const first = result.current;
-  expect(first.positionRequests).toEqual([]);
-  expect(first.alerts).toMatchObject([
-    { messageKey: "twilightSequence", durationMs: 9000, values: { first: "NW", second: "SE" } },
-  ]);
-  const combo = result.log(1000, cast("9610"));
-  expect(combo.alerts).toMatchObject([
-    { messageKey: "twilightSpecial", values: { dir: "SE", safe: "Sides" } },
-  ]);
-  expect(result.log(2000, cast("9612")).alerts).toMatchObject([{ messageKey: "specialMiddle" }]);
-});
+it.each([combatInput.cast, combatInput.action])(
+  "combines both Twilight waves after phase signal %#",
+  (signal) => {
+    const events = r4sTwilightEvents();
+    events[0] = [100, signal("9623", boss)];
+    const result = run(events);
+    const first = result.session;
+    expect(first.positionRequests).toEqual([]);
+    expect(first.alerts).toMatchObject([
+      { messageKey: "twilightSequence", durationMs: 9000, values: { first: "NW", second: "SE" } },
+    ]);
+    const combo = result.log(1000, cast("9610"));
+    expect(combo.alerts).toMatchObject([
+      { messageKey: "twilightSpecial", values: { dir: "SE", safe: "Sides" } },
+    ]);
+    expect(result.log(2000, cast("9612")).alerts).toMatchObject([{ messageKey: "specialMiddle" }]);
+  },
+);
 it("ignores duplicate replica signals instead of advancing the four-clone collector", () => {
   const events = r4sTwilightEvents();
   events.splice(6, 0, [301, r4sControl("40000010", "11D8")]);
-  expect(run(events).current.alerts).toMatchObject([{ messageKey: "twilightSequence" }]);
+  expect(run(events).session.alerts).toMatchObject([{ messageKey: "twilightSequence" }]);
 });
 it("queries all missing replicas together and retains the original expiry", () => {
   const result = run(r4sTwilightEvents(false));
-  expect(result.current.positionRequests).toMatchObject([
+  expect(result.session.positionRequests).toMatchObject([
     { actorIds: ["40000010", "40000011", "40000012", "40000013"] },
   ]);
   expect(result.reply(500, result.request(), replicaPositions).alerts).toMatchObject([
     { messageKey: "twilightSequence", durationMs: 8930, values: { first: "NW" } },
   ]);
 });
-it.each(["special", "phase", "wipe", "sourceLost"] as const)(
+it.each(["special", "phase", "phaseAction", "wipe", "sourceLost"] as const)(
   "discards a pending Twilight query after %s",
   (reason) => {
     const result = run(r4sTwilightEvents(false));
@@ -67,6 +72,7 @@ it.each(["special", "phase", "wipe", "sourceLost"] as const)(
       const lines = {
         special: cast("9610"),
         phase: cast("9AB9"),
+        phaseAction: r4sHit("9AB9", boss),
         wipe: "Director 21:80034E6C:4000000F:4D0:00:00:00",
       };
       const line = lines[reason];
@@ -85,6 +91,14 @@ it("does not use a recycled replica's query coordinates", () => {
   expect(resolved.ruleTrace).toEqual(
     expect.arrayContaining([expect.objectContaining({ reason: "insufficientEvidence" })]),
   );
+});
+it("keeps pending Twilight guidance when another actor casts the Special ID", () => {
+  const result = run(r4sTwilightEvents(false));
+  const request = result.request();
+  result.log(450, combatInput.cast("9610", { id: "40000020", name: "Other" }));
+  expect(result.reply(500, request, replicaPositions).alerts).toMatchObject([
+    { messageKey: "twilightSequence", durationMs: 8930, values: { first: "NW" } },
+  ]);
 });
 it("falls back to puddle baiting when replica positions time out", () => {
   const result = run(r4sTwilightEvents(false));
@@ -114,7 +128,7 @@ it.each(["11D1", "11D3"])("combines Midnight %s with both partner/spread orders"
         },
       },
     ]);
-    expect(result.current.alerts).toMatchObject([
+    expect(result.session.alerts).toMatchObject([
       {
         values: {
           safe: "Intercards",
@@ -131,7 +145,7 @@ it("keeps partner/spread instructions when Midnight position evidence is absent"
       [100, cast("9AB9")],
       [200, cast("962B")],
       [400, null],
-    ]).current.alerts,
+    ]).session.alerts,
   ).toMatchObject([{ messageKey: "starMechanicpartners" }]);
 });
 it("reads a replica position arriving during the collection delay", () => {
@@ -143,7 +157,7 @@ it("reads a replica position arriving during the collection delay", () => {
     [1000, cast("962B")],
     [1200, null],
   ]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "midnightCombo", values: { safe: "Cardinals" } },
   ]);
 });

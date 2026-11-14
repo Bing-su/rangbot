@@ -109,6 +109,9 @@ export const encounter = {
           return state;
         }
         const { x, y, heading } = sample.observation.event;
+        if (heading === undefined) {
+          return state;
+        }
         const distance = Math.hypot(x - center.x, y - center.y);
         if (distance >= 16) {
           return state;
@@ -133,18 +136,18 @@ export const encounter = {
       postRun: ({ state }) => {
         const [first, second, third] = state[ring];
         const next = { ...state, [ring]: [] };
-        if (
-          first === undefined ||
-          second === undefined ||
-          (ring === "middle" && third === undefined)
-        ) {
+        if (first === undefined) {
           return {
             state: next,
             diagnostic: "insufficientEvidence",
             alerts: [callout("avoidBats", { ...info, durationMs })],
           };
         }
-        const values = third === undefined ? { first, second } : { first, second, third };
+        const values = {
+          first,
+          second: second ?? "Unknown",
+          ...(ring === "middle" ? { third: third ?? "Unknown" } : {}),
+        };
         return { state: next, alerts: [callout(key, { ...info, durationMs, values })] };
       },
     })),
@@ -155,7 +158,7 @@ export const encounter = {
       condition: ({ event }) => event.id.startsWith("4"),
       delayMs: 13200,
       suppressMs: 1000,
-      alert: callout("middle", { ...info, durationMs: 3400 }),
+      alert: callout("middle", { durationMs: 3400 }),
     },
     {
       id: "penetrating-pitch",

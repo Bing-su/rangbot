@@ -1,6 +1,6 @@
 [messages]
 "hero" = "$t(move{{move}}) + $t(global.dir{{dir}})"
-"passTether" = "$t(global.dir{{dir}})로 선 넘기기"
+"passTether" = "선 넘기기: $t(global.dir{{dir}})"
 "tetherYou" = "선 대상자"
 "baitNear" = "근접 유도 (선 대상자 $t(global.dir{{dir}}))"
 "tetherDirection" = "$t(global.dir{{dir}})쪽에 선"
@@ -50,6 +50,7 @@
 "outCardinals" = "밖 + 십자방향 + 산개"
 "outIntercards" = "밖 + 대각선 + 산개"
 "changePlatform" = "플랫폼 변경"
+"unknownPlatform" = "다른 플랫폼이 남았다면 이동"
 "stackEight" = "쉐어 8번"
 "rotate" = "회전"
 "lines" = "직선장판 피하기"

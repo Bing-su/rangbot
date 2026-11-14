@@ -47,6 +47,45 @@ it("remembers Color Clash and warns eighteen seconds after receipt", () => {
   ]);
 });
 
+it("does not assign Color Riot to an unknown role", () => {
+  const run = driver(0);
+  run.log(100, combatInput.gain("1163", boss, player));
+  const frame = run.log(200, cast("A691"));
+  expect(frame.alerts).toEqual([]);
+  expect(frame.ruleTrace.some(({ reason }) => reason === "insufficientEvidence")).toBe(true);
+  run.next({
+    kind: "playerSnapshot",
+    elapsedMs: 300,
+    playerId: player.id,
+    playerName: player.name,
+    job: 19,
+  });
+  expect(run.log(400, cast("A691")).alerts).toMatchObject([{ messageKey: "blue.in", dueMs: 400 }]);
+});
+
+it("keeps generic tank advice when the tint is missing", () => {
+  const run = driver(19);
+  expect(run.log(100, cast("A691")).alerts).toMatchObject([
+    { messageKey: "global.tankCleaveOnYou", dueMs: 100 },
+  ]);
+});
+
+it.each([19, 24])("keeps Heating Up identity and expiry timing for job %i", (job) => {
+  const run = driver(job);
+  const other = { ...player, id: "10FF0002" };
+  expect(run.log(100, combatInput.gain("1166", boss, other, "00", 20)).alerts).toEqual([]);
+  expect(run.log(200, combatInput.gain("1166", boss, player, "00", 20)).alerts).toMatchObject(
+    job === 24 ? [] : [{ messageKey: "defamationLater", dueMs: 200, severity: "info" }],
+  );
+  expect(run.tick(15199).alerts).toEqual([]);
+  expect(run.tick(15200).alerts).toMatchObject([
+    { messageKey: "defamation", dueMs: 15200, severity: "alert", countdownMs: 5000 },
+  ]);
+  run.log(16000, combatInput.gain("1166", boss, player, "00", 20));
+  run.log(17000, "Director 21:80000000:4000000F:00:00:00:00");
+  expect(run.tick(31000).alerts).toEqual([]);
+});
+
 it.each([true, false])("resolves Double Style only with both actor positions: %s", (complete) => {
   const run = driver();
   run.log(100, cast("93CA"));
@@ -63,24 +102,143 @@ it.each([true, false])("resolves Double Style only with both actor positions: %s
   expect(run.log(600, tether("0140", "40000012")).alerts).toEqual([]);
 });
 
-it("ignores initial cloud movement, then calls the rotation after an explosion", () => {
+it("retains Double Style placements beyond thirty seconds and through ordinary movement", () => {
   const run = driver();
-  expect(
+  run.log(100, "271 10F:40000010:0:00:00:100:85:0");
+  run.log(200, "271 10F:40000011:0:00:00:85:100:0");
+  run.log(300, "270 10E:40000010:0:0002:0014:100:115:0");
+  run.log(400, "261 105:Change:40000011:PosX:115:PosY:100:PosZ:0:Heading:0");
+  run.log(31000, cast("93CA"));
+  run.log(31100, tether("013F", "40000010"));
+  expect(run.log(31200, tether("0140", "40000011")).alerts).toMatchObject([
+    { messageKey: "launch", dueMs: 31200, values: { start: "SW", safe: "NE" } },
+  ]);
+});
+
+it.each([
+  "261 105:Remove:40000010",
+  "261 105:Add:40000010:BNpcID:1",
+  "RemoveCombatant 04:40000010:Drawing:0:64:0000:0::0:0:1:1:0:0:0:0:100:85:0:0",
+  "AddCombatant 03:40000010:Drawing:0:64:0000:0::0:0:1:1:0:0:0:0:100:85:0:0",
+])("clears placement and a collected tether after %s", (change) => {
+  const run = driver();
+  run.log(100, cast("93CA"));
+  run.log(200, "271 10F:40000010:0:00:00:100:85:0");
+  run.log(300, "271 10F:40000011:0:00:00:85:100:0");
+  run.log(400, tether("013F", "40000010"));
+  run.log(500, change);
+  expect(run.log(600, tether("0140", "40000011")).alerts).toEqual([]);
+  const missing = run.log(700, tether("013F", "40000010"));
+  expect(missing.alerts).toEqual([]);
+  expect(missing.ruleTrace.some(({ reason }) => reason === "insufficientEvidence")).toBe(true);
+  run.log(800, "271 10F:40000010:0:00:00:100:85:0");
+  run.log(900, cast("93CA"));
+  run.log(1000, tether("013F", "40000010"));
+  expect(run.log(1100, tether("0140", "40000011")).alerts).toMatchObject([
+    { messageKey: "launch", values: { safe: "NE" } },
+  ]);
+});
+
+it("invalidates an older placement when a new teleport has no bearing", () => {
+  const run = driver();
+  run.log(100, cast("93CA"));
+  run.log(200, "271 10F:40000010:0:00:00:100:85:0");
+  run.log(300, "271 10F:40000011:0:00:00:85:100:0");
+  run.log(400, "271 10F:40000010:0:00:00:100:100:0");
+  run.log(500, tether("013F", "40000010"));
+  expect(run.log(600, tether("0140", "40000011")).alerts).toEqual([]);
+});
+
+it("does not restore pre-wipe placements when the next Double Style starts", () => {
+  const run = driver();
+  run.log(100, "271 10F:40000010:0:00:00:100:85:0");
+  run.log(200, "271 10F:40000011:0:00:00:85:100:0");
+  run.log(300, "Director 21:80000000:4000000F:00:00:00:00");
+  run.log(400, cast("93CA"));
+  run.log(500, tether("013F", "40000010"));
+  const frame = run.log(600, tether("0140", "40000011"));
+  expect(frame.alerts).toEqual([]);
+  expect(frame.ruleTrace.some(({ reason }) => reason === "insufficientEvidence")).toBe(true);
+});
+
+it.each([
+  [110, 90, 111, 91, "NE", "cloudCw", "S"],
+  [110, 90, 109, 89, "NE", "cloudCcw", "NW"],
+  [90, 90, 91, 89, "NW", "cloudCw", "NE"],
+  [90, 90, 89, 91, "NW", "cloudCcw", "S"],
+  [100, 110, 99, 110, "S", "cloudCw", "NW"],
+  [100, 110, 101, 110, "S", "cloudCcw", "NE"],
+] as const)(
+  "tracks cloud rotation from (%i, %i) towards (%i, %i)",
+  (x, y, moveX, moveY, spawn, messageKey, dir) => {
+    const run = driver();
+    expect(
+      run.log(
+        100,
+        `AddCombatant 03:40000020:Tempest Piece:00:64:0000:00::13827:0:100:100:0:0:0:0:${x}:${y}:0:0`,
+      ).alerts,
+    ).toMatchObject([{ messageKey: "cloud", values: { dir: spawn } }]);
+    const move = `270 10E:40000020:0:0002:0014:${moveX}:${moveY}:0`;
+    expect(run.log(200, move).alerts).toEqual([]);
     run.log(
-      100,
-      "AddCombatant 03:40000020:Tempest Piece:00:64:0000:00::13827:0:100:100:0:0:0:0:110:90:0:0",
-    ).alerts,
-  ).toMatchObject([{ messageKey: "cloud", values: { dir: "NE" } }]);
-  const move = "270 10E:40000020:0:0002:0014:111:91:0";
-  expect(run.log(200, move).alerts).toEqual([]);
+      300,
+      `StartsCasting 14:40000020:Tempest Piece:A69B:Action:40000020:Tempest Piece:1.50:${x}:${y}:0:0`,
+    );
+    expect(run.log(400, move).alerts).toMatchObject([{ messageKey, dueMs: 400, values: { dir } }]);
+    expect(run.log(500, move).alerts).toEqual([]);
+  },
+);
+
+it("stops cloud rotation advice after the fifth explosion", () => {
+  const run = driver();
   run.log(
-    300,
+    100,
+    "AddCombatant 03:40000020:Tempest Piece:00:64:0000:00::13827:0:100:100:0:0:0:0:110:90:0:0",
+  );
+  for (let explosion = 1; explosion <= 5; explosion += 1) {
+    run.log(
+      explosion * 1000,
+      "StartsCasting 14:40000020:Tempest Piece:A69B:Action:40000020:Tempest Piece:1.50:110:90:0:0",
+    );
+    expect(
+      run.log(explosion * 1000 + 100, "270 10E:40000020:0:0002:0014:111:91:0").alerts,
+    ).toMatchObject(explosion < 5 ? [{ messageKey: "cloudCw" }] : []);
+  }
+});
+
+it.each([
+  "RemoveCombatant 04:40000020:Tempest Piece:00:64:0000:00::13827:0:100:100:0:0:0:0:110:90:0:0",
+  "Director 21:80000000:4000000F:00:00:00:00",
+])("clears cloud evidence on %s", (reset) => {
+  const run = driver();
+  const spawn =
+    "AddCombatant 03:40000020:Tempest Piece:00:64:0000:00::13827:0:100:100:0:0:0:0:110:90:0:0";
+  run.log(100, spawn);
+  run.log(
+    200,
     "StartsCasting 14:40000020:Tempest Piece:A69B:Action:40000020:Tempest Piece:1.50:110:90:0:0",
   );
-  expect(run.log(400, move).alerts).toMatchObject([
-    { messageKey: "cloudCw", values: { dir: "S" } },
+  run.log(300, reset);
+  expect(run.log(400, "270 10E:40000020:0:0002:0014:111:91:0").alerts).toEqual([]);
+  expect(run.log(500, spawn).alerts).toMatchObject([
+    { messageKey: "cloud", values: { dir: "NE" } },
   ]);
-  expect(run.log(500, move).alerts).toEqual([]);
+});
+
+it("does not carry the first-wave tower boundary or partial locations across a wipe", () => {
+  const run = driver();
+  run.log(100, effect("00080004", "49"));
+  for (const location of ["59", "5A", "5B", "5C", "5D", "5E", "5F"]) {
+    run.log(200, effect("00020001", location));
+  }
+  run.log(300, "Director 21:80000000:4000000F:00:00:00:00");
+  expect(run.log(400, effect("00020001", "60")).alerts).toEqual([]);
+  run.log(500, effect("00080004", "49"));
+  expect(run.log(600, effect("00020001", "60")).alerts).toEqual([]);
+  for (const location of ["49", "4A", "4B", "59", "5A", "5B"]) {
+    run.log(700, effect("00020001", location));
+  }
+  expect(run.log(800, effect("00020001", "4C")).alerts).toMatchObject([{ messageKey: "towersNW" }]);
 });
 
 it("waits for eight distinct second-wave tower locations", () => {

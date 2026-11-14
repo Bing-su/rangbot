@@ -2,6 +2,12 @@
 
 These unmodified source files are copied from cactbot. They are Apache-2.0 material; see the [license](../../../docs/licenses/cactbot-apache-2.0.txt) and [content provenance](../../../docs/content-provenance.md).
 
+`r12s.txt` is copied from `Bing-su/cactbot2`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r12s.txt` for independent row, duration and synchronization comparisons.
+
+`jeuno-first-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/jeuno-first-walk.txt` at the same revision for independent comparisons of all four bosses, Prishe's branch selection windows and the three repeated schedules.
+
+`windurst-third-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/windurst-third-walk.txt` at the same revision for all four boss schedules, synchronization windows and rotated loop boundary comparisons.
+
 | Fixture      | Original source                        | Purpose                                                                                                                    |
 | ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `r9s.txt`    | `ui/raidboss/data/07-dt/raid/r9s.txt`  | Independent R9S row, timing, duration, sync and branch comparison; revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`     |

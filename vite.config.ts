@@ -5,6 +5,8 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
+import { buildRevisionPlugin } from "./scripts/build-revision";
+
 export default defineConfig({
   fmt: { sortImports: true, svelte: true, ignorePatterns: ["**/*.toml"] },
   lint: {
@@ -24,6 +26,11 @@ export default defineConfig({
     },
     plugins: ["typescript", "unicorn", "oxc", "import", "promise", "vitest"],
     overrides: [
+      {
+        files: ["src/build-revision.d.ts"],
+        // Ambient virtual-module declarations must remain scripts, not module augmentations.
+        rules: { "import/unambiguous": "off" },
+      },
       {
         files: ["vite.config.ts", "svelte.config.js", "playwright.config.ts"],
         // These tools load their configuration from the module's default export.
@@ -72,7 +79,11 @@ export default defineConfig({
       "vitest/max-expects": ["error", { max: 8 }],
     },
   },
-  plugins: [tailwindcss(), svelte()],
+  plugins: [
+    buildRevisionPlugin(fileURLToPath(new URL(".", import.meta.url))),
+    tailwindcss(),
+    svelte(),
+  ],
   // Lazy tabs load icon subpaths individually, which can invalidate Vite's optimized dependencies.
   optimizeDeps: { exclude: ["@lucide/svelte"] },
   build: {

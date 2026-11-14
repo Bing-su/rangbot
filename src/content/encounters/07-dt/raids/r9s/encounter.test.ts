@@ -1,3 +1,4 @@
+import { encounterDriver } from "$project/tests/helpers/encounter-driver";
 import {
   boss,
   cast,
@@ -13,6 +14,54 @@ import { content } from "$src/engine/content";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
+
+it("does not assume personal absence when a pull is observed without player identity", () => {
+  const test = encounterDriver(registration, "r9s-no-player");
+  test.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "529" });
+  test.log(0, "260 104:1:0:1:1");
+  test.log(10, "260 104:1:1:1:1");
+  expect(test.log(100, cast("B39D")).alerts).toMatchObject([{ messageKey: "stackUnknown" }]);
+});
+
+it.each([
+  ["en", "B39C", "rolePositionsUnknown", "Check debuff: role positions or avoid"],
+  ["ko", "B39C", "rolePositionsUnknown", "디버프 확인: 직업군별 위치 또는 피하기"],
+  ["en", "B39D", "stackUnknown", "Check debuff: stack or avoid"],
+  ["ko", "B39D", "stackUnknown", "디버프 확인: 모이기 또는 피하기"],
+])("keeps %s %s advice conditional on a cut start", async (language, id, messageKey, text) => {
+  const test = driver();
+  test.log(0, "260 104:1:1:1:1");
+  test.log(50, gain("127A", "00", "10FF0002"));
+  expect(test.log(100, cast(id)).alerts).toMatchObject([
+    { messageKey, speechKey: messageKey, severity: "info", dueMs: 100, durationMs: 3000 },
+  ]);
+  const locale = await content.createI18n(language, registration.catalogs);
+  expect(content.translate(locale, messageKey, { language })).toMatchObject({ text });
+});
+
+it.each([
+  ["B39C", "rolePositions", "avoidRolePositions"],
+  ["B39D", "stack", "avoidStack"],
+])(
+  "retains %s normal pull behavior and learns a later personal assignment",
+  (id, normal, avoid) => {
+    const test = driver();
+    test.log(0, "260 104:1:0:1:1");
+    test.log(10, "260 104:1:1:1:1");
+    expect(test.log(100, cast(id)).alerts).toMatchObject([{ messageKey: normal }]);
+    test.log(200, gain("127A"));
+    expect(test.log(300, cast(id)).alerts).toMatchObject([{ messageKey: avoid }]);
+    expect(test.log(13200, cast(id)).alerts).toMatchObject([{ messageKey: normal }]);
+  },
+);
+
+it("replaces uncertain advice with observed personal avoidance and then the source cutoff", () => {
+  const test = driver();
+  expect(test.log(100, cast("B39D")).alerts).toMatchObject([{ messageKey: "stackUnknown" }]);
+  test.log(200, gain("127A"));
+  expect(test.log(300, cast("B39D")).alerts).toMatchObject([{ messageKey: "avoidStack" }]);
+  expect(test.log(13200, cast("B39D")).alerts).toMatchObject([{ messageKey: "stack" }]);
+});
 
 it("does not suppress distinct or repeated casts sharing a raidwide rule", () => {
   const test = driver();
@@ -86,20 +135,36 @@ it.each([
     expect(test.log(13101, cast(id)).alerts).toMatchObject([{ messageKey: normal }]);
     const other = driver();
     other.log(100, gain("127A", "00", "10FF0002"));
-    expect(other.log(200, cast(id)).alerts).toMatchObject([{ messageKey: normal }]);
+    expect(other.log(200, cast(id)).alerts).toMatchObject([{ messageKey: `${normal}Unknown` }]);
   },
 );
 
-it("cancels delayed Hell Awaits expiry and the collected first flail on wipe", () => {
+it("clears the Hell Awaits cutoff and the collected first flail on wipe", () => {
   const test = driver();
   test.log(100, gain("127A"));
   test.log(200, extraCast("B38B", 90, 95));
   test.log(300, wipe);
+  expect(test.log(350, cast("B39D")).alerts).toMatchObject([{ messageKey: "stackUnknown" }]);
   test.log(400, gain("127A"));
   expect(test.log(500, extraCast("B38B", 110, 120)).alerts).toEqual([]);
   test.tick(13100);
   expect(test.log(13101, cast("B39D")).alerts).toMatchObject([{ messageKey: "avoidStack" }]);
 });
+
+it.each([
+  ["B39C", "rolePositions", "avoidRolePositions"],
+  ["B39D", "stack", "avoidStack"],
+])(
+  "keeps the latest personal Hell Awaits cutoff for %s without requiring a tick",
+  (id, normal, avoid) => {
+    const test = driver();
+    test.log(100, gain("127A"));
+    test.log(1000, gain("127A"));
+    expect(test.log(13100, cast(id)).alerts).toMatchObject([{ messageKey: avoid, dueMs: 13100 }]);
+    expect(test.log(13999, cast(id)).alerts).toMatchObject([{ messageKey: avoid }]);
+    expect(test.log(14000, cast(id)).alerts).toMatchObject([{ messageKey: normal, dueMs: 14000 }]);
+  },
+);
 
 it.each([
   [95, 120, "near", "far"],

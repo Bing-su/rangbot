@@ -38,9 +38,9 @@ it.each([
   ({ input, error }) => {
     const run = encounterDriver({ encounter: { id: "driver", zoneId: "123" } }, "driver");
     run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "123", sequence: 10 });
-    const previous = run.current;
+    const previous = run.session;
     expect(() => run.next({ kind: "tick", elapsedMs: 1, ...input })).toThrow(error);
-    expect(run.current).toBe(previous);
+    expect(run.session).toBe(previous);
     expect(run.frames).toHaveLength(1);
     expect(run.tick(2).sequence).toBe(11);
   },
@@ -79,7 +79,7 @@ it("records logical deadlines separately from receipt time, including imported t
   run.next({ kind: "reset", elapsedMs: 21 });
   run.tick(40);
   expect(run.alerts).toHaveLength(1);
-  expect(run.current.alerts).toEqual([]);
+  expect(run.session.alerts).toEqual([]);
   expect(run.failures).toEqual([]);
   expect(run.records[2]).toMatchObject({
     sequence: 3,

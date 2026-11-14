@@ -49,6 +49,7 @@ export type State = {
   seenConductor: boolean;
   fieldHits: number;
   conductionTargets: string[];
+  conductionPackets: Record<string, { sourceId: string; count: number; indices: number[] }>;
   electropeUses: number;
   mines: Record<string, { direction: string; hits: number; lastHitMs: number | null }>;
   star: "partners" | "spread" | null;
@@ -92,6 +93,7 @@ export const initialState = (): State => ({
   seenConductor: false,
   fieldHits: 0,
   conductionTargets: [],
+  conductionPackets: {},
   electropeUses: 0,
   mines: {},
   star: null,

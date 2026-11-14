@@ -2,7 +2,7 @@ import { type EncounterTriggers, callout } from "$src/content/api";
 
 import type { State } from "./encounter";
 
-export type Spear = { x: number; y: number; heading: number };
+export type Spear = { sourceId: string; x: number; y: number; heading: number };
 const puddlePositions = [
   ["N", -820, -835],
   ["NE", -807, -828],
@@ -51,7 +51,8 @@ function earthboundCall(puddles: readonly PuddleDirection[]) {
   return callout(key, { severity: "info" });
 }
 
-function eternityCall(puddles: readonly PuddleDirection[]) {
+function eternityCall(observations: readonly PuddleDirection[]) {
+  const puddles = [...new Set(observations)];
   const fallback = callout("avoidExplosions", { severity: "info" });
   if (puddles.includes("unknown")) {
     return fallback;
@@ -61,11 +62,13 @@ function eternityCall(puddles: readonly PuddleDirection[]) {
     safe = puddlePositions
       .map(([direction]) => direction)
       .filter((direction) => !puddles.includes(direction));
-  } else if (puddles.includes("N") || puddles.includes("S")) {
+  } else if (puddles.length !== 2) {
+    return fallback;
+  } else if (puddles.includes("N") && puddles.includes("S")) {
     safe = ["E", "W"];
-  } else if (puddles.includes("NE") || puddles.includes("SW")) {
+  } else if (puddles.includes("NE") && puddles.includes("SW")) {
     safe = ["NW", "SE"];
-  } else if (puddles.includes("SE") || puddles.includes("NW")) {
+  } else if (puddles.includes("SE") && puddles.includes("NW")) {
     safe = ["SW", "NE"];
   }
   const [first, second] = safe;
@@ -86,13 +89,24 @@ export const alexanderAndPromathiaTriggers: EncounterTriggers<State> = [
     id: "divine-spear-collect",
     eventKind: "StartsUsingExtra",
     match: { id: "C3DF" },
-    updateState: ({ event, state }) => ({
-      ...state,
-      spears: [
-        ...state.spears,
-        { x: Math.round(event.x), y: Math.round(event.y), heading: event.heading },
-      ],
-    }),
+    updateState: ({ event, state }) => {
+      const sourceId = event.sourceId.toUpperCase();
+      if (state.spears.some((spear) => spear.sourceId === sourceId)) {
+        return state;
+      }
+      return {
+        ...state,
+        spears: [
+          ...state.spears,
+          {
+            sourceId,
+            x: Math.round(event.x),
+            y: Math.round(event.y),
+            heading: event.heading,
+          },
+        ],
+      };
+    },
   },
   {
     id: "divine-spear",

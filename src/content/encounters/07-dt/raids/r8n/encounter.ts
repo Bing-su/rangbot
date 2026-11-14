@@ -19,7 +19,7 @@ import {
 import type { PositionOutcome } from "$src/engine/input/position-query";
 
 type State = {
-  moonlight: number;
+  moonlightOrderKnown: boolean;
   received: number;
   cleaves: Record<string, Direction8>;
   dash: number;
@@ -29,6 +29,7 @@ const boss = "Howling Blade";
 const reign = ["A96D", "A96E", "A90F", "A910"] as const;
 const shadows = ["A97E", "A3DE", "A97F", "A3DF"] as const;
 const bites = ["A97C", "A376", "A97D", "A377"] as const;
+const cancelMoonlight = { triggerId: "moonlight-reset" };
 
 function quadrant(first: Direction8 | undefined, second: Direction8 | undefined) {
   if (first === undefined || second === undefined) {
@@ -53,7 +54,7 @@ function queriedPoint(world: RuleContext["world"], actorId: string, query?: Posi
 export const encounter = {
   id: "dt-raid-r8n",
   zoneId: "4EE",
-  initialState: () => ({ moonlight: 0, received: 0, cleaves: {}, dash: 0 }),
+  initialState: () => ({ moonlightOrderKnown: false, received: 0, cleaves: {}, dash: 0 }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
     {
@@ -123,7 +124,7 @@ export const encounter = {
       match: { abilityId: ["A97B", "A375"], source: boss },
       updateState: ({ state }) => ({
         ...state,
-        moonlight: state.moonlight + 1,
+        moonlightOrderKnown: true,
         received: 0,
         cleaves: {},
         dash: 0,
@@ -133,21 +134,23 @@ export const encounter = {
       id: "moonlight-count",
       eventKind: "ActionEffect",
       match: { abilityId: shadows, source: "Moonlit Shadow" },
-      updateState: ({ state }) => ({ ...state, received: state.received + 1 }),
+      updateState: ({ state, world }) =>
+        state.moonlightOrderKnown || world.combatStart() !== undefined
+          ? { ...state, moonlightOrderKnown: true, received: state.received + 1 }
+          : state,
     },
     {
       id: "moonlight-quadrants",
       eventKind: "ActionEffect",
       match: { abilityId: shadows, source: "Moonlit Shadow" },
-      condition: ({ state }) => state.received <= 4,
+      condition: ({ state }) => state.moonlightOrderKnown && state.received <= 4,
       delayMs: 100,
+      task: { cancelOn: cancelMoonlight },
       capture: ({ state, event, world }) => ({
-        wave: state.moonlight,
         slot: state.received,
         actor: world.actor(event.sourceId).reference,
       }),
-      guard: ({ state, capture, event, world }) =>
-        state.moonlight === capture.wave &&
+      guard: ({ capture, event, world }) =>
         world.actor(event.sourceId).matchesReference(capture.actor),
       request: ({ event, world }) =>
         world.actorPosition(event.sourceId, { maxAgeMs: 30000 }).kind === "available"
@@ -192,14 +195,12 @@ export const encounter = {
         }
         return { state: next };
       },
-    } satisfies EncounterTrigger<
-      State,
-      { wave: number; slot: number; actor: ActorReference | null }
-    >,
+    } satisfies EncounterTrigger<State, { slot: number; actor: ActorReference | null }>,
     {
       id: "moonlight-dash-count",
       eventKind: "StartsUsing",
       match: { abilityId: bites, source: "Moonlit Shadow" },
+      condition: ({ state }) => state.moonlightOrderKnown,
       updateState: ({ state }) => ({ ...state, dash: state.dash + 1 }),
     },
     {
@@ -207,8 +208,7 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: bites, source: "Moonlit Shadow" },
       condition: ({ state }) => state.dash === 2,
-      capture: ({ state }) => ({ wave: state.moonlight }),
-      guard: ({ state, capture }) => state.moonlight === capture.wave,
+      task: { cancelOn: cancelMoonlight },
       delayMs: ({ event }) => event.castTimeMs,
       postRun: ({ state }) => {
         const dir = quadrant(state.cleaves["3"], state.cleaves["4"]);
@@ -216,7 +216,7 @@ export const encounter = {
           ? { diagnostic: "insufficientEvidence" }
           : { alerts: [callout("quadrant", { severity: "info", values: { dir } })] };
       },
-    } satisfies EncounterTrigger<State, { wave: number }>,
+    },
     {
       id: "shadowchase",
       eventKind: "StartsUsing",

@@ -27,7 +27,7 @@ function run(events: readonly (readonly [number, string | null])[]) {
   ]);
 }
 const keys = (result: ReturnType<typeof run>) =>
-  result.current.alerts.map((alert) => alert.messageKey);
+  result.session.alerts.map((alert) => alert.messageKey);
 
 it.each([
   ["9183", "global.aoe", "info", 3000],
@@ -43,7 +43,7 @@ it.each([
   "preserves %s severity, duration and Korean source matching",
   (id, messageKey, severity, durationMs) => {
     for (const name of [boss.name, "허니 B. 러블리"]) {
-      expect(run([[100, cast(id, name)]]).current.alerts).toMatchObject([
+      expect(run([[100, cast(id, name)]]).session.alerts).toMatchObject([
         { messageKey, speechKey: messageKey, severity, durationMs },
       ]);
     }
@@ -76,7 +76,7 @@ it.each([
       { messageKey: `reminder.${direction}.${stored}`, severity: "info" },
     ]);
     expect(keys(result)).toEqual([`resolve.${direction}.${stored}`]);
-    expect(result.current.contentFailures).toEqual([]);
+    expect(result.session.contentFailures).toEqual([]);
   }
 });
 
@@ -224,10 +224,10 @@ it.each([12, 28, 44, 62])(
       [200, gain("F5D", seconds, other)],
       [seconds * 1000 - 9900, null],
     ]);
-    expect(result.current.alerts).toMatchObject([
+    expect(result.session.alerts).toMatchObject([
       { messageKey: "mergePlayer", values: { player: "Partner" } },
     ]);
-    expect(result.current.alerts).toHaveLength(1);
+    expect(result.session.alerts).toHaveLength(1);
   },
 );
 
@@ -237,10 +237,10 @@ it("identifies the beta player by ID and does not emit the spectator merge", () 
     [100, gain("F5D", 12)],
     [2100, null],
   ]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "mergePlayer", values: { player: "Partner" } },
   ]);
-  expect(result.current.alerts).toHaveLength(1);
+  expect(result.session.alerts).toHaveLength(1);
 });
 
 it("announces other pairs and keeps missing partners explicit", () => {
@@ -250,14 +250,14 @@ it("announces other pairs and keeps missing partners explicit", () => {
     [100, gain("F5D", 12, third)],
     [2100, null],
   ]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "mergeOthers", values: { alpha: "Partner", beta: "Player" } },
   ]);
   expect(
     run([
       [100, gain("F5C", 12)],
       [2100, null],
-    ]).current.alerts,
+    ]).session.alerts,
   ).toMatchObject([{ messageKey: "mergePlayer", values: { player: "???" } }]);
 });
 

@@ -5,7 +5,9 @@ timeline 2 "AAC Heavyweight M3" {
     phase fight {
         step main {
             enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=B7BA source="The Tyrant" resume-at=142.7
             enter Ability id=B3DA source="The Tyrant" resume-at=236.8
+            enter Ability id=B3E8 source="The Tyrant" resume-at=330
             enter Ability id=B3F3 source="The Tyrant" resume-at=403.2
             sync 0.0 InCombat before=0 after=1 inGameCombat="1"
             event crown-of-arcadia-104 10.4 name="Crown of Arcadia" {

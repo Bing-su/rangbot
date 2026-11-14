@@ -1,6 +1,7 @@
 import {
   type Direction8,
   type EncounterDefinition,
+  type RuleContext,
   beforeCastEnds,
   callout,
   direction8,
@@ -33,6 +34,37 @@ function dominationDanger(vertical: boolean, x: number, y: number): Direction8 |
   return null;
 }
 
+const phaseActions: Readonly<Record<string, State["phase"]>> = {
+  B43F: "arenaSplit",
+  B448: "avalanche",
+  B452: "ecliptic",
+};
+const phaseOrder: readonly State["phase"][] = ["one", "arenaSplit", "avalanche", "ecliptic"];
+function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  const phase = phaseActions[event.abilityId];
+  // These transitions occur once per pull; a delayed duplicate must not move progress backward.
+  return phase === undefined || phaseOrder.indexOf(phase) <= phaseOrder.indexOf(state.phase)
+    ? state
+    : {
+        ...state,
+        phase,
+        tethers: [],
+        heartbreakerKnown:
+          state.heartbreakerKnown || (phase === "ecliptic" && state.heartbreakerCount === 0),
+      };
+}
+
+function fireballPosition({ state, world }: RuleContext<"StartsUsing", State>) {
+  if (state.phase !== "ecliptic" || world.player.id === undefined) {
+    return "";
+  }
+  if (state.tethers.includes(world.player.id)) {
+    return "Behind";
+  }
+  // Only the complete set of four tether targets proves a player was not tethered.
+  return state.tethers.length === 4 ? "Front" : "";
+}
+
 export const encounter = {
   id: "dt-raid-r11s",
   zoneId: "52D",
@@ -42,14 +74,11 @@ export const encounter = {
   triggers: [
     {
       id: "phase-tracker",
-      eventKind: "StartsUsing",
+      eventGroup: "phaseTransition",
       match: { abilityId: ["B43F", "B448", "B452"], source: "The Tyrant" },
-      suppressMs: 1000,
-      updateState: ({ event, state }) => {
-        if (event.abilityId === "B43F") {
-          return { ...state, phase: "arenaSplit" };
-        }
-        return { ...state, phase: event.abilityId === "B448" ? "avalanche" : "ecliptic" };
+      events: {
+        StartsUsing: { updateState: observePhase },
+        ActionEffect: { updateState: observePhase },
       },
     },
     ...weaponTriggers,
@@ -90,7 +119,7 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: "008B" },
       condition: ({ event, world }) => world.player.matches(event.targetId),
-      response: responses.spread({ severity: "info" }),
+      response: responses.spread(),
     },
     {
       id: "crushing-comet-collect",
@@ -334,10 +363,10 @@ export const encounter = {
       id: "two-way-fireball",
       eventKind: "StartsUsing",
       match: { abilityId: "B7BD", source: "The Tyrant" },
-      postRun: ({ state, context }) => ({
+      postRun: (context) => ({
         alerts: [
-          callout(state.hadEclipticTether ? "twoWayBehind" : "twoWayFront", {
-            values: { axis: readR11sOptions(context.options).twoWayFireballBaitDir },
+          callout(`twoWay${fireballPosition(context)}`, {
+            values: { axis: readR11sOptions(context.context.options).twoWayFireballBaitDir },
           }),
         ],
       }),
@@ -346,26 +375,37 @@ export const encounter = {
       id: "four-way-fireball",
       eventKind: "StartsUsing",
       match: { abilityId: "B45A", source: "The Tyrant" },
-      postRun: ({ state }) => ({
-        alerts: [callout(state.hadEclipticTether ? "fourWayBehind" : "fourWayFront")],
+      postRun: (context) => ({
+        alerts: [callout(`fourWay${fireballPosition(context)}`)],
       }),
     },
     {
       id: "heartbreaker",
       eventKind: "StartsUsing",
       match: { abilityId: "B45D", source: "The Tyrant" },
-      updateState: ({ state }) => ({ ...state, heartbreakerCount: state.heartbreakerCount + 1 }),
-      postRun: ({ state }) =>
-        state.heartbreakerCount <= 3
-          ? {
-              alerts: [
-                callout("heartbreaker", {
-                  severity: "info",
-                  values: { count: state.heartbreakerCount + 4 },
-                }),
-              ],
-            }
-          : {},
+      updateState: ({ state, world }) => ({
+        ...state,
+        heartbreakerCount: state.heartbreakerCount + 1,
+        heartbreakerKnown:
+          state.heartbreakerKnown ||
+          (state.heartbreakerCount === 0 && world.combatStart() !== undefined),
+      }),
+      postRun: ({ state }) => {
+        if (!state.heartbreakerKnown) {
+          return { alerts: [callout("heartbreakerUnknown", { severity: "info" })] };
+        }
+        if (state.heartbreakerCount > 3) {
+          return {};
+        }
+        return {
+          alerts: [
+            callout("heartbreaker", {
+              severity: "info",
+              values: { count: state.heartbreakerCount + 4 },
+            }),
+          ],
+        };
+      },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State, { phaseTransition: "StartsUsing" | "ActionEffect" }>;

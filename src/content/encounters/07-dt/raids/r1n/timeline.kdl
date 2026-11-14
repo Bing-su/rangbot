@@ -1,10 +1,10 @@
 // Adapted from cactbot; maintained for Rangbot. See docs/content-provenance.md.
 timeline 2 "AAC Light-heavyweight M1" {
-    start InCombat inGameCombat="1"
+    start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"
     phase fight {
         step main {
-            enter InCombat inGameCombat="1"
+            enter InCombat inGameCombat="1" isGameEntering="1"
             sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
             sync 8.9 StartsUsing id="9340" source="Black Cat"
             event bloody-scratch-136 13.6 name="Bloody Scratch" {

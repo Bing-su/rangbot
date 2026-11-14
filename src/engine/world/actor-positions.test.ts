@@ -31,6 +31,27 @@ it("keeps the position collection immutable at runtime", () => {
   });
 });
 
+it("accepts spawn coordinates without a heading and replaces the earlier pose", () => {
+  const input = logInput.read(
+    "[12:00:00.000] AddCombatant 03:10FF0001:Player:24:46:0000:28:World:0:0:30460:30460:10000:10000:0:0:75:110:2:",
+  ).parsed;
+  if (input.kind !== "event") {
+    throw new Error("Invalid spawn fixture");
+  }
+  const positions = actorPositions.observe(observed, input.event, { elapsedMs: 200, sequence: 2 });
+  expect(actorPositions.lookup(positions, first.id, { elapsedMs: 200, maxAgeMs: 0 })).toMatchObject(
+    {
+      kind: "available",
+      observation: { event: { x: 75, y: 110, z: 2, heading: undefined }, sequence: 2 },
+    },
+  );
+  const sample = actorPositions.lookup(positions, first.id, { elapsedMs: 200, maxAgeMs: 0 });
+  if (sample.kind !== "available") {
+    throw new Error("Expected spawn position");
+  }
+  expect(Object.isFrozen(sample.observation.event)).toBe(true);
+});
+
 it.each([
   { fields: "PosX:-1.8E-09:PosY:0:PosZ:0:Heading:0", available: true },
   { fields: "PosX:0:PosY:0:PosZ:0:Heading:0:PosX:0", available: false },

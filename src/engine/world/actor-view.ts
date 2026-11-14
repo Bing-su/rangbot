@@ -50,15 +50,16 @@ const jobResult = (
       };
     return Object.freeze({
       id,
-      generation: record?.generation,
+      generation: record?.removed ? undefined : record?.generation,
       get reference() {
-        return id === undefined
+        return id === undefined || record?.removed
           ? null
           : Object.freeze({ id, generation: record?.generation ?? null });
       },
       matches: (otherId) => sameActor(id, otherId),
       matchesReference: (reference) =>
         reference !== null &&
+        !record?.removed &&
         sameActor(id, reference.id) &&
         (record?.generation ?? null) === reference.generation,
       job: (maxAgeMs?: number) => jobResult(observation, elapsedMs, maxAgeMs),

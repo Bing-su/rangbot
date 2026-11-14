@@ -164,7 +164,6 @@ export type {
   Signal,
   SyncDestination,
   Scope,
-  Occurrence,
   BranchExecution,
   LoopExecution,
   Budget,

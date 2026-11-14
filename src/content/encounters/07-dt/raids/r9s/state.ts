@@ -8,7 +8,7 @@ export type State = {
   coffins: readonly CoffinLane[];
   flails: readonly Point2[];
   satisfiedCount: number;
-  hasHellAwaits: boolean;
+  hellAwaitsAvoidUntilMs: number | null;
 };
 
 export const initialState = (): State => ({
@@ -16,5 +16,5 @@ export const initialState = (): State => ({
   coffins: [],
   flails: [],
   satisfiedCount: 0,
-  hasHellAwaits: false,
+  hellAwaitsAvoidUntilMs: null,
 });

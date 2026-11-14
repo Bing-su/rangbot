@@ -50,7 +50,10 @@ export function inspectPositionEvidence(
   if (actor.id === undefined) {
     return { kind: "missing", reason: "invalidActor" };
   }
-  if (options.generation !== undefined && (actor.generation ?? null) !== options.generation) {
+  if (
+    options.generation !== undefined &&
+    !actor.matchesReference({ id: actor.id, generation: options.generation })
+  ) {
     return { kind: "missing", reason: "actorChanged" };
   }
   const observation = view.actorPosition(actor.id, { maxAgeMs: options.maxAgeMs });

@@ -20,6 +20,16 @@ function driver(logLanguage = "en") {
 }
 const marker = (id: string) => `TargetIcon 1B:${id}:Same Name:0000:0000:01D7:0000:0000:0000`;
 
+it("discards an incomplete Deep Cut pair on wipe", () => {
+  const run = driver();
+  expect(run.log(100, marker(playerId)).alerts).toEqual([]);
+  run.log(200, "Director 21:80000000:4000000F:00:00:00:00");
+  expect(run.log(300, marker("10FF0002")).alerts).toEqual([]);
+  expect(run.log(400, marker("10FF0003")).alerts).toMatchObject([
+    { messageKey: "global.avoidTankCleave", severity: "info", dueMs: 400 },
+  ]);
+});
+
 it.each([
   ["A6C9", "west"],
   ["A6CA", "east"],

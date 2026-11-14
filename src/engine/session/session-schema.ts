@@ -76,7 +76,7 @@ const maximumLogLanguageLength = 32,
     localState: valuesSchema.optional(),
     state: sharedStateSchema.optional(),
     retract: z.array(valuesSchema.keyType).readonly().optional(),
-    cancelTasks: z.array(valuesSchema.keyType).readonly().optional(),
+    cancelTasks: z.union([z.literal(true), z.array(valuesSchema.keyType).readonly()]).optional(),
     alerts: z.array(decisionAlertSchema).readonly().optional(),
     diagnostic: valuesSchema.keyType.optional(),
   }),
@@ -166,18 +166,32 @@ const maximumLogLanguageLength = 32,
         .optional(),
       task: z
         .strictObject({
-          key: z.custom<(context: ContinuationContext) => string>(
-            (value) => typeof value === "function",
-          ),
+          key: z
+            .custom<(context: ContinuationContext) => string>(
+              (value) => typeof value === "function",
+            )
+            .optional(),
           policy: z.enum(["once", "replace"]).optional(),
           cancelOn: z
-            .strictObject({
-              on: encounterLogRule.matcherSchema,
-              matches: z.custom<(context: CancelContext) => boolean>(
-                (value) => typeof value === "function",
-              ),
-            })
+            .union([
+              z.strictObject({
+                triggerId: z.union([
+                  z.string().trim().nonempty(),
+                  z.array(z.string().trim().nonempty()).nonempty(),
+                ]),
+              }),
+              z.strictObject({
+                on: encounterLogRule.matcherSchema,
+                matches: z.custom<(context: CancelContext) => boolean>(
+                  (value) => typeof value === "function",
+                ),
+              }),
+            ])
             .optional(),
+        })
+        .refine((task) => task.policy === undefined || task.key !== undefined, {
+          message: "A task replacement policy requires a key",
+          path: ["policy"],
         })
         .optional(),
       initialLocalState: z
@@ -318,6 +332,7 @@ const maximumLogLanguageLength = 32,
     }),
   ]),
   sessionSchemas = {
+    taskSchema: encounterLogRuleSchema.shape.task,
     captureSchema,
     contextSchema,
     encounterSchema,

@@ -24,7 +24,7 @@ const maximumActors = 629,
     .transform((fields) => [...new Set(fields)])
     .readonly()
     .optional(),
-  request = z.union([
+  requestSchema = z.union([
     z.strictObject({
       ...timing,
       required: requiredFields,
@@ -59,14 +59,21 @@ const maximumActors = 629,
     sampledAtMs: milliseconds,
   }),
   result = z.discriminatedUnion("kind", [
-    z.strictObject({ kind: z.literal("positions"), positions: z.array(sample).max(maximumActors) }),
+    z
+      .strictObject({
+        kind: z.literal("positions"),
+        positions: z.array(sample).max(maximumActors),
+        sampledAtMs: milliseconds.optional(),
+      })
+      // An empty search still needs evidence of when the actor table was observed.
+      .refine(({ positions, sampledAtMs }) => positions.length > 0 || sampledAtMs !== undefined),
     distance,
     z.strictObject({ kind: z.literal("unavailable") }),
   ]),
-  reply = { requestId, result },
-  positionQuery = { reply, request };
+  replyFields = { requestId, result },
+  positionQuery = { reply: replyFields, request: requestSchema };
 
-type PositionRequest = z.output<typeof request>;
+type PositionRequest = z.output<typeof requestSchema>;
 type IssuedPositionRequest = Readonly<
   PositionRequest & { requestId: string; issuedSequence: number; expiresAtMs: number }
 >;
@@ -75,5 +82,43 @@ type PositionOutcome =
   | Readonly<z.output<typeof distance>>
   | Readonly<{ kind: "unavailable" | "timeout" | "stale" }>;
 
-export { positionQuery };
+function validatePositionResult(
+  request: PositionRequest,
+  reply: z.output<typeof result>,
+  nowMs: number,
+): PositionOutcome {
+  const stale = (sampledAtMs: number | undefined) =>
+    sampledAtMs !== undefined &&
+    (sampledAtMs > nowMs ||
+      sampledAtMs < (request.notBeforeMs ?? 0) ||
+      nowMs - sampledAtMs > request.maxAgeMs);
+  if (reply.kind === "positions") {
+    const ids = new Set(reply.positions.map((position) => position.actorId));
+    const required = "required" in request ? (request.required ?? []) : [];
+    if (
+      "targetName" in request ||
+      ids.size !== reply.positions.length ||
+      ("actorIds" in request &&
+        (ids.size !== request.actorIds.length || request.actorIds.some((id) => !ids.has(id)))) ||
+      ("bnpcId" in request &&
+        reply.positions.some((position) => position.bnpcId !== request.bnpcId)) ||
+      required.some((field) => reply.positions.some((position) => position[field] === undefined))
+    ) {
+      return { kind: "unavailable" };
+    }
+    if (stale(reply.sampledAtMs) || reply.positions.some(({ sampledAtMs }) => stale(sampledAtMs))) {
+      return { kind: "stale" };
+    }
+  } else if (reply.kind === "distance") {
+    if (!("targetName" in request)) {
+      return { kind: "unavailable" };
+    }
+    if (stale(reply.sampledAtMs)) {
+      return { kind: "stale" };
+    }
+  }
+  return reply;
+}
+
+export { positionQuery, validatePositionResult };
 export type { IssuedPositionRequest, PositionOutcome, PositionRequest };

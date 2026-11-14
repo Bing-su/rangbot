@@ -74,6 +74,14 @@ Position queries carry `sourceId|issuedSequence|requestId|maxAgeMs|expiresAtMs|n
 
 ## Tests and dependencies
 
+The optional source-runtime comparison runs against an existing cactbot checkout at the revision in [content provenance](content-provenance.md):
+
+```sh
+CACTBOT_SOURCE=/path/to/cactbot bun run test --run tests/unit/content/cactbot-runtime-parity.test.ts
+```
+
+Without `CACTBOT_SOURCE`, these external comparison cases are skipped; the ordinary regression suite still runs without a checkout. The comparison verifies the source revision and rejects modified runtime/content files. It executes upstream `PopupText` with synthetic logs and mocked host measurements, replacing browser display/audio boundaries rather than reproducing trigger scheduling. R8N cases compare English/Korean text, onset, duration and speech, plus missing actor/heading outcomes. R12S Stone III cases explicitly check the early generic advice, later direction-only speech and missing-position differences against the source, including each implementation's Korean wording. R11S cases verify normal and missed-transition-cast inputs through the next personal-tether-dependent stack warning, explicitly recording the improved recovery behavior. Windurst cases check all three platform callouts after movement in both languages and the deliberate omission of old-platform advice during a failed refresh. These tests do not exercise upstream timeline forecasts, real audio devices or Windows memory acquisition.
+
 Add regression cases for changed behavior, including failure and cancellation paths. Use recorded, redacted fixtures for protocol evidence and fast-check for invariants across valid sequences. Generate bounded inputs, and derive expected results independently of the production algorithm. Preserve a failing property's counterexample, seed, path and dependency version; convert it into a permanent regression before removing reproduction overrides.
 
 Browser fixture pages require Vite's transforms. Start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open the fixture through that server, for example `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
@@ -107,19 +115,53 @@ Review the draft, then copy or merge what is useful into maintained content. Inv
 
 `--check` optionally compares output files without writing. Identical files may be regenerated; replacing different existing output requires `--force` or a new directory so hand-written changes are not lost accidentally. The importer never executes upstream callbacks. Ordinary builds and tests need no upstream checkout.
 
+## Replay recording envelope
+
+The internal `replayRecordingSchema` in `src/engine/replay-recording.ts` defines version 1 of a JSON recording. It reuses the ordered input protocol and session context; it does not serialize engine snapshots or executable content.
+
+| Field             | Meaning                                                                                                                 |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `formatVersion`   | `1`; reject unsupported versions                                                                                        |
+| `revision`        | Source fingerprint of the web engine/content used to produce the recording, including uncommitted changes               |
+| `encounterIds`    | All registered encounter IDs in their original order, resolved from that revision                                       |
+| `sourceId`        | Input source used when creating the recorded session                                                                    |
+| `context`         | Original log language and strategy options                                                                              |
+| `contentLanguage` | Language used to present combat guidance, independent of log language                                                   |
+| `inputs`          | Ordered protocol inputs from session creation, including initial observations, ticks, source loss and every query reply |
+
+After JSON parsing, use `replay.runRecording(availableEncounters, recording)`. It validates the envelope, resolves all recorded encounter IDs from the available registry and restores their recorded order. Missing or duplicate registrations are errors. Available encounters not present in the recording are ignored. Replay always executes the loaded code, including when the recorded revision differs. Registration order determines query invocation offsets, including entries inactive in the current zone; loading only the active encounter would lose replies. The existing adapter continues to reject wrong sources or reversed sequences and handles observed gaps as discontinuities. Preserve query IDs, sample times and unavailable replies. Keep `overlayEvent.payload` as a string so JSON integer tokens are not rounded.
+
+A recording must begin with a fresh router and include every subsequent input. Enabling collection midway cannot recreate earlier assignments from the current world snapshot. A recorder must stop explicitly when its retention limit is reached rather than silently discard the beginning. Changing registered content, source or context requires a new recording; ordinary territory transitions remain inputs within the same recording. The live recorder and raw-export controls enforce these boundaries.
+
+`createReplayRecorder` provides bounded in-memory collection for that integration. Its default limit is 8 MiB of compact UTF-8 JSON, including metadata and separators; this is an export-size limit, not a JavaScript heap-size measurement. `append` validates and owns each input, returning `recording`, `limit` or `invalidInput`. Reaching the limit or receiving malformed, wrong-source, reversed-sequence or backwards-time input stops collection permanently without discarding the prefix. Observed sequence gaps remain available to the router's discontinuity handling. `stop` ends a recording without replacing an existing failure/limit status. `snapshot` returns an independent copy; avoid requesting it per frame. The caller must create the recorder at router creation, stop it on context changes and surface its status. The live connection implements that lifecycle; the diagnostics panel supplies explicit recording and raw-export controls.
+
+This format retains raw observations, including names and identifiers. It is not the filtered diagnostic-copy format. The recording panel offers only raw downloads. Nothing is uploaded automatically.
+
+The recorder clears `line`/`payload` for `log`/`overlayEvent` inputs marked `imported: true` before retaining or sizing them. The live adapter skips these payloads before parsing; retaining their source, time, sequence and import flag preserves both engine frames and `skippedImport` outcomes. This does not remove private information from ordinary live observations. Existing recordings remain readable and are not silently rewritten on import.
+
+Exports retain original live names, IDs, timestamps and log text. There is no sharing transformation, public-name allowlist or automatic upload. Recordings can contain private information; review files before sending them to anyone. Export serializes a validated independent snapshot in a short-lived worker; success, failure and panel teardown terminate that worker. Snapshot copying and worker dispatch still run on the main thread, so maximum-size export is not guaranteed to fit a frame budget. Windows WebView2 download behavior and latency remain unverified.
+
+The live connection arms one capture for the next fresh source. Context or content-language changes, source replacement/loss, failure and unsubscribe close recording without discarding its prefix. Re-arming retains the previous recording until a new source starts. Discard releases retained inputs without resetting combat processing.
+
+The source fingerprint covers web source, public assets, dependency lockfile and build configuration, including uncommitted source. It excludes tests and documentation. Development source edits force a reload and discard in-memory recordings, so export before editing. The fingerprint identifies source contents, not identical toolchains or Windows host binaries.
+
+For comparisons across versions, the diagnostics inspector displays recorded/current fingerprints when they differ. Format, input and registration validation still apply. It always executes current code and translations in the recorded content language; it does not load historical code or reconstruct the old output. Query scheduling or registration internals can change across versions, so recorded query replies may no longer match new requests. An observed difference requires investigation, not automatic attribution to a regression. No migration of incompatible recording formats is implied.
+
+The [live connection tests](../src/lib/live/live-connection.test.ts) capture R8N, Windurst, R11S and R12S excerpts through the actual recorder and replay their JSON round trips. Both content languages retain independently expected warnings and timing, captured frames and forecasts. Stale/fresh replies and cut-start follow-up guidance are covered. These are synthetic excerpts, not whole gameplay captures or live-host validation.
+
 ## Documentation maintenance
 
 Update documentation in the same change as the behavior it describes. Keep each rule in its owning guide and link to it from other guides.
 
-| Change                        | Update                                                                            |
-| ----------------------------- | --------------------------------------------------------------------------------- |
-| Navigation or controls        | [Settings UI](ui-settings.md) or [overlay controls](overlay-controls.md)          |
-| Storage format or migration   | [Settings](settings.md), codec and migration tests                                |
-| Authoring API                 | [Content authoring](content-authoring.md), typed examples and their tests         |
-| KDL grammar or execution      | [Timeline reference](timeline-contract.md), reader/runtime tests and KDL examples |
-| Catalog semantics             | [Translation reference](translation-contract.md), catalogs and translation tests  |
-| CLI or file protocol          | The relevant opcode guide, schema/serializer and fixtures                         |
-| Imported source or dependency | [Provenance](content-provenance.md), required notices and affected behavior tests |
-| File move or renamed heading  | Inbound links, examples, imports and the [documentation index](index.md)          |
+| Change                             | Update                                                                            |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| Navigation or controls             | [Settings UI](ui-settings.md) or [overlay controls](overlay-controls.md)          |
+| Storage format or version handling | [Settings](settings.md), codec and persistence tests                              |
+| Authoring API                      | [Content authoring](content-authoring.md), typed examples and their tests         |
+| KDL grammar or execution           | [Timeline reference](timeline-contract.md), reader/runtime tests and KDL examples |
+| Catalog semantics                  | [Translation reference](translation-contract.md), catalogs and translation tests  |
+| CLI or file protocol               | The relevant opcode guide, schema/serializer and fixtures                         |
+| Imported source or dependency      | [Provenance](content-provenance.md), required notices and affected behavior tests |
+| File move or renamed heading       | Inbound links, examples, imports and the [documentation index](index.md)          |
 
 Document stable behavior, failure modes and runnable examples. Keep toolchain versions in project manifests where possible; label protocol versions when they are part of the contract. Keep investigation logs, task plans, machine-specific results, raw captures and generated reports outside published documentation. Preserve required legal notices verbatim.

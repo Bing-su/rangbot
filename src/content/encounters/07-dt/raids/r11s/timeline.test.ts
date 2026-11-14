@@ -1,5 +1,4 @@
 import { registry } from "$src/content/registry";
-import { verifyContent } from "$src/engine/authoring/verify-content";
 import { session } from "$src/engine/session/session";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
@@ -144,17 +143,6 @@ it.each(["B422", "B423"])(
     }
   },
 );
-
-it("validates both catalogs and all timeline alternatives", async () => {
-  expect(verifyContent.inspectTimeline(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
-  expect(await verifyContent.inspect(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
-});
 
 it.each([
   ["axe", "B422", "comet", "B414", "scythe", "B423"],

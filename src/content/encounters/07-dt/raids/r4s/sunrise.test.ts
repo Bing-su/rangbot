@@ -88,8 +88,8 @@ for (const effect of ["FA0", "FA1"]) {
               uptime,
             );
             const first = result.frames.find((frame) => frame.elapsedMs === 603);
-            const tower = seconds > 30 ? first : result.current;
-            const cannon = seconds > 30 ? result.current : first;
+            const tower = seconds > 30 ? first : result.session;
+            const cannon = seconds > 30 ? result.session : first;
             const axis = seconds > 30 ? "NS" : "EW";
             let direction: string = axis;
             if (strategy === "snakePrio") {
@@ -119,7 +119,7 @@ function pending() {
 }
 it("queries missing clone heading and cannon positions together without extending expiry", () => {
   const result = pending();
-  expect(result.current.positionRequests).toMatchObject([
+  expect(result.session.positionRequests).toMatchObject([
     { actorIds: ["40000010", "40000011", "40000012", "40000013", "40000020"] },
   ]);
   expect(
@@ -141,31 +141,34 @@ it("keeps known cannon colors when position lookup times out", () => {
     },
   ]);
 });
-it.each(["phase", "wipe", "sourceLost"] as const)("ignores a sunrise query after %s", (reason) => {
-  const result = pending();
-  const request = result.request();
-  if (reason === "sourceLost") {
-    result.next({ kind: "sourceLost", elapsedMs: 650 });
-  } else {
-    result.log(
-      650,
-      reason === "phase"
-        ? combatInput.cast("9AB9", r4sBoss)
-        : "Director 21:80034E6C:4000000F:4D0:00:00:00",
-    );
-  }
-  expect(
-    result.reply(700, request, { kind: "positions", positions: r4sSunrisePositions }).alerts,
-  ).toEqual([]);
-});
+it.each(["olderPhase", "wipe", "sourceLost"] as const)(
+  "handles a sunrise query after %s",
+  (reason) => {
+    const result = pending();
+    const request = result.request();
+    if (reason === "sourceLost") {
+      result.next({ kind: "sourceLost", elapsedMs: 650 });
+    } else {
+      result.log(
+        650,
+        reason === "olderPhase"
+          ? combatInput.cast("9AB9", r4sBoss)
+          : "Director 21:80034E6C:4000000F:4D0:00:00:00",
+      );
+    }
+    expect(
+      result.reply(700, request, { kind: "positions", positions: r4sSunrisePositions }).alerts,
+    ).toMatchObject(reason === "olderPhase" ? [{ messageKey: "sunriseCannons", dueMs: 700 }] : []);
+  },
+);
 it("does not choose a support cannon when the player's job is unavailable", () => {
-  expect(run(r4sSunriseEvents("FA0", 23, 0), "snakePrio").current.alerts).toMatchObject([
+  expect(run(r4sSunriseEvents("FA0", 23, 0), "snakePrio").session.alerts).toMatchObject([
     { messageKey: "sunriseCannons", values: { first: "NE", second: "SW", bait: "EW" } },
   ]);
 });
 it("does not reuse the first tower axis without the watched clone's move", () => {
   expect(
-    run([...r4sSunriseEvents("FA0", 23), ...r4sSunriseSecond().slice(1)]).current.alerts,
+    run([...r4sSunriseEvents("FA0", 23), ...r4sSunriseSecond().slice(1)]).session.alerts,
   ).toMatchObject([{ messageKey: "sunriseTower", values: { direction: "unknown" } }]);
 });
 
@@ -173,7 +176,7 @@ it("advances past an incomplete first cannon wave without treating the second as
   const first = r4sSunriseEvents("FA0", 23).filter(([atMs]) => atMs !== 403);
   const result = run([...first, ...r4sSunriseSecond()]);
   expect(result.frames.find((frame) => frame.elapsedMs === 603)?.alerts).toEqual([]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "sunriseTower", values: { direction: "EW" } },
   ]);
 });
@@ -185,7 +188,7 @@ it("deduplicates cannon statuses and ignores late repeats from a resolved wave",
   }
   first.splice(first.length - 1, 0, [404, cannon]);
   const result = run([...first, [700, cannon], ...r4sSunriseSecond()]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "sunriseTower", values: { direction: "EW" } },
   ]);
 });
@@ -212,7 +215,7 @@ it.each([
   [30.01, "Long"],
 ] as const)("uses the source duration boundary at %s seconds", (seconds, duration) => {
   expect(
-    run(r4sSunriseEvents("FA0", seconds).filter(([atMs]) => atMs <= 200)).current.alerts,
+    run(r4sSunriseEvents("FA0", seconds).filter(([atMs]) => atMs <= 200)).session.alerts,
   ).toMatchObject([{ messageKey: `sunriseDebuffyellow${duration}` }]);
 });
 it("rounds the second jumping clone's off-cardinal landing as the source does", () => {

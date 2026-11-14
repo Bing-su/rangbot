@@ -19,16 +19,35 @@ import { diagnostics } from "./diagnostics";
 vi.setConfig({ testTimeout: 5000 });
 
 describe("diagnostics", () => {
+  it("records decisions only when enabled and retains errors while disabled", () => {
+    const frame = session.create({ id: "diagnostic", zoneId: "123" });
+    frame.cleared = true;
+    const empty: ReturnType<typeof diagnostics.append> = [];
+    expect(diagnostics.appendExecution(empty, frame, 0)).toBe(empty);
+    const entries = diagnostics.appendExecution(empty, frame, 1, true);
+    expect(entries).toHaveLength(1);
+    expect(diagnostics.appendExecution(entries, frame, 2, false)).toBe(entries);
+    frame.contentFailures = [{ hook: "logRule", messageKey: "warning", reason: "exception" }];
+    expect(diagnostics.appendExecution(entries, frame, 3)).toEqual([
+      ...entries,
+      {
+        kind: "contentError",
+        level: "error",
+        time: 3,
+        failures: [{ hook: "logRule", messageKey: "warning", reason: "exception" }],
+      },
+    ]);
+  });
   it("bounds execution and diagnostic histories independently while preserving arrival order", () => {
     const frame = session.create({ id: "diagnostic", zoneId: "123" });
     frame.cleared = true;
     let entries: ReturnType<typeof diagnostics.append> = [];
     for (let time = 0; time < 100; time += 1) {
       entries = diagnostics.append(entries, "inputError", time);
-      entries = diagnostics.appendExecution(entries, frame, time);
+      entries = diagnostics.appendExecution(entries, frame, time, true);
     }
     const before = entries;
-    entries = diagnostics.appendExecution(entries, frame, 100);
+    entries = diagnostics.appendExecution(entries, frame, 100, true);
     expect(entries.filter(({ kind }) => kind === "inputError").map(({ time }) => time)).toEqual(
       Array.from({ length: 100 }, (_, index) => index),
     );
@@ -45,7 +64,7 @@ describe("diagnostics", () => {
   it("shares bounded execution records with tests without retaining raw input or values", () => {
     const frame = session.create({ id: "diagnostic", zoneId: "123" });
     const empty: ReturnType<typeof diagnostics.append> = [];
-    expect(diagnostics.appendExecution(empty, frame, 0)).toBe(empty);
+    expect(diagnostics.appendExecution(empty, frame, 0, true)).toBe(empty);
     frame.sequence = 4;
     frame.elapsedMs = 20;
     frame.alerts = [
@@ -82,7 +101,7 @@ describe("diagnostics", () => {
     frame.contentFailures = [{ hook: "logRule", messageKey: "warning", reason: "exception" }];
     let entries = empty;
     for (let time = 0; time < 101; time += 1) {
-      entries = diagnostics.appendExecution(entries, frame, time);
+      entries = diagnostics.appendExecution(entries, frame, time, true);
     }
     expect(entries).toHaveLength(100);
     expect(entries[0]?.time).toBe(1);
@@ -101,6 +120,35 @@ describe("diagnostics", () => {
       { id: "previous", kind: "retract" },
     ]);
     expect(empty).toEqual([]);
+  });
+  it("records query requirements without actor identifiers", () => {
+    const frame = session.create({ id: "diagnostic", zoneId: "123" });
+    frame.positionRequests = [
+      {
+        requestId: "query-B",
+        issuedSequence: 4,
+        expiresAtMs: 100,
+        actorIds: ["10FF0001"],
+        maxAgeMs: 10,
+        timeoutMs: 100,
+        notBeforeMs: 15,
+        required: ["heading", "health"],
+      },
+    ];
+    const entries = diagnostics.appendExecution([], frame, 20, true);
+    expect(JSON.stringify(entries)).not.toContain("10FF0001");
+    expect(entries[0]?.execution?.requests).toEqual([
+      {
+        requestId: "query-B",
+        issuedSequence: 4,
+        expiresAtMs: 100,
+        maxAgeMs: 10,
+        timeoutMs: 100,
+        notBeforeMs: 15,
+        required: ["heading", "health"],
+        selection: "actors",
+      },
+    ]);
   });
   it.each(["timelineUnresolved", "timelineSkipped"] as const)("reports %s as a warning", (kind) => {
     expect(diagnostics.append([], kind, 1)).toEqual([{ kind, level: "warning", time: 1 }]);

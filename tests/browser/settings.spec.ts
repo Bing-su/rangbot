@@ -195,20 +195,24 @@ test("persists independent language and speech preferences across reloads", asyn
   await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
 });
 
-test("preserves unsupported settings even when the user changes a preference", async ({ page }) => {
-  const raw = 'version = 99\nuiLanguage = "future"';
-  await page.addInitScript((original) => localStorage.setItem("rangbot.settings", original), raw);
-  await page.goto("/");
-  await page.getByRole("tab", { name: "Language" }).click();
-  await expect(
-    page.getByText("Settings could not be loaded or saved. Changes may not persist."),
-  ).toBeVisible();
-  await page.getByRole("tab", { name: "Common", exact: true }).click();
-  await chooseSetting(page, "Interface language", "한국어");
-  await expect
-    .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
-    .toBe(raw);
-});
+for (const version of [1, 99]) {
+  test(`preserves unsupported settings version ${version} when a preference changes`, async ({
+    page,
+  }) => {
+    const raw = `version = ${version}\nuiLanguage = "future"`;
+    await page.addInitScript((original) => localStorage.setItem("rangbot.settings", original), raw);
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Language" }).click();
+    await expect(
+      page.getByText("Settings could not be loaded or saved. Changes may not persist."),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Common", exact: true }).click();
+    await chooseSetting(page, "Interface language", "한국어");
+    await expect
+      .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
+      .toBe(raw);
+  });
+}
 
 test("preserves corrupt settings while keyboard choices remain usable", async ({ page }) => {
   const raw = "[broken";
@@ -280,24 +284,6 @@ test("reports an unavailable storage service without stopping the app", async ({
   ).toBeVisible();
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect(page.getByText("Encounter data loaded.")).toBeVisible();
-});
-
-test("migrates version-one settings in memory and writes the current version on a change", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const raw = 'version = 1\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"';
-  await page.evaluate((value) => localStorage.setItem("rangbot.settings", value), raw);
-  await page.reload();
-  await page.getByRole("tab", { name: "공통", exact: true }).click();
-  await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
-  expect(await page.evaluate(() => localStorage.getItem("rangbot.settings"))).toBe(raw);
-  await page.getByRole("tab", { name: "인카운터", exact: true }).click();
-  await page.getByRole("tab", { name: "오디오" }).click();
-  await page.getByRole("switch", { name: "음성" }).click();
-  await expect
-    .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
-    .toContain("version = 12");
 });
 
 test("saves a positioned overlay and requests restoration on the next connection", async ({

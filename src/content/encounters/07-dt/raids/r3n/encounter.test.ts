@@ -14,7 +14,7 @@ function cast(id: string, name = "Brute Bomber", target = { id: "E0000000", name
     combatInput.zone(1, 0, "4CD"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(3, 100, combatInput.cast(id, { id: "40000001", name }, target)),
-  ]).current;
+  ]).session;
 }
 it.each([
   ["93D6", "global.aoe", "info", 3000],

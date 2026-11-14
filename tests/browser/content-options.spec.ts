@@ -86,7 +86,7 @@ test("repairs an invalid saved choice without deleting unrelated data", async ({
   await page.addInitScript(() =>
     localStorage.setItem(
       "rangbot.settings",
-      'version = 6\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\n[triggerOptions]\n"first.strategy" = "invalid"\n"other.keep" = "preserved"',
+      'version = 12\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\n[triggerOptions]\n"first.strategy" = "invalid"\n"other.keep" = "preserved"',
     ),
   );
   await page.goto("/tests/browser/content-options.html");

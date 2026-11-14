@@ -3,10 +3,8 @@ export type Cleave = { id: string; heading: number | "" };
 export type State = {
   firstDeepCut: string | null;
   record: "roleGroup" | "lightParty" | null;
-  disco: number;
-  alpha: number;
-  beta: number;
+  nextAlphaMerge: "first" | "second" | null;
   fever: string[];
   hustle: Cleave[];
-  hustleWave: number;
+  hustleWave: number | null;
 };

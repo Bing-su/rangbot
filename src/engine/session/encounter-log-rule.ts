@@ -206,5 +206,4 @@ export type {
   SharedState,
   RuleContext,
   RuleState,
-  TriggerContext,
 };

@@ -26,7 +26,7 @@ it.each([
 ] as const)(
   "preserves %s collection, sequence and cleanup",
   (collect, sequence, followup, messageKey, due, deliveryFrame) => {
-    const { frames, current } = runEncounter(registration.encounter, [
+    const { frames, session: current } = runEncounter(registration.encounter, [
       ...beginning,
       combatInput.log(3, 100, action(collect)),
       combatInput.log(4, 200, action("B4D4").replace("21|", "22|")),
@@ -41,7 +41,7 @@ it.each([
 );
 
 it.each([false, true])("schedules the optional immunity timing only when enabled=%s", (enabled) => {
-  const { frames, current } = runEncounter(
+  const { frames, session: current } = runEncounter(
     registration.encounter,
     [
       ...beginning,
@@ -59,7 +59,7 @@ it.each([false, true])("schedules the optional immunity timing only when enabled
 });
 
 it("keeps sequence suppression per ability and clears the plan before delayed followup delivery", () => {
-  const { frames, current } = runEncounter(registration.encounter, [
+  const { frames, session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 100, action("B4CC")),
     combatInput.log(4, 200, action("B4D4")),
@@ -78,7 +78,7 @@ it("keeps sequence suppression per ability and clears the plan before delayed fo
 });
 
 it("combines self spread, observed spot and a late dodge without relying on declaration order", async () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(4, 2, "261 105:Add:40000010:BNpcID:1EBF29:PosX:113:PosY:88.5"),
@@ -103,7 +103,7 @@ it("combines self spread, observed spot and a late dodge without relying on decl
 });
 
 it("clears the used stack spot after delivering delayed marker output", () => {
-  const { frames, current } = runEncounter(registration.encounter, [
+  const { frames, session: current } = runEncounter(registration.encounter, [
     ...beginning,
     combatInput.log(3, 1, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(4, 2, "261 105:Add:40000010:BNpcID:1EBF29:PosX:113:PosY:88.5"),
@@ -119,12 +119,36 @@ it("clears the used stack spot after delivering delayed marker output", () => {
   expect(current.sharedState).toMatchObject({ doorboss: { stackCorner: null } });
 });
 
+it.each([true, false])(
+  "keeps personal spread independent of other markers (other first=%s)",
+  (otherFirst) => {
+    const personal = marker("0177");
+    const other = personal.replace("10000001|Player", "10000002|Other");
+    const dueMs = otherFirst ? 210 : 200;
+    const { frames, session: current } = runEncounter(registration.encounter, [
+      ...beginning,
+      combatInput.log(3, 1, "ChangePrimaryPlayer 02:10000001:Player"),
+      combatInput.log(4, 100, otherFirst ? other : personal),
+      combatInput.log(5, 110, otherFirst ? personal : other),
+      combatInput.log(6, 120, personal),
+      combatInput.tick(7, dueMs - 1),
+      combatInput.tick(8, dueMs),
+    ]);
+    expect(frames.slice(2, -1).flatMap((frame) => frame.alerts)).toEqual([]);
+    expect(current.alerts).toMatchObject([
+      { messageKey: "slaughterMarker", values: { action: "spread" }, dueMs, durationMs: 6000 },
+    ]);
+    expect(current.alerts).toHaveLength(1);
+    expect(current.contentFailures).toEqual([]);
+  },
+);
+
 it.each([
   ["13", "Tank"],
   ["18", "Party"],
   ["19", "Party"],
 ] as const)("keeps head baits and later spread distinct for job %s", (job, suffix) => {
-  const { frames, current } = runEncounter(registration.encounter, [
+  const { frames, session: current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(
@@ -160,7 +184,7 @@ it("rearms the same immunity and sequence rules across three Slaughtershed occur
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     ...rounds,
   ];
-  const { frames, current } = runEncounter(registration.encounter, inputs, "r12s", {
+  const { frames, session: current } = runEncounter(registration.encounter, inputs, "r12s", {
     logLanguage: "unknown",
     options: { "dt-raid-r12s.uptimeKnockbackStrat": "true" },
   });
@@ -175,3 +199,67 @@ it("rearms the same immunity and sequence rules across three Slaughtershed occur
   expect(current.sharedState).toMatchObject({ slaughterDodge: null });
   expect(current.contentFailures).toEqual([]);
 });
+
+it.each(["cast", "action"])("closes Slaughtershed advice at the next phase %s", (signal) => {
+  const transition = signal === "cast" ? combatInput.cast("B4DC", boss) : action("B4DC");
+  const { frames, session: current } = runEncounter(
+    registration.encounter,
+    [
+      ...beginning,
+      combatInput.log(3, 100, action("B4CC")),
+      combatInput.log(4, 200, transition),
+      combatInput.log(5, 300, action("B4D4")),
+      combatInput.tick(6, 11600),
+    ],
+    "r12s",
+    {
+      logLanguage: "unknown",
+      options: { "dt-raid-r12s.uptimeKnockbackStrat": "true" },
+    },
+  );
+  expect(frames[3]?.sharedState).toMatchObject({ phase: "replication1", slaughterDodge: null });
+  expect(frames.slice(4).flatMap((frame) => frame.alerts)).toEqual([]);
+  expect(current.contentFailures).toEqual([]);
+});
+
+it("discards a delayed Slaughtershed follow-up after phase recovery", () => {
+  const { frames, session: current } = runEncounter(registration.encounter, [
+    ...beginning,
+    combatInput.log(3, 100, action("B4CC")),
+    combatInput.log(4, 200, action("B4CF")),
+    combatInput.log(5, 300, action("B4DC")),
+    combatInput.tick(6, 1000),
+  ]);
+  expect(frames[3]?.sharedState).toMatchObject({ slaughterDodge: null });
+  expect(current.sharedState).toMatchObject({ phase: "replication1" });
+  expect(current.alerts).toEqual([]);
+  expect(current.contentFailures).toEqual([]);
+});
+
+it.each(["BEC0", "B4C6"])(
+  "retains the active dodge across old or duplicate phase signal %s",
+  (id) => {
+    const { session: current } = runEncounter(
+      registration.encounter,
+      [
+        ...beginning,
+        combatInput.log(3, 100, action("B4CC")),
+        combatInput.log(4, 200, action(id)),
+        combatInput.tick(5, 11600),
+      ],
+      "r12s",
+      {
+        logLanguage: "unknown",
+        options: { "dt-raid-r12s.uptimeKnockbackStrat": "true" },
+      },
+    );
+    expect(current.sharedState).toMatchObject({
+      phase: "slaughtershed",
+      slaughterDodge: "knockbackNW",
+    });
+    expect(current.alerts).toMatchObject([
+      { messageKey: "global.knockback", dueMs: 11600, durationMs: 1800 },
+    ]);
+    expect(current.contentFailures).toEqual([]);
+  },
+);

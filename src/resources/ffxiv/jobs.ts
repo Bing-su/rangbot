@@ -75,4 +75,4 @@ const combatRoles: Record<JobCategory, CombatRole | undefined> = {
   jobs = readJobs(source);
 
 export { jobs, readJobs };
-export type { CombatRole, JobCapability, JobCategory, JobDefinition };
+export type { CombatRole, JobCapability, JobCategory };

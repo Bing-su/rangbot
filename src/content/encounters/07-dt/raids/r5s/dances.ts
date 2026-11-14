@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, cardinals } from "$src/content/api";
+import { type EncounterTriggers, type RuleContext, callout, cardinals } from "$src/content/api";
 
 import type { Cleave, State } from "./state";
 
@@ -10,6 +10,14 @@ const feverDirections = new Map([
 ]);
 
 const isBoss = ({ id }: Cleave) => id === "A724" || id === "A725";
+
+function observeHustle({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  const wave = event.abilityId === "A770" ? 0 : 3;
+  if (state.hustleWave !== null && state.hustleWave >= wave) {
+    return state;
+  }
+  return { ...state, hustleWave: wave, hustle: [] };
+}
 
 function cloneSafe({ id, heading }: Cleave) {
   if (heading === "") {
@@ -73,20 +81,44 @@ export const dances = [
     },
   },
   {
+    id: "hustle-phase-cast",
+    eventKind: "StartsUsing",
+    match: { abilityId: ["A770", "A778"], source: "Dancing Green" },
+    updateState: observeHustle,
+  },
+  {
+    id: "hustle-phase-action",
+    eventKind: "ActionEffect",
+    match: { abilityId: ["A770", "A778"], source: "Dancing Green" },
+    updateState: observeHustle,
+  },
+  {
+    id: "hustle-unknown",
+    eventKind: "StartsUsing",
+    match: { abilityId: ["A724", "A725", "A775", "A776"] },
+    condition: ({ state, world }) => state.hustleWave === null && world.combatStart() === undefined,
+    suppressMs: 3000,
+    alert: callout("unknown", { severity: "info" }),
+  },
+  {
     id: "hustle",
     eventKind: "StartsUsing",
     match: { abilityId: ["A724", "A725", "A775", "A776"] },
-    postRun: ({ state, event }) => {
-      const expected = [2, 2, 1, 3][state.hustleWave];
+    postRun: ({ state, event, world }) => {
+      const wave = state.hustleWave ?? (world.combatStart() === undefined ? null : 0);
+      if (wave === null) {
+        return { diagnostic: "insufficientEvidence" };
+      }
+      const expected = [2, 2, 1, 3][wave];
       if (expected === undefined) {
         return {};
       }
       const cleaves = [...state.hustle, { id: event.abilityId, heading: event.heading ?? "" }];
       if (cleaves.length < expected) {
-        return { state: { ...state, hustle: cleaves } };
+        return { state: { ...state, hustle: cleaves, hustleWave: wave } };
       }
-      const dir = hustleSafe(cleaves, state.hustleWave);
-      const next = { ...state, hustle: [], hustleWave: state.hustleWave + 1 };
+      const dir = hustleSafe(cleaves, wave);
+      const next = { ...state, hustle: [], hustleWave: wave + 1 };
       return dir === undefined
         ? {
             state: next,

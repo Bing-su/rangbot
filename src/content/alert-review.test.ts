@@ -1,6 +1,12 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { tagTeamInputs } from "$project/tests/helpers/r3s";
-import { r4nBoss, r4nCleave, r4nInputs, r4nPosition, r4nWitch } from "$project/tests/helpers/r4n";
+import {
+  r4nBoss,
+  r4nCleave,
+  r4nOpeningInputs,
+  r4nPosition,
+  r4nWitch,
+} from "$project/tests/helpers/r4n";
 import {
   r4sBoss,
   r4sControl,
@@ -125,7 +131,10 @@ const normalRaidCases = [
     "R10N Snaking",
     "dt-raid-r10n",
     "52A",
-    [[100, "TargetIcon 1B:10000001:Player:0000:0000:0296:0000:0000:0000"]],
+    [
+      [0, combatInput.action("B5A1", { id: boss.id, name: "Red Hot" })],
+      [100, "TargetIcon 1B:10000001:Player:0000:0000:0296:0000:0000:0000"],
+    ],
   ],
   [
     "R11N Smashdown",
@@ -379,7 +388,7 @@ const cases = [
           combatInput.gain("B9A", r4nBoss, r4nBoss, index % 2 === 0 ? "2D3" : "2D4"),
         ]);
       }
-      return replay.run(registration("dt-raid-r4n").encounter, r4nInputs(events)).current;
+      return replay.run(registration("dt-raid-r4n").encounter, r4nOpeningInputs(events)).current;
     },
   })),
   ...[5, 20].map((distance) => ({
@@ -388,7 +397,7 @@ const cases = [
     run: () =>
       replay.run(
         registration("dt-raid-r4n").encounter,
-        r4nInputs([
+        r4nOpeningInputs([
           [100, r4nWitch(100 - distance, 100 - distance)],
           [200, r4nWitch(100 + distance, 100 - distance)],
         ]),
@@ -400,7 +409,7 @@ const cases = [
     run: () =>
       replay.run(
         registration("dt-raid-r4n").encounter,
-        r4nInputs([
+        r4nOpeningInputs([
           [100, r4nCleave("40000002", "left")],
           [200, r4nPosition("40000002", Math.PI)],
           [600, null],

@@ -4,6 +4,14 @@ import { z } from "zod";
 import { positionQuery } from "./position-query";
 vi.setConfig({ testTimeout: 5000 });
 const schema = z.strictObject(positionQuery.reply);
+
+it("requires a measurement time for an empty discovery", () => {
+  const result = { kind: "positions", positions: [] };
+  expect(schema.safeParse({ requestId: "discovery", result }).success).toBe(false);
+  expect(
+    schema.safeParse({ requestId: "discovery", result: { ...result, sampledAtMs: 0 } }).success,
+  ).toBe(true);
+});
 it("preserves optional evidence requirements without constraining ordinary requests", () => {
   const request = { actorIds: ["40000001"], maxAgeMs: 1000, timeoutMs: 1000 };
   expect(positionQuery.request.parse(request)).toEqual(request);

@@ -19,6 +19,21 @@ function driver() {
 }
 
 it.each([
+  [199, 28701],
+  [200, 15700],
+  [23199, 15700],
+  [23200, 5700],
+])("keeps Shinryu's first attack synchronization window at %i ms", (atMs, remainingMs) => {
+  const run = driver();
+  run.log(0, "SystemLogMessage 29:80000001:7DC:0:1592:0");
+  run.log(atMs, combatInput.action("BFD1", { id: "40000001", name: "Shinryu Paradox" }));
+  expect(
+    run.upcoming().find((row) => row.id.endsWith("/cosmic-breath-cosmic-tail-40289"))?.remainingMs,
+  ).toBe(remainingMs);
+  expect(run.failures).toEqual([]);
+});
+
+it.each([
   ["1594", "shantotto", "C40B", "Shantotto the Demon", 159200],
   ["1597", "alexander", "C3E9", "Alexander Resurrected", 200300],
   ["1591", "promathia", "C4AB", "Promathia", 312400],
@@ -117,25 +132,19 @@ it("uses only positions sampled after the latest platform change", () => {
   ]);
 });
 
-it("corrects Shinryu's opening only inside its ordinary sync window", () => {
+it("does not infer Shinryu's opening from a recurring attack without arena progress", () => {
   const run = driver();
   const boss = { id: "40000001", name: "Shinryu Paradox" };
-  run.log(1000, "SystemLogMessage 29:80000001:7DC:0:1592:F");
   run.log(3000, combatInput.action("BFD1", boss));
-  expect(run.upcoming()).toContainEqual({
-    id: "king/arena/cosmic-breath-cosmic-tail-40132",
-    remainingMs: 11200,
-  });
+  expect(run.upcoming()).toEqual([]);
   run.log(13200, combatInput.action("BFD4", boss));
-  expect(run.upcoming()).toContainEqual({
-    id: "king/arena/cosmic-breath-cosmic-tail-40289",
-    remainingMs: 15700,
-  });
+  expect(run.upcoming()).toEqual([]);
 });
 
 it("preserves the order of Fire directions when a tether position is missing", () => {
   const run = driver();
   const boss = { id: "40000001", name: "Shantotto the Demon" };
+  run.log(0, "SystemLogMessage 29:80000001:7DC:0:1594:0");
   run.log(100, combatInput.cast("C418", boss));
   run.log(110, "271 10F:40000010:0:00:00:100:100:0");
   run.log(120, "Tether 23:40000010:Ley Line:40000011:Ley Line:0000:0000:017F:00000000:0000:0000");
@@ -150,6 +159,38 @@ it("preserves the order of Fire directions when a tether position is missing", (
   expect(run.log(2100, combatInput.action("C41A", boss)).alerts).toMatchObject([
     { messageKey: "fireDirection", values: { direction: "W" } },
   ]);
+});
+
+it("recovers the later Fire sequence from Blizzard when the last fire impact was lost", () => {
+  const run = driver();
+  const boss = { id: "40000001", name: "Shantotto the Demon" };
+  run.log(100, combatInput.cast("C418", boss));
+  for (let index = 0; index < 4; index += 1) {
+    run.log(200 + index * 1000, combatInput.cast(index === 0 ? "C419" : "C41A", boss));
+  }
+  run.log(5000, combatInput.action("C41B", boss));
+  run.log(10000, combatInput.cast("C418", boss));
+  for (let index = 0; index < 6; index += 1) {
+    const ability = index === 0 ? "C419" : "C41A";
+    run.log(11000 + index * 2000, combatInput.cast(ability, boss));
+    run.log(12000 + index * 2000, combatInput.action(ability, boss));
+  }
+  expect(run.alerts.filter((alert) => alert.messageKey === "global.getOut")).toEqual([]);
+  expect(run.tick(22499).alerts).toEqual([]);
+  expect(run.tick(22500).alerts).toMatchObject([{ messageKey: "global.getOut", dueMs: 22500 }]);
+});
+
+it("starts a new ley-line sequence without carrying a partial Fire count", () => {
+  const run = driver();
+  const boss = { id: "40000001", name: "Shantotto the Demon" };
+  run.log(100, combatInput.cast("C419", boss));
+  run.log(200, combatInput.cast("C41A", boss));
+  run.log(300, combatInput.cast("C418", boss));
+  expect(run.session.sharedState).toMatchObject({
+    fireCount: 0,
+    fireDirections: [],
+    leyLineActive: true,
+  });
 });
 
 it("collects Divine Spear headings before the original 500 ms call", () => {
@@ -171,6 +212,24 @@ it("collects Divine Spear headings before the original 500 ms call", () => {
   run.tick(10100);
   run.log(20000, combatInput.cast("C3DF", boss));
   expect(run.tick(20500).alerts).toMatchObject([{ messageKey: "avoidSpears" }]);
+});
+
+it.each([
+  { complete: false, key: "avoidSpears", direction: undefined },
+  { complete: true, key: "spearClose", direction: "N" },
+])("counts distinct Divine Spear actors (complete: $complete)", ({ complete, key, direction }) => {
+  const run = driver();
+  run.log(90, "263 107:4ABC0002:C3DF:0:360:0:0.785");
+  run.log(91, "263 107:4abc0002:C3DF:0:360:0:0.785");
+  run.log(92, "263 107:40000003:C3DF:0:340:0:0");
+  run.log(93, "263 107:40000004:C3DF:0:380:0:0");
+  if (complete) {
+    run.log(94, "263 107:40000005:C3DF:0:360:0:-0.785");
+  }
+  run.log(100, combatInput.cast("C3DF", { id: "40000001", name: "Alexander Resurrected" }));
+  expect(run.tick(599).alerts).toEqual([]);
+  expect(run.tick(600).alerts).toMatchObject([{ messageKey: key, dueMs: 600 }]);
+  expect(run.session.alerts[0]?.values?.direction).toBe(direction);
 });
 
 it("combines Malevolent Blessing with Wheel at the original six-second delay", async () => {
@@ -214,6 +273,57 @@ it("recovers Promathia at Deadly Rebirth and keeps the staggered Explosion calls
   expect(run.tick(4900).alerts).toMatchObject([
     { messageKey: "explosionPair", values: { first: "NW", second: "SE" }, dueMs: 4900 },
   ]);
+});
+
+it.each([
+  { positions: [[-820, -835]], key: "avoidExplosions", values: undefined },
+  {
+    positions: [
+      [-820, -835],
+      [-807, -828],
+    ],
+    key: "avoidExplosions",
+    values: undefined,
+  },
+  {
+    positions: [
+      [-820, -835],
+      [-820, -805],
+      [-807, -828],
+    ],
+    key: "avoidExplosions",
+    values: undefined,
+  },
+  {
+    positions: [
+      [-820, -835],
+      [-820, -835],
+      [-820, -805],
+      [-820, -805],
+    ],
+    key: "explosionPair",
+    values: { first: "E", second: "W" },
+  },
+  {
+    positions: [
+      [-820, -835],
+      [-807, -828],
+      [-807, -813],
+      [-820, -805],
+    ],
+    key: "explosionPair",
+    values: { first: "SW", second: "NW" },
+  },
+])("checks distinct Explosion positions: $positions", ({ positions, key, values }) => {
+  const run = driver();
+  run.log(100, combatInput.cast("C48E", promathia));
+  run.log(200, combatInput.cast("C490", promathia));
+  for (const [index, [x, y]] of positions.entries()) {
+    run.log(201 + index, `263 107:40000002:C490:${x}:${y}:0:0`);
+  }
+  expect(run.tick(699).alerts).toEqual([]);
+  expect(run.tick(700).alerts).toMatchObject([{ messageKey: key, dueMs: 700 }]);
+  expect(run.session.alerts[0]?.values).toEqual(values);
 });
 
 it("advances through arena seals and resets on a wipe", () => {
@@ -266,14 +376,14 @@ it.each([
     run.log(1000, "SystemLogMessage 29:80000001:7DC:0:1594:F");
     run.log(1100, "260 104:1:1:1:1");
     run.log(1200, "260 104:0:1:1:0");
-    expect(run.current.structured?.frame.phaseId).toBe("shantotto/arena");
+    expect(run.session.structured?.frame.phaseId).toBe("shantotto/arena");
     run.log(1500, "260 104:0:0:0:1");
-    expect(run.current.structured?.frame.running).toBe(false);
+    expect(run.session.structured?.frame.running).toBe(false);
     expect(run.upcoming()).toEqual([]);
     run.log(2000, anchor);
-    expect(run.current.structured?.frame.phaseId).toBe(`${phase}/arena`);
+    expect(run.session.structured?.frame.phaseId).toBe(`${phase}/arena`);
     expect(
-      run.current.structured?.frame.clocks.some(({ originMs }) => originMs === 2000 - offset),
+      run.session.structured?.frame.clocks.some(({ originMs }) => originMs === 2000 - offset),
     ).toBe(true);
     expect(run.upcoming()).toContainEqual({ id: `${phase}/arena/${row}`, remainingMs });
   },
@@ -283,7 +393,7 @@ it("keeps the timeline when the first game-combat snapshot is out of combat", ()
   const run = driver();
   run.log(1000, "SystemLogMessage 29:80000001:7DC:0:1594:F");
   run.log(1100, "260 104:0:0:1:1");
-  expect(run.current.structured?.frame.phaseId).toBe("shantotto/arena");
+  expect(run.session.structured?.frame.phaseId).toBe("shantotto/arena");
 });
 
 it("keeps the timeline when the first snapshot after an observation gap is out of combat", () => {
@@ -292,7 +402,7 @@ it("keeps the timeline when the first snapshot after an observation gap is out o
   run.log(1100, "260 104:1:1:1:1");
   run.next({ kind: "combatStateUnavailable", elapsedMs: 1200 });
   run.log(1300, "260 104:0:0:1:1");
-  expect(run.current.structured?.frame.phaseId).toBe("shantotto/arena");
+  expect(run.session.structured?.frame.phaseId).toBe("shantotto/arena");
 });
 
 it.each([
@@ -307,7 +417,7 @@ it.each([
     run.log(1000, `SystemLogMessage 29:80000001:7DC:0:${seal}:F`);
     // The first hit of the second iteration comes early. No boundary hit is supplied.
     run.log(1000 + due - 2000, combatInput.action(ability, { id: "40000001", name }));
-    expect(run.current.structured?.frame.timelineError).toBeUndefined();
+    expect(run.session.structured?.frame.timelineError).toBeUndefined();
     expect(run.upcoming()).toContainEqual({ id: `${phase}/arena/loop/cycle/${next}`, remainingMs });
   },
 );

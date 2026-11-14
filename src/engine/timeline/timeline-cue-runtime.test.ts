@@ -19,6 +19,27 @@ const document = timelineDocument.read(example),
   start = () => advance(runtime.create(document, scheduling), 0, "A000");
 
 describe("timeline cue bindings", () => {
+  it("restores future rows after a backward correction without repeating their cues", () => {
+    const source = timelineDocument.read(`timeline 2 "Late correction" {
+      start Ability id="START"
+      sync 0 Ability id="SYNC" before=0 after=10
+      event hit 1 name="Hit"
+    }`);
+    const initial = advance(
+      runtime.create(source, [
+        { beforeMs: 500, id: "warn", on: { eventId: "hit", kind: "timelineCue" } },
+      ]),
+      0,
+      "START",
+    );
+    const elapsed = advance(initial, 5000);
+    const corrected = advance(elapsed, 5500, "SYNC");
+    expect(elapsed.cues.map((cue) => cue.bindingId)).toEqual(["warn", undefined]);
+    expect(runtime.upcoming(corrected, 10)).toMatchObject([{ eventId: "hit", remainingMs: 1000 }]);
+    expect(corrected.cues).toEqual([]);
+    expect(advance(corrected, 6500).cues).toEqual([]);
+  });
+
   it("executes the published lead points with stable binding and occurrence ownership", () => {
     const warning = advance(start(), 5000),
       roar = advance(warning, 8000, "A001");

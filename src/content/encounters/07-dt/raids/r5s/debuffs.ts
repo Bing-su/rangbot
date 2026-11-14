@@ -2,20 +2,42 @@ import { type EncounterTriggers, beforeEffectExpires, callout } from "$src/conte
 
 import type { State } from "./state";
 
-const orders = {
-  alpha: ["third", "first", "second", "fourth"],
-  beta: ["fourth", "second", "first", "third"],
-};
+function alphaMerge(
+  durationMs: number,
+  next: State["nextAlphaMerge"],
+): { order: string; next: State["nextAlphaMerge"] } {
+  // Alpha is 40.5, 25.5, 25.5, 30.5s, or each is 2.5s shorter.
+  if (durationMs >= 35000) {
+    return { order: "third", next: "first" };
+  }
+  if (durationMs >= 27500) {
+    return { order: "fourth", next: null };
+  }
+  return { order: next ?? "unknown", next: next === "first" ? "second" : null };
+}
+
+function betaMerge(durationMs: number): string {
+  // Beta is 45.5, 30.5, 20.5, 25.5s, or each is 2.5s shorter.
+  if (durationMs >= 40000) {
+    return "fourth";
+  }
+  if (durationMs >= 27000) {
+    return "second";
+  }
+  return durationMs >= 22000 ? "third" : "first";
+}
+
+// Initial durations are 23.5/31.5s in Disco 1 and 9/19s in Disco 2.
+const firstDiscoDurationMs = 21000;
 
 export const debuffs = [
   {
     id: "burn-first",
     eventKind: "GainsEffect",
     match: { effectId: "116D" },
-    condition: ({ event, state, world }) =>
-      (state.disco === 1 || state.disco === 2) && world.player.matches(event.targetId),
-    postRun: ({ state, event }) => {
-      if (state.disco === 1) {
+    condition: ({ event, world }) => world.player.matches(event.targetId),
+    postRun: ({ event }) => {
+      if (event.durationMs >= firstDiscoDurationMs) {
         return {
           alerts: [
             callout(event.durationMs < 25000 ? "shortBurn" : "longBurn", {
@@ -34,8 +56,8 @@ export const debuffs = [
     id: "burn-cleanse",
     eventKind: "GainsEffect",
     match: { effectId: "116D" },
-    condition: ({ event, state, world }) =>
-      state.disco === 1 && world.player.matches(event.targetId),
+    condition: ({ event, world }) =>
+      event.durationMs >= firstDiscoDurationMs && world.player.matches(event.targetId),
     delayMs: beforeEffectExpires(5000),
     alert: callout("cleanse", { countdownMs: 5000 }),
   },
@@ -43,34 +65,47 @@ export const debuffs = [
     id: "burn-second",
     eventKind: "GainsEffect",
     match: { effectId: "116D" },
-    condition: ({ event, state, world }) =>
-      state.disco === 2 && world.player.matches(event.targetId),
+    condition: ({ event, world }) =>
+      event.durationMs < firstDiscoDurationMs && world.player.matches(event.targetId),
     delayMs: 11000,
     postRun: ({ event }) => ({
       alerts: [callout(event.durationMs < 14000 ? "bait" : "cleanse", { durationMs: 8000 })],
     }),
   },
   {
-    id: "wavelength-order",
+    id: "wavelength-alpha-order",
     eventKind: "GainsEffect",
-    match: { effectId: ["116E", "116F"] },
+    match: { effectId: "116E" },
     postRun: ({ state, event, world }) => {
-      const group = event.effectId === "116E" ? "alpha" : "beta";
-      const index = state[group];
-      const next = { ...state, [group]: index + 1 };
+      const merge = alphaMerge(event.durationMs, state.nextAlphaMerge);
+      const next = { ...state, nextAlphaMerge: merge.next };
       if (!world.player.matches(event.targetId)) {
         return { state: next };
       }
       return {
         state: next,
         alerts: [
-          callout(`mergeOrder.${orders[group][index] ?? "unknown"}`, {
+          callout(`mergeOrder.${merge.order}`, {
             severity: "info",
             durationMs: event.durationMs,
           }),
         ],
       };
     },
+  },
+  {
+    id: "wavelength-beta-order",
+    eventKind: "GainsEffect",
+    match: { effectId: "116F" },
+    condition: ({ event, world }) => world.player.matches(event.targetId),
+    postRun: ({ event }) => ({
+      alerts: [
+        callout(`mergeOrder.${betaMerge(event.durationMs)}`, {
+          severity: "info",
+          durationMs: event.durationMs,
+        }),
+      ],
+    }),
   },
   {
     id: "wavelength-reminder",

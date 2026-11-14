@@ -32,7 +32,7 @@ it.each([
   expect(result.frames[3]?.alerts).toMatchObject([
     { messageKey: "electrifying", values: { inOut } },
   ]);
-  expect(result.current.alerts).toMatchObject([{ messageKey: "spreadAvoid" }]);
+  expect(result.session.alerts).toMatchObject([{ messageKey: "spreadAvoid" }]);
 });
 it.each([
   ["2F6", false, "near"],
@@ -50,7 +50,7 @@ it.each([
   events.push([300, cast("95DE")], [499, null], [500, null]);
   const result = run(events);
   expect(result.frames.at(-2)?.alerts).toEqual([]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "basicWitch", values: { inOut: "in", distance } },
   ]);
 });
@@ -59,8 +59,8 @@ it("does not guess basic Witch Hunt safety from absent evidence", () => {
     [100, cast("95DE")],
     [300, null],
   ]);
-  expect(result.current.alerts).toEqual([]);
-  expect(result.current.ruleTrace).toEqual(
+  expect(result.session.alerts).toEqual([]);
+  expect(result.session.ruleTrace).toEqual(
     expect.arrayContaining([expect.objectContaining({ reason: "insufficientEvidence" })]),
   );
 });
@@ -114,7 +114,7 @@ it("retains cast-derived in/out while explicitly marking absent bait unknown", (
     [1200, null],
     [8000, null],
   ]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "witchStep", values: { inOut: "in", bait: "unknown" } },
   ]);
 });
@@ -129,7 +129,7 @@ it("cancels pending reminders on wipe and resets burst and bait evidence", () =>
     [9000, cast("95E5")],
   ]);
   expect(result.frames.at(-2)?.alerts).toEqual([]);
-  expect(result.current.alerts).toMatchObject([{ messageKey: "spreadAvoid" }]);
+  expect(result.session.alerts).toMatchObject([{ messageKey: "spreadAvoid" }]);
 });
 it("warns for Soulshock four seconds ahead for the whole nine-second sequence", () => {
   const result = run([
@@ -139,7 +139,7 @@ it("warns for Soulshock four seconds ahead for the whole nine-second sequence", 
     [371200, null],
   ]);
   expect(result.frames.at(-2)?.alerts).toEqual([]);
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "global.bigAoe", severity: "info", durationMs: 13000 },
   ]);
 });
@@ -154,7 +154,7 @@ it("keeps every reminder's order and original due time on a late tick", () => {
     ],
     "DN",
   );
-  expect(result.current.alerts).toMatchObject([
+  expect(result.session.alerts).toMatchObject([
     { messageKey: "witchStep", dueMs: 8000, values: { inOut: "in", bait: "tank" } },
     { messageKey: "witchStep", dueMs: 15000, values: { inOut: "out", bait: "healer" } },
     { messageKey: "witchStep", dueMs: 18400, values: { inOut: "in", bait: "melee" } },
@@ -171,5 +171,5 @@ it("cancels the entire Witch Hunt sequence after input loss", () => {
     { kind: "sourceLost", sequence: 6, elapsedMs: 2000 },
     combatInput.tick(7, 22000),
   ]);
-  expect(result.current.alerts).toEqual([]);
+  expect(result.session.alerts).toEqual([]);
 });

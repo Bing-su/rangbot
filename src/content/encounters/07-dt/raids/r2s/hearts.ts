@@ -1,4 +1,10 @@
-import { type EncounterTriggers, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterTriggers,
+  type RuleContext,
+  callout,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import type { State } from "./state";
 
@@ -9,19 +15,34 @@ function beatFromAbility(abilityId: string): 1 | 2 | 3 {
   return abilityId === "9C25" ? 2 : 3;
 }
 
+function advancesBeat({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  // Each numbered Beat occurs once per pull; duplicates cannot establish a new execution.
+  return beatFromAbility(event.abilityId) > (state.beat ?? 0);
+}
+
+function observeBeat({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  return {
+    ...state,
+    beat: beatFromAbility(event.abilityId),
+    oneHeartStart: false,
+    spreadTargets: [],
+  };
+}
+
 export const hearts = [
   {
     id: "beat-tracker",
     eventKind: "StartsUsing",
     match: { abilityId: ["9C24", "9C25", "9C26"] },
-    updateState: ({ event, state }) => ({ ...state, beat: beatFromAbility(event.abilityId) }),
+    condition: advancesBeat,
+    updateState: observeBeat,
   },
   {
     id: "beat-recovery",
     eventKind: "ActionEffect",
     match: { abilityId: ["9C24", "9C25", "9C26"] },
-    // A recovery checkpoint can be received after its cast-start observation was missed.
-    updateState: ({ event, state }) => ({ ...state, beat: beatFromAbility(event.abilityId) }),
+    condition: advancesBeat,
+    updateState: observeBeat,
   },
   {
     id: "heart-debuff",
@@ -31,6 +52,7 @@ export const hearts = [
       (context.state.beat === 1 || context.state.beat === 2) && isYou(context),
     delayMs: ({ state }) => (state.beat === 1 ? 17000 : 0),
     suppressMs: ({ state }) => (state.beat === 1 ? 120000 : 70000),
+    task: { cancelOn: { triggerId: ["beat-tracker", "beat-recovery"] } },
     postRun: ({ event, state }) => {
       if (state.beat === 1) {
         return { alerts: [callout("heart.one", { severity: "info" })] };
@@ -97,6 +119,7 @@ export const hearts = [
     match: { markerId: "0203" },
     delayMs: 100,
     suppressMs: 1000,
+    task: { cancelOn: { triggerId: ["beat-tracker", "beat-recovery"] } },
     postRun: ({ state, world }) => {
       const marked = state.spreadTargets.some((id) => world.player.matches(id));
       const unmarked = state.oneHeartStart ? "global.getTowers" : null;

@@ -23,7 +23,9 @@ type Observation<Type extends Event["type"]> = ObservationSource &
 type World = Readonly<{
   actorJobs?: typeof actorJobs.empty;
   actorPositions?: typeof actorPositions.empty;
-  combat?: Observation<"InCombat">;
+  combat?: Observation<"InCombat"> & {
+    readonly start?: Readonly<{ elapsedMs: number; sequence: number }>;
+  };
   gauge?: Observation<"JobGaugeChanged"> & Readonly<{ decoded: Message["gauge"] }>;
   unboundJob?: JobObservation;
   map?: Observation<"ChangeMap">;
@@ -39,15 +41,30 @@ type World = Readonly<{
   statusSnapshots?: typeof statusSnapshots.empty;
 }>;
 
+const combatTransition = (previous: boolean | undefined, current: boolean) => {
+  if (previous === undefined || previous === current) {
+    return undefined;
+  }
+  return current ? "entered" : "left";
+};
+
 const empty: World = Object.freeze({}),
   observe = (previous: World, source: ObservationSource, message: Message | undefined): World => {
     const { elapsedMs, kind, sequence } = source,
       event = message?.event;
     // Keep the original receipt time across ticks so consumers can distinguish old evidence.
     if (event?.type === "InCombat") {
+      const transition = combatTransition(previous.combat?.event.inGameCombat, event.inGameCombat);
+      const start = transition === "entered" ? { elapsedMs, sequence } : previous.combat?.start;
       return Object.freeze({
         ...previous,
-        combat: Object.freeze({ elapsedMs, event, kind, sequence }),
+        combat: Object.freeze({
+          elapsedMs,
+          event,
+          kind,
+          sequence,
+          ...(event.inGameCombat && start !== undefined ? { start: Object.freeze(start) } : {}),
+        }),
       });
     }
     if (event?.type === "ChangeMap") {
@@ -198,7 +215,7 @@ const empty: World = Object.freeze({}),
       ),
     });
   },
-  queries = (current: World, elapsedMs: number, positionSequenceFloor = 0) =>
+  queries = (current: World, elapsedMs: number, encounterSequenceFloor = 0) =>
     Object.freeze({
       player: actorView(
         current.actorJobs ?? actorJobs.empty,
@@ -220,9 +237,13 @@ const empty: World = Object.freeze({}),
         actorPositions.lookup(current.actorPositions ?? actorPositions.empty, actorId, {
           elapsedMs,
           maxAgeMs,
-          minimumSequence: scope === "encounter" ? positionSequenceFloor : 0,
+          minimumSequence: scope === "encounter" ? encounterSequenceFloor : 0,
         }),
       combatState: (maxAgeMs?: number) => observationFreshness(current.combat, elapsedMs, maxAgeMs),
+      combatStart: () => {
+        const start = current.combat?.start;
+        return start !== undefined && start.sequence >= encounterSequenceFloor ? start : undefined;
+      },
       jobGauge: () => current.gauge,
       // Numbered membership and callback roster have different coverage.
       partyMembership: () => current.partyList,
@@ -240,6 +261,7 @@ const empty: World = Object.freeze({}),
         statusSnapshots.lookup(current.statusSnapshots ?? statusSnapshots.empty, actorId, family),
     }),
   world = {
+    combatTransition,
     clearPlayer,
     empty,
     observe,

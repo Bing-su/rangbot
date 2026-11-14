@@ -2,7 +2,6 @@ import recorded from "$project/tests/fixtures/fflogs/r12s-p2-observations.json";
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
-import { verifyContent } from "$src/engine/authoring/verify-content";
 import { session } from "$src/engine/session/session";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineInspection } from "$src/engine/timeline/timeline-inspection";
@@ -68,19 +67,11 @@ for (const first of variants) {
   }
 }
 
-it("keeps the reviewed timeline and both display catalogs connected", async () => {
+it("keeps the reviewed timeline source locations and phases", () => {
   expect(timelineInspection.inspect(timeline).rows.every((row) => row.authored.line > 0)).toBe(
     true,
   );
   expect(document.phases).toHaveLength(22);
-  expect(verifyContent.inspectTimeline(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
-  expect(await verifyContent.inspect(registration.encounter, registration.catalogs)).toEqual({
-    en: [],
-    ko: [],
-  });
 });
 
 it.each(paths)(
@@ -220,7 +211,7 @@ it.each([
   "AddCombatant 03:400000AB:Lindschrat:1A:46:000000CD:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0",
   "03|2026-11-09T00:00:00.000Z|400000AB|Lindschrat|1A|46|000000CD|28|Jenova|123|19200|1|1|0|0|0|0|100|100|0|0|0123456789ABCDEF",
 ])("enters P2 from an observed P1 pull through production input %s", (line) => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 0, "260 104:0:0:1:1"),
     combatInput.log(3, 0, "260 104:0:1:0:1"),

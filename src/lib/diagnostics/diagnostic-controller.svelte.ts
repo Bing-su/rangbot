@@ -14,6 +14,7 @@ interface Options {
 }
 interface DiagnosticState {
   tab: string;
+  recordExecution: boolean;
   runs: Run[];
   running: boolean;
   hostInfo: Run["environment"] | undefined;
@@ -39,6 +40,7 @@ const readDiagnosticHost = async (waitForPackets: boolean) => {
 const create = (options: Options) => {
   const state = $state<DiagnosticState>({
     tab: "test",
+    recordExecution: false,
     runs: [],
     running: false,
     hostInfo: undefined,

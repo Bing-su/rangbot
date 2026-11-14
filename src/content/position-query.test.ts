@@ -64,7 +64,9 @@ const sourceId = "positions",
 
 it.each([
   { inputs: [reply(3, 1002, 1001)], outcomes: ["positions"] },
-  { inputs: [reply(3, 20, 2)], outcomes: ["stale"] },
+  { inputs: [reply(3, 20, 2)], outcomes: [] },
+  { inputs: [reply(3, 20, 2), reply(4, 30, 30)], outcomes: ["positions"] },
+  { inputs: [reply(3, 20, 2), reply(4, 1003, 1003)], outcomes: ["timeout"] },
   { inputs: [reply(3, 1003, 1003), reply(4, 1004, 1004)], outcomes: ["timeout"] },
   { inputs: [log(3, 50, "ChatLog 00:0038::next"), reply(4, 51, 51)], outcomes: [] },
 ])("only resumes an owned position query with a valid ordered reply", ({ inputs, outcomes }) => {
@@ -120,7 +122,7 @@ it.each(["positions", "unavailable", "timeout"] as const)(
             ...reply(4, 4, 4),
             ...(outcome === "unavailable" ? { result: { kind: "unavailable" } } : {}),
           };
-    const { frames, current } = runEncounter(
+    const { frames, session: current } = runEncounter(
       encounter,
       [...opening, log(3, 3, "ChatLog 00:0038::disable"), input],
       sourceId,
@@ -152,7 +154,7 @@ it.each([48, 629])("resolves a batch of %i observed actors without a party-size 
         positions: actorIds.map((id) => ({ actorId: id, sampledAtMs: 3, x: 1, y: 2 })),
       },
     },
-    { current, frames } = runEncounter(encounter, [...opening, input], sourceId);
+    { session: current, frames } = runEncounter(encounter, [...opening, input], sourceId);
   expect(frames[2]?.positionRequests[0]).toMatchObject({ actorIds });
   expect(current.contentFailures).toEqual([]);
   expect(current.alerts[0]?.values).toEqual({ outcome: "positions" });
@@ -177,8 +179,8 @@ it("accepts replies at authored deadlines and expires them one millisecond later
           sourceId,
         );
       expect(accepted.frames[2]?.positionRequests).toMatchObject([{ timeoutMs }]);
-      expect(accepted.current.alerts[0]?.values).toEqual({ outcome: "positions" });
-      expect(expired.current.alerts[0]?.values).toEqual({ outcome: "timeout" });
+      expect(accepted.session.alerts[0]?.values).toEqual({ outcome: "positions" });
+      expect(expired.session.alerts[0]?.values).toEqual({ outcome: "timeout" });
     }),
     { numRuns: 50, examples: [[1], [100], [15_000], [60_000]] },
   );
@@ -195,7 +197,7 @@ it.each([0, -1, 0.5, Infinity, Number.NaN, Number.MAX_SAFE_INTEGER])(
         })),
       },
       { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog }),
-      { current } = runEncounter(encounter, opening, sourceId);
+      { session: current } = runEncounter(encounter, opening, sourceId);
     expect(current.positionRequests).toEqual([]);
     expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
   },
@@ -238,7 +240,7 @@ it("delivers health from the same ordered snapshot as positions", () => {
         positions: [{ actorId, sampledAtMs: 2, x: 1, y: 2, health: { current: 0, maximum: 100 } }],
       },
     },
-    { current } = runEncounter(encounter, [...opening, input], sourceId);
+    { session: current } = runEncounter(encounter, [...opening, input], sourceId);
   expect(current.alerts[0]?.values).toEqual({ outcome: 0 });
 });
 
@@ -278,7 +280,7 @@ it.each([
       })),
     };
     const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
-    const { current } = runEncounter(
+    const { session: current } = runEncounter(
       encounter,
       [
         ...opening,
@@ -292,7 +294,11 @@ it.each([
       ],
       sourceId,
     );
-    expect(current.alerts).toMatchObject([{ values: { outcome } }]);
+    expect(current.alerts).toMatchObject(outcome === "stale" ? [] : [{ values: { outcome } }]);
+    expect(current.ruleTrace.some(({ reason }) => reason === "stale")).toBe(outcome === "stale");
+    expect(current.logRuleTasks).toMatchObject(
+      outcome === "stale" ? [{ dueMs: 1002, query: { id: "2:0" } }] : [],
+    );
   },
 );
 
@@ -371,7 +377,7 @@ it.each([1002, 1200])("expires a territory watch without an encounter owner at %
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { current } = runEncounter(encounter, [...opening, tick(3, at)], sourceId);
+  const { session: current } = runEncounter(encounter, [...opening, tick(3, at)], sourceId);
   expect(current.mechanicOwner).toBeUndefined();
   expect(current.alerts).toMatchObject([
     { messageKey: "expired", dueMs: 1002, values: { last: "timeout", at: 1002 } },
@@ -390,7 +396,7 @@ it.each(["reset", "sourceLost"])("does not revive a cancelled territory watch af
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { frames, current } = runEncounter(
+  const { frames, session: current } = runEncounter(
     encounter,
     [...opening, { kind, sourceId, sequence: 3, elapsedMs: 1200 }, tick(4, 1300)],
     sourceId,
@@ -404,7 +410,7 @@ it.each([1002, 1200])("expires once at the total deadline, including sparse inpu
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { frames, current } = runEncounter(
+  const { frames, session: current } = runEncounter(
     encounter,
     [...opening, watchReply(3, 950, 0, 90), tick(4, 1001), tick(5, at), tick(6, at + 1)],
     sourceId,
@@ -459,7 +465,7 @@ it.each([
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { current } = runEncounter(encounter, [...opening, input], sourceId);
+  const { session: current } = runEncounter(encounter, [...opening, input], sourceId);
   expect(current.alerts).toMatchObject([
     { messageKey: "expired", dueMs: 1002, values: { last, at: 1002 } },
   ]);
@@ -475,7 +481,7 @@ it("expires an unissued delayed watch without inventing a last query", () => {
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { current } = runEncounter(encounter, [...opening, tick(3, 1500)], sourceId);
+  const { session: current } = runEncounter(encounter, [...opening, tick(3, 1500)], sourceId);
   expect(current.alerts).toMatchObject([
     { messageKey: "expired", dueMs: 1202, values: { last: "none", at: 1202 } },
   ]);
@@ -515,7 +521,7 @@ it.each([0, 200])(
       ],
     } satisfies EncounterDefinition<{ stage: number }>;
     const { encounter } = compileEncounter(ordered, timeline, { en: catalog, ko: catalog });
-    const { current } = runEncounter(encounter, [...opening, tick(3, 1500)], sourceId);
+    const { session: current } = runEncounter(encounter, [...opening, tick(3, 1500)], sourceId);
     expect(current.alerts).toMatchObject([{ dueMs: 1002 + delayMs, values: { outcome: 1 } }]);
   },
 );
@@ -529,7 +535,11 @@ it.each([
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { frames, current } = runEncounter(encounter, [...opening, end, tick(4, 1003)], sourceId);
+  const { frames, session: current } = runEncounter(
+    encounter,
+    [...opening, end, tick(4, 1003)],
+    sourceId,
+  );
   expect(frames.flatMap((frame) => frame.alerts)).toEqual([]);
   expect(current.logRuleTasks).toEqual([]);
 });
@@ -547,7 +557,7 @@ it("reports an invalid expiry decision without running the success alert", () =>
     en: expiryCatalog,
     ko: expiryCatalog,
   });
-  const { current } = runEncounter(encounter, [...opening, tick(3, 1002)], sourceId);
+  const { session: current } = runEncounter(encounter, [...opening, tick(3, 1002)], sourceId);
   expect(current.alerts).toEqual([]);
   expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
 });
@@ -562,7 +572,7 @@ it("cancels the replaced watch's expiry and gives its replacement a new budget",
     ),
   };
   const { encounter } = compileEncounter(keyed, timeline, { en: expiryCatalog, ko: expiryCatalog });
-  const { frames, current } = runEncounter(
+  const { frames, session: current } = runEncounter(
     encounter,
     [...opening, log(3, 502, "ChatLog 00:0038::query"), tick(4, 1002), tick(5, 1502)],
     sourceId,
@@ -593,7 +603,7 @@ it("waits for the HP threshold and ignores a late reply from the previous attemp
   run.reply(105, retry, healthy);
   run.tick(205);
   expect(run.alerts).toMatchObject([{ messageKey: "position", dueMs: 105 }]);
-  expect(run.current.positionRequests).toEqual([]);
+  expect(run.session.positionRequests).toEqual([]);
   expect(run.failures).toEqual([]);
 });
 
@@ -602,7 +612,7 @@ it.each([
   [tick(5, 1002), watchReply(6, 1003, 1, 80)],
 ])("ends a watch without an alert on scope closure or timeout", (end, late) => {
   const { encounter } = compileEncounter(healthWatch, timeline, { en: catalog, ko: catalog }),
-    { frames, current } = runEncounter(
+    { frames, session: current } = runEncounter(
       encounter,
       [
         ...opening,
@@ -680,12 +690,10 @@ it("traces missing evidence and owner cancellation without retaining event paylo
     stage: "query",
     reason: "stale",
   });
-  expect(cancelled?.[0]).toMatchObject({
-    sequence: 4,
-    atMs: 22,
-    stage: "cancel",
-    reason: "ownerClosed",
-  });
+  expect(cancelled).toMatchObject([
+    { sequence: 2, atMs: 22, stage: "cancel", reason: "ownerClosed" },
+    { sequence: 4, atMs: 22, stage: "cancel", reason: "ownerClosed" },
+  ]);
 });
 
 it("rolls back nested fight state when any output in a batch is invalid", () => {
@@ -712,7 +720,7 @@ it("rolls back nested fight state when any output in a batch is invalid", () => 
       ],
     } satisfies EncounterDefinition<Fight>,
     { encounter } = compileEncounter(batch, timeline, { en: catalog, ko: catalog }),
-    { current } = runEncounter(encounter, opening, sourceId);
+    { session: current } = runEncounter(encounter, opening, sourceId);
   expect(current).toMatchObject({
     sharedState: { counts: { completed: [] } },
     alertChanges: [],
@@ -852,27 +860,44 @@ it.each([{ sparse: true }, { sparse: false }])(
 );
 
 it.each([
-  { positions: [], outcome: "positions" },
+  { positions: [], sampledAtMs: 3, outcome: "positions" },
+  { positions: [], sampledAtMs: 4, outcome: "stale" },
+  { positions: [], sampledAtMs: 0, elapsedMs: 11, outcome: "stale" },
+  {
+    positions: [{ actorId, bnpcId: 17327, sampledAtMs: 3, x: 1, y: 2 }],
+    sampledAtMs: 4,
+    outcome: "stale",
+  },
   { positions: [{ actorId, bnpcId: 17327, sampledAtMs: 3, x: 1, y: 2 }], outcome: "positions" },
   { positions: [{ actorId, bnpcId: 17328, sampledAtMs: 3, x: 1, y: 2 }], outcome: "unavailable" },
   { positions: [{ actorId, sampledAtMs: 3, x: 1, y: 2 }], outcome: "unavailable" },
   { positions: [{ actorId, bnpcId: 17327, sampledAtMs: 4, x: 1, y: 2 }], outcome: "stale" },
-])("validates discovered NPC samples: $outcome", ({ positions, outcome }) => {
-  const rule = definition.triggers[0];
-  if (rule === undefined) {
-    throw new Error("Missing query rule");
-  }
-  const configured = {
-    ...definition,
-    triggers: [
-      {
-        ...rule,
-        request: () => ({ bnpcId: 17327, maxAgeMs: 10, timeoutMs: 1000 }),
-      },
-    ],
-  } satisfies EncounterDefinition;
-  const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
-  const input = { ...reply(3, 3, 3), result: { kind: "positions", positions } };
-  const { current } = runEncounter(encounter, [...opening, input], sourceId);
-  expect(current.alerts[0]?.values).toEqual({ outcome });
-});
+])(
+  "validates discovered NPC samples: $outcome",
+  ({ positions, sampledAtMs, elapsedMs, outcome }) => {
+    const rule = definition.triggers[0];
+    if (rule === undefined) {
+      throw new Error("Missing query rule");
+    }
+    const configured = {
+      ...definition,
+      triggers: [
+        {
+          ...rule,
+          request: () => ({ bnpcId: 17327, maxAgeMs: 10, timeoutMs: 1000 }),
+        },
+      ],
+    } satisfies EncounterDefinition;
+    const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
+    const input = {
+      ...reply(3, elapsedMs ?? 3, 3),
+      result: { kind: "positions", positions, sampledAtMs },
+    };
+    const { session: current } = runEncounter(encounter, [...opening, input], sourceId);
+    expect(current.alerts).toMatchObject(outcome === "stale" ? [] : [{ values: { outcome } }]);
+    expect(current.ruleTrace.some(({ reason }) => reason === "stale")).toBe(outcome === "stale");
+    expect(current.logRuleTasks).toMatchObject(
+      outcome === "stale" ? [{ dueMs: 1002, query: { id: "2:0" } }] : [],
+    );
+  },
+);

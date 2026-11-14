@@ -46,22 +46,22 @@ describe("R1N reaction source parity", () => {
     ["9322", "leapingEastEastWest", "info", 10500],
   ] as const)("ports %s in both log languages", (ability, messageKey, severity, durationMs) => {
     for (const source of ["Black Cat", "블랙 캣"]) {
-      expect(run([cast(2, 100, ability, source)]).current.alerts).toMatchObject([
+      expect(run([cast(2, 100, ability, source)]).session.alerts).toMatchObject([
         { messageKey, severity, durationMs, speechKey: messageKey },
       ]);
     }
-    expect(run([cast(2, 100, ability, "Other")]).current.alerts).toEqual([]);
+    expect(run([cast(2, 100, ability, "Other")]).session.alerts).toEqual([]);
   });
 
   it.each(["Black Cat", "Copy Cat", "블랙 캣", "카피 캣"])(
     "calls Elevate only for the identified local target (%s)",
     (source) => {
       expect(
-        run([player, cast(3, 100, "9317", source, "10FF0001", "Player")]).current.alerts,
+        run([player, cast(3, 100, "9317", source, "10FF0001", "Player")]).session.alerts,
       ).toMatchObject([{ messageKey: "uncrackedTile", severity: "info" }]);
-      expect(run([cast(2, 100, "9317", source, "10FF0001", "Player")]).current.alerts).toEqual([]);
+      expect(run([cast(2, 100, "9317", source, "10FF0001", "Player")]).session.alerts).toEqual([]);
       expect(
-        run([player, cast(3, 100, "9317", source, "10FF0002", "Player")]).current.alerts,
+        run([player, cast(3, 100, "9317", source, "10FF0002", "Player")]).session.alerts,
       ).toEqual([]);
     },
   );
@@ -70,10 +70,10 @@ describe("R1N reaction source parity", () => {
     const prefix = ability === "934A" ? "tankBuster" : "stack",
       self = run([player, cast(3, 100, ability, "Black Cat", "10FF0001", "Player")]),
       other = run([player, cast(3, 100, ability, "Black Cat", "10FF0002", "Other Player")]);
-    expect(self.current.alerts).toMatchObject([
+    expect(self.session.alerts).toMatchObject([
       { messageKey: `global.${prefix}OnYou`, severity: "alert" },
     ]);
-    expect(other.current.alerts).toMatchObject([
+    expect(other.session.alerts).toMatchObject([
       {
         messageKey: `global.${prefix}OnPlayer`,
         severity: ability === "934A" ? "info" : "alert",
@@ -92,20 +92,20 @@ describe("R1N reaction source parity", () => {
       0,
       `PlayerStats 0C:${job}:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:4000174AE14AB6`,
     );
-    expect(run([player, stats, cast(4, 100, "934A")]).current.alerts).toMatchObject([
+    expect(run([player, stats, cast(4, 100, "934A")]).session.alerts).toMatchObject([
       { messageKey: "global.tankBuster", severity },
     ]);
     expect(
-      run([player, stats, cast(4, 100, "934A", "Black Cat", "40000001", "Black Cat")]).current
+      run([player, stats, cast(4, 100, "934A", "Black Cat", "40000001", "Black Cat")]).session
         .alerts,
     ).toMatchObject([{ messageKey: "global.tankBuster", severity }]);
   });
 
   it("keeps generic warnings when target or role evidence is unavailable", () => {
-    expect(run([cast(2, 100, "934A")]).current.alerts).toMatchObject([
+    expect(run([cast(2, 100, "934A")]).session.alerts).toMatchObject([
       { messageKey: "global.tankBuster", severity: "info" },
     ]);
-    expect(run([cast(2, 100, "933C")]).current.alerts).toMatchObject([
+    expect(run([cast(2, 100, "933C")]).session.alerts).toMatchObject([
       { messageKey: "global.stackMarker", severity: "alert" },
     ]);
   });
@@ -116,11 +116,11 @@ describe("R1N reaction source parity", () => {
   ] as const)("reads tile %s at the 200 ms deadline", (x, messageKey) => {
     const result = run([cast(2, 100, "996B"), position(3, 299, x), tick(4, 299), tick(5, 300)]);
     expect(result.frames[3]?.alerts).toEqual([]);
-    expect(result.current.alerts).toMatchObject([
+    expect(result.session.alerts).toMatchObject([
       { messageKey, dueMs: 300, severity: "info", durationMs: 11000 },
     ]);
     expect(
-      run([position(2, 1, x), cast(3, 100, "996B"), tick(4, 300)]).current.alerts,
+      run([position(2, 1, x), cast(3, 100, "996B"), tick(4, 300)]).session.alerts,
     ).toMatchObject([{ messageKey }]);
   });
 
@@ -132,14 +132,14 @@ describe("R1N reaction source parity", () => {
     [100, 105],
     [85, 115],
   ])("rejects a tile outside the strict tolerance (%s,%s)", (x, y) => {
-    const { current } = run([position(2, 1, x, y), cast(3, 100, "996B"), tick(4, 300)]);
+    const { session: current } = run([position(2, 1, x, y), cast(3, 100, "996B"), tick(4, 300)]);
     expect(current.alerts).toEqual([]);
     expect(current.ruleTrace).toMatchObject([{ reason: "insufficientEvidence" }]);
   });
 
   it("does not use another actor's position or retain a previous matched tile", () => {
     expect(
-      run([position(2, 1, 95, 105, "40000002"), cast(3, 100, "996B"), tick(4, 300)]).current.alerts,
+      run([position(2, 1, 95, 105, "40000002"), cast(3, 100, "996B"), tick(4, 300)]).session.alerts,
     ).toEqual([]);
     expect(
       run([
@@ -149,12 +149,80 @@ describe("R1N reaction source parity", () => {
         position(5, 400, 100),
         cast(6, 500, "996B"),
         tick(7, 700),
-      ]).current.alerts,
+      ]).session.alerts,
     ).toEqual([]);
     expect(
-      run([position(2, 1, 95, 105, "10000001"), cast(3, 100, "996B"), tick(4, 300)]).current
-        .sharedState,
-    ).toEqual({ positions: {} });
+      run([
+        position(2, 1, 95, 105, "10000001"),
+        log(3, 100, combatInput.cast("996B", { id: "10000001", name: "Player" })),
+        tick(4, 300),
+      ]).session.alerts,
+    ).toEqual([]);
+  });
+
+  it.each([
+    "261 105:Remove:40000001",
+    "261 105:Add:40000001:BNpcID:1",
+    "RemoveCombatant 04:40000001:Black Cat:0:64:0000:0::0:0:1:1:0:0:0:0:95:105:0:0",
+    "AddCombatant 03:40000001:Black Cat:0:64:0000:0::0:0:1:1:0:0:0:0:95:105:0:0",
+  ])("does not reuse a former actor's Mouser tile after %s", (change) => {
+    const result = run([
+      position(2, 1, 95),
+      cast(3, 100, "996B"),
+      log(4, 150, change),
+      tick(5, 300),
+    ]);
+    expect(result.session.alerts).toEqual([]);
+    result.next(cast(6, 350, "996B"));
+    expect(result.tick(550).alerts).toEqual([]);
+    result.next(position(8, 600, 105));
+    result.next(cast(9, 700, "996B"));
+    expect(result.tick(900).alerts).toMatchObject([{ messageKey: "mouserReturn", dueMs: 900 }]);
+    expect(result.failures).toEqual([]);
+  });
+
+  it("retains the teleport tile rather than replacing it with a later movement sample", () => {
+    const result = run([
+      position(2, 1, 95),
+      cast(3, 100, "996B"),
+      log(4, 150, "270 10E:40000001:0:0002:0014:100:100:0"),
+      log(5, 160, "261 105:Change:40000001:PosX:105:PosY:105:PosZ:0:Heading:0"),
+      tick(6, 300),
+    ]);
+    expect(result.session.alerts).toMatchObject([
+      { messageKey: "mouserStay", dueMs: 300, durationMs: 11000 },
+    ]);
+    expect(result.failures).toEqual([]);
+  });
+
+  it("does not let a cancelled cast consume a replacement actor's newly observed tile", () => {
+    const result = run([
+      position(2, 1, 95),
+      cast(3, 100, "996B"),
+      cast(4, 110, "996B"),
+      log(5, 150, "261 105:Remove:40000001"),
+      position(6, 200, 105),
+      tick(7, 310),
+    ]);
+    expect(result.alerts).toEqual([]);
+    expect(result.session.logRuleTasks).toEqual([]);
+    result.next(cast(8, 400, "996B"));
+    expect(result.tick(600).alerts).toMatchObject([{ messageKey: "mouserReturn", dueMs: 600 }]);
+    expect(result.failures).toEqual([]);
+  });
+
+  it("cancels only the removed actor's work within the shared Mouser group", () => {
+    const result = run([
+      position(2, 1, 95),
+      position(3, 2, 105, 105, "40000002"),
+      cast(4, 100, "996B"),
+      log(5, 110, combatInput.cast("996B", { id: "40000002", name: "Copy Cat" })),
+      log(6, 150, "261 105:Remove:40000001"),
+      tick(7, 310),
+    ]);
+    expect(result.alerts).toMatchObject([{ messageKey: "mouserReturn", dueMs: 310 }]);
+    expect(result.session.logRuleTasks).toEqual([]);
+    expect(result.failures).toEqual([]);
   });
 
   it.each([
@@ -176,7 +244,7 @@ describe("R1N reaction source parity", () => {
           (turns, offset) => {
             // Stay strictly inside the 22.5-degree boundary; exact crossings have a separate regression below.
             const angle = center + turns * 2 * Math.PI + offset / 10_000;
-            expect(run([heading(2, 100, angle)]).current.alerts).toMatchObject([{ messageKey }]);
+            expect(run([heading(2, 100, angle)]).session.alerts).toMatchObject([{ messageKey }]);
           },
         ),
         {
@@ -191,10 +259,10 @@ describe("R1N reaction source parity", () => {
   );
 
   it("rounds crossing sectors and suppresses duplicates for exactly five seconds", () => {
-    expect(run([heading(2, 100, Math.PI / 8 - 0.0001)]).current.alerts).toMatchObject([
+    expect(run([heading(2, 100, Math.PI / 8 - 0.0001)]).session.alerts).toMatchObject([
       { messageKey: "intercardsCards" },
     ]);
-    expect(run([heading(2, 100, Math.PI / 8 + 0.0001)]).current.alerts).toMatchObject([
+    expect(run([heading(2, 100, Math.PI / 8 + 0.0001)]).session.alerts).toMatchObject([
       { messageKey: "cardsIntercards" },
     ]);
     const { frames } = run([
@@ -216,7 +284,7 @@ describe("R1N reaction source parity", () => {
       if (kind === "zone") {
         invalidation = log(4, 150, "Territory 01:123:Other");
       }
-      const { current } = run([
+      const { session: current } = run([
         position(2, 1, 95),
         cast(3, 100, "996B"),
         invalidation,

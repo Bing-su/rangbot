@@ -178,6 +178,16 @@ describe("actor job observations", () => {
     expect(Object.keys(current.session.world.actorJobs?.records ?? {})).toEqual([id]);
   });
 
+  it.each([roster([]), { kind: "partyRosterUnavailable" } as const])(
+    "retains lifecycle identity after roster job withdrawal %#",
+    (withdrawal) => {
+      const { views } = run(memory("Remove"), roster([{ id, job: 19 }]), withdrawal);
+      expect(views.map((view) => view.actor(id).generation)).toEqual([undefined, 3, 3]);
+      expect(views[2]?.actor(id).job()).toEqual({ kind: "unobserved" });
+      expect(views[2]?.actor(id).matchesReference({ id, generation: null })).toBe(false);
+    },
+  );
+
   it.each([":Job:", ":Job:256", ":Job:-1", ":Job:1A", ":Job:19:Job:24"])(
     "withdraws ambiguous Job fields %s and reports the receipt",
     (fields) => {

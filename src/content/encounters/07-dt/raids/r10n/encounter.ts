@@ -7,17 +7,42 @@ import {
 
 type State = {
   wave: Cardinal | "unknown";
-  snakingCount: number;
+  snakingCount: number | null;
+  snakingStarted: boolean;
   snakeMid: "fire" | "water" | null;
 };
 
 const snakeMarkers = ["027B", "027C", "0295", "0296"] as const;
 const info = { severity: "info" } as const;
 
+function snakeDirection(
+  round: number | null,
+  element: "fire" | "water",
+  middle: State["snakeMid"],
+) {
+  if (round === null) {
+    return "unknown";
+  }
+  if (round === 3) {
+    if (middle === null) {
+      return "unknown";
+    }
+    if (element === middle) {
+      return "middle";
+    }
+  }
+  return directions8[round + (element === "fire" ? 4 : 0)] ?? "unknown";
+}
+
 export const encounter = {
   id: "dt-raid-r10n",
   zoneId: "52A",
-  initialState: () => ({ wave: "unknown", snakingCount: -1, snakeMid: null }),
+  initialState: () => ({
+    wave: "unknown",
+    snakingCount: null,
+    snakingStarted: false,
+    snakeMid: null,
+  }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
     {
@@ -43,7 +68,7 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: "0294" },
       condition: isYou,
-      response: responses.spread(info),
+      response: responses.spread(),
     },
     {
       id: "cutback",
@@ -98,8 +123,16 @@ export const encounter = {
       id: "spectacular",
       eventKind: "StartsUsing",
       match: { abilityId: "B5A1", source: "Red Hot" },
+      updateState: ({ state }) => (state.snakingStarted ? state : { ...state, snakingCount: -1 }),
       delayMs: ({ event }) => event.castTimeMs,
       alert: callout("spectacular"),
+    },
+    {
+      id: "snaking-recovery",
+      eventKind: "ActionEffect",
+      match: { abilityId: "B5A1", source: "Red Hot" },
+      condition: ({ state }) => !state.snakingStarted,
+      updateState: ({ state }) => ({ ...state, snakingCount: -1 }),
     },
     {
       id: "hot-aerial",
@@ -141,7 +174,15 @@ export const encounter = {
       eventKind: "headMarker",
       match: { markerId: snakeMarkers },
       suppressMs: 3000,
-      updateState: ({ state }) => ({ ...state, snakingCount: state.snakingCount + 1 }),
+      updateState: ({ state, world }) => {
+        const initial = !state.snakingStarted && world.combatStart() !== undefined ? -1 : null;
+        const count = state.snakingCount ?? initial;
+        return {
+          ...state,
+          snakingStarted: true,
+          snakingCount: count === null || count >= 3 ? null : count + 1,
+        };
+      },
     },
     {
       id: "snaking-pattern",
@@ -160,11 +201,7 @@ export const encounter = {
       condition: isYou,
       postRun: ({ state, event }) => {
         const element = event.markerId === "027C" || event.markerId === "0296" ? "fire" : "water";
-        const round = state.snakingCount;
-        const dir =
-          element === state.snakeMid && round === 3
-            ? "middle"
-            : (directions8[round + (element === "fire" ? 4 : 0)] ?? "unknown");
+        const dir = snakeDirection(state.snakingCount, element, state.snakeMid);
         return { alerts: [callout("snake", { ...info, values: { element, dir } })] };
       },
     },

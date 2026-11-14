@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, responses } from "$src/content/api";
+import { type EncounterTriggers, type RuleContext, callout, responses } from "$src/content/api";
 
 import { type Phase, type State, initialSunrise } from "./state";
 
@@ -8,6 +8,25 @@ const phases: Record<string, Phase> = {
   "9AB9": "midnight",
   "9622": "sunrise",
 };
+const phaseOrder: readonly Phase[] = ["door", "crosstail", "twilight", "midnight", "sunrise"];
+function advancesPhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  const phase = phases[event.abilityId];
+  return phase !== undefined && phaseOrder.indexOf(phase) > phaseOrder.indexOf(state.phase);
+}
+function observePhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  return {
+    ...state,
+    phase: phases[event.abilityId] ?? state.phase,
+    sunrise: initialSunrise(),
+    sabbathSequence: state.sabbathSequence + 1,
+    twilightCleaves: [],
+    twilightResolved: false,
+    twilightSecond: null,
+    midnightCardinalsFirst: null,
+    midnightFirst: null,
+    midnightSecond: null,
+  };
+}
 const conversions: Record<string, NonNullable<State["aetherial"]>> = {
   "9602": "fireLeft",
   "9603": "iceLeft",
@@ -25,19 +44,15 @@ export const wallBoss = [
     id: "wall-phase",
     eventKind: "StartsUsing",
     match: { abilityId: ["95F2", "9623", "9AB9", "9622"], source: "Wicked Thunder" },
-    condition: ({ state, event }) => state.phase !== phases[event.abilityId],
-    updateState: ({ state, event }) => ({
-      ...state,
-      phase: phases[event.abilityId] ?? state.phase,
-      sunrise: initialSunrise(),
-      sabbathSequence: state.sabbathSequence + 1,
-      twilightCleaves: [],
-      twilightResolved: false,
-      twilightSecond: null,
-      midnightCardinalsFirst: null,
-      midnightFirst: null,
-      midnightSecond: null,
-    }),
+    condition: advancesPhase,
+    updateState: observePhase,
+  },
+  {
+    id: "wall-phase-recovery",
+    eventKind: "ActionEffect",
+    match: { abilityId: ["95F2", "9623", "9AB9", "9622"], source: "Wicked Thunder" },
+    condition: advancesPhase,
+    updateState: observePhase,
   },
   {
     id: "azure-thunder",

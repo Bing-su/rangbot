@@ -599,7 +599,7 @@ timeline 2 "Windurst: The Third Walk" {
             enter SystemLogMessage id="7DC" param1="1592"
             enter Ability id=BFF3 source="Hollow King" resume-at=211.2
             event cosmic-breath-cosmic-tail-40132 13.2 name="Cosmic Breath/Cosmic Tail" {
-                sync Ability source="Shinryu Paradox" {
+                sync Ability before=13 after=10 source="Shinryu Paradox" {
                     field id BFD1 BFD4
                 }
             }

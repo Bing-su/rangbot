@@ -1,7 +1,108 @@
-import { driver, mapEffect } from "$project/tests/helpers/r10s";
+import {
+  action,
+  cast,
+  driver,
+  mapEffect,
+  red,
+  registration,
+  wipe,
+} from "$project/tests/helpers/r10s";
+import { content } from "$src/engine/content";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
+
+function openingDriver() {
+  const test = driver();
+  test.log(0, "260 104:1:0:1:1");
+  test.log(0, "260 104:1:1:1:1");
+  return test;
+}
+
+it.each(["cast", "action"])("establishes the opening with a %s before any flags", (kind) => {
+  const test = driver();
+  test.log(100, kind === "cast" ? cast("B5D9") : action("B5D9", red));
+  for (let round = 1; round <= 5; round += 1) {
+    test.log(round * 1000, mapEffect("00200010"));
+    test.log(round * 1000 + 1, action("B5D9", red));
+    const frame = test.log(round * 1000 + 2, mapEffect("02000100"));
+    expect(frame.alerts).toMatchObject([
+      { messageKey: round <= 4 ? "snakingPair" : "snakingSwap" },
+    ]);
+  }
+});
+
+it.each([
+  ["en", "Water: Stack/Fire: Protean (Swap order unknown)"],
+  ["ko", "물: 모이기/불: 8방향 산개 (교대 순서 알 수 없음)"],
+])(
+  "keeps observed mechanics but no invented swap order in %s on a cut start",
+  async (language, text) => {
+    const test = driver();
+    test.log(0, "260 104:1:1:1:1");
+    const locale = await content.createI18n(language, registration.catalogs);
+    for (let round = 1; round <= 6; round += 1) {
+      test.log(round * 1000, mapEffect("00200010"));
+      test.log(round * 1000 + 1, action("B5D9", red));
+      const alert = test.log(round * 1000 + 2, mapEffect("02000100")).alerts[0];
+      if (alert === undefined) {
+        throw new Error("Missing observed Snaking mechanics");
+      }
+      expect(alert).toMatchObject({
+        messageKey: "snakingPairUnknown",
+        durationMs: 6000,
+        dueMs: round * 1000 + 2,
+      });
+      expect(content.translate(locale, alert.messageKey, { values: alert.values })).toMatchObject({
+        text,
+      });
+    }
+  },
+);
+
+it("drops the old opening and pending element on wipe", () => {
+  const test = openingDriver();
+  test.log(100, mapEffect("00200010"));
+  test.log(200, wipe);
+  expect(test.log(300, mapEffect("02000100")).alerts).toEqual([]);
+  expect(test.log(400, mapEffect("00200010")).alerts).toMatchObject([
+    { messageKey: "snakingPairUnknown" },
+  ]);
+});
+
+it.each(["B381", "B5AE"])(
+  "does not assume an opening after phase %s even with a known pull",
+  (phase) => {
+    const test = openingDriver();
+    test.log(50, action("B5D9", red));
+    test.log(100, action(phase, red));
+    test.log(200, action("B5D9", red));
+    test.log(300, mapEffect("00200010"));
+    expect(test.log(400, mapEffect("02000100")).alerts).toMatchObject([
+      { messageKey: "snakingPairUnknown" },
+    ]);
+  },
+);
+
+it.each([
+  ["00200010", "00020001", "08000400"],
+  ["02000100", "08000400", "00020001"],
+])("does not pair two observations of the same element: %s then %s", (first, repeated, other) => {
+  const test = openingDriver();
+  test.log(100, mapEffect(first));
+  expect(test.log(200, mapEffect(repeated)).alerts).toEqual([]);
+  expect(test.log(300, mapEffect(other)).alerts).toMatchObject([
+    {
+      messageKey: "snakingPairUnknown",
+      values: {
+        firstElement: "water",
+        firstMechanic: "protean",
+        secondElement: "fire",
+        secondMechanic: "stack",
+      },
+    },
+  ]);
+});
 
 const waters = [
   { flag: "00020001", mechanic: "protean" },
@@ -19,7 +120,7 @@ it.each(waters)(
   (water) => {
     for (const fire of fires) {
       for (const waterFirst of [false, true]) {
-        const test = driver();
+        const test = openingDriver();
         const first = waterFirst ? water.flag : fire.flag;
         const second = waterFirst ? fire.flag : water.flag;
         expect(test.log(100, mapEffect(first)).alerts).toEqual([]);
@@ -45,7 +146,7 @@ it.each(waters)(
 );
 
 it("preserves early counts and later healer, tank, melee and ranged swaps", () => {
-  const test = driver();
+  const test = openingDriver();
   let at = 0;
   const pair = (water: string, fire = "02000100") => {
     test.log((at += 1), mapEffect(water));
@@ -74,7 +175,7 @@ it("preserves early counts and later healer, tank, melee and ranged swaps", () =
 });
 
 it.each([false, true])("advances all four opening busters with water-first=%s", (waterFirst) => {
-  const test = driver();
+  const test = openingDriver();
   let at = 0;
   for (let round = 1; round <= 4; round += 1) {
     const first = waterFirst ? "00200010" : "20001000";
@@ -92,7 +193,7 @@ it.each([false, true])("advances all four opening busters with water-first=%s", 
 it.each(["16", "0F", "10", "15", "0E", "11", "14", "13", "12"])(
   "accepts snaking slot %s and ignores unrelated effects",
   (slot) => {
-    const test = driver();
+    const test = openingDriver();
     test.log(1, mapEffect("00020001", slot));
     expect(test.log(2, mapEffect("08000400", slot)).alerts).toMatchObject([
       { messageKey: "snakingPair" },

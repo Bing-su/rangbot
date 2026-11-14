@@ -686,4 +686,17 @@ describe("bundled encounter registration", () => {
       }),
     );
   });
+  it.each(["dt-raid-r9s", "dt-raid-r10s", "dt-raid-r11s", "dt-raid-r12s"])(
+    "covers every timeline label in both catalogs for %s",
+    (id) => {
+      const entry = registry.find((candidate) => candidate.id === id);
+      if (entry === undefined) {
+        throw new Error(`Missing registration: ${id}`);
+      }
+      expect(verifyContent.inspectTimeline(entry.encounter, entry.catalogs)).toEqual({
+        en: [],
+        ko: [],
+      });
+    },
+  );
 });

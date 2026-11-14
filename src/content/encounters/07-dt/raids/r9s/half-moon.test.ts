@@ -34,6 +34,30 @@ it.each(["B368", "B369", "B36A"])(
   },
 );
 
+it.each(["B377", "B379"])("consumes incomplete coffin evidence after %s", (id) => {
+  const test = driver();
+  test.log(100, extraCast("B368", 90));
+  test.log(200, extraCast(id));
+  expect(test.tick(500).sharedState).toMatchObject({ coffins: [] });
+  test.log(10000, extraCast("B368", 110));
+  test.log(10100, extraCast("B377"));
+  expect(test.tick(10399).alerts).toEqual([]);
+  expect(test.tick(10400).alerts).toMatchObject([
+    { messageKey: "global.rightThenLeft", severity: "alert", dueMs: 10400 },
+  ]);
+  test.log(20000, extraCast("B368", 97));
+  test.log(20001, extraCast("B368", 102));
+  test.log(20100, extraCast("B377"));
+  expect(test.tick(20400).alerts).toMatchObject([
+    {
+      messageKey: "halfMoonCombined",
+      dueMs: 20400,
+      values: { first: "N", second: "S", coffin1: "outside", coffin2: "inside" },
+    },
+  ]);
+  expect(test.failures).toEqual([]);
+});
+
 it.each([
   [94.9, "outerWest"],
   [95, "innerWest"],

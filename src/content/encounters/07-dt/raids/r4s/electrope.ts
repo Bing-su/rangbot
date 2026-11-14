@@ -43,10 +43,17 @@ export const electrope = [
     id: "electrope-positions",
     eventKind: "StartsUsing",
     match: { abilityId: "95C5", source: "Wicked Thunder" },
-    postRun: ({ state }) => ({
-      state: { ...state, electropeUses: state.electropeUses + 1, star: null },
-      alerts: [callout(state.electropeUses === 0 ? "electropeCardinals" : "electropeProtean")],
-    }),
+    postRun: ({ state, world }) => {
+      const playerVariant = state.electropeUses > 0 || Object.keys(state.mines).length > 0;
+      const next = { ...state, electropeUses: state.electropeUses + 1, star: null };
+      if (!playerVariant && world.combatStart() === undefined) {
+        return { state: next, diagnostic: "insufficientEvidence" };
+      }
+      return {
+        state: next,
+        alerts: [callout(playerVariant ? "electropeProtean" : "electropeCardinals")],
+      };
+    },
   },
   {
     id: "electromine-collect",

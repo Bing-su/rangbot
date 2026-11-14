@@ -1,4 +1,4 @@
-import type { PositionOutcome } from "$src/engine/input/position-query";
+import { type PositionOutcome, validatePositionResult } from "$src/engine/input/position-query";
 import { world } from "$src/engine/world/world";
 import { freeze } from "immer";
 
@@ -324,12 +324,11 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
         retract(target, task.ownerId, id);
       }
       if (transition.cancelTasks !== undefined) {
-        const keys = new Set(transition.cancelTasks);
+        const keys = transition.cancelTasks === true ? undefined : new Set(transition.cancelTasks);
         target.logRuleTasks = target.logRuleTasks.filter((pending) => {
           if (
             pending.stateKey === task.stateKey &&
-            pending.taskKey !== undefined &&
-            keys.has(pending.taskKey)
+            (keys === undefined || (pending.taskKey !== undefined && keys.has(pending.taskKey)))
           ) {
             trace(target, pending, "cancel", "postRun", task.dueMs);
             return false;
@@ -444,7 +443,11 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
   },
   cancel = (target: Session, event: Observations["event"], task: Task) => {
     const matcher = task.rule.task?.cancelOn;
-    if (matcher === undefined || !encounterLogRule.matches(event, matcher.on)) {
+    if (
+      matcher === undefined ||
+      !("on" in matcher) ||
+      !encounterLogRule.matches(event, matcher.on)
+    ) {
       return false;
     }
     try {
@@ -506,6 +509,29 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     target.logRuleTasks = [...tasks, task];
     return { localState, sharedState };
   },
+  cancelOnAccepted = (target: Session, rule: Rule) => {
+    const id = rule.groupId ?? rule.id;
+    if (!target.cancellationTriggers.has(id)) {
+      return;
+    }
+    target.logRuleTasks = target.logRuleTasks.filter((task) => {
+      const cancellation = task.rule.task?.cancelOn;
+      // Work admitted by this same input belongs to the new invocation.
+      if (
+        task.sequence === target.sequence ||
+        cancellation === undefined ||
+        !("triggerId" in cancellation)
+      ) {
+        return true;
+      }
+      const ids = cancellation.triggerId;
+      if (typeof ids === "string" ? ids === id : ids.includes(id)) {
+        trace(target, task, "cancel", "trigger");
+        return false;
+      }
+      return true;
+    });
+  },
   accept = (
     target: Session,
     rule: Rule,
@@ -555,6 +581,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
           localState: committed.localState,
         });
       }
+      cancelOnAccepted(target, rule);
     } catch {
       report(target, rule, "exception");
     }
@@ -652,40 +679,15 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     if (task?.query === undefined || event.sequence <= task.query.issuedSequence) {
       return;
     }
-    target.logRuleTasks = target.logRuleTasks.filter((item) => item !== task);
-    const { request } = task.query,
-      { result } = event,
-      stale = (sampledAtMs: number) =>
-        sampledAtMs > target.elapsedMs ||
-        sampledAtMs < (request.notBeforeMs ?? 0) ||
-        target.elapsedMs - sampledAtMs > request.maxAgeMs;
-    let outcome: PositionOutcome = result;
-    if (result.kind === "positions") {
-      const ids = new Set(result.positions.map(({ actorId }) => actorId));
-      const required = "required" in request ? (request.required ?? []) : [];
-      if (
-        "targetName" in request ||
-        ids.size !== result.positions.length ||
-        ("actorIds" in request &&
-          (ids.size !== request.actorIds.length || request.actorIds.some((id) => !ids.has(id)))) ||
-        ("bnpcId" in request && result.positions.some(({ bnpcId }) => bnpcId !== request.bnpcId)) ||
-        required.some((field) => result.positions.some((sample) => sample[field] === undefined))
-      ) {
-        outcome = { kind: "unavailable" };
-      } else if (result.positions.some(({ sampledAtMs }) => stale(sampledAtMs))) {
-        outcome = { kind: "stale" };
-      } else {
-        outcome = freeze(result, true);
-      }
-    } else if (result.kind === "distance") {
-      if (!("targetName" in request)) {
-        outcome = { kind: "unavailable" };
-      } else {
-        outcome = stale(result.sampledAtMs) ? { kind: "stale" } : Object.freeze(result);
-      }
+    const { request } = task.query;
+    const outcome = validatePositionResult(request, event.result, target.elapsedMs);
+    if (outcome.kind === "stale" && !("targetName" in request)) {
+      trace(target, task, "query", "stale");
+      return;
     }
+    target.logRuleTasks = target.logRuleTasks.filter((item) => item !== task);
     // The continuation's clock is the reply receipt, not the timeout.
-    settle(target, target, { ...task, dueMs: target.elapsedMs }, outcome);
+    settle(target, target, { ...task, dueMs: target.elapsedMs }, freeze(outcome, true));
   },
   settleScheduled = (target: Session, task: Task) => {
     if (!target.logRuleTasks.includes(task)) {

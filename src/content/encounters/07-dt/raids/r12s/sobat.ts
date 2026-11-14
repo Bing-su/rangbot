@@ -24,7 +24,7 @@ function behindAlert(direction: Direction16 | undefined) {
 function actorBehindAlert(world: RuleContext["world"], actorId: string | null) {
   const position = actorId === null ? undefined : world.actorPosition(actorId, { maxAgeMs: 1000 });
   const direction =
-    position?.kind === "available"
+    position?.kind === "available" && position.observation.event.heading !== undefined
       ? rotate16(direction16(headingBearingRadians(position.observation.event.heading)), 8)
       : undefined;
   return behindAlert(direction);

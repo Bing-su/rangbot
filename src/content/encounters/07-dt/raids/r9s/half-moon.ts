@@ -55,10 +55,12 @@ export const halfMoonTriggers = [
       if (state.coffins.length < 2) {
         if (!big) {
           return {
+            state: { ...state, coffins: [] },
             alerts: [callout(firstRight ? "global.rightThenLeft" : "global.leftThenRight")],
           };
         }
         return {
+          state: { ...state, coffins: [] },
           alerts: [
             callout("halfMoonBig", {
               values: {

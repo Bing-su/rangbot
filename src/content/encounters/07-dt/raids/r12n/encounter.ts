@@ -58,6 +58,7 @@ const positionTriggers = [
   {
     id: "burst-blobs",
     ...burstBlob,
+    task: { cancelOn: { triggerId: "phase-two" } },
     delayMs: 300,
     suppressMs: 1000,
     postRun: ({ state }: { state: State }) => ({
@@ -106,6 +107,12 @@ export const encounter = {
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
     {
+      id: "phase-two",
+      eventKind: "ActorControl",
+      match: { command: "80000027" },
+      updateState: () => ({ firstHead: null, blobs: 0 }),
+    },
+    {
       id: "feral-stack",
       eventKind: "headMarker",
       match: { markerId: "005D" },
@@ -132,7 +139,7 @@ export const encounter = {
       match: { markerId: "008B" },
       condition: isYou,
       suppressMs: 1000,
-      response: responses.spread(info),
+      response: responses.spread(),
     },
     {
       id: "fixer",
@@ -177,6 +184,7 @@ export const encounter = {
       eventKind: "ActionEffect",
       match: { abilityId: ["B11B", "B11C"], source: boss },
       delayMs: 3000,
+      task: { cancelOn: { triggerId: "phase-two" } },
       postRun: ({ event }) => ({
         alerts: [
           callout("coil", {

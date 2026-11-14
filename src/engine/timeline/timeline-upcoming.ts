@@ -179,7 +179,8 @@ function currentRows(result: Projection, deadline: number) {
     const eligible = occurrence.points.some(
       (point) =>
         point.bindingId === undefined &&
-        (point.status === "pending" || (point.status === "emitted" && remainingMs <= 0)),
+        // Delivery stays consumed, but a corrected future row is useful again.
+        (point.status === "pending" || point.status === "emitted"),
     );
     if (
       !event.visible ||

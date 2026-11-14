@@ -1,4 +1,5 @@
 import {
+  type ActorReference,
   type Direction8,
   type Point2,
   bearingRadians,
@@ -10,8 +11,7 @@ export type ReplicationOne = {
   debuffs: Readonly<Record<string, "fire" | "dark">>;
   conflicting: boolean;
   followup: boolean;
-  fireActorId: string | null;
-  fireActorConflict: boolean;
+  fireActor: ActorReference | null;
 };
 
 export function initialReplicationOne(): ReplicationOne {
@@ -19,8 +19,7 @@ export function initialReplicationOne(): ReplicationOne {
     debuffs: {},
     conflicting: false,
     followup: false,
-    fireActorId: null,
-    fireActorConflict: false,
+    fireActor: null,
   };
 }
 

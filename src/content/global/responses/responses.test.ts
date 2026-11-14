@@ -20,7 +20,7 @@ const context = {
 it.each([
   ["aoe", "global.aoe", "info"],
   ["bigAoe", "global.bigAoe", "info"],
-  ["spread", "global.spread", "alert"],
+  ["spread", "global.spread", "info"],
   ["goLeft", "global.goLeft", "alert"],
   ["goRight", "global.goRight", "alert"],
   ["getBehind", "global.getBehind", "alert"],

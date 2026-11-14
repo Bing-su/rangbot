@@ -18,6 +18,7 @@ const info = { severity: "info" } as const;
 const boss = "Howling Blade";
 const fang = "Gleaming Fang";
 const beamSignal = { category: "0197", param1: "11D3" };
+const cancelCircuit = { triggerId: ["phase", "phase-two", "circuit-end"] };
 const fangPlatforms = [
   { minX: 95, maxX: 105, minY: 125, maxY: Infinity, middleX: 100, rightAbove: false },
   { minX: 72, maxX: 77, minY: 103, maxY: 113, middleX: 75, rightAbove: false },
@@ -65,7 +66,11 @@ const heroHeadingLeadMs = 100;
 
 function heroHeading(world: RuleContext["world"], id: string, earliest: number) {
   const sample = world.actorPosition(id, { maxAgeMs: 1000 });
-  if (sample.kind === "available" && sample.observation.elapsedMs >= earliest) {
+  if (
+    sample.kind === "available" &&
+    sample.observation.elapsedMs >= earliest &&
+    sample.observation.event.heading !== undefined
+  ) {
     return { heading: sample.observation.event.heading, atMs: sample.observation.elapsedMs };
   }
   return undefined;
@@ -176,7 +181,7 @@ export const platforms = [
     match: { abilityId: ["A45F", "A461"], source: boss },
     delayMs: 300,
     capture: ({ event, world, nowMs }) => {
-      const earliest = nowMs - heroHeadingLeadMs;
+      const earliest = Math.max(0, nowMs - heroHeadingLeadMs);
       const sample = heroHeading(world, event.sourceId, earliest);
       const actor = world.actor(event.sourceId).reference;
       return sample === undefined
@@ -189,7 +194,13 @@ export const platforms = [
       typeof capture.heading === "number" ||
       heroHeading(world, event.sourceId, capture.earliest) !== undefined
         ? undefined
-        : { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 },
+        : {
+            actorIds: [event.sourceId],
+            maxAgeMs: 1000,
+            timeoutMs: 1000,
+            notBeforeMs: capture.earliest,
+            required: ["heading"],
+          },
     postRun: ({ event, state, world, query, capture }) => {
       const earliest = capture.earliest;
       const observed = heroHeading(world, event.sourceId, earliest);
@@ -288,6 +299,7 @@ export const platforms = [
     eventKind: "StartsUsingExtra",
     match: { id: "A47A" },
     delayMs: 100,
+    task: { cancelOn: cancelCircuit },
     guard: ({ state }) => state.phase === "champion",
     request: ({ world }) => requestPoints(world, [world.player.id]),
     postRun: ({ state, event, world, query }) => {
@@ -314,7 +326,9 @@ export const platforms = [
     eventKind: "StartsUsing",
     match: { abilityId: "A476", source: fang },
     condition: ({ state, event }) =>
-      state.barrage.length < 5 && !state.barrage.includes(event.sourceId),
+      state.phase === "champion" &&
+      state.barrage.length < 5 &&
+      !state.barrage.includes(event.sourceId),
     updateState: ({ state, event }) => ({ ...state, barrage: [...state.barrage, event.sourceId] }),
   },
   {
@@ -322,8 +336,12 @@ export const platforms = [
     eventKind: "StartsUsing",
     match: { abilityId: "A476", source: fang },
     condition: ({ state, event }) =>
-      state.barrage.length === 5 && state.barrage.at(-1) === event.sourceId,
+      state.phase === "champion" &&
+      state.barrage.length === 5 &&
+      state.barrage.at(-1) === event.sourceId,
     suppressMs: 1000,
+    task: { cancelOn: cancelCircuit },
+    guard: ({ state }) => state.phase === "champion",
     request: ({ state, world }) => requestPoints(world, [world.player.id, ...state.barrage]),
     postRun: ({ state, world, query }) => {
       const { circuitStart, circuitPlatform, circuitClock, circuitWave } = state;

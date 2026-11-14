@@ -244,6 +244,7 @@ internal sealed partial class GameInputSession
         try
         {
             bool refresh = true;
+            Dictionary<uint, Dictionary<string, string>>? lastSentActors = null;
             while (!cancelled.IsCancellationRequested)
             {
                 Task updated;
@@ -261,12 +262,15 @@ internal sealed partial class GameInputSession
                         return;
                     }
                     if (positionSnapshot is { } sample && ReferenceEquals(sample.Source, source)
+                        && !ReferenceEquals(sample.Actors, lastSentActors)
                         && sample.Zone == revision && sample.Player == identityRevision
                         && request.AcceptsSample(sample.SampledAt, inputClock.ElapsedMilliseconds)
                         && request.TryFormatReply(sample.Actors, sample.SampledAt, out string reply))
                     {
                         source.AddPositionQueryResult(reply);
-                        return;
+                        lastSentActors = sample.Actors;
+                        // The engine cancels after acceptance; transport may age this candidate out.
+                        refresh = false;
                     }
                     if (remaining == 0)
                     {

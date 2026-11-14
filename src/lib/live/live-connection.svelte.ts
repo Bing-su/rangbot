@@ -1,14 +1,19 @@
 import type { diagnostics } from "$src/diagnostics";
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { router } from "$src/engine/encounter-router";
+import { createReplayRecorder } from "$src/engine/replay-recording";
 import { hostClient } from "$src/host/host-client";
 import type { Observations } from "$src/settings/act-diagnostics";
+import { isEqual } from "es-toolkit";
+import { buildRevision } from "virtual:rangbot-build";
 
 type LiveState = ReturnType<typeof router.create>;
 type RoutedFrame = ReturnType<typeof router.step>;
 type LiveInput = Parameters<Parameters<typeof hostClient.listenInput>[0]>[0];
 type RecordInput = Exclude<LiveInput, "invalid" | { kind: "inputStarted" }>;
 type Counts = Parameters<Parameters<typeof hostClient.listen>[0]>[0];
+type Recorder = ReturnType<typeof createReplayRecorder>;
+type RecordingState = Readonly<{ status: Recorder["status"] | "idle" | "armed"; bytes: number }>;
 
 interface ConnectionOptions {
   encounters: readonly {
@@ -17,6 +22,7 @@ interface ConnectionOptions {
     zoneIds?: readonly string[] | undefined;
   }[];
   context: () => unknown;
+  contentLanguage: () => string;
   diagnostic: (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => void;
   connected: () => void;
   cleared: () => void;
@@ -26,6 +32,11 @@ interface ConnectionOptions {
 interface LiveConnection {
   start: (options: ConnectionOptions) => () => void;
   setContext: (context: unknown) => void;
+  recordNextSession: () => void;
+  stopRecording: () => void;
+  discardRecording: () => void;
+  recordingSnapshot: () => ReturnType<Recorder["snapshot"]> | undefined;
+  readonly recording: RecordingState;
   readonly state: LiveState | undefined;
   readonly failed: boolean;
   readonly revision: number;
@@ -62,6 +73,42 @@ const requestPositions = (previous: LiveState, next: RoutedFrame) => {
 
 // Own the host subscription and clock together so unmounting also stops recovery attempts.
 const createLiveConnection = (): LiveConnection => {
+  let recorder: Recorder | undefined;
+  let requestedRecording = false;
+  let recordedLanguage: string | undefined;
+  let recording = $state<RecordingState>({ status: "idle", bytes: 0 });
+  const refreshRecording = () => {
+    recording = {
+      status: requestedRecording ? "armed" : (recorder?.status ?? "idle"),
+      bytes: recorder?.bytes ?? 0,
+    };
+  };
+  const closeRecording = () => {
+    recorder?.stop();
+    refreshRecording();
+  };
+  const beginRecording = (current: LiveState, contentLanguage: () => string) => {
+    closeRecording();
+    if (!requestedRecording) {
+      return;
+    }
+    requestedRecording = false;
+    try {
+      recordedLanguage = contentLanguage();
+      recorder = createReplayRecorder({
+        revision: buildRevision,
+        contentLanguage: recordedLanguage,
+        formatVersion: 1,
+        encounterIds: current.entries.map(({ id }) => id),
+        sourceId: current.sourceId,
+        context: current.sourceSession.context,
+      });
+      refreshRecording();
+    } catch {
+      recorder = undefined;
+      recording = { status: "invalidInput", bytes: 0 };
+    }
+  };
   let state: LiveState | undefined = $state(),
     failed = $state(false),
     revision = $state(0),
@@ -84,6 +131,7 @@ const createLiveConnection = (): LiveConnection => {
       prepared: ReturnType<typeof router.prepare> | undefined;
     const inputTimeoutMs = 3000;
     const clear = () => {
+      closeRecording();
       cancelPositionQueries(state);
       state = undefined;
       observed = {
@@ -139,6 +187,7 @@ const createLiveConnection = (): LiveConnection => {
         return;
       }
       failed = false;
+      beginRecording(state, options.contentLanguage);
       options.connected();
     };
     const observeInput = (next: RoutedFrame, event: RecordInput) => {
@@ -186,6 +235,16 @@ const createLiveConnection = (): LiveConnection => {
     };
     const applyRecord = (current: LiveState, event: RecordInput) => {
       const next = router.step(current, event);
+      if (recorder?.status === "recording" && options.contentLanguage() !== recordedLanguage) {
+        closeRecording();
+      }
+      if (recorder?.status === "recording") {
+        recorder.append(event);
+        refreshRecording();
+        if (event.kind === "sourceLost") {
+          closeRecording();
+        }
+      }
       options.frame(next, event);
       state = next.state;
       requestPositions(current, next);
@@ -259,6 +318,7 @@ const createLiveConnection = (): LiveConnection => {
     );
     const watchdog = globalThis.setInterval(checkTimeout, 250);
     return () => {
+      closeRecording();
       cancelPositionQueries(state);
       stopHost();
       stopInput();
@@ -267,12 +327,34 @@ const createLiveConnection = (): LiveConnection => {
   };
   const setContext = (context: unknown) => {
     if (state !== undefined) {
-      state = router.setContext(state, context);
+      const next = router.setContext(state, context);
+      if (!isEqual(state.sourceSession.context, next.sourceSession.context)) {
+        closeRecording();
+      }
+      state = next;
     }
   };
   return {
     start,
     setContext,
+    recordNextSession: () => {
+      closeRecording();
+      requestedRecording = true;
+      refreshRecording();
+    },
+    stopRecording: () => {
+      requestedRecording = false;
+      closeRecording();
+    },
+    recordingSnapshot: () => recorder?.snapshot(),
+    discardRecording: () => {
+      requestedRecording = false;
+      recorder = undefined;
+      refreshRecording();
+    },
+    get recording(): RecordingState {
+      return recording;
+    },
     get state(): LiveState | undefined {
       return state;
     },

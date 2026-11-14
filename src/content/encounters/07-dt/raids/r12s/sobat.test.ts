@@ -29,7 +29,7 @@ it.each([
   ["B524", "W"],
 ] as const)("uses both recorded positions for %s", (ability, direction) => {
   for (const family of ["21", "22"] as const) {
-    const { current } = runEncounter(registration.encounter, [
+    const { session: current } = runEncounter(registration.encounter, [
       zone,
       combatInput.log(2, 100, actionTowardNorth(ability, family)),
     ]);
@@ -41,7 +41,7 @@ it.each([
 });
 
 it("keeps a general rear instruction when the action's target position is unavailable", () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     zone,
     combatInput.log(2, 100, actionTowardNorth("B522", "22", true)),
   ]);
@@ -54,7 +54,7 @@ it.each([
 ] as const)(
   "uses fresh heading evidence and degrades stale evidence at %sms",
   (castAt, messageKey) => {
-    const { current } = runEncounter(registration.encounter, [
+    const { session: current } = runEncounter(registration.encounter, [
       zone,
       combatInput.log(2, 0, "271 10F:40000001:0:00:00:100:100:0"),
       combatInput.log(3, castAt, combatInput.cast("B527", boss)),
@@ -72,7 +72,7 @@ it.each([
 ] as const)(
   "delivers Esoteric Finisher at cast completion for job %s",
   (job, messageKey, severity) => {
-    const { frames, current } = runEncounter(registration.encounter, [
+    const { frames, session: current } = runEncounter(registration.encounter, [
       zone,
       combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
       combatInput.log(

@@ -61,7 +61,7 @@ it("preserves source rounding at the close-distance boundary and requires one pl
 it.each(["alpha", "beta"] as const)(
   "remembers the %s shape plan for black-hole and movement followups",
   async (mutation) => {
-    const { frames, current } = runEncounter(registration.encounter, [
+    const { frames, session: current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
       combatInput.log(
@@ -103,7 +103,7 @@ it.each(["alpha", "beta"] as const)(
 );
 
 it("does not turn repeated position packets for one sphere into a two-sphere plan", () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
     combatInput.log(3, 1, combatInput.gain("12A1", boss, { id: "10000001", name: "Player" })),
@@ -118,7 +118,7 @@ it("does not turn repeated position packets for one sphere into a two-sphere pla
 });
 
 it("does not select beta instructions without a personal mutation observation", () => {
-  const { current } = runEncounter(registration.encounter, [
+  const { session: current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
     combatInput.log(2, 1, combatInput.cast("B52B", boss)),
   ]);
@@ -134,7 +134,7 @@ it.each([
 ] as const)(
   "keeps personal %s %s/%s display and speech separate",
   async (effect, mutation, ability, distance, spoken) => {
-    const { current } = runEncounter(registration.encounter, [
+    const { session: current } = runEncounter(registration.encounter, [
       combatInput.zone(1, 0, "52F"),
       combatInput.log(2, 0, "ChangePrimaryPlayer 02:10000001:Player"),
       combatInput.log(3, 1, combatInput.gain(effect, boss, { id: "10000001", name: "Player" })),

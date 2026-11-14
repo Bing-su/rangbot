@@ -25,12 +25,10 @@ export const encounter = {
   initialState: () => ({
     firstDeepCut: null,
     record: null,
-    disco: 0,
-    alpha: 0,
-    beta: 0,
+    nextAlphaMerge: null,
     fever: [],
     hustle: [],
-    hustleWave: 0,
+    hustleWave: null,
   }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
@@ -91,7 +89,6 @@ export const encounter = {
       eventKind: "StartsUsing",
       match: { abilityId: "A756", source: boss },
       response: responses.bigAoe(),
-      postRun: ({ state }) => ({ state: { ...state, disco: state.disco + 1 } }),
     },
     {
       id: "inside-out",
@@ -115,7 +112,7 @@ export const encounter = {
       id: "eighth-beats",
       eventKind: "StartsUsing",
       match: { abilityId: "A75D", source: boss },
-      response: responses.spread({ severity: "info" }),
+      response: responses.spread(),
     },
     ...debuffs,
     ...dances,

@@ -60,7 +60,14 @@ const raids = [
     phase: "fight/charybdistopia-onward",
     offsetMs: 118200,
   },
-  { id: "dt-raid-r12s", ability: "B505", source: "Lindwurm", phase: "p2/main", offsetMs: 168100 },
+  {
+    id: "dt-raid-r12s",
+    ability: "B505",
+    source: "Lindwurm",
+    sources: ["Lindwurm", "Lindschrat"],
+    phase: "p2/main",
+    offsetMs: 168100,
+  },
   {
     id: "dt-raid-r2n",
     ability: "917A",
@@ -98,8 +105,8 @@ it.each(raids)("waits, recovers and resets through the ordered input adapter for
     combatInput.tick(3, 10000),
   ];
   const run = runEncounter(raid.encounter, inputs, sourceId);
-  expect(session.display(run.current)).toEqual([{ kind: "waiting", id: "awaiting-sync" }]);
-  expect(run.current.alerts).toEqual([]);
+  expect(session.display(run.session)).toEqual([{ kind: "waiting", id: "awaiting-sync" }]);
+  expect(run.session.alerts).toEqual([]);
   const hit = combatInput.action(raid.ability, { id: "40000001", name: raid.source });
   const recovered = run.log(11000, hit).structured?.frame;
   expect(recovered?.phaseId).toBe(raid.phase);
@@ -113,8 +120,8 @@ it.each(raids)("waits, recovers and resets through the ordered input adapter for
     kind: "sourceLost",
     elapsedMs: 12000,
   });
-  expect(session.display(run.current)).toEqual([]);
-  expect(run.current.structured?.frame.running).toBe(false);
+  expect(session.display(run.session)).toEqual([]);
+  expect(run.session.structured?.frame.running).toBe(false);
 });
 
 it.each(raids)(
@@ -123,11 +130,11 @@ it.each(raids)(
     const zone = combatInput.zone(1, 0, raid.encounter.zoneId);
     const idle = combatInput.log(2, 0, "260 104:0:0:1:1");
     const combat = combatInput.log(4, 100, "260 104:0:1:0:1");
-    const started = runEncounter(raid.encounter, [zone, idle, { ...combat, sequence: 3 }]).current;
+    const started = runEncounter(raid.encounter, [zone, idle, { ...combat, sequence: 3 }]).session;
     expect(started.structured?.frame.running).toBe(true);
     expect(started.structured?.frame.awaitingSync).toBe(false);
     const unavailable = { kind: "combatStateUnavailable", sequence: 3, elapsedMs: 50 };
-    const unknown = runEncounter(raid.encounter, [zone, idle, unavailable, combat]).current;
+    const unknown = runEncounter(raid.encounter, [zone, idle, unavailable, combat]).session;
     expect(unknown.structured?.frame.running).toBe(false);
     expect(unknown.structured?.frame.awaitingSync).toBe(true);
   },
@@ -143,10 +150,23 @@ it.each(raids)(
           continue;
         }
         const fields = Object.fromEntries(
-          Object.entries(entry.fields).map(([key, value]) => [
-            key,
-            key === "source" ? raid.source : value.values[0],
-          ]),
+          Object.entries(entry.fields).map(([key, value]) => {
+            if (key !== "source") {
+              return [key, value.values[0]];
+            }
+            const source = (raid.sources ?? [raid.source]).find((name) =>
+              value.kind === "literal"
+                ? value.values.includes(name)
+                : value.values.some((pattern) =>
+                    new RegExp(pattern, value.ignoreCase === true ? "i" : "").test(name),
+                  ),
+            );
+            expect(
+              source,
+              `Missing source fixture for ${raid.id} ${entry.fields.id?.values[0]}`,
+            ).toBeDefined();
+            return [key, source];
+          }),
         );
         const syncs = [
           ...phase.syncs.map((sync) => sync.signal),
@@ -209,7 +229,7 @@ it.each(["B528", "B4D7", "B4D8", "B509", "BBE2"])(
       combatInput.log(3, 1000, combatInput.cast(id, { id: "40000001", name: "Lindwurm" })),
       combatInput.log(4, 5000, combatInput.action(id, { id: "40000001", name: "Lindwurm" })),
     ]);
-    expect(result.current.structured?.frame.awaitingSync).toBe(true);
-    expect(result.current.structured?.frame.phaseId).toBeUndefined();
+    expect(result.session.structured?.frame.awaitingSync).toBe(true);
+    expect(result.session.structured?.frame.phaseId).toBeUndefined();
   },
 );

@@ -32,7 +32,7 @@ const callout = (
   bigAoe = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.bigAoe", options, "info"),
   spread = (options: ResponseOptions = {}): ResponseDefinition =>
-    staticResponse("global.spread", options),
+    staticResponse("global.spread", options, "info"),
   goLeft = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.goLeft", options),
   goRight = (options: ResponseOptions = {}): ResponseDefinition =>
