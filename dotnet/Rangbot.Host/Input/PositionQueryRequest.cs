@@ -182,6 +182,10 @@ public sealed class PositionQueryRequest
                 positions.Append(',');
             }
             positions.Append(FormattableString.Invariant($"{{\"actorId\":\"{id:X8}\",\"sampledAtMs\":{sampledAtMs},\"x\":{x:R},\"y\":{y:R}"));
+            if (ReadAxis(fields, "PosZ", out double z))
+            {
+                positions.Append(FormattableString.Invariant($",\"z\":{z:R}"));
+            }
             if (BNpcId is uint selectedNpcId)
             {
                 positions.Append(FormattableString.Invariant($",\"bnpcId\":{selectedNpcId}"));

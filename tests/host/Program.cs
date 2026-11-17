@@ -2211,7 +2211,7 @@ internal static class Program
         InputBuffer buffer = new(sourceId, 4, 1024, () => 15);
         Dictionary<uint, Dictionary<string, string>> actors = new()
         {
-            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5", ["Heading"] = "0", ["CurrentHP"] = "0", ["MaxHP"] = "100" },
+            [0x10FF0001] = new() { ["PosX"] = "-1.5", ["PosY"] = "2.5", ["PosZ"] = "0", ["Heading"] = "0", ["CurrentHP"] = "0", ["MaxHP"] = "100" },
         };
         Require(buffer.AddPositionQueryResult(request.FormatReply(actors, 10)), "position reply must enter the ordered queue");
         InputEvent input = buffer.Drain().Single();
@@ -2220,10 +2220,11 @@ internal static class Program
         Require(reply?["requestId"]?.GetValue<string>() == "2:0"
             && reply["result"]?["positions"]?[0]?["sampledAtMs"]?.GetValue<int>() == 10
             && reply["result"]?["positions"]?[0]?["x"]?.GetValue<double>() == -1.5
+            && reply["result"]?["positions"]?[0]?["z"]?.GetValue<double>() == 0
             && reply["result"]?["positions"]?[0]?["heading"]?.GetValue<double>() == 0
             && reply["result"]?["positions"]?[0]?["health"]?["current"]?.GetValue<uint>() == 0
             && reply["result"]?["positions"]?[0]?["health"]?["maximum"]?.GetValue<uint>() == 100,
-            "reply must retain sample time, coordinates, zero heading, and zero current HP");
+            "reply must retain sample time, coordinates including zero height, zero heading, and zero current HP");
         actors[0x10FF0001]["Heading"] = "-1.5707963267948966";
         Require(JsonNode.Parse(request.FormatReply(actors, 10))?["result"]?["positions"]?[0]?["heading"]?.GetValue<double>() == -Math.PI / 2,
             "query headings retain ACT radians without changing orientation");

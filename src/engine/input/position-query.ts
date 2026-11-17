@@ -52,6 +52,7 @@ const maximumActors = 629,
     sampledAtMs: milliseconds,
     x: z.number().finite(),
     y: z.number().finite(),
+    z: z.number().finite().optional(),
   }),
   distance = z.strictObject({
     kind: z.literal("distance"),
