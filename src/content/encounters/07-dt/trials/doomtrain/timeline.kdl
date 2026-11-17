@@ -1,0 +1,230 @@
+timeline 2 "Hell on Rails" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase train {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=B246 source=Doomtrain resume-at=189.7
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            event lightning-burst-139 13.9 name="Lightning Burst" {
+                sync Ability id=B25D source=Doomtrain
+            }
+            event lightning-express-225 22.5 name="Lightning Express" {
+                sync Ability id=B232 source=Doomtrain
+            }
+            event plasma-beam-245 24.5 name="Plasma Beam" {
+                sync Ability id=B233 source="Levin Signal"
+            }
+            event windpipe-345 34.5 name=Windpipe {
+                sync Ability id=B263 source=Doomtrain
+            }
+            event blastpipe-365 36.5 name=Blastpipe {
+                sync Ability id=B23B source=Doomtrain
+            }
+            event unlimited-express-464 46.4 name="Unlimited Express" {
+                sync Ability id=B238 source=Doomtrain
+            }
+            event untargetable-466 46.6 name=--untargetable--
+            sync 50.5 Ability id=B249 source=Doomtrain
+            event targetable-525 52.5 name=--targetable--
+            event turret-crossing-596 59.6 name="Turret Crossing" {
+                sync Ability id=B23C source=Doomtrain
+            }
+            event electray-708 70.8 name=Electray {
+                sync Ability id=B23D source="Kinematic Turret"
+            }
+            event lightning-express-797 79.7 name="Lightning Express" {
+                sync Ability id=B232 source=Doomtrain
+            }
+            event plasma-beam-817 81.7 name="Plasma Beam" {
+                sync Ability id=B233 source="Levin Signal"
+            }
+            event electray-848 84.8 name=Electray {
+                sync Ability id=B23D source="Kinematic Turret"
+            }
+            event windpipe-947 94.7 name=Windpipe {
+                sync Ability id=B263 source=Doomtrain
+            }
+            event blastpipe-967 96.7 name=Blastpipe {
+                sync Ability id=B23B source=Doomtrain
+            }
+            event electray-988 98.8 name=Electray {
+                sync Ability id=B23D source="Kinematic Turret"
+            }
+            event lightning-burst-1062 106.2 name="Lightning Burst" {
+                sync Ability id=B25D source=Doomtrain
+            }
+            event unlimited-express-1158 115.8 name="Unlimited Express" {
+                sync Ability id=B238 source=Doomtrain
+            }
+            event untargetable-1160 116 name=--untargetable--
+            sync 119.9 Ability id=B249 source=Doomtrain
+            event targetable-1219 121.9 name=--targetable--
+            event head-on-emission-1340 134 name="Head-on Emission" {
+                sync Ability id=B242 source=Doomtrain
+            }
+            event thunderous-breath-1350 135 name="Thunderous Breath" {
+                sync Ability id=B243 source=Doomtrain
+            }
+            event head-on-emission-1440 144 name="Head-on Emission" {
+                sync Ability id=B244 source=Doomtrain
+            }
+            event headlight-1450 145 name=Headlight {
+                sync Ability id=B245 source=Doomtrain
+            }
+            event lightning-express-1540 154 name="Lightning Express" {
+                sync Ability id=B232 source=Doomtrain
+            }
+            event plasma-beam-1560 156 name="Plasma Beam" {
+                sync Ability id=B233 source="Levin Signal"
+            }
+            event lightning-burst-1646 164.6 name="Lightning Burst" {
+                sync Ability id=B25D source=Doomtrain
+            }
+            event unlimited-express-1743 174.3 name="Unlimited Express" {
+                sync Ability id=B238 source=Doomtrain
+            }
+            event untargetable-1745 174.5 name=--untargetable--
+            sync 178.5 Ability id=B249 source=Doomtrain
+            event targetable-1805 180.5 name=--targetable--
+            event runaway-train-1897 189.7 name="Runaway Train" {
+                sync Ability id=B246 source=Doomtrain
+            }
+            event overdraught-1929 192.9 name=Overdraught {
+                sync Ability id=B247 source=Aether
+            }
+            event untargetable-1933 193.3 name=--untargetable--
+            event targetable-2003 200.3 name=--targetable--
+            sync 205.6 StartsUsing id=B24A source=Aether before=5 after=5
+            event aether-surge-2113 211.3 name="Aether Surge" {
+                sync Ability id=B24A source=Aether
+            }
+            event aetherial-ray-2130 213 name="Aetherial Ray" {
+                sync Ability id=B248 source="Ghost Train"
+            }
+            sync 216.2 StartsUsing id=B24A source=Aether before=5 after=5
+            event aether-surge-2219 221.9 name="Aether Surge" {
+                sync Ability id=B24A source=Aether
+            }
+            event aetherial-ray-2236 223.6 name="Aetherial Ray" {
+                sync Ability id=B248 source="Ghost Train"
+            }
+            sync 225.5 StartsUsing id=B24A source=Aether before=5 after=5
+            event aether-surge-2312 231.2 name="Aether Surge" {
+                sync Ability id=B24A source=Aether
+            }
+            event aetherial-ray-2329 232.9 name="Aetherial Ray" {
+                sync Ability id=B248 source="Ghost Train"
+            }
+            sync 238.8 StartsUsing id=B24A source=Aether before=5 after=5
+            event aether-surge-2445 244.5 name="Aether Surge" {
+                sync Ability id=B24A source=Aether
+            }
+            event aetherial-ray-2461 246.1 name="Aetherial Ray" {
+                sync Ability id=B248 source="Ghost Train"
+            }
+            sync 249.8 StartsUsing id=B24A source=Aether before=5 after=5
+            event aether-surge-2555 255.5 name="Aether Surge" {
+                sync Ability id=B24A source=Aether
+            }
+            event aetherial-ray-2572 257.2 name="Aetherial Ray" {
+                sync Ability id=B248 source="Ghost Train"
+            }
+            event untargetable-2610 261 name=--untargetable--
+        }
+        step add-enrage {
+            enter NameToggle name=Aether from="train/opening" at=261 before=12 after=12
+            after 261 from="train/opening"
+            sync 4.2 Ability id=B24C source=Doomtrain
+            event runaway-train-enrage-20193 19.3 name="Runaway Train (enrage)" {
+                sync Ability id=B24D source=Doomtrain
+            }
+        }
+        step car-four {
+            enter Ability id=B24C source=Doomtrain from="train/opening"
+            enter Ability id=B24F source=Doomtrain resume-at=33.2
+            enter Ability id=B24F source=Doomtrain resume-at=33.2 {
+                from "train/opening" "train/add-enrage"
+            }
+            event runaway-train-5151 15.1 name="Runaway Train" {
+                sync Ability id=B24D source=Doomtrain
+            }
+            event targetable-5154 15.4 name=--targetable--
+            event shockwave-5332 33.2 name=Shockwave {
+                sync Ability id=B24F source=Doomtrain
+            }
+            event arcane-revelation-5405 40.5 name="Arcane Revelation" {
+                sync Ability id=B9A7 source=Doomtrain
+            }
+            event hail-of-thunder-5546 54.6 name="Hail of Thunder" {
+                sync Ability id=B25B source=Doomtrain
+            }
+            event hail-of-thunder-5687 68.7 name="Hail of Thunder" {
+                sync Ability id=B25B source=Doomtrain
+            }
+            event derailment-siege-x3-5788 78.8 name="Derailment Siege x3" duration=1.4
+            event derail-5917 91.7 name=Derail {
+                sync Ability id=B256 source=Doomtrain
+            }
+        }
+        step car-five-entry {
+            enter Ability id=B257 source=Doomtrain {
+                from "train/opening" "train/add-enrage" "train/car-four"
+            }
+            enter Ability id=B257 source=Doomtrain resume-at=0
+        }
+        step car-five {
+            after 6.7 from="train/car-five-entry"
+            after 105.9 from="train/car-five"
+            enter StartsUsing id=B9A7 source=Doomtrain from="train/car-five" at=105.9
+            event arcane-revelation-6049 1.4 name="Arcane Revelation" {
+                sync Ability id=B9A7 source=Doomtrain
+            }
+            event hail-of-thunder-6220 18.5 name="Hail of Thunder" {
+                sync Ability id=B25B source=Doomtrain before=5 after=5
+            }
+            event hail-of-thunder-6330 29.5 name="Hail of Thunder" {
+                sync Ability id=B25B source=Doomtrain before=5 after=5
+            }
+            event turret-crossing-6400 36.5 name="Turret Crossing" {
+                sync Ability id=B23C source=Doomtrain before=5 after=5
+            }
+            event head-on-emission-6480 44.5 name="Head-on Emission" {
+                sync Ability id=B244 source=Doomtrain
+            }
+            event headlight-6490 45.5 name=Headlight {
+                sync Ability id=B245 source=Doomtrain
+            }
+            event electray-6522 48.7 name=Electray {
+                sync Ability id=B23D source="Kinematic Turret"
+            }
+            event head-on-emission-6611 57.6 name="Head-on Emission" {
+                sync Ability id=B242 source=Doomtrain
+            }
+            event thunderous-breath-6621 58.6 name="Thunderous Breath" {
+                sync Ability id=B243 source=Doomtrain
+            }
+            event electray-6652 61.7 name=Electray {
+                sync Ability id=B23D source="Kinematic Turret"
+            }
+            event windpipe-lightning-express-6751 71.6 name="Windpipe/Lightning Express" {
+                sync Ability source=Doomtrain {
+                    field id B263 B232
+                }
+            }
+            event blastpipe-plasma-beam-6771 73.6 name="Blastpipe/Plasma Beam" {
+                sync Ability {
+                    field id B23B B233
+                    field source Doomtrain "Levin Signal"
+                }
+            }
+            event electray-6792 75.7 name=Electray {
+                sync Ability id=B23D source="Kinematic Turret"
+            }
+            event battering-arms-x3-6911 87.6 name="Battering Arms x3" duration=2.4
+            event lightning-burst-7016 98.1 name="Lightning Burst" {
+                sync Ability id=B25D source=Doomtrain
+            }
+        }
+    }
+}

@@ -1,0 +1,272 @@
+timeline 2 "The Unmaking (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=C33E source="Looming Shadow" resume-at=174.9
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 9.2 StartsUsing id=C381 source=Enuo before=9.2 after=2
+            event meteorain-142 14.2 name=Meteorain {
+                sync Ability id=C381 source=Enuo
+            }
+            event middle-193 19.3 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-297 29.7 name="Naught Grows"
+            event return-to-nothing-great-return-to-nothing-304 30.4 name="Return to Nothing/Great Return to Nothing" {
+                sync Ability source=Void {
+                    field id C33F C340
+                }
+            }
+            event meltdown-puddle-baits-pyretic-438 43.8 name="Meltdown (puddle baits + pyretic)" {
+                sync Ability id=C378 source=Enuo
+            }
+            event meltdown-puddle-explodes-494 49.4 name="Meltdown (puddle explodes)" {
+                sync Ability id=C379 source=Enuo
+            }
+            event middle-501 50.1 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event meltdown-spread-505 50.5 name="Meltdown (spread)" {
+                sync Ability id=C37A source=Enuo
+            }
+            event airy-emptiness-dense-emptiness-574 57.4 name="Airy Emptiness/Dense Emptiness" {
+                sync Ability source=Enuo {
+                    field id C372 C373
+                }
+            }
+            event naught-grows-678 67.8 name="Naught Grows"
+            event great-return-to-nothing-return-to-nothing-686 68.6 name="Great Return to Nothing/Return to Nothing" {
+                sync Ability source=Void {
+                    field id C340 C33F
+                }
+            }
+            event middle-750 75 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event gaze-of-the-void-x10-842 84.2 name="Gaze of the Void x10" duration=3.6
+            event silent-torrent-x7-lines-1153 115.3 name="Silent Torrent x7 (lines)"
+            event silent-torrent-x7-puddles-1157 115.7 name="Silent Torrent x7 (puddles)"
+            event middle-1157 115.7 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event dense-emptiness-airy-emptiness-1230 123 name="Dense Emptiness/Airy Emptiness" {
+                sync Ability source=Enuo {
+                    field id C373 C372
+                }
+            }
+            event deep-freeze-1341 134.1 name="Deep Freeze" {
+                sync Ability id=C37C source=Enuo
+            }
+            event meteorain-1412 141.2 name=Meteorain {
+                sync Ability id=C381 source=Enuo
+            }
+            event north-1474 147.4 name=--north-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event all-for-naught-1548 154.8 name="All for Naught" {
+                sync Ability id=C35A source=Enuo
+            }
+            event untargetable-1549 154.9 name=--untargetable--
+            event looming-emptiness-1749 174.9 name="Looming Emptiness" {
+                sync Ability id=C33E source="Looming Shadow"
+            }
+            event add-targetable-1749 174.9 name="--Add targetable--"
+            sync 176.9 StartsUsing id=C35D before=2.5 after=120 {
+                field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+            }
+            event empty-shadow-1839 183.9 name="Empty Shadow" {
+                sync Ability id=C35D {
+                    field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+                }
+            }
+            event voidal-turbulence-1842 184.2 name="Voidal Turbulence"
+            event tower-adds-targetable-1854 185.4 name="--Tower adds targetable--"
+            event curse-of-the-flesh-1891 189.1 name="Curse of the Flesh?" {
+                sync Ability id=C369 source="Soothing Shadow"
+            }
+            event demon-eye-1911 191.1 name="Demon Eye?" {
+                sync Ability id=C367 source="Aggressive Shadow"
+            }
+            event weight-of-nothing-1983 198.3 name="Weight of Nothing?" {
+                sync Ability id=C365 source="Protective Shadow"
+            }
+            event tower-adds-enrage-2105 210.5 name="--Tower adds enrage--"
+        }
+        step beacon {
+            enter MapEffect flags="00200010" location="01" from="fight/opening" at=300 before=125 after=0
+            enter MapEffect flags="00200010" location="01" resume-at=0
+        }
+        step beacon-repeat {
+            after 2.5 from="fight/beacon"
+            enter Ability id=C361 from="fight/beacon" at=2.5 before=2.5 after=0 {
+                field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+            }
+            after 15 from="fight/beacon-repeat"
+            enter Ability id=C361 from="fight/beacon-repeat" at=15 {
+                field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+            }
+            event nothingness-3025 0 name=Nothingness {
+                sync Ability id=C361 {
+                    field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+                }
+            }
+            event nothingness-3055 3 name=Nothingness {
+                sync Ability id=C361 {
+                    field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+                }
+            }
+            event nothingness-3085 6 name=Nothingness {
+                sync Ability id=C361 {
+                    field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+                }
+            }
+            event nothingness-3115 9 name=Nothingness {
+                sync Ability id=C361 {
+                    field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+                }
+            }
+            event nothingness-3145 12 name=Nothingness {
+                sync Ability id=C361 {
+                    field source "Aggressive Shadow" "Soothing Shadow" "Protective Shadow"
+                }
+            }
+        }
+        step portal {
+            enter MapEffect flags="02000100" location="01" from="fight/opening" at=486.2 before=400 after=0
+            enter MapEffect flags="02000100" location="01" {
+                from "fight/beacon" "fight/beacon-repeat"
+            }
+            enter MapEffect flags="02000100" location="01" resume-at=0
+            event targetable-4947 8.5 name=--targetable--
+            event lightless-world-x5-5057 19.5 name="Lightless World x5" duration=1.8
+        }
+        step second {
+            after 21.7 from="fight/portal"
+            enter Ability id=C36F source=Enuo {
+                from "fight/opening" "fight/beacon" "fight/beacon-repeat" "fight/portal"
+            }
+            enter Ability id=C36F source=Enuo resume-at=0
+            enter Ability id=C37E source=Enuo resume-at=59
+            event lightless-world-big-5079 0 name="Lightless World (big)" {
+                sync Ability id=C36F source=Enuo
+            }
+            event almagest-5197 11.8 name=Almagest {
+                sync Ability id=C334 source=Enuo
+            }
+            event middle-5231 15.2 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-x2-5335 25.6 name="Naught Grows x2"
+            event return-to-nothing-great-return-to-nothing-5342 26.3 name="Return to Nothing/Great Return to Nothing" {
+                sync Ability source=Void {
+                    field id C33F C340
+                }
+            }
+            event passage-of-naught-5496 41.7 name="Passage of Naught"
+            event passage-of-naught-5609 53 name="Passage of Naught"
+            event shrouded-holy-5669 59 name="Shrouded Holy" {
+                sync Ability id=C37E source=Enuo
+            }
+            event middle-5721 64.2 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-x2-5822 74.3 name="Naught Grows x2"
+            event return-to-nothing-great-return-to-nothing-5831 75.2 name="Return to Nothing/Great Return to Nothing" {
+                sync Ability source=Void {
+                    field id C33F C340
+                }
+            }
+            event dimension-zero-x3-5936 85.7 name="Dimension Zero x3" duration=2.6
+            event middle-6016 93.7 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event silent-torrent-x7-lines-6117 103.8 name="Silent Torrent x7 (lines)"
+            event meltdown-puddle-baits-pyretic-6121 104.2 name="Meltdown (puddle baits + pyretic)" {
+                sync Ability id=C378 source=Enuo
+            }
+            event silent-torrent-x7-puddles-6121 104.2 name="Silent Torrent x7 (puddles)"
+            event meltdown-puddle-explodes-6175 109.6 name="Meltdown (puddle explodes)" {
+                sync Ability id=C379 source=Enuo
+            }
+            event meltdown-spread-6185 110.6 name="Meltdown (spread)" {
+                sync Ability id=C37A source=Enuo
+            }
+            event middle-6232 115.3 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event gaze-of-the-void-x10-6322 124.3 name="Gaze of the Void x10" duration=3.6
+            event almagest-6642 156.3 name=Almagest {
+                sync Ability id=C334 source=Enuo
+            }
+            event middle-6704 162.5 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-hunts-6829 175 name="Naught Hunts" {
+                sync Ability id=C348 source=Enuo
+            }
+            event passage-of-naught-6839 176 name="Passage of Naught"
+            event endless-chase-active-6839 176 name="Endless Chase (active)" duration=16.9
+            event passage-of-naught-7054 197.5 name="Passage of Naught"
+            event airy-emptiness-dense-emptiness-7114 203.5 name="Airy Emptiness/Dense Emptiness" {
+                sync Ability source=Enuo {
+                    field id C372 C373
+                }
+            }
+            event naught-hunts-7226 214.7 name="Naught Hunts" {
+                sync Ability id=C348 source=Enuo
+            }
+            event passage-of-naught-7236 215.7 name="Passage of Naught"
+            event endless-chase-active-7236 215.7 name="Endless Chase (active)" duration=16.9
+            event passage-of-naught-7451 237.2 name="Passage of Naught" {
+                sync Ability id=C341 source="Yawning Void"
+            }
+            event airy-emptiness-dense-emptiness-7511 243.2 name="Airy Emptiness/Dense Emptiness" {
+                sync Ability source=Enuo {
+                    field id C372 C373
+                }
+            }
+            event dimension-zero-x4-7604 252.5 name="Dimension Zero x4" duration=3.9
+            event almagest-7747 266.8 name=Almagest {
+                sync Ability id=C334 source=Enuo
+            }
+            event middle-7781 270.2 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-x2-7884 280.5 name="Naught Grows x2"
+            event return-to-nothing-great-return-to-nothing-7892 281.3 name="Return to Nothing/Great Return to Nothing" {
+                sync Ability source=Void {
+                    field id C33F C340
+                }
+            }
+            event passage-of-naught-8046 296.7 name="Passage of Naught"
+            event passage-of-naught-8159 308 name="Passage of Naught"
+            event deep-freeze-8219 314 name="Deep Freeze" {
+                sync Ability id=C37C source=Enuo
+            }
+            event middle-8261 318.2 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-x2-8362 328.3 name="Naught Grows x2"
+            event return-to-nothing-great-return-to-nothing-8371 329.2 name="Return to Nothing/Great Return to Nothing" {
+                sync Ability source=Void {
+                    field id C33F C340
+                }
+            }
+            event dimension-zero-8479 340 name="Dimension Zero" duration=3.9
+            event meteorain-8623 354.4 name=Meteorain {
+                sync Ability id=C381 source=Enuo
+            }
+            event meteorain-8724 364.5 name=Meteorain {
+                sync Ability id=C381 source=Enuo
+            }
+            event middle-8785 370.6 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event almagest-enrage-8896 381.7 name="Almagest (enrage)" {
+                sync Ability id=C382 source=Enuo
+            }
+        }
+    }
+}

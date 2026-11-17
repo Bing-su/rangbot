@@ -1,0 +1,329 @@
+timeline 2 "The Unmaking" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=C33D source="Looming Shadow" resume-at=179.2
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 9.4 StartsUsing id=C333 source=Enuo before=9.4 after=5
+            event meteorain-144 14.4 name=Meteorain {
+                sync Ability id=C333 source=Enuo
+            }
+            event middle-165 16.5 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-tether-248 24.8 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-aoe-258 25.8 name="Naught Grows (AoE)"
+            event naught-wakes-318 31.8 name="Naught Wakes" {
+                sync Ability id=C309 source=Enuo
+            }
+            event middle-369 36.9 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-tether-452 45.2 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-aoe-462 46.2 name="Naught Grows (AoE)"
+            event gaze-of-the-void-x10-603 60.3 name="Gaze of the Void x10" duration=3.6
+            event deep-freeze-745 74.5 name="Deep Freeze" {
+                sync Ability id=C32E source=Enuo
+            }
+            event middle-786 78.6 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-hunts-869 86.9 name="Naught Hunts" {
+                sync Ability id=C313 source=Enuo
+            }
+            event endless-chase-active-880 88 name="Endless Chase (active)" duration=7.8
+            event naught-hunts-another-962 96.2 name="Naught Hunts Another" {
+                sync Ability id=C315 source=Enuo
+            }
+            event endless-chase-active-963 96.3 name="Endless Chase (active)" duration=8.4
+            sync 106.2 StartsUsing id=C32F source=Enuo before=20 after=2.5
+            event shrouded-holy-1112 111.2 name="Shrouded Holy" {
+                sync Ability id=C330 source=Enuo
+            }
+            event meltdown-puddle-baits-1203 120.3 name="Meltdown (puddle baits)" {
+                sync Ability id=C32A source=Enuo
+            }
+            event meltdown-puddles-1263 126.3 name="Meltdown (puddles)" {
+                sync Ability id=C32B source=Enuo
+            }
+            event meltdown-spreads-1273 127.3 name="Meltdown (spreads)"
+            event vacuum-1323 132.3 name=Vacuum {
+                sync Ability id=C316 source=Enuo
+            }
+            event silent-torrent-x7-lines-1380 138 name="Silent Torrent x7 (lines)" {
+                sync Ability id=C318 source=Void
+            }
+            event silent-torrent-x7-puddles-1386 138.6 name="Silent Torrent x7 (puddles)" {
+                sync Ability id=C31B source=Enuo
+            }
+            event vacuum-1406 140.6 name=Vacuum {
+                sync Ability id=C31D source=Void
+            }
+            event meteorain-1486 148.6 name=Meteorain {
+                sync Ability id=C333 source=Enuo
+            }
+            event north-1507 150.7 name=--north-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event all-for-naught-1581 158.1 name="All for Naught" {
+                sync Ability id=C322 source=Enuo
+            }
+            event untargetable-1582 158.2 name=--untargetable--
+            event empty-shadow-1792 179.2 name="Empty Shadow"
+            event looming-emptiness-1792 179.2 name="Looming Emptiness" {
+                sync Ability id=C33D source="Looming Shadow"
+            }
+            event adds-targetable-1802 180.2 name="--adds targetable--"
+        }
+        step add-lines {
+            after 185.2 from="fight/opening"
+            after 15 from="fight/add-lines"
+            enter Ability id=C326 source="Uncast Shadow" from="fight/add-lines" at=15 before=1 after=1
+            event nothingness-1852 0 name=Nothingness
+            event nothingness-1882 3 name=Nothingness
+            event nothingness-1912 6 name=Nothingness
+            event nothingness-1942 9 name=Nothingness
+            event nothingness-1972 12 name=Nothingness
+        }
+        step beacon {
+            enter MapEffect flags="00020001" from="fight/opening" at=299.6 before=200 after=0 {
+                regex location "0[^09]"
+            }
+            enter MapEffect flags="00020001" from="fight/add-lines" {
+                regex location "0[^09]"
+            }
+            enter MapEffect flags="00020001" resume-at=0 {
+                regex location "0[^09]"
+            }
+            event beacon-targetable-2996 0 name="--beacon targetable--"
+        }
+        step beacon-lines {
+            after 6.4 from="fight/beacon"
+            after 15 from="fight/beacon-lines"
+            enter Ability id=C326 source="Uncast Shadow" from="fight/beacon-lines" at=15 before=1 after=1
+            event nothingness-3060 0 name=Nothingness
+            event nothingness-3091 3.1 name=Nothingness
+            event nothingness-3120 6 name=Nothingness
+            event nothingness-3150 9 name=Nothingness
+            event nothingness-3180 12 name=Nothingness
+        }
+        step portal {
+            enter MapEffect flags="02000100" from="fight/opening" at=441.2 before=400 after=0 {
+                regex location "0[^09]"
+            }
+            enter MapEffect flags="02000100" {
+                regex location "0[^09]"
+                from "fight/add-lines" "fight/beacon" "fight/beacon-lines"
+            }
+            enter MapEffect flags="02000100" resume-at=0 {
+                regex location "0[^09]"
+            }
+        }
+        step second-opening {
+            after 53.4 from="fight/portal"
+            enter StartsUsing id=C327 source=Enuo {
+                from "fight/opening" "fight/add-lines" "fight/beacon" "fight/beacon-lines" "fight/portal"
+            }
+            enter StartsUsing id=C327 source=Enuo resume-at=0
+            event lightless-world-castbar-4996 5 name="Lightless World (castbar)" {
+                sync Ability id=C327 source=Enuo
+            }
+            event lightless-world-x5-5006 6 name="Lightless World x5" duration=1.8
+            event lightless-world-big-5030 8.4 name="Lightless World (big)" {
+                sync Ability id=C329 source=Enuo
+            }
+            event targetable-5054 10.8 name=--targetable--
+            event middle-5095 14.9 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-tether-5179 23.3 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-aoe-5189 24.3 name="Naught Grows (AoE)"
+            event almagest-5260 31.4 name=Almagest {
+                sync Ability id=C308 source=Enuo
+            }
+            event middle-5321 37.5 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-grows-tether-5403 45.7 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-x2-aoe-5413 46.7 name="Naught Grows x2 (AoE)"
+            event naught-wakes-5453 50.7 name="Naught Wakes" {
+                sync Ability id=C309 source=Enuo
+            }
+            event naught-grows-tether-5537 59.1 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-x2-aoe-5547 60.1 name="Naught Grows x2 (AoE)"
+            event dimension-zero-castbar-5617 67.1 name="Dimension Zero (castbar)" {
+                sync Ability id=C331 source=Enuo
+            }
+            event dimension-zero-x3-5620 67.4 name="Dimension Zero x3" duration=2.6
+        }
+        step second-repeat {
+            after 80.7 from="fight/second-opening"
+            enter Ability id=C308 source=Enuo from="fight/second-opening" at=80.7
+            after 209.2 from="fight/second-repeat"
+            enter Ability id=C308 source=Enuo from="fight/second-repeat" at=209.2
+            event almagest-5753 0 name=Almagest {
+                sync Ability id=C308 source=Enuo
+            }
+            event middle-5787 3.4 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event naught-hunts-5867 11.4 name="Naught Hunts" {
+                sync Ability id=C313 source=Enuo
+            }
+            event endless-chase-active-5878 12.5 name="Endless Chase (active)" duration=7.8
+            event naught-hunts-another-5960 20.7 name="Naught Hunts Another" {
+                sync Ability id=C315 source=Enuo
+            }
+            event endless-chase-active-5961 20.8 name="Endless Chase (active)" duration=8.4
+            sync 28.2 StartsUsing source=Enuo before=20 after=2.5 {
+                field id C30B C30C
+            }
+            event naught-grows-tether-6095 34.2 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-x2-aoe-6105 35.2 name="Naught Grows x2 (AoE)"
+            event naught-wakes-6175 42.2 name="Naught Wakes" {
+                sync Ability id=C309 source=Enuo
+            }
+            event vacuum-6215 46.2 name=Vacuum {
+                sync Ability id=C316 source=Enuo
+            }
+            event middle-6236 48.3 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event silent-torrent-x7-lines-6270 51.7 name="Silent Torrent x7 (lines)" {
+                sync Ability id=C318 source=Void
+            }
+            event silent-torrent-x7-puddles-6276 52.3 name="Silent Torrent x7 (puddles)" {
+                sync Ability id=C31B source=Enuo
+            }
+            event vacuum-6296 54.3 name=Vacuum {
+                sync Ability id=C31D source=Void
+            }
+            event gaze-of-the-void-x10-6336 58.3 name="Gaze of the Void x10" duration=3.6
+            event middle-6417 66.4 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event meltdown-puddle-baits-6477 72.4 name="Meltdown (puddle baits)" {
+                sync Ability id=C32A source=Enuo
+            }
+            event meltdown-puddles-6537 78.4 name="Meltdown (puddles)" {
+                sync Ability id=C32B source=Enuo
+            }
+            event meltdown-spreads-6547 79.4 name="Meltdown (spreads)" {
+                sync Ability id=C32C source=Enuo
+            }
+            event naught-grows-tether-6581 82.8 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-x2-aoe-6591 83.8 name="Naught Grows x2 (AoE)"
+            event meteorain-6661 90.8 name=Meteorain {
+                sync Ability id=C333 source=Enuo
+            }
+            event vacuum-6742 98.9 name=Vacuum {
+                sync Ability id=C316 source=Enuo
+            }
+            event silent-torrent-x7-lines-6799 104.6 name="Silent Torrent x7 (lines)" {
+                sync Ability id=C319 source=Void
+            }
+            event meltdown-puddle-baits-6803 105 name="Meltdown (puddle baits)" {
+                sync Ability id=C32A source=Enuo
+            }
+            event silent-torrent-puddles-6803 105 name="Silent Torrent (puddles)" {
+                sync Ability id=C31B source=Enuo
+            }
+            event vacuum-6823 107 name=Vacuum {
+                sync Ability id=C31D source=Void
+            }
+            event meltdown-puddles-6863 111 name="Meltdown (puddles)" {
+                sync Ability id=C32B source=Enuo
+            }
+            event meltdown-spreads-6873 112 name="Meltdown (spreads)" {
+                sync Ability id=C32C source=Enuo
+            }
+            event gaze-of-the-void-x10-6914 116.1 name="Gaze of the Void x10" duration=3.6
+            event deep-freeze-7026 127.3 name="Deep Freeze" {
+                sync Ability id=C32E source=Enuo
+            }
+            event dimension-zero-castbar-7087 133.4 name="Dimension Zero (castbar)" {
+                sync Ability id=C331 source=Enuo
+            }
+            event dimension-zero-x3-7091 133.8 name="Dimension Zero x3" duration=2.6
+            event almagest-7233 148 name=Almagest {
+                sync Ability id=C308 source=Enuo
+            }
+            event vacuum-7314 156.1 name=Vacuum {
+                sync Ability id=C316 source=Enuo
+            }
+            event middle-7345 159.2 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event silent-torrent-x7-lines-7369 161.6 name="Silent Torrent x7 (lines)" {
+                sync Ability id=C319 source=Void
+            }
+            event silent-torrent-puddles-7373 162 name="Silent Torrent (puddles)" {
+                sync Ability id=C31C source=Enuo
+            }
+            event vacuum-7393 164 name=Vacuum
+            event naught-grows-tether-7424 167.1 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-x2-aoe-7434 168.1 name="Naught Grows x2 (AoE)"
+            event naught-wakes-7504 175.1 name="Naught Wakes" {
+                sync Ability id=C309 source=Enuo
+            }
+            event vacuum-7544 179.1 name=Vacuum {
+                sync Ability id=C316 source=Enuo
+            }
+            event middle-7575 182.2 name=--middle-- {
+                sync Ability id=C307 source=Enuo
+            }
+            event silent-torrent-x7-lines-7599 184.6 name="Silent Torrent x7 (lines)" {
+                sync Ability id=C318 source=Void
+            }
+            event silent-torrent-puddles-7603 185 name="Silent Torrent (puddles)" {
+                sync Ability id=C31B source=Enuo
+            }
+            event vacuum-7623 187 name=Vacuum {
+                sync Ability id=C31D source=Void
+            }
+            event naught-grows-tether-7654 190.1 name="Naught Grows (Tether)" {
+                sync Ability source=Enuo {
+                    field id C30B C30C
+                }
+            }
+            event naught-grows-x2-aoe-7664 191.1 name="Naught Grows x2 (AoE)"
+            event meteorain-7734 198.1 name=Meteorain {
+                sync Ability id=C333 source=Enuo
+            }
+        }
+    }
+}

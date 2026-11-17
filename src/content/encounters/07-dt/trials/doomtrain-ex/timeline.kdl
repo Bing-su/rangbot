@@ -1,0 +1,293 @@
+timeline 2 "Hell on Rails (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase train {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=B246 source=Doomtrain resume-at=149.2
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            event dead-man-s-overdraught-124 12.4 name="Dead Man's Overdraught" {
+                sync Ability source=Doomtrain {
+                    field id B25F B260
+                }
+            }
+            event dead-man-s-express-dead-man-s-windpipe-204 20.4 name="Dead Man's Express/Dead Man's Windpipe" {
+                sync Ability source=Doomtrain {
+                    field id B266 B26D
+                }
+            }
+            event plasma-beam-dead-man-s-blastpipe-224 22.4 name="Plasma Beam/Dead Man's Blastpipe"
+            event plasma-hyperexplosive-plasma-255 25.5 name="Plasma/Hyperexplosive Plasma"
+            event dead-man-s-overdraught-314 31.4 name="Dead Man's Overdraught" {
+                sync Ability source=Doomtrain {
+                    field id B25F B260
+                }
+            }
+            event dead-man-s-windpipe-dead-man-s-express-394 39.4 name="Dead Man's Windpipe/Dead Man's Express" {
+                sync Ability source=Doomtrain {
+                    field id B266 B26D
+                }
+            }
+            event dead-man-s-blastpipe-plasma-beam-424 42.4 name="Dead Man's Blastpipe/Plasma Beam"
+            event hyperexplosive-plasma-plasma-444 44.4 name="Hyperexplosive Plasma/Plasma"
+            event unlimited-express-523 52.3 name="Unlimited Express" {
+                sync Ability id=B270 source=Doomtrain
+            }
+            event untargetable-525 52.5 name=--untargetable--
+            sync 56.4 Ability id=B249 source=Doomtrain
+            event targetable-584 58.4 name=--targetable--
+            event dead-man-s-overdraught-645 64.5 name="Dead Man's Overdraught" {
+                sync Ability source=Doomtrain {
+                    field id B25F B260
+                }
+            }
+            event turret-crossing-695 69.5 name="Turret Crossing" {
+                sync Ability id=B23C source=Doomtrain
+            }
+            event electray-786 78.6 name=Electray {
+                sync Ability id=B273 source="Kinematic Turret"
+            }
+            event dead-man-s-express-dead-man-s-windpipe-795 79.5 name="Dead Man's Express/Dead Man's Windpipe" {
+                sync Ability source=Doomtrain {
+                    field id B266 B26D
+                }
+            }
+            event plasma-beam-dead-man-s-blastpipe-825 82.5 name="Plasma Beam/Dead Man's Blastpipe"
+            event plasma-hyperexplosive-plasma-845 84.5 name="Plasma/Hyperexplosive Plasma"
+            event dead-man-s-overdraught-904 90.4 name="Dead Man's Overdraught" {
+                sync Ability source=Doomtrain {
+                    field id B25F B260
+                }
+            }
+            event electray-952 95.2 name=Electray {
+                sync Ability id=B273 source="Kinematic Turret"
+            }
+            event lightning-burst-981 98.1 name="Lightning Burst"
+            event electray-1068 106.8 name=Electray {
+                sync Ability id=B273 source="Kinematic Turret"
+            }
+            event dead-man-s-windpipe-dead-man-s-express-1077 107.7 name="Dead Man's Windpipe/Dead Man's Express" {
+                sync Ability source=Doomtrain {
+                    field id B266 B26D
+                }
+            }
+            event dead-man-s-blastpipe-plasma-beam-1097 109.7 name="Dead Man's Blastpipe/Plasma Beam"
+            event hyperexplosive-plasma-plasma-1128 112.8 name="Hyperexplosive Plasma/Plasma"
+            event unlimited-express-1207 120.7 name="Unlimited Express" {
+                sync Ability id=B270 source=Doomtrain
+            }
+            event untargetable-1209 120.9 name=--untargetable--
+            sync 124.9 Ability id=B249 source=Doomtrain
+            event targetable-1269 126.9 name=--targetable--
+            event lightning-burst-1365 136.5 name="Lightning Burst"
+            event runaway-train-1492 149.2 name="Runaway Train" {
+                sync Ability id=B246 source=Doomtrain
+            }
+            event overdraught-1524 152.4 name=Overdraught {
+                sync Ability id=B247 source=Aether
+            }
+            event untargetable-1528 152.8 name=--untargetable--
+            event targetable-1598 159.8 name=--targetable--
+            sync 166.7 HeadMarker id="019C" before=12 after=12
+            event aetherochar-aetherosote-1745 174.5 name="Aetherochar/Aetherosote"
+            event aetherial-ray-1746 174.6 name="Aetherial Ray"
+            sync 182.8 HeadMarker id="019C" before=12 after=12
+            event aetherochar-aetherosote-1906 190.6 name="Aetherochar/Aetherosote"
+            event aetherial-ray-1907 190.7 name="Aetherial Ray"
+            sync 197.7 HeadMarker id="019C" before=12 after=12
+            event aetherochar-aetherosote-2055 205.5 name="Aetherochar/Aetherosote"
+            event aetherial-ray-2056 205.6 name="Aetherial Ray"
+            sync 211.1 HeadMarker id="019C" before=12 after=12
+            event aetherochar-aetherosote-2189 218.9 name="Aetherochar/Aetherosote"
+            event aetherial-ray-2190 219 name="Aetherial Ray"
+            sync 224.1 HeadMarker id="019C" before=12 after=12
+            event aetherochar-aetherosote-2319 231.9 name="Aetherochar/Aetherosote"
+            event aetherial-ray-2320 232 name="Aetherial Ray"
+            event untargetable-2348 234.8 name=--untargetable--
+        }
+        step add-enrage {
+            enter NameToggle name=Aether from="train/opening" at=234.8 before=12 after=12
+            after 234.8 from="train/opening"
+            sync 4.2 Ability id=B24C source=Doomtrain
+            event runaway-train-enrage-20193 19.3 name="Runaway Train (enrage)" {
+                sync Ability id=B24D source=Doomtrain
+            }
+        }
+        step restored {
+            enter Ability id=B24C source=Doomtrain from="train/opening"
+            enter Ability id=B283 source=Doomtrain resume-at=33.4
+            enter Ability id=B283 source=Doomtrain resume-at=33.4 {
+                from "train/opening" "train/add-enrage"
+            }
+            enter Ability id=B284 source=Doomtrain resume-at=172
+            enter Ability id=B284 source=Doomtrain resume-at=172 {
+                from "train/opening" "train/add-enrage"
+            }
+            enter Ability id=B285 source=Doomtrain resume-at=248.6
+            enter Ability id=B285 source=Doomtrain resume-at=248.6 {
+                from "train/opening" "train/add-enrage"
+            }
+            event runaway-train-5151 15.1 name="Runaway Train" {
+                sync Ability id=B24D source=Doomtrain
+            }
+            event targetable-5154 15.4 name=--targetable--
+            event shockwave-5334 33.4 name=Shockwave {
+                sync Ability id=B283 source=Doomtrain
+            }
+            event lightning-burst-5433 43.3 name="Lightning Burst"
+            event derailment-siege-x3-5509 50.9 name="Derailment Siege x3" duration=3.5 {
+                sync Ability id=B250 source=Doomtrain
+            }
+            event derail-5599 59.9 name=Derail {
+                sync Ability id=B28F source=Doomtrain
+            }
+            sync 65 Ability id=B257 source=Doomtrain
+            event third-rail-bait-5710 71 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-5750 75 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event thunderous-breath-headlight-5851 85.1 name="Thunderous Breath/Headlight"
+            event headlight-thunderous-breath-5875 87.5 name="Headlight/Thunderous Breath"
+            event arcane-revelation-5928 92.8 name="Arcane Revelation" {
+                sync Ability id=B9A7 source=Doomtrain
+            }
+            event hail-of-thunder-6045 104.5 name="Hail of Thunder" {
+                sync Ability id=B291 source=Doomtrain
+            }
+            event hyperconductive-plasma-6045 104.5 name="Hyperconductive Plasma"
+            event hail-of-thunder-6184 118.4 name="Hail of Thunder" {
+                sync Ability id=B291 source=Doomtrain
+            }
+            event hyperconductive-plasma-6184 118.4 name="Hyperconductive Plasma"
+            event hail-of-thunder-6324 132.4 name="Hail of Thunder" {
+                sync Ability id=B291 source=Doomtrain
+            }
+            event hyperconductive-plasma-6324 132.4 name="Hyperconductive Plasma"
+            event headlight-thunderous-breath-6451 145.1 name="Headlight/Thunderous Breath"
+            event thunderous-breath-headlight-6475 147.5 name="Thunderous Breath/Headlight"
+            event third-rail-bait-6498 149.8 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-6538 153.8 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event lightning-burst-6624 162.4 name="Lightning Burst"
+            event derailment-siege-x4-6720 172 name="Derailment Siege x4" duration=4.9 {
+                sync Ability id=B284 source=Doomtrain
+            }
+            event derail-6831 183.1 name=Derail {
+                sync Ability id=B28F source=Doomtrain
+            }
+            sync 188.2 Ability id=B257 source=Doomtrain
+            event psychokinesis-7002 200.2 name=Psychokinesis {
+                sync Ability id=B264 source=Doomtrain
+            }
+            event plummet-7012 201.2 name=Plummet
+            event third-rail-bait-7022 202.2 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-7062 206.2 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event psychokinesis-7153 215.3 name=Psychokinesis {
+                sync Ability id=B264 source=Doomtrain
+            }
+            event plummet-7163 216.3 name=Plummet
+            event lightning-burst-7229 222.9 name="Lightning Burst"
+            event psychokinesis-7315 231.5 name=Psychokinesis {
+                sync Ability id=B264 source=Doomtrain
+            }
+            event plummet-7325 232.5 name=Plummet
+            event third-rail-bait-7335 233.5 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-7375 237.5 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event derailment-siege-x5-7486 248.6 name="Derailment Siege x5" duration=6.5 {
+                sync Ability id=B285 source=Doomtrain
+            }
+            event derail-7602 260.2 name=Derail {
+                sync Ability id=B28F source=Doomtrain
+            }
+            sync 265.3 Ability id=B257 source=Doomtrain
+            event dead-man-s-overdraught-7743 274.3 name="Dead Man's Overdraught" {
+                sync Ability source=Doomtrain {
+                    field id B25F B260
+                }
+            }
+            event turret-crossing-7793 279.3 name="Turret Crossing" {
+                sync Ability id=B23C source=Doomtrain
+            }
+            event electray-7884 288.4 name=Electray
+            event thunderous-breath-headlight-7924 292.4 name="Thunderous Breath/Headlight"
+            event headlight-thunderous-breath-7948 294.8 name="Headlight/Thunderous Breath"
+            event electray-8044 304.4 name=Electray
+            event psychokinesis-8073 307.3 name=Psychokinesis {
+                sync Ability id=B264 source=Doomtrain
+            }
+            event plummet-8083 308.3 name=Plummet
+            event third-rail-bait-8093 309.3 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-8133 313.3 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event electray-8215 321.5 name=Electray
+            event dead-man-s-express-dead-man-s-windpipe-8234 323.4 name="Dead Man's Express/Dead Man's Windpipe" {
+                sync Ability source=Doomtrain {
+                    field id B266 B26D
+                }
+            }
+            event plasma-beam-dead-man-s-blastpipe-8264 326.4 name="Plasma Beam/Dead Man's Blastpipe"
+            event plasma-hyperexplosive-plasma-8284 328.4 name="Plasma/Hyperexplosive Plasma"
+            event lightning-burst-8359 335.9 name="Lightning Burst"
+            event dead-man-s-overdraught-8433 343.3 name="Dead Man's Overdraught" {
+                sync Ability source=Doomtrain {
+                    field id B25F B260
+                }
+            }
+            event arcane-revelation-8473 347.3 name="Arcane Revelation" {
+                sync Ability id=B9A7 source=Doomtrain
+            }
+            event hail-of-thunder-8620 362 name="Hail of Thunder"
+            event hyperconductive-plasma-8620 362 name="Hyperconductive Plasma" {
+                sync Ability id=B292 source=Doomtrain
+            }
+            event hail-of-thunder-8730 373 name="Hail of Thunder"
+            event hyperconductive-plasma-8730 373 name="Hyperconductive Plasma" {
+                sync Ability id=B292 source=Doomtrain
+            }
+            event third-rail-bait-8754 375.4 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-8794 379.4 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event dead-man-s-windpipe-dead-man-s-express-8893 389.3 name="Dead Man's Windpipe/Dead Man's Express" {
+                sync Ability source=Doomtrain {
+                    field id B266 B26D
+                }
+            }
+            event dead-man-s-blastpipe-plasma-beam-8913 391.3 name="Dead Man's Blastpipe/Plasma Beam"
+            event hyperexplosive-plasma-plasma-8944 394.4 name="Hyperexplosive Plasma/Plasma"
+            event headlight-thunderous-breath-9035 403.5 name="Headlight/Thunderous Breath"
+            event thunderous-breath-headlight-9059 405.9 name="Thunderous Breath/Headlight"
+            event lightning-burst-9148 414.8 name="Lightning Burst"
+            event third-rail-bait-9164 416.4 name="Third Rail (bait)" {
+                sync Ability id=B261 source=Doomtrain
+            }
+            event third-rail-detonate-9204 420.4 name="Third Rail (detonate)" {
+                sync Ability id=B262 source=Doomtrain
+            }
+            event derailment-siege-x7-9304 430.4 name="Derailment Siege x7" duration=7.1 {
+                sync Ability id=B286 source=Doomtrain
+            }
+            event derail-enrage-9526 452.6 name="Derail (enrage)" {
+                sync Ability id=B28E source=Doomtrain
+            }
+        }
+    }
+}

@@ -1,0 +1,28 @@
+[names]
+"Enuo" = "Enuo"
+"Looming Shadow" = "Looming Shadow"
+"Uncast Shadow" = "Uncast Shadow"
+'^Void$' = "Void"
+"Yawning Void" = "Yawning Void"
+
+[messages]
+awayFromMiddle = "Away from Middle"
+awayFromMiddleAndOut = "Away from Middle + Out"
+awayFromPortal = "Away from $t(global.dir{{direction}})"
+awayFromPortalAndOut = "Away from $t(global.dir{{direction}}) + Out"
+maxMeleeBetween = "Go $t(global.dir{{first}})/$t(global.dir{{second}}) + Max Melee"
+maxMeleeAt = "Go $t(global.dir{{direction}}) + Max Melee"
+"turn.clockwise" = "$t(global.clockwise)"
+"turn.counterclockwise" = "$t(global.counterclockwise)"
+gazePath = "$t(global.dir{{first}}) $t(turn.{{rotation}}) => $t(global.dir{{last}})"
+tankFlareOnYou = "Tank Flare on YOU"
+awayFromFlares = "Away from tank flares"
+chasingPuddle = "Chasing puddle on you"
+baitThenSpread = "Bait puddles => spread"
+avoidLineEnds = "Avoid Line Ends"
+awayFromProximity = "Away from proximity marker"
+killAdds = "Kill Adds"
+killBeacon = "Kill light beacon"
+
+[settings]
+title = "The Unmaking"

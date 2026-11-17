@@ -1,0 +1,25 @@
+[names]
+"Aether" = "Aether"
+"Doomtrain" = "Doomtrain"
+"Ghost Train" = "Ghost Train"
+"Kinematic Turret" = "Kinematic Turret"
+"Levin Signal" = "Levin Signal"
+
+[messages]
+avoidLasers = "$t(global.knockback) + Avoid Lasers"
+drawIn = "Draw In => Away From Front"
+turretsWest = "Avoid West turrets"
+turretsEast = "Avoid East turrets"
+addTrainCleave = "Tank cleave on YOU from $t(global.dir{{direction}})"
+towersThenPlatform = "Tower x3 => Next Platform"
+up = "Up"
+down = "Down"
+threeTowers = "Tower x3"
+hailSouth = "South"
+"hail.N" = "Front"
+"hail.E" = "Right"
+"hail.S" = "Back"
+"hail.W" = "Left"
+
+[settings]
+title = "Hell on Rails"

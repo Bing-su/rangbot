@@ -84,6 +84,11 @@ const reviewedIds = [
   "dt-trial-valigarmanda",
   "dt-trial-valigarmanda-ex",
   "dt-trial-zelenia-ex",
+  "dt-trial-necron-ex",
+  "dt-trial-doomtrain",
+  "dt-trial-doomtrain-ex",
+  "dt-trial-enuo",
+  "dt-trial-enuo-ex",
   "dt-trial-zoraal-ja",
   "dt-trial-zoraal-ja-ex",
 ];

@@ -34,6 +34,16 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `zelenia-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the add transition, the six Blooms and their source timing.
 
+`necron-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the opening, three solo routes and the shared Specter schedule.
+
+`doomtrain.txt` is copied from the same trial directory and revision, with LF line endings. It pins the add success and enrage schedules, and the last-car repeat.
+
+`doomtrain-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the Extreme add branch and the remaining cars, including the seven Third Rail bait rows.
+
+`enuo.txt` is copied from the same trial directory and revision, with LF line endings. It pins the two intermission repeats, their map observations and the final rotation.
+
+`enuo-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the tower and beacon schedules, map transitions and second phase.
+
 | Fixture      | Original source                        | Purpose                                                                                                                    |
 | ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `r9s.txt`    | `ui/raidboss/data/07-dt/raid/r9s.txt`  | Independent R9S row, timing, duration, sync and branch comparison; revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`     |

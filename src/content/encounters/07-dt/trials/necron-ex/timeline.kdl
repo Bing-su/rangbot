@@ -1,0 +1,478 @@
+timeline 2 "The Minstrel's Ballad: Necron's Embrace" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=AE24 source=Necron resume-at=250.7
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 7.6 StartsUsing id=AE30 source=Necron
+            event blue-shockwave-1-144 14.4 name="Blue Shockwave 1"
+            event blue-shockwave-2-185 18.5 name="Blue Shockwave 2"
+            sync 23.8 StartsUsing id=AE06 source=Necron
+            event fear-of-death-288 28.8 name="Fear of Death" {
+                sync Ability id=AE06 source=Necron
+            }
+            event fear-of-death-puddles-318 31.8 name="Fear of Death (puddles)" {
+                sync Ability id=AE07 source=Necron
+            }
+            event choking-grasp-346 34.6 name="Choking Grasp"
+            event cold-grip-399 39.9 name="Cold Grip" {
+                sync Ability id=AE44 source=Necron
+            }
+            event existential-dread-416 41.6 name="Existential Dread" {
+                sync Ability id=AE0B source=Necron
+            }
+            event memento-mori-523 52.3 name="Memento Mori" duration=11.1 {
+                sync Ability source=Necron {
+                    field id AE15 AE16
+                }
+            }
+            event choking-grasp-585 58.5 name="Choking Grasp" {
+                sync Ability id=AE17 source="Icy Hands"
+            }
+            event smite-of-gloom-594 59.4 name="Smite of Gloom" {
+                sync Ability id=AE3A source=Necron
+            }
+            event soul-reaping-695 69.5 name="Soul Reaping" {
+                sync Ability id=AE0C source=Necron
+            }
+            event twofold-blight-fourfold-blight-776 77.6 name="Twofold Blight/Fourfold Blight" {
+                sync Ability source=Necron {
+                    field id AE0D AE0E
+                }
+            }
+            event aetherblight-788 78.8 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event shockwave-789 78.9 name=Shockwave {
+                sync Ability source=Necron {
+                    field id AE0F AE10
+                }
+            }
+            event soul-reaping-846 84.6 name="Soul Reaping" {
+                sync Ability id=AE0C source=Necron
+            }
+            sync 87.7 StartsUsing id=AE06 source=Necron
+            event fear-of-death-927 92.7 name="Fear of Death" {
+                sync Ability id=AE06 source=Necron
+            }
+            event fear-of-death-puddles-957 95.7 name="Fear of Death (puddles)" {
+                sync Ability id=AE07 source=Necron
+            }
+            event choking-grasp-985 98.5 name="Choking Grasp"
+            event the-end-s-embrace-1028 102.8 name="The End's Embrace"
+            event choking-grasp-1089 108.9 name="Choking Grasp"
+            event blue-shockwave-1-1139 113.9 name="Blue Shockwave 1" {
+                sync Ability id=AE31 source=Necron
+            }
+            event blue-shockwave-2-1180 118 name="Blue Shockwave 2" {
+                sync Ability id=AE31 source=Necron
+            }
+            event twofold-blight-fourfold-blight-1240 124 name="Twofold Blight/Fourfold Blight" {
+                sync Ability source=Necron {
+                    field id AE0D AE0E
+                }
+            }
+            event aetherblight-1252 125.2 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event shockwave-1253 125.3 name=Shockwave {
+                sync Ability source=Necron {
+                    field id AE0F AE10
+                }
+            }
+            event grand-cross-damage-1401 140.1 name="Grand Cross (damage)" {
+                sync Ability id=AE18 source=Necron
+            }
+            event grand-cross-puddle-1482 148.2 name="Grand Cross (puddle)"
+            event grand-cross-puddle-1502 150.2 name="Grand Cross (puddle)"
+            event grand-cross-line-1506 150.6 name="Grand Cross (line)"
+            event grand-cross-line-1526 152.6 name="Grand Cross (line)"
+            event shock-tower-1542 154.2 name="Shock (tower)" {
+                sync Ability id=AE1D source=Necron
+            }
+            event grand-cross-spread-1542 154.2 name="Grand Cross (spread)" {
+                sync Ability id=AE1C source=Necron
+            }
+            event grand-cross-line-1572 157.2 name="Grand Cross (line)" {
+                sync Ability id=AE19 source="Azure Aether"
+            }
+            event grand-cross-line-1612 161.2 name="Grand Cross (line)" {
+                sync Ability id=AE19 source="Azure Aether"
+            }
+            event grand-cross-line-1639 163.9 name="Grand Cross (line)" {
+                sync Ability id=AE19 source="Azure Aether"
+            }
+            event shock-tower-1651 165.1 name="Shock (tower)" {
+                sync Ability id=AE1D source=Necron
+            }
+            event grand-cross-spread-1651 165.1 name="Grand Cross (spread)" {
+                sync Ability id=AE1C source=Necron
+            }
+            event grand-cross-puddle-1721 172.1 name="Grand Cross (puddle)"
+            event grand-cross-intercards-1738 173.8 name="Grand Cross (intercards)" {
+                sync Ability id=AE1A source="Azure Aether"
+            }
+            event grand-cross-puddle-1741 174.1 name="Grand Cross (puddle)"
+            event neutron-ring-cast-1840 184 name="Neutron Ring (cast)" {
+                sync Ability id=AE1F source=Necron
+            }
+            event neutron-ring-damage-1867 186.7 name="Neutron Ring (damage)" {
+                sync Ability id=AE20 source=Necron
+            }
+            event fear-of-death-puddles-1994 199.4 name="Fear of Death (puddles)" {
+                sync Ability id=AE21 source=Necron
+            }
+            event targetable-2001 200.1 name=--targetable--
+            event untargetable-2014 201.4 name=--untargetable--
+            event choking-grasp-lines-2065 206.5 name="Choking Grasp (lines)" duration=37.5
+            event fear-of-death-puddles-2073 207.3 name="Fear of Death (puddles)" {
+                sync Ability id=AE21 source=Necron
+            }
+            event targetable-2079 207.9 name=--targetable--
+            event fear-of-death-puddles-2154 215.4 name="Fear of Death (puddles)" {
+                sync Ability id=AE21 source=Necron
+            }
+            event targetable-2160 216 name=--targetable--
+            event darkness-of-eternity-2507 250.7 name="Darkness of Eternity" {
+                sync Ability id=AE24 source=Necron before=250.7 after=30
+            }
+            event darkness-of-eternity-2571 257.1 name="Darkness of Eternity" {
+                sync Ability id=AE25 source=Necron
+            }
+            event inevitability-2608 260.8 name=Inevitability {
+                sync Ability id=AE27 source=Necron
+            }
+            event add-spawn-2705 270.5 name="Add Spawn"
+        }
+        step solo-dps {
+            enter AddedCombatant npcBaseId="18701" from="fight/opening" at=270.5 before=10 after=10
+            enter AddedCombatant npcBaseId="18701" resume-at=0
+            event choking-grasp-4055 5.5 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands" before=20 after=20
+            }
+            event choking-grasp-4106 10.6 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4157 15.7 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4208 20.8 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4259 25.9 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4310 31 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4361 36.1 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4412 41.2 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+            event choking-grasp-4463 46.3 name="Choking Grasp" {
+                sync Ability id=AE28 source="Icy Hands"
+            }
+        }
+        step solo-healer {
+            enter AddedCombatant npcBaseId="18702" from="fight/opening" at=270.5 before=10 after=10
+            enter AddedCombatant npcBaseId="18702" resume-at=0
+            event necrotic-pulse-6055 5.5 name="Necrotic Pulse" {
+                sync Ability id=AE2C source="Icy Hands" before=20 after=20
+            }
+            event chilling-fingers-6126 12.6 name="Chilling Fingers" {
+                sync Ability id=AE2D source="Icy Hands"
+            }
+            event choking-grasp-6187 18.7 name="Choking Grasp" {
+                sync Ability id=AE2E source="Icy Hands"
+            }
+            event choking-grasp-6248 24.8 name="Choking Grasp" {
+                sync Ability id=AE2E source="Icy Hands"
+            }
+            event choking-grasp-6309 30.9 name="Choking Grasp" {
+                sync Ability id=AE2E source="Icy Hands"
+            }
+            event choking-grasp-6370 37 name="Choking Grasp" {
+                sync Ability id=AE2E source="Icy Hands"
+            }
+            event choking-grasp-6431 43.1 name="Choking Grasp" {
+                sync Ability id=AE2E source="Icy Hands"
+            }
+            event choking-grasp-6492 49.2 name="Choking Grasp" {
+                sync Ability id=AE2E source="Icy Hands"
+            }
+        }
+        step solo-tank {
+            enter AddedCombatant npcBaseId="18703" from="fight/opening" at=270.5 before=10 after=10
+            enter AddedCombatant npcBaseId="18703" resume-at=0
+            sync 5.5 StartsUsing id=AE2A source="Icy Hands"
+            event spreading-fear-8102 10.2 name="Spreading Fear"
+            event choking-grasp-8176 17.6 name="Choking Grasp" {
+                sync Ability id=AE2B source="Icy Hands"
+            }
+            event choking-grasp-8247 24.7 name="Choking Grasp" {
+                sync Ability id=AE2B source="Icy Hands"
+            }
+            event choking-grasp-8318 31.8 name="Choking Grasp" {
+                sync Ability id=AE2B source="Icy Hands"
+            }
+            event choking-grasp-8389 38.9 name="Choking Grasp" {
+                sync Ability id=AE2B source="Icy Hands"
+            }
+            event choking-grasp-8460 46 name="Choking Grasp" {
+                sync Ability id=AE2B source="Icy Hands"
+            }
+        }
+        step specters {
+            enter StartsUsing id=AE3E source=Necron {
+                from "fight/opening" "fight/solo-dps" "fight/solo-healer" "fight/solo-tank"
+            }
+            enter Ability id=AE33 source=Necron resume-at=131.1
+            enter Ability id=AE33 source=Necron resume-at=131.1 {
+                from "fight/opening" "fight/solo-dps" "fight/solo-healer" "fight/solo-tank"
+            }
+            event specter-of-death-10050 5 name="Specter of Death" {
+                sync Ability id=AE3E source=Necron
+            }
+            event the-end-s-embrace-10131 13.1 name="The End's Embrace" {
+                sync Ability id=AE36 source=Necron
+            }
+            event choking-grasp-10192 19.2 name="Choking Grasp"
+            event cold-grip-10211 21.1 name="Cold Grip" {
+                sync Ability id=AE44 source=Necron
+            }
+            event existential-dread-10228 22.8 name="Existential Dread" {
+                sync Ability id=AE0B source=Necron
+            }
+            event relentless-reaping-10445 44.5 name="Relentless Reaping" {
+                sync Ability id=AE14 source=Necron
+            }
+            event crop-rotation-10506 50.6 name="Crop Rotation" {
+                sync Ability id=AE42 source=Necron
+            }
+            event the-second-season-the-fourth-season-10617 61.7 name="The Second Season/The Fourth Season" {
+                sync Ability source=Necron {
+                    field id B06F B070
+                }
+            }
+            event aetherblight-10629 62.9 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event aetherblight-10658 65.8 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event aetherblight-10687 68.7 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event aetherblight-10716 71.6 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event shockwave-10717 71.7 name=Shockwave {
+                sync Ability source=Necron {
+                    field id AE0F AE10
+                }
+            }
+            event circle-of-lives-10825 82.5 name="Circle of Lives" {
+                sync Ability id=AE37 source=Necron
+            }
+            event circle-of-lives-1-10926 92.6 name="Circle of Lives 1" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event specter-of-death-10932 93.2 name="Specter of Death" {
+                sync Ability id=AE3E source=Necron
+            }
+            event circle-of-lives-2-10976 97.6 name="Circle of Lives 2" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event circle-of-lives-3-11026 102.6 name="Circle of Lives 3" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event soul-reaping-11038 103.8 name="Soul Reaping" {
+                sync Ability id=AE0C source=Necron
+            }
+            event circle-of-lives-4-11077 107.7 name="Circle of Lives 4" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event circle-of-lives-5-11127 112.7 name="Circle of Lives 5" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event twofold-blight-fourfold-blight-11180 118 name="Twofold Blight/Fourfold Blight" {
+                sync Ability source=Necron {
+                    field id AE0D AE0E
+                }
+            }
+            event aetherblight-11192 119.2 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event shockwave-11193 119.3 name=Shockwave {
+                sync Ability source=Necron {
+                    field id AE0F AE10
+                }
+            }
+            event mass-macabre-11311 131.1 name="Mass Macabre" {
+                sync Ability id=AE33 source=Necron
+            }
+            event memento-mori-11382 138.2 name="Memento Mori" duration=11.1 {
+                sync Ability source=Necron {
+                    field id AE15 AE16
+                }
+            }
+            event choking-grasp-11443 144.3 name="Choking Grasp" {
+                sync Ability id=AE17 source="Icy Hands"
+            }
+            event blue-shockwave-1-11498 149.8 name="Blue Shockwave 1" {
+                sync Ability id=AE31 source=Necron
+            }
+            event blue-shockwave-2-11539 153.9 name="Blue Shockwave 2" {
+                sync Ability id=AE31 source=Necron
+            }
+            event cold-grip-11610 161 name="Cold Grip" {
+                sync Ability id=AE44 source=Necron
+            }
+            event existential-dread-11627 162.7 name="Existential Dread" {
+                sync Ability id=AE0B source=Necron
+            }
+            event relentless-reaping-11833 183.3 name="Relentless Reaping" {
+                sync Ability id=AE14 source=Necron
+            }
+            event crop-rotation-11894 189.4 name="Crop Rotation" {
+                sync Ability id=AE42 source=Necron
+            }
+            event the-second-season-the-fourth-season-12005 200.5 name="The Second Season/The Fourth Season" {
+                sync Ability source=Necron {
+                    field id B06F B070
+                }
+            }
+            event aetherblight-12017 201.7 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event aetherblight-12046 204.6 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event aetherblight-12075 207.5 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event aetherblight-12104 210.4 name=Aetherblight {
+                sync Ability source=Necron {
+                    field id AE40 B07F B080 B081
+                }
+            }
+            event shockwave-12105 210.5 name=Shockwave {
+                sync Ability source=Necron {
+                    field id AE0F AE10
+                }
+            }
+            sync 212.2 StartsUsing id=AE06 source=Necron
+            event fear-of-death-12172 217.2 name="Fear of Death" {
+                sync Ability id=AE06 source=Necron
+            }
+            event fear-of-death-puddles-12202 220.2 name="Fear of Death (puddles)" {
+                sync Ability id=AE07 source=Necron
+            }
+            event choking-grasp-12230 223 name="Choking Grasp"
+            event circle-of-lives-12282 228.2 name="Circle of Lives" {
+                sync Ability id=AE37 source=Necron
+            }
+            event specter-of-death-12363 236.3 name="Specter of Death" {
+                sync Ability id=AE3E source=Necron
+            }
+            event circle-of-lives-1-12383 238.3 name="Circle of Lives 1" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event circle-of-lives-2-12433 243.3 name="Circle of Lives 2" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event specter-of-death-12461 246.1 name="Specter of Death" {
+                sync Ability id=AE3E source=Necron
+            }
+            event circle-of-lives-3-12483 248.3 name="Circle of Lives 3" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event circle-of-lives-4-12533 253.3 name="Circle of Lives 4" {
+                sync Ability id=AE38 source="Azure Aether"
+            }
+            event memento-mori-12606 260.6 name="Memento Mori" duration=11.1 {
+                sync Ability source=Necron {
+                    field id AE15 AE16
+                }
+            }
+            event choking-grasp-12668 266.8 name="Choking Grasp" {
+                sync Ability id=AE17 source="Icy Hands"
+            }
+            event smite-of-gloom-12677 267.7 name="Smite of Gloom" {
+                sync Ability id=AE3A source=Necron
+            }
+            event cold-grip-12758 275.8 name="Cold Grip" {
+                sync Ability id=AE44 source=Necron
+            }
+            event existential-dread-12775 277.5 name="Existential Dread" {
+                sync Ability id=AE0B source=Necron
+            }
+            event grand-cross-damage-12892 289.2 name="Grand Cross (damage)" {
+                sync Ability id=AE18 source=Necron
+            }
+            event grand-cross-puddle-12973 297.3 name="Grand Cross (puddle)"
+            event grand-cross-puddle-12993 299.3 name="Grand Cross (puddle)"
+            event grand-cross-line-12997 299.7 name="Grand Cross (line)"
+            event grand-cross-line-13017 301.7 name="Grand Cross (line)"
+            event shock-tower-13033 303.3 name="Shock (tower)" {
+                sync Ability id=AE1D source=Necron
+            }
+            event grand-cross-spread-13033 303.3 name="Grand Cross (spread)" {
+                sync Ability id=AE1C source=Necron
+            }
+            event grand-cross-line-13064 306.4 name="Grand Cross (line)" {
+                sync Ability id=AE19 source="Azure Aether"
+            }
+            event grand-cross-line-13104 310.4 name="Grand Cross (line)" {
+                sync Ability id=AE19 source="Azure Aether"
+            }
+            event grand-cross-line-13132 313.2 name="Grand Cross (line)" {
+                sync Ability id=AE19 source="Azure Aether"
+            }
+            event shock-tower-13144 314.4 name="Shock (tower)" {
+                sync Ability id=AE1D source=Necron
+            }
+            event grand-cross-spread-13144 314.4 name="Grand Cross (spread)" {
+                sync Ability id=AE1C source=Necron
+            }
+            event grand-cross-puddle-13214 321.4 name="Grand Cross (puddle)"
+            event grand-cross-13231 323.1 name="Grand Cross" {
+                sync Ability id=AE1A source="Azure Aether"
+            }
+            event grand-cross-puddle-13234 323.4 name="Grand Cross (puddle)"
+            event neutron-ring-cast-13333 333.3 name="Neutron Ring (cast)" {
+                sync Ability id=AE1F source=Necron
+            }
+            event neutron-ring-damage-13360 336 name="Neutron Ring (damage)" {
+                sync Ability id=AE20 source=Necron
+            }
+            event darkness-of-eternity-enrage-13556 355.6 name="Darkness of Eternity (enrage)" {
+                sync Ability id=AE45 source=Necron
+            }
+        }
+    }
+}
