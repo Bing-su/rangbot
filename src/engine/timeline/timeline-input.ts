@@ -45,6 +45,7 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     ],
     LosesEffect: ["effectId", "sourceId", "source", "targetId", "target", "count"],
     MapEffect: ["instance", "flags", "location"],
+    NameToggle: ["id", "name", "targetId", "targetName", "toggle"],
     NetworkCancelAbility: ["id", "name", "reason", "source", "sourceId"],
     NpcYell: ["npcId", "npcNameId", "npcYellId"],
     StartsUsing: actorFields,
@@ -172,6 +173,18 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
           npcYellId: event.npcYellId.toUpperCase(),
         },
         kind: event.kind,
+      };
+    }
+    if (event.kind === "NameToggle") {
+      return {
+        kind: event.kind,
+        fields: {
+          id: event.id.toUpperCase(),
+          name: event.name,
+          targetId: event.targetId.toUpperCase(),
+          targetName: event.targetName,
+          toggle: event.toggle.toUpperCase(),
+        },
       };
     }
     if (event.kind === "MapEffect") {
