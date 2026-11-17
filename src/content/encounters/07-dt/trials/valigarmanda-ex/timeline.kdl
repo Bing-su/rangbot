@@ -1,0 +1,313 @@
+timeline 2 "Worqor Lar Dor (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase opening {
+        step fire {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="95C4" source=Valigarmanda resume-at=40.7
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 6 Ability id="8FF1" source=Valigarmanda
+            event spikesicle-180 18 name=Spikesicle duration=11.8 {
+                sync Ability source=Valigarmanda {
+                    field id "8FF2" "8FF4"
+                }
+            }
+            event sphere-shatter-x10-260 26 name="Sphere Shatter x10"
+            sync 40.7 Ability id="95C4" source=Valigarmanda
+            event skyruin-fire-phase-461 46.1 name="Skyruin (fire phase)" {
+                sync Ability id="8FD4" source=Valigarmanda
+            }
+            event triscourge-548 54.8 name=Triscourge {
+                sync Ability id="8FE7" source=Valigarmanda
+            }
+            event volcanic-drop-629 62.9 name="Volcanic Drop" duration=4.5 {
+                sync Ability id="8FE5" source=Valigarmanda
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-763 76.3 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8FC8" "8FCC" "8FD0"
+                }
+            }
+            event charring-cataclysm-771 77.1 name="Charring Cataclysm" {
+                sync Ability id="8FC4" source=Valigarmanda
+            }
+            event mountain-fire-cast-923 92.3 name="Mountain Fire (cast)" {
+                sync Ability id="900C" source=Valigarmanda
+            }
+            event mountain-fire-1-978 97.8 name="Mountain Fire 1" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-2-1028 102.8 name="Mountain Fire 2" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-3-1078 107.8 name="Mountain Fire 3" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-4-1128 112.8 name="Mountain Fire 4" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-5-1178 117.8 name="Mountain Fire 5" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-6-1228 122.8 name="Mountain Fire 6" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event scourge-of-fire-1-1318 131.8 name="Scourge of Fire 1" {
+                sync Ability id="8FEF" source=Valigarmanda
+            }
+            event scourge-of-fire-2-1348 134.8 name="Scourge of Fire 2" {
+                sync Ability id="8FEF" source=Valigarmanda
+            }
+            event scourge-of-fire-3-1378 137.8 name="Scourge of Fire 3" {
+                sync Ability id="8FEF" source=Valigarmanda
+            }
+            event volcanic-drop-1556 155.6 name="Volcanic Drop" {
+                sync Ability id="8FE5" source=Valigarmanda
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-1671 167.1 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8FC8" "8FCC" "8FD0"
+                }
+            }
+            event charring-cataclysm-1679 167.9 name="Charring Cataclysm" {
+                sync Ability id="8FC4" source=Valigarmanda
+            }
+            event scourge-of-thunder-1779 177.9 name="Scourge of Thunder" {
+                sync Ability id="8FEA" source=Valigarmanda
+            }
+            event disaster-zone-1868 186.8 name="Disaster Zone" {
+                sync Ability id="8FDA" source=Valigarmanda
+            }
+        }
+    }
+    phase intermission {
+        step beacons {
+            enter Ability id="9692" source=Valigarmanda from="opening/fire"
+            enter Ability id="9692" source=Valigarmanda resume-at=0
+            event ruin-foretold-1950 0 name="Ruin Foretold" {
+                sync Ability id="9692" source=Valigarmanda
+            }
+            event untargetable-1973 2.3 name=--untargetable--
+            event targetable-1983 3.3 name=--targetable--
+            loop cry start=9.2 every=6 {
+                event calamitous-cry-2042 0 name="Calamitous Cry" {
+                    sync Ability id="9005" source=Valigarmanda
+                }
+            }
+        }
+        step beacon-cleared {
+            enter Ability id="9565" source="Flame-kissed Beacon" from="intermission/beacons"
+            enter Ability id="9565" source="Flame-kissed Beacon" resume-at=0
+        }
+        step tulidisaster {
+            enter StartsUsing id="9008" source=Valigarmanda {
+                from "opening/fire" "intermission/beacons" "intermission/beacon-cleared"
+            }
+            enter StartsUsing id="9008" source=Valigarmanda resume-at=0
+            enter Ability id="9008" source=Valigarmanda resume-at=6.7
+            event tulidisaster-cast-10067 6.7 name="Tulidisaster (cast)" {
+                sync Ability id="9008" source=Valigarmanda
+            }
+            event tulidisaster-damage-1-10098 9.8 name="Tulidisaster (damage) 1" {
+                sync Ability id="900A" source=Valigarmanda
+            }
+            event tulidisaster-damage-2-10184 18.4 name="Tulidisaster (damage) 2" {
+                sync Ability id="900B" source=Valigarmanda
+            }
+            event tulidisaster-damage-3-10264 26.4 name="Tulidisaster (damage) 3" {
+                sync Ability id="9009" source=Valigarmanda
+            }
+            event skyruin-ice-or-storm-phase-10345 34.5 name="Skyruin (ice or storm phase?)"
+            event triscourge-10432 43.2 name=Triscourge
+        }
+    }
+    phase elements {
+        step storm {
+            enter StartsUsing id="95C3" source=Valigarmanda {
+                from "opening/fire" "intermission/beacons" "intermission/beacon-cleared" "intermission/tulidisaster" "elements/ice"
+            }
+            enter StartsUsing id="95C3" source=Valigarmanda resume-at=0
+            enter Ability id="95C3" source=Valigarmanda resume-at=5.7
+            sync 5.7 Ability id="95C3" source=Valigarmanda
+            event skyruin-storm-phase-20111 11.1 name="Skyruin (storm phase)" {
+                sync Ability id="8FD3" source=Valigarmanda
+            }
+            event triscourge-20198 19.8 name=Triscourge {
+                sync Ability id="8FE7" source=Valigarmanda
+            }
+            event scourge-of-fire-20318 31.8 name="Scourge of Fire" {
+                sync Ability id="8FED" source=Valigarmanda
+            }
+            event hail-of-feathers-1-20450 45 name="Hail of Feathers 1" {
+                sync Ability id="901D" source=Valigarmanda
+            }
+            event hail-of-feathers-2-20480 48 name="Hail of Feathers 2" {
+                sync Ability id="901E" source=Valigarmanda
+            }
+            event hail-of-feathers-3-20510 51 name="Hail of Feathers 3" {
+                sync Ability id="901F" source=Valigarmanda
+            }
+            event hail-of-feathers-4-20540 54 name="Hail of Feathers 4" {
+                sync Ability id="9020" source=Valigarmanda
+            }
+            event hail-of-feathers-5-20570 57 name="Hail of Feathers 5" {
+                sync Ability id="9021" source=Valigarmanda
+            }
+            event hail-of-feathers-6-20600 60 name="Hail of Feathers 6" {
+                sync Ability id="9022" source=Valigarmanda
+            }
+            event blighted-bolt-20701 70.1 name="Blighted Bolt" {
+                sync Ability id="8FE1" source=Valigarmanda
+            }
+            event scourge-of-thunder-20799 79.9 name="Scourge of Thunder" {
+                sync Ability id="8FE9" source=Valigarmanda
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-20948 94.8 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8FC8" "8FCC" "8FD0"
+                }
+            }
+            event crackling-cataclysm-20979 97.9 name="Crackling Cataclysm" {
+                sync Ability id="8FC1" source=Valigarmanda
+            }
+            sync 108.6 Ability id="8FE2" source=Valigarmanda
+            event thunderous-breath-21095 109.5 name="Thunderous Breath" {
+                sync Ability id="8FE3" source=Valigarmanda
+            }
+            event scourge-of-thunder-21199 119.9 name="Scourge of Thunder" {
+                sync Ability id="8FE9" source=Valigarmanda
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-21352 135.2 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8FC8" "8FCC" "8FD0"
+                }
+            }
+            event crackling-cataclysm-21383 138.3 name="Crackling Cataclysm" {
+                sync Ability id="8FC1" source=Valigarmanda
+            }
+            event disaster-zone-21449 144.9 name="Disaster Zone" {
+                sync Ability id="8FD8" source=Valigarmanda
+            }
+            sync 155.1 Ability id="8FFC" source=Valigarmanda
+            event ruinfall-tower-21568 156.8 name="Ruinfall (tower)" {
+                sync Ability id="8FFD" source=Valigarmanda
+            }
+            event ruinfall-knockback-21592 159.2 name="Ruinfall (knockback)" {
+                sync Ability id="8FFF" source=Valigarmanda
+            }
+            sync 160.8 Ability id="98DA" source=Valigarmanda
+        }
+        step ice {
+            enter StartsUsing id="8FD1" source=Valigarmanda {
+                from "opening/fire" "intermission/beacons" "intermission/beacon-cleared" "intermission/tulidisaster" "elements/storm"
+            }
+            enter StartsUsing id="8FD1" source=Valigarmanda resume-at=0
+            enter Ability id="8FD1" source=Valigarmanda resume-at=5.7
+            sync 5.7 Ability id="8FD1" source=Valigarmanda
+            event skyruin-ice-phase-30111 11.1 name="Skyruin (ice phase)" {
+                sync Ability id="8FD2" source=Valigarmanda
+            }
+            event triscourge-30198 19.8 name=Triscourge {
+                sync Ability id="8FE7" source=Valigarmanda
+            }
+            event scourge-of-ice-fire-30318 31.8 name="Scourge of Ice/Fire" {
+                sync Ability id="8FEC" source=Valigarmanda
+            }
+            sync 31.8 Ability id="8FEE" source=Valigarmanda
+            event northern-cross-30481 48.1 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8FDB" "8FDC"
+                }
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-30496 49.6 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8FC8" "8FCC" "8FD0"
+                }
+            }
+            event chilling-cataclysm-30556 55.6 name="Chilling Cataclysm" {
+                sync Ability id="8FC3" source=Valigarmanda
+            }
+            event scourge-of-thunder-30639 63.9 name="Scourge of Thunder" {
+                sync Ability id="8FEA" source=Valigarmanda
+            }
+            sync 67.5 Ability id="8FF1" source=Valigarmanda
+            event spikesicle-30795 79.5 name=Spikesicle duration=11.8 {
+                sync Ability id="8FF2" source=Valigarmanda
+            }
+            event sphere-shatter-x10-30875 87.5 name="Sphere Shatter x10" duration=10.8
+            event strangling-coil-slithering-strike-susurrant-breath-31156 115.6 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8FC8" "8FCC" "8FD0"
+                }
+            }
+            event chilling-cataclysm-31216 121.6 name="Chilling Cataclysm" {
+                sync Ability id="8FC3" source=Valigarmanda
+            }
+            event northern-cross-31264 126.4 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8FDB" "8FDC"
+                }
+            }
+            event freezing-dust-31304 130.4 name="Freezing Dust" {
+                sync Ability id="8FF0" source=Valigarmanda
+            }
+            event scourge-of-thunder-31407 140.7 name="Scourge of Thunder" {
+                sync Ability id="8FEA" source=Valigarmanda
+            }
+            event disaster-zone-31484 148.4 name="Disaster Zone" {
+                sync Ability id="8FD6" source=Valigarmanda
+            }
+            event ice-talon-31577 157.7 name="Ice Talon" {
+                sync Ability id="8FFB" source=Valigarmanda
+            }
+        }
+    }
+    phase finale {
+        step wrath {
+            enter StartsUsing id="9007" source=Valigarmanda {
+                from "opening/fire" "intermission/beacons" "intermission/beacon-cleared" "intermission/tulidisaster" "elements/storm" "elements/ice"
+            }
+            enter StartsUsing id="9007" source=Valigarmanda resume-at=0
+            enter Ability id="9007" source=Valigarmanda resume-at=3.7
+            event wrath-unfurled-40037 3.7 name="Wrath Unfurled" {
+                sync Ability id="9007" source=Valigarmanda
+            }
+            event wrath-unfurled-40070 7 name="Wrath Unfurled" {
+                sync Ability id="9945" source=Valigarmanda
+            }
+            event mountain-fire-cast-40189 18.9 name="Mountain Fire (cast)" {
+                sync Ability id="900C" source=Valigarmanda
+            }
+            event mountain-fire-1-40246 24.6 name="Mountain Fire 1" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-2-40296 29.6 name="Mountain Fire 2" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-3-40346 34.6 name="Mountain Fire 3" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-4-40396 39.6 name="Mountain Fire 4" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-5-40446 44.6 name="Mountain Fire 5" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event mountain-fire-6-40496 49.6 name="Mountain Fire 6" {
+                sync Ability id="9019" source=Valigarmanda
+            }
+            event tulidisaster-40633 63.3 name=Tulidisaster {
+                sync Ability id="924C" source=Valigarmanda
+            }
+            event tulidisaster-40664 66.4 name=Tulidisaster {
+                sync Ability id="924E" source=Valigarmanda
+            }
+            event tulidisaster-40750 75 name=Tulidisaster {
+                sync Ability id="924F" source=Valigarmanda
+            }
+            event tulidisaster-enrage-40830 83 name="Tulidisaster (enrage)" {
+                sync Ability id="924D" source=Valigarmanda
+            }
+        }
+    }
+}

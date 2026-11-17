@@ -1,0 +1,327 @@
+timeline 2 "Recollection (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A8CD source=Zelenia resume-at=155.9
+            enter Ability id=AA16 source=Zelenia resume-at=351.1
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            event thorned-catharsis-114 11.4 name="Thorned Catharsis" {
+                sync Ability id=A89E source=Zelenia before=11.4 after=2
+            }
+            event middle-176 17.6 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event shock-217 21.7 name=Shock duration=13.9 {
+                sync Ability id=A8A1 source=Zelenia
+            }
+            event alexandrian-holy-278 27.8 name="Alexandrian Holy" {
+                sync Ability id=A8C0 source=Zelenia
+            }
+            event explosion-318 31.8 name=Explosion
+            event specter-of-the-lost-447 44.7 name="Specter of the Lost" {
+                sync Ability id=A8A0 source=Zelenia
+            }
+            event middle-501 50.1 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event escelons-fall-642 64.2 name="Escelons' Fall" {
+                sync Ability id=A8AD source=Zelenia
+            }
+            event escelons-fall-1-651 65.1 name="Escelons' Fall 1"
+            event escelons-fall-2-682 68.2 name="Escelons' Fall 2"
+            event escelons-fall-3-712 71.2 name="Escelons' Fall 3"
+            event escelons-fall-4-742 74.2 name="Escelons' Fall 4"
+            event stock-break-x4-834 83.4 name="Stock Break x4" duration=4 {
+                sync Ability id=A8D5 source=Zelenia
+            }
+            event middle-894 89.4 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event blessed-barricade-935 93.5 name="Blessed Barricade" {
+                sync Ability id=A8B5 source=Zelenia
+            }
+            event spearpoint-push-1054 105.4 name="Spearpoint Push" {
+                sync Ability id=A8B4 source="Zelenia's Shade"
+            }
+            event explosion-1057 105.7 name=Explosion
+            event spearpoint-push-1176 117.6 name="Spearpoint Push"
+            event explosion-1177 117.7 name=Explosion
+            event spearpoint-push-1296 129.6 name="Spearpoint Push"
+            event explosion-1297 129.7 name=Explosion
+            event spearpoint-push-1416 141.6 name="Spearpoint Push"
+            event perfumed-quietus-enrage-1559 155.9 name="Perfumed Quietus (enrage?)" {
+                sync Ability id=A8CD source=Zelenia before=155.9 after=5
+            }
+            event middle-1669 166.9 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-bloom-1707 170.7 name="Roseblood Bloom" {
+                sync Ability id=A8B9 source=Zelenia
+            }
+            event queen-s-crusade-1717 171.7 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event alexandrian-thunder-ii-1791 179.1 name="Alexandrian Thunder II" duration=14.8 {
+                sync Ability id=A8BE source=Zelenia
+            }
+            event middle-1932 193.2 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event alexandrian-thunder-iii-1989 198.9 name="Alexandrian Thunder III" {
+                sync Ability id=A8E3 source=Zelenia
+            }
+            event thorned-catharsis-2070 207 name="Thorned Catharsis" {
+                sync Ability id=A89E source=Zelenia
+            }
+            event middle-2132 213.2 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-2nd-bloom-2170 217 name="Roseblood: 2nd Bloom" {
+                sync Ability id=AA14 source=Zelenia
+            }
+            event queen-s-crusade-2180 218 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event thunder-slash-2272 227.2 name="Thunder Slash"
+            event alexandrian-thunder-iv-2272 227.2 name="Alexandrian Thunder IV" {
+                sync Ability source=Zelenia {
+                    field id A9BA A9BB
+                }
+            }
+            event thunder-slash-2282 228.2 name="Thunder Slash"
+            event thunder-slash-2292 229.2 name="Thunder Slash"
+            event thunder-slash-2302 230.2 name="Thunder Slash"
+            event alexandrian-thunder-iv-2302 230.2 name="Alexandrian Thunder IV" {
+                sync Ability source=Zelenia {
+                    field id A9BA A9BB
+                }
+            }
+            event thunder-slash-2312 231.2 name="Thunder Slash"
+            event thunder-slash-2322 232.2 name="Thunder Slash"
+            event specter-of-the-lost-2423 242.3 name="Specter of the Lost" {
+                sync Ability id=A8A0 source=Zelenia
+            }
+            event middle-2477 247.7 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-3rd-bloom-2516 251.6 name="Roseblood: 3rd Bloom" {
+                sync Ability id=AA15 source=Zelenia
+            }
+            event queen-s-crusade-2527 252.7 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event bud-of-valor-2581 258.1 name="Bud of Valor" {
+                sync Ability id=A8B2 source=Zelenia
+            }
+            event alexandrian-holy-2641 264.1 name="Alexandrian Holy" {
+                sync Ability id=A8C0 source="Zelenia's Shade"
+            }
+            event emblazon-markers-2661 266.1 name="Emblazon (markers)" {
+                sync Ability id=A8BB source=Zelenia
+            }
+            event emblazon-resolves-2737 273.7 name="Emblazon (resolves)" {
+                sync Ability id=A820 source=Zelenia
+            }
+            event explosion-2780 278 name=Explosion {
+                sync Ability id=A8C1 source=Zelenia
+            }
+            event thorned-catharsis-2862 286.2 name="Thorned Catharsis" {
+                sync Ability id=A89E source=Zelenia
+            }
+            event middle-2934 293.4 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event bud-of-valor-2977 297.7 name="Bud of Valor" {
+                sync Ability id=A8B2 source=Zelenia
+            }
+            event shock-3048 304.8 name=Shock duration=13.9 {
+                sync Ability id=A8A1 source="Zelenia's Shade"
+            }
+            event alexandrian-banish-ii-3139 313.9 name="Alexandrian Banish II" {
+                sync Ability id=A8D1 source="Zelenia's Shade"
+            }
+            event alexandrian-banish-ii-3147 314.7 name="Alexandrian Banish II" {
+                sync Ability id=A8D2 source=Zelenia
+            }
+            event escelons-fall-3198 319.8 name="Escelons' Fall" {
+                sync Ability id=A8AD source=Zelenia
+            }
+            event escelons-fall-1-3207 320.7 name="Escelons' Fall 1"
+            event escelons-fall-2-3238 323.8 name="Escelons' Fall 2"
+            event escelons-fall-3-3268 326.8 name="Escelons' Fall 3"
+            event escelons-fall-4-3298 329.8 name="Escelons' Fall 4"
+            event stock-break-x4-3390 339 name="Stock Break x4" duration=4 {
+                sync Ability id=A8D5 source=Zelenia
+            }
+            event middle-3473 347.3 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-4th-bloom-3511 351.1 name="Roseblood: 4th Bloom" {
+                sync Ability id=AA16 source=Zelenia
+            }
+            event queen-s-crusade-3521 352.1 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event emblazon-markers-3575 357.5 name="Emblazon (markers)" {
+                sync Ability id=A8BB source=Zelenia
+            }
+            event emblazon-resolves-3651 365.1 name="Emblazon (resolves)" {
+                sync Ability id=A820 source=Zelenia
+            }
+            event alexandrian-thunder-iii-3658 365.8 name="Alexandrian Thunder III" {
+                sync Ability id=A8E6 source=Zelenia
+            }
+            event encircling-thorns-3698 369.8 name="Encircling Thorns" {
+                sync Ability id=A8C3 source=Zelenia
+            }
+            event alexandrian-banish-iii-3779 377.9 name="Alexandrian Banish III" {
+                sync Ability id=A8E8 source=Zelenia
+            }
+            event alexandrian-banish-iii-3788 378.8 name="Alexandrian Banish III" {
+                sync Ability id=A8E9 source=Zelenia
+            }
+            event thorned-catharsis-3901 390.1 name="Thorned Catharsis" {
+                sync Ability id=A89E source=Zelenia
+            }
+            event middle-3973 397.3 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event bud-of-valor-4015 401.5 name="Bud of Valor" {
+                sync Ability id=A8B2 source=Zelenia
+            }
+            event power-break-4145 414.5 name="Power Break" {
+                sync Ability source="Zelenia's Shade" {
+                    field id A8B0 A8B1
+                }
+            }
+            event escelons-fall-4175 417.5 name="Escelons' Fall" {
+                sync Ability id=A8AD source=Zelenia
+            }
+            event escelons-fall-1-4184 418.4 name="Escelons' Fall 1"
+            event escelons-fall-2-4215 421.5 name="Escelons' Fall 2"
+            event escelons-fall-3-4245 424.5 name="Escelons' Fall 3"
+            event escelons-fall-4-4275 427.5 name="Escelons' Fall 4"
+            event power-break-4295 429.5 name="Power Break" {
+                sync Ability source="Zelenia's Shade" {
+                    field id A8B0 A8B1
+                }
+            }
+            event stock-break-x4-4369 436.9 name="Stock Break x4" {
+                sync Ability id=A8D5 source=Zelenia
+            }
+            event middle-4471 447.1 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-5th-bloom-4509 450.9 name="Roseblood: 5th Bloom" {
+                sync Ability id=AA17 source=Zelenia
+            }
+            event queen-s-crusade-4520 452 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event valorous-ascension-x3-4574 457.4 name="Valorous Ascension x3" duration=2.5 {
+                sync Ability id=A8C6 source=Zelenia
+            }
+            event valorous-ascension-chakrams-4690 469 name="Valorous Ascension (chakrams)"
+            event thunder-slash-4692 469.2 name="Thunder Slash"
+            event alexandrian-thunder-iv-4692 469.2 name="Alexandrian Thunder IV" {
+                sync Ability source=Zelenia {
+                    field id A9BA A9BB
+                }
+            }
+            event thunder-slash-4702 470.2 name="Thunder Slash"
+            event thunder-slash-4712 471.2 name="Thunder Slash"
+            event valorous-ascension-chakrams-4721 472.1 name="Valorous Ascension (chakrams)"
+            event thunder-slash-4723 472.3 name="Thunder Slash"
+            event alexandrian-thunder-iv-4723 472.3 name="Alexandrian Thunder IV" {
+                sync Ability source=Zelenia {
+                    field id A9BA A9BB
+                }
+            }
+            event thunder-slash-4733 473.3 name="Thunder Slash"
+            event thunder-slash-4743 474.3 name="Thunder Slash"
+            event specter-of-the-lost-4844 484.4 name="Specter of the Lost" {
+                sync Ability id=A8A0 source=Zelenia
+            }
+            event middle-4918 491.8 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-6th-bloom-4956 495.6 name="Roseblood: 6th Bloom" {
+                sync Ability id=AA18 source=Zelenia
+            }
+            event queen-s-crusade-4966 496.6 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event bud-of-valor-5020 502 name="Bud of Valor" {
+                sync Ability id=A8B2 source=Zelenia
+            }
+            event alexandrian-holy-5081 508.1 name="Alexandrian Holy" {
+                sync Ability id=A8C0 source="Zelenia's Shade"
+            }
+            event emblazon-markers-5081 508.1 name="Emblazon (markers)" {
+                sync Ability id=A8BB source=Zelenia
+            }
+            event emblazon-resolves-5157 515.7 name="Emblazon (resolves)" {
+                sync Ability id=A820 source=Zelenia
+            }
+            event holy-hazard-cast-5183 518.3 name="Holy Hazard (cast)" {
+                sync Ability id=A8DF source=Zelenia
+            }
+            event holy-hazard-snapshot-5191 519.1 name="Holy Hazard (snapshot)" {
+                sync Ability id=A8E2 source=Zelenia
+            }
+            event holy-hazard-snapshot-5221 522.1 name="Holy Hazard (snapshot)" {
+                sync Ability id=A8E2 source=Zelenia
+            }
+            event explosion-5221 522.1 name=Explosion {
+                sync Ability id=A8C1 source=Zelenia
+            }
+            event middle-5296 529.6 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event roseblood-bloom-5335 533.5 name="Roseblood Bloom" {
+                sync Ability id=A8B9 source=Zelenia
+            }
+            event queen-s-crusade-5346 534.6 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event alexandrian-thunder-ii-5420 542 name="Alexandrian Thunder II" duration=14.8 {
+                sync Ability id=A8BE source=Zelenia
+            }
+            event middle-5561 556.1 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event alexandrian-thunder-iii-5618 561.8 name="Alexandrian Thunder III" {
+                sync Ability id=A8E3 source=Zelenia
+            }
+            event thorned-catharsis-5699 569.9 name="Thorned Catharsis" {
+                sync Ability id=A89E source=Zelenia
+            }
+            event specter-of-the-lost-5808 580.8 name="Specter of the Lost" {
+                sync Ability id=A8A0 source=Zelenia
+            }
+            event middle-5862 586.2 name=--middle-- {
+                sync Ability id=A82E source=Zelenia
+            }
+            event stock-break-x4-5943 594.3 name="Stock Break x4" duration=4 {
+                sync Ability id=A8D5 source=Zelenia
+            }
+            event stock-break-x4-6074 607.4 name="Stock Break x4" duration=4 {
+                sync Ability id=A8D5 source=Zelenia
+            }
+            event stock-break-x4-6205 620.5 name="Stock Break x4" duration=4 {
+                sync Ability id=A8D5 source=Zelenia
+            }
+            event roseblood-withering-6293 629.3 name="Roseblood Withering" {
+                sync Ability id=AA19 source=Zelenia
+            }
+            event queen-s-crusade-6303 630.3 name="Queen's Crusade" {
+                sync Ability id=A8BA source=Zelenia
+            }
+            event rose-red-enrage-6427 642.7 name="Rose Red (enrage)" {
+                sync Ability id=A8C5 source=Zelenia
+            }
+        }
+    }
+}

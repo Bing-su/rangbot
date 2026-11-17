@@ -1,0 +1,290 @@
+timeline 2 "The Minstrel's Ballad: Sphene's Burden" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase queen {
+        step elemental {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A01A source="Queen Eternal" resume-at=159.1
+            enter Ability id=A01B source="Queen Eternal" resume-at=330.7
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 13.1 StartsUsing id=A00C source="Queen Eternal"
+            event aethertithe-158 15.8 name=Aethertithe duration=27.8 {
+                sync Ability id=A00C source="Queen Eternal"
+            }
+            event retribute-289 28.9 name=Retribute {
+                sync Ability id=A012 source="Queen Eternal"
+            }
+            event retribute-381 38.1 name=Retribute {
+                sync Ability id=A012 source="Queen Eternal"
+            }
+            event retribute-473 47.3 name=Retribute {
+                sync Ability id=A012 source="Queen Eternal"
+            }
+            event virtual-shift-597 59.7 name="Virtual Shift" {
+                sync Ability id=A019 source="Queen Eternal" before=59.7 after=10
+            }
+            event laws-of-wind-688 68.8 name="Laws of Wind" {
+                sync Ability id=A023 source="Queen Eternal"
+            }
+            event aeroquell-738 73.8 name=Aeroquell {
+                sync Ability id=A025 source="Queen Eternal"
+            }
+            event legitimate-force-868 86.8 name="Legitimate Force" {
+                sync Ability source="Queen Eternal" {
+                    field id A01E A020
+                }
+            }
+            event legitimate-force-899 89.9 name="Legitimate Force" {
+                sync Ability source="Queen Eternal" {
+                    field id A021 A022
+                }
+            }
+            event wind-of-change-930 93 name="Wind of Change"
+            event world-shatter-1009 100.9 name="World Shatter" {
+                sync Ability id=A01C source="Queen Eternal"
+            }
+            event prosecution-of-war-1-1130 113 name="Prosecution of War 1" {
+                sync Ability id=A00A source="Queen Eternal"
+            }
+            event prosecution-of-war-2-1161 116.1 name="Prosecution of War 2" {
+                sync Ability id=A00B source="Queen Eternal"
+            }
+            event divide-and-conquer-x8-1268 126.8 name="Divide and Conquer x8" duration=7 {
+                sync Ability id=A017 source="Queen Eternal"
+            }
+            event divide-and-conquer-1379 137.9 name="Divide and Conquer" {
+                sync Ability id="7729" source="Queen Eternal"
+            }
+            event royal-domain-1459 145.9 name="Royal Domain" {
+                sync Ability id=A04E source="Queen Eternal"
+            }
+            event virtual-shift-1591 159.1 name="Virtual Shift" {
+                sync Ability id=A01A source="Queen Eternal" before=159.1 after=10
+            }
+            event laws-of-earth-1682 168.2 name="Laws of Earth" {
+                sync Ability id=A028 source="Queen Eternal"
+            }
+            event legitimate-force-left-right-1793 179.3 name="Legitimate Force Left/Right" {
+                sync Ability source="Queen Eternal" {
+                    field id A01E A020
+                }
+            }
+            event legitimate-force-right-left-1824 182.4 name="Legitimate Force Right/Left" {
+                sync Ability source="Queen Eternal" {
+                    field id A021 A022
+                }
+            }
+            event burst-1874 187.4 name=Burst {
+                sync Ability id=A029 source="Queen Eternal"
+            }
+            event gravitational-empire-1995 199.5 name="Gravitational Empire" {
+                sync Ability id=A02B source="Queen Eternal"
+            }
+            event gravity-pillar-2005 200.5 name="Gravity Pillar" {
+                sync Ability id=A02C source="Queen Eternal"
+            }
+            event gravity-ray-2005 200.5 name="Gravity Ray" {
+                sync Ability id=A02D source="Queen Eternal"
+            }
+            event burst-2014 201.4 name=Burst {
+                sync Ability id=A029 source="Queen Eternal"
+            }
+            event meteor-impact-1-2057 205.7 name="Meteor Impact 1" {
+                sync Ability id=A02E source="Queen Eternal"
+            }
+            event meteor-impact-2-2128 212.8 name="Meteor Impact 2" {
+                sync Ability id=A02E source="Queen Eternal"
+            }
+            event weighty-blow-cast-2269 226.9 name="Weighty Blow (cast)" {
+                sync Ability id=A033 source="Queen Eternal"
+            }
+            event weighty-blow-1-orb-2269 226.9 name="Weighty Blow 1 (orb)" {
+                sync Ability id=A032 source="Virtual Boulder"
+            }
+            event weighty-blow-2-orb-2300 230 name="Weighty Blow 2 (orb)" {
+                sync Ability id=A032 source="Virtual Boulder"
+            }
+            event weighty-blow-3-orb-2331 233.1 name="Weighty Blow 3 (orb)" {
+                sync Ability id=A032 source="Virtual Boulder"
+            }
+            event weighty-blow-4-orb-2362 236.2 name="Weighty Blow 4 (orb)" {
+                sync Ability id=A032 source="Virtual Boulder"
+            }
+            event world-shatter-2418 241.8 name="World Shatter" {
+                sync Ability id=A01C source="Queen Eternal"
+            }
+            event prosecution-of-war-1-2540 254 name="Prosecution of War 1" {
+                sync Ability id=A00A source="Queen Eternal"
+            }
+            event prosecution-of-war-2-2571 257.1 name="Prosecution of War 2" {
+                sync Ability id=A00B source="Queen Eternal"
+            }
+            event coronation-2632 263.2 name=Coronation {
+                sync Ability id=A013 source="Queen Eternal"
+            }
+            event atomic-ray-cast-2693 269.3 name="Atomic Ray (cast)" {
+                sync Ability id=A015 source="Queen Eternal"
+            }
+            event ruthless-regalia-2753 275.3 name="Ruthless Regalia" {
+                sync Ability id=A014 source="Queen Eternal"
+            }
+            event atomic-ray-damage-2764 276.4 name="Atomic Ray (damage)" {
+                sync Ability id=A016 source="Queen Eternal"
+            }
+            event absolute-authority-2925 292.5 name="Absolute Authority" duration=13.4 {
+                sync Ability id=A041 source="Queen Eternal"
+            }
+            event absolute-authority-flares-stack-3024 302.4 name="Absolute Authority (Flares/Stack)" {
+                sync Ability id=A046 source="Queen Eternal"
+            }
+            event absolute-authority-dorito-stack-3066 306.6 name="Absolute Authority (Dorito Stack)" {
+                sync Ability id=A048 source="Queen Eternal"
+            }
+            event absolute-authority-knockback-3135 313.5 name="Absolute Authority (Knockback)" {
+                sync Ability id=A045 source="Queen Eternal"
+            }
+            event virtual-shift-3307 330.7 name="Virtual Shift" {
+                sync Ability id=A01B source="Queen Eternal" before=330.7 after=10
+            }
+            event laws-of-ice-motion-3398 339.8 name="Laws of Ice (motion)" {
+                sync Ability id=A035 source="Queen Eternal"
+            }
+            event laws-of-ice-platforms-3408 340.8 name="Laws of Ice (platforms)" {
+                sync Ability id=A036 source="Queen Eternal"
+            }
+            event rush-3570 357 name=Rush {
+                sync Ability id=A037 source="Ice Pillar"
+            }
+            event legitimate-force-left-right-3648 364.8 name="Legitimate Force Left/Right" {
+                sync Ability source="Queen Eternal" {
+                    field id A01E A020
+                }
+            }
+            event legitimate-force-right-left-3679 367.9 name="Legitimate Force Right/Left" {
+                sync Ability source="Queen Eternal" {
+                    field id A021 A022
+                }
+            }
+            event laws-of-ice-motion-3780 378 name="Laws of Ice (motion)" {
+                sync Ability id=A035 source="Queen Eternal"
+            }
+            event laws-of-ice-platforms-3790 379 name="Laws of Ice (platforms)" {
+                sync Ability id=A036 source="Queen Eternal"
+            }
+            event drear-rising-3841 384.1 name="Drear Rising" {
+                sync Ability id=A03E source="Queen Eternal"
+            }
+            event ice-dart-3851 385.1 name="Ice Dart"
+            event raised-tribute-3851 385.1 name="Raised Tribute"
+            event drear-rising-3912 391.2 name="Drear Rising" {
+                sync Ability id=A03E source="Queen Eternal"
+            }
+            event ice-dart-3922 392.2 name="Ice Dart"
+            event raised-tribute-3922 392.2 name="Raised Tribute"
+            event drear-rising-3983 398.3 name="Drear Rising" {
+                sync Ability id=A03E source="Queen Eternal"
+            }
+            event ice-dart-3993 399.3 name="Ice Dart"
+            event raised-tribute-3993 399.3 name="Raised Tribute"
+            event drear-rising-4054 405.4 name="Drear Rising" {
+                sync Ability id=A03E source="Queen Eternal"
+            }
+            event ice-dart-4064 406.4 name="Ice Dart"
+            event raised-tribute-4064 406.4 name="Raised Tribute"
+            event world-shatter-4145 414.5 name="World Shatter" {
+                sync Ability id=A01C source="Queen Eternal"
+            }
+            event prosecution-of-war-1-4275 427.5 name="Prosecution of War 1" {
+                sync Ability id=A00A source="Queen Eternal"
+            }
+            event prosecution-of-war-2-4306 430.6 name="Prosecution of War 2" {
+                sync Ability id=A00B source="Queen Eternal"
+            }
+            event royal-domain-4436 443.6 name="Royal Domain" {
+                sync Ability id=A04E source="Queen Eternal"
+            }
+            event legitimate-force-left-right-4577 457.7 name="Legitimate Force Left/Right" {
+                sync Ability source="Queen Eternal" {
+                    field id A01E A020
+                }
+            }
+            event legitimate-force-right-left-4608 460.8 name="Legitimate Force Right/Left" {
+                sync Ability source="Queen Eternal" {
+                    field id A021 A022
+                }
+            }
+            event royal-domain-4688 468.8 name="Royal Domain" {
+                sync Ability id=A04E source="Queen Eternal"
+            }
+            event authority-eternal-4869 486.9 name="Authority Eternal" {
+                sync Ability id=A04A source="Queen Eternal"
+            }
+            event authority-eternal-enrage-4871 487.1 name="Authority Eternal (Enrage)" {
+                sync Ability id=A04C source="Queen Eternal"
+            }
+        }
+        step preservation {
+            enter Ability id=A04B source="Queen Eternal" from="queen/elemental"
+            enter Ability id=A04B source="Queen Eternal" resume-at=0
+            enter Ability id=A04D source="Queen Eternal" resume-at=9.8
+            event authority-eternal-10000 0 name="Authority Eternal"
+            sync 9.8 Ability id=A04D source="Queen Eternal"
+            event targetable-10248 24.8 name=--targetable--
+            event radical-shift-rotate-10398 39.8 name="Radical Shift (rotate)" {
+                sync Ability id=A04F source="Queen Eternal"
+            }
+            event radical-shift-spread-10449 44.9 name="Radical Shift (spread)" {
+                sync Ability id=A050 source="Queen Eternal"
+            }
+            event radical-shift-rotate-10589 58.9 name="Radical Shift (rotate)" {
+                sync Ability id=A04F source="Queen Eternal"
+            }
+            event radical-shift-spread-10640 64 name="Radical Shift (spread)" {
+                sync Ability id=A050 source="Queen Eternal"
+            }
+            event world-shatter-10720 72 name="World Shatter" {
+                sync Ability id="7692" source="Queen Eternal"
+            }
+            event dimensional-distortion-10830 83 name="Dimensional Distortion" duration=7.3 {
+                sync Ability id=A052 source="Queen Eternal"
+            }
+            event tyranny-s-grasp-front-10942 94.2 name="Tyranny's Grasp (front)" {
+                sync Ability id=A055 source="Queen Eternal"
+            }
+            event tyranny-s-grasp-left-tower-10954 95.4 name="Tyranny's Grasp (left tower)" {
+                sync Ability id=A057 source="Queen Eternal"
+            }
+            event tyranny-s-grasp-right-tower-10982 98.2 name="Tyranny's Grasp (right tower)" {
+                sync Ability id="76D2" source="Queen Eternal"
+            }
+            event dying-memory-x7-10994 99.4 name="Dying Memory x7" duration=6.6
+            event dying-memory-big-11071 107.1 name="Dying Memory (big)" {
+                sync Ability id="4E4A" source="Queen Eternal"
+            }
+            event royal-banishment-x7-11152 115.2 name="Royal Banishment x7" duration=6.9 {
+                sync Ability id=A05A source="Queen Eternal"
+            }
+            event royal-banishment-big-11251 125.1 name="Royal Banishment (big)" {
+                sync Ability id=A05C source="Queen Eternal"
+            }
+            event radical-shift-rotate-11474 147.4 name="Radical Shift (rotate)" {
+                sync Ability id=A04F source="Queen Eternal"
+            }
+            event radical-shift-spread-11525 152.5 name="Radical Shift (spread)" {
+                sync Ability id=A050 source="Queen Eternal"
+            }
+            event radical-shift-rotate-11665 166.5 name="Radical Shift (rotate)" {
+                sync Ability id=A04F source="Queen Eternal"
+            }
+            event radical-shift-spread-11716 171.6 name="Radical Shift (spread)" {
+                sync Ability id=A050 source="Queen Eternal"
+            }
+            event world-shatter-11796 179.6 name="World Shatter" {
+                sync Ability id="7692" source="Queen Eternal"
+            }
+            event preservation-enrage-12007 200.7 name="Preservation (Enrage)" {
+                sync Ability id=A05D source="Queen Eternal"
+            }
+        }
+    }
+}

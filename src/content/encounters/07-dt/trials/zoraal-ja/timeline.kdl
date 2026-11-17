@@ -1,0 +1,249 @@
+timeline 2 Everkeep {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step duel {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 8.8 StartsUsing id="934B" source="Zoraal Ja"
+            event soul-overflow-138 13.8 name="Soul Overflow" {
+                sync Ability id="934B" source="Zoraal Ja"
+            }
+            event center-211 21.1 name=--center-- {
+                sync Ability id="98E1" source="Zoraal Ja"
+            }
+            event double-edged-swords-first-274 27.4 name="Double-edged Swords (first)" {
+                sync Ability id="9352" source="Zoraal Ja" before=5 after=1
+            }
+            event double-edged-swords-second-297 29.7 name="Double-edged Swords (second)"
+            event patricidal-pique-379 37.9 name="Patricidal Pique" {
+                sync Ability id="9353" source="Zoraal Ja"
+            }
+            event center-411 41.1 name=--center-- {
+                sync Ability id="98E1" source="Zoraal Ja"
+            }
+            event soul-overflow-472 47.2 name="Soul Overflow" {
+                sync Ability id="934B" source="Zoraal Ja"
+            }
+            event calamity-s-edge-643 64.3 name="Calamity's Edge" {
+                sync Ability id="934C" source="Zoraal Ja"
+            }
+            event burst-731 73.1 name=Burst {
+                sync Ability id="934D" source="Shadow Of Tural"
+            }
+            event patricidal-pique-785 78.5 name="Patricidal Pique" {
+                sync Ability id="9353" source="Zoraal Ja"
+            }
+            event center-826 82.6 name=--center-- {
+                sync Ability id="98E1" source="Zoraal Ja"
+            }
+            event vorpal-trail-contracting-875 87.5 name="Vorpal Trail (contracting)" duration=8.5 {
+                sync Ability id="934E" source="Zoraal Ja"
+            }
+            event center-955 95.5 name=--center-- {
+                sync Ability id="98E1" source="Zoraal Ja"
+            }
+            event vorpal-trail-expanding-980 98 name="Vorpal Trail (expanding)" duration=8.5
+            event double-edged-swords-first-1017 101.7 name="Double-edged Swords (first)" {
+                sync Ability id="9352" source="Zoraal Ja" before=5 after=1
+            }
+            event double-edged-swords-second-1039 103.9 name="Double-edged Swords (second)"
+            event center-1092 109.2 name=--center-- {
+                sync Ability id="98E1" source="Zoraal Ja"
+            }
+            event soul-overflow-1154 115.4 name="Soul Overflow" {
+                sync Ability id="934B" source="Zoraal Ja"
+            }
+            event calamity-s-edge-1265 126.5 name="Calamity's Edge" {
+                sync Ability id="934C" source="Zoraal Ja"
+            }
+            event double-edged-swords-first-1348 134.8 name="Double-edged Swords (first)" {
+                sync Ability id="9352" source="Zoraal Ja" before=5 after=1
+            }
+            event burst-1355 135.5 name=Burst {
+                sync Ability id="934D" source="Shadow Of Tural"
+            }
+            event double-edged-swords-second-1373 137.3 name="Double-edged Swords (second)"
+            loop sword-trail start=144.5 every=35.9 {
+                event center-1445 0 name=--center-- {
+                    sync Ability id="98E1" source="Zoraal Ja"
+                }
+                event vorpal-trail-contracting-1495 5 name="Vorpal Trail (contracting)" duration=8.5 {
+                    sync Ability id="934E" source="Zoraal Ja"
+                }
+                event center-1575 13 name=--center-- {
+                    sync Ability id="98E1" source="Zoraal Ja"
+                }
+                event vorpal-trail-expanding-1600 15.5 name="Vorpal Trail (expanding)" duration=8.5
+                event double-edged-swords-first-1639 19.4 name="Double-edged Swords (first)" {
+                    sync Ability id="9352" source="Zoraal Ja" before=5 after=1
+                }
+                event double-edged-swords-second-1661 21.6 name="Double-edged Swords (second)"
+                event calamity-s-edge-1753 30.8 name="Calamity's Edge" {
+                    sync Ability id="934C" source="Zoraal Ja"
+                }
+            }
+        }
+        step intermission {
+            enter StartsUsing id="9370" source="Zoraal Ja" from="fight/duel"
+            enter StartsUsing id="9370" source="Zoraal Ja" resume-at=0
+            enter Ability id="9370" source="Zoraal Ja" resume-at=7
+            event soul-overflow-3000 7 name="Soul Overflow" {
+                sync Ability id="9370" source="Zoraal Ja"
+            }
+            event untargetable-3000 7 name=--untargetable--
+            event targetable-3818 88.8 name=--targetable--
+        }
+        step platforms {
+            enter NpcYell npcNameId="2493" npcYellId="44BF" {
+                from "fight/duel" "fight/intermission"
+            }
+            enter NpcYell npcNameId="2493" npcYellId="44BF" resume-at=0
+            event center-3990 7.7 name=--center-- {
+                sync Ability id="9355" source="Zoraal Ja"
+            }
+            event smiting-circuit-4071 15.8 name="Smiting Circuit" {
+                sync Ability id="9363" source="Zoraal Ja"
+            }
+            event smiting-circuit-4181 26.8 name="Smiting Circuit" {
+                sync Ability id="9363" source="Zoraal Ja"
+            }
+            event center-4252 33.9 name=--center-- {
+                sync Ability id="9355" source="Zoraal Ja"
+            }
+            event dawn-of-an-age-4333 42 name="Dawn Of An Age" {
+                sync Ability id="9354" source="Zoraal Ja"
+            }
+            event vollok-4474 56.1 name=Vollok {
+                sync Ability id="9357" source="Zoraal Ja"
+            }
+            event bitter-reaping-4570 65.7 name="Bitter Reaping" {
+                sync Ability id="9379" source="Zoraal Ja"
+            }
+            event vollok-4657 74.4 name=Vollok {
+                sync Ability id="9357" source="Zoraal Ja"
+            }
+            event sync-4738 82.5 name=Sync {
+                sync Ability id="9359" source="Zoraal Ja"
+            }
+            event chasm-of-vollok-4818 90.5 name="Chasm Of Vollok" {
+                sync Ability id="935A" source="Zoraal Ja"
+            }
+            event sync-4900 98.7 name=Sync {
+                sync Ability id="9359" source="Zoraal Ja"
+            }
+            event chasm-of-vollok-4980 106.7 name="Chasm Of Vollok" {
+                sync Ability id="935A" source="Zoraal Ja"
+            }
+            event gateway-5052 113.9 name=Gateway {
+                sync Ability id="935B" source="Zoraal Ja"
+            }
+            event blade-warp-5133 122 name="Blade Warp" {
+                sync Ability id="935E" source="Zoraal Ja"
+            }
+            event forged-track-5214 130.1 name="Forged Track" {
+                sync Ability id="935F" source="Zoraal Ja"
+            }
+            sync 138.8 Ability id="9360" source="Zoraal Ja"
+            event forged-track-5347 143.4 name="Forged Track" {
+                sync Ability id="935F" source="Zoraal Ja"
+            }
+            sync 152.1 Ability id="9360" source="Zoraal Ja"
+            event actualize-5490 157.7 name=Actualize {
+                sync Ability id="9356" source="Zoraal Ja"
+            }
+            event center-5562 164.9 name=--center-- {
+                sync Ability id="9355" source="Zoraal Ja"
+            }
+            event half-full-5635 172.2 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9368" "9369"
+                }
+            }
+            event half-circuit-5750 183.7 name="Half Circuit" {
+                sync Ability id="936D" source="Zoraal Ja"
+            }
+            event fire-iii-5808 189.5 name="Fire III" {
+                sync Ability id="9378" source="Zoraal Ja"
+            }
+            event half-circuit-5872 195.9 name="Half Circuit" {
+                sync Ability id="936D" source="Zoraal Ja"
+            }
+            event center-5942 202.9 name=--center-- {
+                sync Ability id="9355" source="Zoraal Ja"
+            }
+            loop reprise start=211 every=187.4 {
+                event dawn-of-an-age-6023 0 name="Dawn Of An Age" {
+                    sync Ability id="9354" source="Zoraal Ja"
+                }
+                event gateway-6164 14.1 name=Gateway {
+                    sync Ability id="935B" source="Zoraal Ja"
+                }
+                event blade-warp-6245 22.2 name="Blade Warp" {
+                    sync Ability id="935E" source="Zoraal Ja"
+                }
+                event forged-track-6326 30.3 name="Forged Track" {
+                    sync Ability id="935F" source="Zoraal Ja"
+                }
+                sync 39 Ability id="9360" source="Zoraal Ja"
+                event forged-track-6429 40.6 name="Forged Track" {
+                    sync Ability id="935F" source="Zoraal Ja"
+                }
+                sync 49.3 Ability id="9360" source="Zoraal Ja"
+                event duty-s-edge-x4-6571 54.8 name="Duty's Edge (x4)" duration=6.7 {
+                    sync Ability id="9374" source="Zoraal Ja"
+                }
+                event vollok-6729 70.6 name=Vollok {
+                    sync Ability id="9357" source="Zoraal Ja"
+                }
+                event bitter-reaping-6815 79.2 name="Bitter Reaping" {
+                    sync Ability id="9379" source="Zoraal Ja"
+                }
+                event sync-6913 89 name=Sync {
+                    sync Ability id="9359" source="Zoraal Ja"
+                }
+                event chasm-of-vollok-6993 97 name="Chasm Of Vollok" {
+                    sync Ability id="935A" source="Zoraal Ja"
+                }
+                event sync-6995 97.2 name=Sync {
+                    sync Ability id="9359" source="Zoraal Ja"
+                }
+                event center-7037 101.4 name=--center-- {
+                    sync Ability id="9355" source="Zoraal Ja"
+                }
+                event chasm-of-vollok-7075 105.2 name="Chasm Of Vollok" {
+                    sync Ability id="935A" source="Zoraal Ja"
+                }
+                event half-full-7111 108.8 name="Half Full" {
+                    sync Ability source="Zoraal Ja" {
+                        field id "9368" "9369"
+                    }
+                }
+                event duty-s-edge-x4-7191 116.8 name="Duty's Edge (x4)" duration=6.7 {
+                    sync Ability id="9374" source="Zoraal Ja"
+                }
+                event actualize-7359 133.6 name=Actualize {
+                    sync Ability id="9356" source="Zoraal Ja"
+                }
+                event center-7430 140.7 name=--center-- {
+                    sync Ability id="9355" source="Zoraal Ja"
+                }
+                event half-circuit-7514 149.1 name="Half Circuit" {
+                    sync Ability id="936D" source="Zoraal Ja"
+                }
+                event fire-iii-7572 154.9 name="Fire III" {
+                    sync Ability id="9378" source="Zoraal Ja"
+                }
+                event half-circuit-7636 161.3 name="Half Circuit" {
+                    sync Ability id="936D" source="Zoraal Ja"
+                }
+                event bitter-reaping-7738 171.5 name="Bitter Reaping" {
+                    sync Ability id="9379" source="Zoraal Ja"
+                }
+                event center-7816 179.3 name=--center-- {
+                    sync Ability id="9355" source="Zoraal Ja"
+                }
+            }
+        }
+    }
+}

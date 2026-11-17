@@ -1,0 +1,376 @@
+timeline 2 "The Interphos" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase queen {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="8EFE" source="Queen Eternal" resume-at=112.9
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            event legitimate-force-1-177 17.7 name="Legitimate Force 1" {
+                sync Ability source="Queen Eternal" before=20 after=20 {
+                    field id "8F1E" "8F1F" "8F20" "8F21"
+                }
+            }
+            event legitimate-force-2-208 20.8 name="Legitimate Force 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F22" "8F23"
+                }
+            }
+            event aethertithe-pre-cast-289 28.9 name="Aethertithe (pre-cast)" {
+                sync Ability id="8EFC" source="Queen Eternal"
+            }
+            event aethertithe-1-390 39 name="Aethertithe 1" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event aethertithe-2-461 46.1 name="Aethertithe 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event aethertithe-3-532 53.2 name="Aethertithe 3" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event coronation-634 63.4 name=Coronation {
+                sync Ability id="8F15" source="Queen Eternal"
+            }
+            event waltz-of-the-regalia-1-714 71.4 name="Waltz of the Regalia 1"
+            event waltz-of-the-regalia-2-744 74.4 name="Waltz of the Regalia 2"
+            event waltz-of-the-regalia-3-774 77.4 name="Waltz of the Regalia 3"
+            event waltz-of-the-regalia-4-804 80.4 name="Waltz of the Regalia 4"
+            event prosecution-of-war-804 80.4 name="Prosecution Of War" {
+                sync Ability id="8EFA" source="Queen Eternal"
+            }
+            event waltz-of-the-regalia-5-834 83.4 name="Waltz of the Regalia 5"
+            event waltz-of-the-regalia-6-864 86.4 name="Waltz of the Regalia 6"
+            event waltz-of-the-regalia-7-894 89.4 name="Waltz of the Regalia 7"
+            event waltz-of-the-regalia-8-924 92.4 name="Waltz of the Regalia 8"
+            event legitimate-force-1-977 97.7 name="Legitimate Force 1" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F1E" "8F1F" "8F20" "8F21"
+                }
+            }
+            event legitimate-force-2-1008 100.8 name="Legitimate Force 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F22" "8F23"
+                }
+            }
+            sync 103.8 Ability id="8F16" source="Queen Eternal"
+            event virtual-shift-1129 112.9 name="Virtual Shift" {
+                sync Ability id="8EFE" source="Queen Eternal" before=112.9 after=10
+            }
+            event coronation-1210 121 name=Coronation {
+                sync Ability id="8F15" source="Queen Eternal"
+            }
+            event ruthless-regalia-1332 133.2 name="Ruthless Regalia" {
+                sync Ability id="8F1A" source="Queen Eternal"
+            }
+            event downburst-1452 145.2 name=Downburst {
+                sync Ability id="8F02" source="Queen Eternal"
+            }
+            event brutal-crown-1563 156.3 name="Brutal Crown" {
+                sync Ability id="8F19" source="Queen Eternal"
+            }
+            event powerful-gust-1663 166.3 name="Powerful Gust" {
+                sync Ability id="8F04" source="Queen Eternal"
+            }
+            sync 169.4 Ability id="8F16" source="Queen Eternal"
+            event virtual-shift-1785 178.5 name="Virtual Shift" {
+                sync Ability id="8F00" source="Queen Eternal" before=178.5 after=10
+            }
+            event coronation-1887 188.7 name=Coronation {
+                sync Ability id="8F15" source="Queen Eternal"
+            }
+            event aethertithe-1948 194.8 name=Aethertithe {
+                sync Ability id="8EFC" source="Queen Eternal"
+            }
+            event ruthless-regalia-2008 200.8 name="Ruthless Regalia" {
+                sync Ability id="8F1A" source="Queen Eternal"
+            }
+            event aethertithe-1-2048 204.8 name="Aethertithe 1" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event aethertithe-2-2119 211.9 name="Aethertithe 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event aethertithe-3-2190 219 name="Aethertithe 3" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            sync 223.8 Ability id="8F16" source="Queen Eternal"
+            event prosecution-of-war-2329 232.9 name="Prosecution Of War" {
+                sync Ability id="8EFA" source="Queen Eternal"
+            }
+            event virtual-shift-2457 245.7 name="Virtual Shift?" {
+                sync Ability id="8EFF" source="Queen Eternal"
+            }
+            loop castellation-hold start=248.1 every=60.5 {
+                event legitimate-force-1-2481 0 name="Legitimate Force 1" {
+                    sync Ability source="Queen Eternal" before=15 after=15 {
+                        field id "8F1E" "8F1F" "8F20" "8F21"
+                    }
+                }
+                event legitimate-force-2-2512 3.1 name="Legitimate Force 2" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F22" "8F23"
+                    }
+                }
+                event royal-domain-2592 11.1 name="Royal Domain" {
+                    sync Ability id="8EFB" source="Queen Eternal"
+                }
+                event legitimate-force-1-2763 28.2 name="Legitimate Force 1" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F1E" "8F1F" "8F20" "8F21"
+                    }
+                }
+                event legitimate-force-2-2794 31.3 name="Legitimate Force 2" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F22" "8F23"
+                    }
+                }
+                event prosecution-of-war-2935 45.4 name="Prosecution Of War" {
+                    sync Ability id="8EFA" source="Queen Eternal"
+                }
+            }
+        }
+        step castellation {
+            enter StartsUsing id="8EFF" source="Queen Eternal" from="queen/opening"
+            enter StartsUsing id="8EFF" source="Queen Eternal" resume-at=0
+            enter Ability id="8EFF" source="Queen Eternal" resume-at=4.7
+            event virtual-shift-4047 4.7 name="Virtual Shift" {
+                sync Ability id="8EFF" source="Queen Eternal"
+            }
+            event castellation-1-4128 12.8 name="Castellation 1" {
+                sync Ability id="8F05" source="Queen Eternal"
+            }
+            event besiegement-1-4205 20.5 name="Besiegement 1" {
+                sync Ability id="8F08" source="Queen Eternal"
+            }
+            event castellation-2-4302 30.2 name="Castellation 2" {
+                sync Ability id="8F05" source="Queen Eternal"
+            }
+            event besiegement-2-4379 37.9 name="Besiegement 2" {
+                sync Ability id="8F08" source="Queen Eternal"
+            }
+            event besiegement-3-4463 46.3 name="Besiegement 3" {
+                sync Ability id="8F08" source="Queen Eternal"
+            }
+            event legitimate-force-1-4533 53.3 name="Legitimate Force 1" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F1E" "8F1F" "8F20" "8F21"
+                }
+            }
+            event legitimate-force-2-4564 56.4 name="Legitimate Force 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F22" "8F23"
+                }
+            }
+            event virtual-shift-4685 68.5 name="Virtual Shift" {
+                sync Ability id="8F00" source="Queen Eternal" before=100 after=10
+            }
+            event coronation-4767 76.7 name=Coronation {
+                sync Ability id="8F15" source="Queen Eternal"
+            }
+            event legitimate-force-1-4878 87.8 name="Legitimate Force 1" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F1E" "8F1F" "8F20" "8F21"
+                }
+            }
+            event legitimate-force-2-4909 90.9 name="Legitimate Force 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F22" "8F23"
+                }
+            }
+            event brutal-crown-4958 95.8 name="Brutal Crown" {
+                sync Ability id="8F19" source="Queen Eternal"
+            }
+            sync 98.9 Ability id="8F16" source="Queen Eternal"
+            event royal-domain-5100 110 name="Royal Domain" {
+                sync Ability id="8EFB" source="Queen Eternal"
+            }
+            event prosecution-of-war-5121 112.1 name="Prosecution Of War?" {
+                sync Ability id="8EFA" source="Queen Eternal"
+            }
+        }
+        step first-authority {
+            enter StartsUsing id="9A6B" source="Queen Eternal" {
+                from "queen/opening" "queen/castellation"
+            }
+            enter Ability id="9A5F" source="Queen Eternal" resume-at=29.3
+            event absolute-authority-pre-cast-6000 18.7 name="Absolute Authority (pre-cast)" {
+                sync Ability id="9A6B" source="Queen Eternal"
+            }
+            event absolute-authority-flare-6062 24.9 name="Absolute Authority (flare)" {
+                sync Ability id="9A5E" source="Queen Eternal"
+            }
+            event absolute-authority-puddles-1-6103 29 name="Absolute Authority (puddles 1)"
+            event absolute-authority-abandonment-6106 29.3 name="Absolute Authority (abandonment)" {
+                sync Ability id="9A5F" source="Queen Eternal"
+            }
+            event authority-s-hold-6145 33.2 name="Authority's Hold"
+            event absolute-authority-puddles-2-6145 33.2 name="Absolute Authority (puddles 2)"
+            event absolute-authority-gaze-6177 36.4 name="Absolute Authority (gaze)" {
+                sync Ability id="8F10" source="Queen Eternal"
+            }
+            event absolute-authority-puddles-3-6189 37.6 name="Absolute Authority (puddles 3)"
+            event absolute-authority-raidwide-6203 39 name="Absolute Authority (raidwide)" {
+                sync Ability id="8F0D" source="Queen Eternal"
+            }
+            event divide-and-conquer-x8-single-6395 58.2 name="Divide and Conquer x8 (single)" duration=8 {
+                sync Ability id="8F1C" source="Queen Eternal"
+            }
+            event divide-and-conquer-all-6511 69.8 name="Divide and Conquer (all)"
+            event coronation-6567 75.4 name=Coronation {
+                sync Ability id="8F15" source="Queen Eternal"
+            }
+            event aethertithe-cast-6628 81.5 name="Aethertithe (cast)" {
+                sync Ability id="8EFC" source="Queen Eternal"
+            }
+            event aethertithe-1-6729 91.6 name="Aethertithe 1" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event aethertithe-2-6800 98.7 name="Aethertithe 2" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+            event brutal-crown-6829 101.6 name="Brutal Crown" {
+                sync Ability id="8F19" source="Queen Eternal"
+            }
+            event aethertithe-3-6871 105.8 name="Aethertithe 3" {
+                sync Ability source="Queen Eternal" {
+                    field id "8F31" "8F32" "8F33"
+                }
+            }
+        }
+        step authority-hold {
+            enter Ability id="8F16" source="Queen Eternal" from="queen/first-authority" at=110.6 before=30 after=20
+            after 110.6 from="queen/first-authority"
+            loop hold start=0 every=110.1 {
+                sync 0 Ability id="8F16" source="Queen Eternal" before=30 after=20
+                event coronation-6991 7.2 name=Coronation {
+                    sync Ability id="8F15" source="Queen Eternal"
+                }
+                event waltz-of-the-regalia-1-7071 15.2 name="Waltz of the Regalia 1" {
+                    sync Ability id="8F18" source="Queen Eternal"
+                }
+                event prosecution-of-war-7072 15.3 name="Prosecution Of War" {
+                    sync Ability id="8EFA" source="Queen Eternal"
+                }
+                event waltz-of-the-regalia-2-7102 18.3 name="Waltz of the Regalia 2"
+                event waltz-of-the-regalia-3-7132 21.3 name="Waltz of the Regalia 3"
+                event waltz-of-the-regalia-4-7162 24.3 name="Waltz of the Regalia 4"
+                event divide-and-conquer-x8-7164 24.5 name="Divide and Conquer x8" duration=8 {
+                    sync Ability id="8F1C" source="Queen Eternal"
+                }
+                event waltz-of-the-regalia-5-7191 27.2 name="Waltz of the Regalia 5"
+                event waltz-of-the-regalia-6-7221 30.2 name="Waltz of the Regalia 6"
+                event waltz-of-the-regalia-7-7252 33.3 name="Waltz of the Regalia 7"
+                event divide-and-conquer-all-7281 36.2 name="Divide and Conquer (all)" {
+                    sync Ability id="8F1D" source="Queen Eternal"
+                }
+                event waltz-of-the-regalia-8-7281 36.2 name="Waltz of the Regalia 8"
+                sync 38.6 Ability id="8F16" source="Queen Eternal" before=20 after=30
+                sync 41.9 StartsUsing id="8EFB" source="Queen Eternal"
+                event royal-domain-7385 46.6 name="Royal Domain" {
+                    sync Ability id="8EFB" source="Queen Eternal"
+                }
+                event legitimate-force-1-7536 61.7 name="Legitimate Force 1" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F1E" "8F1F" "8F20" "8F21"
+                    }
+                }
+                event legitimate-force-2-7567 64.8 name="Legitimate Force 2" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F22" "8F23"
+                    }
+                }
+                event coronation-7668 74.9 name=Coronation {
+                    sync Ability id="8F15" source="Queen Eternal"
+                }
+                event aethertithe-cast-7729 81 name="Aethertithe (cast)" {
+                    sync Ability id="8EFC" source="Queen Eternal"
+                }
+                event aethertithe-1-7830 91.1 name="Aethertithe 1" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F31" "8F32" "8F33"
+                    }
+                }
+                event aethertithe-2-7901 98.2 name="Aethertithe 2" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F31" "8F32" "8F33"
+                    }
+                }
+                event brutal-crown-7929 101 name="Brutal Crown" {
+                    sync Ability id="8F19" source="Queen Eternal"
+                }
+                event aethertithe-3-7972 105.3 name="Aethertithe 3" {
+                    sync Ability source="Queen Eternal" {
+                        field id "8F31" "8F32" "8F33"
+                    }
+                }
+            }
+        }
+        step second-authority {
+            enter StartsUsing id="9A6B" source="Queen Eternal" from="queen/first-authority" at=88.7 before=0 after=21.9
+            enter StartsUsing id="9A6B" source="Queen Eternal" from="queen/authority-hold"
+            enter Ability id="8F13" source="Queen Eternal" resume-at=28.1
+            event absolute-authority-pre-cast-9187 18.7 name="Absolute Authority (pre-cast)" {
+                sync Ability id="9A6B" source="Queen Eternal"
+            }
+            event absolute-authority-flare-9249 24.9 name="Absolute Authority (flare)" {
+                sync Ability id="9A5E" source="Queen Eternal"
+            }
+            event absolute-authority-stun-9281 28.1 name="Absolute Authority (stun)" {
+                sync Ability id="8F13" source="Queen Eternal"
+            }
+            event untargetable-9288 28.8 name=--untargetable--
+        }
+        step finale {
+            enter Ability id="98DE" source="Queen Eternal" {
+                from "queen/opening" "queen/castellation" "queen/first-authority" "queen/authority-hold" "queen/second-authority"
+            }
+            enter Ability id="98DE" source="Queen Eternal" resume-at=0
+            event morning-stars-9318 0 name="Morning Stars"
+            event targetable-10108 79 name=--targetable--
+            event dynastic-diadem-10210 89.2 name="Dynastic Diadem" {
+                sync Ability id="9C7A" source="Queen Eternal" before=500 after=10
+            }
+            event royal-banishment-aoe-x5-10281 96.3 name="Royal Banishment AoE x5" duration=8 {
+                sync Ability id="8F24" source="Queen Eternal"
+            }
+            event royal-banishment-cones-1-10342 102.4 name="Royal Banishment (cones 1)"
+            event royal-banishment-cones-2-10362 104.4 name="Royal Banishment (cones 2)"
+            event royal-banishment-aoe-x5-10474 115.6 name="Royal Banishment AoE x5" duration=8 {
+                sync Ability id="8F24" source="Queen Eternal"
+            }
+            event royal-banishment-cones-1-10535 121.7 name="Royal Banishment (cones 1)"
+            event royal-banishment-cones-2-10555 123.7 name="Royal Banishment (cones 2)"
+            loop diadem start=136.8 every=65.8 {
+                event dynastic-diadem-10686 0 name="Dynastic Diadem" {
+                    sync Ability id="9C7A" source="Queen Eternal"
+                }
+                event royal-banishment-aoe-x5-10939 25.3 name="Royal Banishment AoE x5" duration=8 {
+                    sync Ability id="8F24" source="Queen Eternal"
+                }
+                event royal-banishment-cones-1-11000 31.4 name="Royal Banishment (cones 1)"
+                event royal-banishment-cones-2-11020 33.4 name="Royal Banishment (cones 2)"
+                event royal-banishment-aoe-x5-11132 44.6 name="Royal Banishment AoE x5" duration=8 {
+                    sync Ability id="8F24" source="Queen Eternal"
+                }
+                event royal-banishment-cones-1-11193 50.7 name="Royal Banishment (cones 1)"
+                event royal-banishment-cones-2-11213 52.7 name="Royal Banishment (cones 2)"
+            }
+        }
+    }
+}

@@ -75,10 +75,17 @@ const reviewedIds = [
   "dt-trial-arkveld",
   "dt-trial-arkveld-ex",
   "dt-trial-byakko-un",
+  "dt-trial-queen-eternal",
+  "dt-trial-queen-eternal-ex",
   "dt-trial-seiryu-un",
   "dt-trial-shinryu-un",
   "dt-trial-suzaku-un",
   "dt-trial-tsukuyomi-un",
+  "dt-trial-valigarmanda",
+  "dt-trial-valigarmanda-ex",
+  "dt-trial-zelenia-ex",
+  "dt-trial-zoraal-ja",
+  "dt-trial-zoraal-ja-ex",
 ];
 
 it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) => {
@@ -120,6 +127,7 @@ it.each([
   ["dt-raid-r12s", "The Fixer (Enrage)?", "아르카디아의 배후자 (전멸기)?"],
   ["dt-raid-r12s", "Arcadian Hell (Boss Enrage)", "아르카디아의 지옥 (보스 전멸기)"],
   ["dt-raid-r12s", "Arcadian Hell x16 (Clones Enrage)", "아르카디아의 지옥 x16 (분신 전멸기)"],
+  ["dt-trial-valigarmanda", "Skyruin (storm/ice phase?)", "살아있는 재앙 (번개/얼음 페이즈?)"],
 ])("preserves reviewed text for %s: %s", async (id, source, expected) => {
   const entry = registry.find((registration) => registration.id === id);
   if (entry === undefined) {

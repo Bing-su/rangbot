@@ -1,0 +1,250 @@
+timeline 2 "Everkeep (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="938F" source="Zoraal Ja" resume-at=304.4
+            enter Ability id="939F" source="Zoraal Ja" resume-at=425.9
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 3.4 Ability id="93A7" source="Zoraal Ja" before=3.4 after=1
+            sync 11.2 StartsUsing id="9398" source="Zoraal Ja" before=11.2 after=4
+            event actualize-160 16 name=Actualize {
+                sync Ability id="9398" source="Zoraal Ja"
+            }
+            event multidirectional-divide-lines-drop-263 26.3 name="Multidirectional Divide (lines drop)" {
+                sync Ability id="93A2" source="Zoraal Ja"
+            }
+            event multidirectional-divide-damage-373 37.3 name="Multidirectional Divide (damage)" {
+                sync Ability id="93A3" source="Zoraal Ja"
+            }
+            event half-full-384 38.4 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event forward-edge-backward-edge-384 38.4 name="Forward Edge/Backward Edge"
+            event multidirectional-divide-lines-drop-477 47.7 name="Multidirectional Divide (lines drop)" {
+                sync Ability id="93A2" source="Zoraal Ja"
+            }
+            event multidirectional-divide-damage-587 58.7 name="Multidirectional Divide (damage)" {
+                sync Ability id="93A3" source="Zoraal Ja"
+            }
+            event regicidal-rage-589 58.9 name="Regicidal Rage" {
+                sync Ability id="993C" source="Zoraal Ja"
+            }
+            event dawn-of-an-age-742 74.2 name="Dawn Of An Age" {
+                sync Ability id="9397" source="Zoraal Ja"
+            }
+            event vollok-883 88.3 name=Vollok {
+                sync Ability id="9357" source="Zoraal Ja"
+            }
+            event sync-986 98.6 name=Sync {
+                sync Ability id="9359" source="Zoraal Ja"
+            }
+            event chasm-of-vollok-1076 107.6 name="Chasm Of Vollok" {
+                sync Ability id="939A" source="Zoraal Ja"
+            }
+            event half-full-1082 108.2 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event greater-gateway-1171 117.1 name="Greater Gateway" {
+                sync Ability id="9381" source="Zoraal Ja"
+            }
+            event blade-warp-1252 125.2 name="Blade Warp" {
+                sync Ability id="935E" source="Zoraal Ja"
+            }
+            event forged-track-cast-1333 133.3 name="Forged Track (cast)" {
+                sync Ability id="935F" source="Zoraal Ja"
+            }
+            event fiery-edge-stormy-edge-1416 141.6 name="Fiery Edge/Stormy Edge" {
+                sync Ability source=Fang {
+                    field id "9382" "9385"
+                }
+            }
+            event forged-track-damage-1416 141.6 name="Forged Track (damage)"
+            event chasm-of-vollok-1464 146.4 name="Chasm Of Vollok" {
+                sync Ability id="9389" source="Zoraal Ja"
+            }
+            event actualize-1514 151.4 name=Actualize {
+                sync Ability id="9398" source="Zoraal Ja" before=5 after=5
+            }
+            event projection-of-triumph-1637 163.7 name="Projection Of Triumph" {
+                sync Ability id="938A" source="Zoraal Ja"
+            }
+            event siege-of-vollok-walls-of-vollok-1738 173.8 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-1788 178.8 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-1838 183.8 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-1889 188.9 name="Siege Of Vollok/Walls Of Vollok"
+            event half-full-1924 192.4 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event forward-edge-backward-edge-1924 192.4 name="Forward Edge/Backward Edge"
+            event siege-of-vollok-walls-of-vollok-1939 193.9 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-1989 198.9 name="Siege Of Vollok/Walls Of Vollok"
+            event actualize-2024 202.4 name=Actualize {
+                sync Ability id="9398" source="Zoraal Ja"
+            }
+            event projection-of-turmoil-2145 214.5 name="Projection Of Turmoil" {
+                sync Ability id="9A88" source="Zoraal Ja"
+            }
+            event might-of-vollok-2210 221 name="Might Of Vollok" duration=40
+            event bitter-whirlwind-1-2648 264.8 name="Bitter Whirlwind (1)" {
+                sync Ability id="993E" source="Zoraal Ja"
+            }
+            event bitter-whirlwind-2-2680 268 name="Bitter Whirlwind (2)" {
+                sync Ability id="9940" source="Zoraal Ja"
+            }
+            event bitter-whirlwind-3-2710 271 name="Bitter Whirlwind (3)" {
+                sync Ability id="9940" source="Zoraal Ja"
+            }
+            event dawn-of-an-age-2863 286.3 name="Dawn Of An Age" {
+                sync Ability id="9397" source="Zoraal Ja" before=5 after=5
+            }
+            event drum-of-vollok-3044 304.4 name="Drum Of Vollok" {
+                sync Ability id="938F" source="Zoraal Ja"
+            }
+            event vollok-3155 315.5 name=Vollok {
+                sync Ability id="9392" source="Zoraal Ja"
+            }
+            event sync-3246 324.6 name=Sync {
+                sync Ability id="9359" source="Zoraal Ja"
+            }
+            event chasm-of-vollok-3336 333.6 name="Chasm Of Vollok" {
+                sync Ability id="9389" source="Zoraal Ja"
+            }
+            event aero-iii-3337 333.7 name="Aero III" {
+                sync Ability id="9390" source="Zoraal Ja"
+            }
+            event half-full-3501 350.1 name="Half Full" {
+                sync Ability source="Zoraal Ja" before=5 after=5 {
+                    field id "9380" "939E"
+                }
+            }
+            event forward-edge-backward-edge-3501 350.1 name="Forward Edge/Backward Edge"
+            event duty-s-edge-cast-3570 357 name="Duty's Edge (cast)" {
+                sync Ability id="9374" source="Zoraal Ja"
+            }
+            event duty-s-edge-damage-1-3572 357.2 name="Duty's Edge (damage 1)"
+            event duty-s-edge-damage-2-3592 359.2 name="Duty's Edge (damage 2)"
+            event duty-s-edge-damage-3-3612 361.2 name="Duty's Edge (damage 3)"
+            event duty-s-edge-damage-4-3632 363.2 name="Duty's Edge (damage 4)"
+            event burning-chains-cast-3705 370.5 name="Burning Chains (cast)" {
+                sync Ability id="9395" source="Zoraal Ja"
+            }
+            event burning-chains-damage-1-3783 378.3 name="Burning Chains (damage 1)"
+            event actualize-3905 390.5 name=Actualize {
+                sync Ability id="9398" source="Zoraal Ja" before=5 after=5
+            }
+            event projection-of-triumph-4037 403.7 name="Projection Of Triumph" {
+                sync Ability id="938A" source="Zoraal Ja"
+            }
+            event siege-of-vollok-walls-of-vollok-4137 413.7 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-4186 418.6 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-4236 423.6 name="Siege Of Vollok/Walls Of Vollok"
+            event half-circuit-4259 425.9 name="Half Circuit" {
+                sync Ability id="939F" source="Zoraal Ja"
+            }
+            event siege-of-vollok-walls-of-vollok-4287 428.7 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-4338 433.8 name="Siege Of Vollok/Walls Of Vollok"
+            event siege-of-vollok-walls-of-vollok-4388 438.8 name="Siege Of Vollok/Walls Of Vollok"
+            event regicidal-rage-4419 441.9 name="Regicidal Rage" {
+                sync Ability id="993C" source="Zoraal Ja"
+            }
+            event projection-of-turmoil-4540 454 name="Projection Of Turmoil" {
+                sync Ability id="9A88" source="Zoraal Ja"
+            }
+            event might-of-vollok-4605 460.5 name="Might Of Vollok" duration=40
+            event half-full-4769 476.9 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event half-full-4860 486 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event half-full-4963 496.3 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event bitter-whirlwind-1-5053 505.3 name="Bitter Whirlwind (1)" {
+                sync Ability id="993E" source="Zoraal Ja"
+            }
+            event bitter-whirlwind-2-5085 508.5 name="Bitter Whirlwind (2)" {
+                sync Ability id="9940" source="Zoraal Ja"
+            }
+            event bitter-whirlwind-3-5115 511.5 name="Bitter Whirlwind (3)" {
+                sync Ability id="9940" source="Zoraal Ja"
+            }
+            event dawn-of-an-age-5268 526.8 name="Dawn Of An Age" {
+                sync Ability id="9397" source="Zoraal Ja" before=5 after=5
+            }
+            event vollok-5409 540.9 name=Vollok {
+                sync Ability id="9357" source="Zoraal Ja"
+            }
+            event sync-5500 550 name=Sync {
+                sync Ability id="9359" source="Zoraal Ja"
+            }
+            event chasm-of-vollok-cast-5590 559 name="Chasm Of Vollok (cast)" {
+                sync Ability id="939A" source="Zoraal Ja"
+            }
+            event chasm-of-vollok-damage-5622 562.2 name="Chasm Of Vollok (damage)" {
+                sync Ability id="9389" source="Zoraal Ja"
+            }
+            event duty-s-edge-cast-5671 567.1 name="Duty's Edge (cast)" {
+                sync Ability id="9374" source="Zoraal Ja"
+            }
+            event duty-s-edge-damage-1-5675 567.5 name="Duty's Edge (damage 1)"
+            event duty-s-edge-damage-2-5695 569.5 name="Duty's Edge (damage 2)"
+            event duty-s-edge-damage-3-5715 571.5 name="Duty's Edge (damage 3)"
+            event duty-s-edge-damage-4-5735 573.5 name="Duty's Edge (damage 4)"
+            event greater-gateway-5828 582.8 name="Greater Gateway" {
+                sync Ability id="9381" source="Zoraal Ja"
+            }
+            event blade-warp-5908 590.8 name="Blade Warp" {
+                sync Ability id="935E" source="Zoraal Ja"
+            }
+            event forged-track-cast-5988 598.8 name="Forged Track (cast)" {
+                sync Ability id="935F" source="Zoraal Ja"
+            }
+            event fiery-edge-stormy-edge-6070 607 name="Fiery Edge/Stormy Edge" {
+                sync Ability source=Fang {
+                    field id "9382" "9385"
+                }
+            }
+            event forged-track-damage-6070 607 name="Forged Track (damage)"
+            event chasm-of-vollok-6119 611.9 name="Chasm Of Vollok" {
+                sync Ability id="9389" source="Zoraal Ja"
+            }
+            event actualize-6169 616.9 name=Actualize {
+                sync Ability id="9398" source="Zoraal Ja" before=5 after=5
+            }
+            event multidirectional-divide-lines-drop-6303 630.3 name="Multidirectional Divide (lines drop)" {
+                sync Ability id="93A2" source="Zoraal Ja"
+            }
+            event multidirectional-divide-damage-6413 641.3 name="Multidirectional Divide (damage)" {
+                sync Ability id="93A3" source="Zoraal Ja"
+            }
+            event half-full-6425 642.5 name="Half Full" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9380" "939E"
+                }
+            }
+            event forward-edge-backward-edge-6425 642.5 name="Forward Edge/Backward Edge" {
+                sync Ability source="Zoraal Ja" {
+                    field id "9972" "937F"
+                }
+            }
+            event actualize-enrage-6576 657.6 name="Actualize (enrage)" {
+                sync Ability id="996A" source="Zoraal Ja"
+            }
+        }
+    }
+}

@@ -1,0 +1,31 @@
+[names]
+"Arcane Sphere" = "Arcane Sphere"
+"Flame-kissed Beacon" = "Flame-kissed Beacon"
+"Valigarmanda" = "Valigarmanda"
+
+[timeline]
+'Calamitous Cry \+ Calamitous Echo' = "Calamitous Cry + Echo"
+'Slithering Strike/Strangling Coil' = "Middle/Away"
+'Strangling Coil/Slithering Strike/Susurrant Breath' = "Middle/Away/Front Corners"
+
+[messages]
+donut = "Donut (In)"
+frontCorner = "Front Corner"
+soakTower = "Soak Tower"
+avoidTower = "Avoid Tower"
+elevatedTile = "Be on elevated tile"
+groundTile = "Be on ground tile - avoid feathers"
+dodgeSpheres = "Dodge spheres"
+northFront = "North Row, Front Half"
+northBack = "North Row, Back Half"
+middleFront = "Middle Row, Front Half"
+middleBack = "Middle Row, Back Half"
+southFront = "South Row, Front Half"
+southBack = "South Row, Back Half"
+backLeft = "Be Back/Left"
+frontRight = "Be Front/Right"
+dodgeStarLines = "Dodge star lines"
+eruption = "Bait/dodge puddles x3"
+outOfMelee = "Out of Melee"
+tankBusters = "Tank Busters"
+moveAround = "Move!"

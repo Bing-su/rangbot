@@ -20,6 +20,20 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `shinryu-un.txt` is copied from the same trial directory and revision, with LF line endings. It pins the four phase schedules, the transition syncs and the generic wing impact times.
 
+`valigarmanda.txt` is copied from the same trial directory and revision, with LF line endings. It pins both elemental openings, the beacon loop and both post-beacon routes.
+
+`valigarmanda-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the fire opener, beacon loop, elemental routes and enrage.
+
+`zoraal-ja.txt` is copied from the same trial directory and revision, with LF line endings. It pins the two loops and the transition and checkpoint signals in Everkeep.
+
+`zoraal-ja-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the fixed Extreme schedule and both recovery anchors.
+
+`queen-eternal.txt` is copied from the same trial directory and revision, with LF line endings. It pins both Authority sequences and the three authored repeat boundaries.
+
+`queen-eternal-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the elemental schedule and the observed Authority Eternal transition.
+
+`zelenia-ex.txt` is copied from the same trial directory and revision, with LF line endings. It pins the add transition, the six Blooms and their source timing.
+
 | Fixture      | Original source                        | Purpose                                                                                                                    |
 | ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `r9s.txt`    | `ui/raidboss/data/07-dt/raid/r9s.txt`  | Independent R9S row, timing, duration, sync and branch comparison; revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`     |

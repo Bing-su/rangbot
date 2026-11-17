@@ -1,0 +1,380 @@
+timeline 2 "Worqor Lar Dor" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase opening {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 10.3 StartsUsing id="8D3F" source=Valigarmanda
+            event strangling-coil-167 16.7 name="Strangling Coil" {
+                sync Ability id="8D3F" source=Valigarmanda
+            }
+            event slithering-strike-319 31.9 name="Slithering Strike" {
+                sync Ability id="8D3D" source=Valigarmanda
+            }
+            event slithering-strike-strangling-coil-472 47.2 name="Slithering Strike/Strangling Coil" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3D" "8D3F"
+                }
+            }
+            event susurrant-breath-615 61.5 name="Susurrant Breath" {
+                sync Ability id="8D3B" source=Valigarmanda
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-758 75.8 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event ice-talon-845 84.5 name="Ice Talon" {
+                sync Ability id="8D58" source=Valigarmanda
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-1015 101.5 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event skyruin-storm-ice-phase-1198 119.8 name="Skyruin (storm/ice phase?)"
+        }
+        step storm-ice {
+            enter StartsUsing id="95C2" source=Valigarmanda from="opening/main" at=108.4 before=108.4 after=50
+            event skyruin-storm-phase-5198 11.4 name="Skyruin (storm phase)" {
+                sync Ability id="8D43" source=Valigarmanda
+            }
+            event thunderous-breath-5368 28.4 name="Thunderous Breath" {
+                sync Ability id="8D4F" source=Valigarmanda
+            }
+            event hail-of-feathers-5459 37.5 name="Hail of Feathers" duration=5 {
+                sync Ability id="8D4A" source=Valigarmanda
+            }
+            event blighted-bolt-5612 52.8 name="Blighted Bolt" {
+                sync Ability id="8D4C" source=Valigarmanda
+            }
+            event arcane-lightning-5774 69 name="Arcane Lightning" {
+                sync Ability id="9859" source="Arcane Sphere"
+            }
+            event disaster-zone-5828 74.4 name="Disaster Zone" {
+                sync Ability id="8D46" source=Valigarmanda
+            }
+            event ruinfall-tower-5947 86.3 name="Ruinfall (tower)" {
+                sync Ability id="8D5B" source=Valigarmanda
+            }
+            event ruinfall-knockback-5970 88.6 name="Ruinfall (knockback)" {
+                sync Ability id="8D5D" source=Valigarmanda
+            }
+            event ruinfall-aoes-5987 90.3 name="Ruinfall (AoEs)" {
+                sync Ability id="98D9" source=Valigarmanda
+            }
+            event skyruin-ice-phase-6117 103.3 name="Skyruin (ice phase)" {
+                sync Ability id="8D42" source=Valigarmanda
+            }
+            event northern-cross-6318 123.4 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event freezing-dust-6392 130.8 name="Freezing Dust" {
+                sync Ability id="8D51" source=Valigarmanda
+            }
+            event northern-cross-6524 144 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-6644 156 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event chilling-cataclysm-6783 169.9 name="Chilling Cataclysm" {
+                sync Ability id="9960" source="Arcane Sphere"
+            }
+            event disaster-zone-6867 178.3 name="Disaster Zone" {
+                sync Ability id="8D44" source=Valigarmanda
+            }
+            event ruin-foretold-6958 187.4 name="Ruin Foretold" {
+                sync Ability id="9691" source=Valigarmanda
+            }
+        }
+        step ice-storm {
+            enter StartsUsing id="8D41" source=Valigarmanda from="opening/main" at=108.4 before=108.4 after=50
+            event skyruin-ice-phase-10198 11.4 name="Skyruin (ice phase)" {
+                sync Ability id="8D42" source=Valigarmanda
+            }
+            event northern-cross-10399 31.5 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event freezing-dust-10472 38.8 name="Freezing Dust" {
+                sync Ability id="8D51" source=Valigarmanda
+            }
+            event northern-cross-10603 51.9 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-10723 63.9 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event chilling-cataclysm-10861 77.7 name="Chilling Cataclysm" {
+                sync Ability id="9960" source="Arcane Sphere"
+            }
+            event disaster-zone-10945 86.1 name="Disaster Zone" {
+                sync Ability id="8D44" source=Valigarmanda
+            }
+            event skyruin-storm-phase-11102 101.8 name="Skyruin (storm phase)" {
+                sync Ability id="8D43" source=Valigarmanda
+            }
+            event thunderous-breath-11272 118.8 name="Thunderous Breath" {
+                sync Ability id="8D4F" source=Valigarmanda
+            }
+            event hail-of-feathers-11363 127.9 name="Hail of Feathers" {
+                sync Ability id="8D4A" source=Valigarmanda
+            }
+            event blighted-bolt-11515 143.1 name="Blighted Bolt" {
+                sync Ability id="8D4C" source=Valigarmanda
+            }
+            event arcane-lightning-11677 159.3 name="Arcane Lightning" {
+                sync Ability id="9859" source="Arcane Sphere"
+            }
+            event disaster-zone-11730 164.6 name="Disaster Zone" {
+                sync Ability id="8D46" source=Valigarmanda
+            }
+            event ruinfall-tower-11850 176.6 name="Ruinfall (tower)" {
+                sync Ability id="8D5B" source=Valigarmanda
+            }
+            event ruinfall-knockback-11874 179 name="Ruinfall (knockback)" {
+                sync Ability id="8D5D" source=Valigarmanda
+            }
+            event ruinfall-aoes-11891 180.7 name="Ruinfall (AoEs)" {
+                sync Ability id="98D9" source=Valigarmanda
+            }
+            event ruin-foretold-11958 187.4 name="Ruin Foretold" {
+                sync Ability id="9691" source=Valigarmanda
+            }
+        }
+    }
+    phase intermission {
+        step beacons {
+            enter Ability id="9691" source=Valigarmanda from-phase=opening
+            enter Ability id="9691" source=Valigarmanda resume-at=0
+            event calamitous-cry-calamitous-echo-16039 8.1 name="Calamitous Cry + Calamitous Echo" {
+                sync Ability id="8D60" source=Valigarmanda
+            }
+            loop cry start=14.1 every=6 {
+                event calamitous-cry-calamitous-echo-16099 0 name="Calamitous Cry + Calamitous Echo" {
+                    sync Ability id="8D61" source=Valigarmanda
+                }
+            }
+        }
+        step aftermath {
+            enter Ability id="9565" source="Flame-kissed Beacon" from="intermission/beacons"
+            enter Ability id="9565" source="Flame-kissed Beacon" resume-at=0
+            enter Ability id="95B3" source=Valigarmanda resume-at=3.9
+            sync 3.9 Ability id="95B3" source=Valigarmanda
+            event tulidisaster-1-18160 16 name="Tulidisaster 1" {
+                sync Ability id="8D67" source=Valigarmanda
+            }
+            event tulidisaster-2-18246 24.6 name="Tulidisaster 2" {
+                sync Ability id="8D68" source=Valigarmanda
+            }
+            event tulidisaster-3-18326 32.6 name="Tulidisaster 3" {
+                sync Ability id="8D66" source=Valigarmanda
+            }
+            sync 46.5 Ability id="8D5E" source=Valigarmanda
+            event eruption-1-18515 51.5 name="Eruption 1"
+            event eruption-2-18535 53.5 name="Eruption 2"
+            event eruption-3-18555 55.5 name="Eruption 3"
+            event strangling-coil-slithering-strike-susurrant-breath-18593 59.3 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event skyruin-storm-ice-phase-18839 83.9 name="Skyruin (storm/ice phase?)"
+        }
+    }
+    phase reprise {
+        step storm-first {
+            enter StartsUsing id="95C2" source=Valigarmanda from="intermission/aftermath" at=72.5
+            enter StartsUsing id="95C2" source=Valigarmanda from="reprise/ice-second"
+            event skyruin-storm-phase-20114 11.4 name="Skyruin (storm phase)" {
+                sync Ability id="8D43" source=Valigarmanda before=11.4 after=5
+            }
+            event thunderous-breath-20253 25.3 name="Thunderous Breath" {
+                sync Ability id="8D4F" source=Valigarmanda
+            }
+            event arcane-lightning-20263 26.3 name="Arcane Lightning" {
+                sync Ability id="9859" source="Arcane Sphere"
+            }
+            event hail-of-feathers-20355 35.5 name="Hail of Feathers" {
+                sync Ability id="8D4A" source=Valigarmanda
+            }
+            event blighted-bolt-20519 51.9 name="Blighted Bolt" {
+                sync Ability id="8D4C" source=Valigarmanda
+            }
+            event arcane-lightning-20735 73.5 name="Arcane Lightning" {
+                sync Ability id="9859" source="Arcane Sphere"
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-20783 78.3 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event disaster-zone-20912 91.2 name="Disaster Zone" {
+                sync Ability id="8D46" source=Valigarmanda
+            }
+            event ruinfall-tower-21010 101 name="Ruinfall (tower)" {
+                sync Ability id="8D5B" source=Valigarmanda
+            }
+            event ruinfall-knockback-21034 103.4 name="Ruinfall (knockback)" {
+                sync Ability id="8D5D" source=Valigarmanda
+            }
+            event ruinfall-aoes-21051 105.1 name="Ruinfall (AoEs)" {
+                sync Ability id="98D9" source=Valigarmanda
+            }
+        }
+        step ice-second {
+            enter StartsUsing id="8D41" source=Valigarmanda from="reprise/storm-first" at=108.7
+            after 108.7 from="reprise/storm-first"
+            event skyruin-ice-phase-21201 11.4 name="Skyruin (ice phase)" {
+                sync Ability id="8D42" source=Valigarmanda
+            }
+            event chilling-cataclysm-21371 28.4 name="Chilling Cataclysm" {
+                sync Ability id="9960" source="Arcane Sphere"
+            }
+            event northern-cross-21391 30.4 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-21480 39.3 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event freezing-dust-21619 53.2 name="Freezing Dust" {
+                sync Ability id="8D51" source=Valigarmanda
+            }
+            event chilling-cataclysm-21639 55.2 name="Chilling Cataclysm" {
+                sync Ability id="9960" source="Arcane Sphere"
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-21747 66 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event northern-cross-21833 74.6 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event disaster-zone-21971 88.4 name="Disaster Zone" {
+                sync Ability id="8D44" source=Valigarmanda
+            }
+            event ice-talon-22065 97.8 name="Ice Talon" {
+                sync Ability id="8D58" source=Valigarmanda
+            }
+            sync 117.7 Ability id="8D5E" source=Valigarmanda
+            event eruption-1-22314 122.7 name="Eruption 1"
+            event eruption-2-22334 124.7 name="Eruption 2"
+            event eruption-3-22354 126.7 name="Eruption 3"
+            event strangling-coil-slithering-strike-susurrant-breath-22392 130.5 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+        }
+        step ice-first {
+            enter StartsUsing id="8D41" source=Valigarmanda from="intermission/aftermath" at=72.5
+            enter StartsUsing id="8D41" source=Valigarmanda from="reprise/storm-second"
+            event skyruin-ice-phase-25114 11.4 name="Skyruin (ice phase)" {
+                sync Ability id="8D42" source=Valigarmanda before=11.4 after=5
+            }
+            event chilling-cataclysm-25284 28.4 name="Chilling Cataclysm" {
+                sync Ability id="9960" source="Arcane Sphere"
+            }
+            event northern-cross-25304 30.4 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-25393 39.3 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event freezing-dust-25531 53.1 name="Freezing Dust" {
+                sync Ability id="8D51" source=Valigarmanda
+            }
+            event chilling-cataclysm-25551 55.1 name="Chilling Cataclysm" {
+                sync Ability id="9960" source="Arcane Sphere"
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-25659 65.9 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event northern-cross-25746 74.6 name="Northern Cross" {
+                sync Ability source=Valigarmanda {
+                    field id "8D48" "8D49"
+                }
+            }
+            event disaster-zone-25883 88.3 name="Disaster Zone" {
+                sync Ability id="8D44" source=Valigarmanda
+            }
+            event ice-talon-25976 97.6 name="Ice Talon" {
+                sync Ability id="8D58" source=Valigarmanda
+            }
+        }
+        step storm-second {
+            enter StartsUsing id="95C2" source=Valigarmanda from="reprise/ice-first" at=107.2
+            after 107.2 from="reprise/ice-first"
+            event skyruin-storm-phase-26186 11.4 name="Skyruin (storm phase)" {
+                sync Ability id="8D43" source=Valigarmanda
+            }
+            event thunderous-breath-26325 25.3 name="Thunderous Breath" {
+                sync Ability id="8D4F" source=Valigarmanda
+            }
+            event arcane-lightning-26335 26.3 name="Arcane Lightning" {
+                sync Ability id="9859" source="Arcane Sphere"
+            }
+            event hail-of-feathers-26427 35.5 name="Hail of Feathers" {
+                sync Ability id="8D4A" source=Valigarmanda
+            }
+            event blighted-bolt-26590 51.8 name="Blighted Bolt" {
+                sync Ability id="8D4C" source=Valigarmanda
+            }
+            event arcane-lightning-26806 73.4 name="Arcane Lightning" {
+                sync Ability id="9859" source="Arcane Sphere"
+            }
+            event strangling-coil-slithering-strike-susurrant-breath-26854 78.2 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+            event disaster-zone-26983 91.1 name="Disaster Zone" {
+                sync Ability id="8D46" source=Valigarmanda
+            }
+            event ruinfall-tower-27081 100.9 name="Ruinfall (tower)" {
+                sync Ability id="8D5B" source=Valigarmanda
+            }
+            event ruinfall-knockback-27105 103.3 name="Ruinfall (knockback)" {
+                sync Ability id="8D5D" source=Valigarmanda
+            }
+            event ruinfall-aoes-27122 105 name="Ruinfall (AoEs)" {
+                sync Ability id="98D9" source=Valigarmanda
+            }
+            sync 119 Ability id="8D5E" source=Valigarmanda
+            event eruption-1-27312 124 name="Eruption 1"
+            event eruption-2-27332 126 name="Eruption 2"
+            event eruption-3-27352 128 name="Eruption 3"
+            event strangling-coil-slithering-strike-susurrant-breath-27390 131.8 name="Strangling Coil/Slithering Strike/Susurrant Breath" {
+                sync Ability source=Valigarmanda {
+                    field id "8D3B" "8D3D" "8D3F"
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,21 @@
+[names]
+"Queen Eternal" = "Queen Eternal"
+
+[messages]
+lightRepeatedAoe = "Continuous light AoE"
+frontCorner = "Front Corner"
+regaliaOnYou = "Laser tether on YOU"
+floating = "Gravitation -- Levitating"
+falling = "Gravitation -- Falling"
+groundWindows = "In front of ground windows"
+middleWindows = "In front of middle windows"
+robotCircle = "Get in robot circle"
+gazeLater = "Gaze on you soon"
+gazeOnYou = "Gaze -- look away from {{target}}"
+gazeFromOthers = "Look away from {{target}}"
+bombSoon = "Acceleration Bomb soon"
+flareOnYou = "Flare on YOU"
+fiveAoes = "5x AoEs"
+doritoStack = "Dorito Stack"
+stopEverything = "Stop Everything!"
+lookAway = "Look away"
