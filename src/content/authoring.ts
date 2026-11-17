@@ -26,7 +26,7 @@ type LogAlert = NonNullable<
 >;
 type CueAlert = Omit<
   NonNullable<SessionCue>[number],
-  "beforeMs" | "entryId" | "order" | "resolveParameters"
+  "beforeMs" | "entryId" | "order" | "resolveParameters" | "suppression"
 >;
 type CueRule = {
   // Cues inherit KDL ownership; declaring absence also preserves default-scope hook inference.
@@ -38,6 +38,7 @@ type CueRule = {
     readonly kind: "timelineCue";
     readonly eventId: OneOrMany<string>;
     readonly beforeMs?: number;
+    readonly suppressMs?: number;
   };
   readonly alert: CueAlert;
 };

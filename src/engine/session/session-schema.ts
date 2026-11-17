@@ -95,6 +95,9 @@ const maximumLogLanguageLength = 32,
       outputId: valuesSchema.keyType.optional(),
       order: milliseconds.optional(),
       resolveParameters: z.array(z.string()).optional(),
+      suppression: z
+        .strictObject({ group: z.string().nonempty(), durationMs: milliseconds })
+        .optional(),
       resolve: z
         .custom<
           (world: WorldQueries) => {

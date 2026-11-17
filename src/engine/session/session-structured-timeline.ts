@@ -150,11 +150,49 @@ const observations = (current: Session, event: PreparedInput) => {
     }
     return remaining;
   },
+  resolveVisibleCue = (
+    playerFrame: Session,
+    binding: NonNullable<ReturnType<typeof bindCue>>,
+    atMs: number,
+    contentFailures: Session["contentFailures"],
+  ) => {
+    const playerValues = timelineAudience(playerFrame, binding.trigger.entryId);
+    if (playerValues === false) {
+      return undefined;
+    }
+    const result = resolveCue(playerFrame, binding, atMs, playerValues);
+    if (typeof result === "string") {
+      contentFailures.push({
+        hook: "timelineResolve",
+        messageKey: binding.alert.messageKey,
+        reason: result,
+      });
+      return undefined;
+    }
+    return result;
+  },
+  canQueueCue = (
+    { alert, trigger }: NonNullable<ReturnType<typeof bindCue>>,
+    active: ReadonlySet<string>,
+    cueLastAt: ReadonlyMap<string, number> | undefined,
+    atMs: number,
+  ) => {
+    if (trigger.waitMs !== undefined && !active.has(alert.timelineOwner.scopeId)) {
+      return false;
+    }
+    const { suppression } = trigger;
+    if (suppression === undefined) {
+      return true;
+    }
+    const lastAt = cueLastAt?.get(suppression.group);
+    return lastAt === undefined || atMs - lastAt >= suppression.durationMs;
+  },
   updatePending = (
     current: Session,
     previous: Session,
     frame: Frame,
     previousWaits: TimelineWait[],
+    previousCueLastAt: ReadonlyMap<string, number> | undefined,
   ) => {
     const closed = new Map(frame.cancelledScopes.map((owner) => [owner.id, owner.atMs])),
       active = new Set(frame.scopes.map((owner) => owner.id)),
@@ -172,31 +210,30 @@ const observations = (current: Session, event: PreparedInput) => {
       },
       pending = current.pending.filter(retain),
       contentFailures = [...current.contentFailures],
-      waits = frame.timelineError === undefined ? [...previousWaits] : [];
+      waits = frame.timelineError === undefined ? [...previousWaits] : [],
+      cueLastAt = frame.cleared ? undefined : previousCueLastAt;
+    let updatedCueLastAt: Map<string, number> | undefined;
     for (const cue of frame.cues) {
       const binding = bindCue(current, cue);
       if (binding === undefined || !retain(binding.alert)) {
         continue;
       }
-      const { waitMs, elapsedValueKey } = binding.trigger;
-      if (waitMs !== undefined && !active.has(binding.alert.timelineOwner.scopeId)) {
+      if (!canQueueCue(binding, active, updatedCueLastAt ?? cueLastAt, cue.atMs)) {
         continue;
       }
+      const { waitMs, elapsedValueKey, suppression } = binding.trigger;
       // Resolve only after ownership is checked so a cancelled cue cannot run content.
       // A sparse input can cross deadlines before its own observation becomes available.
-      const playerFrame = cue.atMs < current.elapsedMs ? previous : current,
-        playerValues = timelineAudience(playerFrame, binding.trigger.entryId);
-      if (playerValues === false) {
+      const playerFrame = cue.atMs < current.elapsedMs ? previous : current;
+      const result = resolveVisibleCue(playerFrame, binding, cue.atMs, contentFailures);
+      if (result === undefined) {
         continue;
       }
-      const result = resolveCue(playerFrame, binding, cue.atMs, playerValues);
-      if (typeof result === "string") {
-        contentFailures.push({
-          hook: "timelineResolve",
-          messageKey: binding.alert.messageKey,
-          reason: result,
-        });
-      } else if (waitMs === undefined || elapsedValueKey === undefined) {
+      if (suppression !== undefined) {
+        updatedCueLastAt ??= new Map(cueLastAt);
+        updatedCueLastAt.set(suppression.group, cue.atMs);
+      }
+      if (waitMs === undefined || elapsedValueKey === undefined) {
         pending.push(result);
       } else {
         waits.push({ alert: result, elapsedValueKey, waitMs });
@@ -205,6 +242,7 @@ const observations = (current: Session, event: PreparedInput) => {
     return {
       pending,
       contentFailures,
+      cueLastAt: updatedCueLastAt ?? cueLastAt,
       waits: advanceWaits(waits, pending, active, current.elapsedMs),
     };
   },
@@ -221,12 +259,18 @@ const observations = (current: Session, event: PreparedInput) => {
         frame.cleared && (!frame.running || structured.frame.running)
           ? { ...current, positionSequenceFloor: event.sequence }
           : current;
-      const { waits, ...delivery } = updatePending(scoped, previous, frame, structured.waits);
+      const { waits, cueLastAt, ...delivery } = updatePending(
+        scoped,
+        previous,
+        frame,
+        structured.waits,
+        structured.cueLastAt,
+      );
       return {
         ...scoped,
         cleared: current.cleared || frame.cleared,
         ...delivery,
-        structured: { ...structured, frame, waits },
+        structured: { ...structured, frame, waits, cueLastAt },
       };
     }
     return current;

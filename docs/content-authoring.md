@@ -273,6 +273,8 @@ Use [the checked bindings](examples/timeline-authoring/trigger-bindings.ts) with
 
 `timelineAudience` can restrict an event's rows and cues by observed player role or `requiresPlayer`. Missing required evidence suppresses the row/cue without changing synchronization. Cue `alert.resolve(world)` resolves its declared message and values at delivery. A measured wait requires both `waitMs` and `elapsedValueKey`; replay must supply input at wait start and completion.
 
+Use `on.suppressMs` to share a cooldown across the event IDs of one cue rule. A value of zero disables the cooldown. It compares logical cue times and starts only after a cue passes ownership, audience and output validation. Timeline reset clears the cooldown.
+
 ## Diagrams
 
 Use `arenaGrid3x3` for a cell instruction or `canvasScene` for ordered shapes. A scene declares `reference: { kind: "screen" }` or an arena reference with explicit north. Coordinates are normalized to the displayed square; they are not game-world positions and do not rotate automatically.

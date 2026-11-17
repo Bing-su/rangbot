@@ -318,6 +318,10 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             Object.assign({}, alert, {
               order,
               beforeMs: on.beforeMs ?? 0,
+              suppression:
+                on.suppressMs === undefined || on.suppressMs === 0
+                  ? undefined
+                  : { group: rule.id, durationMs: on.suppressMs },
               entryId,
               resolveParameters: parametersFor(alert),
             }),

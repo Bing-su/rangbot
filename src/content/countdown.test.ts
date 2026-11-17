@@ -128,3 +128,48 @@ it("rejects an overflowing countdown deadline", () => {
     sessionState.createAlert(Number.MAX_SAFE_INTEGER, "warning", { countdownMs: 1 }),
   ).toThrow("Alert countdown deadline is outside the safe integer range");
 });
+
+it.each([
+  [0, [3000, 4000, 13000, 16100]],
+  [10000, [3000, 13000, 16100]],
+] as const)(
+  "applies %d ms cue suppression across events and resets on wipe",
+  (suppressMs, dueTimes) => {
+    const multipleHits = timeline.replace(
+      'event hit 2 name="Hit"',
+      [
+        'event hit 2 name="Hit"',
+        'event second 3 name="Second"',
+        'event later 12 name="Later"',
+      ].join("\n"),
+    );
+    const grouped = compileEncounter(
+      {
+        id: "cue-suppression",
+        zoneId: "123",
+        triggers: [
+          {
+            id: "hit-group",
+            on: {
+              kind: "timelineCue",
+              eventId: ["fight/main/hit", "fight/main/second", "fight/main/later"],
+              suppressMs,
+            },
+            alert: callout("warning"),
+          },
+        ],
+      },
+      multipleHits,
+      catalogs,
+    );
+    const run = runEncounter(grouped.encounter, [
+      zone,
+      chat(2, 1000, "start"),
+      combatInput.tick(3, 13000),
+      chat(4, 14000, "wipe"),
+      chat(5, 14100, "start"),
+      combatInput.tick(6, 16100),
+    ]);
+    expect(run.alerts.map(({ dueMs }) => dueMs)).toEqual(dueTimes);
+  },
+);

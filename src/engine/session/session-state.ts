@@ -143,6 +143,7 @@ const createAudience = (
         })),
       ),
       waits: [] as TimelineWait[],
+      cueLastAt: undefined as ReadonlyMap<string, number> | undefined,
     };
   },
   createContext = (
