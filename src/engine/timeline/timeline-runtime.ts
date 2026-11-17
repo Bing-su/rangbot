@@ -279,7 +279,12 @@ const { clock, scope, dueTime } = timelineState,
       // Retain the late half of the observed jump window, e.g. a cast received after its timer.
       const { afterMs } = deadline,
         entrySyncs = deadline.phase.enter
-          .filter((signal) => signal.from === frame.phaseId && signal.atMs === afterMs)
+          .filter(
+            (signal) =>
+              signal.from === frame.phaseId &&
+              signal.atMs === afterMs &&
+              (signal.resumeAtMs ?? 0) === 0,
+          )
           .map((signal) => Object.assign({}, signal, { atMs: 0, beforeMs: 0 }));
       enter(frame, deadline.phase, frame.atMs - deadline.dueMs, entrySyncs, "scheduled");
       deadline = phaseDeadline(frame);
@@ -315,7 +320,7 @@ const { clock, scope, dueTime } = timelineState,
               matches(signal, observation) &&
               (phase.id !== frame.phaseId ||
                 (signal.from === phase.id && signal.atMs !== undefined)) &&
-              (signal.resumeAtMs === undefined || resumable) &&
+              (signal.resumeAtMs === undefined || signal.from !== undefined || resumable) &&
               (signal.from === undefined || signal.from === frame.phaseId) &&
               (signal.atMs === undefined ||
                 (previous !== undefined && inWindow(signal, localTime(frame, previous)))),
@@ -381,7 +386,10 @@ const { clock, scope, dueTime } = timelineState,
       !frame.running &&
       frame.document.phases.some((phase) =>
         phase.enter.some(
-          (signal) => signal.resumeAtMs !== undefined && matches(signal, observation),
+          (signal) =>
+            signal.resumeAtMs !== undefined &&
+            signal.from === undefined &&
+            matches(signal, observation),
         ),
       );
     if (!frame.running && (lifecycle === "start" || resumes)) {
@@ -659,10 +667,25 @@ const { clock, scope, dueTime } = timelineState,
     }
     return destination;
   },
-  consumeEntrySyncs = (frame: Transaction, clockId: string) => {
-    // A successful sync consumes the inherited window so duplicate packets cannot extend it.
+  consumeEntrySyncs = (
+    frame: Transaction,
+    clockId: string,
+    observation: Observation,
+    clockMoved: boolean,
+  ) => {
     for (const owner of frame.scopes) {
-      if (owner.clockId === clockId) {
+      if (
+        owner.clockId === clockId &&
+        owner.entrySyncs !== undefined &&
+        (clockMoved ||
+          owner.entrySyncs.some((signal) => {
+            const localMs = localTime(frame, owner) - owner.offsetMs;
+            // A matching anchor contributes to a no-op only at its target time.
+            return (
+              signal.atMs === localMs && inWindow(signal, localMs) && matches(signal, observation)
+            );
+          }))
+      ) {
         delete owner.entrySyncs;
       }
     }
@@ -714,9 +737,9 @@ const { clock, scope, dueTime } = timelineState,
         originMs: destination.originMs,
       });
     }
+    consumeEntrySyncs(frame, current.id, observation, beforeMs !== afterMs);
     current.originMs = destination.originMs;
     current.originBasis = "observed";
-    consumeEntrySyncs(frame, current.id);
     skipCrossedCues(frame, current.id, beforeMs, afterMs);
   },
   beginIteration = (frame: Transaction, execution: Draft<LoopExecution>, originMs: number) => {

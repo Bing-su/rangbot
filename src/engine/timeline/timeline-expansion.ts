@@ -533,6 +533,7 @@ function normalize(root: Node, file: string) {
   const references = (node: Node) => {
     const group = node.getProperty("from-phase");
     if (group !== undefined) {
+      properties(node);
       requireCondition(
         !node.hasProperty("from") && named(node, "from").length === 0,
         "from-phase and from are mutually exclusive",

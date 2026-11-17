@@ -42,10 +42,26 @@ describe("phase entry lists and direct synchronization", () => {
     );
   });
 
-  it.each(['from="first/main"', "resume-at=0"])("rejects conflicting list entry %s", (prop) => {
-    expect(() => read(`enter "Ability" id="NEXT" ${prop} { from "first/main"; }`)).toThrow(
-      /Specify one from property or list|resume-at cannot be combined with from/,
+  it("rejects a from property combined with a from list", () => {
+    expect(() =>
+      read('enter "Ability" id="NEXT" from="first/main" { from "first/main"; }'),
+    ).toThrow("Specify one from property or list");
+  });
+
+  it("applies a guarded checkpoint offset only from the listed step", () => {
+    const initial = timelineRuntime.create(
+      read('enter "Ability" id="NEXT" resume-at=7 { from "first/main"; }'),
     );
+    expect(advance(initial, 0, "NEXT").running).toBe(false);
+    const starting = advance(initial, 1000, "START");
+    const other = advance(starting, 1500, "SECOND");
+    expect(advance(other, 2000, "NEXT").phaseId).toBe("second/main");
+    const resumed = advance(starting, 2000, "NEXT");
+    expect(resumed.phaseId).toBe("next/main");
+    expect(
+      timelineRuntime.upcoming(resumed, 10).find(({ eventId }) => eventId === "next/main/hit")
+        ?.remainingMs,
+    ).toBe(3000);
   });
 
   it.each([false, true])("enters from either listed phase (second=%s)", (second) => {

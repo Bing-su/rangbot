@@ -10,6 +10,20 @@ import { replayTimelineRecording } from "./timeline-recording";
 
 vi.setConfig({ testTimeout: 5000 });
 
+it("rejects duplicate from-phase properties before expanding the guard", () => {
+  expect(() =>
+    timelineDocument.read(`timeline 2 "Duplicate group guard" {
+      start Start
+      phase first { step main { enter Start; } }
+      phase second { step main { enter Move from="first/main"; } }
+      phase target { step main {
+        enter Recover from-phase=first from-phase=second resume-at=1
+        event checkpoint 1 name=Checkpoint
+      } }
+    }`),
+  ).toThrow("Duplicate property");
+});
+
 it("scopes shared events to the selected option while preserving literal external IDs", () => {
   const document = timelineDocument.read(sharedSource);
   expect(replayTimelineRecording(document, input).events).toEqual([

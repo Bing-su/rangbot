@@ -85,6 +85,50 @@ it("rejects self entry windows that include the new origin or overlap late corre
   );
 });
 
+function readWithCheckpoint(offset: number, entry: string) {
+  return timelineDocument.read(
+    source
+      .replace("at=10 before=3 after=3", `at=10 before=1 after=1 resume-at=${offset}`)
+      .replace("after 10 from=", `${entry}\n            after 10 from=`),
+  );
+}
+
+it.each(['from="fight/opening"', ""])(
+  "rejects a checkpoint reached with %s when it arms a matching self entry",
+  (guard) => {
+    const recovery = `timeline 2 "Recovery" {
+      start Ability id=START
+      phase fight {
+        step opening { enter Ability id=START; }
+        step cycle {
+          enter Ability id=NEXT ${guard} resume-at=10
+          enter Ability id=NEXT from="fight/cycle" at=10 before=1 after=1
+          event checkpoint 10 name=Checkpoint
+        }
+      }
+    }`;
+    expect(() => timelineDocument.read(recovery)).toThrow(
+      "checkpoint overlaps a matching reentry window",
+    );
+  },
+);
+
+it.each([
+  [10, ""],
+  [5, 'enter Ability id=NEXT from="fight/cycle" at=5 before=0 after=1'],
+])("rejects a self entry at checkpoint %i inside a matching window (%s)", (offset, entry) => {
+  expect(() => readWithCheckpoint(offset, entry)).toThrow(
+    "checkpoint overlaps a matching reentry window",
+  );
+});
+
+it.each(["", 'enter Ability id=OTHER from="fight/cycle" at=5 before=0 after=1'])(
+  "accepts a self entry checkpoint outside matching windows (%s)",
+  (entry) => {
+    expect(() => readWithCheckpoint(5, entry)).not.toThrow();
+  },
+);
+
 function readWithEarlyEntry(signal: string) {
   const split = signal.indexOf(" {");
   const head = split === -1 ? signal : signal.slice(0, split);

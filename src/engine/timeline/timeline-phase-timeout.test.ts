@@ -140,6 +140,45 @@ it.each([3000, 3100])(
   },
 );
 
+it.each([
+  [2200, 3500],
+  [2300, 3100],
+])(
+  "preserves the late entry window only if a sync at %i leaves the origin unchanged",
+  (alignAt, dueMs) => {
+    const model = timelineDocument.read(
+      document
+        .replace('id="NEXT" from="one/main"', 'id="NEXT" from="one/main" at=2 before=1 after=1')
+        .replace(
+          "event two-next",
+          "sync 0.2 Ability id=ALIGN before=0 after=0.2\n            event two-next",
+        ),
+    );
+    const initial = advance(timelineRuntime.create(model), 0, "START");
+    const aligned = advance(initial, alignAt, "ALIGN");
+    const observed = advance(aligned, 2500, "NEXT");
+    const duplicate = advance(observed, 2700, "NEXT");
+    const output = advance(duplicate, 3600);
+    expect(output.cues.find((cue) => cue.eventId === "two/main/two-next")?.dueMs).toBe(dueMs);
+  },
+);
+
+it("preserves late correction when a same-signal ordinary sync wins without moving the clock", () => {
+  const model = timelineDocument.read(
+    document
+      .replace('id="NEXT" from="one/main"', 'id="NEXT" from="one/main" at=2 before=1 after=1')
+      .replace(
+        "event two-next",
+        "sync 0.3 Ability id=NEXT before=0 after=0.1\n            event two-next",
+      ),
+  );
+  const initial = advance(timelineRuntime.create(model), 0, "START");
+  const aligned = advance(initial, 2300, "NEXT");
+  const corrected = advance(aligned, 2500, "NEXT");
+  const output = advance(corrected, 3600);
+  expect(output.cues.find((cue) => cue.eventId === "two/main/two-next")?.dueMs).toBe(3500);
+});
+
 it("does not inherit a correction window after an observed early transition", () => {
   const frame = advance(advance(timedStart(), 1500, "NEXT"), 2000, "NEXT");
   expect(

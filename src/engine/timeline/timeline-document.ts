@@ -213,10 +213,6 @@ const millisecondsPerSecond = 1000,
       afterMs === undefined || (beforeMs ?? (role === "until" ? 0 : defaultWindowMs)) + afterMs > 0,
       "Window must have positive width",
     );
-    assert(
-      from === undefined || resumeAtMs === undefined,
-      "resume-at cannot be combined with from",
-    );
     if (role === "until") {
       assert(atMs !== undefined, "until requires at");
     } else {
@@ -617,9 +613,26 @@ const millisecondsPerSecond = 1000,
           "Self entry requires a window strictly after the new execution origin",
         );
       }
+      for (const entry of item.enter) {
+        const checkpoint = entry.resumeAtMs;
+        if (checkpoint !== undefined) {
+          assert(
+            !repeats.some(
+              (next) =>
+                next.atMs !== undefined &&
+                checkpoint >= next.atMs - next.beforeMs &&
+                (next.afterMs === undefined || checkpoint < next.atMs + next.afterMs) &&
+                signalsMayOverlap(entry, next),
+            ),
+            "Entry checkpoint overlaps a matching reentry window",
+          );
+        }
+      }
       const timer = item.after.find((transition) => transition.from === item.id);
       if (timer !== undefined && repeats.length > 0) {
-        for (const anchor of repeats.filter((entry) => entry.atMs === timer.atMs)) {
+        for (const anchor of repeats.filter(
+          (entry) => entry.atMs === timer.atMs && (entry.resumeAtMs ?? 0) === 0,
+        )) {
           const firstOpening = Math.min(
             ...repeats
               .filter((entry) => signalsMayOverlap(anchor, entry))
