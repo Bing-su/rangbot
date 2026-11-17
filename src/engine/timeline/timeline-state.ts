@@ -69,6 +69,7 @@ interface LoopExecution {
   id: string;
   scopeId: string;
   definition: Immutable<Loop>;
+  openingSyncs: readonly Signal[];
   status: "waiting" | "running" | "exited" | "blocked";
   iteration: number;
   bodyId: string | undefined;

@@ -106,6 +106,8 @@ Lifecycle priority: `zone-exit`, `wipe`, `finish`, `boss-complete`, `start`. Wip
 
 Root schedules use the fight clock. Step transition cancels the old step's descendants and pending cues. A reaction has an independent clock; replacement leaves siblings intact. Ordinary option/merge anchors share the nearest step or iteration clock. Loop body sync corrects the current and future iteration origins without moving parent time or exit windows.
 
+A loop sync at local time zero can open the first or next iteration early within its `before` window. Control signals and syncs in active scopes take priority. The next iteration replaces the previous one and counts toward the declared loop limit.
+
 Ordered observations, control and sync precede same-time scheduled events. Control observations cannot also synchronize events. Same-clock sync candidates prefer earliest absolute window end, then original declaration order and stable expansion order. Identical corrections coalesce. Cross-clock conflict skips only that correction.
 
 An ordinary sync that leaves the clock origin unchanged preserves a pending late-entry window, even if the observation also matches an inherited sync with a different destination. The window closes when a sync moves the clock or when an inherited sync contributes to the selected correction.

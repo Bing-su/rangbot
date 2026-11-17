@@ -68,6 +68,24 @@ describe("structured timeline loop execution", () => {
     );
   });
 
+  it("starts iterations on early opening syncs within the window and count", () => {
+    const initial = start(`loop "cycle" start=2 every=5 count=2 {
+      event "open" 0 name="Open" { sync "Ability" id="OPEN" before=1 after=1; }
+    }`);
+    const openingId = "one/main/loop/cycle/open";
+    const tooEarly = advance(initial, 999, "OPEN");
+    expect(tooEarly.cues.some(({ eventId }) => eventId === openingId)).toBe(false);
+    const first = advance(tooEarly, 1500, "OPEN");
+    const second = advance(first, 6000, "OPEN");
+    const beyondCount = advance(second, 10500, "OPEN");
+    const firstCue = first.cues.find(({ eventId }) => eventId === openingId);
+    const secondCue = second.cues.find(({ eventId }) => eventId === openingId);
+    expect(firstCue).toBeDefined();
+    expect(secondCue).toBeDefined();
+    expect(secondCue?.occurrenceId).not.toBe(firstCue?.occurrenceId);
+    expect(beyondCount.cues.some(({ eventId }) => eventId === openingId)).toBe(false);
+  });
+
   it("does not preview unselected branch alternatives in future loop iterations", () => {
     const frame = start(`loop "cycle" start=2 every=5 {
       branch "route" open=0 close=1 {

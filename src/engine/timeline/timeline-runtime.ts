@@ -133,6 +133,12 @@ const { clock, scope, dueTime } = timelineState,
         id: JSON.stringify([id, definition.id]),
         iteration: 0,
         missedExit: false,
+        openingSyncs: castDraft(
+          [
+            ...definition.syncs.map(({ signal }) => signal),
+            ...definition.events.flatMap(({ syncs }) => syncs),
+          ].filter((signal) => signal.atMs === 0 && signal.beforeMs > 0),
+        ),
         scopeId: id,
         status: "waiting",
       });
@@ -715,11 +721,11 @@ const { clock, scope, dueTime } = timelineState,
     const destinations = syncDestinations(frame, observation, started);
     if (new Set([...destinations.values()].map((item) => item.clockId)).size > 1) {
       frame.diagnostics.push({ id: "sync", kind: "ambiguous" });
-      return;
+      return true;
     }
     const destination = selectSyncDestination(destinations);
     if (destination === undefined) {
-      return;
+      return false;
     }
     const current = frame.clocks.find((item) => item.id === destination.clockId);
     if (current === undefined) {
@@ -741,13 +747,19 @@ const { clock, scope, dueTime } = timelineState,
     current.originMs = destination.originMs;
     current.originBasis = "observed";
     skipCrossedCues(frame, current.id, beforeMs, afterMs);
+    return true;
   },
-  beginIteration = (frame: Transaction, execution: Draft<LoopExecution>, originMs: number) => {
+  beginIteration = (
+    frame: Transaction,
+    execution: Draft<LoopExecution>,
+    originMs: number,
+    originBasis: "scheduled" | "observed" = "scheduled",
+  ) => {
     trace(frame, "transition", execution.definition.id, originMs);
     const id = JSON.stringify([execution.id, execution.iteration]);
     execution.bodyId = id;
     execution.status = "running";
-    frame.clocks.push({ id, originMs, originBasis: "scheduled" });
+    frame.clocks.push({ id, originMs, originBasis });
     const owner = addScope(
       frame,
       id,
@@ -760,6 +772,50 @@ const { clock, scope, dueTime } = timelineState,
     owner.phaseSyncs = castDraft(execution.definition.syncs);
     skipPast(frame, id);
     updateBranches(frame);
+  },
+  matchesEarlyLoopStart = (frame: Transaction, loop: LoopExecution, observation: Observation) => {
+    if (
+      loop.openingSyncs.length === 0 ||
+      (loop.status !== "waiting" && loop.status !== "running")
+    ) {
+      return false;
+    }
+    const { definition, bodyId } = loop;
+    if (bodyId !== undefined && loop.iteration + 1 === definition.count) {
+      return false;
+    }
+    const owner = scope(frame, loop.scopeId);
+    const origin =
+      bodyId === undefined
+        ? clock(frame, owner.clockId).originMs + owner.offsetMs + definition.startMs
+        : clock(frame, bodyId).originMs + definition.everyMs;
+    const relativeMs = frame.atMs - origin;
+    return (
+      relativeMs < 0 &&
+      loop.openingSyncs.some(
+        (signal) => inWindow(signal, relativeMs) && matches(signal, observation),
+      )
+    );
+  },
+  earlyLoopStart = (frame: Transaction, observation: Observation, budget: Budget) => {
+    if (frame.loops.length === 0) {
+      return;
+    }
+    const running = frame.loops.find((loop) => loop.status === "running");
+    const candidates = (running === undefined ? frame.loops : [running]).filter((loop) =>
+      matchesEarlyLoopStart(frame, loop, observation),
+    );
+    const [loop] = candidates;
+    if (candidates.length > 1) {
+      frame.diagnostics.push({ id: "sync", kind: "ambiguous" });
+    } else if (loop !== undefined) {
+      spend(budget);
+      if (loop.bodyId !== undefined) {
+        cancel(frame, loop.bodyId);
+        loop.iteration += 1;
+      }
+      beginIteration(frame, loop, frame.atMs, "observed");
+    }
   },
   advanceIterations = (
     frame: Transaction,
@@ -989,8 +1045,8 @@ const { clock, scope, dueTime } = timelineState,
         // New scopes wait for this timestamp's parent syncs before starting zero-offset loops.
         prepareLoops(frame, budget, false);
         updateBranches(frame);
-        if (!choose(frame, signal)) {
-          synchronize(frame, signal, started);
+        if (!choose(frame, signal) && !synchronize(frame, signal, started)) {
+          earlyLoopStart(frame, signal, budget);
         }
       }
     }
