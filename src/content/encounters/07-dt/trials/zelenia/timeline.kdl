@@ -1,0 +1,10 @@
+timeline 2 Recollection {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+        }
+    }
+}

@@ -1,0 +1,338 @@
+timeline 2 "The Jade Stoa (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="9C22" source=Byakko resume-at=250.1
+            enter Ability id="9C1F" source=Byakko resume-at=451.5
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            event storm-pulse-109 10.9 name="Storm Pulse" {
+                sync Ability before=11.0 after=5.0 id="9BFD" source=Byakko
+            }
+            event heavenly-strike-171 17.1 name="Heavenly Strike" {
+                sync Ability id="9BFB" source=Byakko
+            }
+            event state-of-shock-1-273 27.3 name="State Of Shock 1" {
+                sync Ability id="9C01" source=Byakko
+            }
+            event clutch-285 28.5 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event highest-stakes-347 34.7 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event state-of-shock-2-375 37.5 name="State Of Shock 2" {
+                sync Ability id="9BF8" source=Byakko
+            }
+            event clutch-385 38.5 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event highest-stakes-447 44.7 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event center-555 55.5 name=--center-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event unrelenting-anguish-596 59.6 name="Unrelenting Anguish" {
+                sync Ability id="9C0E" source=Byakko
+            }
+            event storm-pulse-658 65.8 name="Storm Pulse" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event ominous-wind-680 68.0 name="Ominous Wind" {
+                sync Ability id="9C0C" source=Byakko
+            }
+            event fire-and-lightning-774 77.4 name="Fire And Lightning" {
+                sync Ability id="9BFA" source=Byakko
+            }
+            event north-857 85.7 name=--north-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event dance-of-the-incomplete-873 87.3 name="Dance Of The Incomplete" {
+                sync Ability id="9BF4" source=Byakko
+            }
+            event hakutei-add-922 92.2 name="--Hakutei Add--"
+            event storm-pulse-1034 103.4 name="Storm Pulse" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event steel-claw-1034 103.4 name="Steel Claw" {
+                sync Ability id="9C00" source=Hakutei
+            }
+            event steel-claw-1096 109.6 name="Steel Claw" {
+                sync Ability id="9C00" source=Hakutei
+            }
+            event heavenly-strike-1137 113.7 name="Heavenly Strike" {
+                sync Ability id="9BFB" source=Byakko
+            }
+            event tiger-untargetable-1166 116.6 name="--tiger untargetable--"
+            event white-herald-1224 122.4 name="White Herald" {
+                sync Ability id="9C1A" source=Hakutei
+            }
+            event tiger-targetable-1244 124.4 name="--tiger targetable--"
+            event distant-clap-1248 124.8 name="Distant Clap" {
+                sync Ability id="9BFE" source=Byakko
+            }
+            event fire-and-lightning-1286 128.6 name="Fire And Lightning" {
+                sync Ability id="9BFF" source=Hakutei
+            }
+            event storm-pulse-1330 133.0 name="Storm Pulse" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event untargetable-1351 135.1 name=--untargetable--
+            sync 135.2 Ability id="9BF7" source=Hakutei
+            event the-voice-of-thunder-1366 136.6 name="The Voice Of Thunder" {
+                sync Ability id="9C17" source=Hakutei
+            }
+            event the-roar-of-thunder-1598 159.8 name="The Roar Of Thunder" {
+                sync Ability id="9C19" source=Hakutei
+            }
+            event untargetable-1629 162.9 name=--untargetable--
+            sync 191.1 Ability before=200.0 after=5.0 id="9C0F" source=Byakko
+            event sweep-the-leg-1972 197.2 name="Sweep The Leg" {
+                sync Ability id="9C14" source=Byakko
+            }
+            event imperial-guard-2081 208.1 name="Imperial Guard" {
+                sync Ability id="9C12" source=Hakutei
+            }
+            sync 208.4 Ability id="9C0F" source=Byakko
+            event imperial-guard-2202 220.2 name="Imperial Guard" {
+                sync Ability id="9C12" source=Hakutei
+            }
+            sync 222.6 Ability id="9C0F" source=Byakko
+            event sweep-the-leg-2287 228.7 name="Sweep The Leg" {
+                sync Ability id="9C14" source=Byakko
+            }
+            event imperial-guard-2373 237.3 name="Imperial Guard" {
+                sync Ability id="9C12" source=Hakutei
+            }
+            sync 250.1 Ability id="9C22" source=Byakko
+            event fell-swoop-2651 265.1 name="Fell Swoop" {
+                sync Ability before=300.0 after=10.0 id="9C1B" source=Byakko
+            }
+            event targetable-2731 273.1 name=--targetable--
+            event heavenly-strike-2844 284.4 name="Heavenly Strike" {
+                sync Ability id="9BFB" source=Byakko
+            }
+            sync 290.5 Ability id="9C05" source=Byakko
+            event hundredfold-havoc-2956 295.6 name="Hundredfold Havoc" duration=3.2 {
+                sync Ability id="9C06" source=Byakko
+            }
+            event state-of-shock-1-2966 296.6 name="State Of Shock 1" {
+                sync Ability id="9C01" source=Byakko
+            }
+            event clutch-2977 297.7 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event hundredfold-havoc-2986 298.6 name="Hundredfold Havoc" duration=3.2 {
+                sync Ability id="9C06" source=Byakko
+            }
+            event highest-stakes-3040 304.0 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event state-of-shock-2-3069 306.9 name="State Of Shock 2" {
+                sync Ability id="9BF8" source=Byakko
+            }
+            event clutch-3079 307.9 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event highest-stakes-3141 314.1 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event sweep-the-leg-3208 320.8 name="Sweep The Leg" {
+                sync Ability id="9BFC" source=Byakko
+            }
+            event center-3309 330.9 name=--center-- {
+                sync Ability before=10 after=10 id="9BF9" source=Byakko
+            }
+            event unrelenting-anguish-3352 335.2 name="Unrelenting Anguish" {
+                sync Ability id="9C0E" source=Byakko
+            }
+            event storm-pulse-x2-3414 341.4 name="Storm Pulse x2" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event bombogenesis-3456 345.6 name=Bombogenesis {
+                sync Ability id="9C08" source=Byakko
+            }
+            event ominous-wind-3516 351.6 name="Ominous Wind" {
+                sync Ability id="9C0C" source=Byakko
+            }
+            event gale-force-3536 353.6 name="Gale Force" {
+                sync Ability id="9C09" source=Byakko
+            }
+            event fire-and-lightning-3610 361.0 name="Fire And Lightning" {
+                sync Ability id="9BFA" source=Byakko
+            }
+            event north-3641 364.1 name=--north-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event fire-and-lightning-3699 369.9 name="Fire And Lightning" {
+                sync Ability id="9BFA" source=Byakko
+            }
+            event north-3731 373.1 name=--north-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event dance-of-the-incomplete-3745 374.5 name="Dance Of The Incomplete" {
+                sync Ability id="9BF4" source=Byakko
+            }
+            event tiger-targetable-3795 379.5 name="--tiger targetable--"
+            event tiger-untargetable-3888 388.8 name="--tiger untargetable--"
+            event white-herald-3945 394.5 name="White Herald" {
+                sync Ability id="9C1A" source=Hakutei
+            }
+            event tiger-targetable-3965 396.5 name="--tiger targetable--"
+            event distant-clap-3968 396.8 name="Distant Clap" {
+                sync Ability id="9BFE" source=Byakko
+            }
+            event fire-and-lightning-4007 400.7 name="Fire And Lightning" {
+                sync Ability id="9BFF" source=Hakutei
+            }
+            event distant-clap-4050 405.0 name="Distant Clap" {
+                sync Ability id="9BFE" source=Byakko
+            }
+            event fire-and-lightning-4089 408.9 name="Fire And Lightning" {
+                sync Ability id="9BFF" source=Hakutei
+            }
+            event steel-claw-4161 416.1 name="Steel Claw" {
+                sync Ability id="9C00" source=Hakutei
+            }
+            event heavenly-strike-4164 416.4 name="Heavenly Strike" {
+                sync Ability id="9BFB" source=Byakko
+            }
+            sync 422.4 Ability id="9BF7" source=Hakutei
+            event the-voice-of-thunder-4239 423.9 name="The Voice Of Thunder" {
+                sync Ability id="9C17" source=Hakutei
+            }
+            event storm-pulse-x2-4365 436.5 name="Storm Pulse x2" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event the-roar-of-thunder-4471 447.1 name="The Roar Of Thunder" {
+                sync Ability id="9C19" source=Hakutei
+            }
+            sync 450.6 Ability id="9C20" source=Hakutei
+            sync 451.5 Ability id="9C1F" source=Byakko
+            event jump-4535 453.5 name=--jump-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event fire-and-lightning-4593 459.3 name="Fire And Lightning" {
+                sync Ability id="9BFA" source=Byakko
+            }
+            event storm-pulse-x2-4745 474.5 name="Storm Pulse x2" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event bombogenesis-4848 484.8 name=Bombogenesis {
+                sync Ability id="9C08" source=Byakko
+            }
+            sync 487.0 Ability id="9C05" source=Byakko
+            event hundredfold-havoc-4920 492.0 name="Hundredfold Havoc" duration=3.2 {
+                sync Ability id="9C06" source=Byakko
+            }
+            event gale-force-4929 492.9 name="Gale Force" {
+                sync Ability id="9C09" source=Byakko
+            }
+            event hundredfold-havoc-4951 495.1 name="Hundredfold Havoc" duration=3.2 {
+                sync Ability id="9C06" source=Byakko
+            }
+            event state-of-shock-1-4958 495.8 name="State Of Shock 1" {
+                sync Ability id="9C01" source=Byakko
+            }
+            event clutch-4969 496.9 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event highest-stakes-5032 503.2 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event state-of-shock-2-5058 505.8 name="State Of Shock 2" {
+                sync Ability id="9BF8" source=Byakko
+            }
+            event clutch-5069 506.9 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event highest-stakes-5132 513.2 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event sweep-the-leg-5197 519.7 name="Sweep The Leg" {
+                sync Ability id="9BFC" source=Byakko
+            }
+            event heavenly-strike-5342 534.2 name="Heavenly Strike" {
+                sync Ability id="9BFB" source=Byakko
+            }
+            event storm-pulse-x2-5445 544.5 name="Storm Pulse x2" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event distant-clap-5579 557.9 name="Distant Clap" {
+                sync Ability id="9BFE" source=Byakko
+            }
+            event heavenly-strike-5641 564.1 name="Heavenly Strike" {
+                sync Ability id="9BFB" source=Byakko
+            }
+            event center-5722 572.2 name=--center-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event unrelenting-anguish-5763 576.3 name="Unrelenting Anguish" {
+                sync Ability id="9C0E" source=Byakko
+            }
+            event storm-pulse-x2-5824 582.4 name="Storm Pulse x2" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event bombogenesis-5867 586.7 name=Bombogenesis {
+                sync Ability id="9C08" source=Byakko
+            }
+            event ominous-wind-5928 592.8 name="Ominous Wind" {
+                sync Ability id="9C0C" source=Byakko
+            }
+            event gale-force-5947 594.7 name="Gale Force" {
+                sync Ability id="9C09" source=Byakko
+            }
+            event fire-and-lightning-6021 602.1 name="Fire And Lightning" {
+                sync Ability id="9BFA" source=Byakko
+            }
+            event north-6053 605.3 name=--north-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event fire-and-lightning-6110 611.0 name="Fire And Lightning" {
+                sync Ability id="9BFA" source=Byakko
+            }
+            event storm-pulse-x2-6262 626.2 name="Storm Pulse x2" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            sync 634.4 Ability id="9C05" source=Byakko
+            event hundredfold-havoc-6394 639.4 name="Hundredfold Havoc" {
+                sync Ability id="9C06" source=Byakko
+            }
+            event state-of-shock-1-6405 640.5 name="State Of Shock 1" {
+                sync Ability id="9C01" source=Byakko
+            }
+            event clutch-6416 641.6 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event hundredfold-havoc-6425 642.5 name="Hundredfold Havoc" {
+                sync Ability id="9C06" source=Byakko
+            }
+            event highest-stakes-6479 647.9 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event state-of-shock-2-6508 650.8 name="State Of Shock 2" {
+                sync Ability id="9BF8" source=Byakko
+            }
+            event clutch-6518 651.8 name=Clutch {
+                sync Ability id="9C02" source=Byakko
+            }
+            event highest-stakes-6581 658.1 name="Highest Stakes" {
+                sync Ability id="9C03" source=Byakko
+            }
+            event sweep-the-leg-6648 664.8 name="Sweep The Leg" {
+                sync Ability id="9BFC" source=Byakko
+            }
+            event center-6749 674.9 name=--center-- {
+                sync Ability id="9BF9" source=Byakko
+            }
+            event storm-pulse-x4-6802 680.2 name="Storm Pulse x4" {
+                sync Ability id="9BFD" source=Byakko
+            }
+            event storm-pulse-enrage-6963 696.3 name="Storm Pulse Enrage" {
+                sync Ability id="9C21" source=Byakko
+            }
+        }
+    }
+}

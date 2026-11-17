@@ -1,0 +1,254 @@
+timeline 2 "Hell's Kier (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=A814 source=Suzaku resume-at=131.3
+            enter Ability id=A801 source=Suzaku resume-at=173
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            event screams-of-the-damned-95 9.5 name="Screams Of The Damned" {
+                sync Ability before=12 after=20 id=A7FC source=Suzaku
+            }
+            event untargetable-169 16.9 name=--untargetable--
+            event rout-225 22.5 name=Rout {
+                sync Ability id=A813 source=Suzaku
+            }
+            event rekindle-244 24.4 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event targetable-272 27.2 name=--targetable--
+            event fleeting-summer-335 33.5 name="Fleeting Summer" {
+                sync Ability id=A7FD source=Suzaku
+            }
+            event cremate-410 41.0 name=Cremate {
+                sync Ability id=A7FB source=Suzaku
+            }
+            event phoenix-down-525 52.5 name="Phoenix Down" {
+                sync Ability id=A7F0 source=Suzaku
+            }
+            event rekindle-660 66.0 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event cremate-771 77.1 name=Cremate {
+                sync Ability id=A7FB source=Suzaku
+            }
+            event wing-and-a-prayer-782 78.2 name="Wing And A Prayer" {
+                sync Ability id=A7FE source="Scarlet Tail Feather"
+            }
+            event screams-of-the-damned-908 90.8 name="Screams Of The Damned" {
+                sync Ability id=A7FC source=Suzaku
+            }
+            event eternal-flame-1078 107.8 name="Eternal Flame" {
+                sync Ability id=A7EF source=Suzaku
+            }
+            event untargetable-1099 109.9 name=--untargetable--
+            sync 125.1 Ability id=A7F1 source=Suzaku
+            sync 131.3 Ability id=A814 source=Suzaku
+            event scarlet-hymn-1364 136.4 name="Scarlet Hymn"
+            event scarlet-hymn-1375 137.5 name="Scarlet Hymn"
+            event scarlet-hymn-1386 138.6 name="Scarlet Hymn"
+            sync 143.2 Ability id=A815 source=Suzaku
+            event scarlet-hymn-1463 146.3 name="Scarlet Hymn"
+            event scarlet-hymn-1484 148.4 name="Scarlet Hymn"
+            event scarlet-hymn-1495 149.5 name="Scarlet Hymn"
+            event scarlet-hymn-1506 150.6 name="Scarlet Hymn"
+            event scarlet-hymn-1528 152.8 name="Scarlet Hymn"
+            event scarlet-hymn-1549 154.9 name="Scarlet Hymn"
+            event scarlet-hymn-1561 156.1 name="Scarlet Hymn"
+            event scarlet-fever-1730 173.0 name="Scarlet Fever" {
+                sync Ability before=165 after=20 id=A801 source=Suzaku
+            }
+            event targetable-1782 178.2 name=--targetable--
+            event southron-star-1877 187.7 name="Southron Star" {
+                sync Ability before=20 after=20 id=A807 source=Suzaku
+            }
+            sync 193.3 Ability id=A7F2 source=Suzaku
+            event mesmerizing-melody-1988 198.8 name="Mesmerizing Melody" {
+                sync Ability id=A802 source=Suzaku
+            }
+            event well-of-flame-2062 206.2 name="Well Of Flame" {
+                sync Ability id=A809 source=Suzaku
+            }
+            event rekindle-2069 206.9 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event scathing-net-2133 213.3 name="Scathing Net" {
+                sync Ability id=A7F8 source=Suzaku
+            }
+            event phantom-flurry-2183 218.3 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-2244 224.4 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event scarlet-hymn-2291 229.1 name="Scarlet Hymn" {
+                sync Ability id=A7F3 source=Suzaku
+            }
+            event hotspot-x8-2502 250.2 name="Hotspot x8" duration=7.7
+            event hotspot-x8-2680 268.0 name="Hotspot x8" duration=7.7
+            sync 284.8 Ability before=20 after=20 id=A7F5 source=Suzaku
+            sync 286.9 Ability id=A7F2 source=Suzaku
+            event ruthless-mesmerizing-2923 292.3 name="Ruthless/Mesmerizing" {
+                sync Ability source=Suzaku {
+                    field id A802 A803
+                }
+            }
+            event close-quarter-crescendo-3034 303.4 name="Close-Quarter Crescendo" {
+                sync Ability id=A80B source=Suzaku
+            }
+            event pay-the-piper-3155 315.5 name="Pay The Piper"
+            sync 319.2 Ability id=A7F2 source=Suzaku
+            event well-of-flame-3251 325.1 name="Well Of Flame" {
+                sync Ability id=A809 source=Suzaku
+            }
+            event rekindle-3259 325.9 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event scathing-net-3324 332.4 name="Scathing Net" {
+                sync Ability id=A7F8 source=Suzaku
+            }
+            event phantom-flurry-3365 336.5 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-3427 342.7 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event scarlet-hymn-3484 348.4 name="Scarlet Hymn" {
+                sync Ability id=A7F3 source=Suzaku
+            }
+            sync 358.1 Ability id=A7F2 source=Suzaku
+            event ruthless-mesmerizing-3636 363.6 name="Ruthless/Mesmerizing" {
+                sync Ability source=Suzaku {
+                    field id A802 A803
+                }
+            }
+            event hotspot-x8-3687 368.7 name="Hotspot x8" duration=7.7
+            event southron-star-3837 383.7 name="Southron Star" {
+                sync Ability id=A807 source=Suzaku
+            }
+            event hotspot-x8-3888 388.8 name="Hotspot x8" duration=7.7
+            sync 405.3 Ability id=A7F5 source=Suzaku
+            event phantom-flurry-4114 411.4 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-4175 417.5 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event southron-star-4282 428.2 name="Southron Star" {
+                sync Ability id=A807 source=Suzaku
+            }
+            event incandescent-interlude-4398 439.8 name="Incandescent Interlude" {
+                sync Ability id=A7F6 source=Suzaku
+            }
+            sync 444.4 Ability id=A7F2 source=Suzaku
+            event ruthless-refrain-4499 449.9 name="Ruthless Refrain" {
+                sync Ability id=A803 source=Suzaku
+            }
+            event rekindle-4524 452.4 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event well-of-flame-4573 457.3 name="Well Of Flame" {
+                sync Ability id=A809 source=Suzaku
+            }
+            event scarlet-hymn-4645 464.5 name="Scarlet Hymn" {
+                sync Ability id=A7F3 source=Suzaku
+            }
+            event well-of-flame-4814 481.4 name="Well Of Flame" {
+                sync Ability id=A809 source=Suzaku
+            }
+            event rekindle-4821 482.1 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event hotspot-x4-4872 487.2 name="Hotspot x4" duration=3.3
+            event close-quarter-crescendo-4944 494.4 name="Close-Quarter Crescendo" {
+                sync Ability id=A80B source=Suzaku
+            }
+            event pay-the-piper-5065 506.5 name="Pay the Piper"
+            event hotspot-x4-5066 506.6 name="Hotspot x4" duration=3.3
+            sync 515.7 Ability id=A7F2 source=Suzaku
+            event ruthless-mesmerizing-5212 521.2 name="Ruthless/Mesmerizing" {
+                sync Ability source=Suzaku {
+                    field id A802 A803
+                }
+            }
+            event hotspot-x4-5263 526.3 name="Hotspot x4" duration=3.3
+            event phantom-flurry-5374 537.4 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-5436 543.6 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event hotspot-x4-5457 545.7 name="Hotspot x4" duration=3.3
+            sync 560.2 Ability id=A7F5 source=Suzaku
+            event southron-star-5703 570.3 name="Southron Star" {
+                sync Ability id=A807 source=Suzaku
+            }
+            sync 577.8 Ability id=A7F2 source=Suzaku
+            event ruthless-mesmerizing-5833 583.3 name="Ruthless/Mesmerizing" {
+                sync Ability source=Suzaku {
+                    field id A802 A803
+                }
+            }
+            event well-of-flame-5957 595.7 name="Well Of Flame" {
+                sync Ability id=A809 source=Suzaku
+            }
+            event rekindle-5965 596.5 name=Rekindle {
+                sync Ability id=A808 source=Suzaku
+            }
+            event scathing-net-6029 602.9 name="Scathing Net" {
+                sync Ability id=A7F8 source=Suzaku
+            }
+            event phantom-flurry-6080 608.0 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-6142 614.2 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event southron-star-6248 624.8 name="Southron Star" {
+                sync Ability id=A807 source=Suzaku
+            }
+            sync 632.4 Ability id=A7F2 source=Suzaku
+            event ruthless-mesmerizing-6378 637.8 name="Ruthless/Mesmerizing" {
+                sync Ability source=Suzaku {
+                    field id A802 A803
+                }
+            }
+            event southron-star-6508 650.8 name="Southron Star" {
+                sync Ability id=A807 source=Suzaku
+            }
+            event phantom-flurry-6572 657.2 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-6633 663.3 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event scarlet-hymn-6729 672.9 name="Scarlet Hymn" {
+                sync Ability id=A7F3 source=Suzaku
+            }
+            sync 682.4 Ability id=A7F2 source=Suzaku
+            event ruthless-mesmerizing-6878 687.8 name="Ruthless/Mesmerizing" {
+                sync Ability source=Suzaku {
+                    field id A802 A803
+                }
+            }
+            event hotspot-x8-6938 693.8 name="Hotspot x8" duration=7.7
+            event southron-star-7076 707.6 name="Southron Star" {
+                sync Ability id=A807 source=Suzaku
+            }
+            event hotspot-x8-7130 713.0 name="Hotspot x8" duration=7.7
+            sync 728.9 Ability id=A7F5 source=Suzaku
+            event phantom-flurry-7349 734.9 name="Phantom Flurry" {
+                sync Ability id=A805 source=Suzaku
+            }
+            event phantom-half-7410 741.0 name="Phantom Half" {
+                sync Ability id=A806 source=Suzaku
+            }
+            event scarlet-hymn-7426 742.6 name="Scarlet Hymn" {
+                sync Ability id=A7F3 source=Suzaku
+            }
+            sync 754.1 Ability id=A7F2 source=Suzaku
+            event hotspot-enrage-7655 765.5 name="Hotspot Enrage"
+        }
+    }
+}

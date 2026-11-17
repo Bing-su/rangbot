@@ -1,0 +1,317 @@
+timeline 2 "The Wreath of Snakes (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            event fifth-element-125 12.5 name="Fifth Element" {
+                sync Ability before=13.0 after=5.0 id=ABBA source=Seiryu
+            }
+            event middle-205 20.5 name=--middle-- {
+                sync Ability id=ABBB source=Seiryu
+            }
+            event kuji-kiri-270 27.0 name=Kuji-kiri {
+                sync Ability id=ABD8 source=Seiryu
+            }
+            event jump-300 30.0 name=--jump-- {
+                sync Ability id=ABCC source=Seiryu
+            }
+            event onmyo-sigil-365 36.5 name="Onmyo Sigil" {
+                sync Ability id=ABF8 source=Seiryu
+            }
+            event cursekeeper-465 46.5 name=Cursekeeper {
+                sync Ability id=ABC9 source=Seiryu
+            }
+            event summon-shiki-628 62.8 name="Summon Shiki" {
+                sync Ability id=ABC5 source=Seiryu
+            }
+            event untargetable-648 64.8 name=--untargetable--
+            sync 69.8 Ability id=ABE6 source=Seiryu
+            event red-rush-758 75.8 name="Red Rush" {
+                sync Ability id=ABE8 source=Aka-no-shiki
+            }
+            event blue-bolt-758 75.8 name="Blue Bolt" {
+                sync Ability id=ABE7 source=Ao-no-shiki
+            }
+            event "100-tonze-swing-805" 80.5 name="100-tonze Swing" {
+                sync Ability id=ABE4 source=Iwa-no-shiki
+            }
+            event yama-kagura-872 87.2 name=Yama-kagura {
+                sync Ability id=ABFE source=Ten-no-shiki
+            }
+            event kanabo-895 89.5 name=Kanabo {
+                sync Ability id=ABE5 source=Iwa-no-shiki
+            }
+            event small-adds-spawn-914 91.4 name="--small adds spawn--"
+            event large-add-spawns-914 91.4 name="--large add spawns--"
+            event small-adds-spawn-1084 108.4 name="--small adds spawn--"
+            event large-add-spawns-1166 116.6 name="--large add spawns--"
+            event small-adds-spawn-1254 125.4 name="--small adds spawn--"
+            event enrage-1600 160.0 name=Enrage
+        }
+        step main {
+            // ABC0 completes the add check. The source uses 400 as a virtual sync destination.
+            enter Ability id=ABC0 source=Seiryu from="fight/opening" at=400 before=400 after=0
+            enter Ability id=ABC0 source=Seiryu resume-at=0
+            enter Ability id=ABDB source=Seiryu resume-at=111.9
+            event strength-of-spirit-4000 0.0 name="Strength of Spirit"
+            event dragon-s-wake-4270 27.0 name="Dragon's Wake" {
+                sync Ability id=ABC2 source=Seiryu
+            }
+            event targetable-4295 29.5 name=--targetable--
+            event summon-shiki-4375 37.5 name="Summon Shiki" {
+                sync Ability id=ABC7 source=Seiryu
+            }
+            event coursing-river-4480 48.0 name="Coursing River" {
+                sync Ability id=ABED source="Blue Orochi"
+            }
+            event handprint-4620 62.0 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event fifth-element-4665 66.5 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event handprint-4700 70.0 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event summon-shiki-4780 78.0 name="Summon Shiki" {
+                sync Ability id=ABC7 source=Seiryu
+            }
+            event handprint-4780 78.0 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event force-of-nature-4865 86.5 name="Force of Nature" {
+                sync Ability id=ABE2 source=Yama-no-shiki
+            }
+            event coursing-river-4885 88.5 name="Coursing River" {
+                sync Ability id=ABED source="Blue Orochi"
+            }
+            event forbidden-arts-4943 94.3 name="Forbidden Arts" {
+                sync Ability id=ABBE source=Seiryu
+            }
+            event forbidden-arts-4963 96.3 name="Forbidden Arts" {
+                sync Ability id=ABBF source=Seiryu
+            }
+            event north-5043 104.3 name=--north-- {
+                sync Ability id=ABBB source=Seiryu
+            }
+            event blazing-aramitama-5119 111.9 name="Blazing Aramitama" {
+                sync Ability id=ABDB source=Seiryu
+            }
+            event jump-5159 115.9 name=--jump-- {
+                sync Ability id=ABCC source=Seiryu
+            }
+            event in-out-5224 122.4 name="In/Out" {
+                sync Ability source=Seiryu {
+                    field id ABFC ABFA
+                }
+            }
+            event out-in-5254 125.4 name="Out/In" {
+                sync Ability source=Seiryu {
+                    field id ABFD ABFB
+                }
+            }
+            event middle-5319 131.9 name=--middle-- {
+                sync Ability id=ABBB source=Seiryu
+            }
+            event kuji-kiri-5386 138.6 name=Kuji-kiri {
+                sync Ability id=ABD8 source=Seiryu
+            }
+            event jump-5416 141.6 name=--jump-- {
+                sync Ability id=ABCC source=Seiryu
+            }
+            event in-out-5481 148.1 name="In/Out" {
+                sync Ability source=Seiryu {
+                    field id ABFC ABFA
+                }
+            }
+            event out-in-5511 151.1 name="Out/In" {
+                sync Ability source=Seiryu {
+                    field id ABFD ABFB
+                }
+            }
+            event fifth-element-5586 158.6 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event serpent-ascending-5726 172.6 name="Serpent Ascending" {
+                sync Ability id=AC02 source=Seiryu
+            }
+            event serpent-descending-5786 178.6 name="Serpent Descending" {
+                sync Ability id=ABD5 source=Seiryu
+            }
+            event serpent-s-fang-5826 182.6 name="Serpent's Fang" {
+                sync Ability id=ABD6 source=Seiryu
+            }
+            event forbidden-arts-1-5898 189.8 name="Forbidden Arts 1" {
+                sync Ability id=ABFF source=Seiryu
+            }
+            event forbidden-arts-2-5920 192.0 name="Forbidden Arts 2" {
+                sync Ability id=AC00 source=Seiryu
+            }
+            event fifth-element-5990 199.0 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event cursekeeper-6110 211.0 name=Cursekeeper {
+                sync Ability id=ABC9 source=Seiryu
+            }
+            event cursekeeper-6241 224.1 name=Cursekeeper {
+                sync Ability id=ABC9 source=Seiryu
+            }
+            event fifth-element-6333 233.3 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event summon-shiki-6463 246.3 name="Summon Shiki" {
+                sync Ability id=ABC4 source=Seiryu
+            }
+            event jump-6523 252.3 name=--jump-- {
+                sync Ability id=ABCC source=Seiryu
+            }
+            event "100-tonze-swing-6584" 258.4 name="100-tonze Swing" {
+                sync Ability id=ABE4 source=Iwa-no-shiki
+            }
+            event in-out-6588 258.8 name="In/Out" {
+                sync Ability source=Seiryu {
+                    field id ABFC ABFA
+                }
+            }
+            event out-in-6618 261.8 name="Out/In" {
+                sync Ability source=Seiryu {
+                    field id ABFD ABFB
+                }
+            }
+            event kanabo-6675 267.5 name=Kanabo {
+                sync Ability id=ABE5 source=Iwa-no-shiki
+            }
+            sync 271.3 Ability id=ABE6 source=Ao-no-shiki
+            event serpent-ascending-6763 276.3 name="Serpent Ascending" {
+                sync Ability id=ABD3 source=Seiryu
+            }
+            event red-rush-6773 277.3 name="Red Rush" {
+                sync Ability id=ABE8 source=Aka-no-shiki
+            }
+            event blue-bolt-6773 277.3 name="Blue Bolt" {
+                sync Ability id=ABE7 source=Ao-no-shiki
+            }
+            event middle-6783 278.3 name=--middle-- {
+                sync Ability id=ABBB source=Seiryu
+            }
+            event kuji-kiri-6850 285.0 name=Kuji-kiri {
+                sync Ability id=ABD8 source=Seiryu
+            }
+            event handprint-6919 291.9 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event fifth-element-6971 297.1 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event handprint-7000 300.0 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event handprint-7080 308.0 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event summon-shiki-7086 308.6 name="Summon Shiki" {
+                sync Ability id=ABC7 source=Seiryu
+            }
+            event force-of-nature-7165 316.5 name="Force of Nature" {
+                sync Ability id=ABE2 source=Yama-no-shiki
+            }
+            event coursing-river-7191 319.1 name="Coursing River" {
+                sync Ability id=ABED source="Blue Orochi"
+            }
+            event jump-7216 321.6 name=--jump-- {
+                sync Ability id=ABCC source=Seiryu
+            }
+            event in-out-7281 328.1 name="In/Out" {
+                sync Ability source=Seiryu {
+                    field id ABFC ABFA
+                }
+            }
+            event out-in-7311 331.1 name="Out/In" {
+                sync Ability source=Seiryu {
+                    field id ABFD ABFB
+                }
+            }
+            event handprint-7339 333.9 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event handprint-7419 341.9 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event handprint-7499 349.9 name=Handprint {
+                sync Ability id=ABDF source=Yama-no-shiki
+            }
+            event summon-shiki-7510 351.0 name="Summon Shiki" {
+                sync Ability id=ABC7 source=Seiryu
+            }
+            event force-of-nature-7584 358.4 name="Force of Nature" {
+                sync Ability id=ABE2 source=Yama-no-shiki
+            }
+            event coursing-river-7615 361.5 name="Coursing River" {
+                sync Ability id=ABED source="Blue Orochi"
+            }
+            event forbidden-arts-1-7686 368.6 name="Forbidden Arts 1" {
+                sync Ability id=ABFF source=Seiryu
+            }
+            event forbidden-arts-2-7706 370.6 name="Forbidden Arts 2" {
+                sync Ability id=AC00 source=Seiryu
+            }
+            event fifth-element-7776 377.6 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event cursekeeper-7946 394.6 name=Cursekeeper {
+                sync Ability id=ABC9 source=Seiryu
+            }
+            event cursekeeper-8078 407.8 name=Cursekeeper {
+                sync Ability id=ABC9 source=Seiryu
+            }
+            event fifth-element-8170 417.0 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event jump-8230 423.0 name=--jump-- {
+                sync Ability id=ABCC source=Seiryu
+            }
+            event in-out-8295 429.5 name="In/Out" {
+                sync Ability source=Seiryu {
+                    field id ABFC ABFA
+                }
+            }
+            event out-in-8325 432.5 name="Out/In" {
+                sync Ability source=Seiryu {
+                    field id ABFD ABFB
+                }
+            }
+            event serpent-ascending-8390 439.0 name="Serpent Ascending" {
+                sync Ability id=AC02 source=Seiryu
+            }
+            event middle-8425 442.5 name=--middle-- {
+                sync Ability id=ABBB source=Seiryu
+            }
+            event serpent-descending-8450 445.0 name="Serpent Descending" {
+                sync Ability id=ABD5 source=Seiryu
+            }
+            event serpent-s-fang-8490 449.0 name="Serpent's Fang" {
+                sync Ability id=ABD6 source=Seiryu
+            }
+            event kuji-kiri-8490 449.0 name=Kuji-kiri {
+                sync Ability id=ABD8 source=Seiryu
+            }
+            event fifth-element-8576 457.6 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event middle-8696 469.6 name=--middle-- {
+                sync Ability id=ABBB source=Seiryu
+            }
+            event fifth-element-8769 476.9 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event fifth-element-8839 483.9 name="Fifth Element" {
+                sync Ability id=ABBA source=Seiryu
+            }
+            event enrage-9060 506.0 name=Enrage {
+                sync Ability id=AC03 source=Seiryu
+            }
+        }
+    }
+}

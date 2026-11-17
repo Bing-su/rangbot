@@ -72,6 +72,13 @@ const reviewedIds = [
   "dt-raid-r11s",
   "dt-raid-r12n",
   "dt-raid-r12s",
+  "dt-trial-arkveld",
+  "dt-trial-arkveld-ex",
+  "dt-trial-byakko-un",
+  "dt-trial-seiryu-un",
+  "dt-trial-shinryu-un",
+  "dt-trial-suzaku-un",
+  "dt-trial-tsukuyomi-un",
 ];
 
 it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) => {

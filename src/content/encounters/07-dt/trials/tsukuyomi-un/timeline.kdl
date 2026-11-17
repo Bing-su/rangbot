@@ -1,0 +1,413 @@
+timeline 2 "Tsukuyomi's Pain (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase opening {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0 InCombat inGameCombat="1" before=0 after=1
+            sync 11.4 StartsUsing id=B12E source=Tsukuyomi before=30 after=30
+            event reprimand-154 15.4 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            choice nightfall at=21.9 {
+                option lead-first {
+                    when StartsUsing id=B130 source=Tsukuyomi before=30 after=30
+                    event nightfall-gun-2040 4 name="Nightfall (gun)" {
+                        sync Ability id=B130 source=Tsukuyomi
+                    }
+                    event lead-of-the-underworld-2104 10.4 name="Lead Of The Underworld" {
+                        sync Ability id=B132 source=Tsukuyomi
+                    }
+                    sync 15.5 Ability id=B15D source=Tsukuyomi
+                    event nightfall-spear-2216 21.6 name="Nightfall (spear)" {
+                        sync Ability id=B131 source=Tsukuyomi
+                    }
+                    event steel-of-the-underworld-1-2284 28.4 name="Steel Of The Underworld 1"
+                    event steel-of-the-underworld-2-2302 30.2 name="Steel Of The Underworld 2"
+                    event steel-of-the-underworld-3-2320 32 name="Steel Of The Underworld 3"
+                    sync 35.7 Ability id=B134 source=Tsukuyomi
+                    event reprimand-2468 46.8 name=Reprimand {
+                        sync Ability id=B12E source=Tsukuyomi
+                    }
+                    event nightbloom-2608 60.8 name=Nightbloom
+                    event untargetable-2616 61.6 name=--untargetable--
+                }
+                option steel-first {
+                    when StartsUsing id=B131 source=Tsukuyomi before=30 after=30
+                    event nightfall-spear-5040 4 name="Nightfall (spear)" {
+                        sync Ability id=B131 source=Tsukuyomi
+                    }
+                    event steel-of-the-underworld-1-5108 10.8 name="Steel Of The Underworld 1"
+                    event steel-of-the-underworld-2-5128 12.8 name="Steel Of The Underworld 2"
+                    event steel-of-the-underworld-3-5146 14.6 name="Steel Of The Underworld 3"
+                    sync 17.8 Ability id=B134 source=Tsukuyomi
+                    event nightfall-gun-5249 24.9 name="Nightfall (gun)" {
+                        sync Ability id=B130 source=Tsukuyomi
+                    }
+                    event lead-of-the-underworld-5313 31.3 name="Lead Of The Underworld" {
+                        sync Ability id=B132 source=Tsukuyomi
+                    }
+                    sync 36.4 Ability id=B15D source=Tsukuyomi
+                    event reprimand-5465 46.5 name=Reprimand {
+                        sync Ability id=B12E source=Tsukuyomi
+                    }
+                    event nightbloom-5605 60.5 name=Nightbloom
+                    event untargetable-5613 61.3 name=--untargetable--
+                }
+            }
+        }
+    }
+    phase adds {
+        step waves {
+            enter StartsUsing id=B13B source=Tsukuyomi from-phase=opening
+            enter StartsUsing id=B13B source=Tsukuyomi resume-at=0
+            event nightbloom-8059 5.9 name=Nightbloom {
+                sync Ability id=B13B source=Tsukuyomi
+            }
+            event untargetable-8067 6.7 name=--untargetable--
+            event homeland-adds-e-w-8272 27.2 name="Homeland adds (E->W)" {
+                sync AddedCombatant name="Specter Of The Patriarch" before=40 after=20
+            }
+            event empire-adds-sw-nw-8872 87.2 name="Empire adds (SW->NW)" {
+                sync AddedCombatant name="Specter Of Asahi" before=160 after=20
+            }
+            event enrage-9212 121.2 name=Enrage
+        }
+        step zenos {
+            enter Ability id=B13C source="Specter of Zenos" from-phase=opening
+            enter Ability id=B13C source="Specter of Zenos" from="adds/waves"
+            enter Ability id=B13C source="Specter of Zenos" resume-at=0
+            event concentrativity-10000 0 name=Concentrativity
+            event unmoving-troika-10067 6.7 name="Unmoving Troika" {
+                sync Ability id=B158 source="Specter Of Zenos"
+            }
+            sync 13.7 Ability id="2BCA" source="Specter Of Zenos"
+            sync 13.7 Ability id="2BCB" source="Specter Of Gosetsu"
+            event dispersivity-10237 23.7 name=Dispersivity {
+                sync Ability id=B140 source=Specter
+            }
+            event dispersivity-10298 29.8 name=Dispersivity {
+                sync Ability id=B140 source=Specter
+            }
+            event dispersivity-10359 35.9 name=Dispersivity {
+                sync Ability id=B140 source=Specter
+            }
+            event dispersivity-10420 42 name=Dispersivity {
+                sync Ability id=B140 source=Specter
+            }
+            event dispersivity-10481 48.1 name=Dispersivity {
+                sync Ability id=B140 source=Specter
+            }
+        }
+        step reprieve {
+            enter Ability id="2CD6" source="Specter Of Gosetsu" from-phase=opening
+            enter Ability id="2CD6" source="Specter Of Gosetsu" {
+                from "adds/waves" "adds/zenos"
+            }
+            enter Ability id="2CD6" source="Specter Of Gosetsu" resume-at=0
+        }
+    }
+    phase moon {
+        step crescent {
+            enter Ability id=B15C source=Tsukuyomi from-phase=opening
+            enter Ability id=B15C source=Tsukuyomi from="adds/reprieve" at=14.1 before=14.1 after=2.5
+            enter Ability id=B15C source=Tsukuyomi {
+                from "adds/waves" "adds/zenos"
+            }
+            enter Ability id=B15C source=Tsukuyomi resume-at=0
+            after 14.1 from="adds/reprieve"
+            event nightbloom-11141 0 name=Nightbloom
+            event targetable-11199 5.8 name=--targetable--
+            event supreme-selenomancy-11347 20.6 name="Supreme Selenomancy" {
+                sync Ability id=B169 source=Tsukuyomi
+            }
+            event lunar-halo-11437 29.6 name="Lunar Halo" {
+                sync Ability id=B14A source=Moonlight
+            }
+            event tsuki-no-kakera-11540 39.9 name=Tsuki-No-Kakera {
+                sync Ability id=B144 source=Tsukuyomi
+            }
+            event nightfall-gun-11601 46 name="Nightfall (gun)" {
+                sync Ability id=B130 source=Tsukuyomi
+            }
+            event lead-of-the-underworld-11663 52.2 name="Lead Of The Underworld" {
+                sync Ability id=B132 source=Tsukuyomi
+            }
+            event moonfall-11791 65 name=Moonfall {
+                sync Ability id=B145 source=Moondust
+            }
+            event midnight-rain-11805 66.4 name="Midnight Rain" {
+                sync Ability id=B142 source=Tsukuyomi
+            }
+            event lunar-halo-11894 75.3 name="Lunar Halo" {
+                sync Ability id=B14A source=Moonlight
+            }
+            event lunar-rays-11947 80.6 name="Lunar Rays" {
+                sync Ability id=B147 source=Tsukuyomi
+            }
+            event lunar-halo-11963 82.2 name="Lunar Halo" {
+                sync Ability id=B14A source=Moonlight
+            }
+            event crater-11967 82.6 name=Crater {
+                sync Ability id=B160 source=Moondust
+            }
+            event moonbeam-11967 82.6 name=Moonbeam {
+                sync Ability id=B148 source=Moondust
+            }
+            event antitwilight-perilune-12078 93.7 name="Antitwilight/Perilune" {
+                sync Ability source=Tsukuyomi {
+                    field id B14B B14C
+                }
+            }
+            event reprimand-12229 108.8 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            event zashiki-asobi-12301 116 name=Zashiki-Asobi {
+                sync Ability id=B139 source=Tsukuyomi
+            }
+            event nightfall-gun-spear-12393 125.2 name="Nightfall (gun/spear)" {
+                sync Ability source=Tsukuyomi {
+                    field id B130 B131
+                }
+            }
+            event tsuki-no-maiogi-12412 127.1 name=Tsuki-No-Maiogi {
+                sync Ability id=B13A source="Dancing Fan"
+            }
+            event tsuki-no-maiogi-12442 130.1 name=Tsuki-No-Maiogi {
+                sync Ability id=B13A source="Dancing Fan"
+            }
+            event lead-of-the-underworld-steel-of-the-underworld-12458 131.7 name="Lead Of The Underworld/Steel Of The Underworld" {
+                sync Ability id=B132 source=Tsukuyomi
+            }
+            sync 142.9 StartsUsing id=B12F source=Tsukuyomi before=10 after=10
+            event torment-unto-death-12620 147.9 name="Torment Unto Death" {
+                sync Ability id=B12F source=Tsukuyomi
+            }
+            event supreme-selenomancy-12736 159.5 name="Supreme Selenomancy" {
+                sync Ability id=B169 source=Tsukuyomi
+            }
+            event lunar-halo-12826 168.5 name="Lunar Halo" {
+                sync Ability id=B14A source=Moonlight
+            }
+            event tsuki-no-kakera-12926 178.5 name=Tsuki-No-Kakera {
+                sync Ability id=B144 source=Tsukuyomi
+            }
+            event nightfall-spear-12986 184.5 name="Nightfall (spear)" {
+                sync Ability id=B131 source=Tsukuyomi
+            }
+            event steel-of-the-underworld-1-13052 191.1 name="Steel Of The Underworld 1"
+            event steel-of-the-underworld-2-13070 192.9 name="Steel Of The Underworld 2"
+            event steel-of-the-underworld-3-13086 194.5 name="Steel Of The Underworld 3"
+            event moonfall-13176 203.5 name=Moonfall {
+                sync Ability id=B145 source=Moondust
+            }
+            event midnight-rain-13193 205.2 name="Midnight Rain" {
+                sync Ability id=B142 source=Tsukuyomi
+            }
+            event lunar-halo-13293 215.2 name="Lunar Halo" {
+                sync Ability id=B14A source=Moonlight
+            }
+            event lunar-rays-13336 219.5 name="Lunar Rays" {
+                sync Ability id=B147 source=Tsukuyomi
+            }
+            event moonbeam-13356 221.5 name=Moonbeam {
+                sync Ability id=B148 source=Moondust
+            }
+            event crater-13356 221.5 name=Crater {
+                sync Ability id=B160 source=Moondust
+            }
+            event lunar-halo-13363 222.2 name="Lunar Halo" {
+                sync Ability id=B14A source=Moonlight
+            }
+            event antitwilight-perilune-13467 232.6 name="Antitwilight/Perilune" {
+                sync Ability source=Tsukuyomi {
+                    field id B14B B14C
+                }
+            }
+        }
+    }
+    phase final {
+        step rotation {
+            enter Ability id=B15E source=Tsukuyomi from-phase=opening
+            enter Ability id=B15E source=Tsukuyomi from-phase=adds
+            enter Ability id=B15E source=Tsukuyomi from="moon/crescent"
+            enter Ability id=B15E source=Tsukuyomi resume-at=0
+            event dance-of-the-dead-13622 0 name="Dance Of The Dead"
+            event bright-blade-dark-blade-13795 17.3 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-13804 18.2 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+            event bright-blade-dark-blade-13929 30.7 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-13939 31.7 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+            event reprimand-14040 41.8 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            event lunacy-x4-14162 54 name="Lunacy x4" duration=4.1 {
+                sync Ability id=B150 source=Tsukuyomi
+            }
+            event tsuki-no-maiogi-14170 54.8 name=Tsuki-No-Maiogi duration=4
+            event lunacy-14183 56.1 name=Lunacy
+            event lunacy-14193 57.1 name=Lunacy
+            event lunacy-14203 58.1 name=Lunacy
+            sync 61.4 StartsUsing source=Tsukuyomi before=4 after=4 {
+                field id B14E B14F
+            }
+            event bright-blade-dark-blade-14286 66.4 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-14296 67.4 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+            event torment-unto-death-14390 76.8 name="Torment Unto Death" {
+                sync Ability id=B16A source=Tsukuyomi
+            }
+            event hagetsu-14522 90 name=Hagetsu {
+                sync Ability id=B165 source=Tsukuyomi
+            }
+            event tsuki-no-maiogi-14540 91.8 name=Tsuki-No-Maiogi {
+                sync Ability id=B13A source="Dancing Fan"
+            }
+            event tsuki-no-maiogi-14570 94.8 name=Tsuki-No-Maiogi {
+                sync Ability id=B13A source="Dancing Fan"
+            }
+            sync 95.7 StartsUsing source=Tsukuyomi before=4 after=4 {
+                field id B14E B14F
+            }
+            event bright-blade-dark-blade-14627 100.5 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-14637 101.5 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+            event reprimand-14717 109.5 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            event reprimand-14787 116.5 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            event lunacy-x5-14909 128.7 name="Lunacy x5" duration=5.1 {
+                sync Ability id=B150 source=Tsukuyomi
+            }
+            event tsuki-no-maiogi-14917 129.5 name=Tsuki-No-Maiogi duration=4
+            event lunacy-14930 130.8 name=Lunacy
+            event lunacy-14940 131.8 name=Lunacy
+            event lunacy-14950 132.8 name=Lunacy
+            event lunacy-14960 133.8 name=Lunacy
+            sync 137.1 StartsUsing source=Tsukuyomi before=4 after=4 {
+                field id B14E B14F
+            }
+            event bright-blade-dark-blade-15043 142.1 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-15053 143.1 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+            event torment-unto-death-15147 152.5 name="Torment Unto Death" {
+                sync Ability id=B16A source=Tsukuyomi
+            }
+            event hagetsu-15279 165.7 name=Hagetsu {
+                sync Ability id=B165 source=Tsukuyomi
+            }
+            event tsuki-no-maiogi-15297 167.5 name=Tsuki-No-Maiogi {
+                sync Ability id=B13A source="Dancing Fan"
+            }
+            event tsuki-no-maiogi-15327 170.5 name=Tsuki-No-Maiogi {
+                sync Ability id=B13A source="Dancing Fan"
+            }
+            sync 171 StartsUsing source=Tsukuyomi before=4 after=4 {
+                field id B14E B14F
+            }
+            event bright-blade-dark-blade-15380 175.8 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-15390 176.8 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+            event reprimand-15472 185 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            event reprimand-15544 192.2 name=Reprimand {
+                sync Ability id=B12E source=Tsukuyomi
+            }
+            event lunacy-x6-15666 204.4 name="Lunacy x6" duration=6.1 {
+                sync Ability id=B150 source=Tsukuyomi
+            }
+            event tsuki-no-maiogi-15674 205.2 name=Tsuki-No-Maiogi duration=4
+            event lunacy-15687 206.5 name=Lunacy
+            event lunacy-15697 207.5 name=Lunacy
+            event lunacy-15707 208.5 name=Lunacy
+            event lunacy-15717 209.5 name=Lunacy
+            event lunacy-15727 210.5 name=Lunacy
+            sync 213.7 StartsUsing source=Tsukuyomi before=4 after=4 {
+                field id B14E B14F
+            }
+            event bright-blade-dark-blade-15809 218.7 name="Bright Blade/Dark Blade" {
+                sync Ability source=Tsukuyomi {
+                    field id B14E B14F
+                }
+            }
+            event waning-grudge-waxing-grudge-15819 219.7 name="Waning Grudge/Waxing Grudge" {
+                sync Ability source=Tsukuyomi {
+                    field id B152 B153
+                }
+            }
+        }
+        step enrage {
+            enter StartsUsing id=B154 source=Tsukuyomi from-phase=opening
+            enter StartsUsing id=B154 source=Tsukuyomi from-phase=adds
+            enter StartsUsing id=B154 source=Tsukuyomi from="final/rotation" at=226.2 before=226.2 after=2
+            enter StartsUsing id=B154 source=Tsukuyomi from="moon/crescent"
+            enter StartsUsing id=B154 source=Tsukuyomi resume-at=0
+            enter Ability id=B154 source=Tsukuyomi resume-at=5
+            after 226.2 from="final/rotation"
+            event lunacy-15934 5 name=Lunacy {
+                sync Ability id=B154 source=Tsukuyomi
+            }
+        }
+        step lunacy-loop {
+            enter Ability id=B155 source=Tsukuyomi from="final/lunacy-loop" at=10 before=0.5 after=0.5
+            after 7 from="final/enrage"
+            after 10 from="final/lunacy-loop"
+            event lunacy-15954 0 name=Lunacy
+            event lunacy-15964 1 name=Lunacy
+            event lunacy-15974 2 name=Lunacy
+            event lunacy-15984 3 name=Lunacy
+            event lunacy-15994 4 name=Lunacy
+            event lunacy-16004 5 name=Lunacy
+            event lunacy-16014 6 name=Lunacy
+            event lunacy-16024 7 name=Lunacy
+            event lunacy-16034 8 name=Lunacy
+            event lunacy-16044 9 name=Lunacy
+        }
+    }
+}

@@ -1,0 +1,26 @@
+[names]
+"Dancing Fan" = "Dancing Fan"
+"Moondust" = "Moondust"
+"Moonlight" = "Moonlight"
+"^Specter$" = "Specter"
+"Specter Of Asahi" = "Specter Of Asahi"
+"Specter Of Gosetsu" = "Specter Of Gosetsu"
+"Specter Of The Patriarch" = "Specter Of The Patriarch"
+"Specter Of Zenos" = "Specter Of Zenos"
+"Tsukuyomi" = "Tsukuyomi"
+
+[timeline]
+"Bright Blade/Dark Blade" = "Bright/Dark Blade"
+"Waning Grudge/Waxing Grudge" = "Waning/Waxing Grudge"
+"Lead Of The Underworld/Steel Of The Underworld" = "Lead/Steel Of The Underworld"
+
+[messages]
+tankSwap = "Tank Swap!"
+outOfFront = "Get out of front"
+leftAndOut = "Left + Out"
+leftAndIn = "Left + In"
+rightAndOut = "Right + Out"
+rightAndIn = "Right + In"
+meteorOnYou = "Meteor on YOU"
+moveToBlack = "Move to Black!"
+moveToWhite = "Move to White!"

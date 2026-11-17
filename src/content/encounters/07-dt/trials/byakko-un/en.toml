@@ -1,0 +1,13 @@
+[messages]
+provokeBoss = "Provoke Boss"
+tankLimitBreak = "Tank LB NOW"
+dropBubble = "Drop bubble outside"
+pinkBubble = "Pink bubble"
+puddlesOnYou = "Puddles on YOU"
+awayFromGroup = "Away from Group"
+tigerAdd = "Tiger Add"
+stackNumber = "Stack #{{num}}"
+
+[names]
+Byakko = "Byakko"
+Hakutei = "Hakutei"

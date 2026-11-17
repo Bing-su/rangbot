@@ -1,0 +1,397 @@
+timeline 2 "The Windward Wilds" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id=AB5D source="Guardian Arkveld" resume-at=192.1
+            enter Ability id=B091 source="Guardian Arkveld" resume-at=213.4
+            enter InCombat inGameCombat="1"
+            sync 0.0 InCombat before=0 after=1 inGameCombat="1"
+            event roar-raidwide-56 5.6 name="Roar (raidwide)" {
+                sync Ability id=AB6E source="Guardian Arkveld"
+            }
+            sync 14.4 Ability source="Guardian Arkveld" {
+                field id AB34 AB35
+            }
+            event chainblade-blow-1-156 15.6 name="Chainblade Blow (1)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB36 AFFA
+                }
+            }
+            sync 15.9 Ability source="Guardian Arkveld" {
+                field id AB37 AFFB
+            }
+            sync 23.3 Ability source="Guardian Arkveld" {
+                field id AB34 AB35
+            }
+            event chainblade-blow-2-245 24.5 name="Chainblade Blow (2)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB36 AFFA
+                }
+            }
+            sync 24.8 Ability source="Guardian Arkveld" {
+                field id AB37 AFFB
+            }
+            event edge-310 31.0 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event siegeflight-dash-392 39.2 name="Siegeflight (dash)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB3A AB3D
+                }
+            }
+            sync 40.8 Ability source="Guardian Arkveld" {
+                field id AB3B AB3E
+            }
+            sync 41.5 Ability source="Guardian Arkveld" {
+                field id B014 B043
+            }
+            event guardian-resonance-443 44.3 name="Guardian Resonance" {
+                sync Ability id=AB3C source="Guardian Arkveld"
+            }
+            event wyvern-s-rattle-448 44.8 name="Wyvern's Rattle" {
+                sync Ability id=AB64 source="Guardian Arkveld"
+            }
+            event siegeflight-dash-602 60.2 name="Siegeflight (dash)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB3A AB3D
+                }
+            }
+            sync 61.6 Ability source="Guardian Arkveld" {
+                field id AB3B AB3E
+            }
+            sync 62.4 Ability source="Guardian Arkveld" {
+                field id B014 B043
+            }
+            event guardian-resonance-653 65.3 name="Guardian Resonance" {
+                sync Ability id=AB3C source="Guardian Arkveld"
+            }
+            sync 71.3 Ability source="Guardian Arkveld" {
+                field id AB34 AB35
+            }
+            event chainblade-blow-725 72.5 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB36 AFFA
+                }
+            }
+            sync 72.8 Ability source="Guardian Arkveld" {
+                field id AB37 AFFB
+            }
+            event edge-854 85.4 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event rush-1-937 93.7 name="Rush (1)" {
+                sync Ability id=AB42 source="Guardian Arkveld"
+            }
+            event rush-2-959 95.9 name="Rush (2)"
+            event rush-3-979 97.9 name="Rush (3)"
+            sync 110.8 Ability id=AB6B source="Guardian Arkveld"
+            sync 111.0 Ability id=AB6C source="Guardian Arkveld"
+            event chainblade-charge-1131 113.1 name="Chainblade Charge" {
+                sync Ability id=AF0B source="Guardian Arkveld"
+            }
+            event wyvern-s-ouroblade-1218 121.8 name="Wyvern's Ouroblade" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB48 AB4A
+                }
+            }
+            sync 122.8 Ability source="Guardian Arkveld" {
+                field id AB49 AB4B
+            }
+            event center-1321 132.1 name="(center)" {
+                sync Ability before=5 after=5 id=AB33 source="Guardian Arkveld"
+            }
+            sync 144.0 Ability id=AB50 source="Guardian Arkveld"
+            sync 147.0 Ability id=AB50 source="Guardian Arkveld"
+            event aetheric-resonance-1487 148.7 name="Aetheric Resonance" {
+                sync Ability id=AB4C source="Guardian Arkveld"
+            }
+            event guardian-resonance-1499 149.9 name="Guardian Resonance" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB4E AB4D
+                }
+            }
+            sync 152.0 Ability id=AB53 source="Guardian Arkveld"
+            event wild-energy-aoes-1756 175.6 name="Wild Energy (aoes)" {
+                sync Ability id=AB5A source="Guardian Arkveld"
+            }
+            event wild-energy-aoes-1838 183.8 name="Wild Energy (aoes)" {
+                sync Ability id=AB5A source="Guardian Arkveld"
+            }
+            event forged-fury-1921 192.1 name="Forged Fury" duration=5.2 {
+                sync Ability id=AB5D source="Guardian Arkveld"
+            }
+            sync 194.1 Ability id=AB5E source="Guardian Arkveld"
+            sync 195.0 Ability id=AEF6 source="Guardian Arkveld"
+            sync 197.3 Ability id=AEF7 source="Guardian Arkveld"
+            event edge-2061 206.1 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event roar-raidwide-2134 213.4 name="Roar (raidwide)" {
+                sync Ability id=B091 source="Guardian Arkveld"
+            }
+            event wyvern-s-weal-2236 223.6 name="Wyvern's Weal" duration=10.0 {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFF6 AFF7
+                }
+            }
+            sync 232.8 Ability id=AB61 source="Guardian Arkveld"
+            event wild-energy-aoes-2331 233.1 name="Wild Energy (aoes)" {
+                sync Ability id=AB5A source="Guardian Arkveld"
+            }
+            event siegeflight-dash-2453 245.3 name="Siegeflight (dash)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id B00B B00C
+                }
+            }
+            sync 246.9 Ability source="Guardian Arkveld" {
+                field id B00D B00F
+            }
+            sync 247.7 Ability source="Guardian Arkveld" {
+                field id B012 B044
+            }
+            event guardian-resonance-2505 250.5 name="Guardian Resonance" {
+                sync Ability id=B00E source="Guardian Arkveld"
+            }
+            sync 255.5 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-2567 256.7 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 257.1 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event siegeflight-dash-2635 263.5 name="Siegeflight (dash)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id B00B B00C
+                }
+            }
+            sync 265.1 Ability source="Guardian Arkveld" {
+                field id B00D B00F
+            }
+            sync 265.9 Ability source="Guardian Arkveld" {
+                field id B012 B044
+            }
+            event guardian-resonance-2685 268.5 name="Guardian Resonance" {
+                sync Ability id=B00E source="Guardian Arkveld"
+            }
+            sync 273.8 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-2750 275.0 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 275.4 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event edge-2851 285.1 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event wrathful-rattle-2883 288.3 name="Wrathful Rattle" {
+                sync Ability id=AB67 source="Guardian Arkveld"
+            }
+            sync 299.1 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-3003 300.3 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 300.7 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event edge-3178 317.8 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event rush-1-3261 326.1 name="Rush (1)" {
+                sync Ability id=AB42 source="Guardian Arkveld"
+            }
+            event rush-2-3282 328.2 name="Rush (2)"
+            event rush-3-3302 330.2 name="Rush (3)"
+            event center-3379 337.9 name="(center)" {
+                sync Ability before=5 after=5 id=AB33 source="Guardian Arkveld"
+            }
+            event wyvern-s-ouroblade-3441 344.1 name="Wyvern's Ouroblade" {
+                sync Ability source="Guardian Arkveld" {
+                    field id B004 B006
+                }
+            }
+            sync 345.1 Ability source="Guardian Arkveld" {
+                field id B005 B007
+            }
+            sync 351.3 Ability id=B008 source="Guardian Arkveld"
+            event steeltail-thrust-3519 351.9 name="Steeltail Thrust" {
+                sync Ability id=AF04 source="Guardian Arkveld"
+            }
+            sync 360.1 Ability id=AB6B source="Guardian Arkveld"
+            sync 360.3 Ability id=AB6C source="Guardian Arkveld"
+            event chainblade-charge-3624 362.4 name="Chainblade Charge" {
+                sync Ability id=AF0B source="Guardian Arkveld"
+            }
+            sync 369.1 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-3703 370.3 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 370.7 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event center-3794 379.4 name="(center)" {
+                sync Ability before=5 after=5 id=AB33 source="Guardian Arkveld"
+            }
+            sync 391.3 Ability id=AB50 source="Guardian Arkveld"
+            sync 394.3 Ability id=AB50 source="Guardian Arkveld"
+            event aetheric-resonance-3960 396.0 name="Aetheric Resonance" {
+                sync Ability id=AB4C source="Guardian Arkveld"
+            }
+            event guardian-resonance-3972 397.2 name="Guardian Resonance" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AB4D AB4E
+                }
+            }
+            event edge-3993 399.3 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event wyvern-s-rattle-4016 401.6 name="Wyvern's Rattle" {
+                sync Ability id=AB64 source="Guardian Arkveld"
+            }
+            event siegeflight-dash-4122 412.2 name="Siegeflight (dash)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id B00B B00C
+                }
+            }
+            sync 413.6 Ability source="Guardian Arkveld" {
+                field id B00D B00F
+            }
+            sync 414.1 Ability source="Guardian Arkveld" {
+                field id B012 B044
+            }
+            event guardian-resonance-4171 417.1 name="Guardian Resonance" {
+                sync Ability id=B00E source="Guardian Arkveld"
+            }
+            sync 422.0 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-4232 423.2 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 423.6 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event siegeflight-dash-4300 430.0 name="Siegeflight (dash)" {
+                sync Ability source="Guardian Arkveld" {
+                    field id B00B B00C
+                }
+            }
+            sync 431.6 Ability source="Guardian Arkveld" {
+                field id B00D B00F
+            }
+            sync 432.4 Ability source="Guardian Arkveld" {
+                field id B012 B044
+            }
+            event guardian-resonance-4353 435.3 name="Guardian Resonance" {
+                sync Ability id=B00E source="Guardian Arkveld"
+            }
+            sync 440.3 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-4415 441.5 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 441.9 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event roar-raidwide-4503 450.3 name="Roar (raidwide)" {
+                sync Ability id=AB6E source="Guardian Arkveld"
+            }
+            event edge-4551 455.1 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event wyvern-s-weal-4640 464.0 name="Wyvern's Weal" duration=10.0 {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFF6 AFF7
+                }
+            }
+            sync 473.2 Ability id=AB61 source="Guardian Arkveld"
+            event wild-energy-aoes-4735 473.5 name="Wild Energy (aoes)" {
+                sync Ability id=AB5A source="Guardian Arkveld"
+            }
+            event edge-4816 481.6 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event wrathful-rattle-4849 484.9 name="Wrathful Rattle" {
+                sync Ability id=AB67 source="Guardian Arkveld"
+            }
+            sync 495.7 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-4969 496.9 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 497.3 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event edge-5141 514.1 name="(edge)" {
+                sync Ability id=B077 source="Guardian Arkveld"
+            }
+            event rush-1-5223 522.3 name="Rush (1)" {
+                sync Ability id=AB42 source="Guardian Arkveld"
+            }
+            event rush-2-5244 524.4 name="Rush (2)"
+            event rush-3-5263 526.3 name="Rush (3)"
+            event center-5342 534.2 name="(center)" {
+                sync Ability before=5 after=5 id=AB33 source="Guardian Arkveld"
+            }
+            event wyvern-s-ouroblade-5404 540.4 name="Wyvern's Ouroblade" {
+                sync Ability source="Guardian Arkveld" {
+                    field id B004 B006
+                }
+            }
+            sync 541.4 Ability source="Guardian Arkveld" {
+                field id B005 B007
+            }
+            sync 547.6 Ability id=B008 source="Guardian Arkveld"
+            event steeltail-thrust-5482 548.2 name="Steeltail Thrust" {
+                sync Ability id=AF04 source="Guardian Arkveld"
+            }
+            sync 556.3 Ability id=AB6B source="Guardian Arkveld"
+            sync 556.5 Ability id=AB6C source="Guardian Arkveld"
+            event chainblade-charge-5586 558.6 name="Chainblade Charge" {
+                sync Ability id=AF0B source="Guardian Arkveld"
+            }
+            sync 562.7 Ability source="Guardian Arkveld" {
+                field id AFFC AFFD
+            }
+            event chainblade-blow-5639 563.9 name="Chainblade Blow" {
+                sync Ability source="Guardian Arkveld" {
+                    field id AFFE B001
+                }
+            }
+            sync 564.3 Ability source="Guardian Arkveld" {
+                field id AFFF B002
+            }
+            event roar-raidwide-5883 588.3 name="Roar (raidwide)" {
+                sync Ability id=AB6E source="Guardian Arkveld"
+            }
+            event center-5921 592.1 name="(center)" {
+                sync Ability before=5 after=5 id=AB33 source="Guardian Arkveld"
+            }
+        }
+    }
+}

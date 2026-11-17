@@ -8,6 +8,18 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `windurst-third-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/windurst-third-walk.txt` at the same revision for all four boss schedules, synchronization windows and rotated loop boundary comparisons.
 
+`arkveld.txt` and `arkveld-ex.txt` are unmodified copies from `ui/raidboss/data/07-dt/trial/` at the same revision for full visible row, duration and visible/hidden synchronization comparisons.
+
+`suzaku-un.txt` and `zelenia.txt` are copied from the same trial directory and revision, with LF line endings. They pin Suzaku's forecast and sync rows and Recollection's lifecycle-only source.
+
+`byakko-un.txt` is copied from the same trial directory and revision, with LF line endings. It pins Byakko's visible rows, hidden syncs and custom windows.
+
+`seiryu-un.txt` is copied from the same trial directory and revision, with LF line endings. Its main-phase rows use the original virtual time for independent comparison with Rangbot's local step clock.
+
+`tsukuyomi-un.txt` is copied from the same trial directory and revision, with LF line endings. It pins both opening paths, the independent phase clocks and the enrage boundary.
+
+`shinryu-un.txt` is copied from the same trial directory and revision, with LF line endings. It pins the four phase schedules, the transition syncs and the generic wing impact times.
+
 | Fixture      | Original source                        | Purpose                                                                                                                    |
 | ------------ | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `r9s.txt`    | `ui/raidboss/data/07-dt/raid/r9s.txt`  | Independent R9S row, timing, duration, sync and branch comparison; revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`     |
