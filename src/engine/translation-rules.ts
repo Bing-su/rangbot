@@ -78,12 +78,6 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
   },
   compareOrder = (source: string, first: Rule, second: Rule) => {
     const conflicts: { firstAlternative: number; secondAlternative: number }[] = [];
-    // With neither pattern present, both orders leave this state unchanged; large identity catalogs need no replacements.
-    first.pattern.lastIndex = 0;
-    second.pattern.lastIndex = 0;
-    if (!first.pattern.test(source) && !second.pattern.test(source)) {
-      return conflicts;
-    }
     for (const [firstAlternative, firstValue] of first.alternatives.entries()) {
       for (const [secondAlternative, secondValue] of second.alternatives.entries()) {
         const forward = apply(apply(source, first, firstValue), second, secondValue),
@@ -97,6 +91,7 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
   },
   inspect = (inputs: readonly string[], rules: readonly Rule[]): Conflict[] => {
     const conflicts: Conflict[] = [];
+    const indexed = rules.map((rule, index) => ({ rule, index }));
     for (const [input, source] of inputs.entries()) {
       const states = new Set([source]);
       let current = source;
@@ -105,16 +100,25 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
         states.add(current);
       }
       for (const state of states) {
-        for (const [firstIndex, first] of rules.entries()) {
-          for (const second of rules.slice(firstIndex + 1)) {
+        // Two rules that both miss this state cannot interact, even in reverse order.
+        const matching = indexed.filter(({ rule }) => {
+          rule.pattern.lastIndex = 0;
+          return rule.pattern.test(state);
+        });
+        const matched = new Set(matching);
+        for (const first of indexed) {
+          const candidates = matched.has(first)
+            ? indexed.slice(first.index + 1)
+            : matching.filter((second) => second.index > first.index);
+          for (const second of candidates) {
             conflicts.push(
-              ...compareOrder(state, first, second).map(
+              ...compareOrder(state, first.rule, second.rule).map(
                 ({ firstAlternative, secondAlternative }) => ({
                   firstAlternative,
                   secondAlternative,
-                  first: first.key,
+                  first: first.rule.key,
                   input,
-                  second: second.key,
+                  second: second.rule.key,
                 }),
               ),
             );

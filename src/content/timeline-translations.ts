@@ -8,6 +8,8 @@ type Catalog = ReturnType<typeof content.readCatalog>;
 
 type ResolveText = (key: string) => string[];
 
+type ResolveName = (name: string, literal?: boolean) => string[] | undefined;
+
 const referencePrefix = "@logText:",
   timelineNameFields: ReadonlySet<string> = new Set([
     "source",
@@ -86,7 +88,7 @@ const referencePrefix = "@logText:",
     }
     return [...new Set(patterns.filter((pattern): pattern is string => pattern !== undefined))];
   },
-  expandNameField = (field: Node, catalogs: readonly Catalog[]): void => {
+  expandNameField = (field: Node, resolveName: ResolveName): void => {
     const [name, ...values] = field.getArguments();
     if (
       typeof name !== "string" ||
@@ -97,7 +99,7 @@ const referencePrefix = "@logText:",
     }
     const literal = field.getName() === "field",
       expansions = values.map((value) =>
-        typeof value === "string" ? nameValues(catalogs, value, literal) : undefined,
+        typeof value === "string" ? resolveName(value, literal) : undefined,
       );
     if (expansions.every((value) => value === undefined)) {
       return;
@@ -115,7 +117,7 @@ const referencePrefix = "@logText:",
       field.addArgument(alias);
     }
   },
-  expandNames = (node: Node, catalogs: readonly Catalog[]): void => {
+  expandNames = (node: Node, resolveName: ResolveName): void => {
     const originalFields = [...node.findNodesByName("field"), ...node.findNodesByName("regex")];
     for (const entry of node.getPropertyEntries()) {
       const name = entry.getName(),
@@ -123,7 +125,7 @@ const referencePrefix = "@logText:",
       if (name === null || !timelineNameFields.has(name) || typeof value !== "string") {
         continue;
       }
-      const aliases = nameValues(catalogs, value);
+      const aliases = resolveName(value);
       if (aliases === undefined) {
         continue;
       }
@@ -138,10 +140,10 @@ const referencePrefix = "@logText:",
       node.appendNode(field);
     }
     for (const field of originalFields) {
-      expandNameField(field, catalogs);
+      expandNameField(field, resolveName);
     }
   },
-  expandNode = (node: Node, resolveText: ResolveText, catalogs: readonly Catalog[]): void => {
+  expandNode = (node: Node, resolveText: ResolveText, resolveName: ResolveName): void => {
     const explicitSyncTime = node.getName() === "sync" && typeof node.getArgument(0) === "number";
     const signalKind = node.getArgument(explicitSyncTime ? 1 : 0);
     if (signalKind === "GameLog") {
@@ -150,10 +152,10 @@ const referencePrefix = "@logText:",
       }
     }
     if (signalNodes.has(node.getName())) {
-      expandNames(node, catalogs);
+      expandNames(node, resolveName);
     }
     for (const child of node.children?.nodes ?? []) {
-      expandNode(child, resolveText, catalogs);
+      expandNode(child, resolveText, resolveName);
     }
   },
   resolveLogText =
@@ -166,7 +168,16 @@ const referencePrefix = "@logText:",
     file?: string,
   ): CompiledTimeline => {
     const resolveText = resolveLogText(catalogs.map((catalog) => catalog.logText));
-    return new CompiledTimeline(source, (root) => expandNode(root, resolveText, catalogs), file);
+    const literals = new Map<string, string[] | undefined>();
+    const patterns = new Map<string, string[] | undefined>();
+    const resolveName: ResolveName = (name, literal = true) => {
+      const cache = literal ? literals : patterns;
+      if (!cache.has(name)) {
+        cache.set(name, nameValues(catalogs, name, literal));
+      }
+      return cache.get(name);
+    };
+    return new CompiledTimeline(source, (root) => expandNode(root, resolveText, resolveName), file);
   };
 
 export { nameValues, resolveLogText, resolveTimelineTranslations, timelineNameFields };
