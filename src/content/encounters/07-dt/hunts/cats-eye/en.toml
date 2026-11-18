@@ -1,0 +1,8 @@
+[messages]
+faceAwayLanding = "Face away from landing marker"
+faceTowardLanding = "Face toward landing marker"
+stackAway = "$t(global.stackMarker) (face away from target)"
+stackToward = "$t(global.stackMarker) (face toward target)"
+
+[names]
+"Cat's Eye" = "$&"

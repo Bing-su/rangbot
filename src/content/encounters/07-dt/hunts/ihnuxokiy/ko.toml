@@ -1,0 +1,15 @@
+[messages]
+marchSequence = "강제이동: $t(march.direction.{{first}}) => $t(march.direction.{{second}})"
+marchSide = "강제이동: $t(march.direction.{{side}})"
+smogSequence = "$t(global.getBehind) => $t(stock.direction.{{stock}})"
+"march.direction.forward" = "앞"
+"march.direction.backward" = "뒤"
+"march.direction.left" = "$t(global.goLeft)"
+"march.direction.right" = "$t(global.goRight)"
+"march.direction.unknown" = "확인 불가"
+"stock.direction.in" = "$t(global.getIn)"
+"stock.direction.out" = "$t(global.getOut)"
+"stock.direction.unknown" = "확인 불가"
+
+[names]
+Ihnuxokiy = "이누쇼키"

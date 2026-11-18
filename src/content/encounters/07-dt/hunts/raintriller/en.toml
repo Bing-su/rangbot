@@ -1,0 +1,10 @@
+[messages]
+outThenIn = "$t(global.getOut) => $t(global.getIn)"
+songUnknown = "Movement sequence unknown"
+songSequence = "$t(song.safe.{{first}}) => $t(song.safe.{{second}}) => $t(song.safe.{{third}})"
+"song.safe.out" = "$t(global.getOut)"
+"song.safe.in" = "$t(global.getIn)"
+"song.safe.behind" = "$t(global.getBehind)"
+
+[names]
+"The Raintriller" = "$&"

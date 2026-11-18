@@ -1,0 +1,10 @@
+[messages]
+cleave = "$t(side.{{first}}) => $t(side.{{second}})"
+"side.front" = "Front"
+"side.right" = "Right"
+"side.back" = "Back"
+"side.left" = "Left"
+"side.unknown" = "???"
+
+[names]
+"Yehehetoaua'pyo" = "$&"

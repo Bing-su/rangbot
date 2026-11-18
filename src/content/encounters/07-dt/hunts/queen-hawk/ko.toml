@@ -1,0 +1,10 @@
+[messages]
+stayOut = "밖으로 + 계속 밖에 있기"
+stayIn = "안으로 + 계속 안에 있기"
+"march.forward" = "강제이동: 앞"
+"march.backward" = "강제이동: 뒤"
+"march.left" = "강제이동: 왼쪽"
+"march.right" = "강제이동: 오른쪽"
+
+[names]
+"Queen Hawk" = "여왕매벌"

@@ -1,0 +1,7 @@
+[messages]
+fortuneSpawn = "{{name}} 등장!"
+troupesSpawn = "만드라즈 등장, 순서대로 잡기!"
+
+[names]
+"Bull Apollyon" = "황소 아폴리온"
+"Golden Molter" = "황금 허물"

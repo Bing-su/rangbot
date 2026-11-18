@@ -1,0 +1,9 @@
+[messages]
+avoidCleave = "직선 장판 피하기"
+haloLeft = "오른쪽 => 왼쪽 + 안"
+haloRight = "왼쪽 => 오른쪽 + 안"
+veilLeft = "오른쪽 => 왼쪽 + 바깥"
+veilRight = "왼쪽 => 오른쪽 + 바깥"
+
+[names]
+"Sansheya" = "산셰야"

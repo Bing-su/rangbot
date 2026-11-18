@@ -1,0 +1,9 @@
+[messages]
+magneticCleave = "$t(magnet.{{magnet}}) => $t(move.{{move}})"
+"magnet.repel" = "강제 넉백"
+"magnet.attract" = "강제 끌어당김"
+"move.in" = "$t(global.getIn)"
+"move.out" = "$t(global.getOut)"
+
+[names]
+"Urna Variabilis" = "가변 항아리"

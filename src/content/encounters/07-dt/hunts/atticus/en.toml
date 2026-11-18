@@ -1,0 +1,15 @@
+[messages]
+triple = "Start $t(side.{{third}}) => $t(side.{{first}})"
+openingOnly = "First three: $t(triple)"
+rotate = "$t(triple) => $t(side.{{second}}) (Keep Rotating)"
+holdFirstForTwo = "$t(triple) (for 2) => $t(side.{{third}}) => $t(side.{{second}})"
+holdSecondThenFirst = "$t(triple) => $t(side.{{second}}) (for 2) => $t(side.{{first}})"
+holdSecondThenThird = "$t(triple) => $t(side.{{second}}) (for 2) => $t(side.{{third}})"
+holdFirstThenSecond = "$t(triple) (for 3) => $t(side.{{second}})"
+holdFirstThenThird = "$t(triple) (for 3) => $t(side.{{third}})"
+"side.front" = "Front"
+"side.right" = "Right"
+"side.left" = "Left"
+
+[names]
+"Atticus the Primogenitor" = "$&"

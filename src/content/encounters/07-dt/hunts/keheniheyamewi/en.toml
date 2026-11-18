@@ -1,0 +1,11 @@
+[messages]
+followDash = "Follow dash (in after)"
+march = "Forced March: $t(march.direction.{{direction}})"
+marchLater = "$t(march) (later)"
+"march.direction.forward" = "Forward"
+"march.direction.backward" = "Backward"
+"march.direction.left" = "Left"
+"march.direction.right" = "Right"
+
+[names]
+"Keheniheyamewi" = "$&"

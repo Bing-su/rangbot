@@ -1,0 +1,15 @@
+[messages]
+triple = "$t(side.{{third}}) 시작 => $t(side.{{first}})"
+openingOnly = "처음 3회: $t(triple)"
+rotate = "$t(triple) => $t(side.{{second}}) (계속 회전)"
+holdFirstForTwo = "$t(triple) (2번) => $t(side.{{third}}) => $t(side.{{second}})"
+holdSecondThenFirst = "$t(triple) => $t(side.{{second}}) (2번) => $t(side.{{first}})"
+holdSecondThenThird = "$t(triple) => $t(side.{{second}}) (2번) => $t(side.{{third}})"
+holdFirstThenSecond = "$t(triple) (3번) => $t(side.{{second}})"
+holdFirstThenThird = "$t(triple) (3번) => $t(side.{{third}})"
+"side.front" = "앞"
+"side.right" = "오른쪽"
+"side.left" = "왼쪽"
+
+[names]
+"Atticus the Primogenitor" = "선구자 아티커스"

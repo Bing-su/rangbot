@@ -1,0 +1,7 @@
+[messages]
+fortuneSpawn = "{{name}} spawned!"
+troupesSpawn = "Tuligora Troupes spawned, kill in order!"
+
+[names]
+"Bull Apollyon" = "$&"
+"Golden Molter" = "$&"

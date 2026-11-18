@@ -1,0 +1,15 @@
+[messages]
+marchSequence = "Forced March: $t(march.direction.{{first}}) => $t(march.direction.{{second}})"
+marchSide = "Forced March: $t(march.direction.{{side}})"
+smogSequence = "$t(global.getBehind) => $t(stock.direction.{{stock}})"
+"march.direction.forward" = "Forward"
+"march.direction.backward" = "Backward"
+"march.direction.left" = "$t(global.goLeft)"
+"march.direction.right" = "$t(global.goRight)"
+"march.direction.unknown" = "Unknown"
+"stock.direction.in" = "$t(global.getIn)"
+"stock.direction.out" = "$t(global.getOut)"
+"stock.direction.unknown" = "Unknown"
+
+[names]
+Ihnuxokiy = "$&"

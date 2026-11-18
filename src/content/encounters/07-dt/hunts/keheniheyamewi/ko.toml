@@ -1,0 +1,11 @@
+[messages]
+followDash = "돌진 따라가기 (그리고 안으로)"
+march = "강제이동: $t(march.direction.{{direction}})"
+marchLater = "$t(march) (나중에)"
+"march.direction.forward" = "앞"
+"march.direction.backward" = "뒤"
+"march.direction.left" = "왼쪽"
+"march.direction.right" = "오른쪽"
+
+[names]
+"Keheniheyamewi" = "케헤니헤야메위"

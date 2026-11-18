@@ -1,0 +1,9 @@
+[messages]
+magneticCleave = "$t(magnet.{{magnet}}) => $t(move.{{move}})"
+"magnet.repel" = "Forced knockback"
+"magnet.attract" = "Forced draw-in"
+"move.in" = "$t(global.getIn)"
+"move.out" = "$t(global.getOut)"
+
+[names]
+"Urna Variabilis" = "$&"

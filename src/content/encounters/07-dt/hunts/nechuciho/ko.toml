@@ -1,0 +1,9 @@
+[messages]
+"whisper.unknown" = "장판 피하기 x4"
+"whisper.behind" = "뒤 + 왼쪽 (3번) => 앞으로"
+"whisper.right" = "오른쪽 (2번) => 왼쪽 => 앞으로"
+"whisper.front" = "앞으로 + 왼쪽 (그대로)"
+"whisper.leftThenFront" = "왼쪽 => 앞"
+
+[names]
+"Nechuciho" = "네추키호"

@@ -1,0 +1,8 @@
+[messages]
+modelSequence = "$t(model.safe.{{first}}) => $t(model.safe.{{second}}) => $t(model.safe.{{third}})"
+"model.safe.out" = "$t(global.getOut)"
+"model.safe.in" = "$t(global.getIn)"
+"model.safe.cardinals" = "$t(global.cardinals)"
+
+[names]
+"Sally the Sweeper" = "청소부 샐리"

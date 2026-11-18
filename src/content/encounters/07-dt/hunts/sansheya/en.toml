@@ -1,0 +1,9 @@
+[messages]
+avoidCleave = "Avoid Tethered Cleave"
+haloLeft = "Right => Left + In"
+haloRight = "Left => Right + In"
+veilLeft = "Right => Left + Out"
+veilRight = "Left => Right + Out"
+
+[names]
+"Sansheya" = "$&"

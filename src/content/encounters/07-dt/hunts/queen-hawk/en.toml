@@ -1,0 +1,10 @@
+[messages]
+stayOut = "Out + Stay Out"
+stayIn = "In + Stay In"
+"march.forward" = "Forced March: Forward"
+"march.backward" = "Forced March: Backward"
+"march.left" = "Forced March: Left"
+"march.right" = "Forced March: Right"
+
+[names]
+"Queen Hawk" = "$&"

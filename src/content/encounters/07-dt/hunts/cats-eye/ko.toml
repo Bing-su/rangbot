@@ -1,0 +1,8 @@
+[messages]
+faceAwayLanding = "바닥징 뒤돌기"
+faceTowardLanding = "바닥징 쳐다보기"
+stackAway = "$t(global.stackMarker) (대상에게서 뒤돌기)"
+stackToward = "$t(global.stackMarker) (대상 바라보기)"
+
+[names]
+"Cat's Eye" = "캣츠아이"

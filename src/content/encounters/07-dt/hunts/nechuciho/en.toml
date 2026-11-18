@@ -1,0 +1,9 @@
+[messages]
+"whisper.unknown" = "Dodge cleaves x4"
+"whisper.behind" = "Behind + Left (for 3) => Go Front"
+"whisper.right" = "Right (for 2) => Left => Front"
+"whisper.front" = "Front + Left (stay)"
+"whisper.leftThenFront" = "Left => Front"
+
+[names]
+"Nechuciho" = "$&"

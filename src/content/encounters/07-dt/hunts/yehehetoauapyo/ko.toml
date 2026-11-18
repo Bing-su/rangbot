@@ -1,0 +1,10 @@
+[messages]
+cleave = "$t(side.{{first}}) => $t(side.{{second}})"
+"side.front" = "앞"
+"side.right" = "오른쪽"
+"side.back" = "뒤"
+"side.left" = "왼쪽"
+"side.unknown" = "???"
+
+[names]
+"Yehehetoaua'pyo" = "예헤헤토와포"
