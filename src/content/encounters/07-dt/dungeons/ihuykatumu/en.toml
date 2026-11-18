@@ -1,0 +1,21 @@
+[messages]
+underFlytrap = "Get under Flytrap"
+avoidInhale = "Stay out of inhale"
+outThenIn = "Out => In"
+avoidSmallIvy = "Dodge Ivy cleaves (small)"
+avoidLargeIvy = "Dodge Ivy cleaves (big)"
+avoidFront = "Away From Front"
+moveAway = "Move!"
+awayFromThirdJump = "Away on 3rd jump"
+inThenFollowJump = "In, then follow jump"
+avoidWhirlwindLines = "Avoid Whirlwind star lines"
+
+[names]
+Apollyon = "$&"
+Drowsie = "$&"
+"Green Clot" = "$&"
+"Ihuykatumu Flytrap" = "$&"
+"Ihuykatumu Ivy" = "$&"
+"Ihuykatumu Sandworm" = "$&"
+"Prime Punutiy" = "$&"
+Punutiy = "$&"

@@ -1,0 +1,249 @@
+timeline 2 "The Skydeep Cenote" {
+    start SystemLogMessage id="7DC" {
+        field param1 "13A7" "13A8" "13A9"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase feather-ray {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="13A7"
+            enter SystemLogMessage id="7DD" param1="13A7" resume-at=15
+            sync 6.1 StartsUsing id="8F83" source="Feather Ray" before=5 after=5
+            event immersion-10111 11.1 name=Immersion {
+                sync Ability id="8F83" source="Feather Ray"
+            }
+            event troublesome-tail-10191 19.1 name="Troublesome Tail" {
+                sync Ability id="8F77" source="Feather Ray"
+            }
+            event worrisome-wave-boss-10282 28.2 name="Worrisome Wave (boss)" {
+                sync Ability id="8F78" source="Feather Ray"
+            }
+            event worrisome-wave-party-10344 34.4 name="Worrisome Wave (party)" {
+                sync Ability id="8F79" source="Feather Ray"
+            }
+            event hydro-ring-10450 45 name="Hydro Ring" {
+                sync Ability id="8F7D" source="Feather Ray"
+            }
+            event blowing-bubbles-10511 51.1 name="Blowing Bubbles" {
+                sync Ability id="8F7C" source="Feather Ray"
+            }
+            loop rotation start=73.8 every=68.6 {
+                event bubble-bomb-10738 0 name="Bubble Bomb" {
+                    sync Ability id="8F7F" source="Feather Ray"
+                }
+                event rolling-current-10819 8.1 name="Rolling Current" {
+                    sync Ability source="Feather Ray" {
+                        field id "8F80" "8F81"
+                    }
+                }
+                event burst-10853 11.5 name=Burst
+                event hydro-ring-10933 19.5 name="Hydro Ring" {
+                    sync Ability id="8F7D" source="Feather Ray"
+                }
+                event troublesome-tail-11004 26.6 name="Troublesome Tail" {
+                    sync Ability id="8F77" source="Feather Ray"
+                }
+                event trouble-bubbles-11065 32.7 name="Trouble Bubbles" {
+                    sync Ability id="9783" source="Feather Ray"
+                }
+                event immersion-11361 62.3 name=Immersion {
+                    sync Ability id="8F83" source="Feather Ray"
+                }
+            }
+        }
+    }
+    phase firearms {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="13A8"
+            enter SystemLogMessage id="7DD" param1="13A8" resume-at=15
+            sync 8.1 StartsUsing id="8E60" source=Firearms before=8 after=5
+            event dynamic-dominance-20131 13.1 name="Dynamic Dominance" {
+                sync Ability id="8E60" source=Firearms
+            }
+            event mirror-maneuver-20233 23.3 name="Mirror Maneuver" {
+                sync Ability id="98E3" source=Firearms
+            }
+            event north-20253 25.3 name=--north-- {
+                sync Ability id="8E63" source=Firearms
+            }
+            event thunderlight-burst-20377 37.7 name="Thunderlight Burst" {
+                sync Ability id="8E5D" source=Firearms
+            }
+            event center-20430 43 name=--center-- {
+                sync Ability id="8E63" source=Firearms
+            }
+            event ancient-artillery-20473 47.3 name="Ancient Artillery" {
+                sync Ability id="8E5A" source=Firearms
+            }
+            event emergent-artillery-20553 55.3 name="Emergent Artillery" {
+                sync Ability id="9858" source=Firearms
+            }
+            event artillery-20607 60.7 name=Artillery {
+                sync Ability id="9704" source=Firearms
+            }
+            event pummel-20717 71.7 name=Pummel {
+                sync Ability id="8E5F" source=Firearms
+            }
+            loop rotation start=81.8 every=59.6 {
+                event mirror-maneuver-20818 0 name="Mirror Maneuver" {
+                    sync Ability id="98E3" source=Firearms
+                }
+                event north-20838 2 name=--north-- {
+                    sync Ability id="8E63" source=Firearms
+                }
+                event thunderlight-burst-20964 14.6 name="Thunderlight Burst" {
+                    sync Ability id="8E5D" source=Firearms
+                }
+                event dynamic-dominance-21067 24.9 name="Dynamic Dominance" {
+                    sync Ability id="8E60" source=Firearms
+                }
+                event center-21088 27 name=--center-- {
+                    sync Ability id="8E63" source=Firearms
+                }
+                event ancient-artillery-21131 31.3 name="Ancient Artillery" {
+                    sync Ability id="8E5A" source=Firearms
+                }
+                event emergent-artillery-21211 39.3 name="Emergent Artillery" {
+                    sync Ability id="9858" source=Firearms
+                }
+                event artillery-21265 44.7 name=Artillery {
+                    sync Ability id="9704" source=Firearms
+                }
+                event thunderlight-flurry-21295 47.7 name="Thunderlight Flurry" {
+                    sync Ability id="8E62" source=Firearms
+                }
+            }
+        }
+    }
+    phase maulskull {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="13A9"
+            enter SystemLogMessage id="7DD" param1="13A9" resume-at=15
+            sync 5.2 StartsUsing id="8F3D" source=Maulskull
+            sync 13.1 Ability id="8F3D" source=Maulskull
+            event stonecarver-first-30141 14.1 name="Stonecarver (first)" {
+                sync Ability id="8F3E" source=Maulskull
+            }
+            event stonecarver-second-30167 16.7 name="Stonecarver (second)"
+            event impact-skullcrush-30304 30.4 name="Impact + Skullcrush" {
+                sync Ability id="8F45" source=Maulskull
+            }
+            sync 33 Ability id="9708" source=Maulskull
+            event destructive-heat-30350 35 name="Destructive Heat" {
+                sync Ability id="8F65" source=Maulskull
+            }
+            event maulwork-30443 44.3 name=Maulwork {
+                sync Ability source=Maulskull {
+                    field id "8F47" "8F48" "8F49" "8F4A"
+                }
+            }
+            event landing-1-30494 49.4 name="Landing 1" {
+                sync Ability id="8F4B" source=Maulskull
+            }
+            event landing-2-30534 53.4 name="Landing 2" {
+                sync Ability id="8F4B" source=Maulskull
+            }
+            event landing-3-30574 57.4 name="Landing 3" {
+                sync Ability id="8F4B" source=Maulskull
+            }
+            event shatter-30594 59.4 name=Shatter {
+                sync Ability source=Maulskull {
+                    field id "8F4C" "8F4D"
+                }
+            }
+            sync 74.4 Ability id="8F4F" source=Maulskull
+            event deep-thunder-1-30755 75.5 name="Deep Thunder 1"
+            event deep-thunder-2-30766 76.6 name="Deep Thunder 2"
+            event deep-thunder-3-30776 77.6 name="Deep Thunder 3"
+            event ringing-blows-30889 88.9 name="Ringing Blows" {
+                sync Ability id="8F3B" source=Maulskull
+            }
+            event stonecarver-first-30910 91 name="Stonecarver (first)" {
+                sync Ability id="8F58" source=Maulskull
+            }
+            event stonecarver-second-30936 93.6 name="Stonecarver (second)" {
+                sync Ability id="8F59" source=Maulskull
+            }
+            event wrought-fire-31023 102.3 name="Wrought Fire" {
+                sync Ability id="98D2" source=Maulskull
+            }
+            event colossal-impact-31155 115.5 name="Colossal Impact" {
+                sync Ability id="8F63" source=Maulskull
+            }
+            event destructive-heat-building-heat-31195 119.5 name="Destructive Heat/Building Heat" {
+                sync Ability source=Maulskull {
+                    field id "8F65" "8F66"
+                }
+            }
+            event colossal-impact-31297 129.7 name="Colossal Impact" {
+                sync Ability id="8F63" source=Maulskull
+            }
+            event building-heat-destructive-heat-31335 133.5 name="Building Heat/Destructive Heat" {
+                sync Ability source=Maulskull {
+                    field id "8F65" "8F66"
+                }
+            }
+            event ashlayer-31441 144.1 name=Ashlayer {
+                sync Ability id="8F68" source=Maulskull
+            }
+            event maulwork-31532 153.2 name=Maulwork {
+                sync Ability source=Maulskull {
+                    field id "8F47" "8F48" "8F49" "8F4A"
+                }
+            }
+            event landing-1-31583 158.3 name="Landing 1" {
+                sync Ability id="8F4B" source=Maulskull
+            }
+            event landing-2-31623 162.3 name="Landing 2" {
+                sync Ability id="8F4B" source=Maulskull
+            }
+            event landing-3-31663 166.3 name="Landing 3" {
+                sync Ability id="8F4B" source=Maulskull
+            }
+            event shatter-31683 168.3 name=Shatter {
+                sync Ability source=Maulskull {
+                    field id "8F4C" "8F4D"
+                }
+            }
+            loop rotation start=178.3 every=84.6 {
+                sync 0 Ability id="8F4F" source=Maulskull
+                event deep-thunder-1-31794 1.1 name="Deep Thunder 1"
+                event deep-thunder-2-31805 2.2 name="Deep Thunder 2"
+                event deep-thunder-3-31816 3.3 name="Deep Thunder 3"
+                event deep-thunder-4-31827 4.4 name="Deep Thunder 4"
+                event deep-thunder-5-31837 5.4 name="Deep Thunder 5"
+                event ringing-blows-31960 17.7 name="Ringing Blows" {
+                    sync Ability id="8F3B" source=Maulskull
+                }
+                event stonecarver-first-31981 19.8 name="Stonecarver (first)" {
+                    sync Ability id="8F58" source=Maulskull
+                }
+                event stonecarver-second-32007 22.4 name="Stonecarver (second)" {
+                    sync Ability id="8F59" source=Maulskull
+                }
+                event wrought-fire-32094 31.1 name="Wrought Fire" {
+                    sync Ability id="98D2" source=Maulskull
+                }
+                event colossal-impact-32235 45.2 name="Colossal Impact" {
+                    sync Ability id="8F63" source=Maulskull
+                }
+                event destructive-heat-building-heat-32274 49.1 name="Destructive Heat/Building Heat" {
+                    sync Ability source=Maulskull {
+                        field id "8F65" "8F66"
+                    }
+                }
+                event ashlayer-32377 59.4 name=Ashlayer {
+                    sync Ability id="8F68" source=Maulskull
+                }
+                event colossal-impact-32477 69.4 name="Colossal Impact" {
+                    sync Ability id="8F63" source=Maulskull
+                }
+                event building-heat-destructive-heat-32517 73.4 name="Building Heat/Destructive Heat" {
+                    sync Ability source=Maulskull {
+                        field id "8F65" "8F66"
+                    }
+                }
+            }
+        }
+    }
+}

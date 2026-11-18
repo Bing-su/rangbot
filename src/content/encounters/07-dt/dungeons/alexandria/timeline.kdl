@@ -1,0 +1,290 @@
+timeline 2 Alexandria {
+    start SystemLogMessage id="7DC" {
+        field param1 "1104" "118F" "1193"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase antivirus {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1104"
+            enter SystemLogMessage id="7DD" param1="1104" resume-at=15
+            sync 13.1 Ability id="8E1A" source="Antivirus X"
+            event immune-response-front-10141 14.1 name="Immune Response (front)" {
+                sync Ability id="8E1B" source="Antivirus X"
+            }
+            sync 23.2 Ability id="8E1C" source="Antivirus X"
+            event immune-response-sides-10242 24.2 name="Immune Response (sides)" {
+                sync Ability id="8E1D" source="Antivirus X"
+            }
+            event pathocircuit-purge-pathocross-purge-1-10414 41.4 name="Pathocircuit Purge/Pathocross Purge 1" {
+                sync Ability {
+                    field id "8E1E" "8E1F"
+                    field source "Interferon R" "Interferon C"
+                }
+            }
+            event pathocircuit-purge-pathocross-purge-2-10440 44 name="Pathocircuit Purge/Pathocross Purge 2"
+            event pathocircuit-purge-pathocross-purge-3-10464 46.4 name="Pathocircuit Purge/Pathocross Purge 3"
+            event pathocircuit-purge-pathocross-purge-4-10488 48.8 name="Pathocircuit Purge/Pathocross Purge 4"
+            event pathocircuit-purge-pathocross-purge-5-10512 51.2 name="Pathocircuit Purge/Pathocross Purge 5"
+            sync 54.2 Ability source="Antivirus X" {
+                field id "8E1A" "8E1C"
+            }
+            event immune-response-10552 55.2 name="Immune Response" {
+                sync Ability source="Antivirus X" {
+                    field id "8E1B" "8E1D"
+                }
+            }
+            sync 63.3 Ability id="8E20" source="Antivirus X"
+            event quarantine-10653 65.3 name=Quarantine {
+                sync Ability id="8E22" source="Antivirus X"
+            }
+            event disinfection-10653 65.3 name=Disinfection {
+                sync Ability id="8E21" source="Antivirus X"
+            }
+            loop rotation start=81.4 every=53.2 {
+                event pathocircuit-purge-pathocross-purge-1-10814 0 name="Pathocircuit Purge/Pathocross Purge 1" {
+                    sync Ability {
+                        field id "8E1E" "8E1F"
+                        field source "Interferon R" "Interferon C"
+                    }
+                }
+                sync 2 Ability source="Antivirus X" {
+                    field id "8E1A" "8E1C"
+                }
+                event pathocircuit-purge-pathocross-purge-2-10840 2.6 name="Pathocircuit Purge/Pathocross Purge 2"
+                event immune-response-10844 3 name="Immune Response" {
+                    sync Ability source="Antivirus X" {
+                        field id "8E1B" "8E1D"
+                    }
+                }
+                event pathocircuit-purge-pathocross-purge-3-10864 5 name="Pathocircuit Purge/Pathocross Purge 3"
+                event pathocircuit-purge-pathocross-purge-4-10888 7.4 name="Pathocircuit Purge/Pathocross Purge 4"
+                event pathocircuit-purge-pathocross-purge-5-10912 9.8 name="Pathocircuit Purge/Pathocross Purge 5"
+                sync 11.9 Ability source="Antivirus X" {
+                    field id "8E1A" "8E1C"
+                }
+                event immune-response-10943 12.9 name="Immune Response" {
+                    sync Ability source="Antivirus X" {
+                        field id "8E1B" "8E1D"
+                    }
+                }
+                sync 20 Ability id="8E20" source="Antivirus X"
+                event quarantine-11034 22 name=Quarantine {
+                    sync Ability id="8E22" source="Antivirus X"
+                }
+                event disinfection-11034 22 name=Disinfection {
+                    sync Ability id="8E21" source="Antivirus X"
+                }
+                event cytolysis-11115 30.1 name=Cytolysis {
+                    sync Ability id="8E23" source="Antivirus X"
+                }
+            }
+        }
+    }
+    phase amalgam {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="118F"
+            enter SystemLogMessage id="7DD" param1="118F" resume-at=15
+            event electrowave-20111 11.1 name=Electrowave {
+                sync Ability id="8DF2" source=Amalgam
+            }
+            event disassembly-20197 19.7 name=Disassembly {
+                sync Ability id="8DE3" source=Amalgam
+            }
+            event supercell-matrix-20348 34.8 name="Supercell Matrix" {
+                sync Ability id="98E0" source=Amalgam
+            }
+            sync 36.5 Ability id="8DE5" source=Amalgam
+            event centralized-current-20455 45.5 name="Centralized Current" {
+                sync Ability id="8DE7" source=Amalgam
+            }
+            event split-current-20527 52.7 name="Split Current" {
+                sync Ability id="8DE9" source=Amalgam
+            }
+            event disassembly-20637 63.7 name=Disassembly {
+                sync Ability id="8DE3" source=Amalgam
+            }
+            event supercell-matrix-triangle-20788 78.8 name="Supercell Matrix (triangle)" {
+                sync Ability id="98E0" source=Amalgam
+            }
+            event supercell-matrix-lasers-20789 78.9 name="Supercell Matrix (lasers)" {
+                sync Ability id="98E2" source=Amalgam
+            }
+            sync 80.5 Ability id="8DE5" source=Amalgam
+            event static-spark-20816 81.6 name="Static Spark" {
+                sync Ability id="8DEE" source=Amalgam
+            }
+            event centralized-current-split-current-20893 89.3 name="Centralized Current/Split Current" {
+                sync Ability source=Amalgam {
+                    field id "8DE7" "8DE9"
+                }
+            }
+            loop rotation start=98.4 every=73.3 {
+                event amalgamight-20984 0 name=Amalgamight {
+                    sync Ability id="8DF3" source=Amalgam
+                }
+                event disassembly-21094 11 name=Disassembly {
+                    sync Ability id="8DE3" source=Amalgam
+                }
+                event voltburst-1-21140 15.6 name="Voltburst 1"
+                event voltburst-2-21160 17.6 name="Voltburst 2"
+                event voltburst-3-21180 19.6 name="Voltburst 3 "
+                event supercell-matrix-21247 26.3 name="Supercell Matrix" {
+                    sync Ability id="98E0" source=Amalgam
+                }
+                sync 28 Ability id="8DE5" source=Amalgam
+                event static-spark-21275 29.1 name="Static Spark" {
+                    sync Ability id="8DEE" source=Amalgam
+                }
+                event superbolt-21379 39.5 name=Superbolt {
+                    sync Ability id="8DED" source=Amalgam
+                }
+                event ternary-charge-inner-21492 50.8 name="Ternary Charge (inner)" {
+                    sync Ability id="9956" source=Amalgam
+                }
+                event ternary-charge-outer-21512 52.8 name="Ternary Charge (outer)" {
+                    sync Ability id="9957" source=Amalgam
+                }
+                event ternary-charge-corners-21532 54.8 name="Ternary Charge (corners)" {
+                    sync Ability id="9958" source=Amalgam
+                }
+                event centralized-current-split-current-21565 58.1 name="Centralized Current/Split Current" {
+                    sync Ability source=Amalgam {
+                        field id "8DE7" "8DE9"
+                    }
+                }
+                event electrowave-21646 66.2 name=Electrowave {
+                    sync Ability id="8DF2" source=Amalgam
+                }
+            }
+        }
+    }
+    phase eliminator {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1193"
+            enter SystemLogMessage id="7DD" param1="1193" resume-at=15
+            enter Ability id="8FB5" source=Eliminator resume-at=147.4
+            event disruption-30101 10.1 name=Disruption {
+                sync Ability id="8F9D" source=Eliminator
+            }
+            event center-30132 13.2 name=--center-- {
+                sync Ability id="8F9B" source=Eliminator
+            }
+            event partition-30205 20.5 name=Partition {
+                sync Ability id="985F" source=Eliminator
+            }
+            event partition-30300 30 name=Partition {
+                sync Ability id="9951" source=Eliminator
+            }
+            event center-30376 37.6 name=--center-- {
+                sync Ability id="8F9B" source=Eliminator
+            }
+            event subroutine-30428 42.8 name=Subroutine {
+                sync Ability id="8FA4" source=Eliminator
+            }
+            event terminate-30520 52 name=Terminate {
+                sync Ability id="9ABF" source=Eliminator
+            }
+            event partition-30520 52 name=Partition {
+                sync Ability id="9946" source=Eliminator
+            }
+            sync 55.3 Ability id="8FA6" source=Eliminator
+            event subroutine-30604 60.4 name=Subroutine {
+                sync Ability id="8FA7" source=Eliminator
+            }
+            event halo-of-destruction-30696 69.6 name="Halo of Destruction" {
+                sync Ability id="9AC0" source=Eliminator
+            }
+            event partition-30696 69.6 name=Partition {
+                sync Ability source=Eliminator {
+                    field id "9946" "9951"
+                }
+            }
+            sync 73.3 Ability id="8FA9" source=Eliminator
+            event electray-30734 73.4 name=Electray {
+                sync Ability id="994B" source=Eliminator
+            }
+            sync 75.4 Ability id="8FAA" source=Eliminator
+            event overexposure-30805 80.5 name=Overexposure {
+                sync Ability id="8FAC" source=Eliminator
+            }
+            event subroutine-30898 89.8 name=Subroutine {
+                sync Ability id="8FAD" source=Eliminator
+            }
+            event center-30919 91.9 name=--center-- {
+                sync Ability id="8F9B" source=Eliminator
+            }
+            event untargetable-30919 91.9 name=--untargetable--
+            event halo-of-destruction-31038 103.8 name="Halo of Destruction" {
+                sync Ability id="9AC0" source=Eliminator
+            }
+            event terminate-31077 107.7 name=Terminate {
+                sync Ability id="9ABF" source=Eliminator
+            }
+            event light-of-salvation-31241 124.1 name="Light of Salvation" {
+                sync Ability id="8FB0" source=Eliminator
+            }
+            sync 126.1 Ability id="8FB2" source=Eliminator
+            event light-of-devotion-31317 131.7 name="Light of Devotion" {
+                sync Ability id="8FB3" source=Eliminator
+            }
+            sync 143.4 Ability id="8FB4" source=Eliminator before=45 after=10
+            event center-31454 145.4 name=--center-- {
+                sync Ability id="8F9B" source=Eliminator
+            }
+            event targetable-31474 147.4 name=--targetable--
+            sync 147.4 Ability id="8FB5" source=Eliminator
+            event holo-ark-31573 157.3 name="Holo Ark" {
+                sync Ability id="8FB6" source=Eliminator
+            }
+            loop rotation start=168.6 every=80.1 {
+                event center-31686 0 name=--center-- {
+                    sync Ability id="8F9B" source=Eliminator
+                }
+                event subroutine-31739 5.3 name=Subroutine {
+                    sync Ability id="8FAD" source=Eliminator
+                }
+                event impact-31820 13.4 name=Impact {
+                    sync Ability id="8FBA" source=Eliminator
+                }
+                event light-of-salvation-31871 18.5 name="Light of Salvation" {
+                    sync Ability id="8FB0" source=Eliminator
+                }
+                event partition-31919 23.3 name=Partition {
+                    sync Ability source=Eliminator {
+                        field id "9946" "9951"
+                    }
+                }
+                sync 25.9 Ability id="8FB4" source=Eliminator
+                event elimination-32026 34 name=Elimination {
+                    sync Ability id="8FBB" source=Eliminator
+                }
+                event explosion-1-32119 43.3 name="Explosion 1"
+                event explosion-2-32132 44.6 name="Explosion 2"
+                event explosion-3-32145 45.9 name="Explosion 3"
+                event center-32155 46.9 name=--center-- {
+                    sync Ability id="8F9B" source=Eliminator
+                }
+                event explosion-4-32158 47.2 name="Explosion 4"
+                event subroutine-32208 52.2 name=Subroutine {
+                    sync Ability id="8FAD" source=Eliminator
+                }
+                event halo-of-destruction-32300 61.4 name="Halo of Destruction" {
+                    sync Ability id="9AC0" source=Eliminator
+                }
+                event partition-32300 61.4 name=Partition {
+                    sync Ability source=Eliminator {
+                        field id "9946" "9951"
+                    }
+                }
+                event terminate-32320 63.4 name=Terminate {
+                    sync Ability id="9ABF" source=Eliminator
+                }
+                sync 67 Ability id="8FB4" source=Eliminator
+                event disruption-32426 74 name=Disruption {
+                    sync Ability id="8F9D" source=Eliminator
+                }
+            }
+        }
+    }
+}

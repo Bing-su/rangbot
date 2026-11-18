@@ -1,0 +1,313 @@
+timeline 2 "Worqor Zormor" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1188" "118D" "118E"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase ryoqor {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1188"
+            enter SystemLogMessage id="7DD" param1="1188" resume-at=15
+            sync 9.1 StartsUsing id="8DB8" source="Ryoqor Terteh" before=10 after=5
+            event frosting-fracas-10141 14.1 name="Frosting Fracas" {
+                sync Ability id="8DB8" source="Ryoqor Terteh"
+            }
+            event fluffle-up-10205 20.5 name="Fluffle Up" {
+                sync Ability id="8DA9" source="Ryoqor Terteh"
+            }
+            event cold-feat-10345 34.5 name="Cold Feat" {
+                sync Ability id="8DAA" source="Ryoqor Terteh"
+            }
+            event ice-scream-first-10404 40.4 name="Ice Scream (first)" {
+                sync Ability id="8DAE" source="Rorrloh Teh"
+            }
+            event ice-scream-second-10454 45.4 name="Ice Scream (second)" {
+                sync Ability id="8DAE" source="Rorrloh Teh"
+            }
+            event fluffle-up-10543 54.3 name="Fluffle Up" {
+                sync Ability id="8DA9" source="Ryoqor Terteh"
+            }
+            event cold-feat-10683 68.3 name="Cold Feat" {
+                sync Ability id="8DAA" source="Ryoqor Terteh"
+            }
+            event frozen-swirl-first-10742 74.2 name="Frozen Swirl (first)" {
+                sync Ability id="8DAF" source="Qorrloh Teh"
+            }
+            event frozen-swirl-second-10792 79.2 name="Frozen Swirl (second)" {
+                sync Ability id="8DAF" source="Qorrloh Teh"
+            }
+            event snowscoop-10872 87.2 name=Snowscoop {
+                sync Ability id="8DB3" source="Ryoqor Terteh"
+            }
+            event snow-boulder-first-10971 97.1 name="Snow Boulder (first)"
+            event snow-boulder-second-10991 99.1 name="Snow Boulder (second)"
+            event sparkling-sprinkling-11009 100.9 name="Sparkling Sprinkling" {
+                sync Ability id="8DB9" source="Ryoqor Terteh"
+            }
+            loop rotation start=110.9 every=100.1 {
+                event fluffle-up-11109 0 name="Fluffle Up" {
+                    sync Ability id="8DA9" source="Ryoqor Terteh"
+                }
+                event cold-feat-11249 14 name="Cold Feat" {
+                    sync Ability id="8DAA" source="Ryoqor Terteh"
+                }
+                event frozen-swirl-11308 19.9 name="Frozen Swirl" {
+                    sync Ability id="8DAF" source="Qorrloh Teh"
+                }
+                event ice-scream-11308 19.9 name="Ice Scream" {
+                    sync Ability id="8DAE" source="Rorrloh Teh"
+                }
+                event frozen-swirl-11358 24.9 name="Frozen Swirl" {
+                    sync Ability id="8DAF" source="Qorrloh Teh"
+                }
+                event ice-scream-11358 24.9 name="Ice Scream" {
+                    sync Ability id="8DAE" source="Rorrloh Teh"
+                }
+                event frosting-fracas-11455 34.6 name="Frosting Fracas" {
+                    sync Ability id="8DB8" source="Ryoqor Terteh"
+                }
+                event snowscoop-11582 47.3 name=Snowscoop {
+                    sync Ability id="8DB3" source="Ryoqor Terteh"
+                }
+                event snow-boulder-11681 57.2 name="Snow Boulder"
+                event snow-boulder-11701 59.2 name="Snow Boulder"
+                event sparkling-sprinkling-11719 61 name="Sparkling Sprinkling" {
+                    sync Ability id="8DB9" source="Ryoqor Terteh"
+                }
+                event frosting-fracas-11873 76.4 name="Frosting Fracas" {
+                    sync Ability id="8DB8" source="Ryoqor Terteh"
+                }
+                event frosting-fracas-11979 87 name="Frosting Fracas" {
+                    sync Ability id="8DB8" source="Ryoqor Terteh"
+                }
+            }
+        }
+    }
+    phase kahderyor {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="118D"
+            enter SystemLogMessage id="7DD" param1="118D" resume-at=15
+            sync 4.1 StartsUsing id="8DBA" source=Kahderyor before=5 after=5
+            event wind-unbound-20091 9.1 name="Wind Unbound" {
+                sync Ability id="8DBA" source=Kahderyor
+            }
+            event crystalline-crush-20216 21.6 name="Crystalline Crush" {
+                sync Ability id="8D39" source=Kahderyor
+            }
+            event wind-shot-20327 32.7 name="Wind Shot" {
+                sync Ability id="8DBC" source=Kahderyor
+            }
+            event earthen-shot-20418 41.8 name="Earthen Shot" {
+                sync Ability id="8DBB" source=Kahderyor
+            }
+            event crystalline-storm-20517 51.7 name="Crystalline Storm" {
+                sync Ability id="8DBE" source=Kahderyor
+            }
+            event earthen-shot-20630 63 name="Earthen Shot" {
+                sync Ability id="8DBB" source=Kahderyor
+            }
+            event wind-shot-20741 74.1 name="Wind Shot" {
+                sync Ability id="8DBC" source=Kahderyor
+            }
+            event wind-unbound-20846 84.6 name="Wind Unbound" {
+                sync Ability id="8DBA" source=Kahderyor
+            }
+            event seed-crystals-20935 93.5 name="Seed Crystals" {
+                sync Ability id="8DC3" source=Kahderyor
+            }
+            event sharpened-sights-21066 106.6 name="Sharpened Sights" {
+                sync Ability id="8DBF" source=Kahderyor
+            }
+            event eye-of-the-fierce-21136 113.6 name="Eye of the Fierce" {
+                sync Ability id="8DC9" source=Kahderyor
+            }
+            event stalagmite-circle-cyclonic-ring-21136 113.6 name="Stalagmite Circle/Cyclonic Ring" {
+                sync Ability source=Kahderyor {
+                    field id "8DC5" "8DC6"
+                }
+            }
+            event eye-of-the-fierce-21206 120.6 name="Eye of the Fierce" {
+                sync Ability id="8DC9" source=Kahderyor
+            }
+            event stalagmite-circle-cyclonic-ring-21206 120.6 name="Stalagmite Circle/Cyclonic Ring" {
+                sync Ability source=Kahderyor {
+                    field id "8DC5" "8DC6"
+                }
+            }
+            loop rotation start=130.6 every=95.6 {
+                event wind-unbound-21306 0 name="Wind Unbound" {
+                    sync Ability id="8DBA" source=Kahderyor
+                }
+                event wind-unbound-21397 9.1 name="Wind Unbound" {
+                    sync Ability id="8DBA" source=Kahderyor
+                }
+                event crystalline-storm-21470 16.4 name="Crystalline Storm" {
+                    sync Ability id="8DBE" source=Kahderyor
+                }
+                event earthen-shot-21583 27.7 name="Earthen Shot" {
+                    sync Ability id="8DBB" source=Kahderyor
+                }
+                event wind-shot-21694 38.8 name="Wind Shot" {
+                    sync Ability id="8DBC" source=Kahderyor
+                }
+                event wind-unbound-21799 49.3 name="Wind Unbound" {
+                    sync Ability id="8DBA" source=Kahderyor
+                }
+                event seed-crystals-21888 58.2 name="Seed Crystals" {
+                    sync Ability id="8DC3" source=Kahderyor
+                }
+                event sharpened-sights-22021 71.5 name="Sharpened Sights" {
+                    sync Ability id="8DBF" source=Kahderyor
+                }
+                event eye-of-the-fierce-22091 78.5 name="Eye of the Fierce" {
+                    sync Ability id="8DC9" source=Kahderyor
+                }
+                event stalagmite-circle-cyclonic-ring-22091 78.5 name="Stalagmite Circle/Cyclonic Ring" {
+                    sync Ability source=Kahderyor {
+                        field id "8DC5" "8DC6"
+                    }
+                }
+                event eye-of-the-fierce-22161 85.5 name="Eye of the Fierce" {
+                    sync Ability id="8DC9" source=Kahderyor
+                }
+                event stalagmite-circle-cyclonic-ring-22161 85.5 name="Stalagmite Circle/Cyclonic Ring" {
+                    sync Ability source=Kahderyor {
+                        field id "8DC5" "8DC6"
+                    }
+                }
+            }
+        }
+    }
+    phase gurfurlur {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="118E"
+            enter SystemLogMessage id="7DD" param1="118E" resume-at=15
+            sync 5.1 StartsUsing id="8DAD" source=Gurfurlur before=5 after=5
+            event heaving-haymaker-30101 10.1 name="Heaving Haymaker" {
+                sync Ability id="8DAD" source=Gurfurlur
+            }
+            event stonework-30168 16.8 name=Stonework {
+                sync Ability id="8DCD" source=Gurfurlur
+            }
+            choice tiles at=19.8 {
+                option fire-first {
+                    when MapEffect flags="00020001" location="1A"
+                    event lithic-impact-31207 0.9 name="Lithic Impact" {
+                        sync Ability id="8DCE" source=Gurfurlur
+                    }
+                    event allfire-close-31298 10 name="Allfire (close)" {
+                        sync Ability id="8DCF" source=Gurfurlur
+                    }
+                    event allfire-mid-31314 11.6 name="Allfire (mid)" {
+                        sync Ability id="8DD0" source=Gurfurlur
+                    }
+                    event allfire-far-31330 13.2 name="Allfire (far)" {
+                        sync Ability id="8DD1" source=Gurfurlur
+                    }
+                    event volcanic-drop-31361 16.3 name="Volcanic Drop" {
+                        sync Ability id="8DD2" source=Gurfurlur
+                    }
+                    event stonework-31434 23.6 name=Stonework {
+                        sync Ability id="8DCD" source=Gurfurlur
+                    }
+                    event lithic-impact-31472 27.4 name="Lithic Impact" {
+                        sync Ability id="8DCE" source=Gurfurlur
+                    }
+                    event great-flood-31563 36.5 name="Great Flood" {
+                        sync Ability id="8DD3" source=Gurfurlur
+                    }
+                }
+                option water-first {
+                    when MapEffect flags="00020001" location="1B"
+                    event lithic-impact-32207 0.9 name="Lithic Impact" {
+                        sync Ability id="8DCE" source=Gurfurlur
+                    }
+                    event great-flood-32297 9.9 name="Great Flood" {
+                        sync Ability id="8DD3" source=Gurfurlur
+                    }
+                    event stonework-32403 20.5 name=Stonework {
+                        sync Ability id="8DCD" source=Gurfurlur
+                    }
+                    event lithic-impact-32441 24.3 name="Lithic Impact" {
+                        sync Ability id="8DCE" source=Gurfurlur
+                    }
+                    event allfire-close-32532 33.4 name="Allfire (close)" {
+                        sync Ability id="8DCF" source=Gurfurlur
+                    }
+                    event allfire-mid-32548 35 name="Allfire (mid)" {
+                        sync Ability id="8DD0" source=Gurfurlur
+                    }
+                    event allfire-fire-32562 36.4 name="Allfire (fire)" {
+                        sync Ability id="8DD1" source=Gurfurlur
+                    }
+                    event volcanic-drop-32593 39.5 name="Volcanic Drop" {
+                        sync Ability id="8DD2" source=Gurfurlur
+                    }
+                }
+            }
+        }
+        step arena {
+            enter Ability id="8DDB" source=Gurfurlur from="gurfurlur/opening/tiles/fire-first" at=47.9
+            enter Ability id="8DDB" source=Gurfurlur from="gurfurlur/opening/tiles/water-first" at=48.8
+            enter Ability id="8DDB" source=Gurfurlur from="gurfurlur/opening"
+            enter Ability id="8DDF" source=Gurfurlur resume-at=16.7
+            enter Ability id="8DDF" source=Gurfurlur resume-at=16.7 {
+                from "gurfurlur/opening" "gurfurlur/opening/tiles/fire-first" "gurfurlur/opening/tiles/water-first"
+            }
+            event sledgehammer-x3-35050 5 name="Sledgehammer x3" duration=3 {
+                sync 5 Ability id="8DD9" source=Gurfurlur before=500 after=5
+            }
+            event arcane-stomp-35167 16.7 name="Arcane Stomp" {
+                sync Ability id="8DDF" source=Gurfurlur
+            }
+            event enduring-glory-35507 50.7 name="Enduring Glory" {
+                sync Ability id="8DE0" source=Gurfurlur
+            }
+            loop rotation start=65.4 every=117.9 {
+                event stonework-35654 0 name=Stonework {
+                    sync Ability id="8DCD" source=Gurfurlur
+                }
+                event lithic-impact-35693 3.9 name="Lithic Impact" {
+                    sync Ability id="8DCE" source=Gurfurlur
+                }
+                event windswrath-35784 13 name=Windswrath {
+                    sync Ability id="8DD6" source=Gurfurlur
+                }
+                event windswrath-35943 28.9 name=Windswrath {
+                    sync Ability id="98A2" source=Gurfurlur
+                }
+                event stonework-36107 45.3 name=Stonework {
+                    sync Ability id="8DCD" source=Gurfurlur
+                }
+                event lithic-impact-36145 49.1 name="Lithic Impact" {
+                    sync Ability id="8DCE" source=Gurfurlur
+                }
+                event great-flood-36236 58.2 name="Great Flood" {
+                    sync Ability id="8DD3" source=Gurfurlur
+                }
+                event allfire-close-36236 58.2 name="Allfire (close)" {
+                    sync Ability id="8DCF" source=Gurfurlur
+                }
+                event allfire-mid-36252 59.8 name="Allfire (mid)" {
+                    sync Ability id="8DD0" source=Gurfurlur
+                }
+                event allfire-far-36266 61.2 name="Allfire (far)" {
+                    sync Ability id="8DD1" source=Gurfurlur
+                }
+                event volcanic-drop-36297 64.3 name="Volcanic Drop" {
+                    sync Ability id="8DD2" source=Gurfurlur
+                }
+                event heaving-haymaker-36408 75.4 name="Heaving Haymaker" {
+                    sync Ability id="8DAD" source=Gurfurlur
+                }
+                sync 83.6 Ability id="8DDB" source=Gurfurlur
+                event sledgehammer-36540 88.6 name=Sledgehammer {
+                    sync Ability id="8DD9" source=Gurfurlur
+                }
+                event heaving-haymaker-36682 102.8 name="Heaving Haymaker" {
+                    sync Ability id="8DAD" source=Gurfurlur
+                }
+            }
+        }
+    }
+}

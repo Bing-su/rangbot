@@ -1,0 +1,263 @@
+timeline 2 Ihuykatumu {
+    start SystemLogMessage id="7DC" {
+        field param1 "132A" "132B" "132C"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase punutiy {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="132A"
+            enter SystemLogMessage id="7DD" param1="132A" resume-at=15
+            event punutiy-press-10101 10.1 name="Punutiy Press" {
+                sync 10.1 Ability id="8E8C" source="Prime Punutiy" before=1011 after=5
+            }
+            event hydrowave-10163 16.3 name=Hydrowave {
+                sync Ability id="8E8D" source="Prime Punutiy"
+            }
+            event resurface-10301 30.1 name=Resurface {
+                sync Ability id="8E8E" source="Prime Punutiy"
+            }
+            event bury-x8-10422 42.2 name="Bury x8"
+            event decay-10552 55.2 name=Decay {
+                sync Ability id="8E99" source="Ihuykatumu Flytrap"
+            }
+            event hydrowave-10604 60.4 name=Hydrowave {
+                sync Ability id="8E8D" source="Prime Punutiy"
+            }
+            event song-of-the-punutiy-10733 73.3 name="Song of the Punutiy" {
+                sync 73.3 Ability id="8E9A" source="Prime Punutiy" before=5 after=5
+            }
+            sync 76.9 Ability id="8E9E" source=Punutiy
+            event punutiy-flop-hydrowave-10849 84.9 name="Punutiy Flop/Hydrowave" {
+                sync Ability id="8E9D" source=Punutiy
+            }
+            sync 102.9 StartsUsing id="8EA2" source="Prime Punutiy" before=18 after=18
+            event shore-shaker-cast-11069 106.9 name="Shore Shaker (cast)" {
+                sync Ability id="8EA2" source="Prime Punutiy"
+            }
+            event shore-shaker-puddle-11079 107.9 name="Shore Shaker (puddle)" {
+                sync Ability id="8EA3" source="Prime Punutiy"
+            }
+            event shore-shaker-inner-ring-11099 109.9 name="Shore Shaker (inner ring)" {
+                sync Ability id="8EA4" source="Prime Punutiy"
+            }
+            event shore-shaker-outer-ring-11119 111.9 name="Shore Shaker (outer ring)" {
+                sync Ability id="8EA5" source="Prime Punutiy"
+            }
+            event resurface-11227 122.7 name=Resurface {
+                sync Ability id="8E8E" source="Prime Punutiy"
+            }
+            event bury-x8-11348 134.8 name="Bury x8"
+            event decay-11478 147.8 name=Decay {
+                sync Ability id="8E99" source="Ihuykatumu Flytrap"
+            }
+            event hydrowave-11530 153 name=Hydrowave {
+                sync Ability id="8E8D" source="Prime Punutiy"
+            }
+            event punutiy-press-11652 165.2 name="Punutiy Press" {
+                sync Ability id="8E8C" source="Prime Punutiy"
+            }
+        }
+        step rotation {
+            enter Ability id="8E9A" source="Prime Punutiy" from="punutiy/arena" at=181.5 before=5 after=5
+            after 181.5 from="punutiy/arena"
+            enter Ability id="8E9A" source="Prime Punutiy" from="punutiy/rotation" at=79
+            after 79 from="punutiy/rotation"
+            event song-of-the-punutiy-11815 0 name="Song of the Punutiy"
+            sync 3.6 Ability id="8E9E" source=Punutiy
+            event punutiy-flop-hydrowave-11931 11.6 name="Punutiy Flop/Hydrowave" {
+                sync Ability id="8E9D" source=Punutiy
+            }
+            sync 30 StartsUsing id="8EA2" source="Prime Punutiy" before=18 after=18
+            event shore-shaker-cast-12155 34 name="Shore Shaker (cast)" {
+                sync Ability id="8EA2" source="Prime Punutiy"
+            }
+            event shore-shaker-puddle-12165 35 name="Shore Shaker (puddle)" {
+                sync Ability id="8EA3" source="Prime Punutiy"
+            }
+            event shore-shaker-inner-ring-12185 37 name="Shore Shaker (inner ring)" {
+                sync Ability id="8EA4" source="Prime Punutiy"
+            }
+            event shore-shaker-outer-ring-12205 39 name="Shore Shaker (outer ring)" {
+                sync Ability id="8EA5" source="Prime Punutiy"
+            }
+            event hydrowave-12239 42.4 name=Hydrowave {
+                sync Ability id="8E8D" source="Prime Punutiy"
+            }
+            event punutiy-press-12340 52.5 name="Punutiy Press" {
+                sync Ability id="8E8C" source="Prime Punutiy"
+            }
+            event punutiy-press-12462 64.7 name="Punutiy Press" {
+                sync Ability id="8E8C" source="Prime Punutiy"
+            }
+        }
+    }
+    phase drowsie {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="132B"
+            enter SystemLogMessage id="7DD" param1="132B" resume-at=15
+            sync 0.1 Ability id="8F9A" source=Drowsie before=2001 after=5
+            event uppercut-20144 14.4 name=Uppercut {
+                sync 14.4 Ability id="98DC" source=Drowsie before=2015 after=5
+            }
+            event sow-20252 25.2 name=Sow {
+                sync Ability id="8E7C" source=Drowsie
+            }
+            event drowsy-dance-20308 30.8 name="Drowsy Dance" {
+                sync Ability id="8E7D" source=Drowsie
+            }
+            event arise-20357 35.7 name=Arise {
+                sync Ability id="8E7E" source="Ihuykatumu Ivy"
+            }
+            event wallop-small-20467 46.7 name="Wallop (small)" {
+                sync Ability id="8E7F" source="Ihuykatumu Ivy"
+            }
+            sync 55.1 Ability id="8E81" source=Drowsie
+            event wallop-large-20617 61.7 name="Wallop (large)" {
+                sync Ability id="8E82" source="Ihuykatumu Ivy"
+            }
+            event sneeze-20668 66.8 name=Sneeze {
+                sync Ability id="8E7B" source=Drowsie
+            }
+            event spit-20802 80.2 name=Spit {
+                sync Ability id="8E83" source=Drowsie
+            }
+            sync 81.5 Ability id="8E84" source="Green Clot"
+            event sneeze-21245 124.5 name=Sneeze {
+                sync Ability id="8E7B" source=Drowsie
+            }
+            event uppercut-21368 136.8 name=Uppercut {
+                sync Ability id="98DC" source=Drowsie
+            }
+            loop rotation start=149 every=68.9 {
+                event sow-21490 0 name=Sow {
+                    sync Ability id="8E7C" source=Drowsie
+                }
+                event drowsy-dance-21546 5.6 name="Drowsy Dance" {
+                    sync Ability id="8E7D" source=Drowsie
+                }
+                event arise-21595 10.5 name=Arise {
+                    sync Ability id="8E7E" source="Ihuykatumu Ivy"
+                }
+                event wallop-small-21705 21.5 name="Wallop (small)" {
+                    sync Ability id="8E7F" source="Ihuykatumu Ivy"
+                }
+                sync 29.8 Ability id="8E81" source=Drowsie
+                event wallop-large-21853 36.3 name="Wallop (large)" {
+                    sync Ability id="8E82" source="Ihuykatumu Ivy"
+                }
+                event sneeze-21905 41.5 name=Sneeze {
+                    sync Ability id="8E7B" source=Drowsie
+                }
+                event uppercut-22029 53.9 name=Uppercut {
+                    sync Ability id="98DC" source=Drowsie
+                }
+            }
+        }
+    }
+    phase apollyon {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="132C"
+            enter SystemLogMessage id="7DD" param1="132C" resume-at=15
+            event razor-zephyr-30093 9.3 name="Razor Zephyr" {
+                sync 9.3 Ability id="8DF4" source=Apollyon before=3010 after=5
+            }
+            event blade-30190 19 name=Blade {
+                sync Ability id="8DFB" source=Apollyon
+            }
+            event high-wind-30402 40.2 name="High Wind" {
+                sync Ability id="8DF5" source=Apollyon
+            }
+            event swarming-locust-30563 56.3 name="Swarming Locust" {
+                sync Ability id="8DF7" source=Apollyon
+            }
+            event blades-of-famine-30620 62 name="Blades of Famine" {
+                sync Ability id="8DF9" source=Apollyon
+            }
+            event blades-of-famine-30696 69.6 name="Blades of Famine" {
+                sync Ability id="8DF9" source=Apollyon
+            }
+            event levinsickle-30815 81.5 name=Levinsickle {
+                sync Ability id="8DFC" source=Apollyon
+            }
+            event wing-of-lightning-1-30906 90.6 name="Wing of Lightning 1" {
+                sync Ability id="8DFF" source=Apollyon
+            }
+            event wing-of-lightning-2-30946 94.6 name="Wing of Lightning 2" {
+                sync Ability id="8DFF" source=Apollyon
+            }
+            event thunder-iii-30970 97 name="Thunder III" {
+                sync Ability id="8E00" source=Apollyon
+            }
+            sync 105.1 Ability id="8E02" source="Ihuykatumu Sandworm"
+            event high-wind-31172 117.2 name="High Wind" {
+                sync Ability id="8DF5" source=Apollyon
+            }
+            event blade-31350 135 name=Blade {
+                sync Ability id="8E04" source=Apollyon
+            }
+            event wind-sickle-31399 139.9 name="Wind Sickle" {
+                sync Ability id="8E06" source=Apollyon
+            }
+            event razor-storm-31446 144.6 name="Razor Storm" {
+                sync Ability id="8E03" source=Apollyon
+            }
+            event windwhistle-31568 156.8 name=Windwhistle {
+                sync Ability id="8E07" source=Apollyon
+            }
+            event cutting-wind-1-31668 166.8 name="Cutting Wind 1" {
+                sync Ability id="8E08" source=Apollyon
+            }
+            event razor-zephyr-31700 170 name="Razor Zephyr" {
+                sync Ability id="8DF4" source=Apollyon
+            }
+            event cutting-wind-2-31749 174.9 name="Cutting Wind 2" {
+                sync Ability id="8E08" source=Apollyon
+            }
+            event cutting-wind-3-31829 182.9 name="Cutting Wind 3" {
+                sync Ability id="8E08" source=Apollyon
+            }
+            event thunder-iii-31847 184.7 name="Thunder III" {
+                sync Ability id="8E00" source=Apollyon
+            }
+            loop rotation start=197.7 every=88.4 {
+                event levinsickle-31977 0 name=Levinsickle {
+                    sync Ability id="8DFC" source=Apollyon
+                }
+                event wing-of-lightning-1-32067 9 name="Wing of Lightning 1" {
+                    sync Ability id="8DFF" source=Apollyon
+                }
+                event wing-of-lightning-2-32107 13 name="Wing of Lightning 2" {
+                    sync Ability id="8DFF" source=Apollyon
+                }
+                event razor-zephyr-32159 18.2 name="Razor Zephyr" {
+                    sync Ability id="8DF4" source=Apollyon
+                }
+                event high-wind-32230 25.3 name="High Wind" {
+                    sync Ability id="8DF5" source=Apollyon
+                }
+                event windwhistle-32304 32.7 name=Windwhistle {
+                    sync Ability id="8E07" source=Apollyon
+                }
+                event cutting-wind-1-32404 42.7 name="Cutting Wind 1" {
+                    sync Ability id="8E08" source=Apollyon
+                }
+                event razor-zephyr-32436 45.9 name="Razor Zephyr" {
+                    sync Ability id="8DF4" source=Apollyon
+                }
+                event cutting-wind-2-32484 50.7 name="Cutting Wind 2" {
+                    sync Ability id="8E08" source=Apollyon
+                }
+                event cutting-wind-3-32564 58.7 name="Cutting Wind 3" {
+                    sync Ability id="8E08" source=Apollyon
+                }
+                event thunder-iii-32584 60.7 name="Thunder III" {
+                    sync Ability id="8E00" source=Apollyon
+                }
+                event blade-32701 72.4 name=Blade {
+                    sync Ability id="8DFB" source=Apollyon
+                }
+            }
+        }
+    }
+}

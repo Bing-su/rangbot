@@ -1,0 +1,261 @@
+timeline 2 Origenics {
+    start SystemLogMessage id="7DC" {
+        field param1 "139C" "13A0" "13A2"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase herpekaris {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="139C"
+            enter SystemLogMessage id="7DD" param1="139C" resume-at=15
+            sync 6.1 StartsUsing id="8EA7" source=Herpekaris
+            event strident-shriek-10111 11.1 name="Strident Shriek" {
+                sync Ability id="8EA7" source=Herpekaris
+            }
+            event north-10173 17.3 name=--north-- {
+                sync Ability id="8EA8" source=Herpekaris
+            }
+            event vasoconstrictor-10217 21.7 name=Vasoconstrictor {
+                sync Ability id="8E6B" source=Herpekaris
+            }
+            event poison-heart-puddle-drop-10228 22.8 name="Poison Heart (puddle drop)" {
+                sync Ability id="8E6C" source=Herpekaris
+            }
+            event venomspill-pod-burst-1-10298 29.8 name="Venomspill + Pod Burst 1" {
+                sync Ability id="9676" source=Herpekaris
+            }
+            event venomspill-pod-burst-2-10349 34.9 name="Venomspill + Pod Burst 2" {
+                sync Ability id="9677" source=Herpekaris
+            }
+            event venomspill-pod-burst-3-10399 39.9 name="Venomspill + Pod Burst 3" {
+                sync Ability id="9677" source=Herpekaris
+            }
+            event venomspill-pod-burst-4-10450 45 name="Venomspill + Pod Burst 4" {
+                sync Ability id="9677" source=Herpekaris
+            }
+            loop rotation start=49.2 every=99.8 {
+                event center-10492 0 name=--center-- {
+                    sync Ability id="8EA8" source=Herpekaris
+                }
+                event writhing-riot-10595 10.3 name="Writhing Riot" {
+                    sync Ability id="8E6F" source=Herpekaris
+                }
+                event right-sweep-left-sweep-rear-sweep-1-10598 10.6 name="Right Sweep/Left Sweep/Rear Sweep 1"
+                event right-sweep-left-sweep-rear-sweep-2-10618 12.6 name="Right Sweep/Left Sweep/Rear Sweep 2"
+                event right-sweep-left-sweep-rear-sweep-3-10638 14.6 name="Right Sweep/Left Sweep/Rear Sweep 3"
+                event strident-shriek-10719 22.7 name="Strident Shriek" {
+                    sync Ability id="8EA7" source=Herpekaris
+                }
+                event north-10791 29.9 name=--north-- {
+                    sync Ability id="8EA8" source=Herpekaris
+                }
+                event vasoconstrictor-10835 34.3 name=Vasoconstrictor {
+                    sync Ability id="8E6B" source=Herpekaris
+                }
+                event poison-heart-puddle-drop-10846 35.4 name="Poison Heart (puddle drop)" {
+                    sync Ability id="8E6C" source=Herpekaris
+                }
+                event venomspill-pod-burst-1-10916 42.4 name="Venomspill + Pod Burst 1" {
+                    sync Ability id="9676" source=Herpekaris
+                }
+                event venomspill-pod-burst-2-10966 47.4 name="Venomspill + Pod Burst 2" {
+                    sync Ability id="9677" source=Herpekaris
+                }
+                event venomspill-pod-burst-3-11017 52.5 name="Venomspill + Pod Burst 3" {
+                    sync Ability id="9677" source=Herpekaris
+                }
+                event venomspill-pod-burst-4-11067 57.5 name="Venomspill + Pod Burst 4" {
+                    sync Ability id="9677" source=Herpekaris
+                }
+                event poison-heart-spread-11094 60.2 name="Poison Heart (spread)" {
+                    sync Ability id="9421" source=Herpekaris
+                }
+                event collective-agony-11196 70.4 name="Collective Agony" {
+                    sync Ability id="8E79" source=Herpekaris
+                }
+                event strident-shriek-11287 79.5 name="Strident Shriek" {
+                    sync Ability id="8EA7" source=Herpekaris
+                }
+                event convulsive-crush-11379 88.7 name="Convulsive Crush" {
+                    sync Ability id="8EA6" source=Herpekaris
+                }
+            }
+        }
+    }
+    phase deceiver {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="13A0"
+            enter SystemLogMessage id="7DD" param1="13A0" resume-at=15
+            sync 7.1 StartsUsing id="8E13" source=Deceiver
+            event electrowave-20121 12.1 name=Electrowave {
+                sync Ability id="8E13" source=Deceiver
+            }
+            event center-20183 18.3 name=--center-- {
+                sync Ability id="8E0A" source=Deceiver
+            }
+            event bionic-thrash-20286 28.6 name="Bionic Thrash" {
+                sync Ability id="8E12" source=Deceiver
+            }
+            event initialize-androids-20378 37.8 name="Initialize Androids" {
+                sync Ability id="8E0B" source=Deceiver
+            }
+            event synchroshot-20519 51.9 name=Synchroshot {
+                sync Ability id="8E15" source="Origenics Sentry G9"
+            }
+            event center-20699 69.9 name=--center-- {
+                sync Ability id="8E0A" source=Deceiver
+            }
+            event initialize-turrets-20762 76.2 name="Initialize Turrets" {
+                sync Ability id="8E0C" source=Deceiver
+            }
+            event laser-lash-1-20870 87 name="Laser Lash 1" {
+                sync Ability id="8E0E" source=Deceiver
+            }
+            event laser-lash-2-20993 99.3 name="Laser Lash 2" {
+                sync Ability id="8E0E" source=Deceiver
+            }
+            event north-21004 100.4 name=--north-- {
+                sync Ability id="8E0A" source=Deceiver
+            }
+            event surge-21113 111.3 name=Surge {
+                sync Ability id="9B38" source=Deceiver
+            }
+            event electray-21137 113.7 name=Electray {
+                sync Ability id="95B0" source=Deceiver
+            }
+            loop rotation start=120.9 every=99.2 {
+                event initialize-androids-21209 0 name="Initialize Androids" {
+                    sync Ability id="8E0B" source=Deceiver
+                }
+                event center-21250 4.1 name=--center-- {
+                    sync Ability id="8E0A" source=Deceiver
+                }
+                event synchroshot-bionic-thrash-21351 14.2 name="Synchroshot + Bionic Thrash" {
+                    sync Ability id="8E15" source="Origenics Sentry G9"
+                }
+                event center-21534 32.5 name=--center-- {
+                    sync Ability id="8E0A" source=Deceiver
+                }
+                event initialize-turrets-21596 38.7 name="Initialize Turrets" {
+                    sync Ability id="8E0C" source=Deceiver
+                }
+                event laser-lash-1-21704 49.5 name="Laser Lash 1" {
+                    sync Ability id="8E0E" source=Deceiver
+                }
+                event laser-lash-2-21826 61.7 name="Laser Lash 2" {
+                    sync Ability id="8E0E" source=Deceiver
+                }
+                event north-21837 62.8 name=--north-- {
+                    sync Ability id="8E0A" source=Deceiver
+                }
+                event surge-21945 73.6 name=Surge {
+                    sync Ability id="9B38" source=Deceiver
+                }
+                event electray-21969 76 name=Electray {
+                    sync Ability id="95B0" source=Deceiver
+                }
+                event electrowave-22090 88.1 name=Electrowave {
+                    sync Ability id="8E13" source=Deceiver
+                }
+            }
+        }
+    }
+    phase ambrose {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="13A2"
+            enter SystemLogMessage id="7DD" param1="13A2" resume-at=15
+            sync 6.1 StartsUsing id="8E54" source="Ambrose the Undeparted"
+            event psychic-wave-30111 11.1 name="Psychic Wave" {
+                sync Ability id="8E54" source="Ambrose the Undeparted"
+            }
+            event center-30173 17.3 name=--center-- {
+                sync Ability id="8E57" source="Ambrose the Undeparted"
+            }
+            event overwhelming-charge-30244 24.4 name="Overwhelming Charge" {
+                sync Ability id="9941" source="Ambrose the Undeparted"
+            }
+            event mid-north-30306 30.6 name=--mid-north-- {
+                sync Ability id="8E57" source="Ambrose the Undeparted"
+            }
+            event psychokinesis-cages-30435 43.5 name="Psychokinesis (cages)" {
+                sync Ability id="8E4C" source="Ambrose the Undeparted"
+            }
+            event center-30627 62.7 name=--center-- {
+                sync Ability id="8E57" source="Ambrose the Undeparted"
+            }
+            event extrasensory-field-30718 71.8 name="Extrasensory Field" {
+                sync Ability id="8E50" source="Ambrose the Undeparted"
+            }
+            event voltaic-slash-30829 82.9 name="Voltaic Slash" {
+                sync Ability id="8E55" source="Ambrose the Undeparted"
+            }
+            event center-30850 85 name=--center-- {
+                sync Ability id="8E57" source="Ambrose the Undeparted"
+            }
+            event psychokinetic-charge-30941 94.1 name="Psychokinetic Charge" {
+                sync Ability id="988F" source="Ambrose the Undeparted"
+            }
+            event overwhelming-charge-30962 96.2 name="Overwhelming Charge" {
+                sync Ability id="8E53" source="Ambrose the Undeparted"
+            }
+            event north-31024 102.4 name=--north-- {
+                sync Ability id="8E57" source="Ambrose the Undeparted"
+            }
+            event electrolance-31114 111.4 name=Electrolance {
+                sync Ability id="8E4D" source="Ambrose the Undeparted"
+            }
+            event psychokinesis-lance-31227 122.7 name="Psychokinesis (lance)" {
+                sync Ability id="9811" source="Ambrose the Undeparted"
+            }
+            event rush-31234 123.4 name=Rush
+            event electrolance-assimilation-31303 130.3 name="Electrolance Assimilation" {
+                sync Ability id="8E4F" source="Ambrose the Undeparted"
+            }
+            event mid-north-31374 137.4 name=--mid-north-- {
+                sync Ability id="8E57" source="Ambrose the Undeparted"
+            }
+            event psychokinesis-cages-31495 149.5 name="Psychokinesis (cages)" {
+                sync Ability id="8E4C" source="Ambrose the Undeparted"
+            }
+            event whorl-of-the-mind-31514 151.4 name="Whorl of the Mind" {
+                sync Ability id="8E56" source="Ambrose the Undeparted"
+            }
+            event psychic-wave-31737 173.7 name="Psychic Wave" {
+                sync Ability id="8E54" source="Ambrose the Undeparted"
+            }
+            loop rotation start=179.9 every=84.8 {
+                event center-31799 0 name=--center-- {
+                    sync Ability id="8E57" source="Ambrose the Undeparted"
+                }
+                event psychokinetic-charge-31893 9.4 name="Psychokinetic Charge" {
+                    sync Ability id="988F" source="Ambrose the Undeparted"
+                }
+                event overwhelming-charge-31913 11.4 name="Overwhelming Charge" {
+                    sync Ability id="8E53" source="Ambrose the Undeparted"
+                }
+                event whorl-of-the-mind-31940 14.1 name="Whorl of the Mind" {
+                    sync Ability id="8E56" source="Ambrose the Undeparted"
+                }
+                event psychic-wave-32096 29.7 name="Psychic Wave" {
+                    sync Ability id="8E54" source="Ambrose the Undeparted"
+                }
+                event north-32168 36.9 name=--north-- {
+                    sync Ability id="8E57" source="Ambrose the Undeparted"
+                }
+                event electrolance-32257 45.8 name=Electrolance {
+                    sync Ability id="8E4D" source="Ambrose the Undeparted"
+                }
+                event psychokinesis-lance-32370 57.1 name="Psychokinesis (lance)" {
+                    sync Ability id="9811" source="Ambrose the Undeparted"
+                }
+                event rush-32377 57.8 name=Rush
+                event electrolance-assimilation-32446 64.7 name="Electrolance Assimilation" {
+                    sync Ability id="8E4F" source="Ambrose the Undeparted"
+                }
+                event voltaic-slash-32576 77.7 name="Voltaic Slash" {
+                    sync Ability id="8E55" source="Ambrose the Undeparted"
+                }
+            }
+        }
+    }
+}

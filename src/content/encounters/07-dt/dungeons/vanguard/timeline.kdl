@@ -1,0 +1,263 @@
+timeline 2 Vanguard {
+    start SystemLogMessage id="7DC" {
+        field param1 "1333" "1334" "1335"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase commander {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1333"
+            enter SystemLogMessage id="7DD" param1="1333" resume-at=15
+            sync 6 StartsUsing id="8EDB" source="Vanguard Commander R8"
+            event electrowave-10110 11 name=Electrowave {
+                sync Ability id="8EDB" source="Vanguard Commander R8"
+            }
+            event enhanced-mobility-10279 27.9 name="Enhanced Mobility" {
+                sync Ability source="Vanguard Commander R8" {
+                    field id "8ECF" "8ED0" "98E4" "98E5"
+                }
+            }
+            event rapid-rotary-10293 29.3 name="Rapid Rotary" {
+                sync Ability source="Vanguard Commander R8" {
+                    field id "8ED1" "8ED2" "98E6" "98E7"
+                }
+            }
+            event dispatch-10397 39.7 name=Dispatch {
+                sync Ability id="8ED8" source="Vanguard Commander R8"
+            }
+            event rush-10473 47.3 name=Rush {
+                sync Ability id="8ED9" source="Vanguard Sentry R8"
+            }
+            event electrowave-10539 53.9 name=Electrowave {
+                sync Ability id="8EDB" source="Vanguard Commander R8"
+            }
+            event dispatch-10600 60 name=Dispatch {
+                sync Ability id="8ED8" source="Vanguard Commander R8"
+            }
+            event aerial-offensive-10706 70.6 name="Aerial Offensive" {
+                sync Ability id="8EDA" source="Vanguard Sentry R8"
+            }
+            loop rotation start=85 every=73.9 {
+                event enhanced-mobility-10850 0 name="Enhanced Mobility" {
+                    sync Ability source="Vanguard Commander R8" {
+                        field id "8ECF" "8ED0" "98E4" "98E5"
+                    }
+                }
+                event rapid-rotary-10864 1.4 name="Rapid Rotary" {
+                    sync Ability source="Vanguard Commander R8" {
+                        field id "8ED1" "8ED2" "98E6" "98E7"
+                    }
+                }
+                event dispatch-10968 11.8 name=Dispatch {
+                    sync Ability id="8ED8" source="Vanguard Commander R8"
+                }
+                event electrosurge-rush-11039 18.9 name="Electrosurge + Rush" {
+                    sync Ability id="8EDD" source="Vanguard Commander R8"
+                }
+                sync 19.3 Ability id="8ED9" source="Vanguard Sentry R8"
+                event dispatch-11110 26 name=Dispatch {
+                    sync Ability id="8ED8" source="Vanguard Commander R8"
+                }
+                event aerial-offensive-sides-11266 41.6 name="Aerial Offensive (sides)" {
+                    sync Ability id="8EDA" source="Vanguard Sentry R8"
+                }
+                event aerial-offensive-corners-11306 45.6 name="Aerial Offensive (corners)" {
+                    sync Ability id="8EDA" source="Vanguard Sentry R8"
+                }
+                event electrowave-11400 55 name=Electrowave {
+                    sync Ability id="8EDB" source="Vanguard Commander R8"
+                }
+            }
+        }
+    }
+    phase protector {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1334"
+            enter SystemLogMessage id="7DD" param1="1334" resume-at=15
+            sync 6.1 StartsUsing id="9129" source=Protector
+            event electrowave-20111 11.1 name=Electrowave {
+                sync Ability id="9129" source=Protector
+            }
+            event search-and-destroy-20182 18.2 name="Search and Destroy" {
+                sync Ability id="9122" source=Protector
+            }
+            event ground-aoes-20254 25.4 name="(ground AoEs)" duration=11
+            event fulminous-fence-20413 41.3 name="Fulminous Fence" {
+                sync Ability id="911D" source=Protector
+            }
+            event battery-circuit-20494 49.4 name="Battery Circuit" duration=13.2 {
+                sync Ability id="9127" source=Protector
+            }
+            event electrowhirl-20494 49.4 name=Electrowhirl {
+                sync Ability id="91E6" source=Protector
+            }
+            event bombardment-20516 51.6 name=Bombardment {
+                sync Ability id="9868" source=Protector
+            }
+            event electrowhirl-bombardment-20548 54.8 name="Electrowhirl + Bombardment" {
+                sync Ability id="9128" source=Protector
+            }
+            event electrowhirl-bombardment-20581 58.1 name="Electrowhirl + Bombardment" {
+                sync Ability id="9128" source=Protector
+            }
+            event electrowhirl-bombardment-20613 61.3 name="Electrowhirl + Bombardment" {
+                sync Ability id="9128" source=Protector
+            }
+            event rapid-thunder-20686 68.6 name="Rapid Thunder" {
+                sync Ability id="912A" source=Protector
+            }
+            event motion-sensor-20760 76 name="Motion Sensor" {
+                sync Ability id="911E" source=Protector
+            }
+            event blast-cannon-20834 83.4 name="Blast Cannon" duration=9.6
+            event search-and-destroy-20979 97.9 name="Search and Destroy" {
+                sync Ability id="9122" source=Protector
+            }
+            event ground-aoes-21051 105.1 name="(ground AoEs)" duration=11
+            event tracking-bolt-heavy-blast-cannon-21247 124.7 name="Tracking Bolt/Heavy Blast Cannon" {
+                sync Ability source=Protector {
+                    field id "91E1" "91E5"
+                }
+            }
+            loop rotation start=138.9 every=74.4 {
+                event electrowave-21389 0 name=Electrowave {
+                    sync Ability id="9129" source=Protector
+                }
+                event motion-sensor-21533 14.4 name="Motion Sensor" {
+                    sync Ability id="911E" source=Protector
+                }
+                event blast-cannon-21607 21.8 name="Blast Cannon" duration=9.6
+                event search-and-destroy-21752 36.3 name="Search and Destroy" {
+                    sync Ability id="9122" source=Protector
+                }
+                event ground-aoes-21824 43.5 name="(ground AoEs)" duration=11
+                event tracking-bolt-heavy-blast-cannon-22021 63.2 name="Tracking Bolt/Heavy Blast Cannon" {
+                    sync Ability source=Protector {
+                        field id "91E1" "91E5"
+                    }
+                }
+            }
+        }
+    }
+    phase zander {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1335"
+            enter SystemLogMessage id="7DD" param1="1335" resume-at=15
+            sync 6.1 StartsUsing id="8EF2" source="Zander the Snakeskinner"
+            event electrothermia-30111 11.1 name=Electrothermia {
+                sync Ability id="8EF2" source="Zander the Snakeskinner"
+            }
+            event soulbane-saber-30219 21.9 name="Soulbane Saber" {
+                sync Ability id="8EDE" source="Zander the Snakeskinner"
+            }
+            event burst-30289 28.9 name=Burst {
+                sync Ability id="8EDF" source="Zander the Snakeskinner"
+            }
+            event saber-rush-30380 38 name="Saber Rush" {
+                sync Ability id="8EF3" source="Zander the Snakeskinner"
+            }
+            loop rotation start=47.6 every=56.9 {
+                event soulbane-saber-1-30476 0 name="Soulbane Saber 1" {
+                    sync Ability id="8EDE" source="Zander the Snakeskinner"
+                }
+                event soulbane-saber-2-30528 5.2 name="Soulbane Saber 2" {
+                    sync Ability id="8EDE" source="Zander the Snakeskinner"
+                }
+                event burst-1-30546 7 name="Burst 1" {
+                    sync Ability id="8EDF" source="Zander the Snakeskinner"
+                }
+                event soulbane-saber-3-30582 10.6 name="Soulbane Saber 3" {
+                    sync Ability id="8EDE" source="Zander the Snakeskinner"
+                }
+                event soulbane-shock-30599 12.3 name="Soulbane Shock" {
+                    sync Ability id="9422" source="Zander the Snakeskinner"
+                }
+                event burst-2-30600 12.4 name="Burst 2" {
+                    sync Ability id="8EDF" source="Zander the Snakeskinner"
+                }
+                event soulbane-saber-4-30636 16 name="Soulbane Saber 4" {
+                    sync Ability id="8EDE" source="Zander the Snakeskinner"
+                }
+                event burst-3-30654 17.8 name="Burst 3" {
+                    sync Ability id="8EDF" source="Zander the Snakeskinner"
+                }
+                event soulbane-shock-30704 22.8 name="Soulbane Shock" {
+                    sync Ability id="9422" source="Zander the Snakeskinner"
+                }
+                event burst-4-30706 23 name="Burst 4" {
+                    sync Ability id="8EDF" source="Zander the Snakeskinner"
+                }
+                event electrothermia-30767 29.1 name=Electrothermia {
+                    sync Ability id="8EF2" source="Zander the Snakeskinner"
+                }
+                event saber-rush-30869 39.3 name="Saber Rush" {
+                    sync Ability id="8EF3" source="Zander the Snakeskinner"
+                }
+            }
+        }
+        step transformed {
+            enter Ability id="8EE0" source="Zander the Snakeskinner" resume-at=0
+            enter Ability id="8EE0" source="Zander the Snakeskinner" from="zander/opening"
+            enter Ability id="8EE2" source="Zander the Snakeskinner" resume-at=19.2
+            enter Ability id="8EE2" source="Zander the Snakeskinner" from="zander/opening" resume-at=19.2
+            sync 6.1 Ability id="8EE1" source="Zander the Snakeskinner"
+            sync 19.2 Ability id="8EE2" source="Zander the Snakeskinner"
+            event targetable-35242 24.2 name=--targetable--
+            event syntheslean-35353 35.3 name=Syntheslean {
+                sync Ability id="914E" source="Zander the Snakeskinner"
+            }
+        }
+        step transformed-rotation {
+            enter Ability source="Zander the Snakeskinner" from="zander/transformed" at=46.1 {
+                field id "8EE3" "8EE8"
+            }
+            after 46.1 from="zander/transformed"
+            enter Ability id="8EE3" source="Zander the Snakeskinner" from="zander/transformed-rotation" at=82.2
+            after 82.2 from="zander/transformed-rotation"
+            event syntheslither-35461 0 name=Syntheslither duration=3.1
+            event syntheslither-35543 8.2 name=Syntheslither duration=3.1 {
+                sync Ability source="Zander the Snakeskinner" {
+                    field id "8EE3" "8EE8"
+                }
+            }
+            event shade-shot-35649 18.8 name="Shade Shot" {
+                sync Ability id="8EF5" source="Zander the Snakeskinner"
+            }
+            event slitherbane-foreguard-slitherbane-rearguard-1-35736 27.5 name="Slitherbane Foreguard/Slitherbane Rearguard 1" {
+                sync Ability source="Zander the Snakeskinner" {
+                    field id "8EED" "8EEE"
+                }
+            }
+            event slitherbane-foreguard-slitherbane-rearguard-2-35798 33.7 name="Slitherbane Foreguard/Slitherbane Rearguard 2" {
+                sync Ability source="Zander the Snakeskinner" {
+                    field id "8EED" "8EEE"
+                }
+            }
+            event burst-1-35807 34.6 name="Burst 1" {
+                sync Ability id="8EEF" source="Zander the Snakeskinner"
+            }
+            event slitherbane-foreguard-slitherbane-rearguard-3-35861 40 name="Slitherbane Foreguard/Slitherbane Rearguard 3" {
+                sync Ability source="Zander the Snakeskinner" {
+                    field id "8EED" "8EEE"
+                }
+            }
+            event burst-2-35870 40.9 name="Burst 2" {
+                sync Ability id="8EEF" source="Zander the Snakeskinner"
+            }
+            event slitherbane-foreguard-slitherbane-rearguard-4-35924 46.3 name="Slitherbane Foreguard/Slitherbane Rearguard 4" {
+                sync Ability source="Zander the Snakeskinner" {
+                    field id "8EED" "8EEE"
+                }
+            }
+            event burst-3-35933 47.2 name="Burst 3" {
+                sync Ability id="8EEF" source="Zander the Snakeskinner"
+            }
+            event burst-4-35995 53.4 name="Burst 4" {
+                sync Ability id="8EEF" source="Zander the Snakeskinner"
+            }
+            event screech-36115 65.4 name=Screech {
+                sync Ability id="8EF4" source="Zander the Snakeskinner"
+            }
+        }
+    }
+}

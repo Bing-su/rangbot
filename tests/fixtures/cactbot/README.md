@@ -8,6 +8,20 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `windurst-third-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/windurst-third-walk.txt` at the same revision for all four boss schedules, synchronization windows and rotated loop boundary comparisons.
 
+`vanguard.txt` is copied from `ui/raidboss/data/07-dt/dungeon/vanguard.txt` at the same revision, with LF line endings. The fixture pins the opening and repeat timing for all four schedules.
+
+`ihuykatumu.txt` is copied from `ui/raidboss/data/07-dt/dungeon/ihuykatumu.txt` at the same revision, with LF line endings. The fixture pins the pre-repeat and repeated schedules for all three arenas.
+
+`strayborough-deadwalk.txt` is copied from `ui/raidboss/data/07-dt/dungeon/strayborough-deadwalk.txt` at the same revision, with LF line endings. The fixture preserves each first rotation anchor and its wider repeat window.
+
+`alexandria.txt` is copied from `ui/raidboss/data/07-dt/dungeon/alexandria.txt` at the same revision, with LF line endings. The fixture pins all three schedules and the Holo Ark recovery point.
+
+`skydeep-cenote.txt` is copied from `ui/raidboss/data/07-dt/dungeon/skydeep-cenote.txt` at the same revision, with LF line endings. The fixture pins the three arena schedules, including Maulskull's hidden repeat sync.
+
+`worqor-zormor.txt` is copied from `ui/raidboss/data/07-dt/dungeon/worqor-zormor.txt` at the same revision, with LF line endings. The fixture pins the two tile orders and all three arena repeats.
+
+`origenics.txt` is copied from `ui/raidboss/data/07-dt/dungeon/origenics.txt` at the same revision, with LF line endings. The fixture pins all three arena schedules and repeat boundaries.
+
 `arkveld.txt` and `arkveld-ex.txt` are unmodified copies from `ui/raidboss/data/07-dt/trial/` at the same revision for full visible row, duration and visible/hidden synchronization comparisons.
 
 `suzaku-un.txt` and `zelenia.txt` are copied from the same trial directory and revision, with LF line endings. They pin Suzaku's forecast and sync rows and Recollection's lifecycle-only source.

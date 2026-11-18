@@ -1,0 +1,23 @@
+[messages]
+avoidNightmares = "Avoid nightmare puddles"
+avoidDolls = "Avoid charging dolls"
+avoidExaflares = "Avoid exaflares"
+chasingPuddles = "Chasing puddles on YOU"
+getMiddle = "Get Middle"
+stretchTether = "Stretch tether"
+ghostThenStretch = "Become ghost => stretch tether"
+stayGhost = "Stay a ghost"
+becomeGhost = "Become a ghost"
+clearGhost = "Clear ghost status"
+avoidGhostTiles = "Avoid ghost tiles"
+bleedAoe = "AoE + Bleed"
+dodgeLines = "Start mid => Dodge lines"
+
+[names]
+"His Royal Headness Leonogg I" = "$&"
+"Jack-in-the-Pot" = "$&"
+"Noble Noggin" = "$&"
+"Spectral Samovar" = "$&"
+"Stray Geist" = "$&"
+"Stray Phantagenitrix" = "$&"
+"Träumerei" = "$&"

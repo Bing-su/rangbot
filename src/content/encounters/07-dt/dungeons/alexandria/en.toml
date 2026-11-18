@@ -1,0 +1,20 @@
+[messages]
+goFront = "Go Front"
+getMiddle = "Get Middle"
+outThenIn = "Out => In"
+"purge.in" = "$t(global.getIn)"
+"purge.avoid" = "Avoid"
+interferonOrder = "$t(purge.{{first}}) => $t(purge.{{second}}) => $t(purge.{{third}}) => $t(purge.{{fourth}}) => $t(purge.{{fifth}})"
+avoidStackWithCleave = "Cleave -- Don't stack!"
+outsideLightningTriangle = "Out of lightning triangle"
+avoidWallLasers = "Avoid Wall Lasers"
+avoidHandLaser = "Avoid hand laser"
+underElimbit = "Get under Elimbit"
+avoidMultipleLasers = "Dodge Multiple Lasers"
+
+[names]
+Amalgam = "$&"
+"Antivirus X" = "$&"
+Eliminator = "$&"
+"Interferon C" = "$&"
+"Interferon R" = "$&"

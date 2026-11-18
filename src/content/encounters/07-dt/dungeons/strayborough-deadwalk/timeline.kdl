@@ -1,0 +1,221 @@
+timeline 2 "The Strayborough Deadwalk" {
+    start SystemLogMessage id="7DC" {
+        field param1 "13F2" "13F3" "13F4"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase leonogg {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="13F2"
+            enter SystemLogMessage id="7DD" param1="13F2" resume-at=15
+            event malicious-mist-10111 11.1 name="Malicious Mist" {
+                sync Ability id="8EB1" source="His Royal Headness Leonogg I"
+            }
+            event falling-nightmare-cast-10182 18.2 name="Falling Nightmare (cast)" {
+                sync Ability id="8EAE" source="His Royal Headness Leonogg I"
+            }
+            event falling-nightmare-plonk-10232 23.2 name="Falling Nightmare (plonk)"
+            sync 25.2 Ability id="8EB0" source="His Royal Headness Leonogg I"
+            event team-spirit-10356 35.6 name="Team Spirit" {
+                sync Ability id="8EAF" source="His Royal Headness Leonogg I"
+            }
+            event spirited-charge-10417 41.7 name="Spirited Charge" {
+                sync Ability id="8EF6" source="His Royal Headness Leonogg I"
+            }
+            event evil-scheme-1-10539 53.9 name="Evil Scheme 1" {
+                sync Ability id="9B03" source="His Royal Headness Leonogg I"
+            }
+            event evil-scheme-2-10617 61.7 name="Evil Scheme 2" {
+                sync Ability id="9B03" source="His Royal Headness Leonogg I"
+            }
+            event team-spirit-10704 70.4 name="Team Spirit" {
+                sync Ability id="8EAF" source="His Royal Headness Leonogg I"
+            }
+            event spirited-charge-10755 75.5 name="Spirited Charge" {
+                sync Ability id="8EF6" source="His Royal Headness Leonogg I"
+            }
+            sync 82.7 Ability id="9B05" source="His Royal Headness Leonogg I"
+            event looming-nightmare-1-10847 84.7 name="Looming Nightmare 1" {
+                sync Ability id="9B06" source="His Royal Headness Leonogg I"
+            }
+            event looming-nightmare-2-10864 86.4 name="Looming Nightmare 2"
+            event looming-nightmare-3-10880 88 name="Looming Nightmare 3"
+            event looming-nightmare-4-10896 89.6 name="Looming Nightmare 4"
+            event looming-nightmare-5-10912 91.2 name="Looming Nightmare 5"
+        }
+        step rotation {
+            enter Ability source="His Royal Headness Leonogg I" from="leonogg/opening" at=103.4 before=2.5 after=2.5 id="8EAF"
+            after 103.4 from="leonogg/opening"
+            enter Ability source="His Royal Headness Leonogg I" from="leonogg/rotation" at=79.3 before=30 after=30 id="8EAF"
+            after 79.3 from="leonogg/rotation"
+            event team-spirit-11034 0 name="Team Spirit"
+            event spirited-charge-11085 5.1 name="Spirited Charge" {
+                sync Ability id="8EF6" source="His Royal Headness Leonogg I"
+            }
+            event scream-1-11157 12.3 name="Scream 1" {
+                sync Ability id="8EB2" source="His Royal Headness Leonogg I"
+            }
+            event scream-2-11175 14.1 name="Scream 2"
+            event scream-3-11192 15.8 name="Scream 3"
+            sync 22.8 Ability id="9B05" source="His Royal Headness Leonogg I"
+            event looming-nightmare-1-11282 24.8 name="Looming Nightmare 1" {
+                sync Ability id="9B06" source="His Royal Headness Leonogg I"
+            }
+            event looming-nightmare-2-11299 26.5 name="Looming Nightmare 2"
+            event looming-nightmare-3-11315 28.1 name="Looming Nightmare 3"
+            event looming-nightmare-4-11331 29.7 name="Looming Nightmare 4"
+            event evil-scheme-1-11395 36.1 name="Evil Scheme 1" {
+                sync Ability id="9B03" source="His Royal Headness Leonogg I"
+            }
+            event evil-scheme-2-11473 43.9 name="Evil Scheme 2" {
+                sync Ability id="9B03" source="His Royal Headness Leonogg I"
+            }
+            event malicious-mist-11513 47.9 name="Malicious Mist" {
+                sync Ability id="8EB1" source="His Royal Headness Leonogg I"
+            }
+            event falling-nightmare-cast-11600 56.6 name="Falling Nightmare (cast)" {
+                sync Ability id="8EAE" source="His Royal Headness Leonogg I"
+            }
+            event falling-nightmare-plonk-11650 61.6 name="Falling Nightmare (plonk)"
+            event malicious-mist-11721 68.7 name="Malicious Mist" {
+                sync Ability id="8EB1" source="His Royal Headness Leonogg I"
+            }
+        }
+    }
+    phase jack {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="13F3"
+            enter SystemLogMessage id="7DD" param1="13F3" resume-at=15
+            event troubling-teacups-20110 11 name="Troubling Teacups" {
+                sync Ability id="8F6C" source=Jack-in-the-Pot
+            }
+            sync 20.1 Ability id="8F71" source="Stray Phantagenitrix"
+            event tea-awhirl-20221 22.1 name="Tea Awhirl" {
+                sync Ability id="8F6D" source=Jack-in-the-Pot
+            }
+            event tricksome-treat-20342 34.2 name="Tricksome Treat" {
+                sync Ability id="8F70" source="Stray Phantagenitrix"
+            }
+            event troubling-teacups-20430 43 name="Troubling Teacups" {
+                sync Ability id="8F6C" source=Jack-in-the-Pot
+            }
+            sync 51.1 Ability id="8F71" source="Stray Phantagenitrix"
+            event tea-awhirl-20531 53.1 name="Tea Awhirl" {
+                sync Ability id="8F6D" source=Jack-in-the-Pot
+            }
+            event tricksome-treat-20682 68.2 name="Tricksome Treat" {
+                sync Ability id="8F70" source="Stray Phantagenitrix"
+            }
+        }
+        step rotation {
+            enter Ability source=Jack-in-the-Pot from="jack/opening" at=74.8 before=2.5 after=2.5 id="8F72"
+            after 74.8 from="jack/opening"
+            enter Ability source=Jack-in-the-Pot from="jack/rotation" at=75.7 before=30 after=30 id="8F72"
+            after 75.7 from="jack/rotation"
+            event toiling-teapots-20748 0 name="Toiling Teapots"
+            event piping-pour-1-20795 4.7 name="Piping Pour 1" {
+                sync Ability id="8F73" source="Spectral Samovar"
+            }
+            event piping-pour-2-20845 9.7 name="Piping Pour 2" {
+                sync Ability id="8F73" source="Spectral Samovar"
+            }
+            event piping-pour-3-20895 14.7 name="Piping Pour 3" {
+                sync Ability id="8F73" source="Spectral Samovar"
+            }
+            event last-drop-20969 22.1 name="Last Drop" {
+                sync Ability id="8F76" source=Jack-in-the-Pot
+            }
+            event troubling-teacups-21063 31.5 name="Troubling Teacups" {
+                sync Ability id="8F6C" source=Jack-in-the-Pot
+            }
+            sync 39.6 Ability id="8F71" source="Stray Phantagenitrix"
+            event tea-awhirl-21164 41.6 name="Tea Awhirl" {
+                sync Ability id="8F6D" source=Jack-in-the-Pot
+            }
+            event tricksome-treat-21315 56.7 name="Tricksome Treat" {
+                sync Ability id="8F70" source="Stray Phantagenitrix"
+            }
+            event sordid-steam-21405 65.7 name="Sordid Steam" {
+                sync Ability id="8F75" source=Jack-in-the-Pot
+            }
+        }
+    }
+    phase traumerei {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="13F4"
+            enter SystemLogMessage id="7DD" param1="13F4" resume-at=15
+            event bitter-regret-middle-30120 12 name="Bitter Regret (middle)" {
+                sync Ability id="9113" source=Träumerei
+            }
+            event bitter-regret-sides-30221 22.1 name="Bitter Regret (sides)" {
+                sync Ability id="9114" source=Träumerei
+            }
+            event poltergeist-30273 27.3 name=Poltergeist {
+                sync Ability id="910C" source=Träumerei
+            }
+            event memorial-march-30334 33.4 name="Memorial March" {
+                sync Ability id="9110" source=Träumerei
+            }
+            event impact-30347 34.7 name=Impact
+            event ill-intent-30474 47.4 name="Ill Intent"
+        }
+        step rotation {
+            enter Ability source=Träumerei from="traumerei/opening" at=62.4 before=2.5 after=2.5 {
+                field id "9119" "911C"
+            }
+            after 62.4 from="traumerei/opening"
+            enter Ability source=Träumerei from="traumerei/rotation" at=122.8 before=30 after=30 {
+                field id "9119" "911C"
+            }
+            after 122.8 from="traumerei/rotation"
+            event fleshbuster-ghostduster-30624 0 name="Fleshbuster/Ghostduster"
+            event malicious-mist-30704 8 name="Malicious Mist" {
+                sync Ability id="9130" source=Träumerei
+            }
+            event memorial-march-30795 17.1 name="Memorial March" {
+                sync Ability id="90C9" source=Träumerei
+            }
+            event bitter-regret-lines-1-30856 23.2 name="Bitter Regret (lines 1)"
+            event bitter-regret-lines-2-30882 25.8 name="Bitter Regret (lines 2)"
+            event bitter-regret-middle-sides-30906 28.2 name="Bitter Regret (middle/sides)" {
+                sync Ability source=Träumerei {
+                    field id "9113" "9114"
+                }
+            }
+            event fleshbuster-ghostduster-31028 40.4 name="Fleshbuster/Ghostduster" {
+                sync Ability source=Träumerei {
+                    field id "9119" "911C"
+                }
+            }
+            event poltergeist-31119 49.5 name=Poltergeist {
+                sync Ability id="910C" source=Träumerei
+            }
+            event impact-31189 56.5 name=Impact
+            event memorial-march-31200 57.6 name="Memorial March" {
+                sync Ability id="9110" source=Träumerei
+            }
+            event malicious-mist-31339 71.5 name="Malicious Mist"
+            event bitter-regret-solid-lines-31339 71.5 name="Bitter Regret (solid lines)" {
+                sync Ability id="91DC" source="Stray Phantagenitrix"
+            }
+            event fleshbuster-ghostduster-31429 80.5 name="Fleshbuster/Ghostduster" {
+                sync Ability source=Träumerei {
+                    field id "9119" "911C"
+                }
+            }
+            sync 83.5 Ability id="9118" source=Träumerei
+            event ghostcrusher-31509 88.5 name=Ghostcrusher {
+                sync Ability id="9117" source=Träumerei
+            }
+            event memorial-march-31581 95.7 name="Memorial March" {
+                sync Ability id="9110" source=Träumerei
+            }
+            event malicious-mist-31721 109.7 name="Malicious Mist"
+            event bitter-regret-middle-sides-31741 111.7 name="Bitter Regret (middle/sides)" {
+                sync Ability source=Träumerei {
+                    field id "9113" "9114"
+                }
+            }
+        }
+    }
+}

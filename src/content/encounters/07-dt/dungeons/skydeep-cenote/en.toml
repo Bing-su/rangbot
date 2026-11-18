@@ -1,0 +1,30 @@
+[messages]
+lookAwayFromParty = "Look away from party"
+avoidBubbles = "Avoid bubbles"
+safeBubbleCell = "Safe: $t(global.dir{{direction}}) (on hitbox)"
+avoidShiftingBubbles = "Avoid shifting bubbles"
+northAwayFromOrb = "North + Away from orb"
+nearNorthOrb = "Be close to North orb"
+northWatchOrb = "North + Watch the orb"
+avoidExplodingTiles = "Avoid exploding rows/columns"
+stackThree = "Stack (3 hits)"
+stackFive = "Stack (5 hits)"
+knockbackLeftThenRight = "<== Knockback Back Left (Right After)"
+knockbackRightThenLeft = "Knockback Back Right (Left After) ==>"
+knockbackThenSpread = "Knockback (AoE) => Spread"
+dodgeThenSides = "Avoid AoEs (sides after)"
+dodgeThenMiddle = "Avoid AoEs (middle after)"
+getMiddle = "Get Middle"
+knockbackDirection = "Knockback (to $t(global.dir{{direction}}))"
+spreadAfter = "(spread after)"
+stackAfter = "(stack after)"
+
+[names]
+"Airy Bubble" = "$&"
+"Feather Ray" = "$&"
+Firearms = "$&"
+Maulskull = "$&"
+
+[timeline]
+"Building Heat/Destructive Heat" = "Building/Destructive Heat"
+"Destructive Heat/Building Heat" = "Destructive/Building Heat"

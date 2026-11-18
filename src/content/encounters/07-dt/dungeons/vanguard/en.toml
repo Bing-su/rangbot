@@ -1,0 +1,16 @@
+[messages]
+outsideCorners = "Go outside (corners)"
+goInside = "Go inside"
+dodgeNorthSouth = "Dodge North/South line cleaves"
+spreadAndDodgeGrid = "Spread + dodge grid cleaves"
+goFront = "Go Front"
+
+[names]
+Protector = "$&"
+"Vanguard Commander R8" = "$&"
+"Vanguard Sentry R8" = "$&"
+"Zander the Snakeskinner" = "$&"
+
+[timeline]
+"Slitherbane Foreguard/Slitherbane Rearguard" = "Foreguard / Rearguard"
+"Tracking Bolt/Heavy Blast Cannon" = "(spread/stack)"
