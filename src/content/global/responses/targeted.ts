@@ -1,4 +1,5 @@
 import type { ResponseDefinition } from "$src/content/authoring";
+import { canInterrupt, canStun } from "$src/content/global/job-capabilities";
 import { jobIds } from "$src/resources/ffxiv/job-ids";
 
 import { type DecisionAlert, type ResponseOptions, callout } from "./static";
@@ -100,4 +101,65 @@ function tankCleave(options: ResponseOptions = {}): ResponseDefinition<{ targetI
   };
 }
 
-export { isYou, sharedTankBuster, stack, tankBuster, tankCleave };
+function stunOrInterrupt(): ResponseDefinition<{ source: string }> {
+  return {
+    evaluate: ({ event, world }) => {
+      const values = { target: event.source };
+      if (canInterrupt({ world })) {
+        return { alerts: [callout("global.interruptTarget", { values })] };
+      }
+      if (canStun({ world })) {
+        return { alerts: [callout("global.stunTarget", { values })] };
+      }
+      return {};
+    },
+  };
+}
+
+function knockbackOn(): ResponseDefinition<TargetEvidence> {
+  const options = { severity: "info" } as const;
+  return {
+    evaluate: (context) => {
+      if (isYou(context)) {
+        return { alerts: [callout("global.knockbackOnYou", options)] };
+      }
+      const player = context.event.target;
+      return {
+        alerts: [
+          player === ""
+            ? callout("global.knockback", options)
+            : callout("global.knockbackOnPlayer", { ...options, values: { player } }),
+        ],
+      };
+    },
+  };
+}
+
+function lookAwayFromSource(): ResponseDefinition<{ source: string; sourceId: string }> {
+  return {
+    evaluate: ({ event, world }) =>
+      world.player.matches(event.sourceId)
+        ? {}
+        : { alerts: [callout("global.lookAwayFrom", { values: { target: event.source } })] },
+  };
+}
+
+function breakLineOfSight(): ResponseDefinition<{ source: string }> {
+  return {
+    evaluate: ({ event }) => ({
+      alerts: [callout("global.breakLineOfSight", { values: { target: event.source } })],
+    }),
+  };
+}
+
+export {
+  breakLineOfSight,
+  isYou,
+  knockbackOn,
+  lookAwayFromSource,
+  sharedTankBuster,
+  stack,
+  stunOrInterrupt,
+  tankBuster,
+  tankCleave,
+};

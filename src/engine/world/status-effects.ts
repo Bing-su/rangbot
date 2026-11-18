@@ -90,6 +90,23 @@ const empty: Effects = Object.freeze({}),
     }
     return applicationStatus(observation, elapsedMs, applicationSequence);
   },
-  statusEffects = { empty, lookup, observe };
+  latestApplication = (effects: Effects, targetId: string, effectIds: readonly string[]) => {
+    const target = normalizeId(targetId);
+    const requested = new Set(effectIds.map(normalizeId));
+    let latest: Observation | undefined;
+    for (const observation of Object.values(effects)) {
+      if (
+        observation?.applicationSequence === undefined ||
+        observation.applicationSequence <= (latest?.applicationSequence ?? -1) ||
+        normalizeId(observation.event.targetId) !== target ||
+        !requested.has(normalizeId(observation.event.effectId))
+      ) {
+        continue;
+      }
+      latest = observation;
+    }
+    return latest;
+  },
+  statusEffects = { empty, lookup, latestApplication, observe };
 
 export { statusEffects };

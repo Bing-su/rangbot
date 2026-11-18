@@ -259,6 +259,12 @@ const empty: World = Object.freeze({}),
         }),
       statusSnapshot: (actorId: string, family: Parameters<typeof statusSnapshots.lookup>[2]) =>
         statusSnapshots.lookup(current.statusSnapshots ?? statusSnapshots.empty, actorId, family),
+      latestStatusApplication: (targetId: string, effectIds: readonly string[]) =>
+        statusEffects.latestApplication(
+          current.statusEffects ?? statusEffects.empty,
+          targetId,
+          effectIds,
+        ),
     }),
   world = {
     combatTransition,

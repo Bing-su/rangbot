@@ -10,7 +10,16 @@ import {
   spread,
   stopMoving,
 } from "./static";
-import { sharedTankBuster, stack, tankBuster, tankCleave } from "./targeted";
+import {
+  breakLineOfSight,
+  knockbackOn,
+  lookAwayFromSource,
+  sharedTankBuster,
+  stack,
+  stunOrInterrupt,
+  tankBuster,
+  tankCleave,
+} from "./targeted";
 
 export { callout } from "./static";
 export { isYou } from "./targeted";
@@ -29,4 +38,8 @@ export const responses = {
   tankBuster,
   sharedTankBuster,
   tankCleave,
+  stunOrInterrupt,
+  knockbackOn,
+  lookAwayFromSource,
+  breakLineOfSight,
 };
