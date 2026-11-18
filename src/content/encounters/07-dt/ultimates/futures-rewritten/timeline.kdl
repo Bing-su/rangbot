@@ -1,0 +1,676 @@
+// Adapted from the pinned cactbot Futures Rewritten source; see docs/content-provenance.md.
+timeline 2 "Futures Rewritten (Ultimate)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase p1 {
+        step fight {
+            enter InCombat inGameCombat="1" isGameEntering="1" resume-at=0
+            enter Ability source=Fatebreaker resume-at=35.2 {
+                field id "9CDA" "9CDB"
+            }
+            sync 13.9 Ability source=Fatebreaker {
+                field id "9CD0" "9CD4"
+            }
+            event cyclonic-break-1-targeted-146 14.6 name="Cyclonic Break 1 (targeted)" {
+                sync Ability id="9CD1" source=Fatebreaker
+            }
+            event cyclonic-break-2-follow-up-166 16.6 name="Cyclonic Break 2 (follow-up)"
+            event sinsmoke-sinsmite-166 16.6 name="Sinsmoke/Sinsmite" {
+                sync Ability source=Fatebreaker {
+                    field id "9CD3" "9CD5"
+                }
+            }
+            event cyclonic-break-3-follow-up-186 18.6 name="Cyclonic Break 3 (follow-up)"
+            event cyclonic-break-4-follow-up-206 20.6 name="Cyclonic Break 4 (follow-up)"
+            event powder-mark-trail-244 24.4 name="Powder Mark Trail" {
+                sync Ability id="9CE8" source=Fatebreaker
+            }
+            event center-285 28.5 name=--center-- {
+                sync Ability id="9CED" source=Fatebreaker
+            }
+            event utopian-sky-352 35.2 name="Utopian Sky" {
+                sync Ability source=Fatebreaker {
+                    field id "9CDA" "9CDB"
+                }
+            }
+            event untargetable-352 35.2 name=--untargetable--
+            event burn-mark-406 40.6 name="Burn Mark" {
+                sync Ability id="9CE9" source=Fatebreaker
+            }
+            sync 49.5 Ability id="9CDD" source="Fatebreaker's Image"
+            event sinbound-fire-iii-sinbound-thunder-iii-504 50.4 name="Sinbound Fire III/Sinbound Thunder III" {
+                sync Ability {
+                    field id "9CDF" "9CE0"
+                    field source Fatebreaker "Fatebreaker's Image"
+                }
+            }
+            event blasting-zone-505 50.5 name="Blasting Zone" {
+                sync Ability id="9CDE" source="Fatebreaker's Image"
+            }
+            sync 55.9 Ability source="Fatebreaker's Image" {
+                field id "9D89" "9D8A"
+            }
+            event cyclonic-break-1-targeted-566 56.6 name="Cyclonic Break 1 (targeted)" {
+                sync Ability id="9CD1" source="Fatebreaker's Image"
+            }
+            event cyclonic-break-2-follow-up-586 58.6 name="Cyclonic Break 2 (follow-up)"
+            event sinsmoke-sinsmite-586 58.6 name="Sinsmoke/Sinsmite" {
+                sync Ability {
+                    field id "9CD3" "9CD5"
+                    field source Fatebreaker "Fatebreaker's Image"
+                }
+            }
+            event cyclonic-break-3-follow-up-606 60.6 name="Cyclonic Break 3 (follow-up)"
+            event cyclonic-break-4-follow-up-626 62.6 name="Cyclonic Break 4 (follow-up)"
+            event turn-of-the-heavens-638 63.8 name="Turn Of The Heavens" {
+                sync Ability source="Fatebreaker's Image" {
+                    field id "9CD6" "9CD7"
+                }
+            }
+            event burnt-strike-lightning-648 64.8 name="Burnt Strike (lightning)" {
+                sync Ability id="9CE3" source="Fatebreaker's Image"
+            }
+            event burnout-665 66.5 name=Burnout {
+                sync Ability id="9CE4" source="Fatebreaker's Image"
+            }
+            event burnt-strike-fire-708 70.8 name="Burnt Strike (fire)" {
+                sync Ability id="9CE1" source="Fatebreaker's Image"
+            }
+            event blastburn-728 72.8 name=Blastburn {
+                sync Ability id="9CE2" source="Fatebreaker's Image"
+            }
+            event floating-fetters-754 75.4 name="Floating Fetters" {
+                sync Ability id="9CEB" source="Fatebreaker's Image"
+            }
+            event sinsmoke-786 78.6 name=Sinsmoke {
+                sync Ability id="9CE7" source="Fatebreaker's Image"
+            }
+            event targetable-798 79.8 name=--targetable--
+            event burnished-glory-860 86 name="Burnished Glory" {
+                sync Ability id="9CEA" source=Fatebreaker
+            }
+            event fall-of-faith-1014 101.4 name="Fall Of Faith" {
+                sync Ability source=Fatebreaker {
+                    field id "9CC9" "9CCC"
+                }
+            }
+            event floating-fetters-1-1022 102.2 name="Floating Fetters 1"
+            event floating-fetters-2-1052 105.2 name="Floating Fetters 2"
+            event sinblaze-sinsmite-1-1055 105.5 name="Sinblaze/Sinsmite 1"
+            event floating-fetters-3-1075 107.5 name="Floating Fetters 3"
+            event sinblaze-sinsmite-2-1084 108.4 name="Sinblaze/Sinsmite 2"
+            event floating-fetters-4-1099 109.9 name="Floating Fetters 4"
+            event sinblaze-sinsmite-3-1108 110.8 name="Sinblaze/Sinsmite 3"
+            event sinblaze-sinsmite-4-1133 113.3 name="Sinblaze/Sinsmite 4"
+            event burnished-glory-1213 121.3 name="Burnished Glory" {
+                sync Ability id="9CEA" source=Fatebreaker
+            }
+            event powder-mark-trail-1299 129.9 name="Powder Mark Trail" {
+                sync Ability id="9CE8" source=Fatebreaker
+            }
+            event center-1323 132.3 name=--center-- {
+                sync Ability id="9CED" source=Fatebreaker
+            }
+            event burnt-strike-1413 141.3 name="Burnt Strike" {
+                sync Ability source=Fatebreaker {
+                    field id "9CC1" "9CC5"
+                }
+            }
+            event blastburn-burnout-1431 143.1 name="Blastburn/Burnout"
+            event explosion-1451 145.1 name=Explosion
+            sync 150.5 StartsUsing id="9CC0" source=Fatebreaker
+            event burnished-glory-enrage-1602 160.2 name="Burnished Glory (enrage)" {
+                sync Ability id="9CC0" source=Fatebreaker
+            }
+        }
+    }
+    phase p2 {
+        step fight {
+            enter MapEffect flags="00020001" location="17" from="p1/fight" at=200 before=200 after=5
+            enter MapEffect flags="00020001" location="17" resume-at=0
+            enter StartsUsing id="9CFF" source="Usurper of Frost" from="p1/fight" resume-at=10.3
+            enter StartsUsing id="9CFF" source="Usurper of Frost" resume-at=10.3
+            event targetable-2041 4.1 name=--targetable--
+            sync 10.3 StartsUsing id="9CFF" source="Usurper of Frost"
+            event quadruple-slap-1-2153 15.3 name="Quadruple Slap 1" {
+                sync Ability id="9CFF" source="Usurper of Frost"
+            }
+            event quadruple-slap-2-2194 19.4 name="Quadruple Slap 2" {
+                sync Ability id="9D00" source="Usurper of Frost"
+            }
+            event jump-south-2245 24.5 name="--jump south--" {
+                sync Ability id="9CEF" source="Usurper of Frost"
+            }
+            event mirror-image-2288 28.8 name="Mirror Image" {
+                sync Ability id="9CF4" source="Usurper of Frost"
+            }
+            event diamond-dust-2359 35.9 name="Diamond Dust" {
+                sync Ability id="9D05" source="Usurper of Frost"
+            }
+            event untargetable-2390 39 name=--untargetable--
+            event axe-kick-scythe-kick-2446 44.6 name="Axe Kick/Scythe Kick" {
+                sync Ability source="Oracle's Reflection" {
+                    field id "9D0A" "9D0B"
+                }
+            }
+            event the-house-of-light-2455 45.5 name="The House of Light" {
+                sync Ability id="9D0E"
+            }
+            event frigid-stone-2472 47.2 name="Frigid Stone" {
+                sync Ability id="9D07"
+            }
+            event icicle-impact-2476 47.6 name="Icicle Impact" {
+                sync Ability id="9D06"
+            }
+            event center-2484 48.4 name=--center-- {
+                sync Ability id="9CEF"
+            }
+            event heavenly-strike-2515 51.5 name="Heavenly Strike" {
+                sync Ability id="9D0F" source="Usurper of Frost"
+            }
+            event icicle-impact-2516 51.6 name="Icicle Impact" {
+                sync Ability id="9D06"
+            }
+            event frigid-needle-2542 54.2 name="Frigid Needle" {
+                sync Ability id="9D08"
+            }
+            event sinbound-holy-cast-2546 54.6 name="Sinbound Holy (cast)" {
+                sync Ability id="9D10" source="Oracle's Reflection"
+            }
+            event icicle-impact-2555 55.5 name="Icicle Impact" {
+                sync Ability id="9D06"
+            }
+            event sinbound-holy-1-puddles-2555 55.5 name="Sinbound Holy 1 (puddles)"
+            event sinbound-holy-2-puddles-2569 56.9 name="Sinbound Holy 2 (puddles)"
+            event sinbound-holy-3-puddles-2585 58.5 name="Sinbound Holy 3 (puddles)"
+            event sinbound-holy-4-puddles-2601 60.1 name="Sinbound Holy 4 (puddles)"
+            event shining-armor-frost-armor-2639 63.9 name="Shining Armor + Frost Armor" {
+                sync Ability {
+                    field id "9CF8" "9CF9"
+                    field source "Oracle's Reflection" "Usurper Of Frost"
+                }
+            }
+            event twin-stillness-twin-silence-2705 70.5 name="Twin Stillness/Twin Silence" {
+                sync Ability source="Oracle's Reflection" {
+                    field id "9D01" "9D02"
+                }
+            }
+            event twin-silence-twin-stillness-2726 72.6 name="Twin Silence/Twin Stillness" {
+                sync Ability source="Oracle's Reflection" {
+                    field id "9D03" "9D04"
+                }
+            }
+            event targetable-2762 76.2 name=--targetable--
+            event hallowed-ray-2833 83.3 name="Hallowed Ray" {
+                sync Ability id="9D12" source="Usurper of Frost"
+            }
+            event mirror-mirror-2930 93 name="Mirror, Mirror" {
+                sync Ability id="9CF3" source="Usurper of Frost"
+            }
+            event scythe-kick-3071 107.1 name="Scythe Kick" {
+                sync Ability id="9D0B" source="Usurper of Frost"
+            }
+            event reflected-scythe-kick-3172 117.2 name="Reflected Scythe Kick" {
+                sync Ability id="9D0D" source="Frozen Mirror"
+            }
+            event banish-iii-3233 123.3 name="Banish III" {
+                sync Ability source="Usurper of Frost" {
+                    field id "9D1C" "9D1D"
+                }
+            }
+            event center-3264 126.4 name=--center-- {
+                sync Ability id="9CEF" source="Usurper of Frost"
+            }
+            event light-rampant-3327 132.7 name="Light Rampant" {
+                sync Ability id="9D14" source="Usurper of Frost"
+            }
+            event untargetable-3357 135.7 name=--untargetable--
+            event luminous-hammer-1-3407 140.7 name="Luminous Hammer 1"
+            event luminous-hammer-2-3423 142.3 name="Luminous Hammer 2"
+            event luminous-hammer-3-3439 143.9 name="Luminous Hammer 3"
+            event bright-hunger-solo-towers-3440 144 name="Bright Hunger (solo towers)" {
+                sync Ability id="9D15" source="Usurper of Frost"
+            }
+            event luminous-hammer-4-3454 145.4 name="Luminous Hammer 4"
+            event luminous-hammer-5-3470 147 name="Luminous Hammer 5"
+            event powerful-light-3498 149.8 name="Powerful Light" {
+                sync Ability id="9D19" source="Usurper of Frost"
+            }
+            event burst-1-3522 152.2 name="Burst 1"
+            event burst-2-3552 155.2 name="Burst 2"
+            event bright-hunger-group-tower-3588 158.8 name="Bright Hunger (group tower)" {
+                sync Ability id="9D15" source="Usurper of Frost"
+            }
+            event banish-iii-3619 161.9 name="Banish III" {
+                sync Ability source="Usurper of Frost" {
+                    field id "9D1C" "9D1D"
+                }
+            }
+            event targetable-3649 164.9 name=--targetable--
+            event the-house-of-light-3708 170.8 name="The House of Light" {
+                sync Ability id="9CFC" source="Usurper of Frost"
+            }
+            event center-3762 176.2 name=--center-- {
+                sync Ability id="9CEF" source="Usurper of Frost"
+            }
+            event absolute-zero-enrage-3901 190.1 name="Absolute Zero (enrage)" {
+                sync Ability id="9D8D" source="Usurper of Frost"
+            }
+        }
+    }
+    phase intermission {
+        step fight {
+            enter Ability id="9D21" source="Usurper of Frost" {
+                from "p1/fight" "p2/fight"
+            }
+            enter Ability id="9D21" source="Usurper of Frost" resume-at=0
+            enter Ability id="9D42" source="Crystal of Darkness" resume-at=32 {
+                from "p1/fight" "p2/fight"
+            }
+            event swelling-frost-3924 0 name="Swelling Frost" {
+                sync Ability id="9D21" source="Usurper of Frost"
+            }
+            event adds-targetable-4114 19 name="--adds targetable--"
+            event sinbound-blizzard-iii-4244 32 name="Sinbound Blizzard III" {
+                sync Ability before=424.4 after=2.5 id="9D42" source="Crystal of Darkness"
+            }
+            event hiemal-storm-4254 33 name="Hiemal Storm" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event hiemal-storm-4286 36.2 name="Hiemal Storm" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event sinbound-blizzard-iii-4296 37.2 name="Sinbound Blizzard III" {
+                sync Ability id="9D42" source="Crystal of Darkness"
+            }
+            event hiemal-storm-4318 39.4 name="Hiemal Storm" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event sinbound-blizzard-iii-4347 42.3 name="Sinbound Blizzard III" {
+                sync Ability id="9D42" source="Crystal of Darkness"
+            }
+            event hiemal-storm-4349 42.5 name="Hiemal Storm?" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event hiemal-storm-4381 45.7 name="Hiemal Storm?" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event sinbound-blizzard-iii-4399 47.5 name="Sinbound Blizzard III" {
+                sync Ability id="9D42" source="Crystal of Darkness"
+            }
+            event hiemal-storm-4413 48.9 name="Hiemal Storm?" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event hiemal-storm-4445 52.1 name="Hiemal Storm?" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event sinbound-blizzard-iii-4452 52.8 name="Sinbound Blizzard III" {
+                sync Ability id="9D42" source="Crystal of Darkness"
+            }
+            event hiemal-storm-4477 55.3 name="Hiemal Storm?" {
+                sync Ability id="9D40" source="Crystal of Light"
+            }
+            event sinbound-blizzard-iii-4505 58.1 name="Sinbound Blizzard III" {
+                sync Ability id="9D42" source="Crystal of Darkness"
+            }
+            event endless-ice-age-enrage-4557 63.3 name="Endless Ice Age (enrage)" {
+                sync Ability id="9D43" source="Ice Veil"
+            }
+        }
+    }
+    phase p3 {
+        step fight {
+            enter WasDefeated target="Ice Veil" {
+                from "p2/fight" "intermission/fight"
+            }
+            enter WasDefeated target="Ice Veil" resume-at=0
+            enter Ability id="9D22" source="Usurper of Frost" resume-at=11.2 {
+                from "p1/fight" "p2/fight" "intermission/fight"
+            }
+            enter Ability id="9D22" source="Usurper of Frost" resume-at=11.2
+            enter Ability id="9D49" source="Oracle of Darkness" resume-at=29.5 {
+                from "p1/fight" "p2/fight" "intermission/fight"
+            }
+            enter Ability id="9D49" source="Oracle of Darkness" resume-at=29.5
+            event junction-5000 11.2 name=Junction {
+                sync Ability before=500.0 after=5.0 id="9D22" source="Usurper of Frost"
+            }
+            event targetable-5143 25.5 name=--targetable--
+            event hell-s-judgment-5183 29.5 name="Hell's Judgment" {
+                sync Ability id="9D49" source="Oracle of Darkness"
+            }
+            sync 32.6 Ability id="9CB5" source="Oracle of Darkness"
+            event ultimate-relativity-5324 43.6 name="Ultimate Relativity" {
+                sync Ability id="9D4A" source="Oracle of Darkness"
+            }
+            event dark-fire-iii-unholy-darkness-5442 55.4 name="Dark Fire III/Unholy Darkness" {
+                sync Ability id="9D54"
+            }
+            event sinbound-meltdown-1-x10-5494 60.6 name="Sinbound Meltdown 1 (x10)" duration=10.2 {
+                sync Ability id="9D2B"
+            }
+            event dark-fire-iii-dark-blizzard-iii-unholy-darkness-5543 65.5 name="Dark Fire III/Dark Blizzard III/Unholy Darkness" {
+                sync Ability id="9D54"
+            }
+            event sinbound-meltdown-2-x10-5594 70.6 name="Sinbound Meltdown 2 (x10)" duration=10.2 {
+                sync Ability id="9D2B"
+            }
+            event dark-fire-iii-unholy-darkness-5643 75.5 name="Dark Fire III/Unholy Darkness" {
+                sync Ability id="9D54"
+            }
+            event sinbound-meltdown-3-x10-5704 81.6 name="Sinbound Meltdown 3 (x10)" duration=10.2 {
+                sync Ability id="9D2B"
+            }
+            event stun-rewind-5732 84.4 name="(stun + rewind)" {
+                sync GainsEffect effectId="1043"
+            }
+            event shadoweye-dark-water-iii-dark-eruption-5762 87.4 name="Shadoweye/Dark Water III/Dark Eruption" {
+                sync Ability id="9D56"
+            }
+            event shell-crusher-5801 91.3 name="Shell Crusher" {
+                sync Ability id="9D5E" source="Oracle of Darkness"
+            }
+            event shockwave-pulsar-5885 99.7 name="Shockwave Pulsar" {
+                sync Ability id="9D5A" source="Oracle of Darkness"
+            }
+            event black-halo-5968 108 name="Black Halo" {
+                sync Ability id="9D62" source="Oracle of Darkness"
+            }
+            event spell-in-waiting-refrain-6059 117.1 name="Spell-in-Waiting Refrain" {
+                sync Ability id="9D4D" source="Oracle of Darkness"
+            }
+            event apocalypse-6212 132.4 name=Apocalypse {
+                sync Ability id="9D68" source="Oracle of Darkness"
+            }
+            event dark-water-iii-6248 136 name="Dark Water III" {
+                sync Ability id="9D4F" source="Oracle of Darkness"
+            }
+            event spirit-taker-6263 137.5 name="Spirit Taker" {
+                sync Ability id="9D60" source="Oracle of Darkness"
+            }
+            sync 140.7 Ability id="9CB5" source="Oracle of Darkness"
+            event apocalypse-x6-6352 146.4 name="Apocalypse (x6)" duration=10.0
+            event dark-eruption-6379 149.1 name="Dark Eruption" {
+                sync Ability id="9D52" source="Oracle of Darkness"
+            }
+            event dark-water-iii-6437 154.9 name="Dark Water III" {
+                sync Ability id="9D4F" source="Oracle of Darkness"
+            }
+            event darkest-dance-jump-6460 157.2 name="Darkest Dance (jump)" {
+                sync Ability id="9CF6" source="Oracle of Darkness"
+            }
+            event darkest-dance-knockback-6489 160.1 name="Darkest Dance (knockback)" {
+                sync Ability id="9CF7" source="Oracle of Darkness"
+            }
+            event dark-water-iii-6528 164 name="Dark Water III" {
+                sync Ability id="9D4F" source="Oracle of Darkness"
+            }
+            event shockwave-pulsar-6582 169.4 name="Shockwave Pulsar" {
+                sync Ability id="9D5A" source="Oracle of Darkness"
+            }
+            event memory-s-end-enrage-6720 183.2 name="Memory's End (enrage)" {
+                sync Ability id="9D6C" source="Oracle of Darkness"
+            }
+            event untargetable-6754 186.6 name=--untargetable--
+            event targetable-6808 192 name=--targetable--
+        }
+    }
+    phase p4 {
+        step fight {
+            enter StartsUsing id="9D36" source="Usurper of Frost" {
+                from "p1/fight" "p2/fight" "intermission/fight" "p3/fight"
+            }
+            enter StartsUsing id="9D36" source="Usurper of Frost" resume-at=0
+            enter Ability id="9D36" source="Usurper of Frost" resume-at=2.9 {
+                from "p1/fight" "p2/fight" "intermission/fight" "p3/fight"
+            }
+            enter Ability id="9D36" source="Usurper of Frost" resume-at=2.9
+            enter Ability id="9D6D" source="Oracle of Darkness" resume-at=28.6 {
+                from "p1/fight" "p2/fight" "intermission/fight" "p3/fight"
+            }
+            enter Ability id="9D6D" source="Oracle of Darkness" resume-at=28.6
+            enter Ability id="9D6A" source="Oracle of Darkness" resume-at=90 {
+                from "p1/fight" "p2/fight" "intermission/fight" "p3/fight"
+            }
+            enter Ability id="9D6A" source="Oracle of Darkness" resume-at=90
+            event materialization-6892 2.9 name=Materialization {
+                sync Ability id="9D36" source="Usurper of Frost"
+            }
+            event drachen-armor-7004 14.1 name="Drachen Armor" {
+                sync Ability id="9CFA"
+            }
+            event akh-rhai-7029 16.6 name="Akh Rhai" duration=5.1 {
+                sync Ability id="9D2D" source="Usurper of Frost"
+            }
+            event edge-of-oblivion-1-7054 19.1 name="Edge of Oblivion 1" {
+                sync Ability id="9CEE" source="Fragment of Fate"
+            }
+            event oracle-targetable-7062 19.9 name="--Oracle targetable--"
+            sync 22.3 Ability id="9CEF" source="Usurper of Frost"
+            event darklit-dragonsong-7149 28.6 name="Darklit Dragonsong" {
+                sync Ability id="9D2F" source="Usurper of Frost"
+            }
+            event bright-hunger-7261 39.8 name="Bright Hunger" {
+                sync Ability id="9D15" source="Usurper of Frost"
+            }
+            event the-path-of-light-7270 40.7 name="The Path of Light" {
+                sync Ability id="9CFE" source="Usurper of Frost"
+            }
+            event spirit-taker-jump-7291 42.8 name="Spirit Taker (jump)" {
+                sync Ability id="9D60" source="Oracle of Darkness"
+            }
+            event spirit-taker-damage-7295 43.2 name="Spirit Taker (damage)" {
+                sync Ability id="9D61" source="Oracle of Darkness"
+            }
+            event dark-water-iii-hallowed-wings-7341 47.8 name="Dark Water III + Hallowed Wings" {
+                sync Ability id="9D4F"
+            }
+            event somber-dance-far-7377 51.4 name="Somber Dance (far)" {
+                sync Ability id="9D5C" source="Oracle of Darkness"
+            }
+            event somber-dance-close-7410 54.7 name="Somber Dance (close)" {
+                sync Ability id="9D5D" source="Oracle of Darkness"
+            }
+            event edge-of-oblivion-2-7444 58.1 name="Edge of Oblivion 2" {
+                sync Ability id="9CEE" source="Fragment of Fate"
+            }
+            event oracle-center-7454 59.1 name="--Oracle center--" {
+                sync Ability id="9CB5" source="Oracle of Darkness"
+            }
+            event akh-morn-x5-7507 64.4 name="Akh Morn (x5)" duration=3.9 {
+                sync Ability id="9D6E" source="Oracle of Darkness"
+            }
+            event morn-afah-7608 74.5 name="Morn Afah" {
+                sync Ability id="9D70" source="Oracle of Darkness"
+            }
+            event reposition-7651 78.8 name=--reposition-- {
+                sync Ability id="9CB5" source="Oracle of Darkness"
+            }
+            event crystallize-time-7763 90 name="Crystallize Time" {
+                sync Ability id="9D30" source="Usurper of Frost"
+            }
+            event usurper-untargetable-7793 93 name="--Usurper untargetable--"
+            event oracle-untargetable-7803 94 name="--Oracle untargetable--"
+            event edge-of-oblivion-3-7824 96.1 name="Edge of Oblivion 3" {
+                sync Ability id="9CEE" source="Fragment of Fate"
+            }
+            event maelstrom-fast-7883 102 name="Maelstrom (fast)" {
+                sync Ability id="9D6B"
+            }
+            event dark-water-iii-7893 103 name="Dark Water III" {
+                sync Ability id="9D4F"
+            }
+            event dark-blizzard-iii-dark-eruption-dark-aero-iii-7913 105 name="Dark Blizzard III + Dark Eruption + Dark Aero III" {
+                sync Ability id="9D57"
+            }
+            sync 107.1 Ability id="9CEF" source="Usurper of Frost"
+            event maelstrom-normal-7939 107.6 name="Maelstrom (normal)" {
+                sync Ability id="9D6B"
+            }
+            event unholy-darkness-7943 108 name="Unholy Darkness" {
+                sync Ability id="9D55"
+            }
+            event tidal-light-x4-7977 111.4 name="Tidal Light (x4)" duration=6.0 {
+                sync Ability id="9D3B"
+            }
+            event maelstrom-slow-7988 112.5 name="Maelstrom (slow)" {
+                sync Ability id="9D6B"
+            }
+            sync 113.5 Ability id="9CEF" source="Usurper of Frost"
+            event tidal-light-x4-8040 117.7 name="Tidal Light (x4)" duration=6.0 {
+                sync Ability id="9D3B"
+            }
+            event quietus-8082 121.9 name=Quietus {
+                sync Ability id="9D59" source="Oracle of Darkness"
+            }
+            event rewind-drop-8102 123.9 name="(rewind drop)"
+            event spirit-taker-8138 127.5 name="Spirit Taker" {
+                sync Ability id="9D61" source="Oracle of Darkness"
+            }
+            event stun-rewind-8172 130.9 name="(stun + rewind)"
+            event hallowed-wings-1-8194 133.1 name="Hallowed Wings 1" {
+                sync Ability id="9D8C" source="Usurper of Frost"
+            }
+            event hallowed-wings-2-8240 137.7 name="Hallowed Wings 2" {
+                sync Ability id="9D8C" source="Usurper of Frost"
+            }
+            event center-8281 141.8 name=--center-- {
+                sync Ability id="9CB5" source="Oracle of Darkness"
+            }
+            event targetable-8294 143.1 name=--targetable--
+            event akh-morn-x5-8333 147 name="Akh Morn (x5)" duration=3.9 {
+                sync Ability id="9D6E" source="Oracle of Darkness"
+            }
+            event edge-of-oblivion-4-8413 155 name="Edge of Oblivion 4" {
+                sync Ability id="9CEE" source="Fragment of Fate"
+            }
+            event morn-afah-8433 157 name="Morn Afah" {
+                sync Ability id="9D70" source="Oracle of Darkness"
+            }
+            sync 160.2 StartsUsing {
+                field id "9D71" "9D35"
+            }
+            event memory-s-end-absolute-zero-enrage-8565 170.2 name="Memory's End + Absolute Zero (enrage)" {
+                sync Ability {
+                    field id "9D71" "9D35"
+                }
+            }
+        }
+    }
+    phase cutscene {
+        step fight {
+            enter ActorControlExtra category="0197" param1="1E43" from="p4/fight" at=269.7 before=150 after=5
+            enter Ability id="9D28" from="p4/fight" at=275.7 before=156 after=5 resume-at=6
+            event stun-cutscene-9620 6 name="(stun + cutscene)" {
+                sync Ability before=962.0 after=5.0 id="9D28"
+            }
+            event targetable-10296 73.6 name=--targetable--
+        }
+    }
+    phase p5 {
+        step fight {
+            enter StartsUsing id="9D72" source=Pandora from="cutscene/fight" at=78.8 before=78.8 after=5
+            enter Ability id="9D72" source=Pandora from="cutscene/fight" at=84.8 before=84.8 after=5 resume-at=6
+            enter Ability id="9D86" source=Pandora resume-at=106.9 {
+                from "p4/fight" "cutscene/fight"
+            }
+            enter Ability id="9D86" source=Pandora resume-at=106.9
+            enter StartsUsing id="9D88" source=Pandora resume-at=245 {
+                from "p4/fight" "cutscene/fight"
+            }
+            enter StartsUsing id="9D88" source=Pandora resume-at=245
+            event fulgent-blade-10408 6 name="Fulgent Blade" {
+                sync Ability id="9D72" source=Pandora
+            }
+            event the-path-of-darkness-the-path-of-light-10520 17.2 name="The Path of Darkness + The Path of Light" duration=20.4 {
+                sync Ability id="9CB6" source=Pandora
+            }
+            event akh-morn-10678 33 name="Akh Morn" {
+                sync Ability id="9D76" source=Pandora
+            }
+            event paradise-regained-10760 41.2 name="Paradise Regained" {
+                sync Ability id="9D7F" source=Pandora
+            }
+            event wings-dark-and-light-10860 51.2 name="Wings Dark and Light" {
+                sync Ability source=Pandora {
+                    field id "9D29" "9D79"
+                }
+            }
+            event explosion-10864 51.6 name=Explosion {
+                sync Ability id="9D80" source=Pandora
+            }
+            event wings-dark-and-light-explosion-10899 55.1 name="Wings Dark and Light + Explosion" {
+                sync Ability id="9D80" source=Pandora
+            }
+            event explosion-10934 58.6 name=Explosion {
+                sync Ability id="9D80" source=Pandora
+            }
+            event polarizing-strikes-11074 72.6 name="Polarizing Strikes" duration=2.7 {
+                sync Ability id="9D7C" source=Pandora
+            }
+            event polarizing-paths-11120 77.2 name="Polarizing Paths" duration=2.7 {
+                sync Ability id="9D2A" source=Pandora
+            }
+            event polarizing-paths-11166 81.8 name="Polarizing Paths" duration=2.7 {
+                sync Ability id="9D2A" source=Pandora
+            }
+            event polarizing-paths-11212 86.4 name="Polarizing Paths" duration=2.7 {
+                sync Ability id="9D2A" source=Pandora
+            }
+            event pandora-s-box-11417 106.9 name="Pandora's Box" {
+                sync Ability id="9D86" source=Pandora
+            }
+            event fulgent-blade-11538 119 name="Fulgent Blade" {
+                sync Ability id="9D72" source=Pandora
+            }
+            event the-path-of-darkness-the-path-of-light-11649 130.1 name="The Path of Darkness + The Path of Light" duration=20.4 {
+                sync Ability id="9CB6" source=Pandora
+            }
+            event akh-morn-11807 145.9 name="Akh Morn" {
+                sync Ability id="9D76" source=Pandora
+            }
+            event paradise-regained-11930 158.2 name="Paradise Regained" {
+                sync Ability id="9D7F" source=Pandora
+            }
+            event wings-dark-and-light-12030 168.2 name="Wings Dark and Light" {
+                sync Ability source=Pandora {
+                    field id "9D29" "9D79"
+                }
+            }
+            event explosion-12034 168.6 name=Explosion {
+                sync Ability id="9D80" source=Pandora
+            }
+            event wings-dark-and-light-explosion-12069 172.1 name="Wings Dark and Light + Explosion" {
+                sync Ability id="9D80" source=Pandora
+            }
+            event explosion-12104 175.6 name=Explosion {
+                sync Ability id="9D80" source=Pandora
+            }
+            event polarizing-strikes-12192 184.4 name="Polarizing Strikes" duration=2.7 {
+                sync Ability id="9D7C" source=Pandora
+            }
+            event polarizing-paths-12238 189 name="Polarizing Paths" duration=2.7 {
+                sync Ability id="9D2A" source=Pandora
+            }
+            event polarizing-paths-12284 193.6 name="Polarizing Paths" duration=2.7 {
+                sync Ability id="9D2A" source=Pandora
+            }
+            event polarizing-paths-12330 198.2 name="Polarizing Paths" duration=2.7 {
+                sync Ability id="9D2A" source=Pandora
+            }
+            event fulgent-blade-12443 209.5 name="Fulgent Blade" {
+                sync Ability id="9D72" source=Pandora
+            }
+            event the-path-of-darkness-the-path-of-light-12553 220.5 name="The Path of Darkness + The Path of Light" duration=20.4 {
+                sync Ability id="9CB6" source=Pandora
+            }
+            event akh-morn-12713 236.5 name="Akh Morn" {
+                sync Ability id="9D76" source=Pandora
+            }
+            sync 245 StartsUsing id="9D88" source=Pandora
+            event paradise-lost-enrage-13013 266.5 name="Paradise Lost (enrage)" {
+                sync Ability id="9D88" source=Pandora
+            }
+        }
+    }
+}

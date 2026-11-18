@@ -12,6 +12,8 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `the_final_verse_quantum.txt` is copied from `ui/raidboss/data/07-dt/deepdungeon/the_final_verse_quantum.txt` at the same revision, with LF line endings. The fixture pins the sword and Drain selections, original switch windows and relative timings.
 
+`futures_rewritten.txt` is copied from `ui/raidboss/data/07-dt/ultimate/futures_rewritten.txt` at the same revision, with LF line endings. The fixture pins visible rows, their durations and the synchronization signals on each phase clock.
+
 `occult_crescent_south_horn.txt` is copied from `ui/raidboss/data/07-dt/eureka/occult_crescent_south_horn.txt` at the same revision, with LF line endings. It pins the field critical encounter IDs, opening checkpoints, branch windows and the five Forked Tower: Blood room seals.
 
 `mistwake.txt` is copied from `ui/raidboss/data/07-dt/dungeon/mistwake.txt` at the same revision, with LF line endings. The fixture pins each arena's opening, synchronization windows and repeated schedule.
