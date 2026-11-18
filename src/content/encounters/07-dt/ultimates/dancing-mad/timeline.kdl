@@ -1,0 +1,1011 @@
+// Adapted from the pinned cactbot Dancing Mad source; see docs/content-provenance.md.
+timeline 2 "Dancing Mad (Ultimate)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase p1 {
+        step fight {
+            enter InCombat inGameCombat="1" isGameEntering="1" resume-at=0
+            enter ActorControl command="80000027" data0="00" resume-at=0.5
+            sync 0.5 ActorControl before=1.0 after=5.0 command="80000027" data0="00"
+            sync 10.6 StartsUsing before=20.0 after=10.0 id=C403 source=Kefka
+            event revolting-ruin-iii-1-156 15.6 name="Revolting Ruin III 1" {
+                sync Ability id=C403 source=Kefka
+            }
+            event revolting-ruin-iii-2-187 18.7 name="Revolting Ruin III 2" {
+                sync Ability id=C4E1 source=Kefka
+            }
+            event middle-248 24.8 name=--middle-- {
+                sync Ability id=C3FD source=Kefka
+            }
+            event graven-image-1-292 29.2 name="Graven Image 1" {
+                sync Ability id=BCF2 source=Kefka
+            }
+            event pulse-wave-351 35.1 name="Pulse Wave" {
+                sync Ability id=BAA9 source="Graven Image"
+            }
+            event mystery-magic-374 37.4 name="Mystery Magic" {
+                sync Ability id=BA94 source=Kefka
+            }
+            event blizzard-iii-blowout-374 37.4 name="Blizzard III Blowout"
+            event flagrant-fire-iii-383 38.3 name="Flagrant Fire III" {
+                sync Ability source=Kefka {
+                    field id BAA2 BAA3
+                }
+            }
+            event wave-cannon-425 42.5 name="Wave Cannon" {
+                sync Ability id=BAA8 source="Graven Image"
+            }
+            event double-trouble-trap-1-446 44.6 name="Double-trouble Trap 1" {
+                sync Ability id=BAA6 source=Kefka
+            }
+            event explosion-460 46 name=Explosion {
+                sync Ability id=BAAA source=Kefka
+            }
+            event knockback-496 49.6 name=--knockback--
+            event double-trouble-trap-2-497 49.7 name="Double-trouble Trap 2" {
+                sync Ability id=BAA7 source=Kefka
+            }
+            event mystery-magic-537 53.7 name="Mystery Magic" {
+                sync Ability id=BA94 source=Kefka
+            }
+            event thrumming-thunder-iii-537 53.7 name="Thrumming Thunder III"
+            event blizzard-iii-blowout-537 53.7 name="Blizzard III Blowout"
+            event light-of-judgment-627 62.7 name="Light of Judgment" {
+                sync Ability id=C622 source=Kefka
+            }
+            event hyperdrive-1-658 65.8 name="Hyperdrive 1"
+            event hyperdrive-2-678 67.8 name="Hyperdrive 2"
+            event hyperdrive-3-698 69.8 name="Hyperdrive 3"
+            event middle-756 75.6 name=--middle-- {
+                sync Ability id=C3FD source=Kefka
+            }
+            event graven-image-2-800 80 name="Graven Image 2" {
+                sync Ability id=BCF2 source=Kefka
+            }
+            event blizzard-iii-blowout-871 87.1 name="Blizzard III Blowout"
+            event gravitas-872 87.2 name=Gravitas {
+                sync Ability id=BAAC source="Graven Image"
+            }
+            event vitrophyre-912 91.2 name=Vitrophyre {
+                sync Ability id=BAB0 source="Graven Image"
+            }
+            event revolting-ruin-iii-1-971 97.1 name="Revolting Ruin III 1" {
+                sync Ability id=C403 source=Kefka
+            }
+            event revolting-ruin-iii-2-1002 100.2 name="Revolting Ruin III 2" {
+                sync Ability id=C4E1 source=Kefka
+            }
+            event intemperate-will-gravitational-wave-1011 101.1 name="Intemperate Will/Gravitational Wave" {
+                sync Ability source="Graven Image" {
+                    field id BAB2 BAB1
+                }
+            }
+            event gravitas-1058 105.8 name=Gravitas {
+                sync Ability id=BAAC source="Graven Image"
+            }
+            event vitrophyre-1098 109.8 name=Vitrophyre {
+                sync Ability id=BAB0 source="Graven Image"
+            }
+            event intemperate-will-gravitational-wave-1144 114.4 name="Intemperate Will/Gravitational Wave" {
+                sync Ability source="Graven Image" {
+                    field id BAB2 BAB1
+                }
+            }
+            event gravity-iii-pop-window-1170 117 name="Gravity III (Pop Window)"
+            event knockback-1180 118 name=--knockback--
+            event double-trouble-trap-3-1181 118.1 name="Double-trouble Trap 3" {
+                sync Ability id=BAA7 source=Kefka
+            }
+            event light-of-judgment-1324 132.4 name="Light of Judgment" {
+                sync Ability id=C622 source=Kefka
+            }
+            event hyperdrive-1-1356 135.6 name="Hyperdrive 1"
+            event hyperdrive-2-1377 137.7 name="Hyperdrive 2"
+            event hyperdrive-3-1397 139.7 name="Hyperdrive 3"
+            event tele-trouncing-castbar-1515 151.5 name="Tele-trouncing (castbar)" {
+                sync Ability id=BAB9 source=Kefka
+            }
+            event tele-trouncing-1-1594 159.4 name="Tele-trouncing 1" {
+                sync Ability id=BABA source=Kefka
+            }
+            event tele-trouncing-2-1624 162.4 name="Tele-trouncing 2" {
+                sync Ability id=BABA source=Kefka
+            }
+            event graven-image-3-1636 163.6 name="Graven Image 3" {
+                sync Ability id=BCF2 source=Kefka
+            }
+            sync 168.7 Ability id=C554 source=Kefka
+            event knockback-1706 170.6 name=--knockback--
+            event indulgent-will-1734 173.4 name="Indulgent Will" {
+                sync Ability id=BAB5 source="Graven Image"
+            }
+            event idyllic-will-1734 173.4 name="Idyllic Will"
+            sync 177.7 Ability id=C555 source=Kefka
+            event middle-1797 179.7 name=--middle-- {
+                sync Ability id=C3FD source=Kefka
+            }
+            event mystery-magic-1863 186.3 name="Mystery Magic" {
+                sync Ability id=BA94 source=Kefka
+            }
+            event thrumming-thunder-iii-1863 186.3 name="Thrumming Thunder III"
+            event ave-maria-indolent-will-1863 186.3 name="Ave Maria/Indolent Will"
+            event flagrant-fire-iii-1871 187.1 name="Flagrant Fire III" {
+                sync Ability source=Kefka {
+                    field id BAA2 BAA3
+                }
+            }
+            sync 189.4 ActorControl command="80000027" data0="0C"
+            event untargetable-1973 197.3 name=--untargetable--
+            event light-of-judgment-enrage-2024 202.4 name="Light of Judgment (Enrage)?"
+            event targetable-2076 207.6 name=--targetable?--
+            event ultimate-embrace-2201 220.1 name="Ultimate Embrace?"
+            event forsaken-2353 235.3 name=Forsaken?
+            event the-path-of-light-1-2485 248.5 name="The Path of Light 1?"
+        }
+    }
+    phase p2 {
+        step fight {
+            enter ActorControl command="80000027" data0="05" from="p1/fight"
+            enter ActorControl command="80000027" data0="05" resume-at=0
+            enter ActorControl command="80000027" data0="0D" from="p1/fight" resume-at=0.2
+            enter ActorControl command="80000027" data0="0D" resume-at=0.2
+            enter ActorControl command="80000027" data0="06" from="p1/fight" resume-at=9.4
+            enter ActorControl command="80000027" data0="06" resume-at=9.4
+            enter ActorControl command="80000027" data0="0E" from="p1/fight" resume-at=9.5
+            enter ActorControl command="80000027" data0="0E" resume-at=9.5
+            sync 9.4 ActorControl command="80000027" data0="06"
+            sync 9.5 ActorControl before=307.0 after=5.0 command="80000027" data0="0E"
+            event targetable-3076 10.2 name=--targetable--
+            sync 17.7 HeadMarker id="0103"
+            event ultimate-embrace-3201 22.7 name="Ultimate Embrace" {
+                sync Ability id=C24C source=Kefka
+            }
+            event forsaken-3353 37.9 name=Forsaken {
+                sync Ability id=BABC source=Kefka
+            }
+            event the-path-of-light-1-3485 51.1 name="The Path of Light 1" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-3491 51.7 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event future-s-end-past-s-end-1-3578 60.4 name="Future's End/Past's End 1" {
+                sync Ability source=Kefka {
+                    field id BAD2 BAD3
+                }
+            }
+            event the-path-of-light-2-3584 61 name="The Path of Light 2" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-3591 61.7 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event all-things-ending-3691 71.7 name="All Things Ending"
+            event the-path-of-light-3-3694 72 name="The Path of Light 3" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-3700 72.6 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event future-s-end-past-s-end-2-3787 81.3 name="Future's End/Past's End 2" {
+                sync Ability source=Kefka {
+                    field id BAD2 BAD3
+                }
+            }
+            event the-path-of-light-4-3794 82 name="The Path of Light 4" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-3801 82.7 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event all-things-ending-3904 93 name="All Things Ending"
+            event the-path-of-light-5-3905 93.1 name="The Path of Light 5" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-3912 93.8 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event future-s-end-past-s-end-3-4000 102.6 name="Future's End/Past's End 3" {
+                sync Ability source=Kefka {
+                    field id BAD2 BAD3
+                }
+            }
+            event the-path-of-light-6-4005 103.1 name="The Path of Light 6" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-4011 103.7 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event all-things-ending-4112 113.8 name="All Things Ending"
+            event the-path-of-light-7-4114 114 name="The Path of Light 7" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-4120 114.6 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event future-s-end-past-s-end-4-4207 123.3 name="Future's End/Past's End 4" {
+                sync Ability source=Kefka {
+                    field id BAD2 BAD3
+                }
+            }
+            event the-path-of-light-8-4214 124 name="The Path of Light 8" {
+                sync Ability id=BABE source=Kefka
+            }
+            event spelldriver-spellscatter-spellwave-4220 124.6 name="Spelldriver/Spellscatter/Spellwave" {
+                sync Ability source=Kefka {
+                    field id BAC0 BAC1 BAC2
+                }
+            }
+            event all-things-ending-4321 134.7 name="All Things Ending" {
+                sync Ability source=Kefka {
+                    field id BADC BADD
+                }
+            }
+            event light-of-judgment-4411 143.7 name="Light of Judgment" {
+                sync Ability id=BABD source=Kefka
+            }
+            event trine-4523 154.9 name=Trine {
+                sync Ability id=BADF source=Kefka
+            }
+            event wings-of-destruction-4594 162 name="Wings of Destruction" {
+                sync Ability source=Kefka {
+                    field id BACD BACE
+                }
+            }
+            event trine-1-4652 167.8 name="Trine 1"
+            event trine-2-4672 169.8 name="Trine 2"
+            event trine-3-4692 171.8 name="Trine 3"
+            event wings-of-destruction-4695 172.1 name="Wings of Destruction" {
+                sync Ability id=C487 source=Kefka
+            }
+            sync 174.4 HeadMarker id="0103"
+            event ultimate-embrace-4767 179.3 name="Ultimate Embrace" {
+                sync Ability id=C24C source=Kefka
+            }
+            event untargetable-4801 182.7 name=--untargetable?--
+            event light-of-judgment-enrage-4850 187.6 name="Light of Judgment (Enrage)?"
+            event aero-iii-assault-4862 188.8 name="Aero III Assault?"
+        }
+        step enrage {
+            enter StartsUsing id=BAE1 source=Kefka from="p2/fight" at=182.7
+            enter StartsUsing id=BAE1 source=Kefka resume-at=0
+            event light-of-judgment-enrage-110050 5 name="Light of Judgment (Enrage)" {
+                sync Ability id=BAE1 source=Kefka
+            }
+        }
+    }
+    phase p3 {
+        step interlude {
+            enter StartsUsing id=C3F7 source=Kefka from="p2/fight" at=185.8 before=485 after=5
+            enter StartsUsing id=C3F7 source=Kefka resume-at=0
+            enter Ability id=C3F7 source=Kefka from="p2/fight" at=188.8 resume-at=3
+            enter Ability id=C3F7 source=Kefka resume-at=3
+            after 188.8 from="p2/fight"
+            event aero-iii-assault-6000 3 name="Aero III Assault" {
+                sync Ability before=600.0 after=20.0 id=C3F7 source=Kefka
+            }
+            event down-for-the-count-6008 3.8 name="Down for the Count" duration=32.5 {
+                sync GainsEffect effectId="306"
+            }
+        }
+        step fight {
+            enter ActorControl command="80000027" data0="14" {
+                from "p1/fight" "p2/fight" "p3/interlude"
+            }
+            enter ActorControl command="80000027" data0="14" resume-at=0
+            enter Ability id=BAE2 source=Kefka resume-at=4.1 {
+                from "p1/fight" "p2/fight" "p3/interlude"
+            }
+            enter Ability id=BAE2 source=Kefka resume-at=4.1
+            enter StartsUsing id=BD66 source=Exdeath resume-at=246.2 {
+                from "p1/fight" "p2/fight" "p3/interlude"
+            }
+            enter StartsUsing id=BD66 source=Exdeath resume-at=246.2
+            enter StartsUsing id=BB11 source=Exdeath resume-at=289.8 {
+                from "p1/fight" "p2/fight" "p3/interlude"
+            }
+            enter StartsUsing id=BB11 source=Exdeath resume-at=289.8
+            event definition-of-insanity-6373 4.1 name="Definition of Insanity" {
+                sync Ability id=BAE2 source=Kefka
+            }
+            event both-targetable-6403 7.1 name="--both targetable--"
+            event the-decisive-battle-6435 10.3 name="The Decisive Battle" {
+                sync Ability {
+                    field id C2E2 C2E3
+                    field source Chaos Exdeath
+                }
+            }
+            event single-target-6435 10.3 name="--single target--"
+            sync 14.5 Ability id=C554 source=Kefka
+            event bowels-of-agony-6629 29.7 name="Bowels of Agony" {
+                sync Ability id=BAF2 source=Chaos
+            }
+            event both-targetable-6750 41.8 name="--both targetable--" {
+                sync LosesEffect {
+                    field effectId "1061" "1063"
+                }
+            }
+            event stray-flames-stray-spray-6820 48.8 name="Stray Flames/Stray Spray" {
+                sync Ability {
+                    field id BAF3 BAF6
+                    field source Chaos Kefka
+                }
+            }
+            event thunder-iii-6822 49 name="Thunder III"
+            event inferno-tsunami-6830 49.8 name="Inferno/Tsunami" {
+                sync Ability {
+                    field id BAF4 BAF5
+                    field source Chaos Kefka
+                }
+            }
+            event cyclone-6847 51.5 name=Cyclone {
+                sync Ability id=BAF8 source=Chaos
+            }
+            sync 58 Ability id=BB09 source=Exdeath
+            event thunder-iii-1-6913 58.1 name="Thunder III 1"
+            event thunder-iii-2-6943 61.1 name="Thunder III 2"
+            sync 63.7 Ability id=C555 source=Kefka
+            event trance-7029 69.7 name=Trance {
+                sync Ability id=C2D6 source=Kefka
+            }
+            event longitudinal-implosion-latitudinal-implosion-castbar-7041 70.9 name="Longitudinal Implosion/Latitudinal Implosion (castbar)" {
+                sync Ability source=Chaos {
+                    field id BAFD BAFE
+                }
+            }
+            event shockwave-1-7049 71.7 name="Shockwave 1"
+            event shockwave-2-7069 73.7 name="Shockwave 2"
+            event stray-spray-stray-flames-7090 75.8 name="Stray Spray/Stray Flames" {
+                sync Ability {
+                    field id BAF6 BAF3
+                    field source Kefka Chaos
+                }
+            }
+            event tsunami-inferno-7100 76.8 name="Tsunami/Inferno" {
+                sync Ability source=Chaos {
+                    field id BAF5 BAF4
+                }
+            }
+            event cyclone-7117 78.5 name=Cyclone {
+                sync Ability id=BAF8 source=Chaos
+            }
+            event jump-baited-7192 86 name="--jump baited--" {
+                sync StartsUsing id=BB00 source=Chaos
+            }
+            event ultima-blaster-1-7201 86.9 name="Ultima Blaster 1"
+            event ultima-blaster-2-7221 88.9 name="Ultima Blaster 2"
+            event ultima-blaster-3-7241 90.9 name="Ultima Blaster 3"
+            event umbra-smash-7242 91 name="Umbra Smash" {
+                sync Ability id=BB00 source=Chaos
+            }
+            event ultima-blaster-4-7261 92.9 name="Ultima Blaster 4"
+            event vacuum-wave-7274 94.2 name="Vacuum Wave" {
+                sync Ability id=BB13 source=Exdeath
+            }
+            event ultima-blaster-5-7282 95 name="Ultima Blaster 5"
+            event numbers-7301 96.9 name=--numbers-- {
+                sync HeadMarker id="0150"
+            }
+            event ultima-blaster-6-7302 97 name="Ultima Blaster 6"
+            event cyclone-7313 98.1 name=Cyclone {
+                sync Ability id=BAF8 source=Chaos
+            }
+            event ultima-blaster-7-7322 99 name="Ultima Blaster 7"
+            event aetherlink-7326 99.4 name=Aetherlink {
+                sync Ability {
+                    field id C2E4 C2E5
+                    field source Chaos Exdeath
+                }
+            }
+            event ultima-blaster-8-7342 101 name="Ultima Blaster 8"
+            event ultima-blaster-1-7422 109 name="Ultima Blaster 1"
+            event ultima-blaster-2-7424 109.2 name="Ultima Blaster 2"
+            event ultima-blaster-3-7426 109.4 name="Ultima Blaster 3"
+            event ultima-blaster-4-7428 109.6 name="Ultima Blaster 4"
+            event ultima-blaster-5-7430 109.8 name="Ultima Blaster 5"
+            event ultima-blaster-6-7432 110 name="Ultima Blaster 6"
+            event ultima-blaster-7-7434 110.2 name="Ultima Blaster 7"
+            event ultima-blaster-8-7436 110.4 name="Ultima Blaster 8"
+            sync 116.5 Ability id=BB09 source=Exdeath
+            event thunder-iii-1-7497 116.5 name="Thunder III 1"
+            event thunder-iii-2-7527 119.5 name="Thunder III 2"
+            event the-decisive-battle-7577 124.5 name="The Decisive Battle" {
+                sync Ability {
+                    field id C2E2 C2E3
+                    field source Chaos Exdeath
+                }
+            }
+            event single-target-7577 124.5 name="--single target--"
+            sync 133.7 Ability id=BB09 source=Exdeath
+            event thunder-iii-1-7669 133.7 name="Thunder III 1"
+            event max-7689 135.7 name=Max {
+                sync Ability id=BAE5 source=Kefka
+            }
+            event thunder-iii-2-7699 136.7 name="Thunder III 2"
+            event earthquake-7720 138.8 name=Earthquake {
+                sync Ability id=C571 source=Chaos
+            }
+            event accretion-7761 142.9 name=--accretion?--
+            event accretion-earthquake-1-7771 143.9 name="Accretion Earthquake 1?"
+            event accretion-7802 147 name=--accretion?--
+            event accretion-earthquake-2-7812 148 name="Accretion Earthquake 2?"
+            event slap-happy-castbar-7875 154.3 name="Slap Happy (castbar)" {
+                sync Ability source=Kefka {
+                    field id BAE6 BAE7
+                }
+            }
+            event slap-happy-1-7883 155.1 name="Slap Happy 1"
+            event slap-happy-2-7891 155.9 name="Slap Happy 2"
+            event slap-happy-3-7898 156.6 name="Slap Happy 3"
+            event slap-happy-4-7908 157.6 name="Slap Happy 4" {
+                sync Ability id=BAE9 source=Kefka
+            }
+            event shocking-impact-shockwave-7908 157.6 name="Shocking Impact/Shockwave"
+            event black-hole-7911 157.9 name="Black Hole" {
+                sync Ability id=BAFB source=Exdeath
+            }
+            event "1-tether-7913" 158.1 name="--1 tether--" {
+                sync SpawnNpcExtra tetherId="0054"
+            }
+            event nothingness-7982 165 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event "2-tethers-7982" 165 name="--2 tethers--"
+            event aetherlink-7983 165.1 name=Aetherlink
+            event nothingness-8053 172.1 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8069 173.7 name="Primordial Crust Quake?"
+            sync 175.3 Ability id=BB09 source=Exdeath
+            event thunder-iii-1-8085 175.3 name="Thunder III 1"
+            event thunder-iii-2-8115 178.3 name="Thunder III 2"
+            event damning-edict-8166 183.4 name="Damning Edict" {
+                sync Ability id=BB01 source=Chaos
+            }
+            event slap-happy-castbar-8179 184.7 name="Slap Happy (castbar)" {
+                sync Ability source=Kefka {
+                    field id BAE6 BAE7
+                }
+            }
+            event slap-happy-1-8188 185.6 name="Slap Happy 1"
+            event slap-happy-2-8194 186.2 name="Slap Happy 2"
+            event slap-happy-3-8202 187 name="Slap Happy 3"
+            event slap-happy-4-8212 188 name="Slap Happy 4" {
+                sync Ability id=BAE9 source=Kefka
+            }
+            event shocking-impact-shockwave-8212 188 name="Shocking Impact/Shockwave"
+            event "3-tethers-8218" 188.6 name="--3 tethers--" {
+                sync SpawnNpcExtra tetherId="0054"
+            }
+            event nothingness-8287 195.5 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8303 197.1 name="Primordial Crust Quake?"
+            event nothingness-8338 200.6 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8358 202.6 name="Primordial Crust Quake?"
+            event nothingness-8389 205.7 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8405 207.3 name="Primordial Crust Quake"
+            event damning-edict-8439 210.7 name="Damning Edict" {
+                sync Ability id=BB01 source=Chaos
+            }
+            event look-upon-me-and-despair-castbar-8443 211.1 name="Look upon Me and Despair (castbar)" {
+                sync Ability id=BAEC source=Kefka
+            }
+            event look-upon-me-and-despair-8454 212.2 name="Look upon Me and Despair" {
+                sync Ability id=BAEE source=Kefka
+            }
+            sync 214.3 Ability id=C4BA source=Kefka
+            sync 216.6 Ability id=BB09 source=Exdeath
+            event thunder-iii-1-8498 216.6 name="Thunder III 1"
+            event thunder-iii-2-8528 219.6 name="Thunder III 2"
+            event "3-tethers-8563" 223.1 name="--3 tethers--" {
+                sync SpawnNpcExtra tetherId="0054"
+            }
+            event nothingness-8630 229.8 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8646 231.4 name="Primordial Crust Quake"
+            event aetherlink-8652 232 name=Aetherlink {
+                sync Ability {
+                    field id C2E4 C2E5
+                    field source Chaos Exdeath
+                }
+            }
+            event nothingness-8681 234.9 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8697 236.5 name="Primordial Crust Quake"
+            event nothingness-8732 240 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8748 241.6 name="Primordial Crust Quake"
+            event white-hole-8844 251.2 name="White Hole"
+            event longitudinal-implosion-latitudinal-implosion-castbar-8844 251.2 name="Longitudinal Implosion/Latitudinal Implosion (castbar)" {
+                sync Ability source=Chaos {
+                    field id BAFD BAFE
+                }
+            }
+            event shockwave-1-8852 252 name="Shockwave 1"
+            event slap-happy-castbar-8859 252.7 name="Slap Happy (castbar)" {
+                sync Ability source=Kefka {
+                    field id BAE6 BAE7
+                }
+            }
+            event slap-happy-1-8867 253.5 name="Slap Happy 1"
+            event shockwave-2-8872 254 name="Shockwave 2"
+            event slap-happy-2-8872 254 name="Slap Happy 2"
+            event slap-happy-3-8879 254.7 name="Slap Happy 3"
+            event slap-happy-4-8892 256 name="Slap Happy 4" {
+                sync Ability id=BAE9 source=Kefka
+            }
+            event shocking-impact-shockwave-8892 256 name="Shocking Impact/Shockwave"
+            event "2-tethers-8896" 256.4 name="--2 tethers--" {
+                sync SpawnNpcExtra tetherId="0054"
+            }
+            event nothingness-8966 263.4 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-8982 265 name="Primordial Crust Quake"
+            event look-upon-me-and-despair-castbar-9023 269.1 name="Look upon Me and Despair (castbar)" {
+                sync Ability id=BAED source=Kefka
+            }
+            event "1-tether-9027" 269.5 name="--1 tether--"
+            event look-upon-me-and-despair-9034 270.2 name="Look upon Me and Despair" {
+                sync Ability id=BAEE source=Kefka
+            }
+            event nothingness-9038 270.6 name=Nothingness {
+                sync Ability id=BAFC source="Black Hole"
+            }
+            event primordial-crust-quake-9054 272.2 name="Primordial Crust Quake"
+            sync 272.3 Ability id=C533 source=Kefka
+            event blizzard-iii-castbar-9127 279.5 name="Blizzard III (castbar)" {
+                sync Ability id=BB0F source=Exdeath
+            }
+            event blizzard-iii-1-9158 282.6 name="Blizzard III 1" {
+                sync Ability id=BB0D source=Exdeath
+            }
+            event stomp-a-mole-castbar-9167 283.5 name="Stomp-a-Mole (castbar)" {
+                sync Ability id=BAEF source=Kefka
+            }
+            event stomp-a-mole-1-9183 285.1 name="Stomp-a-Mole 1"
+            event knock-down-1-9183 285.1 name="Knock Down 1" {
+                sync Ability id=BB03 source=Chaos
+            }
+            event blizzard-iii-2-9188 285.6 name="Blizzard III 2" {
+                sync Ability id=BB0D source=Exdeath
+            }
+            event stomp-a-mole-2-9196 286.4 name="Stomp-a-Mole 2"
+            event stomp-a-mole-3-9209 287.7 name="Stomp-a-Mole 3"
+            event stomp-a-mole-4-9222 289 name="Stomp-a-Mole 4"
+            event knock-down-2-9238 290.6 name="Knock Down 2" {
+                sync Ability id=BB03 source=Chaos
+            }
+            event blizzard-iii-9270 293.8 name="Blizzard III" {
+                sync Ability id=BB11 source=Exdeath
+            }
+            event big-bang-9283 295.1 name="Big Bang" {
+                sync Ability id=BB05 source=Chaos
+            }
+            event chaos-untargetable-9418 308.6 name="--Chaos untargetable?--"
+            event exdeath-untargetable-9418 308.6 name="--Exdeath untargetable?--"
+            event bowels-of-agony-enrage-9468 313.6 name="Bowels of Agony (Enrage)?"
+            event meteor-enrage-9468 313.6 name="Meteor (Enrage)?"
+            event bowels-of-agony-chaos-enrage-9518 318.6 name="Bowels of Agony (Chaos Enrage)?" {
+                sync Ability id=C61F source=Chaos
+            }
+            event meteor-exdeath-enrage-9518 318.6 name="Meteor (Exdeath Enrage)?" {
+                sync Ability id=C61E source=Exdeath
+            }
+        }
+        step both-enrage {
+            enter StartsUsing id=C258 source=Exdeath from="p3/fight" at=308.6
+            enter StartsUsing id=C259 source=Chaos from="p3/fight" at=308.6
+            enter StartsUsing id=C258 source=Exdeath resume-at=0
+            enter StartsUsing id=C259 source=Chaos resume-at=0
+            event bowels-of-agony-enrage-120050 5 name="Bowels of Agony (Enrage)" {
+                sync Ability id=C259 source=Chaos
+            }
+            event meteor-enrage-120050 5 name="Meteor (Enrage)" {
+                sync Ability id=C258 source=Exdeath
+            }
+        }
+        step exdeath-enrage {
+            enter StartsUsing id=C61E source=Exdeath from="p3/fight" at=308.6 before=940 after=5
+            enter StartsUsing id=C61E source=Exdeath resume-at=0
+            event meteor-exdeath-enrage-130100 10 name="Meteor (Exdeath Enrage)" {
+                sync Ability id=C61E source=Exdeath
+            }
+        }
+        step chaos-enrage {
+            enter StartsUsing id=C61F source=Chaos from="p3/fight" at=308.6 before=940 after=5
+            enter StartsUsing id=C61F source=Chaos resume-at=0
+            event bowels-of-agony-chaos-enrage-140100 10 name="Bowels of Agony (Chaos Enrage)" {
+                sync Ability id=C61F source=Chaos
+            }
+        }
+    }
+    phase p4 {
+        step fight {
+            enter ActorControl command="80000027" data0="2E" from-phase=p3
+            enter ActorControl command="80000027" data0="2E" resume-at=0
+            enter StartsUsing id=C2DC source=Kefka from-phase=p3 resume-at=7.3
+            enter StartsUsing id=C2DC source=Kefka resume-at=7.3
+            enter Ability id=C2DC source=Kefka from-phase=p3 resume-at=12.3
+            enter Ability id=C2DC source=Kefka resume-at=12.3
+            event targetable-10899 2.2 name=--targetable--
+            sync 7.3 StartsUsing id=C2DC source=Kefka
+            event kefka-says-11000 12.3 name="Kefka Says" {
+                sync Ability id=C2DC source=Kefka
+            }
+            event middle-11031 15.4 name=--middle-- {
+                sync Ability id=C3FD source=Kefka
+            }
+            event mystery-magic-1-11095 21.8 name="Mystery Magic 1" {
+                sync Ability id=BA94 source=Kefka
+            }
+            event thrumming-thunder-iii-11095 21.8 name="Thrumming Thunder III"
+            event blizzard-iii-blowout-11095 21.8 name="Blizzard III Blowout"
+            event grand-cross-11139 26.2 name="Grand Cross" {
+                sync Ability id=BB14 source="Neo Exdeath"
+            }
+            event first-debuffs-11139 26.2 name="--first debuffs--"
+            event inferno-tsunami-11189 31.2 name="Inferno/Tsunami" {
+                sync Ability source=Chaos {
+                    field id BB20 BB21
+                }
+            }
+            event mystery-magic-2-11243 36.6 name="Mystery Magic 2" {
+                sync Ability id=BA94 source=Kefka
+            }
+            event thrumming-thunder-iii-11243 36.6 name="Thrumming Thunder III"
+            event blizzard-iii-blowout-11243 36.6 name="Blizzard III Blowout"
+            event grand-cross-11287 41 name="Grand Cross" {
+                sync Ability id=BB14 source="Neo Exdeath"
+            }
+            event second-debuffs-11287 41 name="--second debuffs--"
+            event tsunami-inferno-11337 46 name="Tsunami/Inferno" {
+                sync Ability source=Chaos {
+                    field id BB21 BB20
+                }
+            }
+            event mystery-magic-3-11394 51.7 name="Mystery Magic 3" {
+                sync Ability id=BA94 source=Kefka
+            }
+            event thrumming-thunder-iii-11394 51.7 name="Thrumming Thunder III"
+            event blizzard-iii-blowout-11394 51.7 name="Blizzard III Blowout"
+            event grand-cross-11436 55.9 name="Grand Cross" {
+                sync Ability id=BB14 source="Neo Exdeath"
+            }
+            event third-debuffs-11446 56.9 name="--third debuffs--"
+            sync 57.8 Ability id=C554 source=Kefka
+            event flood-of-naught-11557 68 name="Flood of Naught" {
+                sync Ability source="Neo Exdeath" {
+                    field id C392 C393 C3A1 C3A2
+                }
+            }
+            event edge-of-death-11561 68.4 name="Edge of Death" {
+                sync Ability id=C396 source="Neo Exdeath"
+            }
+            event white-antilight-11561 68.4 name="White Antilight"
+            event black-antilight-11561 68.4 name="Black Antilight"
+            sync 71.4 Ability id=C555 source=Kefka
+            event death-surge-11599 72.2 name="Death Surge" {
+                sync Ability {
+                    field id BB1C BB1D
+                }
+            }
+            event mana-charge-11642 76.5 name="Mana Charge" {
+                sync Ability id=BAA4 source=Kefka
+            }
+            event short-debuffs-11642 76.5 name="--short debuffs--"
+            event death-bolt-11645 76.8 name="Death Bolt"
+            event death-wave-11645 76.8 name="Death Wave"
+            event thrumming-thunder-iii-11725 84.8 name="Thrumming Thunder III" {
+                sync Ability source=Kefka {
+                    field id BA9F BAA1
+                }
+            }
+            event death-shriek-11735 85.8 name="Death Shriek" {
+                sync Ability {
+                    field id BB16 BB17
+                }
+            }
+            event twisters-donuts-11802 92.5 name="--twisters/donuts?--" duration=5.0 {
+                sync StartsUsing source=Chaos {
+                    field id BB22 BB23
+                }
+            }
+            event ultima-upsurge-11825 94.8 name="Ultima Upsurge" {
+                sync Ability id=C24A source=Kefka
+            }
+            event stray-flames-11852 97.5 name="Stray Flames" {
+                sync Ability source=Chaos {
+                    field id BB22 BB23
+                }
+            }
+            event long-debuffs-11893 101.6 name="--long debuffs--"
+            event death-wave-11894 101.7 name="Death Wave" {
+                sync Ability {
+                    field id BB1A BB1B
+                }
+            }
+            event death-bolt-11894 101.7 name="Death Bolt"
+            event blizzard-iii-blowout-11905 102.8 name="Blizzard III Blowout" {
+                sync Ability source=Kefka {
+                    field id BA98 BA9B
+                }
+            }
+            event death-shriek-11974 109.7 name="Death Shriek" {
+                sync Ability source="Neo Exdeath" {
+                    field id BB16 BB17
+                }
+            }
+            event twisters-donuts-12030 115.3 name="--twisters/donuts?--" duration=5.0 {
+                sync StartsUsing source=Chaos {
+                    field id BB24 BB25
+                }
+            }
+            event mana-release-12038 116.1 name="Mana Release" {
+                sync Ability id=BAA5 source=Kefka
+            }
+            event stray-spray-12080 120.3 name="Stray Spray" {
+                sync Ability source=Chaos {
+                    field id BB24 BB25
+                }
+            }
+            event thrumming-thunder-iii-12089 121.2 name="Thrumming Thunder III" {
+                sync Ability source=Kefka {
+                    field id BA9F BAA1
+                }
+            }
+            event blizzard-iii-blowout-12089 121.2 name="Blizzard III Blowout"
+            event untargetable-12130 125.3 name=--untargetable?--
+            event middle-12153 127.6 name=--middle?--
+            event light-of-judgment-enrage-12181 130.4 name="Light of Judgment (Enrage)?"
+            event ultima-upsurge-12217 134 name="Ultima Upsurge?"
+            event untargetable-12217 134 name=--untargetable--
+            event targetable-12527 165 name=--targetable?--
+            event ultima-repeater-castbar-12597 172 name="Ultima Repeater (castbar)?"
+        }
+    }
+    phase p5 {
+        step fight {
+            enter Ability id=C3FD source=Kefka from="p4/fight" at=127.6 before=90 after=5
+            enter ActorControl command="80000027" data0="22" from="p4/fight" resume-at=10.5
+            enter ActorControl command="80000027" data0="22" resume-at=10.5
+            event ultima-upsurge-13620 6.4 name="Ultima Upsurge" {
+                sync Ability id=C24A source=Kefka
+            }
+            event untargetable-13620 6.4 name=--untargetable--
+            sync 10.5 ActorControl command="80000027" data0="22"
+            event targetable-13930 37.4 name=--targetable--
+            sync 40.6 StartsUsing before=1400.0 after=0.0 id=BB40 source=Kefka
+            event ultima-repeater-castbar-14002 44.6 name="Ultima Repeater (castbar)" {
+                sync Ability id=BB40 source=Kefka
+            }
+            event ultima-repeater-1-14013 45.7 name="Ultima Repeater 1"
+            event ultima-repeater-2-14021 46.5 name="Ultima Repeater 2"
+            event ultima-repeater-3-14028 47.2 name="Ultima Repeater 3"
+            event ultima-repeater-4-14036 48 name="Ultima Repeater 4"
+            sync 49.8 Ability id=C652 source=Kefka
+            event fell-forces-1-14062 50.6 name="Fell Forces 1" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            sync 53 Ability id=C652 source=Kefka
+            event fell-forces-2-14094 53.8 name="Fell Forces 2" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            sync 56.1 Ability id=C652 source=Kefka
+            event fell-forces-3-14125 56.9 name="Fell Forces 3" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            event flood-tell-1-14144 58.8 name="--Flood Tell 1--"
+            event flood-tell-2-14154 59.8 name="--Flood Tell 2--"
+            event flood-tell-3-14164 60.8 name="--Flood Tell 3--"
+            event flood-tell-4-14174 61.8 name="--Flood Tell 4--"
+            event flood-castbar-14178 62.2 name="Flood (castbar)" {
+                sync Ability id=C13F source=Kefka
+            }
+            event chaotic-flood-x4-14190 63.4 name="Chaotic Flood x4"
+            event flood-1-14190 63.4 name="Flood 1"
+            event flood-2-14200 64.4 name="Flood 2"
+            event flood-3-14210 65.4 name="Flood 3"
+            event flood-4-14220 66.4 name="Flood 4"
+            event maddening-orchestra-14310 75.4 name="Maddening Orchestra" {
+                sync Ability id=BB50 source=Kefka
+            }
+            event holy-14319 76.3 name=Holy {
+                sync Ability id=BB54 source=Kefka
+            }
+            event flare-14319 76.3 name=Flare
+            event maddening-orchestra-14342 78.6 name="Maddening Orchestra" {
+                sync Ability id=BB51 source=Kefka
+            }
+            event holy-14351 79.5 name=Holy {
+                sync Ability id=BB54 source=Kefka
+            }
+            event chaotic-flare-14351 79.5 name="Chaotic Flare"
+            event chaotic-holy-14386 83 name="Chaotic Holy" {
+                sync Ability id=BB56 source=Kefka
+            }
+            event flare-diffusion-14386 83 name="Flare Diffusion"
+            sync 86.8 Ability id=C652 source=Kefka
+            event fell-forces-1-14432 87.6 name="Fell Forces 1" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            sync 89.9 Ability id=C652 source=Kefka
+            event fell-forces-2-14463 90.7 name="Fell Forces 2" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            event celestriad-14527 97.1 name=Celestriad {
+                sync Ability id=BB42 source=Kefka
+            }
+            event "1st-tower-14557" 100.1 name="--1st tower--" {
+                sync ActorControlExtra category="019D" param1="10" param2="20"
+            }
+            event catastrophic-choice-14611 105.5 name="Catastrophic Choice" {
+                sync Ability source=Kefka {
+                    field id C24E C24F
+                }
+            }
+            event "2nd-tower-14617" 106.1 name="--2nd tower--"
+            event fire-iii-blizzard-iii-thunder-iii-14618 106.2 name="Fire III/Blizzard III/Thunder III"
+            event quake-tornado-14619 106.3 name="Quake/Tornado" {
+                sync Ability source=Kefka {
+                    field id BB4A BB4B
+                }
+            }
+            event "3rd-tower-14677" 112.1 name="--3rd tower--"
+            event fire-iii-blizzard-iii-thunder-iii-14678 112.2 name="Fire III/Blizzard III/Thunder III" {
+                sync Ability source=Kefka {
+                    field id BB43 BB44 BB45
+                }
+            }
+            event catastrophic-choice-14732 117.6 name="Catastrophic Choice" {
+                sync Ability source=Kefka {
+                    field id C24E C24F
+                }
+            }
+            event fire-iii-blizzard-iii-thunder-iii-14738 118.2 name="Fire III/Blizzard III/Thunder III"
+            event quake-tornado-14740 118.4 name="Quake/Tornado" {
+                sync Ability source=Kefka {
+                    field id BB4A BB4B
+                }
+            }
+            event ultima-repeater-castbar-14821 126.5 name="Ultima Repeater (castbar)" {
+                sync Ability id=BB40 source=Kefka
+            }
+            event ultima-repeater-1-14832 127.6 name="Ultima Repeater 1"
+            event ultima-repeater-2-14840 128.4 name="Ultima Repeater 2"
+            event ultima-repeater-3-14847 129.1 name="Ultima Repeater 3"
+            event ultima-repeater-4-14855 129.9 name="Ultima Repeater 4"
+            sync 131.7 Ability id=C652 source=Kefka
+            event fell-forces-1-14881 132.5 name="Fell Forces 1" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            sync 134.9 Ability id=C652 source=Kefka
+            event fell-forces-2-14913 135.7 name="Fell Forces 2" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            event stray-apocalypse-castbar-14967 141.1 name="Stray Apocalypse (castbar)" {
+                sync Ability id=BB3B source=Kefka
+            }
+            event stray-apocalypse-1-x6-14974 141.8 name="Stray Apocalypse 1 x6"
+            sync 143.6 Ability before=2.0 after=2.0 id=BB3C source=Kefka
+            event stray-apocalypse-2-x6-14999 144.3 name="Stray Apocalypse 2 x6"
+            sync 146.1 Ability before=2.0 after=2.0 id=BB3C source=Kefka
+            event stray-apocalypse-3-x6-15024 146.8 name="Stray Apocalypse 3 x6"
+            sync 148.6 Ability before=2.0 after=2.0 id=BB3C source=Kefka
+            event stray-apocalypse-4-x6-15049 149.3 name="Stray Apocalypse 4 x6"
+            sync 151.1 Ability before=2.0 after=2.0 id=BB3C source=Kefka
+            event stray-apocalypse-5-x6-15074 151.8 name="Stray Apocalypse 5 x6"
+            sync 153.6 Ability before=2.0 after=2.0 id=BB3C source=Kefka
+            event stray-apocalypse-6-x6-15099 154.3 name="Stray Apocalypse 6 x6"
+            event stray-entropy-castbar-15138 158.2 name="Stray Entropy (castbar)" {
+                sync Ability id=BB3E source=Kefka
+            }
+            event stray-entropy-15147 159.1 name="Stray Entropy" {
+                sync Ability id=BB3F source=Kefka
+            }
+            event maddening-orchestra-15230 167.4 name="Maddening Orchestra" {
+                sync Ability id=BB50 source=Kefka
+            }
+            event holy-15239 168.3 name=Holy {
+                sync Ability id=BB54 source=Kefka
+            }
+            event flare-15239 168.3 name=Flare
+            event maddening-orchestra-15262 170.6 name="Maddening Orchestra" {
+                sync Ability id=BB51 source=Kefka
+            }
+            event holy-15271 171.5 name=Holy {
+                sync Ability id=BB54 source=Kefka
+            }
+            event chaotic-flare-15271 171.5 name="Chaotic Flare"
+            event flare-diffusion-15306 175 name="Flare Diffusion" {
+                sync Ability id=BB55 source=Kefka
+            }
+            event chaotic-holy-15306 175 name="Chaotic Holy"
+            sync 178.8 Ability id=C652 source=Kefka
+            event fell-forces-1-15352 179.6 name="Fell Forces 1" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            sync 181.9 Ability id=C652 source=Kefka
+            event fell-forces-2-15383 182.7 name="Fell Forces 2" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            sync 185 Ability id=C652 source=Kefka
+            event fell-forces-3-15414 185.8 name="Fell Forces 3" {
+                sync Ability source=Kefka {
+                    field id C653 C654 C655
+                }
+            }
+            event forsaken-1-15527 197.1 name="Forsaken 1" {
+                sync Ability id=BB35 source=Kefka
+            }
+            event forsaken-ground-forsaken-bonds-1-15587 203.1 name="Forsaken Ground/Forsaken Bonds 1"
+            event forsaken-2-15609 205.3 name="Forsaken 2" {
+                sync Ability id=BB36 source=Kefka
+            }
+            event forsaken-ground-forsaken-bonds-2-15659 210.3 name="Forsaken Ground/Forsaken Bonds 2"
+            event forsaken-3-15690 213.4 name="Forsaken 3" {
+                sync Ability id=BB36 source=Kefka
+            }
+            event forsaken-ground-forsaken-bonds-3-15740 218.4 name="Forsaken Ground/Forsaken Bonds 3"
+            event forsaken-4-15772 221.6 name="Forsaken 4" {
+                sync Ability id=BB36 source=Kefka
+            }
+            event forsaken-ground-forsaken-bonds-4-15822 226.6 name="Forsaken Ground/Forsaken Bonds 4"
+            sync 231.8 StartsUsing id=BB3A source=Kefka
+            event forsaken-null-enrage-16134 257.8 name="Forsaken Null (Enrage)" {
+                sync Ability id=BB3A source=Kefka
+            }
+            event untargetable-16178 262.2 name=--untargetable--
+        }
+    }
+    phase enrage {
+        step kefka {
+            enter StartsUsing id=BABB source=Kefka from="p1/fight" at=197.5
+            enter StartsUsing id=BABB source=Kefka from="p4/fight" at=125.5
+            enter StartsUsing id=BABB source=Kefka resume-at=0
+            event light-of-judgment-enrage-100050 5 name="Light of Judgment (Enrage)" {
+                sync Ability id=BABB source=Kefka
+            }
+        }
+    }
+}

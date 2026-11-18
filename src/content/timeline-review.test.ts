@@ -87,6 +87,7 @@ const reviewedIds = [
   "dt-dungeon-yuweyawata",
   "dt-deep-dungeon-the-final-verse-quantum",
   "dt-ultimate-futures-rewritten",
+  "dt-ultimate-dancing-mad",
   "dt-trial-arkveld",
   "dt-trial-arkveld-ex",
   "dt-trial-byakko-un",
