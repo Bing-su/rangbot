@@ -1,7 +1,5 @@
 import {
   type Direction8,
-  type EncounterTrigger,
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   beforeEffectExpires,
@@ -14,8 +12,8 @@ import {
 } from "$src/content/api";
 
 import { endOracleMechanic, oracle } from "./oracle-phase";
-import { readFuturesOptions } from "./settings";
-import type { RelativityDebuff, RelativityState, State } from "./state";
+import type { Trigger, Triggers } from "./settings";
+import type { RelativityDebuff, RelativityState } from "./state";
 
 type Role = "dps" | "support";
 type Movement = "middle" | "assigned" | "middleAssigned" | "outsideAssigned";
@@ -123,7 +121,7 @@ function relativityPosition(
     : { key: "relativityQualifiedPair", values: { first, second, qualifier } };
 }
 
-function relativityStep(delayMs: number, step: number): EncounterTrigger<State> {
+function relativityStep(delayMs: number, step: number): Trigger {
   return {
     id: "relativity-step-" + (step + 1),
     eventKind: "GainsEffect",
@@ -143,7 +141,7 @@ function relativityStep(delayMs: number, step: number): EncounterTrigger<State> 
         return undefined;
       }
       const [action, movement] = details;
-      const directional = readFuturesOptions(context.options).ultimateRel === "yNorthDPSEast";
+      const directional = context.options.ultimateRel === "yNorthDPSEast";
       const { key, values } = directional
         ? relativityPosition(movement, role, debuff, state.relativity)
         : { key: "relativityActionOnly", values: {} };
@@ -156,7 +154,7 @@ function relativityStep(delayMs: number, step: number): EncounterTrigger<State> 
   };
 }
 
-export const relativityTriggers: EncounterTriggers<State> = [
+export const relativityTriggers: Triggers = [
   {
     id: "ultimate-relativity-raidwide",
     eventKind: "StartsUsing",

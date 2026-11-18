@@ -1,6 +1,6 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type { ContentSettingsDefinition } from "$src/content/api";
 
-export const r3sSettings = {
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -18,4 +18,3 @@ export const r3sSettings = {
     },
   ],
 } as const satisfies ContentSettingsDefinition;
-export const readR3sOptions = createContentOptionsReader("dt-raid-r3s", r3sSettings);

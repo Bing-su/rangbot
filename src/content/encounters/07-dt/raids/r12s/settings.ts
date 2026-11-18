@@ -1,4 +1,12 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTrigger,
+  EncounterTriggers,
+  SharedState,
+} from "$src/content/api";
+
+import type { State } from "./state";
 
 const basic = {
   value: "none",
@@ -6,7 +14,7 @@ const basic = {
   descriptionKey: "basic.description",
 } as const;
 
-export const r12sSettings = {
+export const settings = {
   titleKey: "title",
   groups: [
     { id: "doorboss", labelKey: "doorboss" },
@@ -84,4 +92,20 @@ export const r12sSettings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-export const readR12sOptions = createContentOptionsReader("dt-raid-r12s", r12sSettings);
+export type Settings = typeof settings;
+
+type Groups = {
+  phaseTransition: "StartsUsing" | "ActionEffect";
+  entrance: "GainsEffect" | "StartsUsing";
+  replicationLifecycle: "StartsUsing" | "ActionEffect" | "AddedCombatant";
+  mortalSlayer: "AddedCombatant" | "ActionEffect";
+  splitScourge: "ActorControl" | "ActionEffect";
+  manaSpheres: "AddedCombatant" | "AbilityExtra" | "RemovedCombatant";
+};
+export type Definition = EncounterDefinition<State, Groups, Settings>;
+export type Triggers = EncounterTriggers<State, Groups, Settings>;
+export type Trigger<Capture extends SharedState = SharedState> = EncounterTrigger<
+  State,
+  Capture,
+  Settings
+>;

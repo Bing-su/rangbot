@@ -10,9 +10,8 @@ import {
   wipe,
 } from "$project/tests/helpers/r11s";
 import { content } from "$src/engine/content";
+import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
-
-import { readR11sOptions } from "./settings";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -313,13 +312,16 @@ it("keeps personal atomic impacts out of towers and selects opposite meteor corn
 });
 
 it("validates strategy defaults and rejects invalid values", () => {
-  expect(readR11sOptions({})).toEqual({
+  expect(session.create(registration.encounter).triggerContext.options).toEqual({
     majesticMeteowrathTetherDir: "cw",
     twoWayFireballBaitDir: "ew",
   });
-  expect(() => readR11sOptions({ "dt-raid-r11s.majesticMeteowrathTetherDir": "invalid" })).toThrow(
-    /Invalid/,
-  );
+  expect(() =>
+    session.create(registration.encounter, {
+      logLanguage: "en",
+      options: { "dt-raid-r11s.majesticMeteowrathTetherDir": "invalid" },
+    }),
+  ).toThrow(/Invalid/);
 });
 
 it.each(["en", "ko"])("renders dynamic mechanics in %s", async (locale) => {

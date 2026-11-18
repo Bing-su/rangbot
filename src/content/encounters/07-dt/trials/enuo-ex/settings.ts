@@ -1,6 +1,13 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentOptionValues,
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTriggers,
+} from "$src/content/api";
 
-const settings = {
+import type { State } from "./state";
+
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -34,6 +41,8 @@ const settings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-const readOptions = createContentOptionsReader("dt-trial-enuo-ex", settings);
+export type Settings = typeof settings;
+export type Definition = EncounterDefinition<State, never, Settings>;
+export type Triggers = EncounterTriggers<State, never, Settings>;
 
-export { readOptions, settings };
+export type GazeStrategy = ContentOptionValues<Settings>["gazeOrbStrat"];

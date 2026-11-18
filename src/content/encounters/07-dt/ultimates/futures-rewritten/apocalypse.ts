@@ -2,7 +2,6 @@ import {
   type ActorReference,
   type Direction8,
   type EncounterTrigger,
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   callout,
@@ -19,7 +18,7 @@ import {
 
 import { endOracleMechanic, oracle } from "./oracle-phase";
 import { futuresParty } from "./party";
-import { readFuturesOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { ApocalypseState, State, WaterDuration } from "./state";
 
 type World = RuleContext["world"];
@@ -274,7 +273,7 @@ export const apocalypseTriggers = [
       const towardSecond = rotate8(second, -rotation);
       const appearance = { severity: "info", durationMs: 11000 } as const;
       const role = world.player.role();
-      if (role !== undefined && readFuturesOptions(context.options).apoc === "dpsNE-CW") {
+      if (role !== undefined && context.options.apoc === "dpsNE-CW") {
         const firstIsDps = ["NE", "E", "SE", "S"].includes(first);
         const useFirst = firstIsDps === (role === "dps");
         return {
@@ -370,4 +369,4 @@ export const apocalypseTriggers = [
       ],
     }),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

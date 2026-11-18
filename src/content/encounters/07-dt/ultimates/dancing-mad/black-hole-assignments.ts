@@ -6,12 +6,12 @@ import {
   directions8,
 } from "$src/content/api";
 
-import type { readDancingMadOptions } from "./settings";
+import type { DancingMadOptions } from "./settings";
 import type { HoleDirection, InLine, State } from "./state";
 
-type Options = ReturnType<typeof readDancingMadOptions>;
 type World = RuleContext["world"];
 type Alert = ReturnType<typeof callout>;
+export type BlackHoleOptions = Pick<DancingMadOptions, "blackHole" | "blackHoleTether">;
 type Slot = 1 | 2 | 3;
 type Assignment =
   | { kind: "keep" | "pass" }
@@ -36,7 +36,7 @@ export function clockwiseHoles(
 function singleOrPair(
   round: number,
   player: PlayerAssignment,
-  strategy: Options["blackHole"],
+  strategy: DancingMadOptions["blackHole"],
 ): Assignment | undefined {
   const { line, dps, accretion } = player;
   if (round === 10) {
@@ -117,7 +117,7 @@ function assignmentAlert(
   round: number,
   directions: readonly HoleDirection[],
   side: Direction8 | null,
-  directionMode: Options["blackHoleTether"],
+  directionMode: DancingMadOptions["blackHoleTether"],
 ): Alert | undefined {
   if (assignment.kind === "keep" || assignment.kind === "pass") {
     return callout(`blackHole.${assignment.kind}`, {
@@ -158,13 +158,13 @@ export function blackHoleAssignment(
   world: World,
   round: number,
   directions: readonly HoleDirection[],
-  options: Options,
+  options: BlackHoleOptions,
 ): Alert | undefined {
-  const { blackHole, blackHoleTether } = options;
+  const { blackHole: strategy, blackHoleTether } = options;
   const id = world.player.id;
   const line = state.accretion.lines[id ?? ""]?.number;
   const role = world.player.role();
-  if (blackHole === "none" || id === undefined || line === undefined || role === undefined) {
+  if (strategy === "none" || id === undefined || line === undefined || role === undefined) {
     return undefined;
   }
   const seen = state.accretion.observedTargets;
@@ -173,8 +173,8 @@ export function blackHoleAssignment(
   const player = { line, dps: role === "dps", accretion };
   const assignment =
     round >= 3 && round <= 8
-      ? handoff(round, player, blackHole !== "sda")
-      : singleOrPair(round, player, blackHole);
+      ? handoff(round, player, strategy !== "sda")
+      : singleOrPair(round, player, strategy);
   return assignment === undefined
     ? undefined
     : assignmentAlert(assignment, round, directions, state.blackHoles.kefkaSide, blackHoleTether);

@@ -1,6 +1,5 @@
 import {
   type Direction8,
-  type EncounterTriggers,
   callout,
   direction8,
   headingBearingRadians,
@@ -9,14 +8,9 @@ import {
 } from "$src/content/api";
 import { gazePath, portalDirection } from "$src/content/encounters/07-dt/trials/enuo-geometry";
 
-import { readOptions } from "./settings";
-import type { State } from "./state";
+import type { GazeStrategy, Triggers } from "./settings";
 
-function orbAlert(
-  start: Direction8,
-  darkOrbs: readonly Direction8[],
-  strategy: ReturnType<typeof readOptions>["gazeOrbStrat"],
-) {
+function orbAlert(start: Direction8, darkOrbs: readonly Direction8[], strategy: GazeStrategy) {
   const severity = "info" as const;
   if (strategy === "tank") {
     return callout("tankOrbs", { severity, values: { direction: rotate16(start, 1) } });
@@ -84,13 +78,13 @@ const gazeTriggers = [
         return { state: next };
       }
       const start = state.rotation === "clockwise" ? state.gazeCone : rotate8(state.gazeCone, -1);
-      const strategy = readOptions(context.options).gazeOrbStrat;
+      const strategy = context.options.gazeOrbStrat;
       const alert = orbAlert(start, darkOrbs, strategy);
       return alert === undefined
         ? { state: next, diagnostic: "insufficientEvidence" }
         : { state: next, alerts: [alert] };
     },
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;
 
 export { gazeTriggers };

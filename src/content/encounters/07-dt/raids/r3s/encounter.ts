@@ -1,13 +1,13 @@
 import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
 
 import { actorDirection, towerSafeSpots } from "./geometry";
-import { r3sSettings, readR3sOptions } from "./settings";
+import { settings } from "./settings";
 import { type State, emptyTagTeam, tagTeam } from "./tag-team";
 
 export const encounter = {
   id: "dt-raid-r3s",
   zoneId: "4CE",
-  settings: r3sSettings,
+  settings,
   initialState: emptyTagTeam,
   triggers: [
     ...tagTeam,
@@ -75,10 +75,9 @@ export const encounter = {
       id: "barbarous-barrage-knockback",
       eventKind: "StartsUsing",
       match: { abilityId: "93FB", source: "Brute Bomber" },
-      condition: ({ context }) =>
-        readR3sOptions(context.options).barbarousBarrageKnockback !== "none",
+      condition: ({ context }) => context.options.barbarousBarrageKnockback !== "none",
       delayMs: ({ context }) => {
-        const option = readR3sOptions(context.options).barbarousBarrageKnockback;
+        const option = context.options.barbarousBarrageKnockback;
         if (option === "first") {
           return 9000;
         }
@@ -164,4 +163,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State, never, typeof settings>;

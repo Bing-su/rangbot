@@ -1,6 +1,6 @@
-import { type EncounterTriggers, callout, isYou } from "$src/content/api";
+import { callout, isYou } from "$src/content/api";
 
-import { readR4sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 export const electronStream = [
@@ -60,7 +60,7 @@ export const electronStream = [
     condition: isYou,
     postRun: ({ state, event, world, context }) => {
       const next = { ...state, seenConductor: true };
-      const strategy = readR4sOptions(context.options).ionCluster;
+      const strategy = context.options.ionCluster;
       let suffix = "";
       if (strategy === "DN" && (event.effectId === "FA4" || event.effectId === "FA5")) {
         const role = world.player.role();
@@ -98,4 +98,4 @@ export const electronStream = [
       };
     },
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

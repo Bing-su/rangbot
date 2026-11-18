@@ -1,9 +1,9 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import { callout, isYou, responses } from "$src/content/api";
 
 import { addTriggers } from "./adds";
 import { gazeTriggers } from "./gaze";
 import { positionTriggers } from "./positions";
-import { settings } from "./settings";
+import { type Definition, settings } from "./settings";
 import type { State } from "./state";
 
 const boss = "Enuo";
@@ -100,6 +100,6 @@ const encounter = {
     ...gazeTriggers,
     ...addTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies Definition;
 
 export { encounter };

@@ -12,7 +12,7 @@ import { updateStructured } from "./session-structured-timeline";
 
 type Session = ReturnType<typeof sessionState.create>;
 type PreparedInput = ReturnType<typeof prepare>;
-const { create, createContext } = sessionState,
+const { create, createContexts } = sessionState,
   { deliver, upcoming, display } = delivery,
   // Discard pending encounter work while callers decide which observations to retain.
   resetEncounter = (session: Session): Session => ({
@@ -310,7 +310,7 @@ const { create, createContext } = sessionState,
   },
   setContext = (session: Session, context: unknown) => ({
     ...session,
-    context: createContext(context, session.encounter),
+    ...createContexts(context, session.encounter),
   }),
   session = { create, setContext, step, stepPrepared, stepObserved, upcoming, display };
 

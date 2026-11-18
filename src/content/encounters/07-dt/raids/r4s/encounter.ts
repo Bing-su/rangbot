@@ -1,12 +1,12 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { callout, responses } from "$src/content/api";
 
 import { electronStream } from "./electron-stream";
 import { electrope } from "./electrope";
 import { fulminousField } from "./fulminous-field";
 import { rainingSwords } from "./raining-swords";
 import { sabbaths } from "./sabbaths";
-import { r4sSettings } from "./settings";
-import { type State, initialState } from "./state";
+import { type Definition, settings } from "./settings";
+import { initialState } from "./state";
 import { sunrise } from "./sunrise";
 import { wallBoss } from "./wall-boss";
 import { witchHunt } from "./witch-hunt";
@@ -15,7 +15,7 @@ export const encounter = {
   id: "dt-raid-r4s",
   zoneId: "4D0",
   initialState,
-  settings: r4sSettings,
+  settings,
   triggers: [
     ...wallBoss,
     ...sabbaths,
@@ -44,4 +44,4 @@ export const encounter = {
       alert: callout("global.bigAoe", { severity: "info", durationMs: 13000 }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies Definition;

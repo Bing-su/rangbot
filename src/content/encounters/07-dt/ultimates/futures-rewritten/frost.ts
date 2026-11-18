@@ -1,6 +1,5 @@
 import {
   type Direction8,
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   callout,
@@ -13,7 +12,7 @@ import {
   rotate8,
 } from "$src/content/api";
 
-import { readFuturesOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { FrostState, State } from "./state";
 
 const center = { x: 100, y: 100 };
@@ -88,7 +87,7 @@ const frostRoutines = [
     match: { abilityId: ["9CFF", "9CF3", "9D14", "9D21", "9D22", "9D49", "9D36"] },
     updateState: observeRoutine,
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;
 
 export const frostTriggers = [
   ...frostRoutines,
@@ -231,11 +230,7 @@ export const frostTriggers = [
       if (player === null || state.frost.holyDirection === null) {
         return undefined;
       }
-      const key = rotation(
-        player,
-        state.frost.holyDirection,
-        readFuturesOptions(context.options).sinboundRotate,
-      );
+      const key = rotation(player, state.frost.holyDirection, context.options.sinboundRotate);
       return { alerts: [callout(key, { durationMs: 5000, severity: "info" })] };
     },
   },
@@ -253,7 +248,7 @@ export const frostTriggers = [
     match: { abilityId: stillnessIds },
     postRun: ({ context, event }) => {
       const stillness = event.abilityId === "9D01";
-      if (!stillness && readFuturesOptions(context.options).sinboundRotate === "aacc") {
+      if (!stillness && context.options.sinboundRotate === "aacc") {
         return { alerts: [callout("stayFront", { severity: "info", durationMs: 2800 })] };
       }
       return {
@@ -383,4 +378,4 @@ export const frostTriggers = [
     delayMs: 5000,
     response: responses.bigAoe(),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

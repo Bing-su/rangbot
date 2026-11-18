@@ -1,11 +1,11 @@
-import { type EncounterTriggers, callout } from "$src/content/api";
+import { callout } from "$src/content/api";
 
 import { crystallizeTriggers } from "./crystallize";
 import { darklitTriggers } from "./darklit";
 import { oracle } from "./oracle-phase";
-import type { State } from "./state";
+import type { Triggers } from "./settings";
 
-export const duoTriggers: EncounterTriggers<State> = [
+export const duoTriggers: Triggers = [
   ...darklitTriggers,
   ...crystallizeTriggers,
   {

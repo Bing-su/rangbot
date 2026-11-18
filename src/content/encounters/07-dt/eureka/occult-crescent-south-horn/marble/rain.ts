@@ -1,14 +1,17 @@
 import {
+  type ActorReference,
   type EncounterTrigger,
-  type EncounterTriggers,
-  type RuleContext,
   beforeCastEnds,
   callout,
   directionMessageKey,
   memoryNpcId,
   memoryPosition,
 } from "$src/content/api";
-import { readSouthHornOptions } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
+import type {
+  ImitationRainStrategy,
+  Trigger,
+  Triggers,
+} from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
 
 import {
@@ -33,13 +36,9 @@ function crossData(state: MarbleState, aroundMs: number) {
   return Object.values(state.crossSpawns).filter(({ atMs }) => atMs >= aroundMs - spawnOverlapMs);
 }
 
-function crossStrategy({
-  state,
-  context,
-}: Pick<RuleContext, "context"> & { state: Readonly<MarbleState> }) {
-  const rain = state.rain;
+function crossStrategy(rain: MarbleState["rain"], strategy: ImitationRainStrategy) {
   if (rain === 1 || rain === 5) {
-    return readSouthHornOptions(context.options).imitationRainStrategy === "cross";
+    return strategy === "cross";
   }
   return rain === 2 || rain === 6 || rain === 7;
 }
@@ -48,7 +47,8 @@ const queryCrosses = {
   id: "marble-rain-cross-query",
   eventKind: "ActionEffect",
   match: { abilityId: "7797", source: marbleDragon },
-  condition: ({ state, context }) => crossStrategy({ state: state.marble, context }),
+  condition: ({ state, context }) =>
+    crossStrategy(state.marble.rain, context.options.imitationRainStrategy),
   suppressMs: 1000,
   capture: ({ state }) => ({ rain: state.marble.rain }),
   guard: ({ state, capture }) => state.marble.rain === capture.rain,
@@ -68,7 +68,7 @@ const queryCrosses = {
     query?.kind === "positions"
       ? { state: { ...state, marble: { ...state.marble, queriedCrosses: query.positions } } }
       : undefined,
-} satisfies EncounterTrigger<State, { rain: number | null }>;
+} satisfies Trigger<{ rain: number | null }>;
 
 const collectTwister = {
   id: "marble-icewind-turn",
@@ -131,7 +131,7 @@ const collectTwister = {
   State,
   {
     rain: number | null;
-    actor: ReturnType<RuleContext["world"]["actor"]>["reference"];
+    actor: ActorReference | null;
   }
 >;
 
@@ -215,7 +215,8 @@ export const marbleRainTriggers = [
     id: "marble-rain-cross-pattern",
     eventKind: "ActionEffect",
     match: { abilityId: "7797", source: marbleDragon },
-    condition: ({ state, context }) => crossStrategy({ state: state.marble, context }),
+    condition: ({ state, context }) =>
+      crossStrategy(state.marble.rain, context.options.imitationRainStrategy),
     delayMs: puddleDeadlineMs,
     suppressMs: 1000,
     postRun: ({ state, nowMs }) => {
@@ -251,7 +252,7 @@ export const marbleRainTriggers = [
     match: { id: "75E4" },
     condition: ({ context, state }) =>
       (state.marble.rain === 1 || state.marble.rain === 5) &&
-      readSouthHornOptions(context.options).imitationRainStrategy === "ice",
+      context.options.imitationRainStrategy === "ice",
     suppressMs: 1000,
     updateState: ({ state, event }) => ({
       ...state,
@@ -270,4 +271,4 @@ export const marbleRainTriggers = [
     }),
   },
   rainTwoDodge,
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

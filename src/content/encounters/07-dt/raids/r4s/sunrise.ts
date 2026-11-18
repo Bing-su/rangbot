@@ -1,7 +1,5 @@
 import {
   type Direction8,
-  type EncounterTrigger,
-  type EncounterTriggers,
   type Point2,
   type RuleContext,
   bearingRadians,
@@ -14,8 +12,8 @@ import { replicaPoint, replicaRequest } from "$src/content/encounters/07-dt/raid
 import type { Immutable } from "immer";
 
 import { intercards, isCardinal, replicaDirection } from "./replicas";
-import { readR4sOptions } from "./settings";
-import type { State, Sunrise } from "./state";
+import type { R4sOptions, Trigger, Triggers } from "./settings";
+import type { Sunrise } from "./state";
 
 type Axis = "NS" | "EW";
 export function sunriseTowerAxis(
@@ -96,7 +94,7 @@ function sunriseCallout(
   sunrise: Immutable<Sunrise>,
   axis: Axis | null,
   cannons: readonly { direction: Direction8; color: "blue" | "yellow" }[],
-  options: ReturnType<typeof readR4sOptions>,
+  options: Pick<R4sOptions, "sunrise" | "sunriseUptime">,
   world: RuleContext["world"],
   durationMs: number,
 ) {
@@ -122,7 +120,7 @@ function sunriseCallout(
     },
   );
 }
-export const sunrise: EncounterTriggers<State> = [
+export const sunrise: Triggers = [
   {
     id: "sunrise-debuff",
     eventKind: "GainsEffect",
@@ -250,7 +248,7 @@ export const sunrise: EncounterTriggers<State> = [
         mechanic,
         axis,
         cannons,
-        readR4sOptions(context.options),
+        context.options,
         world,
         5000 - (nowMs - capture.dueAtMs),
       );
@@ -262,5 +260,5 @@ export const sunrise: EncounterTriggers<State> = [
         alerts: alert === undefined ? [] : [alert],
       };
     },
-  } satisfies EncounterTrigger<State, { phase: number; round: number; dueAtMs: number }>,
+  } satisfies Trigger<{ phase: number; round: number; dueAtMs: number }>,
 ];

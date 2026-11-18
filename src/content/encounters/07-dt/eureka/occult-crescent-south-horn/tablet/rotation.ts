@@ -1,10 +1,5 @@
-import {
-  type EncounterTrigger,
-  type RuleContext,
-  callout,
-  headingBearingRadians,
-} from "$src/content/api";
-import { readSouthHornOptions } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
+import { type RuleContext, callout, headingBearingRadians } from "$src/content/api";
+import type { Trigger } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
 
 import { platform, tablet } from "./positions";
@@ -84,19 +79,18 @@ export const tabletRotation = {
       timeoutMs: rotationEvidenceAgeMs,
     };
   },
-  postRun: (context) => {
-    const { capture, event, state, query, world } = context;
+  postRun: (input) => {
+    const { capture, context, event, state, query, world } = input;
     const calls = event.abilityId === "A301" ? rotationCalls.A301 : rotationCalls.A302;
     if (capture.rotation === null) {
       return { alerts: [callout(calls.turn)] };
     }
-    const optimized =
-      readSouthHornOptions(context.context.options).demonTabletRotation === "optimization";
+    const optimized = context.options.demonTabletRotation === "optimization";
     if (capture.rotation % 2 === 0) {
       const key = state.tablet.frontAtRotation && optimized ? calls.around : calls.behind;
       return { alerts: [callout(key)] };
     }
-    const observed = presentRotation(context);
+    const observed = presentRotation(input);
     const positions = query?.kind === "positions" ? query.positions : [];
     const y = positions.find(({ actorId }) => world.player.matches(actorId))?.y ?? observed.y;
     const heading =
@@ -108,4 +102,4 @@ export const tabletRotation = {
       alerts: [callout(front && !optimized ? calls.early : calls.turn)],
     };
   },
-} satisfies EncounterTrigger<State, { rotation: number | null }>;
+} satisfies Trigger<{ rotation: number | null }>;

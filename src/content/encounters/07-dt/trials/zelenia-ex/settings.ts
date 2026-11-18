@@ -1,6 +1,6 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type { ContentOptionValues, ContentSettingsDefinition } from "$src/content/api";
 
-const settings = {
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -27,7 +27,6 @@ const settings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-const readOptions = createContentOptionsReader("dt-trial-zelenia-ex", settings);
-type Strategy = ReturnType<typeof readOptions>["escelonsFall"];
+export type Settings = typeof settings;
 
-export { type Strategy, readOptions, settings };
+export type Strategy = ContentOptionValues<Settings>["escelonsFall"];

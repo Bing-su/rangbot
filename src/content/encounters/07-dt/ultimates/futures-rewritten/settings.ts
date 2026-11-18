@@ -1,6 +1,15 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentOptionValues,
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTrigger,
+  EncounterTriggers,
+  SharedState,
+} from "$src/content/api";
 
-export const futuresSettings = {
+import type { State } from "./state";
+
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -56,7 +65,9 @@ export const futuresSettings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-export const readFuturesOptions = createContentOptionsReader(
-  "dt-ultimate-futures-rewritten",
-  futuresSettings,
-);
+type Settings = typeof settings;
+export type Definition = EncounterDefinition<State, never, Settings>;
+export type Triggers = EncounterTriggers<State, never, Settings>;
+export type Trigger = EncounterTrigger<State, SharedState, Settings>;
+
+export type CrystallizeStrategy = ContentOptionValues<Settings>["ct"];

@@ -1,7 +1,7 @@
-import { type EncounterTriggers, callout } from "$src/content/api";
+import { callout } from "$src/content/api";
 
 import { roleGroup } from "./party";
-import { readR12sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 type Dodge = NonNullable<State["slaughterDodge"]>;
@@ -37,15 +37,13 @@ export const slaughtershedTriggers = [
     condition: ({ state }) => state.phase === "slaughtershed",
     guard: ({ state }) => state.phase === "slaughtershed",
     delayMs: ({ event, context }) =>
-      isKnockback(event.abilityId) && readR12sOptions(context.options).uptimeKnockbackStrat
-        ? 11500
-        : 0,
+      isKnockback(event.abilityId) && context.options.uptimeKnockbackStrat ? 11500 : 0,
     updateState: ({ event, state }) => {
       const dodge = dodges.get(event.abilityId);
       return dodge === undefined ? state : { ...state, slaughterDodge: dodge };
     },
     postRun: ({ event, context }) =>
-      isKnockback(event.abilityId) && readR12sOptions(context.options).uptimeKnockbackStrat
+      isKnockback(event.abilityId) && context.options.uptimeKnockbackStrat
         ? { alerts: [callout("global.knockback", { durationMs: 1800 })] }
         : undefined,
   },
@@ -185,4 +183,4 @@ export const slaughtershedTriggers = [
       },
     },
   },
-] satisfies EncounterTriggers<State, { splitScourge: "ActorControl" | "ActionEffect" }>;
+] satisfies Triggers;

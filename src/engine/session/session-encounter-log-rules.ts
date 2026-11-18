@@ -236,7 +236,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       return undefined;
     }
     const context = Object.freeze({
-        context: snapshot.context,
+        context: snapshot.triggerContext,
         event: task.event,
         nowMs: task.dueMs,
         capture: task.capture,
@@ -627,7 +627,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     ) {
       const event = freeze({ ...logEvent }, true),
         observations = {
-          context: target.context,
+          context: target.triggerContext,
           event,
           nowMs: target.elapsedMs,
           world: world.queries(target.world, target.elapsedMs, target.positionSequenceFloor),

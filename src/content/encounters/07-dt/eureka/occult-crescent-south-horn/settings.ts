@@ -1,6 +1,15 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentOptionValues,
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTrigger,
+  EncounterTriggers,
+  SharedState,
+} from "$src/content/api";
 
-export const southHornSettings = {
+import type { State } from "./state";
+
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -47,7 +56,14 @@ export const southHornSettings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-export const readSouthHornOptions = createContentOptionsReader(
-  "dt-eureka-occult-crescent-south-horn",
-  southHornSettings,
-);
+type Settings = typeof settings;
+export type Definition = EncounterDefinition<State, never, Settings>;
+export type Triggers = EncounterTriggers<State, never, Settings>;
+export type Trigger<Capture extends SharedState = SharedState> = EncounterTrigger<
+  State,
+  Capture,
+  Settings
+>;
+export type ImitationRainStrategy = ContentOptionValues<Settings>["imitationRainStrategy"];
+
+export type VengefulDirection = ContentOptionValues<Settings>["deadStarsVengefulDirection"];

@@ -1,6 +1,5 @@
 import {
   type Direction8,
-  type EncounterTriggers,
   bearingRadians,
   beforeCastEnds,
   callout,
@@ -9,11 +8,10 @@ import {
   responses,
 } from "$src/content/api";
 
-import { readSouthHornOptions } from "./settings";
+import type { Triggers, VengefulDirection } from "./settings";
 import { oozeTriggers, starsCenter } from "./stars/ooze";
 import { starsSnowballTriggers } from "./stars/snowball";
 import { starTargetTriggers, starsTrio } from "./stars/targets";
-import type { State } from "./state";
 
 const combined = "Dead Stars";
 const waymarks: Partial<Record<Direction8, string>> = { N: "A", SW: "2/3", SE: "C/D" };
@@ -21,8 +19,7 @@ const vengefulImpact = ["A5BD", "A5BE", "A5BF"] as const;
 // The authored jumps land two seconds after the warning. Stop accepting landings before the hit.
 const vengefulLandingWindowMs = 8000;
 
-function vengefulWarning(direction: Direction8, options: Readonly<Record<string, string>>) {
-  const strategy = readSouthHornOptions(options).deadStarsVengefulDirection;
+function vengefulWarning(direction: Direction8, strategy: VengefulDirection) {
   const appearance = { durationMs: 7500, severity: "info" } as const;
   if (strategy === "direction") {
     return callout(directionMessageKey(direction), appearance);
@@ -100,7 +97,10 @@ export const deadStarsTriggers = [
       if (bearing === undefined) {
         return { state: next, diagnostic: "insufficientEvidence" };
       }
-      return { state: next, alerts: [vengefulWarning(direction8(bearing), context.options)] };
+      return {
+        state: next,
+        alerts: [vengefulWarning(direction8(bearing), context.options.deadStarsVengefulDirection)],
+      };
     },
   },
   {
@@ -142,4 +142,4 @@ export const deadStarsTriggers = [
     delayMs: ({ event }) => event.castTimeMs + 2000,
     alert: callout("global.spread"),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

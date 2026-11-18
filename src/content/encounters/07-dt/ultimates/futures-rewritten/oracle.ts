@@ -1,9 +1,9 @@
-import { type EncounterTriggers, callout, responses } from "$src/content/api";
+import { callout, responses } from "$src/content/api";
 
 import { apocalypseTriggers } from "./apocalypse";
 import { oracle, oraclePhaseTriggers } from "./oracle-phase";
 import { relativityTriggers } from "./relativity";
-import type { State } from "./state";
+import type { Triggers } from "./settings";
 
 export const oracleTriggers = [
   ...oraclePhaseTriggers,
@@ -39,4 +39,4 @@ export const oracleTriggers = [
     delayMs: 5000,
     response: responses.bigAoe(),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

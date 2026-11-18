@@ -1,11 +1,4 @@
-import {
-  type EncounterDefinition,
-  type RuleContext,
-  callout,
-  directionMessageKey,
-  isYou,
-  responses,
-} from "$src/content/api";
+import { type RuleContext, callout, directionMessageKey, isYou, responses } from "$src/content/api";
 
 import { doorbossTriggers } from "./doorboss-triggers";
 import { solveEntrance, towerAssignment } from "./entrance";
@@ -15,7 +8,7 @@ import { manaTriggers } from "./mana";
 import { meteorTriggers } from "./meteor";
 import { replicationOneTriggers } from "./replication-one";
 import { replicationTriggers } from "./replication-triggers";
-import { r12sSettings } from "./settings";
+import { type Definition, settings } from "./settings";
 import { slaughtershedTriggers } from "./slaughtershed";
 import { sobatTriggers } from "./sobat";
 import { type State, advancePhase, initialState } from "./state";
@@ -36,7 +29,7 @@ function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffec
 export const encounter = {
   id: "dt-raid-r12s",
   zoneId: "52F",
-  settings: r12sSettings,
+  settings,
   initialState,
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
@@ -226,14 +219,4 @@ export const encounter = {
       response: responses.bigAoe({ durationMs: 4700 }),
     },
   ],
-} satisfies EncounterDefinition<
-  State,
-  {
-    phaseTransition: "StartsUsing" | "ActionEffect";
-    entrance: "GainsEffect" | "StartsUsing";
-    replicationLifecycle: "StartsUsing" | "ActionEffect" | "AddedCombatant";
-    mortalSlayer: "AddedCombatant" | "ActionEffect";
-    splitScourge: "ActorControl" | "ActionEffect";
-    manaSpheres: "AddedCombatant" | "AbilityExtra" | "RemovedCombatant";
-  }
->;
+} satisfies Definition;

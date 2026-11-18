@@ -1,5 +1,3 @@
-import type { EncounterDefinition } from "$src/content/api";
-
 import { bridgeTriggers } from "./bridges";
 import { deadStarsTriggers } from "./dead-stars";
 import { directFieldTriggers } from "./field-direct";
@@ -9,7 +7,7 @@ import { runeTriggers } from "./magitaur/runes";
 import { magitaurTriggers } from "./magitaur/triggers";
 import { initialMarble } from "./marble/state";
 import { marbleTriggers } from "./marble/triggers";
-import { southHornSettings } from "./settings";
+import { type Definition, settings } from "./settings";
 import { initialOoze } from "./stars/ooze";
 import { initialStarsTargets } from "./stars/targets";
 import type { State } from "./state";
@@ -19,7 +17,7 @@ import { tabletTriggers } from "./tablet/triggers";
 export const encounter = {
   id: "dt-eureka-occult-crescent-south-horn",
   zoneId: "4E4",
-  settings: southHornSettings,
+  settings,
   initialState: (): State => ({
     sisyphusWedge: "unknown",
     tablet: initialTabletState(),
@@ -68,4 +66,4 @@ export const encounter = {
       alert: { messageKey: "holyLanceSquare" },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies Definition;

@@ -1,6 +1,6 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type { ContentOptionValues, ContentSettingsDefinition } from "$src/content/api";
 
-const settings = {
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -19,7 +19,6 @@ const settings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-const readOptions = createContentOptionsReader("dt-trial-zoraal-ja-ex", settings);
-type Priority = ReturnType<typeof readOptions>["chasmVollokPriority"];
+export type Settings = typeof settings;
 
-export { type Priority, readOptions, settings };
+export type Priority = ContentOptionValues<Settings>["chasmVollokPriority"];

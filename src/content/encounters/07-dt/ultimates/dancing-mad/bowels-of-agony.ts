@@ -1,5 +1,4 @@
 import {
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   beforeCastEnds,
@@ -21,7 +20,7 @@ import {
   windDestination,
 } from "./crystal-plan";
 import { chaos, endKefkaPhase, exdeath, inP3 } from "./phase";
-import { readDancingMadOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 const center = { x: 100, y: 100 };
@@ -39,7 +38,7 @@ function isWindCrystal({ event, state }: RuleContext<"CombatantMemory", State>):
   return inP3({ state }) && event.change === "Add" && memoryNpcId(event) === "1EC03C";
 }
 
-export const bowelsTriggers: EncounterTriggers<State> = [
+export const bowelsTriggers: Triggers = [
   {
     id: "hero-debuff",
     eventKind: "GainsEffect",
@@ -145,7 +144,7 @@ export const bowelsTriggers: EncounterTriggers<State> = [
     suppressMs: 1000,
     task: { cancelOn: endKefkaPhase },
     postRun: ({ state, context, world }) => ({
-      alerts: [crystalPreview(state.bowels, world, readDancingMadOptions(context.options).boa)],
+      alerts: [crystalPreview(state.bowels, world, context.options.boa)],
     }),
   },
   {
@@ -162,7 +161,7 @@ export const bowelsTriggers: EncounterTriggers<State> = [
         crystalResolution(
           state.bowels,
           world,
-          readDancingMadOptions(context.options).boa,
+          context.options.boa,
           event.effectId === "640" ? "fire" : "water",
         ),
       ],
@@ -208,7 +207,7 @@ export const bowelsTriggers: EncounterTriggers<State> = [
     condition: ({ state }) => inP3({ state }) && state.bowels.afterShockwave,
     suppressMs: 100000,
     postRun: ({ state, world, context }) => {
-      const strategy = readDancingMadOptions(context.options).boa;
+      const strategy = context.options.boa;
       const dir = windDestination(state.bowels.directions.wind, world, strategy);
       return {
         alerts: [
@@ -285,7 +284,7 @@ export const bowelsTriggers: EncounterTriggers<State> = [
     eventKind: "StartsUsing",
     match: { source: exdeath, abilityId: "BB13" },
     postRun: ({ state, event, world, context }) => {
-      const current = readDancingMadOptions(context.options).boa;
+      const current = context.options.boa;
       const dir = windDestination(state.bowels.directions.wind, world, current);
       const vacuumFacing = state.bowels.wind ?? "none";
       const durationMs = event.castTimeMs + 800;
@@ -308,8 +307,7 @@ export const bowelsTriggers: EncounterTriggers<State> = [
     id: "vacuum-wave-tank-limit-break",
     eventKind: "StartsUsing",
     match: { source: exdeath, abilityId: "BB13" },
-    condition: ({ world, context }) =>
-      world.player.isRole("tank") && readDancingMadOptions(context.options).boa === "lb3",
+    condition: ({ world, context }) => world.player.isRole("tank") && context.options.boa === "lb3",
     delayMs: beforeCastEnds(2000),
     task: { cancelOn: endKefkaPhase },
     alert: callout("tankLimitBreak", { severity: "alarm" }),

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, responses } from "$src/content/api";
+import { responses } from "$src/content/api";
 
 import { accretionTriggers } from "./accretion";
 import { blackHoleTriggers } from "./black-holes";
@@ -12,7 +12,7 @@ import { magicTriggers } from "./mystery-magic";
 import { pathTriggers } from "./path-of-light";
 import { kefka, phaseTriggers } from "./phase";
 import { portentTriggers } from "./portents";
-import { dancingMadSettings } from "./settings";
+import { type Definition, settings } from "./settings";
 import { type State, initialMagic } from "./state";
 import { towerTriggers } from "./towers";
 import { trapTriggers } from "./traps";
@@ -21,7 +21,7 @@ import { blasterTriggers } from "./ultima-blaster";
 export const encounter = {
   id: "dt-ultimate-dancing-mad",
   zoneId: "553",
-  settings: dancingMadSettings,
+  settings,
   initialState: (): State => ({
     phase: "p1",
     magic: initialMagic(),
@@ -90,4 +90,4 @@ export const encounter = {
       response: responses.bigAoe(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies Definition;

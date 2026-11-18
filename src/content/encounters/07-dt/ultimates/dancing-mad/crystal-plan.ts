@@ -1,9 +1,9 @@
 import { type Direction8, type RuleContext, callout, rotate8 } from "$src/content/api";
 
-import type { readDancingMadOptions } from "./settings";
+import type { DancingMadOptions } from "./settings";
 import type { Bowels, Element } from "./state";
 
-type Strategy = ReturnType<typeof readDancingMadOptions>["boa"];
+type Strategy = DancingMadOptions["boa"];
 type World = RuleContext["world"];
 type Alert = ReturnType<typeof callout>;
 

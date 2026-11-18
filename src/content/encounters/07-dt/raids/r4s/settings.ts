@@ -1,6 +1,15 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentOptionValues,
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTrigger,
+  EncounterTriggers,
+  SharedState,
+} from "$src/content/api";
 
-export const r4sSettings = {
+import type { State } from "./state";
+
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -46,4 +55,13 @@ export const r4sSettings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-export const readR4sOptions = createContentOptionsReader("dt-raid-r4s", r4sSettings);
+type Settings = typeof settings;
+export type Definition = EncounterDefinition<State, never, Settings>;
+export type Triggers = EncounterTriggers<State, never, Settings>;
+export type Trigger<Capture extends SharedState = SharedState> = EncounterTrigger<
+  State,
+  Capture,
+  Settings
+>;
+
+export type R4sOptions = ContentOptionValues<Settings>;

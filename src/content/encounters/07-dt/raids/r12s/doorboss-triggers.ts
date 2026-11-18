@@ -1,15 +1,8 @@
-import {
-  type EncounterTrigger,
-  type EncounterTriggers,
-  type RuleContext,
-  callout,
-  memoryNpcId,
-  memoryPosition,
-} from "$src/content/api";
+import { type RuleContext, callout, memoryNpcId, memoryPosition } from "$src/content/api";
 
 import { actOneSafeSpots, curtainSafeSpot, observeBlob, observeOrb } from "./doorboss-model";
 import { roleGroup } from "./party";
-import { readR12sOptions } from "./settings";
+import type { Trigger, Triggers } from "./settings";
 import type { State } from "./state";
 
 function safeSpotAlert(
@@ -72,7 +65,7 @@ const curtainRelease = {
   postRun: ({ context, state, capture }) => {
     const corner = state.doorboss.curtainCorner;
     const alert =
-      corner === null || readR12sOptions(context.options).curtainCallStrat === "ns"
+      corner === null || context.options.curtainCallStrat === "ns"
         ? callout("avoidBlobs")
         : safeSpotAlert("curtainSafe", [corner, corner === "NE" ? "SW" : "SE"]);
     return {
@@ -81,15 +74,14 @@ const curtainRelease = {
       ],
     };
   },
-} satisfies EncounterTrigger<State, CurtainCapture>;
+} satisfies Trigger<CurtainCapture>;
 
 const curtainDirection = {
   ...curtainRelease,
   id: "curtain-direction",
   eventKind: "LosesEffect",
   guard: ({ context, state }) =>
-    readR12sOptions(context.options).curtainCallStrat === "ns" &&
-    state.doorboss.curtainCorner !== null,
+    context.options.curtainCallStrat === "ns" && state.doorboss.curtainCorner !== null,
   request: ({ world }) =>
     world.player.id === undefined
       ? undefined
@@ -114,7 +106,7 @@ const curtainDirection = {
       ],
     };
   },
-} satisfies EncounterTrigger<State, CurtainCapture>;
+} satisfies Trigger<CurtainCapture>;
 
 export const doorbossTriggers = [
   {
@@ -262,9 +254,4 @@ export const doorbossTriggers = [
   },
   curtainRelease,
   curtainDirection,
-] satisfies EncounterTriggers<
-  State,
-  {
-    mortalSlayer: "AddedCombatant" | "ActionEffect";
-  }
->;
+] satisfies Triggers;

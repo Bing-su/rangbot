@@ -295,13 +295,25 @@ Declare optional `settings` alongside an encounter's triggers. The shared **Enco
 | `groups`               | Optional unique `id`/`labelKey` groups, with optional `descriptionKey`                                        |
 | `options`              | Unique `id`, `labelKey`, optional `descriptionKey`/`groupId`; at most 64 options                              |
 | `kind: "select"`       | Nonempty unique choices with `value`/`labelKey`; explicit `defaultValue` must match a choice                  |
-| `kind: "boolean"`      | Boolean `defaultValue`; storage and trigger context use exactly `"true"` or `"false"`                         |
+| `kind: "boolean"`      | Boolean `defaultValue`; persisted values use `"true"` or `"false"`                                            |
 | `unavailableReasonKey` | Optional on an option or choice; disables that control/choice and explains why                                |
 | Storage key            | `encounterId.optionId`, using the existing 64-character key limit; local IDs use letters, digits, `_` and `-` |
 
 For example, a select option `{ id: "strategy", kind: "select", labelKey: "strategy", defaultValue: "south", choices: [{ value: "north", labelKey: "north" }, { value: "south", labelKey: "south" }] }` uses `[settings]` keys `strategy`, `north` and `south`. It can omit `groupId`, and its default need not be `none`.
 
-Create a reader alongside the settings declaration with `createContentOptionsReader("example-encounter", settings)` from `$src/content/api`. Keep literal choices with `as const satisfies ContentSettingsDefinition`. Calling `readOptions(context.options)` returns local option IDs, inferred select unions and boolean values, without storage-key assembly in triggers. Metadata is validated when the reader is created; missing values use declared defaults and malformed values throw instead of selecting an arbitrary strategy. See [R12S settings](../src/content/encounters/07-dt/raids/r12s/settings.ts) for a complete declaration and reader.
+Declare `settings` with `as const satisfies ContentSettingsDefinition` and pass it to the encounter. An encounter with inline triggers can use `EncounterDefinition<State, never, typeof settings>`. For a multi-file encounter, bind `type Settings = typeof settings` once and export local `Definition`, `Triggers`, or `Trigger<Capture>` types as needed. Use `satisfies Triggers` on a trigger array and `satisfies Trigger<Capture>` on an independently declared trigger. See the [R12S settings declaration](../src/content/encounters/07-dt/raids/r12s/settings.ts) and [Curtain Call triggers](../src/content/encounters/07-dt/raids/r12s/doorboss-triggers.ts).
+
+In a hook, `context.options.strategy` gives the choice union inferred from the declaration. Boolean options give actual booleans. The compiler checks that the final encounter's settings supply the options required by concretely typed hooks, including group conditions and handlers. Prefer `satisfies` to retain those hook types for this check.
+
+A grouped handler can use both the encounter's options and its own capture. In the group's `events` object, pass the encounter's `Settings` type as the fourth type argument.
+
+```ts
+StartsUsing: {
+  capture: ({ nowMs, event }) => ({ castEnd: nowMs + event.castTimeMs }),
+  delayMs: ({ capture, context, nowMs }) =>
+    context.options.strategy === "north" ? capture.castEnd - nowMs : 0,
+} satisfies EncounterHandler<State, "StartsUsing", { castEnd: number }, Settings>
+```
 
 Compilation validates metadata and translations; sessions add declared defaults for missing values and reject malformed supplied values. Routed encounters resolve their defaults independently. Unrelated stored keys remain intact. UI changes save the candidate first, then commit and propagate it; a failed write preserves the previous selection. Choose strategies before combat; there is no combat-specific pending state or lock.
 

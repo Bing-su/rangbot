@@ -3,6 +3,7 @@ import type { PositionOutcome } from "$src/engine/input/position-query";
 import { type LogEvent, logEvent } from "$src/engine/log/log-event";
 import { translationRules } from "$src/engine/translation-rules";
 import type { world } from "$src/engine/world/world";
+import type { ContentOptions } from "$src/settings/content-options";
 import type { Immutable } from "immer";
 import { z } from "zod";
 
@@ -25,12 +26,15 @@ type LogMatcher = {
 type RuleState = Readonly<Record<string, string | number>>;
 type SharedValue = Scalar | readonly SharedValue[] | { readonly [key: string]: SharedValue };
 type SharedState = Readonly<Record<string, SharedValue>>;
-type TriggerContext = Readonly<{
+type TriggerContext<Options extends ContentOptions> = Readonly<{
   logLanguage: string;
-  options: Readonly<Record<string, string>>;
+  options: Options;
 }>;
-type RuleContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Readonly<{
-  context: TriggerContext;
+type RuleContext<
+  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Options extends ContentOptions = ContentOptions,
+> = Readonly<{
+  context: TriggerContext<Options>;
   event: Immutable<Extract<LogEvent, { kind: Kind }>>;
   localState: RuleState;
   state: SharedState | undefined;
@@ -38,17 +42,23 @@ type RuleContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Readonly<{
   nowMs: number;
 }>;
 
-type ContinuationContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = RuleContext<Kind> &
+type ContinuationContext<
+  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Options extends ContentOptions = ContentOptions,
+> = RuleContext<Kind, Options> &
   Readonly<{
     capture: SharedState;
     query?: PositionOutcome;
   }>;
-type PostRunContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = ContinuationContext<Kind> &
+type PostRunContext<
+  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Options extends ContentOptions = ContentOptions,
+> = ContinuationContext<Kind, Options> &
   Readonly<{ values: RuleState | undefined; outputId: string | undefined }>;
-type WatchExpiryContext<Kind extends LogEvent["kind"] = LogEvent["kind"]> = Omit<
-  ContinuationContext<Kind>,
-  "query"
-> &
+type WatchExpiryContext<
+  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Options extends ContentOptions = ContentOptions,
+> = Omit<ContinuationContext<Kind, Options>, "query"> &
   Readonly<{ lastQuery: PositionOutcome | undefined }>;
 type CancelContext = Readonly<{
   event: Immutable<LogEvent>;

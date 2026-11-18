@@ -1,11 +1,11 @@
-import { type EncounterTriggers, type RuleContext, callout } from "$src/content/api";
+import { type RuleContext, callout } from "$src/content/api";
 
 import { endKefkaPhase, inP3 } from "./phase";
-import { readDancingMadOptions } from "./settings";
-import type { Accretion, InLine, State } from "./state";
+import type { DancingMadOptions, Triggers } from "./settings";
+import type { Accretion, InLine } from "./state";
 
 type World = RuleContext["world"];
-type HealOrder = ReturnType<typeof readDancingMadOptions>["accretion"];
+type HealOrder = DancingMadOptions["accretion"];
 type Target = { id: string; name: string };
 const lineEffects = ["BBC", "BBD", "BBE"] as const;
 const lines: Readonly<Partial<Record<string, InLine["number"]>>> = { BBC: 1, BBD: 2, BBE: 3 };
@@ -86,7 +86,7 @@ function nextHeal(accretion: Accretion, world: World, order: HealOrder) {
   return callout("accretionCheckTarget", { severity });
 }
 
-export const accretionTriggers: EncounterTriggers<State> = [
+export const accretionTriggers: Triggers = [
   {
     id: "accretion-in-line",
     eventKind: "GainsEffect",
@@ -140,11 +140,7 @@ export const accretionTriggers: EncounterTriggers<State> = [
     suppressMs: 1000,
     task: { cancelOn: endKefkaPhase },
     postRun: ({ state, world, context }) => {
-      const alert = linePreview(
-        state.accretion,
-        world,
-        readDancingMadOptions(context.options).accretion,
-      );
+      const alert = linePreview(state.accretion, world, context.options.accretion);
       return alert === undefined ? undefined : { alerts: [alert] };
     },
   },
@@ -171,11 +167,7 @@ export const accretionTriggers: EncounterTriggers<State> = [
     suppressMs: 1000,
     task: { cancelOn: endKefkaPhase },
     postRun: ({ state, world, context }) => {
-      const alert = nextHeal(
-        state.accretion,
-        world,
-        readDancingMadOptions(context.options).accretion,
-      );
+      const alert = nextHeal(state.accretion, world, context.options.accretion);
       return alert === undefined ? undefined : { alerts: [alert] };
     },
   },

@@ -3,6 +3,9 @@ import { content } from "$src/engine/content";
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { translationRules } from "$src/engine/translation-rules";
 import {
+  type ContentOptionValues,
+  type ContentSettingsDefinition,
+  type NoContentOptions,
   contentSettingsSchema,
   optionStorageKey,
   optionTextKeys,
@@ -78,28 +81,74 @@ type Definition = {
 type Captured<T> = T extends { capture: (...args: never[]) => infer Capture }
   ? Capture
   : Record<string, never>;
-// Collection types erase captures, so recheck concrete consumers before compiling them.
-type CheckedConsumer<Value, Capture> = Value extends (context: infer Context) => unknown
-  ? Context extends { readonly capture: infer Expected }
-    ? // shortcut: erased contexts cannot be rechecked; retain concrete declarations for capture safety.
-      [Expected] extends [never]
-      ? Value
-      : [Capture] extends [Expected]
-        ? Value
-        : (context: Omit<Context, "capture"> & { readonly capture: Capture }) => unknown
-    : Value
-  : Value extends object
-    ? { [Key in keyof Value]: CheckedConsumer<Value[Key], Capture> }
-    : Value;
-type CheckedTrigger<Trigger> = Trigger extends { events: infer Events }
-  ? Trigger & {
-      events: { [Kind in keyof Events]: CheckedConsumer<Events[Kind], Captured<Events[Kind]>> };
-    }
-  : CheckedConsumer<Trigger, Captured<Trigger>>;
-type CheckedTriggers<Triggers> = { [Index in keyof Triggers]: CheckedTrigger<Triggers[Index]> };
-type CheckedDefinition<D> = {
-  [Key in keyof D]: Key extends "triggers" ? CheckedTriggers<D[Key]> : D[Key];
-};
+type EncounterOptions<D> = D extends {
+  readonly settings: infer Settings extends ContentSettingsDefinition;
+}
+  ? ContentOptionValues<Settings>
+  : NoContentOptions;
+
+type WithCapture<Context, Capture> = Context extends { readonly capture: infer Expected }
+  ? // Collections erase capture requirements, but concrete declarations still expose them.
+    [Expected] extends [never]
+    ? Context
+    : [Capture] extends [Expected]
+      ? Context
+      : Omit<Context, "capture"> & { readonly capture: Capture }
+  : Context;
+
+type WithOptions<Context, Options> = Context extends { readonly context?: infer TriggerContext }
+  ? TriggerContext extends { readonly options?: infer Expected }
+    ? [Options] extends [Expected]
+      ? Context
+      : Omit<Context, "context"> & {
+          readonly context: Omit<TriggerContext, "options"> & { readonly options: Options };
+        }
+    : Context
+  : Context;
+
+// Compare each available option shape with the hook's complete input type.
+type SuppliedContext<Context, Capture, Options> = Options extends unknown
+  ? WithOptions<WithCapture<Context, Capture>, Options>
+  : never;
+
+type InvalidConsumers<Value, Capture, Options> = Value extends (context: infer Context) => unknown
+  ? [SuppliedContext<Context, Capture, Options>] extends [Context]
+    ? never
+    : true
+  : Value extends readonly (infer Item)[]
+    ? InvalidConsumers<Item, Capture, Options>
+    : Value extends object
+      ? { [Key in keyof Value]-?: InvalidConsumers<Value[Key], Capture, Options> }[keyof Value]
+      : never;
+type InvalidBinding<Hooks, Options> = Hooks extends object
+  ? InvalidConsumers<Hooks, Captured<Hooks>, Options>
+  : never;
+type InvalidHandlers<Events, Options> = Events extends object
+  ? { [Kind in keyof Events]-?: InvalidBinding<Events[Kind], Options> }[keyof Events]
+  : never;
+type InvalidTrigger<Trigger, Options> = Trigger extends { events: infer Events }
+  ? InvalidBinding<Omit<Trigger, "events">, Options> | InvalidHandlers<Events, Options>
+  : InvalidBinding<Trigger, Options>;
+
+type IncompatibleTrigger<Trigger, Options> = Trigger extends {
+  readonly id: infer Id extends string;
+}
+  ? [InvalidTrigger<Trigger, Options>] extends [never]
+    ? never
+    : `Trigger "${Id}" requires options or capture values it cannot receive`
+  : never;
+type IncompatibleTriggers<D> = D extends {
+  readonly triggers?: infer Triggers extends readonly unknown[];
+}
+  ? IncompatibleTrigger<Triggers[number], EncounterOptions<D>>
+  : never;
+
+// Collect failures before checking the definition as a whole. Rebuilding a union can let an
+// invalid variant match the shape of a different variant that has no hook.
+declare const incompatibleHooks: unique symbol;
+type CheckedDefinition<D> = [IncompatibleTriggers<D>] extends [never]
+  ? unknown
+  : { readonly [incompatibleHooks]: IncompatibleTriggers<D> };
 
 const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
   textOptionsSchema = z.union([
@@ -113,7 +162,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
   observedKinds = (kind: string) =>
     kind === "ActionEffect" ? ["Ability", "NetworkAOEAbility"] : [kind],
   compileEncounter = <const D extends Definition>(
-    definition: D & CheckedDefinition<D>,
+    definition: D & NoInfer<CheckedDefinition<D>>,
     timeline: string | undefined,
     catalogs: EncounterRegistration["catalogs"],
   ): EncounterRegistration => {

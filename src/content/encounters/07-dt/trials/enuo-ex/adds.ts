@@ -1,5 +1,4 @@
 import {
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   callout,
@@ -11,16 +10,16 @@ import {
   rotate16,
 } from "$src/content/api";
 
-import { readOptions } from "./settings";
+import type { Settings, Triggers } from "./settings";
 import type { State } from "./state";
 
-function assignment({ state, world, context }: RuleContext<"StartsUsing", State>) {
+function assignment({ state, world, context }: RuleContext<"StartsUsing", State, Settings>) {
   const next = { ...state, towers: [], cones: [] };
   const cone = state.cones.some((id) => world.player.matches(id));
   if (!cone && (world.player.id === undefined || state.cones.length !== 4)) {
     return { state: next, diagnostic: "insufficientEvidence" as const };
   }
-  const strategy = readOptions(context.options).addPhaseStrat;
+  const strategy = context.options.addPhaseStrat;
   const key = cone ? "coneOnYou" : "soakTower";
   if (strategy === "none" || state.towers.length !== 4) {
     return { state: next, alerts: [callout(key, { severity: "info" })] };
@@ -110,6 +109,6 @@ const addTriggers = [
     suppressMs: 1000,
     alert: callout("lookMiddle", { severity: "info" }),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;
 
 export { addTriggers };

@@ -1,6 +1,6 @@
-import { type EncounterTriggers, callout, isYou } from "$src/content/api";
+import { callout, isYou } from "$src/content/api";
 
-import { readR4sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 function witchStep(abilityId: string, bait: State["bait"], index: number, dn: boolean) {
@@ -25,7 +25,7 @@ const reminders = [
   { delayMs: 14000, durationMs: 3200 },
   { delayMs: 17400, durationMs: 3200 },
   { delayMs: 20800, durationMs: 3200 },
-].map(({ delayMs, durationMs }, index): EncounterTriggers<State>[number] => ({
+].map(({ delayMs, durationMs }, index): Triggers[number] => ({
   id: `witch-hunt-${index + 1}`,
   eventKind: "StartsUsing",
   match: { abilityId: ["95E0", "95E1"], source: "Wicked Thunder" },
@@ -38,7 +38,7 @@ const reminders = [
           event.abilityId,
           state.sequenceBait,
           index,
-          readR4sOptions(context.options).witchHunt === "DN",
+          context.options.witchHunt === "DN",
         ),
       }),
     ],
@@ -124,7 +124,7 @@ export const witchHunt = [
     match: { abilityId: ["95E0", "95E1"], source: "Wicked Thunder" },
     delayMs: 200,
     postRun: ({ state, event, context }) => {
-      const dn = readR4sOptions(context.options).witchHunt === "DN";
+      const dn = context.options.witchHunt === "DN";
       const values: Record<string, string> = {};
       for (let index = 0; index < 4; index += 1) {
         const step = witchStep(event.abilityId, state.bait, index, dn);
@@ -138,4 +138,4 @@ export const witchHunt = [
     },
   },
   ...reminders,
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

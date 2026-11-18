@@ -1,6 +1,13 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentOptionValues,
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTriggers,
+} from "$src/content/api";
 
-export const dancingMadSettings = {
+import type { State } from "./state";
+
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -72,7 +79,8 @@ export const dancingMadSettings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-export const readDancingMadOptions = createContentOptionsReader(
-  "dt-ultimate-dancing-mad",
-  dancingMadSettings,
-);
+type Settings = typeof settings;
+export type Definition = EncounterDefinition<State, never, Settings>;
+export type Triggers = EncounterTriggers<State, never, Settings>;
+
+export type DancingMadOptions = ContentOptionValues<Settings>;

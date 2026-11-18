@@ -1,10 +1,4 @@
-import {
-  type EncounterTriggers,
-  type RuleContext,
-  beforeCastEnds,
-  callout,
-  isYou,
-} from "$src/content/api";
+import { type RuleContext, beforeCastEnds, callout, isYou } from "$src/content/api";
 
 import {
   pathGroup,
@@ -13,7 +7,7 @@ import {
   strategyTower,
 } from "./forsaken-strategy";
 import { endKefkaPhase, kefka } from "./phase";
-import { readDancingMadOptions } from "./settings";
+import type { DancingMadOptions, Triggers } from "./settings";
 import type { PathMarker, PathOfLight, State } from "./state";
 
 const pathMarkers: Readonly<Partial<Record<string, PathMarker>>> = {
@@ -45,7 +39,7 @@ function roundAtImpact(path: PathOfLight, nowMs: number): number | undefined {
 }
 
 type World = RuleContext["world"];
-type Strategy = ReturnType<typeof readDancingMadOptions>["forsaken"];
+type Strategy = DancingMadOptions["forsaken"];
 
 function localMarker(path: PathOfLight, world: World): PathMarker | "unmarked" {
   return path.marks[world.player.id ?? ""]?.marker ?? "unmarked";
@@ -174,7 +168,7 @@ function endingBait(
   return callout("pathBaitMarker", { values: { time, marker } });
 }
 
-export const pathTriggers: EncounterTriggers<State> = [
+export const pathTriggers: Triggers = [
   {
     id: "path-clock",
     eventKind: "ActionEffect",
@@ -264,7 +258,7 @@ export const pathTriggers: EncounterTriggers<State> = [
           ],
         };
       }
-      const { forsaken } = readDancingMadOptions(context.options);
+      const forsaken = context.options.forsaken;
       if (round === 1) {
         return { alerts: [firstTower(state.path, world, forsaken)] };
       }
@@ -282,7 +276,7 @@ export const pathTriggers: EncounterTriggers<State> = [
     suppressMs: 10000,
     task: { cancelOn: endKefkaPhase },
     postRun: ({ state, world, context }) => ({
-      alerts: [evenTower(state.path, world, 8, readDancingMadOptions(context.options).forsaken)],
+      alerts: [evenTower(state.path, world, 8, context.options.forsaken)],
     }),
   },
   {
@@ -300,7 +294,7 @@ export const pathTriggers: EncounterTriggers<State> = [
           world,
           roundAt(state.path, nowMs),
           event.abilityId === "BAD2",
-          readDancingMadOptions(context.options).forsaken,
+          context.options.forsaken,
         ),
       ],
     }),
@@ -313,7 +307,7 @@ export const pathTriggers: EncounterTriggers<State> = [
       inP2({ state }) &&
       world.player.isRole("tank") &&
       roundAt(state.path, nowMs) === 8 &&
-      readDancingMadOptions(context.options).forsaken === "bowtie",
+      context.options.forsaken === "bowtie",
     delayMs: beforeCastEnds(3000),
     suppressMs: 1000,
     task: { cancelOn: endKefkaPhase },
@@ -332,9 +326,7 @@ export const pathTriggers: EncounterTriggers<State> = [
       }
       return round === 3 || round === 5 || round === 7
         ? {
-            alerts: [
-              oddTower(state.path, world, round, readDancingMadOptions(context.options).forsaken),
-            ],
+            alerts: [oddTower(state.path, world, round, context.options.forsaken)],
           }
         : undefined;
     },

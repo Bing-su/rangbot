@@ -2,13 +2,14 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   type RuleContext,
+  type SharedState,
   callout,
   isYou,
   responses,
 } from "$src/content/api";
 
 import { type Bait, type Phase, type State, bloomTriggers } from "./blooms";
-import { type Strategy, readOptions, settings } from "./settings";
+import { type Settings, type Strategy, settings } from "./settings";
 
 const boss = "Zelenia";
 const baitEffects = { effectId: "B9A", count: ["2F6", "2F7"] } as const;
@@ -24,6 +25,8 @@ const phaseByAbility: Readonly<Record<string, Phase | undefined>> = {
   AA18: "bloom6",
 };
 type Groups = { phase: "StartsUsing" | "ActionEffect" };
+type Definition = EncounterDefinition<State, Groups, Settings>;
+type Trigger = EncounterTrigger<State, SharedState, Settings>;
 
 function trackPhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>): State {
   const phase = phaseByAbility[event.abilityId];
@@ -63,7 +66,7 @@ const escelon = {
     if (first === undefined) {
       return { state: { ...state, baits: [bait], baitsUntilMs: nowMs + 30000 } };
     }
-    const start = firstBait(first, readOptions(context.options).escelonsFall, world.player.role());
+    const start = firstBait(first, context.options.escelonsFall, world.player.role());
     return {
       state: { ...state, baits: [first, bait] },
       alerts: [
@@ -75,7 +78,7 @@ const escelon = {
       ],
     };
   },
-} satisfies EncounterTrigger<State>;
+} satisfies Trigger;
 
 const powerBreak = {
   id: "power-break",
@@ -198,4 +201,4 @@ export const encounter = {
     },
     ...bloomTriggers,
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies Definition;

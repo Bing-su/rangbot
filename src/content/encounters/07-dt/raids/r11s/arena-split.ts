@@ -1,7 +1,6 @@
 import {
   type Direction8,
   type EncounterTrigger,
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   beforeCastEnds,
@@ -10,7 +9,7 @@ import {
   rotate8,
 } from "$src/content/api";
 
-import { readR11sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 type GuidanceCapture = { outputId: string; expiresAtMs: number };
@@ -313,9 +312,9 @@ export const arenaSplitTriggers = [
       }
       const direction = rotate8(
         direction8(bearing),
-        readR11sOptions(context.options).majesticMeteowrathTetherDir === "ccw" ? 3 : 5,
+        context.options.majesticMeteowrathTetherDir === "ccw" ? 3 : 5,
       );
       return { alerts: [callout("stretchTether", { severity: "info", values: { direction } })] };
     },
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

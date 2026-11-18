@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   type RuleContext,
+  type SharedState,
   callout,
   isYou,
   responses,
@@ -18,7 +19,7 @@ import {
 
 import { type TrackLayout, forgedTrackAdvice, observeTrackLayout } from "./forged-track";
 import { type Quadrant, knockaroundMessage, observeKnockaroundSword } from "./knockaround";
-import { readOptions, settings } from "./settings";
+import { type Settings, settings } from "./settings";
 import { vollokMessage } from "./vollok";
 
 const boss = "Zoraal Ja";
@@ -38,6 +39,8 @@ type State = {
   seenHalfCircuit: boolean;
 };
 type Groups = { phase: "StartsUsing" | "ActionEffect" };
+type Definition = EncounterDefinition<State, Groups, Settings>;
+type Trigger = EncounterTrigger<State, SharedState, Settings>;
 
 const phases: Readonly<Record<string, Phase | undefined>> = {
   "9397": "swords",
@@ -80,11 +83,7 @@ const vollokHalfFull = {
   condition: ({ state }) => state.phase === "swords" && !state.seenHalfCircuit,
   postRun: ({ state, event, context }) => {
     const side = event.abilityId === "9368" ? "west" : "east";
-    const key = vollokMessage(
-      state.vollokUnsafe,
-      readOptions(context.options).chasmVollokPriority,
-      side,
-    );
+    const key = vollokMessage(state.vollokUnsafe, context.options.chasmVollokPriority, side);
     const next = { ...state, vollokUnsafe: [] };
     if (key === undefined) {
       return { state: next, diagnostic: "insufficientEvidence" };
@@ -92,7 +91,7 @@ const vollokHalfFull = {
     const values = key.startsWith("lean") ? { side } : undefined;
     return { state: next, alerts: [callout(key, { values, durationMs: 6000 })] };
   },
-} satisfies EncounterTrigger<State>;
+} satisfies Trigger;
 
 const vollokWithoutHalf = {
   id: "vollok-without-half-full",
@@ -102,7 +101,7 @@ const vollokWithoutHalf = {
   delayMs: 1000,
   suppressMs: 1000,
   postRun: ({ state, context }) => {
-    const key = vollokMessage(state.vollokUnsafe, readOptions(context.options).chasmVollokPriority);
+    const key = vollokMessage(state.vollokUnsafe, context.options.chasmVollokPriority);
     return {
       state: { ...state, vollokUnsafe: [] },
       ...(key === undefined
@@ -110,7 +109,7 @@ const vollokWithoutHalf = {
         : { alerts: [callout(key, { durationMs: 6000 })] }),
     };
   },
-} satisfies EncounterTrigger<State>;
+} satisfies Trigger;
 
 const forgedTrack = {
   id: "forged-track",
@@ -389,4 +388,4 @@ export const encounter = {
     },
     vollokWithoutHalf,
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies Definition;

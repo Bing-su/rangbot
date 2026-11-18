@@ -36,5 +36,4 @@ export {
   positionEvidence,
 } from "$src/engine/world/position-evidence";
 export type { ActorReference } from "$src/engine/world/actor-view";
-export { createContentOptionsReader } from "$src/settings/content-options";
-export type { ContentSettingsDefinition } from "$src/settings/content-options";
+export type { ContentOptionValues, ContentSettingsDefinition } from "$src/settings/content-options";

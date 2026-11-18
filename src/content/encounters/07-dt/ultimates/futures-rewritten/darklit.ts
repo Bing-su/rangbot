@@ -1,8 +1,8 @@
-import { type EncounterTriggers, type RuleContext, callout, responses } from "$src/content/api";
+import { type RuleContext, callout, responses } from "$src/content/api";
 
 import { endOracleMechanic, frost, oracle } from "./oracle-phase";
 import { futuresParty } from "./party";
-import { readFuturesOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { DarklitChain, PartyActor, State } from "./state";
 
 type World = RuleContext["world"];
@@ -200,7 +200,7 @@ function stackAdvice(state: State["darklit"], world: World, detailed: boolean): 
   return stackSwap(baitStack, world, durationMs) ?? generic;
 }
 
-export const darklitTriggers: EncounterTriggers<State> = [
+export const darklitTriggers: Triggers = [
   {
     id: "akh-rhai-move",
     eventKind: "GainsEffect",
@@ -240,11 +240,7 @@ export const darklitTriggers: EncounterTriggers<State> = [
     delayMs: 2000,
     task: { cancelOn: endOracleMechanic },
     postRun: ({ state, world, context }) => {
-      const alert = stackAdvice(
-        state.darklit,
-        world,
-        readFuturesOptions(context.options).darklit === "healerPlantNW",
-      );
+      const alert = stackAdvice(state.darklit, world, context.options.darklit === "healerPlantNW");
       return alert === undefined ? undefined : { alerts: [alert] };
     },
   },
@@ -263,11 +259,7 @@ export const darklitTriggers: EncounterTriggers<State> = [
       if (chains.length < 4) {
         return { state: next };
       }
-      const alert = initialAdvice(
-        chains,
-        world,
-        readFuturesOptions(context.options).darklit === "healerPlantNW",
-      );
+      const alert = initialAdvice(chains, world, context.options.darklit === "healerPlantNW");
       return alert === undefined ? { state: next } : { state: next, alerts: [alert] };
     },
   },

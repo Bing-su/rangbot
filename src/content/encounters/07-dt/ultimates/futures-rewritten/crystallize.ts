@@ -1,6 +1,5 @@
 import {
   type Direction8,
-  type EncounterTriggers,
   type RuleContext,
   bearingRadians,
   beforeEffectExpires,
@@ -13,7 +12,7 @@ import {
 } from "$src/content/api";
 
 import { endOracleMechanic, oracle } from "./oracle-phase";
-import { readFuturesOptions } from "./settings";
+import type { CrystallizeStrategy, Triggers } from "./settings";
 import type { CrystallizeEffect, CrystallizeState, State } from "./state";
 
 const effects: Readonly<Partial<Record<string, CrystallizeEffect>>> = {
@@ -30,7 +29,6 @@ type RedRole = "redIce" | "redWind";
 type BlueRole = "blueIce" | "blueWater" | "blueUnholy" | "blueEruption";
 type Role = RedRole | BlueRole;
 type World = RuleContext["world"];
-type Options = Readonly<Record<string, string>>;
 type Alert = ReturnType<typeof callout>;
 const crystallizeActive = ({ state }: { state: Pick<State, "oracle"> }) =>
   state.oracle === "crystallize";
@@ -113,8 +111,12 @@ function redStart(
   });
 }
 
-function startAdvice(world: World, state: CrystallizeState, options: Options): Alert | undefined {
-  if (state.startShown || readFuturesOptions(options).ct !== "earlyPopSouth") {
+function startAdvice(
+  world: World,
+  state: CrystallizeState,
+  strategy: CrystallizeStrategy,
+): Alert | undefined {
+  if (state.startShown || strategy !== "earlyPopSouth") {
     return undefined;
   }
   const directions = new Set(state.purple.map((id) => state.hourglasses[id]));
@@ -137,8 +139,13 @@ function startAdvice(world: World, state: CrystallizeState, options: Options): A
   });
 }
 
-function observeStart(world: World, state: State, next: CrystallizeState, options: Options) {
-  const alert = startAdvice(world, next, options);
+function observeStart(
+  world: World,
+  state: State,
+  next: CrystallizeState,
+  strategy: CrystallizeStrategy,
+) {
+  const alert = startAdvice(world, next, strategy);
   return alert === undefined
     ? { state: { ...state, crystallize: next } }
     : { state: { ...state, crystallize: { ...next, startShown: true } }, alerts: [alert] };
@@ -164,7 +171,7 @@ function tidalIntersection([first, second]: readonly Direction8[]): Direction8 |
   return undefined;
 }
 
-export const crystallizeTriggers: EncounterTriggers<State> = [
+export const crystallizeTriggers: Triggers = [
   {
     id: "crystallize-time",
     eventKind: "StartsUsing",
@@ -192,7 +199,7 @@ export const crystallizeTriggers: EncounterTriggers<State> = [
         world,
         state,
         { ...state.crystallize, effects: entries },
-        context.options,
+        context.options.ct,
       );
     },
   },
@@ -231,7 +238,7 @@ export const crystallizeTriggers: EncounterTriggers<State> = [
         return undefined;
       }
       const hourglasses = { ...state.crystallize.hourglasses, [event.id]: direction };
-      return observeStart(world, state, { ...state.crystallize, hourglasses }, context.options);
+      return observeStart(world, state, { ...state.crystallize, hourglasses }, context.options.ct);
     },
   },
   {
@@ -244,7 +251,7 @@ export const crystallizeTriggers: EncounterTriggers<State> = [
       !state.crystallize.purple.includes(event.sourceId),
     postRun: ({ event, state, world, context }) => {
       const purple = [...state.crystallize.purple, event.sourceId];
-      return observeStart(world, state, { ...state.crystallize, purple }, context.options);
+      return observeStart(world, state, { ...state.crystallize, purple }, context.options.ct);
     },
   },
   {
@@ -264,7 +271,7 @@ export const crystallizeTriggers: EncounterTriggers<State> = [
       if (role === "redIce" || role === "redWind") {
         return { alerts: [callout("ctAvoidCleanse", appearance)] };
       }
-      if (readFuturesOptions(context.options).ct === "earlyPopSouth") {
+      if (context.options.ct === "earlyPopSouth") {
         return {
           alerts: [
             callout("ctCleanseSpot", { ...appearance, values: { direction: cleanseSpots[role] } }),

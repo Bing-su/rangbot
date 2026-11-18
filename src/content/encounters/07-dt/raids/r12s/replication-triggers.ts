@@ -1,4 +1,4 @@
-import { type Direction8, type EncounterTriggers, callout } from "$src/content/api";
+import { type Direction8, callout } from "$src/content/api";
 
 import { actorDirection } from "./arena";
 import {
@@ -17,7 +17,7 @@ import {
   playerTether,
   solveReplication,
 } from "./replication-two";
-import { readR12sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 const tetherAbilities: Readonly<Record<string, TetherAbility>> = {
@@ -233,7 +233,7 @@ export const replicationTriggers = [
           ],
         };
       }
-      const strategy = readR12sOptions(context.options).replication2Strategy;
+      const strategy = context.options.replication2Strategy;
       if (event.id !== "0175") {
         if (current.initialAnnounced) {
           return undefined;
@@ -262,11 +262,7 @@ export const replicationTriggers = [
       world.player.matches(event.targetId),
     delayMs: 100,
     postRun: ({ state, world, context }) =>
-      announceAssignment(
-        state,
-        world.player.id,
-        readR12sOptions(context.options).replication2Strategy,
-      ),
+      announceAssignment(state, world.player.id, context.options.replication2Strategy),
   },
   {
     id: "replication-two-first-clone-replay",
@@ -357,7 +353,4 @@ export const replicationTriggers = [
       };
     },
   },
-] satisfies EncounterTriggers<
-  State,
-  { replicationLifecycle: "StartsUsing" | "ActionEffect" | "AddedCombatant" }
->;
+] satisfies Triggers;

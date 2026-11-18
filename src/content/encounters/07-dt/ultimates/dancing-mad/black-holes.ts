@@ -1,5 +1,4 @@
 import {
-  type EncounterTriggers,
   type Point2,
   type RuleContext,
   bearingRadians,
@@ -13,9 +12,13 @@ import {
   rotate8,
 } from "$src/content/api";
 
-import { blackHoleAssignment, clockwiseHoles } from "./black-hole-assignments";
+import {
+  type BlackHoleOptions,
+  blackHoleAssignment,
+  clockwiseHoles,
+} from "./black-hole-assignments";
 import { endKefkaPhase, exdeath, inP3, kefka } from "./phase";
-import { readDancingMadOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { BlackHoles, HoleDirection, State } from "./state";
 
 const hole = "Black Hole";
@@ -104,12 +107,7 @@ function genericTethers(
     : callout("blackHoleThree", { severity: "info", values: { round, dir1, dir2, dir3 } });
 }
 
-function tetherPreview(
-  state: State,
-  world: World,
-  nowMs: number,
-  options: Readonly<Record<string, string>>,
-) {
+function tetherPreview(state: State, world: World, nowMs: number, options: BlackHoleOptions) {
   const holes = state.blackHoles;
   const round = roundAt(holes, nowMs);
   if (round === undefined || holes.announced === round || tetherCounts[round] === undefined) {
@@ -124,12 +122,12 @@ function tetherPreview(
   }
   const [dir1 = "Unknown", dir2, dir3] = directions;
   const alert =
-    blackHoleAssignment(state, world, round, directions, readDancingMadOptions(options)) ??
+    blackHoleAssignment(state, world, round, directions, options) ??
     genericTethers(round, dir1, dir2, dir3);
   return { state: { ...state, blackHoles: { ...holes, announced: round } }, alerts: [alert] };
 }
 
-export const blackHoleTriggers: EncounterTriggers<State> = [
+export const blackHoleTriggers: Triggers = [
   {
     id: "black-hole-max-cast",
     eventKind: "StartsUsing",
@@ -243,7 +241,7 @@ export const blackHoleTriggers: EncounterTriggers<State> = [
                 world,
                 round,
                 tetherDirections(holes, world, layout),
-                readDancingMadOptions(context.options),
+                context.options,
               ) ?? callout("blackHolePulse", { severity: "info", values: { round } }),
             ]
           : [];

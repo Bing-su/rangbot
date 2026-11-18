@@ -147,16 +147,18 @@ const createAudience = (
       cueLastAt: undefined as ReadonlyMap<string, number> | undefined,
     };
   },
-  createContext = (
+  createContexts = (
     input: unknown,
-    encounter?: { id: string; contentSettings?: ContentSettings | undefined },
+    encounter: { id: string; contentSettings?: ContentSettings | undefined },
   ) => {
-    const parsed = schemas.contextSchema.parse(input);
-    const options =
-      encounter === undefined
-        ? Object.freeze(parsed.options)
-        : resolveContentOptions(encounter.id, encounter.contentSettings, parsed.options);
-    return Object.freeze({ ...parsed, options });
+    const { logLanguage, options } = schemas.contextSchema.parse(input);
+    return {
+      context: Object.freeze({ logLanguage, options: Object.freeze(options) }),
+      triggerContext: Object.freeze({
+        logLanguage,
+        options: resolveContentOptions(encounter.id, encounter.contentSettings, options),
+      }),
+    };
   },
   cancellationTriggers = (encounter: Encounter) => {
     const ids = new Set(encounter.encounterLogRules.map((rule) => rule.groupId ?? rule.id));
@@ -194,7 +196,7 @@ const createAudience = (
         stage: "query" | "cancel" | "resolve";
         reason: string;
       }[],
-      context: createContext(inputContext, encounter),
+      ...createContexts(inputContext, encounter),
       elapsedMs: 0,
       sharedState: Object.freeze({}) as SharedState | undefined,
       mechanicOwner: undefined as string | undefined,
@@ -267,6 +269,6 @@ const createAudience = (
     );
     return alert;
   },
-  sessionState = { create, createAlert, createContext };
+  sessionState = { create, createAlert, createContexts };
 
 export { sessionState };

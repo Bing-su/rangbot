@@ -1,6 +1,5 @@
 import {
   type EncounterTrigger,
-  type EncounterTriggers,
   type RuleContext,
   beforeEffectExpires,
   callout,
@@ -17,7 +16,7 @@ import {
   observeMeteor,
 } from "./meteor-model";
 import { completeParty } from "./party";
-import { readR12sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 const elements: Readonly<Record<string, MeteorElement>> = {
@@ -317,7 +316,7 @@ export const meteorTriggers = [
     postRun: ({ event, context }) => ({
       alerts: [
         callout(
-          `portent${event.effectId === "129E" ? "Wind" : "Dark"}${readR12sOptions(context.options).portentStrategy}`,
+          `portent${event.effectId === "129E" ? "Wind" : "Dark"}${context.options.portentStrategy}`,
           { severity: "info" },
         ),
       ],
@@ -333,10 +332,10 @@ export const meteorTriggers = [
     postRun: ({ state, context }) => ({
       alerts: [
         callout(
-          `portent${state.meteor.pyretic ? "Fire" : "Earth"}${readR12sOptions(context.options).portentStrategy}`,
+          `portent${state.meteor.pyretic ? "Fire" : "Earth"}${context.options.portentStrategy}`,
           { severity: "info" },
         ),
       ],
     }),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

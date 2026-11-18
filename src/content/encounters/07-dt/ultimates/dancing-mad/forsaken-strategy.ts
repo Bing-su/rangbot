@@ -1,10 +1,10 @@
 import { type RuleContext, callout } from "$src/content/api";
 
-import type { readDancingMadOptions } from "./settings";
+import type { DancingMadOptions } from "./settings";
 import type { PathMarker, PathOfLight } from "./state";
 
 type World = RuleContext["world"];
-type Strategy = ReturnType<typeof readDancingMadOptions>["forsaken"];
+type Strategy = DancingMadOptions["forsaken"];
 type Group = "A" | "B";
 type PathGroup = { group: Group; members: readonly string[] };
 type Side = "left" | "right";

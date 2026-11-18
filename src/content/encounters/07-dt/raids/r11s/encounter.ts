@@ -1,6 +1,5 @@
 import {
   type Direction8,
-  type EncounterDefinition,
   type RuleContext,
   beforeCastEnds,
   callout,
@@ -11,7 +10,7 @@ import {
 } from "$src/content/api";
 
 import { arenaSplitTriggers } from "./arena-split";
-import { r11sSettings, readR11sOptions } from "./settings";
+import { type Definition, settings } from "./settings";
 import { type State, initialState } from "./state";
 import { weaponTriggers } from "./weapons";
 
@@ -68,7 +67,7 @@ function fireballPosition({ state, world }: RuleContext<"StartsUsing", State>) {
 export const encounter = {
   id: "dt-raid-r11s",
   zoneId: "52D",
-  settings: r11sSettings,
+  settings,
   initialState,
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
@@ -363,10 +362,10 @@ export const encounter = {
       id: "two-way-fireball",
       eventKind: "StartsUsing",
       match: { abilityId: "B7BD", source: "The Tyrant" },
-      postRun: (context) => ({
+      postRun: (input) => ({
         alerts: [
-          callout(`twoWay${fireballPosition(context)}`, {
-            values: { axis: readR11sOptions(context.context.options).twoWayFireballBaitDir },
+          callout(`twoWay${fireballPosition(input)}`, {
+            values: { axis: input.context.options.twoWayFireballBaitDir },
           }),
         ],
       }),
@@ -408,4 +407,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State, { phaseTransition: "StartsUsing" | "ActionEffect" }>;
+} satisfies Definition;

@@ -1,7 +1,6 @@
 import {
   type Direction8,
   type EncounterTrigger,
-  type EncounterTriggers,
   type Point2,
   bearingRadians,
   beforeCastEnds,
@@ -11,6 +10,7 @@ import {
   responses,
   rotate8,
 } from "$src/content/api";
+import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
 
 import { firstTwisterAxis, nextTwisterAxis } from "./patterns";
@@ -328,4 +328,4 @@ export const marbleTriggers = [
         ? undefined
         : { alerts: [callout("marbleAxis." + nextTwisterAxis(state.marble.clock))] },
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

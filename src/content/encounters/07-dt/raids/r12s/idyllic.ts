@@ -1,4 +1,4 @@
-import { type EncounterTriggers, type RuleContext, callout, isCardinal } from "$src/content/api";
+import { type RuleContext, callout, isCardinal } from "$src/content/api";
 
 import { actorDirection } from "./arena";
 import { solveIdyllic, visionFour, visionStacks } from "./idyllic-model";
@@ -11,7 +11,7 @@ import {
   playerClone,
   playerTether,
 } from "./replication-two";
-import { readR12sOptions } from "./settings";
+import type { Triggers } from "./settings";
 import { type State, advancePhase } from "./state";
 
 function fourAlert(state: State, playerId: string | undefined, durationMs = 3000) {
@@ -246,13 +246,7 @@ export const idyllicTriggers = [
     postRun: ({ event, state, world, context }) =>
       world.player.matches(event.targetId)
         ? {
-            alerts: [
-              initialTether(
-                state,
-                world.player.id,
-                readR12sOptions(context.options).replication4Strategy,
-              ),
-            ],
+            alerts: [initialTether(state, world.player.id, context.options.replication4Strategy)],
           }
         : undefined,
   },
@@ -411,4 +405,4 @@ export const idyllicTriggers = [
             alerts: [callout(`idyllicDodge${state.idyllic.visionEight}`)],
           },
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

@@ -65,6 +65,9 @@ export const contentSettingsSchema = z
 export type ContentSettings = z.output<typeof contentSettingsSchema>;
 export type ContentSettingsDefinition = Immutable<z.input<typeof contentSettingsSchema>>;
 export type ContentOption = ContentSettings["options"][number];
+export type ContentOptions = Readonly<Record<string, string | boolean | undefined>>;
+// oxlint-disable-next-line typescript/no-generated-empty-object-type -- Hooks without a settings declaration cannot assume any option keys.
+export type NoContentOptions = Record<never, never>;
 
 export function optionStorageKey(encounterId: string, optionId: string): string {
   return triggerOptionKey.parse(`${encounterId}.${optionId}`);
@@ -113,47 +116,66 @@ export function optionValue(option: ContentOption, value: string | undefined): s
   return value;
 }
 
-// Missing values use declared defaults; malformed values fail without discarding unrelated settings.
+const emptyOptions: ContentOptions = Object.freeze({});
+
 export function resolveContentOptions(
   encounterId: string,
   settings: ContentSettings | undefined,
   values: Readonly<Record<string, string>>,
-): Readonly<Record<string, string>> {
-  const resolved = { ...values };
-  for (const option of settings?.options ?? []) {
-    const key = optionStorageKey(encounterId, option.id);
-    resolved[key] = optionValue(option, values[key]);
+): ContentOptions {
+  if (settings === undefined) {
+    return emptyOptions;
   }
-  return Object.freeze(resolved);
+  return Object.freeze(
+    Object.fromEntries(
+      settings.options.map((option) => {
+        const value = optionValue(option, values[optionStorageKey(encounterId, option.id)]);
+        return [option.id, option.kind === "boolean" ? value === "true" : value];
+      }),
+    ),
+  );
 }
 
-type ContentOptionValues<Definition extends ContentSettingsDefinition> = {
-  readonly [Option in Definition["options"][number] as Option["id"]]: Option extends {
-    kind: "boolean";
-  }
+type OptionDefinitions = ContentSettingsDefinition["options"];
+type OptionDefinition = OptionDefinitions[number];
+
+type GuaranteedId<Id extends string, Candidates = Id> = Id extends Candidates
+  ? string extends Id
+    ? never
+    : [Candidates] extends [Id]
+      ? Id
+      : never
+  : never;
+
+// Fixed tuple positions can guarantee an ID even next to a variable-length spread.
+type GuaranteedIds<
+  Options extends OptionDefinitions,
+  Ids extends string = never,
+> = Options extends readonly [
+  infer First extends OptionDefinition,
+  ...infer Rest extends OptionDefinitions,
+]
+  ? GuaranteedIds<Rest, Ids | GuaranteedId<First["id"]>>
+  : Options extends readonly [
+        ...infer Rest extends OptionDefinitions,
+        infer Last extends OptionDefinition,
+      ]
+    ? GuaranteedIds<Rest, Ids | GuaranteedId<Last["id"]>>
+    : Ids;
+
+type OptionValues<Options extends OptionDefinitions> = {
+  readonly [Option in Options[number] as Option["id"]]: Option extends { kind: "boolean" }
     ? boolean
     : Option extends { choices: readonly { value: infer Value extends string }[] }
       ? Value
       : never;
 };
 
-// Bind validated metadata once; callers read domain values instead of namespaced storage strings.
-export function createContentOptionsReader<const Definition extends ContentSettingsDefinition>(
-  encounterId: string,
-  definition: Definition,
-): (values: Readonly<Record<string, string>>) => ContentOptionValues<Definition> {
-  const settings = contentSettingsSchema.parse(definition);
-  const options = settings.options.map((option) => ({
-    option,
-    key: optionStorageKey(encounterId, option.id),
-  }));
-  return (values) => {
-    const decoded: [string, string | boolean][] = [];
-    for (const { option, key } of options) {
-      const value = optionValue(option, values[key]);
-      decoded.push([option.id, option.kind === "boolean" ? value === "true" : value]);
-    }
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Each declared ID was decoded using its validated discriminator and choices.
-    return Object.freeze(Object.fromEntries(decoded)) as ContentOptionValues<Definition>;
-  };
-}
+// Keep alternative option lists separate so each branch supplies only its own options.
+type ValuesForOptions<Options extends OptionDefinitions> = Options extends OptionDefinitions
+  ? Partial<OptionValues<Options>> & Pick<OptionValues<Options>, GuaranteedIds<Options>>
+  : never;
+
+export type ContentOptionValues<Definition extends ContentSettingsDefinition> = ValuesForOptions<
+  Definition["options"]
+>;

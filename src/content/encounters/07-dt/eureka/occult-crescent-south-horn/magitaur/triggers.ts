@@ -1,6 +1,5 @@
-import { type EncounterTriggers, callout, isYou, responses } from "$src/content/api";
-import { readSouthHornOptions } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
-import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
+import { callout, isYou, responses } from "$src/content/api";
+import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 
 import { secondHitFromMs } from "./runes";
 
@@ -26,7 +25,7 @@ const lanceLights: Partial<Record<number, string>> = {
   12: "magitaurOut",
 };
 
-export const magitaurTriggers: EncounterTriggers<State> = [
+export const magitaurTriggers: Triggers = [
   {
     id: "magitaur-unsealed-aura",
     eventKind: "StartsUsing",
@@ -49,7 +48,7 @@ export const magitaurTriggers: EncounterTriggers<State> = [
     suppressMs: 1000,
     postRun: ({ event, context }) => {
       const letters = daggerPattern(event.y) === "letters";
-      if (readSouthHornOptions(context.options).magitaurDaggers === "bap") {
+      if (context.options.magitaurDaggers === "bap") {
         return {
           alerts: [
             callout(letters ? "daggersStartLetters" : "daggersStartNumbers", { severity: "info" }),

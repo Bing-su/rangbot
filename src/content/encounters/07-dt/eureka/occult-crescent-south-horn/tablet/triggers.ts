@@ -1,5 +1,5 @@
-import { type EncounterTriggers, beforeCastEnds, callout, responses } from "$src/content/api";
-import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
+import { beforeCastEnds, callout, responses } from "$src/content/api";
+import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 
 import { cometeorTriggers } from "./cometeor";
 import { platform, statueCorner, tablet, tabletPositionTriggers } from "./positions";
@@ -138,4 +138,4 @@ export const tabletTriggers = [
       alerts: [callout("tabletCorner." + (state.tablet.statueCorner ?? "avoidStatues"))],
     }),
   },
-] satisfies EncounterTriggers<State>;
+] satisfies Triggers;

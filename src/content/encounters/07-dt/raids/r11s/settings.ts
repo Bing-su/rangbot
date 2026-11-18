@@ -1,6 +1,12 @@
-import { type ContentSettingsDefinition, createContentOptionsReader } from "$src/content/api";
+import type {
+  ContentSettingsDefinition,
+  EncounterDefinition,
+  EncounterTriggers,
+} from "$src/content/api";
 
-export const r11sSettings = {
+import type { State } from "./state";
+
+export const settings = {
   titleKey: "title",
   options: [
     {
@@ -28,4 +34,8 @@ export const r11sSettings = {
   ],
 } as const satisfies ContentSettingsDefinition;
 
-export const readR11sOptions = createContentOptionsReader("dt-raid-r11s", r11sSettings);
+type Settings = typeof settings;
+
+type Groups = { phaseTransition: "StartsUsing" | "ActionEffect" };
+export type Definition = EncounterDefinition<State, Groups, Settings>;
+export type Triggers = EncounterTriggers<State, Groups, Settings>;

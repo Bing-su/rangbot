@@ -1,8 +1,8 @@
-import { type Direction16, type EncounterTriggers, callout, isYou } from "$src/content/api";
+import { type Direction16, callout, isYou } from "$src/content/api";
 
 import { inP1 } from "./phase";
-import { readDancingMadOptions } from "./settings";
-import type { PortentArrow, State } from "./state";
+import type { Triggers } from "./settings";
+import type { PortentArrow } from "./state";
 
 const arrows: Readonly<Partial<Record<string, PortentArrow>>> = {
   "130C": "up",
@@ -62,7 +62,7 @@ function pairCallout(
   });
 }
 
-export const portentTriggers: EncounterTriggers<State> = [
+export const portentTriggers: Triggers = [
   {
     id: "tele-portent-pair",
     eventKind: "GainsEffect",
@@ -78,7 +78,7 @@ export const portentTriggers: EncounterTriggers<State> = [
       if (portents.first === undefined || portents.second === undefined) {
         return { state: next };
       }
-      const { teleportent } = readDancingMadOptions(context.options);
+      const teleportent = context.options.teleportent;
       return { state: next, alerts: [pairCallout(portents.first, portents.second, teleportent)] };
     },
   },
