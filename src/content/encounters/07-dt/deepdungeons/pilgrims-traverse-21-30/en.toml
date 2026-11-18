@@ -1,0 +1,19 @@
+[messages]
+parasitism = "Parasitism"
+parasitismOnYou = "Parasitism on YOU"
+parasitismOnPlayer = "Parasitism on {{player}}"
+middleOrOuter = "Get Middle or Outer ring"
+innerOrOuter = "Get Inner or Outer ring"
+innerOrMiddle = "Get Inner or Middle ring"
+leftBehindHand = "$t(global.goLeft), Behind Hand"
+rightBehindHand = "$t(global.goRight), Behind Hand"
+chasingAoeOnYou = "Chasing AoE on YOU"
+
+[names]
+"Forgiven Ambition" = "$&"
+"Forgiven Intolerance" = "$&"
+"Forgiven Treachery" = "$&"
+"Traverse Clionid" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 21–30)"

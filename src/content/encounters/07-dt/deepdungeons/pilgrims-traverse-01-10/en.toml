@@ -1,0 +1,10 @@
+[messages]
+hedgeSafe = "Go $t(global.dir{{safe}}) + Out"
+avoidShrubs = "Out + Avoid shrublet explosions"
+awayFromJumps = "Away from jump x4"
+
+[names]
+"Ornamental Leafman" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 01–10)"

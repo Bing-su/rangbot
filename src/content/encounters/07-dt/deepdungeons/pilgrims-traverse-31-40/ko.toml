@@ -1,0 +1,16 @@
+[messages]
+jumpThenOut = "점프 피하기 => 밖으로"
+knockbacks = "$t(global.knockback) x3"
+raidwides = "$t(global.aoe) x3"
+
+[names]
+"Forgiven Naivety" = "면죄된 순진"
+"Forgiven Petulance" = "면죄된 심술"
+"Forgiven Plague" = "면죄된 역병"
+"Forgiven Prejudice" = "면죄된 편견"
+"Traverse Inquisitor" = "순례길 심문관"
+"Traverse Pegasus" = "순례길 페가수스"
+"Traverse Soldierstone" = "순례길 석병"
+
+[settings]
+title = "노르브란트 순례길 (31–40층)"

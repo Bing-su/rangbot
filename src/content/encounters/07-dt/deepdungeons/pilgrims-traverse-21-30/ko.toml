@@ -1,0 +1,19 @@
+[messages]
+parasitism = "포식 행동"
+parasitismOnYou = "포식 대상자"
+parasitismOnPlayer = "{{player}} 포식"
+middleOrOuter = "중간 또는 바깥쪽 원으로"
+innerOrOuter = "안 또는 바깥쪽 원으로"
+innerOrMiddle = "안 또는 중간 원으로"
+leftBehindHand = "$t(global.goLeft), 손 뒤로"
+rightBehindHand = "$t(global.goRight), 손 뒤로"
+chasingAoeOnYou = "연속장판 대상자"
+
+[names]
+"Forgiven Ambition" = "면죄된 야망"
+"Forgiven Intolerance" = "면죄된 편협"
+"Forgiven Treachery" = "면죄된 배반"
+"Traverse Clionid" = "순례길 클리오니드"
+
+[settings]
+title = "노르브란트 순례길 (21–30층)"

@@ -1,0 +1,9 @@
+[messages]
+touchdown = "$t(global.knockback) $t(global.dir{{last}}) => $t(global.dir{{first}})"
+seedOnYou = "씨앗 대상자"
+
+[names]
+"Forgiven Emulation" = "면죄된 모방"
+
+[settings]
+title = "노르브란트 순례길 (11–20층)"

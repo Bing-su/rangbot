@@ -10,6 +10,8 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `cloud_of_darkness_chaotic.txt` is copied from `ui/raidboss/data/07-dt/alliance/cloud_of_darkness_chaotic.txt` at the same revision, with LF line endings. The fixture pins the two diamond branches, their transitions and the tile schedule.
 
+`the_final_verse_quantum.txt` is copied from `ui/raidboss/data/07-dt/deepdungeon/the_final_verse_quantum.txt` at the same revision, with LF line endings. The fixture pins the sword and Drain selections, original switch windows and relative timings.
+
 `mistwake.txt` is copied from `ui/raidboss/data/07-dt/dungeon/mistwake.txt` at the same revision, with LF line endings. The fixture pins each arena's opening, synchronization windows and repeated schedule.
 
 `vanguard.txt` is copied from `ui/raidboss/data/07-dt/dungeon/vanguard.txt` at the same revision, with LF line endings. The fixture pins the opening and repeat timing for all four schedules.

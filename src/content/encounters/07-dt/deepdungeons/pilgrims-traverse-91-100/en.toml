@@ -1,0 +1,22 @@
+[messages]
+frontLeft = "Go Front + Left"
+frontRight = "Go Front + Right"
+blowsThenOutOfMelee = "{{count}}x attacks => Out of Melee"
+
+[names]
+"Invoked Acheron" = "$&"
+"Invoked Archaeodemon" = "$&"
+"Invoked Bachelor" = "$&"
+"Invoked Dahak" = "$&"
+"Invoked Destrudo" = "$&"
+"Invoked Dreamer" = "$&"
+"Invoked Gusion" = "$&"
+"Invoked Poppet" = "$&"
+"Invoked Sawtooth" = "$&"
+"Traverse Malevolence" = "$&"
+"Traverse Violet Triffid" = "$&"
+"Traverse Warg" = "$&"
+"Traverse Ya-te-veo" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 91–100)"

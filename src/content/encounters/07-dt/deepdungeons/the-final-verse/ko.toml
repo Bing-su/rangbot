@@ -1,0 +1,29 @@
+[messages]
+bossHpDifference = "보스 체력 차이 확인"
+failedVengeance = "{{target}}에게 {{effect}}"
+refreshVengeance = "빛/어둠 디버프 갱신"
+"combo.sides" = "$t(global.sides)"
+"combo.middle" = "중앙으로"
+"combo.ball" = "$t(global.baitPuddles)"
+"combo.chains" = "$t(global.aoe) + $t(global.stopMoving)"
+combo = "$t(combo.{{first}}) => $t(combo.{{second}})"
+laserOnYou = "레이저 대상자"
+avoidLaser = "레이저 피하기"
+killExtraAdd = "추가 쫄 잡기"
+getLight = "빛 디버프 받기"
+getDark = "어둠 디버프 받기"
+"exa.front" = "앞"
+"exa.back" = "뒤"
+"exa.left" = "$t(global.goLeft)"
+"exa.right" = "$t(global.goRight)"
+"exa.unknown" = "???"
+abyssalPreview = "나중에 $t(exa.{{leftRight}})-$t(exa.{{frontBack}}) 으로"
+abyssalDodge = "$t(exa.{{frontBack}})-$t(exa.{{leftRight}}), 엑사플레어 피하기"
+dodgeWalls = "$t(global.dir{{direction}})"
+
+[names]
+"Devoured Eater" = "잠식된 죄식자"
+"Eminent Grief" = "드높은 비애"
+
+[settings]
+title = "노르브란트 순례길 제99순례길/드높은 비애 토벌전"

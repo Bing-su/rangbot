@@ -1,0 +1,31 @@
+[messages]
+mimicSpawned = "미믹 등장!"
+interruptMimic = "미믹 시전 끊기"
+duplicateItem = "$t(item.{{item}}) 중복"
+pylonActive = "전송장치 활성화"
+"item.safety" = "함정 해제"
+"item.sight" = "사이트로"
+"item.strength" = "자기 강화"
+"item.steel" = "방어 강화"
+"item.affluence" = "보물상자 증가"
+"item.flight" = "적 감소"
+"item.alteration" = "적 대체"
+"item.purity" = "저주 해제"
+"item.fortune" = "운 상승"
+"item.witching" = "적 변형"
+"item.serenity" = "마법 효과 해제"
+"item.intuition" = "보물 탐지"
+"item.raising" = "리레이즈"
+"item.haste" = "헤이스트"
+"item.purification" = "정화의 부적"
+"item.devotion" = "순례의 인도"
+"item.mazeroot" = "명민"
+"item.barkbalm" = "평안"
+"item.poisonfruit" = "숙명"
+"item.unknown" = "???"
+
+[names]
+Mimic = "미믹"
+
+[settings]
+title = "노르브란트 순례길 (전 구간)"

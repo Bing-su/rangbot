@@ -1,0 +1,18 @@
+[messages]
+stopAttackingTarget = "Stop attacking {{target}}"
+rotateClockwise = "Sides + Rotate $t(global.clockwise)"
+rotateCounterclockwise = "Sides + Rotate $t(global.counterclockwise)"
+marchOnce = "Cactuar move Once"
+marchTwice = "Cactuar move Twice"
+
+[names]
+"Ancestral Maliktender" = "$&"
+"Traverse Gigant" = "$&"
+"Traverse Howler" = "$&"
+"Traverse Monitor" = "$&"
+"Traverse Phorusrhacos" = "$&"
+"Traverse Saichania" = "$&"
+"Traverse Sand Serpent" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 51–60)"

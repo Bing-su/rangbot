@@ -1,0 +1,9 @@
+[messages]
+touchdown = "$t(global.knockback) $t(global.dir{{last}}) => $t(global.dir{{first}})"
+seedOnYou = "Seed on YOU"
+
+[names]
+"Forgiven Emulation" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 11–20)"

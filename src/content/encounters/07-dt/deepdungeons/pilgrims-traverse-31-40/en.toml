@@ -1,0 +1,16 @@
+[messages]
+jumpThenOut = "Avoid jump => Out"
+knockbacks = "$t(global.knockback) x3"
+raidwides = "$t(global.aoe) x3"
+
+[names]
+"Forgiven Naivety" = "$&"
+"Forgiven Petulance" = "$&"
+"Forgiven Plague" = "$&"
+"Forgiven Prejudice" = "$&"
+"Traverse Inquisitor" = "$&"
+"Traverse Pegasus" = "$&"
+"Traverse Soldierstone" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 31–40)"

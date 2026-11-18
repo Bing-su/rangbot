@@ -1,0 +1,10 @@
+[messages]
+hedgeSafe = "$t(global.dir{{safe}}) + 밖으로"
+avoidShrubs = "밖으로 + 꼬마 꽃인간 폭발 피하기"
+awayFromJumps = "점프에서 멀어지기 x4"
+
+[names]
+"Ornamental Leafman" = "꽃인간"
+
+[settings]
+title = "노르브란트 순례길 (1–10층)"

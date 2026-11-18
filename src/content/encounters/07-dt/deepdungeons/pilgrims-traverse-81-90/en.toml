@@ -1,0 +1,31 @@
+[messages]
+maul = "Maul"
+maulOnYou = "Maul on YOU"
+maulOnPlayer = "Maul on {{player}}"
+heat = "Pyretic, Avoid AoE"
+heatOnYou = "Pyretic on YOU, Away from Group => Stop Everything!"
+heatOnPlayer = "Pyretic on {{player}}, Avoid AoE"
+stopEverything = "Stop Everything!"
+blowsThenBehind = "{{count}}x attacks => Get Behind"
+behindLeft = "Get Behind + Left"
+behindRight = "Get Behind + Right"
+frontBack = "Go Front/Back"
+
+[names]
+"Invoked Arch Demon" = "$&"
+"Invoked Baal" = "$&"
+"Invoked Caym" = "$&"
+"Invoked Cerberus" = "$&"
+"Invoked Gremlin" = "$&"
+"Invoked Humbaba" = "$&"
+"Invoked Satana" = "$&"
+"Invoked Succubus" = "$&"
+"Invoked Troubadour" = "$&"
+Malacoda = "$&"
+"Traverse Cama" = "$&"
+"Traverse Cubus" = "$&"
+"Traverse Gnoll" = "$&"
+"Traverse Rider" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 81–90)"

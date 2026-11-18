@@ -1,0 +1,26 @@
+[messages]
+outThenIn = "$t(global.getOut) => $t(global.getIn)"
+inThenOut = "$t(global.getIn) => $t(global.getOut)"
+behindFourTimes = "Get Behind x4"
+"cleave.front" = "Front"
+"cleave.back" = "Back"
+ring = "$t(global.getIn) + $t(cleave.{{side}})"
+lair = "$t(global.getOut) + $t(cleave.{{side}})"
+avoidFinalAoe = "Avoid final AoE"
+
+[names]
+"Forgiven Arrogance" = "$&"
+"Forgiven Corruption" = "$&"
+"Forgiven Dissention" = "$&"
+"Forgiven Profanity" = "$&"
+"Forgiven Slander" = "$&"
+"Forgiven Spite" = "$&"
+"Forgiven Unbelief" = "$&"
+"Forgiven Vanity" = "$&"
+"Traverse Amemet" = "$&"
+"Traverse Huldu" = "$&"
+"Traverse Scissorjaws" = "$&"
+"Traverse Worm" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 71–80)"

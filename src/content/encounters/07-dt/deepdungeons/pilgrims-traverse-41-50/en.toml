@@ -1,0 +1,17 @@
+[messages]
+drawIn = "Draw In"
+standOnRock = "Stand on a rock"
+chasingSandpit = "4x Chasing AoE on YOU"
+standInQuicksand = "Stand in quicksand"
+
+[names]
+Ogbunabali = "$&"
+"Traverse Anaconda" = "$&"
+"Traverse Petreffigy" = "$&"
+"Traverse Pincerbeak" = "$&"
+"Traverse Tolba" = "$&"
+"Traverse Triffid" = "$&"
+"Traverse Weapon" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (Stones 41–50)"

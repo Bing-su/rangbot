@@ -84,6 +84,7 @@ const reviewedIds = [
   "dt-dungeon-vanguard",
   "dt-dungeon-worqor-zormor",
   "dt-dungeon-yuweyawata",
+  "dt-deep-dungeon-the-final-verse-quantum",
   "dt-trial-arkveld",
   "dt-trial-arkveld-ex",
   "dt-trial-byakko-un",

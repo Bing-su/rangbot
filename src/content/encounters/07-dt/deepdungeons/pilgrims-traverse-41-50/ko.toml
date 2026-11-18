@@ -1,0 +1,17 @@
+[messages]
+drawIn = "끌어당김"
+standOnRock = "돌 위에 서있기"
+chasingSandpit = "따라오는 장판 4번"
+standInQuicksand = "모래늪에 서있기"
+
+[names]
+Ogbunabali = "오그부나발리"
+"Traverse Anaconda" = "순례길 아나콘다"
+"Traverse Petreffigy" = "순례길 돌인형"
+"Traverse Pincerbeak" = "순례길 집게부리"
+"Traverse Tolba" = "순례길 톨바"
+"Traverse Triffid" = "순례길 트리피드"
+"Traverse Weapon" = "순례길 무기마"
+
+[settings]
+title = "노르브란트 순례길 (41–50층)"

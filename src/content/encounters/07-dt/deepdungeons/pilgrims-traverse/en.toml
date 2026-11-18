@@ -1,0 +1,31 @@
+[messages]
+mimicSpawned = "Mimic spawned!"
+interruptMimic = "Interrupt Mimic"
+duplicateItem = "$t(item.{{item}}) duplicate"
+pylonActive = "Pylon of Passage activated"
+"item.safety" = "Safety"
+"item.sight" = "Sight"
+"item.strength" = "Strength"
+"item.steel" = "Steel"
+"item.affluence" = "Affluence"
+"item.flight" = "Flight"
+"item.alteration" = "Alteration"
+"item.purity" = "Purity"
+"item.fortune" = "Fortune"
+"item.witching" = "Witching"
+"item.serenity" = "Serenity"
+"item.intuition" = "Intuition"
+"item.raising" = "Raising"
+"item.haste" = "Haste"
+"item.purification" = "Purification"
+"item.devotion" = "Devotion"
+"item.mazeroot" = "Mazeroot"
+"item.barkbalm" = "Barkbalm"
+"item.poisonfruit" = "Poisonfruit"
+"item.unknown" = "???"
+
+[names]
+Mimic = "$&"
+
+[settings]
+title = "Pilgrim's Traverse (All Stones)"

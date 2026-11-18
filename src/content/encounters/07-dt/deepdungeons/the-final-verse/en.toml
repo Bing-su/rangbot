@@ -1,0 +1,29 @@
+[messages]
+bossHpDifference = "Check Boss HP Difference"
+failedVengeance = "{{effect}} on {{target}}"
+refreshVengeance = "Refresh Vengeance"
+"combo.sides" = "$t(global.sides)"
+"combo.middle" = "Get Middle"
+"combo.ball" = "$t(global.baitPuddles)"
+"combo.chains" = "$t(global.aoe) + $t(global.stopMoving)"
+combo = "$t(combo.{{first}}) => $t(combo.{{second}})"
+laserOnYou = "Laser on YOU"
+avoidLaser = "Avoid laser"
+killExtraAdd = "Kill Extra Add"
+getLight = "Get Light debuff"
+getDark = "Get Dark debuff"
+"exa.front" = "Front"
+"exa.back" = "Back"
+"exa.left" = "$t(global.goLeft)"
+"exa.right" = "$t(global.goRight)"
+"exa.unknown" = "???"
+abyssalPreview = "$t(exa.{{frontBack}})-$t(exa.{{leftRight}}), for later"
+abyssalDodge = "$t(exa.{{frontBack}})-$t(exa.{{leftRight}}), Avoid Exaflares"
+dodgeWalls = "Go $t(global.dir{{direction}})"
+
+[names]
+"Devoured Eater" = "$&"
+"Eminent Grief" = "$&"
+
+[settings]
+title = "Pilgrim's Traverse Stone 99/The Final Verse"
