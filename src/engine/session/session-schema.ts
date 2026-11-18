@@ -89,6 +89,11 @@ const maximumLogLanguageLength = 32,
     .strictObject({
       ...visibleAlertFields,
       beforeMs: milliseconds,
+      condition: z
+        .custom<(context: { readonly state: SharedState | undefined }) => boolean>(
+          (value) => typeof value === "function",
+        )
+        .optional(),
       delayMs: milliseconds.optional(),
       elapsedValueKey: valuesSchema.keyType.optional(),
       entryId: z.string().nonempty(),

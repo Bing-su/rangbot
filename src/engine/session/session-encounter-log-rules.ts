@@ -8,6 +8,7 @@ import { ruleScheduling } from "./rule-scheduling";
 import type { prepare } from "./session-input";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
+import type { TimelineCues } from "./session-structured-timeline";
 
 type Session = ReturnType<typeof sessionState.create>;
 type Task = Session["logRuleTasks"][number];
@@ -713,7 +714,12 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       target.logRuleTasks.some((task) => task.query?.id === requestId),
     );
   },
-  advanceEarlier = (previous: Session, current: Session, sameEncounter: boolean) => {
+  advanceEarlier = (
+    previous: Session,
+    current: Session,
+    sameEncounter: boolean,
+    timeline: TimelineCues,
+  ) => {
     // A territory task can outlive an encounter, but explicit reset/source loss clears its ledger.
     const retained = sameEncounter
         ? previous
@@ -728,7 +734,11 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
           dueMs < current.elapsedMs &&
           (sameEncounter || scope === "territory"),
       );
-    if (due.length === 0 && cues.length === 0) {
+    if (
+      due.length === 0 &&
+      cues.length === 0 &&
+      (timeline === undefined || timeline.firstAtMs >= current.elapsedMs)
+    ) {
       return undefined;
     }
     // Settle in the old scopes and world before applying the record at the end of this interval.
@@ -754,10 +764,12 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       if (task === undefined) {
         break;
       }
+      timeline?.through(logical, task.dueMs);
       deliverKeyedCues(logical, active, task.dueMs);
       settleScheduled(logical, task);
     }
-    deliverKeyedCues(logical, active);
+    timeline?.through(logical, current.elapsedMs - 1);
+    deliverKeyedCues(logical, active, current.elapsedMs - 1);
     return logical;
   },
   projectOwned = (
@@ -795,12 +807,15 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     current: Session,
     previous: Session,
     event: ReturnType<typeof prepare>,
+    timeline: TimelineCues,
   ): Session => {
     if (
       current.encounter.encounterLogRules.length === 0 &&
       current.encounter.initialState === undefined &&
       !current.encounter.timelineTriggers.some(({ outputId }) => outputId !== undefined)
     ) {
+      timeline?.through(current, current.elapsedMs - 1, previous);
+      timeline?.finish(current);
       return current.positionRequests.length === 0 ? current : { ...current, positionRequests: [] };
     }
     const root = rootScope(current),
@@ -814,7 +829,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
         ownerId === territoryOwner(current) ||
         current.structured?.frame.scopes.some(({ id }) => id === ownerId) === true,
       sameEncounter = owner !== undefined && owner === previous.mechanicOwner,
-      earlier = advanceEarlier(previous, current, sameEncounter),
+      earlier = advanceEarlier(previous, current, sameEncounter, timeline),
       target = projectOwned(current, earlier, active);
     target.mechanicOwner = owner;
     for (const task of (earlier ?? previous).logRuleTasks) {
@@ -831,6 +846,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     if (target.sharedState !== undefined) {
       receive(target, owner, phase?.id);
     }
+    timeline?.finish(target);
     deliverKeyedCues(target, active);
     finishInput(target, event);
     return target;

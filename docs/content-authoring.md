@@ -161,6 +161,8 @@ Use `world.player.matches(event.targetId)` for self checks and `world.actor(even
 
 `world.combatStart()` returns the receipt `{ elapsedMs, sequence }` of an observed out-of-combat to in-combat transition, or `undefined`. Numbered logs and host callbacks use the same transition rule as timeline startup. First/restored in-combat snapshots do not establish a start; repeated snapshots preserve the original receipt. Leaving combat, unavailable combat data, source loss or an encounter invalidation makes that start unavailable to the encounter. This is historical evidence, not a game-measured pull timestamp or proof that every subsequent mechanic was received.
 
+`world.latestStatusApplication(targetId, effectIds)` finds the latest observed application among the supplied status IDs on one actor. The result carries the gain or its observed removal. The query follows observed applications across encounter resets in the same territory. Use it for status-derived facts such as the current Phantom Job, where the application remains useful independently of an estimated duration.
+
 Actor views belong to one callback snapshot. After a delay, read a new view. If the original actor must still be present, capture its `generation` and compare it in `guard`; a reused ID must not inherit the previous actor's warning. Identify actors by their IDs rather than translated names.
 
 | Query feature                                        | Contract                                                                                                |
@@ -272,6 +274,8 @@ KDL owns timing/control flow; TypeScript binds warnings to stable event IDs. `on
 Use [the checked bindings](examples/timeline-authoring/trigger-bindings.ts) with their sibling KDL/catalogs for a complete example. Bind canonical v2 event references; cue lead time cannot precede scope activation. Each loop/reaction occurrence is separate. Preview events reject bindings; shared cue leads must follow choice-window closure. A hidden row can still synchronize and fire cues.
 
 `timelineAudience` can restrict an event's rows and cues by observed player role or `requiresPlayer`. Missing required evidence suppresses the row/cue without changing synchronization. Cue `alert.resolve(world)` resolves its declared message and values at delivery. A measured wait requires both `waitMs` and `elapsedValueKey`; replay must supply input at wait start and completion.
+
+An optional cue `condition: ({ state }) => boolean` reads committed encounter state at the cue deadline. Use it for variant-specific advice, such as a warning that depends on the observed Quantum offering total. A false condition skips the alert and leaves the row, sync and cooldown available. Cues crossed by a sparse input see rule work from earlier deadlines and observations available before that input. At the input's own timestamp, a cue sees initial state and receipt-time log rule updates. Scheduled tasks at the exact cue deadline run after the cue.
 
 Use `on.suppressMs` to share a cooldown across the event IDs of one cue rule. A value of zero disables the cooldown. It compares logical cue times and starts only after a cue passes ownership, audience and output validation. Timeline reset clears the cooldown.
 

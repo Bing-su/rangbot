@@ -26,9 +26,9 @@ type LogAlert = NonNullable<
 >;
 type CueAlert = Omit<
   NonNullable<SessionCue>[number],
-  "beforeMs" | "entryId" | "order" | "resolveParameters" | "suppression"
+  "beforeMs" | "condition" | "entryId" | "order" | "resolveParameters" | "suppression"
 >;
-type CueRule = {
+type CueRule<State extends SharedState> = {
   // Cues inherit KDL ownership; declaring absence also preserves default-scope hook inference.
   readonly scope?: never;
   readonly eventKind?: never;
@@ -40,6 +40,7 @@ type CueRule = {
     readonly beforeMs?: number;
     readonly suppressMs?: number;
   };
+  readonly condition?: (context: { readonly state: StateSnapshot<State> }) => boolean;
   readonly alert: CueAlert;
 };
 type GameLog = Extract<LogEvent, { kind: "gameLog" }>;
@@ -301,7 +302,7 @@ export type EncounterDefinition<
   readonly resetOn?: readonly AuthoredMatcher[];
   readonly timelineAudience?: TimelineAudience;
   readonly triggers?: readonly (
-    | CueRule
+    | CueRule<State>
     | EncounterTrigger<State, never>
     | ([Groups] extends [never] ? never : GroupRule<State, Groups>)
     | ([Groups] extends [never] ? never : GroupRule<undefined, Groups, TerritoryOwnership>)

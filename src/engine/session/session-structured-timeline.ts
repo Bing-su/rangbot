@@ -1,7 +1,6 @@
 import { timelineInput } from "$src/engine/timeline/timeline-input";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
-import { compact } from "es-toolkit/array";
 
 import type { prepare } from "./session-input";
 import { sessionSchemas as schemas } from "./session-schema";
@@ -12,19 +11,20 @@ type Session = ReturnType<typeof sessionState.create>;
 type PreparedInput = ReturnType<typeof prepare>;
 type Frame = ReturnType<typeof timelineRuntime.step>;
 type TimelineWait = NonNullable<Session["structured"]>["waits"][number];
+type RetainAlert = (alert: Session["pending"][number]) => boolean;
 
 const observations = (current: Session, event: PreparedInput) => {
-    if (current.zoneId !== current.encounter.zoneId) {
+    if (current.zoneId !== current.encounter.zoneId || current.structured === undefined) {
       return [];
     }
-    if (event.kind === "log" && event.parsed.kind === "event") {
-      return compact([timelineInput.observation(event.parsed.event)]);
-    }
     // Wrapped LogLine messages already take the numbered log path.
+    let signal: ReturnType<typeof timelineInput.observation>;
     if (event.kind === "overlayEvent") {
-      return compact([timelineInput.message(event.message)]);
+      signal = timelineInput.message(event.message);
+    } else if (event.kind === "log" && event.parsed.kind === "event") {
+      signal = timelineInput.observation(event.parsed.event);
     }
-    return [];
+    return signal !== undefined && current.structured.signalKinds.has(signal.kind) ? [signal] : [];
   },
   advanceFrame = (
     current: Session,
@@ -150,6 +150,26 @@ const observations = (current: Session, event: PreparedInput) => {
     }
     return remaining;
   },
+  checkCueCondition = (
+    playerFrame: Session,
+    { trigger, alert }: NonNullable<ReturnType<typeof bindCue>>,
+    contentFailures: Session["contentFailures"],
+  ): boolean => {
+    if (trigger.condition === undefined) {
+      return true;
+    }
+    let reason: "exception" | "invalidResult" = "invalidResult";
+    try {
+      const allowed = trigger.condition({ state: playerFrame.sharedState });
+      if (typeof allowed === "boolean") {
+        return allowed;
+      }
+    } catch {
+      reason = "exception";
+    }
+    contentFailures.push({ hook: "timelineCondition", messageKey: alert.messageKey, reason });
+    return false;
+  },
   resolveVisibleCue = (
     playerFrame: Session,
     binding: NonNullable<ReturnType<typeof bindCue>>,
@@ -157,7 +177,7 @@ const observations = (current: Session, event: PreparedInput) => {
     contentFailures: Session["contentFailures"],
   ) => {
     const playerValues = timelineAudience(playerFrame, binding.trigger.entryId);
-    if (playerValues === false) {
+    if (playerValues === false || !checkCueCondition(playerFrame, binding, contentFailures)) {
       return undefined;
     }
     const result = resolveCue(playerFrame, binding, atMs, playerValues);
@@ -187,15 +207,8 @@ const observations = (current: Session, event: PreparedInput) => {
     const lastAt = cueLastAt?.get(suppression.group);
     return lastAt === undefined || atMs - lastAt >= suppression.durationMs;
   },
-  updatePending = (
-    current: Session,
-    previous: Session,
-    frame: Frame,
-    previousWaits: TimelineWait[],
-    previousCueLastAt: ReadonlyMap<string, number> | undefined,
-  ) => {
+  retainTimelineAlerts = (frame: Frame, active: ReadonlySet<string>): RetainAlert => {
     const closed = new Map(frame.cancelledScopes.map((owner) => [owner.id, owner.atMs])),
-      active = new Set(frame.scopes.map((owner) => owner.id)),
       retain = (alert: Session["alerts"][number]) => {
         if (alert.timelineOwner === undefined) {
           return true;
@@ -207,46 +220,69 @@ const observations = (current: Session, event: PreparedInput) => {
           return active.has(alert.timelineOwner.scopeId);
         }
         return alert.dueMs < (closed.get(alert.timelineOwner.scopeId) ?? Number.POSITIVE_INFINITY);
-      },
-      pending = current.pending.filter(retain),
-      contentFailures = [...current.contentFailures],
-      waits = frame.timelineError === undefined ? [...previousWaits] : [],
-      cueLastAt = frame.cleared ? undefined : previousCueLastAt;
-    let updatedCueLastAt: Map<string, number> | undefined;
-    for (const cue of frame.cues) {
-      const binding = bindCue(current, cue);
-      if (binding === undefined || !retain(binding.alert)) {
-        continue;
-      }
-      if (!canQueueCue(binding, active, updatedCueLastAt ?? cueLastAt, cue.atMs)) {
-        continue;
-      }
-      const { waitMs, elapsedValueKey, suppression } = binding.trigger;
-      // Resolve only after ownership is checked so a cancelled cue cannot run content.
-      // A sparse input can cross deadlines before its own observation becomes available.
-      const playerFrame = cue.atMs < current.elapsedMs ? previous : current;
-      const result = resolveVisibleCue(playerFrame, binding, cue.atMs, contentFailures);
-      if (result === undefined) {
-        continue;
-      }
-      if (suppression !== undefined) {
-        updatedCueLastAt ??= new Map(cueLastAt);
-        updatedCueLastAt.set(suppression.group, cue.atMs);
-      }
-      if (waitMs === undefined || elapsedValueKey === undefined) {
-        pending.push(result);
-      } else {
-        waits.push({ alert: result, elapsedValueKey, waitMs });
-      }
+      };
+    return retain;
+  },
+  prepareCues = (
+    structured: NonNullable<Session["structured"]>,
+    active: Set<string>,
+    retain: RetainAlert,
+  ) => {
+    const { cues } = structured.frame;
+    const first = cues.find(({ bindingId }) => bindingId !== undefined);
+    if (first === undefined && structured.waits.length === 0) {
+      return undefined;
     }
+    const waits = [...structured.waits];
+    let updatedCueLastAt: Map<string, number> | undefined;
+    let next = 0;
+    const through = (target: Session, atMs: number, snapshot = target) => {
+      // The runtime emits cues chronologically, including deadlines crossed by sparse input.
+      for (let cue = cues[next]; cue !== undefined && cue.atMs <= atMs; cue = cues[next]) {
+        next += 1;
+        const binding = bindCue(target, cue);
+        if (
+          binding === undefined ||
+          !retain(binding.alert) ||
+          !canQueueCue(binding, active, updatedCueLastAt ?? structured.cueLastAt, cue.atMs)
+        ) {
+          continue;
+        }
+        const result = resolveVisibleCue(snapshot, binding, cue.atMs, target.contentFailures);
+        if (result === undefined) {
+          continue;
+        }
+        const { waitMs, elapsedValueKey, suppression } = binding.trigger;
+        if (suppression !== undefined) {
+          updatedCueLastAt ??= new Map(structured.cueLastAt);
+          updatedCueLastAt.set(suppression.group, cue.atMs);
+        }
+        if (waitMs === undefined || elapsedValueKey === undefined) {
+          target.pending.push(result);
+        } else {
+          waits.push({ alert: result, elapsedValueKey, waitMs });
+        }
+      }
+    };
     return {
-      pending,
-      contentFailures,
-      cueLastAt: updatedCueLastAt ?? cueLastAt,
-      waits: advanceWaits(waits, pending, active, current.elapsedMs),
+      firstAtMs: first?.atMs ?? Number.POSITIVE_INFINITY,
+      through,
+      finish(target: Session) {
+        through(target, target.elapsedMs);
+        // Measured waits begin when the input reaches their delay, even during sparse replay.
+        target.structured = {
+          ...structured,
+          waits: advanceWaits(waits, target.pending, active, target.elapsedMs),
+          cueLastAt: updatedCueLastAt ?? structured.cueLastAt,
+        };
+      },
     };
   },
-  updateStructured = (current: Session, previous: Session, event: PreparedInput): Session => {
+  updateStructured = (
+    current: Session,
+    previous: Session,
+    event: PreparedInput,
+  ): { session: Session; cues: TimelineCues } => {
     const { structured } = previous;
     if (structured !== undefined) {
       const frame = advanceFrame(current, event, {
@@ -259,21 +295,26 @@ const observations = (current: Session, event: PreparedInput) => {
         frame.cleared && (!frame.running || structured.frame.running)
           ? { ...current, positionSequenceFloor: event.sequence }
           : current;
-      const { waits, cueLastAt, ...delivery } = updatePending(
-        scoped,
-        previous,
+      const active = new Set(frame.scopes.map(({ id }) => id));
+      const retain = retainTimelineAlerts(frame, active);
+      const next = {
+        ...structured,
         frame,
-        structured.waits,
-        structured.cueLastAt,
-      );
+        waits: frame.timelineError === undefined ? structured.waits : [],
+        cueLastAt: frame.cleared ? undefined : structured.cueLastAt,
+      };
       return {
-        ...scoped,
-        cleared: current.cleared || frame.cleared,
-        ...delivery,
-        structured: { ...structured, frame, waits, cueLastAt },
+        session: {
+          ...scoped,
+          cleared: current.cleared || frame.cleared,
+          pending: current.pending.filter(retain),
+          structured: next,
+        },
+        cues: prepareCues(next, active, retain),
       };
     }
-    return current;
+    return { session: current, cues: undefined };
   };
 
+export type TimelineCues = ReturnType<typeof prepareCues>;
 export { updateStructured };

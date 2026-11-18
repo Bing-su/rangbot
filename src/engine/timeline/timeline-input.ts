@@ -48,6 +48,7 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     NameToggle: ["id", "name", "targetId", "targetName", "toggle"],
     NetworkCancelAbility: ["id", "name", "reason", "source", "sourceId"],
     NpcYell: ["npcId", "npcNameId", "npcYellId"],
+    SpawnNpcExtra: ["id", "parentId", "tetherId", "animationState"],
     StartsUsing: actorFields,
     SystemLogMessage: ["instance", "id", "param0", "param1", "param2"],
     Tether: actorFields,
@@ -285,6 +286,17 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     if (event.kind === "gameLog") {
       return { fields: { code: event.code.toUpperCase(), line: event.text }, kind: "GameLog" };
     }
+    if (event.kind === "SpawnNpcExtra") {
+      return {
+        kind: event.kind,
+        fields: {
+          id: event.id.toUpperCase(),
+          parentId: event.parentId.toUpperCase(),
+          tetherId: event.tetherId.toUpperCase(),
+          animationState: event.animationState.toUpperCase(),
+        },
+      };
+    }
     return extendedObservation(event);
   },
   checkFields = (signal: Signal, diagnostics: Diagnostic[]): void => {
@@ -339,8 +351,10 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
   // An unsupported alternative blocks the complete subscription bundle.
   inspect = (document: Immutable<ReturnType<typeof timelineDocument.read>>) => {
     const diagnostics: Diagnostic[] = [],
-      rules = new Map<string, ChatRule>();
+      rules = new Map<string, ChatRule>(),
+      signalKinds = new Set<string>();
     for (const signal of timelinePlan.signals(document)) {
+      signalKinds.add(signal.kind);
       checkFields(signal, diagnostics);
       collectChatRules(signal, rules, diagnostics);
     }
@@ -352,6 +366,7 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
     return {
       chatRules: result.success && diagnostics.length === 0 ? result.data : [],
       diagnostics,
+      signalKinds,
     };
   },
   timelineInput = { inspect, message, observation };

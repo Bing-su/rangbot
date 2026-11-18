@@ -50,6 +50,7 @@ function append(
   originMs: number,
   endMs: number,
   scopeId: string,
+  includeBoundary = false,
 ) {
   if (!spend(result)) {
     return;
@@ -60,7 +61,8 @@ function append(
     result.includes?.(event.id) === false ||
     dueMs < result.frame.atMs ||
     dueMs > result.horizon ||
-    dueMs >= endMs
+    dueMs > endMs ||
+    (dueMs === endMs && !includeBoundary)
   ) {
     return;
   }
@@ -87,7 +89,7 @@ function optionRows(result: Projection, optionId: string, atMs: number, deadline
   const endMs = next === undefined ? deadline : atMs + next.afterMs;
   for (const event of option.events) {
     if (!event.shared) {
-      append(candidate, event, atMs, endMs, JSON.stringify([optionId, atMs]));
+      append(candidate, event, atMs, endMs, JSON.stringify([optionId, atMs]), next !== undefined);
     }
   }
   result.budget = candidate.budget;
@@ -165,7 +167,7 @@ function loopRows(
     origin += definition.everyMs;
   }
 }
-function currentRows(result: Projection, deadline: number) {
+function currentRows(result: Projection, deadline: number, closingStepScopeId: string | undefined) {
   const { frame } = result;
   for (const occurrence of frame.occurrences) {
     if (!spend(result)) {
@@ -187,7 +189,8 @@ function currentRows(result: Projection, deadline: number) {
       !eligible ||
       result.includes?.(event.id) === false ||
       dueMs > result.horizon ||
-      (owner.parentId !== undefined && dueMs >= deadline) ||
+      (owner.parentId !== undefined &&
+        (dueMs > deadline || (dueMs === deadline && owner.id !== closingStepScopeId))) ||
       (remainingMs < 0 && !active) ||
       (active && remainingMs + event.durationMs <= 0)
     ) {
@@ -244,7 +247,7 @@ function scheduledRows(
     const scopeId = JSON.stringify(["preview", phase.id, origin]);
     choiceRows(result, phase.id, origin, endMs);
     for (const event of phase.events) {
-      append(result, event, origin, endMs, scopeId);
+      append(result, event, origin, endMs, scopeId, true);
     }
     for (const loop of phase.loops) {
       loopRows(result, loop, origin + loop.startMs, 0, `${scopeId}/${loop.id}`, endMs);
@@ -320,7 +323,8 @@ function project(
     next === undefined || activeOwner === undefined
       ? Number.POSITIVE_INFINITY
       : clock(frame, activeOwner.clockId).originMs + next.afterMs;
-  currentRows(result, deadline);
+  // The outgoing step can preview its last attack even when the transition takes precedence.
+  currentRows(result, deadline, activeOwner?.id);
   if (activeOwner !== undefined && frame.phaseId !== undefined) {
     choiceRows(result, frame.phaseId, clock(frame, activeOwner.clockId).originMs, deadline);
   }

@@ -19,6 +19,35 @@ ${body}
     return timelineInput.observation(parsed.event);
   };
 
+it("uses the spawn's tether and parent fields in both producer forms", () => {
+  const document = read(`phase black-hole {
+  step staging {
+      enter SpawnNpcExtra tetherId="0054" parentId="400000CD" resume-at=5
+      event tethered 5 name="Black hole tether"
+  }
+}
+`);
+  expect(timelineInput.inspect(document).diagnostics).toEqual([]);
+  const initial = runtime.create(document);
+  const wrongParent = map("[00:00:01.000] 272 110:400000ab:400000ce:0054:1a");
+  expect(
+    runtime.step(initial, { atMs: 1000, kind: "advance", signals: [wrongParent] }).running,
+  ).toBe(false);
+  for (const line of [
+    "[00:00:01.000] 272 110:400000ab:400000cd:0054:1a",
+    "272|2026-11-02T00:00:01.000Z|400000ab|400000cd|0054|1a|0123456789ABCDEF",
+  ]) {
+    const signal = map(line);
+    expect(signal).toEqual({
+      kind: "SpawnNpcExtra",
+      fields: { id: "400000AB", parentId: "400000CD", tetherId: "0054", animationState: "1A" },
+    });
+    const next = runtime.step(initial, { atMs: 1000, kind: "advance", signals: [signal] });
+    expect(next.phaseId).toBe("black-hole/staging");
+    expect(next.cues.map(({ eventId }) => eventId)).toEqual(["black-hole/staging/tethered"]);
+  }
+});
+
 describe("structured timeline input profile", () => {
   it("starts and resets a timeline from numbered system messages", () => {
     const document = read(`start SystemLogMessage id="7DC" param1="141E"

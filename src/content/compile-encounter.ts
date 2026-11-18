@@ -22,7 +22,10 @@ import {
 import { triggerMatch } from "./trigger-match";
 import type { Match } from "./trigger-match";
 
-type Cue = Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>;
+type Cue = Omit<
+  Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>,
+  "condition"
+> & { condition?: unknown };
 type Alert = { messageKey: string; speechKey?: string | undefined };
 type Binding = Partial<
   Record<
@@ -309,13 +312,14 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
           if (!("on" in rule)) {
             return [];
           }
-          const { on, alert } = rule,
+          const { on, alert, condition } = rule,
             eventIds = new Set(typeof on.eventId === "string" ? [on.eventId] : on.eventId);
           if (eventIds.size === 0) {
             throw new Error(`Timeline cue requires at least one event ID: ${rule.id}`);
           }
           return [...eventIds].map((entryId) =>
             Object.assign({}, alert, {
+              condition,
               order,
               beforeMs: on.beforeMs ?? 0,
               suppression:

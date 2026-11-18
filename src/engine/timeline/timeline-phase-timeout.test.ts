@@ -24,6 +24,8 @@ const document = `timeline 2 "Scheduled phase fallback" {
             after 2 from="one/main"
             event two-zero 0 name="Transition"
             event two-next 1 name="Next"
+            event two-deadline 2 name="Last attack"
+            event two-after 2.1 name="After transition"
         }
     }
     phase three {
@@ -88,15 +90,17 @@ it("cancels scheduled transitions on wipe and rearms only on a new start", () =>
   expect(advance(restarted, 8000).phaseId).toBe("two/main");
 });
 
-it("previews scheduled successors without executing them or showing cancelled rows", () => {
+it("previews boundary rows in current and scheduled steps without executing them", () => {
   const frame = started();
   expect(timelineRuntime.upcoming(frame, 10).map((row) => [row.eventId, row.remainingMs])).toEqual([
     ["one/main/one-before", 1000],
+    ["one/main/one-deadline", 2000],
     ["two/main/two-zero", 2000],
     ["two/main/two-next", 3000],
+    ["two/main/two-deadline", 4000],
     ["three/main/three-zero", 4000],
   ]);
-  expect(timelineDisplay(frame).filter((row) => row.kind === "event")).toHaveLength(4);
+  expect(timelineDisplay(frame).filter((row) => row.kind === "event")).toHaveLength(6);
   expect(frame.phaseId).toBe("one/main");
   expect(frame.cues).toEqual([]);
 });

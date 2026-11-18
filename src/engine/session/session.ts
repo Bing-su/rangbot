@@ -262,12 +262,12 @@ const { create, createContext } = sessionState,
   finishStep = (current: Session, previous: Session, event: PreparedInput): Session => {
     const lifecycle = updateLifecycle(current);
     const invalidated = current.cleared || lifecycle.encounterReset !== undefined;
-    const next = updateStructured(
+    const { session: next, cues } = updateStructured(
       invalidated ? { ...lifecycle, positionSequenceFloor: event.sequence } : lifecycle,
       previous,
       event,
     );
-    return deliver(applyEncounterLogRules(next, previous, event));
+    return deliver(applyEncounterLogRules(next, previous, event, cues));
   },
   // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
   stepPrepared = (previous: Session, event: PreparedInput): Session =>

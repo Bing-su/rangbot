@@ -72,7 +72,7 @@ type LogRuleTask = Readonly<{
 
 type ContentFailure = Readonly<{
   contentId?: string;
-  hook: "logRule" | "initialState" | "timelineResolve" | "rootActor";
+  hook: "logRule" | "initialState" | "timelineCondition" | "timelineResolve" | "rootActor";
   messageKey: string;
   reason: "exception" | "invalidResult";
 }>;
@@ -125,6 +125,7 @@ const createAudience = (
     }
     return {
       audience: createAudience(encounter.timelineAudience, document),
+      signalKinds: profile.signalKinds,
       chatRules: [
         ...profile.chatRules,
         ...encounter.encounterLogRules.flatMap(({ on, task }) => [
