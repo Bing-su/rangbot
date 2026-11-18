@@ -1,24 +1,9 @@
-import {
-  type EncounterDefinition,
-  type RuleContext,
-  callout,
-  isYou,
-  responses,
-} from "$src/content/api";
+import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
 
 import { positionTriggers } from "./positions";
 import type { State } from "./state";
 
 const boss = "Enuo";
-
-function killAdds({ state }: Pick<RuleContext<"NameToggle", State>, "state">) {
-  return state.addsAnnounced
-    ? {}
-    : {
-        state: { ...state, addsAnnounced: true },
-        alerts: [callout("killAdds", { severity: "info" })],
-      };
-}
 
 const encounter = {
   id: "dt-trial-enuo",
@@ -27,7 +12,6 @@ const encounter = {
     rotation: "clockwise",
     portals: [],
     flareTargets: [],
-    addsAnnounced: false,
   }),
   triggers: [
     {
@@ -136,16 +120,8 @@ const encounter = {
       id: "add-spawn",
       eventKind: "NameToggle",
       match: { name: "Looming Shadow", toggle: "01" },
-      postRun: killAdds,
-    },
-    {
-      id: "add-spawn-after-impact",
-      eventKind: "ActionEffect",
-      match: { abilityId: "C33D", source: "Looming Shadow" },
-      // The native host has the impact but does not emit NameToggle. The source schedules targetability one second later.
-      delayMs: 1000,
-      task: { key: () => "spawn", policy: "once" },
-      postRun: killAdds,
+      suppressMs: 9999000,
+      alert: callout("killAdds", { severity: "info" }),
     },
     {
       id: "beacon-spawn",

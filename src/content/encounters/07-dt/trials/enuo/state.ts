@@ -4,5 +4,4 @@ export type State = {
   rotation: Rotation;
   portals: { sourceId: string; direction: PortalDirection }[];
   flareTargets: string[];
-  addsAnnounced: boolean;
 };

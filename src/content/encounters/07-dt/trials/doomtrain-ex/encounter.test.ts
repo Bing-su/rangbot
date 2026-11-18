@@ -64,12 +64,14 @@ it("warns two seconds before the first Third Rail and calls movement on the hit"
   ).toMatchObject([{ messageKey: "global.move", severity: "alert", dueMs: 271000 }]);
 });
 
-it.each([true, false])("uses the add enrage route with a name toggle: %s", (early) => {
+it.each([true, false])("uses the add enrage route with an early name toggle: %s", (early) => {
   const run = driver("ko");
   pull(run);
+  const enrageAt = early ? 225200 : 235000;
+  expect(run.tick(enrageAt - 1).structured?.frame.phaseId).toBe("train/opening");
   const frame = early
-    ? run.log(225200, "NameToggle 22:40000010:에테르 구체:40000010:에테르 구체:00")
-    : run.tick(235000);
+    ? run.log(enrageAt, combatInput.nameToggle({ id: "40000010", name: "에테르 구체" }, "00"))
+    : run.tick(enrageAt);
   expect(frame.structured?.frame.phaseId).toBe("train/add-enrage");
   expect(
     run.upcoming().find(({ id }) => id.endsWith("/runaway-train-enrage-20193"))?.remainingMs,

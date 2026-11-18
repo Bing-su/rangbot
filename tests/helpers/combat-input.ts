@@ -24,6 +24,8 @@ const log = (sequence: number, elapsedMs: number, body: string) => ({
     fields[4] = abilityId;
     return fields.join("|");
   },
+  nameToggle = (actor: Actor, toggle: "00" | "01") =>
+    `34|2021-04-26T14:19:48.0400000-04:00|${actor.id}|${actor.name}|${actor.id}|${actor.name}|${toggle}|00000000000000000000000000000000`,
   tick = (sequence: number, elapsedMs: number) => ({ kind: "tick" as const, sequence, elapsedMs }),
   zone = (sequence: number, elapsedMs: number, zoneId: string) => ({
     kind: "zoneSnapshot" as const,
@@ -31,6 +33,6 @@ const log = (sequence: number, elapsedMs: number, body: string) => ({
     elapsedMs,
     zoneId,
   }),
-  combatInput = { action, cast, gain, log, tick, zone };
+  combatInput = { action, cast, gain, log, nameToggle, tick, zone };
 
 export { combatInput };

@@ -65,7 +65,10 @@ it.each([
     const frame =
       nameplateAt === undefined
         ? run.tick(enrageAt)
-        : run.log(nameplateAt, "NameToggle 22:40000010:에테르 구체:40000010:에테르 구체:00");
+        : run.log(
+            nameplateAt,
+            combatInput.nameToggle({ id: "40000010", name: "에테르 구체" }, "00"),
+          );
     expect(frame.structured?.frame.phaseId).toBe("train/add-enrage");
     expect(
       run.upcoming().find(({ id }) => id.endsWith("/runaway-train-enrage-20193"))?.remainingMs,

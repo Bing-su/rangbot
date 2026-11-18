@@ -91,29 +91,27 @@ it("keeps the second-phase clock through the mid-cycle Almagest and realigns at 
   expect(run.upcoming().find(({ id }) => id.endsWith("/middle-5787"))?.remainingMs).toBe(3400);
 });
 
-it("recovers on the Looming Emptiness impact and clears the add warning on wipe", () => {
+it("uses the impact for timeline recovery and waits for the nameplate to announce adds", () => {
   const run = driver();
   const impact = combatInput.action("C33D", shadow).replace(/^21\|/, "22|");
   expect(run.log(1000, impact).structured?.frame.phaseId).toBe("fight/opening");
-  expect(run.tick(1999).alerts).toEqual([]);
-  expect(run.tick(2000).alerts).toMatchObject([{ messageKey: "killAdds", dueMs: 2000 }]);
-  run.log(3000, "NameToggle 22:40000010:Looming Shadow:40000010:Looming Shadow:01");
-  expect(run.session.alerts).toEqual([]);
+  expect(run.tick(2000).alerts).toEqual([]);
+  expect(run.log(2500, combatInput.nameToggle(shadow, "00")).alerts).toEqual([]);
+  expect(run.log(2700, combatInput.nameToggle(uncast, "01")).alerts).toEqual([]);
+  expect(run.log(3000, combatInput.nameToggle(shadow, "01")).alerts).toMatchObject([
+    { messageKey: "killAdds", speechKey: "killAdds", severity: "info", dueMs: 3000 },
+  ]);
+  expect(run.log(3100, combatInput.nameToggle(shadow, "01")).alerts).toEqual([]);
   run.log(4000, wipe);
-  expect(
-    run.log(5000, "NameToggle 22:40000010:Looming Shadow:40000010:Looming Shadow:01").alerts,
-  ).toMatchObject([{ messageKey: "killAdds", dueMs: 5000 }]);
+  expect(run.log(5000, combatInput.nameToggle(shadow, "01")).alerts).toMatchObject([
+    { messageKey: "killAdds", dueMs: 5000 },
+  ]);
 });
 
-it("uses the original add spawn signal when it arrives before the impact fallback", () => {
+it("announces adds on the Korean nameplate signal after a mid-fight join", () => {
   const run = driver("ko");
-  run.log(100, combatInput.action("C33D", { ...shadow, name: "공허한 큰 그림자" }));
-  const spawn = run.log(
-    900,
-    "NameToggle 22:40000010:공허한 큰 그림자:40000010:공허한 큰 그림자:01",
-  );
+  const spawn = run.log(900, combatInput.nameToggle({ ...shadow, name: "공허한 큰 그림자" }, "01"));
   expect(spawn.alerts).toMatchObject([{ messageKey: "killAdds", dueMs: 900 }]);
-  expect(run.tick(1100).alerts).toEqual([]);
 });
 
 it.each([
