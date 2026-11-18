@@ -8,6 +8,8 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `windurst-third-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/windurst-third-walk.txt` at the same revision for all four boss schedules, synchronization windows and rotated loop boundary comparisons.
 
+`cloud_of_darkness_chaotic.txt` is copied from `ui/raidboss/data/07-dt/alliance/cloud_of_darkness_chaotic.txt` at the same revision, with LF line endings. The fixture pins the two diamond branches, their transitions and the tile schedule.
+
 `mistwake.txt` is copied from `ui/raidboss/data/07-dt/dungeon/mistwake.txt` at the same revision, with LF line endings. The fixture pins each arena's opening, synchronization windows and repeated schedule.
 
 `vanguard.txt` is copied from `ui/raidboss/data/07-dt/dungeon/vanguard.txt` at the same revision, with LF line endings. The fixture pins the opening and repeat timing for all four schedules.

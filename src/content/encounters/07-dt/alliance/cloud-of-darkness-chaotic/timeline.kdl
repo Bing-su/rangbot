@@ -1,0 +1,501 @@
+timeline 2 "The Cloud of Darkness (Chaotic)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    phase diamond-one {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 13.6 Ability source="Cloud of Darkness" {
+                field id "9DFB" "9DFD" "9DFF"
+            }
+            event blade-of-darkness-143 14.3 name="Blade of Darkness" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9DFC" "9DFE" "9E00"
+                }
+            }
+            sync 25.7 Ability source="Cloud of Darkness" {
+                field id "9DFB" "9DFD" "9DFF"
+            }
+            event blade-of-darkness-265 26.5 name="Blade of Darkness" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9DFC" "9DFE" "9E00"
+                }
+            }
+            event deluge-of-darkness-389 38.9 name="Deluge of Darkness" {
+                sync Ability id="9E3D" source="Cloud of Darkness"
+            }
+            sync 41.9 Ability id="9E56" source="Cloud of Darkness"
+            event grim-embrace-530 53 name="Grim Embrace" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E39" "9E3A"
+                }
+            }
+            event grim-embrace-610 61 name="Grim Embrace" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E39" "9E3A"
+                }
+            }
+            event razing-volley-particle-beam-730 73 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-750 75 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-770 77 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-790 79 name="Razing-volley Particle Beam"
+            choice pattern at=71.2 {
+                option flare {
+                    when StartsUsing id="9E58" source="Cloud of Darkness" before=10 after=10
+                    event razing-volley-particle-beam-1018 1.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-1038 3.8 name="Razing-volley Particle Beam"
+                    event flare-cast-1038 3.8 name="Flare (cast)" {
+                        sync Ability id="9E58" source="Cloud of Darkness"
+                    }
+                    event razing-volley-particle-beam-1058 5.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-1078 7.8 name="Razing-volley Particle Beam"
+                    event unholy-darkness-cast-1119 11.9 name="Unholy Darkness (cast)" {
+                        sync Ability id=A12D source="Cloud of Darkness"
+                    }
+                    event flare-damage-1129 12.9 name="Flare (damage)" {
+                        sync Ability id="9E59" source="Cloud of Darkness"
+                    }
+                    event unholy-darkness-damage-1207 20.7 name="Unholy Darkness (damage)" {
+                        sync Ability id=A12E source="Cloud of Darkness"
+                    }
+                    sync 27 Ability source="Cloud of Darkness" {
+                        field id "9DFB" "9DFD" "9DFF"
+                    }
+                    event blade-of-darkness-1277 27.7 name="Blade of Darkness" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9DFC" "9DFE" "9E00"
+                        }
+                    }
+                    event endeath-iv-enaero-iv-1340 34 name="Endeath IV/Enaero IV" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E53" "9E54"
+                        }
+                    }
+                    sync 52.1 Ability id="9E4F" source="Cloud of Darkness"
+                    event break-iv-1530 53 name="Break IV" {
+                        sync Ability id="9E50" source="Cloud of Darkness"
+                    }
+                    sync 64 Ability source="Cloud of Darkness" {
+                        field id "9DFB" "9DFD" "9DFF"
+                    }
+                    event blade-of-darkness-1647 64.7 name="Blade of Darkness" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9DFC" "9DFE" "9E00"
+                        }
+                    }
+                    event vortex-aero-iv-1669 66.9 name="Vortex/Aero IV" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E47" "9E4D"
+                        }
+                    }
+                    event razing-volley-particle-beam-1790 79 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-1810 81 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-1830 83 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-1850 85 name="Razing-volley Particle Beam"
+                    event death-iv-aero-iv-cast-1968 96.8 name="Death IV/Aero IV (cast)" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E43" "9E4C"
+                        }
+                    }
+                    event vortex-aero-iv-1974 97.4 name="Vortex/Aero IV" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E44" "9E4A"
+                        }
+                    }
+                }
+                option death {
+                    when StartsUsing id="9E43" source="Cloud of Darkness" at=76.2 before=10 after=10
+                    event razing-volley-particle-beam-3008 0.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-3028 2.8 name="Razing-volley Particle Beam"
+                    event death-iv-cast-3054 5.4 name="Death IV (cast)" {
+                        sync Ability id="9E43" source="Cloud of Darkness"
+                    }
+                    event vortex-3060 6 name=Vortex
+                }
+                option aero {
+                    when StartsUsing id="9E4C" source="Cloud of Darkness" at=76.2 before=10 after=10
+                    event razing-volley-particle-beam-4008 0.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-4028 2.8 name="Razing-volley Particle Beam"
+                    event aero-iv-cast-4054 5.4 name="Aero IV (cast)" {
+                        sync Ability id="9E4C" source="Cloud of Darkness"
+                    }
+                    event aero-iv-4060 6 name="Aero IV"
+                }
+            }
+        }
+        step death-aero {
+            enter Ability id="9E44" source="Cloud of Darkness" from="diamond-one/opening/pattern/death" at=6 before=10 after=10
+            after 6 from="diamond-one/opening/pattern/death"
+            enter Ability id="9E4A" source="Cloud of Darkness" from="diamond-one/opening/pattern/aero" at=6 before=10 after=10
+            after 6 from="diamond-one/opening/pattern/aero"
+            event endeath-iv-enaero-iv-5110 11 name="Endeath IV/Enaero IV" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E53" "9E54"
+                }
+            }
+            event rapid-sequence-particle-beam-cast-5220 22 name="Rapid-sequence Particle Beam (cast)" {
+                sync Ability id="9E40" source="Cloud of Darkness"
+            }
+            event rapid-sequence-particle-beam-5229 22.9 name="Rapid-sequence Particle Beam"
+            event rapid-sequence-particle-beam-5249 24.9 name="Rapid-sequence Particle Beam"
+            event rapid-sequence-particle-beam-5269 26.9 name="Rapid-sequence Particle Beam"
+            event rapid-sequence-particle-beam-5289 28.9 name="Rapid-sequence Particle Beam"
+            event razing-volley-particle-beam-5491 49.1 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-5511 51.1 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-5531 53.1 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-5551 55.1 name="Razing-volley Particle Beam"
+            sync 58.3 Ability source="Cloud of Darkness" {
+                field id "9DFB" "9DFD" "9DFF"
+            }
+            event blade-of-darkness-5590 59 name="Blade of Darkness" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9DFC" "9DFE" "9E00"
+                }
+            }
+            event vortex-aero-iv-5612 61.2 name="Vortex/Aero IV" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E47" "9E4D"
+                }
+            }
+            event flare-cast-5744 74.4 name="Flare (cast)" {
+                sync Ability id="9E58" source="Cloud of Darkness"
+            }
+            event flare-damage-5834 83.4 name="Flare (damage)" {
+                sync Ability id="9E59" source="Cloud of Darkness"
+            }
+        }
+    }
+    phase tiles {
+        step arena {
+            enter StartsUsing id="9E3E" source="Cloud of Darkness" from="diamond-one/opening/pattern/flare" at=105.5 before=10 after=10
+            after 105.5 from="diamond-one/opening/pattern/flare"
+            enter StartsUsing id="9E3E" source="Cloud of Darkness" from="diamond-one/death-aero" at=94.7 before=10 after=10
+            after 94.7 from="diamond-one/death-aero"
+            enter StartsUsing id="9E3E" source="Cloud of Darkness" from="diamond-one/opening"
+            enter StartsUsing id="9E3E" source="Cloud of Darkness" resume-at=0
+            enter Ability id="9E01" source="Cloud of Darkness" from="diamond-one/opening" resume-at=21
+            enter Ability id="9E01" source="Cloud of Darkness" resume-at=21
+            enter Ability id=A2CB source="Cloud of Darkness" from="diamond-one/opening" resume-at=208.2
+            enter Ability id=A2CB source="Cloud of Darkness" resume-at=208.2
+            event flood-of-darkness-6069 6.9 name="Flood of Darkness" {
+                sync Ability id="9E3E" source="Cloud of Darkness"
+            }
+            event deluge-of-darkness-6210 21 name="Deluge of Darkness" {
+                sync Ability id="9E01" source="Cloud of Darkness"
+            }
+            sync 24 Ability id="9E02" source="Cloud of Darkness"
+            event adds-targetable-6252 25.2 name="--adds targetable--"
+            event dark-dominion-6395 39.5 name="Dark Dominion" {
+                sync Ability id="9E08" source="Cloud of Darkness"
+            }
+            event particle-concentration-6515 51.5 name="Particle Concentration" {
+                sync Ability id="9E18" source="Cloud of Darkness"
+            }
+            event the-third-art-of-darkness-6525 52.5 name="the Third Art of Darkness" duration=7 {
+                sync Ability source="Stygian Shadow" {
+                    field id "9E20" "9E23"
+                }
+            }
+            event particle-beam-6627 62.7 name="Particle Beam" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E1A" "9E1B" "9E1C"
+                }
+            }
+            sync 82.7 Ability source="Cloud of Darkness" {
+                field id "9E09" "9E0B"
+            }
+            event ghastly-gloom-6835 83.5 name="Ghastly Gloom" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E0A" "9E0C"
+                }
+            }
+            sync 90.7 Ability id="9E32" source="Stygian Shadow"
+            event curse-of-darkness-6917 91.7 name="Curse of Darkness" {
+                sync Ability id="9E33" source="Stygian Shadow"
+            }
+            event dark-energy-particle-beam-6988 98.8 name="Dark-energy Particle Beam" {
+                sync Ability id="9E34" source="Cloud of Darkness"
+            }
+            event evil-seed-cast-7007 100.7 name="Evil Seed (cast)" {
+                sync Ability id="9E2A" source="Stygian Shadow"
+            }
+            event evil-seed-brambles-drop-7147 114.7 name="Evil Seed (brambles drop)" {
+                sync Ability id="9E2B" source="Stygian Shadow"
+            }
+            sync 120.1 Ability source="Cloud of Darkness" {
+                field id "9E09" "9E0B"
+            }
+            event ghastly-gloom-7209 120.9 name="Ghastly Gloom" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E0A" "9E0C"
+                }
+            }
+            event dark-energy-particle-beam-7249 124.9 name="Dark-energy Particle Beam" {
+                sync Ability id="9E34" source="Stygian Shadow"
+            }
+            event thorny-vine-7340 134 name="Thorny Vine" {
+                sync Ability id="9E2C" source="Stygian Shadow"
+            }
+            event chaos-condensed-particle-beam-diffusive-force-particle-beam-7622 162.2 name="Chaos-condensed Particle Beam/Diffusive-force Particle Beam" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E0D" "9E10"
+                }
+            }
+            sync 165.1 Ability id="9E2E" source="Stygian Shadow"
+            event core-lateral-phaser-lateral-core-phaser-7741 174.1 name="Core-lateral Phaser/Lateral-core Phaser" {
+                sync Ability source="Stygian Shadow" {
+                    field id "9E2F" "9E30"
+                }
+            }
+            event phaser-7761 176.1 name=Phaser
+            event phaser-7775 177.5 name=Phaser
+            event active-pivot-particle-beam-7813 181.3 name="Active-pivot Particle Beam" duration=7.5 {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E13" "9E15"
+                }
+            }
+            event dark-energy-particle-beam-7886 188.6 name="Dark-energy Particle Beam" {
+                sync Ability id="9E34" source="Stygian Shadow"
+            }
+            event excruciate-7942 194.2 name=Excruciate {
+                sync Ability id="9E36" source="Stygian Shadow"
+            }
+            sync 207.5 Ability id=A2C9 source="Stygian Shadow"
+            sync 207.5 Ability id=A2CA source="Cloud of Darkness"
+            event looming-chaos-8082 208.2 name="Looming Chaos" {
+                sync Ability id=A2CB source="Cloud of Darkness"
+            }
+            sync 219.1 Ability id="9E32" source="Stygian Shadow"
+            event curse-of-darkness-8201 220.1 name="Curse of Darkness" {
+                sync Ability id="9E33" source="Stygian Shadow"
+            }
+            sync 222.2 Ability id="9E2E" source="Stygian Shadow"
+            event particle-concentration-8302 230.2 name="Particle Concentration" {
+                sync Ability id="9E18" source="Cloud of Darkness"
+            }
+            event core-lateral-phaser-lateral-core-phaser-8312 231.2 name="Core-lateral Phaser/Lateral-core Phaser" {
+                sync Ability source="Stygian Shadow" {
+                    field id "9E2F" "9E30"
+                }
+            }
+            event phaser-8332 233.2 name=Phaser
+            event phaser-8348 234.8 name=Phaser
+            event particle-beam-8415 241.5 name="Particle Beam" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E1A" "9E1B" "9E1C"
+                }
+            }
+            event dark-energy-particle-beam-8453 245.3 name="Dark-energy Particle Beam" {
+                sync Ability id="9E34" source="Stygian Shadow"
+            }
+            event dark-dominion-8475 247.5 name="Dark Dominion" {
+                sync Ability id="9E08" source="Cloud of Darkness"
+            }
+            event feint-particle-beam-cast-8565 256.5 name="Feint Particle Beam (cast)" {
+                sync Ability id="9E1D" source="Cloud of Darkness"
+            }
+            event feint-particle-beam-chasing-aoes-8615 261.5 name="Feint Particle Beam (chasing AoEs)" duration=5.2 {
+                sync Ability id="9E1E" source="Cloud of Darkness"
+            }
+            event the-third-art-of-darkness-8644 264.4 name="the Third Art of Darkness" duration=7 {
+                sync Ability source="Stygian Shadow" {
+                    field id "9E20" "9E23"
+                }
+            }
+            event dark-energy-particle-beam-8762 276.2 name="Dark-energy Particle Beam" {
+                sync Ability id="9E34" source="Stygian Shadow"
+            }
+            sync 290.4 Ability source="Cloud of Darkness" {
+                field id "9E09" "9E0B"
+            }
+            event ghastly-gloom-8911 291.1 name="Ghastly Gloom" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E0A" "9E0C"
+                }
+            }
+            sync 291.2 Ability id="9E2E" source="Stygian Shadow"
+            event core-lateral-phaser-lateral-core-phaser-9002 300.2 name="Core-lateral Phaser/Lateral-core Phaser" {
+                sync Ability source="Stygian Shadow" {
+                    field id "9E2F" "9E30"
+                }
+            }
+            event phaser-9022 302.2 name=Phaser
+            event phaser-9038 303.8 name=Phaser
+            event chaos-condensed-particle-beam-diffusive-force-particle-beam-9098 309.8 name="Chaos-condensed Particle Beam/Diffusive-force Particle Beam" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E0D" "9E10"
+                }
+            }
+            event dark-energy-particle-beam-9243 324.3 name="Dark-energy Particle Beam" {
+                sync Ability id="9E34" source="Stygian Shadow"
+            }
+            event adds-untargetable-9274 327.4 name="--adds untargetable--"
+            event evaporation-9304 330.4 name=Evaporation {
+                sync Ability id="9E06" source="Stygian Shadow"
+            }
+            event flood-of-darkness-9352 335.2 name="Flood of Darkness"
+        }
+    }
+    phase diamond-two {
+        step opening {
+            enter Ability id="9E07" source="Cloud of Darkness" from="tiles/arena" at=335.2
+            after 335.2 from="tiles/arena"
+            enter Ability id="9E07" source="Cloud of Darkness" resume-at=0
+            sync 3.1 Ability id="9E02" source="Cloud of Darkness"
+            event deluge-of-darkness-9513 16.1 name="Deluge of Darkness" {
+                sync Ability id="9E3D" source="Cloud of Darkness"
+            }
+            sync 19.1 Ability id="9E56" source="Cloud of Darkness"
+            event grim-embrace-9654 30.2 name="Grim Embrace" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E39" "9E3A"
+                }
+            }
+            event grim-embrace-9734 38.2 name="Grim Embrace" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E39" "9E3A"
+                }
+            }
+            event razing-volley-particle-beam-9854 50.2 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-9874 52.2 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-9894 54.2 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-9914 56.2 name="Razing-volley Particle Beam"
+            choice pattern at=48.4 {
+                option flare {
+                    when StartsUsing id="9E58" source="Cloud of Darkness" before=10 after=10
+                    event razing-volley-particle-beam-10018 1.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-10038 3.8 name="Razing-volley Particle Beam"
+                    event flare-cast-10038 3.8 name="Flare (cast)" {
+                        sync Ability id="9E58" source="Cloud of Darkness"
+                    }
+                    event razing-volley-particle-beam-10058 5.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-10078 7.8 name="Razing-volley Particle Beam"
+                    event unholy-darkness-cast-10119 11.9 name="Unholy Darkness (cast)" {
+                        sync Ability id=A12D source="Cloud of Darkness"
+                    }
+                    event flare-damage-10129 12.9 name="Flare (damage)" {
+                        sync Ability id="9E59" source="Cloud of Darkness"
+                    }
+                    event unholy-darkness-damage-10207 20.7 name="Unholy Darkness (damage)" {
+                        sync Ability id=A12E source="Cloud of Darkness"
+                    }
+                    sync 27 Ability source="Cloud of Darkness" {
+                        field id "9DFB" "9DFD" "9DFF"
+                    }
+                    event blade-of-darkness-10277 27.7 name="Blade of Darkness" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9DFC" "9DFE" "9E00"
+                        }
+                    }
+                    event endeath-iv-enaero-iv-10340 34 name="Endeath IV/Enaero IV" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E53" "9E54"
+                        }
+                    }
+                    sync 52.1 Ability id="9E4F" source="Cloud of Darkness"
+                    event break-iv-10530 53 name="Break IV" {
+                        sync Ability id="9E50" source="Cloud of Darkness"
+                    }
+                    sync 64 Ability source="Cloud of Darkness" {
+                        field id "9DFB" "9DFD" "9DFF"
+                    }
+                    event blade-of-darkness-10647 64.7 name="Blade of Darkness" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9DFC" "9DFE" "9E00"
+                        }
+                    }
+                    event vortex-aero-iv-10669 66.9 name="Vortex/Aero IV" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E47" "9E4D"
+                        }
+                    }
+                    event razing-volley-particle-beam-10790 79 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-10810 81 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-10830 83 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-10850 85 name="Razing-volley Particle Beam"
+                    event death-iv-aero-iv-cast-10968 96.8 name="Death IV/Aero IV (cast)" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E43" "9E4C"
+                        }
+                    }
+                    event vortex-aero-iv-10974 97.4 name="Vortex/Aero IV" {
+                        sync Ability source="Cloud of Darkness" {
+                            field id "9E44" "9E4A"
+                        }
+                    }
+                }
+                option death {
+                    when StartsUsing id="9E43" source="Cloud of Darkness" at=53.4 before=10 after=10
+                    event razing-volley-particle-beam-12008 0.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-12028 2.8 name="Razing-volley Particle Beam"
+                    event death-iv-cast-12054 5.4 name="Death IV (cast)" {
+                        sync Ability id="9E43" source="Cloud of Darkness"
+                    }
+                    event vortex-12060 6 name=Vortex
+                }
+                option aero {
+                    when StartsUsing id="9E4C" source="Cloud of Darkness" at=53.4 before=10 after=10
+                    event razing-volley-particle-beam-13008 0.8 name="Razing-volley Particle Beam"
+                    event razing-volley-particle-beam-13028 2.8 name="Razing-volley Particle Beam"
+                    event aero-iv-cast-13054 5.4 name="Aero IV (cast)" {
+                        sync Ability id="9E4C" source="Cloud of Darkness"
+                    }
+                    event aero-iv-13060 6 name="Aero IV"
+                }
+            }
+        }
+        step death-aero {
+            enter Ability id="9E44" source="Cloud of Darkness" from="diamond-two/opening/pattern/death" at=6 before=10 after=10
+            after 6 from="diamond-two/opening/pattern/death"
+            enter Ability id="9E4A" source="Cloud of Darkness" from="diamond-two/opening/pattern/aero" at=6 before=10 after=10
+            after 6 from="diamond-two/opening/pattern/aero"
+            event endeath-iv-enaero-iv-14110 11 name="Endeath IV/Enaero IV" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E53" "9E54"
+                }
+            }
+            event rapid-sequence-particle-beam-cast-14220 22 name="Rapid-sequence Particle Beam (cast)" {
+                sync Ability id="9E40" source="Cloud of Darkness"
+            }
+            event rapid-sequence-particle-beam-14229 22.9 name="Rapid-sequence Particle Beam"
+            event rapid-sequence-particle-beam-14249 24.9 name="Rapid-sequence Particle Beam"
+            event rapid-sequence-particle-beam-14269 26.9 name="Rapid-sequence Particle Beam"
+            event rapid-sequence-particle-beam-14289 28.9 name="Rapid-sequence Particle Beam"
+            event razing-volley-particle-beam-14491 49.1 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-14511 51.1 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-14531 53.1 name="Razing-volley Particle Beam"
+            event razing-volley-particle-beam-14551 55.1 name="Razing-volley Particle Beam"
+            sync 58.3 Ability source="Cloud of Darkness" {
+                field id "9DFB" "9DFD" "9DFF"
+            }
+            event blade-of-darkness-14590 59 name="Blade of Darkness" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9DFC" "9DFE" "9E00"
+                }
+            }
+            event vortex-aero-iv-14612 61.2 name="Vortex/Aero IV" {
+                sync Ability source="Cloud of Darkness" {
+                    field id "9E47" "9E4D"
+                }
+            }
+            event flare-cast-14744 74.4 name="Flare (cast)" {
+                sync Ability id="9E58" source="Cloud of Darkness"
+            }
+            event flare-damage-14834 83.4 name="Flare (damage)" {
+                sync Ability id="9E59" source="Cloud of Darkness"
+            }
+        }
+    }
+    phase enrage {
+        step finish {
+            enter StartsUsing id="9E55" source="Cloud of Darkness" from="diamond-two/opening/pattern/flare" at=105.5 before=10 after=10
+            after 105.5 from="diamond-two/opening/pattern/flare"
+            enter StartsUsing id="9E55" source="Cloud of Darkness" from="diamond-two/death-aero" at=94.7 before=10 after=10
+            after 94.7 from="diamond-two/death-aero"
+            enter StartsUsing id="9E55" source="Cloud of Darkness" from="diamond-two/opening"
+            enter StartsUsing id="9E55" source="Cloud of Darkness" resume-at=0
+            event deluge-of-darkness-enrage-16120 12 name="Deluge of Darkness (enrage)" {
+                sync Ability id="9E55" source="Cloud of Darkness"
+            }
+        }
+    }
+}
