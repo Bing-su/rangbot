@@ -49,6 +49,7 @@ it("allows Roman ranks after a translated name and still flags English text", ()
 const reviewedIds = [
   "summerford",
   "dt-alliance-cloud-of-darkness-chaotic",
+  "dt-eureka-occult-crescent-south-horn",
   "dt-alliance-jeuno-first-walk",
   "dt-alliance-windurst-third-walk",
   "dt-raid-r1s",
