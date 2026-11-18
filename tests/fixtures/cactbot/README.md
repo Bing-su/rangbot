@@ -8,7 +8,11 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `windurst-third-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/windurst-third-walk.txt` at the same revision for all four boss schedules, synchronization windows and rotated loop boundary comparisons.
 
+`mistwake.txt` is copied from `ui/raidboss/data/07-dt/dungeon/mistwake.txt` at the same revision, with LF line endings. The fixture pins each arena's opening, synchronization windows and repeated schedule.
+
 `vanguard.txt` is copied from `ui/raidboss/data/07-dt/dungeon/vanguard.txt` at the same revision, with LF line endings. The fixture pins the opening and repeat timing for all four schedules.
+
+`yuweyawata.txt` is copied from `ui/raidboss/data/07-dt/dungeon/yuweyawata.txt` at the same revision, with LF line endings. The fixture pins the arena repeats and both Lunipyati routes.
 
 `ihuykatumu.txt` is copied from `ui/raidboss/data/07-dt/dungeon/ihuykatumu.txt` at the same revision, with LF line endings. The fixture pins the pre-repeat and repeated schedules for all three arenas.
 
@@ -16,7 +20,11 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `alexandria.txt` is copied from `ui/raidboss/data/07-dt/dungeon/alexandria.txt` at the same revision, with LF line endings. The fixture pins all three schedules and the Holo Ark recovery point.
 
+`the_underkeep.txt` is copied from `ui/raidboss/data/07-dt/dungeon/the_underkeep.txt` at the same revision, with LF line endings. The fixture pins the three arena schedules and repeat boundaries.
+
 `skydeep-cenote.txt` is copied from `ui/raidboss/data/07-dt/dungeon/skydeep-cenote.txt` at the same revision, with LF line endings. The fixture pins the three arena schedules, including Maulskull's hidden repeat sync.
+
+`meso-terminal.txt` is copied from `ui/raidboss/data/07-dt/dungeon/meso-terminal.txt` at the same revision, with LF line endings. The fixture pins the three arena schedules and their repeated rows.
 
 `worqor-zormor.txt` is copied from `ui/raidboss/data/07-dt/dungeon/worqor-zormor.txt` at the same revision, with LF line endings. The fixture pins the two tile orders and all three arena repeats.
 

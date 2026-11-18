@@ -1,0 +1,320 @@
+timeline 2 "The Underkeep" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1433" "1435" "1436"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase gargant {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1433"
+            enter SystemLogMessage id="7DD" param1="1433" resume-at=15
+            sync 5.1 StartsUsing id=A633 source=Gargant
+            event chilling-chirp-10101 10.1 name="Chilling Chirp" {
+                sync Ability id=A633 source=Gargant
+            }
+            event almighty-racket-10196 19.6 name="Almighty Racket" {
+                sync Ability id=A632 source=Gargant
+            }
+            event untargetable-10286 28.6 name=--untargetable--
+            event aerial-ambush-10383 38.3 name="Aerial Ambush" {
+                sync Ability id=A62E source=Gargant
+            }
+            event targetable-10393 39.3 name=--targetable--
+            event chilling-chirp-10504 50.4 name="Chilling Chirp" {
+                sync Ability id=A633 source=Gargant
+            }
+            event almighty-racket-10583 58.3 name="Almighty Racket" {
+                sync Ability id=A632 source=Gargant
+            }
+            event sedimentary-debris-10644 64.4 name="Sedimentary Debris" {
+                sync Ability id=A898 source=Gargant
+            }
+            event earthsong-10751 75.1 name=Earthsong {
+                sync Ability id=A630 source=Gargant
+            }
+            event untargetable-10806 80.6 name=--untargetable--
+            event sphere-shatter-10843 84.3 name="Sphere Shatter" {
+                sync Ability id=A631 source="Sand Sphere"
+            }
+            event sphere-shatter-10883 88.3 name="Sphere Shatter" {
+                sync Ability id=A87F source="Sand Sphere"
+            }
+            event aerial-ambush-10935 93.5 name="Aerial Ambush" {
+                sync Ability id=A62E source=Gargant
+            }
+            event targetable-10945 94.5 name=--targetable--
+            event almighty-racket-11000 100 name="Almighty Racket" {
+                sync Ability id=A632 source=Gargant
+            }
+            event sedimentary-debris-11061 106.1 name="Sedimentary Debris" {
+                sync Ability id=A898 source=Gargant
+            }
+            event trap-jaws-11153 115.3 name="Trap Jaws" {
+                sync Ability id=A634 source=Gargant
+            }
+            event chilling-chirp-11286 128.6 name="Chilling Chirp" {
+                sync Ability id=A633 source=Gargant
+            }
+            event almighty-racket-11360 136 name="Almighty Racket" {
+                sync Ability id=A632 source=Gargant
+            }
+            event sedimentary-debris-11421 142.1 name="Sedimentary Debris" {
+                sync Ability id=A898 source=Gargant
+            }
+            event earthsong-11527 152.7 name=Earthsong {
+                sync Ability id=A630 source=Gargant
+            }
+            event sphere-shatter-11620 162 name="Sphere Shatter" {
+                sync Ability id=A631 source="Sand Sphere"
+            }
+            event sphere-shatter-11660 166 name="Sphere Shatter" {
+                sync Ability id=A87F source="Sand Sphere"
+            }
+            event almighty-racket-11677 167.7 name="Almighty Racket" {
+                sync Ability id=A632 source=Gargant
+            }
+            event sedimentary-debris-11737 173.7 name="Sedimentary Debris" {
+                sync Ability id=A898 source=Gargant
+            }
+            loop rotation start=183 every=65.9 {
+                event trap-jaws-11830 0 name="Trap Jaws" {
+                    sync Ability id=A634 source=Gargant
+                }
+                event chilling-chirp-11952 12.2 name="Chilling Chirp" {
+                    sync Ability id=A633 source=Gargant
+                }
+                event almighty-racket-12027 19.7 name="Almighty Racket" {
+                    sync Ability id=A632 source=Gargant
+                }
+                event sedimentary-debris-12087 25.7 name="Sedimentary Debris" {
+                    sync Ability id=A898 source=Gargant
+                }
+                event earthsong-12194 36.4 name=Earthsong {
+                    sync Ability id=A630 source=Gargant
+                }
+                event sphere-shatter-12286 45.6 name="Sphere Shatter" {
+                    sync Ability id=A631 source="Sand Sphere"
+                }
+                event sphere-shatter-12326 49.6 name="Sphere Shatter" {
+                    sync Ability id=A87F source="Sand Sphere"
+                }
+                event almighty-racket-12337 50.7 name="Almighty Racket" {
+                    sync Ability id=A632 source=Gargant
+                }
+                event sedimentary-debris-12397 56.7 name="Sedimentary Debris" {
+                    sync Ability id=A898 source=Gargant
+                }
+            }
+        }
+    }
+    phase soldier {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1435"
+            enter SystemLogMessage id="7DD" param1="1435" resume-at=15
+            sync 5.2 StartsUsing id=A653 source="Soldier S0"
+            event field-of-scorn-20101 10.1 name="Field of Scorn" {
+                sync Ability id=A653 source="Soldier S0"
+            }
+            event thunderous-slash-20193 19.3 name="Thunderous Slash" {
+                sync Ability id=A880 source="Soldier S0"
+            }
+            event north-20255 25.5 name=--north-- {
+                sync Ability id=A650 source="Soldier S0"
+            }
+            event sector-bisector-cast-20324 32.4 name="Sector Bisector (cast)" {
+                sync Ability source="Soldier S0" {
+                    field id A642 A643
+                }
+            }
+            event sector-bisector-20404 40.4 name="Sector Bisector" {
+                sync Ability source="Soldier S0" {
+                    field id A644 A645
+                }
+            }
+            event north-20446 44.6 name=--north-- {
+                sync Ability id=A650 source="Soldier S0"
+            }
+            event sector-bisector-cast-20508 50.8 name="Sector Bisector (cast)" {
+                sync Ability source="Soldier S0" {
+                    field id A642 A643
+                }
+            }
+            event sector-bisector-20588 58.8 name="Sector Bisector" {
+                sync Ability source="Soldier S0" {
+                    field id A644 A645
+                }
+            }
+            event middle-20640 64 name=--middle-- {
+                sync Ability id=A650 source="Soldier S0"
+            }
+            event ordered-fire-20675 67.5 name="Ordered Fire" {
+                sync Ability id=A64C source="Soldier S0"
+            }
+            event static-force-20746 74.6 name="Static Force" {
+                sync Ability id=A64E source="Soldier S0"
+            }
+            event thunderous-slash-20828 82.8 name="Thunderous Slash" {
+                sync Ability id=A880 source="Soldier S0"
+            }
+            loop rotation start=88 every=70.9 {
+                event north-20880 0 name=--north-- {
+                    sync Ability id=A650 source="Soldier S0"
+                }
+                event sector-bisector-cast-20949 6.9 name="Sector Bisector (cast)" {
+                    sync Ability source="Soldier S0" {
+                        field id A642 A643
+                    }
+                }
+                event sector-bisector-21047 16.7 name="Sector Bisector" {
+                    sync Ability source="Soldier S0" {
+                        field id A644 A645
+                    }
+                }
+                event electric-excess-21060 18 name="Electric Excess" {
+                    sync Ability id=A64A source="Soldier S0"
+                }
+                event field-of-scorn-21177 29.7 name="Field of Scorn" {
+                    sync Ability id=A653 source="Soldier S0"
+                }
+                event middle-21249 36.9 name=--middle-- {
+                    sync Ability id=A650 source="Soldier S0"
+                }
+                event ordered-fire-21283 40.3 name="Ordered Fire" {
+                    sync Ability id=A64C source="Soldier S0"
+                }
+                event static-force-21354 47.4 name="Static Force" {
+                    sync Ability id=A64E source="Soldier S0"
+                }
+                event thunderous-slash-21436 55.6 name="Thunderous Slash" {
+                    sync Ability id=A880 source="Soldier S0"
+                }
+                event field-of-scorn-21517 63.7 name="Field of Scorn" {
+                    sync Ability id=A653 source="Soldier S0"
+                }
+            }
+        }
+    }
+    phase valia {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1436"
+            enter SystemLogMessage id="7DD" param1="1436" resume-at=15
+            sync 6.2 StartsUsing id=A61D source="Valia Pira"
+            event entropic-sphere-30111 11.1 name="Entropic Sphere" {
+                sync Ability id=A61D source="Valia Pira"
+            }
+            event coordinate-march-30213 21.3 name="Coordinate March" {
+                sync Ability id=A611 source="Valia Pira"
+            }
+            event enforcement-ray-30310 31 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event enforcement-ray-30340 34 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event ordered-fire-30410 41 name="Ordered Fire" {
+                sync Ability id=A60C source="Valia Pira"
+            }
+            event electray-30501 50.1 name=Electray {
+                sync Ability id=A87A source="Coordinate Turret"
+            }
+            event electric-field-30631 63.1 name="Electric Field" {
+                sync Ability id=A617 source="Valia Pira"
+            }
+            event neutralize-front-lines-30733 73.3 name="Neutralize Front Lines" {
+                sync Ability id=A6F2 source="Valia Pira"
+            }
+            event hypercharged-light-30753 75.3 name="Hypercharged Light" {
+                sync Ability id=A61C source="Valia Pira"
+            }
+            event coordinate-march-30835 83.5 name="Coordinate March" {
+                sync Ability id=A611 source="Valia Pira"
+            }
+            event bloodmarch-30934 93.4 name=Bloodmarch {
+                sync Ability id=A6F3 source="Valia Pira"
+            }
+            event enforcement-ray-30962 96.2 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event enforcement-ray-31013 101.3 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event deterrent-pulse-31077 107.7 name="Deterrent Pulse" {
+                sync Ability id=A62C source="Valia Pira"
+            }
+            event entropic-sphere-31178 117.8 name="Entropic Sphere" {
+                sync Ability id=A61D source="Valia Pira"
+            }
+            event coordinate-march-31280 128 name="Coordinate March" {
+                sync Ability id=A611 source="Valia Pira"
+            }
+            event ordered-fire-31321 132.1 name="Ordered Fire" {
+                sync Ability id=A60C source="Valia Pira"
+            }
+            event enforcement-ray-31366 136.6 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event bloodmarch-31410 141 name=Bloodmarch {
+                sync Ability id=A6F3 source="Valia Pira"
+            }
+            event electray-31411 141.1 name=Electray {
+                sync Ability id=A87A source="Coordinate Turret"
+            }
+            event enforcement-ray-31438 143.8 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event enforcement-ray-31503 150.3 name="Enforcement Ray" {
+                sync Ability id=A6F1 source="Coordinate Bit"
+            }
+            event neutralize-front-lines-31553 155.3 name="Neutralize Front Lines" {
+                sync Ability id=A6F2 source="Valia Pira"
+            }
+            event hypercharged-light-31573 157.3 name="Hypercharged Light" {
+                sync Ability id=A61C source="Valia Pira"
+            }
+            event deterrent-pulse-31687 168.7 name="Deterrent Pulse" {
+                sync Ability id=A62C source="Valia Pira"
+            }
+            event electric-field-31814 181.4 name="Electric Field" {
+                sync Ability id=A617 source="Valia Pira"
+            }
+            loop rotation start=193.3 every=77.4 {
+                event entropic-sphere-31933 0 name="Entropic Sphere" {
+                    sync Ability id=A61D source="Valia Pira"
+                }
+                event coordinate-march-32055 12.2 name="Coordinate March" {
+                    sync Ability id=A611 source="Valia Pira"
+                }
+                event ordered-fire-32095 16.2 name="Ordered Fire" {
+                    sync Ability id=A60C source="Valia Pira"
+                }
+                event enforcement-ray-32141 20.8 name="Enforcement Ray" {
+                    sync Ability id=A6F1 source="Coordinate Bit"
+                }
+                event bloodmarch-32185 25.2 name=Bloodmarch {
+                    sync Ability id=A6F3 source="Valia Pira"
+                }
+                event electray-32186 25.3 name=Electray {
+                    sync Ability id=A87A source="Coordinate Turret"
+                }
+                event enforcement-ray-32213 28 name="Enforcement Ray" {
+                    sync Ability id=A6F1 source="Coordinate Bit"
+                }
+                event enforcement-ray-32278 34.5 name="Enforcement Ray" {
+                    sync Ability id=A6F1 source="Coordinate Bit"
+                }
+                event neutralize-front-lines-32327 39.4 name="Neutralize Front Lines" {
+                    sync Ability id=A6F2 source="Valia Pira"
+                }
+                event hypercharged-light-32348 41.5 name="Hypercharged Light" {
+                    sync Ability id=A61C source="Valia Pira"
+                }
+                event deterrent-pulse-32461 52.8 name="Deterrent Pulse" {
+                    sync Ability id=A62C source="Valia Pira"
+                }
+                event electric-field-32588 65.5 name="Electric Field" {
+                    sync Ability id=A617 source="Valia Pira"
+                }
+            }
+        }
+    }
+}

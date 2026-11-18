@@ -1,0 +1,12 @@
+[messages]
+spreadAwayFromRocks = "Spread (away from rocks)"
+hideBehindRock = "Hide behind rock"
+pointLaserAwayFromRocks = "Point laser away from rocks"
+awayFromFront = "Away From Front"
+goFront = "Go Front"
+
+[names]
+Amdusias = "$&"
+"Shock Storm" = "$&"
+"Thundergust Griffin" = "$&"
+"Treno Catoblepas" = "$&"

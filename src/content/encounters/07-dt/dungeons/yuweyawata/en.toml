@@ -1,0 +1,9 @@
+[messages]
+awayFromBoss = "Away from boss"
+awayFromPillar = "Away from falling pillar"
+killAdds = "Kill Adds"
+
+[names]
+"Lindblum Zaghnal" = "$&"
+"Overseer Kanilokka" = "$&"
+Lunipyati = "$&"

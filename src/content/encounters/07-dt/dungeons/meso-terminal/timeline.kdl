@@ -1,0 +1,238 @@
+timeline 2 "The Meso Terminal" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1496" "1497" "1498"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase chirurgeon {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1496"
+            enter SystemLogMessage id="7DD" param1="1496" resume-at=15
+            event medicine-field-10091 9.1 name="Medicine Field" {
+                sync Ability id=AB16 source="Chirurgeon General"
+            }
+            event no-man-s-land-10165 16.5 name="No Man's Land" {
+                sync Ability id=AB1C source="Chirurgeon General"
+            }
+            event pungent-aerosol-10271 27.1 name="Pungent Aerosol" {
+                sync Ability id=AB1F source="Chirurgeon General"
+            }
+            event sterile-sphere-10351 35.1 name="Sterile Sphere" {
+                sync Ability id=AB1D source="Chirurgeon General"
+            }
+            event biochemical-front-10417 41.7 name="Biochemical Front" {
+                sync Ability id=AB1A source="Chirurgeon General"
+            }
+            event no-man-s-land-10438 43.8 name="No Man's Land" {
+                sync Ability id=AB1C source="Chirurgeon General"
+            }
+            event sensory-deprivation-10518 51.8 name="Sensory Deprivation" {
+                sync Ability id=AB15 source="Chirurgeon General"
+            }
+            event pungent-aerosol-10632 63.2 name="Pungent Aerosol" {
+                sync Ability id=AB1F source="Chirurgeon General"
+            }
+            event concentrated-dose-10699 69.9 name="Concentrated Dose" {
+                sync Ability id=AB17 source="Chirurgeon General"
+            }
+            loop rotation start=72.1 every=51.5 {
+                event no-man-s-land-10721 0 name="No Man's Land" {
+                    sync Ability id=AB1C source="Chirurgeon General"
+                }
+                event sensory-deprivation-10771 5 name="Sensory Deprivation" {
+                    sync Ability id=AB15 source="Chirurgeon General"
+                }
+                event sterile-sphere-pungent-aerosol-10867 14.6 name="Sterile Sphere/Pungent Aerosol" {
+                    sync Ability source="Chirurgeon General" {
+                        field id AB1D AB1E AB1F
+                    }
+                }
+                event pungent-aerosol-sterile-sphere-10947 22.6 name="Pungent Aerosol/Sterile Sphere" {
+                    sync Ability source="Chirurgeon General" {
+                        field id AB1D AB1E AB1F
+                    }
+                }
+                event biochemical-front-11013 29.2 name="Biochemical Front" {
+                    sync Ability id=AB1A source="Chirurgeon General"
+                }
+                event medicine-field-11083 36.2 name="Medicine Field" {
+                    sync Ability id=AB16 source="Chirurgeon General"
+                }
+                event concentrated-dose-11183 46.2 name="Concentrated Dose" {
+                    sync Ability id=AB17 source="Chirurgeon General"
+                }
+            }
+        }
+    }
+    phase executioners {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1497"
+            enter SystemLogMessage id="7DD" param1="1497" resume-at=15
+            event lawless-pursuit-20032 3.2 name="Lawless Pursuit" {
+                sync Ability id=AA39
+            }
+            event head-splitting-roar-20118 11.8 name="Head-splitting Roar" {
+                sync Ability id=AA3B source="Hooded Headsman"
+            }
+            event shackles-of-fate-20225 22.5 name="Shackles of Fate"
+            event dismemberment-cast-20274 27.4 name="Dismemberment (cast)" {
+                sync Ability id=AA42
+            }
+            event dismemberment-1-20343 34.3 name="Dismemberment 1" {
+                sync Ability id=AA43
+            }
+            event peal-of-judgment-castbar-20367 36.7 name="Peal of Judgment (castbar)" {
+                sync Ability id=AA49
+            }
+            event dismemberment-2-20374 37.4 name="Dismemberment 2" {
+                sync Ability id=AA43
+            }
+            event peal-of-judgment-active-20428 42.8 name="Peal of Judgment (active)" duration=7
+            event chopping-block-execution-wheel-20458 45.8 name="Chopping Block/Execution Wheel" {
+                sync Ability {
+                    field id AA4B AA4C
+                }
+            }
+            event flaying-flail-castbar-20507 50.7 name="Flaying Flail (castbar)" {
+                sync Ability id=AA47
+            }
+            event flaying-flail-20566 56.6 name="Flaying Flail" {
+                sync Ability id=AA48
+            }
+            sync 58.5 StartsUsing id=AF38 source="Pale Headsman"
+            event peal-of-judgment-20610 61 name="Peal of Judgment" {
+                sync Ability id=AA49
+            }
+            event death-penalty-20630 63 name="Death Penalty" {
+                sync Ability id=AA44
+            }
+            event hellmaker-adds-20630 63 name="--hellmaker adds--"
+            event peal-of-judgment-active-20639 63.9 name="Peal of Judgment (active)" duration=7
+            event will-breaker-20650 65 name="Will Breaker?"
+            event flaying-flail-castbar-20672 67.2 name="Flaying Flail (castbar)" {
+                sync 67.2 Ability id=AA47 before=10 after=5
+            }
+            event relentless-torment-20690 69 name="Relentless Torment" {
+                sync Ability id=AA45
+            }
+            event flaying-flail-20718 71.8 name="Flaying Flail" {
+                sync Ability id=AA48
+            }
+            loop rotation start=81.8 every=61.2 {
+                event serial-torture-20818 0 name="Serial Torture" {
+                    sync Ability id=AA4D
+                }
+                event dismemberment-20886 6.8 name=Dismemberment {
+                    sync Ability id=AA43
+                }
+                event flaying-flail-20906 8.8 name="Flaying Flail" {
+                    sync Ability id=AA48
+                }
+                event dismemberment-20926 10.8 name=Dismemberment {
+                    sync Ability id=AA43
+                }
+                event chopping-block-execution-wheel-20943 12.5 name="Chopping Block/Execution Wheel" {
+                    sync Ability {
+                        field id AA4B AA4C
+                    }
+                }
+                event head-splitting-roar-21048 23 name="Head-splitting Roar" {
+                    sync Ability id=AA3B source="Hooded Headsman"
+                }
+                event peal-of-judgment-21145 32.7 name="Peal of Judgment"
+                event chopping-block-execution-wheel-21206 38.8 name="Chopping Block/Execution Wheel" {
+                    sync 38.8 Ability before=10 after=5 {
+                        field id AA4B AA4C
+                    }
+                }
+                event hellmaker-adds-21213 39.5 name="--hellmaker adds--"
+                event peal-of-judgment-active-21222 40.4 name="Peal of Judgment (active)"
+                event will-breaker-21242 42.4 name="Will Breaker?"
+                event death-penalty-21312 49.4 name="Death Penalty" {
+                    sync 49.4 Ability id=AA44 source="Bloody Headsman" before=30 after=10
+                }
+            }
+        }
+    }
+    phase remains {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1498"
+            enter SystemLogMessage id="7DD" param1="1498" resume-at=15
+            event recollection-30101 10.1 name=Recollection {
+                sync Ability id=AB31 source="Immortal Remains"
+            }
+            event memento-30199 19.9 name=Memento {
+                sync Ability id=AB21 source="Immortal Remains"
+            }
+            event electray-1-30393 39.3 name="Electray 1"
+            event electray-2-30423 42.3 name="Electray 2"
+            event memory-of-the-storm-30471 47.1 name="Memory of the Storm" {
+                sync Ability id=AB2D source="Immortal Remains"
+            }
+            event memento-30572 57.2 name=Memento {
+                sync Ability id=AB21 source="Immortal Remains"
+            }
+            event bombardment-30733 73.3 name=Bombardment {
+                sync Ability id=AB23 source="Immortal Remains"
+            }
+            sync 75.3 Ability source="Immortal Remains" {
+                field id AB26 AB27
+            }
+            event turmoil-30797 79.7 name=Turmoil {
+                sync Ability id=AB28 source="Immortal Remains"
+            }
+            sync 88.5 Ability id=AB29 source="Immortal Remains"
+            event impression-30935 93.5 name=Impression {
+                sync Ability id=AB2A source="Immortal Remains"
+            }
+            event bombardment-30965 96.5 name=Bombardment {
+                sync Ability id=AB23 source="Immortal Remains"
+            }
+            event memory-of-the-pyre-31056 105.6 name="Memory of the Pyre" {
+                sync Ability id=AB2F source="Immortal Remains"
+            }
+            event memento-31147 114.7 name=Memento {
+                sync Ability id=AB21 source="Immortal Remains"
+            }
+            event keraunography-31268 126.8 name=Keraunography {
+                sync Ability id=B078 source="Immortal Remains"
+            }
+            loop rotation start=141.8 every=92.2 {
+                event keraunography-31418 0 name=Keraunography {
+                    sync Ability id=B078 source="Immortal Remains"
+                }
+                event electray-1-31480 6.2 name="Electray 1" {
+                    sync Ability id=AB22 source="Bygone Aerostat"
+                }
+                event electray-2-31510 9.2 name="Electray 2" {
+                    sync Ability id=AB22 source="Bygone Aerostat"
+                }
+                sync 12 Ability source="Immortal Remains" {
+                    field id AB26 AB27
+                }
+                event turmoil-31582 16.4 name=Turmoil {
+                    sync Ability id=AB28 source="Immortal Remains"
+                }
+                event keraunography-31719 30.1 name=Keraunography {
+                    sync Ability id=B078 source="Immortal Remains"
+                }
+                sync 38.1 Ability id=AB29 source="Immortal Remains"
+                event impression-31849 43.1 name=Impression {
+                    sync Ability id=AB2A source="Immortal Remains"
+                }
+                event bombardment-31879 46.1 name=Bombardment {
+                    sync Ability id=AB23 source="Immortal Remains"
+                }
+                event memory-of-the-storm-31970 55.2 name="Memory of the Storm" {
+                    sync Ability id=AB2D source="Immortal Remains"
+                }
+                event memory-of-the-pyre-32061 64.3 name="Memory of the Pyre" {
+                    sync Ability id=AB2F source="Immortal Remains"
+                }
+                event recollection-32162 74.4 name=Recollection {
+                    sync Ability id=AB31 source="Immortal Remains"
+                }
+            }
+        }
+    }
+}

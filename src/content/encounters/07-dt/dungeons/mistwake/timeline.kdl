@@ -1,0 +1,280 @@
+timeline 2 Mistwake {
+    start SystemLogMessage id="7DC" {
+        field param1 "14EA" "14EB" "14EC"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase catoblepas {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="14EA"
+            enter SystemLogMessage id="7DD" param1="14EA" resume-at=15
+            sync 6.4 StartsUsing id=A93F source="Treno Catoblepas"
+            event earthquake-10111 11.1 name=Earthquake {
+                sync Ability id=A93F source="Treno Catoblepas"
+            }
+            sync 20.9 Ability id=A943 source="Treno Catoblepas"
+            event thunder-ii-10223 22.3 name="Thunder II" {
+                sync Ability id=A944 source="Treno Catoblepas"
+            }
+            event bedeviling-light-10341 34.1 name="Bedeviling Light" {
+                sync Ability id=A942 source="Treno Catoblepas"
+            }
+            event earthquake-10402 40.2 name=Earthquake {
+                sync Ability id=A93F source="Treno Catoblepas"
+            }
+            event thunder-iii-10483 48.3 name="Thunder III" {
+                sync Ability id=A941 source="Treno Catoblepas"
+            }
+            sync 57 Ability id=A943 source="Treno Catoblepas"
+            event thunder-ii-10584 58.4 name="Thunder II" {
+                sync Ability id=A944 source="Treno Catoblepas"
+            }
+            event bedeviling-light-10702 70.2 name="Bedeviling Light" {
+                sync Ability id=A942 source="Treno Catoblepas"
+            }
+            event ray-of-lightning-10784 78.4 name="Ray of Lightning" {
+                sync Ability id=AF19 source="Treno Catoblepas"
+            }
+            event petribreath-10868 86.8 name=Petribreath {
+                sync Ability id=A947 source="Treno Catoblepas"
+            }
+            sync 96.6 Ability id=A943 source="Treno Catoblepas"
+            event thunder-ii-10980 98 name="Thunder II" {
+                sync Ability id=A944 source="Treno Catoblepas"
+            }
+            event bedeviling-light-11098 109.8 name="Bedeviling Light" {
+                sync Ability id=A942 source="Treno Catoblepas"
+            }
+            event earthquake-11159 115.9 name=Earthquake {
+                sync Ability id=A93F source="Treno Catoblepas"
+            }
+            loop rotation start=124 every=87.6 {
+                event earthquake-11240 0 name=Earthquake {
+                    sync Ability id=A93F source="Treno Catoblepas"
+                }
+                event thunder-iii-11351 11.1 name="Thunder III" {
+                    sync Ability id=A941 source="Treno Catoblepas"
+                }
+                sync 20.8 Ability id=A943 source="Treno Catoblepas"
+                event thunder-ii-11462 22.2 name="Thunder II" {
+                    sync Ability id=A944 source="Treno Catoblepas"
+                }
+                event bedeviling-light-11580 34 name="Bedeviling Light" {
+                    sync Ability id=A942 source="Treno Catoblepas"
+                }
+                event ray-of-lightning-11661 42.1 name="Ray of Lightning" {
+                    sync Ability id=AF19 source="Treno Catoblepas"
+                }
+                event petribreath-11745 50.5 name=Petribreath {
+                    sync Ability id=A947 source="Treno Catoblepas"
+                }
+                event earthquake-11826 58.6 name=Earthquake {
+                    sync Ability id=A93F source="Treno Catoblepas"
+                }
+                sync 68.3 Ability id=A943 source="Treno Catoblepas"
+                event thunder-ii-11937 69.7 name="Thunder II" {
+                    sync Ability id=A944 source="Treno Catoblepas"
+                }
+                event bedeviling-light-12055 81.5 name="Bedeviling Light" {
+                    sync Ability id=A942 source="Treno Catoblepas"
+                }
+            }
+        }
+    }
+    phase amdusias {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="14EB"
+            enter SystemLogMessage id="7DD" param1="14EB" resume-at=15
+            sync 8 StartsUsing source=Amdusias {
+                field id B118 B11D
+            }
+            event thunderclap-concerto-20130 13 name="Thunderclap Concerto" {
+                sync Ability source=Amdusias {
+                    field id B118 B11D
+                }
+            }
+            event thunderclap-concerto-20253 25.3 name="Thunderclap Concerto" {
+                sync Ability source=Amdusias {
+                    field id B118 B11D
+                }
+            }
+            event bio-ii-20419 41.9 name="Bio II" {
+                sync Ability id=B120 source=Amdusias
+            }
+            event galloping-thunder-20547 54.7 name="Galloping Thunder" {
+                sync Ability id=B122 source=Amdusias
+            }
+            event galloping-thunder-20549 54.9 name="Galloping Thunder"
+            event galloping-thunder-20569 56.9 name="Galloping Thunder"
+            event galloping-thunder-20589 58.9 name="Galloping Thunder"
+            event galloping-thunder-20609 60.9 name="Galloping Thunder"
+            event galloping-thunder-20630 63 name="Galloping Thunder"
+            loop rotation start=68.8 every=85.4 {
+                event thunder-iv-20688 0 name="Thunder IV" {
+                    sync Ability id=B126 source=Amdusias
+                }
+                event shockbolt-20768 8 name=Shockbolt {
+                    sync Ability id=B12B source=Amdusias
+                }
+                event thunderclap-concerto-20927 23.9 name="Thunderclap Concerto" {
+                    sync Ability source=Amdusias {
+                        field id B118 B11D
+                    }
+                }
+                event thunder-20967 27.9 name=Thunder {
+                    sync Ability id=B11F source=Amdusias
+                }
+                sync 39 Ability id=B128 source=Amdusias
+                event thunder-iii-21085 39.7 name="Thunder III" {
+                    sync Ability id=B129 source=Amdusias
+                }
+                event thunder-iii-21096 40.8 name="Thunder III"
+                event thunder-iii-21106 41.8 name="Thunder III"
+                event bio-ii-21272 58.4 name="Bio II" {
+                    sync Ability id=B120 source=Amdusias
+                }
+                event galloping-thunder-21400 71.2 name="Galloping Thunder" {
+                    sync Ability id=B122 source=Amdusias
+                }
+                event galloping-thunder-21402 71.4 name="Galloping Thunder"
+                event galloping-thunder-21423 73.5 name="Galloping Thunder"
+                event galloping-thunder-21444 75.6 name="Galloping Thunder"
+                event galloping-thunder-21465 77.7 name="Galloping Thunder"
+                event galloping-thunder-21486 79.8 name="Galloping Thunder"
+            }
+        }
+    }
+    phase griffin {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="14EC"
+            enter SystemLogMessage id="7DD" param1="14EC" resume-at=15
+            sync 6.1 StartsUsing id=B0EB source="Thundergust Griffin"
+            event thunderspark-30111 11.1 name=Thunderspark {
+                sync Ability id=B0EB source="Thundergust Griffin"
+            }
+            sync 16.3 Ability id=B704 source="Thundergust Griffin"
+            event high-volts-30229 22.9 name="High Volts" {
+                sync Ability id=B0EC source="Thundergust Griffin"
+            }
+            event lightning-bolt-30239 23.9 name="Lightning Bolt" {
+                sync Ability id=B708 source="Thundergust Griffin"
+            }
+            event jump-30270 27 name=--jump-- {
+                sync Ability id=B0EE source="Thundergust Griffin"
+            }
+            event thundering-roar-30340 34 name="Thundering Roar" {
+                sync Ability id=B0EF source="Thundergust Griffin"
+            }
+            event jump-30378 37.8 name=--jump-- {
+                sync Ability id=B0EE source="Thundergust Griffin"
+            }
+            event thundering-roar-30448 44.8 name="Thundering Roar" {
+                sync Ability id=B0EF source="Thundergust Griffin"
+            }
+            event golden-talons-30566 56.6 name="Golden Talons" {
+                sync Ability id=B0F9 source="Thundergust Griffin"
+            }
+            sync 63.7 Ability id=B704 source="Thundergust Griffin"
+            event fulgurous-fall-30728 72.8 name="Fulgurous Fall" {
+                sync Ability id=B0F5 source="Thundergust Griffin"
+            }
+            event untargetable-30728 72.8 name=--untargetable--
+            event rush-30728 72.8 name=Rush {
+                sync Ability id=B0F6 source="Thundergust Griffin"
+            }
+            event electrifying-flight-30729 72.9 name="Electrifying Flight" {
+                sync Ability id=B7AE source="Thundergust Griffin"
+            }
+            event electrogenetic-force-30762 76.2 name="Electrogenetic Force" {
+                sync Ability id=B0F8 source="Thundergust Griffin"
+            }
+            event targetable-30763 76.3 name=--targetable--
+            event thundering-roar-30828 82.8 name="Thundering Roar" {
+                sync Ability id=B0EF source="Thundergust Griffin"
+            }
+            event thunderspark-30925 92.5 name=Thunderspark {
+                sync Ability id=B0EB source="Thundergust Griffin"
+            }
+            sync 98.7 Ability id=B704 source="Thundergust Griffin"
+            event storm-surge-31049 104.9 name="Storm Surge" {
+                sync Ability id=B0F3 source="Thundergust Griffin"
+            }
+            event electrifying-flight-31055 105.5 name="Electrifying Flight" {
+                sync Ability id=B0F4 source="Shock Storm"
+            }
+            event high-volts-31121 112.1 name="High Volts" {
+                sync Ability id=B0EC source="Thundergust Griffin"
+            }
+            event lightning-bolt-31131 113.1 name="Lightning Bolt" {
+                sync Ability id=B708 source="Thundergust Griffin"
+            }
+            event jump-31165 116.5 name=--jump-- {
+                sync Ability id=B0EE source="Thundergust Griffin"
+            }
+            event thundering-roar-31235 123.5 name="Thundering Roar" {
+                sync Ability id=B0EF source="Thundergust Griffin"
+            }
+            event jump-31277 127.7 name=--jump-- {
+                sync Ability id=B0EE source="Thundergust Griffin"
+            }
+            event thundering-roar-31348 134.8 name="Thundering Roar" {
+                sync Ability id=B0EF source="Thundergust Griffin"
+            }
+            event golden-talons-31466 146.6 name="Golden Talons" {
+                sync Ability id=B0F9 source="Thundergust Griffin"
+            }
+            sync 152.7 Ability id=B704 source="Thundergust Griffin"
+            loop rotation start=161.9 every=88.9 {
+                event fulgurous-fall-31619 0 name="Fulgurous Fall" {
+                    sync Ability id=B0F5 source="Thundergust Griffin"
+                }
+                event untargetable-31619 0 name=--untargetable--
+                event rush-31619 0 name=Rush {
+                    sync Ability id=B0F6 source="Thundergust Griffin"
+                }
+                event electrifying-flight-31620 0.1 name="Electrifying Flight" {
+                    sync Ability id=B7AE source="Thundergust Griffin"
+                }
+                event electrogenetic-force-31653 3.4 name="Electrogenetic Force" {
+                    sync Ability id=B0F8 source="Thundergust Griffin"
+                }
+                event targetable-31654 3.5 name=--targetable--
+                event thundering-roar-31719 10 name="Thundering Roar" {
+                    sync Ability id=B0EF source="Thundergust Griffin"
+                }
+                event thunderspark-31816 19.7 name=Thunderspark {
+                    sync Ability id=B0EB source="Thundergust Griffin"
+                }
+                sync 25.9 Ability id=B704 source="Thundergust Griffin"
+                event storm-surge-31940 32.1 name="Storm Surge" {
+                    sync Ability id=B0F3 source="Thundergust Griffin"
+                }
+                event electrifying-flight-31946 32.7 name="Electrifying Flight" {
+                    sync Ability id=B0F4 source="Shock Storm"
+                }
+                event high-volts-32012 39.3 name="High Volts" {
+                    sync Ability id=B0EC source="Thundergust Griffin"
+                }
+                event lightning-bolt-32022 40.3 name="Lightning Bolt" {
+                    sync Ability id=B708 source="Thundergust Griffin"
+                }
+                event jump-32055 43.6 name=--jump-- {
+                    sync Ability id=B0EE source="Thundergust Griffin"
+                }
+                event thundering-roar-32125 50.6 name="Thundering Roar" {
+                    sync Ability id=B0EF source="Thundergust Griffin"
+                }
+                event jump-32167 54.8 name=--jump-- {
+                    sync Ability id=B0EE source="Thundergust Griffin"
+                }
+                event thundering-roar-32237 61.8 name="Thundering Roar" {
+                    sync Ability id=B0EF source="Thundergust Griffin"
+                }
+                event golden-talons-32355 73.6 name="Golden Talons" {
+                    sync Ability id=B0F9 source="Thundergust Griffin"
+                }
+                sync 79.7 Ability id=B704 source="Thundergust Griffin"
+            }
+        }
+    }
+}

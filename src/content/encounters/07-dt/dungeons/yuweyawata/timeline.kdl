@@ -1,0 +1,276 @@
+timeline 2 "Yuweyawata Field Station" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1408" "1409" "140A"
+    }
+    wipe SystemLogMessage id="7DE"
+    wipe ActorControl command="4000000F"
+    phase zaghnal {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1408"
+            enter SystemLogMessage id="7DD" param1="1408" resume-at=15
+            sync 5.1 StartsUsing id="9EBB" source="Lindblum Zaghnal"
+            event electrical-overload-10101 10.1 name="Electrical Overload" {
+                sync Ability id="9EBB" source="Lindblum Zaghnal"
+            }
+            sync 17.5 Ability id="9EAE" source="Lindblum Zaghnal"
+            event gore-10227 22.7 name=Gore {
+                sync Ability id=A132 source="Lindblum Zaghnal"
+            }
+            event line-voltage-10324 32.4 name="Line Voltage" {
+                sync Ability id="9EB1" source="Lindblum Zaghnal"
+            }
+            event line-voltage-10354 35.4 name="Line Voltage" {
+                sync Ability id="9EB1" source="Lindblum Zaghnal"
+            }
+            event line-voltage-10384 38.4 name="Line Voltage" {
+                sync Ability id="9EB1" source="Lindblum Zaghnal"
+            }
+            event caber-toss-10438 43.8 name="Caber Toss" {
+                sync Ability id="9EB0" source="Lindblum Zaghnal"
+            }
+            event cell-shock-10458 45.8 name="Cell Shock" {
+                sync Ability id="9EB2" source="Lindblum Zaghnal"
+            }
+            event line-voltage-multiple-10471 47.1 name="Line Voltage (multiple)" duration=7.6 {
+                sync Ability id=A0A1 source="Lindblum Zaghnal"
+            }
+            sync 48.3 Ability id="9EB3" source="Lindblum Zaghnal"
+            sync 54.9 Ability id="9EB3" source="Lindblum Zaghnal"
+            event lightning-storm-10572 57.2 name="Lightning Storm" {
+                sync Ability id="9EBC" source="Lindblum Zaghnal"
+            }
+            sync 57.8 Ability id="9EBD" source="Lindblum Zaghnal"
+            sync 63.6 Ability id="9EAE" source="Lindblum Zaghnal"
+            event gore-10689 68.9 name=Gore {
+                sync Ability id="9EB6" source="Lindblum Zaghnal"
+            }
+            event sparking-fissure-10710 71 name="Sparking Fissure" {
+                sync Ability id=A133 source="Lindblum Zaghnal"
+            }
+            event adds-1-targetable-10723 72.3 name="--adds 1 targetable--"
+            event sparking-fissure-10790 79 name="Sparking Fissure" {
+                sync Ability id="9EB7" source="Lindblum Zaghnal"
+            }
+            event adds-2-targetable-10810 81 name="--adds 2 targetable--"
+            event sparking-fissure-10881 88.1 name="Sparking Fissure" {
+                sync Ability id="9EB7" source="Lindblum Zaghnal"
+            }
+            event lightning-bolt-x3-10891 89.1 name="Lightning Bolt x3" duration=2
+            event adds-3-targetable-10895 89.5 name="--adds 3 targetable--"
+            event lightning-bolt-x3-10998 99.8 name="Lightning Bolt x3" duration=2
+            event sparking-fissure-big-11105 110.5 name="Sparking Fissure (big)" {
+                sync Ability id=A12A source="Lindblum Zaghnal"
+            }
+            loop rotation start=116.2 every=77.7 {
+                sync 0 Ability id="9EAE" source="Lindblum Zaghnal"
+                event gore-11216 5.4 name=Gore {
+                    sync Ability id=A132 source="Lindblum Zaghnal"
+                }
+                event line-voltage-11313 15.1 name="Line Voltage" {
+                    sync Ability id="9EB1" source="Lindblum Zaghnal"
+                }
+                event line-voltage-11343 18.1 name="Line Voltage" {
+                    sync Ability id="9EB1" source="Lindblum Zaghnal"
+                }
+                event line-voltage-11373 21.1 name="Line Voltage" {
+                    sync Ability id="9EB1" source="Lindblum Zaghnal"
+                }
+                event caber-toss-11427 26.5 name="Caber Toss" {
+                    sync Ability id="9EB0" source="Lindblum Zaghnal"
+                }
+                event cell-shock-11447 28.5 name="Cell Shock" {
+                    sync Ability id="9EB2" source="Lindblum Zaghnal"
+                }
+                event line-voltage-multiple-11460 29.8 name="Line Voltage (multiple)" duration=7.6 {
+                    sync Ability id=A0A1 source="Lindblum Zaghnal"
+                }
+                sync 31 Ability id="9EB3" source="Lindblum Zaghnal"
+                sync 37.6 Ability id="9EB3" source="Lindblum Zaghnal"
+                event lightning-storm-11561 39.9 name="Lightning Storm" {
+                    sync Ability id="9EBC" source="Lindblum Zaghnal"
+                }
+                sync 40.5 Ability id="9EBD" source="Lindblum Zaghnal"
+                sync 46.2 Ability id="9EAE" source="Lindblum Zaghnal"
+                event electrical-overload-11697 53.5 name="Electrical Overload" {
+                    sync Ability id="9EBB" source="Lindblum Zaghnal"
+                }
+                event lightning-storm-11825 66.3 name="Lightning Storm" {
+                    sync Ability id="9EBC" source="Lindblum Zaghnal"
+                }
+                sync 66.7 Ability id="9EBD" source="Lindblum Zaghnal"
+                event lightning-bolt-x3-11839 67.7 name="Lightning Bolt x3" duration=2
+            }
+        }
+    }
+    phase kanilokka {
+        step arena {
+            enter SystemLogMessage id="7DC" param1="1409"
+            enter SystemLogMessage id="7DD" param1="1409" resume-at=15
+            sync 5.1 StartsUsing id="9ED2" source="Overseer Kanilokka"
+            event dark-souls-20101 10.1 name="Dark Souls" {
+                sync Ability id="9ED2" source="Overseer Kanilokka"
+            }
+            event free-spirits-20190 19 name="Free Spirits" {
+                sync Ability id="9EBF" source="Overseer Kanilokka"
+            }
+            sync 20 Ability id="9EC0" source="Overseer Kanilokka"
+            event soulweave-x8-20251 25.1 name="Soulweave x8" duration=10.6
+            event phantom-flood-20404 40.4 name="Phantom Flood" {
+                sync 40.4 Ability id="9EC3" source="Overseer Kanilokka" before=10 after=10
+            }
+            sync 41.7 Ability id="9EC4" source="Overseer Kanilokka"
+            event dark-ii-20535 53.5 name="Dark II" {
+                sync Ability id="9ECE" source="Overseer Kanilokka"
+            }
+            sync 53.9 Ability id="9ED0" source="Overseer Kanilokka"
+            event dark-ii-20559 55.9 name="Dark II" {
+                sync Ability id="9ECF" source="Overseer Kanilokka"
+            }
+            sync 56.3 Ability id="9ED1" source="Overseer Kanilokka"
+            event telltale-tears-20623 62.3 name="Telltale Tears" {
+                sync Ability id="9EC9" source="Overseer Kanilokka"
+            }
+            event lost-hope-20694 69.4 name="Lost Hope" {
+                sync Ability id="9EC5" source="Overseer Kanilokka"
+            }
+            event untargetable-20702 70.2 name=--untargetable--
+            event necrohazard-20865 86.5 name=Necrohazard {
+                sync Ability id="9EC6" source="Overseer Kanilokka"
+            }
+            event targetable-20881 88.1 name=--targetable--
+            event bloodburst-20968 96.8 name=Bloodburst {
+                sync Ability id="9EC7" source="Overseer Kanilokka"
+            }
+            loop rotation start=106.9 every=67.1 {
+                event free-spirits-21069 0 name="Free Spirits" {
+                    sync Ability id="9EBF" source="Overseer Kanilokka"
+                }
+                sync 1 Ability id="9EC0" source="Overseer Kanilokka"
+                event soulweave-x8-21130 6.1 name="Soulweave x8" duration=10.6
+                event telltale-tears-21165 9.6 name="Telltale Tears" {
+                    sync 9.6 Ability id="9EC9" source="Overseer Kanilokka" before=4 after=4
+                }
+                event telltale-tears-21231 16.2 name="Telltale Tears" {
+                    sync Ability id="9EC9" source="Overseer Kanilokka"
+                }
+                event dark-ii-21306 23.7 name="Dark II" {
+                    sync 23.7 Ability id="9ECE" source="Overseer Kanilokka" before=10 after=10
+                }
+                sync 24.3 Ability id="9ED0" source="Overseer Kanilokka"
+                event dark-ii-21332 26.3 name="Dark II" {
+                    sync Ability id="9ECF" source="Overseer Kanilokka"
+                }
+                sync 26.9 Ability id="9ED1" source="Overseer Kanilokka"
+                event soul-douse-21340 27.1 name="Soul Douse" {
+                    sync Ability id="9ECB" source="Overseer Kanilokka"
+                }
+                event dark-souls-21439 37 name="Dark Souls" {
+                    sync Ability id="9ED2" source="Overseer Kanilokka"
+                }
+                event bloodburst-21536 46.7 name=Bloodburst {
+                    sync Ability id="9EC7" source="Overseer Kanilokka"
+                }
+                event bloodburst-21627 55.8 name=Bloodburst {
+                    sync Ability id="9EC7" source="Overseer Kanilokka"
+                }
+            }
+        }
+    }
+    phase lunipyati {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="140A"
+            enter SystemLogMessage id="7DD" param1="140A" resume-at=15
+            sync 6.4 StartsUsing id="9EA4" source=Lunipyati
+            event raging-claw-30114 11.4 name="Raging Claw" duration=2.4 {
+                sync Ability id="9EA4" source=Lunipyati
+            }
+            sync 11.8 Ability id="9EA5" source=Lunipyati
+            sync 20.1 Ability id="9EAC" source=Lunipyati
+            event leporine-loaf-30275 27.5 name="Leporine Loaf" {
+                sync Ability id="9E9B" source=Lunipyati
+            }
+            choice order at=32.7 {
+                option leaping-earth-first {
+                    when StartsUsing id="9E9E" source=Lunipyati at=37.7 before=10 after=10
+                    event leaping-earth-arcs-31015 1.5 name="Leaping Earth (arcs)" duration=3.7
+                    sync 1.8 Ability id="9ED6" source=Lunipyati
+                    sync 5.3 Ability id="9ED6" source=Lunipyati
+                    event leaping-earth-arcs-31127 12.7 name="Leaping Earth (arcs)" duration=3.7
+                    sync 13.3 Ability id="9ED6" source=Lunipyati
+                    sync 16.8 Ability id="9ED6" source=Lunipyati
+                    event leaping-earth-spiral-31228 22.8 name="Leaping Earth (spiral)" duration=5.1
+                    sync 23.2 Ability id="9ED5" source=Lunipyati
+                    event boulder-dance-31388 38.8 name="Boulder Dance" duration=4.4 {
+                        sync Ability id="9E9F" source=Lunipyati
+                    }
+                    sync 40.3 Ability id="9EA0" source=Lunipyati
+                    event boulder-dance-31518 51.8 name="Boulder Dance" duration=4.4 {
+                        sync Ability id="9E9F" source=Lunipyati
+                    }
+                    sync 53.3 Ability id="9EA0" source=Lunipyati
+                    event jagged-edge-31588 58.8 name="Jagged Edge" {
+                        sync Ability id="9EA7" source=Lunipyati
+                    }
+                }
+                option boulder-dance-first {
+                    when StartsUsing id="9E9F" source=Lunipyati before=10 after=10
+                    event boulder-dance-33060 6 name="Boulder Dance" duration=4.4 {
+                        sync Ability id="9E9F" source=Lunipyati
+                    }
+                    sync 7.3 Ability id="9EA0" source=Lunipyati
+                    event boulder-dance-33190 19 name="Boulder Dance" duration=4.4 {
+                        sync Ability id="9E9F" source=Lunipyati
+                    }
+                    sync 20.3 Ability id="9EA0" source=Lunipyati
+                    event jagged-edge-33260 26 name="Jagged Edge" {
+                        sync Ability id="9EA7" source=Lunipyati
+                    }
+                    event leaping-earth-arcs-33377 37.7 name="Leaping Earth (arcs)" duration=3.7
+                    sync 38 Ability id="9ED6" source=Lunipyati
+                    sync 41.4 Ability id="9ED6" source=Lunipyati
+                    event leaping-earth-arcs-33488 48.8 name="Leaping Earth (arcs)" duration=3.7
+                    sync 49.4 Ability id="9ED6" source=Lunipyati
+                    sync 52.9 Ability id="9ED6" source=Lunipyati
+                    event leaping-earth-spiral-33589 58.9 name="Leaping Earth (spiral)" duration=5.1
+                    sync 59.3 Ability id="9ED5" source=Lunipyati
+                }
+            }
+        }
+        step crater-carve {
+            enter StartsUsing id="9E9C" source=Lunipyati from="lunipyati/opening/order/leaping-earth-first" at=61.9 before=10 after=10
+            enter StartsUsing id="9E9C" source=Lunipyati from="lunipyati/opening/order/boulder-dance-first" at=66.9 before=10 after=10
+            enter StartsUsing id="9E9C" source=Lunipyati from="lunipyati/opening"
+            enter StartsUsing id="9E9C" source=Lunipyati resume-at=0
+            event crater-carve-35070 7 name="Crater Carve" {
+                sync Ability id="9E9C" source=Lunipyati
+            }
+            sync 9.1 Ability id="9E9D" source=Lunipyati
+            loop rotation start=25.1 every=74.8 {
+                event beastly-roar-35251 0 name="Beastly Roar" {
+                    sync Ability id="9EA2" source=Lunipyati
+                }
+                event rock-blast-35267 1.6 name="Rock Blast" duration=9
+                sync 10.2 Ability id="9EAC" source=Lunipyati
+                event raging-claw-35420 16.9 name="Raging Claw" duration=2.4 {
+                    sync Ability id="9EA4" source=Lunipyati
+                }
+                sync 17.3 Ability id="9EA5" source=Lunipyati
+                event jagged-edge-35475 22.4 name="Jagged Edge" {
+                    sync Ability id="9EA7" source=Lunipyati
+                }
+                event turali-stone-iv-35542 29.1 name="Turali Stone IV" {
+                    sync Ability id="9EA8" source=Lunipyati
+                }
+                event sonic-howl-35626 37.5 name="Sonic Howl" {
+                    sync Ability id="9EAA" source=Lunipyati
+                }
+                event sonic-howl-35717 46.6 name="Sonic Howl" {
+                    sync Ability id="9EAA" source=Lunipyati
+                }
+                event slabber-35808 55.7 name=Slabber {
+                    sync Ability id="9EAB" source=Lunipyati
+                }
+            }
+        }
+    }
+}
