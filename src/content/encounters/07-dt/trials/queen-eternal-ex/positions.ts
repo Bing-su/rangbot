@@ -21,16 +21,17 @@ const iceEvidence = { maxAgeMs: 2500 };
 const iceQueryTiming = { maxAgeMs: 1000, timeoutMs: 750 };
 
 function laserPosition(coronation: Coronation, link: LaserLink, world: World) {
-  const { id, generation } = link.target;
+  const observed = positionEvidence(world, link.target, laserAge);
+  if (observed !== undefined) {
+    return observed;
+  }
+  const { id } = link.target;
   const actor = world.actor(id);
   if (!actor.matchesReference(link.target)) {
     return undefined;
   }
-  return (
-    positionEvidence(world, id, { ...laserAge, generation }) ??
-    coronation.samples.find(
-      (sample) => sample.actor.id === id && actor.matchesReference(sample.actor),
-    )
+  return coronation.samples.find(
+    (sample) => sample.actor.id === id && actor.matchesReference(sample.actor),
   );
 }
 
@@ -157,16 +158,7 @@ const iceTether = {
       ? undefined
       : missingPositionRequest(world, [capture.actor], iceEvidence, iceQueryTiming),
   postRun: ({ capture, world, query }) => {
-    const actor = capture.actor;
-    const point =
-      actor === null
-        ? undefined
-        : positionEvidence(
-            world,
-            actor.id,
-            { ...iceEvidence, generation: actor.generation },
-            query,
-          );
+    const point = positionEvidence(world, capture.actor, iceEvidence, query);
     if (point === undefined) {
       return { alerts: [callout("iceTetherUnknown", { severity: "info" })] };
     }

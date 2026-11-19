@@ -25,6 +25,19 @@ const jobSchema = z.number().int().min(0).max(255),
     .transform((value) => Number.parseInt(value, 16))
     .pipe(jobSchema),
   empty: State = Object.freeze({ records: Object.freeze({}), issues: Object.freeze([]) }),
+  establishPlayer = (previous: State, id: string, sequence: number): State => {
+    const record = previous.records[id];
+    if (record !== undefined && !record.removed) {
+      return previous;
+    }
+    return Object.freeze({
+      ...previous,
+      records: Object.freeze({
+        ...previous.records,
+        [id]: Object.freeze({ generation: sequence }),
+      }),
+    });
+  },
   withoutJob = (record: ActorRecord): ActorRecord => {
     const { observation: _job, ...identity } = record;
     return Object.freeze(identity);
@@ -166,7 +179,7 @@ const jobSchema = z.number().int().min(0).max(255),
     }
     return observeJobField(previous, id, event, receipt);
   },
-  actorJobs = { empty, observeLog, observePlayer, observeRoster, withdrawRoster };
+  actorJobs = { empty, establishPlayer, observeLog, observePlayer, observeRoster, withdrawRoster };
 
 export { actorJobs };
 export type { JobObservation, State as ActorJobs };

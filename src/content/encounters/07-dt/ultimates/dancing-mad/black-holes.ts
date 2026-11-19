@@ -1,4 +1,6 @@
 import {
+  type ActorReference,
+  type EncounterTrigger,
   type Point2,
   type RuleContext,
   bearingRadians,
@@ -254,15 +256,12 @@ export const blackHoleTriggers: Triggers = [
     match: { category: "0197", param1: "1E44" },
     condition: ({ state, world, event }) =>
       inP3({ state }) && world.actor(event.id).matchesReference(state.blackHoles.kefka),
+    capture: ({ state }) => ({ kefka: state.blackHoles.kefka }),
     delayMs: 100,
     task: { cancelOn: endKefkaPhase },
-    postRun: ({ state, event, world, nowMs }) => {
+    postRun: ({ state, capture, world, nowMs }) => {
       const holes = state.blackHoles;
-      const facing = positionEvidence(world, event.id, {
-        maxAgeMs: 900,
-        required: "heading",
-        generation: holes.kefka?.generation ?? null,
-      });
+      const facing = positionEvidence(world, capture.kefka, { maxAgeMs: 900, required: "heading" });
       const dir =
         facing === undefined ? null : rotate8(direction8(headingBearingRadians(facing.heading)), 4);
       const atWhiteHole = roundAt(holes, nowMs) === 9;
@@ -295,7 +294,7 @@ export const blackHoleTriggers: Triggers = [
               ],
       };
     },
-  },
+  } satisfies EncounterTrigger<State, { kefka: ActorReference | null }>,
   {
     id: "white-hole-cast-fallback",
     eventKind: "StartsUsing",

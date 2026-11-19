@@ -1,15 +1,16 @@
+import { sameActor } from "$src/engine/actor-id";
 import type { PositionOutcome, PositionRequest } from "$src/engine/input/position-query";
 
 import type { ActorReference } from "./actor-view";
 import type { world } from "./world";
 
 type WorldView = ReturnType<typeof world.queries>;
+type ActorTarget = ActorReference | string | null | undefined;
 type Sample = Readonly<{ x: number; y: number; heading?: number | undefined; sampledAtMs: number }>;
 type EvidenceOptions = {
   maxAgeMs: number;
   notBeforeMs?: number;
   required?: "position" | "heading";
-  generation?: number | null;
 };
 type HeadingSample = Sample & { readonly heading: number };
 type EvidenceResult<Position = Sample> =
@@ -28,42 +29,20 @@ type EvidenceResult<Position = Sample> =
 
 // Query samples have already passed the session's freshness and ownership checks.
 // Keep each sample intact; a heading must belong to the coordinates returned with it.
-export function inspectPositionEvidence(
+function inspectSamples(
   view: WorldView,
-  id: string | undefined,
-  options: EvidenceOptions & { required: "heading" },
-  query?: PositionOutcome,
-): EvidenceResult<HeadingSample>;
-export function inspectPositionEvidence(
-  view: WorldView,
-  id: string | undefined,
-  options: EvidenceOptions,
-  query?: PositionOutcome,
-): EvidenceResult;
-export function inspectPositionEvidence(
-  view: WorldView,
-  id: string | undefined,
+  actorId: string,
   options: EvidenceOptions,
   query?: PositionOutcome,
 ): EvidenceResult {
-  const actor = view.actor(id);
-  if (actor.id === undefined) {
-    return { kind: "missing", reason: "invalidActor" };
-  }
-  if (
-    options.generation !== undefined &&
-    !actor.matchesReference({ id: actor.id, generation: options.generation })
-  ) {
-    return { kind: "missing", reason: "actorChanged" };
-  }
-  const observation = view.actorPosition(actor.id, { maxAgeMs: options.maxAgeMs });
+  const observation = view.actorPosition(actorId, { maxAgeMs: options.maxAgeMs });
   const observed =
     observation.kind === "available"
       ? { ...observation.observation.event, sampledAtMs: observation.observation.elapsedMs }
       : undefined;
   const queried =
     query?.kind === "positions"
-      ? query.positions.find(({ actorId }) => actor.matches(actorId))
+      ? query.positions.find((sample) => sameActor(actorId, sample.actorId))
       : undefined;
   const usable = (sample: Sample | undefined): sample is Sample =>
     sample !== undefined &&
@@ -91,26 +70,54 @@ export function inspectPositionEvidence(
   };
 }
 
+export function inspectPositionEvidence(
+  view: WorldView,
+  target: ActorTarget,
+  options: EvidenceOptions & { required: "heading" },
+  query?: PositionOutcome,
+): EvidenceResult<HeadingSample>;
+export function inspectPositionEvidence(
+  view: WorldView,
+  target: ActorTarget,
+  options: EvidenceOptions,
+  query?: PositionOutcome,
+): EvidenceResult;
+export function inspectPositionEvidence(
+  view: WorldView,
+  target: ActorTarget,
+  options: EvidenceOptions,
+  query?: PositionOutcome,
+): EvidenceResult {
+  const actor = view.actor(typeof target === "string" ? target : target?.id);
+  if (actor.id === undefined) {
+    return { kind: "missing", reason: "invalidActor" };
+  }
+  if (typeof target === "object" && target !== null && !actor.matchesReference(target)) {
+    return { kind: "missing", reason: "actorChanged" };
+  }
+  return inspectSamples(view, actor.id, options, query);
+}
+
 // Most mechanics only need the sample; diagnostics can inspect the rejection reason above.
 export function positionEvidence(
   view: WorldView,
-  id: string | undefined,
+  target: ActorTarget,
   options: EvidenceOptions & { required: "heading" },
   query?: PositionOutcome,
 ): HeadingSample | undefined;
 export function positionEvidence(
   view: WorldView,
-  id: string | undefined,
+  target: ActorTarget,
   options: EvidenceOptions,
   query?: PositionOutcome,
 ): Sample | undefined;
 export function positionEvidence(
   view: WorldView,
-  id: string | undefined,
+  target: ActorTarget,
   options: EvidenceOptions,
   query?: PositionOutcome,
 ): Sample | undefined {
-  const result = inspectPositionEvidence(view, id, options, query);
+  const result = inspectPositionEvidence(view, target, options, query);
   return result.kind === "available" ? result.sample : undefined;
 }
 
@@ -118,7 +125,7 @@ export function positionEvidence(
 export function missingPositionRequest(
   view: WorldView,
   actors: readonly (ActorReference | null)[],
-  evidence: Omit<EvidenceOptions, "generation">,
+  evidence: EvidenceOptions,
   timing: { maxAgeMs: number; timeoutMs: number },
 ): PositionRequest | undefined {
   const missing = new Set<string>();
@@ -130,7 +137,7 @@ export function missingPositionRequest(
     if (actor.id === undefined || !actor.matchesReference(reference)) {
       return undefined;
     }
-    if (positionEvidence(view, actor.id, evidence) === undefined) {
+    if (inspectSamples(view, actor.id, evidence).kind === "missing") {
       missing.add(actor.id);
     }
   }

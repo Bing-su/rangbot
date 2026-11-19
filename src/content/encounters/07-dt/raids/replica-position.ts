@@ -33,10 +33,9 @@ export function replicaPoint(
 ): (Point2 & { heading?: number | undefined }) | undefined {
   return positionEvidence(
     world,
-    replica.id,
+    replica,
     {
       maxAgeMs: observedMaxAgeMs,
-      generation: replica.generation,
       required,
     },
     query,

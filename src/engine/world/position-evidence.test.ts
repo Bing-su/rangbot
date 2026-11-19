@@ -76,7 +76,7 @@ it("explains rejected evidence without accepting coordinates from another actor 
     kind: "missing",
     reason: "invalidActor",
   });
-  expect(inspectPositionEvidence(view, id, { maxAgeMs: 1000, generation: 999 })).toEqual({
+  expect(inspectPositionEvidence(view, { id, generation: 999 }, { maxAgeMs: 1000 })).toEqual({
     kind: "missing",
     reason: "actorChanged",
   });
@@ -188,6 +188,8 @@ it("keeps observation age separate from the already validated query budget", () 
 
 it("rejects changed actor generations even with a usable reply", () => {
   const generation = (view.actor(id).generation ?? 0) + 1;
-  expect(positionEvidence(view, id, { maxAgeMs: 1000, generation }, query(150, 1))).toBeUndefined();
+  expect(
+    positionEvidence(view, { id, generation }, { maxAgeMs: 1000 }, query(150, 1)),
+  ).toBeUndefined();
   expect(positionEvidence(view, undefined, { maxAgeMs: 1000 }, query(150, 1))).toBeUndefined();
 });

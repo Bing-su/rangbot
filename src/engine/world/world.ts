@@ -175,7 +175,16 @@ const empty: World = Object.freeze({}),
     const actorId = normalizeActorId(id);
     return actorId === undefined
       ? previous
-      : Object.freeze({ ...previous, player: Object.freeze({ elapsedMs, id: actorId, sequence }) });
+      : Object.freeze({
+          ...previous,
+          // A primary-player observation establishes identity before any job is known.
+          actorJobs: actorJobs.establishPlayer(
+            previous.actorJobs ?? actorJobs.empty,
+            actorId,
+            sequence,
+          ),
+          player: Object.freeze({ elapsedMs, id: actorId, sequence }),
+        });
   },
   observeLocalJob = (
     previous: World,

@@ -1,4 +1,6 @@
 import {
+  type ActorReference,
+  type EncounterTrigger,
   type EncounterTriggers,
   type RuleContext,
   beforeEffectExpires,
@@ -25,9 +27,10 @@ const artMarkers: Readonly<Partial<Record<string, Art>>> = {
 
 type Art = "right" | "left" | "stacks" | "protean";
 type Side = "lowX" | "highX";
+type PlayerCapture = { player: ActorReference | null };
 export type TileState = {
   outerDarkness: boolean;
-  playerSide: Side | null;
+  playerSide: { player: ActorReference; side: Side } | null;
   sideInvalidatedAt: number;
   arts: Record<string, Art[]>;
 };
@@ -39,13 +42,27 @@ function side(x: number | "" | undefined): Side | null {
   return x < 100 ? "lowX" : "highX";
 }
 
-function sameOuterSide({ event, state }: RuleContext<"StartsUsing", TileState>) {
-  return state.outerDarkness && state.playerSide !== null && state.playerSide === side(event.x);
+function sameOuterSide({ event, state, world }: RuleContext<"StartsUsing", TileState>) {
+  const { playerSide } = state;
+  return (
+    state.outerDarkness &&
+    playerSide !== null &&
+    playerSide.side === side(event.x) &&
+    world.player.matchesReference(playerSide.player)
+  );
 }
+
+const capturePlayer = ({ world }: Pick<RuleContext, "world">): PlayerCapture => ({
+  player: world.player.reference,
+});
 
 const thirdArt = {
   eventKind: "StartsUsing",
   match: { abilityId: ["9E20", "9E23"], source: shadow },
+  condition: sameOuterSide,
+  capture: capturePlayer,
+  guard: ({ world, capture }: Pick<RuleContext, "world"> & { capture: PlayerCapture }) =>
+    world.player.matchesReference(capture.player),
 } as const;
 
 export const tileTriggers = [
@@ -69,23 +86,33 @@ export const tileTriggers = [
     match: { abilityId: ["9E08", "9E2E"] },
     suppressMs: 1000,
     task: { cancelOn: { triggerId: "looming-chaos" } },
-    request: ({ world, state }) =>
+    capture: capturePlayer,
+    request: ({ world, state, capture }) =>
       missingPositionRequest(
         world,
-        [world.player.reference],
+        [capture.player],
         { ...positionAge, notBeforeMs: state.sideInvalidatedAt },
         { maxAgeMs: 1000, timeoutMs: 750 },
       ),
-    postRun: ({ world, state, query }) => {
+    postRun: ({ world, state, capture, query }) => {
       const sample = positionEvidence(
         world,
-        world.player.id,
+        capture.player,
         { ...positionAge, notBeforeMs: state.sideInvalidatedAt },
         query,
       );
-      return { state: { ...state, playerSide: side(sample?.x) } };
+      const playerSide = side(sample?.x);
+      return {
+        state: {
+          ...state,
+          playerSide:
+            capture.player === null || playerSide === null
+              ? null
+              : { player: capture.player, side: playerSide },
+        },
+      };
     },
-  },
+  } satisfies EncounterTrigger<State, PlayerCapture>,
   {
     id: "atomos",
     eventKind: "AddedCombatant",
@@ -197,7 +224,6 @@ export const tileTriggers = [
   {
     id: "third-art-initial",
     ...thirdArt,
-    condition: sameOuterSide,
     delayMs: 2000,
     postRun: ({ event, state }: RuleContext<"StartsUsing", State>) => ({
       alerts: [
@@ -211,7 +237,6 @@ export const tileTriggers = [
   {
     id: "third-art-order",
     ...thirdArt,
-    condition: sameOuterSide,
     delayMs: 7500,
     postRun: ({ event, state }: RuleContext<"StartsUsing", State>) => {
       const [first = "unknown", second = "unknown", third = "unknown"] =

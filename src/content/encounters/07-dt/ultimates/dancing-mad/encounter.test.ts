@@ -1144,6 +1144,19 @@ it("orders the modified double tether clockwise from the observed Kefka side", a
   ).toMatchObject({ text: "9: 북/동 선 가져오기" });
 });
 
+it("keeps the White Hole heal timing without using a replacement Kefka's heading", () => {
+  const run = openBlackHoles();
+  run.log(117000, `273 111:${kefka.id}:0197:1E44:0:0:0`);
+  run.log(117010, `261 105:Remove:${kefka.id}`);
+  run.log(117020, `261 105:Add:${kefka.id}`);
+  run.log(117030, combatInput.cast("BAE5", kefka));
+  run.log(117040, `271 10F:${kefka.id}:${Math.PI / 2}:00:00:100:100:0`);
+  expect(run.tick(117099).alerts).toEqual([]);
+  expect(run.tick(117100).alerts).toMatchObject([
+    { messageKey: "whiteHoleHeal", dueMs: 117100, durationMs: 9100 },
+  ]);
+});
+
 it.each([
   { strategy: "dsa", job: 23, key: "blackHole.takeClock" },
   { strategy: "sda", job: 19, key: "blackHole.takeClock" },

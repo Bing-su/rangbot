@@ -94,10 +94,10 @@ export const encounter = defineEncounter({
           { maxAgeMs: 1200, notBeforeMs: capture.castEnd, required: "heading" },
           { maxAgeMs: 1000, timeoutMs: 1000 },
         ),
-      postRun: ({ event, world, capture, query }) => {
+      postRun: ({ world, capture, query }) => {
         const evidence = inspectPositionEvidence(
           world,
-          event.sourceId,
+          capture.actor,
           {
             maxAgeMs: 2200,
             notBeforeMs: capture.castEnd,

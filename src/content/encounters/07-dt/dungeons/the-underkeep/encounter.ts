@@ -83,12 +83,7 @@ const sectorBisector = {
     if (clone === null) {
       return { state: next, diagnostic: "insufficientEvidence" };
     }
-    const sample = positionEvidence(
-      world,
-      clone.id,
-      { ...headingEvidence, generation: clone.generation },
-      query,
-    );
+    const sample = positionEvidence(world, clone, headingEvidence, query);
     if (sample === undefined) {
       return { state: next, diagnostic: "insufficientEvidence" };
     }

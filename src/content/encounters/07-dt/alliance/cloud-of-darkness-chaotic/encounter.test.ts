@@ -219,8 +219,7 @@ it("uses local party membership for Doom and does not conflate alliance IDs", ()
   expect(run.log(300, combatInput.gain("D24", boss, player)).alerts).toEqual([]);
 });
 
-function tileDriver() {
-  const run = driver("ko");
+function tileDriver(run = driver("ko")) {
   const cloud = { ...boss, name: "어둠의 구름" };
   const west = { id: "40000002", name: "어둠에서 나타난 자" };
   const east = { id: "40000003", name: west.name };
@@ -232,15 +231,17 @@ function tileDriver() {
   run.log(100, combatInput.gain("1052", cloud, player));
   const request = run.request(run.log(200, combatInput.action("9E08", cloud)));
   expect(request).toMatchObject({ actorIds: [player.id] });
-  run.reply(220, request, {
-    kind: "positions",
-    positions: [{ actorId: player.id, sampledAtMs: 210, x: 90, y: 100 }],
-  });
-  return { run, cloud, west, east, cast, mark };
+  const replyWest = () =>
+    run.reply(220, request, {
+      kind: "positions",
+      positions: [{ actorId: player.id, sampledAtMs: 210, x: 90, y: 100 }],
+    });
+  return { run, cloud, west, east, cast, mark, replyWest };
 }
 
 it("reads ordered marks for the casting Shadow and retains both warning times", () => {
-  const { run, west, east, cast, mark } = tileDriver();
+  const { run, west, east, cast, mark, replyWest } = tileDriver();
+  replyWest();
   run.log(300, cast(west, 90));
   run.log(350, cast(east, 110));
   run.log(400, mark(east, "00F0"));
@@ -284,11 +285,76 @@ it.each([
 });
 
 it("invalidates the old side when Looming Chaos moves players", () => {
-  const { run, cloud, west, cast } = tileDriver();
+  const { run, cloud, west, cast, replyWest } = tileDriver();
+  replyWest();
   run.log(8100, combatInput.cast("A2CB", cloud));
   expect(run.log(8200, cast(west, 90)).positionRequests).toEqual([]);
   expect(run.tick(10200).alerts).toEqual([]);
 });
+
+it("waits for a new side observation when the player actor ID is reused", () => {
+  const { run, cloud, west, cast, mark, replyWest } = tileDriver();
+  replyWest();
+  const addPlayer = `261 105:Add:${player.id}`;
+  run.log(1250, addPlayer);
+  const oldRequest = run.request(run.log(1300, combatInput.action("9E08", cloud)));
+  run.log(1315, `261 105:Remove:${player.id}`);
+  run.log(1317, addPlayer);
+  run.reply(1320, oldRequest, {
+    kind: "positions",
+    positions: [{ actorId: player.id, sampledAtMs: 1310, x: 90, y: 100 }],
+  });
+  run.log(1400, cast(west, 90));
+  run.log(1500, mark(west, "00EF"));
+  expect(run.tick(3400).alerts).toEqual([]);
+
+  const newRequest = run.request(run.log(3500, combatInput.action("9E08", cloud)));
+  run.reply(3520, newRequest, {
+    kind: "positions",
+    positions: [{ actorId: player.id, sampledAtMs: 3510, x: 90, y: 100 }],
+  });
+  run.log(3600, cast(west, 90));
+  expect(run.tick(5600).alerts).toMatchObject([
+    { messageKey: "thirdArtStart", dueMs: 5600, values: { first: "right" } },
+  ]);
+  expect(run.failures).toEqual([]);
+});
+
+it("accepts a position reply when the same player gains their first job observation", () => {
+  const run = encounterDriver(registration, "cloud-without-initial-job", "ko");
+  run.next(combatInput.zone(1, 0, "4D9"));
+  run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
+  const { west, cast, mark, replyWest } = tileDriver(run);
+  run.next({ kind: "playerSnapshot", elapsedMs: 205, playerId: player.id, job: 24 });
+  replyWest();
+  run.log(300, cast(west, 90));
+  run.log(400, mark(west, "00EF"));
+  expect(run.tick(2299).alerts).toEqual([]);
+  expect(run.tick(2300).alerts).toMatchObject([
+    { messageKey: "thirdArtStart", dueMs: 2300, values: { first: "right" } },
+  ]);
+});
+
+it.each(["before", "after"])(
+  "drops old side guidance when the player is replaced %s the cast",
+  (replacement) => {
+    const { run, west, cast, mark, replyWest } = tileDriver();
+    const replacePlayer = (atMs: number) => {
+      run.log(atMs, `261 105:Remove:${player.id}`);
+      run.log(atMs + 1, `261 105:Add:${player.id}`);
+    };
+    replyWest();
+    if (replacement === "before") {
+      replacePlayer(250);
+    }
+    run.log(300, cast(west, 90));
+    run.log(400, mark(west, "00EF"));
+    if (replacement === "after") {
+      replacePlayer(450);
+    }
+    expect([run.tick(2300).alerts, run.tick(7800).alerts]).toEqual([[], []]);
+  },
+);
 
 it.each([
   ["9E13", "rotateClockwise"],
