@@ -23,6 +23,7 @@ import {
   type SharedState,
   encounterLogRule,
 } from "./encounter-log-rule";
+import type { SourceChange } from "./session-lifecycle";
 import { sessionSchemas as schemas } from "./session-schema";
 
 type Input = z.output<typeof schemas.inputSchema>;
@@ -219,16 +220,15 @@ const createAudience = (
       messages: Object.freeze([]) as ReturnType<typeof overlayInput.fromLog>,
       pending: [] as PendingAlert[],
       playerId: undefined as string | undefined,
-      playerInvalidated: false,
       playerName: undefined as string | undefined,
       // Expose only this frame's source evidence; later ticks/loss/reset must not replay a stale record.
       record: undefined as ReturnType<typeof logInput.read>["record"],
       role: undefined as CombatRole | undefined,
       sequence: undefined as number | undefined,
+      sourceChange: undefined as SourceChange | undefined,
       structured,
       world: world.empty,
       positionSequenceFloor: 0,
-      zoneChanged: false,
       zoneId: undefined as string | undefined,
     };
   },

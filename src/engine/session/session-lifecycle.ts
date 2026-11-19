@@ -4,6 +4,16 @@ import { encounterLogRule } from "./encounter-log-rule";
 import type { sessionState } from "./session-state";
 
 type Session = ReturnType<typeof sessionState.create>;
+type SourceChange =
+  | "territory-notice"
+  | "territory-changed"
+  | "player-invalidated"
+  | "reset"
+  | "source-lost";
+
+// A repeated territory notice discards actor evidence but leaves encounter progression to KDL.
+const resetsEncounter = (change: SourceChange | undefined): boolean =>
+  change !== undefined && change !== "territory-notice";
 
 const bindRoot = (current: Session, event: LogEvent): Session => {
   try {
@@ -74,4 +84,4 @@ const updateLifecycle = (previous: Session): Session => {
   return relevant ? bindRoot(current, event) : current;
 };
 
-export { updateLifecycle };
+export { type SourceChange, resetsEncounter, updateLifecycle };

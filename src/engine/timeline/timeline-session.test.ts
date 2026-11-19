@@ -252,10 +252,18 @@ describe("structured timelines in ordered sessions", () => {
   });
 
   it("keeps duplicate territory behavior and the same-source received order explicit", () => {
-    const duplicate = advance(start(), log(3, 500, "[12:00:00.000] Territory 01:123:Fixture")),
+    const notice = log(3, 500, "[12:00:00.000] Territory 01:123:Fixture"),
+      duplicate = advance(start(), notice),
+      routed = replay.runRouted([{ id: "structured", encounter: fixture.encounter }], sourceId, [
+        ...beginning,
+        notice,
+      ]),
       lead = advance(duplicate, tick(4, 1000)),
       wipe = advance(lead, echo(5, 1500, "wipe-structured"));
-    expect(duplicate.session.structured?.frame.running).toBe(true);
+    for (const current of [duplicate.session, routed.current.session]) {
+      expect(current.cleared).toBe(true);
+      expect(current.structured?.frame.running).toBe(true);
+    }
     expect(wipe.session.alerts).toEqual([]);
     expect(wipe.session.cleared).toBe(true);
     expect(() => advance(start(), { ...tick(3, 500), sourceId: "different" })).toThrow("source");
@@ -282,11 +290,15 @@ describe("structured timelines in ordered sessions", () => {
 `,
         timelineTriggers: [],
       },
-      { frames, current } = replay.runOrdered(encounter, sourceId, [...beginning, notice]);
-    expect(frames[1]?.state.session.structured?.frame.running).toBe(true);
-    expect(current.session.structured?.frame.running).toBe(false);
-    expect(current.session.zoneId).toBe("123");
-    expect(current.session.cleared).toBe(true);
+      inputs = [...beginning, notice],
+      ordered = replay.runOrdered(encounter, sourceId, inputs),
+      routed = replay.runRouted([{ id: "structured", encounter }], sourceId, inputs);
+    for (const { frames, current } of [ordered, routed]) {
+      expect(frames[1]?.state.session.structured?.frame.running).toBe(true);
+      expect(current.session.structured?.frame.running).toBe(false);
+      expect(current.session.zoneId).toBe("123");
+      expect(current.session.cleared).toBe(true);
+    }
   });
 
   it("uses the same session through routing and repeatable ordered replay", () => {

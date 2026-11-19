@@ -128,7 +128,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     return typeof result === "string" ? result : { ...result, suppressUntilMs };
   },
   territoryOwner = (target: Session) =>
-    target.zoneId === target.encounter.zoneId && !target.playerInvalidated
+    target.zoneId === target.encounter.zoneId && target.sourceChange !== "player-invalidated"
       ? "territory"
       : undefined,
   owns = (target: Session, ownerId: string) =>
@@ -593,9 +593,9 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
   mechanicOwner = (current: Session, previous: Session, rootId: string | undefined) => {
     if (
       current.zoneId !== current.encounter.zoneId ||
-      current.playerInvalidated ||
-      current.inputKind === "reset" ||
-      current.inputKind === "sourceLost" ||
+      current.sourceChange === "player-invalidated" ||
+      current.sourceChange === "reset" ||
+      current.sourceChange === "source-lost" ||
       current.encounterReset === "ended" ||
       (current.encounterReset !== "replaced" &&
         rootId === undefined &&
@@ -623,7 +623,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     if (
       logEvent !== undefined &&
       target.zoneId === target.encounter.zoneId &&
-      !target.playerInvalidated
+      target.sourceChange !== "player-invalidated"
     ) {
       const event = freeze({ ...logEvent }, true),
         observations = {

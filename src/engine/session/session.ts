@@ -5,7 +5,7 @@ import { world } from "$src/engine/world/world";
 import { delivery } from "./session-delivery";
 import { applyEncounterLogRules } from "./session-encounter-log-rules";
 import { prepare } from "./session-input";
-import { updateLifecycle } from "./session-lifecycle";
+import { resetsEncounter, updateLifecycle } from "./session-lifecycle";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
 import { updateStructured } from "./session-structured-timeline";
@@ -40,21 +40,24 @@ const { create, createContexts } = sessionState,
       playerName: undefined,
       role: undefined,
       world: world.empty,
-      zoneChanged: true,
+      sourceChange: "territory-changed",
       zoneId,
     };
   },
-  // An explicit territory observation invalidates identity and watches even on same-territory reentry.
-  enterZone = (session: Session, zoneId: string): Session => ({
-    ...updateZone(session, zoneId),
-    cleared: true,
-    initialZonePending: false,
-    job: undefined,
-    playerId: undefined,
-    playerName: undefined,
-    role: undefined,
-    world: world.empty,
-  }),
+  enterZone = (session: Session, zoneId: string): Session => {
+    const current = updateZone(session, zoneId);
+    return {
+      ...current,
+      cleared: true,
+      initialZonePending: false,
+      job: undefined,
+      playerId: undefined,
+      playerName: undefined,
+      role: undefined,
+      sourceChange: current.sourceChange ?? "territory-notice",
+      world: world.empty,
+    };
+  },
   // Both source representations share missing-player detection and cancellation without inventing a log timestamp.
   updatePlayer = (session: Session, id: string, name: string | undefined): Session => {
     const rawId = id.toUpperCase().padStart(8, "0"),
@@ -73,9 +76,9 @@ const { create, createContexts } = sessionState,
         ...resetEncounter(session),
         job: undefined,
         playerId,
-        playerInvalidated: true,
         playerName,
         role: undefined,
+        sourceChange: "player-invalidated",
         world: world.observePlayer(
           world.clearPlayer(session.world, "lostOrReplaced"),
           playerId,
@@ -197,12 +200,13 @@ const { create, createContexts } = sessionState,
         playerId: undefined,
         playerName: undefined,
         role: undefined,
+        sourceChange: "source-lost",
         world: world.empty,
         zoneId: undefined,
       };
     }
     if (event.kind === "reset") {
-      return resetEncounter(current);
+      return { ...resetEncounter(current), sourceChange: "reset" };
     }
     if (event.kind === "log") {
       return observeNumberedLog(current, event);
@@ -238,11 +242,10 @@ const { create, createContexts } = sessionState,
       inputKind: event.kind,
       logEvent: undefined as Readonly<LogEvent> | undefined,
       messages: Object.freeze([]),
-      playerInvalidated: false,
       encounterReset: undefined,
       record: undefined,
       sequence: event.sequence,
-      zoneChanged: false,
+      sourceChange: undefined,
     };
     if (
       event.elapsedMs < session.elapsedMs ||
@@ -261,7 +264,8 @@ const { create, createContexts } = sessionState,
   // Both input paths keep lifecycle, timeline, rules and delivery in this order.
   finishStep = (current: Session, previous: Session, event: PreparedInput): Session => {
     const lifecycle = updateLifecycle(current);
-    const invalidated = current.cleared || lifecycle.encounterReset !== undefined;
+    const invalidated =
+      current.sourceChange !== undefined || lifecycle.encounterReset !== undefined;
     const { session: next, cues } = updateStructured(
       invalidated ? { ...lifecycle, positionSequenceFloor: event.sequence } : lifecycle,
       previous,
@@ -275,25 +279,19 @@ const { create, createContexts } = sessionState,
   step = (previous: Session, input: unknown): Session => stepPrepared(previous, prepare(input)),
   // The router observes each source record once; definitions retain their own effects and old-frame world.
   stepObserved = (previous: Session, observation: Session, event: PreparedInput): Session => {
-    const invalidated =
-        observation.zoneChanged ||
-        observation.playerInvalidated ||
-        event.kind === "reset" ||
-        event.kind === "sourceLost",
-      base = invalidated ? resetEncounter(previous) : previous;
+    const base = resetsEncounter(observation.sourceChange) ? resetEncounter(previous) : previous;
     const current: Session = {
       ...base,
       elapsedMs: observation.elapsedMs,
       sequence: observation.sequence,
       inputKind: observation.inputKind,
       zoneId: observation.zoneId,
-      zoneChanged: observation.zoneChanged,
+      sourceChange: observation.sourceChange,
       initialZonePending: observation.initialZonePending,
       world: observation.world,
       job: observation.job,
       playerId: observation.playerId,
       playerName: observation.playerName,
-      playerInvalidated: observation.playerInvalidated,
       role: observation.role,
       record: observation.record,
       messages: observation.messages,

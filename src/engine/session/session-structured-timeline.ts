@@ -3,6 +3,7 @@ import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
 
 import type { prepare } from "./session-input";
+import { resetsEncounter } from "./session-lifecycle";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
 import { timelineAudience } from "./timeline-audience";
@@ -33,10 +34,8 @@ const observations = (current: Session, event: PreparedInput) => {
   ) => {
     const atMs = current.elapsedMs;
     if (
-      event.kind === "reset" ||
-      event.kind === "sourceLost" ||
+      resetsEncounter(current.sourceChange) ||
       current.zoneId !== previous.zoneId ||
-      current.playerInvalidated ||
       current.encounterReset !== undefined
     ) {
       return timelineRuntime.step(previous.frame, { atMs, kind: "reset" });
