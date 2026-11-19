@@ -40,7 +40,11 @@ async function prepareEncounter(
   const run = encounterDriver(entry, "source-parity");
   run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: encounter.zoneId.toString(16) });
   const i18n = await content.createI18n(language, entry.catalogs);
-  return { upstream, run, i18n };
+  const observe = (line: string) => {
+    upstream.log(line);
+    return run.log(Date.now(), line);
+  };
+  return { upstream, run, i18n, observe };
 }
 
 async function prepare(language: "en" | "ko", combatants: unknown[]) {
@@ -52,8 +56,7 @@ async function prepare(language: "en" | "ko", combatants: unknown[]) {
   });
   const rawLine =
     "20|2026-11-13T00:00:00.0000000+00:00|40000001|Howling Blade|A96D|Wolves' Reign|10000001|Player|1.500|100|100|0|0|0123456789abcdef";
-  prepared.upstream.log(rawLine);
-  prepared.run.log(0, rawLine);
+  prepared.observe(rawLine);
   return prepared;
 }
 afterEach(() => {
@@ -77,19 +80,18 @@ async function ssScenario(language: "en" | "ko") {
     zoneId: 1187,
     job: "WHM",
   });
-  const { upstream, run } = prepared;
-  const observe = async (atMs: number, line: string) => {
+  const { observe, run } = prepared;
+  const observeAt = async (atMs: number, line: string) => {
     await vi.advanceTimersByTimeAsync(atMs - Date.now());
-    upstream.log(line);
-    run.log(atMs, line);
+    observe(line);
   };
   run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
   const aoe =
     "20|2026-11-13T00:00:00.0000000+00:00|40000001|Arch Aethereater|9A57|Aetherodynamics|E0000000||5.000|0|0|0|0|0123456789abcdef";
-  await observe(0, aoe);
-  await observe(100, ssEffect("102D", 5));
-  await observe(200, ssEffect("102E", 6));
-  await observe(1000, ssEffect("102D", 1));
+  await observeAt(0, aoe);
+  await observeAt(100, ssEffect("102D", 5));
+  await observeAt(200, ssEffect("102E", 6));
+  await observeAt(1000, ssEffect("102D", 1));
   await vi.advanceTimersByTimeAsync(1100);
   run.tick(2100);
   await vi.advanceTimersByTimeAsync(1100);
@@ -145,22 +147,18 @@ async function windurstScenario(language: "en" | "ko") {
     zoneId: 1368,
     job: "WHM",
   });
-  const { upstream, run } = prepared;
+  const { observe, run } = prepared;
   run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
   const first = combatInput.action("C4A7", { id: "40000001", name: "Promathia" });
-  upstream.log(first);
-  const request = run.request(run.log(0, first));
+  const request = run.request(observe(first));
   run.reply(0, request, {
     kind: "positions",
     positions: [{ actorId: "10000001", sampledAtMs: 0, x: -831, y: -826 }],
   });
   await vi.advanceTimersByTimeAsync(100);
-  upstream.log(platformChange);
-  run.log(100, platformChange);
-  const cast = (atMs: number, abilityId: string, name: string, x: number) => {
-    const line = platformCast(abilityId, name, x);
-    upstream.log(line);
-    return run.log(atMs, line);
+  observe(platformChange);
+  const cast = (abilityId: string, name: string, x: number) => {
+    return observe(platformCast(abilityId, name, x));
   };
   return { ...prepared, combatants, cast };
 }
@@ -186,7 +184,7 @@ it.skipIf(source === undefined).each(["en", "ko"] as const)(
       ["C4AF", "Empty Wanderer"],
     ] as const) {
       for (const x of [-831, -808]) {
-        cast(700, abilityId, name, x);
+        cast(abilityId, name, x);
       }
     }
     await vi.advanceTimersByTimeAsync(0);
@@ -223,12 +221,12 @@ it.skipIf(source === undefined).each(["en", "ko"] as const)(
     const { upstream, run, combatants, cast } = await windurstScenario(language);
     combatants.length = 0;
     await vi.advanceTimersByTimeAsync(100);
-    cast(200, "C4B0", "Empty Thinker", -831);
+    cast("C4B0", "Empty Thinker", -831);
     await vi.advanceTimersByTimeAsync(400);
     run.request(run.tick(600));
     await vi.advanceTimersByTimeAsync(1100);
     run.tick(1700);
-    cast(1700, "C4B3", "Empty Weeper", -831);
+    cast("C4B3", "Empty Weeper", -831);
     await vi.advanceTimersByTimeAsync(0);
     expect(upstream.display).toEqual([
       {
@@ -266,7 +264,7 @@ async function stoneScenario(language: "en" | "ko", available: boolean) {
       job: "MNK",
     },
   );
-  const { upstream, run } = prepared;
+  const { observe, run } = prepared;
   run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
   run.log(
     0,
@@ -274,13 +272,11 @@ async function stoneScenario(language: "en" | "ko", available: boolean) {
   );
   const pattern =
     "261|2026-11-13T00:00:00.0000000+00:00|Add|40000010|BNpcID|1EBF27|PosX|82|0123456789abcdef";
-  upstream.log(pattern);
-  run.log(0, pattern);
+  observe(pattern);
   await vi.advanceTimersByTimeAsync(100);
   const cast =
     "20|2026-11-13T00:00:00.1000000+00:00|40000001|Lindwurm|B4F7|Lindwurm's Stone III|E0000000||5.000|100|100|0|0|0123456789abcdef";
-  upstream.log(cast);
-  run.log(100, cast);
+  observe(cast);
   const request = run.request();
   await vi.advanceTimersByTimeAsync(0);
   if (available) {
@@ -364,23 +360,20 @@ async function curtainScenario(language: "en" | "ko", effect: string | undefined
     zoneId: 1327,
     job: "MNK",
   });
-  const { upstream, run } = prepared;
+  const { observe, run } = prepared;
   run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
   const cast =
     "20|2026-11-13T00:00:00.0000000+00:00|40000001|Lindwurm|BEC0|Grotesquerie: Curtain Call|E0000000||1.500|100|100|0|0|0123456789abcdef";
-  upstream.log(cast);
-  run.log(0, cast);
+  observe(cast);
   await vi.advanceTimersByTimeAsync(100);
   if (effect !== undefined) {
     const gain = `26|2026-11-13T00:00:00.1000000+00:00|${effect}|Effect|10.00|40000001|Lindwurm|10000001|Player|00|50000|50000|0123456789abcdef`;
-    upstream.log(gain);
-    run.log(100, gain);
+    observe(gain);
   }
   await vi.advanceTimersByTimeAsync(300);
   run.tick(400);
   const action = combatInput.action("B49A", { id: "40000001", name: "Lindwurm" });
-  upstream.log(action);
-  run.log(400, action);
+  observe(action);
   await vi.advanceTimersByTimeAsync(0);
   return prepared;
 }
@@ -428,7 +421,7 @@ it.skipIf(source === undefined).each([
 it.skipIf(source === undefined).each(["en", "ko"] as const)(
   "compares Meteor cut-start recovery with the upstream runtime in %s",
   async (language) => {
-    const { upstream, run, i18n } = await prepareEncounter(language, [], {
+    const { upstream, run, i18n, observe } = await prepareEncounter(language, [], {
       id: "dt-raid-r12s",
       file: "ui/raidboss/data/07-dt/raid/r12s.ts",
       zoneId: 1327,
@@ -436,13 +429,11 @@ it.skipIf(source === undefined).each(["en", "ko"] as const)(
     });
     run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
     const action = combatInput.action("B4F2", { id: "40000001", name: "Lindwurm" });
-    upstream.log(action);
-    run.log(0, action);
+    observe(action);
     await vi.advanceTimersByTimeAsync(100);
     const gain =
       "26|2026-11-13T00:00:00.1000000+00:00|1044|Light Resistance Down II|10.00|40000001|Lindwurm|10000001|Player|00|50000|50000|0123456789abcdef";
-    upstream.log(gain);
-    expect(run.log(100, gain).alerts).toMatchObject([
+    expect(observe(gain).alerts).toMatchObject([
       { messageKey: "idyllicFireEarthTowerLater", dueMs: 100, severity: "info", durationMs: 3000 },
     ]);
     await vi.advanceTimersByTimeAsync(100);
@@ -469,21 +460,19 @@ async function fireBreathScenario(language: "en" | "ko", playerX: number) {
       combatantDelayMs: 800,
     },
   );
-  const { run, upstream } = prepared;
+  const { run, observe } = prepared;
   run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
   const observations = [
     "20|2026-11-13T00:00:00.0000000+00:00|40000001|The Tyrant|B43F|Flatliner|E0000000||1.500|100|100|0|0|0123456789abcdef",
     "257|2026-11-13T00:00:00.0000000+00:00|80000000|00200010|16|00|0000|0123456789abcdef",
   ];
   for (const line of observations) {
-    upstream.log(line);
-    run.log(0, line);
+    observe(line);
   }
   await vi.advanceTimersByTimeAsync(1000);
   const marker =
     "27|2026-11-13T00:00:01.0000000+00:00|10000001|Player|0000|0000|00F4|0000|0000|0000|0123456789abcdef";
-  upstream.log(marker);
-  const early = run.log(1000, marker);
+  const early = observe(marker);
   return { ...prepared, early };
 }
 
@@ -568,13 +557,12 @@ async function eclipticScenario(language: "en" | "ko", castSeen: boolean) {
     zoneId: 1325,
     job: "WHM",
   });
-  const { run, upstream } = prepared;
+  const { run, observe } = prepared;
   run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
   if (castSeen) {
     const cast =
       "20|2026-11-13T00:00:00.0000000+00:00|40000001|The Tyrant|B452|Ecliptic Stampede|E0000000||0.100|100|100|0|0|0123456789abcdef";
-    upstream.log(cast);
-    run.log(0, cast);
+    observe(cast);
   }
   const events: readonly [number, string][] = [
     [100, combatInput.action("B452", { id: "40000001", name: "The Tyrant" })],
@@ -590,8 +578,7 @@ async function eclipticScenario(language: "en" | "ko", castSeen: boolean) {
   for (const [atMs, line] of events) {
     // eslint-disable-next-line no-await-in-loop -- Each observation must see the preceding timers and state.
     await vi.advanceTimersByTimeAsync(atMs - Date.now());
-    upstream.log(line);
-    run.log(atMs, line);
+    observe(line);
   }
   await vi.advanceTimersByTimeAsync(0);
   return prepared;
