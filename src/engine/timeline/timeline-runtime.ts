@@ -283,16 +283,7 @@ const { clock, scope, dueTime } = timelineState,
       spend(budget);
       // Sparse ticks enter at the logical deadline; forward syncs skip crossed work in the next phase.
       // Retain the late half of the observed jump window, e.g. a cast received after its timer.
-      const { afterMs } = deadline,
-        entrySyncs = deadline.phase.enter
-          .filter(
-            (signal) =>
-              signal.from === frame.phaseId &&
-              signal.atMs === afterMs &&
-              (signal.resumeAtMs ?? 0) === 0,
-          )
-          .map((signal) => Object.assign({}, signal, { atMs: 0, beforeMs: 0 }));
-      enter(frame, deadline.phase, frame.atMs - deadline.dueMs, entrySyncs, "scheduled");
+      enter(frame, deadline.phase, frame.atMs - deadline.dueMs, deadline.entrySyncs, "scheduled");
       deadline = phaseDeadline(frame);
     }
   },

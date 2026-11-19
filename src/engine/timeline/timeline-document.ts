@@ -42,6 +42,7 @@ interface Loop {
 type Signal = z.infer<typeof signalSchema>;
 type ScheduleSync = { sourceOffset: number; signal: Signal };
 type TimelineEvent = z.infer<typeof eventSchema>;
+type ScheduledPhase = { phaseIndex: number; afterMs: number; entrySyncs: readonly Signal[] };
 
 const millisecondsPerSecond = 1000,
   ticksPerSecond = 10,
@@ -594,57 +595,65 @@ const millisecondsPerSecond = 1000,
     }
   },
   lifecycleRoles = ["start", "wipe", "boss-complete", "finish", "zone-exit"] as const,
-  checkTimedPhases = (phases: readonly ReturnType<typeof phase>[]) => {
+  checkPhaseReentry = (item: ReturnType<typeof phase>, lateSyncs: readonly Signal[]) => {
+    const repeats = item.enter.filter((entry) => entry.from === item.id);
+    for (const entry of repeats) {
+      assert(
+        entry.atMs !== undefined && entry.atMs > entry.beforeMs,
+        "Self entry requires a window strictly after the new execution origin",
+      );
+    }
+    for (const entry of item.enter) {
+      const checkpoint = entry.resumeAtMs;
+      if (checkpoint !== undefined) {
+        assert(
+          !repeats.some(
+            (next) =>
+              next.atMs !== undefined &&
+              checkpoint >= next.atMs - next.beforeMs &&
+              (next.afterMs === undefined || checkpoint < next.atMs + next.afterMs) &&
+              signalsMayOverlap(entry, next),
+          ),
+          "Entry checkpoint overlaps a matching reentry window",
+        );
+      }
+    }
+    for (const anchor of lateSyncs) {
+      const firstOpening = Math.min(
+        ...repeats
+          .filter((entry) => signalsMayOverlap(anchor, entry))
+          .map((entry) => (entry.atMs ?? 0) - entry.beforeMs),
+      );
+      assert(
+        anchor.afterMs !== undefined && anchor.afterMs <= firstOpening,
+        "Late self entry correction overlaps the next execution entry window",
+      );
+    }
+  },
+  compileTimedPhases = (phases: readonly ReturnType<typeof phase>[]) => {
     const ids = new Set(phases.map((item) => item.id));
-    const sources = new Set<string>();
-    for (const item of phases) {
+    const transitions = new Map<string, ScheduledPhase>();
+    for (const [phaseIndex, item] of phases.entries()) {
       for (const transition of item.after) {
         assert(ids.has(transition.from), `Unknown phase: ${transition.from}`);
         assert(
-          !sources.has(transition.from),
+          !transitions.has(transition.from),
           `Duplicate timed transition from phase: ${transition.from}`,
         );
-        sources.add(transition.from);
+        const entrySyncs = item.enter
+          .filter(
+            (entry) =>
+              entry.from === transition.from &&
+              entry.atMs === transition.atMs &&
+              (entry.resumeAtMs ?? 0) === 0,
+          )
+          .map((entry) => Object.assign({}, entry, { atMs: 0, beforeMs: 0 }));
+        transitions.set(transition.from, { phaseIndex, afterMs: transition.atMs, entrySyncs });
       }
-      const repeats = item.enter.filter((entry) => entry.from === item.id);
-      for (const entry of repeats) {
-        assert(
-          entry.atMs !== undefined && entry.atMs > entry.beforeMs,
-          "Self entry requires a window strictly after the new execution origin",
-        );
-      }
-      for (const entry of item.enter) {
-        const checkpoint = entry.resumeAtMs;
-        if (checkpoint !== undefined) {
-          assert(
-            !repeats.some(
-              (next) =>
-                next.atMs !== undefined &&
-                checkpoint >= next.atMs - next.beforeMs &&
-                (next.afterMs === undefined || checkpoint < next.atMs + next.afterMs) &&
-                signalsMayOverlap(entry, next),
-            ),
-            "Entry checkpoint overlaps a matching reentry window",
-          );
-        }
-      }
-      const timer = item.after.find((transition) => transition.from === item.id);
-      if (timer !== undefined && repeats.length > 0) {
-        for (const anchor of repeats.filter(
-          (entry) => entry.atMs === timer.atMs && (entry.resumeAtMs ?? 0) === 0,
-        )) {
-          const firstOpening = Math.min(
-            ...repeats
-              .filter((entry) => signalsMayOverlap(anchor, entry))
-              .map((entry) => (entry.atMs ?? 0) - entry.beforeMs),
-          );
-          assert(
-            anchor.afterMs !== undefined && anchor.afterMs <= firstOpening,
-            "Late self entry correction overlaps the next execution entry window",
-          );
-        }
-      }
+      const timer = transitions.get(item.id);
+      checkPhaseReentry(item, timer?.phaseIndex === phaseIndex ? timer.entrySyncs : []);
     }
+    return Object.fromEntries(transitions);
   },
   // Keep document-wide identity and reference validation in a single local pass.
   checkSyncs = (
@@ -762,7 +771,7 @@ const millisecondsPerSecond = 1000,
         `Unknown phase: ${completion.from ?? ""}`,
       );
     }
-    checkTimedPhases(document.phases);
+    const scheduledPhases = compileTimedPhases(document.phases);
     for (const item of document.phases) {
       unique("phase", item.id);
       for (const enter of item.enter) {
@@ -815,6 +824,7 @@ const millisecondsPerSecond = 1000,
     for (const branchId of branches.keys()) {
       visit(branchId, new Set());
     }
+    return scheduledPhases;
   },
   unchecked = [
     "Static signal collisions outside same-prerequisite literal options, and simultaneous loop bodies",
@@ -845,8 +855,7 @@ const millisecondsPerSecond = 1000,
       phases: named(root, "phase").map(phase),
       version: 2 as const,
     };
-    validate(document);
-    return document;
+    return { ...document, scheduledPhases: validate(document) };
   };
 
 class CompiledTimeline {

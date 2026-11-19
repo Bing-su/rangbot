@@ -146,13 +146,15 @@ const dueTime = (frame: Immutable<Frame>, occurrence: Immutable<Occurrence>) => 
 };
 
 const scheduledPhase = (document: Immutable<Document>, from: string | undefined) => {
-  for (const phase of document.phases) {
-    const transition = phase.after.find((value) => value.from === from);
-    if (transition !== undefined) {
-      return { phase, afterMs: transition.atMs };
-    }
+  if (from === undefined || !Object.hasOwn(document.scheduledPhases, from)) {
+    return undefined;
   }
-  return undefined;
+  const transition = document.scheduledPhases[from];
+  const phase = transition === undefined ? undefined : document.phases[transition.phaseIndex];
+  if (transition === undefined || phase === undefined) {
+    throw new Error(`Missing scheduled phase for ${from}`);
+  }
+  return { phase, afterMs: transition.afterMs, entrySyncs: transition.entrySyncs };
 };
 
 const timelineState = { clock, scope, dueTime, scheduledPhase };
