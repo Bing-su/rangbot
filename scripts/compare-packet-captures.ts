@@ -31,7 +31,7 @@ const readProfiles = async () =>
 const runReplay = async (paths: string[]) => {
   const [capture, locale] = paths;
   if (paths.length !== 2 || capture === undefined || locale === undefined) {
-    throw new Error("Usage: bun run replay:captures <capture.json> <game-locale>");
+    throw new Error("Usage: bun run captures --replay <capture.json> <game-locale>");
   }
   const { regionSource, request, skipped } = prepareReplay(
       await readProfiles(),
@@ -53,7 +53,7 @@ const runReplay = async (paths: string[]) => {
 
 const runCoverage = async (paths: string[]) => {
   if (paths.length === 0) {
-    throw new Error("Usage: bun run coverage:captures <capture.json> [...]");
+    throw new Error("Usage: bun run captures --coverage <capture.json> [...]");
   }
   return coverage(
     await readProfiles(),
@@ -78,7 +78,7 @@ const run = async (paths: string[]) => {
       capturePath === undefined
     ) {
       throw new Error(
-        "Usage: bun run compare:captures --ability-extra-aoe <decimal-opcode> <8|16|24|32> <capture.json>",
+        "Usage: bun run captures --ability-extra-aoe <decimal-opcode> <8|16|24|32> <capture.json>",
       );
     }
     return inspectAbilityExtraAoe(
@@ -89,7 +89,7 @@ const run = async (paths: string[]) => {
   }
   if (mode === "--map-effect-single" || mode === "--actor-cast") {
     if (paths.length !== 3 || opcode === undefined || inspectionPath === undefined) {
-      throw new Error(`Usage: bun run compare:captures ${mode} <decimal-opcode> <capture.json>`);
+      throw new Error(`Usage: bun run captures ${mode} <decimal-opcode> <capture.json>`);
     }
     const source = await readFile(inspectionPath, "utf8"),
       selected = unsignedDecimal.pipe(opcodeSchema).parse(opcode);
@@ -98,9 +98,7 @@ const run = async (paths: string[]) => {
       : inspectSingleMapEffect(source, selected);
   }
   if (paths.length < 3) {
-    throw new Error(
-      "Usage: bun run compare:captures <baseline.json> <action1.json> <action2.json> [...]",
-    );
+    throw new Error("Usage: bun run captures <baseline.json> <action1.json> <action2.json> [...]");
   }
   const [baseline = "", ...actions] = await Promise.all(
     paths.map(async (path) => readFile(path, "utf8")),

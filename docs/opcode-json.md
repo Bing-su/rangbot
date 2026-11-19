@@ -13,8 +13,8 @@ Documents use UTF-8 JSON with `format_version` and `kind`. The current protocol 
 | `opcode-compare`         | `opcode_comparison`                                                              | `baseline`, `candidate`, evidence, payload validation, unresolved count, `packets` |
 | `opcode-snapshot`        | `opcode_snapshot`                                                                | `client`, `normalization`, `packets`                                               |
 | ACT capture              | `packet_capture`                                                                 | `source`, `payload_prefix_bytes`, `packets`                                        |
-| `compare:captures`       | `capture_comparison`                                                             | `baseline`, `actions`, `packets`                                                   |
-| `coverage:captures`      | `capture_coverage`                                                               | `groups`                                                                           |
+| `captures`               | `capture_comparison`                                                             | `baseline`, `actions`, `packets`                                                   |
+| `captures --coverage`    | `capture_coverage`                                                               | `groups`                                                                           |
 | Capture inspection modes | `map_effect_inspection`, `actor_cast_inspection`, `ability_extra_aoe_inspection` | Source, opcode, hypothesis metadata and packet projections                         |
 
 Fields use `snake_case`. Opcodes, addresses, sizes, counts and elapsed milliseconds are numbers. Missing information is `null`, empty collections are arrays, and nonfinite projections are `null`. Regions are `Global`, `Chinese`, `Korean` or `TC`. Object property order is insignificant; packet order is significant, including equal timestamps.

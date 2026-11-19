@@ -32,7 +32,7 @@ Run from the repository root. [package.json](../package.json) defines the Bun sc
 | Run unit tests once                               | `bun run test run`                                      |
 | Run one test file                                 | `bun run test run src/content/authoring.test.ts`        |
 | Verify registered content and authoring contracts | `bun run check:content`                                 |
-| Collect unit coverage                             | `bun run test:coverage`                                 |
+| Collect unit coverage                             | `bun run test run --coverage`                           |
 | Install the browser test runtime                  | `bunx playwright install --only-shell chromium`         |
 | Run browser tests                                 | `bun run test:browser`                                  |
 | Build and check portable C# host/replay           | `bun run check:dotnet`                                  |

@@ -18,7 +18,7 @@ import { z } from "zod";
 const root = fileURLToPath(new URL("../../", import.meta.url)),
   result = spawnSync(
     process.execPath,
-    ["run", "replay:captures", "tests/fixtures/packet-trigger-replay.json", "ko"],
+    ["run", "captures", "--replay", "tests/fixtures/packet-trigger-replay.json", "ko"],
     { cwd: root, encoding: "utf8" },
   );
 

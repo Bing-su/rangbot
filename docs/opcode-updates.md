@@ -40,16 +40,16 @@ The inventory keeps unsupported and unobserved families visible. Per-opcode quot
 For comparison, record a nonempty idle baseline and at least two independent action samples with the same region, exact build and plugin version. Keep recording windows comparable and vary one input at a time.
 
 ```powershell
-bun run compare:captures baseline.json action-1.json action-2.json
-bun run coverage:captures baseline.json action-1.json action-2.json
-bun run replay:captures action-1.json ko
+bun run captures baseline.json action-1.json action-2.json
+bun run captures --coverage baseline.json action-1.json action-2.json
+bun run captures --replay action-1.json ko
 ```
 
-| Command             | Result                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `compare:captures`  | Opcode/length pairs found in every action and absent from the baseline, without raw bytes         |
-| `coverage:captures` | Retained-prefix availability against the matching bundled profile, grouped by region/build/plugin |
-| `replay:captures`   | Numbered records and event envelopes from the same decoder used by ACT, in capture order          |
+| Command                       | Result                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- |
+| `bun run captures`            | Opcode/length pairs found in every action and absent from the baseline, without raw bytes         |
+| `bun run captures --coverage` | Retained-prefix availability against the matching bundled profile, grouped by region/build/plugin |
+| `bun run captures --replay`   | Numbered records and event envelopes from the same decoder used by ACT, in capture order          |
 
 Renamed/reformatted copies of the same packet evidence are not independent samples and are rejected by comparison. A candidate may be coincidental; a genuine action packet may also appear in the baseline. Confirm field meanings with independent observations.
 
