@@ -4,7 +4,6 @@ import normalSource from "$project/tests/fixtures/cactbot/arkveld.txt?raw";
 import byakkoSource from "$project/tests/fixtures/cactbot/byakko-un.txt?raw";
 import seiryuSource from "$project/tests/fixtures/cactbot/seiryu-un.txt?raw";
 import suzakuSource from "$project/tests/fixtures/cactbot/suzaku-un.txt?raw";
-import zeleniaSource from "$project/tests/fixtures/cactbot/zelenia.txt?raw";
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { encounterDriver } from "$project/tests/helpers/encounter-driver";
 import { registry } from "$src/content/registry";
@@ -17,7 +16,6 @@ import normalTimeline from "./arkveld/timeline.kdl?raw";
 import byakkoTimeline from "./byakko-un/timeline.kdl?raw";
 import seiryuTimeline from "./seiryu-un/timeline.kdl?raw";
 import suzakuTimeline from "./suzaku-un/timeline.kdl?raw";
-import zeleniaTimeline from "./zelenia/timeline.kdl?raw";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -94,17 +92,6 @@ const trials = [
       ["A814", "scarlet-hymn-1364", 5100],
       ["A801", "targetable-1782", 5200],
     ],
-  },
-  {
-    id: "dt-trial-zelenia",
-    zone: "4F6",
-    source: zeleniaSource,
-    timeline: zeleniaTimeline,
-    openingMs: undefined,
-    visibleRows: 0,
-    names: { en: "Zelenia", ko: "젤레니아" },
-    recurringAction: undefined,
-    checkpoints: [],
   },
 ] as const;
 
@@ -208,6 +195,29 @@ it.each(trials)("starts $id only on a pull and clears the schedule on wipe", (tr
   expect(run.upcoming()).toEqual([]);
 });
 
+it.each([
+  { atMs: 1299, inGameCombat: 1, originMs: 1299 },
+  { atMs: 1300, inGameCombat: 1, originMs: 300 },
+  { atMs: 1299, inGameCombat: 0, originMs: 300 },
+])(
+  "runs Recollection without forecasts and checks sync at $atMs ms with combat=$inGameCombat",
+  ({ atMs, inGameCombat, originMs }) => {
+    const run = encounterDriver(registered("dt-trial-zelenia"), "recollection");
+    run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "4F6" });
+    const alreadyInCombat = run.log(100, "260 104:0:1:0:1");
+    expect(alreadyInCombat.structured?.frame.running).toBe(false);
+    run.log(200, "260 104:0:0:1:0");
+    const pull = run.log(300, "260 104:0:1:0:1").structured?.frame;
+    expect(pull).toMatchObject({ running: true, phaseId: "fight/main" });
+    expect(pull && timelinePlan.definitions(pull.document)).toEqual([]);
+    expect(run.upcoming()).toEqual([]);
+    const observed = run.log(atMs, `260 104:0:${inGameCombat}:0:${inGameCombat}`).structured?.frame;
+    expect(observed?.clocks.find(({ id }) => id !== "fight")?.originMs).toBe(originMs);
+    const wipe = run.log(1400, "Director 21:80000000:4000000F:00:00:00:00");
+    expect(wipe.structured?.frame.running).toBe(false);
+  },
+);
+
 const recoveryCases = trials.flatMap(({ id, zone, checkpoints, names, recurringAction }) =>
   checkpoints.flatMap(([action, event, remainingMs]) =>
     (["en", "ko"] as const).map((language) => ({
@@ -228,9 +238,7 @@ it.each(recoveryCases)(
   ({ id, zone, action, event, remainingMs, language, boss, recurringAction }) => {
     const run = encounterDriver(registered(id), id, language);
     run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: zone });
-    if (recurringAction !== undefined) {
-      run.log(100, combatInput.action(recurringAction, { id: "40000001", name: boss }));
-    }
+    run.log(100, combatInput.action(recurringAction, { id: "40000001", name: boss }));
     run.log(200, combatInput.action(action, { id: "40000002", name: "Other" }));
     expect(run.upcoming()).toEqual([]);
     const frame = run.log(1000, combatInput.action(action, { id: "40000001", name: boss }));

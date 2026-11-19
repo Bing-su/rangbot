@@ -1,11 +1,15 @@
 import type { TimelineEvent } from "$project/scripts/cactbot/timeline-parser";
 import type { timelineDocument } from "$src/engine/timeline/timeline-document";
+import type { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect } from "vite-plus/test";
 
 type Phase = ReturnType<typeof timelineDocument.read>["phases"][number];
-type Signal = Phase["events"][number]["syncs"][number];
+type Signal = ReturnType<typeof timelinePlan.definitions>[number]["syncs"][number];
+type ComparedSignal = Pick<Signal, "kind" | "atMs" | "beforeMs" | "afterMs"> & {
+  fields: Record<string, readonly string[]>;
+};
 
-function authoredSignal({ kind, fields, atMs, beforeMs, afterMs }: Signal) {
+export function authoredSignal({ kind, fields, atMs, beforeMs, afterMs }: Signal): ComparedSignal {
   return {
     kind,
     fields: Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.values])),

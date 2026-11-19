@@ -42,7 +42,7 @@ These unmodified source files are copied from cactbot. They are Apache-2.0 mater
 
 `arkveld.txt` and `arkveld-ex.txt` are unmodified copies from `ui/raidboss/data/07-dt/trial/` at the same revision for full visible row, duration and visible/hidden synchronization comparisons.
 
-`suzaku-un.txt` and `zelenia.txt` are copied from the same trial directory and revision, with LF line endings. They pin Suzaku's forecast and sync rows and Recollection's lifecycle-only source.
+`suzaku-un.txt` is copied from the same trial directory and revision, with LF line endings. It pins Suzaku's forecast and sync rows.
 
 `byakko-un.txt` is copied from the same trial directory and revision, with LF line endings. It pins Byakko's visible rows, hidden syncs and custom windows.
 

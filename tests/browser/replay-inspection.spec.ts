@@ -46,11 +46,6 @@ for (const [language, text] of [
     ).toBeVisible();
     const result = page.getByRole("row").filter({ hasText: "0.200" });
     await expect(result.getByRole("cell", { name: text, exact: true })).toHaveCount(2);
-    await page.getByRole("table").scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `artifacts/replay-inspection-${language}-wide.png` });
-    await page.setViewportSize({ width: 640, height: 850 });
-    await page.getByRole("table").scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `artifacts/replay-inspection-${language}.png`, fullPage: true });
   });
 }
 

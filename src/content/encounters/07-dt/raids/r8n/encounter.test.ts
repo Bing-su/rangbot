@@ -1,15 +1,15 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { encounterDriver } from "$project/tests/helpers/encounter-driver";
-import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { expect, it, vi } from "vite-plus/test";
 
+import english from "./en.toml?raw";
+import { encounter } from "./encounter";
+import korean from "./ko.toml?raw";
+import timeline from "./timeline.kdl?raw";
+
 vi.setConfig({ testTimeout: 5000 });
-const registration = registry.find(({ id }) => id === "dt-raid-r8n");
-if (registration === undefined) {
-  throw new Error("Missing r8n");
-}
-const entry = registration;
+const entry = encounter(timeline, { en: english, ko: korean });
 const player = { id: "10FF0001", name: "Player" };
 function driver(job = 24, language = "en") {
   const run = encounterDriver(entry, "r8n", language);

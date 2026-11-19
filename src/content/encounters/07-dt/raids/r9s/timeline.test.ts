@@ -1,5 +1,3 @@
-import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
-import sourceTimeline from "$project/tests/fixtures/cactbot/r9s.txt?raw";
 import { registration } from "$project/tests/helpers/r9s";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
@@ -14,8 +12,6 @@ vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authoredTimeline);
 const definitions = timelinePlan.definitions(document);
 const byId = new Map(definitions.map((event) => [event.id, event]));
-const parsed = parseTimeline({ path: "r9s.txt", source: sourceTimeline });
-const sourceRows = parsed.rows.filter((row) => row.kind === "event");
 type Frame = ReturnType<typeof timelineRuntime.create>;
 const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<string, string> = {}) =>
   timelineRuntime.step(frame, {
@@ -28,96 +24,6 @@ const started = () =>
     inGameCombat: "1",
     isGameEntering: "1",
   });
-const signature = (signal: (typeof definitions)[number]["syncs"][number]) => ({
-  kind: signal.kind,
-  atMs: signal.atMs,
-  beforeMs: signal.beforeMs,
-  afterMs: signal.afterMs,
-  fields: Object.fromEntries(
-    Object.entries(signal.fields).map(([key, pattern]) => [key, pattern.values]),
-  ),
-});
-
-it.each([
-  ["fight/opening/", 0, 1, 407099],
-  ["fight/opening/ultrasonic-order/spread/", 507100, 507101, 515000],
-  ["fight/opening/ultrasonic-order/amp/", 607100, 607101, 615000],
-  ["fight/second-cell/", 521100, 521100, 523900],
-  ["fight/second-cell/ultrasonic-order/spread/", 729400, 729401, 737300],
-  ["fight/second-cell/ultrasonic-order/amp/", 829400, 829401, 837300],
-  ["fight/ending/", 842400, 838401, 1002300],
-] as const)(
-  "preserves every actual source row, duration and exact sync in %s",
-  (prefix, base, start, end) => {
-    expect(parsed.diagnostics).toEqual([]);
-    const expected = sourceRows
-      .filter((row) => row.visible && row.atMs >= start && row.atMs <= end)
-      .map((row) => ({
-        name: row.name,
-        atMs: row.atMs - base,
-        durationMs: row.durationMs,
-        syncs:
-          row.signal === undefined
-            ? []
-            : [
-                {
-                  ...row.signal,
-                  atMs: row.atMs - base,
-                  beforeMs: row.beforeMs,
-                  afterMs: row.afterMs,
-                },
-              ],
-      }));
-    const owned = definitions.filter(
-      (event) => event.id.startsWith(prefix) && !event.id.slice(prefix.length).includes("/"),
-    );
-    expect(
-      owned.map((event) => ({
-        name: event.name,
-        atMs: event.atMs,
-        durationMs: event.durationMs,
-        syncs: event.syncs.map(signature),
-      })),
-    ).toEqual(expected);
-  },
-);
-
-it("preserves hidden syncs on each actual clock and maps jump selectors to choices", () => {
-  expect(definitions).toHaveLength(135);
-  expect(sourceRows.filter((row) => row.visible)).toHaveLength(167);
-  for (const [stepId, base, start, end] of [
-    ["fight/opening", 0, 1, 407099],
-    ["fight/opening/ultrasonic-order/spread", 507100, 507101, 515000],
-    ["fight/opening/ultrasonic-order/amp", 607100, 607101, 615000],
-    ["fight/second-cell", 521100, 521100, 523900],
-    ["fight/second-cell/ultrasonic-order/spread", 729400, 729401, 737300],
-    ["fight/second-cell/ultrasonic-order/amp", 829400, 829401, 837300],
-    ["fight/ending", 842400, 838401, 1002300],
-  ] as const) {
-    const expected = sourceRows
-      .filter(
-        (row) =>
-          !row.visible &&
-          row.signal !== undefined &&
-          !row.jump &&
-          row.atMs >= start &&
-          row.atMs <= end,
-      )
-      .map((row) => ({
-        kind: row.signal?.kind,
-        fields: row.signal?.fields,
-        atMs: row.atMs - base,
-        beforeMs: row.beforeMs,
-        afterMs: row.afterMs,
-      }));
-    expect(
-      document.phases
-        .find((phase) => phase.id === stepId)
-        ?.syncs.map((sync) => signature(sync.signal)),
-    ).toEqual(expected);
-  }
-  expect(definitions.some((event) => event.name.includes("?"))).toBe(false);
-});
 
 it.each([
   ["B39C", "B39C"],
@@ -212,7 +118,7 @@ it.each([
   ["spread", "amp"],
   ["amp", "spread"],
   ["amp", "amp"],
-])("emits exactly the 127 source occurrences for %s / %s", (first, second) => {
+])("emits the 127 authored occurrences for %s / %s", (first, second) => {
   const routes = [
     { prefix: "fight/opening/", base: 0 },
     { prefix: `fight/opening/ultrasonic-order/${first}/`, base: 407100 },

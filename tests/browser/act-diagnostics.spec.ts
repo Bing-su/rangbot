@@ -115,6 +115,8 @@ test.beforeEach(async ({ page }) => {
 test("records combat decisions only on request and resets recording after reload", async ({
   page,
 }) => {
+  await page.clock.install({ time: new Date("2026-11-07T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-11-07T13:00:00Z"));
   await page.goto("/");
   const send = async (data: unknown) =>
     page.evaluate(
@@ -160,9 +162,6 @@ test("records combat decisions only on request and resets recording after reload
     const copied = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
     expect(copied).toContain('"messageKey": "global.aoe"');
     expect(copied).not.toContain("Honey B. Lovely");
-    await page.screenshot({ path: "artifacts/decision-recording-wide.png" });
-    await page.setViewportSize({ width: 640, height: 720 });
-    await page.screenshot({ path: "artifacts/decision-recording-narrow.png" });
   });
   await test.step("do not persist recording across restarts", async () => {
     await recording.click();
@@ -189,7 +188,6 @@ test("shows the recording control and explanation in Korean at narrow width", as
   await expect(recording).toHaveAccessibleDescription(/최근 판단 100개/);
   await recording.click();
   await expect(recording).toBeChecked();
-  await page.screenshot({ path: "artifacts/decision-recording-ko.png" });
 });
 
 test("does not invent an unresolved layout for the MapEffectSingle capture group", async ({
@@ -338,7 +336,7 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
     const confirmed = overlay.locator("li").filter({ hasText: "USER_CONFIRMED" });
     await confirmed.getByText("Technical details", { exact: true }).click();
     await expect(overlay.getByText("USER_CONFIRMED", { exact: true })).toBeVisible();
-    await page.screenshot({ path: "artifacts/training-diagnostics.png", fullPage: true });
+
     await rows.getByRole("button", { name: "Copy result" }).click();
     const updated = z
       .object({ results: z.array(z.object({ code: z.string(), recordedAt: z.string() })) })
@@ -702,7 +700,7 @@ test("exports raw replay inputs only on request and discards retained evidence",
   await test.step("stop retains evidence, discard and reload clear it", async () => {
     await page.getByRole("button", { name: "Stop / cancel waiting" }).click();
     await expect(save).toBeEnabled();
-    await page.screenshot({ path: "artifacts/replay-recording-wide.png" });
+
     await page.getByRole("button", { name: "Discard recording" }).click();
     await expect(save).toBeDisabled();
     await page.getByRole("button", { name: "Record next connection" }).click();
@@ -732,7 +730,6 @@ test("explains raw replay privacy and waiting in Korean at narrow width", async 
   await expect(page.getByRole("button", { name: "원본 녹화 저장" })).toHaveAccessibleDescription(
     /익명화되지 않은/,
   );
-  await page.screenshot({ path: "artifacts/replay-recording-ko.png" });
 });
 
 test(`closing the recording panel cancels raw export`, async ({ page }) => {

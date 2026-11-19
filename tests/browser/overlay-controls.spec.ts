@@ -161,7 +161,7 @@ test("runs and pauses Summerford without commands, then restores live presentati
   await expect(
     demo.getByRole("img", { name: "Timeline", exact: true }).locator("canvas"),
   ).toHaveAttribute("height", "440");
-  await demo.screenshot({ path: "artifacts/overlay-controls-demo.png" });
+
   await demo.getByRole("button", { name: "End preview" }).click();
   await expect(demo.getByRole("img")).toHaveCount(0);
 });
@@ -235,7 +235,7 @@ test("completes and restarts training with localized status on a narrow screen",
   await expect
     .poll(async () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true);
-  await page.screenshot({ path: "artifacts/training-preview-ko-mobile.png", fullPage: true });
+
   await demo.getByRole("button", { name: "미리보기 종료", exact: true }).click();
   await expect(demo.getByText("테스트 출력 중", { exact: true })).toHaveCount(0);
 });

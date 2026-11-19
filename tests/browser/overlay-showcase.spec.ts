@@ -46,11 +46,6 @@ timelineDensity = "compact"
   await log("여름여울 타임라인 시작", 2, 0);
   await expect.poll(async () => (await surfaceFrame(page, "timeline")).sequence).toBe(2);
   expect((await surfaceFrame(page, "timeline")).height).toBeGreaterThan(400);
-  await page.locator("#native-timeline").evaluate((canvas) => {
-    canvas.removeAttribute("hidden");
-    canvas.setAttribute("style", "background:#2b3540");
-  });
-  await page.locator("#native-timeline").screenshot({ path: "artifacts/overlay-timeline.png" });
   await log("여름여울 오버레이", 3, 100);
   await expect.poll(async () => (await surfaceFrame(page, "alerts")).sequence).toBe(3);
   const colors = await page.locator("#native-alerts").evaluate((canvas) => {
@@ -68,17 +63,11 @@ timelineDensity = "compact"
     return ["241,245,249", "255,224,138", "255,150,146"].map((color) => found.has(color));
   });
   expect(colors).toEqual([true, true, true]);
-  await page.locator("#native-alerts").evaluate((canvas) => {
-    canvas.removeAttribute("hidden");
-    canvas.setAttribute("style", "background:#2b3540");
-  });
-  await page.locator("#native-alerts").screenshot({ path: "artifacts/overlay-alerts.png" });
   await test.step("observes the selected route, merge and next loop iteration", async () => {
     await log("여름여울 왼쪽", 4, 4200);
     await log("여름여울 합류", 5, 6200);
     await log("여름여울 반복", 6, 9200);
     await sendInput(page, { kind: "tick", sourceId, sequence: 7, elapsedMs: 11300 });
     await expect.poll(async () => (await surfaceFrame(page, "timeline")).sequence).toBe(7);
-    await page.locator("#native-timeline").screenshot({ path: "artifacts/overlay-loop.png" });
   });
 });

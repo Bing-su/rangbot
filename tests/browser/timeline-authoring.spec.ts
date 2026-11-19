@@ -62,10 +62,6 @@ for (const width of [320, 1024]) {
     await page.getByLabel("Observation cutoff (ms)").press("Tab");
     await expect(page.getByText("Phase at cutoff", { exact: false })).toContainText("p2/main");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page
-      .getByRole("heading", { name: "Timeline authoring", exact: true })
-      .scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `.cache/timeline-authoring-${width}.png`, fullPage: true });
     expect(errors).toEqual([]);
   });
 }

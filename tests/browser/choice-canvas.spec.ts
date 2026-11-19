@@ -7,10 +7,10 @@ for (const width of [320, 640, 1100]) {
     await page.setViewportSize({ width: width + 16, height: 480 });
     await page.goto(`/tests/browser/choice-canvas.html?width=${width}`);
     await expect(page.locator("canvas")).toHaveAttribute("data-ready", "true");
-    await page.locator("canvas").screenshot({ path: `.cache/choice-${width}.png` });
+
     await page.goto(`/tests/browser/choice-canvas.html?width=${width}&selected`);
     await expect(page.locator("canvas")).toHaveAttribute("data-ready", "true");
-    await page.locator("canvas").screenshot({ path: `.cache/choice-selected-${width}.png` });
+
     expect(errors).toEqual([]);
   });
 }

@@ -1,5 +1,6 @@
 import { type TimelineEvent, parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import upstream from "$project/tests/fixtures/cactbot/zoraal-ja-ex.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -12,20 +13,6 @@ const parsed = parseTimeline({ path: "zoraal-ja-ex.txt", source: upstream });
 const rows = parsed.rows.filter((row) => row.kind === "event");
 const document = timelineDocument.read(authored);
 const definitions = timelinePlan.definitions(document);
-
-type Sync = (typeof definitions)[number]["syncs"][number];
-
-function signature(sync: Sync) {
-  return {
-    kind: sync.kind,
-    atMs: sync.atMs,
-    beforeMs: sync.beforeMs,
-    afterMs: sync.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(sync.fields).map(([key, field]) => [key, field.values]),
-    ),
-  };
-}
 
 function sourceSync(row: TimelineEvent, base: number) {
   if (row.signal === undefined) {
@@ -62,7 +49,7 @@ it("preserves the fixed schedule and sync windows", () => {
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(
     source
@@ -74,7 +61,7 @@ it("preserves the fixed schedule and sync windows", () => {
         syncs: sourceSync(row, base),
       })),
   );
-  expect(phase.syncs.map(({ signal }) => signature(signal))).toEqual(
+  expect(phase.syncs.map(({ signal }) => authoredSignal(signal))).toEqual(
     source.filter((row) => !row.visible).flatMap((row) => sourceSync(row, base)),
   );
 });

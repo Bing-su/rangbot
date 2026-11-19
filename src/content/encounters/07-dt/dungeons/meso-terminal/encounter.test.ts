@@ -1,16 +1,16 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { encounterDriver } from "$project/tests/helpers/encounter-driver";
-import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { expect, it, vi } from "vite-plus/test";
 
+import english from "./en.toml?raw";
+import { encounter } from "./encounter";
+import korean from "./ko.toml?raw";
+import timeline from "./timeline.kdl?raw";
+
 vi.setConfig({ testTimeout: 5000 });
 
-const entry = registry.find(({ id }) => id === "dt-dungeon-meso-terminal");
-if (entry === undefined) {
-  throw new Error("Missing Meso Terminal registration");
-}
-const registration = entry;
+const registration = encounter(timeline, { en: english, ko: korean });
 const player = { id: "10000001", name: "Player" };
 const ally = { id: "10000002", name: "Ally" };
 const surgeon = { id: "40000001", name: "Chirurgeon General" };

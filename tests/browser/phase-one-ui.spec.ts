@@ -54,7 +54,6 @@ test("copies filtered logs, keeps summaries selectable, and reports clipboard fa
     const copied = await page.evaluate(() => String(Reflect.get(globalThis, "logCopy")));
     expect(copied).toContain("PACKET_WARNING");
     expect(copied).not.toContain("CONNECTION_ONLY");
-    await page.screenshot({ path: "test-results/phase-one-log.png" });
   });
   await test.step("surface a denied clipboard and disable copying an empty result", async () => {
     await page.evaluate(() => Reflect.set(globalThis, "denyCopy", true));
@@ -67,7 +66,7 @@ test("copies filtered logs, keeps summaries selectable, and reports clipboard fa
 });
 
 test("uses available settings width and keeps positioning actions still", async ({ page }) => {
-  // Keep the simulated host connected while screenshots and layout assertions run.
+  // Keep the simulated host connected during layout assertions.
   await page.clock.install({ time: new Date("2026-11-07T12:00:00Z") });
   await page.clock.pauseAt(new Date("2026-11-07T13:00:00Z"));
   await page.setViewportSize({ width: 1100, height: 760 });
@@ -121,16 +120,8 @@ test("uses available settings width and keeps positioning actions still", async 
   await move.click();
   expect(await finish.boundingBox()).toEqual(before);
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible();
-  await page.screenshot({ path: "test-results/phase-one-positioning.png" });
+
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   expect(await move.boundingBox()).toEqual(before);
   await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeHidden();
-  await test.step("verify the Korean settings layout", async () => {
-    await page.clock.resume();
-    await page.getByRole("tab", { name: "Common", exact: true }).click();
-    await page.getByRole("combobox", { name: "Interface language" }).click();
-    await page.getByRole("option", { name: "한국어", exact: true }).click();
-    await page.getByRole("tab", { name: "인카운터", exact: true }).click();
-    await page.screenshot({ path: "test-results/phase-one-overlay.png", animations: "disabled" });
-  });
 });

@@ -230,7 +230,6 @@ test("shows the packet inventory and captures only the selected groups", async (
     await expect(inventory.getByRole("row", { name: /AbilityExtra/ })).toContainText(
       "5 matching · 1 mismatched",
     );
-    await page.screenshot({ path: "test-results/phase-one-capture.png" });
   });
   await test.step("shows individual variant counts without expanding the table", async () => {
     const sample = inventory.getByRole("button", {
