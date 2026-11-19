@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   callout,
   canInterrupt,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -22,7 +23,7 @@ function marchWarning(key: string, effectId: string) {
     : { alerts: [callout(key, { severity: "info", values: { direction } })] };
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-keheniheyamewi",
   zoneId: "4A6",
   triggers: [
@@ -67,4 +68,4 @@ export const encounter = {
       response: responses.stunOrInterrupt(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

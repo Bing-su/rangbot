@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 import { type TurretState, deceiver } from "./deceiver";
 import { type Sweep, herpekaris } from "./herpekaris";
@@ -14,7 +14,7 @@ const ambrose = ["Ambrose the Undeparted", "Ambrose The Undeparted"] as const;
 const cageLanes: readonly CageLane[] = ["north", "middle", "south"];
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-origenics",
   zoneId: "4B8",
   initialState: (): State => ({
@@ -113,4 +113,4 @@ export const encounter = {
       alert: callout("global.sides"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

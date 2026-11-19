@@ -5,6 +5,7 @@ import {
   beforeEffectExpires,
   callout,
   canCleanse,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -46,7 +47,7 @@ const deadlyEmbrace = {
   }),
 } satisfies EncounterTrigger<State, { direction: Embrace }>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-alliance-cloud-of-darkness-chaotic",
   zoneId: "4D9",
   initialState: (): State => ({
@@ -166,4 +167,4 @@ export const encounter = {
     },
     ...tileTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

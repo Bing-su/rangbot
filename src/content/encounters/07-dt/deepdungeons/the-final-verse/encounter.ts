@@ -3,6 +3,7 @@ import {
   beforeCastEnds,
   beforeEffectExpires,
   callout,
+  defineEncounter,
   isYou,
 } from "$src/content/api";
 
@@ -23,7 +24,7 @@ function combo(blade: Blade, followup: Followup, bladeFirst: boolean) {
   return callout("combo", { durationMs: 9000, values: { first, second } });
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-the-final-verse",
   zoneId: ["50A", "535"],
   initialState: (): State => ({
@@ -152,4 +153,4 @@ export const encounter = {
     },
     ...positionTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

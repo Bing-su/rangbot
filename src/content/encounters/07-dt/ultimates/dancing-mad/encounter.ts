@@ -1,4 +1,4 @@
-import { responses } from "$src/content/api";
+import { defineEncounter, responses } from "$src/content/api";
 
 import { accretionTriggers } from "./accretion";
 import { blackHoleTriggers } from "./black-holes";
@@ -18,7 +18,7 @@ import { towerTriggers } from "./towers";
 import { trapTriggers } from "./traps";
 import { blasterTriggers } from "./ultima-blaster";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-ultimate-dancing-mad",
   zoneId: "553",
   settings,
@@ -90,4 +90,4 @@ export const encounter = {
       response: responses.bigAoe(),
     },
   ],
-} satisfies Definition;
+} satisfies Definition);

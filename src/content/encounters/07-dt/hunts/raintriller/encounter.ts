@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 type Safe = "in" | "out" | "behind";
 type Sequence = readonly [Safe, Safe, Safe];
@@ -15,7 +15,7 @@ const songs: Readonly<Partial<Record<string, Sequence>>> = {
   "4581": ["in", "in", "out"],
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-raintriller",
   zoneId: "4A4",
   initialState: (): State => ({ safe: null }),
@@ -77,4 +77,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

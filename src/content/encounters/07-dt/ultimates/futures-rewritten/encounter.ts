@@ -1,4 +1,4 @@
-import { directions8 } from "$src/content/api";
+import { defineEncounter, directions8 } from "$src/content/api";
 
 import { duoTriggers } from "./duo";
 import { fatebreakerTriggers } from "./fatebreaker";
@@ -7,7 +7,7 @@ import { oracleTriggers } from "./oracle";
 import { type Definition, settings } from "./settings";
 import { type State, initialApocalypse, initialFrost, initialRelativity } from "./state";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-ultimate-futures-rewritten",
   zoneId: "4D6",
   settings,
@@ -24,4 +24,4 @@ export const encounter = {
     crystallize: { effects: {}, hourglasses: {}, purple: [], tidal: [], startShown: false },
   }),
   triggers: [...fatebreakerTriggers, ...frostTriggers, ...oracleTriggers, ...duoTriggers],
-} satisfies Definition;
+} satisfies Definition);

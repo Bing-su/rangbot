@@ -1,8 +1,14 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 import { tankOrBlueMage } from "$src/content/encounters/07-dt/trials/unreal-roles";
 
 type State = { roarCount: number; stakeCount: number; personalFlare: boolean };
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-byakko-un",
   zoneId: "4D7",
   initialState: (): State => ({ roarCount: 0, stakeCount: 0, personalFlare: false }),
@@ -120,4 +126,4 @@ export const encounter = {
       postRun: ({ state }) => ({ state: { ...state, stakeCount: 0 } }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

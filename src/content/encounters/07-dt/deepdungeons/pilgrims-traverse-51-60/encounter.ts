@@ -1,11 +1,17 @@
-import { type EncounterDefinition, beforeCastEnds, callout, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  beforeCastEnds,
+  callout,
+  defineEncounter,
+  responses,
+} from "$src/content/api";
 
 const boss = "Ancestral Maliktender";
 const bird = "Traverse Phorusrhacos";
 const saichania = "Traverse Saichania";
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-51-60",
   zoneId: "506",
   triggers: [
@@ -111,4 +117,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

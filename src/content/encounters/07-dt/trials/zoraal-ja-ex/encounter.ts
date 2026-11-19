@@ -4,6 +4,7 @@ import {
   type RuleContext,
   type SharedState,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -187,7 +188,7 @@ function halfCircuit(side: State["halfCircuitSide"], inwards: boolean): string {
   return inwards ? "inRight" : "outRight";
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-zoraal-ja-ex",
   zoneId: "4B1",
   settings,
@@ -388,4 +389,4 @@ export const encounter = {
     },
     vollokWithoutHalf,
   ],
-} satisfies Definition;
+} satisfies Definition);

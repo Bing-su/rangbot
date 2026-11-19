@@ -1,10 +1,16 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 const zaghnal = "Lindblum Zaghnal";
 const kanilokka = "Overseer Kanilokka";
 const lunipyati = "Lunipyati";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-yuweyawata",
   zoneId: "4DA",
   triggers: [
@@ -132,4 +138,4 @@ export const encounter = {
       response: responses.tankBuster(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

@@ -1,14 +1,11 @@
-import { compileEncounter } from "./compile-encounter";
+import { isEncounterFactory } from "./compile-encounter";
 import type { EncounterRegistration } from "./registration";
 
 // Field encounters use the same discovery path; a sibling KDL timeline is optional.
-const definitions = import.meta.glob<Parameters<typeof compileEncounter>[0]>(
-    "./encounters/**/encounter.ts",
-    {
-      eager: true,
-      import: "encounter",
-    },
-  ),
+const encounters = import.meta.glob<unknown>("./encounters/**/encounter.ts", {
+    eager: true,
+    import: "encounter",
+  }),
   files = import.meta.glob<string>("./encounters/**/{en.toml,ko.toml,timeline.kdl}", {
     eager: true,
     import: "default",
@@ -22,16 +19,16 @@ const definitions = import.meta.glob<Parameters<typeof compileEncounter>[0]>(
     }
     return source;
   },
-  register = (
-    path: string,
-    definition: Parameters<typeof compileEncounter>[0],
-  ): EncounterRegistration => {
+  register = (path: string, prepare: unknown): EncounterRegistration => {
+    if (!isEncounterFactory(prepare)) {
+      throw new Error(`Expected an encounter exported with defineEncounter: ${path}`);
+    }
     const directory = path.slice(0, path.lastIndexOf("/"));
-    return compileEncounter(definition, files[`${directory}/timeline.kdl`], {
+    return prepare(files[`${directory}/timeline.kdl`], {
       en: readCatalog(directory, "en"),
       ko: readCatalog(directory, "ko"),
     });
   },
-  registry = Object.entries(definitions).map(([path, definition]) => register(path, definition));
+  registry = Object.entries(encounters).map(([path, prepare]) => register(path, prepare));
 
 export { registry };

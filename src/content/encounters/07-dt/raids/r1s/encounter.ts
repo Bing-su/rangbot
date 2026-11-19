@@ -1,4 +1,9 @@
-import type { ActorReference, EncounterDefinition, EncounterTrigger } from "$src/content/api";
+import {
+  type ActorReference,
+  type EncounterDefinition,
+  type EncounterTrigger,
+  defineEncounter,
+} from "$src/content/api";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
 import { type State, leaps } from "./leaps";
@@ -7,7 +12,7 @@ import { placements } from "./placements";
 const partnerStacks = callout("partnerStacks", { severity: "info" });
 const healerGroups = callout("global.healerGroups", { severity: "info" });
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r1s",
   zoneId: "4CA",
   initialState: (): State => ({ placements: {}, pawprint: null, paw: null, crossing: null }),
@@ -158,4 +163,4 @@ export const encounter = {
     },
     ...leaps,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

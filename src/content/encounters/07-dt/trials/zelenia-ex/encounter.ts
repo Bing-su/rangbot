@@ -4,6 +4,7 @@ import {
   type RuleContext,
   type SharedState,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -94,7 +95,7 @@ const powerBreak = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-zelenia-ex",
   zoneId: "4F7",
   settings,
@@ -201,4 +202,4 @@ export const encounter = {
     },
     ...bloomTriggers,
   ],
-} satisfies Definition;
+} satisfies Definition);

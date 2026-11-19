@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type RuleContext,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -26,7 +27,7 @@ function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffec
   return { ...state, phase };
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r10s",
   zoneId: "52B",
   initialState,
@@ -255,4 +256,4 @@ export const encounter = {
       alert: callout("flameFloaterSplit"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

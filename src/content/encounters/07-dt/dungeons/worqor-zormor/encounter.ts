@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 import { type ColdFeatState, coldFeatTriggers } from "./cold-feat";
 
@@ -13,7 +13,7 @@ const gurfurlur = "Gurfurlur";
 const tileFlags = "00020001";
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-worqor-zormor",
   zoneId: "4A9",
   initialState: (): State => ({
@@ -165,4 +165,4 @@ export const encounter = {
       alert: callout("knockbackAndTornadoes", info),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

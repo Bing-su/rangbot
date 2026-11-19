@@ -1,4 +1,4 @@
-import type { EncounterDefinition, SharedState } from "$src/content/authoring";
+import { type EncounterDefinition, type SharedState, defineEncounter } from "$src/content/api";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
 function mouserTile(x: number, y: number) {
@@ -17,7 +17,7 @@ const clearMouser = {
 };
 
 // Mouser remembers the teleport tile; ordinary movement must not overwrite that mechanic fact.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r1n",
   zoneId: "4C9",
   triggers: [
@@ -152,4 +152,4 @@ export const encounter = {
       | "RemovedCombatant"
       | "CombatantMemory";
   }
->;
+>);

@@ -1,4 +1,4 @@
-import { callout, isYou, responses } from "$src/content/api";
+import { callout, defineEncounter, isYou, responses } from "$src/content/api";
 
 import { addTriggers } from "./adds";
 import { gazeTriggers } from "./gaze";
@@ -9,7 +9,7 @@ import type { State } from "./state";
 const boss = "Enuo";
 const info = { severity: "info" } as const;
 
-const encounter = {
+const encounter = defineEncounter({
   id: "dt-trial-enuo-ex",
   zoneId: "552",
   settings,
@@ -100,6 +100,6 @@ const encounter = {
     ...gazeTriggers,
     ...addTriggers,
   ],
-} satisfies Definition;
+} satisfies Definition);
 
 export { encounter };

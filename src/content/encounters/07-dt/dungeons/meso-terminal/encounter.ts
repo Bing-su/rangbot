@@ -7,6 +7,7 @@ import {
   canCleanse,
   canInterrupt,
   cardinals,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -25,7 +26,7 @@ const assignedExecutioner = ({
 }: RuleContext<"StartsUsing" | "ActionEffect", State>) =>
   world.actor(event.sourceId).matches(state.executionerId ?? undefined);
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-meso-terminal",
   zoneId: "50C",
   initialState: (): State => ({
@@ -177,4 +178,4 @@ export const encounter = {
     },
     ...remainsTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

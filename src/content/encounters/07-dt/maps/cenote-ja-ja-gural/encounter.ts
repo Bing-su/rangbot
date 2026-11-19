@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -19,7 +20,7 @@ const fortuneSpawns = [
   }),
 }));
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-map-cenote-ja-ja-gural",
   zoneId: "4B9",
   triggers: [
@@ -70,4 +71,4 @@ export const encounter = {
       response: responses.tankBuster(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

@@ -1,10 +1,16 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import { actorDirection, towerSafeSpots } from "./geometry";
 import { settings } from "./settings";
 import { type State, emptyTagTeam, tagTeam } from "./tag-team";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r3s",
   zoneId: "4CE",
   settings,
@@ -163,4 +169,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State, never, typeof settings>;
+} satisfies EncounterDefinition<State, never, typeof settings>);

@@ -1,4 +1,11 @@
-import { type EncounterDefinition, callout, directions8, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  directions8,
+  isYou,
+  responses,
+} from "$src/content/api";
 import {
   type Cardinal,
   swellAvoid,
@@ -34,7 +41,7 @@ function snakeDirection(
   return directions8[round + (element === "fire" ? 4 : 0)] ?? "unknown";
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r10n",
   zoneId: "52A",
   initialState: () => ({
@@ -206,4 +213,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

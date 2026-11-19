@@ -3,6 +3,7 @@ import {
   type EncounterTriggers,
   beforeEffectExpires,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -11,7 +12,7 @@ import { river } from "./river";
 import type { State } from "./state";
 
 const boss = "Sugar Riot";
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r6s",
   zoneId: "4EB",
   initialState: () => ({
@@ -174,4 +175,4 @@ export const encounter = {
     ...canvas,
     ...river,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

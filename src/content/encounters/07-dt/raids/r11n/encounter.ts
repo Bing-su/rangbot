@@ -3,6 +3,7 @@ import {
   type EncounterTriggers,
   beforeCastEnds,
   callout,
+  defineEncounter,
   direction8,
   headingBearingRadians,
   isYou,
@@ -117,7 +118,7 @@ const weaponTriggers = [
   },
 ] satisfies EncounterTriggers<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r11n",
   zoneId: "52C",
   initialState: () => ({ trophyActive: false, models: {}, links: {}, vertical: 0, horizontal: 0 }),
@@ -317,4 +318,4 @@ export const encounter = {
       response: responses.sharedTankBuster(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

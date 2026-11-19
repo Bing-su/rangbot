@@ -1,8 +1,8 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 const boss = "Kirlirger the Abhorrent";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-kirlirger",
   zoneId: "4A3",
   triggers: [
@@ -49,4 +49,4 @@ export const encounter = {
       response: responses.aoe(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   type RuleContext,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -56,7 +57,7 @@ const stormSphereSafe = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-valigarmanda",
   zoneId: "4AB",
   initialState: (): State => ({ phase: "start", iceTalonOnYou: false, occupiedLanes: [] }),
@@ -204,4 +205,4 @@ export const encounter = {
       alert: callout("eruption", { severity: "info", durationMs: 12000 }),
     },
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies EncounterDefinition<State, Groups>);

@@ -77,6 +77,10 @@ type Definition = {
   timelineAudience?: EncounterDefinition["timelineAudience"];
   triggers?: readonly (Cue | LogDefinition)[];
 };
+type EncounterFactory = (
+  timeline: string | undefined,
+  catalogs: EncounterRegistration["catalogs"],
+) => EncounterRegistration;
 
 type Captured<T> = T extends { capture: (...args: never[]) => infer Capture }
   ? Capture
@@ -384,4 +388,17 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     };
   };
 
-export { compileEncounter };
+const encounterFactories = new WeakSet();
+const isEncounterFactory = (value: unknown): value is EncounterFactory =>
+  typeof value === "function" && encounterFactories.has(value);
+
+const defineEncounter = <const D extends Definition>(
+  definition: D & NoInfer<CheckedDefinition<D>>,
+): EncounterFactory => {
+  const prepare: EncounterFactory = (timeline, catalogs) =>
+    compileEncounter<D>(definition, timeline, catalogs);
+  encounterFactories.add(prepare);
+  return prepare;
+};
+
+export { compileEncounter, defineEncounter, isEncounterFactory };

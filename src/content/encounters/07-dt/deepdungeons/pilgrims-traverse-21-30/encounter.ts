@@ -1,4 +1,10 @@
-import { type EncounterDefinition, beforeCastEnds, callout, isYou } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  beforeCastEnds,
+  callout,
+  defineEncounter,
+  isYou,
+} from "$src/content/api";
 
 const boss = "Forgiven Treachery";
 const grip = ["9E67", "AF7F"] as const;
@@ -9,7 +15,7 @@ const halo: Readonly<Partial<Record<string, string>>> = {
   "9B3F": "innerOrMiddle",
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-21-30",
   zoneId: "503",
   triggers: [
@@ -90,4 +96,4 @@ export const encounter = {
       alert: callout("chasingAoeOnYou", { durationMs: 12000 }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

@@ -1,10 +1,10 @@
-import { type EncounterDefinition, callout, isYou } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, isYou } from "$src/content/api";
 
 type State = { stock: "in" | "out" | null; side: "left" | "right" | null };
 const boss = "Ihnuxokiy";
 const wholeSeconds = (durationMs: number) => Math.floor(durationMs / 1000) * 1000;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-ihnuxokiy",
   zoneId: "4A4",
   initialState: (): State => ({ stock: null, side: null }),
@@ -82,4 +82,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, isYou } from "$src/content/api";
+import { type EncounterDefinition, defineEncounter, isYou } from "$src/content/api";
 import {
   type PhantomJob,
   phantomJobEffects,
@@ -36,7 +36,7 @@ type State = {
   phantomJob: PhantomJob | null;
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-eureka-occult-crescent-north-horn",
   zoneId: "542",
   initialState: (): State => ({ criticalEncounter: null, phantomJob: null }),
@@ -61,4 +61,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

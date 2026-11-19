@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, canInterrupt, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  canInterrupt,
+  defineEncounter,
+  responses,
+} from "$src/content/api";
 
 const boss = "Nechuciho";
 type WhisperStart = "behind" | "right" | "front";
@@ -10,7 +16,7 @@ const whisperStarts: Readonly<Record<string, WhisperStart>> = {
   "9A47": "front",
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-nechuciho",
   zoneId: "4A3",
   initialState,
@@ -87,4 +93,4 @@ export const encounter = {
       response: responses.aoe(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter } from "$src/content/api";
 
 type Safe = "out" | "in" | "cardinals";
 type State = { safe: readonly Safe[] };
@@ -9,7 +9,7 @@ const models: Readonly<Partial<Record<string, Safe>>> = {
   "9638": "cardinals",
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-sally",
   zoneId: "4A8",
   initialState: (): State => ({ safe: [] }),
@@ -59,4 +59,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

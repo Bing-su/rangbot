@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   beforeCastEnds,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -9,7 +10,7 @@ import {
 const info = { severity: "info" } as const;
 type State = { shadowOfDeath: boolean };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-71-80",
   zoneId: "508",
   initialState: (): State => ({ shadowOfDeath: false }),
@@ -153,4 +154,4 @@ export const encounter = {
       updateState: ({ event }) => ({ shadowOfDeath: event.effectId === "11A6" }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

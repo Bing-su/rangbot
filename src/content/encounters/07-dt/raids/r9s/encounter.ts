@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type RuleContext,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -32,7 +33,7 @@ function hellAwaitsMessage(
   return nowMs < untilMs ? avoid : normal;
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r9s",
   zoneId: "529",
   initialState,
@@ -155,4 +156,4 @@ export const encounter = {
       alert: callout("global.getTowers"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

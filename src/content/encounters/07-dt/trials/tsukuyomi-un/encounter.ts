@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -70,7 +71,7 @@ const moonlight = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-tsukuyomi-un",
   zoneId: "526",
   initialState: (): State => ({ moon: null, moonlight: emptyMoonlight() }),
@@ -139,4 +140,4 @@ export const encounter = {
     },
     moonlight,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

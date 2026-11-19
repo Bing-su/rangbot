@@ -1,10 +1,16 @@
-import { type EncounterDefinition, beforeCastEnds, callout, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  beforeCastEnds,
+  callout,
+  defineEncounter,
+  responses,
+} from "$src/content/api";
 
 const boss = "Forgiven Naivety";
 const soldierstone = "Traverse Soldierstone";
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-31-40",
   zoneId: "504",
   triggers: [
@@ -95,4 +101,4 @@ export const encounter = {
       alert: callout("global.getIn"),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

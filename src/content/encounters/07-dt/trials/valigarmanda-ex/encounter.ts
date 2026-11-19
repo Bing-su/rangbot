@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   type RuleContext,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -146,7 +147,7 @@ const iceSpheres = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-valigarmanda-ex",
   zoneId: "4AC",
   initialState: (): State => ({
@@ -416,4 +417,4 @@ export const encounter = {
       response: responses.aoe(),
     },
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies EncounterDefinition<State, Groups>);

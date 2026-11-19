@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 type State = { seenFirstRush: boolean };
 
@@ -7,7 +13,7 @@ const sentry = "Vanguard Sentry R8";
 const protector = "Protector";
 const zander = "Zander the Snakeskinner";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-vanguard",
   zoneId: "4AE",
   initialState: (): State => ({ seenFirstRush: false }),
@@ -108,4 +114,4 @@ export const encounter = {
       alert: callout("goFront"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

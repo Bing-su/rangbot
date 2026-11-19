@@ -1,11 +1,11 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 import { callout } from "$src/content/global/responses";
 
 type Direction = "L" | "R";
 type State = { safe: Direction[] };
 
 // Retain only observed directions; a partial join must not invent a three-step sequence.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-rrax",
   zoneId: "4A5",
   initialState: (): State => ({ safe: [] }),
@@ -47,4 +47,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

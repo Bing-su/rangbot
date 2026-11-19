@@ -1,10 +1,10 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 import { hearts } from "./hearts";
 import { type State, initialState } from "./state";
 import { venom } from "./venom";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r2s",
   zoneId: "4CC",
   initialState,
@@ -98,4 +98,4 @@ export const encounter = {
       response: responses.bigAoe(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   callout,
   cardinals,
+  defineEncounter,
   headingBearingRadians,
   isYou,
   responses,
@@ -59,7 +60,7 @@ const snakes = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-seiryu-un",
   zoneId: "516",
   initialState: (): State => ({ blazing: false, marked: [], withForce: false }),
@@ -215,4 +216,4 @@ export const encounter = {
       alert: callout("sprint"),
     },
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies EncounterDefinition<State, Groups>);

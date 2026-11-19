@@ -1,10 +1,10 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 type State = { firstColorRiotTarget: string | null };
 
 const boss = "Sugar Riot";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r6n",
   zoneId: "4EA",
   initialState: () => ({ firstColorRiotTarget: null }),
@@ -64,4 +64,4 @@ export const encounter = {
       alert: callout("landSpread", { severity: "info" }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

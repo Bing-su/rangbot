@@ -1,10 +1,10 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 import { callout, responses } from "$src/content/global/responses";
 
 type State = { safe: "cardinals" | "intercards" | null };
 
 // Casts and effects on the same mark contribute to one stored-attack decision.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-heshuala",
   zoneId: "4A7",
   initialState: (): State => ({ safe: null }),
@@ -53,4 +53,4 @@ export const encounter = {
             },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

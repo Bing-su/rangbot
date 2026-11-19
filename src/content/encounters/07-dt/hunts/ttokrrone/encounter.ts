@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 import { type State, initialState, observeSphere, safeSpots } from "./sand-spheres";
 import { type Tempest, tempestPose, tempestWarning } from "./tempest";
@@ -34,7 +34,7 @@ function sameCastTime(first: string, second: string): boolean {
   return logClock(first) === logClock(second);
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-ttokrrone",
   zoneId: "4A6",
   initialState,
@@ -167,4 +167,4 @@ export const encounter = {
       updateState: ({ state, event, nowMs }) => observeSphere(state, event.x, event.y, nowMs),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

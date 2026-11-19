@@ -5,6 +5,7 @@ import {
   type EncounterTrigger,
   type SharedState,
   callout,
+  defineEncounter,
 } from "$src/content/api";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { router } from "$src/engine/encounter-router";
@@ -61,9 +62,9 @@ export function checkOptionRequirements(useAllOptions: boolean): void {
     condition: ({ context }) => context.options.enabled,
   } satisfies EncounterTrigger<SharedState, SharedState, typeof definition>;
   const encounter = { id: "example", zoneId: "123", triggers: [trigger] };
-  compileEncounter({ ...encounter, settings: definition }, undefined, catalogs);
+  defineEncounter({ ...encounter, settings: definition });
   // @ts-expect-error The encounter must supply the options required by the trigger.
-  compileEncounter(encounter, undefined, catalogs);
+  defineEncounter(encounter);
 
   const wrongKind = {
     titleKey: "title",
@@ -71,7 +72,7 @@ export function checkOptionRequirements(useAllOptions: boolean): void {
   } as const;
   const wrongSettings = { ...encounter, settings: wrongKind };
   // @ts-expect-error The trigger expects a boolean, but this declaration supplies a select.
-  compileEncounter(wrongSettings, undefined, catalogs);
+  defineEncounter(wrongSettings);
 
   const strategyOnly = { ...definition, options: [definition.options[0]] } as const;
   const conditionalSettings = {
@@ -79,7 +80,7 @@ export function checkOptionRequirements(useAllOptions: boolean): void {
     settings: useAllOptions ? definition : strategyOnly,
   };
   // @ts-expect-error Every possible settings declaration must supply the required option.
-  compileEncounter(conditionalSettings, undefined, catalogs);
+  defineEncounter(conditionalSettings);
 
   const conditionalEntry = {
     ...encounter,
@@ -89,7 +90,7 @@ export function checkOptionRequirements(useAllOptions: boolean): void {
     },
   } as const;
   // @ts-expect-error An alternative at one tuple position does not guarantee both option IDs.
-  compileEncounter(conditionalEntry, undefined, catalogs);
+  defineEncounter(conditionalEntry);
 
   const group = {
     ...encounter,
@@ -97,9 +98,9 @@ export function checkOptionRequirements(useAllOptions: boolean): void {
       { id: "group", eventGroup: "casts", condition: needsNorth, events: { StartsUsing: {} } },
     ],
   };
-  compileEncounter({ ...group, settings: definition }, undefined, catalogs);
+  defineEncounter({ ...group, settings: definition });
   // @ts-expect-error A group condition also needs its declared option.
-  compileEncounter(group, undefined, catalogs);
+  defineEncounter(group);
 
   const handler = {
     ...group,
@@ -108,7 +109,7 @@ export function checkOptionRequirements(useAllOptions: boolean): void {
     ],
   };
   // @ts-expect-error An individual group handler also needs its declared option.
-  compileEncounter(handler, undefined, catalogs);
+  defineEncounter(handler);
 }
 
 const checksEitherOption = ({

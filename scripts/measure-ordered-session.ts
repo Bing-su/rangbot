@@ -4,8 +4,8 @@ import { cpuUsage, memoryUsage } from "node:process";
 
 import type { EncounterDefinition } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
-import { encounter as summerfordDefinition } from "$src/content/encounters/00-misc/summerford-test/encounter";
-import { encounter as r1nDefinition } from "$src/content/encounters/07-dt/raids/r1n/encounter";
+import { encounter as prepareSummerford } from "$src/content/encounters/00-misc/summerford-test/encounter";
+import { encounter as prepareR1n } from "$src/content/encounters/07-dt/raids/r1n/encounter";
 import type { EncounterRegistration } from "$src/content/registration";
 import { router as encounterRouter } from "$src/engine/encounter-router";
 
@@ -38,11 +38,11 @@ const sourceId = "measure-ordered-session",
     capturePath === undefined ? [] : readFileSync(capturePath, "utf8").trim().split(/\r?\n/u),
   summerfordDirectory = "00-misc/summerford-test",
   r1nDirectory = "07-dt/raids/r1n",
-  summerford = compileEncounter(summerfordDefinition, read(summerfordDirectory, "timeline.kdl"), {
+  summerford = prepareSummerford(read(summerfordDirectory, "timeline.kdl"), {
     en: read(summerfordDirectory, "en.toml"),
     ko: read(summerfordDirectory, "ko.toml"),
   }),
-  r1n = compileEncounter(r1nDefinition, read(r1nDirectory, "timeline.kdl"), {
+  r1n = prepareR1n(read(r1nDirectory, "timeline.kdl"), {
     en: read(r1nDirectory, "en.toml"),
     ko: read(r1nDirectory, "ko.toml"),
   });

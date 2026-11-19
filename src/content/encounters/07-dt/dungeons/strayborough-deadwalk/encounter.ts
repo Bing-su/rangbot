@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 type State = { playerIsGhost: boolean; solidLinesNext: boolean };
 const leonogg = "His Royal Headness Leonogg I";
@@ -12,7 +18,7 @@ function hasLineX(x: number | "" | undefined): x is number {
   return typeof x === "number" && x !== 0;
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-strayborough-deadwalk",
   zoneId: "4B4",
   initialState: (): State => ({ playerIsGhost: false, solidLinesNext: false }),
@@ -158,4 +164,4 @@ export const encounter = {
       response: responses.stack(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

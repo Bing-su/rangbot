@@ -1,4 +1,4 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 import { callout } from "$src/content/global/responses";
 
 type Safe = "under" | "out" | "behind" | "intercards";
@@ -17,7 +17,7 @@ const forecasts: Readonly<Record<string, readonly Safe[]>> = {
   };
 
 // Yells revise retained observations, independently of player combat and the clock.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-forecaster",
   zoneId: "4A8",
   initialState: (): State => ({ safe: [] }),
@@ -88,4 +88,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

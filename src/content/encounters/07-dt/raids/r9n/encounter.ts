@@ -5,6 +5,7 @@ import {
   type Point2,
   bearingRadians,
   callout,
+  defineEncounter,
   direction16,
   intercardinals as directions,
   headingBearingRadians,
@@ -31,7 +32,7 @@ const flailDirection = (point: Point2) => {
 };
 const flailRange = (point: Point2) => (Math.abs(point.y - center.y) < 10 ? "Near" : "Far");
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r9n",
   zoneId: "528",
   initialState: () => ({ inner: [], middle: [], flail: null }),
@@ -199,4 +200,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

@@ -1,9 +1,9 @@
-import { beforeEffectExpires } from "$src/content/api";
+import { beforeEffectExpires, defineEncounter } from "$src/content/api";
 import type { EncounterDefinition } from "$src/content/authoring";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
 // Reapplied effects retain the first accepted duration's suppression deadline.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-arch-aethereater",
   zoneId: ["4A3", "4A4", "4A5", "4A6", "4A7", "4A8"],
   rootActor: (event) => (event.kind === "StartsUsing" ? event.sourceId : undefined),
@@ -81,4 +81,4 @@ export const encounter = {
       alert: callout("rightOut", { durationMs: 7500 }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

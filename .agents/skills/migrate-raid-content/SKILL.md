@@ -35,7 +35,7 @@ Consider one or two major recovery checkpoints when adding an encounter, followi
 | Log triggers                           | Compare matching conditions, suppression, receipt-time state, execution-time state, role/target conditions, and output priority.                         |
 | Closure and restart                    | Check whether old warnings, tasks, or positions survive into a new encounter after a wipe, phase end, boss replacement, or input loss.                   |
 
-Arrange `encounter.ts`, `timeline.kdl`, `en.toml`, and `ko.toml` according to existing registry discovery rules. Split mechanic logic into small modules when useful. A new central registration list or regeneration manifest is unnecessary.
+Export `encounter = defineEncounter(...)` and place the KDL and TOML beside it. Follow the [encounter files example](../../../docs/content-authoring.md#encounter-files) for automatic registration. Split mechanic logic into small modules when useful.
 
 Completion criterion: every migrated branch's entry, selection, merge, and exit is explained by observed signals or explicit timing rules.
 

@@ -9,7 +9,7 @@ import type {
   EncounterTriggers,
   ResponseDefinition,
 } from "./authoring";
-import { compileEncounter } from "./compile-encounter";
+import { compileEncounter, defineEncounter } from "./compile-encounter";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -200,7 +200,7 @@ const labelResponse: ResponseDefinition<unknown, State, { label: string }> = {
 };
 const catalogs = { en: '[messages]\nwarning="Warning"', ko: '[messages]\nwarning="Warning"' };
 
-// Collections erase captures; compilation must still reject mismatched reusable callbacks.
+// Collections erase captures; defining an encounter still checks reused callbacks.
 export const invalidComposedCaptures = (): void => {
   const definition = {
     id: "mismatch",
@@ -216,7 +216,7 @@ export const invalidComposedCaptures = (): void => {
     ],
   } satisfies EncounterDefinition<State>;
   // @ts-expect-error The response requires a string, but the producer returns a number.
-  compileEncounter(definition, undefined, catalogs);
+  defineEncounter(definition);
   const group = {
     ...definition,
     triggers: [
@@ -228,13 +228,13 @@ export const invalidComposedCaptures = (): void => {
     ],
   } satisfies EncounterDefinition<State, { casts: "StartsUsing" }>;
   // @ts-expect-error Grouped consumers must match their own producer.
-  compileEncounter(group, undefined, catalogs);
+  defineEncounter(group);
   const missing = {
     ...definition,
     triggers: [{ id: "missing", eventKind: "StartsUsing", response: labelResponse }],
   } satisfies EncounterDefinition<State>;
   // @ts-expect-error No producer supplies the response's required label.
-  compileEncounter(missing, undefined, catalogs);
+  defineEncounter(missing);
   const union = {
     ...definition,
     triggers: [
@@ -247,7 +247,7 @@ export const invalidComposedCaptures = (): void => {
     ],
   } satisfies EncounterDefinition<State>;
   // @ts-expect-error Every possible produced value must satisfy the consumer.
-  compileEncounter(union, undefined, catalogs);
+  defineEncounter(union);
   const delayed = {
     ...definition,
     triggers: [
@@ -260,7 +260,7 @@ export const invalidComposedCaptures = (): void => {
     ],
   } satisfies EncounterDefinition<State>;
   // @ts-expect-error Reused continuation callbacks also have to match their producer.
-  compileEncounter(delayed, undefined, catalogs);
+  defineEncounter(delayed);
 };
 
 it("compiles and executes reusable responses with matching captures", () => {
@@ -280,7 +280,7 @@ it("compiles and executes reusable responses with matching captures", () => {
     initialState: () => ({ count: 0 }),
     triggers: [trigger, { id: "group", eventGroup: "casts", events: { StartsUsing: handler } }],
   } satisfies EncounterDefinition<State, { casts: "StartsUsing" }>;
-  const { encounter } = compileEncounter(definition, undefined, catalogs);
+  const { encounter } = defineEncounter(definition)(undefined, catalogs);
   const result = runEncounter(encounter, [
     { kind: "zoneSnapshot", elapsedMs: 0, zoneId: "123" },
     combatInput.log(2, 1, combatInput.cast("1234", { id: "40000001", name: "Boss" })),

@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTriggers,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -100,7 +101,7 @@ const projection = new Map([
   ["40B", "left"],
 ]);
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r12n",
   zoneId: "52E",
   initialState: () => ({ firstHead: null, blobs: 0 }),
@@ -235,4 +236,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

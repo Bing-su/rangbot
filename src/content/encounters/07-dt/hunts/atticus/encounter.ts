@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 const boss = "Atticus the Primogenitor";
 const breathWarningDelayMs = 200;
@@ -93,7 +93,7 @@ function breathWarning(yells: readonly string[], firstCast: Side | undefined) {
   return { alerts: [callout(route, { durationMs: 16800, values })] };
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-atticus",
   zoneId: "4A7",
   initialState: (): State => ({ yells: [], collectFromMs: 0 }),
@@ -159,4 +159,4 @@ export const encounter = {
       updateState: () => ({ yells: [], collectFromMs: 0 }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

@@ -2,6 +2,7 @@ import {
   type Direction8,
   type EncounterDefinition,
   callout,
+  defineEncounter,
   intercardinals,
   isYou,
   responses,
@@ -21,7 +22,7 @@ const maulwork = ["8F47", "8F48", "8F49", "8F4A"] as const;
 const middleShatter = (abilityId: string) => abilityId === "8F47" || abilityId === "8F48";
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-skydeep-cenote",
   zoneId: "4AA",
   initialState: (): State => ({
@@ -243,4 +244,4 @@ export const encounter = {
       alert: callout("stackAfter", { ...info, durationMs: 7000 }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

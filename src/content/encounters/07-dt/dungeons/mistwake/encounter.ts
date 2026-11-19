@@ -1,10 +1,10 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 const catoblepas = "Treno Catoblepas";
 const amdusias = "Amdusias";
 const griffin = "Thundergust Griffin";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-mistwake",
   zoneId: "522",
   triggers: [
@@ -101,4 +101,4 @@ export const encounter = {
       response: responses.tankBuster(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

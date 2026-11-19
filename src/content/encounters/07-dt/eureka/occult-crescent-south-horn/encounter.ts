@@ -1,3 +1,5 @@
+import { defineEncounter } from "$src/content/api";
+
 import { bridgeTriggers } from "./bridges";
 import { deadStarsTriggers } from "./dead-stars";
 import { directFieldTriggers } from "./field-direct";
@@ -14,7 +16,7 @@ import type { State } from "./state";
 import { initialTabletState } from "./tablet/state";
 import { tabletTriggers } from "./tablet/triggers";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-eureka-occult-crescent-south-horn",
   zoneId: "4E4",
   settings,
@@ -66,4 +68,4 @@ export const encounter = {
       alert: { messageKey: "holyLanceSquare" },
     },
   ],
-} satisfies Definition;
+} satisfies Definition);

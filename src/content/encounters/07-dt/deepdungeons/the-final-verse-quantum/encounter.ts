@@ -4,6 +4,7 @@ import {
   beforeEffectExpires,
   callout,
   canCleanse,
+  defineEncounter,
   isYou,
 } from "$src/content/api";
 
@@ -17,7 +18,7 @@ const towerPrediction = "drain-one/main/abyssal-sun-prediction";
 const towerThird = "spinelash-three/main/abyssal-dawn-abyssal-sun-12571";
 const towerEvents = [towerOpening, towerPrediction, towerThird] as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-the-final-verse-quantum",
   zoneId: "51F",
   initialState: (): State => ({
@@ -303,4 +304,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

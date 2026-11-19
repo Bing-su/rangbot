@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   beforeCastEnds,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -9,7 +10,7 @@ import {
 const boss = "Ogbunabali";
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-41-50",
   zoneId: "505",
   triggers: [
@@ -84,4 +85,4 @@ export const encounter = {
       alert: callout("standInQuicksand", { countdownMs: 3000 }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

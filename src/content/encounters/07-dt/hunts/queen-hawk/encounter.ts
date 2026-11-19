@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 const boss = "Queen Hawk";
 const marchDirections: Readonly<Record<string, string>> = {
@@ -8,7 +14,7 @@ const marchDirections: Readonly<Record<string, string>> = {
   "874": "right",
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-queen-hawk",
   zoneId: "4A3",
   triggers: [
@@ -55,4 +61,4 @@ export const encounter = {
       response: responses.tankBuster(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   type RuleContext,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -60,7 +61,7 @@ const prosecution = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-queen-eternal-ex",
   zoneId: "4DB",
   initialState: (): State => ({
@@ -290,4 +291,4 @@ export const encounter = {
       alert: callout("backTankTowers", { severity: "info" }),
     },
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies EncounterDefinition<State, Groups>);

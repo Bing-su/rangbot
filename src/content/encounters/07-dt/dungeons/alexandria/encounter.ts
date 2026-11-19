@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -38,7 +39,7 @@ const markerEvidence = arenaEvidence.flatMap(
   ],
 );
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-alexandria",
   zoneId: "4AF",
   initialState: (): State => ({ interferons: [], markedForDisinfection: false, marker00DA: null }),
@@ -256,4 +257,4 @@ export const encounter = {
       alert: callout("avoidMultipleLasers"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

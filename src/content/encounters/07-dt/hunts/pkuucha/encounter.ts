@@ -1,7 +1,7 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 import { callout, responses } from "$src/content/global/responses";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-pkuucha",
   zoneId: "4A4",
   rootActor: (event) =>
@@ -47,4 +47,4 @@ export const encounter = {
       response: responses.aoe({ durationMs: 10000 }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

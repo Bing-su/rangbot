@@ -16,19 +16,19 @@ Place an encounter under `src/content/encounters/<expansion>/<category>/<encount
 
 | File                 | Purpose                                                                     |
 | -------------------- | --------------------------------------------------------------------------- |
-| `encounter.ts`       | Export a named `encounter` satisfying `EncounterDefinition`                 |
+| `encounter.ts`       | Export the result of `defineEncounter(...)` as `encounter`                  |
 | `en.toml`, `ko.toml` | Required sibling catalogs; empty tables are allowed where no text is needed |
 | `timeline.kdl`       | Optional schedule, lifecycle signals, synchronization, phases and branches  |
 | `*.test.ts`          | Encounter-specific replay and regression cases                              |
 | `assets/`            | Resources used by this encounter, when needed                               |
 
-The [registry](../src/content/registry.ts) discovers `encounter.ts` and its sibling catalogs/timeline. Do not add a separate registration file or central list entry. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list; several definitions may operate in the same territory.
+The [registry](../src/content/registry.ts) discovers `encounter.ts` and supplies the sibling catalogs and timeline. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list. Several definitions may operate in the same territory.
 
 ```ts
-import type { EncounterDefinition } from "$src/content/api";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 
 // Fictional ability and territory IDs demonstrate a cast-triggered warning.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "example-cast",
   zoneId: "123",
   triggers: [
@@ -39,7 +39,7 @@ export const encounter = {
       alert: { messageKey: "move", severity: "alert" },
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);
 ```
 
 Add `move` to each catalog's `[messages]`. No KDL timeline or local-player combat flag is required for an ordinary log rule. Import shared authoring types and functions from `$src/content/api`; keep encounter-local helpers/resources in nearby files. Keep host and presentation effects outside content callbacks.
@@ -142,7 +142,7 @@ Use `undefined` as the handler's state type for territory groups. Each handler r
 
 The declared, deeply readonly capture reaches `delayMs`, `guard`, `request`, watch callbacks, task keys/cancellation, `resolve`, `outputId`, `response.evaluate`, and `postRun`, regardless of property order. Receipt hooks still see state/event only. Collection types store the individually checked callbacks without exposing a common capture shape; add the individual annotation before reading capture fields in an inline trigger or handler.
 
-`compileEncounter` also checks that a producer's return type satisfies reused responses and continuation callbacks, including grouped handlers. Prefer `satisfies` over widening a declaration to `: EncounterDefinition` or `: EncounterTriggers`, so the compiler can retain those concrete types. This check cannot recover types already erased by a broad annotation, or inspect what an unannotated callback does with its capture; the individual `EncounterTrigger<State, Capture>` / `EncounterHandler<State, Kind, Capture>` check remains the authoring boundary.
+`defineEncounter` checks that the declared options and produced captures satisfy reusable callbacks, including grouped handlers. Use `satisfies` on definitions and extracted trigger lists so TypeScript retains the concrete types for this check. A broad annotation such as `: EncounterDefinition` or `: EncounterTriggers` can erase the types needed to detect a mismatch. Use `EncounterTrigger<State, Capture>` or `EncounterHandler<State, Kind, Capture>` to type an inline callback's capture.
 
 | Task policy         | Repeated receipt with the same key                                                                                                 |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |

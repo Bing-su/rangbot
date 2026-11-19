@@ -3,6 +3,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   direction8,
   headingBearingRadians,
   isYou,
@@ -97,7 +98,7 @@ const sectorBisector = {
   },
 } satisfies EncounterTrigger<State, { clone: ActorReference | null }>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-the-underkeep",
   zoneId: "4F2",
   initialState: (): State => ({ turrets: [], tethers: {}, orbs: [], moveAfter: null }),
@@ -277,4 +278,4 @@ export const encounter = {
       alert: callout("global.move", info),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

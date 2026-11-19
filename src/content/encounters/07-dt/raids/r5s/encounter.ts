@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTriggers,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -19,7 +20,7 @@ const twists = [
   { ids: ["A73C", "A73D", "A73E", "A4E0"], hits: 4, direction: "E" },
 ] as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r5s",
   zoneId: "4E9",
   initialState: () => ({
@@ -117,4 +118,4 @@ export const encounter = {
     ...debuffs,
     ...dances,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

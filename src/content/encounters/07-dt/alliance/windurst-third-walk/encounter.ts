@@ -5,6 +5,7 @@ import {
   beforeCastEnds,
   callout,
   cardinals,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -100,7 +101,7 @@ function onPlatform({ state, event }: RuleContext<"StartsUsing", State>) {
   );
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-alliance-windurst-third-walk",
   zoneId: "558",
   initialState: () => ({
@@ -651,4 +652,4 @@ export const encounter = {
       alert: callout("hollow-king-cataclysmic-blade", { severity: "alert" }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

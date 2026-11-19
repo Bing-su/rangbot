@@ -4,6 +4,7 @@ import {
   bearingRadians,
   beforeCastEnds,
   callout,
+  defineEncounter,
   direction8,
   rotate8,
 } from "$src/content/api";
@@ -32,7 +33,7 @@ function largeSafeSpot(directions: readonly Direction8[]): Direction8 | undefine
     : rotate8(axis, 2);
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-01-10",
   zoneId: "501",
   initialState: (): State => ({ shrubDirections: [] }),
@@ -78,4 +79,4 @@ export const encounter = {
       alert: callout("awayFromJumps", info),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

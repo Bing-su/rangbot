@@ -3,6 +3,7 @@ import {
   type RuleContext,
   beforeCastEnds,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -24,7 +25,7 @@ function targetedNotice(key: "maul" | "heat", severity: "alert" | "alarm") {
   };
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-81-90",
   zoneId: "509",
 
@@ -204,4 +205,4 @@ export const encounter = {
       response: responses.knockback(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

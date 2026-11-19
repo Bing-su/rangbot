@@ -1,4 +1,11 @@
-import { type RuleContext, callout, directionMessageKey, isYou, responses } from "$src/content/api";
+import {
+  type RuleContext,
+  callout,
+  defineEncounter,
+  directionMessageKey,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import { doorbossTriggers } from "./doorboss-triggers";
 import { solveEntrance, towerAssignment } from "./entrance";
@@ -26,7 +33,7 @@ function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffec
 }
 
 // shortcut: source mappings have synthetic coverage; finish the branch matrix and actual ACT validation before claiming complete R12S support.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r12s",
   zoneId: "52F",
   settings,
@@ -219,4 +226,4 @@ export const encounter = {
       response: responses.bigAoe({ durationMs: 4700 }),
     },
   ],
-} satisfies Definition;
+} satisfies Definition);

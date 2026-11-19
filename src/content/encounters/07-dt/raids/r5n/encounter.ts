@@ -1,8 +1,8 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 type State = { firstDeepCutTarget: string | null };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r5n",
   zoneId: "4E8",
   initialState: () => ({ firstDeepCutTarget: null }),
@@ -60,4 +60,4 @@ export const encounter = {
       response: responses.spread(),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

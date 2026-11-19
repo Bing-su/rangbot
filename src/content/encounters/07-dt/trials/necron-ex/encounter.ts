@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   beforeCastEnds,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -10,7 +11,7 @@ import { reapingTriggers } from "./reaping";
 import { specterTriggers } from "./specters";
 import type { State } from "./state";
 
-const encounter = {
+const encounter = defineEncounter({
   id: "dt-trial-necron-ex",
   zoneId: "510",
   initialState: (): State => ({
@@ -160,6 +161,6 @@ const encounter = {
     ...reapingTriggers,
     ...specterTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);
 
 export { encounter };

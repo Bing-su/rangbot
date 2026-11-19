@@ -1,11 +1,17 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 const punutiy = "Prime Punutiy";
 const drowsie = "Drowsie";
 const ivy = "Ihuykatumu Ivy";
 const apollyon = "Apollyon";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-dungeon-ihuykatumu",
   zoneId: "48F",
   triggers: [
@@ -128,4 +134,4 @@ export const encounter = {
       alert: callout("avoidWhirlwindLines", { severity: "info" }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

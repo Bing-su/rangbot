@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -133,7 +134,7 @@ function halfCircuitMessage(side: State["circuitSide"], abilityId: string): stri
   return under ? "underRight" : "outRight";
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-zoraal-ja",
   zoneId: "4B0",
   initialState: (): State => ({
@@ -254,4 +255,4 @@ export const encounter = {
       }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

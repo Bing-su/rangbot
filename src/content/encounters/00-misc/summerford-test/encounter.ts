@@ -1,4 +1,4 @@
-import { type EncounterDefinition, hasJobLabel } from "$src/content/authoring";
+import { type EncounterDefinition, defineEncounter, hasJobLabel } from "$src/content/api";
 import { resolveLogText } from "$src/content/timeline-translations";
 import { content } from "$src/engine/content";
 
@@ -18,7 +18,7 @@ const watchNames = new Map(
 );
 
 // Exercise visible, speech-only, and hidden-event cues through the shared session.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "summerford",
   zoneId: "86",
   initialState: () => ({ pokeCount: 0 }),
@@ -238,4 +238,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<SharedState>;
+} satisfies EncounterDefinition<SharedState>);

@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import { addTriggers } from "./adds";
 import { carTriggers } from "./cars";
@@ -29,7 +35,7 @@ const thirdRailBaits = [
   "train/restored/third-rail-bait-9164",
 ] as const;
 
-const encounter = {
+const encounter = defineEncounter({
   id: "dt-trial-doomtrain-ex",
   zoneId: "51C",
   initialState: (): State => ({
@@ -141,6 +147,6 @@ const encounter = {
     ...addTriggers,
     ...hailTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);
 
 export { encounter };

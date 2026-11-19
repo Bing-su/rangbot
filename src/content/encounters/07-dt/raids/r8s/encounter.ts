@@ -4,6 +4,7 @@ import {
   type EncounterTriggers,
   beforeCastEnds,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -36,7 +37,7 @@ const bossWarnings = [
   ["mooncleaver", "A465", "changePlatform"],
 ] as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r8s",
   zoneId: "4EF",
   initialState,
@@ -235,4 +236,4 @@ export const encounter = {
       },
     } satisfies EncounterTrigger<State, { remaining: number | null }>,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

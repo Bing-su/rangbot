@@ -1,6 +1,6 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r3n",
   zoneId: "4CD",
   triggers: [
@@ -89,4 +89,4 @@ export const encounter = {
       alert: callout("westWest", { severity: "info", durationMs: 15000 }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

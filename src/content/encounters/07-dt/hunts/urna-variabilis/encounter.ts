@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 const boss = "Urna Variabilis";
 type Polarity = "positive" | "negative";
@@ -10,7 +16,7 @@ const magneticCasts: Readonly<Record<string, { charge: Polarity; move: "in" | "o
   "98C8": { charge: "negative", move: "in" },
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-urna-variabilis",
   zoneId: "4A7",
   initialState: (): State => ({ charge: null }),
@@ -75,4 +81,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

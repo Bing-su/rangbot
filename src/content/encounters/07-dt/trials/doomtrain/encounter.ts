@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 import {
   type Cardinal,
   type HailMoves,
@@ -19,7 +25,7 @@ export type State = {
 
 const castWindow = { severity: "info", durationMs: 6700 } as const;
 
-const encounter = {
+const encounter = defineEncounter({
   id: "dt-trial-doomtrain",
   zoneId: "51B",
   initialState: (): State => ({
@@ -145,6 +151,6 @@ const encounter = {
     },
     ...hailTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);
 
 export { encounter };

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, canInterrupt } from "$src/content/api";
+import { type EncounterDefinition, callout, canInterrupt, defineEncounter } from "$src/content/api";
 
 const info = { severity: "info" } as const;
 
@@ -26,7 +26,7 @@ const incense: Readonly<Partial<Record<string, Partial<Record<number, string>>>>
   "282F": { 4: "mazeroot", 5: "barkbalm" },
 };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse",
   zoneId: ["501", "502", "503", "504", "505", "506", "507", "508", "509", "50A"],
   triggers: [
@@ -69,4 +69,4 @@ export const encounter = {
       alert: callout("pylonActive", info),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

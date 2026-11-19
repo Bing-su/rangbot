@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   type RuleContext,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -95,7 +96,7 @@ const shakers = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-shinryu-un",
   zoneId: "55C",
   initialState: (): State => ({ phase: 0, wingCalled: false, firstShaker: null }),
@@ -274,4 +275,4 @@ export const encounter = {
       response: responses.spread(),
     },
   ],
-} satisfies EncounterDefinition<State, Groups>;
+} satisfies EncounterDefinition<State, Groups>);

@@ -1,4 +1,10 @@
-import { type Direction8, type EncounterDefinition, callout, isYou } from "$src/content/api";
+import {
+  type Direction8,
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+} from "$src/content/api";
 
 const boss = "Forgiven Emulation";
 const feet: Readonly<Partial<Record<string, Direction8>>> = {
@@ -10,7 +16,7 @@ const feet: Readonly<Partial<Record<string, Direction8>>> = {
 
 type State = { footOrder: Direction8[] };
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-11-20",
   zoneId: "502",
   initialState: (): State => ({ footOrder: [] }),
@@ -51,4 +57,4 @@ export const encounter = {
       alert: callout("seedOnYou"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

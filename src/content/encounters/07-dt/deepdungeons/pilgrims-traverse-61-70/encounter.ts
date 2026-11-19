@@ -3,6 +3,7 @@ import {
   type RelativeDirection,
   callout,
   canStun,
+  defineEncounter,
   headingBearingRadians,
   isYou,
   responses,
@@ -31,7 +32,7 @@ function swipeAdvice(swipes: readonly RelativeDirection[]) {
   return callout("swipeRepeat", { ...options, values: { first, fourth, fifth, eighth } });
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-61-70",
   zoneId: "507",
   initialState: (): State => ({ swipes: [] }),
@@ -229,4 +230,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

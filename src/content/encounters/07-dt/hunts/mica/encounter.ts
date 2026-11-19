@@ -1,4 +1,4 @@
-import type { EncounterDefinition } from "$src/content/authoring";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 import { bearingRadians, direction8, directions8 } from "$src/content/geometry";
 import { callout } from "$src/content/global/responses";
 import { memoryNpcId, memoryPosition, readMemoryField } from "$src/content/memory";
@@ -82,7 +82,7 @@ function withoutCard(cards: State["cards"], actorId: string): State["cards"] {
 }
 
 // Cards are evidence for this FATE, not separate encounters or primary actors.
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-fate-mica",
   zoneId: "4A8",
   initialState: (): State => ({
@@ -242,4 +242,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

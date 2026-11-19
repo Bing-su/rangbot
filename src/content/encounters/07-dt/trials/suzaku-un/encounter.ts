@@ -1,6 +1,12 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-suzaku-un",
   zoneId: "4F8",
   triggers: [
@@ -54,4 +60,4 @@ export const encounter = {
       alert: callout("global.getIn"),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

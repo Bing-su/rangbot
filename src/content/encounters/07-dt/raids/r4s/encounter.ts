@@ -1,4 +1,4 @@
-import { callout, responses } from "$src/content/api";
+import { callout, defineEncounter, responses } from "$src/content/api";
 
 import { electronStream } from "./electron-stream";
 import { electrope } from "./electrope";
@@ -11,7 +11,7 @@ import { sunrise } from "./sunrise";
 import { wallBoss } from "./wall-boss";
 import { witchHunt } from "./witch-hunt";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r4s",
   zoneId: "4D0",
   initialState,
@@ -44,4 +44,4 @@ export const encounter = {
       alert: callout("global.bigAoe", { severity: "info", durationMs: 13000 }),
     },
   ],
-} satisfies Definition;
+} satisfies Definition);

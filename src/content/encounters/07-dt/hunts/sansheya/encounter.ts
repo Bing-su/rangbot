@@ -1,8 +1,14 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 const boss = "Sansheya";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-sansheya",
   zoneId: "4A6",
   triggers: [
@@ -81,4 +87,4 @@ export const encounter = {
       alert: callout("veilRight", { durationMs: 7300 }),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

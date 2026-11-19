@@ -1,6 +1,6 @@
-import type { EncounterDefinition } from "$src/content/api";
+import { type EncounterDefinition, defineEncounter } from "$src/content/api";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-arkveld-ex",
   zoneId: "51A",
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

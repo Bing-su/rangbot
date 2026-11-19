@@ -3,6 +3,7 @@ import {
   type RuleContext,
   beforeCastEnds,
   callout,
+  defineEncounter,
   direction8,
   headingBearingRadians,
   isYou,
@@ -64,7 +65,7 @@ function fireballPosition({ state, world }: RuleContext<"StartsUsing", State>) {
   return state.tethers.length === 4 ? "Front" : "";
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r11s",
   zoneId: "52D",
   settings,
@@ -407,4 +408,4 @@ export const encounter = {
       },
     },
   ],
-} satisfies Definition;
+} satisfies Definition);

@@ -6,6 +6,7 @@ import {
   type RuleContext,
   bearingRadians,
   callout,
+  defineEncounter,
   direction16,
   direction8,
   headingBearingRadians,
@@ -51,7 +52,7 @@ function queriedPoint(world: RuleContext["world"], actorId: string, query?: Posi
     : undefined;
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r8n",
   zoneId: "4EE",
   initialState: () => ({ moonlightOrderKnown: false, received: 0, cleaves: {}, dash: 0 }),
@@ -266,4 +267,4 @@ export const encounter = {
       alert: callout("cardinals"),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

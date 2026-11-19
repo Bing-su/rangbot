@@ -1,8 +1,14 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 const info = { severity: "info" } as const;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-91-100",
   zoneId: "50A",
 
@@ -148,4 +154,4 @@ export const encounter = {
       response: responses.lookAwayFromSource(),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

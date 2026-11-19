@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   isYou,
   responses,
 } from "$src/content/api";
@@ -79,7 +80,7 @@ const authorityGaze = {
   },
 } satisfies EncounterTrigger<State>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-trial-queen-eternal",
   zoneId: "4B2",
   initialState: (): State => ({ gazeTargets: [], seenFirstCastellation: false, floating: false }),
@@ -220,4 +221,4 @@ export const encounter = {
       alert: callout("fiveAoes", { severity: "info", durationMs: 30000 }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

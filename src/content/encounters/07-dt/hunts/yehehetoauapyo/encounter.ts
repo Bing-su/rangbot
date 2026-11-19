@@ -2,6 +2,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -31,7 +32,7 @@ const followup = {
   postRun: ({ capture }) => ({ alerts: [callout(`side.${capture.side}`)] }),
 } satisfies EncounterTrigger<State, { side: Side }>;
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-yehehetoauapyo",
   zoneId: "4A6",
   initialState: (): State => ({ windups: [], followup: null }),
@@ -86,4 +87,4 @@ export const encounter = {
     },
     followup,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

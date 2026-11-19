@@ -1,8 +1,8 @@
-import { type EncounterDefinition, callout } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter } from "$src/content/api";
 
 const boss = "Cat's Eye";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-hunt-cats-eye",
   zoneId: "4A8",
   triggers: [
@@ -37,4 +37,4 @@ export const encounter = {
       alert: callout("stackToward"),
     },
   ],
-} satisfies EncounterDefinition;
+} satisfies EncounterDefinition);

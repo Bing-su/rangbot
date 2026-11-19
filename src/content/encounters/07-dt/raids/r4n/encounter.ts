@@ -1,11 +1,11 @@
-import { type EncounterDefinition, callout, responses } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
 
 import { blasts } from "./blasts";
 import { cleaves } from "./cleaves";
 import { witchHunt } from "./mechanics";
 import { type State, initialState } from "./state";
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r4n",
   zoneId: "4CF",
   initialState,
@@ -86,4 +86,4 @@ export const encounter = {
       updateState: ({ state }) => ({ ...state, witchFirst: null, witchUntilMs: 0 }),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

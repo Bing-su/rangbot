@@ -3,6 +3,7 @@ import {
   type EncounterTriggers,
   type RuleContext,
   callout,
+  defineEncounter,
   responses,
 } from "$src/content/api";
 
@@ -42,7 +43,7 @@ function observeFirstWeapons({ state }: RuleContext<"StartsUsing" | "ActionEffec
   };
 }
 
-export const encounter = {
+export const encounter = defineEncounter({
   id: "dt-raid-r7s",
   zoneId: "4ED",
   initialState: () => ({
@@ -302,4 +303,4 @@ export const encounter = {
       alert: callout("tethers", info),
     },
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);

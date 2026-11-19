@@ -1,11 +1,17 @@
-import { type EncounterDefinition, callout, isYou, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  isYou,
+  responses,
+} from "$src/content/api";
 
 import { positionTriggers } from "./positions";
 import type { State } from "./state";
 
 const boss = "Enuo";
 
-const encounter = {
+const encounter = defineEncounter({
   id: "dt-trial-enuo",
   zoneId: "551",
   initialState: (): State => ({
@@ -132,6 +138,6 @@ const encounter = {
     },
     ...positionTriggers,
   ],
-} satisfies EncounterDefinition<State>;
+} satisfies EncounterDefinition<State>);
 
 export { encounter };
