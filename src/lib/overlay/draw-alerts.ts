@@ -5,51 +5,57 @@ import type { OverlayFrame } from "./overlay-frame";
 import { loadIcon } from "./overlay-icons";
 import { presentation } from "./overlay-presentation";
 import { paintContent } from "./paint-content";
+import { severityOrder, visibleAlerts } from "./visible-alerts";
+import { wrapText } from "./wrap-text";
 
 type Alert = OverlayFrame["alerts"][number];
 type MeasuredLine = { text: string; width: number };
 type TextLayout = { lines: MeasuredLine[]; width: number; height: number };
 type Prepared = {
+  text: string;
+  severity: NonNullable<Alert["severity"]>;
   lines: MeasuredLine[];
+  lineHeight: number;
+  font: string;
   color: string;
   icon: HTMLImageElement | undefined;
   countdown: string | undefined;
+  countdownBelow?: boolean;
   clock: HTMLImageElement | undefined;
   graphic: HTMLCanvasElement | undefined;
   width: number;
-  height: number;
+  textHeight: number;
   failed: boolean;
   background: string;
 };
-type Row = Prepared & { top: number };
-const countdownNumberWidth = 44,
+type Row = Prepared & { top: number; graphicSize: number };
+const standardFont = "600 20px sans-serif",
+  compactFont = "600 16px sans-serif",
+  standardLineHeight = 26,
+  compactLineHeight = 20,
+  textPadding = 8,
+  rowGap = 6,
+  countdownNumberWidth = 44,
   countdownWidth = 12 + 16 + 6 + countdownNumberWidth,
   textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>(),
   graphicCache = new WeakMap<
     NonNullable<Alert["instruction"]>,
     Map<number, Promise<HTMLCanvasElement>>
   >(),
-  wrap = (context: CanvasRenderingContext2D, text: string, availableWidth: number) => {
-    const lines: string[] = [];
-    let current = "";
-    for (const character of text) {
-      if (character === "\n" || context.measureText(current + character).width > availableWidth) {
-        lines.push(current);
-        current = character === "\n" ? "" : character;
-      } else {
-        current += character;
-      }
-    }
-    if (current !== "") {
-      lines.push(current);
-    }
-    return lines;
-  },
+  textLayout = (lines: MeasuredLine[], iconWidth: number, lineHeight: number): TextLayout => ({
+    lines,
+    width: Math.max(
+      32,
+      ...lines.map((line, index) => line.width + (index === 0 ? iconWidth : 0) + 18),
+    ),
+    height: Math.max(30, lines.length * lineHeight + textPadding),
+  }),
   measureAlert = (
     context: CanvasRenderingContext2D,
     text: string,
     iconWidth: number,
     width: number,
+    lineHeight: number,
   ): TextLayout => {
     const cache = textCache.get(context) ?? new Map<string, TextLayout>(),
       key = JSON.stringify([context.font, text, iconWidth, width]),
@@ -57,15 +63,11 @@ const countdownNumberWidth = 44,
     if (previous !== undefined) {
       return previous;
     }
-    const lines = wrap(context, text, width - 28 - iconWidth).map((line) => ({
+    const lines = wrapText(context, text, width - 28, iconWidth).map((line) => ({
         text: line,
         width: context.measureText(line).width,
       })),
-      layout = {
-        lines,
-        width: Math.max(32, ...lines.map((line) => line.width + iconWidth + 18)),
-        height: Math.max(30, lines.length * 26 + 8),
-      };
+      layout = textLayout(lines, iconWidth, lineHeight);
     // Logical-pixel text geometry survives scale/theme changes; bound dynamic text such as HP values.
     if (cache.size >= 64) {
       const oldest = cache.keys().next().value;
@@ -98,7 +100,8 @@ const countdownNumberWidth = 44,
     measure: CanvasRenderingContext2D,
     width: number,
   ): Promise<Prepared> => {
-    const color = presentation.palettes[frame.style].severity[alert.severity ?? "info"],
+    const severity = alert.severity ?? "info",
+      color = presentation.palettes[frame.style].severity[severity],
       icon = alert.icon === undefined ? undefined : await loadIcon(alert.icon, color),
       countdown = alertCountdown(alert, frame.timeOffsetMs ?? 0, frame.language),
       clock = countdown === undefined ? undefined : await loadIcon("ui.clock", color),
@@ -110,9 +113,14 @@ const countdownNumberWidth = 44,
         alert.text,
         iconWidth,
         width - (countdown === undefined ? 0 : countdownWidth),
+        standardLineHeight,
       );
     return {
+      text: alert.text,
+      severity,
       lines: layout.lines,
+      lineHeight: standardLineHeight,
+      font: standardFont,
       color,
       background: presentation.palettes[frame.style].alertBackground,
       icon,
@@ -120,26 +128,186 @@ const countdownNumberWidth = 44,
       clock,
       graphic,
       width: layout.width + (countdown === undefined ? 0 : countdownWidth),
-      height: layout.height + (graphic === undefined ? 0 : 120),
+      textHeight: layout.height,
       failed:
         (alert.icon !== undefined && icon === undefined) ||
         (countdown !== undefined && clock === undefined) ||
         (alert.instruction !== undefined && graphic === undefined),
     };
   },
-  fitAlerts = (prepared: Prepared[], maximumHeight: number) => {
-    const rows: Row[] = [];
+  positionAlerts = (rows: Row[], budget: number) => {
+    let remaining = budget;
     let top = 4;
-    for (const [index, alert] of prepared.entries()) {
-      const reserved = index < prepared.length - 1 ? 30 : 0;
-      if (top + alert.height + 6 + reserved > maximumHeight) {
+    // Fit every possible instruction as text before spending height on diagrams.
+    for (const row of rows) {
+      const graphicSize = Math.floor(Math.min(112, remaining - 8));
+      if (row.graphic !== undefined && graphicSize >= 56) {
+        row.graphicSize = graphicSize;
+        remaining -= graphicSize + 8;
+      }
+      row.top = top;
+      top += row.textHeight + rowGap + (row.graphicSize === 0 ? 0 : row.graphicSize + 8);
+    }
+    return top;
+  },
+  truncateText = (
+    { lines }: TextLayout,
+    measure: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ) => {
+    const maxLines = Math.max(1, Math.floor((height - textPadding) / compactLineHeight));
+    const visible = lines.slice(0, maxLines - 1);
+    const last = Array.from(lines[maxLines - 1]?.text ?? "");
+    while (
+      last.length > 0 &&
+      measure.measureText(`${last.join("").trimEnd()}…`).width > width - 28
+    ) {
+      last.pop();
+    }
+    const text = `${last.join("").trimEnd()}…`;
+    visible.push({ text, width: measure.measureText(text).width });
+    return textLayout(visible, 0, compactLineHeight);
+  },
+  compactAlert = (
+    alert: Prepared,
+    measure: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    allowTruncation: boolean,
+  ): Prepared | undefined => {
+    measure.font = compactFont;
+    const iconWidth = alert.icon === undefined ? 0 : 28;
+    const fit = (layout: TextLayout, timer: "inline" | "below" | "hidden") => {
+      const countdownBelow = timer === "below";
+      return {
+        ...alert,
+        font: compactFont,
+        lineHeight: compactLineHeight,
+        lines: layout.lines,
+        width: countdownBelow
+          ? Math.max(layout.width, countdownWidth + 6)
+          : layout.width + (timer === "inline" ? countdownWidth : 0),
+        textHeight: layout.height + (countdownBelow ? compactLineHeight : 0),
+        countdown: timer === "hidden" ? undefined : alert.countdown,
+        countdownBelow,
+      };
+    };
+    const withIcon = measureAlert(measure, alert.text, iconWidth, width, compactLineHeight);
+    const textOnly = measureAlert(measure, alert.text, 0, width, compactLineHeight);
+    if (alert.countdown !== undefined) {
+      for (const icon of alert.icon === undefined ? [undefined] : [alert.icon, undefined]) {
+        const inline = measureAlert(
+          measure,
+          alert.text,
+          icon === undefined ? 0 : iconWidth,
+          width - countdownWidth,
+          compactLineHeight,
+        );
+        if (inline.height <= height) {
+          return { ...fit(inline, "inline"), icon };
+        }
+        const full = icon === undefined ? textOnly : withIcon;
+        if (full.height + compactLineHeight <= height) {
+          return { ...fit(full, "below"), icon };
+        }
+      }
+    }
+    if (withIcon.height <= height) {
+      return fit(withIcon, "hidden");
+    }
+    if (textOnly.height <= height) {
+      return { ...fit(textOnly, "hidden"), icon: undefined };
+    }
+    if (!allowTruncation) {
+      return undefined;
+    }
+    return {
+      ...fit(truncateText(textOnly, measure, width, height), "hidden"),
+      icon: undefined,
+    };
+  },
+  minimumAlertHeight = (
+    alert: Prepared,
+    measure: CanvasRenderingContext2D,
+    width: number,
+    available: number,
+  ) => {
+    const text = measureAlert(measure, alert.text, 0, width, compactLineHeight).height;
+    if (alert.countdown !== undefined) {
+      const inline = measureAlert(
+        measure,
+        alert.text,
+        0,
+        width - countdownWidth,
+        compactLineHeight,
+      );
+      const timed = Math.min(alert.textHeight, text + compactLineHeight, inline.height);
+      if (timed <= available) {
+        return timed;
+      }
+    }
+    return Math.min(alert.textHeight, text);
+  },
+  reserveAlerts = (
+    alerts: Prepared[],
+    maximumHeight: number,
+    measure: CanvasRenderingContext2D,
+    width: number,
+  ) => {
+    const selected: { alert: Prepared; height: number }[] = [];
+    let remaining = maximumHeight - 4;
+    let omittedSeverity: Prepared["severity"] | undefined;
+    measure.font = compactFont;
+    for (const [index, alert] of alerts.entries()) {
+      if (
+        remaining < 30 + rowGap ||
+        (omittedSeverity !== undefined &&
+          severityOrder[alert.severity] > severityOrder[omittedSeverity])
+      ) {
         break;
       }
-      rows.push(Object.assign({}, alert, { top }));
-      top += alert.height + 6;
+      const canCompact = index === 0 || alert.severity !== "info";
+      const minimum = canCompact
+        ? minimumAlertHeight(alert, measure, width, remaining - rowGap)
+        : alert.textHeight;
+      if (minimum + rowGap > remaining && index !== 0) {
+        omittedSeverity = alert.severity;
+        continue;
+      }
+      const height = Math.min(minimum, remaining - rowGap);
+      selected.push({ alert, height });
+      remaining -= height + rowGap;
+    }
+    return { selected, remaining };
+  },
+  fitAlerts = (
+    prepared: Prepared[],
+    maximumHeight: number,
+    measure: CanvasRenderingContext2D,
+    width: number,
+  ) => {
+    const reserved = reserveAlerts(prepared, maximumHeight, measure, width);
+    let remaining = reserved.remaining;
+    const rows: Row[] = [];
+    for (const [index, { alert, height }] of reserved.selected.entries()) {
+      const available = height + remaining;
+      const fitted =
+        alert.textHeight <= available
+          ? alert
+          : compactAlert(alert, measure, width, available, index === 0);
+      if (fitted !== undefined) {
+        rows.push({ ...fitted, top: 0, graphicSize: 0 });
+        remaining = available - fitted.textHeight;
+      }
     }
     const hidden = prepared.length - rows.length;
-    return { rows, top, hidden };
+    const showOverflow = hidden > 0 && remaining >= 20;
+    if (showOverflow) {
+      remaining -= 20;
+    }
+    const top = positionAlerts(rows, remaining);
+    return { rows, top, hidden, showOverflow };
   },
   paintLine = (
     context: CanvasRenderingContext2D,
@@ -149,9 +317,9 @@ const countdownNumberWidth = 44,
     width: number,
   ) => {
     const iconWidth = row.icon !== undefined && index === 0 ? 28 : 0,
-      timerWidth = row.countdown === undefined ? 0 : countdownWidth,
+      timerWidth = row.countdown === undefined || row.countdownBelow === true ? 0 : countdownWidth,
       x = (width - timerWidth - line.width - iconWidth) / 2,
-      y = row.top + 17 + index * 26;
+      y = row.top + (row.lineHeight / 2 + 4) + index * row.lineHeight;
     if (row.icon !== undefined && index === 0) {
       context.drawImage(row.icon, x, y - 10, 20, 20);
     }
@@ -162,22 +330,28 @@ const countdownNumberWidth = 44,
   },
   paintBackground = (context: CanvasRenderingContext2D, row: Row, width: number) => {
     const left = (width - row.width) / 2,
-      textHeight = row.lines.length * 26 + 8;
+      textHeight = row.textHeight;
     context.fillStyle = row.background;
     context.beginPath();
     context.roundRect(left, row.top, row.width, textHeight, 3);
     context.fill();
-    if (row.graphic !== undefined) {
-      context.fillRect((width - 112) / 2, row.top + textHeight + 4, 112, 112);
+    if (row.graphicSize > 0) {
+      const size = row.graphicSize;
+      context.fillRect((width - size) / 2, row.top + textHeight + 4, size, size);
     }
   },
   paintAlert = (context: CanvasRenderingContext2D, row: Row, width: number) => {
+    context.font = row.font;
     for (const [index, line] of row.lines.entries()) {
       paintLine(context, row, line, index, width);
     }
     if (row.countdown !== undefined) {
       const x = (width + row.width) / 2 - 9 - (countdownWidth - 12),
-        y = row.top + 17;
+        y =
+          row.top +
+          row.lineHeight / 2 +
+          4 +
+          (row.countdownBelow === true ? row.lines.length * row.lineHeight : 0);
       if (row.clock !== undefined) {
         context.save();
         context.globalAlpha *= 0.8;
@@ -191,11 +365,10 @@ const countdownNumberWidth = 44,
       context.strokeText(row.countdown, x + 22 + countdownNumberWidth, y, countdownNumberWidth);
       context.fillText(row.countdown, x + 22 + countdownNumberWidth, y, countdownNumberWidth);
       context.textAlign = "left";
-      context.font = "600 20px sans-serif";
     }
-    if (row.graphic !== undefined) {
-      const textHeight = row.lines.length * 26 + 8;
-      context.drawImage(row.graphic, (width - 112) / 2, row.top + textHeight + 4, 112, 112);
+    if (row.graphic !== undefined && row.graphicSize > 0) {
+      const size = row.graphicSize;
+      context.drawImage(row.graphic, (width - size) / 2, row.top + row.textHeight + 4, size, size);
     }
   },
   drawAlerts = async (canvas: HTMLCanvasElement, frame: OverlayFrame): Promise<boolean> => {
@@ -205,10 +378,8 @@ const countdownNumberWidth = 44,
     if (measure === null) {
       throw new Error("Canvas is unavailable");
     }
-    measure.font = "600 20px sans-serif";
-    const visible = frame.alerts.filter(
-        (alert) => alert.remainingMs === undefined || alert.remainingMs > (frame.timeOffsetMs ?? 0),
-      ),
+    measure.font = standardFont;
+    const visible = visibleAlerts(frame),
       prepared = await Promise.all(
         visible.map(async (alert) => prepareAlert(alert, frame, measure, width)),
       ),
@@ -216,7 +387,7 @@ const countdownNumberWidth = 44,
         frame.maximumHeight ?? 1600 / scale,
         frame.surfaceSizes.alerts.height / scale,
       ),
-      layout = fitAlerts(prepared, maximumHeight);
+      layout = fitAlerts(prepared, maximumHeight, measure, width);
     const height = visible.length === 0 ? 1 : maximumHeight,
       context = canvasContext(canvas, width, height, scale);
     const opacity = frame.surfaceOpacity.alerts;
@@ -226,7 +397,6 @@ const countdownNumberWidth = 44,
     }
     context.globalAlpha = 1;
     paintContent(canvas, context, scale, opacity.content, (foreground) => {
-      foreground.font = "600 20px sans-serif";
       foreground.textAlign = "left";
       foreground.textBaseline = "middle";
       foreground.lineJoin = "round";
@@ -234,11 +404,12 @@ const countdownNumberWidth = 44,
       for (const row of layout.rows) {
         paintAlert(foreground, row, width);
       }
-      if (layout.hidden > 0) {
+      if (layout.showOverflow) {
         foreground.textAlign = "center";
         foreground.fillStyle = "#f1f5f9";
         foreground.font = "14px sans-serif";
-        foreground.fillText(frame.overflowLabel(layout.hidden), width / 2, layout.top + 14);
+        const count = new Intl.NumberFormat(frame.language).format(layout.hidden);
+        foreground.fillText(`… (+${count})`, width / 2, layout.top + 14);
       }
     });
     return prepared.some((alert) => alert.failed);

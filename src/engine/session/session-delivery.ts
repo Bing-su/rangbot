@@ -1,3 +1,4 @@
+import type { EventRow } from "$src/engine/timeline/timeline-display";
 import { timelineDisplay } from "$src/engine/timeline/timeline-display";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { partition } from "es-toolkit/array";
@@ -47,6 +48,10 @@ const deliver = (session: Session): Session => {
       return projected;
     });
   },
+  displayEvent = (session: Session, row: EventRow) => {
+    const values = timelineAudience(session, row.eventId);
+    return { ...row, values: values === false ? undefined : values };
+  },
   display = (session: Session) =>
     session.structured === undefined
       ? []
@@ -54,11 +59,22 @@ const deliver = (session: Session): Session => {
           session.structured.frame,
           (id) => timelineAudience(session, id) !== false,
         ).map((row) => {
-          if (row.kind !== "event") {
-            return row;
+          if (row.kind === "event") {
+            return displayEvent(session, row);
           }
-          const values = timelineAudience(session, row.eventId);
-          return Object.assign({}, row, { values: values === false ? undefined : values });
+          if (row.kind === "choice") {
+            return {
+              kind: row.kind,
+              id: row.id,
+              options: row.options.map(({ id, unresolved, omitted, actions }) => ({
+                id,
+                unresolved,
+                omitted,
+                actions: actions.map((action) => displayEvent(session, action)),
+              })),
+            };
+          }
+          return row;
         }),
   delivery = { deliver, upcoming, display };
 

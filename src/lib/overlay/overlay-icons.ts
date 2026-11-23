@@ -9,6 +9,7 @@ import {
   Move,
   Repeat,
   ShieldAlert,
+  Timer,
   TriangleAlert,
   Users,
   createElement,
@@ -20,6 +21,7 @@ type Icon = z.infer<typeof iconSchema>;
 // Register an owned SVG here when a mechanic needs artwork beyond Lucide's vocabulary.
 const sources: Record<Icon, IconNode | string> = {
   "ui.clock": Clock,
+  "ui.timer": Timer,
   "status.info": Info,
   "status.warning": TriangleAlert,
   "mechanic.spread": Expand,

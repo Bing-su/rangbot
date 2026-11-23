@@ -19,21 +19,26 @@ Each surface retains its own position, dimensions and opacity. Other preference 
 
 ## Preview
 
-The overlay preview replays built-in training content without game commands. Select a scene, then use Play/Pause, Restart and End preview. Status identifies elapsed time, the current stage and whether preview output owns the game overlays.
+**Training replay** runs built-in training content without game commands. Select a scene, then use Play/Pause, Restart and End preview. The **Diagrams** scene shows a rotated grid, a danger sector with a safe spot and a route to a lettered marker. Status identifies elapsed time, the current stage and whether preview output owns the game overlays.
 
 Ending the preview or closing its panel stops its output and restores live presentation. Use it to inspect both surfaces, branch alternatives, loops, alerts and audio. Confirm real game visibility, display scaling, click-through and physical audio separately. For real-input training commands, see the [Summerford test](windows-act-plugin.md#summerford-test).
 
-## Reading the timeline
+## Reading combat guidance
 
-| Display                | Meaning                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| Active row             | An event is inside its authored display duration                                         |
-| Confirmed upcoming row | The selected path has an absolute predicted time                                         |
-| Alternative lanes      | Real option schedules; `~` is a scheduled countdown and `+` is an unknown-origin offset  |
-| Countdown track        | Progress toward the predicted event; duration tracks represent authored display duration |
-| Limited height         | Paths receive equal row depth; `(+N)` counts omitted rows in each lane                   |
+The alert window prioritizes urgent warnings. When space gets tight, it fits action text before allocating room to diagrams or the `… (+N)` count of hidden alerts. Short windows can use compact text or place the countdown below an action. Arena diagrams mark north with `N`. The 3×3 grid also outlines the target cell.
 
-Authored duration does not prove that a game cast was observed. Rendering and visibility do not choose branches or advance execution. Hidden timeline rows may still synchronize and trigger cues; author-controlled audience filters are described in [content authoring](content-authoring.md#timeline-cues).
+### Timeline
+
+| Display                | Meaning                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Active row             | An event is inside its authored display duration                                                                                  |
+| Confirmed upcoming row | The selected path has an absolute predicted time                                                                                  |
+| Alternative lanes      | Paths appear side by side when their first action and timer fit. `~` is a scheduled countdown and `+` is an unknown-origin offset |
+| Countdown track        | Imminent events use a ten-second scale. Active rows show time left in the authored display duration.                              |
+| Loop icon and `×N`     | The current loop iteration                                                                                                        |
+| Limited height         | Active and imminent mechanics get priority. The first action of each path gets space before distant events and deeper path rows.  |
+
+The stopwatch marks fight elapsed time and the clock marks the countdown column. An active row follows the authored display duration. Each path's `(+N)` counts its omitted actions. The timeline's `… (+N)` counts all omitted paths and can appear in the header of a short window. Rendering and visibility do not choose branches or advance execution. Hidden timeline rows may still synchronize and trigger cues; author-controlled audience filters are described in [content authoring](content-authoring.md#timeline-cues).
 
 ## Placement problems
 

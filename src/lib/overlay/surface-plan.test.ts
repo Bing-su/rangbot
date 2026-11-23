@@ -10,8 +10,6 @@ const alert = { text: "Move", instruction: undefined, remainingMs: 2000 };
 const frame: OverlayFrame = {
   alerts: [alert],
   timeline: [],
-  northLabel: "N",
-  overflowLabel: (count) => `More: ${count}`,
   scale: 100,
   style: "light",
   timelineDensity: "comfortable",

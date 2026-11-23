@@ -74,7 +74,7 @@ if (new URLSearchParams(globalThis.location.search).has("transient")) {
         id: "temporary",
         scope: "encounter",
         on: { eventKind: "StartsUsing", match: { abilityId: "ABCE" } },
-        alert: { messageKey: "sceneDescription", icon: "status.warning", durationMs: 500 },
+        alert: { messageKey: "moveLeft", icon: "mechanic.move", durationMs: 500 },
       },
     ],
   };
@@ -100,7 +100,7 @@ mount(App, {
       ? [
           {
             id: "field-watcher",
-            descriptionKey: "app.liveDescription",
+            descriptionKey: "live.description",
             encounter: {
               zoneId: "123",
               resetOn: [{ eventKind: "gameLog", match: { code: "0038", text: "clearSecondary" } }],

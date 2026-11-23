@@ -30,10 +30,6 @@
     previewUntil: number;
     previewSurface: Surface;
   } = $props();
-  const snapshot = (value: OverlayFrame): OverlayFrame => {
-    const { overflowLabel, ...data } = value;
-    return { ...$state.snapshot(data), overflowLabel };
-  };
   let snapshotAt = 0;
   $effect(() => {
     snapshotAt = checkpoint === undefined ? 0 : performance.now();
@@ -90,9 +86,9 @@
       // Track nested settings before async drawing so resize, opacity and localization wake the renderer.
       settings = {
         current: checkpoint,
-        live: snapshot(frame),
-        preview: snapshot(preview),
-        demo: demoFrame === undefined ? undefined : snapshot(demoFrame),
+        live: $state.snapshot(frame),
+        preview: $state.snapshot(preview),
+        demo: $state.snapshot(demoFrame),
         until: previewUntil,
         surface: previewSurface,
         positions: { timeline: timelinePositioning, alerts: alertsPositioning },

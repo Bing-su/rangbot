@@ -118,8 +118,8 @@ test("toggles visibility without requesting a sample and saves independent windo
   await installSurfaceHost(page);
   await page.goto("/");
   const selection = page.getByRole("group", { name: "Overlay to position" }),
-    eye = page.getByRole("button", { name: "Show or hide selected overlay" });
-  await eye.click();
+    visibility = page.getByRole("switch", { name: "Timeline", exact: true });
+  await visibility.click();
   await expect(page.getByRole("switch", { name: "Timeline", exact: true })).not.toBeChecked();
   expect(
     await page.evaluate(() => {
@@ -152,7 +152,8 @@ test("runs and pauses Summerford without commands, then restores live presentati
 }) => {
   await installSurfaceHost(page);
   await page.goto("/");
-  const demo = page.getByRole("region", { name: "Overlay preview" });
+  const demo = page.getByRole("region", { name: "Training replay" });
+  await expect(demo.getByText("00:00 / 00:30", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Alert display" }).click();
   await expect.poll(async () => (await surfaceFrame(page, "timeline")).height).toBe(440);
   await demo.getByRole("button", { name: "Pause", exact: true }).click();
@@ -188,7 +189,7 @@ test("keeps demo speech independent of live reconnects and resets", async ({ pag
     });
   });
   await page.goto("/");
-  const demo = page.getByRole("region", { name: "Overlay preview" });
+  const demo = page.getByRole("region", { name: "Training replay" });
   await demo.getByRole("button", { name: "Speech and sound" }).click();
   await expect
     .poll(async () => page.evaluate(() => Number(Reflect.get(globalThis, "speechStarts"))))
@@ -219,14 +220,16 @@ test("completes and restarts training with localized status on a narrow screen",
   await chooseSetting(page, "Interface language", "한국어");
   await page.getByRole("tab", { name: "인카운터", exact: true }).click();
   await page.getByRole("tab", { name: "오버레이", exact: true }).click();
-  const demo = page.getByRole("region", { name: "오버레이 미리보기" });
+  const demo = page.getByRole("region", { name: "훈련 재생" });
   await test.step("complete and restart the training", async () => {
     await demo.getByRole("button", { name: "재생", exact: true }).click();
     await expect(demo.getByText("테스트 출력 중", { exact: true })).toBeVisible();
     await page.clock.fastForward(30_000);
     await expect(demo.getByText("재생 완료", { exact: true })).toBeVisible();
-    await expect(demo.getByText("30.0 / 30초", { exact: true })).toBeVisible();
-    await expect(demo.getByRole("status")).not.toContainText("30.0");
+    await expect(demo.getByText("00:30 / 00:30", { exact: true })).toBeVisible();
+    await expect(demo.getByRole("status").filter({ hasText: "재생 완료" })).not.toContainText(
+      "00:30",
+    );
     await demo.getByRole("button", { name: "재생", exact: true }).click();
     await expect(demo.getByText("재생 중", { exact: true })).toBeVisible();
     await demo.getByRole("button", { name: "일시정지", exact: true }).click();
@@ -239,3 +242,54 @@ test("completes and restarts training with localized status on a narrow screen",
   await demo.getByRole("button", { name: "미리보기 종료", exact: true }).click();
   await expect(demo.getByText("테스트 출력 중", { exact: true })).toHaveCount(0);
 });
+
+for (const { leave, paused } of [
+  { leave: "Audio", paused: false },
+  { leave: "Diagnostics", paused: true },
+]) {
+  test(`returns native overlays to live output when training leaves for ${leave}`, async ({
+    page,
+  }) => {
+    await installSurfaceHost(page);
+    await page.clock.install();
+    await page.goto("/");
+    const demo = page.getByRole("region", { name: "Training replay" });
+    await demo.getByRole("button", { name: "Full training", exact: true }).click();
+    await expect(page.locator("#native-timeline")).toHaveAttribute("data-frame", /"preview":true/);
+    if (paused) {
+      await demo.getByRole("button", { name: "Pause", exact: true }).click();
+    }
+
+    const sourceId = "training-exit";
+    await sendInput(page, { kind: "inputStarted", sourceId });
+    await sendInput(page, {
+      kind: "zoneSnapshot",
+      sourceId,
+      sequence: 1,
+      elapsedMs: 0,
+      zoneId: "86",
+    });
+    await sendInput(page, {
+      kind: "log",
+      sourceId,
+      sequence: 2,
+      elapsedMs: 100,
+      imported: false,
+      line: "[12:00:00.000] ChatLog 00:0038::rangbot start",
+    });
+
+    await page.getByRole("tab", { name: leave, exact: true }).click();
+    await expect(demo).toHaveCount(0);
+    await expect
+      .poll(async () => surfaceFrame(page, "timeline"))
+      .toMatchObject({ sourceId, sequence: 2, preview: false });
+    const previewRequests = async () =>
+      (await surfaceMessages(page)).filter((message) =>
+        message.startsWith("rangbot:surface-preview:"),
+      ).length;
+    const requests = await previewRequests();
+    await page.clock.fastForward(2500);
+    expect(await previewRequests()).toBe(requests);
+    expect((await surfaceFrame(page, "timeline")).preview).toBe(false);
+  });
+}

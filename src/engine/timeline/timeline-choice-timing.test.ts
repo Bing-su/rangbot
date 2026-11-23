@@ -46,9 +46,14 @@ it("groups different nominal times in one display choice and uses observed time 
       [20000, 25000],
     ],
   );
-  const headers = timelineDisplay(frame).filter((row) => row.kind === "choice");
-  expect(headers).toMatchObject([{ optionIndex: 1 }, { optionIndex: 2 }]);
-  expect(new Set(headers.map(({ choiceId }) => choiceId)).size).toBe(1);
+  expect(timelineDisplay(frame).filter((row) => row.kind === "choice")).toMatchObject([
+    {
+      options: [
+        { id: "fight/select/next/early", actions: [{ name: "Early", remainingMs: 10000 }] },
+        { id: "fight/select/next/late", actions: [{ name: "Late", remainingMs: 25000 }] },
+      ],
+    },
+  ]);
   expect(project(frame, 12000).alternatives).toHaveLength(1);
   expect(JSON.stringify(frame)).toBe(before);
   const chosen = advance(frame, 21000, "Late");

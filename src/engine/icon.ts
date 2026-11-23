@@ -3,6 +3,7 @@ import { z } from "zod";
 // IDs describe meaning so artwork can change without rewriting callers.
 const iconSchema = z.enum([
   "ui.clock",
+  "ui.timer",
   "status.info",
   "status.warning",
   "mechanic.spread",

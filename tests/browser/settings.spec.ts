@@ -96,7 +96,7 @@ for (const surface of ["timeline", "alerts"] as const) {
       .getByRole("group", { name: "Overlay to position" })
       .getByRole("button", { name: surface === "timeline" ? "Timeline" : "Alerts", exact: true })
       .click();
-    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await page.getByRole("button", { name: "Show in game", exact: true }).click();
     await expect.poll(async () => (await surfaceFrame(page, surface)).height).toBeGreaterThan(2);
     expect((await surfaceFrame(page, surface)).preview).toBe(true);
     await expect(page.getByRole("switch", { name: "Timeline" })).toHaveAttribute(

@@ -1,10 +1,32 @@
 import type { iconSchema } from "$src/engine/icon";
-import type { instructionSchema as instruction } from "$src/engine/instruction";
+import type { Instruction } from "$src/engine/instruction";
 import type { z } from "zod";
 
 import type { presentation } from "./overlay-presentation";
 import type { surfaceOpacity } from "./surface-opacity";
 import type { surfaceSize } from "./surface-size";
+
+type TimelineRow = {
+  kind?: "event" | "option" | "merge" | "loop" | "truncated" | "error" | "waiting" | undefined;
+  relative?: boolean | undefined;
+  group?: string | undefined;
+  originBasis?: "observed" | "scheduled" | "unknown" | undefined;
+  route?: "common" | "selected" | "unresolved" | undefined;
+  icon?: z.infer<typeof iconSchema> | undefined;
+  active?: boolean | undefined;
+  durationMs?: number | undefined;
+  label: string;
+  remaining: string;
+  remainingMs?: number | undefined;
+};
+
+type TimelineOption = {
+  label: string;
+  actions: readonly TimelineRow[];
+  omitted: number;
+};
+
+type TimelineChoice = { kind: "choice"; id: string; options: readonly TimelineOption[] };
 
 interface OverlayFrame {
   surfaceOpacity: {
@@ -23,32 +45,19 @@ interface OverlayFrame {
   timeOffsetMs?: number | undefined;
   maximumHeight?: number | undefined;
   alerts: readonly {
+    actionKey?: string | undefined;
+    issuedAtMs?: number | undefined;
     remainingMs?: number | undefined;
     countdownRemainingMs?: number | undefined;
     icon?: z.infer<typeof iconSchema> | undefined;
-    instruction: z.infer<typeof instruction> | undefined;
+    instruction: Instruction | undefined;
     severity?: "info" | "alert" | "alarm" | undefined;
     text: string;
   }[];
-  northLabel: string;
-  overflowLabel: (count: number) => string;
   scale: number;
   style: z.infer<typeof presentation.style>;
-  timeline: readonly {
-    kind?: "event" | "choice" | "merge" | "loop" | "truncated" | "error" | "waiting" | undefined;
-    relative?: boolean | undefined;
-    group?: string | undefined;
-    choiceId?: string | undefined;
-    originBasis?: "observed" | "scheduled" | "unknown" | undefined;
-    route?: "common" | "selected" | "unresolved" | undefined;
-    icon?: z.infer<typeof iconSchema> | undefined;
-    active?: boolean | undefined;
-    durationMs?: number | undefined;
-    label: string;
-    remaining: string;
-    remainingMs?: number | undefined;
-  }[];
+  timeline: readonly (TimelineRow | TimelineChoice)[];
   timelineDensity: "comfortable" | "compact";
 }
 
-export type { OverlayFrame };
+export type { OverlayFrame, TimelineChoice, TimelineOption, TimelineRow };

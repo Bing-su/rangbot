@@ -49,12 +49,12 @@ const sourceId = "presentation",
       sequence: state.session.sequence === undefined ? 1 : state.session.sequence + 1,
       elapsedMs,
     }).state,
-  setup = async () => {
+  setup = async (secondRaid = false) => {
     const [ui, globalCatalog, raidCatalog] = await Promise.all([
         createI18n("en"),
         content.createI18n("en", {
           en: '[messages]\nwarning="Global warning"',
-          ko: '[messages]\nwarning="공통 경고"',
+          ko: '[messages]\nwarning="공통 경고"\n[timeline]\n"^Attack$"="두 번째 전투 공격"',
         }),
         content.createI18n("en", {
           en: '[messages]\nwarning="Raid {{target}}"\n[timeline]\n"^Raid title$"="Raid title"\n"^Attack$"="Attack"',
@@ -65,6 +65,7 @@ const sourceId = "presentation",
         [
           { id: "global", encounter: { zoneId: "86" } },
           { id: "raid", encounter },
+          ...(secondRaid ? [{ id: "raid-two", encounter }] : []),
         ],
         sourceId,
       ),
@@ -133,8 +134,8 @@ it("keeps interface and content languages independent and resolves each content 
   expect(model.timeline).toMatchObject([
     { label: "전체 공격", lang: "ko", remaining: "2", remainingMs: 1500 },
   ]);
-  expect(model.frame.timeline).toEqual(
-    expect.arrayContaining([expect.objectContaining({ kind: "choice", label: "After selection" })]),
+  expect(model.frame.timeline.find((item) => item.kind === "choice")?.options[0]?.label).toBe(
+    "Possibility 1 · unconfirmed",
   );
   expect(model.frame.alerts).toMatchObject([
     { text: "공통 경고", remainingMs: 3500 },
@@ -155,7 +156,7 @@ it("hides an empty timeline label only in the selected content language", async 
   const korean = { ...locale, contentFor: () => catalog };
   const hidden = overlayModel.create(state, [], korean, options);
   expect(hidden.timeline).toEqual([]);
-  expect(hidden.frame.timeline).toEqual([expect.objectContaining({ kind: "choice" })]);
+  expect(hidden.frame.timeline).toEqual([]);
   const english = overlayModel.create(state, [], { ...korean, contentLanguage: "en" }, options);
   expect(english.timeline).toMatchObject([{ label: "Attack", remainingMs: 1500 }]);
   expect(english.frame.timeline).toContainEqual(expect.objectContaining({ label: "Attack" }));
@@ -212,14 +213,14 @@ it("projects new languages without mutating the checkpoint or a previous model",
       options,
     );
   expect(second.frame).toMatchObject({ title: "Raid title", language: "ko" });
-  expect(second.frame.timeline).toEqual(
-    expect.arrayContaining([expect.objectContaining({ kind: "choice", label: "선택 후 기준" })]),
+  expect(second.frame.timeline.find((item) => item.kind === "choice")?.options[0]?.label).toBe(
+    "경로 1 · 미확정",
   );
   expect(first.frame.title).toBe("전투 제목");
   expect(JSON.stringify(state)).toBe(before);
 });
 
-it("localizes loop iteration markers without exposing internal phase names", async () => {
+it("shows the loop iteration as a number without exposing internal phase names", async () => {
   const { state, locale, options } = await setup(),
     cycle = router.step(state, {
       kind: "log",
@@ -231,9 +232,11 @@ it("localizes loop iteration markers without exposing internal phase names", asy
     }).state,
     model = overlayModel.create(tick(cycle, 16000), [], locale, options);
   expect(model.frame.timeline).toEqual(
-    expect.arrayContaining([expect.objectContaining({ kind: "loop", label: "Iteration 2" })]),
+    expect.arrayContaining([expect.objectContaining({ kind: "loop", label: "×2" })]),
   );
-  expect(model.frame.timeline.some(({ label }) => label.includes("internal_"))).toBe(false);
+  expect(
+    model.frame.timeline.some((item) => item.kind !== "choice" && item.label.includes("internal_")),
+  ).toBe(false);
 });
 
 it("returns an empty presentation before a source is connected", async () => {
@@ -262,4 +265,16 @@ it("derives countdowns from the original deadline independently of display durat
     { text: "공통 경고", countdownRemainingMs: -900, remainingMs: 4000 },
   ]);
   expect(initial.alerts[0]?.translation).toMatchObject({ text: "공통 경고" });
+});
+
+it("keeps coinciding choice executions and their translations separate across encounters", async () => {
+  const { state, locale, options } = await setup(true);
+  const choices = overlayModel
+    .create(state, [], locale, options)
+    .frame.timeline.filter((item) => item.kind === "choice");
+  expect(new Set(choices.map(({ id }) => id)).size).toBe(2);
+  expect(choices.map((item) => item.options.map(({ actions }) => actions[0]?.label))).toEqual([
+    ["전체 공격", "전체 공격"],
+    ["두 번째 전투 공격", "두 번째 전투 공격"],
+  ]);
 });

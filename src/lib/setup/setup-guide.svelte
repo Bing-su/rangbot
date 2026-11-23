@@ -18,14 +18,14 @@
 </script>
 
 {#if preferences.state.setupStep !== "done"}
-  <section class="max-w-sm space-y-2 text-sm" aria-label={uiTranslate("app.setup.title")}>
+  <section class="max-w-sm space-y-2 text-sm" aria-label={uiTranslate("setup.title")}>
     {#if preferences.state.setupStep === "preview"}
       <div class="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
           variant="outline"
           disabled={!hasHost || activePositioning}
-          onclick={() => previewSetting("overlay")}>{uiTranslate("diagnostics.preview")}</Button
+          onclick={() => previewSetting("overlay")}>{uiTranslate("overlay.previewInGame")}</Button
         >
         {#if preferences.state.overlaySample === "requested"}
           <Button
@@ -34,18 +34,18 @@
             onclick={() =>
               preferences.state.setupPositionConfirmed
                 ? preferences.finishSetupPosition()
-                : preferences.advanceSetup("position")}>{uiTranslate("app.setup.visible")}</Button
+                : preferences.advanceSetup("position")}>{uiTranslate("setup.visible")}</Button
           >
         {/if}
       </div>
       {#if !preferences.state.overlayTimeline && !preferences.state.overlayAlerts}
-        <p>{uiTranslate("app.setup.enableOverlay")}</p>
+        <p>{uiTranslate("setup.enableOverlay")}</p>
       {/if}
     {:else if preferences.state.setupStep === "position"}
-      <p>{uiTranslate("app.setup.placeOverlay")}</p>
+      <p>{uiTranslate("setup.placeOverlay")}</p>
     {:else if preferences.state.setupStep === "audio"}
       <Button size="sm" variant="outline" onclick={() => (preferences.state.settingsTab = "audio")}
-        >{uiTranslate("app.tabAudio")}</Button
+        >{uiTranslate("navigation.audio")}</Button
       >
     {/if}
   </section>

@@ -171,7 +171,12 @@ const definitions = z.array(
   },
   display = (state: ReturnType<typeof create>) =>
     state.sessions.flatMap((entry) =>
-      session.display(entry.session).map((row) => Object.assign({}, row, { contentId: entry.id })),
+      session.display(entry.session).map((row) =>
+        Object.assign({}, row, {
+          contentId: entry.id,
+          id: row.kind === "choice" ? contentOwner(entry.id, row.id) : row.id,
+        }),
+      ),
     ),
   router = { prepare, createPrepared, create, step, upcoming, setContext, display };
 

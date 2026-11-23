@@ -50,7 +50,16 @@ it("derives four conditional paths and one common schedule without mutating exec
       .flatMap((option) => option.rows)
       .every((row) => row.route === "unresolved" && row.originBasis === "scheduled"),
   ).toBe(true);
-  expect(timelineDisplay(frame).filter((row) => row.kind === "choice")).toHaveLength(4);
+  expect(timelineDisplay(frame).filter((row) => row.kind === "choice")).toMatchObject([
+    {
+      options: [
+        { id: "fight/opening/dodge/left" },
+        { id: "fight/opening/dodge/right" },
+        { id: "fight/opening/dodge/up" },
+        { id: "fight/opening/dodge/down" },
+      ],
+    },
+  ]);
   expect(JSON.stringify(frame)).toBe(before);
 });
 

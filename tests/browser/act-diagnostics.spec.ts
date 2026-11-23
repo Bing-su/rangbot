@@ -557,7 +557,7 @@ test("resumes setup after reload and links input loss to diagnostics", async ({ 
   await test.step("checks a host sample and positions the overlay", async () => {
     await counts();
     await expect(page.getByText("Waiting for game input.")).toBeVisible();
-    await page.getByRole("button", { name: "Preview", exact: true }).click();
+    await page.getByRole("button", { name: "Show in game", exact: true }).click();
     await page.getByRole("button", { name: "I see the overlay" }).click();
     await page.reload();
     await counts();
@@ -580,7 +580,7 @@ test("resumes setup after reload and links input loss to diagnostics", async ({ 
     await page.reload();
     await counts();
     await expect(page.getByRole("button", { name: "I see the overlay" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Show or hide selected overlay" })).toBeEnabled();
+    await expect(page.getByRole("switch", { name: "Timeline", exact: true })).toBeEnabled();
   });
 
   await test.step("opens diagnostics from audio when input disconnects", async () => {

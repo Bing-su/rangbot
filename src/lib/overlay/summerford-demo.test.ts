@@ -34,6 +34,39 @@ it("finishes loops and produces consecutive speech through real encounter trigge
   expect(demo.advance(17_000).announcements).toEqual([]);
 });
 
+it("replaces each diagram with the next one in the training sequence", () => {
+  const demo = summerfordDemo.create("diagrams");
+  const grid = demo.advance(summerfordDemo.checkpoints.diagrams);
+  expect(grid.alerts).toMatchObject([
+    {
+      messageKey: "gridDiagram",
+      instruction: { reference: { kind: "arena", north: "right" } },
+    },
+  ]);
+  expect(grid.alerts[0]?.instruction?.elements).toHaveLength(12);
+  expect(demo.advance(22_000).alerts).toMatchObject([
+    {
+      messageKey: "sectorDiagram",
+      instruction: {
+        reference: { kind: "arena", north: "top" },
+        elements: [
+          { kind: "sector", role: "danger" },
+          { kind: "marker", role: "safe" },
+        ],
+      },
+    },
+  ]);
+  expect(demo.advance(26_000).alerts).toMatchObject([
+    {
+      messageKey: "pathDiagram",
+      instruction: {
+        reference: { kind: "screen" },
+        elements: [{ kind: "marker" }, { kind: "path" }, { kind: "marker", label: "A" }],
+      },
+    },
+  ]);
+});
+
 it.each(summerfordDemo.scenes)(
   "finishes %s training and clears its pending engine work",
   (scene) => {

@@ -3,7 +3,7 @@ import { content } from "$src/engine/content";
 import { router } from "$src/engine/encounter-router";
 import type { TFunction, i18n } from "i18next";
 
-import type { OverlayFrame } from "./overlay-frame";
+import type { OverlayFrame, TimelineRow } from "./overlay-frame";
 
 type State = ReturnType<typeof router.create>;
 type Alert = Parameters<typeof alertPresentation.apply>[0][number];
@@ -34,6 +34,24 @@ type DiagnosticRow = {
 };
 type Model = { alerts: TranslatedAlert[]; timeline: DiagnosticRow[]; frame: OverlayFrame };
 
+const mechanicIcons: ReadonlyMap<
+  string,
+  NonNullable<OverlayFrame["alerts"][number]["icon"]>
+> = new Map([
+  ["global.aoe", "mechanic.raidwide"],
+  ["global.bigAoe", "mechanic.raidwide"],
+  ["global.spread", "mechanic.spread"],
+  ["global.stack", "mechanic.stack"],
+  ["global.stackOnYou", "mechanic.stack"],
+  ["global.stackOnPlayer", "mechanic.stack"],
+  ["global.tankBuster", "mechanic.tankbuster"],
+  ["global.tankBusterOnYou", "mechanic.tankbuster"],
+  ["global.tankBusterOnPlayer", "mechanic.tankbuster"],
+  ["global.sharedTankBuster", "mechanic.tankbuster"],
+  ["global.sharedTankBusterOnYou", "mechanic.tankbuster"],
+  ["global.sharedTankBusterOnPlayer", "mechanic.tankbuster"],
+]);
+
 const translateAlerts = (alerts: readonly Alert[], locale: Localization): TranslatedAlert[] =>
     alerts.map((alert) => ({
       alert,
@@ -48,13 +66,19 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
     durationMs: number,
     locale: Localization,
   ): OverlayFrame["alerts"][number] => ({
+    // Countdown alerts keep their distinct timing even when the action has the same text.
+    actionKey:
+      alert.countdownMs === undefined
+        ? JSON.stringify([alert.contentId, alert.messageKey, alert.values])
+        : undefined,
+    issuedAtMs: alert.dueMs,
     instruction: alert.instruction,
-    icon: alert.icon,
+    icon: alert.icon ?? mechanicIcons.get(alert.messageKey),
     severity: alert.severity,
     text:
       translation.kind === "translated"
         ? translation.text
-        : locale.translate("app.missingTranslation", { key: alert.messageKey }),
+        : locale.translate("live.missingTranslation", { key: alert.messageKey }),
     remainingMs: alert.dueMs + (alert.durationMs ?? durationMs) - elapsedMs,
     ...(alert.countdownMs === undefined
       ? {}
@@ -65,7 +89,7 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
       language: locale.contentLanguage,
       values: entry.values,
     });
-    let label = locale.translate("app.missingTranslation", { key: entry.id }),
+    let label = locale.translate("live.missingTranslation", { key: entry.id }),
       lang = locale.uiLanguage;
     if (translated.kind === "translated") {
       label = translated.text;
@@ -79,32 +103,10 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
       remainingMs: entry.remainingMs,
     };
   },
-  displayRow = (row: DisplayRow, locale: Localization): OverlayFrame["timeline"][number] => {
-    if (row.kind !== "event") {
-      const key =
-        row.kind === "merge" && row.relative === false
-          ? "app.branchMerge"
-          : {
-              choice: "app.timelineChoice",
-              merge: "app.timelineMerge",
-              loop: "app.timelineLoop",
-              truncated: "app.timelineTruncated",
-              error: "app.timelineError",
-              waiting: "app.timelineWaiting",
-            }[row.kind];
-      return {
-        ...row,
-        kind: row.kind,
-        label:
-          row.optionIndex === undefined
-            ? locale.translate(key, { count: row.iteration })
-            : locale.translate(
-                row.unresolved === true ? "app.timelineOptionUnresolved" : "app.timelineOption",
-                { count: row.optionIndex },
-              ),
-        remaining: "",
-      };
-    }
+  displayEvent = (
+    row: Extract<DisplayRow, { kind: "event" }>,
+    locale: Localization,
+  ): TimelineRow => {
     const translated = content.translateTimeline(locale.contentFor(row.contentId), row.name, {
       language: locale.contentLanguage,
       values: row.values,
@@ -112,11 +114,45 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
     const label =
       translated.kind === "translated"
         ? translated.text
-        : locale.translate("app.missingTranslation", { key: row.eventId });
-    return Object.assign({}, row, {
-      label,
-      remaining: "",
-    });
+        : locale.translate("live.missingTranslation", { key: row.eventId });
+    return { ...row, label, remaining: "" };
+  },
+  displayItem = (row: DisplayRow, locale: Localization): OverlayFrame["timeline"][number] => {
+    if (row.kind === "event") {
+      return displayEvent(row, locale);
+    }
+    if (row.kind === "choice") {
+      return {
+        kind: "choice",
+        id: row.id,
+        options: row.options
+          .map((option, index) => ({
+            label: locale.translate(
+              option.unresolved ? "overlay.timeline.optionUnresolved" : "overlay.timeline.option",
+              { count: index + 1 },
+            ),
+            actions: option.actions
+              .map((action) => displayEvent({ ...action, contentId: row.contentId }, locale))
+              .filter(({ label }) => label !== ""),
+            omitted: option.omitted,
+          }))
+          .filter(({ actions }) => actions.length > 0),
+      };
+    }
+    if (row.kind === "loop") {
+      const label = row.iteration === undefined ? "" : `×${locale.numbers.format(row.iteration)}`;
+      return { ...row, label, remaining: "" };
+    }
+    const key =
+      row.kind === "merge" && row.relative === false
+        ? "overlay.timeline.mergePoint"
+        : {
+            merge: "overlay.timeline.merge",
+            truncated: "overlay.timeline.truncated",
+            error: "overlay.timeline.error",
+            waiting: "overlay.timeline.waiting",
+          }[row.kind];
+    return { ...row, label: locale.translate(key), remaining: "" };
   },
   header = (
     state: State | undefined,
@@ -154,8 +190,10 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
           ? []
           : router
               .display(state)
-              .map((row) => displayRow(row, locale))
-              .filter(({ label }) => label !== "");
+              .map((row) => displayItem(row, locale))
+              .filter((item) =>
+                item.kind === "choice" ? item.options.length > 0 : item.label !== "",
+              );
     // Presentation has no timers or host calls; visibility changes only the game frame, not diagnostics.
     return {
       alerts: translated,
@@ -169,8 +207,6 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
           : [],
         timeline: options.overlayTimeline ? rows : [],
         language: locale.uiLanguage,
-        northLabel: locale.translate("app.north"),
-        overflowLabel: (additional) => locale.translate("app.moreAlerts", { additional }),
         scale: options.scale,
         style: options.style,
         timelineDensity: options.timelineDensity,

@@ -5,6 +5,10 @@
   import { sound } from "$src/sound";
   import { speech } from "$src/speech";
   import type { SpeechStatus } from "$src/speech";
+  import Pause from "@lucide/svelte/icons/pause";
+  import Play from "@lucide/svelte/icons/play";
+  import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
+  import Timer from "@lucide/svelte/icons/timer";
   import type { TFunction } from "i18next";
   import { onMount } from "svelte";
 
@@ -12,6 +16,7 @@
   import { overlayModel } from "./overlay-model";
   import OverlayPreview from "./overlay-preview.svelte";
   import { summerfordDemo } from "./summerford-demo";
+  import { visibleAlerts } from "./visible-alerts";
 
   const {
     uiTranslate,
@@ -75,7 +80,22 @@
         return "cycle";
       }
       return "finish";
+    }),
+    diagramGuidance = $derived.by(() => {
+      const instructions =
+        frame === undefined
+          ? []
+          : visibleAlerts(frame).filter(({ instruction }) => instruction !== undefined);
+      return [...new Set(instructions.map(({ text }) => text))].join(" · ");
     });
+
+  function formatClock(timeMs: number) {
+    const seconds = Math.floor(timeMs / 1000);
+    const minutes = Math.floor(seconds / 60)
+      .toString()
+      .padStart(2, "0");
+    return `${minutes}:${(seconds % 60).toString().padStart(2, "0")}`;
+  }
 
   const update = (announce: boolean) => {
       if (catalog === undefined) {
@@ -156,19 +176,24 @@
       enabled = true;
       running = true;
       failed = false;
-      leaseAt = -Infinity;
       lastAt = performance.now();
       update(false);
     },
     stop = () => {
+      if (!enabled) {
+        return;
+      }
       running = false;
       enabled = false;
       frame = undefined;
       onFrame(undefined);
       speech.cancelOwner("summerford-demo");
       sound.cancelOwner("summerford-demo");
-      hostClient.clearOverlays("timeline");
-      hostClient.clearOverlays("alerts");
+      if (leaseAt !== -Infinity) {
+        hostClient.clearOverlays("timeline");
+        hostClient.clearOverlays("alerts");
+        leaseAt = -Infinity;
+      }
     };
   onMount(() => {
     let disposed = false;
@@ -209,28 +234,26 @@
   });
 </script>
 
-<section class="space-y-3 border-t pt-4" aria-label={uiTranslate("app.demoTitle")}>
-  <h2 class="text-sm font-medium">{uiTranslate("app.demoTitle")}</h2>
-  <p class="text-sm text-muted-foreground">{uiTranslate("app.demoHelp")}</p>
+<section class="space-y-3 border-t pt-4" aria-label={uiTranslate("training.title")}>
+  <h2 class="text-sm font-medium">{uiTranslate("training.title")}</h2>
+  <p class="text-sm text-muted-foreground">{uiTranslate("training.help")}</p>
   <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1" role="status">
-      <span>{uiTranslate(`app.demoState.${playbackState}`)}</span>
+      <span>{uiTranslate(`training.state.${playbackState}`)}</span>
       {#if enabled}
-        <strong>{uiTranslate("app.demoActive")}</strong>
-        <span>{uiTranslate(`app.demoStage.${stage}`)}</span>
+        <strong>{uiTranslate("training.active")}</strong>
+        <span>{uiTranslate(`training.stage.${stage}`)}</span>
       {/if}
     </div>
-    <span class="tabular-nums"
-      >{uiTranslate("app.demoElapsed", {
-        seconds: (elapsedMs / 1000).toFixed(1),
-        total: summerfordDemo.durationMs / 1000,
-      })}</span
-    >
+    <span class="inline-flex items-center gap-1.5 tabular-nums">
+      <Timer class="size-4" aria-hidden="true" />
+      {formatClock(elapsedMs)} / {formatClock(summerfordDemo.durationMs)}
+    </span>
   </div>
   <div
-    class="grid max-w-4xl grid-cols-1 gap-1 rounded-lg border bg-muted/50 p-1 sm:grid-cols-3 xl:grid-cols-5"
+    class="grid max-w-4xl grid-cols-1 gap-1 rounded-lg border bg-muted/50 p-1 sm:grid-cols-3 xl:grid-cols-6"
     role="group"
-    aria-label={uiTranslate("app.demoScenes")}
+    aria-label={uiTranslate("training.scenes")}
   >
     {#each summerfordDemo.scenes as value}
       <Button
@@ -238,14 +261,16 @@
         class="w-full"
         disabled={catalog === undefined}
         aria-pressed={scene === value}
-        onclick={() => restart(value)}>{uiTranslate(`app.demoScene.${value}`)}</Button
+        onclick={() => restart(value)}>{uiTranslate(`training.scene.${value}`)}</Button
       >
     {/each}
   </div>
   <div class="flex max-w-4xl flex-wrap items-center gap-3">
-    <div class="grid w-full grid-cols-1 gap-2 sm:w-auto sm:grid-cols-3">
+    <div class="flex flex-wrap gap-2">
       <Button
-        class="min-w-32"
+        size="icon"
+        title={uiTranslate(running ? "training.pause" : "training.play")}
+        aria-label={uiTranslate(running ? "training.pause" : "training.play")}
         disabled={catalog === undefined}
         onclick={() => {
           if (!enabled || elapsedMs === summerfordDemo.durationMs) restart(scene);
@@ -253,33 +278,44 @@
             running = !running;
             lastAt = performance.now();
           }
-        }}>{uiTranslate(running ? "app.demoPause" : "app.demoStart")}</Button
+        }}
+        >{#if running}<Pause aria-hidden="true" />{:else}<Play aria-hidden="true" />{/if}</Button
       >
       <Button
-        class="min-w-32"
+        size="icon"
         variant="outline"
+        title={uiTranslate("training.restart")}
+        aria-label={uiTranslate("training.restart")}
         disabled={catalog === undefined}
-        onclick={() => restart(scene)}>{uiTranslate("app.demoRestart")}</Button
+        onclick={() => restart(scene)}><RotateCcw aria-hidden="true" /></Button
       >
       <Button class="min-w-32" variant="outline" disabled={!enabled} onclick={stop}
-        >{uiTranslate("app.demoStop")}</Button
+        >{uiTranslate("training.stop")}</Button
       >
     </div>
   </div>
   {#if frame !== undefined}
     <div class="flex flex-wrap items-start gap-3">
       <OverlayPreview
-        label={uiTranslate("app.overlayTimelineLabel")}
-        errorText={uiTranslate("app.overlayPreviewFailed")}
+        label={uiTranslate("overlay.timelineLabel")}
+        errorText={uiTranslate("overlay.previewFailed")}
         presentation={frame}
       />
       <OverlayPreview
-        label={uiTranslate("app.overlayAlertsLabel")}
-        errorText={uiTranslate("app.overlayPreviewFailed")}
+        label={uiTranslate("overlay.alerts")}
+        errorText={uiTranslate("overlay.previewFailed")}
         presentation={frame}
         surface="alerts"
       />
     </div>
   {/if}
-  {#if failed}<p role="alert">{uiTranslate("app.demoFailed")}</p>{/if}
+  <p
+    class="sr-only"
+    role="status"
+    aria-label={uiTranslate("training.scene.diagrams")}
+    lang={contentLanguage}
+  >
+    {diagramGuidance}
+  </p>
+  {#if failed}<p role="alert">{uiTranslate("training.failed")}</p>{/if}
 </section>

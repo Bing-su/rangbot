@@ -20,9 +20,7 @@
 
   $effect(() => {
     const target = canvas,
-      { overflowLabel, ...frame } = presentation,
-      // Track nested settings before yielding, and preserve the formatter as a callable value.
-      current = { ...$state.snapshot(frame), overflowLabel },
+      current = $state.snapshot(presentation),
       selected = surface;
     let cancelled = false;
     if (target !== undefined) {

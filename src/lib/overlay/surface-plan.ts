@@ -47,8 +47,6 @@ const surfacePlan = (
       style: frame.style,
       maximumHeight: frame.maximumHeight,
       language: frame.language,
-      northLabel: frame.northLabel,
-      overflow: frame.overflowLabel(alerts.length),
       content:
         surface === "alerts"
           ? alerts.map((alert) =>

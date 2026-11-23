@@ -74,7 +74,7 @@ mount(App, {
     ...(alternate && {
       liveAlternatives: [
         {
-          descriptionKey: "app.liveDescription",
+          descriptionKey: "live.description",
           encounter: liveEncounter,
           i18n: liveI18n,
           id: "alternate",

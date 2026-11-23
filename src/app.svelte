@@ -41,7 +41,7 @@
   let primaryTab = $state("settings");
 
   let diagnosticEntries: ReturnType<typeof diagnostics.append> = $state([]),
-    demoFrame: OverlayFrame | undefined = $state();
+    trainingFrame: OverlayFrame | undefined = $state();
 
   const logDiagnostic = (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => {
     diagnosticEntries = diagnostics.append(diagnosticEntries, kind, Date.now());
@@ -52,7 +52,7 @@
       i18n,
       liveI18n,
       liveEncounter,
-      liveDescriptionKey = "app.noLiveContent",
+      liveDescriptionKey = "live.noContent",
       liveContentId = "primary",
       liveZoneIds,
       liveAlternatives = [],
@@ -89,6 +89,10 @@
       hasInput: () => connection.state !== undefined,
       setContext: connection.setContext,
     }),
+    trainingActive = $derived(
+      primaryTab === "settings" && preferences.state.settingsTab === "overlay",
+    ),
+    demoFrame = $derived(trainingActive ? trainingFrame : undefined),
     liveState = $derived(connection.state),
     liveFailed = $derived(connection.failed),
     observed = $derived(connection.observed),
@@ -119,29 +123,27 @@
           instruction: undefined,
           severity: "info",
           icon: "status.info",
-          text: uiTranslate("app.overlayAlertsLabel"),
+          text: uiTranslate("overlay.alerts"),
         },
         {
           instruction: undefined,
           severity: "alert",
           icon: "mechanic.stack",
-          text: uiTranslate("app.overlayAlertsLabel"),
+          text: uiTranslate("overlay.alerts"),
         },
         {
           instruction: diagram.grid3x3({ column: 1, row: 1, north: "top" }),
           severity: "alarm",
           icon: "status.warning",
-          text: uiTranslate("app.overlayAlertsLabel"),
+          text: uiTranslate("overlay.alerts"),
         },
       ],
-      northLabel: uiTranslate("app.north"),
-      overflowLabel: (additional) => uiTranslate("app.moreAlerts", { additional }),
       scale: preferences.state.overlayScale,
       style: preferences.state.overlayStyle,
-      title: uiTranslate("app.overlayTimelineLabel"),
+      title: uiTranslate("overlay.timelineLabel"),
       language: activeUiLanguage,
       timeline: Array.from({ length: 12 }, (_, index) => ({
-        label: uiTranslate("app.overlayTimelineLabel"),
+        label: uiTranslate("overlay.timelineLabel"),
         active: index === 0,
         durationMs: 10_000,
         remaining: "",
@@ -177,7 +179,7 @@
           report("manual", "NATIVE_PREVIEW_SHOWN");
         } else if (kind === "speech" && speech.canPreview()) {
           report("manual", "SPEECH_REQUESTED");
-          speech.speak(uiTranslate("app.overlayAlertsLabel"), activeUiLanguage, {
+          speech.speak(uiTranslate("overlay.alerts"), activeUiLanguage, {
             onError: () => report("failed", "SPEECH_ERROR"),
             owner: undefined,
             onStatus: output.recordSpeechStatus,
@@ -406,43 +408,43 @@
 
 {#snippet liveStatus()}
   <section class="space-y-2" aria-labelledby="live-title">
-    <h2 id="live-title" class="text-sm font-semibold">{uiTranslate("app.liveTitle")}</h2>
+    <h2 id="live-title" class="text-sm font-semibold">{uiTranslate("live.alerts")}</h2>
     {#if liveState === undefined || liveState.session.zoneId === undefined || liveState.selectedId !== undefined}
       <p>{uiTranslate(activeLiveContent.descriptionKey)}</p>
     {/if}
     {#if liveState}
       <p>
-        {uiTranslate("app.localRole", {
-          role: uiTranslate(`app.role${liveState.session.role ?? "unknown"}`),
+        {uiTranslate("live.localRole", {
+          role: uiTranslate(`live.role.${liveState.session.role ?? "unknown"}`),
         })}
       </p>
     {/if}
     {#if livePresentation.timeline.length > 0}
-      <TimelineList entries={livePresentation.timeline} label={uiTranslate("app.liveTimeline")} />
+      <TimelineList entries={livePresentation.timeline} label={uiTranslate("live.timeline")} />
     {/if}
     {#if liveFailed}
-      <p role="status">{uiTranslate("app.liveFailed")}</p>
+      <p role="status">{uiTranslate("live.failed")}</p>
     {:else if output.state.alerts.length > 0}
       <div role="status">
         {#each livePresentation.alerts as { alert, translation }}
           {#if alert.severity}
-            <span class="sr-only">{uiTranslate(`app.severity${alert.severity}`)}</span>
+            <span class="sr-only">{uiTranslate(`live.severity.${alert.severity}`)}</span>
           {/if}
           {#if translation.kind === "translated"}
             <p lang={translation.language}>{translation.text}</p>
           {:else}
-            <p>{uiTranslate("app.missingTranslation", { key: alert.messageKey })}</p>
+            <p>{uiTranslate("live.missingTranslation", { key: alert.messageKey })}</p>
           {/if}
         {/each}
       </div>
     {:else if liveState && liveState.session.zoneId === undefined}
-      <p role="status">{uiTranslate("app.liveZoneWaiting")}</p>
+      <p role="status">{uiTranslate("live.zoneWaiting")}</p>
     {:else if liveState && liveContents.length > 0 && liveState.selectedId === undefined}
-      <p role="status">{uiTranslate("app.liveWrongZone")}</p>
+      <p role="status">{uiTranslate("live.wrongZone")}</p>
     {:else if liveState}
-      <p role="status">{uiTranslate("app.liveReady")}</p>
+      <p role="status">{uiTranslate("live.ready")}</p>
     {:else}
-      <p role="status">{uiTranslate("app.hostWaiting")}</p>
+      <p role="status">{uiTranslate("connection.waitingForAct")}</p>
     {/if}
   </section>
 {/snippet}
@@ -461,9 +463,11 @@
     failed={preferences.failOverlay}
   />
   {#if preferences.state.settingsFailed || preferences.state.setupStorageFailed}<p role="status">
-      {uiTranslate("app.settingsFailed")}
+      {uiTranslate("settings.failed")}
     </p>{/if}
-  {#if preferences.state.overlayFailed}<p role="status">{uiTranslate("app.overlayFailed")}</p>{/if}
+  {#if preferences.state.overlayFailed}<p role="status">
+      {uiTranslate("overlay.updateFailed")}
+    </p>{/if}
   <Tabs
     bind:value={primaryTab}
     orientation="vertical"
@@ -473,41 +477,41 @@
     <aside class="flex w-24 shrink-0 flex-col overflow-y-auto border-r pr-2 sm:w-36 sm:pr-3">
       <h1 class="mb-6 px-2"><img src={logo} alt="Rangbot" class="size-10" /></h1>
       <TabsList
-        aria-label={uiTranslate("app.tabNavigation")}
+        aria-label={uiTranslate("navigation.label")}
         class="w-full flex-1 items-stretch justify-start gap-1 bg-transparent p-0 data-vertical:h-auto"
       >
         <TabsTrigger value="common" class="nav-item">
-          <Settings aria-hidden="true" />{uiTranslate("app.tabCommon")}
+          <Settings aria-hidden="true" />{uiTranslate("navigation.common")}
         </TabsTrigger>
         <TabsTrigger value="settings" class="nav-item"
-          ><Swords aria-hidden="true" />{uiTranslate("app.tabSettings")}</TabsTrigger
+          ><Swords aria-hidden="true" />{uiTranslate("navigation.encounter")}</TabsTrigger
         >
         <TabsTrigger value="diagnostics" class="nav-item mt-auto"
-          ><Activity aria-hidden="true" />{uiTranslate("app.tabDiagnostics")}</TabsTrigger
+          ><Activity aria-hidden="true" />{uiTranslate("navigation.diagnostics")}</TabsTrigger
         >
         <TabsTrigger value="info" class="nav-item"
-          ><Info aria-hidden="true" />{uiTranslate("app.tabInfo")}</TabsTrigger
+          ><Info aria-hidden="true" />{uiTranslate("navigation.info")}</TabsTrigger
         >
       </TabsList>
       <div class="mt-3 border-t pt-3 text-xs text-muted-foreground">
         <p role="status">
           {uiTranslate(
             setupConnectionLost
-              ? "app.connectionLost"
+              ? "connection.lost"
               : liveState
-                ? "app.connectionReady"
-                : "app.connectionWaiting",
+                ? "connection.ready"
+                : "connection.waiting",
           )}
         </p>
       </div>
     </aside>
     <TabsContent value="common" class="min-h-0 min-w-0 flex-1 overflow-y-auto space-y-4">
       <h2 class="flex items-center gap-2 font-semibold">
-        <Settings class="size-4" aria-hidden="true" />{uiTranslate("app.tabCommon")}
+        <Settings class="size-4" aria-hidden="true" />{uiTranslate("navigation.common")}
       </h2>
       <SettingSelect
         id={"ui-language"}
-        label={uiTranslate("app.previewUiLanguage")}
+        label={uiTranslate("language.interface")}
         value={activeUiLanguage}
         options={[
           { value: "en", label: "English", lang: "en" },
@@ -532,13 +536,14 @@
       {previewSetting}
       {settingsPreviewFrame}
       currentEncounterId={liveState?.selectedId}
-      onFrame={(frame) => (demoFrame = frame)}
+      {trainingActive}
+      onFrame={(frame) => (trainingFrame = frame)}
     />
     {#if primaryTab === "diagnostics"}
       <!-- Load diagnostic controls on demand; live input and all encounters are already prepared. -->
       {#await import("./lib/diagnostics/diagnostics-panel.svelte")}
         <TabsContent value="diagnostics"
-          ><p role="status">{uiTranslate("diagnostics.pending")}</p></TabsContent
+          ><p role="status">{uiTranslate("diagnostics.result.pending")}</p></TabsContent
         >
       {:then { default: DiagnosticsPanel }}
         <DiagnosticsPanel
@@ -554,7 +559,7 @@
         />
       {:catch}
         <TabsContent value="diagnostics"
-          ><p role="alert">{uiTranslate("diagnostics.error")}</p></TabsContent
+          ><p role="alert">{uiTranslate("diagnosticLog.error")}</p></TabsContent
         >
       {/await}
     {/if}

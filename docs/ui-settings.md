@@ -25,7 +25,7 @@ Use explicit speech/sound test actions to check your audio setup. Playback statu
 
 ## Overlay preferences
 
-Timeline and alerts are independent surfaces. Select the surface before changing visibility, geometry or opacity. The management tab's palette is separate from the game overlay theme. For placement, preview and countdown interpretation, see [overlay controls](overlay-controls.md).
+Timeline and alerts have independent visibility switches. Select a surface before changing its geometry or opacity. The management tab's palette is separate from the game overlay theme. For placement, preview and countdown interpretation, see [overlay controls](overlay-controls.md).
 
 ## Combat strategies
 

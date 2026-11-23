@@ -303,7 +303,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       id: definition.id,
       zoneIds,
       catalogs: resolvedCatalogs,
-      descriptionKey: "app.liveDescription",
+      descriptionKey: "live.description",
       ...(settings === undefined ? {} : { settings }),
       encounter: {
         id: definition.id,

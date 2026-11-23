@@ -32,20 +32,22 @@ type EventRow = {
   active: boolean;
   relative: boolean;
   group?: string;
-  choiceId?: string;
 };
 type Marker = {
-  kind: "choice" | "merge" | "loop" | "truncated" | "error" | "waiting";
+  kind: "merge" | "loop" | "truncated" | "error" | "waiting";
   id: string;
   iteration?: number;
   relative?: boolean;
   group?: string;
-  choiceId?: string;
-  optionIndex?: number;
-  unresolved?: boolean;
-  omitted?: number;
 };
-type DisplayRow = EventRow | Marker;
+type ChoiceOption = {
+  id: string;
+  unresolved: boolean;
+  actions: EventRow[];
+  omitted: number;
+};
+type Choice = { kind: "choice"; id: string; options: ChoiceOption[] };
+type DisplayRow = EventRow | Choice | Marker;
 type Group = { atMs: number; rows: DisplayRow[]; loop?: Frame["loops"][number] | undefined };
 
 const eventRow = (
@@ -96,36 +98,31 @@ const eventRow = (
     // Next-iteration previews have no scope yet; their event IDs are unique in the document.
     return frame.loops.find((loop) => loop.definition.events.some(({ id }) => id === eventId));
   },
-  candidateRows = (
+  branchChoice = (
     frame: Frame,
     branch: Branch,
     includes: (id: string) => boolean,
-  ): DisplayRow[] => {
+  ): Choice | undefined => {
     if (branch.status !== "waiting" && branch.status !== "open") {
-      return [];
+      return undefined;
     }
-    const rows: DisplayRow[] = [];
+    const options: ChoiceOption[] = [];
     for (const option of branch.definition.options) {
       if (
         !option.requires.every(([branchId, optionId]) => latestChoice(frame, branchId) === optionId)
       ) {
         continue;
       }
-      for (const event of option.events) {
-        if (event.visible && includes(event.id)) {
-          rows.push(
-            Object.assign(
-              eventRow(event, `${branch.id}:${option.id}:${event.id}`, event.atMs, true),
-              { group: option.id },
-            ),
-          );
-        }
+      const actions = option.events
+        .filter((event) => event.visible && includes(event.id))
+        .map((event) => eventRow(event, `${branch.id}:${option.id}:${event.id}`, event.atMs, true));
+      if (actions.length > 0) {
+        options.push({ id: option.id, unresolved: true, actions, omitted: 0 });
       }
     }
-    if (rows.length > 0) {
-      rows.unshift({ kind: "choice", id: `choice:${branch.id}` });
-    }
-    return rows;
+    return options.length === 0
+      ? undefined
+      : { kind: "choice", id: `branch:${branch.id}`, options };
   },
   branchGroups = (frame: Frame, includes: (id: string) => boolean): Group[] => {
     const groups: Group[] = [];
@@ -133,8 +130,9 @@ const eventRow = (
       if (branch.status === "merged") {
         continue;
       }
-      const rows = candidateRows(frame, branch, includes),
-        mergeAvailable =
+      const choice = branchChoice(frame, branch, includes);
+      const rows: DisplayRow[] = choice === undefined ? [] : [choice];
+      const mergeAvailable =
           branch.definition.merge?.when.some(
             (signal) =>
               signal.atMs === undefined ||
@@ -146,9 +144,10 @@ const eventRow = (
             ? branch.definition.merge?.events.filter((event) => event.visible && includes(event.id))
             : []) ?? [];
       if (merged.length > 0) {
-        rows.push({ kind: "merge", id: `merge:${branch.id}`, relative: true });
+        const group = `merge:${branch.id}`;
+        rows.push({ kind: "merge", id: group, group, relative: true });
         for (const event of merged) {
-          rows.push(eventRow(event, `${branch.id}:merge:${event.id}`, event.atMs, true));
+          rows.push({ ...eventRow(event, `${group}:${event.id}`, event.atMs, true), group });
         }
       }
       if (rows.length > 0) {
@@ -163,87 +162,58 @@ const eventRow = (
     }
     return groups;
   },
-  alternativeRows = (
-    alternative: ReturnType<typeof timelineRuntime.project>["alternatives"][number],
-    optionIndex: number,
-    definitions: ReadonlyMap<string, Event>,
-  ): DisplayRow[] => {
-    const instance = JSON.stringify([alternative.choiceId, alternative.choiceAtMs]);
-    const rows: DisplayRow[] = [
-      {
-        kind: "choice",
-        id: `${instance}:${alternative.optionId}`,
-        group: alternative.optionId,
-        choiceId: instance,
-        optionIndex,
-        unresolved: alternative.state === "unresolved",
-      },
-    ];
-    for (const candidate of alternative.rows) {
-      const event = definitions.get(candidate.eventId);
-      if (event === undefined) {
-        throw new Error("Missing choice event");
-      }
-      rows.push({
-        ...eventRow(event, candidate.occurrenceId, candidate.remainingMs, false),
-        group: alternative.optionId,
-        choiceId: instance,
-        originBasis: "scheduled" as const,
-        route: "unresolved" as const,
-      });
-    }
-    if (alternative.omitted > 0) {
-      rows.push({
-        kind: "truncated",
-        id: `${instance}:${alternative.optionId}:omitted`,
-        choiceId: instance,
-        group: alternative.optionId,
-        omitted: alternative.omitted,
-      });
-    }
-    return rows;
-  },
   addChoiceGroups = (
     frame: Frame,
     projection: ReturnType<typeof timelineRuntime.project>,
     groups: Group[],
     definitions: ReadonlyMap<string, Event>,
   ) => {
-    const choices = new Map<string, DisplayRow[]>();
+    const choices = new Map<string, { definitionId: string; options: ChoiceOption[] }>();
     for (const alternative of projection.alternatives) {
       const instance = JSON.stringify([alternative.choiceId, alternative.choiceAtMs]);
-      const rows: DisplayRow[] = choices.get(instance) ?? [];
-      const index = rows.filter((row) => row.kind === "choice").length + 1;
-      rows.push(...alternativeRows(alternative, index, definitions));
-      choices.set(instance, rows);
-    }
-    for (const [id, rows] of choices) {
-      const candidates = rows.filter((row) => row.kind === "event");
-      if (candidates.length > 0) {
-        groups.push({
-          atMs: frame.atMs + Math.min(...candidates.map((row) => row.remainingMs)),
-          rows,
+      const choice = choices.get(instance) ?? { definitionId: alternative.choiceId, options: [] };
+      const actions = alternative.rows.map((candidate): EventRow => {
+        const event = definitions.get(candidate.eventId);
+        if (event === undefined) {
+          throw new Error("Missing choice event");
+        }
+        return {
+          ...eventRow(event, candidate.occurrenceId, candidate.remainingMs, false),
+          originBasis: "scheduled",
+          route: "unresolved",
+        };
+      });
+      if (actions.length > 0) {
+        choice.options.push({
+          id: alternative.optionId,
+          actions,
+          unresolved: alternative.state === "unresolved",
+          omitted: alternative.omitted,
         });
-        const alternative = projection.alternatives.find(
-          (option) => JSON.stringify([option.choiceId, option.choiceAtMs]) === id,
-        );
-        const topology = frame.document.choices.find(
-          (choice) => choice.id === alternative?.choiceId,
-        );
-        const successor = frame.document.phases.find((phase) =>
-          phase.after.some((after) => after.from === topology?.stepId),
-        );
-        const joined = groups.find(
-          (group) =>
-            group.atMs > frame.atMs + Math.min(...candidates.map((row) => row.remainingMs)) &&
-            group.rows.some(
-              (row) =>
-                row.kind === "event" &&
-                successor?.events.some((event) => event.id === row.eventId) === true,
-            ),
-        );
-        joined?.rows.unshift({ kind: "merge", id: `merge:${id}`, relative: false });
+        choices.set(instance, choice);
       }
+    }
+    for (const [id, { definitionId, options }] of choices) {
+      const atMs =
+        frame.atMs +
+        Math.min(
+          ...options.flatMap(({ actions }) => actions.map(({ remainingMs }) => remainingMs)),
+        );
+      groups.push({ atMs, rows: [{ kind: "choice", id, options }] });
+      const topology = frame.document.choices.find((choice) => choice.id === definitionId);
+      const successor = frame.document.phases.find((phase) =>
+        phase.after.some((after) => after.from === topology?.stepId),
+      );
+      const joined = groups.find(
+        (group) =>
+          group.atMs > atMs &&
+          group.rows.some(
+            (row) =>
+              row.kind === "event" &&
+              successor?.events.some((event) => event.id === row.eventId) === true,
+          ),
+      );
+      joined?.rows.unshift({ kind: "merge", id: `merge:${id}`, relative: false });
     }
   },
   scheduledGroups = (frame: Frame, includes: (id: string) => boolean): Group[] => {
@@ -310,4 +280,4 @@ const eventRow = (
   };
 
 export { timelineDisplay };
-export type { DisplayRow };
+export type { EventRow };

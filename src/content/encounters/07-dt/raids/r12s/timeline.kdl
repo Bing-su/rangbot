@@ -13,7 +13,7 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
             section opening at=0 {
                 sync 0 InCombat after=1 before=0 inGameCombat="1"
                 sync 10.6 StartsUsing after=10 before=15 id=B4D7 source=Lindwurm
-                event the-fixer-occurrence-1 15.6 name="The Fixer" {
+                event the-fixer-occurrence-1 15.6 name="The Fixer" icon=mechanic.raidwide {
                     sync Ability id=B4D7 source=Lindwurm
                 }
                 sync 25.8 Ability id=B7C4 source=Lindwurm
@@ -51,7 +51,7 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
                 event fourth-wall-fusion-occurrence-2 27.3 name="Fourth-wall Fusion" {
                     sync Ability id=B9B9 source=Lindwurm
                 }
-                event the-fixer-occurrence-2 37.3 name="The Fixer" {
+                event the-fixer-occurrence-2 37.3 name="The Fixer" icon=mechanic.raidwide {
                     sync Ability id=B4D7 source=Lindwurm
                 }
             }
@@ -149,7 +149,7 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
                     sync Ability id=B4A8 source=Lindwurm
                 }
                 sync 25.6 Ability id=B479 source=Lindwurm
-                event the-fixer-occurrence-3 33.7 name="The Fixer" {
+                event the-fixer-occurrence-3 33.7 name="The Fixer" icon=mechanic.raidwide {
                     sync Ability id=B4D7 source=Lindwurm
                 }
             }

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { hostClient } from "$src/host/host-client";
   import type { createLiveConnection } from "$src/lib/live/live-connection.svelte";
   import type { liveOutput } from "$src/lib/live/live-output.svelte";
   import OpacityControl from "$src/lib/overlay/opacity-control.svelte";
@@ -22,11 +21,13 @@
   import { speech } from "$src/speech";
   import AudioLines from "@lucide/svelte/icons/audio-lines";
   import CheckIcon from "@lucide/svelte/icons/check";
+  import Clock from "@lucide/svelte/icons/clock";
   import Crosshair from "@lucide/svelte/icons/crosshair";
   import Eye from "@lucide/svelte/icons/eye";
-  import EyeOff from "@lucide/svelte/icons/eye-off";
+  import GitFork from "@lucide/svelte/icons/git-fork";
   import Languages from "@lucide/svelte/icons/languages";
   import Monitor from "@lucide/svelte/icons/monitor";
+  import Timer from "@lucide/svelte/icons/timer";
   import X from "@lucide/svelte/icons/x";
   import type { i18n as I18n } from "i18next";
 
@@ -45,6 +46,7 @@
     settingsPreviewFrame,
     currentEncounterId,
     onFrame,
+    trainingActive,
   }: {
     preferences: ReturnType<typeof settingsController.create>;
     output: ReturnType<typeof liveOutput.create>;
@@ -56,6 +58,7 @@
     previewSetting: (kind: "overlay" | "speech" | "sound") => Promise<void>;
     settingsPreviewFrame: () => OverlayFrame;
     currentEncounterId?: string | undefined;
+    trainingActive: boolean;
     onFrame: (frame: OverlayFrame | undefined) => void;
   } = $props();
   const overlayScales = scaleDefinition.values,
@@ -69,62 +72,38 @@
     );
 </script>
 
-{#snippet overlayPreviewButton()}
-  <Button
-    size="icon"
-    variant="outline"
-    title={uiTranslate("app.toggleOverlay")}
-    aria-label={uiTranslate("app.toggleOverlay")}
-    aria-pressed={preferences.state.selectedSurface === "timeline"
-      ? preferences.state.overlayTimeline
-      : preferences.state.overlayAlerts}
-    disabled={preferences.state.surfacePositioning.timeline ||
-      preferences.state.surfacePositioning.alerts}
-    onclick={() => {
-      if (preferences.state.selectedSurface === "timeline")
-        preferences.state.overlayTimeline = !preferences.state.overlayTimeline;
-      else preferences.state.overlayAlerts = !preferences.state.overlayAlerts;
-      preferences.saveSettings();
-      hostClient.clearOverlays(preferences.state.selectedSurface);
-    }}
-  >
-    {#if preferences.state.selectedSurface === "timeline" ? preferences.state.overlayTimeline : preferences.state.overlayAlerts}<Eye
-        aria-hidden="true"
-      />{:else}<EyeOff aria-hidden="true" />{/if}
-  </Button>
-{/snippet}
 <TabsContent value="settings" class="min-h-0 min-w-0 flex-1 overflow-y-auto">
   <Tabs bind:value={preferences.state.settingsTab}>
     <TabsList
-      aria-label={uiTranslate("app.tabSettings")}
+      aria-label={uiTranslate("navigation.encounter")}
       variant="line"
       class="max-w-full flex-wrap justify-start border-b data-horizontal:h-auto"
     >
       <TabsTrigger value="overlay"
-        ><Monitor aria-hidden="true" />{uiTranslate("app.tabOverlay")}</TabsTrigger
+        ><Monitor aria-hidden="true" />{uiTranslate("navigation.overlay")}</TabsTrigger
       >
       <TabsTrigger value="audio"
-        ><AudioLines aria-hidden="true" />{uiTranslate("app.tabAudio")}</TabsTrigger
+        ><AudioLines aria-hidden="true" />{uiTranslate("navigation.audio")}</TabsTrigger
       >
       <TabsTrigger value="language"
-        ><Languages aria-hidden="true" />{uiTranslate("app.tabLanguage")}</TabsTrigger
+        ><Languages aria-hidden="true" />{uiTranslate("navigation.language")}</TabsTrigger
       >
-      <TabsTrigger value="combat">{uiTranslate("app.tabCombat")}</TabsTrigger>
+      <TabsTrigger value="combat">{uiTranslate("navigation.combat")}</TabsTrigger>
     </TabsList>
     {#if (hostCounts || setupConnectionLost) && (preferences.state.setupStep !== "done" || observed.inputSequence === undefined)}
       <div class="flex flex-wrap items-center gap-2 text-sm">
         <p role="status">
           {uiTranslate(
             setupConnectionLost
-              ? "app.setup.disconnected"
+              ? "setup.disconnected"
               : observed.inputSequence === undefined
-                ? "app.setup.waitingInput"
-                : "app.setup.inputReady",
+                ? "setup.waitingInput"
+                : "setup.inputReady",
           )}
         </p>
         {#if setupConnectionLost || observed.inputSequence === undefined}
           <Button size="sm" variant="outline" onclick={openConnectionDiagnostics}
-            >{uiTranslate("app.tabDiagnostics")}</Button
+            >{uiTranslate("navigation.diagnostics")}</Button
           >
         {/if}
       </div>
@@ -141,18 +120,18 @@
         {#if preferences.state.positionRestoreFailed.timeline || preferences.state.positionRestoreFailed.alerts}<p
             role="status"
           >
-            {uiTranslate("app.positionRestoreFailed")}
+            {uiTranslate("overlay.position.restoreFailed")}
           </p>{/if}
         {#if preferences.state.overlayScaleFailed}<p role="status">
-            {uiTranslate("app.overlayScaleFailed")}
+            {uiTranslate("overlay.appearance.scaleFailed")}
           </p>{/if}
       </div>
       <section
         class="grid items-start gap-x-10 gap-y-4 border-t pt-2 lg:grid-cols-[minmax(18rem,1fr)_minmax(18rem,1fr)]"
-        aria-label={uiTranslate("app.tabOverlay")}
+        aria-label={uiTranslate("navigation.overlay")}
       >
         <div>
-          <div role="group" aria-label={uiTranslate("app.overlayVisibility")}>
+          <div role="group" aria-label={uiTranslate("overlay.visibility")}>
             <label
               for="overlayTimeline"
               class="flex items-center justify-between gap-2 border-b py-2 text-sm"
@@ -166,7 +145,7 @@
                   preferences.saveSettings();
                 }}
               />
-              {uiTranslate("app.overlayTimelineLabel")}
+              {uiTranslate("overlay.timelineLabel")}
             </label>
             <label
               for="overlayAlerts"
@@ -181,12 +160,12 @@
                   preferences.saveSettings();
                 }}
               />
-              {uiTranslate("app.overlayAlertsLabel")}
+              {uiTranslate("overlay.alerts")}
             </label>
           </div>
           <SettingSelect
             id={"overlay-scale"}
-            label={uiTranslate("app.overlayScale")}
+            label={uiTranslate("overlay.appearance.scale")}
             value={String(preferences.state.overlayScale)}
             options={overlayScales.map((scale) => ({ value: String(scale), label: `${scale}%` }))}
             change={(value) => {
@@ -196,11 +175,11 @@
           />
           <SettingSelect
             id={"timeline-density"}
-            label={uiTranslate("app.timelineDensity")}
+            label={uiTranslate("overlay.timeline.density")}
             value={preferences.state.timelineDensity}
             options={[
-              { value: "comfortable", label: uiTranslate("app.timelineComfortable") },
-              { value: "compact", label: uiTranslate("app.timelineCompact") },
+              { value: "comfortable", label: uiTranslate("overlay.timeline.comfortable") },
+              { value: "compact", label: uiTranslate("overlay.timeline.compact") },
             ]}
             change={(value) => {
               if (value === "comfortable" || value === "compact") {
@@ -211,11 +190,11 @@
           />
           <SettingSelect
             id={"overlay-style"}
-            label={uiTranslate("app.overlayStyle")}
+            label={uiTranslate("overlay.appearance.style")}
             value={preferences.state.overlayStyle}
             options={presentation.style.options.map((value) => ({
               value,
-              label: uiTranslate(`app.overlayStyle${value}`),
+              label: uiTranslate(`overlay.appearance.theme.${value}`),
             }))}
             change={(value) => {
               const selected = presentation.style.safeParse(value);
@@ -228,12 +207,12 @@
         </div>
         <div class="space-y-4 rounded-lg bg-muted/50 p-4">
           <h2 class="flex items-center gap-2 text-sm font-medium">
-            <Eye class="size-4" aria-hidden="true" />{uiTranslate("diagnostics.preview")}
+            <Eye class="size-4" aria-hidden="true" />{uiTranslate("overlay.appearanceSample")}
           </h2>
           <div class="flex items-center gap-2">
             <div
               role="group"
-              aria-label={uiTranslate("app.positionSurface")}
+              aria-label={uiTranslate("overlay.position.surface")}
               class="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-lg border bg-background/60 p-1"
             >
               {#each ["timeline", "alerts"] as surface}
@@ -248,18 +227,17 @@
                       preferences.state.selectedSurface = surface;
                   }}
                 >
-                  {uiTranslate(
-                    surface === "timeline" ? "app.overlayTimelineLabel" : "app.overlayAlertsLabel",
-                  )}
+                  {uiTranslate(surface === "timeline" ? "overlay.timelineLabel" : "overlay.alerts")}
                 </Button>
               {/each}
             </div>
-            {@render overlayPreviewButton()}
           </div>
           <div class="grid grid-cols-2 gap-3">
             {#each ["width", "height"] as dimension}
               <label class="grid min-w-0 gap-1.5 text-sm" for={`surface-${dimension}`}>
-                {uiTranslate(dimension === "width" ? "app.surfaceWidth" : "app.surfaceHeight")}
+                {uiTranslate(
+                  dimension === "width" ? "overlay.position.width" : "overlay.position.height",
+                )}
                 <Input
                   id={`surface-${dimension}`}
                   type="number"
@@ -278,15 +256,17 @@
             {/each}
           </div>
           {#if preferences.state.sizeFailed}<p role="alert" class="text-sm">
-              {uiTranslate("app.surfaceSizeFailed")}
+              {uiTranslate("overlay.position.invalidSize")}
             </p>{/if}
           <fieldset class="grid grid-cols-2 gap-x-4 gap-y-2 border-y py-3">
-            <legend class="sr-only">{uiTranslate("app.opacityTitle")}</legend>
+            <legend class="sr-only">{uiTranslate("overlay.appearance.opacity")}</legend>
             {#each ["background", "content"] as layer}
               <OpacityControl
                 id={`opacity-${layer}`}
                 label={uiTranslate(
-                  layer === "background" ? "app.backgroundOpacity" : "app.contentOpacity",
+                  layer === "background"
+                    ? "overlay.appearance.backgroundOpacity"
+                    : "overlay.appearance.contentOpacity",
                 )}
                 value={layer === "background"
                   ? preferences.state.opacitySettings[preferences.state.selectedSurface].background
@@ -315,7 +295,9 @@
               {#if activePositioning}<CheckIcon aria-hidden="true" />{:else}<Crosshair
                   aria-hidden="true"
                 />{/if}
-              {uiTranslate(activePositioning ? "app.positionDone" : "app.positionOverlay")}
+              {uiTranslate(
+                activePositioning ? "overlay.position.done" : "overlay.position.moveResize",
+              )}
             </Button>
             {#if activePositioning}
               <Button
@@ -323,61 +305,90 @@
                 class="w-full"
                 onclick={preferences.cancelSurfacePositioning}
               >
-                <X aria-hidden="true" />{uiTranslate("app.capture.cancel")}
+                <X aria-hidden="true" />{uiTranslate("common.cancel")}
               </Button>
             {:else}
               <Button variant="outline" class="w-full" onclick={preferences.resetSurfaceGeometry}>
-                {uiTranslate("app.resetGeometry")}
+                {uiTranslate("overlay.position.reset")}
               </Button>
             {/if}
           </div>
           <p class="min-h-10 text-sm text-muted-foreground" role="status">
-            {activePositioning ? uiTranslate("app.positionHelp") : ""}
+            {#if activePositioning}
+              {uiTranslate("overlay.position.help")}
+            {:else if !hostCounts}
+              {uiTranslate("overlay.position.needsHost")}
+            {/if}
           </p>
           <OverlayPreview
-            label={uiTranslate("app.overlayPreview")}
-            errorText={uiTranslate("app.overlayPreviewFailed")}
+            label={uiTranslate("overlay.sample")}
+            errorText={uiTranslate("overlay.previewFailed")}
             presentation={settingsPreviewFrame()}
             surface={preferences.state.selectedSurface}
           />
+          {#if preferences.state.selectedSurface === "timeline"}
+            <ul
+              class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted-foreground"
+              aria-label={uiTranslate("overlay.timeline.legend.title")}
+            >
+              <li class="flex items-center gap-1.5">
+                <Timer class="size-4" aria-hidden="true" />00:10 · {uiTranslate(
+                  "overlay.timeline.legend.elapsed",
+                )}
+              </li>
+              <li class="flex items-center gap-1.5">
+                <Clock class="size-4" aria-hidden="true" />5.0 · {uiTranslate(
+                  "overlay.timeline.legend.remaining",
+                )}
+              </li>
+              <li class="flex items-center gap-1.5">
+                <GitFork class="size-4" aria-hidden="true" />+3.5 · {uiTranslate(
+                  "overlay.timeline.legend.relative",
+                )}
+              </li>
+              <li>~3.5 · {uiTranslate("overlay.timeline.legend.scheduled")}</li>
+            </ul>
+          {/if}
           {#if preferences.state.overlaySample === "unavailable" || preferences.state.overlaySample === "failed"}
             <p role="status" class="pt-2 text-sm">
               {uiTranslate(
                 preferences.state.overlaySample === "unavailable"
-                  ? "app.setup.previewUnavailable"
-                  : "app.overlayPreviewFailed",
+                  ? "setup.previewUnavailable"
+                  : "overlay.previewFailed",
               )}
             </p>
           {/if}
         </div>
       </section>
-      <SummerfordDemo
-        {uiTranslate}
-        uiLanguage={activeUiLanguage}
-        contentLanguage={activeContentLanguage}
-        surfaceSizes={preferences.state.surfaceSizes}
-        opacity={preferences.state.opacitySettings}
-        scale={preferences.state.overlayScale}
-        style={preferences.state.overlayStyle}
-        density={preferences.state.timelineDensity}
-        speechEnabled={preferences.state.speechEnabled}
-        soundEnabled={preferences.state.soundEnabled}
-        overlayTimeline={preferences.state.overlayTimeline}
-        overlayAlerts={preferences.state.overlayAlerts}
-        onFrame={(frame) => {
-          onFrame(frame);
-        }}
-        onSpeechStatus={output.recordSpeechStatus}
-      />
+      {#if trainingActive}
+        <SummerfordDemo
+          {uiTranslate}
+          uiLanguage={activeUiLanguage}
+          contentLanguage={activeContentLanguage}
+          surfaceSizes={preferences.state.surfaceSizes}
+          opacity={preferences.state.opacitySettings}
+          scale={preferences.state.overlayScale}
+          style={preferences.state.overlayStyle}
+          density={preferences.state.timelineDensity}
+          speechEnabled={preferences.state.speechEnabled}
+          soundEnabled={preferences.state.soundEnabled}
+          overlayTimeline={preferences.state.overlayTimeline}
+          overlayAlerts={preferences.state.overlayAlerts}
+          onFrame={(frame) => {
+            onFrame(frame);
+          }}
+          onSpeechStatus={output.recordSpeechStatus}
+        />
+      {/if}
     </TabsContent>
     <TabsContent value="audio" class="grid gap-1 pt-2">
       <p role="status" class="text-sm text-muted-foreground">
-        {uiTranslate("app.speechStatus", {
-          status: uiTranslate(`app.speechStates.${output.state.speechStatus}`),
+        {uiTranslate("audio.speechStatus", {
+          status: uiTranslate(`audio.speechState.${output.state.speechStatus}`),
         })}
       </p>
       <p class="text-sm text-muted-foreground">
-        {uiTranslate("app.speechSummary", output.state.speechCounts)}
+        {uiTranslate("audio.speechSummary", output.state.speechCounts)}
       </p>
       <label
         for="speechEnabled"
@@ -395,12 +406,12 @@
             preferences.saveSettings();
           }}
         />
-        {uiTranslate("app.speechLabel")}
+        {uiTranslate("audio.speech")}
       </label>
       {#if output.state.speechFailed || preferences.state.speechSample === "failed"}<p
           role="status"
         >
-          {uiTranslate("app.speechFailed")}
+          {uiTranslate("audio.speechFailed")}
         </p>{/if}
       <label
         for="soundEnabled"
@@ -418,10 +429,10 @@
             preferences.saveSettings();
           }}
         />
-        {uiTranslate("app.soundLabel")}
+        {uiTranslate("audio.sound")}
       </label>
       {#if output.state.soundFailed || preferences.state.soundSample === "failed"}<p role="status">
-          {uiTranslate("app.soundFailed")}
+          {uiTranslate("audio.soundFailed")}
         </p>{/if}
       <div class="flex flex-wrap gap-2 pt-2">
         <Button
@@ -429,14 +440,14 @@
           variant="outline"
           disabled={!preferences.state.speechEnabled || preferences.state.settingsPreviewBusy}
           onclick={() => previewSetting("speech")}
-          ><AudioLines aria-hidden="true" />{uiTranslate("diagnostics.playSpeech")}</Button
+          ><AudioLines aria-hidden="true" />{uiTranslate("audio.playSpeech")}</Button
         >
         <Button
           size="sm"
           variant="outline"
           disabled={!preferences.state.soundEnabled || preferences.state.settingsPreviewBusy}
           onclick={() => previewSetting("sound")}
-          ><AudioLines aria-hidden="true" />{uiTranslate("diagnostics.playSound")}</Button
+          ><AudioLines aria-hidden="true" />{uiTranslate("audio.playSound")}</Button
         >
         {#if preferences.state.setupStep === "audio"}
           <Button
@@ -447,19 +458,19 @@
             onclick={() => preferences.advanceSetup("done")}
             >{uiTranslate(
               preferences.state.speechEnabled || preferences.state.soundEnabled
-                ? "app.setup.heard"
-                : "app.setup.finish",
+                ? "setup.heard"
+                : "setup.finish",
             )}</Button
           >
         {/if}
       </div>
       {#if preferences.state.speechSample === "unavailable" || preferences.state.soundSample === "unavailable"}
-        <p role="status">{uiTranslate("app.setup.audioUnavailable")}</p>
+        <p role="status">{uiTranslate("setup.audioUnavailable")}</p>
       {/if}
     </TabsContent>
     <TabsContent value="language" class="pt-2">
       {#if preferences.state.settingsApplyFailed}<p role="alert" class="mb-3 text-sm">
-          {uiTranslate("app.contentOptionsApplyFailed")}
+          {uiTranslate("combatSettings.applyFailed")}
         </p>{/if}
       {@const languages = [
         { value: "en", label: "English", lang: "en" },
@@ -467,7 +478,7 @@
       ]}
       <SettingSelect
         id={"content-language"}
-        label={uiTranslate("app.previewContentLanguage")}
+        label={uiTranslate("language.content")}
         value={activeContentLanguage}
         options={languages}
         change={(value) => {
@@ -479,9 +490,9 @@
       />
       <SettingSelect
         id={"log-language"}
-        label={uiTranslate("app.logLanguage")}
+        label={uiTranslate("language.gameLog")}
         value={preferences.state.logLanguage}
-        options={[{ value: "unknown", label: uiTranslate("app.logLanguageUnknown") }, ...languages]}
+        options={[{ value: "unknown", label: uiTranslate("language.unknown") }, ...languages]}
         change={(value) => {
           if (value === "unknown" || value === "en" || value === "ko")
             preferences.selectLogLanguage(value);

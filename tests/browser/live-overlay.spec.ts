@@ -161,10 +161,6 @@ test("redraws after a cancelled decode even when the visible alert returns to it
     };
   });
   await start(page, "?transient");
-  await page
-    .getByRole("group", { name: "Overlay to position" })
-    .getByRole("button", { name: "Alerts", exact: true })
-    .click();
   const initial = await page
     .locator("#native-alerts")
     .evaluate((element) => (element instanceof HTMLCanvasElement ? element.toDataURL() : ""));
@@ -194,8 +190,10 @@ test("redraws after a cancelled decode even when the visible alert returns to it
       globalThis.dispatchEvent(new MessageEvent("message", { data }));
     }
   });
-  await expect(page.getByRole("spinbutton", { name: "Window width" })).toHaveValue("560");
-  await page.evaluate(() => globalThis.dispatchEvent(new Event("finish-image")));
+  await page.evaluate(() => {
+    Reflect.set(globalThis, "holdDecode", false);
+    globalThis.dispatchEvent(new Event("finish-image"));
+  });
   await expect.poll(async () => (await surfaceFrame(page, "alerts")).sequence).toBe(5);
   expect((await surfaceFrame(page, "alerts")).width).toBe(560);
   expect(
@@ -230,11 +228,18 @@ test("scales content inside fixed surfaces and changes only timeline theme", asy
 
 test("waits for each surface acknowledgement without accumulating frames", async ({ page }) => {
   await start(page);
-  const held = await surfaceFrame(page, "timeline");
-  await page.evaluate(() => Reflect.set(globalThis, "holdSurfaceAck", true));
+  const held = await page.evaluate(() => {
+    // Read the baseline before holding acknowledgements in the same browser task.
+    const frame = document.getElementById("native-timeline")?.dataset.frame;
+    if (frame === undefined) {
+      throw new Error("Missing timeline frame");
+    }
+    Reflect.set(globalThis, "holdSurfaceAck", true);
+    return frame;
+  });
   await expect
-    .poll(async () => (await surfaceFrame(page, "timeline")).frameId)
-    .toBeGreaterThan(held.frameId);
+    .poll(async () => page.locator("#native-timeline").getAttribute("data-frame"))
+    .not.toBe(held);
   const pending = await surfaceFrame(page, "timeline");
   await log(page, cast(5), 4, 1200);
   await sendInput(page, { kind: "tick", sourceId, sequence: 5, elapsedMs: 2200 });
@@ -259,8 +264,12 @@ test("does not repaint a canvas while the host is still reading its previous fra
   page,
 }) => {
   await start(page);
-  const previous = await surfaceFrame(page, "timeline");
-  await page.evaluate(() => {
+  const previous = await page.evaluate(() => {
+    // Read the baseline and hold replies in the same task as installing the paint counter.
+    const frame = document.getElementById("native-timeline")?.dataset.frame;
+    if (frame === undefined) {
+      throw new Error("Missing timeline frame");
+    }
     // Count one live row, excluding settings samples and native pixel-copy canvases.
     // oxlint-disable-next-line typescript/unbound-method
     const original = CanvasRenderingContext2D.prototype.fillText;
@@ -279,11 +288,12 @@ test("does not repaint a canvas while the host is still reading its previous fra
       }
       Reflect.apply(original, this, [text, ...args]);
     };
-    Reflect.set(globalThis, "holdSurfaceAck", true);
+    Reflect.set(globalThis, "holdSurfaceAck", "timeline");
+    return frame;
   });
   await expect
-    .poll(async () => (await surfaceFrame(page, "timeline")).frameId)
-    .toBeGreaterThan(previous.frameId);
+    .poll(async () => page.locator("#native-timeline").getAttribute("data-frame"))
+    .not.toBe(previous);
   const unchanged = await page.evaluate(async () => {
     const before: unknown = Reflect.get(globalThis, "timelinePaints");
     await new Promise<void>((resolve) => globalThis.setTimeout(resolve, 200));
@@ -358,9 +368,11 @@ for (const lossSource of [sourceId, "previous"]) {
       // oxlint-disable-next-line typescript/unbound-method
       const original = HTMLImageElement.prototype.decode;
       HTMLImageElement.prototype.decode = async function decode() {
-        await new Promise<void>((resolve) =>
-          globalThis.addEventListener("finish-image", () => resolve(), { once: true }),
-        );
+        if (Reflect.get(globalThis, "decodeReleased") !== true) {
+          await new Promise<void>((resolve) =>
+            globalThis.addEventListener("finish-image", () => resolve(), { once: true }),
+          );
+        }
         await original.call(this);
       };
     });
@@ -375,7 +387,10 @@ for (const lossSource of [sourceId, "previous"]) {
       sequence: 4,
       elapsedMs: 1001,
     });
-    await page.evaluate(() => globalThis.dispatchEvent(new Event("finish-image")));
+    await page.evaluate(() => {
+      Reflect.set(globalThis, "decodeReleased", true);
+      globalThis.dispatchEvent(new Event("finish-image"));
+    });
     if (lossSource === sourceId) {
       await expect
         .poll(async () =>

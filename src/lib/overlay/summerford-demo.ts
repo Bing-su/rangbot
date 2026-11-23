@@ -2,7 +2,7 @@ import { registry } from "$src/content/registry";
 import { alertPresentation } from "$src/engine/alert-presentation";
 import { router } from "$src/engine/encounter-router";
 
-const scenes = ["automatic", "unselected", "loop", "overlap", "speech"] as const;
+const scenes = ["automatic", "unselected", "loop", "overlap", "diagrams", "speech"] as const;
 type Scene = (typeof scenes)[number];
 
 const create = (scene: Scene) => {
@@ -34,6 +34,13 @@ const create = (scene: Scene) => {
         { at: 10_000, text: "rangbot cycle" },
         { at: 14_000, text: "rangbot exit" },
         { at: 17_000, text: "rangbot complete" },
+        ...(scene === "diagrams"
+          ? [
+              { at: 18_000, text: "rangbot grid" },
+              { at: 22_000, text: "rangbot sector" },
+              { at: 26_000, text: "rangbot path" },
+            ]
+          : []),
         { at: 30_000, text: "rangbot finish" },
       ],
       step = (elapsedMs: number, text?: string) => {
@@ -87,6 +94,7 @@ const create = (scene: Scene) => {
     unselected: 9500,
     loop: 3000,
     overlap: 5000,
+    diagrams: 18_000,
     speech: 2500,
   },
   summerfordDemo = { create, scenes, checkpoints, durationMs: 30_000 };

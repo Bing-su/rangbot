@@ -87,18 +87,25 @@ it("projects alternatives and merge offsets without executing or mutating them",
   const frame = start(),
     before = JSON.stringify(frame),
     rows = timelineDisplay(frame);
+  const choice = rows.find((row) => row.kind === "choice");
+  expect(choice?.options.map(({ actions }) => actions)).toMatchObject([
+    [
+      {
+        eventId: "internal_phase/main/internal_branch/internal_left/left",
+        relative: true,
+        remainingMs: 1000,
+        icon: "mechanic.spread",
+      },
+    ],
+    [
+      {
+        eventId: "internal_phase/main/internal_branch/internal_right/right",
+        relative: true,
+        remainingMs: 2000,
+      },
+    ],
+  ]);
   expect(rows.filter((row) => row.kind === "event")).toMatchObject([
-    {
-      eventId: "internal_phase/main/internal_branch/internal_left/left",
-      relative: true,
-      remainingMs: 1000,
-      icon: "mechanic.spread",
-    },
-    {
-      eventId: "internal_phase/main/internal_branch/internal_right/right",
-      relative: true,
-      remainingMs: 2000,
-    },
     {
       eventId: "internal_phase/main/internal_branch/merge/merged",
       relative: true,
