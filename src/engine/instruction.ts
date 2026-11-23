@@ -4,10 +4,10 @@ const coordinate = z.number().min(0).max(1),
   positive = z.number().positive().max(1),
   color = z.string().regex(/^#[\da-f]{6}(?:[\da-f]{2})?$/i),
   point = z.strictObject({ x: coordinate, y: coordinate }),
-  north = z.enum(["top", "right", "bottom", "left"]),
+  instructionNorthSchema = z.enum(["top", "right", "bottom", "left"]),
   reference = z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("screen") }),
-    z.strictObject({ kind: z.literal("arena"), north }),
+    z.strictObject({ kind: z.literal("arena"), north: instructionNorthSchema }),
   ]),
   role = z.enum(["safe", "danger", "neutral"]),
   angle = z.number().min(0).lt(360),
@@ -85,18 +85,12 @@ const coordinate = z.number().min(0).max(1),
       y: coordinate,
     }),
   ]),
-  instructionSchema = z.discriminatedUnion("kind", [
-    z.strictObject({
-      column: z.number().int().min(0).max(2),
-      kind: z.literal("arenaGrid3x3"),
-      north,
-      row: z.number().int().min(0).max(2),
-    }),
-    z.strictObject({
-      elements: z.array(element).min(1).max(32),
-      kind: z.literal("canvasScene"),
-      reference,
-    }),
-  ]);
+  instructionSchema = z.strictObject({
+    elements: z.array(element).min(1).max(32),
+    reference,
+  });
 
-export { instructionSchema };
+type Instruction = z.infer<typeof instructionSchema>;
+
+export { instructionNorthSchema, instructionSchema };
+export type { Instruction };

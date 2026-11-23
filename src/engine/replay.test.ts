@@ -175,7 +175,7 @@ describe("encounter replay", () => {
       {
         scope: "encounter",
         dueMs: 1000,
-        instruction: { column: 2, kind: "arenaGrid3x3", north: "top", row: 0 },
+        instruction: example.encounterLogRules[0].alert.instruction,
         messageKey: "move",
       },
     ]);

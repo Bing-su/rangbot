@@ -18,7 +18,7 @@ describe("event-derived visual alerts", () => {
       second = session.step(queued, { elapsedMs: 2, kind: "log", line: cast(5), sequence: 3 }),
       due = session.step(second, { elapsedMs: 1002, kind: "tick", sequence: 4 });
     expect(due.alerts.map((alert) => alert.messageKey)).toEqual(["moveLeft", "moveRight"]);
-    expect(due.alerts[0]?.instruction?.kind).toBe("canvasScene");
+    expect(due.alerts[0]?.instruction?.reference).toEqual({ kind: "screen" });
     expect(due.alerts[0]?.instruction).not.toEqual(due.alerts[1]?.instruction);
     expect(
       session.step(second, { elapsedMs: 3, kind: "sourceLost", sequence: 4 }).logRuleTasks,

@@ -32,7 +32,7 @@ it.each(["rangbot overlay", "여름여울 오버레이"])(
         severity: "alert",
         icon: "mechanic.stack",
         durationMs: 10000,
-        instruction: { kind: "arenaGrid3x3", column: 1, row: 1 },
+        instruction: { reference: { kind: "arena", north: "top" } },
       },
     ]);
     expect(session.step(shown, { kind: "sourceLost", sequence: 3, elapsedMs: 2 }).alerts).toEqual(

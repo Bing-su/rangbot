@@ -1,4 +1,5 @@
 import { scene } from "$project/tests/fixtures/synthetic-example/scene";
+import { diagram } from "$src/content/instructions";
 import { array, assert, constantFrom, integer, property, record } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -8,7 +9,6 @@ vi.setConfig({ testTimeout: 5000 });
 
 const makeScene = (element: unknown) => ({
   elements: [element],
-  kind: "canvasScene",
   reference: { kind: "screen" },
 });
 
@@ -21,6 +21,42 @@ const pathFromGrid = (points: readonly { x: number; y: number }[]) =>
   });
 
 describe("visual instructions", () => {
+  it("expands a highlighted grid cell and its north arrow into validated scene elements", () => {
+    const grid = diagram.grid3x3({ row: 2, column: 0, north: "right" });
+    expect(instruction.parse(grid)).toEqual(grid);
+    expect(grid.reference).toEqual({ kind: "arena", north: "right" });
+    expect(grid.elements).toHaveLength(12);
+    expect(grid.elements).toContainEqual({
+      kind: "rect",
+      x: 21 / 112,
+      y: 69 / 112,
+      width: 20 / 112,
+      height: 20 / 112,
+      color: "#f8fafc",
+    });
+    expect(grid.elements.at(-1)).toEqual({
+      kind: "polygon",
+      color: "#f8fafc",
+      points: [
+        { x: 98 / 112, y: 0.5 },
+        { x: 93 / 112, y: 60 / 112 },
+        { x: 93 / 112, y: 52 / 112 },
+      ],
+    });
+  });
+
+  it("rejects invalid indices at the authoring boundary", () => {
+    expect(() => diagram.grid3x3({ row: -1, column: 0, north: "top" })).toThrow(
+      "Too small: expected number to be >=0",
+    );
+    expect(() => diagram.grid3x3({ row: 0, column: 3, north: "top" })).toThrow(
+      "Too big: expected number to be <=2",
+    );
+    expect(() => diagram.grid3x3({ row: 0.5, column: 1, north: "left" })).toThrow(
+      "Invalid input: expected int, received number",
+    );
+  });
+
   it("validates clockwise sectors, including sweeps across zero degrees", () => {
     assert(
       property(
@@ -72,11 +108,13 @@ describe("visual instructions", () => {
     expect(instruction.safeParse(makeScene({ ...marker, radius: 0.01 })).success).toBe(false);
     expect(instruction.safeParse(makeScene({ ...marker, label: "long text" })).success).toBe(false);
   });
-  it("accepts composable scenes with an explicit coordinate reference", () => {
-    expect(instruction.parse(scene)).toStrictEqual(scene);
-    expect(
-      instruction.safeParse({ ...scene, reference: { kind: "arena", north: "right" } }).success,
-    ).toBe(true);
+  it("builds the same scene format for screen and arena coordinates", () => {
+    const { elements } = instruction.parse(scene);
+    expect(instruction.parse(diagram.screen(elements))).toStrictEqual(scene);
+    expect(instruction.parse(diagram.arena("right", elements))).toStrictEqual({
+      ...scene,
+      reference: { kind: "arena", north: "right" },
+    });
   });
 
   it("rejects missing reference, out-of-bounds coordinates, and remote images", () => {

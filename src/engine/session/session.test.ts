@@ -1,4 +1,5 @@
 // Fixed event times and sequences make ordering and resets explicit.
+import { diagram } from "$src/content/instructions";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { RuleContext } from "./encounter-log-rule";
@@ -655,7 +656,7 @@ describe("encounter session", () => {
   });
 
   it("validates and delivers an oriented 3×3 instruction with its text key", () => {
-    const instruction = { column: 2, kind: "arenaGrid3x3", north: "top", row: 0 },
+    const instruction = diagram.grid3x3({ column: 2, north: "top", row: 0 }),
       alert = { instruction, messageKey: "northEast" },
       rule = { ...castRule("F63", "northEast"), delayMs: 1000, alert },
       encounter = {
@@ -686,15 +687,18 @@ describe("encounter session", () => {
       session.create({
         ...encounter,
         encounterLogRules: [
-          { ...rule, alert: { ...alert, instruction: { ...instruction, column: 3 } } },
+          { ...rule, alert: { ...alert, instruction: { ...instruction, kind: "arenaGrid3x3" } } },
         ],
       }),
-    ).toThrow("Too big: expected number to be <=2");
+    ).toThrow("Unrecognized key");
     expect(() =>
       session.create({
         ...encounter,
         encounterLogRules: [
-          { ...rule, alert: { ...alert, instruction: { ...instruction, north: undefined } } },
+          {
+            ...rule,
+            alert: { ...alert, instruction: { ...instruction, reference: { kind: "arena" } } },
+          },
         ],
       }),
     ).toThrow(/Invalid option: expected one of.*top.*right.*bottom.*left/);

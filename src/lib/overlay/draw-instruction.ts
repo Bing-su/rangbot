@@ -1,16 +1,12 @@
-import type { instructionSchema as instruction } from "$src/engine/instruction";
-import type { z } from "zod";
+import type { Instruction } from "$src/engine/instruction";
 
-import { drawArena } from "./draw-arena";
-
-type Instruction = z.infer<typeof instruction>;
-type Element = Extract<Instruction, { kind: "canvasScene" }>["elements"][number];
+type Element = Instruction["elements"][number];
 
 // Scene coordinates use a normalized 112px square.
 const size = 112,
   roleColors = { danger: "#ef4444", neutral: "#f8fafc", safe: "#86d4bb" } as const,
-  imageCache = new Map<string, Promise<HTMLImageElement>>(),
   northPosition = { bottom: [56, 104], left: [8, 56], right: [104, 56], top: [56, 8] } as const,
+  imageCache = new Map<string, Promise<HTMLImageElement>>(),
   decodeImage = async (source: string) => {
     const image = new Image();
     image.src = source;
@@ -229,13 +225,8 @@ const size = 112,
   drawInstruction = async (
     canvas: HTMLCanvasElement,
     instruction: Instruction,
-    northLabel: string,
     pixelRatio = globalThis.devicePixelRatio || 1,
   ): Promise<void> => {
-    if (instruction.kind === "arenaGrid3x3") {
-      drawArena(canvas, instruction, northLabel, pixelRatio);
-      return;
-    }
     const images = await Promise.all(
         instruction.elements.map(async (element) => {
           if (element.kind === "image") {
@@ -258,12 +249,12 @@ const size = 112,
       context.restore();
     }
     if (instruction.reference.kind === "arena") {
-      const position = northPosition[instruction.reference.north];
+      const [x, y] = northPosition[instruction.reference.north];
       context.fillStyle = "#f8fafc";
       context.font = "600 12px sans-serif";
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.fillText(northLabel, position[0], position[1]);
+      context.fillText("N", x, y);
     }
   };
 

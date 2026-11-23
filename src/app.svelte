@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { diagram } from "$src/content/instructions";
   import { world } from "$src/engine/world/world";
   import Activity from "@lucide/svelte/icons/activity";
   import Info from "@lucide/svelte/icons/info";
@@ -127,7 +128,7 @@
           text: uiTranslate("app.overlayAlertsLabel"),
         },
         {
-          instruction: { kind: "arenaGrid3x3", column: 1, row: 1, north: "top" },
+          instruction: diagram.grid3x3({ column: 1, row: 1, north: "top" }),
           severity: "alarm",
           icon: "status.warning",
           text: uiTranslate("app.overlayAlertsLabel"),

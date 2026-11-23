@@ -10,6 +10,7 @@ export type {
 } from "./authoring";
 export { hasJobLabel } from "./authoring";
 export { defineEncounter } from "./compile-encounter";
+export { diagram } from "./instructions";
 export { callout, isYou, responses } from "./global/responses";
 export { canCleanse, canInterrupt, canStun } from "./global/job-capabilities";
 export { beforeCastEnds, beforeEffectExpires } from "./global/timing";

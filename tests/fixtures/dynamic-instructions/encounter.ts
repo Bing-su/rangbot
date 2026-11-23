@@ -1,12 +1,12 @@
-import type { instructionSchema } from "$src/engine/instruction";
-import type { z } from "zod";
+import { diagram } from "$src/content/instructions";
+import type { Instruction } from "$src/engine/instruction";
 
 // Cast duration deliberately selects the example direction; it is not a game mechanic.
 const visualForCast = (event: {
     castTimeMs: number;
   }): {
     messageKey: string;
-    instruction?: z.input<typeof instructionSchema>;
+    instruction?: Instruction;
   } => {
     let destination = 0.2,
       messageKey = "moveLeft";
@@ -17,23 +17,19 @@ const visualForCast = (event: {
       return { messageKey: "directionUnknown" };
     }
     return {
-      instruction: {
-        elements: [
-          { kind: "marker", position: { x: 0.5, y: 0.5 }, radius: 0.16, role: "danger" },
-          { kind: "marker", position: { x: destination, y: 0.3 }, radius: 0.1, role: "safe" },
-          {
-            kind: "path",
-            points: [
-              { x: 0.5, y: 0.9 },
-              { x: destination, y: 0.3 },
-            ],
-            role: "safe",
-            width: 0.03,
-          },
-        ],
-        kind: "canvasScene",
-        reference: { kind: "screen" },
-      },
+      instruction: diagram.screen([
+        { kind: "marker", position: { x: 0.5, y: 0.5 }, radius: 0.16, role: "danger" },
+        { kind: "marker", position: { x: destination, y: 0.3 }, radius: 0.1, role: "safe" },
+        {
+          kind: "path",
+          points: [
+            { x: 0.5, y: 0.9 },
+            { x: destination, y: 0.3 },
+          ],
+          role: "safe",
+          width: 0.03,
+        },
+      ]),
       messageKey,
     };
   },

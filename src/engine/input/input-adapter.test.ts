@@ -201,7 +201,7 @@ describe("ordered input adapter", () => {
       {
         scope: "encounter",
         dueMs: 1200,
-        instruction: { column: 2, kind: "arenaGrid3x3", north: "top", row: 0 },
+        instruction: example.encounterLogRules[0].alert.instruction,
         messageKey: "move",
       },
     ]);

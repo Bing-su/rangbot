@@ -1,3 +1,4 @@
+import { diagram } from "$src/content/instructions";
 import { content } from "$src/engine/content";
 import { router } from "$src/engine/encounter-router";
 import { createI18n } from "$src/i18n";
@@ -111,7 +112,7 @@ const sourceId = "presentation",
           values: { target: "A" },
           severity: "alarm",
           icon: "mechanic.stack",
-          instruction: { kind: "arenaGrid3x3", column: 1, row: 1, north: "top" },
+          instruction: diagram.grid3x3({ column: 1, row: 1, north: "top" }),
         },
         { contentId: "raid", dueMs: 10000, messageKey: "absent", instruction: undefined },
       ];
@@ -142,7 +143,7 @@ it("keeps interface and content languages independent and resolves each content 
       remainingMs: 500,
       severity: "alarm",
       icon: "mechanic.stack",
-      instruction: { kind: "arenaGrid3x3" },
+      instruction: { reference: { kind: "arena", north: "top" } },
     },
     { text: "Missing translation: absent", remainingMs: 3500 },
   ]);

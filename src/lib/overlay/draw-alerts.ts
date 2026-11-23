@@ -27,7 +27,7 @@ const countdownNumberWidth = 44,
   textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>(),
   graphicCache = new WeakMap<
     NonNullable<Alert["instruction"]>,
-    Map<string, Promise<HTMLCanvasElement>>
+    Map<number, Promise<HTMLCanvasElement>>
   >(),
   wrap = (context: CanvasRenderingContext2D, text: string, availableWidth: number) => {
     const lines: string[] = [];
@@ -81,19 +81,14 @@ const countdownNumberWidth = 44,
     instruction: NonNullable<Alert["instruction"]>,
     frame: OverlayFrame,
   ): Promise<HTMLCanvasElement | undefined> => {
-    const key = `${frame.scale}:${frame.northLabel}`,
-      cache = graphicCache.get(instruction) ?? new Map<string, Promise<HTMLCanvasElement>>();
+    const pixelRatio = Math.max(globalThis.devicePixelRatio || 1, frame.scale / 100),
+      cache = graphicCache.get(instruction) ?? new Map<number, Promise<HTMLCanvasElement>>();
     graphicCache.set(instruction, cache);
-    let pending = cache.get(key);
+    let pending = cache.get(pixelRatio);
     if (pending === undefined) {
       const canvas = document.createElement("canvas");
-      pending = drawInstruction(
-        canvas,
-        instruction,
-        frame.northLabel,
-        Math.max(globalThis.devicePixelRatio || 1, frame.scale / 100),
-      ).then(() => canvas);
-      cache.set(key, pending);
+      pending = drawInstruction(canvas, instruction, pixelRatio).then(() => canvas);
+      cache.set(pixelRatio, pending);
     }
     return pending.catch(() => undefined);
   },

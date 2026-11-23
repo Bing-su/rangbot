@@ -281,9 +281,11 @@ Use `on.suppressMs` to share a cooldown across the event IDs of one cue rule. A 
 
 ## Diagrams
 
-Use `arenaGrid3x3` for a cell instruction or `canvasScene` for ordered shapes. A scene declares `reference: { kind: "screen" }` or an arena reference with explicit north. Coordinates are normalized to the displayed square; they are not game-world positions and do not rotate automatically.
+Import `diagram` from `$src/content/api`. Use `diagram.screen(elements)` for screen-relative guidance or `diagram.arena("right", elements)` to mark the right edge as north. Both create an instruction with a `reference` and an ordered array of `elements`. Coordinates run from 0 to 1 across the displayed square. Set the position of each element as it should appear on screen.
 
-Scenes support rectangles, circles, lines, polygons, sectors, embedded images, semantic markers and paths. For example, a sector from 315° to 45° crosses north; equal angles are invalid, so use a circle for a full disk. Markers/paths use safe, danger or neutral roles. Every instruction needs an equivalent localized text message. [Instruction schemas](../src/engine/instruction.ts) own accepted elements, resource bounds and image formats; network image URLs are rejected. See the [synthetic scene](../tests/fixtures/synthetic-example/scene.ts) for executable data.
+Use `diagram.grid3x3({ row: 2, column: 2, north: "right" })` for the 3×3 preset. Rows run from top to bottom and columns from left to right, both starting at zero. This example highlights the bottom-right cell and places north at the right edge.
+
+Scenes support rectangles, circles, lines, polygons, sectors, embedded images, semantic markers and paths. Sector angles start at the top of the screen and increase clockwise, independently of the arena's north marker. A sector from 315° to 45° spans the top of the screen. Use a circle for a full disk because equal angles are invalid. Markers and paths use safe, danger or neutral roles. Every instruction needs an equivalent localized text message. [Instruction schemas](../src/engine/instruction.ts) own accepted elements, resource bounds and image formats. Network image URLs are rejected. See the [synthetic scene](../tests/fixtures/synthetic-example/scene.ts) for executable data.
 
 ## Content options
 

@@ -28,7 +28,6 @@ const scene = {
       y: 0.7,
     },
   ],
-  kind: "canvasScene",
   reference: { kind: "screen" },
 } as const;
 

@@ -76,6 +76,32 @@ test("renders northeast correctly when north points right", async ({ page }) => 
   await expect(page.getByText("Move to the northeast cell")).toBeVisible();
 });
 
+for (const [kind, query] of [
+  ["3×3 grid", "orientation=right"],
+  ["arena scene", "orientation=right&scene=1"],
+] as const) {
+  test(`marks the right edge with N in the rotated ${kind}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const textCalls: [string, number, number][] = [];
+      Reflect.set(globalThis, "arenaTextCalls", textCalls);
+      // oxlint-disable-next-line typescript/unbound-method
+      const original = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function fillText(
+        this: CanvasRenderingContext2D,
+        ...args: [text: string, x: number, y: number, maxWidth?: number]
+      ) {
+        const [text, x, y] = args;
+        textCalls.push([text, x, y]);
+        Reflect.apply(original, this, args);
+      };
+    });
+    await page.goto(`/tests/browser/arena.html?${query}`);
+    await expect
+      .poll(async () => page.evaluate((): unknown => Reflect.get(globalThis, "arenaTextCalls")))
+      .toContainEqual(["N", 104, 56]);
+  });
+}
+
 test("redraws for a changed display scale", async ({ page }) => {
   await page.goto("/tests/browser/arena.html");
   await page.evaluate(() => {

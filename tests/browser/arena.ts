@@ -1,5 +1,6 @@
 import { visualForCast } from "$project/tests/fixtures/dynamic-instructions/encounter";
 import { scene } from "$project/tests/fixtures/synthetic-example/scene";
+import { diagram } from "$src/content/instructions";
 import { instructionSchema } from "$src/engine/instruction";
 import VisualInstruction from "$src/lib/overlay/visual-instruction.svelte";
 import { mount } from "svelte";
@@ -21,10 +22,12 @@ if (target === null) {
   throw new Error("Test root not found");
 }
 // The orientation must be selected before validating the fixture.
-let instruction = instructionSchema.parse({ column: 2, kind: "arenaGrid3x3", north, row }),
+let instruction = diagram.grid3x3({ column: 2, north, row }),
   text = "Move to the northeast cell";
 if (sceneMode) {
-  instruction = instructionSchema.parse(scene);
+  instruction = instructionSchema.parse(
+    north === "right" ? { ...scene, reference: { kind: "arena", north } } : scene,
+  );
   text = "Center circle; triangle left, image right";
 }
 if (query.has("broken")) {
@@ -48,7 +51,6 @@ if (query.has("labels")) {
       { kind: "marker", label: "A", position: { x: 0.25, y: 0.5 }, radius: 0.12, role: "safe" },
       { kind: "marker", label: "12", position: { x: 0.75, y: 0.5 }, radius: 0.12, role: "danger" },
     ],
-    kind: "canvasScene",
     reference: { kind: "screen" },
   });
   text = "Go to A; avoid 12";
@@ -66,7 +68,6 @@ if (query.has("sector")) {
       },
       { kind: "marker", position: { x: 0.5, y: 0.8 }, radius: 0.1, role: "safe" },
     ],
-    kind: "canvasScene",
     reference: { kind: "screen" },
   });
   text = "Avoid the upper sector; move down";
@@ -76,7 +77,6 @@ mount(VisualInstruction, {
   props: {
     errorText: "Instruction image failed",
     instruction,
-    northLabel: "N",
     text,
   },
   target,

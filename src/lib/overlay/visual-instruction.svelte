@@ -1,24 +1,17 @@
 <script lang="ts">
-  // Canvas origin and render generation start at zero.
-  import type { session } from "$src/engine/session/session";
+  import type { Instruction } from "$src/engine/instruction";
 
   import { drawInstruction } from "./draw-instruction";
-
-  type VisualInstruction = NonNullable<
-    ReturnType<typeof session.create>["alerts"][number]["instruction"]
-  >;
 
   const {
     instruction,
     errorText,
     lang,
-    northLabel,
     text,
   }: {
-    instruction: VisualInstruction;
+    instruction: Instruction;
     errorText: string;
     lang?: string;
-    northLabel: string;
     text: string;
   } = $props();
 
@@ -27,8 +20,7 @@
 
   $effect(() => {
     const target = canvas,
-      currentInstruction = instruction,
-      currentNorthLabel = northLabel;
+      currentInstruction = instruction;
     if (target !== undefined) {
       let generation = 0;
       // Publish only the newest completed image.
@@ -38,7 +30,7 @@
             scratch = document.createElement("canvas");
           target.getContext("2d")?.clearRect(0, 0, target.width, target.height);
           try {
-            await drawInstruction(scratch, currentInstruction, currentNorthLabel);
+            await drawInstruction(scratch, currentInstruction);
             if (current === generation) {
               target.width = scratch.width;
               target.height = scratch.height;

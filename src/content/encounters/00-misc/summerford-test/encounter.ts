@@ -1,4 +1,4 @@
-import { type EncounterDefinition, defineEncounter, hasJobLabel } from "$src/content/api";
+import { type EncounterDefinition, defineEncounter, diagram, hasJobLabel } from "$src/content/api";
 import { resolveLogText } from "$src/content/timeline-translations";
 import { content } from "$src/engine/content";
 
@@ -56,10 +56,69 @@ export const encounter = defineEncounter({
             severity: "alert",
             icon: "mechanic.stack",
             durationMs: 10000,
-            instruction: { kind: "arenaGrid3x3", column: 1, row: 1, north: "top" },
+            instruction: diagram.grid3x3({ column: 1, row: 1, north: "top" }),
           },
         ],
       }),
+    },
+    {
+      id: "grid-diagram",
+      eventKind: "gameLog",
+      match: { code: "0038", text: { logText: "showGridDiagram" } },
+      alert: {
+        messageKey: "gridDiagram",
+        severity: "alert",
+        instruction: diagram.grid3x3({ column: 2, row: 2, north: "right" }),
+      },
+    },
+    {
+      id: "sector-diagram",
+      eventKind: "gameLog",
+      match: { code: "0038", text: { logText: "showSectorDiagram" } },
+      alert: {
+        messageKey: "sectorDiagram",
+        severity: "alert",
+        instruction: diagram.arena("top", [
+          {
+            kind: "sector",
+            center: { x: 0.5, y: 0.55 },
+            startDegrees: 315,
+            endDegrees: 45,
+            radius: 0.4,
+            role: "danger",
+          },
+          { kind: "marker", position: { x: 0.5, y: 0.8 }, radius: 0.1, role: "safe" },
+        ]),
+      },
+    },
+    {
+      id: "path-diagram",
+      eventKind: "gameLog",
+      match: { code: "0038", text: { logText: "showPathDiagram" } },
+      alert: {
+        messageKey: "pathDiagram",
+        severity: "alert",
+        instruction: diagram.screen([
+          { kind: "marker", position: { x: 0.5, y: 0.5 }, radius: 0.17, role: "danger" },
+          {
+            kind: "path",
+            points: [
+              { x: 0.24, y: 0.78 },
+              { x: 0.76, y: 0.78 },
+              { x: 0.76, y: 0.36 },
+            ],
+            role: "safe",
+            width: 0.035,
+          },
+          {
+            kind: "marker",
+            position: { x: 0.76, y: 0.24 },
+            radius: 0.1,
+            label: "A",
+            role: "safe",
+          },
+        ]),
+      },
     },
     {
       id: "silence-probe",
