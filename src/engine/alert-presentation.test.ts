@@ -22,6 +22,7 @@ const outputId = constantFrom("left", "right", "boss"),
       record({ kind: constant("retract" as const), id: outputId }),
       record({
         kind: constant("upsert" as const),
+        operation: constantFrom("emitted", "updated", "restored"),
         id: outputId,
         alert: record({
           dueMs: integer({ min: 0, max: 10_000 }),
@@ -104,14 +105,20 @@ it.each([
   { speechKey: "warning", sound: "powerUp" as const },
 ])("keeps owned audio-only alerts out of visible rows with %j", (audio) => {
   const visible = { dueMs: 1, instruction: undefined, messageKey: "warning" },
-    first = alertPresentation.apply([], [{ kind: "upsert", id: "warning", alert: visible }]),
+    first = alertPresentation.apply(
+      [],
+      [{ kind: "upsert", operation: "emitted", id: "warning", alert: visible }],
+    ),
     hidden = { ...visible, display: false, ...audio },
-    hiddenFirst = alertPresentation.apply([], [{ kind: "upsert", id: "warning", alert: hidden }]),
+    hiddenFirst = alertPresentation.apply(
+      [],
+      [{ kind: "upsert", operation: "emitted", id: "warning", alert: hidden }],
+    ),
     updated = alertPresentation.apply(first.visible, [
-      { kind: "upsert", id: "warning", alert: hidden },
+      { kind: "upsert", operation: "updated", id: "warning", alert: hidden },
     ]),
     retracted = alertPresentation.apply(updated.visible, [
-      { kind: "upsert", id: "warning", alert: hidden },
+      { kind: "upsert", operation: "updated", id: "warning", alert: hidden },
       { kind: "retract", id: "warning" },
     ]);
   expect(first.visible).toHaveLength(1);
@@ -124,19 +131,23 @@ it.each([
 
 it("updates owned alerts silently and drops retracted announcements before presentation", () => {
   const initial = { dueMs: 1, instruction: undefined, messageKey: "first", speechKey: "first" },
-    first = alertPresentation.apply([], [{ alert: initial, id: "owned-alert", kind: "upsert" }]),
+    first = alertPresentation.apply(
+      [],
+      [{ alert: initial, id: "owned-alert", kind: "upsert", operation: "emitted" }],
+    ),
     update = alertPresentation.apply(first.visible, [
       {
         alert: { ...initial, messageKey: "updated", speechKey: undefined },
         id: "owned-alert",
         kind: "upsert",
+        operation: "updated",
       },
     ]),
     removed = alertPresentation.apply(update.visible, [{ id: "owned-alert", kind: "retract" }]),
     cancelled = alertPresentation.apply(
       [],
       [
-        { alert: initial, id: "owned-alert", kind: "upsert" },
+        { alert: initial, id: "owned-alert", kind: "upsert", operation: "emitted" },
         { id: "owned-alert", kind: "retract" },
       ],
     );
@@ -153,8 +164,8 @@ it("announces the latest text once when an alert changes before presentation", (
     result = alertPresentation.apply(
       [],
       [
-        { alert: first, id: "direction", kind: "upsert" },
-        { alert: correction, id: "direction", kind: "upsert" },
+        { alert: first, id: "direction", kind: "upsert", operation: "emitted" },
+        { alert: correction, id: "direction", kind: "upsert", operation: "updated" },
       ],
     );
   expect(result.visible).toEqual([{ ...correction, outputId: "direction" }]);

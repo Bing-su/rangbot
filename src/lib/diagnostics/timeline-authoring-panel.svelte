@@ -172,11 +172,9 @@
                 ><p class="font-medium">{row.name}</p>
                 <code class="break-all">{row.id}</code>
                 {#if row.owner}<p class="break-all text-muted-foreground">{row.owner}</p>{/if}
-                <p class="text-muted-foreground">
-                  {row.authored?.path} · {translate("timelineAuthoring.line", {
-                    line: row.authored?.line,
-                  })}
-                </p>
+                {#if row.authored}<p class="text-muted-foreground">
+                    {row.authored.path}:{row.authored.line}
+                  </p>{/if}
               </td>
               <td class="whitespace-nowrap p-2"
                 ><p>{translate("timelineAuthoring.relative")} {row.authored?.relativeMs} ms</p>

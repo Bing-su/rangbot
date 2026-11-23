@@ -5,6 +5,7 @@
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import { Checkbox } from "$src/lib/shadcn/components/ui/checkbox";
   import * as Popover from "$src/lib/shadcn/components/ui/popover";
+  import ArrowDownToLine from "@lucide/svelte/icons/arrow-down-to-line";
   import ChevronDown from "@lucide/svelte/icons/chevron-down";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
   import Play from "@lucide/svelte/icons/play";
@@ -24,8 +25,16 @@
   let replayStatus: Parameters<Parameters<typeof hostClient.listenPacketCapture>[1]>[0] =
     $state("Idle");
 
-  const { translate, showDiagnostics }: { translate: TFunction; showDiagnostics: () => void } =
-      $props(),
+  const {
+      translate,
+      language,
+      showDiagnostics,
+    }: {
+      translate: TFunction;
+      language: string;
+      showDiagnostics: () => void;
+    } = $props(),
+    numbers = $derived(new Intl.NumberFormat(language)),
     status = $derived(inventory?.status),
     hasSample = $derived(status === "Recording" || status === "Ready" || status === "SaveFailed"),
     issueStates = ["mismatch", "rejected", "deliveryFailed"] as const,
@@ -107,7 +116,7 @@
       issues: rows.filter(({ state }) => isIssue(state)).length,
     }),
     displayName = (group: string) =>
-      group === "MapEffectSingle" ? translate("app.capture.mapEffectSingle") : group,
+      group === "MapEffectSingle" ? translate("packetCapture.mapEffectSingle") : group,
     send = (command: Parameters<typeof hostClient.requestPacketCapture>[0]) => {
       commandFailed = !hostClient.requestPacketCapture(command);
     },
@@ -139,13 +148,13 @@
 
 {#snippet stateLabel(state: (typeof statusOrder)[number])}
   <span data-status={state} class={isIssue(state) ? "font-semibold" : "text-muted-foreground"}>
-    {translate(`app.capture.${state}`)}
+    {translate(`packetCapture.layoutStatus.${state}`)}
   </span>
 {/snippet}
 
 <div class="space-y-5 text-sm">
   <section class="space-y-2.5" aria-labelledby="packet-capture-title">
-    <h2 id="packet-capture-title" class="sr-only">{translate("app.capture.title")}</h2>
+    <h2 id="packet-capture-title" class="sr-only">{translate("packetCapture.title")}</h2>
     {#if inventory}
       <div
         class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground"
@@ -154,22 +163,22 @@
           {inventory.region ?? "—"} · {inventory.build ?? "—"}
         </p>
         {#if inventory.layouts}
-          <p>{translate("app.capture.summary", summary)}</p>
+          <p>{translate("packetCapture.summary", summary)}</p>
         {:else}
-          <p>{translate("app.packetProfile.ProfileUnavailable")}</p>
+          <p>{translate("packetCapture.profile.ProfileUnavailable")}</p>
         {/if}
       </div>
     {/if}
     <p role="status" class="min-h-5 text-sm text-muted-foreground">
       {#if status === undefined}
-        {translate("app.hostWaiting")}
+        {translate("connection.waitingForAct")}
       {:else if status !== "Idle"}
-        {translate(`app.capture.${status}`)}
+        {translate(`packetCapture.status.${status}`)}
       {/if}
     </p>
     {#if status === undefined}
       <Button size="sm" variant="outline" onclick={showDiagnostics}>
-        {translate("app.tabDiagnostics")}
+        {translate("navigation.diagnostics")}
       </Button>
     {/if}
 
@@ -183,17 +192,17 @@
         {translate(
           hasSample
             ? status === "Recording"
-              ? "app.capture.stopAndSave"
-              : "app.capture.save"
-            : "app.capture.start",
+              ? "packetCapture.stopAndSave"
+              : "packetCapture.save"
+            : "packetCapture.start",
         )}
       </Button>
       <Button
         size="icon"
         variant="outline"
         disabled={status !== "Recording"}
-        title={translate("app.capture.stop")}
-        aria-label={translate("app.capture.stop")}
+        title={translate("packetCapture.stop")}
+        aria-label={translate("packetCapture.stop")}
         onclick={() => send("stop")}
       >
         <Square aria-hidden="true" />
@@ -206,41 +215,41 @@
               variant="ghost"
               size="icon"
               disabled={!hasSample}
-              title={translate("app.capture.discard")}
-              aria-label={translate("app.capture.discard")}><Trash2 aria-hidden="true" /></Button
+              title={translate("packetCapture.discard")}
+              aria-label={translate("packetCapture.discard")}><Trash2 aria-hidden="true" /></Button
             >
           {/snippet}
         </AlertDialog.Trigger>
         <AlertDialog.Content>
           <AlertDialog.Header>
-            <AlertDialog.Title>{translate("app.capture.discard")}</AlertDialog.Title>
+            <AlertDialog.Title>{translate("packetCapture.discard")}</AlertDialog.Title>
             <AlertDialog.Description
-              >{translate("app.capture.discardConfirm")}</AlertDialog.Description
+              >{translate("packetCapture.discardConfirm")}</AlertDialog.Description
             >
           </AlertDialog.Header>
           <AlertDialog.Footer>
-            <AlertDialog.Cancel>{translate("app.capture.cancel")}</AlertDialog.Cancel>
+            <AlertDialog.Cancel>{translate("common.cancel")}</AlertDialog.Cancel>
             <AlertDialog.Action variant="destructive" onclick={() => send("discard")}>
-              {translate("app.capture.discard")}
+              {translate("packetCapture.discard")}
             </AlertDialog.Action>
           </AlertDialog.Footer>
         </AlertDialog.Content>
       </AlertDialog.Root>
       <span class="min-w-20 text-xs text-muted-foreground">
-        {translate("app.capture.selected", { count: selected.length })}
+        {translate("packetCapture.selected", { count: selected.length })}
       </span>
     </div>
-    <p class="text-xs text-muted-foreground">{translate("app.capture.privacy")}</p>
+    <p class="text-xs text-muted-foreground">{translate("packetCapture.privacy")}</p>
     {#if inventory}
       <div class="max-h-[55svh] overflow-auto">
         <table class="w-full min-w-3xl table-fixed border-collapse text-left text-sm">
-          <caption class="sr-only">{translate("app.capture.inventory")}</caption>
+          <caption class="sr-only">{translate("packetCapture.inventory")}</caption>
           <thead class="sticky top-0 z-10 border-y bg-background text-xs text-muted-foreground">
             <tr>
               <th scope="col" class="w-9 px-2 py-2">
                 <Checkbox
                   aria-label={translate(
-                    allSelected ? "app.capture.clearSelection" : "app.capture.selectAll",
+                    allSelected ? "packetCapture.clearSelection" : "packetCapture.selectAll",
                   )}
                   checked={allSelected}
                   indeterminate={selected.length > 0 && !allSelected}
@@ -248,17 +257,17 @@
                   onCheckedChange={(checked) => (selected = checked ? selectable : [])}
                 />
               </th>
-              <th scope="col" class="px-2 py-2">{translate("app.capture.packet")}</th>
+              <th scope="col" class="px-2 py-2">{translate("packetCapture.packet")}</th>
               <th scope="col" class="hidden w-16 px-2 py-2 text-right sm:table-cell"
-                >{translate("app.capture.received")}</th
+                >{translate("packetCapture.received")}</th
               >
               <th scope="col" class="hidden w-28 px-2 py-2 sm:table-cell"
-                >{translate("app.capture.length")}</th
+                >{translate("packetCapture.length")}</th
               >
               <th scope="col" class="hidden w-40 px-2 py-2 sm:table-cell"
-                >{translate("app.capture.state")}</th
+                >{translate("packetCapture.state")}</th
               >
-              <th scope="col" class="w-56 px-2 py-2">{translate("app.capture.samples")}</th>
+              <th scope="col" class="w-56 px-2 py-2">{translate("packetCapture.samples")}</th>
             </tr>
           </thead>
           <tbody>
@@ -266,7 +275,7 @@
               <tr class="border-b align-top hover:bg-muted/50">
                 <td class="px-2 py-2">
                   <Checkbox
-                    aria-label={translate("app.capture.selectPacket", {
+                    aria-label={translate("packetCapture.selectPacket", {
                       packet: displayName(row.group),
                     })}
                     checked={selected.includes(row.group)}
@@ -301,7 +310,7 @@
                                       layout.actualPayloadBytes ??
                                       "—"} B ·
                                     {layout.received} · {translate(
-                                      `app.capture.${layoutStatus(layout)}`,
+                                      `packetCapture.layoutStatus.${layoutStatus(layout)}`,
                                     )}
                                   </li>
                                 {/each}
@@ -320,7 +329,7 @@
                             variant="ghost"
                             size="icon-sm"
                             class="-mt-1.5 text-muted-foreground"
-                            aria-label={translate("app.capture.helpLabel", {
+                            aria-label={translate("packetCapture.helpLabel", {
                               packet: displayName(row.group),
                             })}
                           >
@@ -333,14 +342,14 @@
                         collisionPadding={12}
                         role="dialog"
                         class="w-72 max-w-[calc(100vw-1.5rem)] gap-2 text-start"
-                        aria-label={translate("app.capture.helpLabel", {
+                        aria-label={translate("packetCapture.helpLabel", {
                           packet: displayName(row.group),
                         })}
                       >
                         <Popover.Title>{displayName(row.group)}</Popover.Title>
                         <Popover.Description class="text-sm leading-relaxed">
-                          {translate(`app.capture.help.${row.group}`, {
-                            defaultValue: translate("app.capture.helpUnavailable"),
+                          {translate(`packetCapture.help.${row.group}`, {
+                            defaultValue: translate("packetCapture.helpUnavailable"),
                           })}
                         </Popover.Description>
                       </Popover.Content>
@@ -351,14 +360,18 @@
                   >
                     {@render stateLabel(row.state)}
                     {#if row.layouts.length > 0}
-                      <span class="text-muted-foreground">
-                        {translate("app.capture.receivedCount", { count: row.received })}
+                      <span
+                        class="inline-flex items-center gap-1 text-muted-foreground tabular-nums"
+                      >
+                        <ArrowDownToLine class="size-3" aria-hidden="true" />
+                        <span class="sr-only">{translate("packetCapture.received")}</span>
+                        {numbers.format(row.received)}
                       </span>
                     {/if}
                   </div>
                 </th>
                 <td class="hidden px-2 py-2 text-right tabular-nums sm:table-cell"
-                  >{row.layouts.length > 0 ? row.received : "—"}</td
+                  >{row.layouts.length > 0 ? numbers.format(row.received) : "—"}</td
                 >
                 <td class="hidden px-2 py-2 text-xs tabular-nums sm:table-cell">
                   {#if row.layouts.length === 1 && row.layouts[0]}
@@ -386,17 +399,15 @@
                             {...props}
                             variant="ghost"
                             class="h-5 w-full justify-start p-0 text-xs font-normal"
-                            aria-label={`${translate("app.capture.samples")} · ${displayName(row.group)}`}
+                            aria-label={`${translate("packetCapture.samples")} · ${displayName(row.group)}`}
                           >
                             <span
                               class="whitespace-nowrap"
                               data-status={row.sampleCount.mismatched > 0 ? "error" : "healthy"}
                             >
                               {row.state === "captureOnly"
-                                ? translate("app.capture.receivedCount", {
-                                    count: row.sampleCount.matching,
-                                  })
-                                : translate("app.capture.sampleCount", row.sampleCount)}
+                                ? numbers.format(row.sampleCount.matching)
+                                : translate("packetCapture.sampleCount", row.sampleCount)}
                             </span>
                             <ChevronDown class="ml-auto size-3" aria-hidden="true" />
                           </Button>
@@ -407,15 +418,15 @@
                         collisionPadding={12}
                         role="dialog"
                         class="w-80 max-w-[calc(100vw-1.5rem)]"
-                        aria-label={`${translate("app.capture.samples")} · ${displayName(row.group)}`}
+                        aria-label={`${translate("packetCapture.samples")} · ${displayName(row.group)}`}
                       >
                         <Popover.Title>{displayName(row.group)}</Popover.Title>
                         <ul class="space-y-1 text-xs">
                           {#each row.samples as sample (sample.family)}
                             <li data-status={sample.mismatched > 0 ? "error" : "healthy"}>
                               <code>{sample.family}</code> · {sample.captureOnly
-                                ? translate("app.capture.receivedCount", { count: sample.matching })
-                                : translate("app.capture.sampleCount", sample)}
+                                ? numbers.format(sample.matching)
+                                : translate("packetCapture.sampleCount", sample)}
                             </li>
                           {/each}
                         </ul>
@@ -431,7 +442,7 @@
     {/if}
   </section>
 
-  <section aria-label={translate("app.capture.replay")}>
+  <section aria-label={translate("packetCapture.replay")}>
     <div class="flex flex-wrap items-center gap-2">
       <Button
         variant="outline"
@@ -439,14 +450,14 @@
         onclick={() => send("replay")}
       >
         <Upload aria-hidden="true" />
-        {translate("app.capture.replay")}
+        {translate("packetCapture.replay")}
       </Button>
       <span role="status">
-        {replayStatus === "Idle" ? "" : translate(`app.capture.replay${replayStatus}`)}
+        {replayStatus === "Idle" ? "" : translate(`packetCapture.replayStatus.${replayStatus}`)}
       </span>
     </div>
   </section>
   {#if commandFailed}
-    <p role="alert" class="text-destructive">{translate("app.capture.commandFailed")}</p>
+    <p role="alert" class="text-destructive">{translate("packetCapture.commandFailed")}</p>
   {/if}
 </div>

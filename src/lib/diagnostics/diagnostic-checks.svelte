@@ -64,6 +64,10 @@
         ),
       })),
     ),
+    nextCheck = $derived(
+      rowStatuses.find(({ status }) => status === "failed") ??
+        rowStatuses.find(({ status }) => status === "unavailable"),
+    ),
     copy = async () => {
       const run = runs[0];
       if (run === undefined) {
@@ -86,7 +90,7 @@
     };
 </script>
 
-<section aria-label={translate("app.tabTest")} aria-busy={running} class="space-y-3">
+<section aria-label={translate("navigation.fullTest")} aria-busy={running} class="space-y-3">
   <p class="text-sm text-muted-foreground">{translate("diagnostics.help")}</p>
   <div class="flex flex-wrap items-center gap-2">
     <Button disabled={running} onclick={() => execute()}>
@@ -103,8 +107,11 @@
       >
     {/if}
     {#if running}<span role="status">{translate("diagnostics.running")}</span>{/if}
-    {#if copyFailed}<span role="status">{translate("diagnostics.copyFailed")}</span>{/if}
+    {#if copyFailed}<span role="status">{translate("common.copyFailed")}</span>{/if}
   </div>
+  {#if nextCheck !== undefined && nextCheck.check !== "connection"}
+    <p class="text-sm font-medium">{translate(`diagnostics.next.${nextCheck.check}`)}</p>
+  {/if}
   {#if runs.length > 0}
     <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm" role="status">
       {#each ["failed", "unavailable", "manual"] as status (status)}
@@ -117,7 +124,7 @@
             class="h-auto px-0 text-sm"
             onclick={() => document.getElementById(`check-${first.check}`)?.focus()}
           >
-            {translate(`diagnostics.${status}`)}: {matching.length}
+            {translate(`diagnostics.result.${status}`)}: {matching.length}
           </Button>
         {/if}
       {/each}
@@ -132,7 +139,7 @@
       <li id={`check-${check}`} tabindex="-1" class="py-1.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span class="font-medium">{translate(`diagnostics.${check}`)}</span>
+            <span class="font-medium">{translate(`diagnostics.check.${check}`)}</span>
             {#if check === "packets"}
               <Button
                 size="xs"
@@ -140,7 +147,7 @@
                 class="h-auto px-0 py-0.5 text-muted-foreground underline-offset-4 hover:bg-transparent hover:underline"
                 onclick={showPackets}
               >
-                {translate("app.capture.inventory")}
+                {translate("packetCapture.inventory")}
               </Button>
             {/if}
           </div>
@@ -150,7 +157,7 @@
               class="inline-flex items-center gap-1 text-xs text-muted-foreground"
             >
               <Icon class="size-4" aria-hidden="true" />
-              {translate(`diagnostics.${status}`)}
+              {translate(`diagnostics.result.${status}`)}
             </span>
             {#if results.length > 0}
               <span class="hidden text-xs tabular-nums text-muted-foreground sm:inline">
@@ -160,8 +167,8 @@
             <Button
               size="icon-sm"
               variant="outline"
-              aria-label={`${translate("diagnostics.rerun")} · ${translate(`diagnostics.${check}`)}`}
-              title={`${translate("diagnostics.rerun")} · ${translate(`diagnostics.${check}`)}`}
+              aria-label={`${translate("diagnostics.rerun")} · ${translate(`diagnostics.check.${check}`)}`}
+              title={`${translate("diagnostics.rerun")} · ${translate(`diagnostics.check.${check}`)}`}
               disabled={running}
               onclick={() => execute(check)}><RotateCw aria-hidden="true" /></Button
             >
@@ -175,7 +182,7 @@
             <Accordion.Item value={check} class="border-0">
               <Accordion.Trigger
                 class="py-1 text-xs text-muted-foreground"
-                aria-label={`${translate(`diagnostics.${check}`)} · ${translate("diagnostics.details")}`}
+                aria-label={`${translate(`diagnostics.check.${check}`)} · ${translate("diagnostics.details")}`}
               >
                 {translate("diagnostics.details")}
               </Accordion.Trigger>
@@ -196,14 +203,14 @@
                         variant="outline"
                         disabled={previewing || running}
                         onclick={() => runPreview(run.runId, "speech")}
-                        >{translate("diagnostics.playSpeech")}</Button
+                        >{translate("audio.playSpeech")}</Button
                       >
                       <Button
                         size="sm"
                         variant="outline"
                         disabled={previewing || running}
                         onclick={() => runPreview(run.runId, "sound")}
-                        >{translate("diagnostics.playSound")}</Button
+                        >{translate("audio.playSound")}</Button
                       >
                     {/if}
                   </div>
@@ -214,8 +221,8 @@
                       <p class="flex flex-wrap items-center gap-x-2">
                         <span class="font-medium">{testName(result.testId)}</span>
                         <span
-                          >{translate(`diagnostics.${result.mode}`)} · {translate(
-                            `diagnostics.${result.status}`,
+                          >{translate(`diagnostics.mode.${result.mode}`)} · {translate(
+                            `diagnostics.result.${result.status}`,
                           )}</span
                         >
                         <span class="tabular-nums">{result.durationMs} ms</span>
@@ -246,7 +253,7 @@
                           size="xs"
                           variant="link"
                           onclick={() => showLog(run.runId, result.testId)}
-                          >{translate("app.tabLog")}</Button
+                          >{translate("navigation.log")}</Button
                         >
                       {:else if result.status === "manual" && (result.testId === "overlay.preview" || result.testId === "audio.speech" || result.testId === "audio.sound")}
                         <Button

@@ -174,6 +174,9 @@ test("shows the packet inventory and captures only the selected groups", async (
     await variants.press("Enter");
     await expect(variants).toHaveAttribute("aria-expanded", "true");
     await expect(inventory.getByText("Ability8", { exact: true })).toBeVisible();
+    await expect(inventory.getByRole("listitem").filter({ hasText: "Ability8" })).toContainText(
+      "Not received",
+    );
   });
   await test.step("selects and clears capturable packets", async () => {
     const selectAll = inventory.getByRole("checkbox", { name: "Select all capturable packets" });
@@ -207,9 +210,11 @@ test("shows the packet inventory and captures only the selected groups", async (
     await capture.click();
     await expect(page.getByText("Recording packets…")).toBeVisible();
     await expect(page.getByText("0 matching · 3 mismatched")).toBeVisible();
-    await expect(inventory.getByRole("row", { name: /MapEffect \(single\)/ })).toContainText(
-      "2 received",
-    );
+    await expect(
+      inventory.getByRole("row", { name: /MapEffect \(single\)/ }).getByRole("button", {
+        name: "Captured samples · MapEffect (single)",
+      }),
+    ).toHaveText("2");
     expect((await inventory.boundingBox())?.y).toBe(tableTop);
     expect(
       await inventory.locator("thead th").evaluateAll((cells) =>

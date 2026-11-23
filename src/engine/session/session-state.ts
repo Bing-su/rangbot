@@ -4,7 +4,7 @@ import type {
   PositionOutcome,
   PositionRequest,
 } from "$src/engine/input/position-query";
-import type { instructionSchema } from "$src/engine/instruction";
+import type { Instruction } from "$src/engine/instruction";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { logInput } from "$src/engine/log/log-input";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
@@ -35,7 +35,7 @@ interface Alert {
   dueMs: number;
   countdownMs?: number | undefined;
   durationMs?: number | undefined;
-  instruction: z.infer<typeof instructionSchema> | undefined;
+  instruction: Instruction | undefined;
   messageKey: string;
   severity?: z.infer<typeof schemas.severitySchema> | undefined;
   sound?: z.infer<typeof schemas.soundSchema> | undefined;
@@ -45,7 +45,12 @@ interface Alert {
 }
 type AlertChange =
   | Readonly<{ id: string; kind: "retract" }>
-  | Readonly<{ id: string; kind: "upsert"; alert: Alert }>;
+  | Readonly<{
+      id: string;
+      kind: "upsert";
+      operation: "emitted" | "updated" | "restored";
+      alert: Alert;
+    }>;
 type PendingAlert = Alert & {
   outputId?: string | undefined;
   authorOrder?: Readonly<{ sequence: number; order: number }> | undefined;

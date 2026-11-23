@@ -48,34 +48,46 @@
 <TabsContent value="diagnostics" class="min-h-0 min-w-0 flex-1 overflow-y-auto">
   <Tabs bind:value={diagnosticModel.state.tab}>
     <TabsList
-      aria-label={uiTranslate("app.tabDiagnostics")}
+      aria-label={uiTranslate("navigation.diagnostics")}
       variant="line"
       class="max-w-full flex-wrap justify-start border-b data-horizontal:h-auto"
     >
       <TabsTrigger value="test"
-        ><Activity aria-hidden="true" />{uiTranslate("app.tabTest")}</TabsTrigger
+        ><Activity aria-hidden="true" />{uiTranslate("navigation.fullTest")}</TabsTrigger
       >
       <TabsTrigger value="log"
-        ><FileText aria-hidden="true" />{uiTranslate("app.tabLog")}</TabsTrigger
+        ><FileText aria-hidden="true" />{uiTranslate("navigation.log")}</TabsTrigger
       >
       <TabsTrigger value="capture"
-        ><ClipboardList aria-hidden="true" />{uiTranslate("app.capture.title")}</TabsTrigger
+        ><ClipboardList aria-hidden="true" />{uiTranslate("packetCapture.title")}</TabsTrigger
       >
       <TabsTrigger value="timeline">{uiTranslate("timelineAuthoring.title")}</TabsTrigger>
-      <TabsTrigger value="replay">{uiTranslate("replayRecording.title")}</TabsTrigger>
+      <TabsTrigger value="replay">{uiTranslate("replay.recording.title")}</TabsTrigger>
     </TabsList>
     <TabsContent value="test" class="space-y-4 pt-2">
       <section
-        class="flex flex-wrap items-center gap-x-5 gap-y-1 rounded-md bg-muted p-3 text-xs text-muted-foreground"
-        aria-label={uiTranslate("diagnostics.input")}
+        class="space-y-1 rounded-md bg-muted p-3 text-sm"
+        aria-label={uiTranslate("diagnostics.check.input")}
       >
+        {#if connection.failed}
+          <p class="font-medium">{uiTranslate("diagnostics.next.connection")}</p>
+        {:else if !hostCounts}
+          <p class="font-medium">{uiTranslate("connection.waitingForAct")}</p>
+        {:else if connection.observed.inputSequence === undefined}
+          <p class="font-medium">{uiTranslate("setup.waitingInput")}</p>
+          <p>{uiTranslate("diagnostics.next.input")}</p>
+        {/if}
         {#if hostCounts}
-          <p>{uiTranslate("app.hostCounts", hostCounts)}</p>
-          {#if hostCounts.shapes}<p>{uiTranslate("app.hostShapes", hostCounts.shapes)}</p>{/if}
-          {#if hostCounts.packetProfile}<p>
-              {uiTranslate(`app.packetProfile.${hostCounts.packetProfile}`)}
+          <p class="text-xs text-muted-foreground">
+            {uiTranslate("diagnostics.inputStatus.counts", hostCounts)}
+          </p>
+          {#if hostCounts.shapes}<p>
+              {uiTranslate("diagnostics.inputStatus.shapes", hostCounts.shapes)}
             </p>{/if}
-        {:else}<p>{uiTranslate("app.hostWaiting")}</p>{/if}
+          {#if hostCounts.packetProfile}<p>
+              {uiTranslate(`packetCapture.profile.${hostCounts.packetProfile}`)}
+            </p>{/if}
+        {/if}
       </section>
       <FullTest
         runs={diagnosticModel.state.runs}
@@ -109,12 +121,17 @@
       />
     </TabsContent>
     <TabsContent value="capture" class="pt-2">
-      <PacketCapturePanel translate={uiTranslate} showDiagnostics={openConnectionDiagnostics} />
+      <PacketCapturePanel
+        translate={uiTranslate}
+        language={activeUiLanguage}
+        showDiagnostics={openConnectionDiagnostics}
+      />
     </TabsContent>
     <TabsContent value="replay" class="pt-2">
       {#if diagnosticModel.state.tab === "replay"}<ReplayRecordingPanel
           {connection}
           translate={uiTranslate}
+          language={activeUiLanguage}
         />{/if}
     </TabsContent>
     <TabsContent value="timeline" class="min-w-0 pt-2"

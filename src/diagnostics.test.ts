@@ -79,6 +79,7 @@ describe("diagnostics", () => {
       {
         id: "owned",
         kind: "upsert",
+        operation: "emitted",
         alert: {
           messageKey: "ownedWarning",
           dueMs: 15,

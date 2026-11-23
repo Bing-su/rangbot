@@ -466,10 +466,28 @@ it("lets a completion retract an owned alert and cancel pending work in its rule
       chat(4, 3, "complete"),
       { kind: "tick", sequence: 5, elapsedMs: 12 },
     ]);
-  expect(frames[1]?.alertChanges).toMatchObject([{ kind: "upsert" }]);
+  expect(frames[1]?.alertChanges).toMatchObject([{ kind: "upsert", operation: "emitted" }]);
   expect(frames[3]?.alertChanges).toMatchObject([{ kind: "retract" }]);
   expect(current.alerts).toEqual([]);
   expect(current.logRuleTasks).toEqual([]);
+});
+
+it("publishes owned alert changes with one announcement across update and restoration", () => {
+  const { frames } = runEncounter(
+    compile({
+      postRun: ({ nowMs }: { nowMs: number }) =>
+        nowMs === 3
+          ? { retract: ["owned"] }
+          : { alerts: [callout("warning", { id: "owned", sound: "powerUp" })] },
+    }),
+    [zone, chat(2, 1), chat(3, 2), chat(4, 3), chat(5, 4)],
+  );
+  expect(frames.slice(1).map(({ alertChanges }) => alertChanges)).toMatchObject([
+    [{ kind: "upsert", operation: "emitted", alert: { sound: "powerUp" } }],
+    [{ kind: "upsert", operation: "updated", alert: { sound: undefined } }],
+    [{ kind: "retract" }],
+    [{ kind: "upsert", operation: "restored", alert: { sound: undefined } }],
+  ]);
 });
 
 // Keep invalid declarations out of execution while checking the public contract on every check.

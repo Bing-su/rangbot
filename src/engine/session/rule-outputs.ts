@@ -23,12 +23,14 @@ const upsert = (
   alert: ReturnType<typeof sessionState.createAlert>,
 ) => {
   const id = outputKey(ownerId, key),
-    correction = target.outputOwners.has(id);
+    previous = target.outputOwners.get(id);
+  const replacement = previous?.active === true ? "updated" : "restored";
   target.outputOwners.set(id, { ownerId, active: true });
   target.alertChanges.push({
     id,
     kind: "upsert",
-    alert: correction ? { ...alert, speechKey: undefined, sound: undefined } : alert,
+    operation: previous === undefined ? "emitted" : replacement,
+    alert: previous === undefined ? alert : { ...alert, speechKey: undefined, sound: undefined },
   });
 };
 

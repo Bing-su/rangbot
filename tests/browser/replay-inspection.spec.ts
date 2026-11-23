@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { sourceRevision } from "$project/scripts/build-revision";
 import { expect, test } from "@playwright/test";
 
@@ -45,7 +47,9 @@ for (const [language, text] of [
       ),
     ).toBeVisible();
     const result = page.getByRole("row").filter({ hasText: "0.200" });
-    await expect(result.getByRole("cell", { name: text, exact: true })).toHaveCount(2);
+    await expect(result.getByRole("cell", { name: text, exact: true })).toHaveCount(1);
+    await result.getByRole("button", { name: text, exact: true }).click();
+    await expect(page.getByText(`Speech text · ${text}`, { exact: true })).toBeVisible();
   });
 }
 
@@ -56,13 +60,86 @@ test("compares different builds and rejects malformed files, replacing old resul
   await input.setInputFiles(file(recording()));
   await expect(page.getByText(/Replay finished/)).toBeVisible();
   await input.setInputFiles(file({ ...recording(), revision: "other-build" }));
-  await expect(page.getByRole("note")).toContainText("Recorded: other-build");
+  const build = page.getByRole("button", { name: "Recorded on a different build" });
+  await expect(build).toHaveAttribute("aria-expanded", "false");
+  await build.press("Enter");
+  await expect(build).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("note").getByText(/Recorded: other-build/)).toBeVisible();
+
+  const details = page.getByRole("button", { name: "Recording details" });
+  await expect(details).toHaveAttribute("aria-expanded", "false");
+  await details.press("Space");
+  await expect(details).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByText(/Replay finished/)).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "0.200" })).toContainText("AoE");
   await input.setInputFiles(file({ bad: true }));
   await expect(page.getByText(/Could not replay this recording/)).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
   await expect(page.getByRole("note")).toHaveCount(0);
+});
+
+test("reports the input that suspended a timeline and counts the suspension once", async ({
+  page,
+}) => {
+  const encounterId = "replay-ambiguous",
+    sourceId = "replay-fault",
+    timeline = await readFile(
+      new URL("../fixtures/ambiguous-timeline.kdl", import.meta.url),
+      "utf8",
+    ),
+    entry = {
+      id: encounterId,
+      zoneIds: ["123"],
+      encounter: { zoneId: "123", timeline },
+      catalogs: { en: "", ko: "" },
+      descriptionKey: "live.description",
+    };
+  await page.route("**/src/content/registry.ts*", async (route) => {
+    const response = await route.fetch();
+    // Supply the same authored fault fixture as the live timeline browser test.
+    await route.fulfill({
+      response,
+      body: `${await response.text()}\nregistry.push(${JSON.stringify(entry)});`,
+    });
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
+  await page.getByLabel("Recording JSON").setInputFiles(
+    file({
+      ...recording(),
+      sourceId,
+      encounterIds: [encounterId],
+      inputs: [
+        { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "123" },
+        {
+          kind: "log",
+          sourceId,
+          sequence: 2,
+          elapsedMs: 100,
+          imported: false,
+          line: "[12:00:00.000] ChatLog 00:0038::start-structured",
+        },
+        {
+          kind: "log",
+          sourceId,
+          sequence: 3,
+          elapsedMs: 1100,
+          imported: false,
+          line: "[12:00:00.000] StartsCasting 14:40000001:Boss:AB:Cast:10000001:Player:1.0:0:0:0:0",
+        },
+        { kind: "tick", sourceId, sequence: 4, elapsedMs: 1200 },
+        { kind: "tick", sourceId, sequence: 5, elapsedMs: 1300 },
+      ],
+    }),
+  );
+  await expect(page.getByText(/Replay finished/)).toBeVisible();
+  await expect(page.getByText(/Timeline suspensions: 1$/)).toBeVisible();
+  await page.getByRole("button", { name: "Go to first issue" }).click();
+  await expect(page.getByRole("heading", { name: "First issue · 1.100 s" })).toBeFocused();
+  await expect(
+    page.getByText(/Timeline suspended after conflicting control signals · replay-ambiguous/),
+  ).toBeVisible();
 });
 
 test("reports input gaps instead of presenting a complete observation stream", async ({ page }) => {
@@ -77,6 +154,29 @@ test("reports input gaps instead of presenting a complete observation stream", a
       "Inputs processed: 2 · Guidance changes: 0 · Content failures: 0 · Input gaps: 1",
     ),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Go to first issue" }).click();
+  await expect(page.getByRole("heading", { name: "First issue · 0.200 s" })).toBeFocused();
+  await expect(page.getByText("Input gap detected at sequence 3.")).toBeVisible();
+});
+
+test("identifies a recorded input disconnection separately from a sequence gap", async ({
+  page,
+}) => {
+  const value = recording();
+  await page.getByLabel("Recording JSON").setInputFiles(
+    file({
+      ...value,
+      inputs: [
+        ...value.inputs,
+        { kind: "sourceLost", sourceId: value.sourceId, sequence: 3, elapsedMs: 400 },
+      ],
+    }),
+  );
+  await expect(page.getByText(/Replay finished/)).toBeVisible();
+  await expect(page.getByText(/Input gaps: 0 · Input disconnections: 1/)).toBeVisible();
+  await page.getByRole("button", { name: "Go to first issue" }).click();
+  await expect(page.getByRole("heading", { name: "First issue · 0.400 s" })).toBeFocused();
+  await expect(page.getByText("The input connection ended at sequence 3.")).toBeVisible();
 });
 
 test("bounds guidance history while retaining the total count", async ({ page }) => {
@@ -125,7 +225,7 @@ test("cancels a long replay and keeps the replacement file's results", async ({ 
   await input.setInputFiles(file(recording("ko")));
   await expect(page.getByText(/Replay finished/)).toBeVisible();
   await expect(page.getByText(/Inputs processed: 2 · Guidance changes: 1/)).toBeVisible();
-  await expect(page.getByRole("cell", { name: "전체 공격", exact: true })).toHaveCount(2);
+  await expect(page.getByRole("cell", { name: "전체 공격", exact: true })).toHaveCount(1);
   await input.setInputFiles(file({ ...value, inputs }));
   await expect(page.getByRole("button", { name: "Cancel replay", exact: true })).toBeEnabled();
   await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
@@ -144,4 +244,76 @@ test("rejects oversized files before parsing them", async ({ page }) => {
     page.getByText("The file exceeds the 20 MB import limit.", { exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);
+});
+
+test("reports zero inputs for a valid recording without observations", async ({ page }) => {
+  await page.getByLabel("Recording JSON").setInputFiles(file({ ...recording(), inputs: [] }));
+  await expect(page.getByText(/Replay finished/)).toBeVisible();
+  await expect(
+    page.getByText(
+      "Inputs processed: 0 · Guidance changes: 0 · Content failures: 0 · Input gaps: 0",
+    ),
+  ).toBeVisible();
+});
+
+test("keeps guidance and the first issue when a later input rejects the recording", async ({
+  page,
+}) => {
+  const value = recording();
+  const sourceId = value.sourceId;
+  await page.getByLabel("Recording JSON").setInputFiles(
+    file({
+      ...value,
+      inputs: [
+        ...value.inputs,
+        { kind: "tick", sourceId, sequence: 4, elapsedMs: 300 },
+        { kind: "tick", sourceId, sequence: 4, elapsedMs: 400 },
+      ],
+    }),
+  );
+  await expect(page.getByText(/Could not replay this recording.*incomplete/)).toBeVisible();
+  await expect(
+    page.getByText(
+      "Inputs processed: 3 · Guidance changes: 1 · Content failures: 0 · Input gaps: 1",
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "AoE", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Go to first issue" }).click();
+  await expect(page.getByText("Input gap detected at sequence 4.")).toBeVisible();
+});
+
+test("identifies absent display text for a guidance cue with speech and effects", async ({
+  page,
+}) => {
+  const value = recording();
+  const sourceId = value.sourceId;
+  await page.getByLabel("Recording JSON").setInputFiles(
+    file({
+      ...value,
+      encounterIds: ["summerford"],
+      inputs: [
+        { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "86" },
+        {
+          kind: "log",
+          sourceId,
+          sequence: 2,
+          elapsedMs: 100,
+          imported: false,
+          line: "[12:00:00.000] ChatLog 00:0038::rangbot start",
+        },
+        {
+          kind: "log",
+          sourceId,
+          sequence: 3,
+          elapsedMs: 300,
+          imported: false,
+          line: "[12:00:00.000] ChatLog 00:0038::rangbot audio",
+        },
+        { kind: "tick", sourceId, sequence: 4, elapsedMs: 400 },
+      ],
+    }),
+  );
+  await expect(page.getByText(/Replay finished/)).toBeVisible();
+  await page.getByRole("button", { name: "No on-screen message", exact: true }).click();
+  await expect(page.getByText("Speech text · Audio check ready")).toBeVisible();
 });

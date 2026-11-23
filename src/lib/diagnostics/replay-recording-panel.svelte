@@ -1,6 +1,10 @@
 <script lang="ts">
   import type { createLiveConnection } from "$src/lib/live/live-connection.svelte";
+  import * as Accordion from "$src/lib/shadcn/components/ui/accordion";
   import { Button } from "$src/lib/shadcn/components/ui/button";
+  import Download from "@lucide/svelte/icons/download";
+  import FileJson from "@lucide/svelte/icons/file-json";
+  import Radio from "@lucide/svelte/icons/radio";
   import type { TFunction } from "i18next";
   import { onDestroy } from "svelte";
 
@@ -10,15 +14,18 @@
   let {
     connection,
     translate,
+    language,
   }: {
     connection: ReturnType<typeof createLiveConnection>;
     translate: TFunction;
+    language: string;
   } = $props();
   let failure = $state<"exportFailed">();
   let saving = $state(false);
   const exportLifetime = new AbortController();
   onDestroy(() => exportLifetime.abort());
   const active = $derived(["armed", "recording"].includes(connection.recording.status));
+  const numbers = $derived(new Intl.NumberFormat(language));
   const save = async () => {
     failure = undefined;
     saving = true;
@@ -48,47 +55,68 @@
   };
 </script>
 
-<section class="space-y-4 text-sm" aria-label={translate("replayRecording.title")}>
-  <p class="max-w-prose text-muted-foreground">{translate("replayRecording.description")}</p>
-  <div class="space-y-1">
-    <p role="status">{translate(`replayRecording.${connection.recording.status}`)}</p>
-    <p class="text-xs text-muted-foreground tabular-nums">
-      {translate("replayRecording.size", { bytes: connection.recording.bytes })}
-    </p>
-  </div>
-  <div class="flex flex-wrap gap-2">
-    <Button disabled={active} onclick={() => connection.recordNextSession()}>
-      {translate("replayRecording.arm")}
-    </Button>
-    <Button variant="outline" disabled={!active} onclick={() => connection.stopRecording()}>
-      {translate("replayRecording.stop")}
-    </Button>
-  </div>
-  <div class="space-y-2 border-t pt-4">
-    <p id="replay-raw-warning" class="max-w-prose text-muted-foreground">
-      {translate("replayRecording.privacy")}
-    </p>
-    <div class="flex flex-wrap gap-2">
-      <Button
-        variant="outline"
-        disabled={saving || connection.recording.bytes === 0}
-        aria-describedby="replay-raw-warning"
-        onclick={save}
+<ReplayInspectionPanel {translate}>
+  {#snippet recorder()}
+    <section class="space-y-2 border-b pb-3" aria-label={translate("replay.recording.title")}>
+      <div class="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          class="h-auto min-h-9 max-w-full py-2 text-left whitespace-normal"
+          disabled={active}
+          onclick={() => connection.recordNextSession()}
+        >
+          <Radio aria-hidden="true" />{translate("replay.recording.arm")}
+        </Button>
+        {#if active}<Button variant="outline" onclick={() => connection.stopRecording()}>
+            {translate("replay.recording.stop")}
+          </Button>{/if}
+
+        <Button
+          variant="outline"
+          disabled={saving || connection.recording.bytes === 0}
+          aria-describedby="replay-raw-warning"
+          onclick={save}
+        >
+          <Download aria-hidden="true" />{translate("replay.recording.save")}
+        </Button>
+        {#if active || connection.recording.bytes > 0}
+          <Button variant="ghost" disabled={saving} onclick={() => connection.discardRecording()}>
+            {translate("replay.recording.discard")}
+          </Button>
+        {/if}
+      </div>
+      <p role="status">{translate(`replay.recording.status.${connection.recording.status}`)}</p>
+      {#if connection.recording.bytes > 0}
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
+          <FileJson class="size-4" aria-hidden="true" />
+          <span class="sr-only">{translate("replay.inspection.file")}</span>
+          {numbers.format(connection.recording.bytes)} B
+        </p>
+      {/if}
+      <p
+        id="replay-raw-warning"
+        class="max-w-prose text-xs text-muted-foreground"
+        class:sr-only={connection.recording.bytes === 0}
       >
-        {translate("replayRecording.save")}
-      </Button>
-      <Button
-        variant="ghost"
-        disabled={saving || (!active && connection.recording.bytes === 0)}
-        onclick={() => connection.discardRecording()}
-      >
-        {translate("replayRecording.discard")}
-      </Button>
-    </div>
-    {#if saving}<p role="status">{translate("replayRecording.saving")}</p>{/if}
-    {#if failure}<p role="alert" class="text-destructive">
-        {translate(`replayRecording.${failure}`)}
-      </p>{/if}
-  </div>
-</section>
-<ReplayInspectionPanel {translate} />
+        {translate("replay.recording.privacy")}
+      </p>
+      <Accordion.Root type="single" class="max-w-prose text-muted-foreground">
+        <Accordion.Item value="recording" class="border-0">
+          <Accordion.Trigger class="gap-2 py-1"
+            >{translate("replay.recording.details")}</Accordion.Trigger
+          >
+          <Accordion.Content class="space-y-2 pb-1">
+            <p>{translate("replay.recording.description")}</p>
+            {#if connection.recording.bytes === 0}
+              <p>{translate("replay.recording.privacy")}</p>
+            {/if}
+          </Accordion.Content>
+        </Accordion.Item>
+      </Accordion.Root>
+      {#if saving}<p role="status">{translate("replay.recording.saving")}</p>{/if}
+      {#if failure}<p role="alert" class="text-destructive">
+          {translate(`replay.recording.${failure}`)}
+        </p>{/if}
+    </section>
+  {/snippet}
+</ReplayInspectionPanel>

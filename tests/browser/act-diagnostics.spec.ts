@@ -667,6 +667,7 @@ test("exports raw replay inputs only on request and discards retained evidence",
     }
   });
   await expect(page.getByText("Recording inputs.", { exact: false })).toBeVisible();
+  await expect(page.getByText(/[0-9,]+ B$/)).toBeVisible();
   await test.step("download contains the observed source and input", async () => {
     const downloaded = page.waitForEvent("download");
     await save.click();
@@ -726,7 +727,7 @@ test("explains raw replay privacy and waiting in Korean at narrow width", async 
   await arm.focus();
   await page.keyboard.press("Space");
   await expect(arm).toBeDisabled();
-  await expect(page.getByText(/다음 입력 연결을 기다립니다/)).toBeVisible();
+  await expect(page.getByText(/입력을 다시 연결하면 녹화가 시작됩니다/)).toBeVisible();
   await expect(page.getByRole("button", { name: "원본 녹화 저장" })).toHaveAccessibleDescription(
     /익명화되지 않은/,
   );
