@@ -24,10 +24,11 @@ const encounters = import.meta.glob<unknown>("./encounters/**/encounter.ts", {
       throw new Error(`Expected an encounter exported with defineEncounter: ${path}`);
     }
     const directory = path.slice(0, path.lastIndexOf("/"));
-    return prepare(files[`${directory}/timeline.kdl`], {
+    const registration = prepare(files[`${directory}/timeline.kdl`], {
       en: readCatalog(directory, "en"),
       ko: readCatalog(directory, "ko"),
     });
+    return { ...registration, navigationPath: directory.slice("./encounters/".length).split("/") };
   },
   registry = Object.entries(encounters).map(([path, prepare]) => register(path, prepare));
 

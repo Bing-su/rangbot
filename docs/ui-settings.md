@@ -2,12 +2,12 @@
 
 Use the ACT tab to configure Rangbot. Labels follow the selected interface language; combat-content and game-log languages are independent.
 
-| Area        | What to configure or inspect                                                           |
-| ----------- | -------------------------------------------------------------------------------------- |
-| Common      | Interface language                                                                     |
-| Encounter   | Overlay placement and appearance, combat audio, content language and game-log language |
-| Diagnostics | Connection and input checks, plugin logs, packet capture and replay                    |
-| Info        | Plugin and host versions                                                               |
+| Area        | What to configure or inspect                                                       |
+| ----------- | ---------------------------------------------------------------------------------- |
+| Common      | Interface language                                                                 |
+| Encounter   | Overlay placement and appearance, combat audio, languages and encounter strategies |
+| Diagnostics | Connection and input checks, plugin logs, packet capture and replay                |
+| Info        | Plugin and host versions                                                           |
 
 ## Language and audio
 
@@ -26,6 +26,10 @@ Use explicit speech/sound test actions to check your audio setup. Playback statu
 ## Overlay preferences
 
 Timeline and alerts are independent surfaces. Select the surface before changing visibility, geometry or opacity. The management tab's palette is separate from the game overlay theme. For placement, preview and countdown interpretation, see [overlay controls](overlay-controls.md).
+
+## Combat strategies
+
+Open **Encounter → Combat** and choose a fight from the list grouped by expansion and content type. You can also search by name or shorthand, such as `Lindwurm` or `R12S`. On narrow windows, use **Choose encounter** to open the list. **Open current encounter** appears when the active fight has settings. Use it to switch explicitly while editing another fight.
 
 ## Diagnostics and recovery
 

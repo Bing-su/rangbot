@@ -7,4 +7,5 @@ export interface EncounterRegistration {
   catalogs: { en: string; ko: string };
   descriptionKey: string;
   settings?: ContentSettings;
+  navigationPath?: readonly string[];
 }

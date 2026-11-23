@@ -28,9 +28,13 @@ export const settings = {
       labelKey: "vengefulStrategy",
       defaultValue: "direction",
       choices: [
-        { value: "direction", labelKey: "vengefulDirection" },
-        { value: "waymark", labelKey: "vengefulMarker" },
-        { value: "both", labelKey: "vengefulBoth" },
+        {
+          value: "direction",
+          labelKey: "vengefulDirection",
+          descriptionKey: "vengefulDirectionExample",
+        },
+        { value: "waymark", labelKey: "vengefulMarker", descriptionKey: "vengefulMarkerExample" },
+        { value: "both", labelKey: "vengefulBoth", descriptionKey: "vengefulBothExample" },
       ],
     },
     {

@@ -531,6 +531,7 @@
       {openConnectionDiagnostics}
       {previewSetting}
       {settingsPreviewFrame}
+      currentEncounterId={liveState?.selectedId}
       onFrame={(frame) => (demoFrame = frame)}
     />
     {#if primaryTab === "diagnostics"}

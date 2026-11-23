@@ -43,6 +43,7 @@
     openConnectionDiagnostics,
     previewSetting,
     settingsPreviewFrame,
+    currentEncounterId,
     onFrame,
   }: {
     preferences: ReturnType<typeof settingsController.create>;
@@ -54,6 +55,7 @@
     openConnectionDiagnostics: () => void;
     previewSetting: (kind: "overlay" | "speech" | "sound") => Promise<void>;
     settingsPreviewFrame: () => OverlayFrame;
+    currentEncounterId?: string | undefined;
     onFrame: (frame: OverlayFrame | undefined) => void;
   } = $props();
   const overlayScales = scaleDefinition.values,
@@ -487,7 +489,7 @@
       />
     </TabsContent>
     <TabsContent value="combat" class="pt-2">
-      <ContentOptions {preferences} {uiTranslate} />
+      <ContentOptions {preferences} {uiTranslate} {currentEncounterId} />
     </TabsContent>
   </Tabs>
 </TabsContent>
