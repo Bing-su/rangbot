@@ -53,6 +53,12 @@ Build web assets before ACT checks. Changes to shared C# source need both C# che
 | UI flow or overlay             | Browser tests plus game display/audio checks when platform behavior changes                  |
 | Documentation                  | Formatting, local links, source paths and any executable examples affected by the edit       |
 
+## UI translations
+
+Add interface copy to the matching screen tables in [English](../src/locales/en.toml) and [Korean](../src/locales/ko.toml). Use nested tables for scene names, statuses or related messages. Keep both files in the same section order and add context comments when the same word can mean different things.
+
+English defines the keys. An omitted Korean entry falls back to English. Unknown Korean keys, empty messages and mismatched interpolation variables fail validation. Translators can reorder variables to suit the sentence. Run `bun run test run src/i18n.test.ts` to check the catalogs.
+
 ## Repository layout
 
 | Location                   | Responsibility                                                      |
