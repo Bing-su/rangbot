@@ -6,13 +6,14 @@
 
 ## Readability
 
-- Write all code, including types, tests and content declarations, so a human can understand, author and modify it directly. Prefer descriptive names, explicit control flow and small functions with clear responsibilities over clever expressions, dense chains or elaborate generic types. Judge abstractions by whether they simplify actual callers and consolidate rules that must change together; line-count reduction is neither required nor sufficient.
+- Write all code, including types, tests and content declarations, so a human can understand, author and modify it directly. Prefer descriptive names, explicit control flow and small functions with clear responsibilities over clever expressions, dense chains or elaborate generic types. Judge abstractions by whether they simplify actual callers. Line-count reduction is neither required nor sufficient.
 - Keep lint rules as readability guardrails. Resolve violations by simplifying the code; use a narrowly scoped suppression with an intent comment only when it improves clarity. Passing lint alone does not establish readability.
 
 ## Maintenance responsibility
 
 - The user owns the project's goals and product decisions. Act as a maintainer responsible for the complete implementation of the requested change.
-- Within that scope, improve existing code directly and fix root causes. Consolidate duplicated domain rules when keeping them separate would undermine the consistency of the requested change. Do not preserve an internal structure merely because it already exists.
+- Within that scope, improve existing code directly and fix root causes. Do not preserve an internal structure merely because it already exists.
+- Before adding or changing parsing, validation, defaults, state transitions, or mechanic logic, trace the affected entry points and look for an existing implementation of the same rule. Give rules that must change together one owner. Keep independently changing policies, such as encounter-specific cancellation and callouts, visible at their call sites.
 - Choose the smallest coherent change, not necessarily the smallest diff. Preserve unrelated behavior and user work; report unrelated issues without expanding the task to fix them.
 - Explain material behavior or contract changes and report what was verified.
 
@@ -39,5 +40,6 @@
 - Use `ast-grep` for structural code search and refactoring, `rg` for text search, and `sd` for literal or regex replacement. Use scripting for complex procedural transformations. Inspect broad rewrites before applying them when practical.
 - Prefer structured documentation such as tables when it improves comparison. Comments should explain intent; include examples when useful.
 - Tests may share input preparation and execution procedures; keep expected results independent of implementation output. Helpers should expose relevant timing and intermediate state so each test can express its own assertions.
+- Exercise each affected entry point when changing a shared rule, including live input, replay, and preview where applicable. When a contract is implemented on both sides of a language or process boundary, test both implementations with the same boundary inputs and expected results.
 - Follow the existing Vite+ and Bun scripts and C# analyzer settings. Run `bun run check` for web changes, `bun run build` for changes affecting the web build, and `bun run check:dotnet` for C# changes. Run relevant behavior tests for nontrivial logic and report checks that could not run.
 - Keep build artifacts and installed dependencies out of version control; preserve existing user data and surface validation, persistence, and connection failures.
