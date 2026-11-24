@@ -93,9 +93,9 @@
     const inspection = createReplayInspection();
     try {
       let index = 0;
-      for (const frame of replay.recordingFrames(registry, recording)) {
+      for (const { input, frame } of replay.recordingFrames(registry, recording)) {
         // An input gap can also clear the source. Count recorded disconnections separately.
-        inspection.append(frame, recording.inputs[index]?.kind === "sourceLost");
+        inspection.append(frame, input.kind === "sourceLost");
         index += 1;
         if (index % 100 === 0) {
           report = inspection.snapshot();

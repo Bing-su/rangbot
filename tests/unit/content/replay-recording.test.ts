@@ -283,21 +283,28 @@ it("rejects ambiguous available registrations and duplicate recorded registratio
 
 it("streams the same query-dependent frames without retaining a history in the iterator", () => {
   const { inputs, frames } = recordScenario();
-  const playback = replay.recordingFrames(encounters, { ...metadata, inputs });
-  for (const expected of frames) {
-    expect(playback.next()).toStrictEqual({ done: false, value: expected });
+  const recording = replayRecordingSchema.parse({ ...metadata, inputs });
+  const playback = replay.recordingFrames(encounters, recording);
+  for (const [index, frame] of frames.entries()) {
+    expect(playback.next()).toStrictEqual({
+      done: false,
+      value: { input: recording.inputs[index], frame },
+    });
   }
   expect(playback.next()).toStrictEqual({ done: true, value: frames.at(-1)?.state });
 });
 
 it("does not process a later input until the consumer requests its frame", () => {
-  const playback = replay.recordingFrames(encounters, {
-    ...metadata,
-    inputs: [
-      { ...opening[0], sourceId: metadata.sourceId },
-      { kind: "tick", sourceId: "wrong-source", sequence: 2, elapsedMs: 1 },
-    ],
-  });
+  const playback = replay.recordingFrames(
+    encounters,
+    replayRecordingSchema.parse({
+      ...metadata,
+      inputs: [
+        { ...opening[0], sourceId: metadata.sourceId },
+        { kind: "tick", sourceId: "wrong-source", sequence: 2, elapsedMs: 1 },
+      ],
+    }),
+  );
   expect(playback.next().done).toBe(false);
   expect(() => playback.next()).toThrow("Unexpected input source");
 });
@@ -305,7 +312,9 @@ it("does not process a later input until the consumer requests its frame", () =>
 it("returns the initial router state for an empty recording", () => {
   const recording = { ...metadata, inputs: [] };
   const initial = router.create(encounters, metadata.sourceId, metadata.context);
-  expect(replay.recordingFrames(encounters, recording).next()).toStrictEqual({
+  expect(
+    replay.recordingFrames(encounters, replayRecordingSchema.parse(recording)).next(),
+  ).toStrictEqual({
     done: true,
     value: initial,
   });
@@ -316,14 +325,17 @@ it("returns the initial router state for an empty recording", () => {
 });
 
 it("allows the consumer to stop before a later invalid input is executed", () => {
-  const playback = replay.recordingFrames(encounters, {
-    ...metadata,
-    inputs: [
-      { ...opening[0], sourceId: metadata.sourceId },
-      { kind: "tick", sourceId: "wrong-source", sequence: 2, elapsedMs: 1 },
-    ],
-  });
-  for (const frame of playback) {
+  const playback = replay.recordingFrames(
+    encounters,
+    replayRecordingSchema.parse({
+      ...metadata,
+      inputs: [
+        { ...opening[0], sourceId: metadata.sourceId },
+        { kind: "tick", sourceId: "wrong-source", sequence: 2, elapsedMs: 1 },
+      ],
+    }),
+  );
+  for (const { frame } of playback) {
     expect(frame.state.session.sequence).toBe(1);
     break;
   }

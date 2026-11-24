@@ -44,8 +44,10 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     }
     return { current, frames };
   },
-  recordingFrames = function* (encounters: readonly ReplayEncounter[], input: unknown) {
-    const recording = replayRecordingSchema.parse(input);
+  recordingFrames = function* (
+    encounters: readonly ReplayEncounter[],
+    recording: z.output<typeof replayRecordingSchema>,
+  ) {
     const available = new Map(encounters.map((entry) => [entry.id, entry]));
     if (available.size !== encounters.length) {
       throw new Error("Available encounter IDs must be unique");
@@ -61,16 +63,16 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     for (const event of recording.inputs) {
       const frame = router.step(current, event);
       current = frame.state;
-      yield frame;
+      yield { input: event, frame };
     }
     return current;
   },
   runRecording = (encounters: readonly ReplayEncounter[], input: unknown) => {
-    const playback = recordingFrames(encounters, input);
+    const playback = recordingFrames(encounters, replayRecordingSchema.parse(input));
     const frames: ReturnType<typeof router.step>[] = [];
     let next = playback.next();
     while (next.done !== true) {
-      frames.push(next.value);
+      frames.push(next.value.frame);
       next = playback.next();
     }
     return { current: next.value, frames };
