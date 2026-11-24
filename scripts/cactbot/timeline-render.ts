@@ -3,6 +3,7 @@ import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineInput } from "$src/engine/timeline/timeline-input";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
+import { defaultWindowMs } from "$src/engine/timeline/timeline-time";
 import { stringify } from "smol-toml";
 import { z } from "zod";
 
@@ -83,8 +84,7 @@ const renderEvent = (event: TimelineEvent, originMs: number): string[] => {
     return [header];
   }
   const timing =
-    event.beforeMs === timelineDocument.defaultWindowMs &&
-    event.afterMs === timelineDocument.defaultWindowMs
+    event.beforeMs === defaultWindowMs && event.afterMs === defaultWindowMs
       ? ""
       : ` before=${seconds(event.beforeMs)} after=${seconds(event.afterMs)}`;
   return [

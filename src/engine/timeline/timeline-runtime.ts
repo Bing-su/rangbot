@@ -3,6 +3,7 @@ import type { Draft, Immutable } from "immer";
 import { z } from "zod";
 
 import { timelinePlan } from "./timeline-plan";
+import { compileSignalPattern } from "./timeline-signal";
 import { timelineState } from "./timeline-state";
 import type {
   Branch,
@@ -18,6 +19,7 @@ import type {
   SyncDestination,
   Transaction,
 } from "./timeline-state";
+import { inWindow, windowBounds } from "./timeline-time";
 import { timelineUpcoming } from "./timeline-upcoming";
 
 type Observation = z.infer<typeof observationSchema>;
@@ -60,7 +62,7 @@ const { clock, scope, dueTime } = timelineState,
     let compiled = compiledFields.get(field);
     if (compiled === undefined) {
       compiled = field.values.map((source) =>
-        RegExp(`^(?:${source})(?![\\s\\S])`, field.ignoreCase === true ? "i" : ""),
+        compileSignalPattern(source, field.ignoreCase === true),
       );
       compiledFields.set(field, compiled);
     }
@@ -75,10 +77,6 @@ const { clock, scope, dueTime } = timelineState,
       const value = observation.fields[key];
       return value !== undefined && matchesField(field, value);
     }),
-  inWindow = (signal: Immutable<Signal>, localMs: number) =>
-    signal.atMs === undefined ||
-    (localMs >= signal.atMs - signal.beforeMs &&
-      (signal.afterMs === undefined || localMs < signal.atMs + signal.afterMs)),
   localTime = (frame: Immutable<Frame>, owner: Immutable<Scope>) =>
     frame.atMs - clock(frame, owner.clockId).originMs,
   activationPoint = (frame: Immutable<Frame>, owner: Immutable<Scope>, offsetMs: number) =>
@@ -638,10 +636,7 @@ const { clock, scope, dueTime } = timelineState,
               clockId: owner.clockId,
               originMs,
               endMs:
-                clock(frame, owner.clockId).originMs +
-                owner.offsetMs +
-                signal.atMs +
-                (signal.afterMs ?? Number.POSITIVE_INFINITY),
+                clock(frame, owner.clockId).originMs + owner.offsetMs + windowBounds(signal).endMs,
               sourceOffset: source.sourceOffset,
               signalOrder,
             },
@@ -859,7 +854,7 @@ const { clock, scope, dueTime } = timelineState,
           (signal) =>
             signal.atMs !== undefined &&
             signal.afterMs !== undefined &&
-            localMs >= signal.atMs + signal.afterMs,
+            localMs >= windowBounds(signal).endMs,
         )
       ) {
         execution.missedExit = true;

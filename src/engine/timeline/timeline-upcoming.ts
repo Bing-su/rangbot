@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { timelineState } from "./timeline-state";
 import type { Event, Frame, Loop, UpcomingRow } from "./timeline-state";
+import { windowBounds } from "./timeline-time";
 
 const { clock, scope, dueTime, scheduledPhase } = timelineState;
 const optionsSchema = z.strictObject({
@@ -105,8 +106,9 @@ function choiceState(result: Projection, optionId: string, atMs: number): Altern
   if (option === undefined) {
     throw new Error(`Missing choice option: ${optionId}`);
   }
-  const openMs = Math.min(...option.enter.map((signal) => atMs - signal.beforeMs));
-  const closeMs = Math.max(...option.enter.map((signal) => atMs + (signal.afterMs ?? 2500)));
+  const windows = option.enter.map((signal) => windowBounds(signal, atMs));
+  const openMs = Math.min(...windows.map(({ startMs }) => startMs));
+  const closeMs = Math.max(...windows.map(({ endMs }) => endMs));
   if (result.frame.atMs < openMs) {
     return "waiting";
   }

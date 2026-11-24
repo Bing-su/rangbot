@@ -86,6 +86,42 @@ it.each([
   expect(() => timelineDocument.read(source(extra))).toThrow(error);
 });
 
+it("accepts shared work and the nominal join at the rounded selection close", () => {
+  const boundary = "0.099999999999";
+  const document = timelineDocument.read(
+    source(
+      `shared { event common ${boundary} name=Common; }
+       join "fight/end" after=${boundary}`,
+      `when Late at=10 before=0.1 after=${boundary};`,
+    ),
+  );
+  const select = document.phases.find(({ id }) => id === "fight/select");
+  const end = document.phases.find(({ id }) => id === "fight/end");
+  expect(select?.events).toEqual(
+    expect.arrayContaining([expect.objectContaining({ atMs: 10100, selectionEndMs: 100 })]),
+  );
+  expect(end?.after).toContainEqual({ atMs: 10100, from: "fight/select" });
+});
+
+it.each([
+  ["100000000.1", "0.1", 100_000_000_200],
+  ["10.000000006", "0.100000006", 10100],
+])("adds normalized choice time %s and shared/join offset %s", (nominal, offset, atMs) => {
+  const text = source(
+    `shared { event common ${offset} name=Common; }
+     join "fight/end" after=${offset} recover-nominal=#true { when Join; }`,
+    `when Late before=0.1 after=${offset};`,
+  ).replace("choice next at=10", `choice next at=${nominal}`);
+  const document = timelineDocument.read(text);
+  const select = document.phases.find(({ id }) => id === "fight/select");
+  const end = document.phases.find(({ id }) => id === "fight/end");
+  expect(select?.events).toEqual(expect.arrayContaining([expect.objectContaining({ atMs })]));
+  expect(end?.after).toContainEqual({ atMs, from: "fight/select" });
+  expect(end?.enter).toEqual(
+    expect.arrayContaining([expect.objectContaining({ atMs, from: "fight/select", kind: "Join" })]),
+  );
+});
+
 it("rejects conflicting nominal times within one option and early shared lead cues", () => {
   expect(() => timelineDocument.read(source("", "when Late at=20; when Later at=30;"))).toThrow(
     "times must agree",

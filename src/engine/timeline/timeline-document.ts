@@ -2,9 +2,20 @@ import { iconSchema } from "$src/engine/icon";
 // Keep syntax types separate so importing the contract has no parser side effects.
 import type { Node, Primitive } from "@bgotink/kdl";
 import { freeze } from "immer";
+import type { Immutable } from "immer";
 import { z } from "zod";
 
 import { timelineExpansion } from "./timeline-expansion";
+import { type DocumentScope, timelineScopes } from "./timeline-scopes";
+import { compileSignalPattern } from "./timeline-signal";
+import {
+  authoredMilliseconds,
+  inWindow,
+  milliseconds,
+  millisecondsPerSecond,
+  windowBounds,
+  windowOffsets,
+} from "./timeline-time";
 
 interface BranchOption {
   readonly syncs: readonly ScheduleSync[];
@@ -44,30 +55,7 @@ type ScheduleSync = { sourceOffset: number; signal: Signal };
 type TimelineEvent = z.infer<typeof eventSchema>;
 type ScheduledPhase = { phaseIndex: number; afterMs: number; entrySyncs: readonly Signal[] };
 
-const millisecondsPerSecond = 1000,
-  ticksPerSecond = 10,
-  precisionTolerance = 1e-7,
-  maximumSeconds = 10_000_000_000,
-  defaultWindowMs = 2500,
-  text = z.string().nonempty(),
-  seconds = z
-    .number()
-    .finite()
-    .nonnegative()
-    .max(maximumSeconds)
-    .refine(
-      (value) =>
-        Math.abs(value * ticksPerSecond - Math.round(value * ticksPerSecond)) <= precisionTolerance,
-      "Time must use 0.1-second units, for example 42.5",
-    )
-    .transform(
-      (value) => Math.round(value * ticksPerSecond) * (millisecondsPerSecond / ticksPerSecond),
-    ),
-  milliseconds = z
-    .number()
-    .int()
-    .nonnegative()
-    .max(maximumSeconds * millisecondsPerSecond),
+const text = z.string().nonempty(),
   valuesSchema = z.array(z.string()).nonempty(),
   conditionSchema = z.discriminatedUnion("kind", [
     z.strictObject({ kind: z.literal("literal"), values: valuesSchema }),
@@ -179,8 +167,8 @@ const millisecondsPerSecond = 1000,
       if (child.getName() === "regex") {
         for (const value of values) {
           // Validate before wrapping, e.g. an unfinished character class must fail.
-          RegExp(value).test("");
-          RegExp(`^(?:${value})(?![\\s\\S])`).test("");
+          RegExp(value);
+          compileSignalPattern(value, child.getProperty("ignore-case") === true);
         }
         fields.set(
           fieldName,
@@ -201,17 +189,20 @@ const millisecondsPerSecond = 1000,
   ) => {
     const timed = ["sync", "enter", "merge-when", "until", "when"].includes(role),
       reserved = reservedFields[role] ?? [],
-      atMs = timed && authoredAt !== undefined ? seconds.parse(authoredAt) : undefined,
-      beforeMs = timed && props.before !== undefined ? seconds.parse(props.before) : undefined,
-      afterMs = timed && props.after !== undefined ? seconds.parse(props.after) : undefined,
+      atMs = timed && authoredAt !== undefined ? authoredMilliseconds.parse(authoredAt) : undefined,
+      beforeMs =
+        timed && props.before !== undefined ? authoredMilliseconds.parse(props.before) : undefined,
+      afterMs =
+        timed && props.after !== undefined ? authoredMilliseconds.parse(props.after) : undefined,
       from =
         reserved.includes("from") && props.from !== undefined ? text.parse(props.from) : undefined,
       resumeAtMs =
         reserved.includes("resume-at") && props["resume-at"] !== undefined
-          ? seconds.parse(props["resume-at"])
+          ? authoredMilliseconds.parse(props["resume-at"])
           : undefined;
+    const offsets = windowOffsets(role, beforeMs, afterMs);
     assert(
-      afterMs === undefined || (beforeMs ?? (role === "until" ? 0 : defaultWindowMs)) + afterMs > 0,
+      afterMs === undefined || offsets.beforeMs + afterMs > 0,
       "Window must have positive width",
     );
     if (role === "until") {
@@ -227,23 +218,19 @@ const millisecondsPerSecond = 1000,
       role !== "enter" || atMs === undefined || from !== undefined,
       "enter with at requires from",
     );
-    return { afterMs, atMs, beforeMs, from, resumeAtMs };
+    return { ...offsets, atMs, from, resumeAtMs };
   },
   signal = (node: Node, role = node.getName(), from?: string): Signal => {
     const sync = role === "sync",
       args = node.getArguments(),
       props = from === undefined ? properties(node) : { ...properties(node), from };
-    (sync ? z.tuple([seconds, text]) : idArgs).parse(args);
+    (sync ? z.tuple([authoredMilliseconds, text]) : idArgs).parse(args);
     const fields = signalFields(node, props, reservedFields[role] ?? []),
       timing = signalTiming(role, props, sync ? args[0] : props.at);
     return signalSchema.parse({
-      afterMs: role === "until" ? timing.afterMs : (timing.afterMs ?? defaultWindowMs),
-      atMs: timing.atMs,
-      beforeMs: timing.beforeMs ?? (role === "until" ? 0 : defaultWindowMs),
+      ...timing,
       fields,
-      from: timing.from,
       kind: args[sync ? 1 : 0],
-      resumeAtMs: timing.resumeAtMs,
     });
   },
   enterSignals = (node: Node): Signal[] => {
@@ -262,38 +249,34 @@ const millisecondsPerSecond = 1000,
     return sources.map((from) => signal(node, "enter", from));
   },
   event = (node: Node): TimelineEvent => {
-    const [eventId, atMs] = z.tuple([text, seconds]).parse(node.getArguments()),
+    const [eventId, atMs] = z.tuple([text, authoredMilliseconds]).parse(node.getArguments()),
       props = z
         .strictObject({
-          duration: seconds.default(0),
+          duration: authoredMilliseconds.default(0),
           icon: iconSchema.optional(),
           name: text,
           visible: z.boolean().default(true),
         })
         .parse(properties(node));
+    const authored = timelineExpansion.authoring(node);
     only(node, ["sync"]);
     return {
       atMs,
-      authoredAtMs: timelineExpansion.authoring(node)?.relativeMs ?? atMs,
+      authoredAtMs: authored?.relativeMs ?? atMs,
       durationMs: props.duration,
       id: eventId,
       ...(props.icon === undefined ? {} : { icon: props.icon }),
       name: props.name,
       sourceOffset: sourceOffset(node),
       sourceSpan: {
-        file: timelineExpansion.authoring(node)?.file ?? "<timeline>",
+        file: authored?.file ?? "<timeline>",
         start: sourceOffset(node),
         end: timelineExpansion.location(node)?.end.offset ?? sourceOffset(node),
       },
-      declarationOrder: timelineExpansion.authoring(node)?.declarationOrder ?? sourceOffset(node),
-      shared: timelineExpansion.authoring(node)?.shared ?? false,
-      selected: timelineExpansion.authoring(node)?.selected ?? false,
-      selectionEndMs:
-        timelineExpansion.authoring(node)?.selectionEnd === undefined
-          ? undefined
-          : Math.round(
-              (timelineExpansion.authoring(node)?.selectionEnd ?? 0) * millisecondsPerSecond,
-            ),
+      declarationOrder: authored?.declarationOrder ?? sourceOffset(node),
+      shared: authored?.shared ?? false,
+      selected: authored?.selected ?? false,
+      selectionEndMs: authored?.selectionEndMs,
       syncs: named(node, "sync").map((child) => signal(child)),
       visible: props.visible,
     };
@@ -348,7 +331,7 @@ const millisecondsPerSecond = 1000,
   },
   branch = (node: Node, inLoop: boolean, readLoop: (child: Node) => Loop): Branch => {
     const props = z
-        .strictObject({ close: seconds, open: seconds })
+        .strictObject({ close: authoredMilliseconds, open: authoredMilliseconds })
         .parse(shape(node, idArgs, z.unknown())),
       merges = named(node, "merge"),
       options = named(node, "option").map((child) => option(child, readLoop));
@@ -369,8 +352,8 @@ const millisecondsPerSecond = 1000,
     const props = z
         .strictObject({
           count: z.int().positive().optional(),
-          every: seconds.refine((value) => value > 0),
-          start: seconds,
+          every: authoredMilliseconds.refine((value) => value > 0),
+          start: authoredMilliseconds,
         })
         .parse(shape(node, idArgs, z.unknown())),
       until = named(node, "until").map((child) => signal(child));
@@ -402,15 +385,12 @@ const millisecondsPerSecond = 1000,
       events: body,
       id: id(node),
       on,
-      syncs: named(node, "sync").map((child) => ({
-        sourceOffset: sourceOffset(child),
-        signal: signal(child),
-      })),
+      syncs: scheduleSyncs(node),
     };
   },
   phaseAfter = (node: Node) => {
     const [atMs] = z
-      .tuple([seconds.refine((value) => value > 0, "Phase delay must be positive")])
+      .tuple([authoredMilliseconds.refine((value) => value > 0, "Phase delay must be positive")])
       .parse(node.getArguments());
     const { from } = z.strictObject({ from: text }).parse(properties(node));
     only(node, []);
@@ -419,14 +399,16 @@ const millisecondsPerSecond = 1000,
   shiftProperty = (node: Node, key: string, offsetMs: number) => {
     const value = node.getProperty(key);
     if (value !== undefined) {
-      node.setProperty(key, (seconds.parse(value) + offsetMs) / millisecondsPerSecond);
+      node.setProperty(key, (authoredMilliseconds.parse(value) + offsetMs) / millisecondsPerSecond);
     }
   },
   shiftArgument = (node: Node, index: number, offsetMs: number) => {
     const entry = node.getArgumentEntries()[index];
     assert(entry !== undefined, `Missing time in ${node.getName()}`);
     if (entry !== undefined) {
-      entry.setValue((seconds.parse(entry.getValue()) + offsetMs) / millisecondsPerSecond);
+      entry.setValue(
+        (authoredMilliseconds.parse(entry.getValue()) + offsetMs) / millisecondsPerSecond,
+      );
     }
   },
   shiftScheduledNode = (node: Node, offsetMs: number) => {
@@ -479,7 +461,9 @@ const millisecondsPerSecond = 1000,
       if (child.getName() !== "sequence" || !child.hasProperty("at")) {
         return [child];
       }
-      const { at } = z.strictObject({ at: seconds }).parse(shape(child, idArgs, z.unknown()));
+      const { at } = z
+        .strictObject({ at: authoredMilliseconds })
+        .parse(shape(child, idArgs, z.unknown()));
       assert(children(child).length > 0, "Scheduled sequence requires a body");
       return children(child).map((part) => shiftScheduledNode(part, at));
     });
@@ -507,13 +491,10 @@ const millisecondsPerSecond = 1000,
       id: id(node),
       loops: named(node, "loop").map(loop),
       sequences,
-      syncs: named(node, "sync").map((child) => ({
-        sourceOffset: sourceOffset(child),
-        signal: signal(child),
-      })),
+      syncs: scheduleSyncs(node),
     };
   },
-  literalOverlap = (left: Signal, right: Signal) => {
+  literalOverlap = (left: Immutable<Signal>, right: Immutable<Signal>) => {
     if (
       left.kind !== right.kind ||
       [...Object.values(left.fields), ...Object.values(right.fields)].some(
@@ -527,15 +508,13 @@ const millisecondsPerSecond = 1000,
       return other === undefined || field.values.some((value) => other.values.includes(value));
     });
   },
-  fieldAccepts = (field: Signal["fields"][string], value: string) =>
+  fieldAccepts = (field: Immutable<Signal>["fields"][string], value: string) =>
     field.kind === "literal"
       ? field.values.includes(value)
       : field.values.some((pattern) =>
-          new RegExp(`^(?:${pattern})(?![\\s\\S])`, field.ignoreCase === true ? "i" : "").test(
-            value,
-          ),
+          compileSignalPattern(pattern, field.ignoreCase === true).test(value),
         ),
-  signalsMayOverlap = (left: Signal, right: Signal) =>
+  signalsMayOverlap = (left: Immutable<Signal>, right: Immutable<Signal>) =>
     left.kind === right.kind &&
     Object.entries(left.fields).every(([key, field]) => {
       const other = Object.hasOwn(right.fields, key) ? right.fields[key] : undefined;
@@ -551,21 +530,16 @@ const millisecondsPerSecond = 1000,
       // Two regexes may intersect; a different literal field can still prove the signals disjoint.
       return true;
     }),
-  optionOverlap = (left: Signal, right: Signal, item?: Branch) => {
-    const lower = (value: Signal) => (value.atMs ?? 0) - value.beforeMs,
-      upper = (value: Signal) => {
-        if (value.atMs === undefined) {
-          return Number.POSITIVE_INFINITY;
-        }
-        return value.atMs + (value.afterMs ?? Number.POSITIVE_INFINITY);
-      };
+  optionOverlap = (left: Immutable<Signal>, right: Immutable<Signal>, item?: Immutable<Branch>) => {
+    const first = windowBounds(left),
+      second = windowBounds(right);
     return (
-      Math.max(item?.openMs ?? 0, lower(left), lower(right)) <
-        Math.min(item?.closeMs ?? Number.POSITIVE_INFINITY, upper(left), upper(right)) &&
+      Math.max(item?.openMs ?? 0, first.startMs, second.startMs) <
+        Math.min(item?.closeMs ?? Number.POSITIVE_INFINITY, first.endMs, second.endMs) &&
       literalOverlap(left, right)
     );
   },
-  checkOptionCollisions = (item: Branch) => {
+  checkOptionCollisions = (item: Immutable<Branch>) => {
     for (const [index, left] of item.options.entries()) {
       for (const [signalIndex, entry] of left.when.entries()) {
         assert(
@@ -610,8 +584,7 @@ const millisecondsPerSecond = 1000,
           !repeats.some(
             (next) =>
               next.atMs !== undefined &&
-              checkpoint >= next.atMs - next.beforeMs &&
-              (next.afterMs === undefined || checkpoint < next.atMs + next.afterMs) &&
+              inWindow(next, checkpoint) &&
               signalsMayOverlap(entry, next),
           ),
           "Entry checkpoint overlaps a matching reentry window",
@@ -657,7 +630,7 @@ const millisecondsPerSecond = 1000,
   },
   // Keep document-wide identity and reference validation in a single local pass.
   checkSyncs = (
-    items: readonly ScheduleSync[],
+    items: readonly Immutable<ScheduleSync>[],
     latestMs: number,
     everyMs: number | undefined,
     exclusiveLatest = false,
@@ -673,14 +646,27 @@ const millisecondsPerSecond = 1000,
       );
     }
   },
-  validate = (document: {
-    readonly events: readonly TimelineEvent[];
-    readonly lifecycle: Readonly<Record<string, readonly Signal[]>>;
-    readonly phases: readonly ReturnType<typeof phase>[];
-  }) => {
+  mergeWindowEnd = (scope: Extract<DocumentScope, { kind: "merge" }>) => {
+    let latestMs = 0;
+    if (scope.loop !== undefined) {
+      for (const when of scope.body.when) {
+        assert(
+          when.atMs !== undefined && when.afterMs !== undefined,
+          "Loop merge requires a finite window",
+        );
+        latestMs = Math.max(latestMs, windowBounds(when).endMs);
+      }
+    }
+    return latestMs;
+  },
+  validate = (
+    document: TimelineStructure & {
+      readonly lifecycle: Readonly<Record<string, readonly Signal[]>>;
+    },
+  ) => {
     const sharedDefinitions = new Map<string, number>(),
       ids = new Map<string, Set<string>>(),
-      branches = new Map<string, Branch>(),
+      branches = new Map<string, Immutable<Branch>>(),
       phaseIds = new Set(document.phases.map((item) => item.id)),
       resolvedBranches = new Set<string>(),
       unique = (kind: string, value: string) => {
@@ -690,7 +676,7 @@ const millisecondsPerSecond = 1000,
         ids.set(kind, seen);
       },
       checkEvents = (
-        items: readonly TimelineEvent[],
+        items: readonly Immutable<TimelineEvent>[],
         latestMs = 0,
         everyMs?: number,
         exclusiveLatest = false,
@@ -719,52 +705,66 @@ const millisecondsPerSecond = 1000,
             }
           }
         }
-      },
-      // Include the latest possible selection when proving loop bounds.
-      checkBranch = (item: Branch, visitLoop: (loop: Loop) => void, everyMs?: number) => {
-        unique("branch", item.id);
-        branches.set(item.id, item);
-        checkOptionCollisions(item);
-        assert(
-          everyMs === undefined || item.closeMs <= everyMs,
-          `Branch ${item.id} crosses the iteration boundary`,
-        );
-        for (const choice of item.options) {
-          // Selection can approach close at input precision; validate against that exclusive supremum.
-          checkEvents(choice.events, item.closeMs, everyMs, true);
-          checkSyncs(choice.syncs, item.closeMs, everyMs, true);
+      };
+    const checkBranchScope = ({
+      body,
+      loop: iteration,
+    }: Extract<DocumentScope, { kind: "branch" }>) => {
+      unique("branch", body.id);
+      branches.set(body.id, body);
+      checkOptionCollisions(body);
+      assert(
+        iteration === undefined || body.closeMs <= iteration.everyMs,
+        `Branch ${body.id} crosses the iteration boundary`,
+      );
+    };
+    const checkDocumentScope = (scope: DocumentScope) => {
+      switch (scope.kind) {
+        case "fight":
+        case "sequence":
+          checkEvents(scope.body.events);
+          break;
+        case "phase":
+          unique("phase", scope.body.id);
+          for (const enter of scope.body.enter) {
+            assert(
+              enter.from === undefined || phaseIds.has(enter.from),
+              `Unknown phase: ${enter.from ?? ""}`,
+            );
+          }
+          checkEvents(scope.body.events);
+          break;
+        case "branch":
+          checkBranchScope(scope);
+          break;
+        case "option": {
+          const { body, branch: owner, loop: iteration } = scope;
+          // Selection can approach close at input precision, so the bound is exclusive.
+          checkEvents(body.events, owner.closeMs, iteration?.everyMs, true);
+          checkSyncs(body.syncs, owner.closeMs, iteration?.everyMs, true);
           assert(
-            everyMs === undefined || choice.loops.length === 0,
+            iteration === undefined || body.loops.length === 0,
             "Nested loops are unsupported",
           );
-          for (const child of choice.loops) {
-            visitLoop(child);
-          }
+          break;
         }
-        if (item.merge !== undefined) {
-          let latestMs = 0;
-          if (everyMs !== undefined) {
-            for (const when of item.merge.when) {
-              assert(
-                when.atMs !== undefined && when.afterMs !== undefined,
-                "Loop merge requires a finite window",
-              );
-              latestMs = Math.max(latestMs, (when.atMs ?? 0) + (when.afterMs ?? 0));
-            }
-          }
-          checkEvents(item.merge.events, latestMs, everyMs, true);
-          checkSyncs(item.merge.syncs, latestMs, everyMs, true);
+        case "merge": {
+          const latestMs = mergeWindowEnd(scope);
+          checkEvents(scope.body.events, latestMs, scope.loop?.everyMs, true);
+          checkSyncs(scope.body.syncs, latestMs, scope.loop?.everyMs, true);
+          break;
         }
-      },
-      checkLoop = (item: Loop) => {
-        unique("loop", item.id);
-        checkEvents(item.events, 0, item.everyMs);
-        checkSyncs(item.syncs, 0, item.everyMs);
-        for (const child of item.branches) {
-          checkBranch(child, checkLoop, item.everyMs);
+        case "loop": {
+          const item = scope.body;
+          unique("loop", item.id);
+          checkEvents(item.events, 0, item.everyMs);
+          checkSyncs(item.syncs, 0, item.everyMs);
+          break;
         }
-      };
-    checkEvents(document.events);
+        default:
+          throw new Error("Unknown timeline document scope");
+      }
+    };
     for (const completion of document.lifecycle["boss-complete"] ?? []) {
       assert(
         completion.from === undefined || phaseIds.has(completion.from),
@@ -772,24 +772,8 @@ const millisecondsPerSecond = 1000,
       );
     }
     const scheduledPhases = compileTimedPhases(document.phases);
-    for (const item of document.phases) {
-      unique("phase", item.id);
-      for (const enter of item.enter) {
-        assert(
-          enter.from === undefined || phaseIds.has(enter.from),
-          `Unknown phase: ${enter.from ?? ""}`,
-        );
-      }
-      checkEvents(item.events);
-      for (const child of item.sequences) {
-        checkEvents(child.events);
-      }
-      for (const child of item.branches) {
-        checkBranch(child, checkLoop);
-      }
-      for (const child of item.loops) {
-        checkLoop(child);
-      }
+    for (const scope of timelineScopes(document)) {
+      checkDocumentScope(scope);
     }
     // Resolve after collecting all IDs so forward references also work.
     const visit = (branchId: string, path: ReadonlySet<string>) => {
@@ -844,10 +828,7 @@ const millisecondsPerSecond = 1000,
     const document = {
       choices: timelineExpansion.choices(root),
       events: events(root),
-      syncs: named(root, "sync").map((child) => ({
-        sourceOffset: sourceOffset(child),
-        signal: signal(child),
-      })),
+      syncs: scheduleSyncs(root),
       lifecycle: Object.fromEntries(
         lifecycleRoles.map((role) => [role, named(root, role).map((child) => signal(child))]),
       ),
@@ -874,6 +855,11 @@ function readTimeline(source: string | CompiledTimeline): ReturnType<typeof read
   return typeof source === "string" ? read(source) : source.plan;
 }
 
-const timelineDocument = { defaultWindowMs, read: readTimeline, unchecked };
+const timelineDocument = { read: readTimeline, unchecked };
 
 export { timelineDocument, CompiledTimeline };
+
+export type TimelineStructure = {
+  readonly events: readonly TimelineEvent[];
+  readonly phases: readonly ReturnType<typeof phase>[];
+};

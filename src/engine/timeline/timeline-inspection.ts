@@ -3,19 +3,12 @@ import type { CompiledTimeline } from "./timeline-document";
 import { timelinePlan } from "./timeline-plan";
 import { recordingSchema } from "./timeline-recording";
 import { timelineRuntime } from "./timeline-runtime";
+import { windowBounds } from "./timeline-time";
 
 function inspect(input: string | CompiledTimeline) {
   const source = typeof input === "string" ? input : input.source;
   const document = timelineDocument.read(input);
-  const owners = new Map(
-    document.phases.flatMap((phase) =>
-      timelinePlan
-        .definitions({ ...document, events: [], phases: [phase] })
-        .map((event) => [event, phase] as const),
-    ),
-  );
-  const rows = timelinePlan.definitions(document).map((event) => {
-    const phase = owners.get(event);
+  const rows = timelinePlan.eventDefinitions(document).map(({ event, phase }) => {
     return {
       key: JSON.stringify([phase?.id, event.id]),
       owner: phase?.id,
@@ -31,8 +24,7 @@ function inspect(input: string | CompiledTimeline) {
       syncs: event.syncs.map((sync) => ({
         kind: sync.kind,
         fields: sync.fields,
-        startMs: (sync.atMs ?? event.atMs) - sync.beforeMs,
-        endMs: (sync.atMs ?? event.atMs) + (sync.afterMs ?? 2500),
+        ...windowBounds(sync, sync.atMs ?? event.atMs),
       })),
       exits: document.phases.flatMap((next) =>
         next.after

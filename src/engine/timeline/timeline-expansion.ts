@@ -1,9 +1,16 @@
 import { Document, Entry, Node, format, getLocation, parse } from "@bgotink/kdl";
 import { z } from "zod";
 
+import {
+  authoredMilliseconds,
+  millisecondsPerSecond,
+  windowBounds,
+  windowOffsets,
+} from "./timeline-time";
+
 interface Source {
   id: string;
-  offset: number;
+  offsetMs: number;
 }
 interface ChoiceTopology {
   id: string;
@@ -20,7 +27,7 @@ interface Authoring {
   declarationOrder: number;
   shared: boolean;
   selected?: boolean;
-  selectionEnd?: number;
+  selectionEndMs?: number;
 }
 const authoring = new WeakMap<Node, Authoring>();
 function location(node: Node) {
@@ -50,15 +57,6 @@ function cloneNode(node: Node): Node {
 }
 
 const text = z.string().nonempty();
-const time = z
-  .number()
-  .finite()
-  .nonnegative()
-  .max(10_000_000_000)
-  .refine(
-    (value) => Math.abs(value * 10 - Math.round(value * 10)) <= 1e-7,
-    "Time must use 0.1-second units",
-  );
 const children = (node: Node) => node.children?.nodes ?? [];
 const named = (node: Node, name: string) =>
   children(node).filter((child) => child.getName() === name);
@@ -93,26 +91,48 @@ function phaseNode(id: string, body: Node[]): Node {
   return node;
 }
 
-function shiftTime(node: Node, key: "at" | "argument", offset: number) {
-  if (key === "at") {
-    const value = node.getProperty("at");
-    if (value !== undefined) {
-      node.setProperty("at", time.parse(value) + offset);
+function shiftTime(
+  node: Node,
+  key: "at" | "argument" | "start" | "open" | "close",
+  offsetMs: number,
+) {
+  if (key !== "argument") {
+    const value = node.getProperty(key);
+    if (key !== "at" || value !== undefined) {
+      node.setProperty(key, (authoredMilliseconds.parse(value) + offsetMs) / millisecondsPerSecond);
     }
     return;
   }
   const index = node.getName() === "event" ? 1 : 0;
   const entry = node.getArgumentEntries()[index];
   requireCondition(entry !== undefined, "Missing time argument");
-  entry?.setValue(time.parse(entry.getValue()) + offset);
+  if (entry !== undefined) {
+    entry.setValue(
+      (authoredMilliseconds.parse(entry.getValue()) + offsetMs) / millisecondsPerSecond,
+    );
+  }
+}
+
+function joinRecoveryEntries(join: Node, sourceId: string, atSeconds: number): Node[] {
+  return named(join, "when").map((when) => {
+    requireCondition(
+      !["from", "at", "resume-at"].some((key) => when.hasProperty(key)),
+      "join when inherits from and at",
+    );
+    const enter = cloneNode(when);
+    enter.setName("enter");
+    enter.setProperty("from", sourceId);
+    enter.setProperty("at", atSeconds);
+    return enter;
+  });
 }
 
 function addJoins(node: Node, sources: Source[], joins: Map<string, Node[]>) {
   for (const join of named(node, "join")) {
     const target = identifier(join);
-    const { after, "recover-nominal": recoverNominal } = z
+    const { after: afterMs, "recover-nominal": recoverNominal } = z
       .strictObject({
-        after: time.refine((value) => value > 0),
+        after: authoredMilliseconds.refine((value) => value > 0),
         "recover-nominal": z.boolean().default(false),
       })
       .parse(properties(join));
@@ -122,23 +142,13 @@ function addJoins(node: Node, sources: Source[], joins: Map<string, Node[]>) {
     );
     const controls = joins.get(target) ?? [];
     for (const source of sources) {
+      const atSeconds = (afterMs + source.offsetMs) / millisecondsPerSecond;
       const deadline = Node.create("after");
-      deadline.addArgument(after + source.offset);
+      deadline.addArgument(atSeconds);
       deadline.setProperty("from", source.id);
       controls.push(deadline);
-      if (source === sources[0] && !recoverNominal) {
-        continue;
-      }
-      for (const when of named(join, "when")) {
-        requireCondition(
-          !["from", "at", "resume-at"].some((key) => when.hasProperty(key)),
-          "join when inherits from and at",
-        );
-        const enter = cloneNode(when);
-        enter.setName("enter");
-        enter.setProperty("from", source.id);
-        enter.setProperty("at", after + source.offset);
-        controls.push(enter);
+      if (source !== sources[0] || recoverNominal) {
+        controls.push(...joinRecoveryEntries(join, source.id, atSeconds));
       }
     }
     joins.set(target, controls);
@@ -167,14 +177,14 @@ function flowBranch(
   joins: Map<string, Node[]>,
 ) {
   const id = identifier(node);
-  const { at } = z.strictObject({ at: time }).parse(properties(node));
+  const { at: atMs } = z.strictObject({ at: authoredMilliseconds }).parse(properties(node));
   const options = named(node, "option");
   requireCondition(options.length >= 2, "Choice needs at least two options");
   requireCondition(
     children(node).every((child) => ["option", "join", "shared"].includes(child.getName())),
     "Unsupported flow branch child",
   );
-  const sources: Source[] = [{ id: from, offset: at }];
+  const sources: Source[] = [{ id: from, offsetMs: atMs }];
   const phases = options.map((option) => {
     const optionId = identifier(option);
     z.strictObject({}).parse(properties(option));
@@ -189,11 +199,11 @@ function flowBranch(
       copy.setName("enter");
       copy.setProperty("from", from);
       if (!copy.hasProperty("at")) {
-        copy.setProperty("at", at);
+        copy.setProperty("at", atMs / millisecondsPerSecond);
       }
       return copy;
     });
-    sources.push({ id: optionId, offset: 0 });
+    sources.push({ id: optionId, offsetMs: 0 });
     return phaseNode(optionId, [
       ...enter,
       ...sharedEvents(node),
@@ -209,7 +219,7 @@ function flowBranch(
     phases,
     predictions: sharedEvents(node).map((event) => {
       setChildren(event, []);
-      shiftTime(event, "argument", at);
+      shiftTime(event, "argument", atMs);
       return event;
     }),
   };
@@ -243,7 +253,7 @@ function flowPhase(node: Node, aliases: Map<string, Source[]>, joins: Map<string
   requireCondition(!aliases.has(id), `Duplicate flow reference: ${id}`);
   aliases.set(
     id,
-    phases.map((phase) => ({ id: identifier(phase), offset: 0 })),
+    phases.map((phase) => ({ id: identifier(phase), offsetMs: 0 })),
   );
   return phases;
 }
@@ -283,7 +293,7 @@ function resolveSources(node: Node, aliases: ReadonlyMap<string, Source[]>): Nod
     return [node];
   }
   return names.flatMap((name) =>
-    (aliases.get(name) ?? [{ id: name, offset: 0 }]).map((source) => {
+    (aliases.get(name) ?? [{ id: name, offsetMs: 0 }]).map((source) => {
       requireCondition(
         !name.includes("/") || !aliases.has(name),
         "from must name a step or option, not a choice",
@@ -296,8 +306,8 @@ function resolveSources(node: Node, aliases: ReadonlyMap<string, Source[]>): Nod
           children(copy).filter((child) => child.getName() !== "from"),
         );
       }
-      if (source.offset !== 0) {
-        shiftTime(copy, role === "after" ? "argument" : "at", source.offset);
+      if (source.offsetMs !== 0) {
+        shiftTime(copy, role === "after" ? "argument" : "at", source.offsetMs);
       }
       return copy;
     }),
@@ -312,14 +322,15 @@ function expandEventSyncs(node: Node): boolean {
   );
   if (node.getName() === "section") {
     identifier(node);
-    z.strictObject({ at: time }).parse(properties(node));
+    z.strictObject({ at: authoredMilliseconds }).parse(properties(node));
     requireCondition(children(node).length > 0, "section requires a body");
     changed = true;
   }
   if (node.getName() === "event") {
     for (const sync of named(node, "sync")) {
       if (sync.getArguments().length === 1) {
-        sync.entries.unshift(Entry.createArgument(time.parse(node.getArgument(1))));
+        const atMs = authoredMilliseconds.parse(node.getArgument(1));
+        sync.entries.unshift(Entry.createArgument(atMs / millisecondsPerSecond));
         changed = true;
       }
     }
@@ -334,24 +345,25 @@ function expandEventSyncs(node: Node): boolean {
         if (child.getName() !== "section") {
           return [child];
         }
-        const offset = time.parse(child.getProperty("at"));
+        const offsetMs = authoredMilliseconds.parse(child.getProperty("at"));
         return children(child).map((part) => {
           if (part.getName() === "event" || part.getName() === "sync") {
-            shiftTime(part, "argument", offset);
+            shiftTime(part, "argument", offsetMs);
             for (const sync of named(part, "sync")) {
-              shiftTime(sync, "argument", offset);
+              shiftTime(sync, "argument", offsetMs);
             }
           } else {
-            const keys = part.getName() === "loop" ? ["start"] : ["open", "close"];
+            const keys =
+              part.getName() === "loop" ? (["start"] as const) : (["open", "close"] as const);
             for (const key of keys) {
-              part.setProperty(key, time.parse(part.getProperty(key)) + offset);
+              shiftTime(part, key, offsetMs);
             }
             const controls =
               part.getName() === "loop"
                 ? named(part, "until")
                 : children(part).flatMap((option) => named(option, "when"));
             for (const control of controls) {
-              shiftTime(control, "at", offset);
+              shiftTime(control, "at", offsetMs);
             }
           }
           return part;
@@ -441,28 +453,37 @@ function normalizeBody(node: Node, owner: string, allowed: readonly string[]) {
   }
 }
 
-function optionSelectionEnd(option: Node, nominalAt: number): number {
-  const windows = named(option, "when").map((when) => ({
-    at: time.parse(when.getProperty("at") ?? nominalAt),
-    after: time.parse(when.getProperty("after") ?? 2.5),
-  }));
-  requireCondition(new Set(windows.map(({ at }) => at)).size <= 1, "Option when times must agree");
-  return Math.max(0, ...windows.map(({ at, after }) => at - nominalAt + after));
+function optionSelectionEndMs(option: Node, nominalAtMs: number): number {
+  let optionAtMs: number | undefined;
+  let closeMs = nominalAtMs;
+  for (const when of named(option, "when")) {
+    const atMs =
+      authoredMilliseconds.optional().parse(when.getProperty("at") ?? undefined) ?? nominalAtMs;
+    requireCondition(
+      optionAtMs === undefined || optionAtMs === atMs,
+      "Option when times must agree",
+    );
+    optionAtMs = atMs;
+    const afterMs = authoredMilliseconds.optional().parse(when.getProperty("after"));
+    const bounds = windowBounds(windowOffsets("when", undefined, afterMs), atMs);
+    closeMs = Math.max(closeMs, bounds.endMs);
+  }
+  return closeMs - nominalAtMs;
 }
 
 function normalizeChoice(node: Node, owner: string) {
   const id = qualify(node, owner);
-  const nominalAt = time.parse(node.getProperty("at"));
-  let selectionEnd = 0;
+  const nominalAtMs = authoredMilliseconds.parse(node.getProperty("at"));
+  let selectionEndMs = 0;
   for (const option of named(node, "option")) {
     const optionId = qualify(option, id);
     normalizeBody(option, optionId, ["when", "event", "sync", "section"]);
     markSelected(option);
-    selectionEnd = Math.max(selectionEnd, optionSelectionEnd(option, nominalAt));
+    selectionEndMs = Math.max(selectionEndMs, optionSelectionEndMs(option, nominalAtMs));
   }
   for (const join of named(node, "join")) {
     requireCondition(
-      time.parse(join.getProperty("after")) >= selectionEnd,
+      authoredMilliseconds.parse(join.getProperty("after")) >= selectionEndMs,
       "Nominal join precedes choice selection close",
     );
   }
@@ -472,10 +493,10 @@ function normalizeChoice(node: Node, owner: string) {
       const metadata = authoring.get(event);
       requireCondition(metadata !== undefined, "Missing authoring metadata");
       if (metadata !== undefined) {
-        authoring.set(event, { ...metadata, shared: true, selectionEnd });
+        authoring.set(event, { ...metadata, shared: true, selectionEndMs });
       }
       requireCondition(
-        time.parse(event.getArgument(1)) >= selectionEnd,
+        authoredMilliseconds.parse(event.getArgument(1)) >= selectionEndMs,
         `Shared event precedes selection close: ${event.getArgument(0)}`,
       );
     }
@@ -487,11 +508,13 @@ function normalize(root: Node, file: string) {
   requireCondition(root.getArgument(0) === 2, "Expected timeline version 2");
   let order = 0;
   const record = (node: Node) => {
+    const relativeMs =
+      node.getName() === "event"
+        ? authoredMilliseconds.safeParse(node.getArgument(1)).data
+        : undefined;
     authoring.set(node, {
       file,
-      ...(node.getName() === "event"
-        ? { relativeMs: Math.round(Number(node.getArgument(1)) * 1000) }
-        : {}),
+      ...(relativeMs === undefined ? {} : { relativeMs }),
       declarationOrder: order,
       shared: false,
     });
@@ -571,7 +594,7 @@ function choiceTopology(root: Node): ChoiceTopology[] {
           topology.push({
             id: identifier(branch),
             stepId: identifier(step),
-            atMs: Math.round(time.parse(branch.getProperty("at")) * 1000),
+            atMs: authoredMilliseconds.parse(branch.getProperty("at")),
             optionIds: named(branch, "option").map(identifier),
           });
         }

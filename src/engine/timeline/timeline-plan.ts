@@ -2,11 +2,10 @@ import type { Immutable } from "immer";
 import { z } from "zod";
 
 import type { timelineDocument } from "./timeline-document";
+import { timelineScopes } from "./timeline-scopes";
 
 type Document = Immutable<ReturnType<typeof timelineDocument.read>>;
 type Event = Document["events"][number];
-type Branch = Document["phases"][number]["branches"][number];
-type Loop = Document["phases"][number]["loops"][number];
 type Signal = Event["syncs"][number];
 
 const text = z.string().nonempty(),
@@ -22,60 +21,53 @@ const text = z.string().nonempty(),
     on: selectorSchema,
   }),
   bindingsSchema = z.array(bindingSchema),
-  nestedEvents = (item: Branch | Loop): Event[] => {
-    if ("options" in item) {
-      return [
-        ...item.options.flatMap((option) => [
-          ...option.events,
-          ...option.loops.flatMap(nestedEvents),
-        ]),
-        ...(item.merge?.events ?? []),
-      ];
+  eventDefinitions = (document: Document) => {
+    const entries = [];
+    for (const scope of timelineScopes(document)) {
+      if (scope.kind !== "branch") {
+        for (const event of scope.body.events) {
+          entries.push({ event, phase: scope.phase });
+        }
+      }
     }
-    return [...item.events, ...item.branches.flatMap(nestedEvents)];
+    return entries;
   },
-  definitions = (document: Document): readonly Event[] => [
-    ...document.events,
-    ...document.phases.flatMap((phase) => [
-      ...phase.events,
-      ...phase.sequences.flatMap((sequence) => sequence.events),
-      ...phase.branches.flatMap(nestedEvents),
-      ...phase.loops.flatMap(nestedEvents),
-    ]),
-  ],
-  nestedSignals = (item: Branch | Loop): Signal[] => {
-    if ("options" in item) {
-      return [
-        ...item.options.flatMap((option) => [
-          ...option.when,
-          ...option.syncs.map((sync) => sync.signal),
-          ...option.loops.flatMap(nestedSignals),
-        ]),
-        ...(item.merge?.when ?? []),
-        ...(item.merge?.syncs.map((sync) => sync.signal) ?? []),
-      ];
-    }
-    return [
-      ...item.until,
-      ...item.syncs.map((sync) => sync.signal),
-      ...item.branches.flatMap(nestedSignals),
+  definitions = (document: Document): readonly Event[] =>
+    eventDefinitions(document).map(({ event }) => event),
+  signals = (document: Document): readonly Signal[] => {
+    const result = [
+      ...Object.values(document.lifecycle).flat(),
+      ...document.syncs.map(({ signal }) => signal),
     ];
+    const eventSignals: Signal[] = [];
+    for (const scope of timelineScopes(document)) {
+      switch (scope.kind) {
+        case "phase":
+          result.push(...scope.body.enter);
+          break;
+        case "sequence":
+          result.push(...scope.body.on);
+          break;
+        case "option":
+        case "merge":
+          result.push(...scope.body.when);
+          break;
+        case "loop":
+          result.push(...scope.body.until);
+          break;
+        case "branch":
+          continue;
+        case "fight":
+          eventSignals.push(...scope.body.events.flatMap((event) => event.syncs));
+          continue;
+        default:
+          throw new Error("Unknown timeline document scope");
+      }
+      result.push(...scope.body.syncs.map(({ signal }) => signal));
+      eventSignals.push(...scope.body.events.flatMap((event) => event.syncs));
+    }
+    return result.concat(eventSignals);
   },
-  signals = (document: Document): readonly Signal[] => [
-    ...Object.values(document.lifecycle).flat(),
-    ...document.syncs.map((sync) => sync.signal),
-    ...document.phases.flatMap((phase) => [
-      ...phase.enter,
-      ...phase.syncs.map((sync) => sync.signal),
-      ...phase.sequences.flatMap((sequence) => [
-        ...sequence.on,
-        ...sequence.syncs.map((sync) => sync.signal),
-      ]),
-      ...phase.branches.flatMap(nestedSignals),
-      ...phase.loops.flatMap(nestedSignals),
-    ]),
-    ...definitions(document).flatMap((event) => event.syncs),
-  ],
   // Reject the whole plan so an invalid inactive option cannot silently lose its warning.
   read = (document: Document, input: unknown) => {
     const bindings = bindingsSchema.parse(input),
@@ -106,6 +98,6 @@ const text = z.string().nonempty(),
     }
     return bindings;
   },
-  timelinePlan = { definitions, read, signals };
+  timelinePlan = { definitions, eventDefinitions, read, signals };
 
 export { timelinePlan };
