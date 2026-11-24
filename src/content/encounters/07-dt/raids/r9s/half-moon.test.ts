@@ -1,5 +1,7 @@
 import { driver, extraCast } from "$project/tests/helpers/r9s";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
+
+import { resolveCoffinLanes } from "./half-moon";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -86,30 +88,59 @@ const combinations = coffinPairs.flatMap(([firstX, secondX, northSouth, westEast
     { heading: -Math.PI / 2, first: "E", second: "W", safe: eastWest },
   ].map(({ heading, first, second, safe }) => ({ firstX, secondX, heading, first, second, safe })),
 );
-describe.each([
-  ["B377", "halfMoonCombined"],
-  ["B379", "halfMoonCombinedBig"],
-  ["B37B", "halfMoonCombined"],
-  ["B37D", "halfMoonCombinedBig"],
-])("Half Moon %s", (id, messageKey) => {
-  it.each(combinations)(
-    "resolves lanes $firstX/$secondX towards $first then $second",
-    (scenario) => {
-      const { firstX, secondX, heading, first, second, safe } = scenario;
-      const test = driver();
-      test.log(100, extraCast("B368", firstX));
-      test.log(101, extraCast("B368", secondX));
-      test.log(200, extraCast(id, 100, 100, heading));
-      expect(test.tick(499).alerts).toEqual([]);
-      const result = test.tick(500);
-      expect(result.alerts).toMatchObject([
-        { messageKey, dueMs: 500, values: { first, second, coffin1: safe[0], coffin2: safe[1] } },
-      ]);
-      expect(result.sharedState).toMatchObject({ coffins: [] });
-      expect(result.contentFailures).toEqual([]);
-    },
-  );
+const lanes = { 90: "outerWest", 97: "innerWest", 102: "innerEast", 110: "outerEast" } as const;
+it.each(combinations)("resolves lanes $firstX/$secondX towards $first then $second", (scenario) => {
+  const { firstX, secondX, heading, first, second, safe } = scenario;
+  expect(resolveCoffinLanes(heading, [lanes[firstX], lanes[secondX]])).toEqual({
+    first,
+    second,
+    coffin1: safe[0],
+    coffin2: safe[1],
+  });
 });
+it.each([
+  {
+    id: "B377",
+    messageKey: "halfMoonCombined",
+    coffins: [90, 97],
+    heading: 0,
+    values: { first: "N", second: "S", coffin1: "innerEast", coffin2: "innerWest" },
+  },
+  {
+    id: "B379",
+    messageKey: "halfMoonCombinedBig",
+    coffins: [90, 102],
+    heading: Math.PI,
+    values: { first: "S", second: "N", coffin1: "innerWest", coffin2: "innerEast" },
+  },
+  {
+    id: "B37B",
+    messageKey: "halfMoonCombined",
+    coffins: [97, 110],
+    heading: Math.PI / 2,
+    values: { first: "W", second: "E", coffin1: "outside", coffin2: "outside" },
+  },
+  {
+    id: "B37D",
+    messageKey: "halfMoonCombinedBig",
+    coffins: [102, 110],
+    heading: -Math.PI / 2,
+    values: { first: "E", second: "W", coffin1: "unknown", coffin2: "unknown" },
+  },
+] as const)(
+  "delivers and consumes the combined instruction for $id",
+  ({ id, messageKey, coffins: [firstX, secondX], heading, values }) => {
+    const test = driver();
+    test.log(100, extraCast("B368", firstX));
+    test.log(101, extraCast("B368", secondX));
+    test.log(200, extraCast(id, 100, 100, heading));
+    expect(test.tick(499).alerts).toEqual([]);
+    const result = test.tick(500);
+    expect(result.alerts).toMatchObject([{ messageKey, dueMs: 500, values }]);
+    expect(result.sharedState).toMatchObject({ coffins: [] });
+    expect(result.contentFailures).toEqual([]);
+  },
+);
 
 it("does not turn an empty coffin candidate set into a false inside instruction", () => {
   const test = driver();
