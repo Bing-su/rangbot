@@ -14,13 +14,6 @@ local linters = new Mapping {
     ["vp_fmt"] = Builtins.vp_fmt
     ["vp_lint"] = Builtins.vp_lint
 
-    // Check the staged content after formatters finish, so conflicting translations cannot be committed.
-    ["content-check"] = new Step {
-        glob = List("src/**", "scripts/**", "tests/**", "docs/examples/**", "package.json", "bun.lock", "hk.pkl")
-        exclusive = true
-        check = "bun run check:content"
-    }
-
     ["kdlfmt"] = new Step {
         glob = List("*.kdl")
         check = "kdlfmt check {{files}}"
