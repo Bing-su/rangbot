@@ -11,6 +11,8 @@
   import logo from "./assets/rangbot.svg";
   import { diagnostics } from "./diagnostics";
   import { hostClient } from "./host/host-client";
+  import { actDiagnostics } from "./lib/diagnostics/act-diagnostics";
+  import type { Run } from "./lib/diagnostics/act-diagnostics";
   import { diagnosticController } from "./lib/diagnostics/diagnostic-controller.svelte";
   import InfoPanel from "./lib/diagnostics/info-panel.svelte";
   import { createLiveConnection } from "./lib/live/live-connection.svelte";
@@ -30,8 +32,6 @@
     TabsTrigger,
   } from "./lib/shadcn/components/ui/tabs";
   import TimelineList from "./lib/timeline/timeline-list.svelte";
-  import { actDiagnostics } from "./settings/act-diagnostics";
-  import type { Run } from "./settings/act-diagnostics";
   import { sound } from "./sound";
   import { speech } from "./speech";
 

@@ -3,7 +3,7 @@ import { chatRules } from "$src/engine/chat/chat-rules";
 import { router } from "$src/engine/encounter-router";
 import { createReplayRecorder } from "$src/engine/replay-recording";
 import { hostClient } from "$src/host/host-client";
-import type { Observations } from "$src/settings/act-diagnostics";
+import type { Observations } from "$src/lib/diagnostics/act-diagnostics";
 import { isEqual } from "es-toolkit";
 import { buildRevision } from "virtual:rangbot-build";
 

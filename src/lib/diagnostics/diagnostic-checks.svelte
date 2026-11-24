@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { actDiagnostics } from "$src/lib/diagnostics/act-diagnostics";
+  import type { Check, Result, Run } from "$src/lib/diagnostics/act-diagnostics";
   import * as Accordion from "$src/lib/shadcn/components/ui/accordion";
   import { Button } from "$src/lib/shadcn/components/ui/button";
-  import { actDiagnostics } from "$src/settings/act-diagnostics";
-  import type { Check, Result, Run } from "$src/settings/act-diagnostics";
   import CircleCheck from "@lucide/svelte/icons/circle-check";
   import CircleHelp from "@lucide/svelte/icons/circle-help";
   import CircleX from "@lucide/svelte/icons/circle-x";

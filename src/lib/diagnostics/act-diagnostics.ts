@@ -3,9 +3,8 @@ import { replay } from "$src/engine/replay";
 import type { hostClient } from "$src/host/host-client";
 import { drawOverlay } from "$src/lib/overlay/draw-overlay";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
-
-import { settings } from "./settings";
-import { settingsStore } from "./settings-store";
+import { settings } from "$src/settings/settings";
+import { settingsStore } from "$src/settings/settings-store";
 
 type Probe = Awaited<ReturnType<typeof hostClient.probe>>;
 type HostEvidence = Extract<Probe, { status: "received" }>["evidence"];

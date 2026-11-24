@@ -1,8 +1,8 @@
 import { hostClient } from "$src/host/host-client";
+import { actDiagnostics } from "$src/lib/diagnostics/act-diagnostics";
+import type { Check, Observations, Result, Run } from "$src/lib/diagnostics/act-diagnostics";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
 import type { settingsController } from "$src/lib/settings/settings-controller.svelte";
-import { actDiagnostics } from "$src/settings/act-diagnostics";
-import type { Check, Observations, Result, Run } from "$src/settings/act-diagnostics";
 
 type PreviewKind = "overlay" | "speech" | "sound";
 type PreviewReport = (status: Run["results"][number]["status"], code: string) => void;

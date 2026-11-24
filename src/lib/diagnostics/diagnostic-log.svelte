@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { diagnostics } from "$src/diagnostics";
   import type { hostClient } from "$src/host/host-client";
+  import type { Run } from "$src/lib/diagnostics/act-diagnostics";
   import * as Accordion from "$src/lib/shadcn/components/ui/accordion";
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import * as Select from "$src/lib/shadcn/components/ui/select";
   import { Switch } from "$src/lib/shadcn/components/ui/switch";
-  import type { Run } from "$src/settings/act-diagnostics";
   import Copy from "@lucide/svelte/icons/copy";
   import type { TFunction } from "i18next";
 
