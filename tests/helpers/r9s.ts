@@ -1,12 +1,10 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
-import english from "$src/content/encounters/07-dt/raids/r9s/en.toml?raw";
+import { loadEncounterAssets } from "$src/content/encounter-assets";
 import { encounter } from "$src/content/encounters/07-dt/raids/r9s/encounter";
-import korean from "$src/content/encounters/07-dt/raids/r9s/ko.toml?raw";
-import timeline from "$src/content/encounters/07-dt/raids/r9s/timeline.kdl?raw";
 
 import { type Driver, encounterDriver } from "./encounter-driver";
 
-export const registration = encounter(timeline, { en: english, ko: korean });
+export const registration = encounter(loadEncounterAssets("./encounters/07-dt/raids/r9s"));
 export const playerId = "10FF0001";
 export const boss = { id: "40000001", name: "Vamp Fatale" };
 export const cast = (id: string, source = boss): string => combatInput.cast(id, source);

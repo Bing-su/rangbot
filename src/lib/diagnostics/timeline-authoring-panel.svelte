@@ -1,5 +1,5 @@
 <script lang="ts">
-  import example from "$src/content/encounters/07-dt/raids/r12s/timeline.kdl?raw";
+  import { loadEncounterAssets } from "$src/content/encounter-assets";
   import type { CompiledTimeline } from "$src/engine/timeline/timeline-document";
   import { timelineInspection } from "$src/engine/timeline/timeline-inspection";
   import { recordingSchema } from "$src/engine/timeline/timeline-recording";
@@ -24,7 +24,9 @@
     timeline_sha256: z.string().regex(/^[0-9a-f]{64}$/),
     recording: recordingSchema,
   });
-  const activeSource = $derived(useExample ? example : source);
+  const activeSource = $derived(
+    useExample ? loadEncounterAssets("./encounters/07-dt/raids/r12s").timeline : source,
+  );
   const plan = $derived(
     activeSource === undefined ? undefined : timelineInspection.inspect(activeSource),
   );
@@ -56,15 +58,7 @@
     if (!projection.success) {
       return recordingSchema.parse(value);
     }
-    const digest = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(
-        typeof expectedSource === "string" ? expectedSource : (expectedSource?.source ?? ""),
-      ),
-    );
-    const hash = Array.from(new Uint8Array(digest), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join("");
+    const hash = await timelineInspection.sourceSha256(expectedSource ?? "");
     if (hash !== projection.data.timeline_sha256) {
       throw new Error(translate("timelineAuthoring.wrongTimeline"));
     }

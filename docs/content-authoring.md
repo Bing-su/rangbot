@@ -22,7 +22,7 @@ Place an encounter under `src/content/encounters/<expansion>/<category>/<encount
 | `*.test.ts`          | Encounter-specific replay and regression cases                              |
 | `assets/`            | Resources used by this encounter, when needed                               |
 
-The [registry](../src/content/registry.ts) discovers `encounter.ts` and supplies the sibling catalogs and timeline. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list. Several definitions may operate in the same territory.
+The [registry](../src/content/registry.ts) discovers `encounter.ts` and supplies the sibling catalogs and timeline. The [content compiler](../src/compiler/compile-content.ts) merges the catalogs with global text, derives message parameters and compiles the optional KDL. This runs in Vite for production builds and during encounter registration on the development server. Trigger binding and i18n use the resulting catalogs directly. Use a unique stable encounter ID and unique rule IDs. `zoneId` is one hexadecimal territory ID or a nonempty list. Several definitions may operate in the same territory.
 
 ```ts
 import { type EncounterDefinition, defineEncounter } from "$src/content/api";

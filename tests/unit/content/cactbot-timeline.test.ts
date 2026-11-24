@@ -1,7 +1,7 @@
 import { type TimelineOptions, lowerTimeline } from "$project/scripts/cactbot/timeline-lowering";
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import { convertTimeline } from "$project/scripts/cactbot/timeline-render";
-import { resolveTimelineTranslations } from "$src/content/timeline-translations";
+import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";

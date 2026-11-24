@@ -1,7 +1,8 @@
-import { content } from "$src/engine/content";
-import { CompiledTimeline } from "$src/engine/timeline/timeline-document";
-import { translationRules } from "$src/engine/translation-rules";
 import { Node } from "@bgotink/kdl";
+
+import { content } from "../engine/content";
+import { CompiledTimeline, timelineDocument } from "../engine/timeline/timeline-document";
+import { translationRules } from "../engine/translation-rules";
 
 type LogText = ReturnType<typeof content.readCatalog>["logText"];
 type Catalog = ReturnType<typeof content.readCatalog>;
@@ -165,7 +166,6 @@ const referencePrefix = "@logText:",
   resolveTimelineTranslations = (
     source: string,
     catalogs: readonly Catalog[],
-    file?: string,
   ): CompiledTimeline => {
     const resolveText = resolveLogText(catalogs.map((catalog) => catalog.logText));
     const literals = new Map<string, string[] | undefined>();
@@ -177,7 +177,10 @@ const referencePrefix = "@logText:",
       }
       return cache.get(name);
     };
-    return new CompiledTimeline(source, (root) => expandNode(root, resolveText, resolveName), file);
+    const plan = timelineDocument.compile(source, (root) =>
+      expandNode(root, resolveText, resolveName),
+    );
+    return new CompiledTimeline(source, plan);
   };
 
 export { nameValues, resolveLogText, resolveTimelineTranslations, timelineNameFields };

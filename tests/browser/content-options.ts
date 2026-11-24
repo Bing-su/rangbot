@@ -1,5 +1,4 @@
 import { compileEncounter } from "$src/content/compile-encounter";
-import { content } from "$src/engine/content";
 import { createI18n } from "$src/i18n";
 import ContentOptions from "$src/lib/settings/content-options.svelte";
 import { settingsController } from "$src/lib/settings/settings-controller.svelte";
@@ -46,11 +45,7 @@ const registrations = ["first", "second"].map((id) => {
 });
 const i18n = await createI18n("en");
 for (const entry of registrations) {
-  i18n.addResourceBundle(
-    "en",
-    `content:${entry.id}`,
-    content.readCatalog(entry.catalogs.en).settings,
-  );
+  i18n.addResourceBundle("en", `content:${entry.id}`, entry.catalogs.en.settings);
 }
 const preferences = settingsController.create({
   diagnostic: () => undefined,

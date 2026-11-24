@@ -58,12 +58,14 @@ if (branchFixture || alternate) {
 const englishCatalog = content.readCatalog(fixture.catalogs.en),
   koreanCatalog = content.readCatalog(fixture.catalogs.ko),
   liveI18n = await content.createI18n("en", {
-    en: content.writeCatalog(englishCatalog, {
+    en: {
+      ...englishCatalog,
       messages: { ...englishCatalog.messages, branchNotice: "Branch scope active" },
-    }),
-    ko: content.writeCatalog(koreanCatalog, {
+    },
+    ko: {
+      ...koreanCatalog,
       messages: { ...koreanCatalog.messages, branchNotice: "분기 범위 활성" },
-    }),
+    },
   });
 const previewEncounter = alternate ? { zoneId: "124" } : liveEncounter;
 mount(App, {

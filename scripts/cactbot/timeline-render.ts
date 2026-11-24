@@ -1,4 +1,4 @@
-import { resolveTimelineTranslations } from "$src/content/timeline-translations";
+import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineInput } from "$src/engine/timeline/timeline-input";

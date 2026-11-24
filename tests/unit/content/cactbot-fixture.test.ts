@@ -1,7 +1,7 @@
 import { convertTimeline } from "$project/scripts/cactbot/timeline-render";
 import triggers from "$project/tests/fixtures/cactbot/r1n.ts.txt?raw";
 import timeline from "$project/tests/fixtures/cactbot/r1n.txt?raw";
-import { resolveTimelineTranslations } from "$src/content/timeline-translations";
+import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";

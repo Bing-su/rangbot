@@ -1,19 +1,18 @@
-/* oxlint-disable unicorn/no-array-sort -- Sort only newly allocated placeholder arrays; the runtime targets ES2022. */
-import englishJobs from "$src/resources/ffxiv/game-data/jobs/global-en.json";
-import koreanJobs from "$src/resources/ffxiv/game-data/jobs/kr-ko.json";
 import { josa } from "es-hangul";
 import { escapeRegExp } from "es-toolkit";
 import { createInstance } from "i18next";
 import { z } from "zod";
 
-import { type Catalog, contentCatalog } from "./content-catalog";
+/* oxlint-disable unicorn/no-array-sort -- Sort only newly allocated placeholder arrays; the runtime targets ES2022. */
+import englishJobs from "../resources/ffxiv/game-data/jobs/global-en.json";
+import koreanJobs from "../resources/ffxiv/game-data/jobs/kr-ko.json";
+import { type Catalog, type Catalogs, contentCatalog } from "./content-catalog";
 import { translationRules } from "./translation-rules";
 
 type MessageOptions = {
   language?: string;
   values?: Record<string, number | string> | undefined;
 };
-type Catalogs = { en: Catalog; ko: Catalog };
 
 type MessageAnalysis = {
   catalogs: Catalogs;
@@ -240,12 +239,10 @@ const josaPairs = [
       Object.keys(catalogs.en.messages).map((key) => [key, parametersForMessage(analysis, key)]),
     );
   },
-  inspectParameters = (catalogs: { en: string; ko: string }) => {
-    const english = readCatalog(catalogs.en),
-      korean = readCatalog(catalogs.ko),
-      baseline = displayDictionary(english.messages),
-      analysis = createMessageAnalysis({ en: english, ko: korean });
-    return Object.entries({ en: english, ko: korean }).flatMap(([locale, entries]) =>
+  inspectParameters = (catalogs: Catalogs) => {
+    const baseline = displayDictionary(catalogs.en.messages),
+      analysis = createMessageAnalysis(catalogs);
+    return Object.entries(catalogs).flatMap(([locale, entries]) =>
       Object.entries(entries.messages).flatMap(([key, value]) => {
         const source = baseline[key];
         if (source === undefined) {
@@ -289,10 +286,8 @@ const josaPairs = [
     ReturnType<typeof createInstance>,
     { en: Catalog; ko: Catalog; missingReference: boolean }
   >(),
-  createContentI18n = async (language: string, catalogs: { en: string; ko: string }) => {
+  createContentI18n = async (language: string, { en: english, ko: korean }: Catalogs) => {
     const instance = createInstance(),
-      english = readCatalog(catalogs.en),
-      korean = readCatalog(catalogs.ko),
       state = { en: english, ko: korean, missingReference: false };
     catalogRules(english);
     catalogRules(korean);
@@ -438,7 +433,6 @@ const josaPairs = [
     readCatalog,
     term: (catalog: Catalog, key: string): string =>
       contentCatalog.resolveTerms(catalog).lookup(key),
-    writeCatalog: contentCatalog.write,
     translate: translateContent,
     translateTimeline,
     timelineText,

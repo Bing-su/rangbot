@@ -6,7 +6,6 @@ import { timelineRuntime } from "./timeline-runtime";
 import { windowBounds } from "./timeline-time";
 
 function inspect(input: string | CompiledTimeline) {
-  const source = typeof input === "string" ? input : input.source;
   const document = timelineDocument.read(input);
   const rows = timelinePlan.eventDefinitions(document).map(({ event, phase }) => {
     return {
@@ -15,7 +14,7 @@ function inspect(input: string | CompiledTimeline) {
       id: event.id,
       name: event.name,
       authored: {
-        line: source.slice(0, event.sourceSpan.start).split("\n").length,
+        line: event.sourceLine,
         path: event.id.split("/").slice(0, -1).join(" / "),
         relativeMs: event.authoredAtMs,
       },
@@ -34,6 +33,15 @@ function inspect(input: string | CompiledTimeline) {
     };
   });
   return { document, rows };
+}
+
+async function sourceSha256(input: string | CompiledTimeline): Promise<string> {
+  const source = typeof input === "string" ? input : input.source;
+  if (typeof source !== "string") {
+    return source.sha256;
+  }
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function replay(source: string | CompiledTimeline, input: unknown, cutoffMs: number) {
@@ -76,5 +84,5 @@ function replay(source: string | CompiledTimeline, input: unknown, cutoffMs: num
   return { frame, trace, finalOperations: frame.trace };
 }
 
-const timelineInspection = { inspect, replay };
+const timelineInspection = { inspect, replay, sourceSha256 };
 export { timelineInspection };

@@ -1,6 +1,7 @@
 import english from "$project/tests/fixtures/synthetic-example/en.toml?raw";
 import { example } from "$project/tests/fixtures/synthetic-example/encounter";
 import korean from "$project/tests/fixtures/synthetic-example/ko.toml?raw";
+import { readCatalogs } from "$src/engine/content-catalog";
 // Fixed times make the synthetic replay reproducible.
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -32,8 +33,8 @@ describe("localized encounter replay", () => {
         en: '[messages]\nwarning = "Watch {{target}}"',
         ko: '[messages]\nwarning = "{{target, josa-이/가}} 대상입니다"',
       },
-      i18n = await content.createI18n("ko", catalogs);
-    expect(content.inspectParameters(catalogs)).toEqual([]);
+      i18n = await content.createI18n("ko", readCatalogs(catalogs));
+    expect(content.inspectParameters(readCatalogs(catalogs))).toEqual([]);
     expect(content.translate(i18n, "warning", { values: { target: "용" } }).text).toBe(
       "용이 대상입니다",
     );
@@ -50,10 +51,13 @@ describe("localized encounter replay", () => {
   });
 
   it("reports missing interpolation values without returning unresolved alert text", async () => {
-    const i18n = await content.createI18n("ko", {
-      en: '[messages]\nwarning = "Stack on {{target}}"\nnested = "$t(warning)"',
-      ko: "[messages]",
-    });
+    const i18n = await content.createI18n(
+      "ko",
+      readCatalogs({
+        en: '[messages]\nwarning = "Stack on {{target}}"\nnested = "$t(warning)"',
+        ko: "[messages]",
+      }),
+    );
     expect(content.translate(i18n, "warning")).toEqual({
       key: "warning",
       kind: "missing",
@@ -69,14 +73,20 @@ describe("localized encounter replay", () => {
   });
 
   it("checks parameter parity in every translation alternative", () => {
-    expect(content.inspectParameters({ en: aliasEnglish, ko: aliasKorean })).toEqual([
+    expect(content.inspectParameters(readCatalogs({ en: aliasEnglish, ko: aliasKorean }))).toEqual([
       { actual: [], alternative: 1, expected: ["place"], key: "warning", locale: "en" },
       { actual: [], alternative: 1, expected: ["place"], key: "warning", locale: "ko" },
     ]);
   });
   it("displays the first array value with interpolation, nesting and English fallback", async () => {
-    const i18n = await content.createI18n("ko", { en: aliasEnglish, ko: aliasKorean }),
-      fallback = await content.createI18n("ko", { en: aliasEnglish, ko: "[messages]" });
+    const i18n = await content.createI18n(
+        "ko",
+        readCatalogs({ en: aliasEnglish, ko: aliasKorean }),
+      ),
+      fallback = await content.createI18n(
+        "ko",
+        readCatalogs({ en: aliasEnglish, ko: "[messages]" }),
+      );
     expect(content.translate(i18n, "warning", { values: { place: "북쪽" } })).toEqual({
       kind: "translated",
       language: "ko",
@@ -98,15 +108,15 @@ describe("localized encounter replay", () => {
     '[messages]\nwarning = ["valid", 1]',
     '[messages]\n[names]\n"Charge" = []',
     '[messages]\n[names]\n"Charge" = ["돌진", ""]',
-  ])("rejects empty or invalid translation alternatives: %s", async (invalid) => {
-    await expect(content.createI18n("ko", { en: aliasEnglish, ko: invalid })).rejects.toThrow(
+  ])("rejects empty or invalid translation alternatives: %s", (invalid) => {
+    expect(() => readCatalogs({ en: aliasEnglish, ko: invalid })).toThrow(
       /(Invalid input|Too small)/,
     );
   });
 
   it("matches by ID independently of display language", async () => {
-    const en = await content.createI18n("en", { en: english, ko: korean }),
-      ko = await content.createI18n("ko", { en: english, ko: korean }),
+    const en = await content.createI18n("en", readCatalogs({ en: english, ko: korean })),
+      ko = await content.createI18n("ko", readCatalogs({ en: english, ko: korean })),
       initial = session.create(example),
       entered = session.step(initial, {
         elapsedMs: 0,
@@ -158,20 +168,20 @@ describe("localized encounter replay", () => {
   });
 
   it("falls back to English and reports a missing key", async () => {
-    const i18n = await content.createI18n("ko", { en: english, ko: "[messages]" });
+    const i18n = await content.createI18n("ko", readCatalogs({ en: english, ko: "[messages]" }));
     expect(content.translate(i18n, "move")).toStrictEqual({
       kind: "translated",
       language: "en",
       text: "Move to the northeast cell",
     });
     expect(content.translate(i18n, "unknown")).toStrictEqual({ key: "unknown", kind: "missing" });
-    await expect(
-      content.createI18n("ko", { en: english, ko: '[messages]\nmove = ""' }),
-    ).rejects.toThrow("Too small: expected string to have >=1 characters");
+    expect(() => readCatalogs({ en: english, ko: '[messages]\nmove = ""' })).toThrow(
+      "Too small: expected string to have >=1 characters",
+    );
   });
 
   it("selects a content language without changing the i18n instance", async () => {
-    const i18n = await content.createI18n("en", { en: english, ko: korean });
+    const i18n = await content.createI18n("en", readCatalogs({ en: english, ko: korean }));
     expect(content.translateTimeline(i18n, "Incoming attack", { language: "ko" })).toStrictEqual({
       kind: "translated",
       language: "ko",
@@ -181,10 +191,13 @@ describe("localized encounter replay", () => {
   });
 
   it("keeps static nesting in the selected content language without expanding values", async () => {
-    const i18n = await content.createI18n("en", {
-      en: '[messages]\ndirection = "Left"\nsequence = "$t(direction) → {{next}}"',
-      ko: '[messages]\ndirection = "왼쪽"\nsequence = "$t(direction) → {{next}}"',
-    });
+    const i18n = await content.createI18n(
+      "en",
+      readCatalogs({
+        en: '[messages]\ndirection = "Left"\nsequence = "$t(direction) → {{next}}"',
+        ko: '[messages]\ndirection = "왼쪽"\nsequence = "$t(direction) → {{next}}"',
+      }),
+    );
     expect(
       content.translate(i18n, "sequence", { language: "ko", values: { next: "오른쪽" } }),
     ).toMatchObject({ language: "ko", text: "왼쪽 → 오른쪽" });
@@ -196,10 +209,13 @@ describe("localized encounter replay", () => {
   });
 
   it("treats message IDs literally and interpolates named values", async () => {
-    const i18n = await content.createI18n("ko", {
-      en: '[messages]\n"mechanic.move" = "Move to {{place}}"',
-      ko: "[messages]",
-    });
+    const i18n = await content.createI18n(
+      "ko",
+      readCatalogs({
+        en: '[messages]\n"mechanic.move" = "Move to {{place}}"',
+        ko: "[messages]",
+      }),
+    );
     expect(content.translate(i18n, "mechanic.move", { values: { place: "north" } })).toStrictEqual({
       kind: "translated",
       language: "en",

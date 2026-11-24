@@ -1,4 +1,5 @@
 import { compileEncounter } from "$src/content/compile-encounter";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { replay } from "$src/engine/replay";
 import { translationRules } from "$src/engine/translation-rules";
 import { expect, it, vi } from "vite-plus/test";
@@ -8,9 +9,11 @@ import { content } from "./content";
 vi.setConfig({ testTimeout: 5000 });
 
 it("keeps timeline replacement separate from exact alert IDs and interpolated runtime values", async () => {
-  const i18n = await content.createI18n("en", {
-    en: '[messages]\n"Meteor.*" = "Alert {{player}}"',
-    ko: String.raw`[terms]
+  const i18n = await content.createI18n(
+    "en",
+    readCatalogs({
+      en: '[messages]\n"Meteor.*" = "Alert {{player}}"',
+      ko: String.raw`[terms]
 meteor = '메테오'
 'global.cast' = '(시전)'
 [timeline]
@@ -19,7 +22,8 @@ meteor = '메테오'
 [messages]
 'Meteor.*' = '$t(terms.meteor): {{player}}'
 `,
-  });
+    }),
+  );
   expect(content.translateTimeline(i18n, "Meteor / METEOR (cast)", { language: "ko" })).toEqual({
     kind: "translated",
     language: "ko",
@@ -54,18 +58,23 @@ it("preserves regex output and alternatives for compiled name conditions", () =>
 
 it("checks parameters introduced by terms in every alert alternative", () => {
   expect(
-    content.inspectParameters({
-      en: "[terms]\nwarning='Move {{player}}'\n[messages]\nwarning='$t(terms.warning)'",
-      ko: "[terms]\nwarning='{{player}} 이동'\n[messages]\nwarning=['$t(terms.warning)', '이동']",
-    }),
+    content.inspectParameters(
+      readCatalogs({
+        en: "[terms]\nwarning='Move {{player}}'\n[messages]\nwarning='$t(terms.warning)'",
+        ko: "[terms]\nwarning='{{player}} 이동'\n[messages]\nwarning=['$t(terms.warning)', '이동']",
+      }),
+    ),
   ).toEqual([{ actual: [], alternative: 1, expected: ["player"], key: "warning", locale: "ko" }]);
 });
 
 it("accepts numeric rules without relying on declaration order", async () => {
-  const i18n = await content.createI18n("ko", {
-    en: "",
-    ko: "timeline = { '20'='스물', '3'='셋' }",
-  });
+  const i18n = await content.createI18n(
+    "ko",
+    readCatalogs({
+      en: "",
+      ko: "timeline = { '20'='스물', '3'='셋' }",
+    }),
+  );
   expect(content.translateTimeline(i18n, "20 / 3").text).toBe("스물 / 셋");
   const conflicting = content.readCatalog("timeline = { '20'='3', '3'='끝' }");
   expect(content.inspectRules(conflicting, "timeline", ["20"])).not.toEqual([]);
@@ -74,10 +83,13 @@ it("accepts numeric rules without relying on declaration order", async () => {
 it.each(["messages", "timeline"] as const)(
   "%s rendering keeps locale and values specific to each call",
   async (section) => {
-    const instance = await content.createI18n("ko", {
-      en: `[${section}]\nCleave="Cleave {{player}}"`,
-      ko: `[${section}]\nCleave="{{player}}: 휩쓸기"`,
-    });
+    const instance = await content.createI18n(
+      "ko",
+      readCatalogs({
+        en: `[${section}]\nCleave="Cleave {{player}}"`,
+        ko: `[${section}]\nCleave="{{player}}: 휩쓸기"`,
+      }),
+    );
     const render = section === "messages" ? content.translate : content.translateTimeline;
     const cases = [
       {
@@ -113,24 +125,33 @@ it.each(["messages", "timeline"] as const)(
 
 it("rejects missing and circular static messages, including unused alternatives", async () => {
   await expect(
-    content.createI18n("en", {
-      en: '[messages]\na=["Valid", "$t(missing)"]',
-      ko: "",
-    }),
+    content.createI18n(
+      "en",
+      readCatalogs({
+        en: '[messages]\na=["Valid", "$t(missing)"]',
+        ko: "",
+      }),
+    ),
   ).rejects.toThrow("Missing message reference: en/missing");
   await expect(
-    content.createI18n("en", {
-      en: '[messages]\na="$t(b)"\nb="$t(c)"\nc="$t(a)"',
-      ko: "",
-    }),
+    content.createI18n(
+      "en",
+      readCatalogs({
+        en: '[messages]\na="$t(b)"\nb="$t(c)"\nc="$t(a)"',
+        ko: "",
+      }),
+    ),
   ).rejects.toThrow("Circular message reference");
 });
 
 it("reports missing dynamic nested keys without exposing interpolated key values", async () => {
-  const instance = await content.createI18n("en", {
-    en: '[messages]\nwarning="$t(choice.{{choice}})"\n"choice.valid"="Valid choice"',
-    ko: "",
-  });
+  const instance = await content.createI18n(
+    "en",
+    readCatalogs({
+      en: '[messages]\nwarning="$t(choice.{{choice}})"\n"choice.valid"="Valid choice"',
+      ko: "",
+    }),
+  );
   expect(content.translate(instance, "warning", { values: { choice: "private-value" } })).toEqual({
     kind: "missing",
     key: "warning",
@@ -233,9 +254,9 @@ it("tracks nested message locale when deriving parameters rather than treating s
       ko: '[messages]\nwarning="{{player}} 경고"',
     },
     catalogs = { en: content.readCatalog(sources.en), ko: content.readCatalog(sources.ko) },
-    instance = await content.createI18n("en", sources);
+    instance = await content.createI18n("en", readCatalogs(sources));
   expect(content.messageParameters(catalogs, "warning")).toEqual(["player"]);
-  expect(content.inspectParameters(sources)).toEqual([]);
+  expect(content.inspectParameters(readCatalogs(sources))).toEqual([]);
   expect(content.translate(instance, "warning", { values: { player: "Alice" } }).text).toBe(
     "Alice 경고",
   );
@@ -247,7 +268,7 @@ it("uses the runtime nesting syntax for argument derivation and validates nested
       ko: '[messages]\ninner = "{{player}} 경고"',
     },
     catalogs = { en: content.readCatalog(sources.en), ko: content.readCatalog(sources.ko) },
-    instance = await content.createI18n("en", sources);
+    instance = await content.createI18n("en", readCatalogs(sources));
   expect(content.messageParameters(catalogs, "warning")).toEqual(["player"]);
   expect(content.translate(instance, "warning", { values: { player: "Alice" } }).text).toBe(
     "Alice 경고",

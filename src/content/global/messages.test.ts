@@ -1,16 +1,20 @@
+import { verifyContent } from "$project/tests/helpers/verify-content";
+import { compileContent } from "$src/compiler/compile-content";
 import { compileEncounter } from "$src/content/compile-encounter";
-import { verifyContent } from "$src/engine/authoring/verify-content";
 import { content } from "$src/engine/content";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { session } from "$src/engine/session/session";
 import { expect, it, vi } from "vite-plus/test";
 
 import english from "./en.toml?raw";
 import korean from "./ko.toml?raw";
-import { includeGlobalText } from "./messages";
+import { readGlobalCatalogs } from "./messages";
 
 vi.setConfig({ testTimeout: 5000 });
 
 const empty = { en: "[messages]", ko: "[messages]" };
+const compileCatalogs = (sources: typeof empty) =>
+  compileContent(readCatalogs(sources), readGlobalCatalogs()).catalogs;
 
 it.each([
   ["en", "Knockback"],
@@ -20,7 +24,7 @@ it.each([
   async (language, expected) => {
     const local =
       '[messages]\nwarning="$t(global.knockback)"\n[timeline]\n"--knockback--"="$t(global.knockback)"';
-    const catalogs = includeGlobalText({ en: local, ko: local });
+    const catalogs = compileCatalogs({ en: local, ko: local });
     const instance = await content.createI18n(language, catalogs);
     expect(content.translate(instance, "global.knockback").text).toBe(expected);
     expect(content.translate(instance, "warning").text).toBe(expected);
@@ -32,18 +36,18 @@ it("keeps every extracted global message bilingual with matching interpolation p
   expect(Object.keys(content.readCatalog(english).messages)).toEqual(
     Object.keys(content.readCatalog(korean).messages),
   );
-  expect(content.inspectParameters({ en: english, ko: korean })).toEqual([]);
+  expect(content.inspectParameters(readGlobalCatalogs())).toEqual([]);
 });
 
 it("automatically includes global messages while preserving encounter-local content", async () => {
   const local = { en: '[messages]\nlocal = "Local"\n[names]\nBoss = "Boss"', ko: empty.ko },
-    catalogs = includeGlobalText(local),
+    catalogs = compileCatalogs(local),
     instance = await content.createI18n("en", catalogs);
-  expect(Object.keys(content.readCatalog(catalogs.en).messages)).toEqual([
+  expect(Object.keys(catalogs.en.messages)).toEqual([
     "local",
     ...Object.keys(content.readCatalog(english).messages).map((key) => `global.${key}`),
   ]);
-  expect(content.readCatalog(catalogs.en)).toMatchObject({
+  expect(catalogs.en).toMatchObject({
     messages: { local: "Local" },
     names: { Boss: "Boss" },
   });
@@ -76,7 +80,7 @@ it.each(reservedKeys)("rejects reserved keys in %s/%s: %s", (language, section, 
 it("allows similar local prefixes and bare global keys in all dictionaries", () => {
   const source =
       '[messages]\nglobal = "Local"\nglobalized = "Local"\n[names]\nglobal = "Boss"\nglobalized = "Boss"\n[logText]\nglobal = "Start"\nglobalized = "Start"',
-    catalog = content.readCatalog(includeGlobalText({ en: source, ko: source }).en);
+    catalog = compileCatalogs({ en: source, ko: source }).en;
   expect(catalog.messages).toMatchObject({ global: "Local", globalized: "Local" });
   expect(catalog.names).toEqual({ global: "Boss", globalized: "Boss" });
   expect(catalog.logText).toEqual({ global: "Start", globalized: "Start" });
@@ -104,7 +108,7 @@ it("compiles global keys through the ordinary encounter and catalog validation p
     ko: [],
   });
   expect(() => session.create(registration.encounter)).not.toThrow();
-  expect(content.readCatalog(registration.catalogs.ko).messages).toMatchObject({
+  expect(registration.catalogs.ko.messages).toMatchObject({
     "global.knockback": "넉백",
   });
 });
@@ -132,7 +136,7 @@ it("shares terms across timeline and alert paths with independent numeric rules"
 [messages]
 warning='$t(global.cast) {{player}}'
 `,
-    catalogs = includeGlobalText({ en: local, ko: local }),
+    catalogs = compileCatalogs({ en: local, ko: local }),
     instance = await content.createI18n("ko", catalogs);
   expect(content.translateTimeline(instance, "20 / 3").text).toBe("(시전) / (피해)");
   expect(content.translate(instance, "warning", { values: { player: "Tester" } }).text).toBe(

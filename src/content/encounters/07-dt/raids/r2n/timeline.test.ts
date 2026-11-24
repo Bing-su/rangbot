@@ -1,8 +1,7 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r2n.txt?raw";
+import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { registry } from "$src/content/registry";
-import { resolveTimelineTranslations } from "$src/content/timeline-translations";
-import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -75,10 +74,7 @@ it.each(["Honey B. Lovely", "허니 B. 러블리"])(
   "keeps hidden cast synchronization for %s without placeholder rows",
   (name) => {
     const translated = timelineDocument.read(
-      resolveTimelineTranslations(authored, [
-        content.readCatalog(registration.catalogs.en),
-        content.readCatalog(registration.catalogs.ko),
-      ]),
+      resolveTimelineTranslations(authored, [registration.catalogs.en, registration.catalogs.ko]),
     );
     const opening = advance(runtime.create(translated), 0, "InCombat", {
       inGameCombat: "1",

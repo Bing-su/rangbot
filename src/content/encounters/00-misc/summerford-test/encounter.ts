@@ -1,5 +1,5 @@
+import { resolveLogText } from "$src/compiler/timeline-translations";
 import { type EncounterDefinition, defineEncounter, diagram, hasJobLabel } from "$src/content/api";
-import { resolveLogText } from "$src/content/timeline-translations";
 import { content } from "$src/engine/content";
 
 import english from "./en.toml?raw";

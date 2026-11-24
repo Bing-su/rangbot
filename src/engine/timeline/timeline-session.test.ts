@@ -1,7 +1,8 @@
 import ambiguous from "$project/tests/fixtures/ambiguous-timeline.kdl?raw";
 import { fixture } from "$project/tests/fixtures/structured-encounter";
-import { verifyContent } from "$src/engine/authoring/verify-content";
+import { verifyContent } from "$project/tests/helpers/verify-content";
 import { chatRules } from "$src/engine/chat/chat-rules";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { router } from "$src/engine/encounter-router";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
@@ -75,10 +76,13 @@ it("skips only unresolved cross-clock sync corrections while continuing the sess
 // Keep the boundary cases together so received-order behavior can be compared directly.
 describe("structured timelines in ordered sessions", () => {
   it("registers derived exact subscriptions and reports all inactive-path translations", async () => {
-    const missing = await verifyContent.inspect(fixture.encounter, {
-      en: "[messages]",
-      ko: "[messages]",
-    });
+    const missing = await verifyContent.inspect(
+      fixture.encounter,
+      readCatalogs({
+        en: "[messages]",
+        ko: "[messages]",
+      }),
+    );
     expect(chatRules.fromEncounter(fixture.encounter).map((rule) => rule.text)).toEqual([
       "start-structured",
       "wipe-structured",
@@ -88,14 +92,14 @@ describe("structured timelines in ordered sessions", () => {
       "cycle-structured",
       "exit-structured",
     ]);
-    expect(await verifyContent.inspect(fixture.encounter, fixture.catalogs)).toEqual({
+    expect(await verifyContent.inspect(fixture.encounter, readCatalogs(fixture.catalogs))).toEqual({
       en: [],
       ko: [],
     });
     expect(missing.en).toContain("openingWarning");
-    expect(verifyContent.inspectTimeline(fixture.encounter, { en: "", ko: "" }).en).toContain(
-      "opening/main/order/right/right",
-    );
+    expect(
+      verifyContent.inspectTimeline(fixture.encounter, readCatalogs({ en: "", ko: "" })).en,
+    ).toContain("opening/main/order/right/right");
   });
 
   it("projects structured rows and delivers a delayed lead exactly once", () => {

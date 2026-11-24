@@ -22,9 +22,7 @@ const choices = new WeakMap<Node, ChoiceTopology[]>();
 
 const locations = new WeakMap<Node, NonNullable<ReturnType<typeof getLocation>>>();
 interface Authoring {
-  file: string;
   relativeMs?: number;
-  declarationOrder: number;
   shared: boolean;
   selected?: boolean;
   selectionEndMs?: number;
@@ -504,21 +502,17 @@ function normalizeChoice(node: Node, owner: string) {
   node.setName("branch");
 }
 
-function normalize(root: Node, file: string) {
+function normalize(root: Node) {
   requireCondition(root.getArgument(0) === 2, "Expected timeline version 2");
-  let order = 0;
   const record = (node: Node) => {
     const relativeMs =
       node.getName() === "event"
         ? authoredMilliseconds.safeParse(node.getArgument(1)).data
         : undefined;
     authoring.set(node, {
-      file,
       ...(relativeMs === undefined ? {} : { relativeMs }),
-      declarationOrder: order,
       shared: false,
     });
-    order += 1;
     for (const child of children(node)) {
       record(child);
     }
@@ -603,13 +597,13 @@ function choiceTopology(root: Node): ChoiceTopology[] {
   }
   return topology;
 }
-function read(source: string, transform?: (root: Node) => void, file = "<timeline>"): Document {
+function read(source: string, transform?: (root: Node) => void): Document {
   const document = parse(source, { storeLocations: true });
   const root = document.nodes[0];
   if (root === undefined || document.nodes.length !== 1 || root.getName() !== "timeline") {
     return document;
   }
-  normalize(root, file);
+  normalize(root);
   const implicitSyncs = expandEventSyncs(root);
   transform?.(root);
   choices.set(root, choiceTopology(root));

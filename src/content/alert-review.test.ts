@@ -26,7 +26,6 @@ import * as r10s from "$project/tests/helpers/r10s";
 import * as r11s from "$project/tests/helpers/r11s";
 import { idyllicInputs } from "$project/tests/helpers/r12s-idyllic";
 import { content } from "$src/engine/content";
-import { contentCatalog } from "$src/engine/content-catalog";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -627,10 +626,7 @@ it.each(cases)("reviews rendered alert and speech: $name", async ({ id, run }) =
   expect(current.contentFailures).toEqual([]);
   expect(current.alerts.length).toBeGreaterThan(0);
   const i18n = await content.createI18n("en", registration(id).catalogs);
-  const catalogs = {
-    en: contentCatalog.read(registration(id).catalogs.en),
-    ko: contentCatalog.read(registration(id).catalogs.ko),
-  };
+  const { catalogs } = registration(id);
   const rows = current.alerts.flatMap((alert) =>
     (["en", "ko"] as const).map((language) => {
       function render(key: string) {

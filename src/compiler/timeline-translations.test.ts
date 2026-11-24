@@ -1,3 +1,4 @@
+import { compileEncounter } from "$src/content/compile-encounter";
 import { content } from "$src/engine/content";
 import { replay } from "$src/engine/replay";
 import { encounterLogRule } from "$src/engine/session/encounter-log-rule";
@@ -7,7 +8,6 @@ import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
-import { compileEncounter } from "./compile-encounter";
 import { resolveTimelineTranslations } from "./timeline-translations";
 
 vi.setConfig({ testTimeout: 5000 });

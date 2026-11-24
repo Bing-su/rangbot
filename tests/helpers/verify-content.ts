@@ -1,11 +1,9 @@
 import { content } from "$src/engine/content";
+import type { Catalogs } from "$src/engine/content-catalog";
 import { session } from "$src/engine/session/session";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 
-const inspectTimelineState = (
-    current: ReturnType<typeof session.create>,
-    catalogs: { en: string; ko: string },
-  ) => {
+const inspectTimelineState = (current: ReturnType<typeof session.create>, catalogs: Catalogs) => {
     const events =
         current.structured === undefined
           ? []
@@ -13,7 +11,7 @@ const inspectTimelineState = (
               .definitions(current.structured.frame.document)
               .filter((event) => event.visible),
       inspectLocale = (locale: "en" | "ko") => {
-        const catalog = content.readCatalog(catalogs[locale]),
+        const catalog = catalogs[locale],
           conflicts = content.inspectRules(catalog, "timeline", [
             ...new Set(events.map((event) => event.name)),
           ]);
@@ -28,16 +26,16 @@ const inspectTimelineState = (
       };
     return { en: inspectLocale("en"), ko: inspectLocale("ko") };
   },
-  inspectTimeline = (encounter: unknown, catalogs: { en: string; ko: string }) =>
+  inspectTimeline = (encounter: unknown, catalogs: Catalogs) =>
     inspectTimelineState(session.create(encounter), catalogs),
-  inspect = async (encounter: unknown, catalogs: { en: string; ko: string }) => {
+  inspect = async (encounter: unknown, catalogs: Catalogs) => {
     const current = session.create(encounter),
       i18n = await content.createI18n("en", catalogs),
       keys = new Set([
         ...current.encounter.timelineTriggers.map((trigger) => trigger.messageKey),
         ...current.encounter.encounterLogRules.flatMap(({ alert }) => alert?.messageKey ?? []),
-        ...Object.keys(content.readCatalog(catalogs.en).messages),
-        ...Object.keys(content.readCatalog(catalogs.ko).messages),
+        ...Object.keys(catalogs.en.messages),
+        ...Object.keys(catalogs.ko.messages),
         ...Object.keys(current.encounter.messageContract),
         ...[
           ...current.encounter.timelineTriggers,

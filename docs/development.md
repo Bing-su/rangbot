@@ -61,18 +61,19 @@ English defines the keys. An omitted Korean entry falls back to English. Unknown
 
 ## Repository layout
 
-| Location                   | Responsibility                                                      |
-| -------------------------- | ------------------------------------------------------------------- |
-| `src/engine`               | Parsing, ordered combat state, timeline execution and replay        |
-| `src/content`              | Authoring API, registration, shared responses and encounter content |
-| `dotnet/Rangbot.ActPlugin` | Windows ACT integration and native overlays                         |
-| `dotnet/Rangbot.Host`      | Transport, source adapters and packet decoding                      |
-| `src/lib`                  | UI, connection and overlay presentation                             |
-| `src/locales`              | Management UI catalogs                                              |
-| `src/resources`            | Game and protocol resources                                         |
-| `scripts`, `crates`        | Import, maintenance, packaging and development tools                |
-| `tests`                    | Shared fixtures, host checks and browser tests                      |
-| `docs/examples`            | Public examples checked alongside runtime code                      |
+| Location                   | Responsibility                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `src/engine`               | Parsing, ordered combat state, timeline execution and replay                    |
+| `src/compiler`             | Compile encounter catalogs and KDL into data shared by live and replay sessions |
+| `src/content`              | Authoring API, registration, shared responses and encounter content             |
+| `dotnet/Rangbot.ActPlugin` | Windows ACT integration and native overlays                                     |
+| `dotnet/Rangbot.Host`      | Transport, source adapters and packet decoding                                  |
+| `src/lib`                  | UI, connection and overlay presentation                                         |
+| `src/locales`              | Management UI catalogs                                                          |
+| `src/resources`            | Game and protocol resources                                                     |
+| `scripts`, `crates`        | Import, maintenance, packaging and development tools                            |
+| `tests`                    | Shared fixtures, host checks and browser tests                                  |
+| `docs/examples`            | Public examples checked alongside runtime code                                  |
 
 Combat decisions use the engine's logical clock. Keep rendering, timers, storage and host communication at the edges so live input and replay exercise the same logic. Validate external data at boundaries and report unavailable evidence explicitly.
 
@@ -95,6 +96,19 @@ Tests under `src/content/encounters/` share modules inside each Vitest worker. C
 Playwright builds the application into `.cache/playwright-dist` and uses that build for regular app tests. Fixture pages and checks that inspect Vite source modules use the development server.
 
 For Playwright UI mode, install full Chromium with `bunx playwright install chromium`, then run `bun run test:browser --ui`. In UI mode, all tests use the development server so reruns pick up source edits.
+
+### Compare content compilation modes
+
+Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The development server uses Vite's file discovery to track additions and removals, then compiles the data during encounter registration. Use `--mode runtime-content` to build the registration-time version for comparison. Both paths use the same TypeScript triggers and encounter order.
+
+```sh
+bun run build --mode runtime-content --outDir .cache/content-comparison/baseline
+bun run build --outDir .cache/content-comparison/precompiled
+bun scripts/compare-content-startup.ts .cache/content-comparison/baseline .cache/content-comparison/precompiled
+bun run test run src/compiler/bundled-content.test.ts
+```
+
+The benchmark serves both builds over uncompressed loopback HTTP. After one warm-up per build, it alternates the order across 20 samples per build, launching a fresh Chromium process for each sample. It measures from navigation until the selected Encounter tab has a layout box. The JSON report includes individual timings, total and JavaScript sizes, and per-file gzip estimates.
 
 To open a fixture manually, start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open a page such as `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
 

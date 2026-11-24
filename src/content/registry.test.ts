@@ -1,5 +1,6 @@
 import summerfordBow from "$project/tests/fixtures/summerford-bow.json";
-import { verifyContent } from "$src/engine/authoring/verify-content";
+import { verifyContent } from "$project/tests/helpers/verify-content";
+import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { chatRules } from "$src/engine/chat/chat-rules";
 import { content } from "$src/engine/content";
 import { router as encounterRouter } from "$src/engine/encounter-router";
@@ -12,7 +13,6 @@ import koreanJobs from "$src/resources/ffxiv/game-data/jobs/kr-ko.json";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { registry } from "./registry";
-import { resolveTimelineTranslations } from "./timeline-translations";
 
 vi.setConfig({ testTimeout: 5000 });
 

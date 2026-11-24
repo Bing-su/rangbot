@@ -1,5 +1,6 @@
 import { diagram } from "$src/content/instructions";
 import { content } from "$src/engine/content";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { router } from "$src/engine/encounter-router";
 import { createI18n } from "$src/i18n";
 import { expect, it, vi } from "vite-plus/test";
@@ -52,14 +53,20 @@ const sourceId = "presentation",
   setup = async (secondRaid = false) => {
     const [ui, globalCatalog, raidCatalog] = await Promise.all([
         createI18n("en"),
-        content.createI18n("en", {
-          en: '[messages]\nwarning="Global warning"',
-          ko: '[messages]\nwarning="공통 경고"\n[timeline]\n"^Attack$"="두 번째 전투 공격"',
-        }),
-        content.createI18n("en", {
-          en: '[messages]\nwarning="Raid {{target}}"\n[timeline]\n"^Raid title$"="Raid title"\n"^Attack$"="Attack"',
-          ko: '[messages]\nwarning="공격 {{target}}"\n[timeline]\n"^Raid title$"="전투 제목"\n"^Attack$"="전체 공격"',
-        }),
+        content.createI18n(
+          "en",
+          readCatalogs({
+            en: '[messages]\nwarning="Global warning"',
+            ko: '[messages]\nwarning="공통 경고"\n[timeline]\n"^Attack$"="두 번째 전투 공격"',
+          }),
+        ),
+        content.createI18n(
+          "en",
+          readCatalogs({
+            en: '[messages]\nwarning="Raid {{target}}"\n[timeline]\n"^Raid title$"="Raid title"\n"^Attack$"="Attack"',
+            ko: '[messages]\nwarning="공격 {{target}}"\n[timeline]\n"^Raid title$"="전투 제목"\n"^Attack$"="전체 공격"',
+          }),
+        ),
       ]),
       initial = router.create(
         [
@@ -152,7 +159,10 @@ it("keeps interface and content languages independent and resolves each content 
 
 it("hides an empty timeline label only in the selected content language", async () => {
   const { state, locale, options } = await setup();
-  const catalog = await content.createI18n("en", { en: "", ko: '[timeline]\n"^Attack$"=""' });
+  const catalog = await content.createI18n(
+    "en",
+    readCatalogs({ en: "", ko: '[timeline]\n"^Attack$"=""' }),
+  );
   const korean = { ...locale, contentFor: () => catalog };
   const hidden = overlayModel.create(state, [], korean, options);
   expect(hidden.timeline).toEqual([]);

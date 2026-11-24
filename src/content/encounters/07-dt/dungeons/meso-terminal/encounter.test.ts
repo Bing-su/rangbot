@@ -1,16 +1,14 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { encounterDriver } from "$project/tests/helpers/encounter-driver";
+import { loadEncounterAssets } from "$src/content/encounter-assets";
 import { content } from "$src/engine/content";
 import { expect, it, vi } from "vite-plus/test";
 
-import english from "./en.toml?raw";
 import { encounter } from "./encounter";
-import korean from "./ko.toml?raw";
-import timeline from "./timeline.kdl?raw";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const registration = encounter(timeline, { en: english, ko: korean });
+const registration = encounter(loadEncounterAssets("./encounters/07-dt/dungeons/meso-terminal"));
 const player = { id: "10000001", name: "Player" };
 const ally = { id: "10000002", name: "Ally" };
 const surgeon = { id: "40000001", name: "Chirurgeon General" };

@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite-plus";
 
 import { buildRevisionPlugin } from "./scripts/build-revision";
+import { precompiledContentPlugin } from "./src/compiler/vite-content";
 
 export default defineConfig({
   fmt: { sortImports: true, svelte: true, ignorePatterns: ["**/*.toml"] },
@@ -26,6 +27,17 @@ export default defineConfig({
     },
     plugins: ["typescript", "unicorn", "oxc", "import", "promise", "vitest"],
     overrides: [
+      {
+        // Vite bundles its config and the static compiler before the project's $src alias exists.
+        files: [
+          "src/compiler/compile-content.ts",
+          "src/compiler/timeline-translations.ts",
+          "src/compiler/vite-content.ts",
+          "src/engine/content.ts",
+          "src/engine/timeline/timeline-document.ts",
+        ],
+        rules: { "import/no-relative-parent-imports": "off" },
+      },
       {
         files: ["src/build-revision.d.ts"],
         // Ambient virtual-module declarations must remain scripts, not module augmentations.
@@ -80,6 +92,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    precompiledContentPlugin(),
     buildRevisionPlugin(fileURLToPath(new URL(".", import.meta.url))),
     tailwindcss(),
     svelte(),

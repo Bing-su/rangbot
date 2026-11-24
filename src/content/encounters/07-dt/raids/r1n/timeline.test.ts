@@ -1,7 +1,7 @@
 import protocolExamples from "$project/tests/fixtures/protocol-log-examples.json";
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
+import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { registry } from "$src/content/registry";
-import { resolveTimelineTranslations } from "$src/content/timeline-translations";
 import { content } from "$src/engine/content";
 import { replay } from "$src/engine/replay";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";

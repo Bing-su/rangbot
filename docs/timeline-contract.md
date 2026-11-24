@@ -124,7 +124,7 @@ Merge watches from branch opening until parent closure within its window. A uniq
 
 ## Compilation, projection and errors
 
-Execution compilation parses once into a located AST, normalizes, resolves catalogs and validates references/input before creating immutable `CompiledTimeline`. No formatted intermediate is reparsed. Events retain original UTF-16 `sourceSpan` (`file`, `start`, `end`) and separate `declarationOrder`. Shared expansions link the same source declaration to distinct owners. Export is separate from execution compilation.
+Execution compilation parses once into a located AST, normalizes, resolves catalogs and validates references/input before creating immutable `CompiledTimeline`. Events retain the original line number for inspection and the UTF-16 offset for runtime ordering. Shared expansions link the same source declaration to distinct owners. Precompiled bundles carry a SHA-256 of the original KDL for matching recordings. Export is separate from execution compilation.
 
 `timelineRuntime.project(frame, { horizonMs, maxRows })` reads state only. Bounds are finite and nonnegative; `maxRows` is an integer. Zero returns no future rows. It includes multiple loop iterations and timed successors, never consumes cues, creates scopes or changes clocks, and never guesses future observed choices/merges/exits. Runtime and projection share step/loop boundary calculations. Sorting precedes row limiting. A 10,000-operation budget bounds traversal; `truncated` and `reason` identify incomplete results. The display shows an omitted-predictions marker.
 

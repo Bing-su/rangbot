@@ -2,9 +2,10 @@ import english from "$project/docs/examples/timeline-authoring/en.toml?raw";
 import korean from "$project/docs/examples/timeline-authoring/ko.toml?raw";
 import source from "$project/docs/examples/timeline-authoring/timeline.kdl?raw";
 import { bindings } from "$project/docs/examples/timeline-authoring/trigger-bindings";
+import { verifyContent } from "$project/tests/helpers/verify-content";
 import { compileEncounter } from "$src/content/compile-encounter";
-import { verifyContent } from "$src/engine/authoring/verify-content";
 import { content } from "$src/engine/content";
+import { readCatalogs } from "$src/engine/content-catalog";
 // Verify the published example's authored seconds and bridge milliseconds.
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -42,7 +43,7 @@ describe("offline timeline authoring example", () => {
       });
       expect(content.timelineText(content.readCatalog(korean), event.name).matched).toBe(true);
     }
-    expect(content.inspectParameters({ en: english, ko: korean })).toEqual([]);
+    expect(content.inspectParameters(readCatalogs({ en: english, ko: korean }))).toEqual([]);
   });
 
   it("links the real cue declarations to existing event IDs, including a hidden anchor", () => {
@@ -88,7 +89,7 @@ describe("offline timeline authoring example", () => {
 
   it("renders explicit values in both languages and reports missing parameters", async () => {
     const values = { player: "Example Player" },
-      i18n = await content.createI18n("en", { en: english, ko: korean });
+      i18n = await content.createI18n("en", readCatalogs({ en: english, ko: korean }));
     expect(content.translate(i18n, "cleaveForPlayer", { language: "en", values }).text).toBe(
       "Example Player: cleave soon",
     );

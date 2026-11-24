@@ -1,5 +1,4 @@
 import { registry } from "$src/content/registry";
-import { content } from "$src/engine/content";
 import { createInstance } from "i18next";
 import type { i18n } from "i18next";
 import { parse } from "smol-toml";
@@ -91,7 +90,7 @@ const createI18n = async (
         instance.addResourceBundle(
           locale,
           `content:${encounter.id}`,
-          content.readCatalog(encounter.catalogs[locale]).settings,
+          encounter.catalogs[locale].settings,
         );
       }
     }

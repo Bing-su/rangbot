@@ -1,5 +1,11 @@
+import { type CompiledContent, compileContent } from "$src/compiler/compile-content";
+import {
+  nameValues,
+  resolveLogText,
+  timelineNameFields,
+} from "$src/compiler/timeline-translations";
 import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
-import { content } from "$src/engine/content";
+import { type CatalogSources, readCatalogs } from "$src/engine/content-catalog";
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { translationRules } from "$src/engine/translation-rules";
 import {
@@ -14,14 +20,8 @@ import { z } from "zod";
 
 import type { EncounterDefinition } from "./authoring";
 import { compileResponse } from "./compile-response";
-import { includeGlobalText } from "./global/messages";
+import { readGlobalCatalogs } from "./global/messages";
 import type { EncounterRegistration } from "./registration";
-import {
-  nameValues,
-  resolveLogText,
-  resolveTimelineTranslations,
-  timelineNameFields,
-} from "./timeline-translations";
 import { triggerMatch } from "./trigger-match";
 import type { Match } from "./trigger-match";
 
@@ -76,10 +76,7 @@ type Definition = {
   resetOn?: EncounterDefinition["resetOn"];
   triggers?: readonly (Cue | LogDefinition)[];
 };
-type EncounterFactory = (
-  timeline: string | undefined,
-  catalogs: EncounterRegistration["catalogs"],
-) => EncounterRegistration;
+type EncounterFactory = (compiled: CompiledContent) => EncounterRegistration;
 
 type Captured<T> = T extends { capture: (...args: never[]) => infer Capture }
   ? Capture
@@ -164,11 +161,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
   alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
   observedKinds = (kind: string) =>
     kind === "ActionEffect" ? ["Ability", "NetworkAOEAbility"] : [kind],
-  compileEncounter = <const D extends Definition>(
-    definition: D & NoInfer<CheckedDefinition<D>>,
-    timeline: string | undefined,
-    catalogs: EncounterRegistration["catalogs"],
-  ): EncounterRegistration => {
+  bindEncounter = (definition: Definition, compiled: CompiledContent): EncounterRegistration => {
     const triggers = definition.triggers ?? [],
       ids = new Set(triggers.map(({ id }) => id));
     if (ids.size !== triggers.length || triggers.some(({ id }) => id.trim() === "")) {
@@ -184,11 +177,9 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       .nonempty()
       .refine((regions) => new Set(regions).size === regions.length && !regions.includes("0"))
       .parse(typeof definition.zoneId === "string" ? [definition.zoneId] : definition.zoneId);
-    const resolvedCatalogs = includeGlobalText(catalogs),
-      english = content.readCatalog(resolvedCatalogs.en),
-      korean = content.readCatalog(resolvedCatalogs.ko),
+    const { en: english, ko: korean } = compiled.catalogs,
       text = resolveLogText([english.logText, korean.logText]),
-      messageContract = content.messageContract({ en: english, ko: korean }),
+      { messageContract } = compiled,
       settings =
         definition.settings === undefined
           ? undefined
@@ -301,21 +292,14 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
     return {
       id: definition.id,
       zoneIds,
-      catalogs: resolvedCatalogs,
+      catalogs: compiled.catalogs,
       descriptionKey: "live.description",
       ...(settings === undefined ? {} : { settings }),
       encounter: {
         id: definition.id,
         contentSettings: settings,
         messageContract,
-        timeline:
-          timeline === undefined
-            ? undefined
-            : resolveTimelineTranslations(
-                timeline,
-                [english, korean],
-                `${definition.id}/timeline.kdl`,
-              ),
+        timeline: compiled.timeline,
         initialState: definition.initialState,
         rootActor: definition.rootActor,
         resetOn: definition.resetOn?.flatMap((rule) =>
@@ -339,7 +323,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
               }),
             );
           }
-          // Runtime dispatch uses the handler keys. The group name exists for contextual typing.
+          // The group name provides contextual typing. The handler keys determine dispatch.
           const entries = Object.entries(rule.events);
           if (entries.length === 0) {
             throw new Error(`Event group requires at least one handler: ${rule.id}`);
@@ -393,10 +377,20 @@ const isEncounterFactory = (value: unknown): value is EncounterFactory =>
 const defineEncounter = <const D extends Definition>(
   definition: D & NoInfer<CheckedDefinition<D>>,
 ): EncounterFactory => {
-  const prepare: EncounterFactory = (timeline, catalogs) =>
-    compileEncounter<D>(definition, timeline, catalogs);
+  const prepare: EncounterFactory = (compiled) => bindEncounter(definition, compiled);
   encounterFactories.add(prepare);
   return prepare;
 };
+
+function compileEncounter<const D extends Definition>(
+  definition: D & NoInfer<CheckedDefinition<D>>,
+  timeline: string | undefined,
+  sources: CatalogSources,
+): EncounterRegistration {
+  return bindEncounter(
+    definition,
+    compileContent(readCatalogs(sources), readGlobalCatalogs(), timeline),
+  );
+}
 
 export { compileEncounter, defineEncounter, isEncounterFactory };

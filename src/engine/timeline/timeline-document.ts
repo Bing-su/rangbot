@@ -1,10 +1,10 @@
-import { iconSchema } from "$src/engine/icon";
 // Keep syntax types separate so importing the contract has no parser side effects.
 import type { Node, Primitive } from "@bgotink/kdl";
 import { freeze } from "immer";
 import type { Immutable } from "immer";
 import { z } from "zod";
 
+import { iconSchema } from "../icon";
 import { timelineExpansion } from "./timeline-expansion";
 import { type DocumentScope, timelineScopes } from "./timeline-scopes";
 import { compileSignalPattern } from "./timeline-signal";
@@ -82,12 +82,7 @@ const text = z.string().nonempty(),
     id: text,
     name: text,
     sourceOffset: z.number().int().nonnegative(),
-    sourceSpan: z.object({
-      file: text,
-      start: z.number().int().nonnegative(),
-      end: z.number().int().nonnegative(),
-    }),
-    declarationOrder: z.number().int().nonnegative(),
+    sourceLine: z.number().int().positive(),
     shared: z.boolean(),
     selected: z.boolean(),
     selectionEndMs: milliseconds.optional(),
@@ -267,12 +262,7 @@ const text = z.string().nonempty(),
       ...(props.icon === undefined ? {} : { icon: props.icon }),
       name: props.name,
       sourceOffset: sourceOffset(node),
-      sourceSpan: {
-        file: authored?.file ?? "<timeline>",
-        start: sourceOffset(node),
-        end: timelineExpansion.location(node)?.end.offset ?? sourceOffset(node),
-      },
-      declarationOrder: authored?.declarationOrder ?? sourceOffset(node),
+      sourceLine: timelineExpansion.location(node)?.start.line ?? 1,
       shared: authored?.shared ?? false,
       selected: authored?.selected ?? false,
       selectionEndMs: authored?.selectionEndMs,
@@ -741,8 +731,8 @@ const text = z.string().nonempty(),
     "Observation-dependent bounds, transitions, clocks and occurrence execution",
     "ACT signal availability and ECMAScript regex equivalence with btimeline's regress engine",
   ] as const,
-  read = (source: string, transform?: (root: Node) => void, file?: string) => {
-    const roots = timelineExpansion.read(source, transform, file).nodes,
+  read = (source: string, transform?: (root: Node) => void) => {
+    const roots = timelineExpansion.read(source, transform).nodes,
       [root] = roots;
     assert(roots.length === 1 && root?.getName() === "timeline", "Expected one timeline root");
     if (root === undefined) {
@@ -766,13 +756,12 @@ const text = z.string().nonempty(),
   };
 
 class CompiledTimeline {
-  public readonly plan: ReturnType<typeof read>;
   public constructor(
-    public readonly source: string,
-    transform?: (root: Node) => void,
-    file?: string,
+    public readonly source: string | { readonly sha256: string },
+    public readonly plan: ReturnType<typeof read>,
   ) {
-    this.plan = freeze(read(source, transform, file), true);
+    freeze(source);
+    freeze(plan, true);
     Object.freeze(this);
   }
 }
@@ -781,7 +770,7 @@ function readTimeline(source: string | CompiledTimeline): ReturnType<typeof read
   return typeof source === "string" ? read(source) : source.plan;
 }
 
-const timelineDocument = { read: readTimeline, unchecked };
+const timelineDocument = { compile: read, read: readTimeline, unchecked };
 
 export { timelineDocument, CompiledTimeline };
 

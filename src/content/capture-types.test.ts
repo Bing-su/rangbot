@@ -280,7 +280,7 @@ it("compiles and executes reusable responses with matching captures", () => {
     initialState: () => ({ count: 0 }),
     triggers: [trigger, { id: "group", eventGroup: "casts", events: { StartsUsing: handler } }],
   } satisfies EncounterDefinition<State, { casts: "StartsUsing" }>;
-  const { encounter } = defineEncounter(definition)(undefined, catalogs);
+  const { encounter } = compileEncounter(definition, undefined, catalogs);
   const result = runEncounter(encounter, [
     { kind: "zoneSnapshot", elapsedMs: 0, zoneId: "123" },
     combatInput.log(2, 1, combatInput.cast("1234", { id: "40000001", name: "Boss" })),

@@ -2,11 +2,11 @@ import { dynamic } from "$project/tests/fixtures/dynamic-instructions/encounter"
 import english from "$project/tests/fixtures/synthetic-example/en.toml?raw";
 import { example } from "$project/tests/fixtures/synthetic-example/encounter";
 import korean from "$project/tests/fixtures/synthetic-example/ko.toml?raw";
+import { verifyContent } from "$project/tests/helpers/verify-content";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { assert, asyncProperty, boolean, constantFrom, record, uniqueArray } from "fast-check";
 import { stringify } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
-
-import { verifyContent } from "./verify-content";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -20,15 +20,18 @@ describe("content verification", () => {
         en: "",
         ko: '[timeline]\n"Brûlée"="Wärmeentladung"\n"Crowd Brûlée"="Hitzeentladung"',
       };
-    await expect(verifyContent.inspect(encounter, catalogs)).rejects.toThrow(
+    await expect(verifyContent.inspect(encounter, readCatalogs(catalogs))).rejects.toThrow(
       "Conflicting timeline translations in ko",
     );
     const guarded = {
       ...catalogs,
       ko: '[timeline]\n"(?<!Crowd )Brûlée"="Wärmeentladung"\n"Crowd Brûlée"="Hitzeentladung"',
     };
-    await expect(verifyContent.inspect(encounter, guarded)).resolves.toEqual({ en: [], ko: [] });
-    expect(verifyContent.inspectTimeline(encounter, guarded)).toEqual({
+    await expect(verifyContent.inspect(encounter, readCatalogs(guarded))).resolves.toEqual({
+      en: [],
+      ko: [],
+    });
+    expect(verifyContent.inspectTimeline(encounter, readCatalogs(guarded))).toEqual({
       en: ["different-id"],
       ko: [],
     });
@@ -62,7 +65,10 @@ describe("content verification", () => {
                   .map(({ key }) => [key, `${language} ${key}`]),
               ),
             }),
-          result = await verifyContent.inspect(encounter, { en: catalog("en"), ko: catalog("ko") });
+          result = await verifyContent.inspect(
+            encounter,
+            readCatalogs({ en: catalog("en"), ko: catalog("ko") }),
+          );
         expect(result).toEqual({
           en: entries.filter((entry) => !entry.en).map((entry) => entry.key),
           ko: entries.filter((entry) => !entry.ko).map((entry) => entry.key),
@@ -85,27 +91,28 @@ describe("content verification", () => {
   ])(
     "verifies English coverage independently of Korean fallback: $missing",
     async ({ catalogs, missing }) => {
-      await expect(verifyContent.inspect(example, catalogs)).resolves.toMatchObject({
+      await expect(verifyContent.inspect(example, readCatalogs(catalogs))).resolves.toMatchObject({
         en: missing,
       });
     },
   );
 
   it("rejects invalid encounter definitions and catalogs", async () => {
-    await expect(verifyContent.inspect({}, { en: english, ko: korean })).rejects.toThrow(
-      "Invalid input: expected string, received undefined",
-    );
     await expect(
-      verifyContent.inspect(example, { en: "[messages]\nmove = 1", ko: korean }),
-    ).rejects.toThrow("Invalid input");
+      verifyContent.inspect({}, readCatalogs({ en: english, ko: korean })),
+    ).rejects.toThrow("Invalid input: expected string, received undefined");
+    expect(() => readCatalogs({ en: "[messages]\nmove = 1", ko: korean })).toThrow("Invalid input");
   });
 
   it("checks every declared resolver message key", async () => {
     await expect(
-      verifyContent.inspect(dynamic, {
-        en: '[messages]\ndirectionUnknown = "Unknown"\nmoveLeft = "Left"',
-        ko: "[messages]",
-      }),
+      verifyContent.inspect(
+        dynamic,
+        readCatalogs({
+          en: '[messages]\ndirectionUnknown = "Unknown"\nmoveLeft = "Left"',
+          ko: "[messages]",
+        }),
+      ),
     ).resolves.toMatchObject({ en: ["moveRight"] });
   });
 
@@ -117,7 +124,9 @@ describe("content verification", () => {
           { ...trigger, alert: { ...trigger.alert, speechKey: "missingSpeech" } },
         ],
       };
-    await expect(verifyContent.inspect(encounter, { en: english, ko: korean })).resolves.toEqual({
+    await expect(
+      verifyContent.inspect(encounter, readCatalogs({ en: english, ko: korean })),
+    ).resolves.toEqual({
       en: ["missingSpeech"],
       ko: ["missingSpeech"],
     });
@@ -130,10 +139,13 @@ describe("content verification", () => {
       zoneId: "86",
     };
     await expect(
-      verifyContent.inspect(encounter, { en: '[messages]\nwarning = "Warning"', ko: "[messages]" }),
+      verifyContent.inspect(
+        encounter,
+        readCatalogs({ en: '[messages]\nwarning = "Warning"', ko: "[messages]" }),
+      ),
     ).resolves.toEqual({ en: [], ko: ["warning"] });
     await expect(
-      verifyContent.inspect(encounter, { en: "[messages]", ko: "[messages]" }),
+      verifyContent.inspect(encounter, readCatalogs({ en: "[messages]", ko: "[messages]" })),
     ).resolves.toEqual({ en: ["warning"], ko: ["warning"] });
   });
 });

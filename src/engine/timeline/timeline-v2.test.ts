@@ -97,13 +97,13 @@ it("keeps shared identity on nominal and selected routes and rejects early share
   ).toThrow("Shared cue precedes");
 });
 
-it("preserves the authored event span through choice expansion", () => {
+it("preserves the authored event line through choice expansion", () => {
   const document = timelineDocument.read(source);
   const shared = document.phases.flatMap((phase) => phase.events).filter((event) => event.shared);
   expect(shared).toHaveLength(3);
   expect(new Set(shared.map((event) => event.id)).size).toBe(1);
   for (const event of shared) {
-    expect(source.slice(event.sourceSpan.start, event.sourceSpan.end)).toContain("event common");
+    expect(source.split("\n")[event.sourceLine - 1]).toContain("event common");
   }
   const rows = timelineInspection
     .inspect(source)

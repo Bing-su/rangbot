@@ -5,6 +5,7 @@ import korean from "$project/tests/fixtures/synthetic-example/ko.toml?raw";
 import { scene } from "$project/tests/fixtures/synthetic-example/scene";
 import App from "$src/app.svelte";
 import { content } from "$src/engine/content";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { createI18n } from "$src/i18n";
 // The synthetic encounter has one trigger.
 import { mount } from "svelte";
@@ -18,7 +19,8 @@ const target = document.getElementById("app"),
   englishCatalog = content.readCatalog(english),
   koreanCatalog = content.readCatalog(korean),
   liveCatalogs = {
-    en: content.writeCatalog(englishCatalog, {
+    en: {
+      ...englishCatalog,
       messages: {
         ...englishCatalog.messages,
         sceneDescription: "Center circle; triangle left, image right",
@@ -26,8 +28,9 @@ const target = document.getElementById("app"),
         moveLeft: "Move left",
         moveRight: "Move right",
       },
-    }),
-    ko: content.writeCatalog(koreanCatalog, {
+    },
+    ko: {
+      ...koreanCatalog,
       messages: {
         ...koreanCatalog.messages,
         sceneDescription: "중앙 원, 왼쪽 삼각형, 오른쪽 이미지",
@@ -35,7 +38,7 @@ const target = document.getElementById("app"),
         moveLeft: "왼쪽으로",
         moveRight: "오른쪽으로",
       },
-    }),
+    },
   },
   sceneEncounter = {
     ...example,
@@ -113,10 +116,13 @@ mount(App, {
                 },
               ],
             },
-            i18n: await content.createI18n("en", {
-              en: '[messages]\nsceneDescription="Field watcher: stay clear"',
-              ko: '[messages]\nsceneDescription="필드 관측: 떨어지기"',
-            }),
+            i18n: await content.createI18n(
+              "en",
+              readCatalogs({
+                en: '[messages]\nsceneDescription="Field watcher: stay clear"',
+                ko: '[messages]\nsceneDescription="필드 관측: 떨어지기"',
+              }),
+            ),
           },
         ]
       : [],

@@ -2,11 +2,14 @@ import { ok, strictEqual } from "node:assert";
 import { readFileSync } from "node:fs";
 import { cpuUsage, memoryUsage } from "node:process";
 
+import { compileContent } from "$src/compiler/compile-content";
 import type { EncounterDefinition } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { encounter as prepareSummerford } from "$src/content/encounters/00-misc/summerford-test/encounter";
 import { encounter as prepareR1n } from "$src/content/encounters/07-dt/raids/r1n/encounter";
+import { readGlobalCatalogs } from "$src/content/global/messages";
 import type { EncounterRegistration } from "$src/content/registration";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { router as encounterRouter } from "$src/engine/encounter-router";
 
 type State = ReturnType<typeof encounterRouter.create>;
@@ -38,14 +41,14 @@ const sourceId = "measure-ordered-session",
     capturePath === undefined ? [] : readFileSync(capturePath, "utf8").trim().split(/\r?\n/u),
   summerfordDirectory = "00-misc/summerford-test",
   r1nDirectory = "07-dt/raids/r1n",
-  summerford = prepareSummerford(read(summerfordDirectory, "timeline.kdl"), {
-    en: read(summerfordDirectory, "en.toml"),
-    ko: read(summerfordDirectory, "ko.toml"),
-  }),
-  r1n = prepareR1n(read(r1nDirectory, "timeline.kdl"), {
-    en: read(r1nDirectory, "en.toml"),
-    ko: read(r1nDirectory, "ko.toml"),
-  });
+  assets = (dir: string) =>
+    compileContent(
+      readCatalogs({ en: read(dir, "en.toml"), ko: read(dir, "ko.toml") }),
+      readGlobalCatalogs(),
+      read(dir, "timeline.kdl"),
+    ),
+  summerford = prepareSummerford(assets(summerfordDirectory)),
+  r1n = prepareR1n(assets(r1nDirectory));
 
 const queryScenario = (count: number): Scenario => {
   const actorIds = Array.from({ length: count }, (_, index) =>

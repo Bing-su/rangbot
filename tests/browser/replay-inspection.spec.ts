@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { sourceRevision } from "$project/scripts/build-revision";
+import { readCatalogs } from "$src/engine/content-catalog";
 import { expect, test } from "@playwright/test";
 
 import { sourceUrl } from "./servers";
@@ -93,7 +94,7 @@ test("reports the input that suspended a timeline and counts the suspension once
       id: encounterId,
       zoneIds: ["123"],
       encounter: { zoneId: "123", timeline },
-      catalogs: { en: "", ko: "" },
+      catalogs: readCatalogs({ en: "", ko: "" }),
       descriptionKey: "live.description",
     };
   await page.route("**/src/content/registry.ts*", async (route) => {

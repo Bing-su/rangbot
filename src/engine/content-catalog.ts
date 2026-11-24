@@ -1,4 +1,4 @@
-import { parse, stringify } from "smol-toml";
+import { parse } from "smol-toml";
 import { z } from "zod";
 
 const text = z.string().nonempty(),
@@ -16,12 +16,14 @@ const text = z.string().nonempty(),
   });
 
 type Catalog = z.infer<typeof schema>;
+type Catalogs = { en: Catalog; ko: Catalog };
+type CatalogSources = { en: string; ko: string };
 
 const read = (source: string): Catalog => schema.parse(parse(source)),
-  write = (
-    catalog: Catalog,
-    overrides: Partial<Pick<Catalog, "messages" | "terms">> = {},
-  ): string => stringify({ ...catalog, ...overrides }),
+  readCatalogs = (sources: CatalogSources): Catalogs => ({
+    en: read(sources.en),
+    ko: read(sources.ko),
+  }),
   expandReferences = (source: string, lookup: (key: string) => string): string => {
     const expanded = source.replace(/\$t\(([^)]*)\)/g, (_token, raw: string) => {
       const reference = raw.trim();
@@ -69,7 +71,7 @@ const read = (source: string): Catalog => schema.parse(parse(source)),
       resolve: (source: string) => expandReferences(source, visit),
     };
   },
-  contentCatalog = { read, resolveTerms, write };
+  contentCatalog = { read, resolveTerms };
 
-export { contentCatalog };
-export type { Catalog };
+export { contentCatalog, readCatalogs };
+export type { Catalog, Catalogs, CatalogSources };
