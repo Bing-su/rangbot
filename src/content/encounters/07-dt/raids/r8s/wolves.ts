@@ -1,14 +1,15 @@
 import {
   type ActorReference,
-  type Direction8,
   type EncounterTrigger,
   type EncounterTriggers,
-  bearingRadians,
   callout,
-  intercardinals as corners,
-  direction8,
-  rotate8,
 } from "$src/content/api";
+import {
+  moonlightCleave,
+  moonlightPositionRequest,
+  moonlightQuadrant,
+  moonlitShadow,
+} from "$src/content/encounters/07-dt/raids/moonlight-wolves";
 
 import type { Phase, State } from "./state";
 
@@ -33,19 +34,6 @@ function nextMoonlightCount(count: number | null, observedPull: boolean) {
   return previous === null ? null : previous + 1;
 }
 
-function quadrant(first: Direction8 | undefined, second: Direction8 | undefined) {
-  if (first === undefined || second === undefined) {
-    return undefined;
-  }
-  const blocked = new Set([
-    rotate8(first, -1),
-    rotate8(first, 1),
-    rotate8(second, -1),
-    rotate8(second, 1),
-  ]);
-  const safe = corners.filter((dir) => !blocked.has(dir));
-  return safe.length === 1 ? safe[0] : undefined;
-}
 function group(durationMs: number) {
   if (durationMs < 22000) {
     return 1;
@@ -224,7 +212,7 @@ export const wolves = [
   {
     id: "moonlight-count",
     eventKind: "ActionEffect",
-    match: { abilityId: shadows, source: "Moonlit Shadow" },
+    match: { abilityId: shadows, source: moonlitShadow },
     updateState: ({ state, world }) => ({
       ...state,
       shadowCount: nextMoonlightCount(state.shadowCount, world.combatStart() !== undefined),
@@ -233,7 +221,7 @@ export const wolves = [
   {
     id: "moonlight-quadrants",
     eventKind: "ActionEffect",
-    match: { abilityId: shadows, source: "Moonlit Shadow" },
+    match: { abilityId: shadows, source: moonlitShadow },
     condition: ({ state }) => state.shadowCount !== null && state.shadowCount <= 4,
     delayMs: 100,
     task: { cancelOn: cancelPhaseWork },
@@ -243,29 +231,20 @@ export const wolves = [
     }),
     guard: ({ capture, world, event }) =>
       world.actor(event.sourceId).matchesReference(capture.actor),
-    request: ({ event, world }) =>
-      world.actorPosition(event.sourceId, { maxAgeMs: 30000 }).kind === "available"
-        ? undefined
-        : { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 },
+    request: ({ event, world }) => moonlightPositionRequest(world, event.sourceId),
     postRun: ({ event, state, capture, world, query }) => {
       if (capture.slot === null) {
         return { diagnostic: "insufficientEvidence" };
       }
-      const sample = world.actorPosition(event.sourceId, { maxAgeMs: 30000 });
-      const found =
-        query?.kind === "positions"
-          ? query.positions.find(({ actorId }) => world.actor(event.sourceId).matches(actorId))
-          : undefined;
-      const point = found ?? (sample.kind === "available" ? sample.observation.event : undefined);
-      const bearing = point === undefined ? undefined : bearingRadians({ x: 100, y: 100 }, point);
-      if (bearing === undefined) {
+      const right = event.abilityId === "A3E0";
+      const dir = moonlightCleave(world, event.sourceId, query, right);
+      if (dir === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
-      const dir = rotate8(direction8(bearing), event.abilityId === "A3E0" ? -2 : 2);
       const cleaves = { ...state.cleaves, [String(capture.slot)]: dir };
       const next = { ...state, cleaves };
-      const first = quadrant(cleaves["1"], cleaves["2"]);
-      const second = quadrant(cleaves["3"], cleaves["4"]);
+      const first = moonlightQuadrant(cleaves, 1);
+      const second = moonlightQuadrant(cleaves, 2);
       if (first !== undefined && second !== undefined) {
         return {
           state: next,
@@ -283,7 +262,7 @@ export const wolves = [
   {
     id: "moonlight-dash",
     eventKind: "StartsUsing",
-    match: { abilityId: dashes, source: "Moonlit Shadow" },
+    match: { abilityId: dashes, source: moonlitShadow },
     updateState: ({ state, world }) => ({
       ...state,
       dash: nextMoonlightCount(state.dash, world.combatStart() !== undefined),
@@ -292,12 +271,12 @@ export const wolves = [
   {
     id: "moonlight-second",
     eventKind: "StartsUsing",
-    match: { abilityId: dashes, source: "Moonlit Shadow" },
+    match: { abilityId: dashes, source: moonlitShadow },
     condition: ({ state }) => state.dash === 2,
     task: { cancelOn: cancelPhaseWork },
     delayMs: ({ event }) => event.castTimeMs,
     postRun: ({ state }) => {
-      const dir = quadrant(state.cleaves["3"], state.cleaves["4"]);
+      const dir = moonlightQuadrant(state.cleaves, 2);
       return dir === undefined
         ? { diagnostic: "insufficientEvidence" }
         : { alerts: [callout("direction", { ...info, values: { dir } })] };
@@ -306,7 +285,7 @@ export const wolves = [
   {
     id: "moonlight-cardinals",
     eventKind: "StartsUsing",
-    match: { abilityId: dashes, source: "Moonlit Shadow" },
+    match: { abilityId: dashes, source: moonlitShadow },
     condition: ({ state }) => state.dash === 4,
     task: { cancelOn: cancelPhaseWork },
     delayMs: ({ event }) => event.castTimeMs + 1000,

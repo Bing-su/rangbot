@@ -3,21 +3,21 @@ import {
   type Direction8,
   type EncounterDefinition,
   type EncounterTrigger,
-  type RuleContext,
-  bearingRadians,
   callout,
   defineEncounter,
   direction16,
-  direction8,
   headingBearingRadians,
   inspectPositionEvidence,
-  intercardinals as intercards,
   missingPositionRequest,
   responses,
   rotate16,
-  rotate8,
 } from "$src/content/api";
-import type { PositionOutcome } from "$src/engine/input/position-query";
+import {
+  moonlightCleave,
+  moonlightPositionRequest,
+  moonlightQuadrant,
+  moonlitShadow,
+} from "$src/content/encounters/07-dt/raids/moonlight-wolves";
 
 type State = {
   moonlightOrderKnown: boolean;
@@ -31,26 +31,6 @@ const reign = ["A96D", "A96E", "A90F", "A910"] as const;
 const shadows = ["A97E", "A3DE", "A97F", "A3DF"] as const;
 const bites = ["A97C", "A376", "A97D", "A377"] as const;
 const cancelMoonlight = { triggerId: "moonlight-reset" };
-
-function quadrant(first: Direction8 | undefined, second: Direction8 | undefined) {
-  if (first === undefined || second === undefined) {
-    return undefined;
-  }
-  const blocked = new Set([
-    rotate8(first, -1),
-    rotate8(first, 1),
-    rotate8(second, -1),
-    rotate8(second, 1),
-  ]);
-  const safe = intercards.filter((dir) => !blocked.has(dir));
-  return safe.length === 1 ? safe[0] : undefined;
-}
-
-function queriedPoint(world: RuleContext["world"], actorId: string, query?: PositionOutcome) {
-  return query?.kind === "positions"
-    ? query.positions.find((point) => world.actor(actorId).matches(point.actorId))
-    : undefined;
-}
 
 export const encounter = defineEncounter({
   id: "dt-raid-r8n",
@@ -134,7 +114,7 @@ export const encounter = defineEncounter({
     {
       id: "moonlight-count",
       eventKind: "ActionEffect",
-      match: { abilityId: shadows, source: "Moonlit Shadow" },
+      match: { abilityId: shadows, source: moonlitShadow },
       updateState: ({ state, world }) =>
         state.moonlightOrderKnown || world.combatStart() !== undefined
           ? { ...state, moonlightOrderKnown: true, received: state.received + 1 }
@@ -143,7 +123,7 @@ export const encounter = defineEncounter({
     {
       id: "moonlight-quadrants",
       eventKind: "ActionEffect",
-      match: { abilityId: shadows, source: "Moonlit Shadow" },
+      match: { abilityId: shadows, source: moonlitShadow },
       condition: ({ state }) => state.moonlightOrderKnown && state.received <= 4,
       delayMs: 100,
       task: { cancelOn: cancelMoonlight },
@@ -153,27 +133,17 @@ export const encounter = defineEncounter({
       }),
       guard: ({ capture, event, world }) =>
         world.actor(event.sourceId).matchesReference(capture.actor),
-      request: ({ event, world }) =>
-        world.actorPosition(event.sourceId, { maxAgeMs: 30000 }).kind === "available"
-          ? undefined
-          : { actorIds: [event.sourceId], maxAgeMs: 1000, timeoutMs: 1000 },
+      request: ({ event, world }) => moonlightPositionRequest(world, event.sourceId),
       postRun: ({ state, event, world, capture, query }) => {
-        const sample = world.actorPosition(event.sourceId, { maxAgeMs: 30000 });
-        const point =
-          queriedPoint(world, event.sourceId, query) ??
-          (sample.kind === "available" ? sample.observation.event : undefined);
-        const bearing = point === undefined ? undefined : bearingRadians({ x: 100, y: 100 }, point);
-        if (bearing === undefined) {
+        const right = event.abilityId === "A97E" || event.abilityId === "A3DE";
+        const dir = moonlightCleave(world, event.sourceId, query, right);
+        if (dir === undefined) {
           return { diagnostic: "insufficientEvidence" };
         }
-        const right = event.abilityId === "A97E" || event.abilityId === "A3DE";
-        const cleaves = {
-          ...state.cleaves,
-          [String(capture.slot)]: rotate8(direction8(bearing), right ? -2 : 2),
-        };
+        const cleaves = { ...state.cleaves, [String(capture.slot)]: dir };
         const next = { ...state, cleaves };
-        const first = quadrant(cleaves["1"], cleaves["2"]);
-        const second = quadrant(cleaves["3"], cleaves["4"]);
+        const first = moonlightQuadrant(cleaves, 1);
+        const second = moonlightQuadrant(cleaves, 2);
         if (first !== undefined && second !== undefined) {
           return {
             state: next,
@@ -200,19 +170,19 @@ export const encounter = defineEncounter({
     {
       id: "moonlight-dash-count",
       eventKind: "StartsUsing",
-      match: { abilityId: bites, source: "Moonlit Shadow" },
+      match: { abilityId: bites, source: moonlitShadow },
       condition: ({ state }) => state.moonlightOrderKnown,
       updateState: ({ state }) => ({ ...state, dash: state.dash + 1 }),
     },
     {
       id: "moonlight-move",
       eventKind: "StartsUsing",
-      match: { abilityId: bites, source: "Moonlit Shadow" },
+      match: { abilityId: bites, source: moonlitShadow },
       condition: ({ state }) => state.dash === 2,
       task: { cancelOn: cancelMoonlight },
       delayMs: ({ event }) => event.castTimeMs,
       postRun: ({ state }) => {
-        const dir = quadrant(state.cleaves["3"], state.cleaves["4"]);
+        const dir = moonlightQuadrant(state.cleaves, 2);
         return dir === undefined
           ? { diagnostic: "insufficientEvidence" }
           : { alerts: [callout("quadrant", { severity: "info", values: { dir } })] };
