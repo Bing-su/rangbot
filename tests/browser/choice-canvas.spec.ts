@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
+import { sourceUrl } from "./servers";
+
+test.use({ baseURL: sourceUrl });
+
 for (const width of [320, 640, 1100]) {
   test(`renders actual R12S choice paths at ${width}px`, async ({ page }) => {
     const errors: string[] = [];

@@ -1,7 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
 import { installSurfaceHost, sendInput } from "./surface-host";
+
+const fixtureUrl = new URL("/tests/browser/content-options.html", sourceUrl).href;
 
 async function selectR12s(page: Page, width: number) {
   if (width === 320) {
@@ -48,7 +51,7 @@ test("renders unrelated options with distinct namespaces and non-none defaults",
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/tests/browser/content-options.html");
+  await page.goto(fixtureUrl);
   const first = page.getByRole("region", { name: "first", exact: true });
   const second = page.getByRole("region", { name: "second", exact: true });
   await expect(first.getByRole("combobox", { name: "Strategy", exact: true })).toHaveText("South");
@@ -72,7 +75,7 @@ test("renders unrelated options with distinct namespaces and non-none defaults",
 test("keeps a declared ungrouped group distinct from options with no group", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/tests/browser/content-options.html");
+  await page.goto(fixtureUrl);
   const first = page.getByRole("region", { name: "first", exact: true });
   await expect(
     first
@@ -84,7 +87,7 @@ test("keeps a declared ungrouped group distinct from options with no group", asy
 });
 
 test("retains the stored selection and reports a write failure", async ({ page }) => {
-  await page.goto("/tests/browser/content-options.html");
+  await page.goto(fixtureUrl);
   const strategy = page
     .getByRole("region", { name: "first", exact: true })
     .getByRole("combobox", { name: "Strategy", exact: true });
@@ -117,7 +120,7 @@ test("repairs an invalid saved choice without deleting unrelated data", async ({
       'version = 12\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\n[triggerOptions]\n"first.strategy" = "invalid"\n"other.keep" = "preserved"',
     ),
   );
-  await page.goto("/tests/browser/content-options.html");
+  await page.goto(fixtureUrl);
   const strategy = page
     .getByRole("region", { name: "first", exact: true })
     .getByRole("combobox", { name: "Strategy", exact: true });

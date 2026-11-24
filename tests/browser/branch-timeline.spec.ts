@@ -1,6 +1,10 @@
 // Dimensions and checkpoints verify the approved compact panel.
 import { expect, test } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
+
+test.use({ baseURL: sourceUrl });
+
 // Verify layout, clock and cancellation as one preview interaction.
 test("stacks three equivalent choices without inventing countdown fills", async ({ page }) => {
   await page.goto("/tests/browser/timeline.html?branches=three");

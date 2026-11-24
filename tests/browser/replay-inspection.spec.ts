@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { sourceRevision } from "$project/scripts/build-revision";
 import { expect, test } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
+
 const recording = (language = "en") => ({
   formatVersion: 1,
   revision: sourceRevision(process.cwd()),
@@ -102,7 +104,7 @@ test("reports the input that suspended a timeline and counts the suspension once
       body: `${await response.text()}\nregistry.push(${JSON.stringify(entry)});`,
     });
   });
-  await page.goto("/");
+  await page.goto(new URL("/", sourceUrl).href);
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
   await page.getByLabel("Recording JSON").setInputFiles(

@@ -2,6 +2,8 @@ import spikeCounts from "$project/tests/fixtures/spike-counts.json" with { type:
 // The fixture has three visible timeline entries.
 import { expect, test } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
+
 test("starts on one bow and shows the repository job without a territory change", async ({
   page,
 }) => {
@@ -96,7 +98,7 @@ test("loads diagnostic controls only when their tab opens", async ({ page }) => 
       diagnosticRequests.push(request.url());
     }
   });
-  await page.goto("/");
+  await page.goto(new URL("/", sourceUrl).href);
   await expect(page.getByRole("heading", { name: "Rangbot", exact: true })).toBeVisible();
   expect(diagnosticRequests).toHaveLength(0);
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
@@ -117,7 +119,7 @@ test("opens the application", async ({ page }) => {
 });
 
 test("shows multiple occurrences of the same mechanic", async ({ page }) => {
-  await page.goto("/tests/browser/timeline.html");
+  await page.goto(new URL("/tests/browser/timeline.html", sourceUrl).href);
   await expect(page.getByRole("list", { name: "Timeline" }).getByRole("listitem")).toHaveText([
     "Repeated attack 10",
     "Repeated attack 20",

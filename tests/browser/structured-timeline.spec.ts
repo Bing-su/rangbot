@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
 import { chooseSetting } from "./settings-controls";
+
+test.use({ baseURL: sourceUrl });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

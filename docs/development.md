@@ -92,7 +92,11 @@ Add regression cases for changed behavior, including failure and cancellation pa
 
 Tests under `src/content/encounters/` share modules inside each Vitest worker. Create a fresh session for each scenario. Put tests that mock modules or change globals with the isolated tests under `tests/unit/content/`.
 
-Browser fixture pages require Vite's transforms. Start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open the fixture through that server, for example `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
+Playwright builds the application into `.cache/playwright-dist` and uses that build for regular app tests. Fixture pages and checks that inspect Vite source modules use the development server.
+
+For Playwright UI mode, install full Chromium with `bunx playwright install chromium`, then run `bun run test:browser --ui`. In UI mode, all tests use the development server so reruns pick up source edits.
+
+To open a fixture manually, start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open a page such as `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
 
 When updating Vite+, align its Vite alias, the Vitest override and coverage package with the installed toolchain. Use project shadcn-svelte controls; generated components stay under `src/lib/shadcn` and remain subject to formatting and Svelte checks. UI message changes update both catalogs and the schema in [i18n.ts](../src/i18n.ts).
 

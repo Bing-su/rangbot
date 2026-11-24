@@ -1,6 +1,10 @@
 // Pixel coordinates and RGBA values verify the rendered grid.
 import { expect, test } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
+
+test.use({ baseURL: sourceUrl });
+
 test("draws a sector across zero degrees alongside a safe marker", async ({ page }) => {
   await page.goto("/tests/browser/arena.html?sector=1");
   await expect(page.getByText("Avoid the upper sector; move down")).toBeVisible();

@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { sourceUrl } from "./servers";
 import { chooseSetting } from "./settings-controls";
 import { installSurfaceHost, sendInput, surfaceFrame, surfaceMessages } from "./surface-host";
+
+test.use({ baseURL: sourceUrl });
 
 const sourceId = "fixture",
   cast = (seconds = 1) =>
