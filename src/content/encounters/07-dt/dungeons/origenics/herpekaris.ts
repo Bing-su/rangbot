@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, isYou, responses } from "$src/content/api";
+import { type EncounterTriggers, callout, isYou, onCast, responses } from "$src/content/api";
 
 import type { State } from "./encounter";
 
@@ -19,18 +19,8 @@ export const herpekaris = [
     updateState: ({ state }) => ({ ...state, sweeps: [] }),
     response: responses.aoe(),
   },
-  {
-    id: "collective-agony",
-    eventKind: "StartsUsing",
-    match: { abilityId: "8E79", source: boss },
-    response: responses.stack(),
-  },
-  {
-    id: "convulsive-crush",
-    eventKind: "StartsUsing",
-    match: { abilityId: "8EA6", source: boss },
-    response: responses.tankBuster(),
-  },
+  onCast("collective-agony", { abilityId: "8E79", source: boss }, responses.stack()),
+  onCast("convulsive-crush", { abilityId: "8EA6", source: boss }, responses.tankBuster()),
   {
     id: "poison-heart",
     eventKind: "StartsUsing",
@@ -39,18 +29,8 @@ export const herpekaris = [
     delayMs: 3000,
     response: responses.spread(),
   },
-  {
-    id: "venomspill-right",
-    eventKind: "StartsUsing",
-    match: { abilityId: ["924B", "8E66"], source: boss },
-    response: responses.goLeft(),
-  },
-  {
-    id: "venomspill-left",
-    eventKind: "StartsUsing",
-    match: { abilityId: ["8E64", "8E65"], source: boss },
-    response: responses.goRight(),
-  },
+  onCast("venomspill-right", { abilityId: ["924B", "8E66"], source: boss }, responses.goLeft()),
+  onCast("venomspill-left", { abilityId: ["8E64", "8E65"], source: boss }, responses.goRight()),
   {
     id: "sweeps-first",
     eventKind: "ActionEffect",

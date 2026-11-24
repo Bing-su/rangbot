@@ -4,6 +4,7 @@ import {
   beforeEffectExpires,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -26,18 +27,8 @@ export const encounter = defineEncounter({
   }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
-    {
-      id: "mousse-mural",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A6BC", source: boss },
-      response: responses.aoe(),
-    },
-    {
-      id: "ready-ore-not",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A6AA", source: boss },
-      response: responses.bigAoe(),
-    },
+    onCast("mousse-mural", { abilityId: "A6BC", source: boss }, responses.aoe()),
+    onCast("ready-ore-not", { abilityId: "A6AA", source: boss }, responses.bigAoe()),
     {
       id: "sticky-mousse",
       eventKind: "StartsUsing",

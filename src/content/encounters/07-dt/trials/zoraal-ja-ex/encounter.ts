@@ -6,6 +6,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import {
@@ -215,12 +216,7 @@ export const encounter = defineEncounter({
         ActionEffect: { updateState: observePhase },
       },
     },
-    {
-      id: "actualize",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9398", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("actualize", { abilityId: "9398", source: boss }, responses.aoe()),
     ...forwardBackward.map(
       ({ ids, front, message }) =>
         ({
@@ -248,12 +244,7 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "dawn-of-an-age",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9397", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("dawn-of-an-age", { abilityId: "9397", source: boss }, responses.aoe()),
     {
       id: "collect-vollok-swords",
       eventKind: "StartsUsing",

@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -52,12 +53,11 @@ export const encounter = defineEncounter({
       delayMs: beforeCastEnds(3000),
       alert: callout("global.getOut"),
     },
-    {
-      id: "dripping-fang",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A37A", source: "Traverse Anaconda" },
-      response: responses.stunOrInterrupt(),
-    },
+    onCast(
+      "dripping-fang",
+      { abilityId: "A37A", source: "Traverse Anaconda" },
+      responses.stunOrInterrupt(),
+    ),
     {
       id: "tail-smash",
       eventKind: "StartsUsing",

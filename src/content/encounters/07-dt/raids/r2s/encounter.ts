@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 import { hearts } from "./hearts";
 import { type State, initialState } from "./state";
@@ -11,12 +17,11 @@ export const encounter = defineEncounter({
   triggers: [
     ...hearts,
     ...venom,
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9183", "9C24", "9C25", "9C26", "918F"], source: "Honey B. Lovely" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "raidwide",
+      { abilityId: ["9183", "9C24", "9C25", "9C26", "918F"], source: "Honey B. Lovely" },
+      responses.aoe(),
+    ),
     {
       id: "store-partners",
       eventKind: "StartsUsing",
@@ -91,11 +96,6 @@ export const encounter = defineEncounter({
       match: { abilityId: "91AD", source: "Honey B. Lovely" },
       alert: callout("outerstage", { severity: "info", durationMs: 9000 }),
     },
-    {
-      id: "rotten-heart",
-      eventKind: "StartsUsing",
-      match: { abilityId: "91AA", source: "Honey B. Lovely" },
-      response: responses.bigAoe(),
-    },
+    onCast("rotten-heart", { abilityId: "91AA", source: "Honey B. Lovely" }, responses.bigAoe()),
   ],
 } satisfies EncounterDefinition<State>);

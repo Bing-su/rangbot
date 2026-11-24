@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -70,12 +71,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "A618", source: "Forgiven Dissention" },
       alert: callout("global.getOut"),
     },
-    {
-      id: "trounce",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A61A", source: "Forgiven Dissention" },
-      response: responses.getBehind(),
-    },
+    onCast("trounce", { abilityId: "A61A", source: "Forgiven Dissention" }, responses.getBehind()),
     {
       id: "forward-barrage",
       eventKind: "StartsUsing",
@@ -95,12 +91,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "AEDD", source: "Traverse Amemet" },
       alert: callout("global.outOfMelee", info),
     },
-    {
-      id: "metamorphic-blast",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AED9", source: "Forgiven Slander" },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "metamorphic-blast",
+      { abilityId: "AED9", source: "Forgiven Slander" },
+      responses.getBehind(),
+    ),
     {
       id: "orogenic-storm",
       eventKind: "StartsUsing",
@@ -140,12 +135,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "A9D4", source: "Forgiven Profanity" },
       alert: callout("avoidFinalAoe", { durationMs: 12000 }),
     },
-    {
-      id: "prowling-death",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A9D3", source: "Forgiven Profanity" },
-      response: responses.aoe(),
-    },
+    onCast("prowling-death", { abilityId: "A9D3", source: "Forgiven Profanity" }, responses.aoe()),
     {
       id: "prowling-death-collect",
       eventKind: "GainsEffect",

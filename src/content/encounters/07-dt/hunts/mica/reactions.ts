@@ -1,12 +1,11 @@
-import { type EncounterTriggers, callout, responses } from "$src/content/api";
+import { type EncounterTriggers, callout, onCast, responses } from "$src/content/api";
 
 export const reactions = [
-  {
-    id: "spark-of-imagination",
-    eventKind: "StartsUsing",
-    match: { abilityId: "9732", source: "Mica the Magical Mu" },
-    response: responses.aoe(),
-  },
+  onCast(
+    "spark-of-imagination",
+    { abilityId: "9732", source: "Mica the Magical Mu" },
+    responses.aoe(),
+  ),
   {
     id: "shimmerstorm-cleave",
     eventKind: "StartsUsing",

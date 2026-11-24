@@ -304,6 +304,21 @@ export type EncounterTrigger<
   | LogRule<State, Ownership, Capture, Settings>
   | LogRule<undefined, TerritoryOwnership, Capture, Settings>;
 
+type CastTrigger = Extract<EncounterTrigger, { eventKind: "StartsUsing" }>;
+
+export function onCast<Response extends NonNullable<CastTrigger["response"]>>(
+  id: string,
+  match: NonNullable<CastTrigger["match"]>,
+  response: Response,
+): {
+  id: string;
+  eventKind: "StartsUsing";
+  match: NonNullable<CastTrigger["match"]>;
+  response: Response;
+} {
+  return { id, eventKind: "StartsUsing", match, response };
+}
+
 export type EncounterHandler<
   State extends SharedState | undefined,
   K extends Kind,

@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -35,18 +36,8 @@ export const encounter = defineEncounter({
       match: { abilityId: "98C3", source: boss },
       alert: callout("global.getIn", { severity: "info" }),
     },
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["98C4", "98CC"], source: boss },
-      response: responses.aoe(),
-    },
-    {
-      id: "thunderous-shower",
-      eventKind: "StartsUsing",
-      match: { abilityId: "98CB", source: boss },
-      response: responses.stack(),
-    },
+    onCast("raidwide", { abilityId: ["98C4", "98CC"], source: boss }, responses.aoe()),
+    onCast("thunderous-shower", { abilityId: "98CB", source: boss }, responses.stack()),
     {
       id: "magnetron-charge",
       eventKind: "GainsEffect",

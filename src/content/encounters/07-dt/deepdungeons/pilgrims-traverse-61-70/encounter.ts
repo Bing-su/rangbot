@@ -6,6 +6,7 @@ import {
   defineEncounter,
   headingBearingRadians,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -50,18 +51,16 @@ export const encounter = defineEncounter({
       match: { abilityId: "AEC4", source: "Traverse Cliffmole" },
       alert: callout("global.awayFromFront"),
     },
-    {
-      id: "right-sided-shockwave",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A4E6", source: "Forgiven Riot" },
-      response: responses.leftThenRight(),
-    },
-    {
-      id: "left-sided-shockwave",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A4E8", source: "Forgiven Riot" },
-      response: responses.rightThenLeft(),
-    },
+    onCast(
+      "right-sided-shockwave",
+      { abilityId: "A4E6", source: "Forgiven Riot" },
+      responses.leftThenRight(),
+    ),
+    onCast(
+      "left-sided-shockwave",
+      { abilityId: "A4E8", source: "Forgiven Riot" },
+      responses.rightThenLeft(),
+    ),
     {
       id: "plain-pound",
       eventKind: "StartsUsing",
@@ -77,36 +76,25 @@ export const encounter = defineEncounter({
         alerts: [callout("global.stunTarget", { values: { target: event.source } })],
       }),
     },
-    {
-      id: "hailfire",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A613", source: grudge },
-      response: responses.getBehind(),
-    },
+    onCast("hailfire", { abilityId: "A613", source: grudge }, responses.getBehind()),
     {
       id: "accelerate",
       eventKind: "StartsUsing",
       match: { abilityId: "A614", source: "Traverse Talos" },
       alert: callout("jumpThenUnderOrOut"),
     },
-    {
-      id: "sewer-water-front",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AECE", source: attachment },
-      response: responses.getBehind(),
-    },
+    onCast("sewer-water-front", { abilityId: "AECE", source: attachment }, responses.getBehind()),
     {
       id: "sewer-water-back",
       eventKind: "StartsUsing",
       match: { abilityId: "AECF", source: attachment },
       alert: callout("global.goFront"),
     },
-    {
-      id: "several-thousand-needles",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A4EC", source: "Forgiven Contention" },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "several-thousand-needles",
+      { abilityId: "A4EC", source: "Forgiven Contention" },
+      responses.getBehind(),
+    ),
     {
       id: "rockslide",
       eventKind: "StartsUsing",
@@ -137,12 +125,7 @@ export const encounter = defineEncounter({
         };
       },
     },
-    {
-      id: "landslip",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AED3", source: "Traverse Ngozi" },
-      response: responses.getBehind(),
-    },
+    onCast("landslip", { abilityId: "AED3", source: "Traverse Ngozi" }, responses.getBehind()),
     {
       id: "stone-gaze",
       eventKind: "StartsUsing",
@@ -193,12 +176,7 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "disorienting-groan",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A9A7", source: boss },
-      response: responses.knockback(),
-    },
+    onCast("disorienting-groan", { abilityId: "A9A7", source: boss }, responses.knockback()),
     {
       id: "2000-mina-swing",
       eventKind: "StartsUsing",

@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -13,24 +14,18 @@ export const encounter = defineEncounter({
   zoneId: "50A",
 
   triggers: [
-    {
-      id: "dark-vision",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD3D", source: "Invoked Dreamer" },
-      response: responses.getBehind(),
-    },
+    onCast("dark-vision", { abilityId: "AD3D", source: "Invoked Dreamer" }, responses.getBehind()),
     {
       id: "endless-nightmare",
       eventKind: "StartsUsing",
       match: { abilityId: "AD3E", source: "Invoked Dreamer" },
       alert: callout("global.getOut"),
     },
-    {
-      id: "rotten-stench",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ADD4", source: "Traverse Ya-te-veo" },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "rotten-stench",
+      { abilityId: "ADD4", source: "Traverse Ya-te-veo" },
+      responses.getBehind(),
+    ),
     {
       id: "creeping-ivy",
       eventKind: "StartsUsing",
@@ -43,12 +38,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "ADE0", source: "Invoked Poppet" },
       alert: callout("global.outOfMelee", info),
     },
-    {
-      id: "honeyed-front",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD44", source: "Invoked Sawtooth" },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "honeyed-front",
+      { abilityId: "AD44", source: "Invoked Sawtooth" },
+      responses.getBehind(),
+    ),
     {
       id: "honeyed-left",
       eventKind: "StartsUsing",
@@ -81,12 +75,7 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "heavy-smash",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD36", source: "Traverse Warg" },
-      response: responses.getBehind(),
-    },
+    onCast("heavy-smash", { abilityId: "AD36", source: "Traverse Warg" }, responses.getBehind()),
     {
       id: "tail-drive",
       eventKind: "StartsUsing",
@@ -105,53 +94,37 @@ export const encounter = defineEncounter({
       match: { abilityId: "ADE2", source: "Invoked Archaeodemon" },
       alert: callout("global.avoidAoe"),
     },
-    {
-      id: "karma",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ADE3", source: "Invoked Archaeodemon" },
-      response: responses.getBehind(),
-    },
-    {
-      id: "smashing-blow",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ADE1", source: "Traverse Malevolence" },
-      response: responses.getBehind(),
-    },
-    {
-      id: "right-smite",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD39", source: "Invoked Gusion" },
-      response: responses.leftThenRight(),
-    },
-    {
-      id: "left-smite",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD3B", source: "Invoked Gusion" },
-      response: responses.rightThenLeft(),
-    },
-    {
-      id: "authoritys-edge-right",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ADDD", source: "Invoked Acheron" },
-      response: responses.goLeft(),
-    },
-    {
-      id: "authoritys-edge-left",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ADDE", source: "Invoked Acheron" },
-      response: responses.goRight(),
-    },
-    {
-      id: "stare",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD42", source: "Invoked Destrudo" },
-      response: responses.getBehind(),
-    },
-    {
-      id: "mortal-gaze",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD43", source: "Invoked Destrudo" },
-      response: responses.lookAwayFromSource(),
-    },
+    onCast("karma", { abilityId: "ADE3", source: "Invoked Archaeodemon" }, responses.getBehind()),
+    onCast(
+      "smashing-blow",
+      { abilityId: "ADE1", source: "Traverse Malevolence" },
+      responses.getBehind(),
+    ),
+    onCast(
+      "right-smite",
+      { abilityId: "AD39", source: "Invoked Gusion" },
+      responses.leftThenRight(),
+    ),
+    onCast(
+      "left-smite",
+      { abilityId: "AD3B", source: "Invoked Gusion" },
+      responses.rightThenLeft(),
+    ),
+    onCast(
+      "authoritys-edge-right",
+      { abilityId: "ADDD", source: "Invoked Acheron" },
+      responses.goLeft(),
+    ),
+    onCast(
+      "authoritys-edge-left",
+      { abilityId: "ADDE", source: "Invoked Acheron" },
+      responses.goRight(),
+    ),
+    onCast("stare", { abilityId: "AD42", source: "Invoked Destrudo" }, responses.getBehind()),
+    onCast(
+      "mortal-gaze",
+      { abilityId: "AD43", source: "Invoked Destrudo" },
+      responses.lookAwayFromSource(),
+    ),
   ],
 } satisfies EncounterDefinition);

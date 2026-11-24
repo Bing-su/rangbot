@@ -5,6 +5,7 @@ import {
   beforeCastEnds,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -88,24 +89,13 @@ export const encounter = defineEncounter({
       // Quake III follows Circuit's last Barrage, which shares the UV beam signal.
       updateState: ({ state }) => ({ ...state, phase: "two", beams: [], barrage: [], uv: false }),
     },
-    {
-      id: "heavy-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["A3DA", "A3B2"], source: boss },
-      response: responses.bigAoe(),
-    },
-    {
-      id: "ravenous-saber",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A749", source: boss },
-      response: responses.bigAoe({ durationMs: 7000 }),
-    },
-    {
-      id: "titanic-pursuit",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A3C7", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("heavy-raidwide", { abilityId: ["A3DA", "A3B2"], source: boss }, responses.bigAoe()),
+    onCast(
+      "ravenous-saber",
+      { abilityId: "A749", source: boss },
+      responses.bigAoe({ durationMs: 7000 }),
+    ),
+    onCast("titanic-pursuit", { abilityId: "A3C7", source: boss }, responses.aoe()),
     {
       id: "aero",
       eventKind: "StartsUsing",
@@ -153,12 +143,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "A45A", source: boss },
       alert: callout("global.healerGroups"),
     },
-    {
-      id: "twinbite",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A4CD", source: boss },
-      response: responses.tankBuster(),
-    },
+    onCast("twinbite", { abilityId: "A4CD", source: boss }, responses.tankBuster()),
     {
       id: "elemental-purge",
       eventKind: "headMarker",

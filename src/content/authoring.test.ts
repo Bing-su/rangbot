@@ -1,10 +1,10 @@
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import type { EncounterDefinition } from "./authoring";
+import type { EncounterDefinition, SharedState } from "./authoring";
 import { compileEncounter } from "./compile-encounter";
 
-type Rule = NonNullable<EncounterDefinition["triggers"]>[number];
+type Rule = NonNullable<EncounterDefinition<SharedState, { tether: "Tether" }>["triggers"]>[number];
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -53,6 +53,13 @@ it("narrows real author callbacks to the selected log family", () => {
 
 // Check author mistakes against the supported API without executing invalid declarations.
 export const rejectInvalidAuthoring = (): readonly Rule[] => [
+  {
+    id: "tether-with-cast-filter",
+    eventGroup: "tether",
+    // @ts-expect-error Intent: common filters must apply to the group's event family.
+    match: { abilityId: "ABCD" },
+    events: { Tether: {} },
+  },
   {
     id: "cast-marker",
     scope: "encounter",

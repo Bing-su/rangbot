@@ -3,6 +3,7 @@ import {
   callout,
   canInterrupt,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -25,12 +26,7 @@ export const encounter = defineEncounter({
       ? event.sourceId
       : undefined,
   triggers: [
-    {
-      id: "word-of-the-wood",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9BC0", source: boss },
-      response: responses.getBehind(),
-    },
+    onCast("word-of-the-wood", { abilityId: "9BC0", source: boss }, responses.getBehind()),
     {
       id: "whisper-order",
       eventKind: "StartsUsing",
@@ -86,11 +82,6 @@ export const encounter = defineEncounter({
       condition: canInterrupt,
       response: responses.stunOrInterrupt(),
     },
-    {
-      id: "sentinel-roar",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A43", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("sentinel-roar", { abilityId: "9A43", source: boss }, responses.aoe()),
   ],
 } satisfies EncounterDefinition<State>);

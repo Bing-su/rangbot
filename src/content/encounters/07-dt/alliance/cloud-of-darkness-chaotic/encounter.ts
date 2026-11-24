@@ -7,6 +7,7 @@ import {
   canCleanse,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -153,18 +154,8 @@ export const encounter = defineEncounter({
       match: { abilityId: "9E43", source: boss },
       alert: callout("farThenIn", info),
     },
-    {
-      id: "aero-iv",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9E4C", source: boss },
-      response: responses.knockback(),
-    },
-    {
-      id: "raidwides",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9E3E", "9E07", "9E08"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast("aero-iv", { abilityId: "9E4C", source: boss }, responses.knockback()),
+    onCast("raidwides", { abilityId: ["9E3E", "9E07", "9E08"], source: boss }, responses.aoe()),
     ...tileTriggers,
   ],
 } satisfies EncounterDefinition<State>);

@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -33,24 +34,9 @@ export const encounter = defineEncounter({
       suppressMs: 1000,
       alert: callout("troupesSpawn", { severity: "info" }),
     },
-    {
-      id: "pyreburst",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9576", source: "Bull Apollyon" },
-      response: responses.aoe(),
-    },
-    {
-      id: "blade",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9575", source: "Bull Apollyon" },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "golden-gall",
-      eventKind: "StartsUsing",
-      match: { abilityId: "957B", source: "Golden Molter" },
-      response: responses.getBehind(),
-    },
+    onCast("pyreburst", { abilityId: "9576", source: "Bull Apollyon" }, responses.aoe()),
+    onCast("blade", { abilityId: "9575", source: "Bull Apollyon" }, responses.tankBuster()),
+    onCast("golden-gall", { abilityId: "957B", source: "Golden Molter" }, responses.getBehind()),
     {
       id: "blinding-light",
       eventKind: "StartsUsing",
@@ -58,17 +44,7 @@ export const encounter = defineEncounter({
       condition: ({ event, world }) => world.player.matches(event.targetId),
       response: responses.spread(),
     },
-    {
-      id: "lightburst",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9583", source: "Golden Molter" },
-      response: responses.aoe(),
-    },
-    {
-      id: "lap",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9582", source: "Golden Molter" },
-      response: responses.tankBuster(),
-    },
+    onCast("lightburst", { abilityId: "9583", source: "Golden Molter" }, responses.aoe()),
+    onCast("lap", { abilityId: "9582", source: "Golden Molter" }, responses.tankBuster()),
   ],
 } satisfies EncounterDefinition);

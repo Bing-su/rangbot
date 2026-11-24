@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -14,12 +15,11 @@ export const encounter = defineEncounter({
   id: "dt-dungeon-yuweyawata",
   zoneId: "4DA",
   triggers: [
-    {
-      id: "zaghnal-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9EBB", "9EB7", "A133"], source: zaghnal },
-      response: responses.aoe(),
-    },
+    onCast(
+      "zaghnal-raidwide",
+      { abilityId: ["9EBB", "9EB7", "A133"], source: zaghnal },
+      responses.aoe(),
+    ),
     {
       id: "caber-toss",
       eventKind: "StartsUsing",
@@ -48,18 +48,12 @@ export const encounter = defineEncounter({
       delayMs: ({ event }) => Math.max(0, event.castTimeMs - 5000),
       response: responses.bigAoe({ severity: "alert", durationMs: 5000 }),
     },
-    {
-      id: "dark-souls",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9ED2", source: kanilokka },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "kanilokka-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9EC0", "9EC7"], source: kanilokka },
-      response: responses.aoe(),
-    },
+    onCast("dark-souls", { abilityId: "9ED2", source: kanilokka }, responses.tankBuster()),
+    onCast(
+      "kanilokka-raidwide",
+      { abilityId: ["9EC0", "9EC7"], source: kanilokka },
+      responses.aoe(),
+    ),
     {
       id: "phantom-flood",
       eventKind: "StartsUsing",
@@ -87,24 +81,13 @@ export const encounter = defineEncounter({
       delayMs: ({ event }) => Math.max(0, event.castTimeMs - 4000),
       response: responses.bigAoe(),
     },
-    {
-      id: "soul-douse",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9ECB", source: kanilokka },
-      response: responses.stack(),
-    },
-    {
-      id: "raging-claw",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9EA4", source: lunipyati },
-      response: responses.getBehind(),
-    },
-    {
-      id: "lunipyati-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9E9B", "9EAA"], source: lunipyati },
-      response: responses.aoe(),
-    },
+    onCast("soul-douse", { abilityId: "9ECB", source: kanilokka }, responses.stack()),
+    onCast("raging-claw", { abilityId: "9EA4", source: lunipyati }, responses.getBehind()),
+    onCast(
+      "lunipyati-raidwide",
+      { abilityId: ["9E9B", "9EAA"], source: lunipyati },
+      responses.aoe(),
+    ),
     {
       id: "jagged-edge",
       eventKind: "StartsUsing",
@@ -125,17 +108,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "9EA2", source: lunipyati },
       alert: callout("awayFromBoss"),
     },
-    {
-      id: "turali-stone-iv",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9EA8", source: lunipyati },
-      response: responses.stack(),
-    },
-    {
-      id: "slabber",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9EAB", source: lunipyati },
-      response: responses.tankBuster(),
-    },
+    onCast("turali-stone-iv", { abilityId: "9EA8", source: lunipyati }, responses.stack()),
+    onCast("slabber", { abilityId: "9EAB", source: lunipyati }, responses.tankBuster()),
   ],
 } satisfies EncounterDefinition);

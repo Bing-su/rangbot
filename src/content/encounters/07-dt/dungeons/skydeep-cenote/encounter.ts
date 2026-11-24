@@ -5,6 +5,7 @@ import {
   defineEncounter,
   intercardinals,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -32,12 +33,7 @@ export const encounter = defineEncounter({
     seenShatter: false,
   }),
   triggers: [
-    {
-      id: "immersion",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8F83", source: featherRay },
-      response: responses.aoe(),
-    },
+    onCast("immersion", { abilityId: "8F83", source: featherRay }, responses.aoe()),
     {
       id: "nuisance-wave",
       eventKind: "headMarker",
@@ -109,18 +105,8 @@ export const encounter = defineEncounter({
           ? { ...state, firstMirror: state.firstMirror ?? true }
           : { ...state, firstThunder: state.firstThunder ?? true },
     },
-    {
-      id: "dynamic-dominance",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8E60", source: firearms },
-      response: responses.aoe(),
-    },
-    {
-      id: "pummel",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8E5F", source: firearms },
-      response: responses.tankBuster(),
-    },
+    onCast("dynamic-dominance", { abilityId: "8E60", source: firearms }, responses.aoe()),
+    onCast("pummel", { abilityId: "8E5F", source: firearms }, responses.tankBuster()),
     {
       id: "mirror-maneuver",
       eventKind: "StartsUsing",
@@ -142,12 +128,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "8E5A", source: firearms },
       alert: callout("avoidExplodingTiles", info),
     },
-    {
-      id: "ashlayer",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8F67", source: maulskull },
-      response: responses.aoe(),
-    },
+    onCast("ashlayer", { abilityId: "8F67", source: maulskull }, responses.aoe()),
     {
       id: "deep-thunder",
       eventKind: "StartsUsing",

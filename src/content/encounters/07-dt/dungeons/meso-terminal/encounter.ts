@@ -9,6 +9,7 @@ import {
   cardinals,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -38,18 +39,8 @@ export const encounter = defineEncounter({
     orthogonal: null,
   }),
   triggers: [
-    {
-      id: "medicine-field",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AB16", source: chirurgeon },
-      response: responses.aoe(),
-    },
-    {
-      id: "biochemical-front",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AB1A", source: chirurgeon },
-      response: responses.getBehind(),
-    },
+    onCast("medicine-field", { abilityId: "AB16", source: chirurgeon }, responses.aoe()),
+    onCast("biochemical-front", { abilityId: "AB1A", source: chirurgeon }, responses.getBehind()),
     {
       id: "pungent-aerosol",
       eventKind: "StartsUsingExtra",
@@ -96,12 +87,7 @@ export const encounter = defineEncounter({
         return { state: next, alerts: [callout("global.dirUnknown")] };
       },
     },
-    {
-      id: "concentrated-dose",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AB17", source: chirurgeon },
-      response: responses.tankBuster(),
-    },
+    onCast("concentrated-dose", { abilityId: "AB17", source: chirurgeon }, responses.tankBuster()),
     {
       id: "poison",
       eventKind: "GainsEffect",
@@ -117,12 +103,11 @@ export const encounter = defineEncounter({
       condition: isYou,
       updateState: ({ event, state }) => ({ ...state, executionerId: event.sourceId }),
     },
-    {
-      id: "head-splitting-roar",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AA3B", source: "Hooded Headsman" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "head-splitting-roar",
+      { abilityId: "AA3B", source: "Hooded Headsman" },
+      responses.aoe(),
+    ),
     {
       id: "chopping-block",
       eventKind: "StartsUsing",

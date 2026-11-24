@@ -1,4 +1,10 @@
-import { type EncounterTriggers, type RuleContext, callout, responses } from "$src/content/api";
+import {
+  type EncounterTriggers,
+  type RuleContext,
+  callout,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 import { type Phase, type State, initialSunrise } from "./state";
 
@@ -54,18 +60,8 @@ export const wallBoss = [
     condition: advancesPhase,
     updateState: observePhase,
   },
-  {
-    id: "azure-thunder",
-    eventKind: "StartsUsing",
-    match: { abilityId: "962F", source: "Wicked Thunder" },
-    response: responses.aoe(),
-  },
-  {
-    id: "wicked-thunder",
-    eventKind: "StartsUsing",
-    match: { abilityId: "949B", source: "Wicked Thunder" },
-    response: responses.bigAoe(),
-  },
+  onCast("azure-thunder", { abilityId: "962F", source: "Wicked Thunder" }, responses.aoe()),
+  onCast("wicked-thunder", { abilityId: "949B", source: "Wicked Thunder" }, responses.bigAoe()),
   {
     id: "mustard-initial",
     eventKind: "StartsUsing",
@@ -237,12 +233,11 @@ export const wallBoss = [
     match: { abilityId: "9614", source: "Wicked Thunder" },
     alert: callout("swordTowers"),
   },
-  {
-    id: "sword-quiver-raidwide",
-    eventKind: "StartsUsing",
-    match: { abilityId: ["95F9", "95FA", "95FB"], source: "Wicked Thunder" },
-    response: responses.bigAoe(),
-  },
+  onCast(
+    "sword-quiver-raidwide",
+    { abilityId: ["95F9", "95FA", "95FB"], source: "Wicked Thunder" },
+    responses.bigAoe(),
+  ),
   {
     id: "sword-quiver-safe",
     eventKind: "ActionEffect",

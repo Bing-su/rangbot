@@ -3,6 +3,7 @@ import {
   beforeCastEnds,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -14,12 +15,7 @@ export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-31-40",
   zoneId: "504",
   triggers: [
-    {
-      id: "gallop",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AE9E", source: "Traverse Pegasus" },
-      response: responses.knockbackOn(),
-    },
+    onCast("gallop", { abilityId: "AE9E", source: "Traverse Pegasus" }, responses.knockbackOn()),
     {
       id: "nicker",
       eventKind: "StartsUsing",
@@ -32,18 +28,16 @@ export const encounter = defineEncounter({
       match: { abilityId: "AE96", source: "Traverse Inquisitor" },
       alert: callout("global.awayFromFront"),
     },
-    {
-      id: "left-tentacle",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AE92", source: "Forgiven Petulance" },
-      response: responses.goRight(),
-    },
-    {
-      id: "right-tentacle",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AE93", source: "Forgiven Petulance" },
-      response: responses.goLeft(),
-    },
+    onCast(
+      "left-tentacle",
+      { abilityId: "AE92", source: "Forgiven Petulance" },
+      responses.goRight(),
+    ),
+    onCast(
+      "right-tentacle",
+      { abilityId: "AE93", source: "Forgiven Petulance" },
+      responses.goLeft(),
+    ),
     {
       id: "hand-of-judgment",
       eventKind: "StartsUsing",
@@ -69,12 +63,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "A180", source: "Forgiven Plague" },
       alert: callout("global.sides"),
     },
-    {
-      id: "petrifying-light",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AE8F", source: "Forgiven Prejudice" },
-      response: responses.lookAwayFromSource(),
-    },
+    onCast(
+      "petrifying-light",
+      { abilityId: "AE8F", source: "Forgiven Prejudice" },
+      responses.lookAwayFromSource(),
+    ),
     {
       id: "blown-blessing",
       eventKind: "StartsUsing",

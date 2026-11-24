@@ -1,15 +1,16 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 export const encounter = defineEncounter({
   id: "dt-raid-r2n",
   zoneId: "4CB",
   triggers: [
-    {
-      id: "call-me-honey",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9164", source: "Honey B. Lovely" },
-      response: responses.aoe(),
-    },
+    onCast("call-me-honey", { abilityId: "9164", source: "Honey B. Lovely" }, responses.aoe()),
     {
       id: "honey-beeline",
       eventKind: "StartsUsing",
@@ -22,18 +23,12 @@ export const encounter = defineEncounter({
       match: { abilityId: ["9B3A", "9B3C"], source: "Honey B. Lovely" },
       alert: callout("getUnder", { severity: "info" }),
     },
-    {
-      id: "honeyed-breeze",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9167", source: "Honey B. Lovely" },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "drop-of-venom",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9170", source: "Honey B. Lovely" },
-      response: responses.stack(),
-    },
+    onCast(
+      "honeyed-breeze",
+      { abilityId: "9167", source: "Honey B. Lovely" },
+      responses.tankBuster(),
+    ),
+    onCast("drop-of-venom", { abilityId: "9170", source: "Honey B. Lovely" }, responses.stack()),
     {
       id: "blow-kiss",
       eventKind: "StartsUsing",
@@ -53,12 +48,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "9AC1", source: "Honey B. Lovely" },
       alert: callout("global.getOut"),
     },
-    {
-      id: "honey-b-finale",
-      eventKind: "StartsUsing",
-      match: { abilityId: "917B", source: "Honey B. Lovely" },
-      response: responses.aoe(),
-    },
+    onCast("honey-b-finale", { abilityId: "917B", source: "Honey B. Lovely" }, responses.aoe()),
     {
       id: "heartsick",
       eventKind: "StartsUsing",

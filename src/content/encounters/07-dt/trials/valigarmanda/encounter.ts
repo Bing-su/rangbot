@@ -5,6 +5,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import {
@@ -17,8 +18,8 @@ const boss = "Valigarmanda";
 const sphere = "Arcane Sphere";
 type Phase = "start" | "storm" | "ice";
 type State = { phase: Phase; iceTalonOnYou: boolean; occupiedLanes: readonly Lane[] };
-type Groups = { skyruin: "StartsUsing" | "ActionEffect" };
 
+type Groups = { skyruin: "StartsUsing" | "ActionEffect" };
 function observeSkyruin({
   event,
   state,
@@ -117,12 +118,7 @@ export const encounter = defineEncounter({
       delayMs: 5000,
       response: responses.aoe(),
     },
-    {
-      id: "disaster-zone",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8D44", "8D46"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast("disaster-zone", { abilityId: ["8D44", "8D46"], source: boss }, responses.aoe()),
     {
       id: "ruinfall-tower",
       eventKind: "StartsUsing",
@@ -179,12 +175,7 @@ export const encounter = defineEncounter({
       suppressMs: 1000,
       alert: callout("dodgeStarLines"),
     },
-    {
-      id: "ruin-foretold",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9691", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("ruin-foretold", { abilityId: "9691", source: boss }, responses.aoe()),
     {
       id: "calamitous-cry-stack",
       eventKind: "ActionEffect",

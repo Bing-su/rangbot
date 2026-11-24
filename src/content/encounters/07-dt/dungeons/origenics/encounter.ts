@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 import { type TurretState, deceiver } from "./deceiver";
 import { type Sweep, herpekaris } from "./herpekaris";
@@ -29,24 +35,9 @@ export const encounter = defineEncounter({
   triggers: [
     ...herpekaris,
     ...deceiver,
-    {
-      id: "psychic-wave",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8E54", source: ambrose },
-      response: responses.aoe(),
-    },
-    {
-      id: "overwhelming-charge",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9941", source: ambrose },
-      response: responses.getBehind(),
-    },
-    {
-      id: "voltaic-slash",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8E55", source: ambrose },
-      response: responses.tankBuster(),
-    },
+    onCast("psychic-wave", { abilityId: "8E54", source: ambrose }, responses.aoe()),
+    onCast("overwhelming-charge", { abilityId: "9941", source: ambrose }, responses.getBehind()),
+    onCast("voltaic-slash", { abilityId: "8E55", source: ambrose }, responses.tankBuster()),
     {
       id: "psychokinesis-cages",
       eventKind: "StartsUsing",

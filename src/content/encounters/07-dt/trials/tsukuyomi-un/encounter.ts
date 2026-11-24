@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -76,12 +77,7 @@ export const encounter = defineEncounter({
   zoneId: "526",
   initialState: (): State => ({ moon: null, moonlight: emptyMoonlight() }),
   triggers: [
-    {
-      id: "reprimand",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B12E", source: "Tsukuyomi" },
-      response: responses.aoe(),
-    },
+    onCast("reprimand", { abilityId: "B12E", source: "Tsukuyomi" }, responses.aoe()),
     {
       id: "nightfall-gun",
       eventKind: "StartsUsing",

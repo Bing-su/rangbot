@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 const boss = "Kirlirger the Abhorrent";
 
@@ -18,35 +24,24 @@ export const encounter = defineEncounter({
       match: { abilityId: ["9A29", "9BC3", "9A27"], source: boss },
       alert: callout("global.getUnder"),
     },
-    {
-      id: "behind",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9A2A", "9A31", "9A72"], source: boss },
-      response: responses.getBehind(),
-    },
+    onCast("behind", { abilityId: ["9A2A", "9A31", "9A72"], source: boss }, responses.getBehind()),
     {
       id: "front",
       eventKind: "StartsUsing",
       match: { abilityId: ["9A2B", "9BC5", "9A35"], source: boss },
       alert: callout("global.goFront"),
     },
-    {
-      id: "enervating-gloom",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A38", source: boss },
-      response: responses.stack({ severity: "info" }),
-    },
+    onCast(
+      "enervating-gloom",
+      { abilityId: "9A38", source: boss },
+      responses.stack({ severity: "info" }),
+    ),
     {
       id: "flying-fist",
       eventKind: "StartsUsing",
       match: { abilityId: "9A64", source: boss },
       alert: callout("global.awayFromFront"),
     },
-    {
-      id: "odious-uproar",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A39", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("odious-uproar", { abilityId: "9A39", source: boss }, responses.aoe()),
   ],
 } satisfies EncounterDefinition);

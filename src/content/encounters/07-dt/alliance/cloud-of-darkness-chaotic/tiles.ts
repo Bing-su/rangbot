@@ -8,6 +8,7 @@ import {
   canInterrupt,
   isYou,
   missingPositionRequest,
+  onCast,
   positionEvidence,
   responses,
 } from "$src/content/api";
@@ -147,12 +148,7 @@ export const tileTriggers = [
     match: { abilityId: "9E0D", source: boss },
     alert: callout("global.stackMarker"),
   },
-  {
-    id: "diffusive-force-particle-beam",
-    eventKind: "StartsUsing",
-    match: { abilityId: "9E10", source: boss },
-    response: responses.spread(),
-  },
+  onCast("diffusive-force-particle-beam", { abilityId: "9E10", source: boss }, responses.spread()),
   {
     id: "active-pivot-particle-beam",
     eventKind: "StartsUsing",
@@ -163,12 +159,7 @@ export const tileTriggers = [
       ],
     }),
   },
-  {
-    id: "curse-of-darkness",
-    eventKind: "StartsUsing",
-    match: { abilityId: "9E33", source: shadow },
-    response: responses.aoe(),
-  },
+  onCast("curse-of-darkness", { abilityId: "9E33", source: shadow }, responses.aoe()),
   {
     id: "curse-of-darkness-laser",
     eventKind: "GainsEffect",

@@ -1,4 +1,4 @@
-import { callout, defineEncounter, isYou, responses } from "$src/content/api";
+import { callout, defineEncounter, isYou, onCast, responses } from "$src/content/api";
 
 import { addTriggers } from "./adds";
 import { gazeTriggers } from "./gaze";
@@ -25,18 +25,8 @@ const encounter = defineEncounter({
     cones: [],
   }),
   triggers: [
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["C381", "C334"], source: boss },
-      response: responses.aoe(),
-    },
-    {
-      id: "lightless-world",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C36D", source: boss },
-      response: responses.bigAoe(),
-    },
+    onCast("raidwide", { abilityId: ["C381", "C334"], source: boss }, responses.aoe()),
+    onCast("lightless-world", { abilityId: "C36D", source: boss }, responses.bigAoe()),
     {
       id: "meltdown",
       eventKind: "StartsUsing",

@@ -4,6 +4,7 @@ import {
   defineEncounter,
   directionMessageKey,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -58,18 +59,12 @@ export const encounter = defineEncounter({
         ActionEffect: { updateState: observePhase },
       },
     },
-    {
-      id: "the-fixer",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B4D7", source: "Lindwurm" },
-      response: responses.bigAoe({ severity: "alert", durationMs: 4700 }),
-    },
-    {
-      id: "splattershed",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B9C3", "B9C4"], source: "Lindwurm" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "the-fixer",
+      { abilityId: "B4D7", source: "Lindwurm" },
+      responses.bigAoe({ severity: "alert", durationMs: 4700 }),
+    ),
+    onCast("splattershed", { abilityId: ["B9C3", "B9C4"], source: "Lindwurm" }, responses.aoe()),
     {
       id: "mitotic-phase",
       eventGroup: "entrance",
@@ -149,12 +144,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "BEC0", source: "Lindwurm" },
       alert: callout("baitPuddles", { severity: "info" }),
     },
-    {
-      id: "slaughtershed",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B4C6", "B4C3"], source: "Lindwurm" },
-      response: responses.bigAoe({ severity: "alert" }),
-    },
+    onCast(
+      "slaughtershed",
+      { abilityId: ["B4C6", "B4C3"], source: "Lindwurm" },
+      responses.bigAoe({ severity: "alert" }),
+    ),
     {
       id: "refreshing-overkill",
       eventKind: "ActionEffect",
@@ -162,12 +156,11 @@ export const encounter = defineEncounter({
       suppressMs: 9999000,
       response: responses.bigAoe({ severity: "alert", durationMs: 5000 }),
     },
-    {
-      id: "arcadia-aflame",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B528", source: "Lindwurm" },
-      response: responses.bigAoe({ severity: "alert" }),
-    },
+    onCast(
+      "arcadia-aflame",
+      { abilityId: "B528", source: "Lindwurm" },
+      responses.bigAoe({ severity: "alert" }),
+    ),
     {
       id: "mutation",
       eventKind: "GainsEffect",
@@ -189,18 +182,12 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "idyllic-dream",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B509", source: "Lindwurm" },
-      response: responses.bigAoe({ severity: "alert", durationMs: 4700 }),
-    },
-    {
-      id: "arcadian-arcanum",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B529", source: "Lindwurm" },
-      response: responses.spread(),
-    },
+    onCast(
+      "idyllic-dream",
+      { abilityId: "B509", source: "Lindwurm" },
+      responses.bigAoe({ severity: "alert", durationMs: 4700 }),
+    ),
+    onCast("arcadian-arcanum", { abilityId: "B529", source: "Lindwurm" }, responses.spread()),
     {
       id: "hot-blooded",
       eventKind: "GainsEffect",

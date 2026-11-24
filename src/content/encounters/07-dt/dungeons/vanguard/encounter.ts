@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -18,12 +19,7 @@ export const encounter = defineEncounter({
   zoneId: "4AE",
   initialState: (): State => ({ seenFirstRush: false }),
   triggers: [
-    {
-      id: "commander-electrowave",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8EDB", source: commander },
-      response: responses.aoe(),
-    },
+    onCast("commander-electrowave", { abilityId: "8EDB", source: commander }, responses.aoe()),
     {
       id: "enhanced-mobility-corners",
       eventKind: "StartsUsing",
@@ -50,18 +46,8 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "protector-electrowave",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9129", source: protector },
-      response: responses.aoe(),
-    },
-    {
-      id: "rapid-thunder",
-      eventKind: "StartsUsing",
-      match: { abilityId: "912A", source: protector },
-      response: responses.tankBuster(),
-    },
+    onCast("protector-electrowave", { abilityId: "9129", source: protector }, responses.aoe()),
+    onCast("rapid-thunder", { abilityId: "912A", source: protector }, responses.tankBuster()),
     {
       id: "acceleration-bomb",
       eventKind: "GainsEffect",
@@ -70,30 +56,14 @@ export const encounter = defineEncounter({
       delayMs: ({ event }) => Math.max(0, event.durationMs - 5000),
       response: responses.stopMoving({ countdownMs: 5000, durationMs: 5000 }),
     },
-    {
-      id: "tracking-bolt",
-      eventKind: "StartsUsing",
-      match: { abilityId: "91E4", source: protector },
-      response: responses.spread(),
-    },
-    {
-      id: "heavy-blast-cannon",
-      eventKind: "StartsUsing",
-      match: { abilityId: "91E1", source: protector },
-      response: responses.stack(),
-    },
-    {
-      id: "zander-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8EF2", "8EF4"], source: zander },
-      response: responses.aoe(),
-    },
-    {
-      id: "zander-buster",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8EF3", "8EF5"], source: zander },
-      response: responses.tankBuster(),
-    },
+    onCast("tracking-bolt", { abilityId: "91E4", source: protector }, responses.spread()),
+    onCast("heavy-blast-cannon", { abilityId: "91E1", source: protector }, responses.stack()),
+    onCast("zander-raidwide", { abilityId: ["8EF2", "8EF4"], source: zander }, responses.aoe()),
+    onCast(
+      "zander-buster",
+      { abilityId: ["8EF3", "8EF5"], source: zander },
+      responses.tankBuster(),
+    ),
     {
       id: "soulbane-shock",
       eventKind: "StartsUsing",
@@ -101,12 +71,7 @@ export const encounter = defineEncounter({
       condition: isYou,
       response: responses.spread(),
     },
-    {
-      id: "foreguard",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8EED", source: zander },
-      response: responses.getBehind(),
-    },
+    onCast("foreguard", { abilityId: "8EED", source: zander }, responses.getBehind()),
     {
       id: "rearguard",
       eventKind: "StartsUsing",

@@ -3,6 +3,7 @@ import {
   beforeCastEnds,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -21,12 +22,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "AEB7", source: bird },
       alert: callout("global.getOut"),
     },
-    {
-      id: "pain-storm",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AEB8", source: bird },
-      response: responses.getBehind(),
-    },
+    onCast("pain-storm", { abilityId: "AEB8", source: bird }, responses.getBehind()),
     {
       id: "whorl-of-hurt",
       eventKind: "StartsUsing",
@@ -48,30 +44,23 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "earthen-auger",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A46B", source: "Traverse Sand Serpent" },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "earthen-auger",
+      { abilityId: "A46B", source: "Traverse Sand Serpent" },
+      responses.getBehind(),
+    ),
     {
       id: "heavy-scrapline",
       eventKind: "StartsUsing",
       match: { abilityId: "AEC1", source: "Traverse Gigant" },
       alert: callout("global.getOut"),
     },
-    {
-      id: "bafflement-bulb",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A4A0", source: saichania },
-      response: responses.stunOrInterrupt(),
-    },
-    {
-      id: "trounce",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A4A3", source: saichania },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "bafflement-bulb",
+      { abilityId: "A4A0", source: saichania },
+      responses.stunOrInterrupt(),
+    ),
+    onCast("trounce", { abilityId: "A4A3", source: saichania }, responses.getBehind()),
     {
       id: "mighty-spin",
       eventKind: "StartsUsing",

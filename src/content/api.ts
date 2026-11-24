@@ -8,7 +8,7 @@ export type {
   RuleContext,
   SharedState,
 } from "./authoring";
-export { hasJobLabel } from "./authoring";
+export { hasJobLabel, onCast } from "./authoring";
 export { defineEncounter } from "./compile-encounter";
 export { diagram } from "./instructions";
 export { callout, isYou, responses } from "./global/responses";

@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -47,12 +48,7 @@ export const encounter = defineEncounter({
       : undefined;
   },
   triggers: [
-    {
-      id: "whirling-omen",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9BC6", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("whirling-omen", { abilityId: "9BC6", source: boss }, responses.aoe()),
     {
       id: "windup",
       eventKind: "GainsEffect",

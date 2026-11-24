@@ -1,4 +1,4 @@
-import { callout, defineEncounter, responses } from "$src/content/api";
+import { callout, defineEncounter, onCast, responses } from "$src/content/api";
 
 import { electronStream } from "./electron-stream";
 import { electrope } from "./electrope";
@@ -25,12 +25,7 @@ export const encounter = defineEncounter({
     ...electrope,
     ...electronStream,
     ...fulminousField,
-    {
-      id: "wrath-of-zeus",
-      eventKind: "StartsUsing",
-      match: { abilityId: "95EF", source: "Wicked Thunder" },
-      response: responses.bigAoe(),
-    },
+    onCast("wrath-of-zeus", { abilityId: "95EF", source: "Wicked Thunder" }, responses.bigAoe()),
     {
       id: "wicked-bolt",
       eventKind: "headMarker",

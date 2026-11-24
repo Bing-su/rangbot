@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -17,18 +18,12 @@ export const encounter = defineEncounter({
   initialState: emptyTagTeam,
   triggers: [
     ...tagTeam,
-    {
-      id: "knuckle-sandwich",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9423", source: "Brute Bomber" },
-      response: responses.sharedTankBuster(),
-    },
-    {
-      id: "brutal-impact",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9425", source: "Brute Bomber" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "knuckle-sandwich",
+      { abilityId: "9423", source: "Brute Bomber" },
+      responses.sharedTankBuster(),
+    ),
+    onCast("brutal-impact", { abilityId: "9425", source: "Brute Bomber" }, responses.aoe()),
     {
       id: "lariat-out-spread",
       eventKind: "StartsUsing",

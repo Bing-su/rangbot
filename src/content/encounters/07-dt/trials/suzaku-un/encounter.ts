@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -10,12 +11,7 @@ export const encounter = defineEncounter({
   id: "dt-trial-suzaku-un",
   zoneId: "4F8",
   triggers: [
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["A7FC", "A807"], source: "Suzaku" },
-      response: responses.aoe(),
-    },
+    onCast("raidwide", { abilityId: ["A7FC", "A807"], source: "Suzaku" }, responses.aoe()),
     {
       id: "rekindle",
       eventKind: "headMarker",
@@ -23,12 +19,7 @@ export const encounter = defineEncounter({
       condition: isYou,
       response: responses.spread(),
     },
-    {
-      id: "cremate",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A7FB", source: "Suzaku" },
-      response: responses.tankBuster(),
-    },
+    onCast("cremate", { abilityId: "A7FB", source: "Suzaku" }, responses.tankBuster()),
     {
       id: "phantom-flurry-buster",
       eventKind: "StartsUsing",

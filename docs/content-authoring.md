@@ -72,6 +72,8 @@ Use stable event IDs when available. String alternatives within one field are OR
 
 GameLog matching defaults to exact. Other modes must be explicit; use catalog patterns for localized text. [Translation](translation-contract.md#matching-game-input) defines name replacement and KDL `@logText` expansion. The compiled filters are shared with host subscription, so unsupported input requirements fail preparation instead of silently executing a subset.
 
+For a simple cast response, use `onCast("actualize", { abilityId: "9398", source: boss }, responses.aoe())`. Use a trigger object when you need timing, state updates or other hooks.
+
 | Scope                                      | State and pending-work lifetime                                                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `encounter` (default for log rules/groups) | Starts lazily on matching input; closes on encounter reset                                           |

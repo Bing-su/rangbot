@@ -1,4 +1,4 @@
-import { beforeEffectExpires, defineEncounter } from "$src/content/api";
+import { beforeEffectExpires, defineEncounter, onCast } from "$src/content/api";
 import type { EncounterDefinition } from "$src/content/authoring";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
@@ -8,18 +8,12 @@ export const encounter = defineEncounter({
   zoneId: ["4A3", "4A4", "4A5", "4A6", "4A7", "4A8"],
   rootActor: (event) => (event.kind === "StartsUsing" ? event.sourceId : undefined),
   triggers: [
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["9A57", "9A58", "9B9F", "9BA0"], source: "Arch Aethereater" },
-      response: responses.aoe(),
-    },
-    {
-      id: "obliterate",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A5B", source: "Arch Aethereater" },
-      response: responses.stack(),
-    },
+    onCast(
+      "raidwide",
+      { abilityId: ["9A57", "9A58", "9B9F", "9BA0"], source: "Arch Aethereater" },
+      responses.aoe(),
+    ),
+    onCast("obliterate", { abilityId: "9A5B", source: "Arch Aethereater" }, responses.stack()),
     {
       id: "meltdown",
       eventKind: "StartsUsing",

@@ -6,6 +6,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -121,12 +122,7 @@ export const encounter = defineEncounter({
       },
     },
     escelon,
-    {
-      id: "thorned-catharsis",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A89E", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("thorned-catharsis", { abilityId: "A89E", source: boss }, responses.aoe()),
     {
       id: "shock-tower",
       eventKind: "headMarker",

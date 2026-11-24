@@ -5,6 +5,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -30,12 +31,7 @@ export const encounter = defineEncounter({
   zoneId: "509",
 
   triggers: [
-    {
-      id: "cubus-dark-ii",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AEE7", source: "Traverse Cubus" },
-      response: responses.getBehind(),
-    },
+    onCast("cubus-dark-ii", { abilityId: "AEE7", source: "Traverse Cubus" }, responses.getBehind()),
     {
       id: "nox-blast",
       eventKind: "StartsUsing",
@@ -54,12 +50,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "AEE2", source: "Invoked Gremlin" },
       alert: callout("global.awayFromFront"),
     },
-    {
-      id: "valfodr",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A937", source: "Traverse Rider" },
-      response: responses.knockbackOn(),
-    },
+    onCast("valfodr", { abilityId: "A937", source: "Traverse Rider" }, responses.knockbackOn()),
     {
       id: "storm-slash",
       eventKind: "StartsUsing",
@@ -100,12 +91,11 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "troubadour-dark-ii",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AEF3", source: "Invoked Troubadour" },
-      response: responses.getBehind(),
-    },
+    onCast(
+      "troubadour-dark-ii",
+      { abilityId: "AEF3", source: "Invoked Troubadour" },
+      responses.getBehind(),
+    ),
     {
       id: "inner-demons",
       eventKind: "StartsUsing",
@@ -143,18 +133,12 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "bellows",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AD05", source: "Invoked Humbaba" },
-      response: responses.getBehind(),
-    },
-    {
-      id: "double-hex-eye",
-      eventKind: "StartsUsing",
-      match: { abilityId: "AEEE", source: "Invoked Caym" },
-      response: responses.lookAwayFromSource(),
-    },
+    onCast("bellows", { abilityId: "AD05", source: "Invoked Humbaba" }, responses.getBehind()),
+    onCast(
+      "double-hex-eye",
+      { abilityId: "AEEE", source: "Invoked Caym" },
+      responses.lookAwayFromSource(),
+    ),
     {
       id: "incinerating-lahar",
       eventKind: "StartsUsing",
@@ -162,12 +146,7 @@ export const encounter = defineEncounter({
       delayMs: beforeCastEnds(4000),
       response: responses.breakLineOfSight(),
     },
-    {
-      id: "abyssal-ray",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A87E", source: "Invoked Baal" },
-      response: responses.getBehind(),
-    },
+    onCast("abyssal-ray", { abilityId: "A87E", source: "Invoked Baal" }, responses.getBehind()),
     {
       id: "claw-and-tail",
       eventKind: "StartsUsing",
@@ -198,11 +177,6 @@ export const encounter = defineEncounter({
       match: { abilityId: "ACE3", source: "Malacoda" },
       alert: callout("frontBack"),
     },
-    {
-      id: "skinflayer",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ACEA", source: "Malacoda" },
-      response: responses.knockback(),
-    },
+    onCast("skinflayer", { abilityId: "ACEA", source: "Malacoda" }, responses.knockback()),
   ],
 } satisfies EncounterDefinition);

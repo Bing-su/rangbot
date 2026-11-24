@@ -1,4 +1,4 @@
-import { callout, responses } from "$src/content/api";
+import { callout, onCast, responses } from "$src/content/api";
 
 import { apocalypseTriggers } from "./apocalypse";
 import { oracle, oraclePhaseTriggers } from "./oracle-phase";
@@ -9,12 +9,7 @@ export const oracleTriggers = [
   ...oraclePhaseTriggers,
   ...relativityTriggers,
   ...apocalypseTriggers,
-  {
-    id: "shockwave-pulsar",
-    eventKind: "StartsUsing",
-    match: { abilityId: "9D5A", source: oracle },
-    response: responses.bigAoe(),
-  },
+  onCast("shockwave-pulsar", { abilityId: "9D5A", source: oracle }, responses.bigAoe()),
   {
     id: "black-halo",
     eventKind: "StartsUsing",

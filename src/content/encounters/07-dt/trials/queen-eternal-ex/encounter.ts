@@ -5,6 +5,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -12,8 +13,8 @@ import { coronationScan, coronationTether, iceTether } from "./positions";
 import { type Element, type Phase, type State, emptyCoronation } from "./state";
 
 const boss = "Queen Eternal";
-type Groups = { phase: "StartsUsing" | "ActionEffect" };
 
+type Groups = { phase: "StartsUsing" | "ActionEffect" };
 const phases: Readonly<Record<string, Phase | undefined>> = {
   A019: "wind",
   A01A: "earth",
@@ -100,19 +101,17 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["7692", "A01C", "A04E", "A059", "A05A"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast(
+      "raidwide",
+      { abilityId: ["7692", "A01C", "A04E", "A059", "A05A"], source: boss },
+      responses.aoe(),
+    ),
     prosecution,
-    {
-      id: "shift-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["A019", "A01A", "A01B", "A04F"], source: boss },
-      response: responses.bigAoe(),
-    },
+    onCast(
+      "shift-raidwide",
+      { abilityId: ["A019", "A01A", "A01B", "A04F"], source: boss },
+      responses.bigAoe(),
+    ),
     ...aethertithe.map(
       ([flags, key]) =>
         ({
@@ -158,12 +157,7 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "divide-and-conquer",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A017", source: boss },
-      response: responses.spread(),
-    },
+    onCast("divide-and-conquer", { abilityId: "A017", source: boss }, responses.spread()),
     {
       id: "earth-up",
       eventKind: "ActionEffect",

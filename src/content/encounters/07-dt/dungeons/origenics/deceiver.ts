@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, responses } from "$src/content/api";
+import { type EncounterTriggers, callout, onCast, responses } from "$src/content/api";
 
 import type { State } from "./encounter";
 
@@ -49,12 +49,7 @@ function laserLash({
 }
 
 export const deceiver = [
-  {
-    id: "electrowave",
-    eventKind: "StartsUsing",
-    match: { abilityId: "8E13", source: boss },
-    response: responses.aoe(),
-  },
+  onCast("electrowave", { abilityId: "8E13", source: boss }, responses.aoe()),
   {
     id: "bionic-thrash",
     eventKind: "StartsUsing",

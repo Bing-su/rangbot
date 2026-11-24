@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -30,12 +31,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "9A3B", source: boss },
       alert: callout("stayIn", { durationMs: 13000 }),
     },
-    {
-      id: "resonant-buzz",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A3E", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("resonant-buzz", { abilityId: "9A3E", source: boss }, responses.aoe()),
     {
       id: "forced-march",
       eventKind: "GainsEffect",
@@ -54,11 +50,6 @@ export const encounter = defineEncounter({
       match: { abilityId: "9A42", source: boss },
       alert: callout("global.awayFromFront"),
     },
-    {
-      id: "frenzied-sting",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A41", source: boss },
-      response: responses.tankBuster(),
-    },
+    onCast("frenzied-sting", { abilityId: "9A41", source: boss }, responses.tankBuster()),
   ],
 } satisfies EncounterDefinition);

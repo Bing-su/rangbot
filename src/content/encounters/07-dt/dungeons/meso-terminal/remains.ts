@@ -4,6 +4,7 @@ import {
   callout,
   direction8,
   headingBearingRadians,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -32,12 +33,7 @@ function northTerrorSide(terrors: readonly Point2[]): "W" | "E" | null {
 }
 
 export const remainsTriggers = [
-  {
-    id: "recollection",
-    eventKind: "StartsUsing",
-    match: { abilityId: "AB31", source: remains },
-    response: responses.aoe(),
-  },
+  onCast("recollection", { abilityId: "AB31", source: remains }, responses.aoe()),
   {
     id: "memory-of-the-storm",
     eventKind: "StartsUsing",
@@ -46,12 +42,7 @@ export const remainsTriggers = [
       state.bombardment === "beforeStorm" ? { ...state, bombardment: "afterStorm" } : state,
     alert: callout("global.stackMarker"),
   },
-  {
-    id: "memory-of-the-pyre",
-    eventKind: "StartsUsing",
-    match: { abilityId: "AB30", source: remains },
-    response: responses.tankBuster(),
-  },
+  onCast("memory-of-the-pyre", { abilityId: "AB30", source: remains }, responses.tankBuster()),
   {
     id: "turmoil",
     eventKind: "ActionEffect",

@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 type State = { firstDeepCutTarget: string | null };
 
@@ -40,18 +46,8 @@ export const encounter = defineEncounter({
         };
       },
     },
-    {
-      id: "full-beat",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A6FF", source: "Dancing Green" },
-      response: responses.stack(),
-    },
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["A6F9", "A6C8"], source: "Dancing Green" },
-      response: responses.aoe(),
-    },
+    onCast("full-beat", { abilityId: "A6FF", source: "Dancing Green" }, responses.stack()),
+    onCast("raidwide", { abilityId: ["A6F9", "A6C8"], source: "Dancing Green" }, responses.aoe()),
     {
       id: "eighth-beats",
       eventKind: "StartsUsing",

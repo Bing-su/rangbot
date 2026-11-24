@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 import { blasts } from "./blasts";
 import { cleaves } from "./cleaves";
@@ -31,12 +37,7 @@ export const encounter = defineEncounter({
       match: { markerId: "01D7" },
       response: responses.tankBuster(),
     },
-    {
-      id: "wrath-of-zeus",
-      eventKind: "StartsUsing",
-      match: { abilityId: "92C7", source: "Wicked Thunder" },
-      response: responses.aoe(),
-    },
+    onCast("wrath-of-zeus", { abilityId: "92C7", source: "Wicked Thunder" }, responses.aoe()),
     {
       id: "left-roll",
       eventKind: "ActionEffect",

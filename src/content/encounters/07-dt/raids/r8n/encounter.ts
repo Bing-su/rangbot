@@ -9,6 +9,7 @@ import {
   headingBearingRadians,
   inspectPositionEvidence,
   missingPositionRequest,
+  onCast,
   responses,
   rotate16,
 } from "$src/content/api";
@@ -38,12 +39,7 @@ export const encounter = defineEncounter({
   initialState: () => ({ moonlightOrderKnown: false, received: 0, cleaves: {}, dash: 0 }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
-    {
-      id: "pursuit",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A38E", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("pursuit", { abilityId: "A38E", source: boss }, responses.aoe()),
     {
       id: "great-divide",
       eventKind: "headMarker",
@@ -210,12 +206,11 @@ export const encounter = defineEncounter({
       condition: ({ event, world }) => world.player.matches(event.targetId),
       response: responses.spread(),
     },
-    {
-      id: "ravenous-saber",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A743", source: boss },
-      response: responses.bigAoe({ durationMs: 7000 }),
-    },
+    onCast(
+      "ravenous-saber",
+      { abilityId: "A743", source: boss },
+      responses.bigAoe({ durationMs: 7000 }),
+    ),
     {
       id: "weal-lines",
       eventKind: "StartsUsing",

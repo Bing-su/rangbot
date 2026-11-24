@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 const boss = "Atticus the Primogenitor";
 const breathWarningDelayMs = 200;
@@ -110,18 +116,8 @@ export const encounter = defineEncounter({
       : undefined;
   },
   triggers: [
-    {
-      id: "intimidation",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9866", source: boss },
-      response: responses.aoe(),
-    },
-    {
-      id: "pyric-blast",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9865", source: boss },
-      response: responses.stack(),
-    },
+    onCast("intimidation", { abilityId: "9866", source: boss }, responses.aoe()),
+    onCast("pyric-blast", { abilityId: "9865", source: boss }, responses.stack()),
     {
       id: "collect-breaths",
       eventKind: "NpcYell",

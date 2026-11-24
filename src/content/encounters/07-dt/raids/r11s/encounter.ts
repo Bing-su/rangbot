@@ -7,6 +7,7 @@ import {
   direction8,
   headingBearingRadians,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -83,12 +84,7 @@ export const encounter = defineEncounter({
     },
     ...weaponTriggers,
     ...arenaSplitTriggers,
-    {
-      id: "crown-of-arcadia",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B406", source: "The Tyrant" },
-      response: responses.bigAoe(),
-    },
+    onCast("crown-of-arcadia", { abilityId: "B406", source: "The Tyrant" }, responses.bigAoe()),
     {
       id: "raw-steel-axe",
       eventKind: "StartsUsing",
@@ -127,12 +123,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "B415", source: "The Tyrant" },
       updateState: ({ state }) => ({ ...state, voidStardust: state.voidStardust ?? "stack" }),
     },
-    {
-      id: "crushing-comet",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B415", source: "The Tyrant" },
-      response: responses.stack(),
-    },
+    onCast("crushing-comet", { abilityId: "B415", source: "The Tyrant" }, responses.stack()),
     {
       id: "assault-evolved-count",
       eventKind: "StartsUsing",
@@ -214,12 +205,11 @@ export const encounter = defineEncounter({
       postRun: ({ state }) =>
         state.maelstromCount === 4 ? { alerts: [callout("baitGust", { severity: "info" })] } : {},
     },
-    {
-      id: "one-and-only",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B429", source: "The Tyrant" },
-      response: responses.bigAoe({ durationMs: 6000 }),
-    },
+    onCast(
+      "one-and-only",
+      { abilityId: "B429", source: "The Tyrant" },
+      responses.bigAoe({ durationMs: 6000 }),
+    ),
     {
       id: "great-wall-of-fire",
       eventKind: "StartsUsing",

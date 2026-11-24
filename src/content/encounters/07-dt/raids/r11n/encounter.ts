@@ -7,6 +7,7 @@ import {
   direction8,
   headingBearingRadians,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -125,12 +126,7 @@ export const encounter = defineEncounter({
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
     ...weaponTriggers,
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B3B6", "B3D1"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast("raidwide", { abilityId: ["B3B6", "B3D1"], source: boss }, responses.aoe()),
     {
       id: "axe",
       eventKind: "StartsUsing",

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, defineEncounter } from "$src/content/api";
+import { type EncounterDefinition, defineEncounter, onCast } from "$src/content/api";
 import { callout, responses } from "$src/content/global/responses";
 
 export const encounter = defineEncounter({
@@ -15,12 +15,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "9BB7", source: "Pkuucha" },
       alert: callout("outThenBehind", { severity: "info" }),
     },
-    {
-      id: "stirring-samba",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9BB8", source: "Pkuucha" },
-      response: responses.getBehind(),
-    },
+    onCast("stirring-samba", { abilityId: "9BB8", source: "Pkuucha" }, responses.getBehind()),
     {
       id: "gliding-swoop",
       eventKind: "StartsUsing",
@@ -40,11 +35,10 @@ export const encounter = defineEncounter({
       delayMs: 1200,
       response: responses.getBehind(),
     },
-    {
-      id: "pecking-flurry",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9B50", source: "Pkuucha" },
-      response: responses.aoe({ durationMs: 10000 }),
-    },
+    onCast(
+      "pecking-flurry",
+      { abilityId: "9B50", source: "Pkuucha" },
+      responses.aoe({ durationMs: 10000 }),
+    ),
   ],
 } satisfies EncounterDefinition);

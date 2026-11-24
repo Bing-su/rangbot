@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 type State = { firstColorRiotTarget: string | null };
 
@@ -10,12 +16,7 @@ export const encounter = defineEncounter({
   initialState: () => ({ firstColorRiotTarget: null }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
-    {
-      id: "mousse-mural",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A66F", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("mousse-mural", { abilityId: "A66F", source: boss }, responses.aoe()),
     {
       id: "pudding-party",
       eventKind: "headMarker",

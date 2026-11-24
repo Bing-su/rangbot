@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -122,18 +123,8 @@ export const encounter = defineEncounter({
       match: { abilityId: "8E21", source: antivirus },
       updateState: ({ state }) => ({ ...state, markedForDisinfection: false }),
     },
-    {
-      id: "cytolysis",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8E23", source: antivirus },
-      response: responses.aoe(),
-    },
-    {
-      id: "amalgam-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8DF1", "8DE3"], source: amalgam },
-      response: responses.aoe(),
-    },
+    onCast("cytolysis", { abilityId: "8E23", source: antivirus }, responses.aoe()),
+    onCast("amalgam-raidwide", { abilityId: ["8DF1", "8DE3"], source: amalgam }, responses.aoe()),
     {
       id: "supercell-matrix-triangle",
       eventKind: "StartsUsing",
@@ -185,24 +176,13 @@ export const encounter = defineEncounter({
       match: { abilityId: "9955", source: amalgam },
       alert: callout("outThenIn", { severity: "info" }),
     },
-    {
-      id: "disruption",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8F9D", source: eliminator },
-      response: responses.aoe(),
-    },
-    {
-      id: "partition-left",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9951", source: eliminator },
-      response: responses.goRight(),
-    },
-    {
-      id: "partition-right",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["985F", "9946"], source: eliminator },
-      response: responses.goLeft(),
-    },
+    onCast("disruption", { abilityId: "8F9D", source: eliminator }, responses.aoe()),
+    onCast("partition-left", { abilityId: "9951", source: eliminator }, responses.goRight()),
+    onCast(
+      "partition-right",
+      { abilityId: ["985F", "9946"], source: eliminator },
+      responses.goLeft(),
+    ),
     {
       id: "terminate",
       eventKind: "StartsUsing",
@@ -237,12 +217,7 @@ export const encounter = defineEncounter({
       delayMs: 5000,
       response: responses.aoe(),
     },
-    {
-      id: "impact",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8FBA", source: eliminator },
-      response: responses.knockback(),
-    },
+    onCast("impact", { abilityId: "8FBA", source: eliminator }, responses.knockback()),
     {
       id: "light-of-salvation",
       eventKind: "headMarker",

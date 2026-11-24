@@ -7,6 +7,7 @@ import {
   cardinals,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import type { PostRunContext } from "$src/engine/session/encounter-log-rule";
@@ -396,12 +397,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "C006", source: "Hollow King" },
       alert: callout("inRight", { severity: "info" }),
     },
-    {
-      id: "shantotto-flare-play",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C427", source: "Shantotto the Demon" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "shantotto-flare-play",
+      { abilityId: "C427", source: "Shantotto the Demon" },
+      responses.aoe(),
+    ),
     {
       id: "shantotto-vidohunir",
       eventKind: "headMarker",
@@ -414,12 +414,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "C41E", source: "Shantotto the Demon" },
       alert: callout("awayFront", { severity: "alert" }),
     },
-    {
-      id: "shantotto-superior-stone-aoe",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C411", source: "Shantotto the Demon" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "shantotto-superior-stone-aoe",
+      { abilityId: "C411", source: "Shantotto the Demon" },
+      responses.aoe(),
+    ),
     {
       id: "shantotto-circumscribed-fire-initial-call",
       eventKind: "StartsUsing",
@@ -479,42 +478,36 @@ export const encounter = defineEncounter({
       match: { markerId: "01F2" },
       response: responses.tankCleave(),
     },
-    {
-      id: "nemean-lion-fulmination-khalkeos",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3AC", source: "Nemean Lion" },
-      response: responses.aoe(),
-    },
-    {
-      id: "medusa-swarmsinger-left-shadow-slash",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3B3", source: "Medusa Swarmsinger" },
-      response: responses.goRight(),
-    },
-    {
-      id: "medusa-swarmsinger-right-shadow-slash",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3B2", source: "Medusa Swarmsinger" },
-      response: responses.goLeft(),
-    },
-    {
-      id: "medusa-swarmsinger-bellowing-grunt",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3B7", source: "Medusa Swarmsinger" },
-      response: responses.aoe(),
-    },
-    {
-      id: "medusa-swarmsinger-disregard",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3B4", source: "Medusa Swarmsinger" },
-      response: responses.aoe(),
-    },
-    {
-      id: "alexander-banishga-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C427", source: "Alexander Resurrected" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "nemean-lion-fulmination-khalkeos",
+      { abilityId: "C3AC", source: "Nemean Lion" },
+      responses.aoe(),
+    ),
+    onCast(
+      "medusa-swarmsinger-left-shadow-slash",
+      { abilityId: "C3B3", source: "Medusa Swarmsinger" },
+      responses.goRight(),
+    ),
+    onCast(
+      "medusa-swarmsinger-right-shadow-slash",
+      { abilityId: "C3B2", source: "Medusa Swarmsinger" },
+      responses.goLeft(),
+    ),
+    onCast(
+      "medusa-swarmsinger-bellowing-grunt",
+      { abilityId: "C3B7", source: "Medusa Swarmsinger" },
+      responses.aoe(),
+    ),
+    onCast(
+      "medusa-swarmsinger-disregard",
+      { abilityId: "C3B4", source: "Medusa Swarmsinger" },
+      responses.aoe(),
+    ),
+    onCast(
+      "alexander-banishga-raidwide",
+      { abilityId: "C427", source: "Alexander Resurrected" },
+      responses.aoe(),
+    ),
     {
       id: "alexander-banishga-spread",
       eventKind: "headMarker",
@@ -522,18 +515,16 @@ export const encounter = defineEncounter({
       condition: isYou,
       response: responses.spread(),
     },
-    {
-      id: "alexander-impartial-ruling-left",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3E0", source: "Alexander Resurrected" },
-      response: responses.rightThenLeft(),
-    },
-    {
-      id: "alexander-impartial-ruling-right",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3E1", source: "Alexander Resurrected" },
-      response: responses.leftThenRight(),
-    },
+    onCast(
+      "alexander-impartial-ruling-left",
+      { abilityId: "C3E0", source: "Alexander Resurrected" },
+      responses.rightThenLeft(),
+    ),
+    onCast(
+      "alexander-impartial-ruling-right",
+      { abilityId: "C3E1", source: "Alexander Resurrected" },
+      responses.leftThenRight(),
+    ),
     {
       id: "alexander-karmic-shielding",
       eventKind: "StartsUsing",
@@ -541,12 +532,11 @@ export const encounter = defineEncounter({
       suppressMs: 1000,
       alert: callout("alexander-karmic-shielding", { severity: "alarm" }),
     },
-    {
-      id: "alexander-divine-judgment",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C3E9", source: "Alexander Resurrected" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "alexander-divine-judgment",
+      { abilityId: "C3E9", source: "Alexander Resurrected" },
+      responses.aoe(),
+    ),
     {
       id: "alexander-divine-bolt",
       eventKind: "headMarker",
@@ -560,18 +550,12 @@ export const encounter = defineEncounter({
       condition: isYou,
       response: responses.spread(),
     },
-    {
-      id: "aw-aern-impact-stream",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C535", source: "Aw'aern" },
-      response: responses.aoe(),
-    },
-    {
-      id: "promathia-empty-salvation",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C48D", source: "Promathia" },
-      response: responses.aoe(),
-    },
+    onCast("aw-aern-impact-stream", { abilityId: "C535", source: "Aw'aern" }, responses.aoe()),
+    onCast(
+      "promathia-empty-salvation",
+      { abilityId: "C48D", source: "Promathia" },
+      responses.aoe(),
+    ),
     {
       id: "promathia-meteor",
       eventKind: "headMarker",
@@ -639,12 +623,11 @@ export const encounter = defineEncounter({
       match: { abilityId: "BFEA", source: "Shinryu Paradox" },
       alert: callout("shinryu-atomic-tail", { severity: "alert" }),
     },
-    {
-      id: "hollow-king-empty-proclamation",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C01B", source: "Hollow King" },
-      response: responses.aoe(),
-    },
+    onCast(
+      "hollow-king-empty-proclamation",
+      { abilityId: "C01B", source: "Hollow King" },
+      responses.aoe(),
+    ),
     {
       id: "hollow-king-cataclysmic-blade",
       eventKind: "StartsUsing",

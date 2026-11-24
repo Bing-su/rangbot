@@ -4,6 +4,7 @@ import {
   defineEncounter,
   directions8,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import {
@@ -85,12 +86,7 @@ export const encounter = defineEncounter({
         /^1[0-9A-F]{7}$/i.test(event.data0 ?? "") && world.player.matches(event.data0),
       alert: callout("coneSpread", info),
     },
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B582", "B57E"], source: "Red Hot" },
-      response: responses.aoe(),
-    },
+    onCast("raidwide", { abilityId: ["B582", "B57E"], source: "Red Hot" }, responses.aoe()),
     {
       id: "wave",
       eventKind: "Tether",

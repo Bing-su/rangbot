@@ -1,4 +1,9 @@
-import { type EncounterDefinition, type SharedState, defineEncounter } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  type SharedState,
+  defineEncounter,
+  onCast,
+} from "$src/content/api";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
 function mouserTile(x: number, y: number) {
@@ -57,18 +62,16 @@ export const encounter = defineEncounter({
         },
       },
     },
-    {
-      id: "paw-left-right",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9309", source: "Black Cat" },
-      response: responses.leftThenRight({ durationMs: 9500 }),
-    },
-    {
-      id: "paw-right-left",
-      eventKind: "StartsUsing",
-      match: { abilityId: "930C", source: "Black Cat" },
-      response: responses.rightThenLeft({ durationMs: 9500 }),
-    },
+    onCast(
+      "paw-left-right",
+      { abilityId: "9309", source: "Black Cat" },
+      responses.leftThenRight({ durationMs: 9500 }),
+    ),
+    onCast(
+      "paw-right-left",
+      { abilityId: "930C", source: "Black Cat" },
+      responses.rightThenLeft({ durationMs: 9500 }),
+    ),
     {
       id: "crossing",
       eventKind: "StartsUsingExtra",
@@ -93,24 +96,13 @@ export const encounter = defineEncounter({
       condition: isYou,
       alert: callout("uncrackedTile", { severity: "info" }),
     },
-    {
-      id: "bloody-scratch",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9340", source: "Black Cat" },
-      response: responses.aoe({ severity: "info" }),
-    },
-    {
-      id: "biscuit-maker",
-      eventKind: "StartsUsing",
-      match: { abilityId: "934A", source: "Black Cat" },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "stack",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["933C", "9319"], source: "Black Cat" },
-      response: responses.stack(),
-    },
+    onCast(
+      "bloody-scratch",
+      { abilityId: "9340", source: "Black Cat" },
+      responses.aoe({ severity: "info" }),
+    ),
+    onCast("biscuit-maker", { abilityId: "934A", source: "Black Cat" }, responses.tankBuster()),
+    onCast("stack", { abilityId: ["933C", "9319"], source: "Black Cat" }, responses.stack()),
     {
       id: "leaping-west-west-east",
       eventKind: "StartsUsing",
@@ -135,12 +127,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "9322", source: "Black Cat" },
       alert: callout("leapingEastEastWest", { severity: "info", durationMs: 10500 }),
     },
-    {
-      id: "shockwave",
-      eventKind: "StartsUsing",
-      match: { abilityId: "931D", source: "Black Cat" },
-      response: responses.knockback(),
-    },
+    onCast("shockwave", { abilityId: "931D", source: "Black Cat" }, responses.knockback()),
   ],
 } satisfies EncounterDefinition<
   SharedState,

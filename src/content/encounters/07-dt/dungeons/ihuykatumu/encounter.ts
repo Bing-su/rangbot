@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -15,12 +16,7 @@ export const encounter = defineEncounter({
   id: "dt-dungeon-ihuykatumu",
   zoneId: "48F",
   triggers: [
-    {
-      id: "punutiy-press",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8E8C", source: punutiy },
-      response: responses.aoe(),
-    },
+    onCast("punutiy-press", { abilityId: "8E8C", source: punutiy }, responses.aoe()),
     {
       id: "decay",
       eventKind: "StartsUsing",
@@ -39,12 +35,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "8EA2", source: punutiy },
       alert: callout("outThenIn", { severity: "info", durationMs: 6000 }),
     },
-    {
-      id: "uppercut",
-      eventKind: "StartsUsing",
-      match: { abilityId: "98DC", source: drowsie },
-      response: responses.tankBuster(),
-    },
+    onCast("uppercut", { abilityId: "98DC", source: drowsie }, responses.tankBuster()),
     {
       id: "wallop-small",
       eventKind: "StartsUsing",
@@ -74,18 +65,8 @@ export const encounter = defineEncounter({
       condition: isYou,
       alert: callout("moveAway", { severity: "info" }),
     },
-    {
-      id: "blade",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8DFB", "8E04"], source: apollyon },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "high-wind",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8DF5", source: apollyon },
-      response: responses.aoe(),
-    },
+    onCast("blade", { abilityId: ["8DFB", "8E04"], source: apollyon }, responses.tankBuster()),
+    onCast("high-wind", { abilityId: "8DF5", source: apollyon }, responses.aoe()),
     {
       id: "swarming-locust-first",
       eventKind: "ActionEffect",

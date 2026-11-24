@@ -1,27 +1,22 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 export const encounter = defineEncounter({
   id: "dt-raid-r3n",
   zoneId: "4CD",
   triggers: [
-    {
-      id: "brutal-burn",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9429", source: "Brute Bomber" },
-      response: responses.stack(),
-    },
-    {
-      id: "brutal-impact",
-      eventKind: "StartsUsing",
-      match: { abilityId: "93D6", source: "Brute Bomber" },
-      response: responses.aoe(),
-    },
-    {
-      id: "knuckle-sandwich",
-      eventKind: "StartsUsing",
-      match: { abilityId: "93D5", source: "Brute Bomber" },
-      response: responses.tankBuster(),
-    },
+    onCast("brutal-burn", { abilityId: "9429", source: "Brute Bomber" }, responses.stack()),
+    onCast("brutal-impact", { abilityId: "93D6", source: "Brute Bomber" }, responses.aoe()),
+    onCast(
+      "knuckle-sandwich",
+      { abilityId: "93D5", source: "Brute Bomber" },
+      responses.tankBuster(),
+    ),
     {
       id: "lariat-east",
       eventKind: "StartsUsing",
@@ -34,12 +29,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "9AD5", source: "Brute Bomber" },
       alert: callout("west"),
     },
-    {
-      id: "murderous-mist",
-      eventKind: "StartsUsing",
-      match: { abilityId: "93B5", source: "Brute Bomber" },
-      response: responses.getBehind(),
-    },
+    onCast("murderous-mist", { abilityId: "93B5", source: "Brute Bomber" }, responses.getBehind()),
     {
       id: "barbarous-barrage",
       eventKind: "StartsUsing",

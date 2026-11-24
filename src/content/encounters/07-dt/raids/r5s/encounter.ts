@@ -3,6 +3,7 @@ import {
   type EncounterTriggers,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -79,18 +80,8 @@ export const encounter = defineEncounter({
         ],
       }),
     })),
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["A723", "A770"], source: boss },
-      response: responses.bigAoe(),
-    },
-    {
-      id: "disco",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A756", source: boss },
-      response: responses.bigAoe(),
-    },
+    onCast("raidwide", { abilityId: ["A723", "A770"], source: boss }, responses.bigAoe()),
+    onCast("disco", { abilityId: "A756", source: boss }, responses.bigAoe()),
     {
       id: "inside-out",
       eventKind: "StartsUsing",
@@ -109,12 +100,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "A75B", source: boss },
       alert: callout("partner", { severity: "info" }),
     },
-    {
-      id: "eighth-beats",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A75D", source: boss },
-      response: responses.spread(),
-    },
+    onCast("eighth-beats", { abilityId: "A75D", source: boss }, responses.spread()),
     ...debuffs,
     ...dances,
   ],

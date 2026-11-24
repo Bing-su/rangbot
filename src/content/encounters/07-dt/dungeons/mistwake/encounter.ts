@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 const catoblepas = "Treno Catoblepas";
 const amdusias = "Amdusias";
@@ -8,12 +14,7 @@ export const encounter = defineEncounter({
   id: "dt-dungeon-mistwake",
   zoneId: "522",
   triggers: [
-    {
-      id: "earthquake",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A93F", source: catoblepas },
-      response: responses.aoe(),
-    },
+    onCast("earthquake", { abilityId: "A93F", source: catoblepas }, responses.aoe()),
     {
       id: "thunder-ii",
       eventKind: "StartsUsing",
@@ -26,12 +27,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "A942", source: catoblepas },
       alert: callout("hideBehindRock"),
     },
-    {
-      id: "catoblepas-buster",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A941", source: catoblepas },
-      response: responses.tankBuster(),
-    },
+    onCast("catoblepas-buster", { abilityId: "A941", source: catoblepas }, responses.tankBuster()),
     {
       id: "ray-on-you",
       eventKind: "StartsUsing",
@@ -52,53 +48,18 @@ export const encounter = defineEncounter({
       match: { abilityId: "A947", source: catoblepas },
       alert: callout("awayFromFront"),
     },
-    {
-      id: "concerto-behind",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B118", source: amdusias },
-      response: responses.getBehind(),
-    },
+    onCast("concerto-behind", { abilityId: "B118", source: amdusias }, responses.getBehind()),
     {
       id: "concerto-front",
       eventKind: "StartsUsing",
       match: { abilityId: "B11D", source: amdusias },
       alert: callout("goFront"),
     },
-    {
-      id: "amdusias-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B126", "B120"], source: amdusias },
-      response: responses.aoe(),
-    },
-    {
-      id: "shockbolt",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B12C", source: amdusias },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "amdusias-thunder-iii",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B129", source: amdusias },
-      response: responses.stack(),
-    },
-    {
-      id: "thunderspark",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B0EB", source: griffin },
-      response: responses.aoe(),
-    },
-    {
-      id: "high-volts",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B0EC", source: griffin },
-      response: responses.spread(),
-    },
-    {
-      id: "golden-talons",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B0F9", source: griffin },
-      response: responses.tankBuster(),
-    },
+    onCast("amdusias-raidwide", { abilityId: ["B126", "B120"], source: amdusias }, responses.aoe()),
+    onCast("shockbolt", { abilityId: "B12C", source: amdusias }, responses.tankBuster()),
+    onCast("amdusias-thunder-iii", { abilityId: "B129", source: amdusias }, responses.stack()),
+    onCast("thunderspark", { abilityId: "B0EB", source: griffin }, responses.aoe()),
+    onCast("high-volts", { abilityId: "B0EC", source: griffin }, responses.spread()),
+    onCast("golden-talons", { abilityId: "B0F9", source: griffin }, responses.tankBuster()),
   ],
 } satisfies EncounterDefinition);

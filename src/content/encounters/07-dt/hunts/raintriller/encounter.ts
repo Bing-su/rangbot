@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 type Safe = "in" | "out" | "behind";
 type Sequence = readonly [Safe, Safe, Safe];
@@ -26,12 +32,7 @@ export const encounter = defineEncounter({
     return event.kind === "StartsUsing" ? event.sourceId : undefined;
   },
   triggers: [
-    {
-      id: "drop-of-venom",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9B4A", source: boss },
-      response: responses.stack(),
-    },
+    onCast("drop-of-venom", { abilityId: "9B4A", source: boss }, responses.stack()),
     {
       id: "collect-song",
       eventKind: "NpcYell",

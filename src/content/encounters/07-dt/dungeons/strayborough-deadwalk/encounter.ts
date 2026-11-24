@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -23,12 +24,7 @@ export const encounter = defineEncounter({
   zoneId: "4B4",
   initialState: (): State => ({ playerIsGhost: false, solidLinesNext: false }),
   triggers: [
-    {
-      id: "leonogg-malicious-mist",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8EB1", source: leonogg },
-      response: responses.aoe(),
-    },
+    onCast("leonogg-malicious-mist", { abilityId: "8EB1", source: leonogg }, responses.aoe()),
     {
       id: "falling-nightmare",
       eventKind: "ActionEffect",
@@ -60,12 +56,7 @@ export const encounter = defineEncounter({
       match: { markerId: "00DA" },
       response: responses.tankBuster(),
     },
-    {
-      id: "sordid-steam",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8F75", source: jack },
-      response: responses.aoe(),
-    },
+    onCast("sordid-steam", { abilityId: "8F75", source: jack }, responses.aoe()),
     {
       id: "ghostly-guise-gained",
       eventKind: "GainsEffect",

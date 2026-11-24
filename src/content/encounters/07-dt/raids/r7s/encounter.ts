@@ -4,6 +4,7 @@ import {
   type RuleContext,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -235,12 +236,7 @@ export const encounter = defineEncounter({
         return { state: next, alerts: [callout(`${wall}.${followup}.${side}`)] };
       },
     },
-    {
-      id: "revenge-of-the-vines",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A587", source: boss },
-      response: responses.bigAoe(),
-    },
+    onCast("revenge-of-the-vines", { abilityId: "A587", source: boss }, responses.bigAoe()),
     {
       id: "thorny-tether",
       eventKind: "Tether",

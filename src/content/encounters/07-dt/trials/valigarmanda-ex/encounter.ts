@@ -5,6 +5,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import {
@@ -25,8 +26,8 @@ type State = {
   avalanche: Avalanche | null;
   iceNorthSpheres: readonly string[];
 };
-type Groups = { skyruin: "StartsUsing" | "ActionEffect" };
 
+type Groups = { skyruin: "StartsUsing" | "ActionEffect" };
 const wedges = [
   { ids: ["900E", "9010"], safe: "leftWedge" },
   { ids: ["900F", "9011"], safe: "middleWedge" },
@@ -183,12 +184,7 @@ export const encounter = defineEncounter({
       delayMs: 6000,
       alert: callout("bleedAoe", { severity: "info" }),
     },
-    {
-      id: "triscourge",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8FE7", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("triscourge", { abilityId: "8FE7", source: boss }, responses.aoe()),
     {
       id: "volcano",
       eventKind: "MapEffect",
@@ -248,18 +244,12 @@ export const encounter = defineEncounter({
           alert: callout(safe),
         }) satisfies EncounterTrigger<State>,
     ),
-    {
-      id: "disaster-zone",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8FD5", "8FD7", "8FD9"], source: boss },
-      response: responses.bigAoe(),
-    },
-    {
-      id: "ruin-foretold",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9692", source: boss },
-      response: responses.aoe(),
-    },
+    onCast(
+      "disaster-zone",
+      { abilityId: ["8FD5", "8FD7", "8FD9"], source: boss },
+      responses.bigAoe(),
+    ),
+    onCast("ruin-foretold", { abilityId: "9692", source: boss }, responses.aoe()),
     {
       id: "beacon-wild-charge",
       eventKind: "GainsEffect",
@@ -410,11 +400,6 @@ export const encounter = defineEncounter({
       match: { abilityId: "8FF0", source: boss },
       alert: callout("moveAround"),
     },
-    {
-      id: "wrath-unfurled",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9945", source: boss },
-      response: responses.aoe(),
-    },
+    onCast("wrath-unfurled", { abilityId: "9945", source: boss }, responses.aoe()),
   ],
 } satisfies EncounterDefinition<State, Groups>);

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, defineEncounter } from "$src/content/api";
+import { type EncounterDefinition, defineEncounter, onCast } from "$src/content/api";
 import { callout, responses } from "$src/content/global/responses";
 
 type State = { safe: "cardinals" | "intercards" | null };
@@ -17,12 +17,7 @@ export const encounter = defineEncounter({
       : undefined;
   },
   triggers: [
-    {
-      id: "electrical-overload",
-      eventKind: "StartsUsing",
-      match: { abilityId: "98C1", source: "Heshuala" },
-      response: responses.aoe(),
-    },
+    onCast("electrical-overload", { abilityId: "98C1", source: "Heshuala" }, responses.aoe()),
     {
       id: "stored",
       eventKind: "GainsEffect",

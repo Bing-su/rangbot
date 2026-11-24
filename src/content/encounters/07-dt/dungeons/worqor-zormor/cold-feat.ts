@@ -5,6 +5,7 @@ import {
   callout,
   headingBearingRadians,
   intercardinals,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -130,12 +131,7 @@ function coldFeatCall(stage: "start" | "move", directions: readonly Direction8[]
 }
 
 export const coldFeatTriggers = [
-  {
-    id: "frosting-fracas",
-    eventKind: "StartsUsing",
-    match: { abilityId: "8DB8", source: boss },
-    response: responses.aoe(),
-  },
+  onCast("frosting-fracas", { abilityId: "8DB8", source: boss }, responses.aoe()),
   {
     id: "fluffle-up",
     eventKind: "StartsUsing",

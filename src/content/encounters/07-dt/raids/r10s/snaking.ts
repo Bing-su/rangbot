@@ -1,4 +1,4 @@
-import { type EncounterTriggers, callout, isYou, responses } from "$src/content/api";
+import { type EncounterTriggers, callout, isYou, onCast, responses } from "$src/content/api";
 
 import type { Snaking, State } from "./state";
 
@@ -122,12 +122,7 @@ export const snakingTriggers = [
       };
     },
   },
-  {
-    id: "firesnaking",
-    eventKind: "StartsUsing",
-    match: { abilityId: ["B381", "B5AE"], source: "Red Hot" },
-    response: responses.bigAoe(),
-  },
+  onCast("firesnaking", { abilityId: ["B381", "B5AE"], source: "Red Hot" }, responses.bigAoe()),
   {
     id: "snaking-debuff",
     eventKind: "GainsEffect",

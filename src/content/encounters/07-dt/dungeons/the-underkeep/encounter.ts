@@ -8,6 +8,7 @@ import {
   headingBearingRadians,
   isYou,
   missingPositionRequest,
+  onCast,
   positionEvidence,
   responses,
   rotate8,
@@ -98,18 +99,8 @@ export const encounter = defineEncounter({
   zoneId: "4F2",
   initialState: (): State => ({ turrets: [], tethers: {}, orbs: [], moveAfter: null }),
   triggers: [
-    {
-      id: "chilling-chirp",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A633", source: gargant },
-      response: responses.aoe(),
-    },
-    {
-      id: "almighty-racket",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A632", source: gargant },
-      response: responses.getBehind(),
-    },
+    onCast("chilling-chirp", { abilityId: "A633", source: gargant }, responses.aoe()),
+    onCast("almighty-racket", { abilityId: "A632", source: gargant }, responses.getBehind()),
     {
       id: "aerial-ambush",
       eventKind: "ActorControlExtra",
@@ -123,24 +114,9 @@ export const encounter = defineEncounter({
       condition: isYou,
       response: responses.spread(),
     },
-    {
-      id: "trap-jaws",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A634", source: gargant },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "field-of-scorn",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A653", source: soldier },
-      response: responses.aoe(),
-    },
-    {
-      id: "thunderous-slash",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A880", source: soldier },
-      response: responses.tankBuster(),
-    },
+    onCast("trap-jaws", { abilityId: "A634", source: gargant }, responses.tankBuster()),
+    onCast("field-of-scorn", { abilityId: "A653", source: soldier }, responses.aoe()),
+    onCast("thunderous-slash", { abilityId: "A880", source: soldier }, responses.tankBuster()),
     {
       id: "collect-turrets",
       eventKind: "MapEffect",

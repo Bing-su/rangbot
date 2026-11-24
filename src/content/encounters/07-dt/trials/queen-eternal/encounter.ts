@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -94,12 +95,11 @@ export const encounter = defineEncounter({
           alert: callout(key),
         }) satisfies EncounterTrigger<State>,
     ),
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8EFE", "8EFF", "8F00", "9A6B"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast(
+      "raidwide",
+      { abilityId: ["8EFE", "8EFF", "8F00", "9A6B"], source: boss },
+      responses.aoe(),
+    ),
     {
       id: "aethertithe-raidwide",
       eventKind: "StartsUsing",
@@ -128,12 +128,7 @@ export const encounter = defineEncounter({
       condition: isYou,
       alert: callout("regaliaOnYou"),
     },
-    {
-      id: "knockback",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["8F01", "8F03"], source: boss },
-      response: responses.knockback(),
-    },
+    onCast("knockback", { abilityId: ["8F01", "8F03"], source: boss }, responses.knockback()),
     {
       id: "initial-levitation",
       eventKind: "GainsEffect",

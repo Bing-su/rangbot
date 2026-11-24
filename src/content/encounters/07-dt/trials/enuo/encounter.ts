@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -20,24 +21,13 @@ const encounter = defineEncounter({
     flareTargets: [],
   }),
   triggers: [
-    {
-      id: "meteorain",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C333", source: boss },
-      response: responses.aoe({ durationMs: 4700 }),
-    },
-    {
-      id: "almagest",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C308", source: boss },
-      response: responses.aoe({ durationMs: 5000 }),
-    },
-    {
-      id: "lightless-world",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C327", source: boss },
-      response: responses.bigAoe({ durationMs: 8300 }),
-    },
+    onCast("meteorain", { abilityId: "C333", source: boss }, responses.aoe({ durationMs: 4700 })),
+    onCast("almagest", { abilityId: "C308", source: boss }, responses.aoe({ durationMs: 5000 })),
+    onCast(
+      "lightless-world",
+      { abilityId: "C327", source: boss },
+      responses.bigAoe({ durationMs: 8300 }),
+    ),
     {
       id: "deep-freeze",
       eventKind: "StartsUsing",
@@ -66,12 +56,11 @@ const encounter = defineEncounter({
         };
       },
     },
-    {
-      id: "shrouded-holy",
-      eventKind: "StartsUsing",
-      match: { abilityId: "C32F", source: boss },
-      response: responses.stack({ durationMs: 5000 }),
-    },
+    onCast(
+      "shrouded-holy",
+      { abilityId: "C32F", source: boss },
+      responses.stack({ durationMs: 5000 }),
+    ),
     {
       id: "dimension-zero",
       eventKind: "headMarker",

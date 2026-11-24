@@ -3,6 +3,7 @@ import {
   type EncounterDefinition,
   type EncounterTrigger,
   defineEncounter,
+  onCast,
 } from "$src/content/api";
 import { callout, isYou, responses } from "$src/content/global/responses";
 
@@ -30,30 +31,18 @@ export const encounter = defineEncounter({
         ],
       }),
     },
-    {
-      id: "one-two-paw-left-right",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9436", source: "Black Cat" },
-      response: responses.leftThenRight({ durationMs: 9500 }),
-    },
-    {
-      id: "one-two-paw-right-left",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9439", source: "Black Cat" },
-      response: responses.rightThenLeft({ durationMs: 9500 }),
-    },
-    {
-      id: "biscuit-maker",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9495", source: "Black Cat" },
-      response: responses.tankBuster(),
-    },
-    {
-      id: "bloody-scratch",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9494", source: "Black Cat" },
-      response: responses.bigAoe(),
-    },
+    onCast(
+      "one-two-paw-left-right",
+      { abilityId: "9436", source: "Black Cat" },
+      responses.leftThenRight({ durationMs: 9500 }),
+    ),
+    onCast(
+      "one-two-paw-right-left",
+      { abilityId: "9439", source: "Black Cat" },
+      responses.rightThenLeft({ durationMs: 9500 }),
+    ),
+    onCast("biscuit-maker", { abilityId: "9495", source: "Black Cat" }, responses.tankBuster()),
+    onCast("bloody-scratch", { abilityId: "9494", source: "Black Cat" }, responses.bigAoe()),
     {
       id: "mouser",
       eventKind: "StartsUsing",
@@ -149,12 +138,7 @@ export const encounter = defineEncounter({
       delayMs: 24400,
       alert: healerGroups,
     },
-    {
-      id: "overshadow",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9497", source: "Black Cat" },
-      response: responses.stack(),
-    },
+    onCast("overshadow", { abilityId: "9497", source: "Black Cat" }, responses.stack()),
     {
       id: "splintering-nails",
       eventKind: "StartsUsing",

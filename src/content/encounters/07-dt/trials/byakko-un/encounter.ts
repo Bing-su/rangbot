@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import { tankOrBlueMage } from "$src/content/encounters/07-dt/trials/unreal-roles";
@@ -18,30 +19,19 @@ export const encounter = defineEncounter({
       on: { kind: "timelineCue", eventId: "fight/main/fell-swoop-2651", beforeMs: 5000 },
       alert: callout("global.bigAoe"),
     },
-    {
-      id: "heavenly-strike",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9BFB", source: "Byakko" },
-      response: responses.tankCleave({ severity: "alert" }),
-    },
+    onCast(
+      "heavenly-strike",
+      { abilityId: "9BFB", source: "Byakko" },
+      responses.tankCleave({ severity: "alert" }),
+    ),
     {
       id: "sweep-intermission",
       eventKind: "StartsUsing",
       match: { abilityId: "9C15", source: "Byakko" },
       alert: callout("global.getIn"),
     },
-    {
-      id: "sweep-standard",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9BFC", source: "Byakko" },
-      response: responses.getBehind(),
-    },
-    {
-      id: "storm-pulse",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9BFD", source: "Byakko" },
-      response: responses.aoe(),
-    },
+    onCast("sweep-standard", { abilityId: "9BFC", source: "Byakko" }, responses.getBehind()),
+    onCast("storm-pulse", { abilityId: "9BFD", source: "Byakko" }, responses.aoe()),
     {
       id: "distant-clap",
       eventKind: "StartsUsing",

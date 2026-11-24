@@ -3,6 +3,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -30,30 +31,18 @@ export const encounter = defineEncounter({
       match: { abilityId: "9975", source: boss },
       alert: callout("avoidCleave", { severity: "info" }),
     },
-    {
-      id: "twinscorch-left",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9AB1", source: boss },
-      response: responses.rightThenLeft({ severity: "alert", durationMs: 6700 }),
-    },
-    {
-      id: "twinscorch-right",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9AB2", source: boss },
-      response: responses.leftThenRight({ severity: "alert", durationMs: 6700 }),
-    },
-    {
-      id: "captive-bolt",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9980", source: boss },
-      response: responses.stack(),
-    },
-    {
-      id: "culling-blade",
-      eventKind: "StartsUsing",
-      match: { abilityId: "997F", source: boss },
-      response: responses.aoe(),
-    },
+    onCast(
+      "twinscorch-left",
+      { abilityId: "9AB1", source: boss },
+      responses.rightThenLeft({ severity: "alert", durationMs: 6700 }),
+    ),
+    onCast(
+      "twinscorch-right",
+      { abilityId: "9AB2", source: boss },
+      responses.leftThenRight({ severity: "alert", durationMs: 6700 }),
+    ),
+    onCast("captive-bolt", { abilityId: "9980", source: boss }, responses.stack()),
+    onCast("culling-blade", { abilityId: "997F", source: boss }, responses.aoe()),
     {
       id: "pyre-of-rebirth",
       eventKind: "GainsEffect",

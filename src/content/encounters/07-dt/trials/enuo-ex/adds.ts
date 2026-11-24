@@ -6,6 +6,7 @@ import {
   directions16,
   directions8,
   isYou,
+  onCast,
   responses,
   rotate16,
 } from "$src/content/api";
@@ -41,12 +42,11 @@ function assignment({ state, world, context }: RuleContext<"StartsUsing", State,
 }
 
 const addTriggers = [
-  {
-    id: "looming-emptiness",
-    eventKind: "StartsUsing",
-    match: { abilityId: "C33E", source: "Looming Shadow" },
-    response: responses.knockback(),
-  },
+  onCast(
+    "looming-emptiness",
+    { abilityId: "C33E", source: "Looming Shadow" },
+    responses.knockback(),
+  ),
   {
     id: "tower-positions",
     eventKind: "StartsUsingExtra",

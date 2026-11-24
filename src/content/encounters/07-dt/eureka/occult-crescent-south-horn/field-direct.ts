@@ -1,26 +1,23 @@
-import { type EncounterTriggers, callout, responses } from "$src/content/api";
+import { type EncounterTriggers, callout, onCast, responses } from "$src/content/api";
 
 import type { State } from "./state";
 const info = { severity: "info" } as const;
 export const directFieldTriggers = [
-  {
-    id: "cloister-demon-tidal-breath",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A190", source: "Cloister Demon" },
-    response: responses.getBehind(),
-  },
-  {
-    id: "berserker-scathing-sweep",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A6C3", source: "Crescent Berserker" },
-    response: responses.getBehind(),
-  },
-  {
-    id: "hinkypunk-dread-dive",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A1A4", source: "Hinkypunk" },
-    response: responses.tankBuster(),
-  },
+  onCast(
+    "cloister-demon-tidal-breath",
+    { abilityId: "A190", source: "Cloister Demon" },
+    responses.getBehind(),
+  ),
+  onCast(
+    "berserker-scathing-sweep",
+    { abilityId: "A6C3", source: "Crescent Berserker" },
+    responses.getBehind(),
+  ),
+  onCast(
+    "hinkypunk-dread-dive",
+    { abilityId: "A1A4", source: "Hinkypunk" },
+    responses.tankBuster(),
+  ),
   {
     id: "hinkypunk-shades-nest",
     eventKind: "StartsUsing",
@@ -54,24 +51,18 @@ export const directFieldTriggers = [
     match: { abilityId: "A0BC", source: "Black Star" },
     alert: callout("global.getIn"),
   },
-  {
-    id: "neo-garula-squash",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A0E5", source: "Neo Garula" },
-    response: responses.tankBuster(),
-  },
+  onCast("neo-garula-squash", { abilityId: "A0E5", source: "Neo Garula" }, responses.tankBuster()),
   {
     id: "lion-rampant-fearsome-glint",
     eventKind: "StartsUsing",
     match: { abilityId: "A1C3", source: "Lion Rampant" },
     alert: callout("global.awayFromFront"),
   },
-  {
-    id: "death-claw-dirty-nails",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A174", source: "Death Claw" },
-    response: responses.tankBuster(),
-  },
+  onCast(
+    "death-claw-dirty-nails",
+    { abilityId: "A174", source: "Death Claw" },
+    responses.tankBuster(),
+  ),
   {
     id: "death-claw-grip-of-poison",
     eventKind: "StartsUsing",
@@ -96,12 +87,11 @@ export const directFieldTriggers = [
     match: { abilityId: "A151", source: "Repaired Lion" },
     alert: callout("global.awayFromFront"),
   },
-  {
-    id: "repaired-lion-scratch",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A155", source: "Repaired Lion" },
-    response: responses.tankBuster(),
-  },
+  onCast(
+    "repaired-lion-scratch",
+    { abilityId: "A155", source: "Repaired Lion" },
+    responses.tankBuster(),
+  ),
   {
     id: "nymian-petalodus-hydrocleave",
     eventKind: "StartsUsing",
@@ -120,12 +110,7 @@ export const directFieldTriggers = [
     match: { abilityId: "A3F4", source: "Sisyphus" },
     alert: callout("global.awayFromFront"),
   },
-  {
-    id: "sisyphus-thunder-iv",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A407", source: "Sisyphus" },
-    response: responses.aoe(),
-  },
+  onCast("sisyphus-thunder-iv", { abilityId: "A407", source: "Sisyphus" }, responses.aoe()),
   {
     id: "sisyphus-thunderous-memory-in",
     eventKind: "StartsUsing",
@@ -153,12 +138,11 @@ export const directFieldTriggers = [
     match: { abilityId: "768F", source: "Dehumidifier" },
     alert: callout("global.awayFromFront"),
   },
-  {
-    id: "advanced-aevis-zombie-breath",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A414", source: "Advanced Aevis" },
-    response: responses.getBehind(),
-  },
+  onCast(
+    "advanced-aevis-zombie-breath",
+    { abilityId: "A414", source: "Advanced Aevis" },
+    responses.getBehind(),
+  ),
   {
     id: "advanced-aevis-triple-flight",
     eventKind: "StartsUsing",
@@ -184,30 +168,19 @@ export const directFieldTriggers = [
     match: { abilityId: "A1AC", source: "Ropross" },
     alert: callout("global.awayFromFront"),
   },
-  {
-    id: "ropross-aero-iv",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A1AF", source: "Ropross" },
-    response: responses.aoe(),
-  },
-  {
-    id: "lifereaper-soul-sweep",
-    eventKind: "StartsUsing",
-    match: { abilityId: ["A4C1", "A4C5"], source: "Lifereaper" },
-    response: responses.getBehind(),
-  },
+  onCast("ropross-aero-iv", { abilityId: "A1AF", source: "Ropross" }, responses.aoe()),
+  onCast(
+    "lifereaper-soul-sweep",
+    { abilityId: ["A4C1", "A4C5"], source: "Lifereaper" },
+    responses.getBehind(),
+  ),
   {
     id: "lifereaper-menace",
     eventKind: "StartsUsing",
     match: { abilityId: ["A4BF", "A4C4"], source: "Lifereaper" },
     alert: callout("global.getOut"),
   },
-  {
-    id: "lifereaper-dismal-roar",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A4C9", source: "Lifereaper" },
-    response: responses.aoe(),
-  },
+  onCast("lifereaper-dismal-roar", { abilityId: "A4C9", source: "Lifereaper" }, responses.aoe()),
   {
     id: "lifereaper-sweeping-charge",
     eventKind: "StartsUsing",
@@ -281,18 +254,16 @@ export const directFieldTriggers = [
     match: { abilityId: "A330", source: "Nammu" },
     alert: callout("inThenOut", info),
   },
-  {
-    id: "nammu-left-twin-tentacle",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A333", source: "Nammu" },
-    response: responses.rightThenLeft(),
-  },
-  {
-    id: "nammu-right-twin-tentacle",
-    eventKind: "StartsUsing",
-    match: { abilityId: "A335", source: "Nammu" },
-    response: responses.leftThenRight(),
-  },
+  onCast(
+    "nammu-left-twin-tentacle",
+    { abilityId: "A333", source: "Nammu" },
+    responses.rightThenLeft(),
+  ),
+  onCast(
+    "nammu-right-twin-tentacle",
+    { abilityId: "A335", source: "Nammu" },
+    responses.leftThenRight(),
+  ),
   {
     id: "nammu-void-water-iv",
     eventKind: "StartsUsing",

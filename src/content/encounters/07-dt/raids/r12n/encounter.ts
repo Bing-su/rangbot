@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -142,12 +143,7 @@ export const encounter = defineEncounter({
       suppressMs: 1000,
       response: responses.spread(),
     },
-    {
-      id: "fixer",
-      eventKind: "StartsUsing",
-      match: { abilityId: "B494", source: boss },
-      response: responses.aoe({ durationMs: 4700 }),
-    },
+    onCast("fixer", { abilityId: "B494", source: boss }, responses.aoe({ durationMs: 4700 })),
     {
       id: "bloodshed-west",
       eventKind: "StartsUsing",
@@ -207,12 +203,7 @@ export const encounter = defineEncounter({
           : { alerts: [callout("projection", { ...info, durationMs: 7000, values: { dir } })] };
       },
     },
-    {
-      id: "splattershed",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B9BD", "B9C0", "BBE0"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast("splattershed", { abilityId: ["B9BD", "B9C0", "BBE0"], source: boss }, responses.aoe()),
     {
       id: "fission",
       eventKind: "ActionEffect",

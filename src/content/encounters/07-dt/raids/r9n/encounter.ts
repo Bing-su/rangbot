@@ -9,6 +9,7 @@ import {
   direction16,
   intercardinals as directions,
   headingBearingRadians,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -72,12 +73,11 @@ export const encounter = defineEncounter({
       suppressMs: 1000,
       alert: callout("lines", info),
     },
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["B361", "B33E", "B340", "B341", "B344", "B333"], source: boss },
-      response: responses.aoe(),
-    },
+    onCast(
+      "raidwide",
+      { abilityId: ["B361", "B33E", "B340", "B341", "B344", "B333"], source: boss },
+      responses.aoe(),
+    ),
     {
       id: "half-moon",
       eventKind: "StartsUsing",

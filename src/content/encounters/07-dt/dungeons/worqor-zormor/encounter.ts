@@ -1,4 +1,10 @@
-import { type EncounterDefinition, callout, defineEncounter, responses } from "$src/content/api";
+import {
+  type EncounterDefinition,
+  callout,
+  defineEncounter,
+  onCast,
+  responses,
+} from "$src/content/api";
 
 import { type ColdFeatState, coldFeatTriggers } from "./cold-feat";
 
@@ -37,12 +43,7 @@ export const encounter = defineEncounter({
           : { ...state, storm: state.storm ?? false },
     },
     ...coldFeatTriggers,
-    {
-      id: "wind-unbound",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8DBA", source: kahderyor },
-      response: responses.aoe(),
-    },
+    onCast("wind-unbound", { abilityId: "8DBA", source: kahderyor }, responses.aoe()),
     {
       id: "crystalline-storm",
       eventKind: "StartsUsing",
@@ -87,18 +88,8 @@ export const encounter = defineEncounter({
       match: { abilityId: "8DC3", source: kahderyor },
       alert: callout("spreadThenBreakCrystals", { ...info, durationMs: 7000 }),
     },
-    {
-      id: "heaving-haymaker",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8DAD", source: gurfurlur },
-      response: responses.aoe(),
-    },
-    {
-      id: "enduring-glory",
-      eventKind: "StartsUsing",
-      match: { abilityId: "8DE0", source: gurfurlur },
-      response: responses.bigAoe(),
-    },
+    onCast("heaving-haymaker", { abilityId: "8DAD", source: gurfurlur }, responses.aoe()),
+    onCast("enduring-glory", { abilityId: "8DE0", source: gurfurlur }, responses.bigAoe()),
     {
       id: "sledgehammer",
       eventKind: "StartsUsing",

@@ -3,6 +3,7 @@ import {
   type EncounterTrigger,
   callout,
   defineEncounter,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -145,18 +146,12 @@ export const encounter = defineEncounter({
     circuitSide: null,
   }),
   triggers: [
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["934B", "934C", "9354", "9356"], source: boss },
-      response: responses.aoe(),
-    },
-    {
-      id: "patricidal-pique",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9353", source: boss },
-      response: responses.tankBuster(),
-    },
+    onCast(
+      "raidwide",
+      { abilityId: ["934B", "934C", "9354", "9356"], source: boss },
+      responses.aoe(),
+    ),
+    onCast("patricidal-pique", { abilityId: "9353", source: boss }, responses.tankBuster()),
     {
       id: "double-edged-swords",
       eventKind: "StartsUsingExtra",
@@ -191,12 +186,11 @@ export const encounter = defineEncounter({
       delayMs: 11500,
       alert: callout("expanding", { severity: "info", durationMs: 9500 }),
     },
-    {
-      id: "intermission-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9370", source: boss },
-      response: responses.bigAoe({ severity: "alert" }),
-    },
+    onCast(
+      "intermission-raidwide",
+      { abilityId: "9370", source: boss },
+      responses.bigAoe({ severity: "alert" }),
+    ),
     {
       id: "smiting-circuit-under",
       eventKind: "StartsUsing",

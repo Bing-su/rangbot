@@ -6,6 +6,7 @@ import {
   defineEncounter,
   headingBearingRadians,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 import { type Player, tankOrBlueMage } from "$src/content/encounters/07-dt/trials/unreal-roles";
@@ -114,12 +115,7 @@ export const encounter = defineEncounter({
         },
       },
     },
-    {
-      id: "fifth-element",
-      eventKind: "StartsUsing",
-      match: { abilityId: "ABBA", source: "Seiryu" },
-      response: responses.aoe(),
-    },
+    onCast("fifth-element", { abilityId: "ABBA", source: "Seiryu" }, responses.aoe()),
     {
       id: "cursekeeper-swap",
       eventKind: "StartsUsing",
