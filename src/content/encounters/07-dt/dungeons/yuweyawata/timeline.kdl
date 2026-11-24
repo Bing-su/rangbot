@@ -116,7 +116,7 @@ timeline 2 "Yuweyawata Field Station" {
             sync 20 Ability id="9EC0" source="Overseer Kanilokka"
             event soulweave-x8-20251 25.1 name="Soulweave x8" duration=10.6
             event phantom-flood-20404 40.4 name="Phantom Flood" {
-                sync 40.4 Ability id="9EC3" source="Overseer Kanilokka" before=10 after=10
+                sync Ability id="9EC3" source="Overseer Kanilokka" before=10 after=10
             }
             sync 41.7 Ability id="9EC4" source="Overseer Kanilokka"
             event dark-ii-20535 53.5 name="Dark II" {
@@ -148,13 +148,13 @@ timeline 2 "Yuweyawata Field Station" {
                 sync 1 Ability id="9EC0" source="Overseer Kanilokka"
                 event soulweave-x8-21130 6.1 name="Soulweave x8" duration=10.6
                 event telltale-tears-21165 9.6 name="Telltale Tears" {
-                    sync 9.6 Ability id="9EC9" source="Overseer Kanilokka" before=4 after=4
+                    sync Ability id="9EC9" source="Overseer Kanilokka" before=4 after=4
                 }
                 event telltale-tears-21231 16.2 name="Telltale Tears" {
                     sync Ability id="9EC9" source="Overseer Kanilokka"
                 }
                 event dark-ii-21306 23.7 name="Dark II" {
-                    sync 23.7 Ability id="9ECE" source="Overseer Kanilokka" before=10 after=10
+                    sync Ability id="9ECE" source="Overseer Kanilokka" before=10 after=10
                 }
                 sync 24.3 Ability id="9ED0" source="Overseer Kanilokka"
                 event dark-ii-21332 26.3 name="Dark II" {

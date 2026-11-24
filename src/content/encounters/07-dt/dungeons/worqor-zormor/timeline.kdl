@@ -255,7 +255,7 @@ timeline 2 "Worqor Zormor" {
                 from "gurfurlur/opening" "gurfurlur/opening/tiles/fire-first" "gurfurlur/opening/tiles/water-first"
             }
             event sledgehammer-x3-35050 5 name="Sledgehammer x3" duration=3 {
-                sync 5 Ability id="8DD9" source=Gurfurlur before=500 after=5
+                sync Ability id="8DD9" source=Gurfurlur before=500 after=5
             }
             event arcane-stomp-35167 16.7 name="Arcane Stomp" {
                 sync Ability id="8DDF" source=Gurfurlur

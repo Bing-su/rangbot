@@ -11,308 +11,308 @@ timeline 2 "AAC Heavyweight M3" {
             enter Ability id=B3F3 source="The Tyrant" resume-at=403.2
             sync 0.0 InCombat before=0 after=1 inGameCombat="1"
             event crown-of-arcadia-104 10.4 name="Crown of Arcadia" {
-                sync 10.4 Ability id=B3B6 source="The Tyrant"
+                sync Ability id=B3B6 source="The Tyrant"
             }
             event draw-steel-axe-scythe-205 20.5 name="Draw Steel (axe/scythe)" {
-                sync 20.5 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3B7 B3B8
                 }
             }
             event smashdown-in-out-286 28.6 name="Smashdown (in/out)" {
-                sync 28.6 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3BA B3BC
                 }
             }
             event draw-steel-scythe-axe-347 34.7 name="Draw Steel (scythe/axe)" {
-                sync 34.7 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3B7 B3B8
                 }
             }
             event smashdown-out-in-428 42.8 name="Smashdown (out/in)" {
-                sync 42.8 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3BA B3BC
                 }
             }
             event void-stardust-539 53.9 name="Void Stardust" {
-                sync 53.9 Ability id=B3C8 source="The Tyrant"
+                sync Ability id=B3C8 source="The Tyrant"
             }
             event comet-castbar-600 60.0 name="Comet (castbar)" {
-                sync 60.0 Ability id=B3C9 source="The Tyrant"
+                sync Ability id=B3C9 source="The Tyrant"
             }
             event cometite-1-629 62.9 name="Cometite 1"
             event cometite-2-650 65.0 name="Cometite 2"
             event draw-steel-sword-670 67.0 name="Draw Steel (sword)" {
-                sync 67.0 Ability id=B3B9 source="The Tyrant"
+                sync Ability id=B3B9 source="The Tyrant"
             }
             event cometite-3-671 67.1 name="Cometite 3"
             event smashdown-intercards-751 75.1 name="Smashdown (intercards)" {
-                sync 75.1 Ability id=B3BE source="The Tyrant"
+                sync Ability id=B3BE source="The Tyrant"
             }
             event middle-813 81.3 name=--middle-- {
-                sync 81.3 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             event trophy-weapons-866 86.6 name="Trophy Weapons" {
-                sync 86.6 Ability before=86.6 after=10 id=B3CC source="The Tyrant"
+                sync Ability before=86.6 after=10 id=B3CC source="The Tyrant"
             }
             event assault-evolved-castbar-949 94.9 name="Assault Evolved (castbar)" {
-                sync 94.9 Ability id=B3CD source="The Tyrant"
+                sync Ability id=B3CD source="The Tyrant"
             }
             event assault-evolved-1-971 97.1 name="Assault Evolved 1" {
-                sync 97.1 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-2-1012 101.2 name="Assault Evolved 2" {
-                sync 101.2 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-3-1053 105.3 name="Assault Evolved 3" {
-                sync 105.3 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event middle-1074 107.4 name=--middle-- {
-                sync 107.4 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             event trophy-weapons-1124 112.4 name="Trophy Weapons" {
-                sync 112.4 Ability id=B3CC source="The Tyrant"
+                sync Ability id=B3CC source="The Tyrant"
             }
             event assault-evolved-castbar-1208 120.8 name="Assault Evolved (castbar)" {
-                sync 120.8 Ability id=B3CD source="The Tyrant"
+                sync Ability id=B3CD source="The Tyrant"
             }
             event assault-evolved-1-1230 123.0 name="Assault Evolved 1" {
-                sync 123.0 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-2-1271 127.1 name="Assault Evolved 2" {
-                sync 127.1 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-3-1312 131.2 name="Assault Evolved 3" {
-                sync 131.2 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event middle-1384 138.4 name=--middle-- {
-                sync 138.4 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             event dance-of-domination-trophy-1427 142.7 name="Dance of Domination Trophy" {
-                sync 142.7 Ability before=142.7 after=10 id=B7BA source="The Tyrant"
+                sync Ability before=142.7 after=10 id=B7BA source="The Tyrant"
             }
             event dance-of-domination-x8-1534 153.4 name="Dance of Domination x8" duration=5 {
-                sync 153.4 Ability id=B3D1 source="The Tyrant"
+                sync Ability id=B3D1 source="The Tyrant"
             }
             event explosion-1641 164.1 name=Explosion {
-                sync 164.1 Ability id=B3D3 source="The Tyrant"
+                sync Ability id=B3D3 source="The Tyrant"
             }
             event raw-steel-trophy-1668 166.8 name="Raw Steel Trophy" {
-                sync 166.8 Ability id=B3D5 source="The Tyrant"
+                sync Ability id=B3D5 source="The Tyrant"
             }
             event raw-steel-1779 177.9 name="Raw Steel" {
-                sync 177.9 Ability id=B3C0 source="The Tyrant"
+                sync Ability id=B3C0 source="The Tyrant"
             }
             event impact-1793 179.3 name=Impact {
-                sync 179.3 Ability id=B3C2 source="The Tyrant"
+                sync Ability id=B3C2 source="The Tyrant"
             }
             event middle-1853 185.3 name=--middle-- {
-                sync 185.3 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             event charybdistopia-1927 192.7 name=Charybdistopia {
-                sync 192.7 Ability id=B3D7 source="The Tyrant"
+                sync Ability id=B3D7 source="The Tyrant"
             }
             event ultimate-trophy-weapons-1984 198.4 name="Ultimate Trophy Weapons" {
-                sync 198.4 Ability id=B7EB source="The Tyrant"
+                sync Ability id=B7EB source="The Tyrant"
             }
             event assault-apex-2062 206.2 name="Assault Apex" {
-                sync 206.2 Ability id=B7EC source="The Tyrant"
+                sync Ability id=B7EC source="The Tyrant"
             }
             event assault-evolved-1-2084 208.4 name="Assault Evolved 1" {
-                sync 208.4 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-2-2121 212.1 name="Assault Evolved 2" {
-                sync 212.1 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-3-2158 215.8 name="Assault Evolved 3" {
-                sync 215.8 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-4-2195 219.5 name="Assault Evolved 4" {
-                sync 219.5 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-5-2232 223.2 name="Assault Evolved 5" {
-                sync 223.2 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event assault-evolved-6-2269 226.9 name="Assault Evolved 6" {
-                sync 226.9 Ability source="The Tyrant" {
+                sync Ability source="The Tyrant" {
                     field id B3CE B3CF B3D0
                 }
             }
             event middle-2291 229.1 name=--middle-- {
-                sync 229.1 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             event powerful-gust-1-2310 231.0 name="Powerful Gust 1"
             event powerful-gust-2-2330 233.0 name="Powerful Gust 2"
             event immortal-reign-2368 236.8 name="Immortal Reign" {
-                sync 236.8 Ability before=236.8 after=10 id=B3DA source="The Tyrant"
+                sync Ability before=236.8 after=10 id=B3DA source="The Tyrant"
             }
             event one-and-only-castbar-2469 246.9 name="One and Only (castbar)" {
-                sync 246.9 Ability id=B3DB source="The Tyrant"
+                sync Ability id=B3DB source="The Tyrant"
             }
             event one-and-only-damage-2499 249.9 name="One and Only (damage)" {
-                sync 249.9 Ability id=B3DC source="The Tyrant"
+                sync Ability id=B3DC source="The Tyrant"
             }
             event middle-2541 254.1 name=--middle-- {
-                sync 254.1 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             event meteorain-2614 261.4 name=Meteorain {
-                sync 261.4 Ability id=B3DD source="The Tyrant"
+                sync Ability id=B3DD source="The Tyrant"
             }
             event cosmic-kiss-2705 270.5 name="Cosmic Kiss" {
-                sync 270.5 Ability id=B3DE source=Comet
+                sync Ability id=B3DE source=Comet
             }
             event massive-meteor-2815 281.5 name="Massive Meteor" {
-                sync 281.5 Ability id=B3E3 source="The Tyrant"
+                sync Ability id=B3E3 source="The Tyrant"
             }
             event foregone-fatality-2815 281.5 name="Foregone Fatality"
             event cosmic-kiss-2913 291.3 name="Cosmic Kiss" {
-                sync 291.3 Ability id=B3DE source=Comet
+                sync Ability id=B3DE source=Comet
             }
             event massive-meteor-3023 302.3 name="Massive Meteor" {
-                sync 302.3 Ability id=B3E3 source="The Tyrant"
+                sync Ability id=B3E3 source="The Tyrant"
             }
             event foregone-fatality-3023 302.3 name="Foregone Fatality"
             sync 305.5 Ability id=B3E4 source="The Tyrant"
             event double-tyrannhilation-3153 315.3 name="Double Tyrannhilation" {
-                sync 315.3 Ability id=B3E5 source="The Tyrant"
+                sync Ability id=B3E5 source="The Tyrant"
             }
             event shockwave-1-3164 316.4 name="Shockwave 1" {
-                sync 316.4 Ability id=B3E6 source="The Tyrant"
+                sync Ability id=B3E6 source="The Tyrant"
             }
             sync 316.8 Ability id=B3E7 source=Comet
             sync 319.8 Ability id=B487 source="The Tyrant"
             event shockwave-2-3199 319.9 name="Shockwave 2" {
-                sync 319.9 Ability id=B3E6 source="The Tyrant"
+                sync Ability id=B3E6 source="The Tyrant"
             }
             sync 320.3 Ability id=B3E7 source=Comet
             sync 321.3 Ability id=B402 source="The Tyrant"
             event flatliner-castbar-3300 330.0 name="Flatliner (castbar)" {
-                sync 330.0 Ability before=330 after=10 id=B3E8 source="The Tyrant"
+                sync Ability before=330 after=10 id=B3E8 source="The Tyrant"
             }
             event flatliner-split-3320 332.0 name="Flatliner (split)" {
-                sync 332.0 Ability id=BA8F source="The Tyrant"
+                sync Ability id=BA8F source="The Tyrant"
             }
             event majestic-meteor-castbar-3391 339.1 name="Majestic Meteor (castbar)" {
-                sync 339.1 Ability id=B3E9 source="The Tyrant"
+                sync Ability id=B3E9 source="The Tyrant"
             }
             event majestic-meteor-1-3432 343.2 name="Majestic Meteor 1"
             event majestic-meteor-2-3452 345.2 name="Majestic Meteor 2"
             event majestic-meteor-3-3472 347.2 name="Majestic Meteor 3"
             event majestic-meteorain-3512 351.2 name="Majestic Meteorain" {
-                sync 351.2 Ability id=B3EB source="The Tyrant"
+                sync Ability id=B3EB source="The Tyrant"
             }
             event fire-and-fury-3569 356.9 name="Fire and Fury" {
-                sync 356.9 Ability id=B3F7 source="The Tyrant"
+                sync Ability id=B3F7 source="The Tyrant"
             }
             event mammoth-meteor-3578 357.8 name="Mammoth Meteor" {
-                sync 357.8 Ability id=B3EC source="The Tyrant"
+                sync Ability id=B3EC source="The Tyrant"
             }
             event explosion-3703 370.3 name=Explosion {
-                sync 370.3 Ability id=B3ED source="The Tyrant"
+                sync Ability id=B3ED source="The Tyrant"
             }
             event majestic-meteor-castbar-3755 375.5 name="Majestic Meteor (castbar)" {
-                sync 375.5 Ability id=B3E9 source="The Tyrant"
+                sync Ability id=B3E9 source="The Tyrant"
             }
             event majestic-meteor-1-3796 379.6 name="Majestic Meteor 1"
             event majestic-meteor-2-3816 381.6 name="Majestic Meteor 2"
             event majestic-meteor-3-3836 383.6 name="Majestic Meteor 3"
             event majestic-meteorain-3856 385.6 name="Majestic Meteorain" {
-                sync 385.6 Ability id=B3EB source="The Tyrant"
+                sync Ability id=B3EB source="The Tyrant"
             }
             event mammoth-meteor-3890 389.0 name="Mammoth Meteor" {
-                sync 389.0 Ability id=B3EC source="The Tyrant"
+                sync Ability id=B3EC source="The Tyrant"
             }
             event explosion-4006 400.6 name=Explosion {
-                sync 400.6 Ability id=B3ED source="The Tyrant"
+                sync Ability id=B3ED source="The Tyrant"
             }
             event arcadion-avalanche-platform-fall-4032 403.2 name="Arcadion Avalanche (platform fall)" {
-                sync 403.2 Ability before=403.2 after=10 id=B3F3 source="The Tyrant"
+                sync Ability before=403.2 after=10 id=B3F3 source="The Tyrant"
             }
             event arcadion-avalanche-platform-toss-4126 412.6 name="Arcadion Avalanche (platform toss)" {
-                sync 412.6 Ability id=B3F4 source="The Tyrant"
+                sync Ability id=B3F4 source="The Tyrant"
             }
             event crown-of-arcadia-4243 424.3 name="Crown of Arcadia" {
-                sync 424.3 Ability id=B3B6 source="The Tyrant"
+                sync Ability id=B3B6 source="The Tyrant"
             }
             event middle-4275 427.5 name=--middle-- {
-                sync 427.5 Ability id=B3B4 source="The Tyrant"
+                sync Ability id=B3B4 source="The Tyrant"
             }
             sync 429.7 Ability id=B3FE source="The Tyrant"
             event heartbreak-kick-castbar-4363 436.3 name="Heartbreak Kick (castbar)" {
-                sync 436.3 Ability id=B3FF source="The Tyrant"
+                sync Ability id=B3FF source="The Tyrant"
             }
             event heartbreak-kick-x5-4374 437.4 name="Heartbreak Kick x5" duration=9
             sync 447.4 Ability id=B401 source="The Tyrant"
             loop cycle start=451.4 every=134.3 {
                 event heartbreak-kick-castbar-4554 4.0 name="Heartbreak Kick (castbar)" {
-                    sync 4.0 Ability id=B3FF source="The Tyrant"
+                    sync Ability id=B3FF source="The Tyrant"
                 }
                 event heartbreak-kick-x5-4565 5.1 name="Heartbreak Kick x5" duration=9
                 sync 15.1 Ability id=B402 source="The Tyrant"
                 event majestic-meteor-castbar-4776 26.2 name="Majestic Meteor (castbar)" {
-                    sync 26.2 Ability id=B3E9 source="The Tyrant"
+                    sync Ability id=B3E9 source="The Tyrant"
                 }
                 event majestic-meteor-1-4816 30.2 name="Majestic Meteor 1"
                 event majestic-meteor-2-4836 32.2 name="Majestic Meteor 2"
                 event majestic-meteor-3-4856 34.2 name="Majestic Meteor 3"
                 event majestic-meteorain-4906 39.2 name="Majestic Meteorain" {
-                    sync 39.2 Ability id=B3EB source="The Tyrant"
+                    sync Ability id=B3EB source="The Tyrant"
                 }
                 event mammoth-meteor-4980 46.6 name="Mammoth Meteor" {
-                    sync 46.6 Ability id=B3EC source="The Tyrant"
+                    sync Ability id=B3EC source="The Tyrant"
                 }
                 event fire-and-fury-5031 51.7 name="Fire and Fury" {
-                    sync 51.7 Ability id=B3F7 source="The Tyrant"
+                    sync Ability id=B3F7 source="The Tyrant"
                 }
                 event void-stardust-5112 59.8 name="Void Stardust" {
-                    sync 59.8 Ability id=B3C8 source="The Tyrant"
+                    sync Ability id=B3C8 source="The Tyrant"
                 }
                 event comet-5173 65.9 name=Comet {
-                    sync 65.9 Ability id=B3C9 source="The Tyrant"
+                    sync Ability id=B3C9 source="The Tyrant"
                 }
                 event cometite-1-5202 68.8 name="Cometite 1"
                 event cometite-2-5223 70.9 name="Cometite 2"
                 event cometite-3-5243 72.9 name="Cometite 3"
                 event majestic-meteorain-5303 78.9 name="Majestic Meteorain" {
-                    sync 78.9 Ability id=B3EB source="The Tyrant"
+                    sync Ability id=B3EB source="The Tyrant"
                 }
                 event mammoth-meteor-5377 86.3 name="Mammoth Meteor"
                 event crown-of-arcadia-5441 92.7 name="Crown of Arcadia" {
-                    sync 92.7 Ability id=B3B6 source="The Tyrant"
+                    sync Ability id=B3B6 source="The Tyrant"
                 }
                 event great-wall-of-fire-5532 101.8 name="Great Wall of Fire" {
-                    sync 101.8 Ability id=B3FA source="The Tyrant"
+                    sync Ability id=B3FA source="The Tyrant"
                 }
                 event explosion-5574 106.0 name=Explosion {
-                    sync 106.0 Ability id=B3FD source="The Tyrant"
+                    sync Ability id=B3FD source="The Tyrant"
                 }
                 event middle-5618 110.4 name=--middle-- {
-                    sync 110.4 Ability id=B3B4 source="The Tyrant"
+                    sync Ability id=B3B4 source="The Tyrant"
                 }
                 sync 112.6 Ability id=B3FE source="The Tyrant"
                 event heartbreak-kick-castbar-5706 119.2 name="Heartbreak Kick (castbar)" {
-                    sync 119.2 Ability id=B3FF source="The Tyrant"
+                    sync Ability id=B3FF source="The Tyrant"
                 }
                 event heartbreak-kick-x5-5717 120.3 name="Heartbreak Kick x5" duration=9
                 sync 130.3 Ability id=B401 source="The Tyrant"

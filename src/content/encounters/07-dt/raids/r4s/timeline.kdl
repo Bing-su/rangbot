@@ -9,209 +9,209 @@ timeline 2 "AAC Light-heavyweight M4 (Savage)" {
             sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
             sync 10.6 StartsUsing id="95EF" source="Wicked Thunder"
             event wrath-of-zeus-156 15.6 name="Wrath of Zeus" {
-                sync 15.6 Ability id="95EF" source="Wicked Thunder"
+                sync Ability id="95EF" source="Wicked Thunder"
             }
             sync 23.8 Ability id="92A9" source="Wicked Thunder"
             event north-309 30.9 name=--north-- {
-                sync 30.9 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event bewitching-flight-382 38.2 name="Bewitching Flight" {
-                sync 38.2 Ability id="9671" source="Wicked Thunder"
+                sync Ability id="9671" source="Wicked Thunder"
             }
             event center-413 41.3 name=--center-- {
-                sync 41.3 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event electrifying-witch-hunt-496 49.6 name="Electrifying Witch Hunt" {
-                sync 49.6 Ability id="95E5" source="Wicked Thunder"
+                sync Ability id="95E5" source="Wicked Thunder"
             }
             event witch-hunt-forked-lightning-576 57.6 name="Witch Hunt + Forked Lightning" {
-                sync 57.6 Ability id="95DE" source="Wicked Thunder"
+                sync Ability id="95DE" source="Wicked Thunder"
             }
             event widening-witch-hunt-narrowing-witch-hunt-747 74.7 name="Widening Witch Hunt/Narrowing Witch Hunt" {
-                sync 74.7 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95E0|95E1"
                 }
             }
             event thundering-lightning-vortex-2-781 78.1 name="Thundering/Lightning Vortex 2" {
-                sync 78.1 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95E2|95E3"
                 }
             }
             event thundering-lightning-vortex-3-815 81.5 name="Thundering/Lightning Vortex 3" {
-                sync 81.5 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95E2|95E3"
                 }
             }
             event thundering-lightning-vortex-4-849 84.9 name="Thundering/Lightning Vortex 4" {
-                sync 84.9 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95E2|95E3"
                 }
             }
             sync 88.3 Ability id="92AA" source="Wicked Thunder"
             event wrath-of-zeus-984 98.4 name="Wrath of Zeus" {
-                sync 98.4 Ability id="95EF" source="Wicked Thunder"
+                sync Ability id="95EF" source="Wicked Thunder"
             }
             event center-1056 105.6 name=--center-- {
-                sync 105.6 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event electrope-edge-mines-1097 109.7 name="Electrope Edge (mines)" {
-                sync 109.7 Ability id="95C5" source="Wicked Thunder"
+                sync Ability id="95C5" source="Wicked Thunder"
             }
             event witchgleam-1168 116.8 name=Witchgleam {
-                sync 116.8 Ability id="95C6" source="Wicked Thunder"
+                sync Ability id="95C6" source="Wicked Thunder"
             }
             event first-mines-hit-1179 117.9 name="(first mines hit)"
             event second-mines-hit-1194 119.4 name="(second mines hit)"
             event third-mines-hit-1209 120.9 name="(third mines hit)"
             event spark-sidewise-spark-1344 134.4 name="Spark + Sidewise Spark" {
-                sync 134.4 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95EC|95ED"
                 }
             }
             event four-star-eight-star-1344 134.4 name="Four Star/Eight Star" {
-                sync 134.4 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95D0|95D1"
                 }
             }
             event wicked-jolt-1426 142.6 name="Wicked Jolt" {
-                sync 142.6 Ability id="95F0" source="Wicked Thunder"
+                sync Ability id="95F0" source="Wicked Thunder"
             }
             event wicked-jolt-second-hit-1457 145.7 name="Wicked Jolt (second hit)" {
-                sync 145.7 Ability id="95F1" source="Wicked Thunder"
+                sync Ability id="95F1" source="Wicked Thunder"
             }
             event center-1529 152.9 name=--center-- {
-                sync 152.9 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event electrope-edge-players-1570 157.0 name="Electrope Edge (players)" {
-                sync 157.0 Ability id="95C5" source="Wicked Thunder"
+                sync Ability id="95C5" source="Wicked Thunder"
             }
             event witchgleam-first-set-1642 164.2 name="Witchgleam (first set)"
             event witchgleam-second-set-1657 165.7 name="Witchgleam (second set)"
             event witchgleam-third-set-1672 167.2 name="Witchgleam (third set)"
             event witchgleam-fourth-set-1687 168.7 name="Witchgleam (fourth set)"
             event lightning-cage-1721 172.1 name="Lightning Cage" {
-                sync 172.1 Ability id="95CE" source="Wicked Thunder"
+                sync Ability id="95CE" source="Wicked Thunder"
             }
             event first-sparks-detonate-1799 179.9 name="(first sparks detonate)"
             event sidewise-spark-1892 189.2 name="Sidewise Spark" {
-                sync 189.2 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95EC|95ED"
                 }
             }
             event four-star-eight-star-1892 189.2 name="Four Star/Eight Star" {
-                sync 189.2 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95D0|95D1"
                 }
             }
             event second-sparks-detonate-1998 199.8 name="(second sparks detonate)"
             event wicked-bolt-x6-2064 206.4 name="Wicked Bolt x6" duration=5.0 {
-                sync 206.4 Ability id="92C2" source="Wicked Thunder"
+                sync Ability id="92C2" source="Wicked Thunder"
             }
             event north-2216 221.6 name=--north-- {
-                sync 221.6 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event right-roll-left-roll-2300 230.0 name="Right Roll/Left Roll" {
-                sync 230.0 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95D2|95D3"
                 }
             }
             event stampeding-thunder-x6-2320 232.0 name="Stampeding Thunder x6" duration=7.0 {
-                sync 232.0 Ability id="8A06" source="Wicked Thunder"
+                sync Ability id="8A06" source="Wicked Thunder"
             }
             event floor-no-more-2390 239.0 name="(floor no more)" {
-                sync 239.0 Ability id="8E2F" source="Wicked Thunder"
+                sync Ability id="8E2F" source="Wicked Thunder"
             }
             event teleport-2419 241.9 name=--teleport-- {
-                sync 241.9 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event electron-stream-2492 249.2 name="Electron Stream" {
-                sync 249.2 Ability id="95D7" source="Wicked Thunder"
+                sync Ability id="95D7" source="Wicked Thunder"
             }
             event debuffs-resolve-2543 254.3 name="(debuffs resolve)"
             event electron-stream-2623 262.3 name="Electron Stream" {
-                sync 262.3 Ability id="95D6" source="Wicked Thunder"
+                sync Ability id="95D6" source="Wicked Thunder"
             }
             event debuffs-resolve-2673 267.3 name="(debuffs resolve)"
             event electron-stream-2753 275.3 name="Electron Stream" {
-                sync 275.3 Ability id="95D7" source="Wicked Thunder"
+                sync Ability id="95D7" source="Wicked Thunder"
             }
             event debuffs-resolve-2804 280.4 name="(debuffs resolve)"
             event wicked-jolt-2887 288.7 name="Wicked Jolt" {
-                sync 288.7 Ability id="95F0" source="Wicked Thunder"
+                sync Ability id="95F0" source="Wicked Thunder"
             }
             event wicked-jolt-second-hit-2918 291.8 name="Wicked Jolt (second hit)" {
-                sync 291.8 Ability id="95F1" source="Wicked Thunder"
+                sync Ability id="95F1" source="Wicked Thunder"
             }
             event center-3029 302.9 name=--center-- {
-                sync 302.9 Ability id="92C9" source="Wicked Thunder"
+                sync Ability id="92C9" source="Wicked Thunder"
             }
             event electrope-transplant-3137 313.7 name="Electrope Transplant" {
-                sync 313.7 Ability id="98D3" source="Wicked Thunder"
+                sync Ability id="98D3" source="Wicked Thunder"
             }
             event fulminous-field-1-3239 323.9 name="Fulminous Field 1" {
-                sync 323.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-2-3269 326.9 name="Fulminous Field 2" {
-                sync 326.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-3-3299 329.9 name="Fulminous Field 3" {
-                sync 329.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-4-3329 332.9 name="Fulminous Field 4"
             event fulminous-field-5-3329 332.9 name="Fulminous Field 5"
             event conduction-point-3329 332.9 name="Conduction Point" {
-                sync 332.9 Ability id="98CE" source="Wicked Thunder"
+                sync Ability id="98CE" source="Wicked Thunder"
             }
             event fulminous-field-6-3359 335.9 name="Fulminous Field 6" {
-                sync 335.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event forked-fissures-3359 335.9 name="Forked Fissures"
             event fulminous-field-7-3389 338.9 name="Fulminous Field 7" {
-                sync 338.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-1-3499 349.9 name="Fulminous Field 1" {
-                sync 349.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-2-3529 352.9 name="Fulminous Field 2" {
-                sync 352.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-3-3559 355.9 name="Fulminous Field 3" {
-                sync 355.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event fulminous-field-4-3589 358.9 name="Fulminous Field 4"
             event fulminous-field-5-3589 358.9 name="Fulminous Field 5"
             event conduction-point-3589 358.9 name="Conduction Point" {
-                sync 358.9 Ability id="98CE" source="Wicked Thunder"
+                sync Ability id="98CE" source="Wicked Thunder"
             }
             event fulminous-field-6-3619 361.9 name="Fulminous Field 6" {
-                sync 361.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event forked-fissures-3619 361.9 name="Forked Fissures"
             event fulminous-field-7-3649 364.9 name="Fulminous Field 7" {
-                sync 364.9 Ability id="98CD" source="Wicked Thunder"
+                sync Ability id="98CD" source="Wicked Thunder"
             }
             event soulshock-3752 375.2 name=Soulshock {
-                sync 375.2 Ability id="4E41" source="Wicked Thunder"
+                sync Ability id="4E41" source="Wicked Thunder"
             }
             event impact-3785 378.5 name=Impact
             event impact-3812 381.2 name=Impact
             event cannonbolt-3839 383.9 name=Cannonbolt {
-                sync 383.9 Ability id="98D0" source="Wicked Thunder"
+                sync Ability id="98D0" source="Wicked Thunder"
             }
             event untargetable-3839 383.9 name=--untargetable--
             event targetable-3960 396.0 name=--targetable--
             sync 403.1 StartsUsing id="95F2" source="Wicked Thunder"
             event cross-tail-switch-x10-4081 408.1 name="Cross Tail Switch x10" duration=9.0 {
-                sync 408.1 Ability id="95F2" source="Wicked Thunder"
+                sync Ability id="95F2" source="Wicked Thunder"
             }
             event wicked-blaze-4260 426.0 name="Wicked Blaze" {
-                sync 426.0 Ability id="95F7" source="Wicked Thunder"
+                sync Ability id="95F7" source="Wicked Thunder"
             }
             event wicked-blaze-2-4276 427.6 name="Wicked Blaze 2"
             event wicked-blaze-3-4290 429.0 name="Wicked Blaze 3"
             event wicked-blaze-4-4306 430.6 name="Wicked Blaze 4"
             event wicked-special-4372 437.2 name="Wicked Special" {
-                sync 437.2 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "9611|9613"
                 }
             }
@@ -220,122 +220,122 @@ timeline 2 "AAC Light-heavyweight M4 (Savage)" {
             event mustard-bomb-debuffs-4626 462.6 name="Mustard Bomb (debuffs)"
             sync 470.7 Ability id="9603" source="Wicked Thunder"
             event tail-thrust-switch-of-tides-4798 479.8 name="Tail Thrust/Switch of Tides" {
-                sync 479.8 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "960E|960F"
                 }
             }
             event tail-thrust-switch-of-tides-4838 483.8 name="Tail Thrust/Switch of Tides" {
-                sync 483.8 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "960E|960F"
                 }
             }
             event azure-thunder-5009 500.9 name="Azure Thunder" {
-                sync 500.9 Ability id="962F" source="Wicked Thunder"
+                sync Ability id="962F" source="Wicked Thunder"
             }
             event twilight-sabbath-5070 507.0 name="Twilight Sabbath" {
-                sync 507.0 Ability id="9623" source="Wicked Thunder"
+                sync Ability id="9623" source="Wicked Thunder"
             }
             event wicked-fire-puddles-drop-5151 515.1 name="Wicked Fire (puddles drop)" {
-                sync 515.1 Ability id="9630" source="Wicked Thunder"
+                sync Ability id="9630" source="Wicked Thunder"
             }
             event wicked-fire-sidewise-spark-5181 518.1 name="Wicked Fire + Sidewise Spark"
             event wicked-special-sidewise-spark-5262 526.2 name="Wicked Special + Sidewise Spark" {
-                sync 526.2 Ability id="9613" source="Wicked Thunder"
+                sync Ability id="9613" source="Wicked Thunder"
             }
             event midnight-sabbath-5364 536.4 name="Midnight Sabbath" {
-                sync 536.4 Ability id="9AB9" source="Wicked Thunder"
+                sync Ability id="9AB9" source="Wicked Thunder"
             }
             event wicked-flare-wicked-spark-1-5475 547.5 name="Wicked Flare/Wicked Spark 1" {
-                sync 547.5 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "962D|962E"
                 }
             }
             event wicked-flare-wicked-spark-2-5515 551.5 name="Wicked Flare/Wicked Spark 2" {
-                sync 551.5 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "962D|962E"
                 }
             }
             event wicked-special-5565 556.5 name="Wicked Special" {
-                sync 556.5 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "9611|9613"
                 }
             }
             event wicked-thunder-5636 563.6 name="Wicked Thunder" {
-                sync 563.6 Ability id="949B" source="Wicked Thunder"
+                sync Ability id="949B" source="Wicked Thunder"
             }
             event flame-slash-5839 583.9 name="Flame Slash" {
-                sync 583.9 Ability id="9614" source="Wicked Thunder"
+                sync Ability id="9614" source="Wicked Thunder"
             }
             event raining-swords-5890 589.0 name="Raining Swords" {
-                sync 589.0 Ability id="9616" source="Wicked Thunder"
+                sync Ability id="9616" source="Wicked Thunder"
             }
             event chain-lightning-6101 610.1 name="Chain Lightning" duration=19.8 {
-                sync 610.1 Ability id="9619" source="Wicked Thunder"
+                sync Ability id="9619" source="Wicked Thunder"
             }
             event tail-thrust-switch-of-tides-6372 637.2 name="Tail Thrust/Switch of Tides" {
-                sync 637.2 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "960E|960F"
                 }
             }
             event tail-thrust-switch-of-tides-6412 641.2 name="Tail Thrust/Switch of Tides" {
-                sync 641.2 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "960E|960F"
                 }
             }
             event mustard-bomb-spread-tethers-6531 653.1 name="Mustard Bomb (spread + tethers)"
             event mustard-bomb-debuffs-6628 662.8 name="Mustard Bomb (debuffs)"
             event azure-thunder-6786 678.6 name="Azure Thunder" {
-                sync 678.6 Ability id="962F" source="Wicked Thunder"
+                sync Ability id="962F" source="Wicked Thunder"
             }
             event ion-cluster-6847 684.7 name="Ion Cluster" {
-                sync 684.7 Ability id="9622" source="Wicked Thunder"
+                sync Ability id="9622" source="Wicked Thunder"
             }
             event sunrise-sabbath-6908 690.8 name="Sunrise Sabbath" {
-                sync 690.8 Ability id="9ABA" source="Wicked Thunder"
+                sync Ability id="9ABA" source="Wicked Thunder"
             }
             event first-towers-cannons-resolve-7040 704.0 name="(first towers/cannons resolve)"
             event wicked-special-7118 711.8 name="Wicked Special" {
-                sync 711.8 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "9611|9613"
                 }
             }
             event second-towers-cannons-resolve-7206 720.6 name="(second towers/cannons resolve)"
             event tail-thrust-switch-of-tides-7279 727.9 name="Tail Thrust/Switch of Tides" {
-                sync 727.9 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "960E|960F"
                 }
             }
             event tail-thrust-switch-of-tides-7319 731.9 name="Tail Thrust/Switch of Tides" {
-                sync 731.9 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "960E|960F"
                 }
             }
             event sword-quiver-7431 743.1 name="Sword Quiver" duration=4.5 {
-                sync 743.1 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95F9|95FA|95FB"
                 }
             }
             event burst-laceration-7518 751.8 name="Burst + Laceration" {
-                sync 751.8 Ability id="9600" source="Wicked Thunder"
+                sync Ability id="9600" source="Wicked Thunder"
             }
             event sword-quiver-7600 760.0 name="Sword Quiver" duration=4.5 {
-                sync 760.0 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95F9|95FA|95FB"
                 }
             }
             event burst-laceration-7688 768.8 name="Burst + Laceration" {
-                sync 768.8 Ability id="9600" source="Wicked Thunder"
+                sync Ability id="9600" source="Wicked Thunder"
             }
             event sword-quiver-7769 776.9 name="Sword Quiver" duration=4.5 {
-                sync 776.9 Ability source="Wicked Thunder" {
+                sync Ability source="Wicked Thunder" {
                     regex id "95F9|95FA|95FB"
                 }
             }
             event burst-laceration-7856 785.6 name="Burst + Laceration" {
-                sync 785.6 Ability id="9600" source="Wicked Thunder"
+                sync Ability id="9600" source="Wicked Thunder"
             }
             event wicked-thunder-enrage-8045 804.5 name="Wicked Thunder (enrage)" {
-                sync 804.5 Ability id="9632" source="Wicked Thunder"
+                sync Ability id="9632" source="Wicked Thunder"
             }
         }
     }

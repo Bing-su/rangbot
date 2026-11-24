@@ -35,28 +35,28 @@ timeline 2 "The Final Verse (Quantum)" {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
                     event ball-of-fire-1071 7.1 name="Ball of Fire" {
-                        sync 7.1 Ability id=AC42 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC42 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-1081 8.1 name="Blade of First Light"
                 }
                 option chains-first {
                     when StartsUsing id=AC43 source="Eminent Grief" before=10 after=10
                     event chains-of-condemnation-1548 4.8 name="Chains of Condemnation" duration=2 {
-                        sync 4.8 Ability id=AC44 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC44 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-1579 7.9 name="Blade of First Light"
                 }
                 option ball-second {
                     when StartsUsing id=AC49 source="Eminent Grief" before=10 after=10
                     event blade-of-first-light-2048 4.8 name="Blade of First Light" {
-                        sync 4.8 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event ball-of-fire-2101 10.1 name="Ball of Fire"
                 }
                 option chains-second {
                     when StartsUsing id=AC4A source="Eminent Grief" before=10 after=10
                     event blade-of-first-light-2548 4.8 name="Blade of First Light" {
-                        sync 4.8 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event chains-of-condemnation-2579 7.9 name="Chains of Condemnation" duration=2
                 }
@@ -148,28 +148,28 @@ timeline 2 "The Final Verse (Quantum)" {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
                     event ball-of-fire-5072 7.2 name="Ball of Fire" {
-                        sync 7.2 Ability id=AC42 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC42 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-5081 8.1 name="Blade of First Light"
                 }
                 option chains-first {
                     when StartsUsing id=AC43 source="Eminent Grief" before=10 after=10
                     event chains-of-condemnation-5550 5 name="Chains of Condemnation" duration=2 {
-                        sync 5 Ability id=AC44 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC44 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-5581 8.1 name="Blade of First Light"
                 }
                 option ball-second {
                     when StartsUsing id=AC49 source="Eminent Grief" before=10 after=10
                     event blade-of-first-light-6050 5 name="Blade of First Light" {
-                        sync 5 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event ball-of-fire-6103 10.3 name="Ball of Fire"
                 }
                 option chains-second {
                     when StartsUsing id=AC4A source="Eminent Grief" before=10 after=10
                     event blade-of-first-light-6550 5 name="Blade of First Light" {
-                        sync 5 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event chains-of-condemnation-6581 8.1 name="Chains of Condemnation" duration=2
                 }
@@ -222,14 +222,14 @@ timeline 2 "The Final Verse (Quantum)" {
                 option drain-dark {
                     when StartsUsing id=AC61 source="Eminent Grief" before=10 after=10
                     event drain-aether-dark-8070 7 name="Drain Aether Dark" {
-                        sync 7 Ability id=AC61 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC61 source="Eminent Grief" before=10 after=10
                     }
                     event drain-aether-light-8111 11.1 name="Drain Aether Light"
                 }
                 option drain-light {
                     when StartsUsing id=AC63 source="Devoured Eater" before=10 after=10
                     event drain-aether-light-8560 6 name="Drain Aether Light" {
-                        sync 6 Ability id=AC63 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC63 source="Devoured Eater" before=10 after=10
                     }
                     event drain-aether-dark-8621 12.1 name="Drain Aether Dark"
                 }
@@ -248,7 +248,7 @@ timeline 2 "The Final Verse (Quantum)" {
             enter Ability id=AC84 source="Devoured Eater" resume-at=15.7 from="spinelash-two/main"
             event abyssal-blaze-scourging-blaze-exaflares-9090 7.9 name="Abyssal Blaze/Scourging Blaze exaflares" duration=7.2
             event unholy-darkness-9168 15.7 name="Unholy Darkness" {
-                sync 15.7 Ability id=AC84 source="Devoured Eater" before=150 after=10
+                sync Ability id=AC84 source="Devoured Eater" before=150 after=10
             }
             event visceral-flame-fevered-flame-9360 34.9 name="Visceral Flame/Fevered Flame" {
                 sync Ability source="Eminent Grief" {
@@ -273,28 +273,28 @@ timeline 2 "The Final Verse (Quantum)" {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
                     event ball-of-fire-10572 7.2 name="Ball of Fire" {
-                        sync 7.2 Ability id=AC42 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC42 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-10581 8.1 name="Blade of First Light"
                 }
                 option chains-first {
                     when StartsUsing id=AC43 source="Eminent Grief" before=10 after=10
                     event chains-of-condemnation-11050 5 name="Chains of Condemnation" duration=2 {
-                        sync 5 Ability id=AC44 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC44 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-11081 8.1 name="Blade of First Light"
                 }
                 option ball-second {
                     when StartsUsing id=AC49 source="Eminent Grief" before=10 after=10
                     event blade-of-first-light-11572 7.2 name="Blade of First Light" {
-                        sync 7.2 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event ball-of-fire-11625 12.5 name="Ball of Fire"
                 }
                 option chains-second {
                     when StartsUsing id=AC4A source="Eminent Grief" before=10 after=10
                     event blade-of-first-light-12072 7.2 name="Blade of First Light" {
-                        sync 7.2 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event chains-of-condemnation-12103 10.3 name="Chains of Condemnation" duration=2
                 }
@@ -317,7 +317,7 @@ timeline 2 "The Final Verse (Quantum)" {
             enter Ability id=AC6A source="Eminent Grief" resume-at=4.9 from="drain-one/main"
             enter Ability id=AC6B source="Eminent Grief" resume-at=4.9 from="drain-one/main"
             event abyssal-dawn-abyssal-sun-12571 4.9 name="Abyssal Dawn/Abyssal Sun" {
-                sync 4.9 Ability source="Eminent Grief" before=256 after=10 {
+                sync Ability source="Eminent Grief" before=256 after=10 {
                     field id AC6A AC6B
                 }
             }
@@ -351,7 +351,7 @@ timeline 2 "The Final Verse (Quantum)" {
                     event eruption-2-13509 0.9 name="Eruption 2"
                     event eruption-3-13529 2.9 name="Eruption 3"
                     event drain-aether-dark-13570 7 name="Drain Aether Dark" {
-                        sync 7 Ability id=AC61 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC61 source="Eminent Grief" before=10 after=10
                     }
                     event drain-aether-light-13611 11.1 name="Drain Aether Light"
                 }
@@ -360,7 +360,7 @@ timeline 2 "The Final Verse (Quantum)" {
                     event eruption-2-14009 0.9 name="Eruption 2"
                     event eruption-3-14029 2.9 name="Eruption 3"
                     event drain-aether-light-14060 6 name="Drain Aether Light" {
-                        sync 6 Ability id=AC63 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC63 source="Devoured Eater" before=10 after=10
                     }
                     event drain-aether-dark-14121 12.1 name="Drain Aether Dark"
                 }
@@ -381,55 +381,55 @@ timeline 2 "The Final Verse (Quantum)" {
             event eruption-2-14651 14 name="Eruption 2"
             event eruption-3-14671 16 name="Eruption 3"
             event bounds-of-sin-draw-in-14702 19.1 name="Bounds of Sin draw-in" {
-                sync 19.1 Ability id=AC59 source="Devoured Eater" before=150 after=10
+                sync Ability id=AC59 source="Devoured Eater" before=150 after=10
             }
             event bounds-of-sin-x12-14743 23.2 name="Bounds of Sin x12" duration=1.7
             choice blade at=26.1 {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
                     event bounds-of-sin-chariot-dynamo-15508 0.8 name="Bounds of Sin chariot/dynamo" {
-                        sync 0.8 Ability source="Devoured Eater" before=10 after=10 {
+                        sync Ability source="Devoured Eater" before=10 after=10 {
                             field id AC5B AC5C
                         }
                     }
                     event ball-of-fire-15572 7.2 name="Ball of Fire" {
-                        sync 7.2 Ability id=AC42 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC42 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-15581 8.1 name="Blade of First Light"
                 }
                 option chains-first {
                     when StartsUsing id=AC43 source="Eminent Grief" before=10 after=10
                     event bounds-of-sin-chariot-dynamo-16008 0.8 name="Bounds of Sin chariot/dynamo" {
-                        sync 0.8 Ability source="Devoured Eater" before=10 after=10 {
+                        sync Ability source="Devoured Eater" before=10 after=10 {
                             field id AC5B AC5C
                         }
                     }
                     event chains-of-condemnation-16050 5 name="Chains of Condemnation" duration=2 {
-                        sync 5 Ability id=AC44 source="Eminent Grief" before=10 after=10
+                        sync Ability id=AC44 source="Eminent Grief" before=10 after=10
                     }
                     event blade-of-first-light-16081 8.1 name="Blade of First Light"
                 }
                 option ball-second {
                     when StartsUsing id=AC49 source="Eminent Grief" before=10 after=10
                     event bounds-of-sin-chariot-dynamo-16508 0.8 name="Bounds of Sin chariot/dynamo" {
-                        sync 0.8 Ability source="Devoured Eater" before=10 after=10 {
+                        sync Ability source="Devoured Eater" before=10 after=10 {
                             field id AC5B AC5C
                         }
                     }
                     event blade-of-first-light-16550 5 name="Blade of First Light" {
-                        sync 5 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event ball-of-fire-16603 10.3 name="Ball of Fire"
                 }
                 option chains-second {
                     when StartsUsing id=AC4A source="Eminent Grief" before=10 after=10
                     event bounds-of-sin-chariot-dynamo-17008 0.8 name="Bounds of Sin chariot/dynamo" {
-                        sync 0.8 Ability source="Devoured Eater" before=10 after=10 {
+                        sync Ability source="Devoured Eater" before=10 after=10 {
                             field id AC5B AC5C
                         }
                     }
                     event blade-of-first-light-17050 5 name="Blade of First Light" {
-                        sync 5 Ability id=AC48 source="Devoured Eater" before=10 after=10
+                        sync Ability id=AC48 source="Devoured Eater" before=10 after=10
                     }
                     event chains-of-condemnation-17081 8.1 name="Chains of Condemnation" duration=2
                 }
@@ -452,7 +452,7 @@ timeline 2 "The Final Verse (Quantum)" {
             enter Ability id=AC90 source="Devoured Eater" resume-at=16.5
             enter Ability id=AC90 source="Devoured Eater" from="drain-two/main" resume-at=16.5
             event unholy-darkness-17687 16.5 name="Unholy Darkness" {
-                sync 16.5 Ability id=AC90 source="Devoured Eater" before=258 after=10
+                sync Ability id=AC90 source="Devoured Eater" before=258 after=10
             }
             event hellish-earth-enrage-17860 33.8 name="Hellish Earth enrage" {
                 sync Ability id=AC8E source="Eminent Grief"

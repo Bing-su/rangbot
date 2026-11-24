@@ -149,7 +149,8 @@ hideall "--sync--"
     expect(generated.kdl).toContain('wipe "ActorControl" command="4000000F"');
     expect(generated.kdl).toContain('enter "InCombat" inGameCombat="1"');
     expect(generated.kdl).not.toContain("before=2.5 after=2.5");
-    expect(generated.kdl).toContain('sync 0.0 "InCombat" before=0.0 after=1.0');
+    expect(generated.kdl).toContain('sync "InCombat" before=0.0 after=1.0');
+    expect(generated.kdl).toContain('sync "Ability" id="OPEN"');
     expect(parsed.phases[0]?.loops[0]?.events[0]?.syncs[0]).toMatchObject({
       beforeMs: 2500,
       afterMs: 2500,

@@ -831,7 +831,7 @@ timeline 2 "Occult Crescent: South Horn" {
                 sync Ability id=A31E source="Crystal Dragon"
             }
             event primal-roar-142751 31.1 name="Primal Roar" {
-                sync 31.1 Ability id=A323 source="Crystal Dragon" before=5 after=5
+                sync Ability id=A323 source="Crystal Dragon" before=5 after=5
             }
             sync 43.6 StartsUsing id=A315 source="Crystal Dragon" before=5 after=5
             event fearsome-facet-142907 46.7 name="Fearsome Facet" {
@@ -861,7 +861,7 @@ timeline 2 "Occult Crescent: South Horn" {
                 sync Ability id=A31E source="Crystal Dragon"
             }
             event primal-roar-143415 97.5 name="Primal Roar" {
-                sync 97.5 Ability id=A323 source="Crystal Dragon" before=5 after=5
+                sync Ability id=A323 source="Crystal Dragon" before=5 after=5
             }
             sync 110.9 StartsUsing id=A315 source="Crystal Dragon"
             event fearsome-facet-143580 114 name="Fearsome Facet" {
@@ -891,7 +891,7 @@ timeline 2 "Occult Crescent: South Horn" {
                 sync Ability id=A31E source="Crystal Dragon"
             }
             event primal-roar-144089 164.9 name="Primal Roar" {
-                sync 164.9 Ability id=A323 source="Crystal Dragon" before=5 after=5
+                sync Ability id=A323 source="Crystal Dragon" before=5 after=5
             }
             sync 180.2 StartsUsing id=A315 source="Crystal Dragon"
             event fearsome-facet-144273 183.3 name="Fearsome Facet" {
@@ -985,7 +985,7 @@ timeline 2 "Occult Crescent: South Horn" {
                         sync Ability id=A1BB source="Lion Rampant"
                     }
                     event aetherial-ray-x4-93612 12.9 name="Aetherial Ray x4" {
-                        sync 12.9 Ability id=A1BA source="Lion Rampant" before=2 after=4
+                        sync Ability id=A1BA source="Lion Rampant" before=2 after=4
                     }
                     event bright-pulse-x4-93642 15.9 name="Bright Pulse x4" {
                         sync Ability id=A1BB source="Lion Rampant"
@@ -1007,7 +1007,7 @@ timeline 2 "Occult Crescent: South Horn" {
                         sync Ability id=A1BA source="Lion Rampant"
                     }
                     event bright-pulse-x4-95689 15.9 name="Bright Pulse x4" {
-                        sync 15.9 Ability id=A1BB source="Lion Rampant" before=2 after=4
+                        sync Ability id=A1BB source="Lion Rampant" before=2 after=4
                     }
                     event aetherial-ray-x4-95719 18.9 name="Aetherial Ray x4" {
                         sync Ability id=A1BA source="Lion Rampant"
@@ -1872,7 +1872,7 @@ timeline 2 "Occult Crescent: South Horn" {
                 sync Ability id=A8FE source="Neo Garula"
             }
             event middle-83560 18.5 name=--middle-- {
-                sync 18.5 StartsUsing id=A0E4 source="Neo Garula" before=5 after=5
+                sync StartsUsing id=A0E4 source="Neo Garula" before=5 after=5
             }
             event agitated-groan-83610 23.5 name="Agitated Groan" duration=0.9 {
                 sync Ability id=A0E4 source="Neo Garula"
@@ -1910,7 +1910,7 @@ timeline 2 "Occult Crescent: South Horn" {
             }
             event middle-84363 38.8 name=--middle--
             event lightning-charge-84413 43.8 name="Lightning Charge" {
-                sync 43.8 Ability id=A0E1 source="Neo Garula" before=5 after=5
+                sync Ability id=A0E1 source="Neo Garula" before=5 after=5
             }
             sync 46 StartsUsing id=A0DF source="Neo Garula"
             sync 46 StartsUsing id=A0DE source="Neo Garula"
@@ -3307,7 +3307,7 @@ timeline 2 "Occult Crescent: South Horn" {
             enter Ability id="76D3" source="Marble Dragon" from="marble-dragon/p2-end" at=22.5 before=22.5 after=5
             after 22.5 from="marble-dragon/p2-end"
             event withering-eternity-506203 0 name="Withering Eternity" {
-                sync 0 Ability id="76D3" source="Marble Dragon" before=620 after=5
+                sync Ability id="76D3" source="Marble Dragon" before=620 after=5
             }
             event imitation-rain-506223 2 name="Imitation Rain" {
                 sync Ability id="7687" source="Marble Dragon"
@@ -3364,7 +3364,7 @@ timeline 2 "Occult Crescent: South Horn" {
                 sync Ability id="7798" source="Marble Dragon"
             }
             event wicked-water-507237 103.4 name="Wicked Water" {
-                sync 103.4 Ability id="77E7" source="Marble Dragon" before=750 after=5
+                sync Ability id="77E7" source="Marble Dragon" before=750 after=5
             }
             event imitation-rain-507258 105.5 name="Imitation Rain" {
                 sync Ability id="7687" source="Marble Dragon"
@@ -3639,7 +3639,7 @@ timeline 2 "Occult Crescent: South Horn" {
             after 25.9 from="magitaur/daggers-lance"
             enter Ability id=A265 source=Magitaur from="magitaur/opening" at=85 before=15 after=15
             event forked-fury-602850 0 name="Forked Fury" duration=0.6 {
-                sync 0 Ability id=A265 source=Magitaur before=300 after=5
+                sync Ability id=A265 source=Magitaur before=300 after=5
             }
             event middle-602950 10 name=--middle-- {
                 sync Ability id=A1B7 source=Magitaur
@@ -3760,7 +3760,7 @@ timeline 2 "Occult Crescent: South Horn" {
                 }
             }
             event assassin-s-dagger-castbar-606791 117.3 name="Assassin's Dagger (castbar)" duration=22 {
-                sync 117.3 Ability id=A260 source=Magitaur before=10 after=5
+                sync Ability id=A260 source=Magitaur before=10 after=5
             }
             event assassin-s-dagger-1-606794 117.6 name="Assassin's Dagger 1" {
                 sync Ability id=A261 source="Assassin's Dagger"

@@ -89,7 +89,7 @@ const renderEvent = (event: TimelineEvent, originMs: number): string[] => {
       : ` before=${seconds(event.beforeMs)} after=${seconds(event.afterMs)}`;
   return [
     `${header} {`,
-    ...signalLines(`sync ${at}`, event.signal, timing).map((line) => `    ${line}`),
+    ...signalLines("sync", event.signal, timing).map((line) => `    ${line}`),
     "}",
   ];
 };

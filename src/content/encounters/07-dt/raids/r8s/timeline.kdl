@@ -8,18 +8,18 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             enter Ability id=A749 source="Howling Blade" resume-at=356.8
             sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
             event extraplanar-pursuit-147 14.7 name="Extraplanar Pursuit" {
-                sync 14.7 Ability before=10.0 after=10.0 id=A74F source="Howling Blade"
+                sync Ability before=10.0 after=10.0 id=A74F source="Howling Blade"
             }
             event middle-205 20.5 name=--middle-- {
-                sync 20.5 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event stonefang-windfang-295 29.5 name="Stonefang/Windfang" {
-                sync 29.5 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A39E A39D A3A1 A3A2
                 }
             }
             event eminent-reign-revolutionary-reign-396 39.6 name="Eminent Reign/Revolutionary Reign" {
-                sync 39.6 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A911 A912 A913 A914
                 }
             }
@@ -28,7 +28,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A930 A931
             }
             event wolves-reign-circles-430 43.0 name="Wolves' Reign (circles)" {
-                sync 43.0 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A398 A7AF
                 }
             }
@@ -36,7 +36,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A969 A96A
             }
             event wolves-reign-cones-460 46.0 name="Wolves' Reign (cones)" {
-                sync 46.0 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A399 A39A
                 }
             }
@@ -44,39 +44,39 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A7B1 A7B2
             }
             event extraplanar-pursuit-525 52.5 name="Extraplanar Pursuit" {
-                sync 52.5 Ability id=A74F source="Howling Blade"
+                sync Ability id=A74F source="Howling Blade"
             }
             event middle-583 58.3 name=--middle-- {
-                sync 58.3 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event millennial-decay-660 66.0 name="Millennial Decay" {
-                sync 66.0 Ability id=A3B2 source="Howling Blade"
+                sync Ability id=A3B2 source="Howling Blade"
             }
             event aero-iii-768 76.8 name="Aero III" {
-                sync 76.8 Ability id=A3B7 source="Howling Blade"
+                sync Ability id=A3B7 source="Howling Blade"
             }
             event breath-of-decay-1-782 78.2 name="Breath of Decay 1"
             event gust-1-786 78.6 name="Gust 1" {
-                sync 78.6 Ability id=A3B3 source="Howling Blade"
+                sync Ability id=A3B3 source="Howling Blade"
             }
             event breath-of-decay-2-801 80.1 name="Breath of Decay 2"
             event breath-of-decay-3-821 82.1 name="Breath of Decay 3"
             event gust-2-837 83.7 name="Gust 2" {
-                sync 83.7 Ability id=A3B3 source="Howling Blade"
+                sync Ability id=A3B3 source="Howling Blade"
             }
             event breath-of-decay-4-843 84.3 name="Breath of Decay 4"
             event breath-of-decay-5-863 86.3 name="Breath of Decay 5"
             event aero-iii-924 92.4 name="Aero III" {
-                sync 92.4 Ability id=A3B7 source="Howling Blade"
+                sync Ability id=A3B7 source="Howling Blade"
             }
             event prowling-gale-towers-945 94.5 name="Prowling Gale (Towers)" {
-                sync 94.5 Ability id=A3B6 source="Howling Blade"
+                sync Ability id=A3B6 source="Howling Blade"
             }
             event winds-of-decay-946 94.6 name="Winds of Decay" {
-                sync 94.6 Ability id=A3B5 source="Wolf of Wind"
+                sync Ability id=A3B5 source="Wolf of Wind"
             }
             event tracking-tremors-1004 100.4 name="Tracking Tremors" {
-                sync 100.4 Ability id=A3B9 source="Howling Blade"
+                sync Ability id=A3B9 source="Howling Blade"
             }
             event tracking-tremors-1-1013 101.3 name="Tracking Tremors 1"
             event tracking-tremors-2-1023 102.3 name="Tracking Tremors 2"
@@ -87,28 +87,28 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event tracking-tremors-7-1074 107.4 name="Tracking Tremors 7"
             event tracking-tremors-8-1084 108.4 name="Tracking Tremors 8"
             event extraplanar-pursuit-1143 114.3 name="Extraplanar Pursuit" {
-                sync 114.3 Ability id=A74F source="Howling Blade"
+                sync Ability id=A74F source="Howling Blade"
             }
             event great-divide-1232 123.2 name="Great Divide" {
-                sync 123.2 Ability id=A3D8 source="Howling Blade"
+                sync Ability id=A3D8 source="Howling Blade"
             }
             event middle-1313 131.3 name=--middle-- {
-                sync 131.3 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event terrestrial-titans-1379 137.9 name="Terrestrial Titans" {
-                sync 137.9 Ability id=A3C4 source="Howling Blade"
+                sync Ability id=A3C4 source="Howling Blade"
             }
             event titanic-pursuit-1451 145.1 name="Titanic Pursuit" {
-                sync 145.1 Ability id=A751 source="Howling Blade"
+                sync Ability id=A751 source="Howling Blade"
             }
             event bare-fangs-1459 145.9 name="Bare Fangs" {
-                sync 145.9 Ability id=A4CC source="Howling Blade"
+                sync Ability id=A4CC source="Howling Blade"
             }
             event towerfall-1529 152.9 name=Towerfall {
-                sync 152.9 Ability id=A3C6 source="Howling Blade"
+                sync Ability id=A3C6 source="Howling Blade"
             }
             event eminent-reign-revolutionary-reign-1588 158.8 name="Eminent Reign/Revolutionary Reign" {
-                sync 158.8 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A911 A912 A913 A914
                 }
             }
@@ -117,7 +117,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A930 A931
             }
             event wolves-reign-circles-1622 162.2 name="Wolves' Reign (circles)" {
-                sync 162.2 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A398 A7AF
                 }
             }
@@ -125,7 +125,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A969 A96A
             }
             event wolves-reign-cones-1652 165.2 name="Wolves' Reign (cones)" {
-                sync 165.2 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A399 A39A
                 }
             }
@@ -134,83 +134,83 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             }
             sync 167.7 Ability id=A786 source="Howling Blade"
             event north-1724 172.4 name=--north-- {
-                sync 172.4 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event tactical-pack-1777 177.7 name="Tactical Pack" {
-                sync 177.7 Ability id=A3C8 source="Howling Blade"
+                sync Ability id=A3C8 source="Howling Blade"
             }
             event untargetable-1797 179.7 name=--untargetable--
             sync 179.7 Ability id=A3C9 source="Howling Blade"
             event howling-havoc-1868 186.8 name="Howling Havoc" {
-                sync 186.8 Ability id=A3DC source="Wolf of Stone"
+                sync Ability id=A3DC source="Wolf of Stone"
             }
             event adds-targetable-1888 188.8 name=--adds-targetable--
             event pack-predation-1969 196.9 name="Pack Predation" {
-                sync 196.9 Ability id=A3CC source="Wolf of Stone"
+                sync Ability id=A3CC source="Wolf of Stone"
             }
             event tank-line-aoes-1969 196.9 name="--tank/line aoes--"
             event pack-predation-2108 210.8 name="Pack Predation" {
-                sync 210.8 Ability id=A3CC source="Wolf of Stone"
+                sync Ability id=A3CC source="Wolf of Stone"
             }
             event tank-line-aoes-2108 210.8 name="--tank/line aoes--"
             event pack-predation-2248 224.8 name="Pack Predation" {
-                sync 224.8 Ability id=A3CC source="Wolf of Stone"
+                sync Ability id=A3CC source="Wolf of Stone"
             }
             event tank-line-aoes-2248 224.8 name="--tank/line aoes--"
             sync 240.1 StartsUsing before=10.0 after=10.0 {
                 field id A3D0 A3D3
             }
             event forlorn-stone-enrage-2481 248.1 name="Forlorn Stone (Enrage)" {
-                sync 248.1 Ability id=A3D3 source="Wolf of Stone"
+                sync Ability id=A3D3 source="Wolf of Stone"
             }
             event forlorn-wind-enrage-2481 248.1 name="Forlorn Wind (Enrage)" {
-                sync 248.1 Ability id=A3D0 source="Wolf of Wind"
+                sync Ability id=A3D0 source="Wolf of Wind"
             }
             sync 343.8 MapEffect before=400.0 after=10.0 flags="00080004" location="01"
             event ravenous-saber-1-3568 356.8 name="Ravenous Saber 1" {
-                sync 356.8 Ability before=400.0 after=10.0 id=A749 source="Howling Blade"
+                sync Ability before=400.0 after=10.0 id=A749 source="Howling Blade"
             }
             event ravenous-saber-2-3569 356.9 name="Ravenous Saber 2" {
-                sync 356.9 Ability id=A74A source="Howling Blade"
+                sync Ability id=A74A source="Howling Blade"
             }
             event ravenous-saber-3-3572 357.2 name="Ravenous Saber 3" {
-                sync 357.2 Ability id=A74B source="Howling Blade"
+                sync Ability id=A74B source="Howling Blade"
             }
             event ravenous-saber-4-3592 359.2 name="Ravenous Saber 4" {
-                sync 359.2 Ability id=A9FE source="Howling Blade"
+                sync Ability id=A9FE source="Howling Blade"
             }
             event ravenous-saber-5-3604 360.4 name="Ravenous Saber 5" {
-                sync 360.4 Ability id=A3CB source="Howling Blade"
+                sync Ability id=A3CB source="Howling Blade"
             }
             event middle-3702 370.2 name=--middle-- {
-                sync 370.2 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event bare-fangs-3729 372.9 name="Bare Fangs" {
-                sync 372.9 Ability id=A4CB source="Howling Blade"
+                sync Ability id=A4CB source="Howling Blade"
             }
             event terrestrial-rage-3779 377.9 name="Terrestrial Rage" {
-                sync 377.9 Ability id=A3BE source="Howling Blade"
+                sync Ability id=A3BE source="Howling Blade"
             }
             event fanged-charge-3849 384.9 name="Fanged Charge"
             event heavensearth-3862 386.2 name=Heavensearth {
-                sync 386.2 Ability id=A3C0 source="Howling Blade"
+                sync Ability id=A3C0 source="Howling Blade"
             }
             event suspended-stone-3862 386.2 name="Suspended Stone"
             event shadowchase-3870 387.0 name=Shadowchase {
-                sync 387.0 Ability id=A3BC source="Howling Blade"
+                sync Ability id=A3BC source="Howling Blade"
             }
             event fanged-charge-3874 387.4 name="Fanged Charge"
             event untargetable-3883 388.3 name=--untargetable--
             event heavensearth-3930 393.0 name=Heavensearth {
-                sync 393.0 Ability id=A3C0 source="Howling Blade"
+                sync Ability id=A3C0 source="Howling Blade"
             }
             event suspended-stone-3930 393.0 name="Suspended Stone"
             event targetable-3952 395.2 name=--targetable--
             event roaring-wind-3979 397.9 name="Roaring Wind" {
-                sync 397.9 Ability id=A78A source="Wolf of Wind"
+                sync Ability id=A78A source="Wolf of Wind"
             }
             event eminent-reign-revolutionary-reign-4025 402.5 name="Eminent Reign/Revolutionary Reign" {
-                sync 402.5 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A911 A912 A913 A914
                 }
             }
@@ -219,7 +219,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A930 A931
             }
             event wolves-reign-circles-4058 405.8 name="Wolves' Reign (circles)" {
-                sync 405.8 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A398 A7AF
                 }
             }
@@ -227,7 +227,7 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
                 field id A969 A96A
             }
             event wolves-reign-cones-4088 408.8 name="Wolves' Reign (cones)" {
-                sync 408.8 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A399 A39A
                 }
             }
@@ -236,26 +236,26 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             }
             sync 411.3 Ability id=A786 source="Howling Blade"
             event weal-of-stone-4121 412.1 name="Weal of Stone" {
-                sync 412.1 Ability id=A78E source="Wolf of Stone"
+                sync Ability id=A78E source="Wolf of Stone"
             }
             event great-divide-4225 422.5 name="Great Divide" {
-                sync 422.5 Ability id=A3D8 source="Howling Blade"
+                sync Ability id=A3D8 source="Howling Blade"
             }
             event middle-4306 430.6 name=--middle-- {
-                sync 430.6 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event beckon-moonlight-4367 436.7 name="Beckon Moonlight" {
-                sync 436.7 Ability id=A3C1 source="Howling Blade"
+                sync Ability id=A3C1 source="Howling Blade"
             }
             event shadow-1-4387 438.7 name="--shadow 1--"
             event shadow-2-4397 439.7 name="--shadow 2--"
             event shadow-3-4407 440.7 name="--shadow 3--"
             event shadow-4-4417 441.7 name="--shadow 4--"
             event terrestrial-rage-4437 443.7 name="Terrestrial Rage" {
-                sync 443.7 Ability id=A3BE source="Howling Blade"
+                sync Ability id=A3BE source="Howling Blade"
             }
             event heavensearth-4493 449.3 name=Heavensearth {
-                sync 449.3 Ability id=A3C0 source="Howling Blade"
+                sync Ability id=A3C0 source="Howling Blade"
             }
             event suspended-stone-4493 449.3 name="Suspended Stone"
             event moonbeam-s-bite-1-4507 450.7 name="Moonbeam's Bite 1"
@@ -263,22 +263,22 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event moonbeam-s-bite-3-4547 454.7 name="Moonbeam's Bite 3"
             event moonbeam-s-bite-4-4567 456.7 name="Moonbeam's Bite 4"
             event heavensearth-4577 457.7 name=Heavensearth {
-                sync 457.7 Ability id=A3C0 source="Howling Blade"
+                sync Ability id=A3C0 source="Howling Blade"
             }
             event suspended-stone-4577 457.7 name="Suspended Stone"
             event middle-4577 457.7 name=--middle-- {
-                sync 457.7 Ability id=A38F source="Howling Blade"
+                sync Ability id=A38F source="Howling Blade"
             }
             event weal-of-stone-4619 461.9 name="Weal of Stone" {
-                sync 461.9 Ability id=A792 source="Wolf of Stone"
+                sync Ability id=A792 source="Wolf of Stone"
             }
             event stonefang-windfang-4668 466.8 name="Stonefang/Windfang" {
-                sync 466.8 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A39E A39D A3A1 A3A2
                 }
             }
             event tracking-tremors-4758 475.8 name="Tracking Tremors" {
-                sync 475.8 Ability id=A3B9 source="Howling Blade"
+                sync Ability id=A3B9 source="Howling Blade"
             }
             event tracking-tremors-1-4767 476.7 name="Tracking Tremors 1"
             event tracking-tremors-2-4777 477.7 name="Tracking Tremors 2"
@@ -289,16 +289,16 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event tracking-tremors-7-4828 482.8 name="Tracking Tremors 7"
             event tracking-tremors-8-4838 483.8 name="Tracking Tremors 8"
             event extraplanar-pursuit-4897 489.7 name="Extraplanar Pursuit" {
-                sync 489.7 Ability id=A74F source="Howling Blade"
+                sync Ability id=A74F source="Howling Blade"
             }
             event extraplanar-pursuit-5045 504.5 name="Extraplanar Pursuit" {
-                sync 504.5 Ability id=A74F source="Howling Blade"
+                sync Ability id=A74F source="Howling Blade"
             }
             event middle-5052 505.2 name=--middle--
             event untargetable-5052 505.2 name=--untargetable--
             sync 505.5 StartsUsing before=10.0 after=10.0 id=A3F1 source="Howling Blade"
             event extraplanar-feast-enrage-5092 509.2 name="Extraplanar Feast (Enrage)" {
-                sync 509.2 Ability id=A3F1 source="Howling Blade"
+                sync Ability id=A3F1 source="Howling Blade"
             }
         }
         step platforms {
@@ -306,73 +306,73 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             enter Ability id=A82D source="Howling Blade" resume-at=0
             event targetable-6503 44.3 name=--targetable--
             event quake-iii-6623 56.3 name="Quake III" {
-                sync 56.3 Ability id=A45A source="Howling Blade"
+                sync Ability id=A45A source="Howling Blade"
             }
             event ultraviolent-ray-1-6743 68.3 name="Ultraviolent Ray 1" {
-                sync 68.3 Ability id=A45C source="Howling Blade"
+                sync Ability id=A45C source="Howling Blade"
             }
             event gleaming-beam-6743 68.3 name="Gleaming Beam" {
-                sync 68.3 Ability id=A45E source="Gleaming Fang"
+                sync Ability id=A45E source="Gleaming Fang"
             }
             event twinbite-6853 79.3 name=Twinbite {
-                sync 79.3 Ability id=A4CD source="Howling Blade"
+                sync Ability id=A4CD source="Howling Blade"
             }
             event hero-s-blow-6974 91.4 name="Hero's Blow" {
-                sync 91.4 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A460 A462
                 }
             }
             event ultraviolent-ray-2-7074 101.4 name="Ultraviolent Ray 2" {
-                sync 101.4 Ability id=A45C source="Howling Blade"
+                sync Ability id=A45C source="Howling Blade"
             }
             event gleaming-beam-7074 101.4 name="Gleaming Beam" {
-                sync 101.4 Ability id=A45E source="Gleaming Fang"
+                sync Ability id=A45E source="Gleaming Fang"
             }
             event quake-iii-7184 112.4 name="Quake III" {
-                sync 112.4 Ability id=A45A source="Howling Blade"
+                sync Ability id=A45A source="Howling Blade"
             }
             event mooncleaver-7266 120.6 name=Mooncleaver duration=3.7 {
-                sync 120.6 StartsUsing id=A465 source="Howling Blade"
+                sync StartsUsing id=A465 source="Howling Blade"
             }
             event mooncleaver-platform-7316 125.6 name="Mooncleaver (Platform)" {
-                sync 125.6 Ability id=A466 source="Howling Blade"
+                sync Ability id=A466 source="Howling Blade"
             }
             event elemental-purge-7386 132.6 name="Elemental Purge" {
-                sync 132.6 Ability id=A467 source="Howling Blade"
+                sync Ability id=A467 source="Howling Blade"
             }
             event geotemporal-blast-7437 137.7 name="Geotemporal Blast"
             event aerotemporal-blast-7437 137.7 name="Aerotemporal Blast"
             event hunter-s-harvest-7437 137.7 name="Hunter's Harvest"
             event prowling-gale-7487 142.7 name="Prowling Gale" {
-                sync 142.7 Ability id=A46E source="Howling Blade"
+                sync Ability id=A46E source="Howling Blade"
             }
             event prowling-gale-towers-7575 151.5 name="Prowling Gale (Towers)" {
-                sync 151.5 Ability id=A46F source="Howling Blade"
+                sync Ability id=A46F source="Howling Blade"
             }
             event rise-of-the-howling-wind-7598 153.8 name="Rise of the Howling Wind" {
-                sync 153.8 Ability id=A82A source="Howling Blade"
+                sync Ability id=A82A source="Howling Blade"
             }
             event twofold-tempest-7689 162.9 name="Twofold Tempest" {
-                sync 162.9 Ability id=A471 source="Howling Blade"
+                sync Ability id=A471 source="Howling Blade"
             }
             event wind-surge-7726 166.6 name="Wind Surge" duration=11.7
             event twofold-tempest-7761 170.1 name="Twofold Tempest" {
-                sync 170.1 Ability id=A474 source="Howling Blade"
+                sync Ability id=A474 source="Howling Blade"
             }
             event wind-surge-7798 173.8 name="Wind Surge" duration=11.7
             event twofold-tempest-7827 176.7 name="Twofold Tempest" {
-                sync 176.7 Ability id=A474 source="Howling Blade"
+                sync Ability id=A474 source="Howling Blade"
             }
             event wind-surge-7864 180.4 name="Wind Surge" duration=11.7
             event twofold-tempest-7886 182.6 name="Twofold Tempest" {
-                sync 182.6 Ability id=A474 source="Howling Blade"
+                sync Ability id=A474 source="Howling Blade"
             }
             event wind-surge-7923 186.3 name="Wind Surge" duration=11.7
             event bare-fangs-7994 193.4 name="Bare Fangs" {
-                sync 193.4 Ability id=A475 source="Howling Blade"
+                sync Ability id=A475 source="Howling Blade"
             }
             event champion-s-circuit-8110 205.0 name="Champion's Circuit" {
-                sync 205.0 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A477 A478
                 }
             }
@@ -380,57 +380,57 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             sync 205.7 Ability id=A47D source="Howling Blade"
             event gleaming-barrage-8154 209.4 name="Gleaming Barrage"
             event champion-s-circuit-8161 210.1 name="Champion's Circuit" {
-                sync 210.1 Ability id=A482 source="Howling Blade"
+                sync Ability id=A482 source="Howling Blade"
             }
             event gleaming-barrage-8198 213.8 name="Gleaming Barrage"
             event champion-s-circuit-8204 214.4 name="Champion's Circuit" {
-                sync 214.4 Ability id=A482 source="Howling Blade"
+                sync Ability id=A482 source="Howling Blade"
             }
             event gleaming-barrage-8241 218.1 name="Gleaming Barrage"
             event champion-s-circuit-8247 218.7 name="Champion's Circuit" {
-                sync 218.7 Ability id=A482 source="Howling Blade"
+                sync Ability id=A482 source="Howling Blade"
             }
             event gleaming-barrage-8285 222.5 name="Gleaming Barrage"
             event champion-s-circuit-8289 222.9 name="Champion's Circuit" {
-                sync 222.9 Ability id=A482 source="Howling Blade"
+                sync Ability id=A482 source="Howling Blade"
             }
             event quake-iii-8387 232.7 name="Quake III" {
-                sync 232.7 Ability id=A45A source="Howling Blade"
+                sync Ability id=A45A source="Howling Blade"
             }
             event ultraviolent-ray-3-8527 246.7 name="Ultraviolent Ray 3" {
-                sync 246.7 Ability id=A45C source="Howling Blade"
+                sync Ability id=A45C source="Howling Blade"
             }
             event gleaming-beam-8527 246.7 name="Gleaming Beam" {
-                sync 246.7 Ability id=A45E source="Gleaming Fang"
+                sync Ability id=A45E source="Gleaming Fang"
             }
             event twinbite-8637 257.7 name=Twinbite {
-                sync 257.7 Ability id=A4CD source="Howling Blade"
+                sync Ability id=A4CD source="Howling Blade"
             }
             event rise-of-the-hunter-s-blade-8789 272.9 name="Rise of the Hunter's Blade" {
-                sync 272.9 Ability id=A82C source="Howling Blade"
+                sync Ability id=A82C source="Howling Blade"
             }
             event lone-wolf-s-lament-8841 278.1 name="Lone Wolf's Lament" {
-                sync 278.1 Ability id=A483 source="Howling Blade"
+                sync Ability id=A483 source="Howling Blade"
             }
             event prowling-gale-8942 288.2 name="Prowling Gale" {
-                sync 288.2 Ability id=A485 source="Howling Blade"
+                sync Ability id=A485 source="Howling Blade"
             }
             event prowling-gale-towers-9028 296.8 name="Prowling Gale (Towers)" {
-                sync 296.8 Ability id=A487 source="Howling Blade"
+                sync Ability id=A487 source="Howling Blade"
             }
             event hero-s-blow-9124 306.4 name="Hero's Blow" {
-                sync 306.4 Ability source="Howling Blade" {
+                sync Ability source="Howling Blade" {
                     field id A460 A462
                 }
             }
             event ultraviolent-ray-4-9246 318.6 name="Ultraviolent Ray 4" {
-                sync 318.6 Ability id=A45C source="Howling Blade"
+                sync Ability id=A45C source="Howling Blade"
             }
             event gleaming-beam-9246 318.6 name="Gleaming Beam" {
-                sync 318.6 Ability id=A45E source="Gleaming Fang"
+                sync Ability id=A45E source="Gleaming Fang"
             }
             event howling-eight-9394 333.4 name="Howling Eight" {
-                sync 333.4 Ability id=AA02 source="Howling Blade"
+                sync Ability id=AA02 source="Howling Blade"
             }
             event howling-eight-1-9405 334.5 name="Howling Eight 1"
             event howling-eight-2-9415 335.5 name="Howling Eight 2"
@@ -441,16 +441,16 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event howling-eight-7-9448 338.8 name="Howling Eight 7"
             event howling-eight-8-9466 340.6 name="Howling Eight 8"
             event mooncleaver-1-9469 340.9 name="Mooncleaver 1" duration=2.7 {
-                sync 340.9 StartsUsing id=A74C source="Howling Blade"
+                sync StartsUsing id=A74C source="Howling Blade"
             }
             event mooncleaver-platform-9509 344.9 name="Mooncleaver (Platform)" {
-                sync 344.9 Ability id=A74D source="Howling Blade"
+                sync Ability id=A74D source="Howling Blade"
             }
             event howling-eight-9591 353.1 name="Howling Eight" {
-                sync 353.1 Ability id=A494 source="Howling Blade"
+                sync Ability id=A494 source="Howling Blade"
             }
             event howling-eight-1-9601 354.1 name="Howling Eight 1" {
-                sync 354.1 Ability id=A495 source="Howling Blade"
+                sync Ability id=A495 source="Howling Blade"
             }
             event howling-eight-2-9611 355.1 name="Howling Eight 2"
             event howling-eight-3-9620 356.0 name="Howling Eight 3"
@@ -460,13 +460,13 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event howling-eight-7-9644 358.4 name="Howling Eight 7"
             event howling-eight-8-9662 360.2 name="Howling Eight 8"
             event mooncleaver-2-9664 360.4 name="Mooncleaver 2" duration=2.7 {
-                sync 360.4 StartsUsing id=A74C source="Howling Blade"
+                sync StartsUsing id=A74C source="Howling Blade"
             }
             event mooncleaver-platform-9705 364.5 name="Mooncleaver (Platform)" {
-                sync 364.5 Ability id=A74D source="Howling Blade"
+                sync Ability id=A74D source="Howling Blade"
             }
             event howling-eight-9786 372.6 name="Howling Eight" {
-                sync 372.6 Ability id=A494 source="Howling Blade"
+                sync Ability id=A494 source="Howling Blade"
             }
             event howling-eight-1-9796 373.6 name="Howling Eight 1"
             event howling-eight-2-9806 374.6 name="Howling Eight 2"
@@ -477,13 +477,13 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event howling-eight-7-9840 378.0 name="Howling Eight 7"
             event howling-eight-8-9858 379.8 name="Howling Eight 8"
             event mooncleaver-3-9861 380.1 name="Mooncleaver 3" duration=2.7 {
-                sync 380.1 StartsUsing id=A74C source="Howling Blade"
+                sync StartsUsing id=A74C source="Howling Blade"
             }
             event mooncleaver-platform-9901 384.1 name="Mooncleaver (Platform)" {
-                sync 384.1 Ability id=A74D source="Howling Blade"
+                sync Ability id=A74D source="Howling Blade"
             }
             event howling-eight-9982 392.2 name="Howling Eight" {
-                sync 392.2 Ability id=A494 source="Howling Blade"
+                sync Ability id=A494 source="Howling Blade"
             }
             event howling-eight-1-9992 393.2 name="Howling Eight 1"
             event howling-eight-2-10002 394.2 name="Howling Eight 2"
@@ -494,13 +494,13 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event howling-eight-7-10035 397.5 name="Howling Eight 7"
             event howling-eight-8-10053 399.3 name="Howling Eight 8"
             event mooncleaver-4-10057 399.7 name="Mooncleaver 4" duration=2.7 {
-                sync 399.7 StartsUsing id=A74C source="Howling Blade"
+                sync StartsUsing id=A74C source="Howling Blade"
             }
             event mooncleaver-platform-10096 403.6 name="Mooncleaver (Platform)" {
-                sync 403.6 Ability id=A74D source="Howling Blade"
+                sync Ability id=A74D source="Howling Blade"
             }
             event howling-eight-10178 411.8 name="Howling Eight" {
-                sync 411.8 Ability id=A494 source="Howling Blade"
+                sync Ability id=A494 source="Howling Blade"
             }
             event howling-eight-1-10188 412.8 name="Howling Eight 1"
             event howling-eight-2-10198 413.8 name="Howling Eight 2"
@@ -511,11 +511,11 @@ timeline 2 "AAC Cruiserweight M4 (Savage)" {
             event howling-eight-7-10231 417.1 name="Howling Eight 7"
             event howling-eight-8-10249 418.9 name="Howling Eight 8"
             event starcleaver-10252 419.2 name=Starcleaver duration=10.0 {
-                sync 419.2 StartsUsing id=A49D source="Howling Blade"
+                sync StartsUsing id=A49D source="Howling Blade"
             }
             event untargetable-10352 429.2 name=--untargetable--
             event starcleaver-enrage-10362 430.2 name="Starcleaver (Enrage)" {
-                sync 430.2 Ability id=A49E source="Howling Blade"
+                sync Ability id=A49E source="Howling Blade"
             }
         }
     }

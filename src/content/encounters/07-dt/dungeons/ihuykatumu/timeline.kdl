@@ -9,7 +9,7 @@ timeline 2 Ihuykatumu {
             enter SystemLogMessage id="7DC" param1="132A"
             enter SystemLogMessage id="7DD" param1="132A" resume-at=15
             event punutiy-press-10101 10.1 name="Punutiy Press" {
-                sync 10.1 Ability id="8E8C" source="Prime Punutiy" before=1011 after=5
+                sync Ability id="8E8C" source="Prime Punutiy" before=1011 after=5
             }
             event hydrowave-10163 16.3 name=Hydrowave {
                 sync Ability id="8E8D" source="Prime Punutiy"
@@ -25,7 +25,7 @@ timeline 2 Ihuykatumu {
                 sync Ability id="8E8D" source="Prime Punutiy"
             }
             event song-of-the-punutiy-10733 73.3 name="Song of the Punutiy" {
-                sync 73.3 Ability id="8E9A" source="Prime Punutiy" before=5 after=5
+                sync Ability id="8E9A" source="Prime Punutiy" before=5 after=5
             }
             sync 76.9 Ability id="8E9E" source=Punutiy
             event punutiy-flop-hydrowave-10849 84.9 name="Punutiy Flop/Hydrowave" {
@@ -98,7 +98,7 @@ timeline 2 Ihuykatumu {
             enter SystemLogMessage id="7DD" param1="132B" resume-at=15
             sync 0.1 Ability id="8F9A" source=Drowsie before=2001 after=5
             event uppercut-20144 14.4 name=Uppercut {
-                sync 14.4 Ability id="98DC" source=Drowsie before=2015 after=5
+                sync Ability id="98DC" source=Drowsie before=2015 after=5
             }
             event sow-20252 25.2 name=Sow {
                 sync Ability id="8E7C" source=Drowsie
@@ -160,7 +160,7 @@ timeline 2 Ihuykatumu {
             enter SystemLogMessage id="7DC" param1="132C"
             enter SystemLogMessage id="7DD" param1="132C" resume-at=15
             event razor-zephyr-30093 9.3 name="Razor Zephyr" {
-                sync 9.3 Ability id="8DF4" source=Apollyon before=3010 after=5
+                sync Ability id="8DF4" source=Apollyon before=3010 after=5
             }
             event blade-30190 19 name=Blade {
                 sync Ability id="8DFB" source=Apollyon

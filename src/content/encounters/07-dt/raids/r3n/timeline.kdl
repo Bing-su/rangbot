@@ -9,251 +9,251 @@ timeline 2 "AAC Light-heavyweight M3" {
             sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
             sync 13.0 StartsUsing id="93D6" source="Brute Bomber"
             event brutal-impact-x4-177 17.7 name="Brutal Impact x4" duration=3.0 {
-                sync 17.7 Ability id="93D6" source="Brute Bomber"
+                sync Ability id="93D6" source="Brute Bomber"
             }
             event knuckle-sandwich-280 28.0 name="Knuckle Sandwich" {
-                sync 28.0 Ability id="93D5" source="Brute Bomber"
+                sync Ability id="93D5" source="Brute Bomber"
             }
             event north-352 35.2 name=--north-- {
-                sync 35.2 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event brutal-lariat-cast-431 43.1 name="Brutal Lariat (cast)" {
-                sync 43.1 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AD4" "9AD5"
                 }
             }
             event brutal-lariat-damage-443 44.3 name="Brutal Lariat (damage)" {
-                sync 44.3 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AD6" "9AD7"
                 }
             }
             event north-500 50.0 name=--north-- {
-                sync 50.0 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event brutal-lariat-cast-579 57.9 name="Brutal Lariat (cast)" {
-                sync 57.9 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AD4" "9AD5"
                 }
             }
             event brutal-lariat-damage-591 59.1 name="Brutal Lariat (damage)" {
-                sync 59.1 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AD6" "9AD7"
                 }
             }
             event middle-608 60.8 name=--middle-- {
-                sync 60.8 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event murderous-mist-685 68.5 name="Murderous Mist" {
-                sync 68.5 Ability id="93B5" source="Brute Bomber"
+                sync Ability id="93B5" source="Brute Bomber"
             }
             event barbarous-barrage-787 78.7 name="Barbarous Barrage" {
-                sync 78.7 Ability id="93B2" source="Brute Bomber"
+                sync Ability id="93B2" source="Brute Bomber"
             }
             event middle-888 88.8 name=--middle-- {
-                sync 88.8 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event explosion-898 89.8 name=Explosion {
-                sync 89.8 Ability id="93B3" source="Brute Bomber"
+                sync Ability id="93B3" source="Brute Bomber"
             }
             event fire-spin-cast-967 96.7 name="Fire Spin (cast)" {
-                sync 96.7 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "93D0" "93D1"
                 }
             }
             event fire-spin-cones-971 97.1 name="Fire Spin (cones)" duration=7.0
             event fuses-of-fury-1121 112.1 name="Fuses of Fury" {
-                sync 112.1 Ability id="93B6" source="Brute Bomber"
+                sync Ability id="93B6" source="Brute Bomber"
             }
             event self-destruct-short-1195 119.5 name="Self-destruct (short)" {
-                sync 119.5 Ability id="93B8" source="Lit Fuse"
+                sync Ability id="93B8" source="Lit Fuse"
             }
             event self-destruct-long-1225 122.5 name="Self-destruct (long)" {
-                sync 122.5 Ability id="93B9" source="Lit Fuse"
+                sync Ability id="93B9" source="Lit Fuse"
             }
             event north-1235 123.5 name=--north-- {
-                sync 123.5 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event brutal-lariat-cast-1314 131.4 name="Brutal Lariat (cast)" {
-                sync 131.4 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AD4" "9AD5"
                 }
             }
             event brutal-lariat-damage-1326 132.6 name="Brutal Lariat (damage)" {
-                sync 132.6 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AD6" "9AD7"
                 }
             }
             event fuses-of-fury-1423 142.3 name="Fuses of Fury" {
-                sync 142.3 Ability id="93B6" source="Brute Bomber"
+                sync Ability id="93B6" source="Brute Bomber"
             }
             event self-destruct-short-1497 149.7 name="Self-destruct (short)" {
-                sync 149.7 Ability id="93B8" source="Lit Fuse"
+                sync Ability id="93B8" source="Lit Fuse"
             }
             event self-destruct-long-1527 152.7 name="Self-destruct (long)" {
-                sync 152.7 Ability id="93B9" source="Lit Fuse"
+                sync Ability id="93B9" source="Lit Fuse"
             }
             event middle-1587 158.7 name=--middle-- {
-                sync 158.7 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event doping-draught-1657 165.7 name="Doping Draught" {
-                sync 165.7 Ability id="93BE" source="Brute Bomber"
+                sync Ability id="93BE" source="Brute Bomber"
             }
             event north-1958 195.8 name=--north-- {
-                sync 195.8 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event lariat-combo-cast-2037 203.7 name="Lariat Combo (cast)" {
-                sync 203.7 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9ADC" "9ADD" "9ADE" "9ADF"
                 }
             }
             event lariat-combo-damage-2049 204.9 name="Lariat Combo (damage)" {
-                sync 204.9 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AE4" "9AE5"
                 }
             }
             event lariat-combo-damage-2092 209.2 name="Lariat Combo (damage)" {
-                sync 209.2 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AE6" "9AE7"
                 }
             }
             event middle-2119 211.9 name=--middle-- {
-                sync 211.9 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event brutal-burn-cast-2183 218.3 name="Brutal Burn (cast)" {
-                sync 218.3 Ability id="9428" source="Brute Bomber"
+                sync Ability id="9428" source="Brute Bomber"
             }
             event brutal-burn-damage-2187 218.7 name="Brutal Burn (damage)" {
-                sync 218.7 Ability id="9429" source="Brute Bomber"
+                sync Ability id="9429" source="Brute Bomber"
             }
             event brutal-impact-x6-2254 225.4 name="Brutal Impact x6" duration=5.0 {
-                sync 225.4 Ability id="93D6" source="Brute Bomber"
+                sync Ability id="93D6" source="Brute Bomber"
             }
             event north-2320 232.0 name=--north-- {
-                sync 232.0 Ability id="93AB" source="Brute Bomber"
+                sync Ability id="93AB" source="Brute Bomber"
             }
             event lariat-combo-cast-2399 239.9 name="Lariat Combo (cast)" {
-                sync 239.9 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9ADC" "9ADD" "9ADE" "9ADF"
                 }
             }
             event lariat-combo-damage-2411 241.1 name="Lariat Combo (damage)" {
-                sync 241.1 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AE4" "9AE5"
                 }
             }
             event lariat-combo-damage-2454 245.4 name="Lariat Combo (damage)" {
-                sync 245.4 Ability source="Brute Bomber" {
+                sync Ability source="Brute Bomber" {
                     field id "9AE6" "9AE7"
                 }
             }
             loop cycle start=252.6 every=179.6 {
                 event middle-2552 2.6 name=--middle-- {
-                    sync 2.6 Ability id="93AB" source="Brute Bomber"
+                    sync Ability id="93AB" source="Brute Bomber"
                 }
                 event infernal-spin-cast-2622 9.6 name="Infernal Spin (cast)" {
-                    sync 9.6 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9B42" "9B43"
                     }
                 }
                 event infernal-spin-explosive-rain-2628 10.2 name="Infernal Spin/Explosive Rain" duration=11.0
                 event north-2714 18.8 name=--north-- {
-                    sync 18.8 Ability id="93AB" source="Brute Bomber"
+                    sync Ability id="93AB" source="Brute Bomber"
                 }
                 event lariat-combo-cast-2792 26.6 name="Lariat Combo (cast)" {
-                    sync 26.6 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9ADC" "9ADD" "9ADE" "9ADF"
                     }
                 }
                 event lariat-combo-damage-2804 27.8 name="Lariat Combo (damage)" {
-                    sync 27.8 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9AE4" "9AE5"
                     }
                 }
                 event lariat-combo-damage-2847 32.1 name="Lariat Combo (damage)" {
-                    sync 32.1 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9AE6" "9AE7"
                     }
                 }
                 event middle-2874 34.8 name=--middle-- {
-                    sync 34.8 Ability id="93AB" source="Brute Bomber"
+                    sync Ability id="93AB" source="Brute Bomber"
                 }
                 event brutal-burn-cast-2937 41.1 name="Brutal Burn (cast)" {
-                    sync 41.1 Ability id="9428" source="Brute Bomber"
+                    sync Ability id="9428" source="Brute Bomber"
                 }
                 event brutal-burn-damage-2943 41.7 name="Brutal Burn (damage)" {
-                    sync 41.7 Ability id="9429" source="Brute Bomber"
+                    sync Ability id="9429" source="Brute Bomber"
                 }
                 event brutal-impact-x6-3010 48.4 name="Brutal Impact x6" duration=5.0 {
-                    sync 48.4 Ability id="93D6" source="Brute Bomber"
+                    sync Ability id="93D6" source="Brute Bomber"
                 }
                 event fuses-of-fury-3176 65.0 name="Fuses of Fury" {
-                    sync 65.0 Ability id="93B6" source="Brute Bomber"
+                    sync Ability id="93B6" source="Brute Bomber"
                 }
                 event north-3200 67.4 name=--north-- {
-                    sync 67.4 Ability id="93AB" source="Brute Bomber"
+                    sync Ability id="93AB" source="Brute Bomber"
                 }
                 event self-destruct-short-3260 73.4 name="Self-destruct (short)" {
-                    sync 73.4 Ability id="93B8" source="Lit Fuse"
+                    sync Ability id="93B8" source="Lit Fuse"
                 }
                 event lariat-combo-cast-3278 75.2 name="Lariat Combo (cast)" {
-                    sync 75.2 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9ADC" "9ADD" "9ADE" "9ADF"
                     }
                 }
                 event self-destruct-long-3290 76.4 name="Self-destruct (long)" {
-                    sync 76.4 Ability id="93B9" source="Lit Fuse"
+                    sync Ability id="93B9" source="Lit Fuse"
                 }
                 event lariat-combo-damage-3290 76.4 name="Lariat Combo (damage)" {
-                    sync 76.4 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9AE4" "9AE5"
                     }
                 }
                 event lariat-combo-damage-3333 80.7 name="Lariat Combo (damage)" {
-                    sync 80.7 Ability source="Brute Bomber" {
+                    sync Ability source="Brute Bomber" {
                         field id "9AE6" "9AE7"
                     }
                 }
                 event middle-3360 83.4 name=--middle-- {
-                    sync 83.4 Ability id="93AB" source="Brute Bomber"
+                    sync Ability id="93AB" source="Brute Bomber"
                 }
                 event brutal-impact-x6-3430 90.4 name="Brutal Impact x6" duration=5.0 {
-                    sync 90.4 Ability id="93D6" source="Brute Bomber"
+                    sync Ability id="93D6" source="Brute Bomber"
                 }
                 event knuckle-sandwich-3576 105.0 name="Knuckle Sandwich" {
-                    sync 105.0 Ability id="93D5" source="Brute Bomber"
+                    sync Ability id="93D5" source="Brute Bomber"
                 }
                 event barbarous-barrage-3697 117.1 name="Barbarous Barrage" {
-                    sync 117.1 Ability id="93B2" source="Brute Bomber"
+                    sync Ability id="93B2" source="Brute Bomber"
                 }
                 event fuses-of-fury-3758 123.2 name="Fuses of Fury" {
-                    sync 123.2 Ability id="93B6" source="Brute Bomber"
+                    sync Ability id="93B6" source="Brute Bomber"
                 }
                 event explosion-3824 129.8 name=Explosion {
-                    sync 129.8 Ability id="93B3" source="Brute Bomber"
+                    sync Ability id="93B3" source="Brute Bomber"
                 }
                 event middle-3854 132.8 name=--middle-- {
-                    sync 132.8 Ability id="93AB" source="Brute Bomber"
+                    sync Ability id="93AB" source="Brute Bomber"
                 }
                 event self-destruct-short-3864 133.8 name="Self-destruct (short)" {
-                    sync 133.8 Ability id="93B8" source="Lit Fuse"
+                    sync Ability id="93B8" source="Lit Fuse"
                 }
                 event self-destruct-long-3894 136.8 name="Self-destruct (long)" {
-                    sync 136.8 Ability id="93B9" source="Lit Fuse"
+                    sync Ability id="93B9" source="Lit Fuse"
                 }
                 event murderous-mist-3932 140.6 name="Murderous Mist" {
-                    sync 140.6 Ability id="93B5" source="Brute Bomber"
+                    sync Ability id="93B5" source="Brute Bomber"
                 }
                 event brutal-burn-cast-4009 148.3 name="Brutal Burn (cast)" {
-                    sync 148.3 Ability id="9428" source="Brute Bomber"
+                    sync Ability id="9428" source="Brute Bomber"
                 }
                 event brutal-burn-damage-4013 148.7 name="Brutal Burn (damage)" {
-                    sync 148.7 Ability id="9429" source="Brute Bomber"
+                    sync Ability id="9429" source="Brute Bomber"
                 }
                 event brutal-impact-x6-4080 155.4 name="Brutal Impact x6" duration=5.0 {
-                    sync 155.4 Ability id="93D6" source="Brute Bomber"
+                    sync Ability id="93D6" source="Brute Bomber"
                 }
                 event knuckle-sandwich-4227 170.1 name="Knuckle Sandwich" {
-                    sync 170.1 Ability id="93D5" source="Brute Bomber"
+                    sync Ability id="93D5" source="Brute Bomber"
                 }
             }
         }

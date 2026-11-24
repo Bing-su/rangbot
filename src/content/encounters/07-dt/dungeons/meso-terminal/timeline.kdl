@@ -110,7 +110,7 @@ timeline 2 "The Meso Terminal" {
             event peal-of-judgment-active-20639 63.9 name="Peal of Judgment (active)" duration=7
             event will-breaker-20650 65 name="Will Breaker?"
             event flaying-flail-castbar-20672 67.2 name="Flaying Flail (castbar)" {
-                sync 67.2 Ability id=AA47 before=10 after=5
+                sync Ability id=AA47 before=10 after=5
             }
             event relentless-torment-20690 69 name="Relentless Torment" {
                 sync Ability id=AA45
@@ -141,7 +141,7 @@ timeline 2 "The Meso Terminal" {
                 }
                 event peal-of-judgment-21145 32.7 name="Peal of Judgment"
                 event chopping-block-execution-wheel-21206 38.8 name="Chopping Block/Execution Wheel" {
-                    sync 38.8 Ability before=10 after=5 {
+                    sync Ability before=10 after=5 {
                         field id AA4B AA4C
                     }
                 }
@@ -149,7 +149,7 @@ timeline 2 "The Meso Terminal" {
                 event peal-of-judgment-active-21222 40.4 name="Peal of Judgment (active)"
                 event will-breaker-21242 42.4 name="Will Breaker?"
                 event death-penalty-21312 49.4 name="Death Penalty" {
-                    sync 49.4 Ability id=AA44 source="Bloody Headsman" before=30 after=10
+                    sync Ability id=AA44 source="Bloody Headsman" before=30 after=10
                 }
             }
         }

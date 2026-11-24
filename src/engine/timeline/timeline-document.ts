@@ -12,7 +12,6 @@ import {
   authoredMilliseconds,
   inWindow,
   milliseconds,
-  millisecondsPerSecond,
   windowBounds,
   windowOffsets,
 } from "./timeline-time";
@@ -396,81 +395,8 @@ const text = z.string().nonempty(),
     only(node, []);
     return { atMs, from };
   },
-  shiftProperty = (node: Node, key: string, offsetMs: number) => {
-    const value = node.getProperty(key);
-    if (value !== undefined) {
-      node.setProperty(key, (authoredMilliseconds.parse(value) + offsetMs) / millisecondsPerSecond);
-    }
-  },
-  shiftArgument = (node: Node, index: number, offsetMs: number) => {
-    const entry = node.getArgumentEntries()[index];
-    assert(entry !== undefined, `Missing time in ${node.getName()}`);
-    if (entry !== undefined) {
-      entry.setValue(
-        (authoredMilliseconds.parse(entry.getValue()) + offsetMs) / millisecondsPerSecond,
-      );
-    }
-  },
-  shiftScheduledNode = (node: Node, offsetMs: number) => {
-    switch (node.getName()) {
-      case "event": {
-        shiftArgument(node, 1, offsetMs);
-        for (const sync of named(node, "sync")) {
-          shiftArgument(sync, 0, offsetMs);
-        }
-        break;
-      }
-      case "sync": {
-        shiftArgument(node, 0, offsetMs);
-        break;
-      }
-      case "branch": {
-        shiftProperty(node, "open", offsetMs);
-        shiftProperty(node, "close", offsetMs);
-        for (const choice of [...named(node, "option"), ...named(node, "merge")]) {
-          for (const when of named(choice, "when")) {
-            shiftProperty(when, "at", offsetMs);
-          }
-        }
-        break;
-      }
-      case "loop": {
-        shiftProperty(node, "start", offsetMs);
-        for (const until of named(node, "until")) {
-          shiftProperty(until, "at", offsetMs);
-        }
-        break;
-      }
-      default: {
-        throw new Error(`Unsupported scheduled sequence child: ${node.getName()}`);
-      }
-    }
-    return node;
-  },
-  expandScheduledSequences = (node: Node) => {
-    const sequences = named(node, "sequence");
-    assert(
-      new Set(sequences.map(id)).size === sequences.length,
-      `Duplicate sequence ID in phase ${id(node)}`,
-    );
-    if (node.children === null) {
-      return;
-    }
-    // These parser-owned nodes retain their source locations for mixed sync precedence.
-    node.children.nodes = children(node).flatMap((child) => {
-      if (child.getName() !== "sequence" || !child.hasProperty("at")) {
-        return [child];
-      }
-      const { at } = z
-        .strictObject({ at: authoredMilliseconds })
-        .parse(shape(child, idArgs, z.unknown()));
-      assert(children(child).length > 0, "Scheduled sequence requires a body");
-      return children(child).map((part) => shiftScheduledNode(part, at));
-    });
-  },
   phase = (node: Node) => {
     shape(node, idArgs, empty);
-    expandScheduledSequences(node);
     only(node, ["enter", "after", "sync", "event", "branch", "loop", "sequence"]);
     const enter = named(node, "enter").flatMap(enterSignals),
       after = named(node, "after").map(phaseAfter),

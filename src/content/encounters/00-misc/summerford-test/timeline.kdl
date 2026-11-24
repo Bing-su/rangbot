@@ -44,7 +44,7 @@ timeline 2 "Summerford Training" {
             }
             enter Countdown result="00"
             event openingSync 2 name="Opening checkpoint" duration=1 {
-                sync 2 GameLog code="0038" before=1 after=2 {
+                sync GameLog code="0038" before=1 after=2 {
                     field line @logText:syncOpening
                 }
             }
