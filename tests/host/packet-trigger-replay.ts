@@ -146,13 +146,25 @@ assert.deepEqual(
 );
 process.stdout.write("Packet capture replay reached the trigger runtime.\n");
 
-// Feed an exact-build MapEffect batch through the decoder and the structured session.
-const mapEffect = spawnSync(
+const fixtureRun = spawnSync(
   "dotnet",
-  ["run", "--no-build", "--project", "tests/host/HostChecks.csproj", "--", "--map-effect-fixture"],
+  ["run", "--no-build", "--project", "tests/host/HostChecks.csproj", "--", "--replay-fixtures"],
   { cwd: root, encoding: "utf8" },
 );
-assert.equal(mapEffect.status, 0, mapEffect.error?.message ?? mapEffect.stderr);
+assert.equal(fixtureRun.status, 0, fixtureRun.error?.message ?? fixtureRun.stderr);
+const fixtures = z
+  .strictObject({
+    mapEffect: z.string(),
+    singleMapEffect: z.string(),
+    targetable: z.string(),
+    targetSnapshots: z.array(z.string()),
+    combatState: z.array(z.string()),
+    combatantPosition: z.array(z.string()),
+    packetCapture: z.string(),
+  })
+  .parse(JSON.parse(fixtureRun.stdout));
+
+// Feed an exact-build MapEffect batch through the decoder and the structured session.
 const mapSession = replay.runOrdered(
   {
     timeline: `timeline 2 "Map effect fixture" {
@@ -169,7 +181,7 @@ const mapSession = replay.runOrdered(
       elapsedMs: 1,
       imported: false,
       kind: "log",
-      line: mapEffect.stdout.trimEnd(),
+      line: fixtures.mapEffect,
       sequence: 2,
       sourceId: "map-effect",
     },
@@ -181,15 +193,9 @@ assert.deepEqual(
   ["platform"],
 );
 
-const memory = spawnSync(
-  "dotnet",
-  ["run", "--no-build", "--project", "tests/host/HostChecks.csproj", "--", "--targetable-fixture"],
-  { cwd: root, encoding: "utf8" },
-);
-assert.equal(memory.status, 0, memory.error?.message ?? memory.stderr);
 const { state } = inputAdapter.step(
   inputAdapter.create({ zoneId: "123" }, "memory"),
-  JSON.parse(memory.stdout) as unknown,
+  JSON.parse(fixtures.targetable) as unknown,
 );
 assert.deepEqual(state.session.messages[0]?.event, {
   TargetableEnemyList: [
@@ -215,20 +221,7 @@ assert.deepEqual(state.session.messages[0]?.event, {
 process.stdout.write("Targetable enemy memory fixture reached ordered input.\n");
 
 // Confirm that the Korean single-entry decoder preserves the same MapEffect contract as batches.
-const singleMapEffect = spawnSync(
-  "dotnet",
-  [
-    "run",
-    "--no-build",
-    "--project",
-    "tests/host/HostChecks.csproj",
-    "--",
-    "--single-map-effect-fixture",
-  ],
-  { cwd: root, encoding: "utf8" },
-);
-assert.equal(singleMapEffect.status, 0, singleMapEffect.error?.message ?? singleMapEffect.stderr);
-const singleMapRecord = logInput.read(singleMapEffect.stdout.trimEnd());
+const singleMapRecord = logInput.read(fixtures.singleMapEffect);
 assert.equal(singleMapRecord.parsed.kind, "event");
 assert.equal(singleMapRecord.parsed.event.kind, "MapEffect");
 assert.equal(singleMapRecord.parsed.event.flags, "80010020");
@@ -236,23 +229,7 @@ assert.equal(singleMapRecord.parsed.event.location, "FE");
 assert.equal(singleMapRecord.parsed.event.instance, "80000001");
 
 // Exercise the host's null withdrawals through the same schemas and ordered ingress as live polls.
-const targetSnapshots = spawnSync(
-  "dotnet",
-  [
-    "run",
-    "--no-build",
-    "--project",
-    "tests/host/HostChecks.csproj",
-    "--",
-    "--target-snapshots-fixture",
-  ],
-  { cwd: root, encoding: "utf8" },
-);
-assert.equal(targetSnapshots.status, 0, targetSnapshots.error?.message ?? targetSnapshots.stderr);
-const targetInputs = targetSnapshots.stdout
-    .trimEnd()
-    .split(/\r?\n/u)
-    .map((line) => JSON.parse(line) as unknown),
+const targetInputs = fixtures.targetSnapshots.map((line) => JSON.parse(line) as unknown),
   targetReplay = replay.runOrdered({ zoneId: "123" }, "targets", targetInputs),
   targetMessages = targetReplay.frames.map((frame) => frame.state.session.messages[0]?.event);
 assert.equal(targetMessages.length, 9);
@@ -275,23 +252,7 @@ assert.deepEqual(targetMessages[8], targetMessages[2]);
 process.stdout.write("Target snapshots, withdrawal and recovery reached ordered input.\n");
 
 // Replay the host's numbered combat states and its separate unavailable control in receipt order.
-const combat = spawnSync(
-  "dotnet",
-  [
-    "run",
-    "--no-build",
-    "--project",
-    "tests/host/HostChecks.csproj",
-    "--",
-    "--combat-state-fixture",
-  ],
-  { cwd: root, encoding: "utf8" },
-);
-assert.equal(combat.status, 0, combat.error?.message ?? combat.stderr);
-const combatInputs = combat.stdout
-    .trimEnd()
-    .split(/\r?\n/u)
-    .map((line) => JSON.parse(line) as unknown),
+const combatInputs = fixtures.combatState.map((line) => JSON.parse(line) as unknown),
   combatReplay = replay.runOrdered({ zoneId: "123" }, "combat", combatInputs);
 assert.deepEqual(
   combatReplay.frames.map(({ state: { session } }) => {
@@ -315,23 +276,7 @@ assert.equal(withdrawal.state.session.cleared, false);
 process.stdout.write("Native combat flags and withdrawal reached ordered input.\n");
 
 // Use the host's actual first Add record, including its measured zero fields.
-const combatant = spawnSync(
-  "dotnet",
-  [
-    "run",
-    "--no-build",
-    "--project",
-    "tests/host/HostChecks.csproj",
-    "--",
-    "--combatant-position-fixture",
-  ],
-  { cwd: root, encoding: "utf8" },
-);
-assert.equal(combatant.status, 0, combatant.error?.message ?? combatant.stderr);
-const combatantInputs = combatant.stdout
-    .trimEnd()
-    .split(/\r?\n/u)
-    .map((line) => JSON.parse(line) as unknown),
+const combatantInputs = fixtures.combatantPosition.map((line) => JSON.parse(line) as unknown),
   combatantSession = replay.runOrdered({ zoneId: "123" }, "combatant-position", combatantInputs)
     .current.session,
   position = sharedWorld
@@ -350,26 +295,13 @@ assert.deepEqual(
 );
 
 // Feed the real capture writer's output into the same tooling used for Windows evidence.
-const capture = spawnSync(
-  "dotnet",
-  [
-    "run",
-    "--no-build",
-    "--project",
-    "tests/host/HostChecks.csproj",
-    "--",
-    "--packet-capture-fixture",
-  ],
-  { cwd: root, encoding: "utf8" },
-);
-assert.equal(capture.status, 0, capture.error?.message ?? capture.stderr);
 const profiles = parse(
     readFileSync(
       new URL("../../dotnet/Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml", import.meta.url),
       "utf8",
     ),
   ),
-  coverage = packetCaptures.coverage(profiles, [capture.stdout]);
+  coverage = packetCaptures.coverage(profiles, [fixtures.packetCapture]);
 assert.deepEqual(coverage.groups[0]?.region_sources, { packet: 0, operator: 1, profile: 0 });
 assert.equal(
   coverage.groups[0].packets.find(({ name }) => name === "RSVData")?.coverage.status,
@@ -381,7 +313,7 @@ const replayCapture = (input: string) =>
     ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj", "--", "ko"],
     { cwd: root, encoding: "utf8", input },
   );
-const capturedReplay = replayCapture(capture.stdout);
+const capturedReplay = replayCapture(fixtures.packetCapture);
 assert.equal(capturedReplay.status, 0, capturedReplay.error?.message ?? capturedReplay.stderr);
 assert.match(
   capturedReplay.stderr,
@@ -410,7 +342,7 @@ mapBatch[18] = 4;
 mapBatch[19] = 5;
 const shortPrefixes = z
   .object({ source: z.looseObject({ plugin_version: z.string() }) })
-  .parse(JSON.parse(capture.stdout));
+  .parse(JSON.parse(fixtures.packetCapture));
 const batchPacket = capturedPacket(583, 256, mapBatch);
 const batchCapture = {
   format_version: 1,
@@ -480,7 +412,7 @@ const longElapsed = 2_147_483_648,
   longCapture = z
     .object({ packets: z.array(z.looseObject({ elapsed_ms: z.int() })) })
     .passthrough()
-    .parse(JSON.parse(capture.stdout));
+    .parse(JSON.parse(fixtures.packetCapture));
 for (const packet of longCapture.packets) {
   packet.elapsed_ms += longElapsed;
 }

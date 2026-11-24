@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using Rangbot.Host;
 
@@ -14,62 +15,9 @@ internal static class Program
             ClientMemoryChecks.Check(client);
             return;
         }
-        if (args is ["--packet-capture-fixture"])
+        if (args is ["--replay-fixtures"])
         {
-            Console.Write(CheckPacketCapture());
-            return;
-        }
-        if (args is ["--map-effect-fixture"])
-        {
-            byte[] packet = ServerPacket(583, 24);
-            packet[32] = 1;
-            packet[34] = 1;
-            packet[42] = 3;
-            packet[50] = 4;
-            Console.WriteLine(new FfxivPacketLogs("2026.11.03.0000.0000", null, "Global").Decode(0, packet).Single());
-            return;
-        }
-        if (args is ["--single-map-effect-fixture"])
-        {
-            Console.WriteLine(CheckSingleMapEffect());
-            return;
-        }
-        if (args is ["--targetable-fixture"])
-        {
-            InputBuffer input = new("memory", 4, 4096, () => 0);
-            Require(input.AddOverlayEvent(false, CheckTargetableEnemy()), "queue the native snapshot");
-            Console.WriteLine(input.Drain().Single().ToJson());
-            return;
-        }
-        if (args is ["--combat-state-fixture"])
-        {
-            foreach (InputEvent transition in CheckCombatTransitions())
-            {
-                Console.WriteLine(transition.ToJson());
-            }
-            return;
-        }
-        if (args is ["--target-snapshots-fixture"])
-        {
-            foreach (InputEvent snapshot in CheckTargetSnapshotDelivery())
-            {
-                Console.WriteLine(snapshot.ToJson());
-            }
-            return;
-        }
-        if (args is ["--combatant-position-fixture"])
-        {
-            InputBuffer input = new("combatant-position", 4, 4096, () => 0);
-            input.AddZoneSnapshot("123");
-            Require(input.AddCombatants(new DateTime(2026, 11, 3, 12, 0, 0), true,
-                new Dictionary<uint, Dictionary<string, string>>
-                {
-                    [0x40000001] = new() { ["PosX"] = "0.0000", ["PosY"] = "-2.0000", ["PosZ"] = "3.0000", ["Heading"] = "0.0000" },
-                }), "queue the first complete combatant position");
-            foreach (InputEvent entry in input.Drain())
-            {
-                Console.WriteLine(entry.ToJson());
-            }
+            WriteReplayFixtures();
             return;
         }
         CheckInputNotifications();
@@ -136,6 +84,38 @@ internal static class Program
         CheckOverlayScale();
         CheckConcurrentOrdering();
         Console.WriteLine("Input buffer checks passed.");
+    }
+
+    private static void WriteReplayFixtures()
+    {
+        InputBuffer targetable = new("memory", 4, 4096, () => 0);
+        Require(targetable.AddOverlayEvent(false, CheckTargetableEnemy()), "queue the native snapshot");
+
+        byte[] mapEffect = ServerPacket(583, 24);
+        mapEffect[32] = 1;
+        mapEffect[34] = 1;
+        mapEffect[42] = 3;
+        mapEffect[50] = 4;
+
+        InputBuffer combatantPosition = new("combatant-position", 4, 4096, () => 0);
+        combatantPosition.AddZoneSnapshot("123");
+        Require(combatantPosition.AddCombatants(new DateTime(2026, 11, 3, 12, 0, 0), true,
+            new Dictionary<uint, Dictionary<string, string>>
+            {
+                [0x40000001] = new() { ["PosX"] = "0.0000", ["PosY"] = "-2.0000", ["PosZ"] = "3.0000", ["Heading"] = "0.0000" },
+            }), "queue the first complete combatant position");
+
+        // Keep the original host wire records inside the fixture envelope.
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            mapEffect = new FfxivPacketLogs("2026.11.03.0000.0000", null, "Global").Decode(0, mapEffect).Single(),
+            singleMapEffect = CheckSingleMapEffect(),
+            targetable = targetable.Drain().Single().ToJson(),
+            targetSnapshots = CheckTargetSnapshotDelivery().Select(snapshot => snapshot.ToJson()).ToArray(),
+            combatState = CheckCombatTransitions().Select(transition => transition.ToJson()).ToArray(),
+            combatantPosition = combatantPosition.Drain().Select(entry => entry.ToJson()).ToArray(),
+            packetCapture = CheckPacketCapture(),
+        }));
     }
 
     private static void CheckSharedMemoryLayout()
