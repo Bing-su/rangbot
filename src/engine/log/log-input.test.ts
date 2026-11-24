@@ -5,21 +5,10 @@ import { replay } from "$src/engine/replay";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { logInput as input } from "./log-input";
-import { protocolLog as protocol } from "./protocol-log";
 
 vi.setConfig({ testTimeout: 5000 });
 
 describe("shared numbered-log input", () => {
-  it.each(examples)("retains the complete $name source alongside its observation", ({ line }) => {
-    const result = protocol.parse(line);
-    if (result.kind !== "event") {
-      throw new Error("Missing source record");
-    }
-    const read = input.read(line);
-    expect(read.record).toEqual(result.event);
-    expect(read.parsed.kind).toBe("event");
-  });
-
   it("rejects an action record missing required fields from the current catalog", () => {
     const source = examples.find(
       (entry) => entry.name === "Ability" && !entry.line.startsWith("["),

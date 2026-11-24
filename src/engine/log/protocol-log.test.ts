@@ -2,6 +2,7 @@ import examples from "$project/tests/fixtures/protocol-log-examples.json";
 import { array, assert, constantFrom, integer, property } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { logInput } from "./log-input";
 import { protocolLog as protocol } from "./protocol-log";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -96,23 +97,44 @@ it.each(["network", "parsed"] as const)(
   },
 );
 
-it.each(wirePairs)("preserves the $name payload across wire representations", (pair) => {
-  const networkLog = protocol.parse(pair.network),
-    displayLog = protocol.parse(pair.display);
-  if (networkLog.kind !== "event" || displayLog.kind !== "event") {
-    throw new Error(`Expected both wire representations for ${pair.name}`);
+function readExample(name: string, line: string) {
+  const { record, parsed } = logInput.read(line);
+  const original = protocol.parse(line);
+  if (original.kind !== "event" || record === undefined) {
+    throw new Error(`Missing source record for ${name}: ${line}`);
   }
-  // Raw display delimiters remain visible, e.g. the colon in the pinned RSV value.
-  expect(networkLog.event.rawFields.slice(2)).toEqual(pair.network.split("|").slice(2, -1));
-  expect(displayLog.event.rawFields.slice(2).join(":")).toEqual(
-    networkLog.event.rawFields.slice(2).join(":"),
-  );
-  expect(displayLog.event.fields).toEqual({
-    ...networkLog.event.fields,
-    timestamp: displayLog.event.time,
-    type: displayLog.event.rawFields[0],
+  expect(record).toEqual(original.event);
+  expect(parsed.kind).toBe("event");
+  expect(record.kind).toBe(name);
+  expect(record.raw).toBe(line);
+  expect(record.fields.timestamp).toBe(record.time);
+  expect(record.rawFields.length).toBeGreaterThanOrEqual(2);
+  expect(Object.isFrozen(record.fields)).toBe(true);
+  return record;
+}
+
+it.each(wirePairs)("preserves the $name payload and normalized ingress in each format", (pair) => {
+  const networkLog = readExample(pair.name, pair.network);
+  const displayLog = readExample(pair.name, pair.display);
+  expect(networkLog.rawFields.slice(2)).toEqual(pair.network.split("|").slice(2, -1));
+  expect(displayLog.rawFields.slice(2).join(":")).toEqual(networkLog.rawFields.slice(2).join(":"));
+  expect(displayLog.fields).toEqual({
+    ...networkLog.fields,
+    timestamp: displayLog.time,
+    type: displayLog.rawFields[0],
   });
-  expect(displayLog.event.repeating).toEqual(networkLog.event.repeating);
+  expect(displayLog.repeating).toEqual(networkLog.repeating);
+});
+
+it("reads the unpaired PartyList sample", () => {
+  const unpaired = examples.filter(
+    (example) =>
+      !wirePairs.some((pair) => pair.network === example.line || pair.display === example.line),
+  );
+  expect(unpaired.map((example) => example.name)).toEqual(["PartyList"]);
+  for (const example of unpaired) {
+    readExample(example.name, example.line);
+  }
 });
 
 it.each([
@@ -135,22 +157,6 @@ describe("complete numbered-log syntax catalog", () => {
     expect(protocol.parse(network("999|TIME|unknown"))).toEqual({ kind: "ignored" });
     expect(protocol.parse("[12:00:00.000] None 3E7:unknown")).toEqual({ kind: "ignored" });
   });
-
-  it.each(examples)(
-    "reads the pinned $name example without reinterpreting source fields",
-    ({ name, line }) => {
-      const result = protocol.parse(line);
-      expect(result.kind).toBe("event");
-      if (result.kind !== "event") {
-        throw new Error("Expected a source example");
-      }
-      expect(result.event.kind).toBe(name);
-      expect(result.event.raw).toBe(line);
-      expect(result.event.fields.timestamp).toBe(result.event.time);
-      expect(result.event.rawFields.length).toBeGreaterThanOrEqual(2);
-      expect(Object.isFrozen(result.event.fields)).toBe(true);
-    },
-  );
 
   it("preserves every OverlayPlugin-generated format in both source representations", () => {
     const represented = new Set(examples.map((example) => example.name));
