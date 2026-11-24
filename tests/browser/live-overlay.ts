@@ -97,35 +97,41 @@ if (target === null) {
 mount(App, {
   props: {
     i18n: await createI18n("en"),
-    liveEncounter,
-    liveI18n: await content.createI18n("en", liveCatalogs),
-    liveAlternatives: new URLSearchParams(globalThis.location.search).has("multiple")
-      ? [
-          {
-            id: "field-watcher",
-            descriptionKey: "live.description",
-            encounter: {
-              zoneId: "123",
-              resetOn: [{ eventKind: "gameLog", match: { code: "0038", text: "clearSecondary" } }],
-              encounterLogRules: [
-                {
-                  id: "field-alert",
-                  scope: "encounter",
-                  on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
-                  alert: { messageKey: "sceneDescription" },
-                },
-              ],
+    liveContents: [
+      {
+        id: "primary",
+        encounter: liveEncounter,
+        i18n: await content.createI18n("en", liveCatalogs),
+      },
+      ...(new URLSearchParams(globalThis.location.search).has("multiple")
+        ? [
+            {
+              id: "field-watcher",
+              encounter: {
+                zoneId: "123",
+                resetOn: [
+                  { eventKind: "gameLog", match: { code: "0038", text: "clearSecondary" } },
+                ],
+                encounterLogRules: [
+                  {
+                    id: "field-alert",
+                    scope: "encounter",
+                    on: { eventKind: "StartsUsing", match: { abilityId: "ABCD" } },
+                    alert: { messageKey: "sceneDescription" },
+                  },
+                ],
+              },
+              i18n: await content.createI18n(
+                "en",
+                readCatalogs({
+                  en: '[messages]\nsceneDescription="Field watcher: stay clear"',
+                  ko: '[messages]\nsceneDescription="필드 관측: 떨어지기"',
+                }),
+              ),
             },
-            i18n: await content.createI18n(
-              "en",
-              readCatalogs({
-                en: '[messages]\nsceneDescription="Field watcher: stay clear"',
-                ko: '[messages]\nsceneDescription="필드 관측: 떨어지기"',
-              }),
-            ),
-          },
-        ]
-      : [],
+          ]
+        : []),
+    ],
   },
   target,
 });

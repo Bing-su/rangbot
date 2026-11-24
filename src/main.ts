@@ -13,14 +13,7 @@ import { content } from "./engine/content";
 import { createI18n } from "./i18n";
 import { yieldToBrowser } from "./lib/yield-to-browser";
 
-const localizeEncounter = async ({
-    catalogs,
-    descriptionKey,
-    encounter,
-    id,
-    zoneIds,
-  }: EncounterRegistration) => ({
-    descriptionKey,
+const localizeEncounter = async ({ catalogs, encounter, id, zoneIds }: EncounterRegistration) => ({
     encounter,
     i18n: await content.createI18n("en", catalogs),
     id,
@@ -32,21 +25,13 @@ if (target === null) {
   throw new Error("Application root not found");
 }
 
-const [selected, ...liveAlternatives] = await Promise.all(registry.map(localizeEncounter)),
+const liveContents = await Promise.all(registry.map(localizeEncounter)),
   i18n = await createI18n("en");
 
 // Finish every content catalog first, then allow input/layout work before mounting the settings UI.
 await yieldToBrowser();
 
 mount(App, {
-  props: {
-    i18n,
-    liveAlternatives,
-    liveDescriptionKey: selected?.descriptionKey,
-    liveEncounter: selected?.encounter,
-    liveI18n: selected?.i18n ?? i18n,
-    liveContentId: selected?.id,
-    liveZoneIds: selected?.zoneIds,
-  },
+  props: { i18n, liveContents },
   target,
 });

@@ -6,7 +6,6 @@ export interface EncounterRegistration {
   zoneIds: readonly string[];
   encounter: unknown;
   catalogs: Catalogs;
-  descriptionKey: string;
   settings?: ContentSettings;
   navigationPath?: readonly string[];
 }

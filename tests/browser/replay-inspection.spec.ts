@@ -95,7 +95,6 @@ test("reports the input that suspended a timeline and counts the suspension once
       zoneIds: ["123"],
       encounter: { zoneId: "123", timeline },
       catalogs: readCatalogs({ en: "", ko: "" }),
-      descriptionKey: "live.description",
     };
   await page.route("**/src/content/registry.ts*", async (route) => {
     const response = await route.fetch();

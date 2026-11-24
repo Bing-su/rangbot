@@ -50,37 +50,17 @@
   const { alertDurationMs } = liveOutput,
     {
       i18n,
-      liveI18n,
-      liveEncounter,
-      liveDescriptionKey = "live.noContent",
-      liveContentId = "primary",
-      liveZoneIds,
-      liveAlternatives = [],
+      liveContents,
     }: {
       i18n: I18n;
-      liveI18n: I18n;
-      liveEncounter?: unknown;
-      liveDescriptionKey?: string | undefined;
-      liveContentId?: string | undefined;
-      liveZoneIds?: readonly string[] | undefined;
-      liveAlternatives?: {
+      liveContents: readonly {
         id: string;
         encounter: unknown;
         i18n: I18n;
-        descriptionKey: string;
         zoneIds?: readonly string[];
       }[];
     } = $props(),
-    primaryLiveContent = $derived({
-      descriptionKey: liveDescriptionKey,
-      encounter: liveEncounter,
-      i18n: liveI18n,
-      id: liveContentId,
-      zoneIds: liveZoneIds,
-    }),
-    liveContents = $derived(
-      liveEncounter === undefined ? liveAlternatives : [primaryLiveContent, ...liveAlternatives],
-    ),
+    liveI18n = $derived(liveContents[0]?.i18n ?? i18n),
     connection = createLiveConnection(),
     preferences = settingsController.create({
       diagnostic: (kind) => logDiagnostic(kind),
@@ -97,10 +77,10 @@
     liveFailed = $derived(connection.failed),
     observed = $derived(connection.observed),
     activeLiveContent = $derived(
-      liveContents.find((entry) => entry.id === liveState?.selectedId) ?? primaryLiveContent,
+      liveContents.find((entry) => entry.id === liveState?.selectedId) ?? liveContents[0],
     ),
     contentFor = (id: string | undefined) =>
-      liveContents.find((entry) => entry.id === id) ?? activeLiveContent,
+      liveContents.find((entry) => entry.id === id)?.i18n ?? activeLiveContent?.i18n ?? i18n,
     activeUiLanguage = $derived(preferences.state.uiLanguage ?? i18n.language),
     activeContentLanguage = $derived(preferences.state.contentLanguage ?? liveI18n.language),
     uiTranslate = $derived(i18n.getFixedT(activeUiLanguage)),
@@ -243,7 +223,7 @@
           contentLanguage: activeContentLanguage,
           translate: uiTranslate,
           numbers: timeNumbers,
-          contentFor: (id) => contentFor(id).i18n,
+          contentFor,
         },
         {
           overlayAlerts: preferences.state.overlayAlerts,
@@ -410,7 +390,7 @@
   <section class="space-y-2" aria-labelledby="live-title">
     <h2 id="live-title" class="text-sm font-semibold">{uiTranslate("live.alerts")}</h2>
     {#if liveState === undefined || liveState.session.zoneId === undefined || liveState.selectedId !== undefined}
-      <p>{uiTranslate(activeLiveContent.descriptionKey)}</p>
+      <p>{uiTranslate(activeLiveContent === undefined ? "live.noContent" : "live.description")}</p>
     {/if}
     {#if liveState}
       <p>

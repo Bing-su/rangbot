@@ -71,18 +71,10 @@ const previewEncounter = alternate ? { zoneId: "124" } : liveEncounter;
 mount(App, {
   props: {
     i18n: await createI18n("en"),
-    liveEncounter: previewEncounter,
-    liveI18n,
-    ...(alternate && {
-      liveAlternatives: [
-        {
-          descriptionKey: "live.description",
-          encounter: liveEncounter,
-          i18n: liveI18n,
-          id: "alternate",
-        },
-      ],
-    }),
+    liveContents: [
+      { id: "primary", encounter: previewEncounter, i18n: liveI18n },
+      ...(alternate ? [{ id: "alternate", encounter: liveEncounter, i18n: liveI18n }] : []),
+    ],
   },
   target,
 });

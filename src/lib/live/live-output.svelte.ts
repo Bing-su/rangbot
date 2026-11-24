@@ -12,7 +12,7 @@ import type { RoutedFrame } from "./live-connection.svelte";
 
 interface Options {
   preferences: ReturnType<typeof settingsController.create>;
-  contentFor: (id: string | undefined) => { i18n: I18n };
+  contentFor: (id: string | undefined) => I18n;
   contentLanguage: () => string;
   demoFrame: () => OverlayFrame | undefined;
   diagnostic: (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => void;
@@ -97,14 +97,10 @@ const create = (options: Options) => {
     ) {
       return;
     }
-    const translation = content.translate(
-      options.contentFor(alert.contentId).i18n,
-      alert.speechKey,
-      {
-        language: options.contentLanguage(),
-        values: alert.values,
-      },
-    );
+    const translation = content.translate(options.contentFor(alert.contentId), alert.speechKey, {
+      language: options.contentLanguage(),
+      values: alert.values,
+    });
     if (translation.kind === "missing") {
       failSpeech();
       return;
