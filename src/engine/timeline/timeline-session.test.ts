@@ -496,29 +496,39 @@ describe("structured timelines in ordered sessions", () => {
   });
 
   it.each([
-    ["", true],
-    [' isGameChanged="1"', false],
-  ] as const)("matches callback combat fields with predicate %s", (predicate, running) => {
-    const encounter = {
-        ...fixture.encounter,
-        timeline: `timeline 2 "Combat callback fixture" {
+    ["", {}, true],
+    [' isGameChanged="1"', {}, false],
+    [' isGameChanged="1"', { isGameChanged: true }, false],
+    [' isACTChanged="1"', { isACTChanged: true }, false],
+  ] as const)(
+    "matches callback combat predicate %s with extra fields %j",
+    (predicate, extra, running) => {
+      const encounter = {
+          ...fixture.encounter,
+          timeline: `timeline 2 "Combat callback fixture" {
           start "InCombat" inACTCombat="0" inGameCombat="1"${predicate}
         }`,
-        timelineTriggers: [],
-      },
-      { current } = replay.runOrdered(encounter, sourceId, [
-        ...beginning.slice(0, 1),
-        {
-          elapsedMs: 1000,
-          imported: false,
-          kind: "overlayEvent",
-          payload: JSON.stringify({ inACTCombat: false, inGameCombat: true, type: "InCombat" }),
-          sequence: 2,
-          sourceId,
+          timelineTriggers: [],
         },
-      ]);
-    expect(current.session.structured?.frame.running).toBe(running);
-  });
+        { current } = replay.runOrdered(encounter, sourceId, [
+          ...beginning.slice(0, 1),
+          {
+            elapsedMs: 1000,
+            imported: false,
+            kind: "overlayEvent",
+            payload: JSON.stringify({
+              inACTCombat: false,
+              inGameCombat: true,
+              type: "InCombat",
+              ...extra,
+            }),
+            sequence: 2,
+            sourceId,
+          },
+        ]);
+      expect(current.session.structured?.frame.running).toBe(running);
+    },
+  );
 
   it("subscribes to sequence starts and replaces pending alerts at an ordered restart", () => {
     const encounter = {

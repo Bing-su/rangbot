@@ -52,15 +52,8 @@ const observations = (current: Session, event: PreparedInput) => {
           previous.world.combat?.event.inGameCombat,
           signal.fields.inGameCombat === "1",
         );
-        return {
-          kind: signal.kind,
-          fields: {
-            ...signal.fields,
-            // First snapshots and restored observations do not establish a transition.
-            isGameEntering: String(Number(transition === "entered")),
-            isGameLeaving: String(Number(transition === "left")),
-          },
-        };
+        // First snapshots and restored observations do not establish a transition.
+        return timelineInput.withCombatTransition(signal, transition);
       }),
     });
   },

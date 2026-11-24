@@ -19,293 +19,241 @@ interface Diagnostic {
   readonly reason: "unsupported-kind" | "unsupported-field" | "unsupported-chat-filter";
 }
 
-// This profile maps only fields the existing parser actually returns; actor state is unavailable.
-const actorFields = ["id", "sourceId", "source", "targetId", "target"],
-  controlFields = ["id", "category", "param1", "param2", "param3", "param4"],
-  fields: Readonly<Record<string, readonly string[]>> = {
-    Ability: actorFields,
-    ActorControl: ["instance", "command", "data0", "data1", "data2", "data3"],
-    ActorControlExtra: controlFields,
-    ActorControlSelfExtra: [...controlFields, "param5", "param6"],
-    AddedCombatant: ["id", "name", "npcBaseId", "npcNameId", "job", "level", "ownerId", "worldId"],
-    BattleTalk2: ["instance", "npcId", "npcNameId", "instanceContentTextId", "displayMs"],
-    ChangeZone: ["id", "name"],
-    Countdown: ["id", "worldId", "name", "countdownTime", "result"],
-    CountdownCancel: ["id", "worldId", "name"],
-    GainsEffect: ["effectId", "sourceId", "source", "targetId", "target", "count"],
-    GameLog: ["code", "line"],
-    HeadMarker: ["id", "targetId", "target"],
-    InCombat: [
-      "inACTCombat",
-      "inGameCombat",
-      "isACTChanged",
-      "isGameChanged",
-      "isGameEntering",
-      "isGameLeaving",
-    ],
-    LosesEffect: ["effectId", "sourceId", "source", "targetId", "target", "count"],
-    MapEffect: ["instance", "flags", "location"],
-    NameToggle: ["id", "name", "targetId", "targetName", "toggle"],
-    NetworkCancelAbility: ["id", "name", "reason", "source", "sourceId"],
-    NpcYell: ["npcId", "npcNameId", "npcYellId"],
-    SpawnNpcExtra: ["id", "parentId", "tetherId", "animationState"],
-    StartsUsing: actorFields,
-    SystemLogMessage: ["instance", "id", "param0", "param1", "param2"],
-    Tether: actorFields,
-    WasDefeated: ["sourceId", "source", "targetId", "target"],
+type Parsed<Kind extends Event["kind"]> = Extract<Event, { kind: Kind }>;
+type FieldReaders<Input> = Readonly<Record<string, (input: Input) => string | undefined>>;
+
+function readFields<Input>(readers: FieldReaders<Input>, input: Input) {
+  const projected: Record<string, string> = {};
+  for (const [name, read] of Object.entries(readers)) {
+    const value = read(input);
+    if (value !== undefined) {
+      projected[name] = value;
+    }
+  }
+  return projected;
+}
+
+const actorFields = {
+  source: (event: { source: string }) => event.source,
+  sourceId: (event: { sourceId: string }) => event.sourceId.toUpperCase(),
+  target: (event: { target: string }) => event.target,
+  targetId: (event: { targetId: string }) => event.targetId.toUpperCase(),
+};
+const abilityFields = {
+  ...actorFields,
+  id: (event: { abilityId: string }) => event.abilityId.toUpperCase(),
+};
+const controlFields = {
+  category: (event: Parsed<"ActorControlExtra"> | Parsed<"ActorControlSelfExtra">) =>
+    event.category.toUpperCase(),
+  id: (event: { id: string }) => event.id.toUpperCase(),
+  param1: (event: { param1: string }) => event.param1.toUpperCase(),
+  param2: (event: { param2: string }) => event.param2.toUpperCase(),
+  param3: (event: { param3: string }) => event.param3.toUpperCase(),
+  param4: (event: { param4: string }) => event.param4.toUpperCase(),
+};
+const countdownFields = {
+  id: (event: { id: string }) => event.id.toUpperCase(),
+  name: (event: { name: string }) => event.name,
+  worldId: (event: { worldId: string }) => event.worldId.toUpperCase(),
+};
+const effectFields = {
+  ...actorFields,
+  count: (event: { count: string }) => event.count.toUpperCase(),
+  effectId: (event: { effectId: string }) => event.effectId.toUpperCase(),
+};
+type CombatTransition = "entered" | "left" | undefined;
+const transitionFields = {
+  isGameEntering: (transition: CombatTransition) => String(Number(transition === "entered")),
+  isGameLeaving: (transition: CombatTransition) => String(Number(transition === "left")),
+};
+type CombatFlags = {
+  inACTCombat: boolean;
+  inGameCombat: boolean;
+  isACTChanged?: boolean;
+  isGameChanged?: boolean;
+};
+const flag = (value: boolean | undefined) =>
+  value === undefined ? undefined : String(Number(value));
+const combatFields = {
+  inACTCombat: (event: CombatFlags) => flag(event.inACTCombat),
+  inGameCombat: (event: CombatFlags) => flag(event.inGameCombat),
+  isACTChanged: (event: CombatFlags) => flag(event.isACTChanged),
+  isGameChanged: (event: CombatFlags) => flag(event.isGameChanged),
+};
+
+// Field readers define both the KDL vocabulary and the projection from parsed input.
+const logFields = {
+  ActorControl: {
+    command: (event: Parsed<"ActorControl">) => event.command.toUpperCase(),
+    data0: (event: Parsed<"ActorControl">) => event.data0.toUpperCase(),
+    data1: (event: Parsed<"ActorControl">) => event.data1.toUpperCase(),
+    data2: (event: Parsed<"ActorControl">) => event.data2.toUpperCase(),
+    data3: (event: Parsed<"ActorControl">) => event.data3.toUpperCase(),
+    instance: (event: Parsed<"ActorControl">) => event.instance.toUpperCase(),
   },
-  zone = (id: string, name: string | null): Observation => {
-    const zoneId = id.toUpperCase();
-    // A callback can omit the name. Only an available name can match a name predicate.
-    if (typeof name === "string") {
-      return { fields: { id: zoneId, name }, kind: "ChangeZone" };
-    }
-    return { fields: { id: zoneId }, kind: "ChangeZone" };
+  ActorControlExtra: controlFields,
+  ActorControlSelfExtra: {
+    ...controlFields,
+    param5: (event: Parsed<"ActorControlSelfExtra">) => event.param5.toUpperCase(),
+    param6: (event: Parsed<"ActorControlSelfExtra">) => event.param6.toUpperCase(),
   },
-  message = (input: ReturnType<typeof overlayInput.read>): Observation | undefined => {
-    const event = input?.event;
-    if (event?.type === "ChangeZone") {
-      return zone(event.zoneID.toString(16), event.zoneName);
-    }
-    if (event?.type === "InCombat") {
-      // The callback has no change flags. Only numbered line 260 can satisfy those predicates.
-      return {
-        fields: {
-          inACTCombat: String(Number(event.inACTCombat)),
-          inGameCombat: String(Number(event.inGameCombat)),
-        },
-        kind: event.type,
-      };
-    }
+  AddedCombatant: {
+    id: (event: Parsed<"AddedCombatant">) => event.id.toUpperCase(),
+    name: (event: Parsed<"AddedCombatant">) => event.name,
+    npcBaseId: (event: Parsed<"AddedCombatant">) => event.npcBaseId.toUpperCase(),
+    npcNameId: (event: Parsed<"AddedCombatant">) => event.npcNameId.toUpperCase(),
+    job: (event: Parsed<"AddedCombatant">) => event.job.toUpperCase(),
+    level: (event: Parsed<"AddedCombatant">) => event.level.toUpperCase(),
+    ownerId: (event: Parsed<"AddedCombatant">) => event.ownerId.toUpperCase(),
+    worldId: (event: Parsed<"AddedCombatant">) => event.worldId.toUpperCase(),
+  },
+  BattleTalk2: {
+    displayMs: (event: Parsed<"BattleTalk2">) => String(event.displayMs),
+    instance: (event: Parsed<"BattleTalk2">) => event.instance.toUpperCase(),
+    instanceContentTextId: (event: Parsed<"BattleTalk2">) =>
+      event.instanceContentTextId.toUpperCase(),
+    npcId: (event: Parsed<"BattleTalk2">) => event.npcId.toUpperCase(),
+    npcNameId: (event: Parsed<"BattleTalk2">) => event.npcNameId.toUpperCase(),
+  },
+  Countdown: {
+    ...countdownFields,
+    countdownTime: (event: Parsed<"Countdown">) => String(event.countdownTime),
+    result: (event: Parsed<"Countdown">) => event.result.toUpperCase(),
+  },
+  CountdownCancel: countdownFields,
+  GainsEffect: effectFields,
+  LosesEffect: effectFields,
+  MapEffect: {
+    flags: (event: Parsed<"MapEffect">) => event.flags.toUpperCase(),
+    location: (event: Parsed<"MapEffect">) => event.location.toUpperCase(),
+    // Batched packets carry no instance. A missing field cannot satisfy a predicate.
+    instance: (event: Parsed<"MapEffect">) =>
+      event.instance === "" ? undefined : event.instance.toUpperCase(),
+  },
+  NameToggle: {
+    id: (event: Parsed<"NameToggle">) => event.id.toUpperCase(),
+    name: (event: Parsed<"NameToggle">) => event.name,
+    targetId: (event: Parsed<"NameToggle">) => event.targetId.toUpperCase(),
+    targetName: (event: Parsed<"NameToggle">) => event.targetName,
+    toggle: (event: Parsed<"NameToggle">) => event.toggle.toUpperCase(),
+  },
+  NetworkCancelAbility: {
+    id: (event: Parsed<"NetworkCancelAbility">) => event.id.toUpperCase(),
+    name: (event: Parsed<"NetworkCancelAbility">) => event.name,
+    reason: (event: Parsed<"NetworkCancelAbility">) => event.reason,
+    source: actorFields.source,
+    sourceId: actorFields.sourceId,
+  },
+  NpcYell: {
+    npcId: (event: Parsed<"NpcYell">) => event.npcId.toUpperCase(),
+    npcNameId: (event: Parsed<"NpcYell">) => event.npcNameId.toUpperCase(),
+    npcYellId: (event: Parsed<"NpcYell">) => event.npcYellId.toUpperCase(),
+  },
+  SpawnNpcExtra: {
+    id: (event: Parsed<"SpawnNpcExtra">) => event.id.toUpperCase(),
+    parentId: (event: Parsed<"SpawnNpcExtra">) => event.parentId.toUpperCase(),
+    tetherId: (event: Parsed<"SpawnNpcExtra">) => event.tetherId.toUpperCase(),
+    animationState: (event: Parsed<"SpawnNpcExtra">) => event.animationState.toUpperCase(),
+  },
+  StartsUsing: abilityFields,
+  SystemLogMessage: {
+    instance: (event: Parsed<"SystemLogMessage">) => event.instance.toUpperCase(),
+    id: (event: Parsed<"SystemLogMessage">) => event.id.toUpperCase(),
+    param0: (event: Parsed<"SystemLogMessage">) => event.param0.toUpperCase(),
+    param1: (event: Parsed<"SystemLogMessage">) => event.param1.toUpperCase(),
+    param2: (event: Parsed<"SystemLogMessage">) => event.param2.toUpperCase(),
+  },
+  Tether: { ...actorFields, id: (event: Parsed<"Tether">) => event.id.toUpperCase() },
+  WasDefeated: actorFields,
+} satisfies Partial<{ [Kind in Event["kind"]]: FieldReaders<Parsed<Kind>> }>;
+
+const otherFields = {
+  Ability: abilityFields,
+  ChangeZone: {
+    id: (event: { id: string }) => event.id.toUpperCase(),
+    name: (event: { name: string | null }) => event.name ?? undefined,
+  },
+  GameLog: {
+    code: (event: Parsed<"gameLog">) => event.code.toUpperCase(),
+    line: (event: Parsed<"gameLog">) => event.text,
+  },
+  HeadMarker: {
+    id: (event: Parsed<"headMarker">) => event.markerId.toUpperCase(),
+    target: actorFields.target,
+    targetId: actorFields.targetId,
+  },
+  InCombat: { ...combatFields, ...transitionFields },
+};
+
+function withCombatTransition(signal: Observation, transition: CombatTransition): Observation {
+  return {
+    kind: signal.kind,
+    fields: { ...signal.fields, ...readFields(transitionFields, transition) },
+  };
+}
+
+function message(input: ReturnType<typeof overlayInput.read>): Observation | undefined {
+  const event = input?.event;
+  if (event?.type === "ChangeZone") {
+    return {
+      kind: event.type,
+      fields: readFields(otherFields.ChangeZone, {
+        id: event.zoneID.toString(16),
+        name: event.zoneName,
+      }),
+    };
+  }
+  if (event?.type === "InCombat") {
+    // Only numbered line 260 supplies the producer's change flags.
+    const { inACTCombat, inGameCombat } = event;
+    return { kind: event.type, fields: readFields(combatFields, { inACTCombat, inGameCombat }) };
+  }
+  return undefined;
+}
+
+function observation(event: Event): Observation | undefined {
+  if (event.kind === "zone") {
+    return {
+      kind: "ChangeZone",
+      fields: readFields(otherFields.ChangeZone, { id: event.zoneId, name: event.name }),
+    };
+  }
+  if (event.kind === "Ability" || event.kind === "NetworkAOEAbility") {
+    // Cactbot's Ability matcher covers both 21 and 22, using the first target only.
+    return event.targetIndex === 0
+      ? { kind: "Ability", fields: readFields(otherFields.Ability, event) }
+      : undefined;
+  }
+  if (event.kind === "headMarker") {
+    return { kind: "HeadMarker", fields: readFields(otherFields.HeadMarker, event) };
+  }
+  if (event.kind === "gameLog") {
+    return { kind: "GameLog", fields: readFields(otherFields.GameLog, event) };
+  }
+  if (event.kind === "InCombat") {
+    return { kind: event.kind, fields: readFields(combatFields, event) };
+  }
+  const kind = event.kind;
+  if (!Object.hasOwn(logFields, kind)) {
     return undefined;
-  },
-  extendedObservation = (event: Event): Observation | undefined => {
-    if (event.kind === "SystemLogMessage") {
-      return {
-        kind: event.kind,
-        fields: {
-          instance: event.instance.toUpperCase(),
-          id: event.id.toUpperCase(),
-          param0: event.param0.toUpperCase(),
-          param1: event.param1.toUpperCase(),
-          param2: event.param2.toUpperCase(),
-        },
-      };
-    }
-    if (event.kind === "AddedCombatant") {
-      // Preserve producer field meanings; e.g. npcBaseId is not the displayed NPC name ID.
-      return {
-        kind: event.kind,
-        fields: {
-          id: event.id.toUpperCase(),
-          name: event.name,
-          npcBaseId: event.npcBaseId.toUpperCase(),
-          npcNameId: event.npcNameId.toUpperCase(),
-          job: event.job.toUpperCase(),
-          level: event.level.toUpperCase(),
-          ownerId: event.ownerId.toUpperCase(),
-          worldId: event.worldId.toUpperCase(),
-        },
-      };
-    }
-    if (event.kind === "NetworkCancelAbility") {
-      // Keep the source's cancellation reason available for authored filters.
-      return {
-        fields: {
-          id: event.id.toUpperCase(),
-          name: event.name,
-          reason: event.reason,
-          source: event.source,
-          sourceId: event.sourceId.toUpperCase(),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "ActorControlExtra" || event.kind === "ActorControlSelfExtra") {
-      // The self packet has two extra words and keeps its own signal identity.
-      return {
-        fields: {
-          category: event.category.toUpperCase(),
-          id: event.id.toUpperCase(),
-          param1: event.param1.toUpperCase(),
-          param2: event.param2.toUpperCase(),
-          param3: event.param3.toUpperCase(),
-          param4: event.param4.toUpperCase(),
-          ...(event.kind === "ActorControlSelfExtra"
-            ? { param5: event.param5.toUpperCase(), param6: event.param6.toUpperCase() }
-            : {}),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "Countdown" || event.kind === "CountdownCancel") {
-      return {
-        fields: {
-          id: event.id.toUpperCase(),
-          name: event.name,
-          worldId: event.worldId.toUpperCase(),
-          // Expose the result so authors can require a successful start explicitly.
-          ...(event.kind === "Countdown"
-            ? { countdownTime: String(event.countdownTime), result: event.result.toUpperCase() }
-            : {}),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "BattleTalk2") {
-      // Dialogue display duration is already in milliseconds. Preserve IDs as hexadecimal text.
-      return {
-        fields: {
-          displayMs: String(event.displayMs),
-          instance: event.instance.toUpperCase(),
-          instanceContentTextId: event.instanceContentTextId.toUpperCase(),
-          npcId: event.npcId.toUpperCase(),
-          npcNameId: event.npcNameId.toUpperCase(),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "NpcYell") {
-      // Match stable dialogue and NPC identifiers without depending on localized text.
-      return {
-        fields: {
-          npcId: event.npcId.toUpperCase(),
-          npcNameId: event.npcNameId.toUpperCase(),
-          npcYellId: event.npcYellId.toUpperCase(),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "NameToggle") {
-      return {
-        kind: event.kind,
-        fields: {
-          id: event.id.toUpperCase(),
-          name: event.name,
-          targetId: event.targetId.toUpperCase(),
-          targetName: event.targetName,
-          toggle: event.toggle.toUpperCase(),
-        },
-      };
-    }
-    if (event.kind === "MapEffect") {
-      return {
-        fields: {
-          flags: event.flags.toUpperCase(),
-          location: event.location.toUpperCase(),
-          // Batched packets carry no instance. A missing field must not satisfy a predicate.
-          ...(event.instance === "" ? {} : { instance: event.instance.toUpperCase() }),
-        },
-        kind: event.kind,
-      };
-    }
-    return undefined;
-  },
-  observation = (event: Event): Observation | undefined => {
-    if (event.kind === "zone") {
-      return zone(event.zoneId, event.name);
-    }
-    if (event.kind === "ActorControl") {
-      // Only line 33 carries Director commands. Extra actor-control families have separate meanings.
-      return {
-        fields: {
-          command: event.command.toUpperCase(),
-          data0: event.data0.toUpperCase(),
-          data1: event.data1.toUpperCase(),
-          data2: event.data2.toUpperCase(),
-          data3: event.data3.toUpperCase(),
-          instance: event.instance.toUpperCase(),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "InCombat") {
-      // Keep the four line 260 flags independent and match their wire spelling in KDL.
-      return {
-        fields: {
-          inACTCombat: String(Number(event.inACTCombat)),
-          inGameCombat: String(Number(event.inGameCombat)),
-          isACTChanged: String(Number(event.isACTChanged)),
-          isGameChanged: String(Number(event.isGameChanged)),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "WasDefeated" || event.kind === "Tether") {
-      // Preserve actor direction and use the tether identifier, rather than the adjacent wire words.
-      return {
-        fields: {
-          ...(event.kind === "Tether" ? { id: event.id.toUpperCase() } : {}),
-          source: event.source,
-          sourceId: event.sourceId.toUpperCase(),
-          target: event.target,
-          targetId: event.targetId.toUpperCase(),
-        },
-        kind: event.kind,
-      };
-    }
-    if (event.kind === "GainsEffect" || event.kind === "LosesEffect") {
-      return {
-        fields: {
-          count: event.count.toUpperCase(),
-          effectId: event.effectId.toUpperCase(),
-          source: event.source,
-          sourceId: event.sourceId.toUpperCase(),
-          target: event.target,
-          targetId: event.targetId.toUpperCase(),
-        },
-        kind: event.kind,
-      };
-    }
-    // Cactbot's Ability matcher intentionally covers 21/22; retain each log's identity on the event.
-    if (
-      event.kind === "StartsUsing" ||
-      ((event.kind === "Ability" || event.kind === "NetworkAOEAbility") && event.targetIndex === 0)
-    ) {
-      return {
-        fields: {
-          id: event.abilityId.toUpperCase(),
-          source: event.source,
-          sourceId: event.sourceId.toUpperCase(),
-          target: event.target,
-          targetId: event.targetId.toUpperCase(),
-        },
-        kind: event.kind === "StartsUsing" ? "StartsUsing" : "Ability",
-      };
-    }
-    if (event.kind === "headMarker") {
-      return {
-        fields: {
-          id: event.markerId.toUpperCase(),
-          target: event.target,
-          targetId: event.targetId.toUpperCase(),
-        },
-        kind: "HeadMarker",
-      };
-    }
-    if (event.kind === "gameLog") {
-      return { fields: { code: event.code.toUpperCase(), line: event.text }, kind: "GameLog" };
-    }
-    if (event.kind === "SpawnNpcExtra") {
-      return {
-        kind: event.kind,
-        fields: {
-          id: event.id.toUpperCase(),
-          parentId: event.parentId.toUpperCase(),
-          tetherId: event.tetherId.toUpperCase(),
-          animationState: event.animationState.toUpperCase(),
-        },
-      };
-    }
-    return extendedObservation(event);
-  },
-  checkFields = (signal: Signal, diagnostics: Diagnostic[]): void => {
-    const available = Object.hasOwn(fields, signal.kind) ? fields[signal.kind] : undefined;
+  }
+  // The mapped declaration checks each reader against the event kind used for this lookup.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  const readers = logFields[kind as keyof typeof logFields] as FieldReaders<Event>;
+  return { kind, fields: readFields(readers, event) };
+}
+
+const signalFields: Readonly<Record<string, object>> = { ...logFields, ...otherFields };
+const checkFields = (signal: Signal, diagnostics: Diagnostic[]): void => {
+    const available = Object.hasOwn(signalFields, signal.kind)
+      ? signalFields[signal.kind]
+      : undefined;
     if (available === undefined) {
       diagnostics.push({ field: undefined, kind: signal.kind, reason: "unsupported-kind" });
     } else {
       for (const field of Object.keys(signal.fields)) {
-        if (!available.includes(field)) {
+        if (!Object.hasOwn(available, field)) {
           diagnostics.push({ field, kind: signal.kind, reason: "unsupported-field" });
         }
       }
@@ -369,6 +317,6 @@ const actorFields = ["id", "sourceId", "source", "targetId", "target"],
       signalKinds,
     };
   },
-  timelineInput = { inspect, message, observation };
+  timelineInput = { inspect, message, observation, withCombatTransition };
 
 export { timelineInput };
