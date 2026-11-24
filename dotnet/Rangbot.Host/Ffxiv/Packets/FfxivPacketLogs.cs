@@ -68,8 +68,9 @@ public sealed class FfxivPacketLogs(string? build, string? locale, string? regio
 
     internal IReadOnlyCollection<PacketEvidence> ReadEvidence() => Evidence.Values;
 
-    internal bool HasLengthMismatch(ushort opcode, int payloadBytes)
-        => Evidence.TryGetValue(opcode, out PacketEvidence? entry) && payloadBytes < entry.MinimumPayloadBytes;
+    internal int? MinimumPayloadBytes(ushort opcode)
+        => profile is not null && profile.TryGetValue(opcode, out FfxivOpcodeProfiles.Layout layout)
+            ? layout.MinimumBytes : null;
 
     internal IEnumerable<string> UnsupportedFamilies()
         => profile is null

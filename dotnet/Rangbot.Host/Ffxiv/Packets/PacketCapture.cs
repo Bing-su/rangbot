@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -9,7 +8,7 @@ using System.Text.Json.Serialization;
 namespace Rangbot.Host;
 
 /// <summary>Buffers a short local sample of server packets. The host serializes access.</summary>
-public sealed class PacketCapture
+public sealed partial class PacketCapture
 {
     internal static bool MatchesRegion(string selected, string? reported)
         => reported is null || reported == (selected switch
@@ -192,114 +191,5 @@ public sealed class PacketCapture
         [JsonPropertyName("payload_bytes"), JsonRequired] public int PayloadBytes { get; set; }
         [JsonPropertyName("header_hex"), JsonRequired] public string HeaderHex { get; set; } = string.Empty;
         [JsonPropertyName("payload_prefix_hex"), JsonRequired] public string PayloadPrefixHex { get; set; } = string.Empty;
-    }
-
-    internal sealed class ReplayEvidence(string build, string region, bool profileMatched)
-    {
-        public string Build { get; } = build;
-        public string Region { get; } = region;
-        public bool ProfileMatched { get; } = profileMatched;
-        public int Packets { get; internal set; }
-        public int Produced { get; internal set; }
-        public int Rejected { get; internal set; }
-        public int Truncated { get; internal set; }
-        public long ElapsedMs { get; internal set; }
-    }
-
-    internal static ReplayEvidence Replay(TextReader reader)
-    {
-        CaptureDocument document;
-        try
-        {
-            document = JsonSerializer.Deserialize<CaptureDocument>(reader.ReadToEnd())
-                ?? throw new InvalidDataException("Missing capture document.");
-        }
-        catch (JsonException error)
-        {
-            throw new InvalidDataException("Invalid capture JSON.", error);
-        }
-        CaptureSource? source = document.Source;
-        int prefix = document.PayloadPrefixBytes;
-        if (document.FormatVersion != 1 || document.Kind != "packet_capture" || source is null
-            || source.Region is not ("Global" or "Chinese" or "Korean" or "TC")
-            || source.RegionSource is not ("packet" or "operator" or "profile")
-            || !Version.TryParse(source.PluginVersion, out _)
-            || source.Build is null || !System.Text.RegularExpressions.Regex.IsMatch(source.Build, @"\A[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}\.[0-9]{4}\z")
-            || prefix is not (128 or 1080 or PrefixSize) || document.Packets is null || document.Packets.Length > PacketLimit)
-        {
-            throw new InvalidDataException("Invalid capture metadata.");
-        }
-        // The replay decoder owns its history and never writes to the live input queue.
-        FfxivPacketLogs decoder = new(source.Build, null, source.Region);
-        ReplayEvidence result = new(source.Build, source.Region, decoder.HasProfile);
-        foreach (CapturedPacket? packet in document.Packets)
-        {
-            ReplayPacket(decoder, result, packet, prefix);
-        }
-        return result;
-    }
-
-    private static void ReplayPacket(FfxivPacketLogs decoder, ReplayEvidence result, CapturedPacket? packet, int prefix)
-    {
-        if (packet is null || packet.ElapsedMs < result.ElapsedMs || packet.ElapsedMs > FfxivPacketLogs.MaximumEpochMilliseconds
-            || packet.PayloadBytes < 0 || packet.PayloadBytes > int.MaxValue - HeaderSize
-            || packet.HeaderHex is null || packet.PayloadPrefixHex is null)
-        {
-            throw new InvalidDataException("Invalid captured packet.");
-        }
-        long elapsed = packet.ElapsedMs;
-        ushort opcode = packet.Opcode;
-        int payload = packet.PayloadBytes;
-        int captured = Math.Min(payload, prefix);
-        byte[] bytes = new byte[HeaderSize + captured];
-        ReadHex(packet.HeaderHex, bytes, 0, HeaderSize);
-        ReadHex(packet.PayloadPrefixHex, bytes, HeaderSize, captured);
-        if (!BitConverter.IsLittleEndian || BitConverter.ToUInt32(bytes, 0) != payload + HeaderSize
-            || BitConverter.ToUInt16(bytes, 18) != opcode)
-        {
-            throw new InvalidDataException("Inconsistent capture header.");
-        }
-        result.Packets++;
-        result.ElapsedMs = elapsed;
-        bool lengthMismatch = decoder.HasLengthMismatch(opcode, payload);
-        if (lengthMismatch)
-        {
-            result.Rejected++;
-        }
-        FfxivPacketLogs.PacketEvidence? layout = decoder.ReadEvidence().FirstOrDefault(entry => entry.Opcode == opcode);
-        if (captured < payload && (layout is null || captured < layout.MinimumPayloadBytes))
-        {
-            result.Truncated++;
-            return;
-        }
-        if (lengthMismatch)
-        {
-            return;
-        }
-        IReadOnlyList<string> lines = decoder.DecodeCaptured(elapsed, bytes, out string? overlayEvent, out bool rejected);
-        result.Produced += lines.Count + (overlayEvent is null ? 0 : 1);
-        if (rejected)
-        {
-            result.Rejected++;
-        }
-    }
-
-    private static void ReadHex(string text, byte[] bytes, int offset, int count)
-    {
-        if (text.Length != Math.Max(0, 3 * count - 1))
-        {
-            throw new InvalidDataException("Invalid capture hex length.");
-        }
-        for (int index = 0; index < count; index++)
-        {
-            int start = 3 * index;
-#pragma warning disable CA1846 // The ACT host shares this reader on .NET Framework 4.8.
-            if (!byte.TryParse(text.Substring(start, 2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out bytes[offset + index])
-#pragma warning restore CA1846
-                || (index + 1 < count && text[start + 2] != '-'))
-            {
-                throw new InvalidDataException("Invalid capture hex.");
-            }
-        }
     }
 }

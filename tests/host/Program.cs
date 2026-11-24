@@ -1429,7 +1429,8 @@ internal static class Program
             "unmapped opcodes must be recorded with their actual length and a bounded prefix");
         using StringReader replayReader = new(writer.ToString());
         PacketCapture.ReplayEvidence replay = PacketCapture.Replay(replayReader);
-        Require(replay.ProfileMatched && replay.Packets == 3 && replay.Truncated == 1 && replay.Produced == 1,
+        Require(replay.ProfileMatched && replay.Packets == 3 && replay.UnknownOpcode == 1 && replay.Truncated == 0
+            && replay.LengthMismatch == 1 && replay.Produced == 1 && replay.EmittingPackets == 1,
             "isolated replay must decode complete rows and report prefixes without inventing payloads");
         PacketCapture mixed = new("KR", "2026.11.03.0000.0000", new Version(3, 0), 0);
         mixed.Add(0, ServerPacket(594, 1080));
@@ -1439,7 +1440,7 @@ internal static class Program
         mixed.Write(mixedWriter);
         using StringReader mixedReader = new(mixedWriter.ToString());
         PacketCapture.ReplayEvidence mixedReplay = PacketCapture.Replay(mixedReader);
-        Require(mixedReplay.Produced == 1 && mixedReplay.Rejected == 1,
+        Require(mixedReplay.Produced == 1 && mixedReplay.LengthMismatch == 1,
             "a valid decoded row must not hide missing required fields in another known packet");
 
         PacketCapture full = new("KR", "2026.11.03.0000.0000", new Version(3, 0), 0);

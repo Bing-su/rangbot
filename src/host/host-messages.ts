@@ -38,12 +38,17 @@ const shapesSchema = z.strictObject({
   replayEvidenceSchema = z.strictObject({
     build: z.string(),
     elapsedMs: z.number().int().nonnegative(),
+    emittingPackets: z.number().int().nonnegative(),
+    lengthMismatch: z.number().int().nonnegative(),
+    noOutput: z.number().int().nonnegative(),
     packets: z.number().int().nonnegative(),
     produced: z.number().int().nonnegative(),
     profileMatched: z.boolean(),
     region: z.string(),
+    regionSource: z.enum(["packet", "operator", "profile"]),
     rejected: z.number().int().nonnegative(),
     truncated: z.number().int().nonnegative(),
+    unknownOpcode: z.number().int().nonnegative(),
   }),
   packetNameSchema = z.string().regex(/^[A-Za-z0-9]{1,64}$/),
   packetLayoutSchema = z.strictObject({

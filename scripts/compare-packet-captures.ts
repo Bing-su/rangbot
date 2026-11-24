@@ -14,7 +14,6 @@ const {
   inspectAbilityExtraAoe,
   inspectActorCast,
   inspectSingleMapEffect,
-  prepareReplay,
 } = packetCaptures;
 const unsignedDecimal = z
   .string()
@@ -33,22 +32,18 @@ const runReplay = async (paths: string[]) => {
   if (paths.length !== 2 || capture === undefined || locale === undefined) {
     throw new Error("Usage: bun run captures --replay <capture.json> <game-locale>");
   }
-  const { regionSource, request, skipped } = prepareReplay(
-      await readProfiles(),
-      await readFile(capture, "utf8"),
-      locale,
-    ),
-    project = fileURLToPath(new URL("packet-replay/PacketReplay.csproj", import.meta.url)),
-    result = spawnSync("dotnet", ["run", "--project", project, "--verbosity", "quiet"], {
-      input: JSON.stringify(request),
-      stdio: ["pipe", "inherit", "inherit"],
-    });
+  const project = fileURLToPath(new URL("packet-replay/PacketReplay.csproj", import.meta.url)),
+    result = spawnSync(
+      "dotnet",
+      ["run", "--project", project, "--verbosity", "quiet", "--", locale],
+      {
+        input: await readFile(capture, "utf8"),
+        stdio: ["pipe", "inherit", "inherit"],
+      },
+    );
   if (result.status !== 0) {
     throw new Error("Packet decoder replay failed.", { cause: result.error });
   }
-  process.stderr.write(
-    `Submitted ${request.Packets.length} packets; skipped ${skipped.unknownOpcode} unknown opcode, ${skipped.lengthMismatch} length mismatch, ${skipped.truncated} truncated. Region source: ${regionSource}.\n`,
-  );
 };
 
 const runCoverage = async (paths: string[]) => {

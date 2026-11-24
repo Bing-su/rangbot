@@ -287,7 +287,7 @@ const live = (
     if (!evidence.profileMatched) {
       return result("unavailable", "CAPTURE_PROFILE_UNAVAILABLE", evidence);
     }
-    if (evidence.rejected > 0) {
+    if (evidence.rejected > 0 || evidence.lengthMismatch > 0) {
       return result("failed", "CAPTURE_DECODE_REJECTED", evidence);
     }
     if (evidence.truncated > 0) {

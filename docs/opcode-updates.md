@@ -53,7 +53,7 @@ bun run captures --replay action-1.json ko
 
 Renamed/reformatted copies of the same packet evidence are not independent samples and are rejected by comparison. A candidate may be coincidental; a genuine action packet may also appear in the baseline. Confirm field meanings with independent observations.
 
-Replay takes a game-log locale accepted by the [capture tooling](../scripts/packet-captures.ts), for example `ko` above. It allows missing unused tails without zero-filling and reports unknown, mismatched, truncated and rejected packets separately. Its synthetic clock starts at midnight on January 1, 2000; display timestamps wrap at midnight. This clock reproduces relative ordering, not the original wall time.
+Replay takes a game-log locale accepted by the [replay CLI](../scripts/packet-replay/Program.cs), for example `ko` above. ACT diagnostics and the CLI share the same capture replay. Replay allows missing unused tails without zero-filling and reports unknown opcodes, length mismatches, truncated prefixes and decoder rejections separately. The CLI reports emitted records and emitting packets as separate counts. Its synthetic clock starts at midnight on January 1, 2000; display timestamps wrap at midnight. This clock reproduces relative ordering, not the original wall time.
 
 ## Interpret coverage
 

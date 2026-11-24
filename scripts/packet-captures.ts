@@ -6,6 +6,7 @@ import { z } from "zod";
 
 // Analyze validated capture documents without file access or spawning the replay host.
 const headerSize = 32,
+  maximumInt32 = 2_147_483_647,
   maximumPrefixSize = 2364,
   prefixSizes = [128, 1080, maximumPrefixSize],
   maximumReplayTimestamp = 253_402_300_799_999,
@@ -24,7 +25,6 @@ const headerSize = 32,
       const opcodes = Object.values(packets).map(({ opcode }) => opcode);
       return new Set(opcodes).size === opcodes.length;
     }, "Duplicate opcode in regional profile"),
-  replayLocale = z.enum(["en", "fr", "de", "ja", "cn", "ko", "tc"]),
   regionSchema = z.enum(["Chinese", "Global", "Korean", "TC"]),
   captureSchema = z.strictObject({
     format_version: z.literal(1),
@@ -32,7 +32,12 @@ const headerSize = 32,
     source: z.strictObject({
       region: regionSchema,
       build: buildId,
-      plugin_version: z.string().regex(/^[0-9]+(?:\.[0-9]+){1,3}$/u),
+      plugin_version: z
+        .string()
+        .regex(/^[0-9]+(?:\.[0-9]+){1,3}$/u)
+        .refine((version) =>
+          version.split(".").every((component) => Number(component) <= maximumInt32),
+        ),
       region_source: z.enum(["packet", "operator", "profile"]),
     }),
     payload_prefix_bytes: z.literal([128, 1080, 2364]),
@@ -41,7 +46,10 @@ const headerSize = 32,
         z.strictObject({
           elapsed_ms: z.int().min(0).max(maximumReplayTimestamp),
           opcode: z.int().min(0).max(65_535),
-          payload_bytes: z.int().min(0).max(2_147_483_615),
+          payload_bytes: z
+            .int()
+            .min(0)
+            .max(maximumInt32 - headerSize),
           header_hex: z.string().regex(/^[0-9A-F]{2}(?:-[0-9A-F]{2}){31}$/iu),
           payload_prefix_hex: z
             .string()
@@ -347,55 +355,12 @@ const inspectAbilityExtraAoe = (
   };
 };
 
-const prepareReplay = (profileSource: unknown, source: string, locale: string) => {
-  const profiles = z.record(z.string(), z.unknown()).parse(profileSource),
-    sample = parseCapture(source),
-    profile = profileSchema.parse(profiles[sample.source.region]);
-  if (sample.source.build !== profile.build) {
-    throw new Error(`No exact replay profile for ${sample.source.region} ${sample.source.build}.`);
-  }
-  const minimums = new Map(
-      Object.values(profile.packets).map(({ opcode, minimum_payload_bytes }) => [
-        opcode,
-        minimum_payload_bytes,
-      ]),
-    ),
-    skipped = { lengthMismatch: 0, truncated: 0, unknownOpcode: 0 },
-    packets = sample.packets.filter(({ opcode, size }) => {
-      const minimum = minimums.get(opcode);
-      if (minimum === undefined) {
-        skipped.unknownOpcode += 1;
-      } else if (size < minimum) {
-        skipped.lengthMismatch += 1;
-      } else if (minimum > sample.prefixSize) {
-        skipped.truncated += 1;
-      } else {
-        return true;
-      }
-      return false;
-    });
-  return {
-    regionSource: sample.source.region_source,
-    skipped,
-    request: {
-      Build: profile.build,
-      Locale: replayLocale.parse(locale),
-      Region: sample.source.region,
-      Packets: packets.map(({ header, prefix, time }) => ({
-        Hex: (header + prefix).replaceAll("-", ""),
-        Time: time,
-      })),
-    },
-  };
-};
-
 export const packetCaptures = {
   compareCaptures,
   coverage,
   inspectAbilityExtraAoe,
   inspectActorCast,
   inspectSingleMapEffect,
-  prepareReplay,
 };
 
 export { opcodeSchema, abilityExtraAoeSlots };

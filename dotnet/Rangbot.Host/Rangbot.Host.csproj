@@ -8,5 +8,6 @@
     <PackageReference Include="Tomlyn" Version="[$(TomlynVersion)]" />
     <EmbeddedResource Include="Ffxiv/Packets/ffxiv-opcodes.toml" LogicalName="Rangbot.Host.ffxiv-opcodes.toml" />
     <InternalsVisibleTo Include="HostChecks" />
+    <InternalsVisibleTo Include="PacketReplay" />
   </ItemGroup>
 </Project>

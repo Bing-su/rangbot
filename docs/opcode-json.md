@@ -59,17 +59,20 @@ The following empty capture illustrates a complete envelope. Its build/plugin va
 }
 ```
 
-| Field                  | Contract                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------- |
-| `source.region_source` | `packet`, `profile` or `operator`; preserves the basis for region selection           |
-| `payload_prefix_bytes` | Declared retained-prefix bound; readers accept the values in the capture schema       |
-| `packets[].elapsed_ms` | Nonnegative integer relative time, nondecreasing in array order                       |
-| `opcode`               | Unsigned 16-bit value matching the header                                             |
-| `payload_bytes`        | Original length excluding the 32-byte header                                          |
-| `header_hex`           | Complete 32-byte header, dash-separated hexadecimal pairs                             |
-| `payload_prefix_hex`   | Exactly `min(payload_bytes, payload_prefix_bytes)` bytes; empty string for no payload |
+| Field                   | Contract                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------- |
+| `source.plugin_version` | Two to four dot-separated integer components, each from `0` to `2147483647`           |
+| `source.region_source`  | `packet`, `profile` or `operator`; preserves the basis for region selection           |
+| `payload_prefix_bytes`  | Declared retained-prefix bound; readers accept the values in the capture schema       |
+| `packets[].elapsed_ms`  | Nonnegative integer relative time, nondecreasing in array order                       |
+| `opcode`                | Unsigned 16-bit value matching the header                                             |
+| `payload_bytes`         | Original length excluding the 32-byte header                                          |
+| `header_hex`            | Complete 32-byte header, dash-separated hexadecimal pairs                             |
+| `payload_prefix_hex`    | Exactly `min(payload_bytes, payload_prefix_bytes)` bytes; empty string for no payload |
 
-The [capture schema and reader](../scripts/packet-captures.ts) own prefix/count/clock limits and accepted build/plugin syntax. They reject unknown fields, invalid hex, inconsistent header lengths/opcodes, truncated declared prefixes and regressing time. Changes to producer limits must update both host and script validation; do not infer new limits from one sample file.
+Integer fields are JSON numbers. Equivalent integral forms such as `5`, `5.0` and `5e0` have the same meaning.
+
+The [host replay reader](../dotnet/Rangbot.Host/Ffxiv/Packets/PacketCapture.Replay.cs) validates captures for ACT and CLI replay. The [inspection reader](../scripts/packet-captures.ts) validates the same versioned format for offline coverage and comparison. They reject unknown fields, invalid hex, inconsistent header lengths/opcodes, truncated declared prefixes and regressing time. Changes to producer limits must update both host and script validation; do not infer new limits from one sample file.
 
 ## Coverage and replay
 

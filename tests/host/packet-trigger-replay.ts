@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -23,7 +24,10 @@ const root = fileURLToPath(new URL("../../", import.meta.url)),
   );
 
 assert.equal(result.status, 0, result.error?.message ?? result.stderr);
-assert.match(result.stderr, /Decoder output: 4 emitted records, 1 emitted none, 1 rejected\./u);
+assert.match(
+  result.stderr,
+  /Decoder output: 4 records from 4 packets, 1 emitted none, 1 rejected\./u,
+);
 assert.match(result.stderr, /No decoder output: opcode 735, packets 1\./u);
 assert.match(result.stderr, /Decoder rejected payload or frame: opcode 583, packets 1\./u);
 
@@ -365,17 +369,112 @@ const profiles = parse(
       "utf8",
     ),
   ),
-  coverage = packetCaptures.coverage(profiles, [capture.stdout]),
-  prepared = packetCaptures.prepareReplay(profiles, capture.stdout, "ko");
+  coverage = packetCaptures.coverage(profiles, [capture.stdout]);
 assert.deepEqual(coverage.groups[0]?.region_sources, { packet: 0, operator: 1, profile: 0 });
 assert.equal(
   coverage.groups[0].packets.find(({ name }) => name === "RSVData")?.coverage.status,
   "complete",
 );
-assert.equal(prepared.regionSource, "operator");
-assert.deepEqual(prepared.skipped, { lengthMismatch: 1, truncated: 0, unknownOpcode: 1 });
-assert.equal(prepared.request.Packets[0]?.Time, 4);
-assert.equal(prepared.request.Packets.length, 1);
+const replayCapture = (input: string) =>
+  spawnSync(
+    "dotnet",
+    ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj", "--", "ko"],
+    { cwd: root, encoding: "utf8", input },
+  );
+const capturedReplay = replayCapture(capture.stdout);
+assert.equal(capturedReplay.status, 0, capturedReplay.error?.message ?? capturedReplay.stderr);
+assert.match(
+  capturedReplay.stderr,
+  /Read 3 packets; skipped 1 unknown opcode, 1 length mismatch, 0 truncated. Region source: operator\./u,
+);
+// A readable prefix may produce several records, while unknown and short prefixes are distinct.
+const hex = (bytes: Buffer) =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("-");
+const capturedPacket = (opcode: number, size: number, prefix: Buffer) => {
+  const header = Buffer.alloc(32);
+  header.writeUInt32LE(32 + size);
+  header.writeUInt16LE(opcode, 18);
+  return {
+    elapsed_ms: 0,
+    opcode,
+    payload_bytes: size,
+    header_hex: hex(header),
+    payload_prefix_hex: hex(prefix),
+  };
+};
+const mapBatch = Buffer.alloc(128);
+mapBatch.writeUInt16LE(2);
+mapBatch.writeUInt16LE(1, 2);
+mapBatch.writeUInt16LE(2, 4);
+mapBatch[18] = 4;
+mapBatch[19] = 5;
+const shortPrefixes = z
+  .object({ source: z.looseObject({ plugin_version: z.string() }) })
+  .parse(JSON.parse(capture.stdout));
+const batchPacket = capturedPacket(583, 256, mapBatch);
+const batchCapture = {
+  format_version: 1,
+  kind: "packet_capture",
+  source: shortPrefixes.source,
+  payload_prefix_bytes: 128,
+  packets: [
+    batchPacket,
+    capturedPacket(65535, 256, Buffer.alloc(128)),
+    capturedPacket(374, 256, Buffer.alloc(128)),
+  ],
+};
+const batchReplay = replayCapture(JSON.stringify(batchCapture));
+assert.equal(batchReplay.status, 0, batchReplay.error?.message ?? batchReplay.stderr);
+assert.match(batchReplay.stderr, /2 records from 1 packets/u);
+assert.match(batchReplay.stderr, /skipped 1 unknown opcode, 0 length mismatch, 1 truncated/u);
+assert.deepEqual(
+  batchReplay.stdout
+    .trimEnd()
+    .split(/\r?\n/u)
+    .map((line) => line.split(":").slice(-3)[0]),
+  ["04", "05"],
+);
+const alternateNumberCapture =
+  "\uFEFF" +
+  JSON.stringify(batchCapture)
+    .replace('"format_version":1', '"format_version":1.0')
+    .replace('"payload_prefix_bytes":128', '"payload_prefix_bytes":128.0')
+    .replaceAll('"elapsed_ms":0', '"elapsed_ms":0e0')
+    .replace('"opcode":583', '"opcode":5.83e2')
+    .replace('"payload_bytes":256', '"payload_bytes":256.0');
+assert.deepEqual(
+  packetCaptures.coverage(profiles, [alternateNumberCapture]),
+  packetCaptures.coverage(profiles, [JSON.stringify(batchCapture)]),
+);
+const alternateReplay = replayCapture(alternateNumberCapture);
+assert.equal(alternateReplay.status, 0, alternateReplay.stderr);
+assert.equal(alternateReplay.stdout, batchReplay.stdout);
+assert.equal(alternateReplay.stderr, batchReplay.stderr);
+
+const overflowVersionCapture = JSON.stringify({
+  ...batchCapture,
+  source: { ...batchCapture.source, plugin_version: "2147483648.0" },
+});
+assert.throws(() => packetCaptures.coverage(profiles, [overflowVersionCapture]), /plugin_version/u);
+const overflowVersionReplay = replayCapture(overflowVersionCapture);
+assert.equal(overflowVersionReplay.status, 1);
+assert.match(overflowVersionReplay.stderr, /Invalid capture metadata/u);
+
+for (const field of ["header_hex", "payload_prefix_hex"] as const) {
+  // A NUL in the last pair used to let the decoder parse a single zero digit as a byte.
+  const invalidPacket = { ...batchPacket, [field]: `${batchPacket[field].slice(0, -1)}\u0000` };
+  const invalidCapture = JSON.stringify({ ...batchCapture, packets: [batchPacket, invalidPacket] });
+  assert.throws(
+    () => packetCaptures.coverage(profiles, [invalidCapture]),
+    (error: unknown) =>
+      error instanceof z.ZodError &&
+      error.issues.some(({ path }) => path.join(".") === `packets.1.${field}`),
+  );
+  const invalidReplay = replayCapture(invalidCapture);
+  assert.equal(invalidReplay.status, 1, invalidReplay.stderr);
+  assert.equal(invalidReplay.stdout, "");
+  assert.match(invalidReplay.stderr, /Invalid capture hex\./u);
+}
 // A long capture must preserve elapsed milliseconds across capture and decoder JSON.
 const longElapsed = 2_147_483_648,
   longCapture = z
@@ -385,13 +484,7 @@ const longElapsed = 2_147_483_648,
 for (const packet of longCapture.packets) {
   packet.elapsed_ms += longElapsed;
 }
-const longReplay = packetCaptures.prepareReplay(profiles, JSON.stringify(longCapture), "ko"),
-  longResult = spawnSync(
-    "dotnet",
-    ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj"],
-    { cwd: root, encoding: "utf8", input: JSON.stringify(longReplay.request) },
-  );
-assert.equal(longReplay.request.Packets[0]?.Time, longElapsed + 4);
+const longResult = replayCapture(JSON.stringify(longCapture));
 assert.equal(longResult.status, 0, longResult.error?.message ?? longResult.stderr);
 const longRecord = logInput.read(longResult.stdout.trimEnd()).parsed,
   localClock = new Date(new Date(2000, 0, 1).getTime() + longElapsed + 4),
@@ -400,21 +493,11 @@ assert.equal(longRecord.kind, "event");
 assert.equal(longRecord.event.kind, "RSVData");
 assert.equal(longRecord.event.time, expectedTime);
 // Reject the entire replay when a later packet would overflow the synthetic clock.
-const firstPacket = prepared.request.Packets[0];
-assert.notEqual(firstPacket, undefined);
-const outOfRange = spawnSync(
-  "dotnet",
-  ["run", "--no-build", "--project", "scripts/packet-replay/PacketReplay.csproj"],
-  {
-    cwd: root,
-    encoding: "utf8",
-    input: JSON.stringify({
-      ...prepared.request,
-      Packets: [firstPacket, { ...firstPacket, Time: 253_402_300_799_999 }],
-    }),
-  },
-);
+const lastPacket = longCapture.packets.at(-1);
+assert.ok(lastPacket);
+lastPacket.elapsed_ms = 253_402_300_799_999;
+const outOfRange = replayCapture(JSON.stringify(longCapture));
 assert.equal(outOfRange.status, 1);
 assert.equal(outOfRange.stdout, "");
 assert.match(outOfRange.stderr, /outside the replay clock range/u);
-process.stdout.write("Native packet capture reached coverage and replay preparation.\n");
+process.stdout.write("Native packet capture reached coverage and replay.\n");

@@ -141,8 +141,22 @@ describe("experimental host messages", () => {
       pluginVersion: "1.0",
       processSubscribed: true,
       region: null,
-      replayEvidence: null,
-      replayStatus: "Idle",
+      replayEvidence: {
+        build: "2026.11.03.0000.0000",
+        elapsedMs: 60,
+        emittingPackets: 1,
+        lengthMismatch: 1,
+        noOutput: 0,
+        packets: 3,
+        produced: 2,
+        profileMatched: true,
+        region: "Korean",
+        regionSource: "operator",
+        rejected: 0,
+        truncated: 0,
+        unknownOpcode: 1,
+      },
+      replayStatus: "Completed",
     };
     vi.stubGlobal("chrome", {
       webview: {

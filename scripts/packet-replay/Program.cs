@@ -1,14 +1,10 @@
-using System.Buffers.Binary;
-using System.Text.Json;
+using System.Text;
 using Rangbot.Host;
 
-// Capture metadata is validated upstream; the decoder bounds every field by the retained prefix.
-ReplayRequest request = JsonSerializer.Deserialize<ReplayRequest>(Console.In.ReadToEnd())
-    ?? throw new InvalidDataException("Missing replay input.");
-FfxivPacketLogs decoder = new(request.Build, request.Locale, request.Region);
-if (!decoder.HasProfile)
+if (args.Length != 1 || args[0] is not ("en" or "fr" or "de" or "ja" or "cn" or "ko" or "tc"))
 {
-    throw new InvalidDataException("The host decoder has no matching build profile.");
+    Console.Error.WriteLine("Provide a game-log locale: en, fr, de, ja, cn, ko or tc.");
+    return 1;
 }
 
 // Capture times are relative. Use local midnight so records preserve the elapsed clock.
@@ -17,55 +13,35 @@ long epoch = origin.ToUnixTimeMilliseconds();
 // A positive local offset reaches the last representable display time before UTC does.
 long finalLocalOffset = (long)TimeZoneInfo.Local.GetUtcOffset(DateTime.MaxValue).TotalMilliseconds;
 long maximumElapsed = DateTimeOffset.MaxValue.ToUnixTimeMilliseconds() - Math.Max(0, finalLocalOffset) - epoch;
-// Validate the clock before emitting any records so an out-of-range capture cannot look partially valid.
-if (request.Packets.Any(packet => packet.Time < 0 || packet.Time > maximumElapsed))
+List<string> records = new();
+PacketCapture.ReplayEvidence replay;
+try
 {
-    Console.Error.WriteLine("Capture elapsed time is outside the replay clock range.");
+    using StreamReader input = new(Console.OpenStandardInput(), Encoding.UTF8);
+    replay = PacketCapture.Replay(input, args[0], epoch, maximumElapsed, records);
+    if (!replay.ProfileMatched)
+    {
+        throw new InvalidDataException($"No exact replay profile for {replay.Region} {replay.Build}.");
+    }
+}
+catch (InvalidDataException error)
+{
+    Console.Error.WriteLine(error.Message);
     return 1;
 }
-int emittedPackets = 0;
-int rejectedPackets = 0;
-SortedDictionary<ushort, int> silentOpcodes = new();
-SortedDictionary<ushort, int> rejectedOpcodes = new();
-foreach (ReplayPacket packet in request.Packets)
+
+foreach (string record in records)
 {
-    byte[] bytes = Convert.FromHexString(packet.Hex);
-    IReadOnlyList<string> lines = decoder.DecodeCaptured(epoch + packet.Time, bytes, out string? overlayEvent, out bool rejected);
-    if (rejected)
-    {
-        rejectedPackets++;
-    }
-    if (overlayEvent is not null || lines.Count != 0)
-    {
-        emittedPackets++;
-    }
-    else if (bytes.Length >= 20)
-    {
-        // Report opcode counts without exposing captured header or payload data.
-        ushort opcode = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(18));
-        SortedDictionary<ushort, int> counts = rejected ? rejectedOpcodes : silentOpcodes;
-        counts[opcode] = counts.GetValueOrDefault(opcode) + 1;
-    }
-    if (overlayEvent is not null)
-    {
-        Console.WriteLine(overlayEvent);
-    }
-    foreach (string line in lines)
-    {
-        Console.WriteLine(line);
-    }
+    Console.WriteLine(record);
 }
-int silentPackets = request.Packets.Length - emittedPackets - rejectedPackets;
-Console.Error.WriteLine(FormattableString.Invariant($"Decoder output: {emittedPackets} emitted records, {silentPackets} emitted none, {rejectedPackets} rejected."));
-foreach ((ushort opcode, int count) in silentOpcodes)
+Console.Error.WriteLine(FormattableString.Invariant($"Decoder output: {replay.Produced} records from {replay.EmittingPackets} packets, {replay.NoOutput} emitted none, {replay.Rejected} rejected."));
+foreach ((ushort opcode, int count) in replay.SilentOpcodes)
 {
     Console.Error.WriteLine(FormattableString.Invariant($"No decoder output: opcode {opcode}, packets {count}."));
 }
-foreach ((ushort opcode, int count) in rejectedOpcodes)
+foreach ((ushort opcode, int count) in replay.RejectedOpcodes)
 {
     Console.Error.WriteLine(FormattableString.Invariant($"Decoder rejected payload or frame: opcode {opcode}, packets {count}."));
 }
+Console.Error.WriteLine(FormattableString.Invariant($"Read {replay.Packets} packets; skipped {replay.UnknownOpcode} unknown opcode, {replay.LengthMismatch} length mismatch, {replay.Truncated} truncated. Region source: {replay.RegionSource}."));
 return 0;
-
-internal sealed record ReplayRequest(string Build, string Locale, string Region, ReplayPacket[] Packets);
-internal sealed record ReplayPacket(long Time, string Hex);

@@ -96,18 +96,12 @@ test("compares full RSVData evidence with different prefix bounds", () => {
   ).toEqual([{ opcode: 274, payload_bytes: 1080, action_counts: [1, 1], first_seen_ms: [20, 30] }]);
 });
 
-test("preserves equal-time packet order and rejects time regressions", () => {
-  const equal = capture(
-      row(5, 420, 48),
-      row(5, 420, 48, 48, Array<string>(48).fill("cd").join("-")),
-    ),
-    prepared = packetCaptures.prepareReplay(profile, equal, "ko");
-  expect(prepared.request.Packets.map(({ Hex, Time }) => [Hex.slice(-2), Time])).toEqual([
-    ["ab", 5],
-    ["cd", 5],
-  ]);
+test("accepts equal timestamps and rejects time regressions in coverage", () => {
   expect(() =>
-    packetCaptures.prepareReplay(profile, capture(row(5, 420, 48), row(4, 420, 48)), "ko"),
+    packetCaptures.coverage(profile, [capture(row(5, 420, 48), row(5, 420, 48))]),
+  ).not.toThrow();
+  expect(() =>
+    packetCaptures.coverage(profile, [capture(row(5, 420, 48), row(4, 420, 48))]),
   ).toThrow("regresses at packet 2");
 });
 
@@ -188,20 +182,20 @@ test.each([
     default:
       throw new Error("Unknown test mutation");
   }
-  expect(() => packetCaptures.prepareReplay(profile, JSON.stringify(sample), "ko")).toThrow(/./u);
+  expect(() => packetCaptures.coverage(profile, [JSON.stringify(sample)])).toThrow(/./u);
 });
 
 test("rejects TSV, inconsistent packet headers and incomplete prefixes", () => {
-  expect(() =>
-    packetCaptures.prepareReplay(profile, "# rangbot packet capture v1\n", "ko"),
-  ).toThrow(/JSON/u);
+  expect(() => packetCaptures.coverage(profile, ["# rangbot packet capture v1\n"])).toThrow(
+    /JSON/u,
+  );
   const packet = row(0, 420, 48),
     inconsistent = document(packet);
   packet.opcode = 421;
-  expect(() => packetCaptures.prepareReplay(profile, JSON.stringify(inconsistent), "ko")).toThrow(
+  expect(() => packetCaptures.coverage(profile, [JSON.stringify(inconsistent)])).toThrow(
     "Inconsistent packet header",
   );
-  expect(() => packetCaptures.prepareReplay(profile, capture(row(0, 420, 48, 47)), "ko")).toThrow(
+  expect(() => packetCaptures.coverage(profile, [capture(row(0, 420, 48, 47))])).toThrow(
     "payload prefix",
   );
 });
@@ -273,7 +267,7 @@ test("keeps packet-confirmed coverage distinct from inferred or operator evidenc
   });
 });
 
-test("rejects duplicate profile opcodes in coverage and replay", () => {
+test("rejects duplicate profile opcodes in coverage", () => {
   const ambiguous = {
       Korean: {
         build,
@@ -285,35 +279,6 @@ test("rejects duplicate profile opcodes in coverage and replay", () => {
     },
     sample = capture(row(0, 420, 48));
   expect(() => packetCaptures.coverage(ambiguous, [sample])).toThrow("Duplicate opcode");
-  expect(() => packetCaptures.prepareReplay(ambiguous, sample, "ko")).toThrow("Duplicate opcode");
-});
-
-test("replays readable profile packets, including unused tails, and reports missing fields", () => {
-  const profiles = {
-      Korean: {
-        build,
-        packets: {
-          Countdown: { opcode: 420, minimum_payload_bytes: 48 },
-          RSVData: { opcode: 274, minimum_payload_bytes: 1080 },
-        },
-      },
-    },
-    sample = capture(
-      row(1, 420, 47),
-      row(2, 420, 256, 128),
-      row(5, 420, 48),
-      row(9, 274, 1080, 128),
-      row(10, 535, 16),
-      row(11, 420, 48),
-    ),
-    prepared = packetCaptures.prepareReplay(profiles, sample, "ko");
-  expect(prepared.skipped).toEqual({ lengthMismatch: 1, truncated: 1, unknownOpcode: 1 });
-  expect(prepared.request.Packets.map(({ Time }) => Time)).toEqual([2, 5, 11]);
-  expect(prepared.request.Packets[0]?.Hex).toHaveLength(320);
-  expect(prepared.regionSource).toBe("operator");
-  expect(() =>
-    packetCaptures.prepareReplay(profiles, sample.replace(build, "2099.01.01.0000.0000"), "ko"),
-  ).toThrow("No exact replay profile");
 });
 
 test("projects readable MapEffect fields without requiring an exact total length", () => {
