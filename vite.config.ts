@@ -110,9 +110,26 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
-    // Threads reduce worker startup cost while retaining file isolation for host mocks and globals.
     pool: "threads",
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "encounters",
+          include: ["src/content/encounters/**/*.test.ts"],
+          // Encounter tests share compiled content and create fresh sessions. Keep mocks and globals in isolated tests.
+          isolate: false,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "isolated",
+          include: ["src/**/*.test.ts", "tests/unit/**/*.test.ts"],
+          exclude: ["src/content/encounters/**"],
+        },
+      },
+    ],
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],

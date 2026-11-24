@@ -90,6 +90,8 @@ Without `CACTBOT_SOURCE`, these external comparison cases are skipped; the ordin
 
 Add regression cases for changed behavior, including failure and cancellation paths. Use recorded, redacted fixtures for protocol evidence and fast-check for invariants across valid sequences. Generate bounded inputs, and derive expected results independently of the production algorithm. Preserve a failing property's counterexample, seed, path and dependency version; convert it into a permanent regression before removing reproduction overrides.
 
+Tests under `src/content/encounters/` share modules inside each Vitest worker. Create a fresh session for each scenario. Put tests that mock modules or change globals with the isolated tests under `tests/unit/content/`.
+
 Browser fixture pages require Vite's transforms. Start `bun run dev --host 127.0.0.1 --port 4173 --strictPort` and open the fixture through that server, for example `/tests/browser/structured-timeline.html`. Without the test host, its live section waits for ACT input. Unit coverage under ignored `coverage/` excludes browser and C# execution.
 
 When updating Vite+, align its Vite alias, the Vitest override and coverage package with the installed toolchain. Use project shadcn-svelte controls; generated components stay under `src/lib/shadcn` and remain subject to formatting and Svelte checks. UI message changes update both catalogs and the schema in [i18n.ts](../src/i18n.ts).
