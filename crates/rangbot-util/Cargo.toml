@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 bon = "3"
-bytes = "1.12.1"
+bytes = "1"
 camino = "1"
 garde = "0.23"
 iced-x86 = { version = "1", default-features = false, features = ["decoder", "instr_info", "std"] }
@@ -19,7 +19,7 @@ toml = "1"
 usage-rs = "7"
 
 [dev-dependencies]
-rstest = "0.28"
+rstest = "0.29"
 tempfile = "3"
 
 [lints]
