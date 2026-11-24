@@ -2,7 +2,6 @@ import type { diagnostics } from "$src/diagnostics";
 import { hostClient } from "$src/host/host-client";
 import type { PositionStatus } from "$src/host/host-client";
 import { overlayScale as scaleDefinition } from "$src/lib/overlay/overlay-scale";
-import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
 import { surfaceSize } from "$src/lib/overlay/surface-size";
 import { type ContentOption, optionStorageKey, optionValue } from "$src/settings/content-options";
 import { settings } from "$src/settings/settings";
@@ -59,9 +58,25 @@ interface Options {
 
 const getStorage = () => globalThis.localStorage;
 
+function editableSettings(value: SavedSettings) {
+  const {
+    version: _version,
+    alertsPosition,
+    overlayPosition,
+    surfaceOpacity,
+    ...preferences
+  } = structuredClone(value);
+  return {
+    ...preferences,
+    surfacePositions: { timeline: overlayPosition, alerts: alertsPosition },
+    opacitySettings: surfaceOpacity,
+  };
+}
+
 // Keep persisted preferences and cancellable geometry together; saving must not commit an unfinished drag.
 const create = (options: Options) => {
   const state = $state<SettingsState>({
+    ...editableSettings(settings.defaults),
     settingsTab: "overlay",
     setupStep: "preview",
     settingsPreviewBusy: false,
@@ -72,33 +87,18 @@ const create = (options: Options) => {
     setupStorageFailed: false,
     setupWritable: false,
     overlayFailed: false,
-    overlayAlerts: true,
-    overlayScale: scaleDefinition.defaultValue,
     overlayScaleFailed: false,
-    overlayStyle: "light",
-    overlayTimeline: true,
-    timelineDensity: "comfortable",
     surfacePositioning: { timeline: false, alerts: false },
     surfacePreviewUntil: 0,
     surfacePreviewTarget: "timeline",
     selectedSurface: "timeline",
     positionRestoreFailed: { timeline: false, alerts: false },
-    surfacePositions: {
-      timeline: undefined,
-      alerts: undefined,
-    },
-    surfaceSizes: structuredClone(surfaceSize.defaults),
-    opacitySettings: structuredClone(surfaceOpacity.defaults),
-    sizeBeforePositioning: structuredClone(surfaceSize.defaults),
+    sizeBeforePositioning: structuredClone(settings.defaults.surfaceSizes),
     sizeFailed: false,
     settingsFailed: false,
     settingsApplyFailed: false,
-    soundEnabled: true,
-    speechEnabled: true,
-    uiLanguage: undefined as SavedSettings["uiLanguage"] | undefined,
-    contentLanguage: undefined as SavedSettings["contentLanguage"] | undefined,
-    logLanguage: "unknown",
-    triggerOptions: {},
+    uiLanguage: undefined,
+    contentLanguage: undefined,
     settingsWritable: false,
   });
 
@@ -116,23 +116,7 @@ const create = (options: Options) => {
       return;
     }
     if (result.kind === "loaded") {
-      ({
-        uiLanguage: state.uiLanguage,
-        contentLanguage: state.contentLanguage,
-        logLanguage: state.logLanguage,
-        overlayAlerts: state.overlayAlerts,
-        overlayScale: state.overlayScale,
-        overlayStyle: state.overlayStyle,
-        soundEnabled: state.soundEnabled,
-        speechEnabled: state.speechEnabled,
-        overlayTimeline: state.overlayTimeline,
-        timelineDensity: state.timelineDensity,
-        triggerOptions: state.triggerOptions,
-      } = result.value);
-      state.surfacePositions.timeline = result.value.overlayPosition;
-      state.surfacePositions.alerts = result.value.alertsPosition;
-      state.surfaceSizes = structuredClone(result.value.surfaceSizes);
-      state.opacitySettings = structuredClone(result.value.surfaceOpacity);
+      Object.assign(state, editableSettings(result.value));
     }
     state.settingsWritable = true;
   };
