@@ -38,7 +38,7 @@ The alert window prioritizes urgent warnings. When space gets tight, it fits act
 | Loop icon and `×N`     | The current loop iteration                                                                                                        |
 | Limited height         | Active and imminent mechanics get priority. The first action of each path gets space before distant events and deeper path rows.  |
 
-The stopwatch marks fight elapsed time and the clock marks the countdown column. An active row follows the authored display duration. Each path's `(+N)` counts its omitted actions. The timeline's `… (+N)` counts all omitted paths and can appear in the header of a short window. Rendering and visibility do not choose branches or advance execution. Hidden timeline rows may still synchronize and trigger cues; author-controlled audience filters are described in [content authoring](content-authoring.md#timeline-cues).
+The stopwatch marks fight elapsed time and the clock marks the countdown column. An active row follows the authored display duration. Each path's `(+N)` counts its omitted actions. The timeline's `… (+N)` counts all omitted paths and can appear in the header of a short window. Rendering and visibility do not choose branches or advance execution. Hidden timeline rows may still synchronize and trigger cues.
 
 ## Placement problems
 

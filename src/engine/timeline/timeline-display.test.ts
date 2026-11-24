@@ -121,7 +121,6 @@ it("projects alternatives and merge offsets without executing or mutating them",
     "internal_phase/main/common",
   ]);
   expect(JSON.stringify(frame)).toBe(before);
-  expect(timelineDisplay(frame, (id) => id === "internal_phase/main/common")).toHaveLength(1);
 });
 
 it("hides discarded alternatives and replaces merge offsets with observed countdowns", () => {

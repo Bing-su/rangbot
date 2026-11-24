@@ -267,18 +267,6 @@ const maximumLogLanguageLength = 32,
     resetOn: z.array(encounterLogRule.matcherSchema).default([]),
 
     timeline: z.union([z.string().nonempty(), z.instanceof(CompiledTimeline)]).optional(),
-    timelineAudience: z
-      .record(
-        z.string().nonempty(),
-        z.strictObject({
-          requiresPlayer: z.literal(true).optional(),
-          roles: z
-            .array(z.enum(["tank", "healer", "dps"]))
-            .nonempty()
-            .optional(),
-        }),
-      )
-      .default({}),
     messageContract: z.record(valuesSchema.keyType, z.array(z.string())).default({}),
     timelineTriggers: z.array(timelineTriggerSchema).default([]),
     zoneId: zoneIdentifier,

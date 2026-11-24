@@ -47,7 +47,9 @@ describe("bundled encounter registration", () => {
         line: "[12:00:00.000] ChatLog 00:001D::테스트 참가자가 나무인형에게 공손하게 인사합니다.",
       }).state;
       expect(state.session.structured?.frame.running).toBe(true);
-      expect(encounterRouter.upcoming(state).map(({ id }) => id)).toContain("centerGather");
+      expect(encounterRouter.timeline(state).upcoming.map(({ id }) => id)).toContain(
+        "centerGather",
+      );
     },
   );
 

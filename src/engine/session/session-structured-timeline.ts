@@ -6,7 +6,6 @@ import type { prepare } from "./session-input";
 import { resetsEncounter } from "./session-lifecycle";
 import { sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
-import { timelineAudience } from "./timeline-audience";
 
 type Session = ReturnType<typeof sessionState.create>;
 type PreparedInput = ReturnType<typeof prepare>;
@@ -84,11 +83,10 @@ const observations = (current: Session, event: PreparedInput) => {
     playerFrame: Session,
     binding: NonNullable<ReturnType<typeof bindCue>>,
     atMs: number,
-    playerValues: { player: string } | undefined,
   ) => {
     const { alert, trigger } = binding;
     if (trigger.resolve === undefined) {
-      return playerValues === undefined ? alert : { ...alert, values: playerValues };
+      return alert;
     }
     try {
       const result = schemas.resolvedAlertSchema.safeParse(
@@ -101,9 +99,9 @@ const observations = (current: Session, event: PreparedInput) => {
       ) {
         return "invalidResult";
       }
-      const values = { ...result.data.values, ...playerValues };
+      const { values } = result.data;
       if (
-        result.data.values === undefined ||
+        values === undefined ||
         trigger.resolveParameters?.some(
           (key) => key !== trigger.elapsedValueKey && !Object.hasOwn(values, key),
         ) === true
@@ -162,17 +160,16 @@ const observations = (current: Session, event: PreparedInput) => {
     contentFailures.push({ hook: "timelineCondition", messageKey: alert.messageKey, reason });
     return false;
   },
-  resolveVisibleCue = (
+  resolveEligibleCue = (
     playerFrame: Session,
     binding: NonNullable<ReturnType<typeof bindCue>>,
     atMs: number,
     contentFailures: Session["contentFailures"],
   ) => {
-    const playerValues = timelineAudience(playerFrame, binding.trigger.entryId);
-    if (playerValues === false || !checkCueCondition(playerFrame, binding, contentFailures)) {
+    if (!checkCueCondition(playerFrame, binding, contentFailures)) {
       return undefined;
     }
-    const result = resolveCue(playerFrame, binding, atMs, playerValues);
+    const result = resolveCue(playerFrame, binding, atMs);
     if (typeof result === "string") {
       contentFailures.push({
         hook: "timelineResolve",
@@ -240,7 +237,7 @@ const observations = (current: Session, event: PreparedInput) => {
         ) {
           continue;
         }
-        const result = resolveVisibleCue(snapshot, binding, cue.atMs, target.contentFailures);
+        const result = resolveEligibleCue(snapshot, binding, cue.atMs, target.contentFailures);
         if (result === undefined) {
           continue;
         }

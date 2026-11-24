@@ -706,7 +706,9 @@ describe("representative live recordings", () => {
     expect(content.translate(i18n, scenario.key, { values: warning?.values })).toMatchObject({
       text: scenario.texts[language],
     });
-    expect(router.upcoming(replayed.current)).toEqual(router.upcoming(original.current));
+    expect(router.timeline(replayed.current).upcoming).toEqual(
+      router.timeline(original.current).upcoming,
+    );
     expect(replayed.frames).toHaveLength(original.frames.length);
     expect(JSON.stringify(recording)).toContain("Private Player");
     expect(replayed.current.session.contentFailures).toEqual([]);

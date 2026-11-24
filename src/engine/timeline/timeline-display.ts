@@ -2,22 +2,12 @@ import type { Immutable } from "immer";
 
 import { timelinePlan } from "./timeline-plan";
 import { timelineRuntime } from "./timeline-runtime";
-import { eventRoute } from "./timeline-upcoming";
+import { eventRoute, timelineUpcoming } from "./timeline-upcoming";
 
 type Frame = ReturnType<typeof timelineRuntime.create>;
 type Event = Frame["document"]["events"][number];
 
-const documentEvents = new WeakMap<Frame["document"], ReadonlyMap<string, Event>>();
-
-// Runtime documents are immutable; cache definitions, while clocks and visible rows remain per-frame.
-function eventDefinitions(document: Frame["document"]): ReadonlyMap<string, Event> {
-  let events = documentEvents.get(document);
-  if (events === undefined) {
-    events = new Map(timelinePlan.definitions(document).map((event) => [event.id, event]));
-    documentEvents.set(document, events);
-  }
-  return events;
-}
+type Projection = ReturnType<typeof timelineUpcoming.forDisplay>;
 type Branch = Frame["branches"][number];
 type EventRow = {
   originBasis: "observed" | "scheduled" | "unknown";
@@ -98,11 +88,7 @@ const eventRow = (
     // Next-iteration previews have no scope yet; their event IDs are unique in the document.
     return frame.loops.find((loop) => loop.definition.events.some(({ id }) => id === eventId));
   },
-  branchChoice = (
-    frame: Frame,
-    branch: Branch,
-    includes: (id: string) => boolean,
-  ): Choice | undefined => {
+  branchChoice = (frame: Frame, branch: Branch): Choice | undefined => {
     if (branch.status !== "waiting" && branch.status !== "open") {
       return undefined;
     }
@@ -114,7 +100,7 @@ const eventRow = (
         continue;
       }
       const actions = option.events
-        .filter((event) => event.visible && includes(event.id))
+        .filter((event) => event.visible)
         .map((event) => eventRow(event, `${branch.id}:${option.id}:${event.id}`, event.atMs, true));
       if (actions.length > 0) {
         options.push({ id: option.id, unresolved: true, actions, omitted: 0 });
@@ -124,13 +110,13 @@ const eventRow = (
       ? undefined
       : { kind: "choice", id: `branch:${branch.id}`, options };
   },
-  branchGroups = (frame: Frame, includes: (id: string) => boolean): Group[] => {
+  branchGroups = (frame: Frame): Group[] => {
     const groups: Group[] = [];
     for (const branch of frame.branches) {
       if (branch.status === "merged") {
         continue;
       }
-      const choice = branchChoice(frame, branch, includes);
+      const choice = branchChoice(frame, branch);
       const rows: DisplayRow[] = choice === undefined ? [] : [choice];
       const mergeAvailable =
           branch.definition.merge?.when.some(
@@ -141,7 +127,7 @@ const eventRow = (
           ) ?? false,
         merged =
           (mergeAvailable
-            ? branch.definition.merge?.events.filter((event) => event.visible && includes(event.id))
+            ? branch.definition.merge?.events.filter((event) => event.visible)
             : []) ?? [];
       if (merged.length > 0) {
         const group = `merge:${branch.id}`;
@@ -216,15 +202,10 @@ const eventRow = (
       joined?.rows.unshift({ kind: "merge", id: `merge:${id}`, relative: false });
     }
   },
-  scheduledGroups = (frame: Frame, includes: (id: string) => boolean): Group[] => {
-    const definitions = eventDefinitions(frame.document);
+  scheduledGroups = (frame: Frame, projection: Projection): Group[] => {
+    const definitions = timelinePlan.byId(frame.document);
     const groups: Group[] = [],
       seen = new Set<string>();
-    const projection = timelineRuntime.project(
-      frame,
-      { horizonMs: 3_600_000, maxRows: 10_000 },
-      includes,
-    );
     for (const row of projection.rows) {
       const event = definitions.get(row.eventId);
       if (event === undefined) {
@@ -255,17 +236,17 @@ const eventRow = (
     }
     return groups;
   },
-  timelineDisplay = (
-    frame: Frame,
-    includes: (id: string) => boolean = () => true,
-  ): DisplayRow[] => {
+  timelineDisplay = (frame: Frame, projection?: Projection): DisplayRow[] => {
     if (!frame.running) {
       return frame.awaitingSync ? [{ kind: "waiting", id: "awaiting-sync" }] : [];
     }
     if (frame.timelineError !== undefined) {
       return [{ kind: "error", id: frame.timelineError.id }];
     }
-    const groups = [...scheduledGroups(frame, includes), ...branchGroups(frame, includes)],
+    const groups = [
+        ...scheduledGroups(frame, projection ?? timelineUpcoming.forDisplay(frame)),
+        ...branchGroups(frame),
+      ],
       seen = new Set<string>();
     // Sort only presentation groups; previews must not create scopes or dispatch cues.
     groups.sort((left, right) => left.atMs - right.atMs);
@@ -280,4 +261,3 @@ const eventRow = (
   };
 
 export { timelineDisplay };
-export type { EventRow };

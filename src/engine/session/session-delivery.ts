@@ -1,10 +1,9 @@
-import type { EventRow } from "$src/engine/timeline/timeline-display";
 import { timelineDisplay } from "$src/engine/timeline/timeline-display";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
+import type { UpcomingRow } from "$src/engine/timeline/timeline-state";
 import { partition } from "es-toolkit/array";
 
 import type { sessionState } from "./session-state";
-import { timelineAudience } from "./timeline-audience";
 
 type Session = ReturnType<typeof sessionState.create>;
 type TimelineRow = {
@@ -12,10 +11,17 @@ type TimelineRow = {
   id: string;
   progress?: number;
   remainingMs: number;
-  values?: { player: string };
 };
 
-const deliver = (session: Session): Session => {
+const upcomingRow = (row: UpcomingRow): TimelineRow => {
+    const result: TimelineRow = { id: row.eventId, remainingMs: row.remainingMs };
+    if (row.active) {
+      result.active = true;
+      result.progress = row.progress;
+    }
+    return result;
+  },
+  deliver = (session: Session): Session => {
     const [due, pending] = partition(session.pending, (alert) => alert.dueMs <= session.elapsedMs);
     // The filtered array is new, so sorting does not change the prior session.
     due.sort(
@@ -30,52 +36,11 @@ const deliver = (session: Session): Session => {
     if (session.structured === undefined) {
       return [];
     }
-    const rows = timelineRuntime.upcoming(
-      session.structured.frame,
-      limit,
-      (id) => timelineAudience(session, id) !== false,
-    );
-    return rows.map((row) => {
-      const audience = timelineAudience(session, row.eventId),
-        projected: TimelineRow = { id: row.eventId, remainingMs: row.remainingMs };
-      if (audience !== false && audience !== undefined) {
-        projected.values = audience;
-      }
-      if (row.active) {
-        projected.active = true;
-        projected.progress = row.progress;
-      }
-      return projected;
-    });
-  },
-  displayEvent = (session: Session, row: EventRow) => {
-    const values = timelineAudience(session, row.eventId);
-    return { ...row, values: values === false ? undefined : values };
+    const rows = timelineRuntime.upcoming(session.structured.frame, limit);
+    return rows.map(upcomingRow);
   },
   display = (session: Session) =>
-    session.structured === undefined
-      ? []
-      : timelineDisplay(
-          session.structured.frame,
-          (id) => timelineAudience(session, id) !== false,
-        ).map((row) => {
-          if (row.kind === "event") {
-            return displayEvent(session, row);
-          }
-          if (row.kind === "choice") {
-            return {
-              kind: row.kind,
-              id: row.id,
-              options: row.options.map(({ id, unresolved, omitted, actions }) => ({
-                id,
-                unresolved,
-                omitted,
-                actions: actions.map((action) => displayEvent(session, action)),
-              })),
-            };
-          }
-          return row;
-        }),
-  delivery = { deliver, upcoming, display };
+    session.structured === undefined ? [] : timelineDisplay(session.structured.frame),
+  delivery = { deliver, upcoming, display, upcomingRow };
 
 export { delivery };

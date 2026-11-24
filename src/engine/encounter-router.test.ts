@@ -87,7 +87,7 @@ describe("encounter routing", () => {
       ),
       entered = router.step(initial, log(1, "[12:00:00.000] Territory 01:86:Example")),
       started = router.step(entered.state, log(2, "[12:00:00.000] ChatLog 00:0038::test"));
-    expect(router.upcoming(started.state)).toMatchObject([
+    expect(router.timeline(started.state).upcoming).toMatchObject([
       { id: "event-id", name: "English name" },
     ]);
   });

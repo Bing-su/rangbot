@@ -7,6 +7,7 @@ import { timelineScopes } from "./timeline-scopes";
 type Document = Immutable<ReturnType<typeof timelineDocument.read>>;
 type Event = Document["events"][number];
 type Signal = Event["syncs"][number];
+const documentEvents = new WeakMap<Document, ReadonlyMap<string, Event>>();
 
 const text = z.string().nonempty(),
   oneOrMany = <Schema extends z.ZodType>(schema: Schema) =>
@@ -34,6 +35,14 @@ const text = z.string().nonempty(),
   },
   definitions = (document: Document): readonly Event[] =>
     eventDefinitions(document).map(({ event }) => event),
+  byId = (document: Document): ReadonlyMap<string, Event> => {
+    let events = documentEvents.get(document);
+    if (events === undefined) {
+      events = new Map(definitions(document).map((event) => [event.id, event]));
+      documentEvents.set(document, events);
+    }
+    return events;
+  },
   signals = (document: Document): readonly Signal[] => {
     const result = [
       ...Object.values(document.lifecycle).flat(),
@@ -98,6 +107,6 @@ const text = z.string().nonempty(),
     }
     return bindings;
   },
-  timelinePlan = { definitions, eventDefinitions, read, signals };
+  timelinePlan = { byId, definitions, eventDefinitions, read, signals };
 
 export { timelinePlan };

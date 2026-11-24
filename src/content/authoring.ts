@@ -24,7 +24,6 @@ import type { Immutable } from "immer";
 import type { z } from "zod";
 
 type SessionCue = z.input<typeof sessionSchemas.encounterSchema>["timelineTriggers"];
-type TimelineAudience = z.input<typeof sessionSchemas.encounterSchema>["timelineAudience"];
 type LogAlert = NonNullable<
   NonNullable<z.input<typeof sessionSchemas.encounterSchema>["encounterLogRules"]>[number]["alert"]
 >;
@@ -333,7 +332,6 @@ export type EncounterDefinition<
   readonly zoneId: string | readonly [string, ...string[]];
   readonly rootActor?: (event: LogEvent) => string | undefined;
   readonly resetOn?: readonly AuthoredMatcher[];
-  readonly timelineAudience?: TimelineAudience;
   readonly triggers?: readonly (
     | CueRule<State>
     | EncounterTrigger<State, never, Settings>

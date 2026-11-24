@@ -16,7 +16,6 @@ interface Projection {
   budget: number;
   limited: boolean;
   horizon: number;
-  includes: ((id: string) => boolean) | undefined;
   alternatives: Alternative[];
 }
 interface Alternative {
@@ -59,7 +58,6 @@ function append(
   const dueMs = originMs + event.atMs;
   if (
     !event.visible ||
-    result.includes?.(event.id) === false ||
     dueMs < result.frame.atMs ||
     dueMs > result.horizon ||
     dueMs > endMs ||
@@ -189,7 +187,6 @@ function currentRows(result: Projection, deadline: number, closingStepScopeId: s
     if (
       !event.visible ||
       !eligible ||
-      result.includes?.(event.id) === false ||
       dueMs > result.horizon ||
       (owner.parentId !== undefined &&
         (dueMs > deadline || (dueMs === deadline && owner.id !== closingStepScopeId))) ||
@@ -296,11 +293,7 @@ function finish(result: Projection, maxRows: number) {
     reason,
   };
 }
-function project(
-  frame: Immutable<Frame>,
-  input: z.input<typeof optionsSchema>,
-  includes?: (id: string) => boolean,
-) {
+function project(frame: Immutable<Frame>, input: z.input<typeof optionsSchema>) {
   const { horizonMs, maxRows } = optionsSchema.parse(input);
   const result: Projection = {
     frame,
@@ -308,7 +301,6 @@ function project(
     budget: 10_000,
     limited: false,
     horizon: frame.atMs + horizonMs,
-    includes,
     alternatives: [],
   };
   if (result.horizon > Number.MAX_SAFE_INTEGER) {
@@ -334,7 +326,9 @@ function project(
   scheduledRows(result, next, deadline);
   return finish(result, maxRows);
 }
-const upcoming = (frame: Immutable<Frame>, maxRows: number, includes?: (id: string) => boolean) =>
-  project(frame, { horizonMs: 3_600_000, maxRows }, includes).rows;
-const timelineUpcoming = { project, upcoming };
+const upcoming = (frame: Immutable<Frame>, maxRows: number) =>
+  project(frame, { horizonMs: 3_600_000, maxRows }).rows;
+const forDisplay = (frame: Immutable<Frame>) =>
+  project(frame, { horizonMs: 3_600_000, maxRows: 10_000 });
+const timelineUpcoming = { forDisplay, project, upcoming };
 export { eventRoute, timelineUpcoming };

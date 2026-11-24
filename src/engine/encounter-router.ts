@@ -2,8 +2,11 @@ import { z } from "zod";
 
 import { inputAdapter } from "./input/input-adapter";
 import { session } from "./session/session";
+import { delivery } from "./session/session-delivery";
 import { sessionSchemas } from "./session/session-schema";
+import { timelineDisplay } from "./timeline/timeline-display";
 import { timelinePlan } from "./timeline/timeline-plan";
+import { timelineUpcoming } from "./timeline/timeline-upcoming";
 
 type Session = ReturnType<typeof session.create>;
 type ActiveContent = { id: string; session: Session };
@@ -135,31 +138,39 @@ const definitions = z.array(
       },
     };
   },
-  upcoming = (state: ReturnType<typeof create>, limit = Number.MAX_SAFE_INTEGER) => {
-    const count = z.number().int().nonnegative().parse(limit),
-      rows = state.sessions.flatMap((entry) => {
-        const structured = entry.session.structured;
-        if (structured === undefined) {
-          return [];
-        }
-        const names = new Map(
-          timelinePlan.definitions(structured.frame.document).map(({ id, name }) => [id, name]),
-        );
-        return session.upcoming(entry.session).map((row) => {
-          const name = names.get(row.id);
-          if (name === undefined) {
-            throw new Error(`Missing upcoming timeline definition: ${row.id}`);
-          }
-          return Object.assign({}, row, {
-            contentId: entry.id,
-            key: contentOwner(entry.id, row.id),
-            name,
-          });
-        });
-      });
-    // Sort a fresh projection; never mutate a checkpoint's timeline rows.
-    rows.sort((left, right) => left.remainingMs - right.remainingMs);
-    return rows.slice(0, count);
+  timeline = (state: ReturnType<typeof create>) => {
+    const views = state.sessions.flatMap(({ id, session: current }) => {
+      const frame = current.structured?.frame;
+      if (frame === undefined) {
+        return [];
+      }
+      const projection = timelineUpcoming.forDisplay(frame);
+      const events = timelinePlan.byId(frame.document);
+      return [
+        {
+          upcoming: projection.rows.map((row) => {
+            const name = events.get(row.eventId)?.name;
+            if (name === undefined) {
+              throw new Error(`Missing upcoming timeline definition: ${row.eventId}`);
+            }
+            return Object.assign(delivery.upcomingRow(row), {
+              contentId: id,
+              key: contentOwner(id, row.eventId),
+              name,
+            });
+          }),
+          display: timelineDisplay(frame, projection).map((row) =>
+            Object.assign({}, row, {
+              contentId: id,
+              id: row.kind === "choice" ? contentOwner(id, row.id) : row.id,
+            }),
+          ),
+        },
+      ];
+    });
+    const upcoming = views.flatMap((view) => view.upcoming);
+    upcoming.sort((left, right) => left.remainingMs - right.remainingMs);
+    return { upcoming, display: views.flatMap((view) => view.display) };
   },
   setContext = (state: ReturnType<typeof create>, context: unknown) => {
     const source = session.setContext(state.sourceSession, context),
@@ -169,15 +180,6 @@ const definitions = z.array(
       }));
     return { ...state, sourceSession: source, sessions: active, session: project(source, active) };
   },
-  display = (state: ReturnType<typeof create>) =>
-    state.sessions.flatMap((entry) =>
-      session.display(entry.session).map((row) =>
-        Object.assign({}, row, {
-          contentId: entry.id,
-          id: row.kind === "choice" ? contentOwner(entry.id, row.id) : row.id,
-        }),
-      ),
-    ),
-  router = { prepare, createPrepared, create, step, upcoming, setContext, display };
+  router = { prepare, createPrepared, create, step, timeline, setContext };
 
 export { router };

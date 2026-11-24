@@ -10,7 +10,6 @@ import type { logInput } from "$src/engine/log/log-input";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelineInput } from "$src/engine/timeline/timeline-input";
-import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
 import type { CombatRole } from "$src/resources/ffxiv/jobs";
@@ -85,20 +84,7 @@ type ContentFailure = Readonly<{
 
 type Encounter = z.output<typeof schemas.encounterSchema>;
 
-const createAudience = (
-    input: Encounter["timelineAudience"],
-    document: ReturnType<typeof timelineDocument.read>,
-  ) => {
-    const audience = new Map(Object.entries(input)),
-      events = timelinePlan.definitions(document);
-    for (const eventId of audience.keys()) {
-      if (!events.some(({ id }) => id === eventId)) {
-        throw new Error(`Unknown timeline audience event: ${eventId}`);
-      }
-    }
-    return audience;
-  },
-  createStructured = (encounter: Encounter) => {
+const createStructured = (encounter: Encounter) => {
     if (
       encounter.initialState === undefined &&
       encounter.encounterLogRules.some((rule) => rule.updateState !== undefined)
@@ -110,10 +96,9 @@ const createAudience = (
         encounter.timelineTriggers.length > 0 ||
         encounter.encounterLogRules.some(
           (rule) => rule.scope === "phase" || rule.phases !== undefined,
-        ) ||
-        Object.keys(encounter.timelineAudience).length > 0
+        )
       ) {
-        throw new Error("Phase rules, timeline cues and timeline audience require KDL");
+        throw new Error("Phase rules and timeline cues require KDL");
       }
       return undefined;
     }
@@ -130,7 +115,6 @@ const createAudience = (
       }
     }
     return {
-      audience: createAudience(encounter.timelineAudience, document),
       signalKinds: profile.signalKinds,
       chatRules: [
         ...profile.chatRules,

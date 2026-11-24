@@ -113,7 +113,7 @@ describe("structured timeline loop execution", () => {
     ).toBe(false);
   });
 
-  it("respects finite counts, visibility, audience filtering and parent cancellation in previews", () => {
+  it("respects finite counts, visibility and parent cancellation in previews", () => {
     const finite = start(
         'loop "cycle" start=2 every=5 count=1 { event "pulse" 1 name="Pulse"; event "hidden" 2 name="Hidden" visible=#false; }',
       ),
@@ -121,11 +121,6 @@ describe("structured timeline loop execution", () => {
       nextPhase = advance(start(), 1000, "NEXT");
     expect(
       runtime.upcoming(finite, 20).some(({ eventId }) => eventId === "one/main/loop/cycle/hidden"),
-    ).toBe(false);
-    expect(
-      runtime
-        .upcoming(finite, 20, (id) => id !== "one/main/loop/cycle/pulse")
-        .some(({ eventId }) => eventId === "one/main/loop/cycle/pulse"),
     ).toBe(false);
     expect(
       runtime.upcoming(finished, 20).some(({ eventId }) => eventId === "one/main/loop/cycle/pulse"),

@@ -9,12 +9,12 @@ it("expires missed branch previews while retaining the shared fight timeline", (
   const demo = summerfordDemo.create("unselected"),
     before = demo.advance(3000),
     after = demo.advance(9500);
-  expect(router.display(before.state).some((row) => row.kind === "choice")).toBe(true);
-  expect(router.display(after.state).filter((row) => row.kind !== "event")).toEqual([]);
+  expect(router.timeline(before.state).display.some((row) => row.kind === "choice")).toBe(true);
+  expect(router.timeline(after.state).display.filter((row) => row.kind !== "event")).toEqual([]);
   expect(
     router
-      .display(after.state)
-      .some((row) => row.kind === "event" && row.eventId === "trainingRaidwide"),
+      .timeline(after.state)
+      .display.some((row) => row.kind === "event" && row.eventId === "trainingRaidwide"),
   ).toBe(true);
   expect(after.state.sessions[0]?.session.structured?.frame.branches[0]?.status).toBe("unresolved");
 });
@@ -29,8 +29,8 @@ it("finishes loops and produces consecutive speech through real encounter trigge
       .filter((alert) => alert.speechKey !== undefined)
       .map((alert) => alert.speechKey),
   ).toEqual(expect.arrayContaining(["stackSpeech", "spreadSpeech"]));
-  expect(router.display(loop.state).some((row) => row.kind === "loop")).toBe(true);
-  expect(router.display(after.state).some((row) => row.kind === "loop")).toBe(false);
+  expect(router.timeline(loop.state).display.some((row) => row.kind === "loop")).toBe(true);
+  expect(router.timeline(after.state).display.some((row) => row.kind === "loop")).toBe(false);
   expect(demo.advance(17_000).announcements).toEqual([]);
 });
 
@@ -79,7 +79,7 @@ it.each(summerfordDemo.scenes)(
       ]),
     );
     expect(finished.state.session.structured?.frame.running).toBe(false);
-    expect(router.display(finished.state)).toEqual([]);
+    expect(router.timeline(finished.state).display).toEqual([]);
     expect(finished.alerts).toEqual([]);
     expect(finished.state.session.logRuleTasks).toEqual([]);
     expect(demo.advance(summerfordDemo.durationMs).announcements).toEqual([]);

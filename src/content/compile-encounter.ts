@@ -74,7 +74,6 @@ type Definition = {
   initialState?: () => unknown;
   rootActor?: EncounterDefinition["rootActor"];
   resetOn?: EncounterDefinition["resetOn"];
-  timelineAudience?: EncounterDefinition["timelineAudience"];
   triggers?: readonly (Cue | LogDefinition)[];
 };
 type EncounterFactory = (
@@ -325,7 +324,6 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
           ),
         ),
 
-        timelineAudience: definition.timelineAudience,
         zoneId: zoneIds[0],
         encounterLogRules: triggers.flatMap((rule, order) => {
           if ("on" in rule) {

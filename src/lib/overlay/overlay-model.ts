@@ -7,8 +7,8 @@ import type { OverlayFrame, TimelineRow } from "./overlay-frame";
 
 type State = ReturnType<typeof router.create>;
 type Alert = Parameters<typeof alertPresentation.apply>[0][number];
-type Upcoming = ReturnType<typeof router.upcoming>[number];
-type DisplayRow = ReturnType<typeof router.display>[number];
+type Upcoming = ReturnType<typeof router.timeline>["upcoming"][number];
+type DisplayRow = ReturnType<typeof router.timeline>["display"][number];
 type Localization = {
   uiLanguage: string;
   contentLanguage: string;
@@ -87,7 +87,6 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
   diagnosticRow = (entry: Upcoming, locale: Localization): DiagnosticRow => {
     const translated = content.translateTimeline(locale.contentFor(entry.contentId), entry.name, {
       language: locale.contentLanguage,
-      values: entry.values,
     });
     let label = locale.translate("live.missingTranslation", { key: entry.id }),
       lang = locale.uiLanguage;
@@ -109,7 +108,6 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
   ): TimelineRow => {
     const translated = content.translateTimeline(locale.contentFor(row.contentId), row.name, {
       language: locale.contentLanguage,
-      values: row.values,
     });
     const label =
       translated.kind === "translated"
@@ -177,23 +175,15 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
     locale: Localization,
     options: Options,
   ): Model => {
-    const translated = translateAlerts(alerts, locale),
-      timeline =
-        state === undefined
-          ? []
-          : router
-              .upcoming(state)
-              .map((entry) => diagnosticRow(entry, locale))
-              .filter(({ label }) => label !== ""),
-      rows =
-        state === undefined
-          ? []
-          : router
-              .display(state)
-              .map((row) => displayItem(row, locale))
-              .filter((item) =>
-                item.kind === "choice" ? item.options.length > 0 : item.label !== "",
-              );
+    const translated = translateAlerts(alerts, locale);
+    const { upcoming, display } =
+      state === undefined ? { upcoming: [], display: [] } : router.timeline(state);
+    const timeline = upcoming
+      .map((entry) => diagnosticRow(entry, locale))
+      .filter(({ label }) => label !== "");
+    const rows = display
+      .map((row) => displayItem(row, locale))
+      .filter((item) => (item.kind === "choice" ? item.options.length > 0 : item.label !== ""));
     // Presentation has no timers or host calls; visibility changes only the game frame, not diagnostics.
     return {
       alerts: translated,
