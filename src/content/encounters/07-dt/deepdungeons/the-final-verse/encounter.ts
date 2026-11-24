@@ -1,35 +1,45 @@
 import {
   type EncounterDefinition,
   beforeCastEnds,
-  beforeEffectExpires,
   callout,
   defineEncounter,
   isYou,
 } from "$src/content/api";
+import {
+  type ComboState,
+  eater,
+  finalVerseCombo,
+  grief,
+  vengeanceTriggers,
+} from "$src/content/encounters/07-dt/deepdungeons/final-verse-mechanics";
 
 import { type PositionState, positionTriggers } from "./positions";
 
-const grief = "Eminent Grief";
-const eater = "Devoured Eater";
-const ball = ["AC1D", "AC24"] as const;
-const info = { severity: "info" } as const;
+export type State = PositionState & ComboState;
 
-type Blade = "sides" | "middle";
-type Followup = "ball" | "chains";
-
-export type State = PositionState & { blade: Blade | null; followup: Followup | null };
-
-function combo(blade: Blade, followup: Followup, bladeFirst: boolean) {
-  const [first, second] = bladeFirst ? [blade, followup] : [followup, blade];
-  return callout("combo", { durationMs: 9000, values: { first, second } });
-}
+const bladeAndFollowup = finalVerseCombo.triggers<State>({
+  durationMs: 9000,
+  triggerIds: {
+    blade: "blade-of-first-light",
+    followup: "ball-of-fire-or-chains",
+    move: "ball-of-fire-move",
+  },
+  bladeFirst: {
+    blade: { sides: "AC21", middle: "AC22" },
+    followup: { ball: "AC24", chains: "AC26" },
+  },
+  followupFirst: {
+    blade: { sides: "AC27", middle: "AC28" },
+    followup: { ball: "AC1D", chains: "AC20" },
+  },
+  bladeFinisher: "AC29",
+});
 
 export const encounter = defineEncounter({
   id: "dt-deep-dungeon-the-final-verse",
   zoneId: ["50A", "535"],
   initialState: (): State => ({
-    blade: null,
-    followup: null,
+    ...finalVerseCombo.initial,
     abyssalFrontBack: null,
     abyssalLeftRight: null,
     collectingExaflares: false,
@@ -39,76 +49,8 @@ export const encounter = defineEncounter({
   }),
   resetOn: [{ eventKind: "ActorControl", match: { command: "4000000F" } }],
   triggers: [
-    {
-      id: "boss-hp-difference",
-      eventKind: "GainsEffect",
-      match: { effectId: ["9F6", "105F"], target: [grief, eater] },
-      suppressMs: 1000,
-      alert: callout("bossHpDifference", { severity: "alarm" }),
-    },
-    {
-      id: "petrification-hysteria",
-      eventKind: "GainsEffect",
-      match: { effectId: ["01", "128"] },
-      postRun: ({ event }) => ({
-        alerts: [
-          callout("failedVengeance", {
-            ...info,
-            values: { effect: event.effect, target: event.target },
-          }),
-        ],
-      }),
-    },
-    {
-      id: "refresh-vengeance",
-      eventKind: "GainsEffect",
-      match: { effectId: ["11CF", "11D0"] },
-      condition: isYou,
-      task: { key: () => "vengeance", policy: "replace" },
-      delayMs: beforeEffectExpires(10000),
-      alert: callout("refreshVengeance", info),
-    },
-    {
-      id: "blade-of-first-light",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["AC21", "AC22", "AC27", "AC28"], source: eater },
-      postRun: ({ event, state }) => {
-        const { abilityId } = event;
-        const blade = abilityId === "AC21" || abilityId === "AC27" ? "sides" : "middle";
-        const bladeFirst = abilityId === "AC21" || abilityId === "AC22";
-        return {
-          state: { ...state, blade },
-          alerts: state.followup === null ? [] : [combo(blade, state.followup, bladeFirst)],
-        };
-      },
-    },
-    {
-      id: "ball-of-fire-or-chains",
-      eventKind: "StartsUsing",
-      match: { abilityId: [...ball, "AC20", "AC26"], source: grief },
-      postRun: ({ event, state }) => {
-        const { abilityId } = event;
-        const followup = abilityId === "AC1D" || abilityId === "AC24" ? "ball" : "chains";
-        const bladeFirst = abilityId === "AC24" || abilityId === "AC26";
-        return {
-          state: { ...state, followup },
-          alerts: state.blade === null ? [] : [combo(state.blade, followup, bladeFirst)],
-        };
-      },
-    },
-    {
-      id: "ball-of-fire-move",
-      eventKind: "ActionEffect",
-      match: { abilityId: ball, source: grief },
-      alert: callout("global.move"),
-    },
-    {
-      id: "combo-cleanup",
-      eventKind: "ActionEffect",
-      match: { abilityId: ["AC29", "AC24", "AC26"], source: [grief, eater] },
-      suppressMs: 1000,
-      updateState: ({ state }) => ({ ...state, blade: null, followup: null }),
-    },
+    ...vengeanceTriggers,
+    ...bladeAndFollowup,
     {
       id: "bounds-of-sin-move",
       eventKind: "ActionEffect",
@@ -127,13 +69,13 @@ export const encounter = defineEncounter({
       id: "spinelash",
       eventKind: "StartsUsing",
       match: { abilityId: "B03E", source: grief },
-      alert: callout("avoidLaser", info),
+      alert: callout("avoidLaser", { severity: "info" }),
     },
     {
       id: "vodoriga-minion",
       eventKind: "AddedCombatant",
       match: { npcNameId: "14039" },
-      alert: callout("killExtraAdd", info),
+      alert: callout("killExtraAdd", { severity: "info" }),
     },
     {
       id: "light-drain-aether",

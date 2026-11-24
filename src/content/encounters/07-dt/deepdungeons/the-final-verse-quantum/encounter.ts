@@ -1,18 +1,36 @@
 import {
   type EncounterDefinition,
   beforeCastEnds,
-  beforeEffectExpires,
   callout,
   canCleanse,
   defineEncounter,
   isYou,
 } from "$src/content/api";
+import {
+  bosses,
+  eater,
+  finalVerseCombo,
+  grief,
+  vengeanceTriggers,
+} from "$src/content/encounters/07-dt/deepdungeons/final-verse-mechanics";
 
-import { comboTriggers } from "./combos";
 import { positionTriggers } from "./positions";
-import { type State, eater, grief, info, quantumLevel } from "./state";
+import { type State, quantumLevel } from "./state";
 
-const bosses = [grief, eater] as const;
+const bladeAndFollowup = finalVerseCombo.triggers<State>({
+  durationMs: 8000,
+  triggerIds: { blade: "blade", followup: "ball-or-chains", move: "ball-move" },
+  bladeFirst: {
+    blade: { sides: "AC46", middle: "AC47" },
+    followup: { ball: "AC49", chains: "AC4B" },
+  },
+  followupFirst: {
+    blade: { sides: "AC4C", middle: "AC4D" },
+    followup: { ball: "AC41", chains: "AC44" },
+  },
+  bladeFinisher: "AC4E",
+});
+
 const towerOpening = "opening/main/abyssal-dawn-abyssal-sun-453";
 const towerPrediction = "drain-one/main/abyssal-sun-prediction";
 const towerThird = "spinelash-three/main/abyssal-dawn-abyssal-sun-12571";
@@ -26,8 +44,7 @@ export const encounter = defineEncounter({
     blaze: null,
     boundsCasts: 0,
     walls: [],
-    blade: null,
-    followup: null,
+    ...finalVerseCombo.initial,
     hellishEarth: false,
     eruptions: 0,
     lashings: null,
@@ -39,7 +56,7 @@ export const encounter = defineEncounter({
       id: "tower-light-vengeance",
       on: { kind: "timelineCue", eventId: [towerOpening, towerPrediction], beforeMs: 16000 },
       condition: ({ state }) => quantumLevel(state) >= 35,
-      alert: callout("towerLight", info),
+      alert: callout("towerLight", { severity: "info" }),
     },
     {
       id: "towers",
@@ -62,35 +79,7 @@ export const encounter = defineEncounter({
         offerings: { ...state.offerings, [event.effectId]: Number.parseInt(event.count, 16) },
       }),
     },
-    {
-      id: "boss-hp-difference",
-      eventKind: "GainsEffect",
-      match: { effectId: ["9F6", "105F"], target: bosses },
-      suppressMs: 1000,
-      alert: callout("bossHpDifference", { severity: "alarm" }),
-    },
-    {
-      id: "petrification-hysteria",
-      eventKind: "GainsEffect",
-      match: { effectId: ["01", "128"] },
-      postRun: ({ event }) => ({
-        alerts: [
-          callout("failedVengeance", {
-            ...info,
-            values: { effect: event.effect, target: event.target },
-          }),
-        ],
-      }),
-    },
-    {
-      id: "refresh-vengeance",
-      eventKind: "GainsEffect",
-      match: { effectId: ["11CF", "11D0"] },
-      condition: isYou,
-      task: { key: () => "vengeance", policy: "replace" },
-      delayMs: beforeEffectExpires(10000),
-      alert: callout("refreshVengeance", info),
-    },
+    ...vengeanceTriggers,
     ...positionTriggers,
     {
       id: "partner-stack",
@@ -98,16 +87,18 @@ export const encounter = defineEncounter({
       match: { markerId: ["004D", "004E"] },
       condition: isYou,
       postRun: ({ event }) => ({
-        alerts: [callout(event.markerId === "004D" ? "darkPartner" : "lightPartner", info)],
+        alerts: [
+          callout(event.markerId === "004D" ? "darkPartner" : "lightPartner", { severity: "info" }),
+        ],
       }),
     },
-    ...comboTriggers,
+    ...bladeAndFollowup,
     {
       id: "stack-for-chains",
       eventKind: "headMarker",
       match: { markerId: "0061" },
       condition: isYou,
-      alert: callout("stackForChains", info),
+      alert: callout("stackForChains", { severity: "info" }),
     },
     {
       id: "break-chains",
@@ -140,13 +131,13 @@ export const encounter = defineEncounter({
       id: "vodoriga",
       eventKind: "AddedCombatant",
       match: { npcNameId: "14039" },
-      alert: callout("killAdd", info),
+      alert: callout("killAdd", { severity: "info" }),
     },
     {
       id: "shackles",
       eventKind: "StartsUsing",
       match: { abilityId: ["AC72", "AF01"], source: eater },
-      alert: callout("shackles", info),
+      alert: callout("shackles", { severity: "info" }),
     },
     {
       id: "hellish-earth-tether",
@@ -155,8 +146,11 @@ export const encounter = defineEncounter({
       postRun: (context) => ({
         alerts: [
           isYou(context)
-            ? callout("tetherSelf", info)
-            : callout("tetherOther", { ...info, values: { player: context.event.target } }),
+            ? callout("tetherSelf", { severity: "info" })
+            : callout("tetherOther", {
+                severity: "info",
+                values: { player: context.event.target },
+              }),
         ],
       }),
     },
@@ -178,7 +172,7 @@ export const encounter = defineEncounter({
       eventKind: "AddedCombatant",
       match: { npcNameId: "14042" },
       suppressMs: 1000,
-      alert: callout("killTowers", info),
+      alert: callout("killTowers", { severity: "info" }),
     },
     {
       id: "eruption",
@@ -187,7 +181,10 @@ export const encounter = defineEncounter({
       suppressMs: 7000,
       postRun: ({ state }) => ({
         state: { ...state, eruptions: state.eruptions + 1 },
-        alerts: state.hellishEarth && state.eruptions < 2 ? [] : [callout("baitThree", info)],
+        alerts:
+          state.hellishEarth && state.eruptions < 2
+            ? []
+            : [callout("baitThree", { severity: "info" })],
       }),
     },
     {
@@ -211,7 +208,12 @@ export const encounter = defineEncounter({
       match: { abilityId: "AC81", source: grief },
       postRun: ({ state }) => ({
         state: { ...state, lashings: null },
-        alerts: [callout("avoidLaser", { ...info, values: { side: state.lashings ?? "unknown" } })],
+        alerts: [
+          callout("avoidLaser", {
+            severity: "info",
+            values: { side: state.lashings ?? "unknown" },
+          }),
+        ],
       }),
     },
     {
@@ -224,7 +226,7 @@ export const encounter = defineEncounter({
       id: "crime-and-punishment",
       eventKind: "StartsUsing",
       match: { abilityId: "AC85", source: eater },
-      alert: callout("getDark", info),
+      alert: callout("getDark", { severity: "info" }),
     },
     {
       id: "first-sin-bearer",
@@ -233,8 +235,11 @@ export const encounter = defineEncounter({
       postRun: (context) => ({
         alerts: [
           isYou(context)
-            ? callout("sinBearerSelf", info)
-            : callout("sinBearerOther", { ...info, values: { player: context.event.target } }),
+            ? callout("sinBearerSelf", { severity: "info" })
+            : callout("sinBearerOther", {
+                severity: "info",
+                values: { player: context.event.target },
+              }),
         ],
       }),
     },
@@ -271,7 +276,7 @@ export const encounter = defineEncounter({
       delayMs: (context) =>
         context.event.abilityId === "AC61" ? 0 : beforeCastEnds(5000)(context),
       postRun: ({ state }) => ({
-        alerts: [callout(state.sinBearer ? "stayDark" : "getLight", info)],
+        alerts: [callout(state.sinBearer ? "stayDark" : "getLight", { severity: "info" })],
       }),
     },
     {
@@ -280,14 +285,14 @@ export const encounter = defineEncounter({
       match: { abilityId: ["AC63", "AC65"], source: eater },
       delayMs: (context) =>
         context.event.abilityId === "AC63" ? 0 : beforeCastEnds(4000)(context),
-      alert: callout("getDark", info),
+      alert: callout("getDark", { severity: "info" }),
     },
     {
       id: "flameborn",
       eventKind: "AddedCombatant",
       match: { npcNameId: "14041" },
       suppressMs: 1000,
-      alert: callout("baitFlameborn", info),
+      alert: callout("baitFlameborn", { severity: "info" }),
     },
     {
       id: "flameborn-self-destruct",
@@ -300,7 +305,7 @@ export const encounter = defineEncounter({
       eventKind: "GainsEffect",
       match: { effectId: "11D1", target: bosses },
       postRun: ({ event }) => ({
-        alerts: [callout("bossDead", { ...info, values: { target: event.target } })],
+        alerts: [callout("bossDead", { severity: "info", values: { target: event.target } })],
       }),
     },
   ],

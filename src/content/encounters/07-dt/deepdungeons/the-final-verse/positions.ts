@@ -1,25 +1,16 @@
 import { type EncounterTriggers, type Point2, bearingRadians, callout } from "$src/content/api";
+import {
+  center,
+  eater,
+  exaflareSide,
+  grief,
+  newExaflarePoint,
+  wallDirections,
+  wallDodge,
+  wallSector,
+} from "$src/content/encounters/07-dt/deepdungeons/final-verse-mechanics";
 
 import type { State } from "./encounter";
-
-const grief = "Eminent Grief";
-const eater = "Devoured Eater";
-const center = { x: -600, y: -300 };
-const info = { severity: "info" } as const;
-const wallDirections = [
-  "N",
-  "NNE",
-  "ENE",
-  "E",
-  "ESE",
-  "SSE",
-  "S",
-  "SSW",
-  "WSW",
-  "W",
-  "WNW",
-  "NNW",
-] as const;
 
 type FrontBack = "front" | "back";
 type LeftRight = "left" | "right";
@@ -37,7 +28,7 @@ function abyssalPreview(frontBack: FrontBack | null, leftRight: LeftRight | null
   if (frontBack === null || leftRight === null) {
     return [];
   }
-  return [callout("abyssalPreview", { ...info, values: { frontBack, leftRight } })];
+  return [callout("abyssalPreview", { severity: "info", values: { frontBack, leftRight } })];
 }
 
 export const positionTriggers = [
@@ -70,27 +61,20 @@ export const positionTriggers = [
     match: { id: "AC2E" },
     condition: ({ state }) => state.collectingExaflares && state.exaflares.length < 4,
     postRun: ({ event, state }) => {
-      const { x, y } = event;
-      if (
-        typeof x !== "number" ||
-        typeof y !== "number" ||
-        x === 0 ||
-        y === 0 ||
-        state.exaflares.some((point) => point.x === x && point.y === y)
-      ) {
+      const point = newExaflarePoint(state.exaflares, event);
+      if (point === undefined) {
         return {};
       }
-      const exaflares = [...state.exaflares, { x, y }];
+      const exaflares = [...state.exaflares, point];
       const next = { ...state, exaflares };
       if (exaflares.length < 4) {
         return { state: next };
       }
-      const reachesWest = exaflares.some((point) => point.x < -615);
-      const reachesEast = exaflares.some((point) => point.x > -585);
-      if (reachesWest === reachesEast) {
+      const side = exaflareSide(exaflares, "abyssal");
+      if (side === undefined) {
         return { state: { ...next, abyssalLeftRight: null }, diagnostic: "insufficientEvidence" };
       }
-      const leftRight = reachesWest ? "right" : "left";
+      const leftRight = side === "west" ? "right" : "left";
       return {
         state: { ...next, abyssalLeftRight: leftRight },
         alerts: abyssalPreview(state.abyssalFrontBack, leftRight),
@@ -134,7 +118,7 @@ export const positionTriggers = [
       if (bearing === undefined) {
         return {};
       }
-      const current = Math.round((bearing * 6) / Math.PI) % 12;
+      const current = wallSector(bearing);
       const first = state.firstWall;
       if (first === null) {
         return { state: { ...state, firstWall: current } };
@@ -142,12 +126,16 @@ export const positionTriggers = [
       if (first === current) {
         return {};
       }
-      const rotation = (current + 12 - first) % 12;
-      const dodge = rotation === 1 ? (first + 11) % 12 : (first + 1) % 12;
-      const direction = rotation === 1 || rotation === 11 ? wallDirections[dodge] : undefined;
+      const dodge = wallDodge(first, current);
+      const direction = dodge === undefined ? undefined : wallDirections[dodge.safe];
       return {
         state: { ...state, wallResolved: true },
-        alerts: [callout("dodgeWalls", { ...info, values: { direction: direction ?? "Unknown" } })],
+        alerts: [
+          callout("dodgeWalls", {
+            severity: "info",
+            values: { direction: direction ?? "Unknown" },
+          }),
+        ],
       };
     },
   },

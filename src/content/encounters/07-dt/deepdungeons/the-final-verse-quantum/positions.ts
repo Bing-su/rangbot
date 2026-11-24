@@ -5,24 +5,19 @@ import {
   callout,
   headingBearingRadians,
 } from "$src/content/api";
+import {
+  center,
+  eater,
+  exaflareSide,
+  grief,
+  newExaflarePoint,
+  wallDirections,
+  wallDodge,
+  wallSector,
+  wrapWallSector,
+} from "$src/content/encounters/07-dt/deepdungeons/final-verse-mechanics";
 
-import { type State, eater, grief, info } from "./state";
-
-const center = { x: -600, y: -300 };
-const directions = [
-  "N",
-  "NNE",
-  "ENE",
-  "E",
-  "ESE",
-  "SSE",
-  "S",
-  "SSW",
-  "WSW",
-  "W",
-  "WNW",
-  "NNW",
-] as const;
+import type { State } from "./state";
 
 type FrontBack = "front" | "back";
 type LeftRight = "left" | "right" | "unknown";
@@ -39,38 +34,19 @@ export type PositionState = {
   walls: number[];
 };
 
-function sector(bearing: number) {
-  return Math.round((bearing * 6) / Math.PI) % 12;
-}
-
-function wrap(index: number) {
-  return (index + 12) % 12;
-}
-
 function direction(index: number) {
-  return directions[index] ?? "Unknown";
+  return wallDirections[index] ?? "Unknown";
 }
 
 function blazeSide(
   blaze: Pick<Blaze, "mode" | "frontBack">,
   positions: readonly Point2[],
 ): LeftRight {
-  const abyssal = blaze.mode === "abyssal";
-  const westEdge = abyssal ? -615 : -603;
-  const eastEdge = abyssal ? -585 : -597;
-  const needed = abyssal ? 1 : 3;
-  let west = 0;
-  let east = 0;
-  for (const { x } of positions) {
-    west += Number(x < westEdge);
-    east += Number(x > eastEdge);
-  }
-  const reachesWest = west >= needed;
-  const reachesEast = east >= needed;
-  if (reachesWest === reachesEast) {
+  const side = exaflareSide(positions, blaze.mode);
+  if (side === undefined) {
     return "unknown";
   }
-  return reachesWest === (blaze.frontBack === "front") ? "left" : "right";
+  return (side === "west") === (blaze.frontBack === "front") ? "left" : "right";
 }
 
 function wallsNeeded(cast: number) {
@@ -83,27 +59,36 @@ function wallsNeeded(cast: number) {
 function wallAdvice(bearings: readonly number[], inOut: string) {
   const [first, second, third, fourth] = bearings;
   if (first === undefined) {
-    return callout("wallSingle", { ...info, values: { dir: "Unknown", inOut } });
+    return callout("wallSingle", { severity: "info", values: { dir: "Unknown", inOut } });
   }
   const single = bearings.length === 2;
-  const adjacent = (wall: number | undefined) =>
-    wall !== undefined && (wrap(wall - first) === 1 || wrap(wall - first) === 11);
-  const next = single ? second : [third, fourth].find(adjacent);
-  if (next === undefined || !adjacent(next)) {
+  let dodge: ReturnType<typeof wallDodge>;
+  for (const wall of single ? [second] : [third, fourth]) {
+    if (wall === undefined) {
+      continue;
+    }
+    dodge = wallDodge(first, wall);
+    if (dodge !== undefined) {
+      break;
+    }
+  }
+  if (dodge === undefined) {
     return single
-      ? callout("wallSingle", { ...info, values: { dir: "Unknown", inOut } })
-      : callout("wallDouble", { ...info, values: { dir1: "Unknown", dir2: "Unknown", inOut } });
+      ? callout("wallSingle", { severity: "info", values: { dir: "Unknown", inOut } })
+      : callout("wallDouble", {
+          severity: "info",
+          values: { dir1: "Unknown", dir2: "Unknown", inOut },
+        });
   }
-  const clockwise = wrap(next - first) === 1;
-  const safe = wrap(first + (clockwise ? -1 : 1));
+  const { clockwise, safe } = dodge;
   if (single) {
-    return callout("wallSingle", { ...info, values: { dir: direction(safe), inOut } });
+    return callout("wallSingle", { severity: "info", values: { dir: direction(safe), inOut } });
   }
-  const opposite = wrap(safe + 6);
+  const opposite = wrapWallSector(safe + 6);
   const [dir1, dir2] = clockwise
     ? [direction(opposite), direction(safe)]
     : [direction(safe), direction(opposite)];
-  return callout("wallDouble", { ...info, values: { dir1, dir2, inOut } });
+  return callout("wallDouble", { severity: "info", values: { dir1, dir2, inOut } });
 }
 
 export const positionTriggers = [
@@ -127,18 +112,15 @@ export const positionTriggers = [
     match: { id: "AC53" },
     postRun: ({ event, state }) => {
       const { blaze } = state;
-      const { x, y } = event;
-      if (blaze === null || x === "" || y === "" || x === 0 || y === 0) {
+      if (blaze === null) {
         return {};
       }
       const needed = blaze.mode === "abyssal" ? 4 : 6;
-      if (
-        blaze.positions.length >= needed ||
-        blaze.positions.some((point) => point.x === x && point.y === y)
-      ) {
+      const point = newExaflarePoint(blaze.positions, event);
+      if (point === undefined || blaze.positions.length >= needed) {
         return {};
       }
-      const positions = [...blaze.positions, { x, y }];
+      const positions = [...blaze.positions, point];
       const next = { ...state, blaze: { ...blaze, positions } };
       if (positions.length < needed) {
         return { state: next };
@@ -147,7 +129,10 @@ export const positionTriggers = [
       return {
         state: { ...state, blaze: { ...blaze, positions, leftRight } },
         alerts: [
-          callout("abyssalPreview", { ...info, values: { frontBack: blaze.frontBack, leftRight } }),
+          callout("abyssalPreview", {
+            severity: "info",
+            values: { frontBack: blaze.frontBack, leftRight },
+          }),
         ],
       };
     },
@@ -201,7 +186,7 @@ export const positionTriggers = [
       if (bearing === undefined) {
         return {};
       }
-      const observed = sector(bearing);
+      const observed = wallSector(bearing);
       if (state.walls.includes(observed)) {
         return {};
       }
@@ -210,8 +195,8 @@ export const positionTriggers = [
       if (walls.length < needed) {
         return { state: next };
       }
-      const heading = sector(headingBearingRadians(event.heading));
-      const face = wrap(heading - observed);
+      const heading = wallSector(headingBearingRadians(event.heading));
+      const face = wrapWallSector(heading - observed);
       const inOut = face === 0 ? "in" : "unknown";
       const dodge = face === 6 ? "out" : inOut;
       return { state: next, alerts: [wallAdvice(walls, dodge)] };
