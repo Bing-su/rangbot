@@ -1,14 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <Import Project="ActBuild.props" />
   <Import Project="../Rangbot.Host/HostRuntime.props" />
+  <PropertyGroup>
+    <RangbotWebRoot Condition="'$(RangbotWebRoot)' == ''">$(MSBuildProjectDirectory)/../../dist</RangbotWebRoot>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
     <!-- ACT enumerates types before the embedded dependency resolver can run. -->
     <Compile Include="../Rangbot.Host/**/*.cs" Exclude="../Rangbot.Host/bin/**/*.cs;../Rangbot.Host/obj/**/*.cs" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" GeneratePathProperty="true" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
-    <Content Include="../../dist/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(RangbotWebRoot)/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- Preserve NuGet assembly identities and keep WebView2's managed/native files together. -->
   <Target Name="EmbedManagedDependencies" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveReferences">
@@ -20,7 +23,7 @@
       </EmbeddedResource>
     </ItemGroup>
   </Target>
-  <Target Name="RequireWebApp" BeforeTargets="PrepareForBuild" Condition="!Exists('$(MSBuildProjectDirectory)/../../dist/index.html')">
+  <Target Name="RequireWebApp" BeforeTargets="PrepareForBuild" Condition="!Exists('$(RangbotWebRoot)/index.html')">
     <Error Text="Build the web app with bun run build before building the ACT plugin." />
   </Target>
 </Project>

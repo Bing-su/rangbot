@@ -40,9 +40,11 @@ Run from the repository root. [package.json](../package.json) defines the Bun sc
 | Check Rust formatting                             | `cargo fmt --all -- --check`                            |
 | Lint Rust tools                                   | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Test Rust tools                                   | `cargo test --workspace`                                |
-| Package a revisioned Windows ZIP                  | `powershell -File scripts/package-windows.ps1`          |
+| Package a revisioned Windows ZIP                  | `bun run package:windows`                               |
 
-[`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks. The packaging script builds assets and release binaries, validates registered content and includes license notices; output is under ignored `artifacts/windows/<revision>/`.
+[`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks.
+
+`bun run package:windows` builds the web assets and Release plugin on Windows and Linux. It writes the ZIP and its `.sha256` checksum to `artifacts/windows/<revision>/` once both are ready. The directory name comes from Git HEAD. A failed build can be retried with the same command, and existing revision directories are protected from overwrite. Run `bun run check:content` separately to verify registered content.
 
 | Changed area                   | Verification                                                                                 |
 | ------------------------------ | -------------------------------------------------------------------------------------------- |

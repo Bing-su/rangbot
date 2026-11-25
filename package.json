@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vp dev",
     "build": "vp build",
+    "package:windows": "bun scripts/package-windows.ts",
     "test": "vp test",
     "import:cactbot": "bun scripts/import-cactbot.ts",
     "captures": "bun scripts/compare-packet-captures.ts",
@@ -43,6 +44,7 @@
     "bits-ui": "^2.22.0",
     "cn": "^0.5.2",
     "fast-check": "^4.11.0",
+    "fflate": "^0.8.3",
     "oxlint": "1.94.0",
     "shadcn-svelte": "^1.8.1",
     "svelte": "^5.59.1",
