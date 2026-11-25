@@ -1,0 +1,14 @@
+timeline 2 "Transition deadline and same-time wipe" {
+    start Pull
+    wipe Wipe
+    phase fight {
+        step incoming {
+            after 2 from="fight/outgoing"
+            event hit 0 name=Incoming
+        }
+        step outgoing {
+            enter Pull
+            event hit 2 name=Outgoing
+        }
+    }
+}

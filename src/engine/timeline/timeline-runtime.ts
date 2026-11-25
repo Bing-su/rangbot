@@ -306,8 +306,14 @@ const { clock, scope, dueTime } = timelineState,
     observation: Observation,
     previous: Draft<Scope> | undefined,
   ) => {
-    const resumable = canResume(frame);
+    const resumable = canResume(frame),
+      activeChoice = frame.document.choices.find((choice) => choice.stepId === frame.phaseId),
+      closedThrough =
+        previous === undefined
+          ? undefined
+          : clock(frame, previous.clockId).elapsedBeforeCorrectionMs;
     return frame.document.phases.flatMap((phase) => {
+      const choiceOption = activeChoice?.optionIds.includes(phase.id) === true;
       const offsets = new Set(
         phase.enter
           .filter(
@@ -317,6 +323,9 @@ const { clock, scope, dueTime } = timelineState,
                 (signal.from === phase.id && signal.atMs !== undefined)) &&
               (signal.resumeAtMs === undefined || signal.from !== undefined || resumable) &&
               (signal.from === undefined || signal.from === frame.phaseId) &&
+              (!choiceOption ||
+                closedThrough === undefined ||
+                closedThrough < windowBounds(signal).endMs) &&
               (signal.atMs === undefined ||
                 (previous !== undefined && inWindow(signal, localTime(frame, previous)))),
           )
@@ -730,6 +739,13 @@ const { clock, scope, dueTime } = timelineState,
       });
     }
     consumeEntrySyncs(frame, current.id, observation, beforeMs !== afterMs);
+    if (afterMs < beforeMs) {
+      // A correction can move the clock but cannot undo a choice window's expiry.
+      current.elapsedBeforeCorrectionMs = Math.max(
+        current.elapsedBeforeCorrectionMs ?? 0,
+        beforeMs,
+      );
+    }
     current.originMs = destination.originMs;
     current.originBasis = "observed";
     skipCrossedCues(frame, current.id, beforeMs, afterMs);
@@ -1058,8 +1074,12 @@ const { clock, scope, dueTime } = timelineState,
     // Encounter triggers keep their lifecycle owner; only timeline work is suspended.
     frame.cues = [];
   },
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate observations before advancing the runtime clock.
-  step = (previous: Immutable<Frame>, input: unknown): Immutable<Frame> => {
+  step = (
+    previous: Immutable<Frame>,
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate observations before advancing the runtime clock.
+    input: unknown,
+    options: { deferSettlement?: boolean } = {},
+  ): Immutable<Frame> => {
     const event = inputSchema.parse(input);
     if (event.atMs < previous.atMs) {
       throw new Error("Timeline clock must not regress");
@@ -1085,6 +1105,9 @@ const { clock, scope, dueTime } = timelineState,
       for (const signal of event.signals) {
         processSignal(frame, signal, budget);
         suspendOnFault(frame);
+      }
+      if (options.deferSettlement === true) {
+        return;
       }
       advancePhase(frame, budget);
       prepareLoops(frame, budget, true);

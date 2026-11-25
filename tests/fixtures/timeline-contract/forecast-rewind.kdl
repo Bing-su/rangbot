@@ -1,0 +1,28 @@
+timeline 2 "Correction and choice expiry" {
+    start Pull
+    wipe Wipe
+    phase fight {
+        step opening {
+            enter Pull
+            event displayed 1 name=Displayed
+            event skipped 2 name=Skipped
+            sync 3 Forward
+            sync 0 Backward before=0 after=5
+            choice route at=5 {
+                option early {
+                    when Early at=2 before=0.5 after=0.5
+                    when Other at=2 before=0.1 after=2
+                    event hit 0 name=Early
+                }
+                option expired {
+                    when Expired at=2 before=0.5 after=0.5
+                    event hit 0 name=Expired
+                }
+                option late {
+                    when Late at=8
+                    event hit 0 name=Late
+                }
+            }
+        }
+    }
+}

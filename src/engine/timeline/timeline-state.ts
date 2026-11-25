@@ -12,6 +12,7 @@ interface Clock {
   id: string;
   originMs: number;
   originBasis: "observed" | "scheduled";
+  elapsedBeforeCorrectionMs?: number;
 }
 interface SyncDestination {
   definitionId: string;

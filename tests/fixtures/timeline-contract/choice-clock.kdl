@@ -1,0 +1,22 @@
+timeline 2 "Choice window before join" {
+    start Pull
+    phase fight {
+        step opening {
+            enter Pull
+            choice route at=5 {
+                option early {
+                    when Early
+                    event hit 1 name=Early
+                }
+                option late {
+                    when Late at=7.5 before=0.5 after=0
+                    event hit 1 name=Late
+                }
+                join "fight/end" after=2.5
+            }
+        }
+        step end {
+            event joined 0 name=Joined
+        }
+    }
+}

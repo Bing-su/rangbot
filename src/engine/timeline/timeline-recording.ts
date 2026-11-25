@@ -44,43 +44,72 @@ interface TimelineRecordingInput {
   observations: ReadonlyArray<z.input<typeof recordingSchema>["observations"][number]>;
 }
 
+type RecordedObservation = z.output<typeof recordingSchema>["observations"][number];
+interface RecordingStep {
+  observation?: RecordedObservation;
+  input: {
+    kind: "advance";
+    atMs: number;
+    sequence?: number;
+    signals: { kind: string; fields: RecordedObservation["fields"] }[];
+  };
+  options?: Parameters<typeof timelineRuntime.step>[2];
+}
+
+function* recordingSteps(
+  recording: z.output<typeof recordingSchema>,
+  cutoffMs: number,
+): Generator<RecordingStep> {
+  if (!Number.isFinite(cutoffMs) || cutoffMs < 0 || cutoffMs > recording.end_ms) {
+    throw new Error("Cutoff is outside recording");
+  }
+  for (const [index, observation] of recording.observations.entries()) {
+    if (observation.at_ms > cutoffMs) {
+      break;
+    }
+    // Preserve per-observation diagnostics while holding equal-time deadlines for the entire group.
+    yield {
+      observation,
+      input: {
+        kind: "advance",
+        atMs: observation.at_ms,
+        sequence: index,
+        signals: [{ kind: observation.type, fields: observation.fields }],
+      },
+      options: {
+        deferSettlement: recording.observations[index + 1]?.at_ms === observation.at_ms,
+      },
+    };
+  }
+  yield { input: { kind: "advance", atMs: cutoffMs, signals: [] } };
+}
+
 function replayTimelineRecording(
   document: ReturnType<typeof timelineDocument.read>,
   input: TimelineRecordingInput,
+  cutoffMs = input.end_ms,
 ): RecordingReplay {
   const recording = recordingSchema.parse(input);
   let frame = timelineRuntime.create(document);
   const events: { eventId: string; atMs: number }[] = [];
   const phases: { phaseId: string | undefined; atMs: number }[] = [];
   const diagnostics: { kind: string; id: string; sourceEventIndex: number | undefined }[] = [];
-  const steps = [
-    ...recording.observations.map((observation) => ({
-      atMs: observation.at_ms,
-      signals: [{ kind: observation.type, fields: observation.fields }],
-      sourceEventIndex: observation.source_event_index,
-    })),
-    { atMs: recording.end_ms, signals: [], sourceEventIndex: undefined },
-  ];
-  for (const step of steps) {
+  for (const step of recordingSteps(recording, cutoffMs)) {
     const previousPhase = frame.phaseId;
-    frame = timelineRuntime.step(frame, {
-      kind: "advance",
-      atMs: step.atMs,
-      signals: step.signals,
-    });
+    frame = timelineRuntime.step(frame, step.input, step.options);
     if (frame.phaseId !== previousPhase) {
-      phases.push({ phaseId: frame.phaseId, atMs: step.atMs });
+      phases.push({ phaseId: frame.phaseId, atMs: step.input.atMs });
     }
     events.push(...frame.cues.map((cue) => ({ eventId: cue.eventId, atMs: cue.eventDueMs })));
     diagnostics.push(
       ...frame.diagnostics.map((diagnostic) => ({
         ...diagnostic,
-        sourceEventIndex: step.sourceEventIndex,
+        sourceEventIndex: step.observation?.source_event_index,
       })),
     );
   }
   return { frame, events, phases, diagnostics };
 }
 
-export { recordingSchema, replayTimelineRecording };
+export { recordingSchema, recordingSteps, replayTimelineRecording };
 export type { TimelineRecordingInput };

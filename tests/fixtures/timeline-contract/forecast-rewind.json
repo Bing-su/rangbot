@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "end_ms": 8500,
+  "observations": [
+    { "at_ms": 0, "type": "Pull", "fields": {} },
+    { "at_ms": 1500, "type": "Forward", "fields": {} },
+    { "at_ms": 2000, "type": "Backward", "fields": {} },
+    { "at_ms": 3600, "type": "Checkpoint", "fields": {} },
+    { "at_ms": 4000, "type": "Early", "fields": {} },
+    { "at_ms": 4050, "type": "Expired", "fields": {} },
+    { "at_ms": 4100, "type": "Other", "fields": {} },
+    { "at_ms": 5000, "type": "Wipe", "fields": {} },
+    { "at_ms": 5500, "type": "Pull", "fields": {} },
+    { "at_ms": 7500, "type": "Early", "fields": {} }
+  ]
+}

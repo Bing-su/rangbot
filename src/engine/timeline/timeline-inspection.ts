@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { CompiledTimeline, timelineDocument } from "./timeline-document";
 import { timelinePlan } from "./timeline-plan";
-import { type TimelineRecordingInput, recordingSchema } from "./timeline-recording";
+import { type TimelineRecordingInput, recordingSchema, recordingSteps } from "./timeline-recording";
 import { timelineRuntime } from "./timeline-runtime";
 import { windowBounds } from "./timeline-time";
 
@@ -55,22 +55,15 @@ function replay(
   cutoffMs: number,
 ) {
   const recording = recordingSchema.parse(input);
-  if (!Number.isFinite(cutoffMs) || cutoffMs < 0 || cutoffMs > recording.end_ms) {
-    throw new Error("Cutoff is outside recording");
-  }
   let frame = timelineRuntime.create(timelineDocument.read(source), [], { trace: true });
   const trace = [];
-  for (const [index, observation] of recording.observations.entries()) {
-    if (observation.at_ms > cutoffMs) {
+  for (const step of recordingSteps(recording, cutoffMs)) {
+    const { observation } = step;
+    const previous = frame;
+    frame = timelineRuntime.step(frame, step.input, step.options);
+    if (observation === undefined) {
       break;
     }
-    const previous = frame;
-    frame = timelineRuntime.step(frame, {
-      kind: "advance",
-      atMs: observation.at_ms,
-      sequence: index,
-      signals: [{ kind: observation.type, fields: observation.fields }],
-    });
     const corrected = frame.clocks.some((clock) =>
       previous.clocks.some((old) => old.id === clock.id && old.originMs !== clock.originMs),
     );
@@ -89,7 +82,6 @@ function replay(
       operations: frame.trace,
     });
   }
-  frame = timelineRuntime.step(frame, { kind: "advance", atMs: cutoffMs, signals: [] });
   return { frame, trace, finalOperations: frame.trace };
 }
 

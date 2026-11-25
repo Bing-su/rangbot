@@ -12,21 +12,30 @@ const optionsSchema = z.strictObject({
 });
 interface Projection {
   frame: Immutable<Frame>;
-  rows: UpcomingRow[];
+  rows: ProjectionRow[];
   budget: number;
   limited: boolean;
   horizon: number;
   alternatives: Alternative[];
 }
+type ProjectionRow = UpcomingRow & { sourceOffset: number };
 interface Alternative {
   choiceId: string;
   choiceAtMs: number;
   optionId: string;
   atMs: number;
   state: "waiting" | "open" | "unresolved";
-  rows: UpcomingRow[];
+  rows: ProjectionRow[];
   omitted: number;
 }
+function compareRows(left: ProjectionRow, right: ProjectionRow) {
+  return left.remainingMs - right.remainingMs || left.sourceOffset - right.sourceOffset;
+}
+
+function upcomingRow({ sourceOffset: _sourceOffset, ...row }: ProjectionRow): UpcomingRow {
+  return row;
+}
+
 function eventRoute(event: Immutable<Event>, relative = false): UpcomingRow["route"] {
   if (relative) {
     return "unresolved";
@@ -66,6 +75,7 @@ function append(
     return;
   }
   result.rows.push({
+    sourceOffset: event.sourceOffset,
     active: false,
     durationMs: event.durationMs,
     eventId: event.id,
@@ -77,18 +87,19 @@ function append(
     route: eventRoute(event),
   });
 }
-function optionRows(result: Projection, optionId: string, atMs: number, deadline: number) {
-  const option = result.frame.document.phases.find((phase) => phase.id === optionId);
-  if (option === undefined) {
-    throw new Error(`Missing choice option: ${optionId}`);
-  }
-  const rows: UpcomingRow[] = [],
+function optionRows(
+  result: Projection,
+  option: Immutable<Frame["document"]["phases"][number]>,
+  atMs: number,
+  deadline: number,
+) {
+  const rows: ProjectionRow[] = [],
     candidate = { ...result, rows };
-  const next = scheduledPhase(result.frame.document, optionId);
+  const next = scheduledPhase(result.frame.document, option.id);
   const endMs = next === undefined ? deadline : atMs + next.afterMs;
   for (const event of option.events) {
     if (!event.shared) {
-      append(candidate, event, atMs, endMs, JSON.stringify([optionId, atMs]), next !== undefined);
+      append(candidate, event, atMs, endMs, JSON.stringify([option.id, atMs]), next !== undefined);
     }
   }
   result.budget = candidate.budget;
@@ -96,39 +107,39 @@ function optionRows(result: Projection, optionId: string, atMs: number, deadline
   for (const row of rows) {
     row.route = "unresolved";
   }
-  rows.sort((left, right) => left.remainingMs - right.remainingMs);
+  rows.sort(compareRows);
   return rows;
 }
-function choiceState(result: Projection, optionId: string, atMs: number): Alternative["state"] {
-  const option = result.frame.document.phases.find((phase) => phase.id === optionId);
-  if (option === undefined) {
-    throw new Error(`Missing choice option: ${optionId}`);
-  }
-  const windows = option.enter.map((signal) => windowBounds(signal, atMs));
-  const openMs = Math.min(...windows.map(({ startMs }) => startMs));
-  const closeMs = Math.max(...windows.map(({ endMs }) => endMs));
-  if (result.frame.atMs < openMs) {
-    return "waiting";
-  }
-  return result.frame.atMs < closeMs ? "open" : "unresolved";
-}
-function choiceRows(result: Projection, stepId: string, originMs: number, deadline: number) {
+function choiceRows(
+  result: Projection,
+  stepId: string,
+  originMs: number,
+  deadline: number,
+  elapsedBeforeCorrectionMs = 0,
+) {
   const choice = result.frame.document.choices.find((item) => item.stepId === stepId);
   if (choice === undefined) {
     return;
   }
+  const closedThroughMs = Math.max(result.frame.atMs, originMs + elapsedBeforeCorrectionMs);
   for (const optionId of choice.optionIds) {
     if (!spend(result)) {
       return;
     }
     const option = result.frame.document.phases.find((phase) => phase.id === optionId);
     const expectedAtMs = option?.enter[0]?.atMs;
-    if (expectedAtMs === undefined) {
+    if (option === undefined || expectedAtMs === undefined) {
       throw new Error(`Missing choice option time: ${optionId}`);
     }
     const atMs = originMs + expectedAtMs;
-    if (atMs > result.horizon || atMs >= deadline) {
+    const windows = option.enter.map((signal) => windowBounds(signal, atMs));
+    if (atMs > result.horizon || !windows.some(({ startMs }) => startMs < deadline)) {
       continue;
+    }
+    const remaining = windows.filter(({ endMs }) => endMs > closedThroughMs);
+    let state: Alternative["state"] = "unresolved";
+    if (remaining.length > 0) {
+      state = remaining.some(({ startMs }) => startMs <= result.frame.atMs) ? "open" : "waiting";
     }
     result.alternatives.push({
       choiceId: choice.id,
@@ -136,8 +147,8 @@ function choiceRows(result: Projection, stepId: string, originMs: number, deadli
       optionId,
       atMs,
       omitted: 0,
-      state: choiceState(result, optionId, atMs),
-      rows: optionRows(result, optionId, atMs, deadline),
+      state,
+      rows: optionRows(result, option, atMs, deadline),
     });
   }
 }
@@ -196,6 +207,7 @@ function currentRows(result: Projection, deadline: number, closingStepScopeId: s
       continue;
     }
     result.rows.push({
+      sourceOffset: event.sourceOffset,
       active,
       durationMs: event.durationMs,
       eventId: event.id,
@@ -263,9 +275,9 @@ function finish(result: Projection, maxRows: number) {
     reason = "maxRows";
   }
   // Only the new projection is sorted; execution state stays immutable.
-  result.rows.sort((left, right) => left.remainingMs - right.remainingMs);
+  result.rows.sort(compareRows);
   const alternatives = result.alternatives.map(
-    (alternative): Projection["alternatives"][number] => ({
+    (alternative): Omit<Alternative, "rows"> & { rows: UpcomingRow[] } => ({
       ...alternative,
       rows: [],
     }),
@@ -277,7 +289,7 @@ function finish(result: Projection, maxRows: number) {
       const row = alternative.rows[index];
       const target = alternatives[option];
       if (row !== undefined && target !== undefined && remaining > 0) {
-        target.rows.push(row);
+        target.rows.push(upcomingRow(row));
         remaining -= 1;
       }
     }
@@ -289,7 +301,7 @@ function finish(result: Projection, maxRows: number) {
     }
   }
   return {
-    rows: result.rows.slice(0, maxRows),
+    rows: result.rows.slice(0, maxRows).map(upcomingRow),
     alternatives,
     truncated: reason !== undefined,
     reason,
@@ -322,7 +334,14 @@ function project(frame: Immutable<Frame>, input: z.input<typeof optionsSchema>) 
   // The outgoing step can preview its last attack even when the transition takes precedence.
   currentRows(result, deadline, activeOwner?.id);
   if (activeOwner !== undefined && frame.phaseId !== undefined) {
-    choiceRows(result, frame.phaseId, clock(frame, activeOwner.clockId).originMs, deadline);
+    const current = clock(frame, activeOwner.clockId);
+    choiceRows(
+      result,
+      frame.phaseId,
+      current.originMs,
+      deadline,
+      current.elapsedBeforeCorrectionMs,
+    );
   }
   activeLoops(result, deadline);
   scheduledRows(result, next, deadline);
