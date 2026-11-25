@@ -14,7 +14,13 @@ const positions = [
   [80, 80],
 ] as const;
 
-const slot = (index: number): { direction: Direction8; cloneId: string; playerId: string } => ({
+interface SpawnSlot {
+  direction: Direction8;
+  cloneId: string;
+  playerId: string;
+}
+
+const slot = (index: number): SpawnSlot => ({
   direction: directions8[index] ?? "N",
   cloneId: (0x40000010 + index).toString(16).toUpperCase(),
   playerId: (0x10000001 + index).toString(16).toUpperCase(),

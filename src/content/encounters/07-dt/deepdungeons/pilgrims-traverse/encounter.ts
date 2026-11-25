@@ -2,29 +2,29 @@ import { type EncounterDefinition, callout, canInterrupt, defineEncounter } from
 
 const info = { severity: "info" } as const;
 
-const pomanders: Readonly<Partial<Record<number, string>>> = {
-  1: "safety",
-  2: "sight",
-  3: "strength",
-  4: "steel",
-  5: "affluence",
-  6: "flight",
-  7: "alteration",
-  8: "purity",
-  9: "fortune",
-  10: "witching",
-  11: "serenity",
-  14: "intuition",
-  15: "raising",
-  36: "haste",
-  37: "purification",
-  38: "devotion",
-};
+const pomanders = new Map<number, string>([
+  [1, "safety"],
+  [2, "sight"],
+  [3, "strength"],
+  [4, "steel"],
+  [5, "affluence"],
+  [6, "flight"],
+  [7, "alteration"],
+  [8, "purity"],
+  [9, "fortune"],
+  [10, "witching"],
+  [11, "serenity"],
+  [14, "intuition"],
+  [15, "raising"],
+  [36, "haste"],
+  [37, "purification"],
+  [38, "devotion"],
+]);
 
-const incense: Readonly<Partial<Record<string, Partial<Record<number, string>>>>> = {
-  "23F8": { 5: "poisonfruit" },
-  "282F": { 4: "mazeroot", 5: "barkbalm" },
-};
+const incense = new Map<string, Partial<Record<number, string>>>([
+  ["23F8", { 5: "poisonfruit" }],
+  ["282F", { 4: "mazeroot", 5: "barkbalm" }],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse",
@@ -49,7 +49,7 @@ export const encounter = defineEncounter({
       eventKind: "SystemLogMessage",
       match: { id: "1C36" },
       postRun: ({ event }) => {
-        const item = pomanders[Number.parseInt(event.param1, 16)] ?? "unknown";
+        const item = pomanders.get(Number.parseInt(event.param1, 16)) ?? "unknown";
         return { alerts: [callout("duplicateItem", { ...info, values: { item } })] };
       },
     },
@@ -58,7 +58,7 @@ export const encounter = defineEncounter({
       eventKind: "SystemLogMessage",
       match: { id: ["23F8", "282F"] },
       postRun: ({ event }) => {
-        const item = incense[event.id]?.[Number.parseInt(event.param1, 16)] ?? "unknown";
+        const item = incense.get(event.id)?.[Number.parseInt(event.param1, 16)] ?? "unknown";
         return { alerts: [callout("duplicateItem", { ...info, values: { item } })] };
       },
     },

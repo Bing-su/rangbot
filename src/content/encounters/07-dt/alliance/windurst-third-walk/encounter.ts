@@ -10,6 +10,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 import type { PostRunContext } from "$src/engine/session/encounter-log-rule";
 
 import {
@@ -96,8 +97,8 @@ function storePlatform({
 function onPlatform({ state, event }: RuleContext<"StartsUsing", State>) {
   return (
     state.platform !== null &&
-    typeof event.x === "number" &&
-    typeof event.y === "number" &&
+    hasCoordinate(event.x) &&
+    hasCoordinate(event.y) &&
     state.platform === platformAt(event.x, event.y)
   );
 }
@@ -169,10 +170,10 @@ export const encounter = defineEncounter({
           bearing === undefined
             ? null
             : (cardinals[Math.round(bearing / (Math.PI / 2)) % cardinals.length] ?? null);
-        return {
+        const decision = {
           state: { ...state, fireDirections: [...state.fireDirections, direction] },
-          ...(direction === null ? { diagnostic: "insufficientEvidence" as const } : {}),
         };
+        return direction === null ? { ...decision, diagnostic: "insufficientEvidence" } : decision;
       },
     },
     {

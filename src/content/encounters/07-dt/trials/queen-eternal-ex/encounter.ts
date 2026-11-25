@@ -15,22 +15,22 @@ import { type Element, type Phase, type State, emptyCoronation } from "./state";
 const boss = "Queen Eternal";
 
 type Groups = { phase: "StartsUsing" | "ActionEffect" };
-const phases: Readonly<Record<string, Phase | undefined>> = {
-  A019: "wind",
-  A01A: "earth",
-  A01B: "ice",
-  A01C: "p1",
-  A04B: "p2",
-  A04D: "p2",
-};
-const slots: Readonly<Record<string, Element | undefined>> = {
-  "09": "wind",
-  "0A": "earth",
-  "0B": "ice",
-};
+const phases = new Map<string, Phase | undefined>([
+  ["A019", "wind"],
+  ["A01A", "earth"],
+  ["A01B", "ice"],
+  ["A01C", "p1"],
+  ["A04B", "p2"],
+  ["A04D", "p2"],
+]);
+const slots = new Map<string, Element | undefined>([
+  ["09", "wind"],
+  ["0A", "earth"],
+  ["0B", "ice"],
+]);
 
 function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>): State {
-  const phase = phases[event.abilityId];
+  const phase = phases.get(event.abilityId);
   if (phase === undefined || phase === state.phase) {
     return state;
   }
@@ -252,7 +252,7 @@ export const encounter = defineEncounter({
       eventKind: "MapEffect",
       match: { flags: ["00200010", "00020001"], location: ["09", "0A", "0B"] },
       updateState: ({ event, state }) => {
-        const platform = slots[event.location];
+        const platform = slots.get(event.location);
         if (platform === undefined) {
           return state;
         }

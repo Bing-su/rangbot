@@ -10,6 +10,7 @@ import {
   type HailMoves,
   trainCleaveDirection,
 } from "$src/content/encounters/07-dt/trials/doomtrain-geometry";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { hailTriggers } from "./hail";
 
@@ -63,7 +64,7 @@ const encounter = defineEncounter({
       match: { abilityId: "B23D" },
       suppressMs: 1000,
       postRun: ({ event }) => {
-        if (typeof event.x !== "number") {
+        if (!hasCoordinate(event.x)) {
           return { diagnostic: "insufficientEvidence" };
         }
         return {

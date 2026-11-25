@@ -44,12 +44,12 @@ function personalEffect(effectId: string, durationMs: number): PersonalEffect | 
   if (effectId === "15A7") {
     return { set: shriekGroup(durationMs), timing: "short", key: "shriek" };
   }
-  const keys: Readonly<Partial<Record<string, "fork" | "water" | "bomb">>> = {
-    "15A8": "fork",
-    "15A9": "water",
-    "15AA": "bomb",
-  };
-  const key = keys[effectId];
+  const keys = new Map<string, "fork" | "water" | "bomb">([
+    ["15A8", "fork"],
+    ["15A9", "water"],
+    ["15AA", "bomb"],
+  ]);
+  const key = keys.get(effectId);
   const wave = waveTimes.find((entry) => Math.abs(durationMs - entry.durationMs) < 2000);
   return key === undefined || wave === undefined ? undefined : { ...wave, key };
 }
@@ -154,7 +154,8 @@ export function crossPersonalPlan(cross: GrandCross, timing: CrossDuration): Pla
     }
     const action = movement(personal, real, timing);
     const bomb = personal.bomb === timing ? bombMovement(real) : plan?.bomb;
-    plan = { action: action ?? plan?.action ?? "stack", ...(bomb === undefined ? {} : { bomb }) };
+    const movementPlan = { action: action ?? plan?.action ?? "stack" };
+    plan = bomb === undefined ? movementPlan : { ...movementPlan, bomb };
   }
   return plan;
 }

@@ -27,17 +27,14 @@ function resolveClones(state: State, mist?: Direction8) {
   if (safe === undefined || first === undefined) {
     return { diagnostic: "insufficientEvidence" as const };
   }
+  const endpoints = { first, last: safe.last };
   return {
     state: { ...state, resolved: true },
     alerts: [
       callout(second === undefined ? "safeOne" : "safeTwo", {
         severity: "info",
         durationMs: mist === undefined ? 10700 : 12700,
-        values: {
-          first,
-          ...(second === undefined ? {} : { second }),
-          last: safe.last,
-        },
+        values: second === undefined ? endpoints : { ...endpoints, second },
       }),
     ],
   };

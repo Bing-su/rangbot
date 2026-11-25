@@ -4,13 +4,13 @@ import { memoryNpcId } from "$src/content/memory";
 import { image, inP1 } from "./phase";
 import type { State, TowerKind } from "./state";
 
-const towerByNpc: Readonly<Partial<Record<string, TowerKind>>> = {
-  "1EBFBB": "blue",
-  "1EBFBC": "purple",
-  "1EBFBD": "yellow",
-  "1EBFBE": "eye",
-  "1EBFBF": "fakeEye",
-};
+const towerByNpc = new Map<string, TowerKind>([
+  ["1EBFBB", "blue"],
+  ["1EBFBC", "purple"],
+  ["1EBFBD", "yellow"],
+  ["1EBFBE", "eye"],
+  ["1EBFBF", "fakeEye"],
+]);
 
 const towerByOffset: readonly TowerKind[] = [
   "blue",
@@ -31,7 +31,7 @@ export const towerTriggers: EncounterTriggers<State> = [
     eventKind: "CombatantMemory",
     condition: ({ event, state }) => inP1({ state }) && event.change !== "Remove",
     updateState: ({ event, state, world }) => {
-      const kind = towerByNpc[memoryNpcId(event) ?? ""];
+      const kind = towerByNpc.get(memoryNpcId(event) ?? "");
       if (kind === undefined) {
         return state;
       }

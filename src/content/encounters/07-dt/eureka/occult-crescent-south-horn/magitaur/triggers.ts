@@ -16,14 +16,14 @@ function daggerPattern(y: number) {
   return undefined;
 }
 
-const lanceLights: Partial<Record<number, string>> = {
-  1: "lanceNortheastOff",
-  4: "lanceNortheastOn",
-  5: "lanceSouthOff",
-  8: "lanceSouthOn",
-  9: "lanceNorthwestOff",
-  12: "magitaurOut",
-};
+const lanceLights = new Map<number, string>([
+  [1, "lanceNortheastOff"],
+  [4, "lanceNortheastOn"],
+  [5, "lanceSouthOff"],
+  [8, "lanceSouthOn"],
+  [9, "lanceNorthwestOff"],
+  [12, "magitaurOut"],
+]);
 
 export const magitaurTriggers: Triggers = [
   {
@@ -160,7 +160,7 @@ export const magitaurTriggers: Triggers = [
       // The twelve animations start at +14.1s and occur two seconds apart.
       // Derive the square from the observed Holy Lance so a missing pulse can't shift the prompts.
       const pulse = 1 + Math.round((nowMs - state.holyLanceAtMs - 14100) / 2000);
-      const key = lanceLights[pulse];
+      const key = lanceLights.get(pulse);
       return key === undefined
         ? undefined
         : { alerts: [callout(key, { severity: pulse === 12 ? "alert" : "info" })] };

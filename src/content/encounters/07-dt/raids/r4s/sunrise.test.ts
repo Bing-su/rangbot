@@ -183,7 +183,7 @@ it("advances past an incomplete first cannon wave without treating the second as
 it("deduplicates cannon statuses and ignores late repeats from a resolved wave", () => {
   const first = r4sSunriseEvents();
   const cannon = first.find(([atMs]) => atMs === 400)?.[1];
-  if (typeof cannon !== "string") {
+  if (cannon === undefined || cannon === null) {
     throw new Error("Missing cannon status");
   }
   first.splice(first.length - 1, 0, [404, cannon]);

@@ -10,20 +10,21 @@ import {
   responses,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { endOracleMechanic, oracle } from "./oracle-phase";
 import type { CrystallizeStrategy, Triggers } from "./settings";
 import type { CrystallizeEffect, CrystallizeState, State } from "./state";
 
-const effects: Readonly<Partial<Record<string, CrystallizeEffect>>> = {
-  CBF: "red",
-  CC0: "blue",
-  "99E": "ice",
-  "99F": "wind",
-  "99D": "water",
-  "996": "unholy",
-  "99C": "eruption",
-};
+const effects = new Map<string, CrystallizeEffect>([
+  ["CBF", "red"],
+  ["CC0", "blue"],
+  ["99E", "ice"],
+  ["99F", "wind"],
+  ["99D", "water"],
+  ["996", "unholy"],
+  ["99C", "eruption"],
+]);
 const effectIds = ["CBF", "CC0", "99E", "99F", "99D", "996", "99C"] as const;
 type RedRole = "redIce" | "redWind";
 type BlueRole = "blueIce" | "blueWater" | "blueUnholy" | "blueEruption";
@@ -70,8 +71,11 @@ function redPartner(world: World, state: CrystallizeState, role: RedRole) {
   return ambiguous === undefined ? partner : undefined;
 }
 
-function positionDir(x: unknown, y: unknown): Direction8 | undefined {
-  if (typeof x !== "number" || typeof y !== "number" || (x === 0 && y === 0)) {
+function positionDir(
+  x: number | "" | undefined,
+  y: number | "" | undefined,
+): Direction8 | undefined {
+  if (!hasCoordinate(x) || !hasCoordinate(y) || (x === 0 && y === 0)) {
     return undefined;
   }
   const bearing = bearingRadians(center, { x, y });
@@ -151,12 +155,12 @@ function observeStart(
     : { state: { ...state, crystallize: { ...next, startShown: true } }, alerts: [alert] };
 }
 
-const cleanseSpots: Record<BlueRole, Direction8> = {
+const cleanseSpots = {
   blueWater: "SE",
   blueUnholy: "E",
   blueEruption: "W",
   blueIce: "SW",
-};
+} satisfies Record<BlueRole, Direction8>;
 
 function tidalIntersection([first, second]: readonly Direction8[]): Direction8 | undefined {
   if (first === undefined || second === undefined) {
@@ -186,7 +190,7 @@ export const crystallizeTriggers: Triggers = [
     match: { effectId: effectIds },
     condition: crystallizeActive,
     postRun: ({ event, state, world, context }) => {
-      const effect = effects[event.effectId];
+      const effect = effects.get(event.effectId);
       const observed = state.crystallize.effects[event.targetId]?.effects ?? [];
       if (effect === undefined || observed.includes(effect)) {
         return undefined;

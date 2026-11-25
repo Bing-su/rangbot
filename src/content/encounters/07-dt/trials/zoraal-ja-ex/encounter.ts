@@ -44,15 +44,15 @@ type Groups = { phase: "StartsUsing" | "ActionEffect" };
 type Definition = EncounterDefinition<State, Groups, Settings>;
 type Trigger = EncounterTrigger<State, SharedState, Settings>;
 
-const phases: Readonly<Record<string, Phase | undefined>> = {
-  "9397": "swords",
-  "938F": "knockaround",
-  "938A": "lines",
-  "93A2": "arena",
-};
+const phases = new Map<string, Phase | undefined>([
+  ["9397", "swords"],
+  ["938F", "knockaround"],
+  ["938A", "lines"],
+  ["93A2", "arena"],
+]);
 
 function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>): State {
-  const phase = phases[event.abilityId];
+  const phase = phases.get(event.abilityId);
   if (phase === undefined || phase === state.phase) {
     return state;
   }

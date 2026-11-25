@@ -294,12 +294,18 @@ export function initialPosition(
     return sidePosition(assignment, strategy === "nukemaru");
   }
   if (assignment.ability === "stack") {
-    const positions: Partial<Record<Direction8, Direction16>> = { E: "NNE", W: "NNW" };
-    return positions[assignment.cloneDirection] ?? "N";
+    const positions = new Map<Direction8, Direction16>([
+      ["E", "NNE"],
+      ["W", "NNW"],
+    ]);
+    return positions.get(assignment.cloneDirection) ?? "N";
   }
   if (assignment.ability === "defamation") {
-    const positions: Partial<Record<Direction8, Direction16>> = { SW: "WSW", SE: "ESE" };
-    return positions[assignment.cloneDirection];
+    const positions = new Map<Direction8, Direction16>([
+      ["SW", "WSW"],
+      ["SE", "ESE"],
+    ]);
+    return positions.get(assignment.cloneDirection);
   }
   return assignment.ability === "none" ? "S" : "N";
 }

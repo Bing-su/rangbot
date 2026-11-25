@@ -1,4 +1,5 @@
 import { type EncounterTriggers, type RuleContext, callout } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./state";
 
@@ -55,7 +56,7 @@ const carTriggers = [
     match: { abilityId: turrets },
     suppressMs: 1000,
     updateState: ({ state, event }) => {
-      if (typeof event.x !== "number") {
+      if (!hasCoordinate(event.x)) {
         return { ...state, turretSide: null };
       }
       return { ...state, turretSide: event.x < 100 ? "west" : "east" };

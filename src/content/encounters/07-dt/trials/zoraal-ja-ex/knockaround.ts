@@ -9,18 +9,18 @@ type PlatformObservation = { platform: Platform | null; quadrant: Quadrant };
 const quadrants = ["north", "east", "south", "west"] as const;
 
 // Each pair is in the player's left, right order while facing the boss.
-const nearOptions: Record<Platform, readonly [Quadrant, Quadrant]> = {
+const nearOptions = {
   northwest: ["west", "north"],
   northeast: ["north", "east"],
   southeast: ["east", "south"],
   southwest: ["south", "west"],
-};
-const farOptions: Record<Platform, readonly [Quadrant, Quadrant]> = {
+} satisfies Record<Platform, readonly [Quadrant, Quadrant]>;
+const farOptions = {
   northwest: ["east", "south"],
   northeast: ["south", "west"],
   southeast: ["west", "north"],
   southwest: ["north", "east"],
-};
+} satisfies Record<Platform, readonly [Quadrant, Quadrant]>;
 
 function mirrorPlatform({ x, y }: Position): Platform | null {
   if (x < 91) {

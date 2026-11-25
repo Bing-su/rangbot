@@ -15,67 +15,59 @@ type TrackAdvice = {
   tile: "left" | "right" | "corners";
 };
 
-const lanes: Record<Platform, readonly Tile[]> = {
+const lanes = {
   northeast: ["northeastNorth", "northeastEast", "northCorner", "eastCorner"],
   southeast: ["southeastEast", "southeastSouth", "eastCorner", "southCorner"],
   southwest: ["southwestSouth", "southwestWest", "southCorner", "westCorner"],
   northwest: ["northwestWest", "northwestNorth", "westCorner", "northCorner"],
-};
-const leftTile: Record<Platform, Tile> = {
+} satisfies Record<Platform, readonly Tile[]>;
+const leftTile = {
   northwest: "northwestNorth",
   northeast: "northeastEast",
   southeast: "southeastSouth",
   southwest: "southwestWest",
-};
+} satisfies Record<Platform, Tile>;
 
-const crossMap: {
-  [Setup in Cross]: {
-    [Cell in Tile]?: readonly [Tile, Tile];
-  };
-} = {
-  seCross: {
-    eastCorner: ["southeastEast", "northwestNorth"], // crosses to southeastEast
-    southeastEast: ["southCorner", "westCorner"], // crosses to southCorner
-    southeastSouth: ["eastCorner", "northCorner"], // crosses to eastCorner
-    southwestSouth: ["southCorner", "eastCorner"], // crosses to southCorner
-    southwestWest: ["westCorner", "northCorner"], // crosses to westcorner
-    westCorner: ["southwestSouth", "northeastEast"], // crosses to southwestSouth
-  },
-  swCross: {
-    eastCorner: ["southeastSouth", "northwestWest"], // crosses to southeastSouth
-    southeastEast: ["eastCorner", "northCorner"], // crosses to eastCorner
-    southeastSouth: ["southCorner", "westCorner"], // crosses to southCorner
-    southwestSouth: ["westCorner", "northCorner"], // crosses to westCorner
-    southwestWest: ["southCorner", "eastCorner"], // crosses too southCorner
-    westCorner: ["southwestWest", "northeastNorth"], // crosses to southwestWest
-  },
+const crossMap = {
+  seCross: new Map<Tile, readonly [Tile, Tile]>([
+    ["eastCorner", ["southeastEast", "northwestNorth"]], // crosses to southeastEast
+    ["southeastEast", ["southCorner", "westCorner"]], // crosses to southCorner
+    ["southeastSouth", ["eastCorner", "northCorner"]], // crosses to eastCorner
+    ["southwestSouth", ["southCorner", "eastCorner"]], // crosses to southCorner
+    ["southwestWest", ["westCorner", "northCorner"]], // crosses to westcorner
+    ["westCorner", ["southwestSouth", "northeastEast"]], // crosses to southwestSouth
+  ]),
+  swCross: new Map<Tile, readonly [Tile, Tile]>([
+    ["eastCorner", ["southeastSouth", "northwestWest"]], // crosses to southeastSouth
+    ["southeastEast", ["eastCorner", "northCorner"]], // crosses to eastCorner
+    ["southeastSouth", ["southCorner", "westCorner"]], // crosses to southCorner
+    ["southwestSouth", ["westCorner", "northCorner"]], // crosses to westCorner
+    ["southwestWest", ["southCorner", "eastCorner"]], // crosses too southCorner
+    ["westCorner", ["southwestWest", "northeastNorth"]], // crosses to southwestWest
+  ]),
 };
 
 // A `southCorner` starting sword needs special handling, as it will hit different tiles
 // depending on whether it originates from the southeast or southwest platform.
-const crossMapSouthCorner: {
-  [Setup in Cross]: {
-    [Side in Platform]?: readonly [Tile, Tile];
-  };
-} = {
-  seCross: {
-    southeast: ["southeastSouth", "northwestWest"], // southCorner crosses to southeastSouth
-    southwest: ["southwestWest", "northeastNorth"], // southCorner crosses to southwestWest
-  },
-  swCross: {
-    southeast: ["southeastEast", "northwestNorth"], // southCorner crosses to southeastEast
-    southwest: ["southwestSouth", "northeastEast"], // southCorner crosses to southwestSouth
-  },
+const crossMapSouthCorner = {
+  seCross: new Map<Platform, readonly [Tile, Tile]>([
+    ["southeast", ["southeastSouth", "northwestWest"]], // southCorner crosses to southeastSouth
+    ["southwest", ["southwestWest", "northeastNorth"]], // southCorner crosses to southwestWest
+  ]),
+  swCross: new Map<Platform, readonly [Tile, Tile]>([
+    ["southeast", ["southeastEast", "northwestNorth"]], // southCorner crosses to southeastEast
+    ["southwest", ["southwestSouth", "northeastEast"]], // southCorner crosses to southwestSouth
+  ]),
 };
 
-const fireWindSwords: Partial<Record<Tile, { platform: Platform; inner: boolean }>> = {
-  northeastNorth: { platform: "northwest", inner: true },
-  northeastEast: { platform: "southeast", inner: false },
-  eastCorner: { platform: "northwest", inner: false },
-  northwestNorth: { platform: "northeast", inner: true },
-  northwestWest: { platform: "southwest", inner: false },
-  westCorner: { platform: "northeast", inner: false },
-};
+const fireWindSwords = new Map<Tile, { platform: Platform; inner: boolean }>([
+  ["northeastNorth", { platform: "northwest", inner: true }],
+  ["northeastEast", { platform: "southeast", inner: false }],
+  ["eastCorner", { platform: "northwest", inner: false }],
+  ["northwestNorth", { platform: "northeast", inner: true }],
+  ["northwestWest", { platform: "southwest", inner: false }],
+  ["westCorner", { platform: "northeast", inner: false }],
+]);
 
 function mapSword(position: Position) {
   const north = position.y < 85;
@@ -90,7 +82,7 @@ function firedLane(position: Position) {
   if (tile === "northCorner") {
     return { platform: platform === "northwest" ? "southwest" : "southeast", inner: true } as const;
   }
-  return tile === undefined ? undefined : fireWindSwords[tile];
+  return tile === undefined ? undefined : fireWindSwords.get(tile);
 }
 
 function crossedTiles(position: Position, cross: Cross): readonly Tile[] {
@@ -99,7 +91,9 @@ function crossedTiles(position: Position, cross: Cross): readonly Tile[] {
     return [];
   }
   return (
-    (tile === "southCorner" ? crossMapSouthCorner[cross][platform] : crossMap[cross][tile]) ?? []
+    (tile === "southCorner"
+      ? crossMapSouthCorner[cross].get(platform)
+      : crossMap[cross].get(tile)) ?? []
   );
 }
 

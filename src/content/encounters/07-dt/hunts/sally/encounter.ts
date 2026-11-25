@@ -3,11 +3,11 @@ import { type EncounterDefinition, callout, defineEncounter } from "$src/content
 type Safe = "out" | "in" | "cardinals";
 type State = { safe: readonly Safe[] };
 const boss = "Sally the Sweeper";
-const models: Readonly<Partial<Record<string, Safe>>> = {
-  "9636": "out",
-  "9637": "in",
-  "9638": "cardinals",
-};
+const models = new Map<string, Safe>([
+  ["9636", "out"],
+  ["9637", "in"],
+  ["9638", "cardinals"],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-hunt-sally",
@@ -20,7 +20,7 @@ export const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: ["9636", "9637", "9638"], source: boss },
       updateState: ({ state, event }) => {
-        const safe = models[event.abilityId];
+        const safe = models.get(event.abilityId);
         // A fourth observation invalidates the sequence. More casts cannot repair it.
         return safe === undefined || state.safe.length >= 4
           ? state

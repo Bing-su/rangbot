@@ -11,19 +11,19 @@ import { carTriggers } from "./cars";
 import { hailTriggers } from "./hail";
 import type { Phase, State } from "./state";
 
-const laterStage: Readonly<Record<string, Phase>> = {
-  B246: "adds",
-  B24C: "car3",
-  B283: "car3",
-  B284: "car4",
-  B285: "car5",
-  B286: "car6",
-};
-const nextCar: Readonly<Partial<Record<Phase, Phase>>> = {
-  car3: "car4",
-  car4: "car5",
-  car5: "car6",
-};
+const laterStage = new Map<string, Phase>([
+  ["B246", "adds"],
+  ["B24C", "car3"],
+  ["B283", "car3"],
+  ["B284", "car4"],
+  ["B285", "car5"],
+  ["B286", "car6"],
+]);
+const nextCar = new Map<Phase, Phase>([
+  ["car3", "car4"],
+  ["car4", "car5"],
+  ["car5", "car6"],
+]);
 
 const thirdRailBaits = [
   "train/restored/third-rail-bait-5710",
@@ -83,14 +83,14 @@ const encounter = defineEncounter({
       match: { abilityId: ["B246", "B24C", "B283", "B284", "B285", "B286"] },
       updateState: ({ state, event }) => ({
         ...state,
-        phase: laterStage[event.abilityId] ?? state.phase,
+        phase: laterStage.get(event.abilityId) ?? state.phase,
       }),
     },
     {
       id: "car-transfer-late",
       eventKind: "StartsUsing",
       match: { abilityId: "B28F" },
-      updateState: ({ state }) => ({ ...state, phase: nextCar[state.phase] ?? state.phase }),
+      updateState: ({ state }) => ({ ...state, phase: nextCar.get(state.phase) ?? state.phase }),
     },
     {
       id: "third-rail-move",

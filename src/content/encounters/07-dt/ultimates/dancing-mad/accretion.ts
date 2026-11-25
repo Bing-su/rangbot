@@ -8,7 +8,11 @@ type World = RuleContext["world"];
 type HealOrder = DancingMadOptions["accretion"];
 type Target = { id: string; name: string };
 const lineEffects = ["BBC", "BBD", "BBE"] as const;
-const lines: Readonly<Partial<Record<string, InLine["number"]>>> = { BBC: 1, BBD: 2, BBE: 3 };
+const lines = new Map<string, InLine["number"]>([
+  ["BBC", 1],
+  ["BBD", 2],
+  ["BBE", 3],
+]);
 
 function targetsByPriority(accretion: Accretion, world: World, order: HealOrder) {
   const first: Target[] = [];
@@ -94,7 +98,7 @@ export const accretionTriggers: Triggers = [
     condition: inP3,
     updateState: ({ state, event, world }) => {
       const id = world.actor(event.targetId).id;
-      const number = lines[event.effectId];
+      const number = lines.get(event.effectId);
       if (id === undefined || number === undefined) {
         return state;
       }

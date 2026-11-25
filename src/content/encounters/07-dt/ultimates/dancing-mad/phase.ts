@@ -18,83 +18,56 @@ export function crossTell(rawCount: string): { enemy: "chaos" | "neo"; real: boo
   }
   return { enemy: count <= 0x460 ? "chaos" : "neo", real: count === 0x460 || count === 0x462 };
 }
-const phases: Readonly<Partial<Record<string, Phase>>> = {
-  C24C: "p2",
-  BABC: "p2",
-  BABE: "p2",
-  BAD2: "p2",
-  BAD3: "p2",
-  BADC: "p2",
-  BADD: "p2",
-  C3F7: "p3",
-  BAE2: "p3",
-  BAF2: "p3",
-  BB12: "p3",
-  BB13: "p3",
-  BB00: "p3",
-  BAE5: "p3",
-  BAFB: "p3",
-  BAFC: "p3",
-  BD66: "p3",
-  BB11: "p3",
-  C2DC: "p4",
-  BB14: "p4",
-  BAA4: "p4",
-  BAA5: "p4",
-  C5DE: "p4",
-  C392: "p4",
-  C393: "p4",
-  C3A1: "p4",
-  C3A2: "p4",
-  BB40: "p5",
-};
-const directorPhases: Readonly<Partial<Record<string, Phase>>> = {
-  "05": "p2",
-  "0D": "p2",
-  "06": "p2",
-  "0E": "p2",
-  "14": "p3",
-  "2E": "p4",
-  "22": "p5",
-};
-const order: Record<Phase, number> = { p1: 0, p2: 1, p3: 2, p4: 3, p5: 4 };
-const phaseAbilities = [
-  "C24C",
-  "BABC",
-  "BABE",
-  "BAD2",
-  "BAD3",
-  "BADC",
-  "BADD",
-  "C3F7",
-  "BAE2",
-  "BAF2",
-  "BB12",
-  "BB13",
-  "BB00",
-  "BAE5",
-  "BAFB",
-  "BAFC",
-  "BD66",
-  "BB11",
-  "C2DC",
-  "BB14",
-  "BAA4",
-  "BAA5",
-  "C5DE",
-  "C392",
-  "C393",
-  "C3A1",
-  "C3A2",
-  "BB40",
-] as const;
+const abilityTransitions = [
+  ["C24C", "p2"],
+  ["BABC", "p2"],
+  ["BABE", "p2"],
+  ["BAD2", "p2"],
+  ["BAD3", "p2"],
+  ["BADC", "p2"],
+  ["BADD", "p2"],
+  ["C3F7", "p3"],
+  ["BAE2", "p3"],
+  ["BAF2", "p3"],
+  ["BB12", "p3"],
+  ["BB13", "p3"],
+  ["BB00", "p3"],
+  ["BAE5", "p3"],
+  ["BAFB", "p3"],
+  ["BAFC", "p3"],
+  ["BD66", "p3"],
+  ["BB11", "p3"],
+  ["C2DC", "p4"],
+  ["BB14", "p4"],
+  ["BAA4", "p4"],
+  ["BAA5", "p4"],
+  ["C5DE", "p4"],
+  ["C392", "p4"],
+  ["C393", "p4"],
+  ["C3A1", "p4"],
+  ["C3A2", "p4"],
+  ["BB40", "p5"],
+] as const satisfies readonly (readonly [string, Phase])[];
+const phases = new Map<string, Phase>(abilityTransitions);
+const [[firstPhaseAbility], ...otherAbilityTransitions] = abilityTransitions;
+const phaseAbilities = [firstPhaseAbility, ...otherAbilityTransitions.map(([id]) => id)] as const;
+const directorPhases = new Map<string, Phase>([
+  ["05", "p2"],
+  ["0D", "p2"],
+  ["06", "p2"],
+  ["0E", "p2"],
+  ["14", "p3"],
+  ["2E", "p4"],
+  ["22", "p5"],
+]);
+const order = { p1: 0, p2: 1, p3: 2, p4: 3, p5: 4 } satisfies Record<Phase, number>;
 
 function abilityPhase({ event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
-  return phases[event.abilityId];
+  return phases.get(event.abilityId);
 }
 
 function directorPhase({ event }: RuleContext<"ActorControl", State>) {
-  return directorPhases[event.data0.toUpperCase()];
+  return directorPhases.get(event.data0.toUpperCase());
 }
 
 function advances(current: Phase, next: Phase | undefined): boolean {

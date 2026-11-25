@@ -23,17 +23,10 @@ function pending() {
   ]);
 }
 function headingResult(heading?: number, sampledAtMs = 700) {
+  const point = { actorId: "40000002", x: 100, y: 100, sampledAtMs };
   return {
     kind: "positions" as const,
-    positions: [
-      {
-        actorId: "40000002",
-        x: 100,
-        y: 100,
-        sampledAtMs,
-        ...(heading === undefined ? {} : { heading }),
-      },
-    ],
+    positions: [heading === undefined ? point : { ...point, heading }],
   };
 }
 it.each([

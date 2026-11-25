@@ -179,7 +179,8 @@ function cropReply(heights: readonly (number | undefined)[], sampledAtMs: number
     kind: "positions" as const,
     positions: wisps.map(({ id }, index) => {
       const z = heights[index];
-      return { actorId: id, x: 100, y: 100, ...(z === undefined ? {} : { z }), sampledAtMs };
+      const point = { actorId: id, x: 100, y: 100, sampledAtMs };
+      return z === undefined ? point : { ...point, z };
     }),
   };
 }

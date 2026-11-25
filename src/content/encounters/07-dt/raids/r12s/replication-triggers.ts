@@ -20,12 +20,12 @@ import {
 import type { Triggers } from "./settings";
 import type { State } from "./state";
 
-const tetherAbilities: Readonly<Record<string, TetherAbility>> = {
-  "016F": "projection",
-  "0170": "defamation",
-  "0171": "stack",
-  "0176": "boss",
-};
+const tetherAbilities = new Map<string, TetherAbility>([
+  ["016F", "projection"],
+  ["0170", "defamation"],
+  ["0171", "stack"],
+  ["0176", "boss"],
+]);
 
 function initialTetherAlert(direction: Direction8 | undefined, strategy: ReplicationStrategy) {
   if (direction === undefined) {
@@ -206,7 +206,7 @@ export const replicationTriggers = [
           });
         }
       } else {
-        const ability = tetherAbilities[event.id];
+        const ability = tetherAbilities.get(event.id);
         if (ability !== undefined && (ability === "boss" || direction !== undefined)) {
           collection = collectAbility(collection, {
             sourceId,

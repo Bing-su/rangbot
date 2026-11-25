@@ -1,4 +1,5 @@
 import { type EncounterTriggers, bearingRadians, callout, direction8 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./state";
 
@@ -42,7 +43,7 @@ export const river = [
     match: { npcNameId: "13827" },
     condition: ({ state }) => state.cloud === null,
     postRun: ({ event, state }) => {
-      if (typeof event.x !== "number" || typeof event.y !== "number") {
+      if (!hasCoordinate(event.x) || !hasCoordinate(event.y)) {
         return {
           diagnostic: "insufficientEvidence",
           alerts: [callout("cloudUnknown", { severity: "info" })],
@@ -98,7 +99,7 @@ export const river = [
     condition: ({ state }) => state.cloud !== null,
     updateState: ({ event, state }) => {
       const cloud = state.cloud;
-      if (cloud === null || typeof event.x !== "number" || typeof event.y !== "number") {
+      if (cloud === null || !hasCoordinate(event.x) || !hasCoordinate(event.y)) {
         return state;
       }
       const angle = bearingRadians(center, { x: event.x, y: event.y });

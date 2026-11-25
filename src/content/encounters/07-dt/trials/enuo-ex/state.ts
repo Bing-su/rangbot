@@ -1,7 +1,7 @@
 import type { Direction8 } from "$src/content/api";
 import type { PortalDirection, Rotation } from "$src/content/encounters/07-dt/trials/enuo-geometry";
 
-export type Portal = { sourceId: string; direction: PortalDirection; shape: "circle" | "donut" };
+export type Portal = { sourceId: string; direction: PortalDirection; aoe: "circle" | "donut" };
 export type Passage = {
   sourceId: string;
   atMs: number;

@@ -11,12 +11,12 @@ const dodges = new Map<string, Dodge>([
   ["B4CC", "knockbackNW"],
   ["B4CE", "knockbackNE"],
 ]);
-const sequences: Readonly<Record<Dodge, string>> = {
+const sequences = {
   left: "global.leftThenRight",
   right: "global.rightThenLeft",
   knockbackNE: "slaughterKnockbackNEThenNW",
   knockbackNW: "slaughterKnockbackNWThenNE",
-};
+} satisfies Readonly<Record<Dodge, string>>;
 const followups = new Map<string, string>([
   ["B4D1", "global.goLeft"],
   ["B4D2", "global.goRight"],

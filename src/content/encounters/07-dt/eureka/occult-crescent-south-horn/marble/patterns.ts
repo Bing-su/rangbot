@@ -77,10 +77,9 @@ function consensus<T>(values: readonly (T | null)[]): T | null {
   return unique.size === 1 ? (value ?? null) : null;
 }
 
-export function marbleCrossPattern(
-  points: readonly Point2[],
-  rain: number,
-): { side: "E" | "W" | null; crossAxis: Axis | null } {
+type MarbleCrossPattern = { side: "E" | "W" | null; crossAxis: Axis | null };
+
+export function marbleCrossPattern(points: readonly Point2[], rain: number): MarbleCrossPattern {
   const empty = { side: null, crossAxis: null };
   if (points.length !== (rain === 2 ? 3 : 2)) {
     return empty;

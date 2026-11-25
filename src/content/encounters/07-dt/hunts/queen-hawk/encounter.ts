@@ -8,12 +8,12 @@ import {
 } from "$src/content/api";
 
 const boss = "Queen Hawk";
-const marchDirections: Readonly<Record<string, string>> = {
-  "871": "forward",
-  "872": "backward",
-  "873": "left",
-  "874": "right",
-};
+const marchDirections = new Map<string, string>([
+  ["871", "forward"],
+  ["872", "backward"],
+  ["873", "left"],
+  ["874", "right"],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-hunt-queen-hawk",
@@ -38,7 +38,7 @@ export const encounter = defineEncounter({
       match: { effectId: ["871", "872", "873", "874"], source: boss },
       condition: isYou,
       postRun: ({ event }) => {
-        const direction = marchDirections[event.effectId];
+        const direction = marchDirections.get(event.effectId);
         return direction === undefined
           ? {}
           : { alerts: [callout(`march.${direction}`, { severity: "info", durationMs: 8000 })] };

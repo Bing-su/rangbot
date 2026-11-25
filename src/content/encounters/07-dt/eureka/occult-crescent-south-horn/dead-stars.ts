@@ -14,7 +14,11 @@ import { starsSnowballTriggers } from "./stars/snowball";
 import { starTargetTriggers, starsTrio } from "./stars/targets";
 
 const combined = "Dead Stars";
-const waymarks: Partial<Record<Direction8, string>> = { N: "A", SW: "2/3", SE: "C/D" };
+const waymarks = new Map<Direction8, string>([
+  ["N", "A"],
+  ["SW", "2/3"],
+  ["SE", "C/D"],
+]);
 const vengefulImpact = ["A5BD", "A5BE", "A5BF"] as const;
 // The authored jumps land two seconds after the warning. Stop accepting landings before the hit.
 const vengefulLandingWindowMs = 8000;
@@ -24,7 +28,7 @@ function vengefulWarning(direction: Direction8, strategy: VengefulDirection) {
   if (strategy === "direction") {
     return callout(directionMessageKey(direction), appearance);
   }
-  const waymark = waymarks[direction];
+  const waymark = waymarks.get(direction);
   return waymark !== undefined && strategy === "waymark"
     ? callout("vengefulWaymark", { ...appearance, values: { waymark } })
     : callout("vengefulCombined", {

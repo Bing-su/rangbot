@@ -12,6 +12,7 @@ import {
 } from "$src/content/api";
 import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { firstTwisterAxis, nextTwisterAxis } from "./patterns";
 import { marbleRainTriggers } from "./rain";
@@ -45,8 +46,8 @@ const baitCue = { kind: "timelineCue", eventId: motionRows, beforeMs: 6300 } as 
 function edgeDirection(x: number | "", y: number | ""): Direction8 | null {
   // A position near the arena center may still be from before the move.
   if (
-    typeof x !== "number" ||
-    typeof y !== "number" ||
+    !hasCoordinate(x) ||
+    !hasCoordinate(y) ||
     Math.hypot(x - marbleCenter.x, y - marbleCenter.y) < 10
   ) {
     return null;

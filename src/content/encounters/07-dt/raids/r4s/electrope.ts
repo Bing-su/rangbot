@@ -5,6 +5,7 @@ import {
   callout,
   isYou,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./state";
 
@@ -14,7 +15,7 @@ function condenserStacks(hits: number, long: boolean) {
 }
 
 function mineDirection(x: number | "", y: number | ""): string | undefined {
-  if (typeof x !== "number" || typeof y !== "number") {
+  if (!hasCoordinate(x) || !hasCoordinate(y)) {
     return undefined;
   }
   const bearing = bearingRadians({ x: 100, y: 100 }, { x, y });

@@ -15,11 +15,11 @@ import { type TileState, tileTriggers } from "./tiles";
 
 const boss = "Cloud of Darkness";
 const info = { severity: "info" } as const;
-const bladeDirections: Readonly<Partial<Record<string, string>>> = {
-  "9DFD": "left",
-  "9DFB": "right",
-  "9DFF": "out",
-};
+const bladeDirections = new Map<string, string>([
+  ["9DFD", "left"],
+  ["9DFB", "right"],
+  ["9DFF", "out"],
+]);
 
 type Embrace = "front" | "back" | "unknown";
 export type State = TileState & {
@@ -94,7 +94,7 @@ export const encounter = defineEncounter({
       match: { abilityId: ["9DFD", "9DFB", "9DFF"], source: boss },
       suppressMs: 2000,
       postRun: ({ event, state }) => {
-        const direction = bladeDirections[event.abilityId] ?? "out";
+        const direction = bladeDirections.get(event.abilityId) ?? "out";
         const followup = state.bladeFollowup;
         if (followup === null) {
           return { alerts: [callout("blade." + direction, info)] };

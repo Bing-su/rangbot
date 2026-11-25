@@ -25,7 +25,7 @@ export type SafeSpot = { end: End; flank: Flank };
 export const arenaCentre = { x: 53, y: -825 };
 
 // The source prefers the back half, then the right flank within the chosen half.
-export const safeSpots: Readonly<Record<Pattern, readonly SafeSpot[]>> = {
+export const safeSpots = {
   front: [
     { end: "front", flank: "right" },
     { end: "front", flank: "left" },
@@ -45,7 +45,7 @@ export const safeSpots: Readonly<Record<Pattern, readonly SafeSpot[]>> = {
     { end: "front", flank: "left" },
   ],
   unknown: [],
-};
+} satisfies Readonly<Record<Pattern, readonly SafeSpot[]>>;
 
 export const initialState = (): State => ({
   wave: null,

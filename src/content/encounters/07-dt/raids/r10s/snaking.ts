@@ -2,14 +2,14 @@ import { type EncounterTriggers, callout, isYou, onCast, responses } from "$src/
 
 import type { Snaking, State } from "./state";
 
-const snakingFlags: Readonly<Record<string, Snaking>> = {
-  "00020001": { element: "water", mechanic: "protean" },
-  "00200010": { element: "water", mechanic: "stack" },
-  "00800040": { element: "water", mechanic: "buster" },
-  "02000100": { element: "fire", mechanic: "protean" },
-  "08000400": { element: "fire", mechanic: "stack" },
-  "20001000": { element: "fire", mechanic: "buster" },
-};
+const snakingFlags = new Map<string, Snaking>([
+  ["00020001", { element: "water", mechanic: "protean" }],
+  ["00200010", { element: "water", mechanic: "stack" }],
+  ["00800040", { element: "water", mechanic: "buster" }],
+  ["02000100", { element: "fire", mechanic: "protean" }],
+  ["08000400", { element: "fire", mechanic: "stack" }],
+  ["20001000", { element: "fire", mechanic: "buster" }],
+]);
 
 const openingSnakingRounds = 4;
 
@@ -65,7 +65,7 @@ export const snakingTriggers = [
       flags: ["00020001", "00200010", "00800040", "02000100", "08000400", "20001000"],
     },
     postRun: ({ event, state, world }) => {
-      const snaking = snakingFlags[event.flags];
+      const snaking = snakingFlags.get(event.flags);
       if (snaking === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }

@@ -8,21 +8,21 @@ import {
 
 import { type Phase, type State, initialSunrise } from "./state";
 
-const phases: Record<string, Phase> = {
-  "95F2": "crosstail",
-  "9623": "twilight",
-  "9AB9": "midnight",
-  "9622": "sunrise",
-};
+const phases = new Map<string, Phase>([
+  ["95F2", "crosstail"],
+  ["9623", "twilight"],
+  ["9AB9", "midnight"],
+  ["9622", "sunrise"],
+]);
 const phaseOrder: readonly Phase[] = ["door", "crosstail", "twilight", "midnight", "sunrise"];
 function advancesPhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
-  const phase = phases[event.abilityId];
+  const phase = phases.get(event.abilityId);
   return phase !== undefined && phaseOrder.indexOf(phase) > phaseOrder.indexOf(state.phase);
 }
 function observePhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
   return {
     ...state,
-    phase: phases[event.abilityId] ?? state.phase,
+    phase: phases.get(event.abilityId) ?? state.phase,
     sunrise: initialSunrise(),
     sabbathSequence: state.sabbathSequence + 1,
     twilightCleaves: [],
@@ -33,17 +33,17 @@ function observePhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffec
     midnightSecond: null,
   };
 }
-const conversions: Record<string, NonNullable<State["aetherial"]>> = {
-  "9602": "fireLeft",
-  "9603": "iceLeft",
-  "9604": "fireRight",
-  "9605": "iceRight",
-};
-const swordSafe: Record<string, string> = {
-  "95F9": "swordSidesBack",
-  "95FA": "swordFrontBack",
-  "95FB": "swordFrontSides",
-};
+const conversions = new Map<string, NonNullable<State["aetherial"]>>([
+  ["9602", "fireLeft"],
+  ["9603", "iceLeft"],
+  ["9604", "fireRight"],
+  ["9605", "iceRight"],
+]);
+const swordSafe = new Map<string, string>([
+  ["95F9", "swordSidesBack"],
+  ["95FA", "swordFrontBack"],
+  ["95FB", "swordFrontSides"],
+]);
 
 export const wallBoss = [
   {
@@ -161,7 +161,7 @@ export const wallBoss = [
     eventKind: "StartsUsing",
     match: { abilityId: ["9602", "9603", "9604", "9605"], source: "Wicked Thunder" },
     postRun: ({ state, event }) => {
-      const effect = conversions[event.abilityId];
+      const effect = conversions.get(event.abilityId);
       if (effect === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }
@@ -243,7 +243,7 @@ export const wallBoss = [
     eventKind: "ActionEffect",
     match: { abilityId: ["95F9", "95FA", "95FB"], source: "Wicked Thunder" },
     postRun: ({ event }) => {
-      const safe = swordSafe[event.abilityId];
+      const safe = swordSafe.get(event.abilityId);
       return safe === undefined
         ? { diagnostic: "insufficientEvidence" }
         : { alerts: [callout(safe)] };

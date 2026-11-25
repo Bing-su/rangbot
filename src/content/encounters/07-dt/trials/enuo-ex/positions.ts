@@ -26,7 +26,7 @@ function portalWarning({ state }: RuleContext<"StartsUsingExtra", State>) {
   const options = { ...info, durationMs: 6000 };
   const values = { direction: first.direction, stack: state.stack };
   if (second === undefined) {
-    const key = first.shape === "donut" ? "portalUnder" : "portalAway";
+    const key = first.aoe === "donut" ? "portalUnder" : "portalAway";
     return { state: next, alerts: [callout(key, { ...options, values })] };
   }
   const middle = state.portals.find(({ direction }) => direction === "middle");
@@ -34,7 +34,7 @@ function portalWarning({ state }: RuleContext<"StartsUsingExtra", State>) {
   if (middle === undefined || side === undefined) {
     return { state: next, diagnostic: "insufficientEvidence" as const };
   }
-  const key = middle.shape === "donut" ? "underBoss" : "underPortal";
+  const key = middle.aoe === "donut" ? "underBoss" : "underPortal";
   return {
     state: next,
     alerts: [callout(key, { ...options, values: { ...values, direction: side.direction } })],
@@ -116,11 +116,11 @@ const positionTriggers = [
       const portal: Portal = {
         sourceId: event.sourceId,
         direction: portalDirection(event),
-        shape: event.id === "C339" || event.id === "C33B" ? "circle" : "donut",
+        aoe: event.id === "C339" || event.id === "C33B" ? "circle" : "donut",
       };
       const duplicate = state.portals.some(
-        ({ sourceId, direction, shape }) =>
-          sourceId === portal.sourceId && direction === portal.direction && shape === portal.shape,
+        ({ sourceId, direction, aoe }) =>
+          sourceId === portal.sourceId && direction === portal.direction && aoe === portal.aoe,
       );
       return duplicate ? state : { ...state, portals: [...state.portals, portal] };
     },

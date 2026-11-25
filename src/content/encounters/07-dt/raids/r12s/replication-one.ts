@@ -1,4 +1,5 @@
 import { type EncounterTriggers, type RuleContext, callout } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { completeParty } from "./party";
 import { collectDebuff, fireLayout, replicationAssignment } from "./replication-one-model";
@@ -96,7 +97,7 @@ export const replicationOneTriggers = [
       if (state.replication1.followup) {
         return { alerts: [callout(`replicationWinged${axis}Followup`, { severity: "info" })] };
       }
-      if (typeof event.x !== "number") {
+      if (!hasCoordinate(event.x)) {
         return { diagnostic: "insufficientEvidence" };
       }
       const location = event.x < 87 || event.x > 113 ? "EastWest" : "NorthSouth";

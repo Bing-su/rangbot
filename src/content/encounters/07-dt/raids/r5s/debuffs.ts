@@ -2,10 +2,9 @@ import { type EncounterTriggers, beforeEffectExpires, callout } from "$src/conte
 
 import type { State } from "./state";
 
-function alphaMerge(
-  durationMs: number,
-  next: State["nextAlphaMerge"],
-): { order: string; next: State["nextAlphaMerge"] } {
+type AlphaMerge = { order: string; next: State["nextAlphaMerge"] };
+
+function alphaMerge(durationMs: number, next: State["nextAlphaMerge"]): AlphaMerge {
   // Alpha is 40.5, 25.5, 25.5, 30.5s, or each is 2.5s shorter.
   if (durationMs >= 35000) {
     return { order: "third", next: "first" };

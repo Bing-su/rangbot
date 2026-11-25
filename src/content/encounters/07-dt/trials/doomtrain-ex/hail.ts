@@ -15,13 +15,16 @@ import {
 
 import type { State } from "./state";
 
-const centerByCar: Readonly<Partial<Record<State["phase"], number>>> = { car4: 250, car6: 350 };
-const carCenters = Object.values(centerByCar);
+const centerByCar = new Map<State["phase"], number>([
+  ["car4", 250],
+  ["car6", 350],
+]);
+const carCenters = [...centerByCar.values()];
 
 function hailWarning({ state, event }: RuleContext<"ActorMove", State>) {
   const next = { ...state, hailArmed: false };
   const { phase, hailMoves } = state;
-  const y = hailCarCenter(event, carCenters, centerByCar[phase]);
+  const y = hailCarCenter(event, carCenters, centerByCar.get(phase));
   const landing = hailLanding(state.hailLanding, hailMoves, y, event);
   if (landing === undefined) {
     return { state: next, diagnostic: "insufficientEvidence" as const };

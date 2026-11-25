@@ -1,6 +1,7 @@
 import { type RuleContext, callout, headingBearingRadians } from "$src/content/api";
 import type { Trigger } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { platform, tablet } from "./positions";
 import type { Platform } from "./state";
@@ -24,7 +25,7 @@ function presentRotation({ event, world }: RuleContext<"StartsUsing", State>) {
   const boss = world.actorPosition(event.sourceId, { maxAgeMs: rotationEvidenceAgeMs });
   const y = player?.kind === "available" ? player.observation.event.y : undefined;
   const observedHeading = boss.kind === "available" ? boss.observation.event.heading : undefined;
-  const heading = typeof event.heading === "number" ? event.heading : observedHeading;
+  const heading = hasCoordinate(event.heading) ? event.heading : observedHeading;
   return { playerId, y, heading };
 }
 

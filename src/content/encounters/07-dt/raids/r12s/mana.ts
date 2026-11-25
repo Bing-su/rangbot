@@ -1,4 +1,5 @@
 import { type EncounterTriggers, callout, produce } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { solveMana, sphereTypes } from "./mana-model";
 import type { State } from "./state";
@@ -12,7 +13,7 @@ export const manaTriggers = [
         match: { name: "Mana Sphere" },
         updateState: ({ event, state, world }) => {
           const id = world.actor(event.id).id;
-          const element = sphereTypes[event.npcBaseId];
+          const element = sphereTypes.get(event.npcBaseId);
           if (id === undefined || element === undefined) {
             return state;
           }
@@ -33,8 +34,8 @@ export const manaTriggers = [
           if (
             id === undefined ||
             sphere === undefined ||
-            typeof event.x !== "number" ||
-            typeof event.y !== "number"
+            !hasCoordinate(event.x) ||
+            !hasCoordinate(event.y)
           ) {
             return { diagnostic: "insufficientEvidence" };
           }
@@ -84,8 +85,8 @@ export const manaTriggers = [
                 : {
                     popSide: plan.popSide,
                     blackHole: plan.blackHole,
-                    shape1: plan.shapes[0],
-                    shape2: plan.shapes[1],
+                    firstElement: plan.elements[0],
+                    secondElement: plan.elements[1],
                   },
           }),
         ],

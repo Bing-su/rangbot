@@ -34,13 +34,16 @@ const wedges = [
   { ids: ["900D", "9012"], safe: "rightWedge" },
 ] as const;
 
-type ShapeAbilities = readonly [frontCorner: string, outOfMelee: string, donut: string];
-const partnersShapes: ShapeAbilities = ["8FC7", "8FCB", "8FCF"];
-const puddleShapes: ShapeAbilities = ["8FC5", "8FC9", "8FCD"];
-const avalancheShapes: ShapeAbilities = ["8FC6", "8FCA", "8FCE"];
-const soloShapes: ShapeAbilities = ["8FC8", "8FCC", "8FD0"];
+type SafePositionAbilities = readonly [frontCorner: string, outOfMelee: string, donut: string];
+const partnerFollowupAbilities: SafePositionAbilities = ["8FC7", "8FCB", "8FCF"];
+const puddleFollowupAbilities: SafePositionAbilities = ["8FC5", "8FC9", "8FCD"];
+const avalancheFollowupAbilities: SafePositionAbilities = ["8FC6", "8FCA", "8FCE"];
+const soloIceAbilities: SafePositionAbilities = ["8FC8", "8FCC", "8FD0"];
 
-function shapeFor([frontCorner, outOfMelee, donut]: ShapeAbilities, abilityId: string) {
+function safePositionFor(
+  [frontCorner, outOfMelee, donut]: SafePositionAbilities,
+  abilityId: string,
+) {
   if (abilityId === frontCorner) {
     return "frontCorner";
   }
@@ -60,16 +63,20 @@ function observeSkyruin({
     : { ...state, phase, occupiedLanes: [], avalanche: null, iceNorthSpheres: [] };
 }
 
-function shapeThen(id: string, shapes: ShapeAbilities, followup: "Partners" | "Puddles") {
+function safePositionThen(
+  id: string,
+  abilities: SafePositionAbilities,
+  followup: "Partners" | "Puddles",
+) {
   return {
     id,
     eventKind: "StartsUsing",
-    match: { abilityId: shapes, source: boss },
+    match: { abilityId: abilities, source: boss },
     postRun: ({ event }) => {
-      const shape = shapeFor(shapes, event.abilityId);
-      return shape === undefined
+      const safePosition = safePositionFor(abilities, event.abilityId);
+      return safePosition === undefined
         ? {}
-        : { alerts: [callout(shape + followup, { durationMs: 7000 })] };
+        : { alerts: [callout(safePosition + followup, { durationMs: 7000 })] };
     },
   } satisfies EncounterTrigger<State>;
 }
@@ -93,19 +100,19 @@ function avalancheDodge(state: State) {
 const avalancheCombo = {
   id: "shape-then-avalanche",
   eventKind: "StartsUsing",
-  match: { abilityId: avalancheShapes, source: boss },
+  match: { abilityId: avalancheFollowupAbilities, source: boss },
   postRun: ({ state, event }) => {
-    const shape = shapeFor(avalancheShapes, event.abilityId);
-    if (state.avalanche === null || shape === undefined) {
+    const safePosition = safePositionFor(avalancheFollowupAbilities, event.abilityId);
+    if (state.avalanche === null || safePosition === undefined) {
       return {};
     }
     let safe: string = state.avalanche;
-    if (shape === "frontCorner") {
+    if (safePosition === "frontCorner") {
       safe = safe === "backLeft" ? "coneNorthwest" : "coneNortheast";
     }
     return {
       state: { ...state, avalanche: null },
-      alerts: [callout(shape + "-" + safe, { durationMs: 7000 })],
+      alerts: [callout(safePosition + "-" + safe, { durationMs: 7000 })],
     };
   },
 } satisfies EncounterTrigger<State>;
@@ -193,7 +200,7 @@ export const encounter = defineEncounter({
         alerts: [callout(event.location === "0E" ? "west" : "east")],
       }),
     },
-    shapeThen("shape-then-partners", partnersShapes, "Partners"),
+    safePositionThen("shape-then-partners", partnerFollowupAbilities, "Partners"),
     {
       id: "calamitys-chill",
       eventKind: "GainsEffect",
@@ -298,7 +305,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "8FDF", source: boss },
       postRun: ({ state }) => spreadTile(state.firstStormDebuff, 10000),
     },
-    shapeThen("shape-then-puddles", puddleShapes, "Puddles"),
+    safePositionThen("shape-then-puddles", puddleFollowupAbilities, "Puddles"),
     {
       id: "crackling-cataclysm",
       eventKind: "StartsUsing",
@@ -379,11 +386,13 @@ export const encounter = defineEncounter({
     {
       id: "ice-shape",
       eventKind: "StartsUsing",
-      match: { abilityId: soloShapes, source: boss },
+      match: { abilityId: soloIceAbilities, source: boss },
       condition: ({ state }) => state.phase === "ice" && state.avalanche === null,
       postRun: ({ event }) => {
-        const shape = shapeFor(soloShapes, event.abilityId);
-        return shape === undefined ? {} : { alerts: [callout(shape, { durationMs: 7000 })] };
+        const safePosition = safePositionFor(soloIceAbilities, event.abilityId);
+        return safePosition === undefined
+          ? {}
+          : { alerts: [callout(safePosition, { durationMs: 7000 })] };
       },
     },
     {

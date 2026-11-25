@@ -3,14 +3,14 @@ import { type EncounterTriggers, callout } from "$src/content/api";
 import { endKefkaPhase, inP1, kefka } from "./phase";
 import { type Magic, type MagicElement, type State, hasOnlyIceTell, initialMagic } from "./state";
 
-const markers: Readonly<Partial<Record<string, readonly [MagicElement, boolean]>>> = {
-  "02A1": ["fire", false],
-  "02A2": ["fire", true],
-  "02A3": ["ice", false],
-  "02A4": ["ice", true],
-  "02A5": ["thunder", false],
-  "02A6": ["thunder", true],
-};
+const markers = new Map<string, readonly [MagicElement, boolean]>([
+  ["02A1", ["fire", false]],
+  ["02A2", ["fire", true]],
+  ["02A3", ["ice", false]],
+  ["02A4", ["ice", true]],
+  ["02A5", ["thunder", false]],
+  ["02A6", ["thunder", true]],
+]);
 
 export function iceAndThunder(
   ice: boolean,
@@ -40,7 +40,7 @@ export const magicTriggers: EncounterTriggers<State> = [
     match: { markerId: ["02A1", "02A2", "02A3", "02A4", "02A5", "02A6"] },
     condition: ({ state }) => state.phase === "p1" || state.phase === "p4",
     updateState: ({ state, event, nowMs }) => {
-      const observation = markers[event.markerId];
+      const observation = markers.get(event.markerId);
       if (observation === undefined) {
         return state;
       }

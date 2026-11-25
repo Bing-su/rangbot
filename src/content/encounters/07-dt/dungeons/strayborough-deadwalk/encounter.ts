@@ -6,6 +6,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 type State = { playerIsGhost: boolean; solidLinesNext: boolean };
 const leonogg = "His Royal Headness Leonogg I";
@@ -16,7 +17,7 @@ const info = { severity: "info" } as const;
 
 function hasLineX(x: number | "" | undefined): x is number {
   // Ignore blank coordinates and zero placeholders for lines centered at x=148.
-  return typeof x === "number" && x !== 0;
+  return hasCoordinate(x) && x !== 0;
 }
 
 export const encounter = defineEncounter({

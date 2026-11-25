@@ -44,24 +44,25 @@ const orbLocations = [
   "1A",
   "1C",
 ] as const;
-const safeTurretQuadrants: Partial<Record<string, string>> = {
-  "21,23": "SW",
-  "1F,23": "SE",
-  "21,25": "NW",
-  "1F,25": "NE",
-};
-const marchPatterns: Partial<
-  Record<string, { first: string; second: string; moveAfter: MoveAfter | null }>
-> = {
-  "16,1A": { first: "SE", second: "NE", moveAfter: null },
-  "0E,17": { first: "NW", second: "NE", moveAfter: null },
-  "15,16": { first: "NW", second: "NE", moveAfter: null },
-  "13,15": { first: "SW", second: "NW", moveAfter: null },
-  "0E,10,19": { first: "SE", second: "NE", moveAfter: "laser" },
-  "11,16,18": { first: "NE", second: "SE", moveAfter: "orb" },
-  "12,14,15": { first: "SE", second: "NE", moveAfter: "orb" },
-  "0D,1A,1C": { first: "NE", second: "SE", moveAfter: "laser" },
-};
+const safeTurretQuadrants = new Map<string, string>([
+  ["21,23", "SW"],
+  ["1F,23", "SE"],
+  ["21,25", "NW"],
+  ["1F,25", "NE"],
+]);
+const marchPatterns = new Map<
+  string,
+  { first: string; second: string; moveAfter: MoveAfter | null }
+>([
+  ["16,1A", { first: "SE", second: "NE", moveAfter: null }],
+  ["0E,17", { first: "NW", second: "NE", moveAfter: null }],
+  ["15,16", { first: "NW", second: "NE", moveAfter: null }],
+  ["13,15", { first: "SW", second: "NW", moveAfter: null }],
+  ["0E,10,19", { first: "SE", second: "NE", moveAfter: "laser" }],
+  ["11,16,18", { first: "NE", second: "SE", moveAfter: "orb" }],
+  ["12,14,15", { first: "SE", second: "NE", moveAfter: "orb" }],
+  ["0D,1A,1C", { first: "NE", second: "SE", moveAfter: "laser" }],
+]);
 const info = { severity: "info" } as const;
 const headingEvidence = { required: "heading", maxAgeMs: 1000 } as const;
 
@@ -134,7 +135,7 @@ export const encounter = defineEncounter({
       delayMs: 500,
       postRun: ({ state }) => {
         const layout = turretLocations.filter((location) => state.turrets.includes(location));
-        const direction = safeTurretQuadrants[layout.join(",")];
+        const direction = safeTurretQuadrants.get(layout.join(","));
         return {
           state: { ...state, turrets: [] },
           alerts: [
@@ -204,7 +205,7 @@ export const encounter = defineEncounter({
       delayMs: 500,
       postRun: ({ state }) => {
         const layout = orbLocations.filter((location) => state.orbs.includes(location));
-        const pattern = marchPatterns[layout.join(",")];
+        const pattern = marchPatterns.get(layout.join(","));
         const next = { ...state, orbs: [], moveAfter: pattern?.moveAfter ?? null };
         if (pattern === undefined) {
           const count = state.orbs.length;

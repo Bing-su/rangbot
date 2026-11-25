@@ -31,13 +31,13 @@ function tetherKind(count: number, x: number | undefined): ImageTether {
   return count === 3 && x > 106 && x < 108 ? "idyllic" : "unknown";
 }
 
-const tetherActions: Record<Exclude<ImageTether, "unknown">, string> = {
+const tetherActions = {
   pulse: "BAA9",
   gravitas: "BAAC",
   vitrophyre: "BAB0",
   indulgent: "BAB5",
   idyllic: "BAB6",
-};
+} satisfies Record<Exclude<ImageTether, "unknown">, string>;
 
 type TetherCapture = { actor: ActorReference | null; round: number };
 

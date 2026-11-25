@@ -9,6 +9,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { type Bait, type Phase, type State, bloomTriggers } from "./blooms";
 import { type Settings, type Strategy, settings } from "./settings";
@@ -16,22 +17,22 @@ import { type Settings, type Strategy, settings } from "./settings";
 const boss = "Zelenia";
 const baitEffects = { effectId: "B9A", count: ["2F6", "2F7"] } as const;
 const phaseIds = ["A8B5", "A8CD", "A8B9", "AA14", "AA15", "AA16", "AA17", "AA18"] as const;
-const phaseByAbility: Readonly<Record<string, Phase | undefined>> = {
-  A8B5: "adds",
-  A8CD: "phase2",
-  A8B9: "bloom1",
-  AA14: "bloom2",
-  AA15: "bloom3",
-  AA16: "bloom4",
-  AA17: "bloom5",
-  AA18: "bloom6",
-};
+const phaseByAbility = new Map<string, Phase | undefined>([
+  ["A8B5", "adds"],
+  ["A8CD", "phase2"],
+  ["A8B9", "bloom1"],
+  ["AA14", "bloom2"],
+  ["AA15", "bloom3"],
+  ["AA16", "bloom4"],
+  ["AA17", "bloom5"],
+  ["AA18", "bloom6"],
+]);
 type Groups = { phase: "StartsUsing" | "ActionEffect" };
 type Definition = EncounterDefinition<State, Groups, Settings>;
 type Trigger = EncounterTrigger<State, SharedState, Settings>;
 
 function trackPhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>): State {
-  const phase = phaseByAbility[event.abilityId];
+  const phase = phaseByAbility.get(event.abilityId);
   if (phase === undefined || phase === state.phase) {
     return state;
   }
@@ -87,7 +88,7 @@ const powerBreak = {
   eventKind: "StartsUsing",
   match: { abilityId: ["A8B0", "A8B1"], source: "Zelenia's Shade" },
   postRun: ({ event }) => {
-    if (typeof event.heading !== "number") {
+    if (!hasCoordinate(event.heading)) {
       return { diagnostic: "insufficientEvidence" };
     }
     const facesSouth = Math.abs(Math.round(2 - (2 * event.heading) / Math.PI) % 4) === 2;

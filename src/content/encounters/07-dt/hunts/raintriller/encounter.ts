@@ -10,16 +10,16 @@ type Safe = "in" | "out" | "behind";
 type Sequence = readonly [Safe, Safe, Safe];
 type State = { safe: Sequence | null };
 const boss = "The Raintriller";
-const songs: Readonly<Partial<Record<string, Sequence>>> = {
-  "4538": ["in", "out", "behind"],
-  "4539": ["out", "in", "behind"],
-  "453A": ["behind", "in", "out"],
-  "453B": ["in", "behind", "out"],
-  "453C": ["behind", "out", "in"],
-  "453D": ["out", "behind", "in"],
-  "4546": ["out", "behind", "out"],
-  "4581": ["in", "in", "out"],
-};
+const songs = new Map<string, Sequence>([
+  ["4538", ["in", "out", "behind"]],
+  ["4539", ["out", "in", "behind"]],
+  ["453A", ["behind", "in", "out"]],
+  ["453B", ["in", "behind", "out"]],
+  ["453C", ["behind", "out", "in"]],
+  ["453D", ["out", "behind", "in"]],
+  ["4546", ["out", "behind", "out"]],
+  ["4581", ["in", "in", "out"]],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-hunt-raintriller",
@@ -40,7 +40,7 @@ export const encounter = defineEncounter({
         npcNameId: "3482",
         npcYellId: ["4538", "4539", "453A", "453B", "453C", "453D", "4546", "4581"],
       },
-      updateState: ({ event }) => ({ safe: songs[event.npcYellId] ?? null }),
+      updateState: ({ event }) => ({ safe: songs.get(event.npcYellId) ?? null }),
     },
     {
       id: "short-song",

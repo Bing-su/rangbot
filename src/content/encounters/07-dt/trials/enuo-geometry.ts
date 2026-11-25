@@ -19,14 +19,13 @@ export function portalDirection(point: Point2): PortalDirection {
   return bearing === undefined ? "middle" : direction8(bearing);
 }
 
-export function gazePath(
-  heading: number,
-  rotation: Rotation,
-): {
+type GazePath = {
   cone: Direction8;
   first: Direction8;
   last: Direction8;
-} {
+};
+
+export function gazePath(heading: number, rotation: Rotation): GazePath {
   const cone = direction8(headingBearingRadians(heading));
   const step = rotation === "clockwise" ? 1 : -1;
   return { cone, first: rotate8(cone, -step), last: rotate8(cone, step * 2) };

@@ -9,6 +9,7 @@ import {
 } from "$project/tests/helpers/r4s";
 import { swordScenario } from "$project/tests/helpers/r4s-swords";
 import { expect, it, vi } from "vite-plus/test";
+import { z } from "zod";
 
 vi.setConfig({ testTimeout: 5000 });
 const { start, reply, advance } = swordScenario;
@@ -95,31 +96,24 @@ function collect(events: readonly TetherInput[], x = 90) {
     })),
   );
 }
+const tetherFixture = z.tuple([z.number(), z.string(), z.number(), z.number()]);
 const recorded = recordings.map((recording) => ({
   fight: recording.fight,
   events: recording.events.map((event): TetherInput => {
-    const [atMs, id, source, target] = event;
-    if (
-      typeof atMs !== "number" ||
-      typeof id !== "string" ||
-      typeof source !== "number" ||
-      typeof target !== "number"
-    ) {
-      throw new Error("Invalid R4S recording fixture");
-    }
+    const [atMs, id, source, target] = tetherFixture.parse(event);
     return [atMs, r4sSwordTether(atMs, id, source, target)];
   }),
 }));
-const routes: Record<number, readonly [string, string]> = {
-  55: ["2 => 1 => 3 => 4", "3 => 2 => 1 => 4"],
-  60: ["2 => 4 => 1 => 3", "3 => 1 => 2 => 4"],
-  61: ["3 => 4 => 1 => 2", "2 => 3 => 1 => 4"],
-};
+const routes = new Map<number, readonly [string, string]>([
+  [55, ["2 => 1 => 3 => 4", "3 => 2 => 1 => 4"]],
+  [60, ["2 => 4 => 1 => 3", "3 => 1 => 2 => 4"]],
+  [61, ["3 => 4 => 1 => 2", "2 => 3 => 1 => 4"]],
+]);
 it.each(recorded)(
   "preserves both original warning times in FFLogs fight $fight",
   ({ fight, events }) => {
     for (const [sideIndex, x] of [90, 110].entries()) {
-      const order = routes[fight]?.[sideIndex];
+      const order = routes.get(fight)?.[sideIndex];
       if (order === undefined) {
         throw new Error("Missing expected route");
       }

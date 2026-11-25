@@ -11,11 +11,11 @@ const breathWarningDelayMs = 200;
 type Side = "front" | "right" | "left";
 type State = { yells: string[]; collectFromMs: number };
 
-const castDirections: Readonly<Record<string, Side>> = {
-  "985B": "front",
-  "985C": "right",
-  "985D": "left",
-};
+const castDirections = new Map<string, Side>([
+  ["985B", "front"],
+  ["985C", "right"],
+  ["985D", "left"],
+]);
 const breathMatch = { abilityId: ["985B", "985C", "985D"], source: boss } as const;
 // Each trio uses distinct dialogue IDs. Only the opening line is shared by two orders.
 const breathOrders = [
@@ -59,14 +59,14 @@ const openingYells = new Set(breathOrders.flatMap(({ opening }) => opening));
 const followupYells = new Set(breathOrders.flatMap(({ followup }) => followup));
 
 // The second trio's order is relative to the first trio, whichever way it starts.
-const routes: Readonly<Record<string, string>> = {
-  "123": "rotate",
-  "132": "holdSecondThenFirst",
-  "213": "holdFirstForTwo",
-  "231": "holdFirstThenSecond",
-  "312": "holdSecondThenThird",
-  "321": "holdFirstThenThird",
-};
+const routes = new Map<string, string>([
+  ["123", "rotate"],
+  ["132", "holdSecondThenFirst"],
+  ["213", "holdFirstForTwo"],
+  ["231", "holdFirstThenSecond"],
+  ["312", "holdSecondThenThird"],
+  ["321", "holdFirstThenThird"],
+]);
 
 function breathWarning(yells: readonly string[], firstCast: Side | undefined) {
   const opening = yells.filter((id) => openingYells.has(id));
@@ -89,7 +89,7 @@ function breathWarning(yells: readonly string[], firstCast: Side | undefined) {
   );
   const [nextOrder] = followups;
   const order = nextOrder?.sides.map((side) => firstOrder.sides.indexOf(side) + 1).join("");
-  const route = order === undefined ? undefined : routes[order];
+  const route = order === undefined ? undefined : routes.get(order);
   if (followups.length !== 1 || route === undefined) {
     return {
       diagnostic: "insufficientEvidence",
@@ -140,7 +140,7 @@ export const encounter = defineEncounter({
       match: breathMatch,
       delayMs: breathWarningDelayMs,
       postRun: ({ state, event, nowMs }) => ({
-        ...breathWarning(state.yells, castDirections[event.abilityId]),
+        ...breathWarning(state.yells, castDirections.get(event.abilityId)),
         // Late dialogue still belongs to this cast, even if its impact goes unobserved.
         state: {
           yells: [],

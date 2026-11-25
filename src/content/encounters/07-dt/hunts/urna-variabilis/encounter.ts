@@ -10,12 +10,12 @@ import {
 const boss = "Urna Variabilis";
 type Polarity = "positive" | "negative";
 type State = { charge: Polarity | null };
-const magneticCasts: Readonly<Record<string, { charge: Polarity; move: "in" | "out" }>> = {
-  "98C5": { charge: "positive", move: "out" },
-  "98C7": { charge: "negative", move: "out" },
-  "98C6": { charge: "positive", move: "in" },
-  "98C8": { charge: "negative", move: "in" },
-};
+const magneticCasts = new Map<string, { charge: Polarity; move: "in" | "out" }>([
+  ["98C5", { charge: "positive", move: "out" }],
+  ["98C7", { charge: "negative", move: "out" }],
+  ["98C6", { charge: "positive", move: "in" }],
+  ["98C8", { charge: "negative", move: "in" }],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-hunt-urna-variabilis",
@@ -52,7 +52,7 @@ export const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: ["98C5", "98C7", "98C6", "98C8"], source: boss },
       postRun: ({ state, event }) => {
-        const cast = magneticCasts[event.abilityId];
+        const cast = magneticCasts.get(event.abilityId);
         if (cast === undefined) {
           return {};
         }

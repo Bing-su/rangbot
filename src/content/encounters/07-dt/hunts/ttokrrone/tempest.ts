@@ -8,14 +8,16 @@ import {
   headingBearingRadians,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { type SafeSpot, arenaCentre } from "./sand-spheres";
 
 type Flank = "right" | "left";
+type TempestCalloutValues = { range: Tempest["range"]; flank?: Flank; end?: SafeSpot["end"] };
 type RelativeSpot = { end?: SafeSpot["end"]; flank: SafeSpot["flank"] };
 export type Tempest = { range: "in" | "out"; flank?: Flank };
 
-const southFacingSpots: Readonly<Record<Direction8, RelativeSpot>> = {
+const southFacingSpots = {
   N: { end: "back", flank: "middle" },
   NE: { end: "back", flank: "left" },
   E: { flank: "left" },
@@ -24,7 +26,7 @@ const southFacingSpots: Readonly<Record<Direction8, RelativeSpot>> = {
   SW: { end: "front", flank: "right" },
   W: { flank: "right" },
   NW: { end: "back", flank: "right" },
-};
+} satisfies Readonly<Record<Direction8, RelativeSpot>>;
 
 type CastCoordinates = {
   x?: number | "" | undefined;
@@ -35,12 +37,7 @@ type Pose = Point2 & { heading: number };
 
 export function tempestPose(pose: CastCoordinates): Pose | undefined {
   const { x, y, heading } = pose;
-  if (
-    typeof x !== "number" ||
-    typeof y !== "number" ||
-    typeof heading !== "number" ||
-    (x === 0 && y === 0)
-  ) {
+  if (!hasCoordinate(x) || !hasCoordinate(y) || !hasCoordinate(heading) || (x === 0 && y === 0)) {
     return undefined;
   }
   return { x, y, heading };
@@ -87,14 +84,14 @@ function warning(range: Tempest["range"], flank?: Flank, end?: SafeSpot["end"]) 
   } else if (end !== undefined) {
     key = "tempestEnd";
   }
-  return callout(key, {
-    durationMs: 7000,
-    values: {
-      range,
-      ...(flank === undefined ? {} : { flank }),
-      ...(end === undefined ? {} : { end }),
-    },
-  });
+  const values: TempestCalloutValues = { range };
+  if (flank !== undefined) {
+    values.flank = flank;
+  }
+  if (end !== undefined) {
+    values.end = end;
+  }
+  return callout(key, { durationMs: 7000, values });
 }
 
 export function tempestWarning(

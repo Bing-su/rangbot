@@ -13,6 +13,7 @@ import type {
   Triggers,
 } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
+import { hasCoordinate } from "$src/content/geometry";
 
 import {
   firstTwisterAxis,
@@ -146,7 +147,7 @@ const rainTwoDodge = {
   postRun: ({ event, state, capture }) => {
     const { volley } = capture;
     const { side } = state.marble;
-    if (volley === 1 && typeof event.x === "number" && typeof event.y === "number") {
+    if (volley === 1 && hasCoordinate(event.x) && hasCoordinate(event.y)) {
       const cross = event.abilityId === "7614";
       const direction = rainTwoFirstDodge(puddleLocation({ x: event.x, y: event.y }), cross);
       return direction === null

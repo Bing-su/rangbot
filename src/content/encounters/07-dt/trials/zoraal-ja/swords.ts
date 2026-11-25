@@ -13,31 +13,43 @@ const innerTiles = ["insideNorth", "insideSouth", "insideEast", "insideWest"] as
 type Corner = (typeof corners)[number];
 type InnerTile = (typeof innerTiles)[number];
 
-const trackCleaves: Record<Platform, Partial<Record<Corner, readonly InnerTile[]>>> = {
-  northeast: {
-    north: ["insideNorth", "insideWest"],
-    east: ["insideEast", "insideSouth"],
-  },
-  southeast: {
-    east: ["insideSouth", "insideWest"],
-    south: ["insideNorth", "insideEast"],
-  },
-  southwest: {
-    south: ["insideSouth", "insideEast"],
-    west: ["insideWest", "insideNorth"],
-  },
-  northwest: {
-    west: ["insideNorth", "insideEast"],
-    north: ["insideWest", "insideSouth"],
-  },
-};
+const trackCleaves = new Map<Platform, Partial<Record<Corner, readonly InnerTile[]>>>([
+  [
+    "northeast",
+    {
+      north: ["insideNorth", "insideWest"],
+      east: ["insideEast", "insideSouth"],
+    },
+  ],
+  [
+    "southeast",
+    {
+      east: ["insideSouth", "insideWest"],
+      south: ["insideNorth", "insideEast"],
+    },
+  ],
+  [
+    "southwest",
+    {
+      south: ["insideSouth", "insideEast"],
+      west: ["insideWest", "insideNorth"],
+    },
+  ],
+  [
+    "northwest",
+    {
+      west: ["insideNorth", "insideEast"],
+      north: ["insideWest", "insideSouth"],
+    },
+  ],
+]);
 
-const cornerDirections: Partial<Record<Tile, Corner>> = {
-  northCorner: "north",
-  eastCorner: "east",
-  southCorner: "south",
-  westCorner: "west",
-};
+const cornerDirections = new Map<Tile, Corner>([
+  ["northCorner", "north"],
+  ["eastCorner", "east"],
+  ["southCorner", "south"],
+  ["westCorner", "west"],
+]);
 
 export function vollokCorner(observation: OptionalPosition, mirrored: boolean): Corner | undefined {
   const position = swordPosition(observation);
@@ -46,7 +58,7 @@ export function vollokCorner(observation: OptionalPosition, mirrored: boolean): 
   }
   const point = mirrored ? projectToMain(position, platformAt(position), 21.21) : position;
   const tile = boardTile(point);
-  return tile === undefined ? undefined : cornerDirections[tile];
+  return tile === undefined ? undefined : cornerDirections.get(tile);
 }
 
 export function trackUnsafeTiles(observation: OptionalPosition): readonly InnerTile[] {
@@ -57,8 +69,8 @@ export function trackUnsafeTiles(observation: OptionalPosition): readonly InnerT
   // Track swords stand farther back on their mirror platform than Chasm swords.
   const platform = platformAt(position);
   const tile = boardTile(projectToMain(position, platform, 22.98));
-  const corner = tile === undefined ? undefined : cornerDirections[tile];
-  return corner === undefined ? [] : (trackCleaves[platform][corner] ?? []);
+  const corner = tile === undefined ? undefined : cornerDirections.get(tile);
+  return corner === undefined ? [] : (trackCleaves.get(platform)?.[corner] ?? []);
 }
 
 export function safeVollokCorner(unsafe: readonly Corner[]): Corner | undefined {

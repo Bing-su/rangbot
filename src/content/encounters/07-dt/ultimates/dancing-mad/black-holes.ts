@@ -26,14 +26,14 @@ import type { BlackHoles, HoleDirection, State } from "./state";
 const hole = "Black Hole";
 const center = { x: 100, y: 100 };
 const pulseTimes = [29400, 36500, 59900, 65000, 70100, 94200, 99300, 104400, 127800, 134900];
-const tetherCounts: Readonly<Partial<Record<number, number>>> = {
-  1: 1,
-  2: 2,
-  3: 3,
-  6: 3,
-  9: 2,
-  10: 1,
-};
+const tetherCounts = new Map<number, number>([
+  [1, 1],
+  [2, 2],
+  [3, 3],
+  [6, 3],
+  [9, 2],
+  [10, 1],
+]);
 type World = RuleContext["world"];
 
 function roundAt(holes: BlackHoles, nowMs: number): number | undefined {
@@ -71,7 +71,7 @@ function recordTether(state: State, world: World, id: string, nowMs: number): St
   if (
     actor === undefined ||
     round === undefined ||
-    tetherCounts[round] === undefined ||
+    tetherCounts.get(round) === undefined ||
     holes.announced === round ||
     holes.tethers[actor] === round
   ) {
@@ -112,13 +112,13 @@ function genericTethers(
 function tetherPreview(state: State, world: World, nowMs: number, options: BlackHoleOptions) {
   const holes = state.blackHoles;
   const round = roundAt(holes, nowMs);
-  if (round === undefined || holes.announced === round || tetherCounts[round] === undefined) {
+  if (round === undefined || holes.announced === round || tetherCounts.get(round) === undefined) {
     return undefined;
   }
   const directions = tetherDirections(holes, world, round);
   if (
-    tetherCounts[round] !== directions.length &&
-    (tetherCounts[round] !== 1 || !Object.values(holes.tethers).includes(round))
+    tetherCounts.get(round) !== directions.length &&
+    (tetherCounts.get(round) !== 1 || !Object.values(holes.tethers).includes(round))
   ) {
     return undefined;
   }

@@ -252,13 +252,13 @@ export const sunrise: Triggers = [
         world,
         5000 - (nowMs - capture.dueAtMs),
       );
-      return {
+      const decision = {
         state: next,
-        ...(axis === null || cannons.length !== 4 || mechanic.debuff === null
-          ? { diagnostic: "insufficientEvidence" as const }
-          : {}),
         alerts: alert === undefined ? [] : [alert],
       };
+      return axis === null || cannons.length !== 4 || mechanic.debuff === null
+        ? { ...decision, diagnostic: "insufficientEvidence" }
+        : decision;
     },
   } satisfies Trigger<{ phase: number; round: number; dueAtMs: number }>,
 ];

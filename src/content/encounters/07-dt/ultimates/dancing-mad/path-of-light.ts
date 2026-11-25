@@ -10,11 +10,11 @@ import { endKefkaPhase, kefka } from "./phase";
 import type { DancingMadOptions, Triggers } from "./settings";
 import type { PathMarker, PathOfLight, State } from "./state";
 
-const pathMarkers: Readonly<Partial<Record<string, PathMarker>>> = {
-  "02CB": "stack",
-  "02CC": "spread",
-  "02CD": "cone",
-};
+const pathMarkers = new Map<string, PathMarker>([
+  ["02CB", "stack"],
+  ["02CC", "spread"],
+  ["02CD", "cone"],
+]);
 const markerIds = ["02CB", "02CC", "02CD"] as const;
 const towerImpacts = [13200, 23100, 34100, 44100, 55200, 65200, 76100, 86100];
 const inP2 = ({ state }: { state: State }) => state.phase === "p2";
@@ -200,7 +200,7 @@ export const pathTriggers: Triggers = [
     condition: inP2,
     updateState: ({ event, state, world, nowMs }) => {
       const target = world.actor(event.targetId).id;
-      const marker = pathMarkers[event.markerId];
+      const marker = pathMarkers.get(event.markerId);
       if (target === undefined || marker === undefined) {
         return state;
       }

@@ -38,17 +38,18 @@ const combinedFire = {
   condition: ({ event, state }) =>
     state.starTargets.volley !== "combined" ||
     !Object.hasOwn(state.starTargets.fire, event.sourceId),
-  updateState: ({ event, state }) => ({
-    ...state,
-    starTargets: {
-      ...state.starTargets,
-      volley: "combined",
-      fire: {
-        ...(state.starTargets.volley === "combined" ? state.starTargets.fire : {}),
-        [event.sourceId]: { id: event.targetId, name: event.target },
+  updateState: ({ event, state }) => {
+    const fire = state.starTargets.volley === "combined" ? { ...state.starTargets.fire } : {};
+    fire[event.sourceId] = { id: event.targetId, name: event.target };
+    return {
+      ...state,
+      starTargets: {
+        ...state.starTargets,
+        volley: "combined",
+        fire,
       },
-    },
-  }),
+    };
+  },
   capture: ({ state }) => ({ complete: Object.keys(state.starTargets.fire).length === 3 }),
   delayMs: 100,
   postRun: ({ capture, state, world }) => {

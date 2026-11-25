@@ -191,7 +191,7 @@ export const platforms = [
     guard: ({ event, world, capture }) =>
       world.actor(event.sourceId).matchesReference(capture.actor),
     request: ({ event, world, capture }) =>
-      typeof capture.heading === "number" ||
+      capture.heading !== undefined ||
       heroHeading(world, event.sourceId, capture.earliest) !== undefined
         ? undefined
         : {
@@ -208,7 +208,7 @@ export const platforms = [
         query?.kind === "positions"
           ? query.positions.find((point) => world.actor(event.sourceId).matches(point.actorId))
           : undefined;
-      let heading = typeof capture.heading === "number" ? capture.heading : undefined;
+      let heading = capture.heading;
       if (answer?.heading !== undefined && answer.sampledAtMs >= earliest) {
         heading = answer.heading;
       }

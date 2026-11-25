@@ -24,11 +24,11 @@ import type { Triggers } from "./settings";
 import type { State } from "./state";
 
 const center = { x: 100, y: 100 };
-const crystalTypes: Readonly<Partial<Record<string, "fire" | "water" | "wind">>> = {
-  "1EC03A": "fire",
-  "1EC03B": "water",
-  "1EC03C": "wind",
-};
+const crystalTypes = new Map<string, "fire" | "water" | "wind">([
+  ["1EC03A", "fire"],
+  ["1EC03B", "water"],
+  ["1EC03C", "wind"],
+]);
 
 function isLocalInP3(context: RuleContext<"GainsEffect" | "LosesEffect", State>): boolean {
   return inP3(context) && isYou(context);
@@ -117,7 +117,7 @@ export const bowelsTriggers: Triggers = [
     eventKind: "CombatantMemory",
     condition: ({ state, event }) => inP3({ state }) && event.change === "Add",
     updateState: ({ state, event }) => {
-      const crystal = crystalTypes[memoryNpcId(event) ?? ""];
+      const crystal = crystalTypes.get(memoryNpcId(event) ?? "");
       const point = crystal === undefined ? undefined : memoryPosition(event);
       const bearing = point === undefined ? undefined : bearingRadians(center, point);
       if (crystal === undefined || bearing === undefined) {

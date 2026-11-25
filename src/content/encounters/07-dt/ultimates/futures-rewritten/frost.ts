@@ -11,6 +11,7 @@ import {
   responses,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { Triggers } from "./settings";
 import type { FrostState, State } from "./state";
@@ -20,14 +21,17 @@ const frost = "Usurper of Frost";
 const knockbackOrder: readonly Direction8[] = ["N", "NW", "W", "SW", "S", "SE", "E", "NE"];
 const banishIds = ["9D1C", "9D1D"] as const;
 const stillnessIds = ["9D01", "9D02"] as const;
-const routine: Partial<Record<string, FrostState["mechanic"]>> = {
-  "9CFF": "diamond",
-  "9CF3": "mirror",
-  "9D14": "rampant",
-};
+const routine = new Map<string, FrostState["mechanic"]>([
+  ["9CFF", "diamond"],
+  ["9CF3", "mirror"],
+  ["9D14", "rampant"],
+]);
 
-function directionFromCenter(x: unknown, y: unknown): Direction8 | null {
-  if (typeof x !== "number" || typeof y !== "number" || (x === 0 && y === 0)) {
+function directionFromCenter(
+  x: number | "" | undefined,
+  y: number | "" | undefined,
+): Direction8 | null {
+  if (!hasCoordinate(x) || !hasCoordinate(y) || (x === 0 && y === 0)) {
     return null;
   }
   const bearing = bearingRadians(center, { x, y });
@@ -67,7 +71,7 @@ function lightsteeped(world: RuleContext["world"]): number | undefined {
 }
 
 function observeRoutine({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
-  const mechanic = routine[event.abilityId] ?? null;
+  const mechanic = routine.get(event.abilityId) ?? null;
   if (mechanic === state.frost.mechanic) {
     return state;
   }

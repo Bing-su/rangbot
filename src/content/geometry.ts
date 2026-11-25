@@ -25,6 +25,11 @@ export type Direction16 = (typeof directions16)[number];
 export type Side = "left" | "right";
 export type RelativeDirection = "front" | "right" | "back" | "left";
 
+// Validated log coordinates can be blank or omitted when the producer has no position.
+export function hasCoordinate(coordinate: number | "" | undefined): coordinate is number {
+  return coordinate !== "" && coordinate !== undefined;
+}
+
 const fullTurn = Math.PI * 2;
 const modulo = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
 

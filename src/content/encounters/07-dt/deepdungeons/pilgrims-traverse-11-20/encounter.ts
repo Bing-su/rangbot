@@ -7,12 +7,12 @@ import {
 } from "$src/content/api";
 
 const boss = "Forgiven Emulation";
-const feet: Readonly<Partial<Record<string, Direction8>>> = {
-  "395": "NE",
-  "396": "NW",
-  "397": "SE",
-  "398": "SW",
-};
+const feet = new Map<string, Direction8>([
+  ["395", "NE"],
+  ["396", "NW"],
+  ["397", "SE"],
+  ["398", "SW"],
+]);
 
 type State = { footOrder: Direction8[] };
 
@@ -27,7 +27,7 @@ export const encounter = defineEncounter({
       eventKind: "GainsEffect",
       match: { effectId: "808", target: boss },
       postRun: ({ event, state }) => {
-        const direction = feet[event.count];
+        const direction = feet.get(event.count);
         if (direction === undefined || state.footOrder.includes(direction)) {
           return {};
         }

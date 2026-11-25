@@ -21,15 +21,15 @@ import { slaughtershedTriggers } from "./slaughtershed";
 import { sobatTriggers } from "./sobat";
 import { type State, advancePhase, initialState } from "./state";
 
-const phaseActions: Readonly<Record<string, State["phase"]>> = {
-  BEC0: "curtainCall",
-  B4C6: "slaughtershed",
-  B4DC: "replication1",
-  B509: "idyllic",
-};
+const phaseActions = new Map<string, State["phase"]>([
+  ["BEC0", "curtainCall"],
+  ["B4C6", "slaughtershed"],
+  ["B4DC", "replication1"],
+  ["B509", "idyllic"],
+]);
 
 function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
-  const phase = phaseActions[event.abilityId];
+  const phase = phaseActions.get(event.abilityId);
   return phase === undefined ? state : advancePhase(state, phase);
 }
 

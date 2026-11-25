@@ -3,6 +3,7 @@ import source from "$project/tests/fixtures/cactbot/the_final_verse_quantum.txt?
 import { scheduleMatches } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { expect, it, vi } from "vite-plus/test";
+import { z } from "zod";
 
 import authored from "./timeline.kdl?raw";
 
@@ -89,11 +90,12 @@ it.each(routeSchedules)("preserves route rows and handoff timing for $id", ({ id
   }
   const rows = events.filter((row) => row.atMs > origin && row.atMs < nextLabel.atMs);
   const last = rows.pop();
-  if (last?.jump?.kind !== "forcejump" || typeof last.jump.target !== "string") {
+  const handoff = z.string().safeParse(last?.jump?.target);
+  if (last?.jump?.kind !== "forcejump" || !handoff.success) {
     throw new Error("Missing route handoff " + id);
   }
   scheduleMatches([...rows, { ...last, signal: undefined }], findPhase(id), origin);
-  const anchor = last.jump.target;
+  const anchor = handoff.data;
   const destination = Object.entries(destinations).find(
     ([sourceName]) => anchor === sourceName || anchor === sourceName + "-late",
   );

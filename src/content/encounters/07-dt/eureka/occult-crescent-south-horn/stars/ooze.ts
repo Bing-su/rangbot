@@ -10,6 +10,7 @@ import {
   rotate8,
 } from "$src/content/api";
 import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
+import { hasCoordinate } from "$src/content/geometry";
 
 export const starsCenter = { x: -800, y: 360 };
 type Color = "red" | "blue";
@@ -166,8 +167,8 @@ function readOozeTell({ event, state }: RuleContext<"ActionEffect", State>) {
   const key = event.sourceId + ":" + event.actionSequence;
   const { x, y } = event.sourceSnapshot;
   if (
-    typeof x !== "number" ||
-    typeof y !== "number" ||
+    !hasCoordinate(x) ||
+    !hasCoordinate(y) ||
     ooze.tellActions.includes(key) ||
     ooze.patterns[color].length >= 4
   ) {

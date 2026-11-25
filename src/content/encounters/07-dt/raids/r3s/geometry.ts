@@ -5,6 +5,7 @@ import {
   directions8,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 export type Clone = { id: string; cleave: Direction8 };
 
@@ -12,7 +13,7 @@ export function actorDirection(
   x: number | "" | undefined,
   y: number | "" | undefined,
 ): Direction8 | undefined {
-  if (typeof x !== "number" || typeof y !== "number") {
+  if (!hasCoordinate(x) || !hasCoordinate(y)) {
     return undefined;
   }
   const bearing = bearingRadians({ x: 100, y: 100 }, { x, y });

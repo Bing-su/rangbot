@@ -12,7 +12,12 @@ type Phase = 0 | 1 | 2 | 3 | 4;
 type State = { phase: Phase; wingCalled: boolean; firstShaker: string | null };
 type Groups = { "phase-progress": "StartsUsing" | "ActionEffect" };
 
-const phases: Readonly<Record<string, Phase | undefined>> = { C43A: 1, C443: 2, C440: 3, C47B: 4 };
+const phases = new Map<string, Phase | undefined>([
+  ["C43A", 1],
+  ["C443", 2],
+  ["C440", 3],
+  ["C47B", 4],
+]);
 const levinbolt = {
   abilityId: ["C446", "C482", "C486"],
   source: "Right Wing",
@@ -20,7 +25,7 @@ const levinbolt = {
 } as const;
 
 function observePhase({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>): State {
-  const phase = phases[event.abilityId];
+  const phase = phases.get(event.abilityId);
   return phase === undefined || phase <= state.phase
     ? state
     : { ...state, phase, firstShaker: null };

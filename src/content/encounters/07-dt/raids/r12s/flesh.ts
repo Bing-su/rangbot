@@ -5,16 +5,17 @@ import {
   callout,
   produce,
 } from "$src/content/api";
+import { z } from "zod";
 
 import { addChainLink, blobTowerPattern, coilExit, inLineOrder, towerIndex } from "./flesh-model";
 import type { State } from "./state";
 
-const coilStarts: Readonly<Record<string, Direction8>> = {
-  B4B8: "E",
-  B4B9: "W",
-  B4BA: "N",
-  B4BB: "S",
-};
+const coilStarts = new Map<string, Direction8>([
+  ["B4B8", "E"],
+  ["B4B9", "W"],
+  ["B4BA", "N"],
+  ["B4BB", "S"],
+]);
 const earlyDurations = { 1: 20000, 2: 25000, 3: 21000, 4: 21000 } as const;
 
 function personalOrder(state: State, playerId: string | undefined) {
@@ -127,7 +128,8 @@ export const fleshTriggers = [
         }
       }),
     postRun: ({ state, world, localState, nowMs }) => {
-      if (typeof localState.reportUntilMs === "number" && nowMs < localState.reportUntilMs) {
+      const reportUntilMs = z.number().safeParse(localState.reportUntilMs).data;
+      if (reportUntilMs !== undefined && nowMs < reportUntilMs) {
         return undefined;
       }
       const alert = reportOrder(state, world.player.id);
@@ -175,7 +177,7 @@ export const fleshTriggers = [
     match: { abilityId: ["B4B8", "B4B9", "B4BA", "B4BB"], source: "Lindwurm" },
     updateState: ({ event, state }) => ({
       ...state,
-      flesh: { ...state.flesh, coilStart: coilStarts[event.abilityId] ?? null },
+      flesh: { ...state.flesh, coilStart: coilStarts.get(event.abilityId) ?? null },
     }),
   },
   {

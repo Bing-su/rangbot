@@ -60,14 +60,18 @@ const moonlight = {
     const previous = lit ? state.moonlight.lit : state.moonlight.shadowed;
     // The first gain in each Selenomancy calls the opening move, as in the source.
     const count = ((previous ?? 3) + 1) % 5;
-    return {
+    const decision = {
       state: {
         ...state,
         moonlight: lit ? { lit: count, shadowed: 0 } : { lit: 0, shadowed: count },
       },
-      ...(count === 4
-        ? { alerts: [callout(lit ? "moveToBlack" : "moveToWhite", { severity: "info" })] }
-        : {}),
+    };
+    if (count !== 4) {
+      return decision;
+    }
+    return {
+      ...decision,
+      alerts: [callout(lit ? "moveToBlack" : "moveToWhite", { severity: "info" })],
     };
   },
 } satisfies EncounterTrigger<State>;

@@ -4,40 +4,47 @@ import type { Direction8 } from "$src/content/api";
 import type { IdyllicAbility } from "./idyllic-model";
 
 type QuadrantAssignment = { ability: IdyllicAbility; group: "E" | "W"; quadrant: 1 | 2 | 3 | 4 };
-const quadrantStrategies: Readonly<
-  Record<string, Readonly<Record<Direction8, QuadrantAssignment>>>
-> = {
-  dn: {
-    N: { ability: "stack", group: "E", quadrant: 1 },
-    NE: { ability: "stack", group: "E", quadrant: 2 },
-    E: { ability: "stack", group: "W", quadrant: 3 },
-    SE: { ability: "stack", group: "W", quadrant: 4 },
-    S: { ability: "defamation", group: "E", quadrant: 1 },
-    SW: { ability: "defamation", group: "E", quadrant: 2 },
-    W: { ability: "defamation", group: "W", quadrant: 3 },
-    NW: { ability: "defamation", group: "W", quadrant: 4 },
-  },
-  caro: {
-    N: { ability: "defamation", group: "E", quadrant: 1 },
-    NE: { ability: "stack", group: "E", quadrant: 2 },
-    E: { ability: "stack", group: "E", quadrant: 3 },
-    SE: { ability: "defamation", group: "E", quadrant: 4 },
-    S: { ability: "defamation", group: "W", quadrant: 1 },
-    SW: { ability: "stack", group: "W", quadrant: 2 },
-    W: { ability: "stack", group: "W", quadrant: 3 },
-    NW: { ability: "defamation", group: "W", quadrant: 4 },
-  },
-  nukemaru: {
-    N: { ability: "stack", group: "E", quadrant: 1 },
-    NE: { ability: "defamation", group: "E", quadrant: 1 },
-    E: { ability: "defamation", group: "W", quadrant: 4 },
-    SE: { ability: "defamation", group: "E", quadrant: 2 },
-    S: { ability: "defamation", group: "W", quadrant: 3 },
-    SW: { ability: "stack", group: "W", quadrant: 3 },
-    W: { ability: "stack", group: "W", quadrant: 4 },
-    NW: { ability: "stack", group: "E", quadrant: 2 },
-  },
-};
+const quadrantStrategies = new Map<string, Readonly<Record<Direction8, QuadrantAssignment>>>([
+  [
+    "dn",
+    {
+      N: { ability: "stack", group: "E", quadrant: 1 },
+      NE: { ability: "stack", group: "E", quadrant: 2 },
+      E: { ability: "stack", group: "W", quadrant: 3 },
+      SE: { ability: "stack", group: "W", quadrant: 4 },
+      S: { ability: "defamation", group: "E", quadrant: 1 },
+      SW: { ability: "defamation", group: "E", quadrant: 2 },
+      W: { ability: "defamation", group: "W", quadrant: 3 },
+      NW: { ability: "defamation", group: "W", quadrant: 4 },
+    },
+  ],
+  [
+    "caro",
+    {
+      N: { ability: "defamation", group: "E", quadrant: 1 },
+      NE: { ability: "stack", group: "E", quadrant: 2 },
+      E: { ability: "stack", group: "E", quadrant: 3 },
+      SE: { ability: "defamation", group: "E", quadrant: 4 },
+      S: { ability: "defamation", group: "W", quadrant: 1 },
+      SW: { ability: "stack", group: "W", quadrant: 2 },
+      W: { ability: "stack", group: "W", quadrant: 3 },
+      NW: { ability: "defamation", group: "W", quadrant: 4 },
+    },
+  ],
+  [
+    "nukemaru",
+    {
+      N: { ability: "stack", group: "E", quadrant: 1 },
+      NE: { ability: "defamation", group: "E", quadrant: 1 },
+      E: { ability: "defamation", group: "W", quadrant: 4 },
+      SE: { ability: "defamation", group: "E", quadrant: 2 },
+      S: { ability: "defamation", group: "W", quadrant: 3 },
+      SW: { ability: "stack", group: "W", quadrant: 3 },
+      W: { ability: "stack", group: "W", quadrant: 4 },
+      NW: { ability: "stack", group: "E", quadrant: 2 },
+    },
+  ],
+]);
 type EmAssignment = {
   ability: IdyllicAbility;
   group: "E" | "W";
@@ -46,7 +53,7 @@ type EmAssignment = {
   defamation: Direction8;
 };
 // Preserve EM's SW-clone/second-west-group SE destination from the pinned source, including its asymmetry.
-const emAssignments: Readonly<Record<Direction8, EmAssignment>> = {
+const emAssignments = {
   N: { ability: "stack", group: "W", baseOrder: 1, stack: "N", defamation: "SW" },
   NE: { ability: "stack", group: "E", baseOrder: 1, stack: "S", defamation: "NE" },
   E: { ability: "stack", group: "E", baseOrder: 3, stack: "E", defamation: "SE" },
@@ -55,7 +62,7 @@ const emAssignments: Readonly<Record<Direction8, EmAssignment>> = {
   SW: { ability: "defamation", group: "W", baseOrder: 1, stack: "SE", defamation: "N" },
   W: { ability: "defamation", group: "W", baseOrder: 3, stack: "NW", defamation: "W" },
   NW: { ability: "stack", group: "W", baseOrder: 3, stack: "W", defamation: "NW" },
-};
+} satisfies Readonly<Record<Direction8, EmAssignment>>;
 
 export function idyllicTetherPlan(
   strategy: string,
@@ -88,7 +95,7 @@ export function idyllicTetherPlan(
       },
     };
   }
-  const assignment = quadrantStrategies[strategy]?.[clone];
+  const assignment = quadrantStrategies.get(strategy)?.[clone];
   if (assignment === undefined) {
     return undefined;
   }

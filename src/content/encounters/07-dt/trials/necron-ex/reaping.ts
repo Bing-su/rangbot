@@ -8,12 +8,12 @@ import {
 import type { ReapingDirection, State } from "./state";
 
 const reapingMarkers = ["025C", "025D", "025E", "025F"] as const;
-const reapingDirection: Readonly<Record<string, ReapingDirection>> = {
-  "025C": "out",
-  "025D": "in",
-  "025E": "middle",
-  "025F": "sides",
-};
+const reapingDirection = new Map<string, ReapingDirection>([
+  ["025C", "out"],
+  ["025D", "in"],
+  ["025E", "middle"],
+  ["025F", "sides"],
+]);
 
 const cropCounts = ["3B8", "3B9", "3BA", "3BB"] as const;
 const cropMatch = { effectId: "808", count: cropCounts } as const;
@@ -69,7 +69,7 @@ const reapingTriggers = [
     eventKind: "headMarker",
     match: { markerId: reapingMarkers },
     postRun: ({ state, event }) => {
-      const direction = reapingDirection[event.markerId];
+      const direction = reapingDirection.get(event.markerId);
       if (direction === undefined) {
         return {};
       }

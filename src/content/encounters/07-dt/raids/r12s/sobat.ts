@@ -12,7 +12,12 @@ import {
 
 import type { State } from "./state";
 
-const turns: Readonly<Record<string, number>> = { B521: 0, B522: -4, B523: -8, B524: -12 };
+const turns = new Map<string, number>([
+  ["B521", 0],
+  ["B522", -4],
+  ["B523", -8],
+  ["B524", -12],
+]);
 
 function behindAlert(direction: Direction16 | undefined) {
   return callout(direction === undefined ? "global.getBehind" : "getBehindDirection", {
@@ -45,7 +50,7 @@ export const sobatTriggers = [
     postRun: ({ event }) => {
       const source = event.sourceSnapshot;
       const target = event.targetSnapshot;
-      const turn = turns[event.abilityId];
+      const turn = turns.get(event.abilityId);
       if (
         source.x === "" ||
         source.y === "" ||

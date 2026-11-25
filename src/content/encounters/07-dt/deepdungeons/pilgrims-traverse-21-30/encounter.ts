@@ -8,12 +8,12 @@ import {
 
 const boss = "Forgiven Treachery";
 const grip = ["9E67", "AF7F"] as const;
-const halo: Readonly<Partial<Record<string, string>>> = {
-  "9ADA": "middleOrOuter",
-  "9ADB": "innerOrOuter",
-  "9AFA": "innerOrMiddle",
-  "9B3F": "innerOrMiddle",
-};
+const halo = new Map<string, string>([
+  ["9ADA", "middleOrOuter"],
+  ["9ADB", "innerOrOuter"],
+  ["9AFA", "innerOrMiddle"],
+  ["9B3F", "innerOrMiddle"],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-deep-dungeon-pilgrims-traverse-21-30",
@@ -55,7 +55,7 @@ export const encounter = defineEncounter({
       match: { abilityId: ["9ADA", "9ADB", "9AFA", "9B3F"], source: boss },
       delayMs: beforeCastEnds(4000),
       postRun: ({ event }) => {
-        const key = halo[event.abilityId];
+        const key = halo.get(event.abilityId);
         return {
           alerts:
             key === undefined

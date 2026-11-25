@@ -52,20 +52,17 @@ function safeSpots(swords: Immutable<State["swords"]>, count: 6 | 18): number[] 
   if (!connectedTriplets(tethers, swords.bossId)) {
     return undefined;
   }
-  const routes: Record<"left" | "right", number[]> = { left: [], right: [] };
+  const left: number[] = [],
+    right: number[] = [];
   for (let offset = 0; offset < count; offset += 6) {
     const pair = safePair(tethers.slice(offset, offset + 6), swords.firstId);
-    if (
-      pair === undefined ||
-      routes.left.includes(pair.left) ||
-      routes.right.includes(pair.right)
-    ) {
+    if (pair === undefined || left.includes(pair.left) || right.includes(pair.right)) {
       return undefined;
     }
-    routes.left.push(pair.left);
-    routes.right.push(pair.right);
+    left.push(pair.left);
+    right.push(pair.right);
   }
-  const spots = routes[swords.side];
+  const spots = swords.side === "left" ? left : right;
   if (count === 18) {
     const last = [1, 2, 3, 4].find((spot) => !spots.includes(spot));
     if (last === undefined) {

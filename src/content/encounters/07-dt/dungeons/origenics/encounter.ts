@@ -5,6 +5,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { type TurretState, deceiver } from "./deceiver";
 import { type Sweep, herpekaris } from "./herpekaris";
@@ -43,7 +44,7 @@ export const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: "8E4C", source: ambrose },
       postRun: ({ event, state }) => {
-        if (typeof event.y !== "number" || state.blockedCages.length === 2) {
+        if (!hasCoordinate(event.y) || state.blockedCages.length === 2) {
           return undefined;
         }
         const row = Math.round(event.y);

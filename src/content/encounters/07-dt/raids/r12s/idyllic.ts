@@ -1,4 +1,5 @@
 import { type RuleContext, callout, isCardinal } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { actorDirection } from "./arena";
 import { solveIdyllic, visionFour, visionStacks } from "./idyllic-model";
@@ -298,7 +299,7 @@ export const idyllicTriggers = [
         actors.snaking = event.sourceId;
       }
       let origin = state.idyllic.cleaveOrigin;
-      if (event.abilityId === "B510" && typeof event.y === "number") {
+      if (event.abilityId === "B510" && hasCoordinate(event.y)) {
         origin = event.y < 100 ? "N" : "S";
       }
       return { ...state, idyllic: { ...state.idyllic, actors, cleaveOrigin: origin } };
@@ -364,7 +365,7 @@ export const idyllicTriggers = [
       }
       if (
         world.actor(event.sourceId).matches(actors.snaking ?? undefined) &&
-        typeof event.x === "number"
+        hasCoordinate(event.x)
       ) {
         next.platform = event.x < 100 ? "E" : "W";
       }

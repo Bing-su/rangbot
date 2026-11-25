@@ -12,6 +12,7 @@ import {
   positionEvidence,
   responses,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./encounter";
 
@@ -19,12 +20,12 @@ const boss = "Cloud of Darkness";
 const shadow = "Stygian Shadow";
 const info = { severity: "info" } as const;
 const positionAge = { maxAgeMs: 1000 };
-const artMarkers: Readonly<Partial<Record<string, Art>>> = {
-  "00EF": "right",
-  "00F0": "left",
-  "00F1": "stacks",
-  "00F2": "protean",
-};
+const artMarkers = new Map<string, Art>([
+  ["00EF", "right"],
+  ["00F0", "left"],
+  ["00F1", "stacks"],
+  ["00F2", "protean"],
+]);
 
 type Art = "right" | "left" | "stacks" | "protean";
 type Side = "lowX" | "highX";
@@ -37,7 +38,7 @@ export type TileState = {
 };
 
 function side(x: number | "" | undefined): Side | null {
-  if (typeof x !== "number" || x === 0 || x === 100) {
+  if (!hasCoordinate(x) || x === 0 || x === 100) {
     return null;
   }
   return x < 100 ? "lowX" : "highX";
@@ -203,7 +204,7 @@ export const tileTriggers = [
     eventKind: "headMarker",
     match: { target: shadow },
     updateState: ({ event, state }) => {
-      const step = artMarkers[event.markerId];
+      const step = artMarkers.get(event.markerId);
       const actor = event.targetId;
       const steps = state.arts[actor] ?? [];
       if (step === undefined || steps.length >= 3) {

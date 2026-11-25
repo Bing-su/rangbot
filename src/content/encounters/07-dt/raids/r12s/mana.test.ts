@@ -4,7 +4,7 @@ import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { expect, it, vi } from "vite-plus/test";
 
-import { type ManaState, type SphereElement, solveMana } from "./mana-model";
+import { type ManaState, solveMana } from "./mana-model";
 
 vi.setConfig({ testTimeout: 5000 });
 const registration = registry.find((entry) => entry.id === "dt-raid-r12s");
@@ -46,7 +46,7 @@ it.each([
 });
 
 it("preserves source rounding at the close-distance boundary and requires one platform", () => {
-  const secondSphere = { element: "fire" as SphereElement, point: { x: 86, y: 100 } };
+  const secondSphere = { element: "fire" as const, point: { x: 86, y: 100 } };
   expect(
     solveMana({ first: { element: "water", point: { x: 83.51, y: 100 } }, second: secondSphere }),
   ).toBeDefined();
@@ -94,9 +94,11 @@ it.each(["alpha", "beta"] as const)(
     ]);
     expect(current.alerts).toMatchObject([{ messageKey: "manaMovePlan", values: { next: "W" } }]);
     const i18n = await content.createI18n("ko", registration.catalogs);
-    const shapeAlert = frames[9]?.alerts[0];
+    const elementAlert = frames[9]?.alerts[0];
     expect(
-      content.translate(i18n, shapeAlert?.messageKey ?? "missing", { values: shapeAlert?.values }),
+      content.translate(i18n, elementAlert?.messageKey ?? "missing", {
+        values: elementAlert?.values,
+      }),
     ).toMatchObject({ kind: "translated" });
     expect(current.contentFailures).toEqual([]);
   },

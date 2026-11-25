@@ -5,11 +5,11 @@ import type { State } from "./encounter";
 export type Sweep = "left" | "right" | "frontOrSides";
 const boss = "Herpekaris";
 const sweepIds = ["8E71", "8E72", "8E73"] as const;
-const safeSides: Partial<Record<string, Sweep>> = {
-  "8E71": "left",
-  "8E72": "right",
-  "8E73": "frontOrSides",
-};
+const safeSides = new Map<string, Sweep>([
+  ["8E71", "left"],
+  ["8E72", "right"],
+  ["8E73", "frontOrSides"],
+]);
 
 export const herpekaris = [
   {
@@ -37,7 +37,7 @@ export const herpekaris = [
     match: { abilityId: sweepIds, source: boss },
     suppressMs: 10000,
     postRun: ({ event }) => {
-      const side = safeSides[event.abilityId];
+      const side = safeSides.get(event.abilityId);
       if (side === undefined) {
         return undefined;
       }
@@ -76,7 +76,7 @@ export const herpekaris = [
     eventKind: "StartsUsing",
     match: { abilityId: sweepIds, source: boss },
     postRun: ({ event, state }) => {
-      const direction = safeSides[event.abilityId];
+      const direction = safeSides.get(event.abilityId);
       if (direction === undefined || state.sweeps.includes(direction)) {
         return undefined;
       }

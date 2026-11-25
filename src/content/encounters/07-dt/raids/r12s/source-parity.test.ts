@@ -165,7 +165,7 @@ it.each([
   ["p1/slaughtershed-3", 1393300, [1407800]],
 ] as const)("keeps %s pre-selection shared actions as hidden syncs", (phaseId, base, times) => {
   const expected = sourceRows
-    .filter((row) => (times as readonly number[]).includes(row.atMs) && row.signal !== undefined)
+    .filter((row) => times.some((atMs) => atMs === row.atMs) && row.signal !== undefined)
     .map((row) => ({
       kind: row.signal?.kind,
       fields: row.signal?.fields,

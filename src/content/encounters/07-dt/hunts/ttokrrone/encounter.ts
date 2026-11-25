@@ -4,19 +4,19 @@ import { type State, initialState, observeSphere, safeSpots } from "./sand-spher
 import { type Tempest, tempestPose, tempestWarning } from "./tempest";
 
 const boss = "Ttokrrone";
-const sandspouts: Readonly<Record<string, { away: string; blockedMiddle?: "front" | "back" }>> = {
-  "91C1": { away: "front", blockedMiddle: "front" },
-  "91C2": { away: "rear", blockedMiddle: "back" },
-  "91C3": { away: "rightFlank" },
-  "91C4": { away: "leftFlank" },
-};
+const sandspouts = new Map<string, { away: string; blockedMiddle?: "front" | "back" }>([
+  ["91C1", { away: "front", blockedMiddle: "front" }],
+  ["91C2", { away: "rear", blockedMiddle: "back" }],
+  ["91C3", { away: "rightFlank" }],
+  ["91C4", { away: "leftFlank" }],
+]);
 const tempestIds = ["91D3", "91D4", "91D5", "91D6"] as const;
-const tempests: Readonly<Record<string, Tempest>> = {
-  "91D3": { range: "out" },
-  "91D4": { range: "in" },
-  "91D5": { range: "in", flank: "right" },
-  "91D6": { range: "in", flank: "left" },
-};
+const tempests = new Map<string, Tempest>([
+  ["91D3", { range: "out" }],
+  ["91D4", { range: "in" }],
+  ["91D5", { range: "in", flank: "right" }],
+  ["91D6", { range: "in", flank: "left" }],
+]);
 
 function logClock(time: string): string {
   if (time.startsWith("[")) {
@@ -48,7 +48,7 @@ export const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: ["91C1", "91C2", "91C3", "91C4"], source: boss },
       postRun: ({ state, event }) => {
-        const cast = sandspouts[event.abilityId];
+        const cast = sandspouts.get(event.abilityId);
         if (cast === undefined) {
           return {};
         }
@@ -94,7 +94,7 @@ export const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: tempestIds, source: boss },
       postRun: ({ state, event, world, nowMs }) => {
-        const cast = tempests[event.abilityId];
+        const cast = tempests.get(event.abilityId);
         if (cast === undefined) {
           return {};
         }

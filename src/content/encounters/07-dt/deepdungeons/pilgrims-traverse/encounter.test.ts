@@ -1,4 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { router } from "$src/engine/encounter-router";
@@ -18,7 +19,7 @@ const pilgrimZones = registry
 function enter(zone: string, logLanguage = "en") {
   const sourceId = "pilgrims-traverse";
   let state = router.create(pilgrimZones, sourceId, { logLanguage });
-  function send(input: Record<string, unknown>) {
+  function send(input: Record<string, InputFixture>) {
     state = router.step(state, {
       sourceId,
       sequence: (state.session.sequence ?? 0) + 1,

@@ -35,14 +35,14 @@ function dominationDanger(vertical: boolean, x: number, y: number): Direction8 |
   return null;
 }
 
-const phaseActions: Readonly<Record<string, State["phase"]>> = {
-  B43F: "arenaSplit",
-  B448: "avalanche",
-  B452: "ecliptic",
-};
+const phaseActions = new Map<string, State["phase"]>([
+  ["B43F", "arenaSplit"],
+  ["B448", "avalanche"],
+  ["B452", "ecliptic"],
+]);
 const phaseOrder: readonly State["phase"][] = ["one", "arenaSplit", "avalanche", "ecliptic"];
 function observePhase({ event, state }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
-  const phase = phaseActions[event.abilityId];
+  const phase = phaseActions.get(event.abilityId);
   // These transitions occur once per pull; a delayed duplicate must not move progress backward.
   return phase === undefined || phaseOrder.indexOf(phase) <= phaseOrder.indexOf(state.phase)
     ? state

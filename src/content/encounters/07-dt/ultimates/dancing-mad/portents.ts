@@ -4,49 +4,45 @@ import { inP1 } from "./phase";
 import type { Triggers } from "./settings";
 import type { PortentArrow } from "./state";
 
-const arrows: Readonly<Partial<Record<string, PortentArrow>>> = {
-  "130C": "up",
-  "130D": "down",
-  "130E": "right",
-  "130F": "left",
-  "13D7": "up",
-  "13D8": "down",
-  "13D9": "right",
-  "13DA": "left",
-};
+const arrows = new Map<string, PortentArrow>([
+  ["130C", "up"],
+  ["130D", "down"],
+  ["130E", "right"],
+  ["130F", "left"],
+  ["13D7", "up"],
+  ["13D8", "down"],
+  ["13D9", "right"],
+  ["13DA", "left"],
+]);
 
 // First position is absolute. The second direction is relative to that position.
-const positions: Readonly<
-  Partial<
-    Record<
-      string,
-      {
-        clockwise: readonly [Direction16, Direction16];
-        filipino: readonly [Direction16, Direction16, ("Inside" | "Outside")?];
-      }
-    >
-  >
-> = {
-  "up/up": { clockwise: ["W", "S"], filipino: ["SE", "N", "Outside"] },
-  "down/down": { clockwise: ["E", "N"], filipino: ["NW", "S", "Outside"] },
-  "right/right": { clockwise: ["N", "W"], filipino: ["SW", "E", "Outside"] },
-  "left/left": { clockwise: ["S", "E"], filipino: ["NE", "W", "Outside"] },
-  "down/left": { clockwise: ["ESE", "S"], filipino: ["WSW", "E"] },
-  "down/right": { clockwise: ["NE", "W"], filipino: ["SE", "S", "Inside"] },
-  "right/up": { clockwise: ["NW", "S"], filipino: ["NE", "E", "Inside"] },
-  "right/down": { clockwise: ["NNE", "E"], filipino: ["SSE", "N"] },
-  "left/up": { clockwise: ["SSW", "W"], filipino: ["NNW", "S"] },
-  "left/down": { clockwise: ["SE", "N"], filipino: ["SW", "W", "Inside"] },
-  "up/right": { clockwise: ["WNW", "N"], filipino: ["ENE", "W"] },
-  "up/left": { clockwise: ["SW", "E"], filipino: ["NW", "N", "Inside"] },
-};
+const positions = new Map<
+  string,
+  {
+    clockwise: readonly [Direction16, Direction16];
+    filipino: readonly [Direction16, Direction16, ("Inside" | "Outside")?];
+  }
+>([
+  ["up/up", { clockwise: ["W", "S"], filipino: ["SE", "N", "Outside"] }],
+  ["down/down", { clockwise: ["E", "N"], filipino: ["NW", "S", "Outside"] }],
+  ["right/right", { clockwise: ["N", "W"], filipino: ["SW", "E", "Outside"] }],
+  ["left/left", { clockwise: ["S", "E"], filipino: ["NE", "W", "Outside"] }],
+  ["down/left", { clockwise: ["ESE", "S"], filipino: ["WSW", "E"] }],
+  ["down/right", { clockwise: ["NE", "W"], filipino: ["SE", "S", "Inside"] }],
+  ["right/up", { clockwise: ["NW", "S"], filipino: ["NE", "E", "Inside"] }],
+  ["right/down", { clockwise: ["NNE", "E"], filipino: ["SSE", "N"] }],
+  ["left/up", { clockwise: ["SSW", "W"], filipino: ["NNW", "S"] }],
+  ["left/down", { clockwise: ["SE", "N"], filipino: ["SW", "W", "Inside"] }],
+  ["up/right", { clockwise: ["WNW", "N"], filipino: ["ENE", "W"] }],
+  ["up/left", { clockwise: ["SW", "E"], filipino: ["NW", "N", "Inside"] }],
+]);
 
 function pairCallout(
   first: PortentArrow,
   second: PortentArrow,
   strategy: "none" | "clockwise" | "filipino",
 ) {
-  const plan = positions[`${first}/${second}`];
+  const plan = positions.get(`${first}/${second}`);
   if (strategy !== "none" && plan !== undefined) {
     const [start, next, zone] = plan[strategy];
     return callout(`portentPlan${zone ?? ""}`, {
@@ -66,9 +62,9 @@ export const portentTriggers: Triggers = [
   {
     id: "tele-portent-pair",
     eventKind: "GainsEffect",
-    condition: (context) => context.event.effectId in arrows && inP1(context) && isYou(context),
+    condition: (context) => arrows.has(context.event.effectId) && inP1(context) && isYou(context),
     postRun: ({ event, context, state }) => {
-      const arrow = arrows[event.effectId];
+      const arrow = arrows.get(event.effectId);
       const slot = event.durationMs < 8000 ? "first" : "second";
       if (arrow === undefined || state.portents[slot] === arrow) {
         return undefined;
@@ -85,7 +81,7 @@ export const portentTriggers: Triggers = [
   {
     id: "tele-portent-move-away",
     eventKind: "LosesEffect",
-    condition: (context) => context.event.effectId in arrows && inP1(context) && isYou(context),
+    condition: (context) => arrows.has(context.event.effectId) && inP1(context) && isYou(context),
     postRun: ({ state }) => {
       if (state.portents.first === undefined) {
         return { state: { ...state, portents: {} } };

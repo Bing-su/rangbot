@@ -5,17 +5,17 @@ export type ManaSphere = { element: SphereElement | "blackHole"; point: Point2 |
 export type ManaPlan = {
   popSide: "E" | "W";
   blackHole: "E" | "W";
-  shapes: readonly [SphereElement, SphereElement];
+  elements: readonly [SphereElement, SphereElement];
 };
 export type ManaState = { spheres: Readonly<Record<string, ManaSphere>>; plan: ManaPlan | null };
 
-export const sphereTypes: Readonly<Record<string, ManaSphere["element"]>> = {
-  "19205": "blackHole",
-  "19206": "water",
-  "19207": "wind",
-  "19208": "lightning",
-  "19209": "fire",
-};
+export const sphereTypes = new Map<string, ManaSphere["element"]>([
+  ["19205", "blackHole"],
+  ["19206", "water"],
+  ["19207", "wind"],
+  ["19208", "lightning"],
+  ["19209", "fire"],
+]);
 
 export function initialMana(): ManaState {
   return { spheres: {}, plan: null };
@@ -38,12 +38,12 @@ export function solveMana(spheres: ManaState["spheres"]): ManaPlan | undefined {
   if (first.point.x < 100 !== second.point.x < 100 || first.element === second.element) {
     return undefined;
   }
-  const shapes = new Set([first.element, second.element]);
-  const water = shapes.has("water");
-  const fire = shapes.has("fire");
-  const lightning = shapes.has("lightning");
+  const elements = new Set([first.element, second.element]);
+  const water = elements.has("water");
+  const fire = elements.has("fire");
+  const lightning = elements.has("lightning");
   // Only these three pairs leave a safe platform; contradictory shapes cannot select a side.
-  if (!((water && fire) || (water && lightning) || (fire && shapes.has("wind")))) {
+  if (!((water && fire) || (water && lightning) || (fire && elements.has("wind")))) {
     return undefined;
   }
   const popSide = first.point.x < 100 ? "E" : "W";
@@ -51,7 +51,7 @@ export function solveMana(spheres: ManaState["spheres"]): ManaPlan | undefined {
   return {
     popSide,
     blackHole: water ? popSide : nonPop,
-    shapes:
+    elements:
       first.element < second.element
         ? [first.element, second.element]
         : [second.element, first.element],

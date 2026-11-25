@@ -18,44 +18,44 @@ type State = {
 };
 
 const directions: readonly Direction[] = ["NW", "N", "NE", "SE", "S", "SW"],
-  cardNumbers: Readonly<Record<string, number>> = {
-    "43EE": 1,
-    "43EF": 2,
-    "43F0": 3,
-    "43F1": 4,
-    "43F2": 5,
-    "43F3": 6,
-  },
-  firstDraw: Readonly<Record<string, number>> = {
-    "970A": 1,
-    "970B": 2,
-    "970C": 3,
-    "970D": 4,
-    "970E": 5,
-    "970F": 6,
-  },
-  laterDraw: Readonly<Record<string, number>> = {
-    "9710": 1,
-    "9711": 2,
-    "9712": 3,
-    "9713": 4,
-    "9714": 5,
-    "9715": 6,
-  },
-  threeCard: Readonly<Record<string, readonly Direction[]>> = {
-    "970A": ["SE", "SW", "N"],
-    "970B": ["N", "SE", "SW"],
-    "970C": ["NW", "NE", "S"],
-    "970D": ["NE", "S", "NW"],
-    "970E": ["SW", "N", "SE"],
-    "970F": ["S", "NW", "NE"],
-  },
+  cardNumbers = new Map<string, number>([
+    ["43EE", 1],
+    ["43EF", 2],
+    ["43F0", 3],
+    ["43F1", 4],
+    ["43F2", 5],
+    ["43F3", 6],
+  ]),
+  firstDraw = new Map<string, number>([
+    ["970A", 1],
+    ["970B", 2],
+    ["970C", 3],
+    ["970D", 4],
+    ["970E", 5],
+    ["970F", 6],
+  ]),
+  laterDraw = new Map<string, number>([
+    ["9710", 1],
+    ["9711", 2],
+    ["9712", 3],
+    ["9713", 4],
+    ["9714", 5],
+    ["9715", 6],
+  ]),
+  threeCard = new Map<string, readonly Direction[]>([
+    ["970A", ["SE", "SW", "N"]],
+    ["970B", ["N", "SE", "SW"]],
+    ["970C", ["NW", "NE", "S"]],
+    ["970D", ["NE", "S", "NW"]],
+    ["970E", ["SW", "N", "SE"]],
+    ["970F", ["S", "NW", "NE"]],
+  ]),
   readCard = (event: Extract<LogEvent, { kind: "CombatantMemory" }>) => {
     const npc = readMemoryField(event, "BNpcID");
     if (npc.kind === "duplicate") {
       return "unavailable";
     }
-    const number = cardNumbers[memoryNpcId(event) ?? ""];
+    const number = cardNumbers.get(memoryNpcId(event) ?? "");
     if (number === undefined) {
       return undefined;
     }
@@ -173,10 +173,10 @@ export const encounter = defineEncounter({
             state.cards.NE?.number === 3
               ? "two"
               : "three",
-          number = firstDraw[event.abilityId],
+          number = firstDraw.get(event.abilityId),
           first = directions.find((direction) => state.cards[direction]?.number === number),
           single = first === undefined ? [] : [first],
-          safe = pattern === "two" ? single : [...(threeCard[event.abilityId] ?? [])],
+          safe = pattern === "two" ? single : [...(threeCard.get(event.abilityId) ?? [])],
           start = safe[0];
         return {
           state: { ...state, pattern, drawn: [event.abilityId], safe },
@@ -208,7 +208,7 @@ export const encounter = defineEncounter({
       condition: ({ state }) => state.drawn.length > 0,
       postRun: ({ state, event }) => {
         const direction = directions.find(
-            (candidate) => state.cards[candidate]?.number === laterDraw[event.abilityId],
+            (candidate) => state.cards[candidate]?.number === laterDraw.get(event.abilityId),
           ),
           safe =
             state.pattern === "two" && direction !== undefined

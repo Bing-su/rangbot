@@ -15,6 +15,7 @@ import {
   responses,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { endOracleMechanic, oracle } from "./oracle-phase";
 import { futuresParty } from "./party";
@@ -28,7 +29,7 @@ const positionFreshness = { maxAgeMs: 750 };
 const isApocalypse = ({ state }: { state: Pick<State, "oracle"> }) => state.oracle === "apocalypse";
 
 function side(x: number | "" | undefined): ApocalypseState["originalSide"] {
-  if (typeof x !== "number" || x === center.x) {
+  if (!hasCoordinate(x) || x === center.x) {
     return null;
   }
   return x > center.x ? "east" : "west";

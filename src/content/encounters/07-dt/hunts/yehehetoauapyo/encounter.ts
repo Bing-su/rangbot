@@ -11,12 +11,12 @@ const boss = "Yehehetoaua'pyo";
 type Turn = "left" | "right";
 type Side = "front" | "right" | "back" | "left" | "unknown";
 type State = { windups: Turn[]; followup: { ability: string; side: Side } | null };
-const cleaves: Readonly<Record<string, Record<Turn | "unknown", readonly [Side, Side]>>> = {
-  "96E8": { left: ["back", "left"], right: ["back", "right"], unknown: ["back", "unknown"] },
-  "96E9": { left: ["front", "right"], right: ["front", "left"], unknown: ["front", "unknown"] },
-  "96EA": { left: ["right", "left"], right: ["left", "right"], unknown: ["unknown", "unknown"] },
-  "96EB": { left: ["left", "right"], right: ["right", "left"], unknown: ["unknown", "unknown"] },
-};
+const cleaves = new Map<string, Record<Turn | "unknown", readonly [Side, Side]>>([
+  ["96E8", { left: ["back", "left"], right: ["back", "right"], unknown: ["back", "unknown"] }],
+  ["96E9", { left: ["front", "right"], right: ["front", "left"], unknown: ["front", "unknown"] }],
+  ["96EA", { left: ["right", "left"], right: ["left", "right"], unknown: ["unknown", "unknown"] }],
+  ["96EB", { left: ["left", "right"], right: ["right", "left"], unknown: ["unknown", "unknown"] }],
+]);
 const cleaveMatch = { abilityId: ["96E8", "96E9", "96EA", "96EB"], source: boss } as const;
 
 const followup = {
@@ -68,7 +68,7 @@ export const encounter = defineEncounter({
       postRun: ({ state, event }) => {
         const ability = event.abilityId;
         const [turn, ...windups] = state.windups;
-        const [first, second] = cleaves[ability]?.[turn ?? "unknown"] ?? ["unknown", "unknown"];
+        const [first, second] = cleaves.get(ability)?.[turn ?? "unknown"] ?? ["unknown", "unknown"];
         return {
           state: { windups, followup: { ability, side: second } },
           alerts: [

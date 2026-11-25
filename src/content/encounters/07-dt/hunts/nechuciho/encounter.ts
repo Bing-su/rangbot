@@ -11,11 +11,11 @@ const boss = "Nechuciho";
 type WhisperStart = "behind" | "right" | "front";
 type State = { nextWhisper: WhisperStart | null; activeWhisper: WhisperStart | null };
 const initialState = (): State => ({ nextWhisper: null, activeWhisper: null });
-const whisperStarts: Readonly<Record<string, WhisperStart>> = {
-  "9A45": "behind",
-  "9A46": "right",
-  "9A47": "front",
-};
+const whisperStarts = new Map<string, WhisperStart>([
+  ["9A45", "behind"],
+  ["9A46", "right"],
+  ["9A47", "front"],
+]);
 
 export const encounter = defineEncounter({
   id: "dt-hunt-nechuciho",
@@ -33,7 +33,7 @@ export const encounter = defineEncounter({
       match: { abilityId: ["9A45", "9A46", "9A47"], source: boss },
       updateState: ({ event, state }) => ({
         ...state,
-        nextWhisper: whisperStarts[event.abilityId] ?? null,
+        nextWhisper: whisperStarts.get(event.abilityId) ?? null,
       }),
     },
     {

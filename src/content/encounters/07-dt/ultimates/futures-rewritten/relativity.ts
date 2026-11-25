@@ -10,6 +10,7 @@ import {
   responses,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import { endOracleMechanic, oracle } from "./oracle-phase";
 import type { Trigger, Triggers } from "./settings";
@@ -75,10 +76,10 @@ function relativityNorth(state: RelativityState): Direction8 | undefined {
   return ambiguous === undefined ? north : undefined;
 }
 
-const relativePlacements: Record<Role, Record<RelativityDebuff, readonly number[]>> = {
+const relativePlacements = {
   dps: { shortFire: [3, 5], mediumFire: [2], longFire: [4], ice: [4] },
   support: { shortFire: [0], mediumFire: [6], longFire: [1, 7], ice: [0] },
-};
+} satisfies Record<Role, Record<RelativityDebuff, readonly number[]>>;
 
 function instruction(debuff: RelativityDebuff, role: Role | null, step: number) {
   if (debuff === "ice") {
@@ -214,7 +215,7 @@ export const relativityTriggers: Triggers = [
     match: { npcBaseId: "17832" },
     condition: ({ state }) => state.oracle === "relativity",
     updateState: ({ state, event }) => {
-      if (typeof event.x !== "number" || typeof event.y !== "number") {
+      if (!hasCoordinate(event.x) || !hasCoordinate(event.y)) {
         return state;
       }
       const bearing = bearingRadians({ x: 100, y: 100 }, { x: event.x, y: event.y });

@@ -8,16 +8,16 @@ import {
 } from "$src/content/api";
 
 const boss = "Keheniheyamewi";
-const marchDirections: Readonly<Record<string, string>> = {
-  "871": "forward",
-  "872": "backward",
-  "873": "left",
-  "874": "right",
-};
+const marchDirections = new Map<string, string>([
+  ["871", "forward"],
+  ["872", "backward"],
+  ["873", "left"],
+  ["874", "right"],
+]);
 const marchMatch = { effectId: ["871", "872", "873", "874"], source: boss } as const;
 
 function marchWarning(key: string, effectId: string) {
-  const direction = marchDirections[effectId];
+  const direction = marchDirections.get(effectId);
   return direction === undefined
     ? {}
     : { alerts: [callout(key, { severity: "info", values: { direction } })] };

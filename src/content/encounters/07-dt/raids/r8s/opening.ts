@@ -13,6 +13,7 @@ import {
   rotate16,
   rotate8,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./state";
 
@@ -110,7 +111,7 @@ export const opening = [
     match: { abilityId: "A3B4", source: "Wolf of Wind" },
     postRun: ({ event, state }) => {
       const next = { ...state, decayCount: state.decayCount + 1 };
-      if (next.decayCount !== 2 || typeof event.x !== "number" || typeof event.y !== "number") {
+      if (next.decayCount !== 2 || !hasCoordinate(event.x) || !hasCoordinate(event.y)) {
         return { state: next };
       }
       const dir = direction({ x: event.x, y: event.y });

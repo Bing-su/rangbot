@@ -19,12 +19,12 @@ import { completeParty } from "./party";
 import type { Triggers } from "./settings";
 import type { State } from "./state";
 
-const elements: Readonly<Record<string, MeteorElement>> = {
-  "1EBF25": "wind",
-  "1EBF26": "dark",
-  "1EBF27": "earth",
-  "1EBF28": "fire",
-};
+const elements = new Map<string, MeteorElement>([
+  ["1EBF25", "wind"],
+  ["1EBF26", "dark"],
+  ["1EBF27", "earth"],
+  ["1EBF28", "fire"],
+]);
 
 export function meteorTowerAssignment(
   state: State,
@@ -226,7 +226,7 @@ export const meteorTriggers = [
     match: { change: "Add" },
     updateState: ({ event, state }) => {
       const npc = memoryNpcId(event);
-      const kind = npc === undefined ? undefined : elements[npc];
+      const kind = npc === undefined ? undefined : elements.get(npc);
       const x = memoryNumber(event, "PosX");
       return kind === undefined || x === undefined
         ? state

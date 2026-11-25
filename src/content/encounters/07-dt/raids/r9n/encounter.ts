@@ -144,11 +144,8 @@ export const encounter = defineEncounter({
             alerts: [callout("avoidBats", { ...info, durationMs })],
           };
         }
-        const values = {
-          first,
-          second: second ?? "Unknown",
-          ...(ring === "middle" ? { third: third ?? "Unknown" } : {}),
-        };
+        const pair = { first, second: second ?? "Unknown" };
+        const values = ring === "middle" ? { ...pair, third: third ?? "Unknown" } : pair;
         return { state: next, alerts: [callout(key, { ...info, durationMs, values })] };
       },
     })),

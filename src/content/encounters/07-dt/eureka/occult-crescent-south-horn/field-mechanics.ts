@@ -9,6 +9,7 @@ import {
   type PhantomJob,
   currentPhantomJob,
 } from "$src/content/encounters/07-dt/eureka/phantom-job";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./state";
 
@@ -22,7 +23,7 @@ function canDispel(job: PhantomJob | null): boolean {
 }
 
 function safeWedge(heading: number | "" | undefined): State["sisyphusWedge"] {
-  if (typeof heading !== "number") {
+  if (!hasCoordinate(heading)) {
     return "unknown";
   }
   return isCardinal(direction8(headingBearingRadians(heading))) ? "intercards" : "cardinals";

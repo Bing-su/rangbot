@@ -27,13 +27,15 @@ const inLineEffects = new Map<string, InLineOrder>([
 export function inLineOrder(effectId: string): InLineOrder | undefined {
   return inLineEffects.get(effectId);
 }
-export const towerIndex: Readonly<Record<InLineOrder, number>> = { 1: 2, 2: 3, 3: 0, 4: 1 };
-const towerPatterns: Readonly<Partial<Record<Direction8, readonly Direction8[]>>> = {
-  SE: ["SE", "NW", "SW", "NE"],
-  NE: ["NE", "SW", "NW", "SE"],
-  NW: ["NW", "SE", "NE", "SW"],
-  SW: ["SW", "NE", "SE", "NW"],
-};
+export const towerIndex = { 1: 2, 2: 3, 3: 0, 4: 1 } satisfies Readonly<
+  Record<InLineOrder, number>
+>;
+const towerPatterns = new Map<Direction8, readonly Direction8[]>([
+  ["SE", ["SE", "NW", "SW", "NE"]],
+  ["NE", ["NE", "SW", "NW", "SE"]],
+  ["NW", ["NW", "SE", "NE", "SW"]],
+  ["SW", ["SW", "NE", "SE", "NW"]],
+]);
 
 export function initialFlesh(): FleshState {
   return { orders: {}, bond: null, towers: [], coilStart: null, splits: 0, chainLinks: [] };
@@ -44,7 +46,7 @@ export function blobTowerPattern(point: Point2): readonly Direction8[] | undefin
   const bearing = bearingRadians({ x: 100, y: 100 }, point);
   const quadrant =
     bearing === undefined ? undefined : quadrants[Math.floor(bearing / (Math.PI / 2))];
-  return quadrant === undefined ? undefined : towerPatterns[quadrant];
+  return quadrant === undefined ? undefined : towerPatterns.get(quadrant);
 }
 
 export function coilExit(state: FleshState, opposite = false): Direction8 | undefined {

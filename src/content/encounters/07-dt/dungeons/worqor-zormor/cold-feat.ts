@@ -8,6 +8,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
+import { hasCoordinate } from "$src/content/geometry";
 
 import type { State } from "./encounter";
 
@@ -151,7 +152,7 @@ export const coldFeatTriggers = [
     updateState: ({ event, state }) => {
       const { x, y, heading } = event;
       const direction =
-        typeof x === "number" && typeof y === "number" && typeof heading === "number"
+        hasCoordinate(x) && hasCoordinate(y) && hasCoordinate(heading)
           ? iceScream(x, y, heading)
           : null;
       return { ...state, cleaves: { ...state.cleaves, [event.sourceId]: direction } };
@@ -163,7 +164,7 @@ export const coldFeatTriggers = [
     match: { abilityId: "8DAF", source: "Qorrloh Teh" },
     updateState: ({ event, state }) => {
       const { x, y } = event;
-      const direction = typeof x === "number" && typeof y === "number" ? frozenSwirl(x, y) : null;
+      const direction = hasCoordinate(x) && hasCoordinate(y) ? frozenSwirl(x, y) : null;
       return { ...state, cleaves: { ...state.cleaves, [event.sourceId]: direction } };
     },
   },
