@@ -122,16 +122,12 @@ test("toggles visibility without requesting a sample and saves independent windo
   await visibility.click();
   await expect(page.getByRole("switch", { name: "Timeline", exact: true })).not.toBeChecked();
   expect(
-    await page.evaluate(() => {
-      const messages: unknown = Reflect.get(globalThis, "surfaceMessages");
-      return (
-        Array.isArray(messages) &&
-        messages.some(
-          (message: unknown) =>
-            typeof message === "string" && message.startsWith("rangbot:surface-preview:"),
-        )
-      );
-    }),
+    await page.evaluate(
+      () =>
+        globalThis.surfaceMessages?.some((message) =>
+          message.startsWith("rangbot:surface-preview:"),
+        ) ?? false,
+    ),
   ).toBe(false);
   await page.getByLabel("Window width").fill("640");
   await page.getByLabel("Window height").fill("520");
@@ -178,11 +174,11 @@ test("keeps demo speech independent of live reconnects and resets", async ({ pag
       value: {
         cancel: () => {
           cancellations += 1;
-          Reflect.set(globalThis, "speechCancellations", cancellations);
+          globalThis.speechCancellations = cancellations;
         },
         speak: (utterance: EventTarget) => {
           starts += 1;
-          Reflect.set(globalThis, "speechStarts", starts);
+          globalThis.speechStarts = starts;
           utterance.dispatchEvent(new Event("start"));
         },
       },
@@ -192,9 +188,9 @@ test("keeps demo speech independent of live reconnects and resets", async ({ pag
   const demo = page.getByRole("region", { name: "Training replay" });
   await demo.getByRole("button", { name: "Speech and sound" }).click();
   await expect
-    .poll(async () => page.evaluate(() => Number(Reflect.get(globalThis, "speechStarts"))))
+    .poll(async () => page.evaluate(() => Number(globalThis.speechStarts)))
     .toBeGreaterThan(0);
-  const before = await page.evaluate(() => Number(Reflect.get(globalThis, "speechCancellations")));
+  const before = await page.evaluate(() => Number(globalThis.speechCancellations));
   await sendInput(page, { kind: "inputStarted", sourceId: "live-during-demo" });
   await sendInput(page, {
     kind: "sourceLost",
@@ -202,9 +198,7 @@ test("keeps demo speech independent of live reconnects and resets", async ({ pag
     sequence: 1,
     elapsedMs: 0,
   });
-  expect(await page.evaluate(() => Number(Reflect.get(globalThis, "speechCancellations")))).toBe(
-    before,
-  );
+  expect(await page.evaluate(() => Number(globalThis.speechCancellations))).toBe(before);
 });
 
 test("completes and restarts training with localized status on a narrow screen", async ({

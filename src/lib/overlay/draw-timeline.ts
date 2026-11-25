@@ -1,9 +1,9 @@
 import type { iconSchema } from "$src/engine/icon";
 import type { z } from "zod";
 
-import { canvasContext } from "./canvas-context";
+import { type DrawingCanvas, type DrawingContext, canvasContext } from "./canvas-context";
 import type { OverlayFrame, TimelineRow } from "./overlay-frame";
-import { loadIcon } from "./overlay-icons";
+import type { IconLoader } from "./overlay-icons";
 import { presentation } from "./overlay-presentation";
 import { paintContent } from "./paint-content";
 import {
@@ -37,7 +37,7 @@ type Layout = {
 };
 type PaintedRow = Row & { icon: HTMLImageElement | undefined; failed: boolean };
 type Paint = {
-  context: CanvasRenderingContext2D;
+  context: DrawingContext;
   frame: OverlayFrame;
   foreground: string;
   muted: string;
@@ -45,7 +45,7 @@ type Paint = {
   stackedLabel?: ((entry: Entry) => string[] | undefined) | undefined;
 };
 const imminentMs = 10_000;
-const choiceCache = new WeakMap<CanvasRenderingContext2D, ChoiceGeometry>();
+const choiceCache = new WeakMap<DrawingContext, ChoiceGeometry>();
 const formats = new Map<string, Intl.NumberFormat>(),
   numberFormat = (language: string) => {
     let format = formats.get(language);
@@ -283,7 +283,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
     }
     return finishLayout(layout, limit);
   },
-  loadRow = async (row: Row, frame: OverlayFrame): Promise<PaintedRow> => {
+  loadRow = async (row: Row, frame: OverlayFrame, loadIcon: IconLoader): Promise<PaintedRow> => {
     let id: z.infer<typeof iconSchema> | undefined = row.entry.icon;
     if (row.entry.kind !== undefined && row.entry.kind !== "event") {
       id = markerIcons[row.entry.kind];
@@ -356,8 +356,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
     JSON.stringify([entry.label, isMarker(entry), entry.group !== undefined, hasCountdown(entry)]),
   stackedLineHeight = (frame: OverlayFrame) => eventFontSize(frame) + 2,
   choiceMinimumWidth =
-    (context: CanvasRenderingContext2D, frame: OverlayFrame, hasIcons: boolean) =>
-    (entry: Entry) => {
+    (context: DrawingContext, frame: OverlayFrame, hasIcons: boolean) => (entry: Entry) => {
       if (isMarker(entry)) {
         context.font = "12px sans-serif";
         return Math.ceil(context.measureText(entry.label).width) + 46;
@@ -370,7 +369,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
       );
     },
   measureChoiceText = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     frame: OverlayFrame,
     width: number,
     hasIcons: boolean,
@@ -421,7 +420,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
     return { metrics, stackedLabel };
   },
   measureChoices = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     frame: OverlayFrame,
     width: number,
     hasIcons: boolean,
@@ -458,7 +457,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
     choiceCache.set(context, measured);
     return measured;
   },
-  ellipsize = (context: CanvasRenderingContext2D, value: string, width: number) => {
+  ellipsize = (context: DrawingContext, value: string, width: number) => {
     const letters = Array.from(value);
     while (
       letters.length > 0 &&
@@ -469,7 +468,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
     return `${letters.join("").trimEnd()}…`;
   },
   paintCountdown = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     text: string,
     font: string,
     right: number,
@@ -593,7 +592,11 @@ const formats = new Map<string, Intl.NumberFormat>(),
     }
     paintText(paint, row, hasIcons);
   },
-  drawTimeline = async (canvas: HTMLCanvasElement, frame: OverlayFrame): Promise<boolean> => {
+  drawTimeline = async (
+    canvas: DrawingCanvas,
+    frame: OverlayFrame,
+    loadIcon: IconLoader,
+  ): Promise<boolean> => {
     const scale = frame.scale / 100,
       width = frame.surfaceSizes.timeline.width / scale,
       maximumHeight = Math.min(
@@ -618,7 +621,7 @@ const formats = new Map<string, Intl.NumberFormat>(),
       visible = geometry === undefined ? { rows: [] } : visibleRows(frame, maximumHeight, geometry),
       palette = presentation.palettes[frame.style],
       [rows, timer, clock] = await Promise.all([
-        Promise.all(visible.rows.map(async (row) => loadRow(row, frame))),
+        Promise.all(visible.rows.map(async (row) => loadRow(row, frame, loadIcon))),
         frame.title === undefined ? undefined : loadIcon("ui.timer", palette.foreground),
         frame.title === undefined ? undefined : loadIcon("ui.clock", palette.muted),
       ]);

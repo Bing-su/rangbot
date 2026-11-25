@@ -89,14 +89,14 @@ const create = (scene: Scene) => {
       },
     };
   },
-  checkpoints: Record<Scene, number> = {
+  checkpoints = {
     automatic: 0,
     unselected: 9500,
     loop: 3000,
     overlap: 5000,
     diagrams: 18_000,
     speech: 2500,
-  },
+  } satisfies Record<Scene, number>,
   summerfordDemo = { create, scenes, checkpoints, durationMs: 30_000 };
 
 export { summerfordDemo };

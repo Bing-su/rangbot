@@ -132,7 +132,7 @@ test("persists overlay section visibility independently", async ({ page }) => {
 test("saves text scale independently of window width and reports rejection", async ({ page }) => {
   await page.addInitScript(() => {
     const messages: string[] = [];
-    Reflect.set(globalThis, "scaleMessages", messages);
+    globalThis.scaleMessages = messages;
     Object.defineProperty(globalThis, "chrome", {
       configurable: true,
       value: {
@@ -155,7 +155,7 @@ test("saves text scale independently of window width and reports rejection", asy
   await chooseSetting(page, "Text and icon scale", "125%");
   await expect(preview).toHaveCSS("width", "380px");
   await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "scaleMessages"))))
+    .poll(async () => page.evaluate(() => String(globalThis.scaleMessages)))
     .toContain("rangbot:scale:125");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
@@ -173,7 +173,7 @@ test("saves text scale independently of window width and reports rejection", asy
     ),
   );
   await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "scaleMessages"))))
+    .poll(async () => page.evaluate(() => String(globalThis.scaleMessages)))
     .toContain("rangbot:scale:125");
 });
 
@@ -291,7 +291,7 @@ test("saves a positioned overlay and requests restoration on the next connection
 }) => {
   await page.addInitScript(() => {
     const messages: string[] = [];
-    Reflect.set(globalThis, "positionMessages", messages);
+    globalThis.positionMessages = messages;
     Object.defineProperty(globalThis, "chrome", {
       configurable: true,
       value: {
@@ -321,7 +321,7 @@ test("saves a positioned overlay and requests restoration on the next connection
     ),
   );
   await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "positionMessages"))))
+    .poll(async () => page.evaluate(() => String(globalThis.positionMessages)))
     .toContain("rangbot:position:set:-1200,45");
   await page.evaluate(() =>
     globalThis.dispatchEvent(

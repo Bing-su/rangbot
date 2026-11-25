@@ -87,7 +87,7 @@ for (const [kind, query] of [
   test(`marks the right edge with N in the rotated ${kind}`, async ({ page }) => {
     await page.addInitScript(() => {
       const textCalls: [string, number, number][] = [];
-      Reflect.set(globalThis, "arenaTextCalls", textCalls);
+      globalThis.arenaTextCalls = textCalls;
       // oxlint-disable-next-line typescript/unbound-method
       const original = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function fillText(
@@ -96,12 +96,12 @@ for (const [kind, query] of [
       ) {
         const [text, x, y] = args;
         textCalls.push([text, x, y]);
-        Reflect.apply(original, this, args);
+        original.apply(this, args);
       };
     });
     await page.goto(`/tests/browser/arena.html?${query}`);
     await expect
-      .poll(async () => page.evaluate((): unknown => Reflect.get(globalThis, "arenaTextCalls")))
+      .poll(async () => page.evaluate(() => globalThis.arenaTextCalls))
       .toContainEqual(["N", 104, 56]);
   });
 }
@@ -208,7 +208,7 @@ test("draws labeled markers with a text equivalent", async ({ page }) => {
       // Invoke the original method with the active canvas context.
       // oxlint-disable-next-line typescript/unbound-method
       original = CanvasRenderingContext2D.prototype.fillText;
-    Reflect.set(globalThis, "markerLabels", painted);
+    globalThis.markerLabels = painted;
     CanvasRenderingContext2D.prototype.fillText = function fillText(text, ...args) {
       painted.push(text);
       return original.call(this, text, ...args);
@@ -216,7 +216,5 @@ test("draws labeled markers with a text equivalent", async ({ page }) => {
   });
   await page.goto("/tests/browser/arena.html?labels=1");
   await expect(page.getByText("Go to A; avoid 12")).toBeVisible();
-  await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "markerLabels"))))
-    .toBe("A,12");
+  await expect.poll(async () => page.evaluate(() => String(globalThis.markerLabels))).toBe("A,12");
 });

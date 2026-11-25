@@ -6,9 +6,12 @@ import { scene } from "$project/tests/fixtures/synthetic-example/scene";
 import App from "$src/app.svelte";
 import { content } from "$src/engine/content";
 import { readCatalogs } from "$src/engine/content-catalog";
+import type { sessionSchemas } from "$src/engine/session/session-schema";
 import { createI18n } from "$src/i18n";
+import type { Immutable } from "immer";
 // The synthetic encounter has one trigger.
 import { mount } from "svelte";
+import type { z } from "zod";
 
 const target = document.getElementById("app"),
   // Distinct IDs let the density fixture show six simultaneous rows.
@@ -47,9 +50,10 @@ const target = document.getElementById("app"),
         ...example.encounterLogRules[0],
         alert: { instruction: scene, messageKey: "sceneDescription" },
       },
-    ],
+    ] as const,
   };
-let liveEncounter: unknown = sceneEncounter;
+let liveEncounter: Immutable<z.input<typeof sessionSchemas.encounterSchema>> | typeof dynamic =
+  sceneEncounter;
 if (new URLSearchParams(globalThis.location.search).has("countdown")) {
   liveEncounter = {
     ...sceneEncounter,

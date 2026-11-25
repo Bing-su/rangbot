@@ -11,7 +11,7 @@ for (const width of [320, 640, 1100]) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.addInitScript(() => {
       const labels: string[] = [];
-      Reflect.set(globalThis, "timelineLabels", labels);
+      globalThis.timelineLabels = labels;
       // Canvas supplies the same instance when the wrapper calls the original method.
       // oxlint-disable-next-line typescript/unbound-method
       const drawText = CanvasRenderingContext2D.prototype.fillText;
@@ -21,9 +21,7 @@ for (const width of [320, 640, 1100]) {
       };
     });
     const labels = async () =>
-      z
-        .array(z.string())
-        .parse(await page.evaluate((): unknown => Reflect.get(globalThis, "timelineLabels")));
+      z.array(z.string()).parse(await page.evaluate(() => globalThis.timelineLabels));
 
     await page.setViewportSize({ width: width + 16, height: 480 });
     await page.goto(`/tests/browser/choice-canvas.html?width=${width}`);

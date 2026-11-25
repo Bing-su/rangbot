@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+interface Palette {
+  background: string;
+  foreground: string;
+  muted: string;
+  border: string;
+  progress: string;
+  active: string;
+  track: string;
+  progressFill: string;
+  activeFill: string;
+  row: string;
+  alertBackground: string;
+  severity: { alarm: string; alert: string; info: string };
+}
+
 // Add theme IDs here; the picker uses this schema and every ID requires a palette below.
 const style = z.enum(["light", "dark"]),
   palettes = {
@@ -31,6 +46,6 @@ const style = z.enum(["light", "dark"]),
       alertBackground: "#0f1319",
       severity: { alarm: "#ff9692", alert: "#ffe08a", info: "#f1f5f9" },
     },
-  } as const satisfies Record<z.infer<typeof style>, unknown>,
+  } as const satisfies Record<z.infer<typeof style>, Palette>,
   presentation = { palettes, style };
 export { presentation };

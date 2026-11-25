@@ -1,14 +1,19 @@
 import { expect, it, vi } from "vite-plus/test";
 
-import { drawOverlay } from "./draw-overlay";
+import type { DrawingContext } from "./canvas-context";
+import { createOverlayRenderer } from "./draw-overlay";
 import type { OverlayFrame, TimelineChoice, TimelineRow } from "./overlay-frame";
-import { loadIcon } from "./overlay-icons";
+import type { IconLoader } from "./overlay-icons";
 import { surfaceOpacity } from "./surface-opacity";
 import { surfaceSize } from "./surface-size";
 import { visibleAlerts } from "./visible-alerts";
 
 vi.setConfig({ testTimeout: 5000 });
-vi.mock("./overlay-icons", () => ({ loadIcon: vi.fn<() => Promise<unknown>>(async () => ({})) }));
+// SAFETY: The recording canvas records the image passed to drawImage without accessing DOM image properties.
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion
+const decodedIcon = { complete: true } as HTMLImageElement;
+const loadIcon = vi.fn<IconLoader>(async () => decodedIcon);
+const drawOverlay = createOverlayRenderer(loadIcon);
 
 const recordingCanvas = (
     textWidth: (text: string, font: string) => number = (text) => text.length * 8,
@@ -20,8 +25,15 @@ const recordingCanvas = (
       rectangles: { x: number; y: number; width: number; height: number; color: string }[] = [],
       context = {
         fillStyle: "",
-        textAlign: "left",
+        textAlign: "left" as const,
+        textBaseline: "alphabetic" as const,
         font: "",
+        globalAlpha: 1,
+        globalCompositeOperation: "source-over" as const,
+        lineCap: "butt" as const,
+        lineJoin: "miter" as const,
+        lineWidth: 1,
+        strokeStyle: "",
         clearRect: vi.fn<() => void>(),
         fillRect(x: number, y: number, width: number, height: number) {
           rectangles.push({ x, y, width, height, color: this.fillStyle });
@@ -32,9 +44,13 @@ const recordingCanvas = (
         restore: vi.fn<() => void>(),
         translate: vi.fn<() => void>(),
         beginPath: vi.fn<() => void>(),
-        roundRect:
-          vi.fn<(x: number, y: number, width: number, height: number, radii: number) => void>(),
+        closePath: vi.fn<() => void>(),
+        moveTo: vi.fn<() => void>(),
+        lineTo: vi.fn<() => void>(),
+        arc: vi.fn<() => void>(),
+        roundRect: vi.fn<DrawingContext["roundRect"]>(),
         fill: vi.fn<() => void>(),
+        stroke: vi.fn<() => void>(),
         strokeText: vi.fn<() => void>(),
         strokeRect: vi.fn<() => void>(),
         drawImage: vi.fn<() => void>(),
@@ -61,9 +77,7 @@ const recordingCanvas = (
       fonts,
       rectangles,
       measure: context.measureText,
-      // The stub exposes the drawing operations exercised by this test.
-      // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-      canvas: stub as unknown as HTMLCanvasElement,
+      canvas: stub,
     };
   },
   frame: OverlayFrame = {
@@ -779,7 +793,7 @@ it("keeps countdown geometry fixed across digit changes and reserves it when wra
 });
 
 it("keeps countdown text visible and reports a failed clock image", async () => {
-  vi.mocked(loadIcon).mockResolvedValueOnce(undefined);
+  loadIcon.mockResolvedValueOnce(undefined);
   const { canvas, labels } = recordingCanvas();
   const failed = await drawOverlay(
     canvas,

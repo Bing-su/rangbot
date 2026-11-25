@@ -37,18 +37,13 @@ const setup = () => {
     read: () => { data: Uint8ClampedArray } = () => ({
       data: new Uint8ClampedArray(height * 4).fill(128),
     }),
-  ) => {
-    const stub = {
-      width: 1,
-      height,
-      getContext: () => ({
-        getImageData: read,
-      }),
-    };
-    // Only pixel reading is used at the transport boundary.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    return stub as unknown as HTMLCanvasElement;
-  };
+  ) => ({
+    width: 1,
+    height,
+    getContext: () => ({
+      getImageData: read,
+    }),
+  });
 
 it("copies pixels once per acknowledgement and ignores acknowledgements for other frames", () => {
   const { stream, buffers, posted, ack, disposed } = setup(),

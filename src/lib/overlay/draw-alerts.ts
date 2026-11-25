@@ -1,8 +1,8 @@
 import { alertCountdown } from "./alert-countdown";
-import { canvasContext } from "./canvas-context";
+import { type DrawingCanvas, type DrawingContext, canvasContext } from "./canvas-context";
 import { drawInstruction } from "./draw-instruction";
 import type { OverlayFrame } from "./overlay-frame";
-import { loadIcon } from "./overlay-icons";
+import type { IconLoader } from "./overlay-icons";
 import { presentation } from "./overlay-presentation";
 import { paintContent } from "./paint-content";
 import { severityOrder, visibleAlerts } from "./visible-alerts";
@@ -37,7 +37,7 @@ const standardFont = "600 20px sans-serif",
   rowGap = 6,
   countdownNumberWidth = 44,
   countdownWidth = 12 + 16 + 6 + countdownNumberWidth,
-  textCache = new WeakMap<CanvasRenderingContext2D, Map<string, TextLayout>>(),
+  textCache = new WeakMap<DrawingContext, Map<string, TextLayout>>(),
   graphicCache = new WeakMap<
     NonNullable<Alert["instruction"]>,
     Map<number, Promise<HTMLCanvasElement>>
@@ -51,7 +51,7 @@ const standardFont = "600 20px sans-serif",
     height: Math.max(30, lines.length * lineHeight + textPadding),
   }),
   measureAlert = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     text: string,
     iconWidth: number,
     width: number,
@@ -97,8 +97,9 @@ const standardFont = "600 20px sans-serif",
   prepareAlert = async (
     alert: Alert,
     frame: OverlayFrame,
-    measure: CanvasRenderingContext2D,
+    measure: DrawingContext,
     width: number,
+    loadIcon: IconLoader,
   ): Promise<Prepared> => {
     const severity = alert.severity ?? "info",
       color = presentation.palettes[frame.style].severity[severity],
@@ -152,7 +153,7 @@ const standardFont = "600 20px sans-serif",
   },
   truncateText = (
     { lines }: TextLayout,
-    measure: CanvasRenderingContext2D,
+    measure: DrawingContext,
     width: number,
     height: number,
   ) => {
@@ -171,7 +172,7 @@ const standardFont = "600 20px sans-serif",
   },
   compactAlert = (
     alert: Prepared,
-    measure: CanvasRenderingContext2D,
+    measure: DrawingContext,
     width: number,
     height: number,
     allowTruncation: boolean,
@@ -229,7 +230,7 @@ const standardFont = "600 20px sans-serif",
   },
   minimumAlertHeight = (
     alert: Prepared,
-    measure: CanvasRenderingContext2D,
+    measure: DrawingContext,
     width: number,
     available: number,
   ) => {
@@ -252,7 +253,7 @@ const standardFont = "600 20px sans-serif",
   reserveAlerts = (
     alerts: Prepared[],
     maximumHeight: number,
-    measure: CanvasRenderingContext2D,
+    measure: DrawingContext,
     width: number,
   ) => {
     const selected: { alert: Prepared; height: number }[] = [];
@@ -284,7 +285,7 @@ const standardFont = "600 20px sans-serif",
   fitAlerts = (
     prepared: Prepared[],
     maximumHeight: number,
-    measure: CanvasRenderingContext2D,
+    measure: DrawingContext,
     width: number,
   ) => {
     const reserved = reserveAlerts(prepared, maximumHeight, measure, width);
@@ -310,7 +311,7 @@ const standardFont = "600 20px sans-serif",
     return { rows, top, hidden, showOverflow };
   },
   paintLine = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     row: Row,
     line: MeasuredLine,
     index: number,
@@ -328,7 +329,7 @@ const standardFont = "600 20px sans-serif",
     context.fillStyle = row.color;
     context.fillText(line.text, x + iconWidth, y);
   },
-  paintBackground = (context: CanvasRenderingContext2D, row: Row, width: number) => {
+  paintBackground = (context: DrawingContext, row: Row, width: number) => {
     const left = (width - row.width) / 2,
       textHeight = row.textHeight;
     context.fillStyle = row.background;
@@ -340,7 +341,7 @@ const standardFont = "600 20px sans-serif",
       context.fillRect((width - size) / 2, row.top + textHeight + 4, size, size);
     }
   },
-  paintAlert = (context: CanvasRenderingContext2D, row: Row, width: number) => {
+  paintAlert = (context: DrawingContext, row: Row, width: number) => {
     context.font = row.font;
     for (const [index, line] of row.lines.entries()) {
       paintLine(context, row, line, index, width);
@@ -371,7 +372,11 @@ const standardFont = "600 20px sans-serif",
       context.drawImage(row.graphic, (width - size) / 2, row.top + row.textHeight + 4, size, size);
     }
   },
-  drawAlerts = async (canvas: HTMLCanvasElement, frame: OverlayFrame): Promise<boolean> => {
+  drawAlerts = async (
+    canvas: DrawingCanvas,
+    frame: OverlayFrame,
+    loadIcon: IconLoader,
+  ): Promise<boolean> => {
     const scale = frame.scale / 100,
       width = frame.surfaceSizes.alerts.width / scale,
       measure = canvas.getContext("2d", { willReadFrequently: true });
@@ -381,7 +386,7 @@ const standardFont = "600 20px sans-serif",
     measure.font = standardFont;
     const visible = visibleAlerts(frame),
       prepared = await Promise.all(
-        visible.map(async (alert) => prepareAlert(alert, frame, measure, width)),
+        visible.map(async (alert) => prepareAlert(alert, frame, measure, width, loadIcon)),
       ),
       maximumHeight = Math.min(
         frame.maximumHeight ?? 1600 / scale,

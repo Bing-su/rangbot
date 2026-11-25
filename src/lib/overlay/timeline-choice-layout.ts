@@ -176,12 +176,14 @@ function fitChoice(choice: Choice, available: number) {
   return short.hidden < full.hidden ? short : full;
 }
 
+type ChoiceLayout = { rows: Row[]; bottom: number; hidden: number };
+
 function timelineChoiceLayout(
   choice: Choice,
   top: number,
   available: number,
   metrics: ChoiceMetrics,
-): { rows: Row[]; bottom: number; hidden: number } {
+): ChoiceLayout {
   const { shown, remaining, hidden, columns } = fitChoice(choice, available);
   const columnWidth = metrics.width / columns;
   if (hidden === 0) {

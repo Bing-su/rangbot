@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { sourceRevision } from "$project/scripts/build-revision";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { readCatalogs } from "$src/engine/content-catalog";
 import { expect, test } from "@playwright/test";
 
@@ -25,7 +26,7 @@ const recording = (language = "en") => ({
     },
   ],
 });
-const file = (value: unknown) => ({
+const file = (value: InputFixture) => ({
   name: "recording.json",
   mimeType: "application/json",
   buffer: Buffer.from(JSON.stringify(value)),
@@ -207,9 +208,12 @@ test("cancels a long replay and keeps the replacement file's results", async ({ 
     // Preserve the native receiver while delaying only the browser task boundary.
     // eslint-disable-next-line typescript/unbound-method
     const post = MessagePort.prototype.postMessage;
-    MessagePort.prototype.postMessage = function (...args) {
+    MessagePort.prototype.postMessage = function (message, transferOrOptions) {
       setTimeout(() => {
-        Reflect.apply(post, this, args);
+        const options = Array.isArray(transferOrOptions)
+          ? { transfer: transferOrOptions }
+          : transferOrOptions;
+        post.call(this, message, options);
       }, 100);
     };
   });

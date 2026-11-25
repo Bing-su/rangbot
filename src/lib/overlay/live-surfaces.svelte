@@ -59,7 +59,7 @@
       cleared = false,
       render: () => Promise<void>,
       timer: ReturnType<typeof setTimeout> | undefined;
-    const cached: Record<Surface, Cached | undefined> = { timeline: undefined, alerts: undefined },
+    const cached = new Map<Surface, Cached>(),
       canvases = {
         timeline: document.createElement("canvas"),
         alerts: document.createElement("canvas"),
@@ -137,7 +137,7 @@
       }
       if (disposed || settings !== work.configuration || work.current !== checkpoint) {
         // Cancelled drawing may have changed the canvas; the next image must be rebuilt even if its key returns.
-        cached[surface] = undefined;
+        cached.delete(surface);
         return false;
       }
       if (hadFailure) {
@@ -154,13 +154,13 @@
         },
         pixelsChanged,
       );
-      cached[surface] = {
+      cached.set(surface, {
         key: work.plan.key,
         sourceId: work.sourceId,
         preview: work.positioning,
         refreshAt: now + work.plan.refreshMs,
         nextFrameAt: now + 1000 / 60,
-      };
+      });
       return true;
     };
 
@@ -177,7 +177,7 @@
         return Infinity;
       }
       const { plan, sourceId, positioning } = work,
-        previous = cached[surface],
+        previous = cached.get(surface),
         changed =
           previous?.key !== plan.key ||
           previous.sourceId !== sourceId ||
@@ -194,7 +194,7 @@
       }
       return Math.min(
         next,
-        plan.animated ? now + 1000 / 60 : (cached[surface]?.refreshAt ?? Infinity),
+        plan.animated ? now + 1000 / 60 : (cached.get(surface)?.refreshAt ?? Infinity),
       );
     };
 
@@ -203,8 +203,7 @@
       if (configuration.current === undefined || now - snapshotAt > 3000) {
         if (!cleared) {
           hostClient.clearOverlays();
-          cached.timeline = undefined;
-          cached.alerts = undefined;
+          cached.clear();
         }
         cleared = true;
       } else {

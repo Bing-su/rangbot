@@ -1,5 +1,7 @@
 import type { Instruction } from "$src/engine/instruction";
 
+import type { DrawingContext } from "./canvas-context";
+
 type Element = Instruction["elements"][number];
 
 // Scene coordinates use a normalized 112px square.
@@ -38,10 +40,7 @@ const size = 112,
       throw error;
     }
   },
-  paintRect = (
-    context: CanvasRenderingContext2D,
-    element: Extract<Element, { kind: "rect" }>,
-  ): void => {
+  paintRect = (context: DrawingContext, element: Extract<Element, { kind: "rect" }>): void => {
     context.fillStyle = element.color;
     context.fillRect(
       element.x * size,
@@ -50,19 +49,13 @@ const size = 112,
       element.height * size,
     );
   },
-  paintCircle = (
-    context: CanvasRenderingContext2D,
-    element: Extract<Element, { kind: "circle" }>,
-  ): void => {
+  paintCircle = (context: DrawingContext, element: Extract<Element, { kind: "circle" }>): void => {
     context.fillStyle = element.color;
     context.beginPath();
     context.arc(element.x * size, element.y * size, element.radius * size, 0, Math.PI * 2);
     context.fill();
   },
-  paintLine = (
-    context: CanvasRenderingContext2D,
-    element: Extract<Element, { kind: "line" }>,
-  ): void => {
+  paintLine = (context: DrawingContext, element: Extract<Element, { kind: "line" }>): void => {
     context.strokeStyle = element.color;
     context.lineWidth = element.width * size;
     context.beginPath();
@@ -71,7 +64,7 @@ const size = 112,
     context.stroke();
   },
   paintPolygon = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     element: Extract<Element, { kind: "polygon" }>,
   ): void => {
     context.fillStyle = element.color;
@@ -86,10 +79,7 @@ const size = 112,
     context.closePath();
     context.fill();
   },
-  paintSector = (
-    context: CanvasRenderingContext2D,
-    element: Extract<Element, { kind: "sector" }>,
-  ): void => {
+  paintSector = (context: DrawingContext, element: Extract<Element, { kind: "sector" }>): void => {
     const start = (element.startDegrees * Math.PI) / 180 - Math.PI / 2;
     let end = (element.endDegrees * Math.PI) / 180 - Math.PI / 2;
     if (end <= start) {
@@ -109,7 +99,7 @@ const size = 112,
     context.fill();
   },
   paintImage = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     element: Extract<Element, { kind: "image" }>,
     image: HTMLImageElement | undefined,
   ): void => {
@@ -124,10 +114,7 @@ const size = 112,
       element.height * size,
     );
   },
-  paintMarker = (
-    context: CanvasRenderingContext2D,
-    element: Extract<Element, { kind: "marker" }>,
-  ): void => {
+  paintMarker = (context: DrawingContext, element: Extract<Element, { kind: "marker" }>): void => {
     context.fillStyle = roleColors[element.role];
     context.beginPath();
     context.arc(
@@ -152,7 +139,7 @@ const size = 112,
     }
   },
   paintArrow = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     last: { x: number; y: number },
     previous: { x: number; y: number },
   ): void => {
@@ -172,10 +159,7 @@ const size = 112,
     );
     context.stroke();
   },
-  paintPath = (
-    context: CanvasRenderingContext2D,
-    element: Extract<Element, { kind: "path" }>,
-  ): void => {
+  paintPath = (context: DrawingContext, element: Extract<Element, { kind: "path" }>): void => {
     const [first] = element.points,
       last = element.points.at(-1),
       previous = element.points.at(-2);
@@ -196,7 +180,7 @@ const size = 112,
   },
   // Commands are drawn in author-provided order so overlaps are predictable.
   drawElement = (
-    context: CanvasRenderingContext2D,
+    context: DrawingContext,
     element: Element,
     image: HTMLImageElement | undefined,
   ) => {

@@ -2,7 +2,7 @@ import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { router } from "$src/engine/encounter-router";
 import { createI18n } from "$src/i18n";
-import { drawTimeline } from "$src/lib/overlay/draw-timeline";
+import { drawOverlay } from "$src/lib/overlay/draw-overlay";
 import { overlayModel } from "$src/lib/overlay/overlay-model";
 import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
 
@@ -82,5 +82,5 @@ const canvas = document.querySelector("canvas");
 if (canvas === null) {
   throw new Error("Missing canvas");
 }
-await drawTimeline(canvas, frame);
+await drawOverlay(canvas, frame);
 canvas.dataset.ready = "true";

@@ -65,25 +65,27 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
     elapsedMs: number,
     durationMs: number,
     locale: Localization,
-  ): OverlayFrame["alerts"][number] => ({
-    // Countdown alerts keep their distinct timing even when the action has the same text.
-    actionKey:
-      alert.countdownMs === undefined
-        ? JSON.stringify([alert.contentId, alert.messageKey, alert.values])
-        : undefined,
-    issuedAtMs: alert.dueMs,
-    instruction: alert.instruction,
-    icon: alert.icon ?? mechanicIcons.get(alert.messageKey),
-    severity: alert.severity,
-    text:
-      translation.kind === "translated"
-        ? translation.text
-        : locale.translate("live.missingTranslation", { key: alert.messageKey }),
-    remainingMs: alert.dueMs + (alert.durationMs ?? durationMs) - elapsedMs,
-    ...(alert.countdownMs === undefined
-      ? {}
-      : { countdownRemainingMs: alert.dueMs + alert.countdownMs - elapsedMs }),
-  }),
+  ): OverlayFrame["alerts"][number] => {
+    const message: OverlayFrame["alerts"][number] = {
+      // Countdown alerts keep their distinct timing even when the action has the same text.
+      actionKey:
+        alert.countdownMs === undefined
+          ? JSON.stringify([alert.contentId, alert.messageKey, alert.values])
+          : undefined,
+      issuedAtMs: alert.dueMs,
+      instruction: alert.instruction,
+      icon: alert.icon ?? mechanicIcons.get(alert.messageKey),
+      severity: alert.severity,
+      text:
+        translation.kind === "translated"
+          ? translation.text
+          : locale.translate("live.missingTranslation", { key: alert.messageKey }),
+      remainingMs: alert.dueMs + (alert.durationMs ?? durationMs) - elapsedMs,
+    };
+    return alert.countdownMs === undefined
+      ? message
+      : { ...message, countdownRemainingMs: alert.dueMs + alert.countdownMs - elapsedMs };
+  },
   diagnosticRow = (entry: Upcoming, locale: Localization): DiagnosticRow => {
     const translated = content.translateTimeline(locale.contentFor(entry.contentId), entry.name, {
       language: locale.contentLanguage,

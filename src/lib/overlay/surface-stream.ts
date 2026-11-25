@@ -1,6 +1,14 @@
 import { hostClient } from "$src/host/host-client";
 
 type Surface = "timeline" | "alerts";
+interface PixelSource {
+  width: number;
+  height: number;
+  getContext(kind: "2d"): {
+    getImageData(x: number, y: number, width: number, height: number): { data: Uint8ClampedArray };
+  } | null;
+}
+
 type Checkpoint = {
   sourceId: string;
   sequence: number;
@@ -21,7 +29,7 @@ interface SurfaceStream {
   ready: (surface: Surface) => boolean;
   send: (
     surface: Surface,
-    canvas: HTMLCanvasElement,
+    canvas: PixelSource,
     checkpoint: Checkpoint,
     pixelsChanged?: boolean,
   ) => void;
@@ -88,12 +96,7 @@ const createSurfaceStream = (fail: () => void, wake?: () => void): SurfaceStream
       );
       return deadlines.length === 0 ? undefined : Math.min(...deadlines);
     },
-    send: (
-      surface: Surface,
-      canvas: HTMLCanvasElement,
-      checkpoint: Checkpoint,
-      pixelsChanged = true,
-    ) => {
+    send: (surface: Surface, canvas: PixelSource, checkpoint: Checkpoint, pixelsChanged = true) => {
       const state = writable(surface);
       if (state === undefined) {
         return;

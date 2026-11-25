@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { expect, test } from "@playwright/test";
 
 test("keeps a recoverable roster error visible once after later inputs", async ({ page }) => {
@@ -16,7 +17,7 @@ test("keeps a recoverable roster error visible once after later inputs", async (
   await page.goto("/");
   await page.evaluate(() => {
     const sourceId = "invalid-roster",
-      send = (data: Record<string, unknown>) =>
+      send = (data: Record<string, InputFixture>) =>
         globalThis.dispatchEvent(new MessageEvent("message", { data: { ...data, sourceId } }));
     send({ kind: "inputStarted" });
     send({ kind: "zoneSnapshot", zoneId: "86", sequence: 1, elapsedMs: 0 });

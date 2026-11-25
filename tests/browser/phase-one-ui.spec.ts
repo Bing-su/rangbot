@@ -18,10 +18,10 @@ test("copies filtered logs, keeps summaries selectable, and reports clipboard fa
       configurable: true,
       value: {
         writeText: async (text: string) => {
-          if (Reflect.get(globalThis, "denyCopy") === true) {
+          if (globalThis.denyCopy === true) {
             throw new Error("Clipboard denied");
           }
-          Reflect.set(globalThis, "logCopy", text);
+          globalThis.logCopy = text;
         },
       },
     });
@@ -51,12 +51,14 @@ test("copies filtered logs, keeps summaries selectable, and reports clipboard fa
     await expect(summary).toHaveCSS("color", "rgb(137, 96, 19)");
     await page.getByRole("button", { name: "Copy filtered logs" }).click();
     await expect(page.getByText("Copied", { exact: true })).toBeVisible();
-    const copied = await page.evaluate(() => String(Reflect.get(globalThis, "logCopy")));
+    const copied = await page.evaluate(() => String(globalThis.logCopy));
     expect(copied).toContain("PACKET_WARNING");
     expect(copied).not.toContain("CONNECTION_ONLY");
   });
   await test.step("surface a denied clipboard and disable copying an empty result", async () => {
-    await page.evaluate(() => Reflect.set(globalThis, "denyCopy", true));
+    await page.evaluate(() => {
+      globalThis.denyCopy = true;
+    });
     await page.getByRole("button", { name: "Copy filtered logs" }).click();
     await expect(page.getByText("Copy failed", { exact: true })).toBeVisible();
     await page.getByRole("combobox", { name: "Level" }).click();

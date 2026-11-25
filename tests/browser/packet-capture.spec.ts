@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { expect, test } from "@playwright/test";
 
 import { chooseSetting } from "./settings-controls";
@@ -67,7 +68,8 @@ test("shows the packet inventory and captures only the selected groups", async (
       },
       // Keep the mock self-contained when Playwright serializes it.
       // oxlint-disable-next-line unicorn/consistent-function-scoping
-      post = (data: unknown) => globalThis.dispatchEvent(new MessageEvent("message", { data })),
+      post = (data: InputFixture) =>
+        globalThis.dispatchEvent(new MessageEvent("message", { data })),
       update = (status: string) =>
         post({
           ...inventory,

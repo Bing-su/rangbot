@@ -122,14 +122,16 @@
       style: preferences.state.overlayStyle,
       title: uiTranslate("overlay.timelineLabel"),
       language: activeUiLanguage,
-      timeline: Array.from({ length: 12 }, (_, index) => ({
-        label: uiTranslate("overlay.timelineLabel"),
-        active: index === 0,
-        durationMs: 10_000,
-        remaining: "",
-        remainingMs: 5000 + index * 4000,
-        ...(index % 2 === 0 ? { icon: "mechanic.raidwide" as const } : {}),
-      })),
+      timeline: Array.from({ length: 12 }, (_, index) => {
+        const row = {
+          label: uiTranslate("overlay.timelineLabel"),
+          active: index === 0,
+          durationMs: 10_000,
+          remaining: "",
+          remainingMs: 5000 + index * 4000,
+        };
+        return index % 2 === 0 ? { ...row, icon: "mechanic.raidwide" as const } : row;
+      }),
       timelineDensity: preferences.state.timelineDensity,
     }),
     settingsPreviewFrame = (): OverlayFrame => {

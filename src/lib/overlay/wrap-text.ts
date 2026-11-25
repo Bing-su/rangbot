@@ -1,5 +1,7 @@
+import type { DrawingContext } from "./canvas-context";
+
 function wrapText(
-  context: CanvasRenderingContext2D,
+  context: DrawingContext,
   text: string,
   availableWidth: number,
   firstLineInset = 0,

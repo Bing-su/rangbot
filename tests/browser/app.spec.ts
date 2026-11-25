@@ -1,4 +1,5 @@
 import spikeCounts from "$project/tests/fixtures/spike-counts.json" with { type: "json" };
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 // The fixture has three visible timeline entries.
 import { expect, test } from "@playwright/test";
 
@@ -25,8 +26,8 @@ test("starts on one bow and shows the repository job without a territory change"
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Rangbot", exact: true })).toBeVisible();
   const sourceId = "cold-start",
-    send = async (data: unknown) =>
-      page.evaluate(
+    send = async (data: InputFixture) =>
+      page.evaluate<boolean, unknown>(
         (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
         data,
       );
@@ -168,7 +169,7 @@ test("accepts valid experimental host counts and ignores invalid messages", asyn
 test("requests positioning and reflects the host's lock state", async ({ page }) => {
   await page.addInitScript(() => {
     const messages: string[] = [];
-    Reflect.set(globalThis, "positionMessages", messages);
+    globalThis.positionMessages = messages;
     Object.defineProperty(globalThis, "chrome", {
       configurable: true,
       value: {
@@ -187,7 +188,7 @@ test("requests positioning and reflects the host's lock state", async ({ page })
   );
   await page.getByRole("button", { name: "Move / resize overlay" }).click();
   await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "positionMessages"))))
+    .poll(async () => page.evaluate(() => String(globalThis.positionMessages)))
     .toContain("rangbot:position:on");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
@@ -196,7 +197,7 @@ test("requests positioning and reflects the host's lock state", async ({ page })
   );
   await page.getByRole("button", { name: "Finish positioning" }).click();
   await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "positionMessages"))))
+    .poll(async () => page.evaluate(() => String(globalThis.positionMessages)))
     .toContain("rangbot:position:off");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
@@ -266,7 +267,7 @@ test("fails closed when the host heartbeat stops", async ({ page }) => {
 test("reconnects after source loss and ignores records from the lost source", async ({ page }) => {
   await page.clock.install();
   await page.addInitScript(() => {
-    Reflect.set(globalThis, "inputStartRequests", 0);
+    globalThis.inputStartRequests = 0;
     Object.defineProperty(globalThis, "chrome", {
       configurable: true,
       value: {
@@ -274,8 +275,8 @@ test("reconnects after source loss and ignores records from the lost source", as
           addEventListener: globalThis.addEventListener.bind(globalThis),
           postMessage: (message: string) => {
             if (message.startsWith("rangbot:start:")) {
-              const starts = Number(Reflect.get(globalThis, "inputStartRequests"));
-              Reflect.set(globalThis, "inputStartRequests", starts + 1);
+              const starts = Number(globalThis.inputStartRequests);
+              globalThis.inputStartRequests = starts + 1;
             }
           },
           removeEventListener: globalThis.removeEventListener.bind(globalThis),
@@ -285,13 +286,12 @@ test("reconnects after source loss and ignores records from the lost source", as
   });
   await page.goto("/");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
-  const send = async (data: unknown) =>
-      page.evaluate(
+  const send = async (data: InputFixture) =>
+      page.evaluate<boolean, unknown>(
         (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
         data,
       ),
-    startRequests = async () =>
-      page.evaluate(() => Number(Reflect.get(globalThis, "inputStartRequests")));
+    startRequests = async () => page.evaluate(() => Number(globalThis.inputStartRequests));
   await expect.poll(startRequests).toBe(1);
   const lateZone = {
     elapsedMs: 2,

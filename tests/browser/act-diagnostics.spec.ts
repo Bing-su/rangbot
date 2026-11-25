@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { expect, test } from "@playwright/test";
 import { z } from "zod";
 
@@ -24,14 +25,12 @@ test.beforeEach(async ({ page }) => {
               );
             }
             if (message.startsWith("rangbot:position:")) {
-              const enabled = message.endsWith(":on");
+              const status = { kind: "positionStatus", enabled: message.endsWith(":on") };
               globalThis.dispatchEvent(
                 new MessageEvent("message", {
-                  data: {
-                    kind: "positionStatus",
-                    enabled,
-                    ...(message.endsWith(":off") ? { position: { left: 20, top: 30 } } : {}),
-                  },
+                  data: message.endsWith(":off")
+                    ? { ...status, position: { left: 20, top: 30 } }
+                    : status,
                 }),
               );
             }
@@ -39,10 +38,10 @@ test.beforeEach(async ({ page }) => {
               return;
             }
             const [, , requestId, image] = message.split(":");
-            const inputSource: unknown = Reflect.get(globalThis, "diagnosticInputSource");
-            const lostSource: unknown = Reflect.get(globalThis, "diagnosticLostSource");
-            const height: unknown = Reflect.get(globalThis, "diagnosticOverlayHeight");
-            const width: unknown = Reflect.get(globalThis, "diagnosticOverlayWidth");
+            const inputSource = globalThis.diagnosticInputSource;
+            const lostSource = globalThis.diagnosticLostSource;
+            const height = globalThis.diagnosticOverlayHeight;
+            const width = globalThis.diagnosticOverlayWidth;
             globalThis.dispatchEvent(
               new MessageEvent("message", {
                 data: {
@@ -51,7 +50,7 @@ test.beforeEach(async ({ page }) => {
                   captureStopped: false,
                   captureSaved: false,
                   captureStatus: "Idle",
-                  gameSourceLost: typeof lostSource === "string" ? lostSource : null,
+                  gameSourceLost: lostSource ?? null,
                   packetProfileIssue: null,
                   packetAttachAttempts: 1,
                   packetAttachFailures: 0,
@@ -61,14 +60,14 @@ test.beforeEach(async ({ page }) => {
                   unsupportedFamilies: [],
                   packetInvalidFrames: 0,
                   gameBuild: null,
-                  inputSource: typeof inputSource === "string" ? inputSource : null,
+                  inputSource: inputSource ?? null,
                   kind: "hostDiagnostics",
-                  overlayWidth: typeof width === "number" ? width : null,
-                  overlayHeight: typeof height === "number" ? height : null,
+                  overlayWidth: width ?? null,
+                  overlayHeight: height ?? null,
                   overlayPositionVisible: null,
                   overlayFrameSequence: null,
                   preview: image === undefined ? null : "Displayed",
-                  overlayReady: typeof height === "number",
+                  overlayReady: height !== undefined,
                   packetCallbacks: 1,
                   packetFamilies: [
                     {
@@ -107,7 +106,7 @@ test.beforeEach(async ({ page }) => {
     });
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
-      value: { writeText: (text: string) => Reflect.set(globalThis, "diagnosticCopy", text) },
+      value: { writeText: (text: string) => (globalThis.diagnosticCopy = text) },
     });
   });
 });
@@ -118,8 +117,8 @@ test("records combat decisions only on request and resets recording after reload
   await page.clock.install({ time: new Date("2026-11-07T12:00:00Z") });
   await page.clock.pauseAt(new Date("2026-11-07T13:00:00Z"));
   await page.goto("/");
-  const send = async (data: unknown) =>
-    page.evaluate(
+  const send = async (data: InputFixture) =>
+    page.evaluate<boolean, unknown>(
       (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
       data,
     );
@@ -159,7 +158,7 @@ test("records combat decisions only on request and resets recording after reload
     await cast(4);
     await expect(decisions).toHaveCount(1);
     await page.getByRole("button", { name: "Copy filtered logs" }).click();
-    const copied = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
+    const copied = await page.evaluate(() => String(globalThis.diagnosticCopy));
     expect(copied).toContain('"messageKey": "global.aoe"');
     expect(copied).not.toContain("Honey B. Lovely");
   });
@@ -199,9 +198,7 @@ test("does not invent an unresolved layout for the MapEffectSingle capture group
   await page.getByRole("button", { name: "Copy result" }).click();
   const run = z
     .object({ results: z.array(z.object({ testId: z.string() })) })
-    .parse(
-      JSON.parse(await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")))),
-    );
+    .parse(JSON.parse(await page.evaluate(() => String(globalThis.diagnosticCopy))));
   expect(run.results.map(({ testId }) => testId)).not.toContain("packets.decode.MapEffectSingle");
 });
 
@@ -294,7 +291,7 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
   const rows = page.getByRole("region", { name: "Full Test" });
   await expect(rows.getByRole("button", { name: "Copy result" })).toBeEnabled();
   await rows.getByRole("button", { name: "Copy result" }).click();
-  const copied = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy"))),
+  const copied = await page.evaluate(() => String(globalThis.diagnosticCopy)),
     run: unknown = JSON.parse(copied);
   expect(run).toMatchObject({
     environment: { actVersion: "3.8" },
@@ -340,9 +337,7 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
     await rows.getByRole("button", { name: "Copy result" }).click();
     const updated = z
       .object({ results: z.array(z.object({ code: z.string(), recordedAt: z.string() })) })
-      .parse(
-        JSON.parse(await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")))),
-      );
+      .parse(JSON.parse(await page.evaluate(() => String(globalThis.diagnosticCopy))));
     const confirmation = updated.results.find(
       (result: { code: string }) => result.code === "USER_CONFIRMED",
     );
@@ -363,7 +358,7 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
   });
   await test.step("copies only the correlated test result", async () => {
     await page.getByRole("button", { name: "Copy filtered logs" }).click();
-    const copiedLog = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
+    const copiedLog = await page.evaluate(() => String(globalThis.diagnosticCopy));
     expect(copiedLog).toContain("overlay.window");
     expect(copiedLog).not.toContain("overlay.timeline");
   });
@@ -374,8 +369,8 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
   await test.step("A transport gap is not a game reconnect", async () => {
     await page.evaluate(() => {
       const sourceId = "act-a";
-      Reflect.set(globalThis, "diagnosticInputSource", sourceId);
-      Reflect.set(globalThis, "diagnosticLostSource", sourceId);
+      globalThis.diagnosticInputSource = sourceId;
+      globalThis.diagnosticLostSource = sourceId;
       for (const data of [
         { kind: "inputStarted", sourceId },
         { elapsedMs: 0, kind: "tick", sequence: 1, sourceId },
@@ -405,8 +400,8 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
     await page.evaluate(() => {
       const sourceId = "act-b";
       const rawLine = "32|2026-11-03T12:00:00+09:00|0";
-      Reflect.set(globalThis, "diagnosticInputSource", sourceId);
-      Reflect.set(globalThis, "diagnosticLostSource", "act-a");
+      globalThis.diagnosticInputSource = sourceId;
+      globalThis.diagnosticLostSource = "act-a";
       for (const data of [
         { elapsedMs: 3, kind: "sourceLost", sequence: 5, sourceId: "act-a" },
         { kind: "inputStarted", sourceId },
@@ -448,7 +443,7 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
       lifecycle.getByRole("listitem").filter({ hasText: "lifecycle.reconnect" }),
     ).toContainText("Passed");
     await rows.getByRole("button", { name: "Copy result" }).click();
-    const report = await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy")));
+    const report = await page.evaluate(() => String(globalThis.diagnosticCopy));
     expect(JSON.parse(report)).toMatchObject({
       results: expect.arrayContaining([
         expect.objectContaining({
@@ -486,8 +481,8 @@ for (const { scale, actualHeight, status } of [
   }) => {
     await page.addInitScript(
       (configuration) => {
-        Reflect.set(globalThis, "diagnosticOverlayWidth", 640);
-        Reflect.set(globalThis, "diagnosticOverlayHeight", configuration.actualHeight);
+        globalThis.diagnosticOverlayWidth = 640;
+        globalThis.diagnosticOverlayHeight = configuration.actualHeight;
         localStorage.setItem(
           "rangbot.settings",
           `version = 12
@@ -519,7 +514,7 @@ height = 440`,
     await expect(rows.getByRole("button", { name: "Copy result" })).toBeEnabled();
     await rows.getByRole("button", { name: "Copy result" }).click();
     const report: unknown = JSON.parse(
-      await page.evaluate(() => String(Reflect.get(globalThis, "diagnosticCopy"))),
+      await page.evaluate(() => String(globalThis.diagnosticCopy)),
     );
     expect(report).toMatchObject({
       results: expect.arrayContaining([

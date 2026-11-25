@@ -1,12 +1,12 @@
-import { canvasContext } from "./canvas-context";
+import { type DrawingCanvas, type DrawingContext, canvasContext } from "./canvas-context";
 
-const layers = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>(),
+const layers = new WeakMap<DrawingCanvas, HTMLCanvasElement>(),
   paintContent = (
-    canvas: HTMLCanvasElement,
-    target: CanvasRenderingContext2D,
+    canvas: DrawingCanvas,
+    target: DrawingContext,
     scale: number,
     opacity: number,
-    paint: (context: CanvasRenderingContext2D) => void,
+    paint: (context: DrawingContext) => void,
   ): void => {
     if (opacity === 0) {
       return;

@@ -18,8 +18,7 @@ import type { IconNode } from "lucide";
 import type { z } from "zod";
 
 type Icon = z.infer<typeof iconSchema>;
-// Register an owned SVG here when a mechanic needs artwork beyond Lucide's vocabulary.
-const sources: Record<Icon, IconNode | string> = {
+const sources = {
   "ui.clock": Clock,
   "ui.timer": Timer,
   "status.info": Info,
@@ -32,18 +31,14 @@ const sources: Record<Icon, IconNode | string> = {
   "structure.choice": GitFork,
   "structure.merge": GitMerge,
   "structure.loop": Repeat,
-};
+} satisfies Record<Icon, IconNode>;
 const cache = new Map<string, Promise<HTMLImageElement>>();
 const loadIcon = async (id: Icon, color: string): Promise<HTMLImageElement | undefined> => {
   const key = `${id}:${color}`;
   let pending = cache.get(key);
   if (pending === undefined) {
     const image = new Image();
-    const source: IconNode | string = sources[id];
-    const svg =
-      typeof source === "string"
-        ? source.replaceAll("currentColor", color)
-        : createElement(source, { stroke: color }).outerHTML;
+    const svg = createElement(sources[id], { stroke: color }).outerHTML;
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     pending = image.decode().then(() => image);
     cache.set(key, pending);
@@ -53,3 +48,4 @@ const loadIcon = async (id: Icon, color: string): Promise<HTMLImageElement | und
 };
 
 export { loadIcon };
+export type IconLoader = typeof loadIcon;

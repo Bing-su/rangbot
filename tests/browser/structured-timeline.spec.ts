@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { expect, test } from "@playwright/test";
 
 import { sourceUrl } from "./servers";
@@ -9,8 +10,8 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const messages: string[] = [],
       spoken: string[] = [];
-    Reflect.set(globalThis, "structuredMessages", messages);
-    Reflect.set(globalThis, "structuredSpoken", spoken);
+    globalThis.structuredMessages = messages;
+    globalThis.structuredSpoken = spoken;
     Object.defineProperty(globalThis, "speechSynthesis", {
       configurable: true,
       value: {
@@ -51,11 +52,11 @@ for (const { alternate, sparse } of [
       /Inter Variable/,
     );
     await expect
-      .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "structuredMessages"))))
+      .poll(async () => page.evaluate(() => String(globalThis.structuredMessages)))
       .toContain('"text":"start-structured"');
     const sourceId = "structured-browser",
-      send = async (data: unknown) =>
-        page.evaluate(
+      send = async (data: InputFixture) =>
+        page.evaluate<boolean, unknown>(
           (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
           data,
         ),
@@ -72,7 +73,7 @@ for (const { alternate, sparse } of [
         send({ elapsedMs, kind: "tick", sequence, sourceId }),
       rows = page.getByRole("list", { name: "Live timeline" }),
       branchNotice = page.getByText("Branch scope active", { exact: true }),
-      spoken = async () => page.evaluate(() => String(Reflect.get(globalThis, "structuredSpoken")));
+      spoken = async () => page.evaluate(() => String(globalThis.structuredSpoken));
     await test.step("Start the timeline and select a branch", async () => {
       await send({ kind: "inputStarted", sourceId });
       await send({ elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, sourceId, zoneId: "123" });
@@ -130,11 +131,11 @@ test("suspends ambiguous timelines without stopping live input", async ({ page }
   await page.goto("/tests/browser/structured-timeline.html?ambiguous=1");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect
-    .poll(async () => page.evaluate(() => String(Reflect.get(globalThis, "structuredMessages"))))
+    .poll(async () => page.evaluate(() => String(globalThis.structuredMessages)))
     .toContain('"text":"start-structured"');
   const sourceId = "ambiguous-browser",
-    send = async (data: unknown) =>
-      page.evaluate(
+    send = async (data: InputFixture) =>
+      page.evaluate<boolean, unknown>(
         (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
         data,
       ),
@@ -176,8 +177,8 @@ test("drives timeline output and cancellation from status-effect host messages",
   await page.goto("/tests/browser/structured-timeline.html?status=1");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   const sourceId = "status-browser",
-    send = async (data: unknown) =>
-      page.evaluate(
+    send = async (data: InputFixture) =>
+      page.evaluate<boolean, unknown>(
         (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
         data,
       ),

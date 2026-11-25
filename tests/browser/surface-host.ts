@@ -1,5 +1,13 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import type { Page } from "@playwright/test";
 import { z } from "zod";
+
+type BrowserHostEvent =
+  | Pick<MessageEvent<unknown>, "data">
+  | {
+      additionalData: { kind: string; surface: string; capacity: number };
+      getBuffer: () => ArrayBuffer;
+    };
 
 const descriptor = z.object({
   surface: z.enum(["timeline", "alerts"]),
@@ -14,23 +22,26 @@ const descriptor = z.object({
 // Emulate the native copy/ack boundary, retaining real Canvas pixels for assertions.
 const installSurfaceHost = async (page: Page): Promise<void> => {
   await page.addInitScript(() => {
-    const listeners = new Map<string, Set<(event: unknown) => void>>(),
+    const listeners = new Map<string, Set<(event: BrowserHostEvent) => void>>(),
       buffers = new Map<string, ArrayBuffer>(),
       messages: string[] = [],
-      notify = (kind: string, event: unknown) => {
+      notify = (kind: string, event: BrowserHostEvent) => {
         for (const listener of listeners.get(kind) ?? []) {
           listener(event);
         }
       },
-      reply = (data: unknown) => notify("message", { data }),
+      reply = (data: InputFixture) => notify("message", { data }),
       present = (message: string) => {
         const data: unknown = JSON.parse(message.slice("rangbot:surface:".length));
-        if (typeof data !== "object" || data === null) {
+        if (
+          !(data instanceof Object) ||
+          !("surface" in data && "width" in data && "height" in data && "frameId" in data)
+        ) {
           throw new Error("Missing descriptor");
         }
-        const name = String(Reflect.get(data, "surface")),
-          width = Number(Reflect.get(data, "width")),
-          height = Number(Reflect.get(data, "height")),
+        const name = String(data.surface),
+          width = Number(data.width),
+          height = Number(data.height),
           buffer = buffers.get(name),
           canvas = document.getElementById(`native-${name}`);
         if (buffer === undefined || !(canvas instanceof HTMLCanvasElement)) {
@@ -50,12 +61,12 @@ const installSurfaceHost = async (page: Page): Promise<void> => {
             0,
           );
         canvas.dataset.frame = JSON.stringify(data);
-        const held: unknown = Reflect.get(globalThis, "holdSurfaceAck");
+        const held = globalThis.holdSurfaceAck;
         if (held !== true && held !== name) {
           reply({
             kind: "surfacePresented",
             surface: name,
-            frameId: Number(Reflect.get(data, "frameId")),
+            frameId: Number(data.frameId),
             ok: true,
           });
         }
@@ -105,10 +116,10 @@ const installSurfaceHost = async (page: Page): Promise<void> => {
           }
         }
       };
-    Reflect.set(globalThis, "surfaceMessages", messages);
+    globalThis.surfaceMessages = messages;
     globalThis.addEventListener("native-ack", (event) => {
       if (event instanceof CustomEvent) {
-        reply(event.detail);
+        notify("message", { data: event.detail });
       }
     });
     globalThis.addEventListener("message", (event: MessageEvent<unknown>) =>
@@ -116,12 +127,12 @@ const installSurfaceHost = async (page: Page): Promise<void> => {
     );
     Reflect.set(globalThis, "chrome", {
       webview: {
-        addEventListener: (kind: string, listener: (event: unknown) => void) => {
-          const handlers = listeners.get(kind) ?? new Set<(event: unknown) => void>();
+        addEventListener: (kind: string, listener: (event: BrowserHostEvent) => void) => {
+          const handlers = listeners.get(kind) ?? new Set<(event: BrowserHostEvent) => void>();
           handlers.add(listener);
           listeners.set(kind, handlers);
         },
-        removeEventListener: (kind: string, listener: (event: unknown) => void) =>
+        removeEventListener: (kind: string, listener: (event: BrowserHostEvent) => void) =>
           listeners.get(kind)?.delete(listener),
         postMessage,
         releaseBuffer: () => buffers.clear(),
@@ -130,10 +141,11 @@ const installSurfaceHost = async (page: Page): Promise<void> => {
   });
 };
 
-const sendInput = async (page: Page, data: unknown): Promise<void> => {
-  await page.evaluate((message) => {
-    globalThis.dispatchEvent(new MessageEvent("message", { data: message }));
-  }, data);
+const sendInput = async (page: Page, data: InputFixture): Promise<void> => {
+  await page.evaluate<boolean, unknown>(
+    (message) => globalThis.dispatchEvent(new MessageEvent("message", { data: message })),
+    data,
+  );
 };
 
 const surfaceFrame = async (
@@ -145,8 +157,6 @@ const surfaceFrame = async (
 };
 
 const surfaceMessages = async (page: Page): Promise<string[]> =>
-  z
-    .array(z.string())
-    .parse(await page.evaluate((): unknown => Reflect.get(globalThis, "surfaceMessages")));
+  z.array(z.string()).parse(await page.evaluate(() => globalThis.surfaceMessages));
 
 export { installSurfaceHost, sendInput, surfaceFrame, surfaceMessages };

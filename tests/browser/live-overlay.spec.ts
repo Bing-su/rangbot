@@ -25,7 +25,7 @@ const sourceId = "fixture",
     // Styling assertions need a continuing host stream, even on a slow test worker.
     await page.evaluate(() => {
       let sequence = 4;
-      const timer = globalThis.setInterval(() => {
+      const timer = window.setInterval(() => {
         globalThis.dispatchEvent(
           new MessageEvent("message", {
             data: {
@@ -38,7 +38,7 @@ const sourceId = "fixture",
         );
         sequence += 1;
       }, 250);
-      Reflect.set(globalThis, "keepInputAlive", timer);
+      globalThis.keepInputAlive = timer;
     });
   },
   pixels = async (page: Page, surface: string) =>
@@ -107,10 +107,10 @@ test("refreshes static alert validity without reading its pixels again", async (
     // Keep the native method unbound so the wrapper can retain each canvas as its receiver.
     // oxlint-disable-next-line typescript/unbound-method
     const read = CanvasRenderingContext2D.prototype.getImageData;
-    Reflect.set(globalThis, "alertReads", 0);
+    globalThis.alertReads = 0;
     CanvasRenderingContext2D.prototype.getImageData = function (...args) {
       if (this.canvas.width === 560) {
-        Reflect.set(globalThis, "alertReads", Number(Reflect.get(globalThis, "alertReads")) + 1);
+        globalThis.alertReads = Number(globalThis.alertReads) + 1;
       }
       return read.apply(this, args);
     };
@@ -118,7 +118,7 @@ test("refreshes static alert validity without reading its pixels again", async (
   await keepInputAlive(page);
   await expect.poll(async () => (await surfaceFrame(page, "alerts")).sequence).toBeGreaterThan(3);
   expect((await surfaceFrame(page, "alerts")).frameId).toBeGreaterThan(initial.frameId);
-  expect(await page.evaluate(() => Number(Reflect.get(globalThis, "alertReads")))).toBe(0);
+  expect(await page.evaluate(() => Number(globalThis.alertReads))).toBe(0);
   // Continuing observations must still remove the alert at its own deadline.
   await expect
     .poll(async () => (await surfaceFrame(page, "alerts")).height, { timeout: 8000 })
@@ -154,8 +154,8 @@ test("redraws after a cancelled decode even when the visible alert returns to it
     // oxlint-disable-next-line typescript/unbound-method
     const original = HTMLImageElement.prototype.decode;
     HTMLImageElement.prototype.decode = async function decode() {
-      if (Reflect.get(globalThis, "holdDecode") === true) {
-        Reflect.set(globalThis, "decodeWaiting", true);
+      if (globalThis.holdDecode === true) {
+        globalThis.decodeWaiting = true;
         await new Promise<void>((resolve) =>
           globalThis.addEventListener("finish-image", () => resolve(), { once: true }),
         );
@@ -168,7 +168,7 @@ test("redraws after a cancelled decode even when the visible alert returns to it
     .locator("#native-alerts")
     .evaluate((element) => (element instanceof HTMLCanvasElement ? element.toDataURL() : ""));
   await page.evaluate(() => {
-    Reflect.set(globalThis, "holdDecode", true);
+    globalThis.holdDecode = true;
     // These observations share a task so drawing starts with both the new size and temporary alert.
     for (const data of [
       { kind: "alertPositionStatus", enabled: false, size: { width: 600, height: 440 } },
@@ -184,7 +184,7 @@ test("redraws after a cancelled decode even when the visible alert returns to it
       globalThis.dispatchEvent(new MessageEvent("message", { data }));
     }
   });
-  await page.waitForFunction(() => Reflect.get(globalThis, "decodeWaiting") === true);
+  await page.waitForFunction(() => globalThis.decodeWaiting === true);
   await page.evaluate(() => {
     for (const data of [
       { kind: "alertPositionStatus", enabled: false, size: { width: 560, height: 440 } },
@@ -194,7 +194,7 @@ test("redraws after a cancelled decode even when the visible alert returns to it
     }
   });
   await page.evaluate(() => {
-    Reflect.set(globalThis, "holdDecode", false);
+    globalThis.holdDecode = false;
     globalThis.dispatchEvent(new Event("finish-image"));
   });
   await expect.poll(async () => (await surfaceFrame(page, "alerts")).sequence).toBe(5);
@@ -237,7 +237,7 @@ test("waits for each surface acknowledgement without accumulating frames", async
     if (frame === undefined) {
       throw new Error("Missing timeline frame");
     }
-    Reflect.set(globalThis, "holdSurfaceAck", true);
+    globalThis.holdSurfaceAck = true;
     return frame;
   });
   await expect
@@ -248,7 +248,7 @@ test("waits for each surface acknowledgement without accumulating frames", async
   await sendInput(page, { kind: "tick", sourceId, sequence: 5, elapsedMs: 2200 });
   expect((await surfaceFrame(page, "timeline")).frameId).toBe(pending.frameId);
   await page.evaluate((frame) => {
-    Reflect.set(globalThis, "holdSurfaceAck", false);
+    globalThis.holdSurfaceAck = false;
     globalThis.dispatchEvent(
       new CustomEvent("native-ack", {
         detail: {
@@ -276,31 +276,27 @@ test("does not repaint a canvas while the host is still reading its previous fra
     // Count one live row, excluding settings samples and native pixel-copy canvases.
     // oxlint-disable-next-line typescript/unbound-method
     const original = CanvasRenderingContext2D.prototype.fillText;
-    Reflect.set(globalThis, "timelinePaints", 0);
+    globalThis.timelinePaints = 0;
     CanvasRenderingContext2D.prototype.fillText = function fillText(
       this: CanvasRenderingContext2D,
       text: string,
       ...args: [number, number, number?]
     ) {
       if (text === "Incoming attack") {
-        Reflect.set(
-          globalThis,
-          "timelinePaints",
-          Number(Reflect.get(globalThis, "timelinePaints")) + 1,
-        );
+        globalThis.timelinePaints = Number(globalThis.timelinePaints) + 1;
       }
-      Reflect.apply(original, this, [text, ...args]);
+      original.call(this, text, ...args);
     };
-    Reflect.set(globalThis, "holdSurfaceAck", "timeline");
+    globalThis.holdSurfaceAck = "timeline";
     return frame;
   });
   await expect
     .poll(async () => page.locator("#native-timeline").getAttribute("data-frame"))
     .not.toBe(previous);
   const unchanged = await page.evaluate(async () => {
-    const before: unknown = Reflect.get(globalThis, "timelinePaints");
+    const before: unknown = globalThis.timelinePaints;
     await new Promise<void>((resolve) => globalThis.setTimeout(resolve, 200));
-    return { before, after: Number(Reflect.get(globalThis, "timelinePaints")) };
+    return { before, after: Number(globalThis.timelinePaints) };
   });
   expect(unchanged.after).toBeGreaterThan(0);
   expect(unchanged.after).toBe(unchanged.before);
@@ -337,14 +333,16 @@ test("keeps diagram space independent of a crowded timeline", async ({ page }) =
 
 test("clears a timed-out surface while the other surface keeps animating", async ({ page }) => {
   await start(page);
-  await page.evaluate(() => Reflect.set(globalThis, "holdSurfaceAck", "alerts"));
+  await page.evaluate(() => {
+    globalThis.holdSurfaceAck = "alerts";
+  });
   await keepInputAlive(page);
   await expect.poll(async () => surfaceMessages(page)).toContain("rangbot:surface-clear:alerts");
   expect((await pixels(page, "alerts")).opaque).toBe(false);
   expect((await pixels(page, "timeline")).opaque).toBe(true);
   await page.evaluate(() => {
-    const timer: unknown = Reflect.get(globalThis, "keepInputAlive");
-    if (typeof timer === "number") {
+    const timer = globalThis.keepInputAlive;
+    if (timer !== undefined) {
       globalThis.clearInterval(timer);
     }
   });
@@ -371,7 +369,7 @@ for (const lossSource of [sourceId, "previous"]) {
       // oxlint-disable-next-line typescript/unbound-method
       const original = HTMLImageElement.prototype.decode;
       HTMLImageElement.prototype.decode = async function decode() {
-        if (Reflect.get(globalThis, "decodeReleased") !== true) {
+        if (globalThis.decodeReleased !== true) {
           await new Promise<void>((resolve) =>
             globalThis.addEventListener("finish-image", () => resolve(), { once: true }),
           );
@@ -391,7 +389,7 @@ for (const lossSource of [sourceId, "previous"]) {
       elapsedMs: 1001,
     });
     await page.evaluate(() => {
-      Reflect.set(globalThis, "decodeReleased", true);
+      globalThis.decodeReleased = true;
       globalThis.dispatchEvent(new Event("finish-image"));
     });
     if (lossSource === sourceId) {
