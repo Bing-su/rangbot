@@ -160,6 +160,18 @@ internal sealed partial class GameInputSession
         }
     }
 
+    private void ResetPacketEvidence()
+    {
+        observedGameBuild = null;
+        observedGameRegion = null;
+        packetCallbacks = 0;
+        packetInvalidFrames = 0;
+        packetHeaderChecks = 0;
+        packetDecoder = null;
+        packetBuild = null;
+        packetRegion = null;
+    }
+
     private void InvalidateGameSource(bool processChanged = false)
     {
         CancelPositionQueries();
@@ -169,14 +181,7 @@ internal sealed partial class GameInputSession
         nextMemoryScan = 0;
         input?.ClearTerritorySnapshots();
         publishedGameVersion = null;
-        observedGameBuild = null;
-        observedGameRegion = null;
-        packetCallbacks = 0;
-        packetInvalidFrames = 0;
-        packetHeaderChecks = 0;
-        packetDecoder = null;
-        packetBuild = null;
-        packetRegion = null;
+        ResetPacketEvidence();
         Capture.Stop();
         if (!gameInputObserved && input is not null && !input.HasLostInput && !initialZoneResolved)
         {
