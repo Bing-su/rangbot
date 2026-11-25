@@ -116,7 +116,8 @@ timelineDensity = "compact"
     });
   await expect.poll(alertColors).toEqual([true, true, true, true]);
   await sendInput(page, {
-    kind: "alertPositionStatus",
+    kind: "positionStatus",
+    surface: "alerts",
     enabled: false,
     size: { width: 360, height: 120 },
   });

@@ -1203,19 +1203,22 @@ internal static class Program
             {
                 replies.Clear();
                 dispatch.Invoke(bridge, [surface, action, (Action<string>)replies.Add]);
-                return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(replies.Single());
+                Dictionary<string, object> response = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(replies.Single());
+                if (!Equals(response["surface"], surface))
+                {
+                    throw new InvalidOperationException("Geometry responses must identify the selected surface.");
+                }
+                return response;
             }
-            string statusKind = surface == "timeline" ? "positionStatus" : "alertPositionStatus";
-            string restoreKind = surface == "timeline" ? "positionRestore" : "alertPositionRestore";
             Dictionary<string, object> enabled = command("on");
-            if ((string)enabled["kind"] != statusKind || enabled["enabled"] is not true
+            if ((string)enabled["kind"] != "positionStatus" || enabled["enabled"] is not true
                 || command("set:30,30")["ok"] is not false)
             {
                 throw new InvalidOperationException("Both surfaces must enable dragging and reject restores while moving.");
             }
             window.Location = new System.Drawing.Point(original.X + 10, original.Y + 10);
             Dictionary<string, object> cancelled = command("cancel");
-            if ((string)cancelled["kind"] != statusKind || cancelled["enabled"] is not false
+            if ((string)cancelled["kind"] != "positionStatus" || cancelled["enabled"] is not false
                 || cancelled.ContainsKey("position") || window.Location != original)
             {
                 throw new InvalidOperationException("Cancel must restore the original position without saving it.");
@@ -1226,7 +1229,7 @@ internal static class Program
             Dictionary<string, object> finished = command("off");
             Dictionary<string, object> position = (Dictionary<string, object>)finished["position"];
             Dictionary<string, object> size = (Dictionary<string, object>)finished["size"];
-            if ((string)finished["kind"] != statusKind || finished["enabled"] is not false
+            if ((string)finished["kind"] != "positionStatus" || finished["enabled"] is not false
                 || (int)position["left"] != window.Left || (int)position["top"] != window.Top
                 || (int)size["width"] != 640 || (int)size["height"] != 520)
             {
@@ -1238,8 +1241,8 @@ internal static class Program
                 throw new InvalidOperationException("Invalid dimensions must be rejected before changing the window.");
             }
             Dictionary<string, object> restored = command(FormattableString.Invariant($"set:{original.X},{original.Y},560,300"));
-            if ((string)invalid["kind"] != restoreKind || invalid["ok"] is not false
-                || (string)restored["kind"] != restoreKind || restored["ok"] is not true || window.Location != original
+            if ((string)invalid["kind"] != "positionRestore" || invalid["ok"] is not false
+                || (string)restored["kind"] != "positionRestore" || restored["ok"] is not true || window.Location != original
                 || window.ClientSize != new System.Drawing.Size(560, 300))
             {
                 throw new InvalidOperationException("Both surfaces must validate coordinates and preserve their reply kinds.");

@@ -178,26 +178,10 @@ const maximumStartPayloadLength = 65_536,
   },
   listenOverlay = (receive: (ok: boolean) => void) =>
     listenMessage(overlayStatusSchema, (message) => receive(message.ok)),
-  listenPosition = (
-    receive: (status: PositionStatus) => void,
-    surface: "timeline" | "alerts" = "timeline",
-  ) =>
-    listenMessage(
-      surface === "timeline"
-        ? positionStatusSchema
-        : positionStatusSchema.extend({ kind: z.literal("alertPositionStatus") }),
-      receive,
-    ),
-  listenPositionRestore = (
-    receive: (ok: boolean) => void,
-    surface: "timeline" | "alerts" = "timeline",
-  ) =>
-    listenMessage(
-      surface === "timeline"
-        ? positionRestoreSchema
-        : positionRestoreSchema.extend({ kind: z.literal("alertPositionRestore") }),
-      (message) => receive(message.ok),
-    ),
+  listenPosition = (receive: (surface: "timeline" | "alerts", status: PositionStatus) => void) =>
+    listenMessage(positionStatusSchema, (message) => receive(message.surface, message)),
+  listenPositionRestore = (receive: (surface: "timeline" | "alerts", ok: boolean) => void) =>
+    listenMessage(positionRestoreSchema, (message) => receive(message.surface, message.ok)),
   listenScale = (receive: (ok: boolean) => void) =>
     listenMessage(scaleStatusSchema, (message) => receive(message.ok)),
   setScale = (scale: number) => {
@@ -472,4 +456,4 @@ const maximumStartPayloadLength = 65_536,
   };
 
 export { hostClient };
-export type PositionStatus = Omit<z.infer<typeof positionStatusSchema>, "kind">;
+export type PositionStatus = Omit<z.infer<typeof positionStatusSchema>, "kind" | "surface">;

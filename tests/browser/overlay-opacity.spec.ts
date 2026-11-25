@@ -112,6 +112,6 @@ test("keeps positioning borders visible when both layers are hidden", async ({ p
   await background.press("Tab");
   await content.fill("0");
   await content.press("Tab");
-  await sendInput(page, { kind: "positionStatus", enabled: true });
+  await sendInput(page, { kind: "positionStatus", surface: "timeline", enabled: true });
   await expect.poll(async () => (await alpha(page.locator("#native-timeline"))).maximum).toBe(255);
 });

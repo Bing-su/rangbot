@@ -171,7 +171,12 @@ test("redraws after a cancelled decode even when the visible alert returns to it
     globalThis.holdDecode = true;
     // These observations share a task so drawing starts with both the new size and temporary alert.
     for (const data of [
-      { kind: "alertPositionStatus", enabled: false, size: { width: 600, height: 440 } },
+      {
+        kind: "positionStatus",
+        surface: "alerts",
+        enabled: false,
+        size: { width: 600, height: 440 },
+      },
       {
         kind: "log",
         sourceId: "fixture",
@@ -187,7 +192,12 @@ test("redraws after a cancelled decode even when the visible alert returns to it
   await page.waitForFunction(() => globalThis.decodeWaiting === true);
   await page.evaluate(() => {
     for (const data of [
-      { kind: "alertPositionStatus", enabled: false, size: { width: 560, height: 440 } },
+      {
+        kind: "positionStatus",
+        surface: "alerts",
+        enabled: false,
+        size: { width: 560, height: 440 },
+      },
       { kind: "tick", sourceId: "fixture", sequence: 5, elapsedMs: 2000 },
     ]) {
       globalThis.dispatchEvent(new MessageEvent("message", { data }));

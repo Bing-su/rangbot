@@ -307,30 +307,8 @@
           preferences.failOverlay();
         }
       }),
-      stopPosition = hostClient.listenPosition((status) =>
-        preferences.receivePosition("timeline", status),
-      ),
-      stopPositionRestore = hostClient.listenPositionRestore((ok) => {
-        preferences.state.positionRestoreFailed.timeline = !ok;
-        preferences.state.setupPositionConfirmed =
-          ok &&
-          preferences.state.settingsWritable &&
-          !preferences.state.settingsFailed &&
-          preferences.state.surfacePositions.timeline !== undefined;
-        if (!ok) {
-          logDiagnostic("overlayError");
-        }
-      }),
-      stopAlertsPosition = hostClient.listenPosition(
-        (status) => preferences.receivePosition("alerts", status),
-        "alerts",
-      ),
-      stopAlertsRestore = hostClient.listenPositionRestore((ok) => {
-        preferences.state.positionRestoreFailed.alerts = !ok;
-        if (!ok) {
-          logDiagnostic("overlayError");
-        }
-      }, "alerts"),
+      stopPosition = hostClient.listenPosition(preferences.receivePosition),
+      stopPositionRestore = hostClient.listenPositionRestore(preferences.receivePositionRestore),
       stopPreview = hostClient.listenSurfacePreview((surface, ok) => {
         if (surface === preferences.state.surfacePreviewTarget) {
           preferences.state.overlaySample = ok ? "requested" : "unavailable";
@@ -374,8 +352,6 @@
       stopOverlay();
       stopPosition();
       stopPositionRestore();
-      stopAlertsPosition();
-      stopAlertsRestore();
       stopPreview();
       stopScale();
       speech.cancel();

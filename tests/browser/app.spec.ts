@@ -192,7 +192,9 @@ test("requests positioning and reflects the host's lock state", async ({ page })
     .toContain("rangbot:position:on");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
-      new MessageEvent("message", { data: { enabled: true, kind: "positionStatus" } }),
+      new MessageEvent("message", {
+        data: { enabled: true, kind: "positionStatus", surface: "timeline" },
+      }),
     ),
   );
   await page.getByRole("button", { name: "Finish positioning" }).click();
@@ -201,7 +203,9 @@ test("requests positioning and reflects the host's lock state", async ({ page })
     .toContain("rangbot:position:off");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
-      new MessageEvent("message", { data: { enabled: false, kind: "positionStatus" } }),
+      new MessageEvent("message", {
+        data: { enabled: false, kind: "positionStatus", surface: "timeline" },
+      }),
     ),
   );
   await expect(page.getByRole("button", { name: "Move / resize overlay" })).toBeVisible();

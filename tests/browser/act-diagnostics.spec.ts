@@ -25,7 +25,11 @@ test.beforeEach(async ({ page }) => {
               );
             }
             if (message.startsWith("rangbot:position:")) {
-              const status = { kind: "positionStatus", enabled: message.endsWith(":on") };
+              const status = {
+                kind: "positionStatus",
+                surface: "timeline",
+                enabled: message.endsWith(":on"),
+              };
               globalThis.dispatchEvent(
                 new MessageEvent("message", {
                   data: message.endsWith(":off")

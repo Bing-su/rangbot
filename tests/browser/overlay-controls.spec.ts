@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { chooseSetting } from "./settings-controls";
 import { installSurfaceHost, sendInput, surfaceFrame, surfaceMessages } from "./surface-host";
 
-for (const { surface, kind, defaultWidth } of [
-  { surface: "Timeline", kind: "positionStatus", defaultWidth: "380" },
-  { surface: "Alerts", kind: "alertPositionStatus", defaultWidth: "560" },
+for (const { surface, target, defaultWidth } of [
+  { surface: "Timeline", target: "timeline", defaultWidth: "380" },
+  { surface: "Alerts", target: "alerts", defaultWidth: "560" },
 ]) {
   test(`commits ${surface} bounds only when positioning finishes`, async ({ page }) => {
     await installSurfaceHost(page);
@@ -15,7 +15,8 @@ for (const { surface, kind, defaultWidth } of [
       .getByRole("button", { name: surface, exact: true })
       .click();
     await sendInput(page, {
-      kind,
+      kind: "positionStatus",
+      surface: target,
       enabled: true,
       size: { width: 700, height: 500 },
     });
@@ -23,7 +24,8 @@ for (const { surface, kind, defaultWidth } of [
     await background.fill("70");
     await background.press("Tab");
     await sendInput(page, {
-      kind,
+      kind: "positionStatus",
+      surface: target,
       enabled: false,
       size: { width: 700, height: 500 },
       position: { left: 120, top: 80 },
@@ -48,7 +50,8 @@ for (const { surface, kind, defaultWidth } of [
       .getByRole("button", { name: surface, exact: true })
       .click();
     await sendInput(page, {
-      kind,
+      kind: "positionStatus",
+      surface: target,
       enabled: true,
       size: { width: 700, height: 500 },
     });
@@ -58,7 +61,8 @@ for (const { surface, kind, defaultWidth } of [
     await background.press("Tab");
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await sendInput(page, {
-      kind,
+      kind: "positionStatus",
+      surface: target,
       enabled: false,
       size: { width: Number(defaultWidth), height: 440 },
     });
@@ -87,6 +91,11 @@ test("keeps the initial alert window position when only its width changes", asyn
   await expect
     .poll(async () => surfaceMessages(page))
     .toContain("rangbot:position:alerts:set:430,30,640,440");
+  await page.getByRole("button", { name: "Reset position and size" }).click();
+  await expect
+    .poll(async () => surfaceMessages(page))
+    .toContain("rangbot:position:alerts:set:430,30,560,440");
+  await expect(width).toHaveValue("560");
 });
 
 test("updates preview bounds immediately for numeric and native window resizing", async ({
@@ -105,6 +114,7 @@ test("updates preview bounds immediately for numeric and native window resizing"
   await expect(preview).toHaveAttribute("height", "520");
   await sendInput(page, {
     kind: "positionStatus",
+    surface: "timeline",
     enabled: true,
     size: { width: 700, height: 600 },
   });

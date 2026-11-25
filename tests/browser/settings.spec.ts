@@ -307,7 +307,12 @@ test("saves a positioned overlay and requests restoration on the next connection
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", {
-        data: { enabled: false, kind: "positionStatus", position: { left: -1200, top: 45 } },
+        data: {
+          enabled: false,
+          kind: "positionStatus",
+          surface: "timeline",
+          position: { left: -1200, top: 45 },
+        },
       }),
     ),
   );
@@ -325,7 +330,9 @@ test("saves a positioned overlay and requests restoration on the next connection
     .toContain("rangbot:position:set:-1200,45");
   await page.evaluate(() =>
     globalThis.dispatchEvent(
-      new MessageEvent("message", { data: { kind: "positionRestore", ok: false } }),
+      new MessageEvent("message", {
+        data: { kind: "positionRestore", surface: "timeline", ok: false },
+      }),
     ),
   );
   await expect(
@@ -338,27 +345,36 @@ test("saves a positioned overlay and requests restoration on the next connection
     .toContain("left = -1200");
 });
 
-for (const failedKind of ["positionRestore", "alertPositionRestore"]) {
-  test(`keeps ${failedKind} errors until that surface recovers`, async ({ page }) => {
+for (const failedSurface of ["timeline", "alerts"]) {
+  test(`keeps ${failedSurface} errors until that surface recovers`, async ({ page }) => {
     await installSurfaceHost(page);
     await page.goto("/");
     const warning = page.getByText(
         "The saved overlay position is unavailable. Move the overlay to a visible monitor.",
       ),
-      otherKind = failedKind === "positionRestore" ? "alertPositionRestore" : "positionRestore";
+      otherSurface = failedSurface === "timeline" ? "alerts" : "timeline";
     await page.evaluate(
       ({ failed, other }) => {
         globalThis.dispatchEvent(
-          new MessageEvent("message", { data: { kind: failed, ok: false } }),
+          new MessageEvent("message", {
+            data: { kind: "positionRestore", surface: failed, ok: false },
+          }),
         );
-        globalThis.dispatchEvent(new MessageEvent("message", { data: { kind: other, ok: true } }));
+        globalThis.dispatchEvent(
+          new MessageEvent("message", {
+            data: { kind: "positionRestore", surface: other, ok: true },
+          }),
+        );
       },
-      { failed: failedKind, other: otherKind },
+      { failed: failedSurface, other: otherSurface },
     );
     await expect(warning).toBeVisible();
     await page.evaluate(
-      (kind) => globalThis.dispatchEvent(new MessageEvent("message", { data: { kind, ok: true } })),
-      failedKind,
+      (surface) =>
+        globalThis.dispatchEvent(
+          new MessageEvent("message", { data: { kind: "positionRestore", surface, ok: true } }),
+        ),
+      failedSurface,
     );
     await expect(warning).toHaveCount(0);
   });

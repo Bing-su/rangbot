@@ -49,6 +49,10 @@ interface SettingsState extends Omit<
   settingsWritable: boolean;
 }
 const setupStorageKey = "rangbot.act.setup";
+const defaultPositions = {
+  timeline: { left: 30, top: 30 },
+  alerts: { left: 430, top: 30 },
+} as const;
 interface Options {
   diagnostic: (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => void;
   languages: () => { uiLanguage: string; contentLanguage: string };
@@ -251,10 +255,8 @@ const create = (options: Options) => {
     }
     state.surfaceSizes[state.selectedSurface] = result.data;
     saveSettings();
-    const position = state.surfacePositions[state.selectedSurface] ?? {
-      left: state.selectedSurface === "timeline" ? 30 : 430,
-      top: 30,
-    };
+    const position =
+      state.surfacePositions[state.selectedSurface] ?? defaultPositions[state.selectedSurface];
     if (
       options.hasHost() &&
       !hostClient.restorePosition(position, state.selectedSurface, result.data)
@@ -265,7 +267,7 @@ const create = (options: Options) => {
 
   const resetSurfaceGeometry = () => {
     state.surfaceSizes[state.selectedSurface] = { ...surfaceSize.defaults[state.selectedSurface] };
-    const position = { left: 30, top: 30 };
+    const position = { ...defaultPositions[state.selectedSurface] };
     state.surfacePositions[state.selectedSurface] = position;
     saveSettings();
     if (
@@ -283,10 +285,8 @@ const create = (options: Options) => {
   const toggleSurfacePositioning = () => {
     const enabled = state.surfacePositioning[state.selectedSurface];
     if (!enabled) {
-      const position = state.surfacePositions[state.selectedSurface] ?? {
-        left: state.selectedSurface === "timeline" ? 30 : 430,
-        top: 30,
-      };
+      const position =
+        state.surfacePositions[state.selectedSurface] ?? defaultPositions[state.selectedSurface];
       if (
         !hostClient.restorePosition(
           position,
@@ -333,6 +333,19 @@ const create = (options: Options) => {
           finishSetupPosition();
         }
       }
+    }
+  };
+  const receivePositionRestore = (surface: "timeline" | "alerts", ok: boolean) => {
+    state.positionRestoreFailed[surface] = !ok;
+    if (surface === "timeline") {
+      state.setupPositionConfirmed =
+        ok &&
+        state.settingsWritable &&
+        !state.settingsFailed &&
+        state.surfacePositions.timeline !== undefined;
+    }
+    if (!ok) {
+      options.diagnostic("overlayError");
     }
   };
   const load = () => {
@@ -391,6 +404,7 @@ const create = (options: Options) => {
     toggleSurfacePositioning,
     cancelSurfacePositioning,
     receivePosition,
+    receivePositionRestore,
   };
 };
 const settingsController = { create };

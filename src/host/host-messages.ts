@@ -145,9 +145,14 @@ const captureCountsField = "shapes",
     size: surfaceSize.schema.optional(),
     enabled: z.boolean(),
     kind: z.literal("positionStatus"),
+    surface: z.enum(["timeline", "alerts"]),
     position: z.strictObject({ left: z.int32(), top: z.int32() }).optional(),
   }),
-  positionRestoreSchema = z.strictObject({ kind: z.literal("positionRestore"), ok: z.boolean() }),
+  positionRestoreSchema = z.strictObject({
+    kind: z.literal("positionRestore"),
+    surface: z.enum(["timeline", "alerts"]),
+    ok: z.boolean(),
+  }),
   scaleStatusSchema = z.strictObject({ kind: z.literal("scaleStatus"), ok: z.boolean() });
 
 export {

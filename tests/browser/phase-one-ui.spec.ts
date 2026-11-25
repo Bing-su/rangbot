@@ -85,6 +85,7 @@ test("uses available settings width and keeps positioning actions still", async 
                 new MessageEvent("message", {
                   data: {
                     kind: "positionStatus",
+                    surface: "timeline",
                     enabled: message.endsWith(":on"),
                   },
                 }),

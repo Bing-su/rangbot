@@ -157,8 +157,7 @@ internal sealed partial class Host
                 (surface == "timeline" ? host.overlay : host.alertsOverlay)?.UpdateFrame(null);
                 diagnostics.WriteLog("warning", "overlay", "SURFACE_POSITION_UNAVAILABLE");
             }
-            string kind = surface == "timeline" ? "positionRestore" : "alertPositionRestore";
-            core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind, ok = available }));
+            PostPositionRestore(core.PostWebMessageAsJson, surface, available);
         }
 
         internal async Task InitializeAsync(Label status)
@@ -372,6 +371,9 @@ internal sealed partial class Host
             }
         }
 
+        private static void PostPositionRestore(Action<string> post, string surface, bool ok) =>
+            post(JsonSerializer.Serialize(new { kind = "positionRestore", surface, ok }));
+
         private void PositionSurface(string surface, string action, Action<string> post)
         {
             OverlayWindow? target = surface == "timeline" ? host.overlay : host.alertsOverlay;
@@ -379,8 +381,7 @@ internal sealed partial class Host
             {
                 bool ok = target is { IsDisposed: false } && target.TryRestorePosition(action.Substring(4));
                 if (ok) { unavailablePositions.Remove(surface); }
-                string restoreKind = surface == "timeline" ? "positionRestore" : "alertPositionRestore";
-                post(JsonSerializer.Serialize(new { kind = restoreKind, ok }));
+                PostPositionRestore(post, surface, ok);
                 return;
             }
             if (action is not ("on" or "off" or "cancel"))
@@ -394,10 +395,10 @@ internal sealed partial class Host
                 return;
             }
             bool save = action == "off" && target.IsPositioning;
-            string statusKind = surface == "timeline" ? "positionStatus" : "alertPositionStatus";
             target.GeometryChanged = action == "on" ? () => post(JsonSerializer.Serialize(new
             {
-                kind = statusKind,
+                kind = "positionStatus",
+                surface,
                 enabled = true,
                 size = new { width = target.Width, height = target.Height }
             })) : null;
@@ -416,8 +417,8 @@ internal sealed partial class Host
             }
 
             post(save
-                ? JsonSerializer.Serialize(new { kind = statusKind, enabled = false, position = new { left = target.Left, top = target.Top }, size = new { width = target.Width, height = target.Height } })
-                : JsonSerializer.Serialize(new { kind = statusKind, enabled = action == "on", size = new { width = target.Width, height = target.Height } }));
+                ? JsonSerializer.Serialize(new { kind = "positionStatus", surface, enabled = false, position = new { left = target.Left, top = target.Top }, size = new { width = target.Width, height = target.Height } })
+                : JsonSerializer.Serialize(new { kind = "positionStatus", surface, enabled = action == "on", size = new { width = target.Width, height = target.Height } }));
         }
 
         private static void RestrictNavigation(object? sender, CoreWebView2NavigationStartingEventArgs args)
