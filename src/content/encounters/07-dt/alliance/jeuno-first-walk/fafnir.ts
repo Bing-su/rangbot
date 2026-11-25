@@ -1,15 +1,13 @@
-import type { EncounterTriggers } from "$src/content/authoring";
-import { callout, isYou, responses } from "$src/content/global/responses";
+import { type EncounterTriggers, callout, isYou, onCast, responses } from "$src/content/api";
 
 import type { State } from "./state";
 const directions = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 export const fafnirTriggers = [
-  {
-    id: "fafnir-dark-matter-blast",
-    eventKind: "StartsUsing",
-    match: { source: "Fafnir The Forgotten", abilityId: "9F96" },
-    response: responses.aoe({ durationMs: 3000 }),
-  },
+  onCast(
+    "fafnir-dark-matter-blast",
+    { source: "Fafnir The Forgotten", abilityId: "9F96" },
+    responses.aoe({ durationMs: 3000 }),
+  ),
   {
     id: "fafnir-spike-flail",
     eventKind: "StartsUsing",

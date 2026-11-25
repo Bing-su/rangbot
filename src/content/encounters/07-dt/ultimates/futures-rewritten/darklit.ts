@@ -1,4 +1,4 @@
-import { type RuleContext, callout, responses } from "$src/content/api";
+import { type RuleContext, callout, onCast, responses } from "$src/content/api";
 
 import { endOracleMechanic, frost, oracle } from "./oracle-phase";
 import { futuresParty } from "./party";
@@ -211,12 +211,7 @@ export const darklitTriggers: Triggers = [
     task: { cancelOn: endOracleMechanic },
     alert: callout("moveAway"),
   },
-  {
-    id: "darklit-dragonsong",
-    eventKind: "StartsUsing",
-    match: { source: oracle, abilityId: "9D6D" },
-    response: responses.bigAoe(),
-  },
+  onCast("darklit-dragonsong", { source: oracle, abilityId: "9D6D" }, responses.bigAoe()),
   {
     id: "darklit-dark-water",
     eventKind: "GainsEffect",

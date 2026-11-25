@@ -6,6 +6,7 @@ import {
   directions16,
   memoryNpcId,
   memoryPosition,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -25,18 +26,12 @@ function trineDirections({ first }: State["trines"]) {
 }
 
 export const wingTriggers: EncounterTriggers<State> = [
-  {
-    id: "ultimate-embrace",
-    eventKind: "StartsUsing",
-    match: { source: kefka, abilityId: "C24C" },
-    response: responses.sharedTankBuster(),
-  },
-  {
-    id: "forsaken-raidwide",
-    eventKind: "StartsUsing",
-    match: { source: kefka, abilityId: "BABC" },
-    response: responses.bigAoe({ durationMs: 6700 }),
-  },
+  onCast("ultimate-embrace", { source: kefka, abilityId: "C24C" }, responses.sharedTankBuster()),
+  onCast(
+    "forsaken-raidwide",
+    { source: kefka, abilityId: "BABC" },
+    responses.bigAoe({ durationMs: 6700 }),
+  ),
   {
     id: "future-or-past",
     eventKind: "StartsUsing",
@@ -45,12 +40,7 @@ export const wingTriggers: EncounterTriggers<State> = [
       alerts: [callout(event.abilityId === "BAD2" ? "future" : "past", { severity: "info" })],
     }),
   },
-  {
-    id: "p2-light-of-judgment",
-    eventKind: "StartsUsing",
-    match: { source: kefka, abilityId: "BABD" },
-    response: responses.bigAoe(),
-  },
+  onCast("p2-light-of-judgment", { source: kefka, abilityId: "BABD" }, responses.bigAoe()),
   {
     id: "trine-start",
     eventKind: "ActionEffect",

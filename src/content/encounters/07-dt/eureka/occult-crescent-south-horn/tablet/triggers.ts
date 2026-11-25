@@ -1,4 +1,4 @@
-import { beforeCastEnds, callout, responses } from "$src/content/api";
+import { beforeCastEnds, callout, onCast, responses } from "$src/content/api";
 import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 
 import { cometeorTriggers } from "./cometeor";
@@ -16,12 +16,7 @@ export const tabletTriggers = [
     condition: ({ state }) => state.tablet.rotation === null,
     updateState: ({ state }) => ({ ...state, tablet: { ...initialTabletState(), rotation: 0 } }),
   },
-  {
-    id: "tablet-demonic-dark",
-    eventKind: "StartsUsing",
-    match: { source: tablet, abilityId: "A306" },
-    response: responses.bigAoe(),
-  },
+  onCast("tablet-demonic-dark", { source: tablet, abilityId: "A306" }, responses.bigAoe()),
   {
     id: "tablet-ray-out",
     eventKind: "StartsUsing",

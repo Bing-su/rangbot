@@ -1,5 +1,4 @@
-import type { EncounterTriggers } from "$src/content/authoring";
-import { callout, isYou, responses } from "$src/content/global/responses";
+import { type EncounterTriggers, callout, isYou, onCast, responses } from "$src/content/api";
 
 import type { State } from "./state";
 
@@ -43,18 +42,16 @@ export const shadowTriggers = [
       durationMs: 5000,
     }),
   },
-  {
-    id: "shadow-lord-flames-of-hatred",
-    eventKind: "StartsUsing",
-    match: { source: "Shadow Lord", abilityId: "9F69" },
-    response: responses.aoe({ durationMs: 3000 }),
-  },
-  {
-    id: "shadow-lord-cthonic-fury",
-    eventKind: "StartsUsing",
-    match: { source: "Shadow Lord", abilityId: ["9F4A", "9F4B"] },
-    response: responses.aoe({ durationMs: 6000 }),
-  },
+  onCast(
+    "shadow-lord-flames-of-hatred",
+    { source: "Shadow Lord", abilityId: "9F69" },
+    responses.aoe({ durationMs: 3000 }),
+  ),
+  onCast(
+    "shadow-lord-cthonic-fury",
+    { source: "Shadow Lord", abilityId: ["9F4A", "9F4B"] },
+    responses.aoe({ durationMs: 6000 }),
+  ),
   {
     id: "shadow-lord-burning-battlements",
     eventKind: "StartsUsing",

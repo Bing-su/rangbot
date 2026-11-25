@@ -4,6 +4,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -35,12 +36,7 @@ const encounter = defineEncounter({
         world.player.matches(event.data0) || world.player.isRole("tank"),
       alert: callout("global.tankBuster", { severity: "info" }),
     },
-    {
-      id: "raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["AE06", "AE1F"] },
-      response: responses.aoe(),
-    },
+    onCast("raidwide", { abilityId: ["AE06", "AE1F"] }, responses.aoe()),
     {
       id: "fear-of-death-bait",
       eventKind: "StartsUsing",
@@ -81,12 +77,7 @@ const encounter = defineEncounter({
       condition: isYou,
       alert: callout("dropHand", { severity: "info" }),
     },
-    {
-      id: "large-raidwide",
-      eventKind: "StartsUsing",
-      match: { abilityId: ["AE18", "AE24"] },
-      response: responses.bigAoe(),
-    },
+    onCast("large-raidwide", { abilityId: ["AE18", "AE24"] }, responses.bigAoe()),
     {
       id: "grand-cross-bait",
       eventKind: "ActionEffect",

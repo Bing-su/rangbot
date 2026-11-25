@@ -6,6 +6,7 @@ import {
   beforeCastEnds,
   callout,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -264,12 +265,7 @@ export const imageTriggers = [
       ],
     }),
   },
-  {
-    id: "light-of-judgment",
-    eventKind: "StartsUsing",
-    match: { source: kefka, abilityId: "C622" },
-    response: responses.bigAoe(),
-  },
+  onCast("light-of-judgment", { source: kefka, abilityId: "C622" }, responses.bigAoe()),
   {
     id: "hyperdrive-tankbuster",
     eventKind: "StartsUsing",

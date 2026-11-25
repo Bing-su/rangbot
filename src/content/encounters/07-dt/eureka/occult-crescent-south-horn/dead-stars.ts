@@ -5,6 +5,7 @@ import {
   callout,
   direction8,
   directionMessageKey,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -41,12 +42,11 @@ export const deadStarsTriggers = [
   ...oozeTriggers,
   ...starsSnowballTriggers,
   ...starTargetTriggers,
-  {
-    id: "dead-stars-decisive-battle-and-aoes",
-    eventKind: "StartsUsing",
-    match: { source: "Phobos", abilityId: ["A5FC", "A5D9", "A5E5"] },
-    response: responses.aoe(),
-  },
+  onCast(
+    "dead-stars-decisive-battle-and-aoes",
+    { source: "Phobos", abilityId: ["A5FC", "A5D9", "A5E5"] },
+    responses.aoe(),
+  ),
   {
     id: "dead-stars-boss-tether",
     eventKind: "Tether",
@@ -113,12 +113,11 @@ export const deadStarsTriggers = [
     match: { source: starsTrio, abilityId: vengefulImpact },
     updateState: ({ state }) => ({ ...state, vengeful: null }),
   },
-  {
-    id: "dead-stars-delta-attack",
-    eventKind: "StartsUsing",
-    match: { source: "Phobos", abilityId: "A5FD" },
-    response: responses.bigAoe({ durationMs: 7000 }),
-  },
+  onCast(
+    "dead-stars-delta-attack",
+    { source: "Phobos", abilityId: "A5FD" },
+    responses.bigAoe({ durationMs: 7000 }),
+  ),
   {
     id: "dead-stars-fistfight",
     eventKind: "StartsUsing",

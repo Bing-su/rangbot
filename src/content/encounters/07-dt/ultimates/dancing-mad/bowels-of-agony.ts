@@ -9,6 +9,7 @@ import {
   isYou,
   memoryNpcId,
   memoryPosition,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -52,12 +53,7 @@ export const bowelsTriggers: Triggers = [
       };
     },
   },
-  {
-    id: "bowels-of-agony",
-    eventKind: "StartsUsing",
-    match: { source: chaos, abilityId: "BAF2" },
-    response: responses.aoe(),
-  },
+  onCast("bowels-of-agony", { source: chaos, abilityId: "BAF2" }, responses.aoe()),
   {
     id: "boa-element-collect",
     eventKind: "GainsEffect",

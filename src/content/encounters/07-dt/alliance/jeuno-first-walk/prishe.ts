@@ -1,15 +1,13 @@
-import type { EncounterTriggers } from "$src/content/authoring";
-import { callout, isYou, responses } from "$src/content/global/responses";
+import { type EncounterTriggers, callout, isYou, onCast, responses } from "$src/content/api";
 
 import type { State } from "./state";
 
 export const prisheTriggers = [
-  {
-    id: "prishe-banishga",
-    eventKind: "StartsUsing",
-    match: { source: "Prishe Of The Distant Chains", abilityId: "9FE7" },
-    response: responses.aoe({ durationMs: 3000 }),
-  },
+  onCast(
+    "prishe-banishga",
+    { source: "Prishe Of The Distant Chains", abilityId: "9FE7" },
+    responses.aoe({ durationMs: 3000 }),
+  ),
   {
     id: "prishe-knuckle-sandwich",
     eventKind: "StartsUsing",
@@ -78,12 +76,11 @@ export const prisheTriggers = [
       };
     },
   },
-  {
-    id: "prishe-banishga-iv",
-    eventKind: "StartsUsing",
-    match: { source: "Prishe Of The Distant Chains", abilityId: "9FFA" },
-    response: responses.aoe({ durationMs: 3000 }),
-  },
+  onCast(
+    "prishe-banishga-iv",
+    { source: "Prishe Of The Distant Chains", abilityId: "9FFA" },
+    responses.aoe({ durationMs: 3000 }),
+  ),
   {
     id: "prishe-banishga-iv-orbs",
     eventKind: "ActionEffect",

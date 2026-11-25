@@ -1,4 +1,4 @@
-import { callout, isYou, responses } from "$src/content/api";
+import { callout, isYou, onCast, responses } from "$src/content/api";
 import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
 
 import { secondHitFromMs } from "./runes";
@@ -26,12 +26,7 @@ const lanceLights = new Map<number, string>([
 ]);
 
 export const magitaurTriggers: Triggers = [
-  {
-    id: "magitaur-unsealed-aura",
-    eventKind: "StartsUsing",
-    match: { source: magitaur, abilityId: "A264" },
-    response: responses.aoe(),
-  },
+  onCast("magitaur-unsealed-aura", { source: magitaur, abilityId: "A264" }, responses.aoe()),
   {
     id: "magitaur-auto-attack-bait",
     eventKind: "ActionEffect",

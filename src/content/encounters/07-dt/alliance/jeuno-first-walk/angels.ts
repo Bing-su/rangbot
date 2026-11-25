@@ -1,5 +1,4 @@
-import type { EncounterTriggers } from "$src/content/authoring";
-import { callout, responses } from "$src/content/global/responses";
+import { type EncounterTriggers, callout, onCast, responses } from "$src/content/api";
 
 import type { State } from "./state";
 
@@ -127,24 +126,21 @@ export const angelsTriggers = [
     match: { markerId: "0131" },
     response: responses.stack({ durationMs: 3000 }),
   },
-  {
-    id: "angels-guillotine",
-    eventKind: "StartsUsing",
-    match: { source: "Ark Angel TT", abilityId: "A067" },
-    response: responses.getBehind({ durationMs: 10000 }),
-  },
-  {
-    id: "angels-dominion-slash",
-    eventKind: "StartsUsing",
-    match: { source: "Ark Angel EV", abilityId: "A085" },
-    response: responses.aoe({ durationMs: 3000 }),
-  },
-  {
-    id: "angels-holy",
-    eventKind: "StartsUsing",
-    match: { source: "Ark Angel EV", abilityId: "A089" },
-    response: responses.aoe({ durationMs: 3000 }),
-  },
+  onCast(
+    "angels-guillotine",
+    { source: "Ark Angel TT", abilityId: "A067" },
+    responses.getBehind({ durationMs: 10000 }),
+  ),
+  onCast(
+    "angels-dominion-slash",
+    { source: "Ark Angel EV", abilityId: "A085" },
+    responses.aoe({ durationMs: 3000 }),
+  ),
+  onCast(
+    "angels-holy",
+    { source: "Ark Angel EV", abilityId: "A089" },
+    responses.aoe({ durationMs: 3000 }),
+  ),
   {
     id: "angels-proud-palisade",
     eventKind: "AddedCombatant",
