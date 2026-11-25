@@ -6,14 +6,14 @@ This guide owns repository setup, check commands and contribution workflow. User
 
 Use versions compatible with the checked-out manifests. Install dependencies from the lockfile.
 
-| Tool                                        | Version source / requirement                                                                                                           |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun                                         | `packageManager` in [package.json](../package.json)                                                                                    |
-| Node.js                                     | Required by the installed Vite+ toolchain; Node.js 24 or later for this configuration                                                  |
-| .NET SDK                                    | Must build the target framework in [Rangbot.Host.csproj](../dotnet/Rangbot.Host/Rangbot.Host.csproj)                                   |
-| ACT build references                        | [Rangbot.ActPlugin.csproj](../dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj) and [Directory.Build.props](../Directory.Build.props) |
-| Rust                                        | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock)                                           |
-| Windows, ACT, FFXIV_ACT_Plugin and WebView2 | Required for live plugin checks                                                                                                        |
+| Tool                                        | Version source / requirement                                                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun                                         | `packageManager` in [package.json](../package.json)                                                                                               |
+| Node.js                                     | Required by the installed Vite+ toolchain; Node.js 24 or later for this configuration                                                             |
+| .NET SDK                                    | .NET 10 SDK, with the target framework in [Directory.Build.props](../Directory.Build.props)                                                       |
+| ACT build references                        | [ActBuild.props](../dotnet/Rangbot.ActPlugin/ActBuild.props) and [Rangbot.ActPlugin.csproj](../dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj) |
+| Rust                                        | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock)                                                      |
+| Windows, ACT, FFXIV_ACT_Plugin and WebView2 | Required for live plugin checks                                                                                                                   |
 
 ```powershell
 bun install --frozen-lockfile
@@ -42,7 +42,7 @@ Run from the repository root. [package.json](../package.json) defines the Bun sc
 | Test Rust tools                                   | `cargo test --workspace`                                |
 | Package a revisioned Windows ZIP                  | `powershell -File scripts/package-windows.ps1`          |
 
-Build web assets before ACT checks. Changes to shared C# source need both C# check commands because the portable host and ACT plugin compile it for different target frameworks. The packaging script builds assets and release binaries, validates registered content and includes license notices; output is under ignored `artifacts/windows/<revision>/`.
+[`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks. The packaging script builds assets and release binaries, validates registered content and includes license notices; output is under ignored `artifacts/windows/<revision>/`.
 
 | Changed area                   | Verification                                                                                 |
 | ------------------------------ | -------------------------------------------------------------------------------------------- |

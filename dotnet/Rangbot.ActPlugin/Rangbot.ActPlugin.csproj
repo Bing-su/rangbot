@@ -1,24 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net48</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
-    <LangVersion>latest</LangVersion>
-  </PropertyGroup>
+  <Import Project="ActBuild.props" />
+  <Import Project="../Rangbot.Host/HostRuntime.props" />
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
     <!-- ACT enumerates types before the embedded dependency resolver can run. -->
     <Compile Include="../Rangbot.Host/**/*.cs" Exclude="../Rangbot.Host/bin/**/*.cs;../Rangbot.Host/obj/**/*.cs" />
-    <EmbeddedResource Include="../Rangbot.Host/Ffxiv/Packets/ffxiv-opcodes.toml" LogicalName="Rangbot.Host.ffxiv-opcodes.toml" />
-    <PackageReference Include="Jint" Version="[$(JintVersion)]" />
-    <PackageReference Include="Tomlyn" Version="[$(TomlynVersion)]" />
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
-    <PackageReference Include="AdvancedCombatTracker" Version="$(ActReferenceVersion)" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
-    <Reference Include="Advanced Combat Tracker">
-      <HintPath>$(PkgAdvancedCombatTracker)/lib/net45/Advanced Combat Tracker.exe</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
     <Content Include="../../dist/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

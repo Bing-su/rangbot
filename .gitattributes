@@ -121,7 +121,6 @@
 .pre-commit-config.yaml export-ignore
 hk.pkl                  export-ignore
 Makefile                export-ignore
-tests/                  export-ignore
 
 # ----- Linguist: Suppress generated files in diffs and stats -----
 package-lock.json       linguist-generated=true

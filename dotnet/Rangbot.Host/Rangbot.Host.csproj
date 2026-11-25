@@ -1,12 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
-  </PropertyGroup>
+  <Import Project="HostRuntime.props" />
   <ItemGroup>
-    <PackageReference Include="Jint" Version="[$(JintVersion)]" />
-    <PackageReference Include="Tomlyn" Version="[$(TomlynVersion)]" />
-    <EmbeddedResource Include="Ffxiv/Packets/ffxiv-opcodes.toml" LogicalName="Rangbot.Host.ffxiv-opcodes.toml" />
     <InternalsVisibleTo Include="HostChecks" />
     <InternalsVisibleTo Include="PacketReplay" />
   </ItemGroup>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Rangbot.ActPlugin/Rangbot.ActPlugin.csproj" />
+  <Project Path="Rangbot.ActPlugin/tests/HostSmoke.csproj" />
+</Solution>
