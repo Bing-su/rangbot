@@ -32,51 +32,23 @@ const sequenceStep = 1,
       state: { session: session.stepPrepared(state.session, prepared), sourceId: state.sourceId },
     };
   },
-  sessionInput = (
-    event: z.output<typeof inputProtocol>,
-  ): z.input<typeof sessionSchemas.inputSchema> => {
-    const { elapsedMs, kind, sequence } = event;
-    switch (kind) {
-      case "log":
-        return { elapsedMs, kind, line: event.line, sequence };
-      case "overlayEvent":
-        return { elapsedMs, kind, payload: event.payload, sequence };
-      case "zoneSnapshot":
-        return { elapsedMs, kind, sequence, zoneId: event.zoneId };
-      case "playerSnapshot":
-        return {
-          elapsedMs,
-          kind,
-          sequence,
-          playerId: event.playerId,
-          playerName: event.playerName,
-          job: event.job,
-        };
-      case "positionQueryResult":
-        return { elapsedMs, kind, sequence, requestId: event.requestId, result: event.result };
-      case "sourceLost":
-      case "reset":
-      case "tick":
-      case "combatStateUnavailable":
-      case "jobGaugeUnavailable":
-      case "partyRosterUnavailable":
-        return { elapsedMs, kind, sequence };
-      default:
-        throw new Error("Unsupported session input");
-    }
-  },
   process = (
     state: State,
     event: z.output<typeof inputProtocol>,
   ): Result<"processed" | "skippedImport"> => {
-    if ((event.kind === "log" || event.kind === "overlayEvent") && event.imported) {
-      return advance(state, "skippedImport", {
-        elapsedMs: event.elapsedMs,
-        kind: "tick",
-        sequence: event.sequence,
-      });
+    const { sourceId: _sourceId, ...input } = event;
+    if (input.kind === "log" || input.kind === "overlayEvent") {
+      const { imported, ...observation } = input;
+      if (imported) {
+        return advance(state, "skippedImport", {
+          elapsedMs: input.elapsedMs,
+          kind: "tick",
+          sequence: input.sequence,
+        });
+      }
+      return advance(state, "processed", observation);
     }
-    return advance(state, "processed", sessionInput(event));
+    return advance(state, "processed", input);
   },
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Decode the ordered producer envelope before advancing the source sequence.
   step = (state: State, input: unknown): Result => {

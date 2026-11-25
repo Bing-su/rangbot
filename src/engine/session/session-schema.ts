@@ -1,6 +1,6 @@
 import { iconSchema } from "$src/engine/icon";
-import { playerSnapshotFields } from "$src/engine/input/player-snapshot";
-import { type PositionRequest, positionQuery } from "$src/engine/input/position-query";
+import { sessionInput as inputSchema } from "$src/engine/input/input-protocol";
+import type { PositionRequest } from "$src/engine/input/position-query";
 import { instructionSchema } from "$src/engine/instruction";
 import type { LogEvent } from "$src/engine/log/log-event";
 import { CompiledTimeline } from "$src/engine/timeline/timeline-document";
@@ -33,7 +33,6 @@ const authoredCallback = <Callback>() =>
   z.custom<Callback>((value) => callable.safeParse(value).success);
 
 const maximumLogLanguageLength = 32,
-  maximumTerritoryIdLength = 8,
   identifier = z
     .string()
     .regex(/^[0-9a-f]+$/i)
@@ -240,62 +239,6 @@ const maximumLogLanguageLength = 32,
     timelineTriggers: z.array(timelineTriggerSchema).default([]),
     zoneId: zoneIdentifier,
   }),
-  inputSchema = z.discriminatedUnion("kind", [
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("log"),
-      line: z.string(),
-      sequence: milliseconds,
-    }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("overlayEvent"),
-      payload: z.string(),
-      sequence: milliseconds,
-    }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("sourceLost"),
-      sequence: milliseconds,
-    }),
-    z.strictObject({ elapsedMs: milliseconds, kind: z.literal("tick"), sequence: milliseconds }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      sequence: milliseconds,
-      kind: z.literal("positionQueryResult"),
-      ...positionQuery.reply,
-    }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("combatStateUnavailable"),
-      sequence: milliseconds,
-    }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("jobGaugeUnavailable"),
-      sequence: milliseconds,
-    }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("partyRosterUnavailable"),
-      sequence: milliseconds,
-    }),
-    z.strictObject({ elapsedMs: milliseconds, kind: z.literal("reset"), sequence: milliseconds }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("playerSnapshot"),
-      sequence: milliseconds,
-      ...playerSnapshotFields,
-    }),
-    z.strictObject({
-      elapsedMs: milliseconds,
-      kind: z.literal("zoneSnapshot"),
-      sequence: milliseconds,
-      zoneId: identifier.refine(
-        (value) => value.length <= maximumTerritoryIdLength && !/^0+$/.test(value),
-      ),
-    }),
-  ]),
   sessionSchemas = {
     conditionResult,
     taskSchema,

@@ -9,6 +9,7 @@ import { assert, integer, property, record } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { inputAdapter as adapter } from "./input-adapter";
+import { inputProtocol } from "./input-protocol";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -45,6 +46,15 @@ describe("ordered input adapter", () => {
   it("accepts the same initial-zone wire fixture produced by the C# host", () => {
     const entered = adapter.step(adapter.create(example, "act-1"), zoneSnapshotFixture);
     expect(entered.state.session.zoneId).toBe("86");
+  });
+  it("preserves the wire territory spelling and normalizes it in both session entry points", () => {
+    const snapshot = { elapsedMs: 0, kind: "zoneSnapshot", sequence: 1, zoneId: "0000ab" };
+    const wire = inputProtocol.parse({ ...snapshot, sourceId: "act-1" });
+    const direct = session.step(session.create(example), snapshot);
+    const ordered = adapter.step(adapter.create(example, "act-1"), wire);
+    expect(wire).toMatchObject({ zoneId: "0000ab" });
+    expect(direct.zoneId).toBe("AB");
+    expect(ordered.state.session.zoneId).toBe("AB");
   });
   it("ignores an initial snapshot that arrives after input loss or a zone record", () => {
     const first = adapter.step(adapter.create(example, "act-1"), {
