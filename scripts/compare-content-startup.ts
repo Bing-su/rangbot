@@ -7,14 +7,14 @@ import { chromium } from "@playwright/test";
 import { median } from "es-toolkit";
 import { sortBy } from "es-toolkit/compat";
 
-const mime: Readonly<Record<string, string>> = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".woff2": "font/woff2",
-  ".webm": "video/webm",
-};
+const mime = new Map<string, string>([
+  [".html", "text/html; charset=utf-8"],
+  [".js", "text/javascript; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".svg", "image/svg+xml"],
+  [".woff2", "font/woff2"],
+  [".webm", "video/webm"],
+]);
 
 function readBuild(directory: string) {
   const assets = new Map<string, Buffer>();
@@ -50,7 +50,7 @@ async function serveBuild(directory: string) {
     const name = url.pathname === "/" ? "/index.html" : url.pathname;
     const body = assets.get(name);
     response.writeHead(body === undefined ? 404 : 200, {
-      "Content-Type": mime[path.extname(name)] ?? "application/octet-stream",
+      "Content-Type": mime.get(path.extname(name)) ?? "application/octet-stream",
       "Cache-Control": "no-store",
     });
     response.end(body);
@@ -60,7 +60,7 @@ async function serveBuild(directory: string) {
     server.listen(0, "127.0.0.1", resolve);
   });
   const address = server.address();
-  if (address === null || typeof address === "string") {
+  if (!(address instanceof Object)) {
     throw new Error("Missing local port");
   }
   return {
@@ -109,7 +109,9 @@ async function measure(url: string) {
 type Build = Awaited<ReturnType<typeof serveBuild>>;
 
 async function runSamples(variants: { baseline: Build; precompiled: Build }) {
-  const samples: Record<keyof typeof variants, number[]> = { baseline: [], precompiled: [] };
+  const baseline: number[] = [];
+  const precompiled: number[] = [];
+  const samples = { baseline, precompiled };
   let version = "";
   // Warm the server/OS once per side. Each navigation still starts a fresh Chromium process.
   for (let pair = 0; pair <= 20; pair += 1) {

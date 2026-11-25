@@ -1,4 +1,5 @@
 import { packetCaptures } from "$project/scripts/packet-captures";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { expect, test, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -126,7 +127,7 @@ test.each([
 ])("rejects invalid JSON contract: %s", (mutation) => {
   const packet = row(1, 420, 48),
     sample = document(packet);
-  const value: Record<string, unknown> = sample;
+  const value: Record<string, InputFixture> = sample;
   switch (mutation) {
     case "version":
       sample.format_version = 2;

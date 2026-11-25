@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { parse } from "smol-toml";
 import { z } from "zod";
 
-declare const Bun: { JSONC: { parse: (source: string) => unknown } };
+declare const Bun: { JSONC: { parse: (source: string) => z.output<z.ZodJSONSchema> } };
 
 const buildId = z.string().regex(/^\d{4}\.\d{2}\.\d{2}\.\d{4}\.\d{4}$/),
   opcode = z.int().min(1).max(65_535),
@@ -41,9 +41,12 @@ const comparePacket = (
   return changes;
 };
 
-const compareRegion = (region: string, local: unknown, upstream: unknown): string[] => {
-  const profile = localProfile.parse(local),
-    candidates = Object.entries(upstreamProfile.parse(upstream)),
+const compareRegion = (
+  region: string,
+  profile: z.output<typeof localProfile>,
+  upstream: z.output<typeof upstreamProfile>,
+): string[] => {
+  const candidates = Object.entries(upstream),
     exact = candidates.find(([build]) => build === profile.build);
   let candidate = exact;
   if (candidates.length === 1) {
@@ -74,11 +77,16 @@ const compareRegion = (region: string, local: unknown, upstream: unknown): strin
   return [`${region}: ${profile.build} → ${build}`, ...changes, ...additions];
 };
 
-const compareOpcodes = (localSource: unknown, upstreamSource: unknown): string[] => {
-  const local = sourceTable.parse(localSource),
-    upstream = sourceTable.parse(upstreamSource);
+const compareOpcodes = (
+  local: z.output<typeof sourceTable>,
+  upstream: z.output<typeof sourceTable>,
+): string[] => {
   return Object.entries(regions).flatMap(([region, upstreamRegion]) =>
-    compareRegion(region, local[region], upstream[upstreamRegion]),
+    compareRegion(
+      region,
+      localProfile.parse(local[region]),
+      upstreamProfile.parse(upstream[upstreamRegion]),
+    ),
   );
 };
 
@@ -93,7 +101,10 @@ if (import.meta.main) {
       import.meta.url,
     ),
     [local, upstream] = await Promise.all([readFile(localPath, "utf8"), readFile(path, "utf8")]),
-    report = compareOpcodes(parse(local), Bun.JSONC.parse(upstream));
+    report = compareOpcodes(
+      sourceTable.parse(parse(local)),
+      sourceTable.parse(Bun.JSONC.parse(upstream)),
+    );
   process.stdout.write(report.join("\n") + "\n");
 }
 

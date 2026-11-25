@@ -1,7 +1,13 @@
 import ts from "typescript";
 import { z } from "zod";
 
-import { type Source, type SourceLocation, literal, parseSource } from "./static-source";
+import {
+  type Source,
+  type SourceLocation,
+  type StaticLiteral,
+  literal,
+  parseSource,
+} from "./static-source";
 
 type Token = { kind: "quoted" | "object" | "word"; text: string };
 type Signal = { kind: string; fields: Record<string, string[]> };
@@ -83,7 +89,7 @@ const tokenize = (text: string): Token[] => {
   return tokens;
 };
 
-const readLiteral = (text: string): unknown => {
+const readLiteral = (text: string): StaticLiteral => {
   const file = parseSource({ path: "timeline-literal.ts", source: `const value = (${text});` }),
     statement = file.statements[0];
   if (statement === undefined || !ts.isVariableStatement(statement)) {
@@ -124,15 +130,12 @@ const parseSignal = (kind: string, token: Token | undefined): Signal => {
   return {
     kind,
     fields: Object.fromEntries(
-      Object.entries(fields).map(([key, value]) => [
-        key,
-        typeof value === "string" ? [value] : value,
-      ]),
+      Object.entries(fields).map(([key, value]) => [key, Array.isArray(value) ? value : [value]]),
     ),
   };
 };
 
-const parseWindow = (text: string | undefined): { beforeMs: number; afterMs: number } => {
+const parseWindow = (text: string | undefined) => {
   const parts = text?.split(",") ?? [];
   if (parts.length < 1 || parts.length > 2) {
     throw new Error("Expected window before,after or window seconds");

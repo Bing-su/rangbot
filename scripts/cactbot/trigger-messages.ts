@@ -86,22 +86,22 @@ const extractTriggerMessages = (source: Source): MessageExtraction => {
       const fields = properties(node),
         id = fields.find(({ name }) => name === "id"),
         identity = id === undefined ? undefined : inspectValue(id.value),
-        expression = fields.find(({ name }) => name === "outputStrings")?.value;
+        expression = fields.find(({ name }) => name === "outputStrings")?.value,
+        triggerId =
+          identity?.kind === "literal" ? z.string().safeParse(identity.value).data : undefined;
       if (
-        identity?.kind !== "literal" ||
-        typeof identity.value !== "string" ||
+        triggerId === undefined ||
         expression === undefined ||
         !ts.isObjectLiteralExpression(expression)
       ) {
         throw new Error("Trigger id and outputStrings must be literal");
       }
-      const triggerId = identity.value,
-        extracted = extractMessages(
-          properties(expression).map(({ name, value }) => ({
-            name: `${triggerId}.${name}`,
-            value,
-          })),
-        );
+      const extracted = extractMessages(
+        properties(expression).map(({ name, value }) => ({
+          name: `${triggerId}.${name}`,
+          value,
+        })),
+      );
       messages.push(...extracted.messages);
       diagnostics.push(...extracted.diagnostics);
     } catch (error) {

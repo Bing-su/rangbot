@@ -12,7 +12,7 @@ interface SourcePopup {
   HookOverlays: () => void;
   AddDebugInstructions: () => void;
   _createTextFor: (
-    helper: unknown,
+    helper: { readonly now: number },
     text: string,
     severity: string,
     key: string,
@@ -21,15 +21,27 @@ interface SourcePopup {
 }
 interface PopupConstructor {
   new (
-    options: Record<string, unknown>,
-    timeline: Record<string, () => unknown>,
-    files: Record<string, unknown>,
+    options: PopupOptions,
+    timeline: TimelineStub,
+    files: Record<string, z.output<typeof triggerSet>>,
   ): SourcePopup;
   prototype: SourcePopup;
 }
+interface PopupOptions {
+  AudioAllowed: boolean;
+  SpokenAlertsEnabled: boolean;
+  SoundAlertsEnabled: boolean;
+  ParserLanguage: string;
+  AlertsLanguage: string;
+}
+interface TimelineStub {
+  IsReady: () => boolean;
+  SetTimelines: () => void;
+  StopCombat: () => void;
+}
 type HostOverride = (
   name: string,
-  handler: (request: { text: string }) => Promise<unknown>,
+  handler: (request: { text: string }) => Promise<{ combatants?: unknown[] }>,
 ) => void;
 interface CactbotRun {
   display: { atMs: number; text: string; severity: string; durationMs: number }[];
@@ -38,29 +50,41 @@ interface CactbotRun {
   reset: () => void;
 }
 
+const callable = z.function();
+const triggerSet = z.looseObject({ triggers: z.array(z.unknown()) });
+
 async function loadRuntime(source: string, encounterFile: string) {
-  const load = async (relativePath: string): Promise<unknown> =>
-    import(/* @vite-ignore */ pathToFileURL(path.join(source, relativePath)).href);
-  const [runtime, defaults, content, overlay] = await Promise.all([
-    load("ui/raidboss/popup-text.ts"),
-    load("ui/raidboss/raidboss_options.ts"),
-    load(encounterFile),
-    load("resources/overlay_plugin_api.ts"),
-  ]);
+  const load = async <Schema extends z.ZodType>(
+    relativePath: string,
+    schema: Schema,
+  ): Promise<z.output<Schema>> =>
+    schema.parse(
+      await import(/* @vite-ignore */ pathToFileURL(path.join(source, relativePath)).href),
+    );
   // Revision checks belong to the suite; validate the dynamic module boundary here.
+  const [runtime, defaults, content, overlay] = await Promise.all([
+    load(
+      "ui/raidboss/popup-text.ts",
+      z.object({
+        PopupText: z.custom<PopupConstructor>((value) => callable.safeParse(value).success),
+      }),
+    ),
+    load("ui/raidboss/raidboss_options.ts", z.object({ default: z.looseObject({}) })),
+    load(encounterFile, z.object({ default: triggerSet })),
+    load(
+      "resources/overlay_plugin_api.ts",
+      z.object({
+        setOverlayHandlerOverride: z.custom<HostOverride>(
+          (value) => callable.safeParse(value).success,
+        ),
+      }),
+    ),
+  ]);
   return {
-    ...z
-      .object({ PopupText: z.custom<PopupConstructor>((value) => typeof value === "function") })
-      .parse(runtime),
-    ...z
-      .object({
-        setOverlayHandlerOverride: z.custom<HostOverride>((value) => typeof value === "function"),
-      })
-      .parse(overlay),
-    options: z.object({ default: z.record(z.string(), z.unknown()) }).parse(defaults).default,
-    content: z
-      .object({ default: z.object({ triggers: z.array(z.unknown()) }).passthrough() })
-      .parse(content).default,
+    ...runtime,
+    ...overlay,
+    options: defaults.default,
+    content: content.default,
   };
 }
 

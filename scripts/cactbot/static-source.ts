@@ -1,9 +1,13 @@
 import ts from "typescript";
+import { z } from "zod";
 
 type Source = { path: string; source: string };
 type SourceLocation = { path: string; line: number };
 type Property = { name: string; value: ts.Expression };
-type ExtractedValue = { kind: "literal"; value: unknown } | { kind: "code"; reason: string };
+type StaticLiteral = string | number | boolean | StaticLiteral[] | { [key: string]: StaticLiteral };
+type ExtractedValue = { kind: "literal"; value: StaticLiteral } | { kind: "code"; reason: string };
+
+const numericLiteral = z.number();
 
 const unwrap = (node: ts.Expression): ts.Expression => {
   if (
@@ -58,7 +62,7 @@ const properties = (node: ts.ObjectLiteralExpression): Property[] => {
 };
 
 // Evaluate literals only; imported modules and callbacks must never run during inspection.
-const literal = (node: ts.Node): unknown => {
+const literal = (node: ts.Node): StaticLiteral => {
   if (
     ts.isParenthesizedExpression(node) ||
     ts.isAsExpression(node) ||
@@ -76,9 +80,9 @@ const literal = (node: ts.Node): unknown => {
     return node.kind === ts.SyntaxKind.TrueKeyword;
   }
   if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
-    const value = literal(node.operand);
-    if (typeof value === "number") {
-      return -value;
+    const operand = numericLiteral.safeParse(literal(node.operand));
+    if (operand.success) {
+      return -operand.data;
     }
   }
   if (ts.isArrayLiteralExpression(node)) {
@@ -122,4 +126,4 @@ const inspectValue = (node: ts.Node): ExtractedValue => {
 };
 
 export { inspectValue, literal, location, objects, parseSource, properties, unwrap };
-export type { ExtractedValue, Property, Source, SourceLocation };
+export type { ExtractedValue, Property, Source, SourceLocation, StaticLiteral };

@@ -11,6 +11,7 @@ import { containedPath, readOptional, writeGenerated } from "./cactbot/files";
 import { extractResources, inspectTriggers } from "./cactbot/inspect";
 import { inspectEncounter, renderReport } from "./cactbot/report";
 import { timelineDraft } from "./cactbot/timeline-draft";
+import type { TimelineOptions } from "./cactbot/timeline-lowering";
 import { extractTriggerMessages, resourceCatalog } from "./cactbot/trigger-messages";
 
 const { values, positionals } = parseArgs({
@@ -83,7 +84,7 @@ if (command === "resources") {
         : await readOptional(containedPath(directory, timelinePath)),
     timeline = { path: timelinePath, source: timelineText ?? "" },
     extracted = extractTriggerMessages(triggers);
-  let artifacts: Record<string, string> = { "messages.toml": stringify(extracted) };
+  const artifacts = new Map([["messages.toml", stringify(extracted)]]);
   if (command === "inspect") {
     const encounter = inspectEncounter(triggers, timeline),
       encounters = { [base]: encounter },
@@ -91,24 +92,28 @@ if (command === "resources") {
     if (report.errors.length > 0) {
       throw new Error(`Could not format import report: ${report.errors[0]?.message}`);
     }
-    artifacts = {
-      ...artifacts,
-      "inventory.toml": stringify({ encounters, timelineAvailable: timelineText !== undefined }),
-      "report.md": report.code,
-    };
+    artifacts.set(
+      "inventory.toml",
+      stringify({ encounters, timelineAvailable: timelineText !== undefined }),
+    );
+    artifacts.set("report.md", report.code);
   } else {
     const identity = inspectTriggers(triggers).fields.find(({ name }) => name === "id"),
-      title =
-        options.title ??
-        (identity?.kind === "literal" && typeof identity.value === "string"
-          ? identity.value
-          : path.basename(base)),
-      draft = timelineDraft(timeline, triggers, {
-        title,
-        ...(options.start === undefined ? {} : { start: options.start }),
-        ...(options.wipe === undefined ? {} : { wipe: options.wipe }),
-      });
-    artifacts = { ...artifacts, ...draft.files };
+      sourceTitle =
+        identity?.kind === "literal" ? z.string().safeParse(identity.value).data : undefined;
+    const timelineOptions: TimelineOptions = {
+      title: options.title ?? sourceTitle ?? path.basename(base),
+    };
+    if (options.start !== undefined) {
+      timelineOptions.start = options.start;
+    }
+    if (options.wipe !== undefined) {
+      timelineOptions.wipe = options.wipe;
+    }
+    const draft = timelineDraft(timeline, triggers, timelineOptions);
+    for (const [name, source] of Object.entries(draft.files)) {
+      artifacts.set(name, source);
+    }
     if (!draft.complete) {
       process.stderr.write(
         "Timeline needs manual authoring; see conversion.toml. No new KDL was written; any existing KDL is unchanged.\n",
@@ -116,7 +121,7 @@ if (command === "resources") {
       process.exitCode = 1;
     }
   }
-  await writeGenerated(options.out, artifacts, writeOptions);
+  await writeGenerated(options.out, Object.fromEntries(artifacts), writeOptions);
   process.stdout.write(
     `${options.check ? "Checked" : "Wrote"} drafts for ${base}; ${extracted.diagnostics.length} message review items.\n`,
   );

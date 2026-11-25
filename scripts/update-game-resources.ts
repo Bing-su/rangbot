@@ -29,12 +29,15 @@ const zoneFields = z.object({
   PlaceName: z.object({ fields: z.object({ Name: z.string() }) }),
 });
 
-const readJson = async (url: URL): Promise<unknown> => {
+const readJson = async <Schema extends z.ZodType>(
+  url: URL,
+  schema: Schema,
+): Promise<z.output<Schema>> => {
   const response = await fetch(url, { signal: AbortSignal.timeout(45_000) });
   if (!response.ok) {
     throw new Error(`${url}: HTTP ${response.status} ${await response.text()}`);
   }
-  return response.json();
+  return schema.parse(await response.json());
 };
 
 type SheetRequest = {
@@ -76,7 +79,7 @@ const readSheet = async <Fields>(
   // Continue through an empty page because providers can cap page size.
   for (;;) {
     // eslint-disable-next-line no-await-in-loop -- The next cursor comes from this response.
-    const page = pageSchema.parse(await readJson(url));
+    const page = await readJson(url, pageSchema);
     resolvedSchema ??= page.schema;
     if (page.version !== request.version || page.schema !== resolvedSchema) {
       throw new Error(`Source version or schema changed while reading ${url}`);
@@ -102,7 +105,7 @@ const readSheet = async <Fields>(
 
 const snapshots = await Promise.all(
   providers.map(async ({ api, edition, languages, ...options }) => {
-    const { versions } = versionList.parse(await readJson(new URL(`${api}/version`)));
+    const { versions } = await readJson(new URL(`${api}/version`), versionList);
     const latest = versions.find(({ names }) => names.includes("latest"));
     if (latest === undefined) {
       throw new Error(`No latest version at ${api}`);

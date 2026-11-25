@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import {
   type Field,
   type TimelineLine,
@@ -29,8 +31,8 @@ const fieldRows = (fields: Field[]) =>
 
 const triggerSection = (trigger: TriggerInspection, index: number) => {
   const id = trigger.fields.find(({ name }) => name === "id"),
-    title =
-      id?.kind === "literal" && typeof id.value === "string" ? id.value : `Entry ${index + 1}`,
+    sourceTitle = id?.kind === "literal" ? z.string().safeParse(id.value).data : undefined,
+    title = sourceTitle ?? `Entry ${index + 1}`,
     header = ["", `### ${title}`, ""];
   if (trigger.unresolved !== "") {
     header.push(

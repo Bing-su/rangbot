@@ -211,8 +211,9 @@ const packetCoverage = (samples: Capture[], opcode: number, minimum: number) => 
   return { status, mismatched_bytes };
 };
 
-const coverage = (profileSource: unknown, sources: string[]) => {
-  const profiles = z.record(z.string(), z.unknown()).parse(profileSource),
+const profileTable = z.record(z.string(), z.unknown());
+const coverage = (profileSource: z.output<typeof profileTable>, sources: string[]) => {
+  const profiles = profileTable.parse(profileSource),
     samples = sources.map(readCapture),
     groups = regionSchema.options.flatMap((region) => {
       const regional = samples.filter((sample) => sample.source.region === region);

@@ -8,11 +8,13 @@ import { parseTimeline } from "./timeline-parser";
 import { renderTimeline } from "./timeline-render";
 
 // Keep unsupported source visible for manual authoring; never publish a partially lowered schedule.
+type TimelineDraft = { complete: boolean; files: Record<string, string> };
+
 const timelineDraft = (
   source: Source,
   triggers: Source,
   options: TimelineOptions,
-): { complete: boolean; files: Record<string, string> } => {
+): TimelineDraft => {
   const parsed = parseTimeline(source),
     lowered = lowerTimeline(parsed, options);
   let diagnostics = lowered.diagnostics;

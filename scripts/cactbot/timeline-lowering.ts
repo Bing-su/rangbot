@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import type {
   ParsedTimeline,
   TimelineDiagnostic,
@@ -90,14 +92,15 @@ const lowerLoop = (
     labels = rows.filter((row) => row.kind === "label" && row.name === target),
     label = labels[0],
     labelTime = label?.kind === "label" ? label.atMs : undefined,
-    destination = typeof target === "number" ? target : labelTime,
+    targetTime = z.number().safeParse(target).data,
+    destination = targetTime ?? labelTime,
     candidates = events.filter((row) => row.atMs === destination && sameBoundary(row, terminal));
   if (
     terminal.jump?.kind !== "forcejump" ||
     terminal !== events.at(-1) ||
     destination === undefined ||
     candidates.length !== 1 ||
-    (typeof target === "string" && labels.length !== 1)
+    (targetTime === undefined && labels.length !== 1)
   ) {
     return {
       loop: undefined,
