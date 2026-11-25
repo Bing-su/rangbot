@@ -1058,6 +1058,7 @@ const { clock, scope, dueTime } = timelineState,
     // Encounter triggers keep their lifecycle owner; only timeline work is suspended.
     frame.cues = [];
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate observations before advancing the runtime clock.
   step = (previous: Immutable<Frame>, input: unknown): Immutable<Frame> => {
     const event = inputSchema.parse(input);
     if (event.atMs < previous.atMs) {

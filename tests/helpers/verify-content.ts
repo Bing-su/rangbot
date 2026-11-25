@@ -26,8 +26,10 @@ const inspectTimelineState = (current: ReturnType<typeof session.create>, catalo
       };
     return { en: inspectLocale("en"), ko: inspectLocale("ko") };
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Exercise authored definitions through the production session decoder.
   inspectTimeline = (encounter: unknown, catalogs: Catalogs) =>
     inspectTimelineState(session.create(encounter), catalogs),
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Verification includes definitions that must be rejected before translation.
   inspect = async (encounter: unknown, catalogs: Catalogs) => {
     const current = session.create(encounter),
       i18n = await content.createI18n("en", catalogs),

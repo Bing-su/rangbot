@@ -275,6 +275,7 @@ const { create, createContexts } = sessionState,
   // Apply one received record atomically; ordered replay uses this identical source-clock boundary.
   stepPrepared = (previous: Session, event: PreparedInput): Session =>
     finishStep(advance(previous, event), previous, event),
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Direct ingress goes through the same decoder as the adapter.
   step = (previous: Session, input: unknown): Session => stepPrepared(previous, prepare(input)),
   // The router observes each source record once; definitions retain their own effects and old-frame world.
   stepObserved = (previous: Session, observation: Session, event: PreparedInput): Session => {

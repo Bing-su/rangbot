@@ -15,6 +15,7 @@ type Result<Kind extends Outcome = Outcome> = {
 
 const sequenceStep = 1,
   source = z.string().nonempty(),
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate the authored encounter through session creation before processing a source.
   create = (encounter: unknown, sourceId: string, context?: SessionContextInput): State => ({
     session: session.create(encounter, context),
     sourceId: source.parse(sourceId),
@@ -77,6 +78,7 @@ const sequenceStep = 1,
     }
     return advance(state, "processed", sessionInput(event));
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Decode the ordered producer envelope before advancing the source sequence.
   step = (state: State, input: unknown): Result => {
     const event = inputProtocol.parse(input),
       previous = state.session.sequence;

@@ -281,7 +281,9 @@ const maximumStartPayloadLength = 65_536,
       return undefined;
     }
   },
+  // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Read the discriminator from Zod's public field API.
   startKind = startSchema.shape.kind.value,
+  // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Derive the recognized input kinds from the protocol.
   inputKinds = inputProtocol.options.map((schema) => schema.shape.kind.value),
   inputEnvelope = z.object({
     kind: z.enum([startKind, "inputConfigError", ...inputKinds]),

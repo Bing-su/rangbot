@@ -2,6 +2,7 @@ import { encounterFactorySchema } from "./compile-encounter";
 import { loadEncounterAssets } from "./encounter-assets";
 import type { EncounterRegistration } from "./registration";
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate the export discovered by Vite before loading its assets.
 function registerEncounter(path: string, input: unknown): EncounterRegistration {
   const factory = encounterFactorySchema.safeParse(input);
   if (!factory.success) {

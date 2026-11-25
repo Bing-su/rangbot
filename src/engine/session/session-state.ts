@@ -223,6 +223,7 @@ const createStructured = (encounter: Encounter): StructuredState | undefined => 
     return triggers;
   },
   create = (
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate discovered and directly authored encounter definitions here.
     input: unknown,
     inputContext: SessionContextInput = { logLanguage: "unknown" },
   ): SessionState => {

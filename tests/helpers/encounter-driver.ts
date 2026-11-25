@@ -95,6 +95,7 @@ export function encounterDriver(
 }
 
 export function runEncounter(
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Test raw authored definitions through the same creation path as live input.
   encounter: unknown,
   inputs: readonly Record<string, InputFixture>[],
   sourceId = "test",

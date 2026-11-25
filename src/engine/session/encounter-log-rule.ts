@@ -71,6 +71,7 @@ const stringValue = z.string(),
   scalar = z.union([stringValue, z.number().finite(), z.boolean(), z.null()]),
   nameFields = new Set(["source", "target", "name", "ability", "effect"]),
   logFieldsByKind = new Map<string, Readonly<Record<string, z.ZodType>>>(
+    // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Get the field validators from each Zod event schema.
     logEvent.schema.options.map(({ shape: fields }) => [fields.kind.value, fields]),
   ),
   patternGroups = z

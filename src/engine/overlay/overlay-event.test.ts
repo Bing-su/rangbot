@@ -59,6 +59,7 @@ describe("OverlayPlugin producer messages", () => {
   it("covers all fifteen pinned built-in registrations", () => {
     expect(overlayEvent.schemas).toHaveLength(15);
     expect(new Set(examples.map((entry) => entry.type))).toEqual(
+      // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Compare fixture coverage against the schema discriminators.
       new Set(overlayEvent.schemas.map((schema) => schema.shape.type.value)),
     );
   });

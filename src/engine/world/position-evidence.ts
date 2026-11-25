@@ -88,6 +88,7 @@ export function inspectPositionEvidence(
   options: EvidenceOptions,
   query?: PositionOutcome,
 ): EvidenceResult {
+  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Actor references are structural values regardless of their realm or prototype.
   const isReference = typeof target === "object" && target !== null;
   const actor = view.actor(isReference ? target.id : (target ?? undefined));
   if (actor.id === undefined) {

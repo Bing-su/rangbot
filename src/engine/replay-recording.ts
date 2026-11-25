@@ -16,6 +16,7 @@ export const replayRecordingSchema = z.strictObject({
 
 type RecordingStatus = "recording" | "stopped" | "limit" | "invalidInput";
 interface ReplayRecorder {
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Invalid raw observations stop the recording before leaving a sequence hole.
   append: (input: unknown) => RecordingStatus;
   stop: () => void;
   snapshot: () => z.output<typeof replayRecordingSchema>;
@@ -47,6 +48,7 @@ export function createReplayRecorder(
     throw new RangeError("Replay metadata exceeds the recording limit");
   }
   let status: RecordingStatus = "recording";
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- The recorder is a validation boundary for the captured input stream.
   const append = (input: unknown): RecordingStatus => {
     if (status !== "recording") {
       return status;

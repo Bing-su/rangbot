@@ -70,6 +70,7 @@ const version = 12,
       return { kind: "invalid" as const, raw };
     }
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Persistence validates the candidate before writing a supported settings version.
   encode = (input: unknown) => stringify(settingsSchema.parse(input)),
   settings = { decode, defaults, encode, version } as const;
 

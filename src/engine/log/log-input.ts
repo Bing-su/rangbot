@@ -18,6 +18,7 @@ interface ReadLogResult {
   record: RecordData | undefined;
 }
 
+/* oxlint-disable anti-slop/no-shape-in-symbol-names -- Reuse the parsed event validators via Zod's public field API. */
 const { count, decimal } = wire,
   hp = count.pipe(logEvent.gainsEffect.shape.targetMaxHp),
   positionFields = { heading: decimal, x: decimal, y: decimal, z: decimal },
@@ -124,6 +125,7 @@ const { count, decimal } = wire,
     }),
     logEvent.countdownCancel,
   ]),
+  /* oxlint-enable anti-slop/no-shape-in-symbol-names */
   changeZoneObservation = (record: RecordData) => {
     const { fields, time } = record;
     return { kind: "zone", name: fields.name, time, zoneId: fields.id };

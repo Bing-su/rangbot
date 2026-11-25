@@ -6,6 +6,7 @@ import { replayRecordingSchema } from "./replay-recording";
 import { session } from "./session/session";
 import type { SessionContextInput } from "./session/session-schema";
 
+// oxlint-disable-next-line anti-slop/no-unknown-parameters -- Replay validates the authored encounter and the raw observation list.
 const run = (encounter: unknown, input: unknown, context?: SessionContextInput) => {
     const events = z.array(z.unknown()).parse(input),
       frames: ReturnType<typeof session.create>[] = [];
@@ -18,6 +19,7 @@ const run = (encounter: unknown, input: unknown, context?: SessionContextInput) 
   },
   // Preserve the existing replay arguments while allowing an explicit session context.
   runOrdered = (
+    // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Ordered replay validates the authored encounter through the live adapter.
     encounter: unknown,
     sourceId: string,
     input: readonly unknown[],
@@ -72,6 +74,7 @@ const run = (encounter: unknown, input: unknown, context?: SessionContextInput) 
     }
     return current;
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Imported recordings are validated here before routing any observation.
   runRecording = (encounters: readonly RouteDefinition[], input: unknown) => {
     const playback = recordingFrames(encounters, replayRecordingSchema.parse(input));
     const frames: ReturnType<typeof router.step>[] = [];

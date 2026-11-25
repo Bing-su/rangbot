@@ -285,6 +285,7 @@ const json = z.json(),
   envelope = z.object({ type: z.string() }),
   envelopeInput = z.custom<z.output<typeof envelope>>((value) => envelope.safeParse(value).success),
   jsonText = z.string(),
+  // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Derive the supported event types from the Zod schemas.
   types = new Set<string>(schemas.map((entry) => entry.shape.type.value));
 
 type Result =
@@ -302,6 +303,7 @@ const hasUnsupportedStructure = (input: z.output<typeof envelope>): boolean => {
         break;
       }
       const { value, exit } = frame;
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Inspect raw objects across realms, including null-prototype objects.
       if (typeof value === "object" && value !== null) {
         if (exit) {
           active.delete(value);
@@ -338,6 +340,7 @@ const hasUnsupportedStructure = (input: z.output<typeof envelope>): boolean => {
     }
     return value;
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- This decoder accepts raw host JSON text or a decoded producer value.
   parse = (input: unknown): Result => {
     let raw: unknown = input;
     const encoded = jsonText.safeParse(input);

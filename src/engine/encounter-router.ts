@@ -104,6 +104,7 @@ const definitions = z.array(
   },
   create = (input: readonly RouteDefinition[], sourceId: string, context?: SessionContextInput) =>
     createPrepared(prepare(input), sourceId, context),
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Routed ingress accepts the same untrusted observations as the ordered input adapter.
   step = (state: ReturnType<typeof create>, input: unknown) => {
     const result = inputAdapter.step(
         { session: state.sourceSession, sourceId: state.sourceId },

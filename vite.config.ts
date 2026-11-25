@@ -8,8 +8,24 @@ import { defineConfig } from "vite-plus";
 import { buildRevisionPlugin } from "./scripts/build-revision";
 import { precompiledContentPlugin } from "./src/compiler/vite-content";
 
+const toolingIgnorePatterns = [
+  ".agent/**",
+  ".agents/**",
+  ".claude/**",
+  ".codex/**",
+  ".continue/**",
+  ".cursor/**",
+  ".gemini/**",
+  ".opencode/**",
+  ".pi/**",
+  ".roo/**",
+  ".windsurf/**",
+  "agent/**",
+  "tools/oxlint/anti-slop/**",
+];
+
 export default defineConfig({
-  fmt: { sortImports: true, svelte: true, ignorePatterns: ["**/*.toml"] },
+  fmt: { sortImports: true, svelte: true, ignorePatterns: ["**/*.toml", ...toolingIgnorePatterns] },
   lint: {
     categories: {
       correctness: "error",
@@ -18,7 +34,8 @@ export default defineConfig({
       suspicious: "error",
     },
     env: { browser: true },
-    ignorePatterns: ["src/lib/shadcn/**", "**/*.toml"],
+    ignorePatterns: ["src/lib/shadcn/**", "**/*.toml", ...toolingIgnorePatterns],
+    jsPlugins: [{ name: "anti-slop", specifier: "./tools/oxlint/anti-slop/index.ts" }],
     options: {
       denyWarnings: true,
       reportUnusedDisableDirectives: "error",
@@ -50,6 +67,21 @@ export default defineConfig({
       },
     ],
     rules: {
+      "anti-slop/no-chained-type-assertions": "error",
+      "anti-slop/no-conditional-empty-object-spread": "error",
+      "anti-slop/no-known-value-widening": "error",
+      "anti-slop/no-module-mocking": "error",
+      "anti-slop/no-object-parameters": "error",
+      "anti-slop/no-reflect-apply": "error",
+      "anti-slop/no-reflect-get": "error",
+      "anti-slop/no-runtime-typeof": "error",
+      "anti-slop/no-shape-in-symbol-names": "error",
+      "anti-slop/no-unknown-parameters": "error",
+      "anti-slop/no-unknown-returns": "error",
+      "anti-slop/no-unknown-type-aliases": "error",
+      "anti-slop/no-unsafe-dictionary-type": "error",
+      "anti-slop/no-widen-then-assert": "error",
+      "anti-slop/require-safety-comment-for-type-assertion": "error",
       curly: ["error", "all"],
       "import/no-cycle": "error",
       "import/no-duplicates": "error",

@@ -48,6 +48,7 @@ const partyHeader = z.object({ type: z.literal("PartyChanged") }),
     }
     return { ...input, message };
   },
+  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Decode raw session ingress before interpreting its log or OverlayPlugin payload.
   prepare = (raw: unknown): PreparedInput => {
     const input = schemas.inputSchema.parse(raw);
     if (input.kind === "log") {
