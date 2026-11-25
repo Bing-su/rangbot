@@ -23,9 +23,44 @@ Changing a display language does not change actor identity or select a regional 
 
 Use explicit speech/sound test actions to check your audio setup. Playback status describes the browser service; confirm audibility on the selected physical output device. Expired or canceled callouts are discarded. A failed start is reported instead of automatically replaying a potentially late warning.
 
-## Overlay preferences
+## Overlay controls
 
-Timeline and alerts have independent visibility switches. Select a surface before changing its geometry or opacity. The management tab's palette is separate from the game overlay theme. For placement, preview and countdown interpretation, see [overlay controls](overlay-controls.md).
+Timeline and alerts use separate windows. Select a surface before changing its visibility, position, size or opacity. Hiding a window leaves combat audio active. The ACT tab's palette and the game overlay theme have separate settings.
+
+| Control                      | Behavior                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| Move / resize                | Open a draggable sample with resize edges. Finish saves geometry and Cancel restores it. |
+| Width / height               | Set the window's physical dimensions. Keyboard controls are available.                   |
+| Text and icon scale          | Scale content within the saved window.                                                   |
+| Background / content opacity | Set background opacity separately from text, icons, bars and diagrams.                   |
+| Reset position and size      | Restore default geometry and bring an off-screen sample onto an available monitor.       |
+
+The sample's positioning border stays visible at zero content or background opacity. While positioning, changing another preference leaves the temporary geometry pending until you select Finish.
+
+### Preview
+
+**Training replay** runs built-in content without game commands. Select a scene and use Play/Pause, Restart or End preview. The **Diagrams** scene demonstrates a rotated grid, a danger sector with a safe spot and a route to a lettered marker. Status shows elapsed time, the current stage and which output owns the overlays.
+
+Ending the preview or closing its panel restores live presentation. Use the [Summerford test](windows-act-plugin.md#summerford-test) to exercise actual game input. Check game visibility, display scaling, click-through and audio on the physical output device separately.
+
+### Reading combat guidance
+
+Urgent alerts and their action text take priority when the warning window is short. Diagrams mark north with `N` and the 3×3 grid outlines the target cell. An alert count of `… (+N)` indicates additional alerts.
+
+| Timeline display                | Meaning                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------- |
+| Stopwatch / clock               | Fight elapsed time / countdown column.                                                       |
+| Active row                      | An event is within its display duration. Its bar shows time left.                            |
+| Confirmed upcoming row          | The event has a predicted time on the selected path. Imminent events use a ten-second scale. |
+| Alternative lanes               | `~` marks a scheduled countdown and `+` marks an offset whose start time is unknown.         |
+| Loop icon and `×N`              | The current loop iteration.                                                                  |
+| Lane `(+N)` / timeline `… (+N)` | Additional actions in that lane / additional paths.                                          |
+
+Active and imminent mechanics have priority in short windows. Lanes show their first action before later actions when space allows. Hidden rows can still synchronize the timeline and fire cues.
+
+### Placement problems
+
+When a live window becomes unreachable, Rangbot clears it and reports the problem while preserving its saved position. Start positioning to bring its sample onto an available monitor, then select Finish. Check diagnostics for a native-size mismatch and recheck placement after changing monitor arrangement or display scaling.
 
 ## Combat strategies
 
@@ -35,7 +70,7 @@ Open **Encounter → Combat** and choose a fight from the list grouped by expans
 
 Full Test shows results and next actions. Expand technical details for codes and expected/actual values. A sample result covers synthetic input; live checks require the relevant game event and observation.
 
-Plugin Log copies the currently filtered entries as JSON, including collapsed details. Recent alerts have a separate copy action. Review copied data before sharing. Packet recording and saving are explicit actions; see [capture procedures](opcode-updates.md#capture-and-replay).
+Plugin Log copies the currently filtered entries as JSON, including collapsed details. Recent alerts have a separate copy action. Review copied data before sharing. See [capture and replay](client-updates.md#capture-and-replay) for packet recording and saving.
 
 Enable **Record combat decisions** in Plugin Log before reproducing missing or late guidance. It keeps up to 100 recent execution records separately from errors and connection history. Turning it off stops collection but retains existing entries for copying; it defaults to off each time Rangbot starts. Content errors and their failure metadata are still recorded while it is off. The detailed records include rule outcomes, ownership, intended times, cancellations and query freshness/field requirements, but omit raw logs, captured values, requested actor IDs and target names. They explain decisions rather than reconstructing a complete combat replay. No data is uploaded automatically.
 

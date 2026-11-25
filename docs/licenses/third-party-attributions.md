@@ -1,0 +1,24 @@
+# Third-party attributions
+
+## Cactbot
+
+Rangbot adapts material from [OverlayPlugin/cactbot at e79ea7f](https://github.com/OverlayPlugin/cactbot/tree/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b) under [Apache-2.0](cactbot-apache-2.0.txt).
+
+| Adapted material                                                 | Original paths                                                                                                                      |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Dawntrail encounter timelines, triggers, and English/Korean text | `ui/raidboss/data/07-dt/`, including raid, alliance, ultimate, trial, dungeon, deep dungeon, field exploration and hunt definitions |
+| Shared combat messages                                           | `resources/outputs.ts`                                                                                                              |
+| Log field metadata and selected examples                         | `resources/netlog_defs.ts`, `docs/LogGuide.md`                                                                                      |
+| Job identifiers                                                  | `resources/util.ts`                                                                                                                 |
+
+The repository’s `tests/fixtures/cactbot/README.md` lists the original paths and revisions of the upstream files used in tests.
+
+## Other notices
+
+| Material                                | Source                                                                                                                            | Notice                                                                                                                  |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Packet definitions and baseline opcodes | OverlayPlugin, revisions `5b16a642` and `43afdd5956d06d689eb5cb723f86203b19a3ebae`                                                | [MIT](overlayplugin-mit.txt)                                                                                            |
+| Job gauge fields and offsets            | FFXIVClientStructs at `b69073ae2d789527fc1b9a78aa7aa590e0f299dc`, `FFXIV/Client/Game/Gauge/JobGauges.cs` and `JobGaugeManager.cs` | [MIT](ffxiv-client-structs-mit.txt)                                                                                     |
+| Overlay icons                           | Lucide and Feather                                                                                                                | [ISC and MIT](lucide-isc-and-feather-mit.txt)                                                                           |
+| Power-up sound                          | GameAudio, via cactbot                                                                                                            | [CC0](power-up.md)                                                                                                      |
+| Jint and associated material            | Jint and QuickJS                                                                                                                  | [Jint BSD-2-Clause](jint-bsd-2-clause.txt), [QuickJS MIT](jint-quickjs-mit.txt), [additional credits](jint-credits.txt) |

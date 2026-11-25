@@ -2,13 +2,13 @@
 
 Use TypeScript for encounter reactions, KDL for predicted timelines and control flow, and TOML for localized content. Live input and replay use the same engine. Runtime loading of external user-authored files is not supported; content is compiled with the project.
 
-| Reference                                                          | Owns                                                                     |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| This guide                                                         | Encounter structure, rule authoring, ownership and verification workflow |
-| [Timeline format](timeline-contract.md)                            | KDL grammar, synchronization and execution                               |
-| [Translation](translation-contract.md)                             | Catalog tables, matching, interpolation and fallback                     |
-| [Authoring API](../src/content/api.ts)                             | Public imports for types, responses, geometry, memory and state updates  |
-| [Checked example](examples/timeline-authoring/trigger-bindings.ts) | Real cue declarations compiled and tested with the project               |
+| Reference                                                                   | Owns                                                                     |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| This guide                                                                  | Encounter structure, rule authoring, ownership and verification workflow |
+| [Timeline format](timeline-contract.md)                                     | KDL grammar, synchronization and execution                               |
+| [Translation](translation-contract.md)                                      | Catalog tables, matching, interpolation and fallback                     |
+| [Authoring API](../src/content/api.ts)                                      | Public imports for types, responses, geometry, memory and state updates  |
+| [Checked example](../tests/fixtures/timeline-authoring/trigger-bindings.ts) | Real cue declarations compiled and tested with the project               |
 
 ## Encounter files
 
@@ -275,7 +275,7 @@ KDL owns timing/control flow; TypeScript binds warnings to stable event IDs. `on
 }
 ```
 
-Use [the checked bindings](examples/timeline-authoring/trigger-bindings.ts) with their sibling KDL/catalogs for a complete example. Bind canonical v2 event references; cue lead time cannot precede scope activation. Each loop/reaction occurrence is separate. Preview events reject bindings; shared cue leads must follow choice-window closure. A hidden row can still synchronize and fire cues.
+Use [the checked bindings](../tests/fixtures/timeline-authoring/trigger-bindings.ts) with their sibling KDL/catalogs for a complete example. Bind canonical v2 event references; cue lead time cannot precede scope activation. Each loop/reaction occurrence is separate. Preview events reject bindings; shared cue leads must follow choice-window closure. A hidden row can still synchronize and fire cues.
 
 Cue `alert.resolve(world)` resolves its declared message and values at delivery. A measured wait requires both `waitMs` and `elapsedValueKey`; replay must supply input at wait start and completion.
 
@@ -343,4 +343,4 @@ Verification operates on compiled registrations and their composed catalogs. `ve
 
 The encounter test driver exposes `records`, using the same `executionRecord(frame)` projection as live diagnostic logs: receipt sequence/time, logical rule times, request IDs and issue sequence, alert keys/deadlines, retractions and failures. It omits raw logs, actor names, captured values and world snapshots. Live diagnostics retain the latest 100 normal execution entries and, independently, the latest 100 error/connection/other diagnostic entries and include these records when copied. Tests retain their full frame history. Use `run.request(run.tick(...))` or a saved originating frame to select a query; parameterless `run.request()` requires exactly one request across the scenario and rejects ambiguity. A reply uses the returned request object rather than reconstructing its ID.
 
-Record adapted sources and licenses in [provenance](content-provenance.md). Imported drafts become ordinary maintained content; tests verify behavior rather than requiring identical generator output. The [registry tests](../src/content/registry.test.ts) demonstrate ordered replay; pass an explicit log-language context when testing language-dependent rules. User-facing training commands are maintained only in the [Windows guide](windows-act-plugin.md#summerford-test).
+Record adapted sources and licenses in the [third-party attributions](licenses/third-party-attributions.md). Test intentional behavior differences and the limits of recovery, including later guidance and its original timing. Label evidence as synthetic, derived from recorded logs, or observed in live ACT. The [registry tests](../src/content/registry.test.ts) demonstrate ordered replay. Pass an explicit log-language context when testing language-dependent rules. See the [Windows guide](windows-act-plugin.md#summerford-test) for live training commands.

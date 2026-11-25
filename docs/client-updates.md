@@ -2,6 +2,8 @@
 
 Use this checklist after a game patch, including a hotfix. Game installation date, launcher patch number and executable `FileVersion` are not the host's build key. The exact game build and packet region select the decoder; UI and log locales do not select a region.
 
+For capture-only work, start with [capture and replay](#capture-and-replay). The [opcode JSON reference](opcode-json.md) describes saved data.
+
 ## Identify before editing
 
 Run in PowerShell 7.4 or later from the repository root. Keep generated reports under ignored `target/`, and keep game executables and player captures out of Git.
@@ -20,6 +22,30 @@ Confirm that ACT's subscribed FFXIV plugin reports the same build and region in 
 
 Check upstream as well as any local checkout: a local copy can still contain the preceding patch's tables. Pin the upstream revision used for the comparison. When upstream confirms that regions share an exact build and opcode map, update those regional mappings together, while preserving region-specific layout decisions. Matching game version labels alone are not evidence for every future patch.
 
+Save upstream `OverlayPlugin.Core/resources/opcodes.jsonc` at the pinned revision and run `bun run compare:opcodes "path/to/opcodes.jsonc"`. The comparison covers Global, Chinese, Korean and Traditional Chinese (`TC`). It prefers exact local-build matches. To inspect another build, retain only that build in a local comparison copy. An upstream size of zero means unspecified.
+
+### Executable comparison
+
+`rangbot-util` reads the client executable without running or modifying it. Use the installed client's path with these subcommands.
+
+| Subcommand                                      | Use                                                                                                                  |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `opcodes -c <client>`                           | Enumerate cases. Seed names require a registered client identity.                                                    |
+| `opcode-compare -c <client>`                    | Compare all named cases against the bundled reference. Success requires a unique match per name.                     |
+| `opcode-inspect -c <client> --opcode <decimal>` | Inspect an inventory opcode. Unsupported cases include an unavailable reason, and an absent case fails without JSON. |
+| `opcode-snapshot -c <verified-client>`          | Export a named reference. Unknown or incomplete sources fail.                                                        |
+
+### Interpret correspondence
+
+| Status        | Meaning                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `matched`     | One candidate meets the fingerprint requirements and the baseline name is unambiguous.                    |
+| `ambiguous`   | Multiple candidates or baseline names share a signature. The old address and opcode cannot break the tie. |
+| `missing`     | No candidate matches. Inspect compiler or layout changes.                                                 |
+| `unsupported` | No usable baseline signature is available.                                                                |
+
+Unresolved comparisons write the report and exit unsuccessfully. Invalid inputs fail before JSON output. An unknown hash can still produce a match with unknown provenance. Known cross-region mismatches are rejected. Fingerprints normalize relocation-dependent values and retain relevant constants and control flow. Verify region, build and packet meaning independently because callees, global data and compiler changes can affect behavior outside a fingerprint.
+
 ## Inspect the affected boundaries
 
 | Boundary          | What to verify                                                                                                        | Files to change when needed                                                                                                                                                                                          |
@@ -31,7 +57,7 @@ Check upstream as well as any local checkout: a local copy can still contain the
 | ACT dependency    | Verify build/region metadata, packet callback framing, GroupManager service and reconnect/process replacement         | [Subscription](../dotnet/Rangbot.Host/Ffxiv/FfxivSubscription.cs), [snapshot adapter](../dotnet/Rangbot.Host/Ffxiv/Memory/FfxivSnapshot.cs), ACT checks                                                              |
 | Game data/content | Check changed jobs, territory/action IDs, translations, timeline timings and trigger semantics                        | `src/resources/ffxiv`, affected `src/content`, fixtures and provenance                                                                                                                                               |
 
-For an unresolved opcode, use the [executable inspection commands](opcode-snapshots.md#commands). Read the dispatcher case, wrapper and relevant consumers with an available disassembler. Opcode order or a similar address is only a search hint. Shared cases can represent several packets: distinguish their actual forwarding branches and field meanings. Keep the matcher conservative rather than dropping a failing fingerprint to force a match.
+For an unresolved opcode, use the [executable comparison commands](#executable-comparison). Inspect the dispatcher case, wrapper and relevant consumers. Opcode order and similar addresses serve as search hints. Shared cases can represent several packets, so verify the forwarding branches and field meanings before accepting a match.
 
 For example, a shared BattleTalk wrapper may forward 40, 48 or 64 bytes depending on opcode. A matching case address cannot select the 40-byte packet by itself. RSVData has no fixed forwarding wrapper: inspect its length, key and value accesses and follow the processing tail. ActorControl and ActorControlSelf share category filters, so a changed filter can invalidate both fingerprints without changing the decoded field prefix.
 
@@ -45,7 +71,7 @@ This prints SHA-256 and resolved RVAs, and fails for missing, ambiguous or out-o
 
 ## Apply a coherent update
 
-1. Change only the affected region's exact build and verified opcodes. Keep the consumed minimum prefix when the fields are unchanged; do not replace it with a wrapper's full copy size. Follow [opcode maintenance](opcode-updates.md) for layout changes and unresolved families.
+1. Change the affected region's exact build and verified opcodes. Keep the consumed minimum prefix when the fields are unchanged. Compare the consumed offsets and types against the producer and independent captures before changing `minimum_payload_bytes` or its decoder. Keep uncertain mappings unavailable.
 2. Update tests and synthetic replay fixtures together. A fixture's JSON opcode and the opcode at IPC header byte 18 must agree. Keep historical captures labeled with their original build; obtain fresh captures rather than relabeling them as new evidence.
 3. Register the verified executable SHA-256 and matching region/build in `opcode-baselines.toml`. This registry uses the current host profile for names, so remove an old regional identity when that profile's build is replaced. The old snapshot retains its provenance in Git history.
 4. Export the new named snapshot into a temporary file and review identity, names, complete signatures and unavailable fields. Replace the bundled reference only after investigating unresolved comparisons; registering a hash does not independently verify its names.
@@ -75,7 +101,39 @@ bun run check:act
 
 Run relevant content behavior tests if content or catalogs change. Both C# commands are required because the host and ACT plugin embed the profile separately. Build-only ACT checks do not establish live compatibility.
 
-In ACT, verify the exact region/build, then exercise a controlled cast/action, movement, countdown/cancel, MapEffect and any changed sparse families. Check diagnostics for received, mismatched, rejected and produced records. Verify combat transitions, Content Finder settings and job gauge data against the game, and check party/target/aggro readers where available. Capture a nonempty idle baseline and at least two independent action samples; [capture, coverage and replay](opcode-updates.md#capture-and-replay) use the same decoder as live input. Test reconnect and game process replacement. Do not count synthetic fixtures or reference self-comparison as live evidence.
+In ACT, verify the exact region and build, then exercise a controlled cast/action, movement, countdown/cancel, MapEffect and any changed sparse families. Check diagnostics for received, mismatched, rejected and produced records. Verify combat transitions, Content Finder settings and job gauge data against the game, and check party/target/aggro readers where available. [Capture](#capture-and-replay) an idle baseline and independent action samples, then test reconnect and game process replacement. Claims about live support require live observations. Claims about compatibility between patches require independently released clients.
+
+If a released mapping proves incorrect, disable the affected family or withdraw the package. A previous package is usable only when its verified profile matches the running game. For unknown builds, packet decoding is unavailable while direct ACT log input continues.
+
+## Capture and replay
+
+1. Open **Rangbot → Diagnostics → Packet Capture** and verify the displayed build and region.
+2. Select the relevant packet families, start capture, and reproduce one controlled action.
+3. Stop and save a local JSON capture. Canceling the save dialog retains the capture in memory. Source changes stop recording.
+4. Keep captures and replay output local because they may contain player data.
+
+For comparison, capture a nonempty idle baseline and at least two independent action samples with the same region, exact build and plugin version. Keep recording windows comparable and vary one input at a time. Copies of the same packet evidence are rejected. Confirm candidate field meanings with independent observations.
+
+```powershell
+bun run captures baseline.json action-1.json action-2.json
+bun run captures --coverage baseline.json action-1.json action-2.json
+bun run captures --replay action-1.json ko
+```
+
+The first command lists opcode/length pairs present in every action sample and absent from the baseline. Coverage groups results by region, build and plugin. Replay uses the same decoder as ACT and emits numbered log records and event envelopes in capture order.
+
+The inventory shows unsupported and unobserved families. Quotas preserve matching and mismatched lengths separately. See the [JSON contract](opcode-json.md#packet-capture) for the retained-byte limits and sources of region metadata. The [replay CLI](../scripts/packet-replay/Program.cs) accepts the game-log locale as its final argument. It permits missing unused tails without padding and reports unknown opcodes, length mismatches, truncated prefixes and decoder rejections separately. Emitted records and emitting packets have separate counts. Replay timestamps start at midnight on January 1, 2000 and reproduce relative ordering.
+
+### Interpret coverage
+
+| Status            | Meaning                                                                   |
+| ----------------- | ------------------------------------------------------------------------- |
+| `complete`        | At least one sample retains the minimum readable prefix.                  |
+| `truncated`       | The original payload meets the minimum, and the saved prefix falls short. |
+| `length_mismatch` | Every observed body for the opcode falls below the minimum size.          |
+| `unobserved`      | No supplied sample contains the opcode.                                   |
+
+Coverage describes retained bytes. Conflicting lengths remain visible even when another sample is complete. Packet-confirmed coverage requires separate evidence. Verify fields and producer identity before making a compatibility claim.
 
 ## Verification boundary for the current Korean profile
 

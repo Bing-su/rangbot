@@ -51,7 +51,7 @@ Use TOML literal strings for regex backslashes. Double-quoted TOML strings requi
 | Korean particles | For example, `{{target, josa-이/가}}` selects 이/가 from the value                                                 |
 | Runtime values   | Never reinterpret interpolated player data as replacement syntax or another template                               |
 
-The `global.` prefix is reserved in every encounter table. Global messages and terms cannot export the same key. Shared catalogs live under [src/content/global](../src/content/global); [provenance](content-provenance.md) records their origin. Composition does not automatically execute a shared regex replacement list.
+The `global.` prefix is reserved in every encounter table. Global messages and terms cannot export the same key. Shared catalogs live under [src/content/global](../src/content/global), with their source recorded in the [third-party attributions](licenses/third-party-attributions.md#cactbot). Composition does not automatically execute a shared regex replacement list.
 
 Missing/circular static references fail preparation, including unused terms and alternatives. Dynamic references with no matching catalog branch also fail preparation. If an observed value selects a missing key among otherwise valid branches, rendering produces an explicit missing result identified by its root message ID without exposing the interpolated key. Term/rule references use simple `$t(terms.key)`/`$t(global.key)` syntax and resolve in their catalog language.
 
@@ -85,9 +85,9 @@ Use a literal term for an exact-name combatant query, never a `[names]` replacem
 
 ## Validation
 
-The root [Tombi configuration](../tombi.toml) attaches a local [catalog schema](schemas/content-catalog.schema.json) to combat catalogs, authoring examples and synthetic catalog fixtures. It preserves authored quotes and disables schema-driven key/array sorting. UI translations, replay fixtures and other TOML formats are outside this schema's scope.
+The root [Tombi configuration](../tombi.toml) attaches a local [catalog schema](../src/engine/content-catalog.schema.json) to combat catalogs, authoring examples and synthetic catalog fixtures. It preserves authored quotes and disables schema-driven key/array sorting. UI translations, replay fixtures and other TOML formats are outside this schema's scope.
 
-Run `tombi lint src/content docs/examples/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys, text outside the timeline table, and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/content-catalog.ts` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
+Run `tombi lint src/content tests/fixtures/timeline-authoring tests/fixtures/synthetic-example/en.toml tests/fixtures/synthetic-example/ko.toml` for structural diagnostics. The schema checks the six supported tables, nonempty keys, text outside the timeline table, and nonempty translation arrays; `settings` and `terms` accept strings only. Keep it aligned with `src/engine/content-catalog.ts` when the catalog shape changes. References, interpolation parameters and regex semantics still require the content checks below.
 
 Run `bun run check:content` after catalog or content changes.
 

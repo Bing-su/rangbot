@@ -1,4 +1,4 @@
-// Adapted from cactbot; maintained for Rangbot. See docs/content-provenance.md.
+// Adapted from cactbot; maintained for Rangbot. See docs/licenses/third-party-attributions.md.
 timeline 2 "AAC Light-heavyweight M1" {
     start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"

@@ -1,4 +1,4 @@
-// Preserve upstream field positions from cactbot; see docs/content-provenance.md.
+// Preserve upstream field positions from cactbot; see docs/licenses/third-party-attributions.md.
 // Preserve producer meanings; documented current-writer corrections stay auditable in that report.
 const definitions = [
   {

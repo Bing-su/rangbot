@@ -1,4 +1,4 @@
-import example from "$project/docs/examples/timeline-authoring/timeline.kdl?raw";
+import example from "$project/tests/fixtures/timeline-authoring/timeline.kdl?raw";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { timelineDocument } from "./timeline-document";

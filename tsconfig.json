@@ -24,7 +24,6 @@
     "types": ["svelte", "vite/client"]
   },
   "include": [
-    "docs/examples/**/*.ts",
     "scripts/**/*.ts",
     "src/**/*.ts",
     "src/**/*.svelte",

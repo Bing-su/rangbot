@@ -1,8 +1,8 @@
 [[schemas]]
-path = "docs/schemas/content-catalog.schema.json"
+path = "src/engine/content-catalog.schema.json"
 include = [
   "src/content/**/*.toml",
-  "docs/examples/timeline-authoring/*.toml",
+  "tests/fixtures/timeline-authoring/*.toml",
   "tests/fixtures/synthetic-example/en.toml",
   "tests/fixtures/synthetic-example/ko.toml",
 ]
@@ -15,7 +15,7 @@ table-keys-order.enabled = false
 [[overrides]]
 files.include = [
   "src/content/**/*.toml",
-  "docs/examples/timeline-authoring/*.toml",
+  "tests/fixtures/timeline-authoring/*.toml",
   "tests/fixtures/synthetic-example/en.toml",
   "tests/fixtures/synthetic-example/ko.toml",
 ]

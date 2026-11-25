@@ -1,7 +1,7 @@
-import english from "$project/docs/examples/timeline-authoring/en.toml?raw";
-import korean from "$project/docs/examples/timeline-authoring/ko.toml?raw";
-import source from "$project/docs/examples/timeline-authoring/timeline.kdl?raw";
-import { bindings } from "$project/docs/examples/timeline-authoring/trigger-bindings";
+import english from "$project/tests/fixtures/timeline-authoring/en.toml?raw";
+import korean from "$project/tests/fixtures/timeline-authoring/ko.toml?raw";
+import source from "$project/tests/fixtures/timeline-authoring/timeline.kdl?raw";
+import { bindings } from "$project/tests/fixtures/timeline-authoring/trigger-bindings";
 import { verifyContent } from "$project/tests/helpers/verify-content";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { content } from "$src/engine/content";

@@ -1,6 +1,6 @@
 # Opcode JSON formats
 
-This reference owns interchange semantics for executable analysis and packet captures. Commands and operational procedures are in [executable comparison](opcode-snapshots.md) and [opcode maintenance](opcode-updates.md).
+This reference covers interchange semantics for executable analysis and packet captures. See [game client updates](client-updates.md) for commands and operational procedures.
 
 ## Envelope and types
 
@@ -36,7 +36,7 @@ Comparison candidates keep opcode and case address together. This excerpt is ill
 }
 ```
 
-Snapshot `normalization` identifies the fingerprint algorithm. Packet records preserve opcode, case RVA, optional name, signature or unavailable reason. Route/wrapper/processing hashes have separate meanings; call addresses and forwarded byte counts are evidence rather than matching-name or wire-layout guarantees. [Match statuses](opcode-snapshots.md#interpret-correspondence) define interpretation.
+Snapshot `normalization` identifies the fingerprint algorithm. Packet records preserve opcode, case RVA, optional name, signature or unavailable reason. Route/wrapper/processing hashes have separate meanings. See [comparison results](client-updates.md#interpret-correspondence) for how to interpret call addresses, forwarded byte counts and match statuses.
 
 The [output types](../crates/rangbot-util/src/opcode_output.rs) and [snapshot parser](../crates/rangbot-util/src/opcode_snapshot.rs) define exact fields and invariants. Readers reject incompatible versions/normalization, unknown fields, malformed hashes, duplicate names/opcodes and inconsistent signature states.
 
@@ -76,7 +76,7 @@ The [host replay reader](../dotnet/Rangbot.Host/Ffxiv/Packets/PacketCapture.Repl
 
 ## Coverage and replay
 
-Coverage groups preserve `region_sources` and profile matching. Packet coverage contains `status` and `mismatched_bytes`; packet-confirmed coverage is `null` without packet-confirmed evidence. Conflicting lengths remain visible even when another row is complete. [Coverage statuses](opcode-updates.md#interpret-coverage) describe retained bytes rather than field correctness.
+Coverage groups preserve `region_sources` and profile matching. Packet coverage contains `status` and `mismatched_bytes`. Packet-confirmed coverage is `null` without packet-confirmed evidence. See [coverage statuses](client-updates.md#interpret-coverage) for how to use these results.
 
 Inspection projections are layout hypotheses and use `null` for unavailable fields. Replay consumes validated capture order and emits the decoder's numbered logs/event envelopes. Its output is a different protocol, not another capture document. Keep raw capture/replay data local.
 

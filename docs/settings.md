@@ -1,6 +1,6 @@
 # Settings storage and format
 
-This reference owns persisted settings and version handling. Use [settings UI](ui-settings.md) and [overlay controls](overlay-controls.md) for normal configuration, or [profile handling](windows-act-plugin.md#upgrades-settings-and-rollback) for backup and recovery.
+This reference covers persisted settings and version handling. See the [settings UI](ui-settings.md) for configuration and [profile handling](windows-act-plugin.md#upgrades-settings-and-rollback) for backup and recovery.
 
 ## Format
 
@@ -40,7 +40,7 @@ Unknown game-log language remains `unknown`; a saved language does not establish
 
 Only the current version is supported; older prerelease and newer versions are reported as unsupported. Invalid/unsupported data is not overwritten automatically; changes may remain only in memory until recovery and reload. Storage failures must stay visible to the user. Back up the profile before editing or replacing saved data.
 
-The own trigger-option key `__proto__` is rejected instead of silently discarded; keys such as `constructor` remain valid. Geometry failures preserve saved positions and are reported separately for each surface. Positioning recovery is covered by [overlay controls](overlay-controls.md#placement-problems).
+The own trigger-option key `__proto__` is rejected instead of silently discarded; keys such as `constructor` remain valid. Geometry failures preserve saved positions and are reported separately for each surface. See [placement problems](ui-settings.md#placement-problems) for recovery.
 
 ## Changing the format
 

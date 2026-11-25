@@ -7,7 +7,7 @@ Rangbot runs in an ACT plugin tab and displays separate timeline and alert overl
 1. Extract the complete plugin ZIP into a writable directory.
 2. In **Plugins → Plugin Listing**, add **Rangbot.ActPlugin.dll**. Keep the packaged `web/` and `webview2/` folders alongside it.
 3. Start the game and FFXIV_ACT_Plugin, then open Rangbot's settings to select interface, content and game-log languages.
-4. Use the [overlay preview](overlay-controls.md#preview) to position both surfaces and check audio.
+4. Use the [overlay controls](ui-settings.md#overlay-controls) to position both surfaces and the [preview](ui-settings.md#preview) to check audio.
 5. Open **Diagnostics → Full Test** to check the current connection and input. Produce the requested game event for checks still waiting on input.
 
 An unavailable profile or input source is reported explicitly. Sample replay success does not establish live regional compatibility. Imported logs do not execute encounter rules. See [settings and diagnostics](ui-settings.md) for navigation and reporting controls.
@@ -79,4 +79,4 @@ Target a striking dummy and use `/poke` to increment the poke counter or `/laugh
 
 ## Report a problem
 
-Include plugin version, game build/region, whether the result was Live or Sample, and the shortest reproduction. Attach the relevant diagnostic result after reviewing it. Keep raw captures and player data local; [capture replay](opcode-updates.md#capture-and-replay) can help isolate a decoder problem.
+Include plugin version, game build/region, whether the result was Live or Sample, and the shortest reproduction. Attach the relevant diagnostic result after reviewing it. Keep raw captures and player data local. To isolate a decoder problem, use [capture replay](client-updates.md#capture-and-replay).

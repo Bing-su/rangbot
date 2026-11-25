@@ -1,8 +1,8 @@
 # Cactbot converter fixtures
 
-These unmodified source files are copied from cactbot. They are Apache-2.0 material; see the [license](../../../docs/licenses/cactbot-apache-2.0.txt) and [content provenance](../../../docs/content-provenance.md).
+These unmodified source files are copied from cactbot. They are Apache-2.0 material; see the [license](../../../docs/licenses/cactbot-apache-2.0.txt) and [third-party attributions](../../../docs/licenses/third-party-attributions.md).
 
-`r12s.txt` is copied from `Bing-su/cactbot2`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r12s.txt` for independent row, duration and synchronization comparisons.
+`r12s.txt` is copied from `OverlayPlugin/cactbot`, revision `e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b`, `ui/raidboss/data/07-dt/raid/r12s.txt` for independent row, duration and synchronization comparisons.
 
 `jeuno-first-walk.txt` is copied from `ui/raidboss/data/07-dt/alliance/jeuno-first-walk.txt` at the same revision for independent comparisons of all four bosses, Prishe's branch selection windows and the three repeated schedules.
 

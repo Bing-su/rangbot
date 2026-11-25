@@ -1,4 +1,4 @@
-// Adapted from the pinned cactbot R12S source; see docs/content-provenance.md.
+// Adapted from the pinned cactbot R12S source; see docs/licenses/third-party-attributions.md.
 // Sections share their enclosing clock; shared displays keep one identity across nominal and selected routes.
 timeline 2 "AAC Heavyweight M4 (Savage)" {
     start InCombat inGameCombat="1" isGameEntering="1"

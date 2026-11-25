@@ -19,7 +19,7 @@ timeline 2 "Example" {
 }
 ```
 
-The event reference is `fight/opening/hit`. The [checked example](examples/timeline-authoring/timeline.kdl) also covers branches, loops and reactions. Successful parsing does not establish live availability; the [input profile](../src/engine/timeline/timeline-input.ts) validates signal fields.
+The event reference is `fight/opening/hit`. The [checked example](../tests/fixtures/timeline-authoring/timeline.kdl) also covers branches, loops and reactions. Successful parsing does not establish live availability; the [input profile](../src/engine/timeline/timeline-input.ts) validates signal fields.
 
 ## Structure and identity
 

@@ -72,8 +72,8 @@ English defines the keys. An omitted Korean entry falls back to English. Unknown
 | `src/locales`              | Management UI catalogs                                                          |
 | `src/resources`            | Game and protocol resources                                                     |
 | `scripts`, `crates`        | Import, maintenance, packaging and development tools                            |
-| `tests`                    | Shared fixtures, host checks and browser tests                                  |
-| `docs/examples`            | Public examples checked alongside runtime code                                  |
+| `tests`                    | Unit and browser tests, host checks and shared test utilities                   |
+| `tests/fixtures`           | Test data and checked authoring examples                                        |
 
 Combat decisions use the engine's logical clock. Keep rendering, timers, storage and host communication at the edges so live input and replay exercise the same logic. Validate external data at boundaries and report unavailable evidence explicitly.
 
@@ -81,7 +81,7 @@ Position queries carry `sourceId|issuedSequence|requestId|maxAgeMs|expiresAtMs|n
 
 ## Tests and dependencies
 
-The optional source-runtime comparison runs against an existing cactbot checkout at the revision in [content provenance](content-provenance.md):
+The optional source-runtime comparison runs against a cactbot checkout at the revision listed in the [third-party attributions](licenses/third-party-attributions.md#cactbot).
 
 ```sh
 CACTBOT_SOURCE=/path/to/cactbot bun run test --run tests/unit/content/cactbot-runtime-parity.test.ts
@@ -137,7 +137,7 @@ Timeline titles default to the source trigger-set ID or filename; override with 
 
 Trigger output text is extracted under draft keys such as `R1N Mouser.combo`. Variables remain explicit; the tool does not supply encounter-specific direction/strategy values or convert callbacks. Timeline label catalogs and trigger-message drafts are separate so manual output choices do not become import recipes. Shared catalog drafts convert simple `${player}` placeholders to `{{player}}`; missing translations and complex expressions remain visible in `messages.toml` instead of receiving invented values.
 
-Review the draft, then copy or merge what is useful into maintained content. Inventories and reports can stay in the ignored cache. No manifest, checksum refresh or exact regeneration is required after editing content. Keep source attribution and licenses as described in [provenance](content-provenance.md), and test the resulting behavior.
+Review the draft, then copy or merge what is useful into maintained content. Keep generated inventories and reports in the ignored cache. Record the upstream revision, paths and applicable notices in the [third-party attributions](licenses/third-party-attributions.md). Keep unmodified fixture sources in their fixture README and verify the maintained behavior with tests.
 
 `--check` optionally compares output files without writing. Identical files may be regenerated; replacing different existing output requires `--force` or a new directory so hand-written changes are not lost accidentally. The importer never executes upstream callbacks. Ordinary builds and tests need no upstream checkout.
 
@@ -179,15 +179,15 @@ The [live connection tests](../src/lib/live/live-connection.test.ts) capture R8N
 
 Update documentation in the same change as the behavior it describes. Keep each rule in its owning guide and link to it from other guides.
 
-| Change                             | Update                                                                            |
-| ---------------------------------- | --------------------------------------------------------------------------------- |
-| Navigation or controls             | [Settings UI](ui-settings.md) or [overlay controls](overlay-controls.md)          |
-| Storage format or version handling | [Settings](settings.md), codec and persistence tests                              |
-| Authoring API                      | [Content authoring](content-authoring.md), typed examples and their tests         |
-| KDL grammar or execution           | [Timeline reference](timeline-contract.md), reader/runtime tests and KDL examples |
-| Catalog semantics                  | [Translation reference](translation-contract.md), catalogs and translation tests  |
-| CLI or file protocol               | The relevant opcode guide, schema/serializer and fixtures                         |
-| Imported source or dependency      | [Provenance](content-provenance.md), required notices and affected behavior tests |
-| File move or renamed heading       | Inbound links, examples, imports and the [documentation index](index.md)          |
+| Change                             | Update                                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Navigation or controls             | [Settings UI](ui-settings.md)                                                                         |
+| Storage format or version handling | [Settings](settings.md), codec and persistence tests                                                  |
+| Authoring API                      | [Content authoring](content-authoring.md), typed examples and their tests                             |
+| KDL grammar or execution           | [Timeline reference](timeline-contract.md), reader/runtime tests and KDL examples                     |
+| Catalog semantics                  | [Translation reference](translation-contract.md), catalogs and translation tests                      |
+| CLI or file protocol               | [Client updates](client-updates.md) or [opcode JSON](opcode-json.md), schema/serializer and fixtures  |
+| Imported source or dependency      | [Third-party attributions](licenses/third-party-attributions.md), notices and affected behavior tests |
+| File move or renamed heading       | Inbound links, examples, imports and the [documentation index](index.md)                              |
 
 Document stable behavior, failure modes and runnable examples. Keep toolchain versions in project manifests where possible; label protocol versions when they are part of the contract. Keep investigation logs, task plans, machine-specific results, raw captures and generated reports outside published documentation. Preserve required legal notices verbatim.

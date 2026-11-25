@@ -14,7 +14,7 @@ Code paths and commands are relative to the repository root. When reviewing an e
 1. Inspect `git status --short`, staged and unstaged diffs, and untracked files. Work in progress may already define the current contract; do not revert APIs based only on HEAD.
 2. Identify the source repository, revision, and actual files. Inspect not only `.txt` files but also inline timelines, `timelineTriggers`, `timelineReplace`, trigger callbacks, and shared outputs in `.ts` files. Locate the source checkout in the current environment.
 3. Map source timelines, hidden syncs, branches/loops, log reactions, delayed tasks, state, and translations to migration destinations and validation evidence. Record unsupported items explicitly.
-4. Read the [provenance record](../../../docs/content-provenance.md) and `tests/fixtures/cactbot/README.md`. Update revisions, paths, and licenses when introducing sources or test inputs. Do not assume existing attribution covers every raid.
+4. Read the [third-party attributions](../../../docs/licenses/third-party-attributions.md) and `tests/fixtures/cactbot/README.md`. Update revisions, paths, and licenses when introducing sources or test inputs. Do not assume existing attribution covers every raid.
 
 Completion criterion: every source behavior in scope has a migration destination or an explicit reason for deferral. Assess source fidelity separately from correctness in live gameplay.
 
@@ -62,7 +62,7 @@ Separate input matching from output translation using the [translation contract]
 - Prefer TOML literal strings for regexes where appropriate. Verify that quote-style changes preserve parsed values. Do not arbitrarily sort arrays or replacement rules.
 - Author fixed actor names as literal `source` conditions in KDL and TypeScript. Localization does not require authored regexes; follow the [R2N name-matching checks](references/raid-lessons.md#literal-names-and-catalogs), especially for punctuation.
 - Group large catalogs such as R12S by mechanic and update referenced keys together. Do not force semantically different outputs into shared keys merely because their wording looks similar.
-- Reuse `tombi.toml` and `docs/schemas/content-catalog.schema.json`. TOML validation alone does not prove translation references, replacement conflicts, or final wording correct.
+- Reuse `tombi.toml` and `src/engine/content-catalog.schema.json`. TOML validation alone does not prove translation references, replacement conflicts, or final wording correct.
 - Check final labels for every alternative in `src/content/timeline-review.test.ts`, and executed display/speech output in `src/content/alert-review.test.ts`. Connect new content to the necessary review fixtures. Inspect residual English and partial translations without mechanically rejecting approved abbreviations.
 
 Completion criterion: English/Korean display and speech, dynamic branches, and interpolation have been reviewed, and semantic changes can be distinguished from structural changes.

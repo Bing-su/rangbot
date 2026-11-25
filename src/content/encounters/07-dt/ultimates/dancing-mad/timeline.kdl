@@ -1,4 +1,4 @@
-// Adapted from the pinned cactbot Dancing Mad source; see docs/content-provenance.md.
+// Adapted from the pinned cactbot Dancing Mad source; see docs/licenses/third-party-attributions.md.
 timeline 2 "Dancing Mad (Ultimate)" {
     start InCombat inGameCombat="1" isGameEntering="1"
     wipe ActorControl command="4000000F"
