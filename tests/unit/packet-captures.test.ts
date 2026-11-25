@@ -62,6 +62,17 @@ test("requires two nonempty independent actions with matching source metadata", 
   );
 });
 
+test("preserves first capture order for interleaved opcodes and lengths", () => {
+  const baseline = capture(row(0, 535, 0));
+  const first = capture(row(1, 420, 48), row(1, 371, 40), row(1, 420, 64));
+  const second = capture(row(2, 420, 64), row(3, 371, 40), row(4, 420, 48));
+  expect(packetCaptures.compareCaptures(baseline, [first, second]).packets).toEqual([
+    { opcode: 420, payload_bytes: 48, action_counts: [1, 1], first_seen_ms: [1, 4] },
+    { opcode: 371, payload_bytes: 40, action_counts: [1, 1], first_seen_ms: [1, 3] },
+    { opcode: 420, payload_bytes: 64, action_counts: [1, 1], first_seen_ms: [1, 2] },
+  ]);
+});
+
 test.each(["reformatted", "retimed", "longer-prefix"])("rejects reused evidence: %s", (mode) => {
   const baseline = capture(row(0, 535, 0)),
     shortPacket = row(5, 274, 1080, 128),

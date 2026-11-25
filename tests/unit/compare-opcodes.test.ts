@@ -3,6 +3,20 @@ import { expect, test, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
 
+test("rejects two local packet layouts with the same regional opcode", () => {
+  const packet = { opcode: 42, minimum_payload_bytes: 12 };
+  const current = {
+    build: "2026.10.06.0000.0000",
+    packets: { ActorMove: packet, ActorSetPos: packet },
+  };
+  const upstream = {
+    [current.build]: { ActorMove: { opcode: 42, size: 12 }, ActorSetPos: { opcode: 42, size: 12 } },
+  };
+  expect(() => compareOpcodes({ Chinese: current }, { Chinese: upstream })).toThrow(
+    /Duplicate opcode in regional profile/u,
+  );
+});
+
 test("reports changed builds, opcodes and known sizes without guessing unspecified sizes", () => {
   const current = {
       build: "2026.09.14.0000.0000",

@@ -4,13 +4,11 @@ import { readFile } from "node:fs/promises";
 import { parse } from "smol-toml";
 import { z } from "zod";
 
+import { buildId, localPacket, localProfile, opcodeSchema } from "./opcode-profile";
+
 declare const Bun: { JSONC: { parse: (source: string) => z.output<z.ZodJSONSchema> } };
 
-const buildId = z.string().regex(/^\d{4}\.\d{2}\.\d{2}\.\d{4}\.\d{4}$/),
-  opcode = z.int().min(1).max(65_535),
-  localPacket = z.object({ opcode, minimum_payload_bytes: z.int().positive() }),
-  upstreamPacket = z.object({ opcode, size: z.int().nonnegative() }),
-  localProfile = z.object({ build: buildId, packets: z.record(z.string(), localPacket) }),
+const upstreamPacket = z.object({ opcode: opcodeSchema, size: z.int().nonnegative() }),
   upstreamProfile = z.record(buildId, z.record(z.string(), upstreamPacket)),
   sourceTable = z.record(z.string(), z.unknown()),
   regions = {

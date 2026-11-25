@@ -4,27 +4,14 @@ import { createHash } from "node:crypto";
 
 import { z } from "zod";
 
+import { buildId, localProfile } from "./opcode-profile";
+
 // Analyze validated capture documents without file access or spawning the replay host.
 const headerSize = 32,
   maximumInt32 = 2_147_483_647,
   maximumPrefixSize = 2364,
   prefixSizes = [128, 1080, maximumPrefixSize],
   maximumReplayTimestamp = 253_402_300_799_999,
-  buildId = z.string().regex(/^\d{4}\.\d{2}\.\d{2}\.\d{4}\.\d{4}$/u),
-  opcodeSchema = z.int().min(1).max(65_535),
-  profileSchema = z
-    .strictObject({
-      build: buildId,
-      packets: z.record(
-        z.string(),
-        z.strictObject({ opcode: opcodeSchema, minimum_payload_bytes: z.int().positive() }),
-      ),
-    })
-    .refine(({ packets }) => {
-      // A decoder cannot select two layouts for the same opcode in one region.
-      const opcodes = Object.values(packets).map(({ opcode }) => opcode);
-      return new Set(opcodes).size === opcodes.length;
-    }, "Duplicate opcode in regional profile"),
   regionSchema = z.enum(["Chinese", "Global", "Korean", "TC"]),
   captureSchema = z.strictObject({
     format_version: z.literal(1),
@@ -95,15 +82,18 @@ interface Observation {
 const readCapture = (source: string) => {
   const sample = parseCapture(source),
     hashes = prefixSizes.map((size) => ({ hash: createHash("sha256"), size })),
-    observations = new Map<string, Observation>();
+    observations = new Map<number, Map<number, Observation>>(),
+    firstSeen: { opcode: number; size: number }[] = [];
   for (const { header, opcode, prefix, size, time } of sample.packets) {
     for (const { hash, size: retained } of hashes) {
       hash.update(`${header.toUpperCase()}\t${prefix.slice(0, retained * 3 - 1).toUpperCase()}\n`);
     }
-    const key = `${opcode}:${size}`,
-      previous = observations.get(key);
+    const sizes = observations.get(opcode) ?? new Map<number, Observation>(),
+      previous = sizes.get(size);
     if (previous === undefined) {
-      observations.set(key, { count: 1, firstMs: time });
+      sizes.set(size, { count: 1, firstMs: time });
+      observations.set(opcode, sizes);
+      firstSeen.push({ opcode, size });
     } else {
       previous.count += 1;
     }
@@ -114,6 +104,7 @@ const readCapture = (source: string) => {
     packetCount: sample.packets.length,
     fingerprints: new Map(hashes.map(({ hash, size }) => [size, hash.digest("hex")])),
     observations,
+    firstSeen,
   };
 };
 type Capture = ReturnType<typeof readCapture>;
@@ -151,20 +142,19 @@ const compareCaptures = (baselineSource: string, actionSources: string[]) => {
   ) {
     throw new Error("Candidate comparison requires distinct baseline and action packet captures.");
   }
-  const packets = [...first.observations.keys()]
-    .filter((key) => !baseline.observations.has(key))
-    .flatMap((key) => {
+  const packets = first.firstSeen
+    .filter(({ opcode, size }) => baseline.observations.get(opcode)?.has(size) !== true)
+    .flatMap(({ opcode, size }) => {
       const evidence = actions
-        .map(({ observations }) => observations.get(key))
+        .map(({ observations }) => observations.get(opcode)?.get(size))
         .filter((entry) => entry !== undefined);
       if (evidence.length !== actions.length) {
         return [];
       }
-      const [opcode, payload_bytes] = key.split(":").map(Number);
       return [
         {
           opcode,
-          payload_bytes,
+          payload_bytes: size,
           action_counts: evidence.map(({ count }) => count),
           first_seen_ms: evidence.map(({ firstMs }) => firstMs),
         },
@@ -180,33 +170,29 @@ const compareCaptures = (baselineSource: string, actionSources: string[]) => {
 };
 
 const packetCoverage = (samples: Capture[], opcode: number, minimum: number) => {
-  const opcodePrefix = `${opcode}:`,
-    sizes = new Set(
-      samples.flatMap(({ observations }) =>
-        [...observations.keys()]
-          .filter((observed) => observed.startsWith(opcodePrefix))
-          .map((observed) => Number(observed.slice(opcodePrefix.length))),
-      ),
-    );
+  const mismatches = new Set<number>();
+  let readable = false;
+  let complete = false;
+  for (const sample of samples) {
+    for (const size of sample.observations.get(opcode)?.keys() ?? []) {
+      if (size < minimum) {
+        mismatches.add(size);
+      } else {
+        readable = true;
+        complete ||= sample.prefixSize >= minimum;
+      }
+    }
+  }
   let status = "unobserved";
-  if (
-    samples.some(
-      (sample) =>
-        sample.prefixSize >= minimum &&
-        [...sample.observations.keys()].some(
-          (key) =>
-            key.startsWith(opcodePrefix) && Number(key.slice(opcodePrefix.length)) >= minimum,
-        ),
-    )
-  ) {
+  if (complete) {
     status = "complete";
-  } else if ([...sizes].some((size) => size >= minimum)) {
+  } else if (readable) {
     status = "truncated";
-  } else if (sizes.size > 0) {
+  } else if (mismatches.size > 0) {
     status = "length_mismatch";
   }
   // Extra trailing bytes are readable; retain only lengths below the required prefix as mismatches.
-  const mismatched_bytes = [...sizes].filter((size) => size < minimum);
+  const mismatched_bytes = [...mismatches];
   mismatched_bytes.sort((left, right) => left - right);
   return { status, mismatched_bytes };
 };
@@ -220,7 +206,7 @@ const coverage = (profileSource: z.output<typeof profileTable>, sources: string[
       if (regional.length === 0) {
         return [];
       }
-      const profile = profileSchema.parse(profiles[region]),
+      const profile = localProfile.parse(profiles[region]),
         keys = new Set(regional.map(({ source }) => `${source.build}:${source.plugin_version}`));
       return [...keys].map((key) => {
         const matching = regional.filter(
@@ -364,4 +350,4 @@ export const packetCaptures = {
   inspectSingleMapEffect,
 };
 
-export { opcodeSchema, abilityExtraAoeSlots };
+export { abilityExtraAoeSlots };

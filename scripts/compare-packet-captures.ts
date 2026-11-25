@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import { parse } from "smol-toml";
 import { z } from "zod";
 
-import { abilityExtraAoeSlots, opcodeSchema, packetCaptures } from "./packet-captures";
+import { opcodeSchema } from "./opcode-profile";
+import { abilityExtraAoeSlots, packetCaptures } from "./packet-captures";
 
 const {
   compareCaptures,
