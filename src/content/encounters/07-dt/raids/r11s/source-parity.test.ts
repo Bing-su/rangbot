@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import sourceTimeline from "$project/tests/fixtures/cactbot/r11s.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -25,18 +26,6 @@ const sections = [
   ["fight/dance-after-scythe", 1117200, 1117200, 1173900],
   ["fight/charybdistopia-onward", 1173900, 1173900, 1659800],
 ] as const;
-
-function signature(signal: (typeof definitions)[number]["syncs"][number]) {
-  return {
-    kind: signal.kind,
-    atMs: signal.atMs,
-    beforeMs: signal.beforeMs,
-    afterMs: signal.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(signal.fields).map(([key, pattern]) => [key, pattern.values]),
-    ),
-  };
-}
 
 it.each(sections)("preserves source rows and syncs in %s", (phaseId, base, start, end) => {
   const expected = rows
@@ -71,7 +60,7 @@ it.each(sections)("preserves source rows and syncs in %s", (phaseId, base, start
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(expected);
   const hidden = rows.filter(
@@ -85,7 +74,7 @@ it.each(sections)("preserves source rows and syncs in %s", (phaseId, base, start
   expect(
     document.phases
       .find((phase) => phase.id === phaseId)
-      ?.syncs.map((sync) => signature(sync.signal)),
+      ?.syncs.map((sync) => authoredSignal(sync.signal)),
   ).toEqual(
     hidden.map((row) => ({
       kind: row.signal?.kind,

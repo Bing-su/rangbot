@@ -1,5 +1,6 @@
 import { type TimelineEvent, parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/enuo.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -10,17 +11,6 @@ vi.setConfig({ testTimeout: 5000 });
 const parsed = parseTimeline({ path: "enuo.txt", source });
 const events = parsed.rows.filter((row) => row.kind === "event");
 const { phases } = timelineDocument.read(authored);
-type AuthoredSignal = (typeof phases)[number]["events"][number]["syncs"][number];
-
-function authoredSignal({ kind, fields, atMs, beforeMs, afterMs }: AuthoredSignal) {
-  return {
-    kind,
-    fields: Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.values])),
-    atMs,
-    beforeMs,
-    afterMs,
-  };
-}
 
 function sourceSignals(row: TimelineEvent, origin: number) {
   if (

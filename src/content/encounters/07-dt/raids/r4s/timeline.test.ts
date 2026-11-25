@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r4s.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { registry } from "$src/content/registry";
 import { session } from "$src/engine/session/session";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
@@ -13,17 +14,7 @@ vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authored);
 const parsed = parseTimeline({ path: "r4s.txt", source });
 const rows = parsed.rows.filter((row) => row.kind === "event");
-function signature(signal: ReturnType<typeof timelinePlan.definitions>[number]["syncs"][number]) {
-  return {
-    kind: signal.kind,
-    atMs: signal.atMs,
-    beforeMs: signal.beforeMs,
-    afterMs: signal.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(signal.fields).map(([key, value]) => [key, value.values]),
-    ),
-  };
-}
+
 const advance = (
   frame: ReturnType<typeof runtime.create>,
   atMs: number,
@@ -45,7 +36,7 @@ it("preserves every visible source row, duration and synchronization window", ()
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(
     rows
@@ -60,7 +51,7 @@ it("preserves every visible source row, duration and synchronization window", ()
             : [{ ...row.signal, atMs: row.atMs, beforeMs: row.beforeMs, afterMs: row.afterMs }],
       })),
   );
-  expect(document.phases[0]?.syncs.map((sync) => signature(sync.signal))).toEqual(
+  expect(document.phases[0]?.syncs.map((sync) => authoredSignal(sync.signal))).toEqual(
     rows
       .filter((row) => !row.visible && row.signal !== undefined && row.jump === undefined)
       .map((row) => ({

@@ -1,6 +1,7 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import sourceTimeline from "$project/tests/fixtures/cactbot/r10s.txt?raw";
 import { registration } from "$project/tests/helpers/r10s";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
@@ -26,15 +27,6 @@ const started = () =>
     inGameCombat: "1",
     isGameEntering: "1",
   });
-const signature = (signal: (typeof definitions)[number]["syncs"][number]) => ({
-  kind: signal.kind,
-  atMs: signal.atMs,
-  beforeMs: signal.beforeMs,
-  afterMs: signal.afterMs,
-  fields: Object.fromEntries(
-    Object.entries(signal.fields).map(([key, pattern]) => [key, pattern.values]),
-  ),
-});
 
 it("preserves all 149 visible source rows, including durations and exact sync conditions", () => {
   expect(parsed.diagnostics).toEqual([]);
@@ -55,7 +47,7 @@ it("preserves all 149 visible source rows, including durations and exact sync co
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(expected);
 });
@@ -78,7 +70,7 @@ it("retains all 16 hidden source anchors without turning commented examples into
     );
   expect(expected).toHaveLength(16);
   expect(
-    document.phases.flatMap((phase) => phase.syncs.map((sync) => signature(sync.signal))),
+    document.phases.flatMap((phase) => phase.syncs.map((sync) => authoredSignal(sync.signal))),
   ).toEqual(expected);
 });
 

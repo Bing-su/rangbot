@@ -88,20 +88,18 @@ const text = z.string().nonempty(),
       }
       ids.add(binding.id);
       for (const eventId of binding.on.eventId) {
-        const event = events.find((candidate) => candidate.id === eventId);
-        if (event === undefined) {
+        const matching = events.filter((candidate) => candidate.id === eventId);
+        if (matching.length === 0) {
           throw new Error(`Unknown timeline event in ${binding.id}: ${eventId}`);
         }
-        for (const definition of events.filter((candidate) => candidate.id === eventId)) {
-          if (
-            definition.shared &&
-            definition.atMs - binding.beforeMs < (definition.selectionEndMs ?? 0)
-          ) {
+        for (const definition of matching) {
+          const dueMs = definition.atMs - binding.beforeMs;
+          if (definition.shared && dueMs < (definition.selectionEndMs ?? 0)) {
             throw new Error(`Shared cue precedes choice selection close: ${eventId}`);
           }
-        }
-        if (binding.beforeMs > event.atMs) {
-          throw new Error(`Timeline lead precedes scope activation: ${binding.id}/${eventId}`);
+          if (dueMs < 0) {
+            throw new Error(`Timeline lead precedes scope activation: ${binding.id}/${eventId}`);
+          }
         }
       }
     }

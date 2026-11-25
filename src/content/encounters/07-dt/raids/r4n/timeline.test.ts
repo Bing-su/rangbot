@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r4n.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -15,13 +16,8 @@ function signature(
   offset = 0,
 ) {
   return {
-    kind: signal.kind,
+    ...authoredSignal(signal),
     atMs: (signal.atMs ?? 0) + offset,
-    beforeMs: signal.beforeMs,
-    afterMs: signal.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(signal.fields).map(([key, value]) => [key, value.values]),
-    ),
   };
 }
 const advance = (

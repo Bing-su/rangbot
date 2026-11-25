@@ -1,6 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r10n.txt?raw";
-import { signature } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -17,8 +17,8 @@ const sourceSync = (row: (typeof rows)[number]) => ({
   beforeMs: row.beforeMs,
   afterMs: row.afterMs,
 });
-const offsetSignature = (signal: Parameters<typeof signature>[0], offset = 0) => ({
-  ...signature(signal),
+const offsetSignature = (signal: Parameters<typeof authoredSignal>[0], offset = 0) => ({
+  ...authoredSignal(signal),
   atMs: (signal.atMs ?? 0) + offset,
 });
 
@@ -48,7 +48,7 @@ it("preserves every visible source row, duration and active sync", () => {
 
 it("keeps hidden syncs and repeats the terminal cast at its source-relative time", () => {
   expect(
-    document.phases.flatMap((phase) => phase.syncs.map(({ signal }) => signature(signal))),
+    document.phases.flatMap((phase) => phase.syncs.map(({ signal }) => authoredSignal(signal))),
   ).toEqual(rows.filter((row) => !row.visible && row.jump === undefined).map(sourceSync));
   const terminal = rows.find((row) => row.atMs === 579300);
   expect(terminal?.jump).toEqual({ kind: "forcejump", target: "loop" });

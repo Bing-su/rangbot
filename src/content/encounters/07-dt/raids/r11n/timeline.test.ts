@@ -1,6 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r11n.txt?raw";
-import { signature } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -23,8 +23,8 @@ const sourceEvent = (row: (typeof rows)[number], offset = 0) => ({
   durationMs: row.durationMs,
   syncs: row.signal === undefined ? [] : [sourceSync(row, offset)],
 });
-const offsetSignature = (signal: Parameters<typeof signature>[0], offset = 0) => ({
-  ...signature(signal),
+const offsetSignature = (signal: Parameters<typeof authoredSignal>[0], offset = 0) => ({
+  ...authoredSignal(signal),
   atMs: (signal.atMs ?? 0) + offset,
 });
 // The maintained loop starts between Kick sets, so its tail contains the source's next opening.

@@ -1,5 +1,6 @@
 import { type TimelineEvent, parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import upstream from "$project/tests/fixtures/cactbot/zoraal-ja.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -12,20 +13,6 @@ const parsed = parseTimeline({ path: "zoraal-ja.txt", source: upstream });
 const rows = parsed.rows.filter((row) => row.kind === "event");
 const document = timelineDocument.read(authored);
 const definitions = timelinePlan.definitions(document);
-
-type Sync = (typeof definitions)[number]["syncs"][number];
-
-function signature(sync: Sync) {
-  return {
-    kind: sync.kind,
-    atMs: sync.atMs,
-    beforeMs: sync.beforeMs,
-    afterMs: sync.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(sync.fields).map(([key, field]) => [key, field.values]),
-    ),
-  };
-}
 
 function sourceSync(row: TimelineEvent, base: number) {
   if (row.signal === undefined) {
@@ -56,7 +43,7 @@ it.each(clocks)("preserves %s local rows and sync windows", (owner, base, end, l
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(
     source
@@ -68,7 +55,7 @@ it.each(clocks)("preserves %s local rows and sync windows", (owner, base, end, l
         syncs: replacedSyncs.has(row.atMs) ? [] : sourceSync(row, base),
       })),
   );
-  expect(phase.syncs.map(({ signal }) => signature(signal))).toEqual(
+  expect(phase.syncs.map(({ signal }) => authoredSignal(signal))).toEqual(
     source
       .filter((row) => !row.visible && !replacedSyncs.has(row.atMs))
       .flatMap((row) => sourceSync(row, base)),

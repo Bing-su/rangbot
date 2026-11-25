@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r3s.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -11,17 +12,7 @@ vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authored);
 const parsed = parseTimeline({ path: "r3s.txt", source });
 const sourceRows = parsed.rows.filter((row) => row.kind === "event");
-function signature(signal: ReturnType<typeof timelinePlan.definitions>[number]["syncs"][number]) {
-  return {
-    kind: signal.kind,
-    atMs: signal.atMs,
-    beforeMs: signal.beforeMs,
-    afterMs: signal.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(signal.fields).map(([key, field]) => [key, field.values]),
-    ),
-  };
-}
+
 it("preserves all source events, durations and sync windows", () => {
   expect(parsed.diagnostics).toEqual([]);
   expect(
@@ -29,7 +20,7 @@ it("preserves all source events, durations and sync windows", () => {
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(
     sourceRows
@@ -47,7 +38,7 @@ it("preserves all source events, durations and sync windows", () => {
   const hidden = sourceRows.filter(
     (row) => !row.visible && row.signal !== undefined && row.jump === undefined,
   );
-  expect(document.phases[0]?.syncs.map((sync) => signature(sync.signal))).toEqual(
+  expect(document.phases[0]?.syncs.map((sync) => authoredSignal(sync.signal))).toEqual(
     hidden.map((row) => ({
       kind: row.signal?.kind,
       fields: row.signal?.fields,

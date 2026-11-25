@@ -6,6 +6,7 @@ import seiryuSource from "$project/tests/fixtures/cactbot/seiryu-un.txt?raw";
 import suzakuSource from "$project/tests/fixtures/cactbot/suzaku-un.txt?raw";
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { encounterDriver } from "$project/tests/helpers/encounter-driver";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { registry } from "$src/content/registry";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
@@ -107,13 +108,8 @@ type Sync = ReturnType<typeof timelinePlan.definitions>[number]["syncs"][number]
 
 function signature(sync: Sync, clockOffset = 0) {
   return {
-    kind: sync.kind,
+    ...authoredSignal(sync),
     atMs: sync.atMs === undefined ? undefined : sync.atMs + clockOffset,
-    beforeMs: sync.beforeMs,
-    afterMs: sync.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(sync.fields).map(([key, field]) => [key, field.values]),
-    ),
   };
 }
 

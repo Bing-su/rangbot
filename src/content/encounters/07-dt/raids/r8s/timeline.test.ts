@@ -1,6 +1,7 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r8s.txt?raw";
-import { advance, signature } from "$project/tests/helpers/timeline-replay";
+import { advance } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -15,8 +16,8 @@ const rows = parsed.rows.filter((row) => row.kind === "event");
 const start = () =>
   advance(runtime.create(document), 0, "InCombat", { inGameCombat: "1", isGameEntering: "1" });
 
-function absoluteSync(signal: Parameters<typeof signature>[0], offset: number) {
-  return { ...signature(signal), atMs: (signal.atMs ?? 0) + offset };
+function absoluteSync(signal: Parameters<typeof authoredSignal>[0], offset: number) {
+  return { ...authoredSignal(signal), atMs: (signal.atMs ?? 0) + offset };
 }
 
 it("preserves every visible source row, duration and synchronization window", () => {

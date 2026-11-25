@@ -1,6 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r1n.txt?raw";
-import { signature } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -11,8 +11,8 @@ vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authored);
 const parsed = parseTimeline({ path: "r1n.txt", source });
 const rows = parsed.rows.filter((row) => row.kind === "event");
-const offsetSignature = (signal: Parameters<typeof signature>[0], offset = 0) => ({
-  ...signature(signal),
+const offsetSignature = (signal: Parameters<typeof authoredSignal>[0], offset = 0) => ({
+  ...authoredSignal(signal),
   atMs: (signal.atMs ?? 0) + offset,
 });
 const sourceSync = (row: (typeof rows)[number]) => ({

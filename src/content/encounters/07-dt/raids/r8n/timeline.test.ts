@@ -1,6 +1,7 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r8n.txt?raw";
-import { advance, signature } from "$project/tests/helpers/timeline-replay";
+import { advance } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -18,8 +19,8 @@ const sourceSync = (row: (typeof rows)[number]) => ({
   beforeMs: row.beforeMs,
   afterMs: row.afterMs,
 });
-const offsetSignature = (signal: Parameters<typeof signature>[0], offset: number) => ({
-  ...signature(signal),
+const offsetSignature = (signal: Parameters<typeof authoredSignal>[0], offset: number) => ({
+  ...authoredSignal(signal),
   atMs: (signal.atMs ?? 0) + offset,
 });
 const start = () =>

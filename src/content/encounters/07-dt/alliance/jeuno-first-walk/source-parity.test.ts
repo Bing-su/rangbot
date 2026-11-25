@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import sourceTimeline from "$project/tests/fixtures/cactbot/jeuno-first-walk.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -23,18 +24,6 @@ const sections = [
   ["shadow-lord/arena", 40000000, 40000000, 40256699],
   ["shadow-lord/rotation", 40256700, 40256700, 40564099],
 ] as const;
-
-function signature(signal: (typeof definitions)[number]["syncs"][number]) {
-  return {
-    kind: signal.kind,
-    atMs: signal.atMs,
-    beforeMs: signal.beforeMs,
-    afterMs: signal.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(signal.fields).map(([key, pattern]) => [key, pattern.values]),
-    ),
-  };
-}
 
 // Opening recovery windows include the source's virtual boss offset; ordinary windows do not.
 function localBefore(beforeMs: number, base: number) {
@@ -69,7 +58,7 @@ it.each(sections)("preserves source rows and syncs in %s", (phaseId, base, start
       name,
       atMs,
       durationMs,
-      syncs: syncs.map(signature),
+      syncs: syncs.map(authoredSignal),
     })),
   ).toEqual(expected);
   const hidden = rows.filter(
@@ -84,7 +73,7 @@ it.each(sections)("preserves source rows and syncs in %s", (phaseId, base, start
   expect(
     document.phases
       .find((phase) => phase.id === phaseId)
-      ?.syncs.map((sync) => signature(sync.signal)),
+      ?.syncs.map((sync) => authoredSignal(sync.signal)),
   ).toEqual(
     hidden.map((row) => ({
       kind: row.signal?.kind,
@@ -103,7 +92,7 @@ it.each([
 ] as const)("preserves observed loop correction in %s", (phaseId, base, restart) => {
   const original = rows.find((row) => row.atMs === restart);
   const phase = document.phases.find((entry) => entry.id === phaseId);
-  expect(phase?.enter.filter((signal) => signal.from === phaseId).map(signature)).toEqual([
+  expect(phase?.enter.filter((signal) => signal.from === phaseId).map(authoredSignal)).toEqual([
     {
       ...original?.signal,
       atMs: restart - base,
@@ -125,7 +114,7 @@ it.each(sections.slice(0, 4))(
         (row) => row.atMs >= base && row.atMs < base + 1000000 && row.jump?.target === target,
       );
       const actual = document.phases.find((phase) => phase.id === `${phaseId}/next/${option}`);
-      expect(actual?.enter.map(signature)).toEqual([
+      expect(actual?.enter.map(authoredSignal)).toEqual([
         {
           ...original?.signal,
           atMs: (original?.atMs ?? 0) - base,

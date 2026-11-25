@@ -1,5 +1,6 @@
 import { type TimelineEvent, parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import upstream from "$project/tests/fixtures/cactbot/valigarmanda-ex.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
@@ -12,20 +13,6 @@ const parsed = parseTimeline({ path: "valigarmanda-ex.txt", source: upstream });
 const rows = parsed.rows.filter((row) => row.kind === "event");
 const document = timelineDocument.read(authored);
 const definitions = timelinePlan.definitions(document);
-
-type Sync = (typeof definitions)[number]["syncs"][number];
-
-function signature(sync: Sync) {
-  return {
-    kind: sync.kind,
-    atMs: sync.atMs,
-    beforeMs: sync.beforeMs,
-    afterMs: sync.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(sync.fields).map(([key, field]) => [key, field.values]),
-    ),
-  };
-}
 
 function sourceSync(row: TimelineEvent, base: number) {
   if (row.signal === undefined) {
@@ -69,7 +56,7 @@ it.each(clocks)("preserves %s local rows and sync windows", (owner, base, end) =
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(
     source
@@ -81,7 +68,7 @@ it.each(clocks)("preserves %s local rows and sync windows", (owner, base, end) =
         syncs: replacedSyncs.has(row.atMs) ? [] : sourceSync(row, base),
       })),
   );
-  expect(phase.syncs.map(({ signal }) => signature(signal))).toEqual(
+  expect(phase.syncs.map(({ signal }) => authoredSignal(signal))).toEqual(
     source
       .filter((row) => !row.visible && !replacedSyncs.has(row.atMs))
       .flatMap((row) => sourceSync(row, base)),
@@ -96,7 +83,7 @@ it("accounts for every visible row, including six Cry hits represented by one re
   expect(definitions.filter((event) => event.visible)).toHaveLength(81);
   expect(cry.map((row) => row.atMs - 195000)).toEqual([9200, 15200, 21200, 27200, 33200, 39200]);
   expect(loop).toMatchObject({ startMs: 9200, everyMs: 6000 });
-  expect(loop?.events[0]?.syncs.map(signature)).toEqual(
+  expect(loop?.events[0]?.syncs.map(authoredSignal)).toEqual(
     cry.slice(0, 1).flatMap((row) => sourceSync(row, 204200)),
   );
 });

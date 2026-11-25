@@ -1,14 +1,13 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import sourceTimeline from "$project/tests/fixtures/cactbot/r12s.txt?raw";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
-import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { expect, it, vi } from "vite-plus/test";
 
 import authoredTimeline from "./timeline.kdl?raw";
 
 vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authoredTimeline);
-const definitions = timelinePlan.definitions(document);
 const parsed = parseTimeline({ path: "r12s.txt", source: sourceTimeline });
 const sourceRows = parsed.rows.filter((row) => row.kind === "event");
 // Each source virtual clock maps to one owned runtime phase; jump behavior has runtime tests.
@@ -36,18 +35,6 @@ const sections = [
   ["p2/opening-cast", 3010700, 3015700, 3015700],
   ["p2/main", 3015700, 3015700, 3552300],
 ] as const;
-
-function signature(signal: (typeof definitions)[number]["syncs"][number]) {
-  return {
-    kind: signal.kind,
-    atMs: signal.atMs,
-    beforeMs: signal.beforeMs,
-    afterMs: signal.afterMs,
-    fields: Object.fromEntries(
-      Object.entries(signal.fields).map(([key, pattern]) => [key, pattern.values]),
-    ),
-  };
-}
 
 it.each(sections)(
   "preserves every %s row, duration and visible sync",
@@ -90,7 +77,7 @@ it.each(sections)(
         name: event.name,
         atMs: event.atMs,
         durationMs: event.durationMs,
-        syncs: event.syncs.map(signature),
+        syncs: event.syncs.map(authoredSignal),
       })),
     ).toEqual(expected);
   },
@@ -112,7 +99,7 @@ it.each(sections.filter(([id]) => id !== "p1/slaughtershed-2" && id !== "p1/slau
     expect(
       document.phases
         .find((phase) => phase.id === phaseId)
-        ?.syncs.map((sync) => signature(sync.signal)),
+        ?.syncs.map((sync) => authoredSignal(sync.signal)),
     ).toEqual(expected);
   },
 );
@@ -176,6 +163,6 @@ it.each([
   expect(
     document.phases
       .find((phase) => phase.id === phaseId)
-      ?.syncs.map((sync) => signature(sync.signal)),
+      ?.syncs.map((sync) => authoredSignal(sync.signal)),
   ).toEqual(expected);
 });

@@ -1,6 +1,7 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r7s.txt?raw";
-import { advance, signature } from "$project/tests/helpers/timeline-replay";
+import { advance } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -22,7 +23,7 @@ it("preserves every visible source row, duration and synchronization window", ()
       name: event.name,
       atMs: event.atMs,
       durationMs: event.durationMs,
-      syncs: event.syncs.map(signature),
+      syncs: event.syncs.map(authoredSignal),
     })),
   ).toEqual(
     rows
@@ -37,7 +38,7 @@ it("preserves every visible source row, duration and synchronization window", ()
             : [{ ...row.signal, atMs: row.atMs, beforeMs: row.beforeMs, afterMs: row.afterMs }],
       })),
   );
-  expect(document.phases[0]?.syncs.map((sync) => signature(sync.signal))).toEqual(
+  expect(document.phases[0]?.syncs.map((sync) => authoredSignal(sync.signal))).toEqual(
     rows
       .filter((row) => !row.visible && row.signal !== undefined && row.jump === undefined)
       .map((row) => ({

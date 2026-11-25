@@ -1,6 +1,7 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r9n.txt?raw";
-import { advance, signature } from "$project/tests/helpers/timeline-replay";
+import { advance } from "$project/tests/helpers/timeline-replay";
+import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 import { timelineRuntime as runtime } from "$src/engine/timeline/timeline-runtime";
@@ -31,7 +32,7 @@ it("preserves every visible source row, duration and synchronization window", ()
         atMs: event.atMs + offset,
         durationMs: event.durationMs,
         syncs: event.syncs.map((signal) => ({
-          ...signature(signal),
+          ...authoredSignal(signal),
           atMs: (signal.atMs ?? 0) + offset,
         })),
       };
