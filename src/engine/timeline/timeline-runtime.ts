@@ -993,7 +993,7 @@ const { clock, scope, dueTime } = timelineState,
   },
   create = (
     document: Document,
-    bindings: unknown = [],
+    bindings: readonly unknown[] = [],
     options: { trace?: boolean } = {},
   ): Immutable<Frame> =>
     freeze(

@@ -13,6 +13,8 @@ type Frame = ReturnType<typeof timelineRuntime.step>;
 type TimelineWait = NonNullable<Session["structured"]>["waits"][number];
 type RetainAlert = (alert: Session["pending"][number]) => boolean;
 
+type StructuredUpdate = { session: Session; cues: TimelineCues };
+
 const observations = (current: Session, event: PreparedInput) => {
     if (current.zoneId !== current.encounter.zoneId || current.structured === undefined) {
       return [];
@@ -68,15 +70,19 @@ const observations = (current: Session, event: PreparedInput) => {
     if (!Number.isSafeInteger(dueMs)) {
       throw new RangeError("Structured alert time is outside the safe integer range");
     }
-    const alert = {
+    const alert: Session["pending"][number] & {
+      timelineOwner: { occurrenceId: string; scopeId: string };
+    } = {
       ...sessionState.createAlert(dueMs, trigger.messageKey, trigger),
-      ...(trigger.outputId === undefined ? {} : { outputId: trigger.outputId }),
       authorOrder:
         trigger.order === undefined || current.sequence === undefined
           ? undefined
           : { sequence: current.sequence, order: trigger.order },
       timelineOwner: { occurrenceId: cue.occurrenceId, scopeId: cue.scopeId },
     };
+    if (trigger.outputId !== undefined) {
+      alert.outputId = trigger.outputId;
+    }
     return { alert, trigger };
   },
   resolveCue = (
@@ -151,8 +157,9 @@ const observations = (current: Session, event: PreparedInput) => {
     let reason: "exception" | "invalidResult" = "invalidResult";
     try {
       const allowed = trigger.condition({ state: playerFrame.sharedState });
-      if (typeof allowed === "boolean") {
-        return allowed;
+      const result = schemas.conditionResult.safeParse(allowed);
+      if (result.success) {
+        return result.data;
       }
     } catch {
       reason = "exception";
@@ -170,7 +177,7 @@ const observations = (current: Session, event: PreparedInput) => {
       return undefined;
     }
     const result = resolveCue(playerFrame, binding, atMs);
-    if (typeof result === "string") {
+    if (result === "invalidResult" || result === "exception") {
       contentFailures.push({
         hook: "timelineResolve",
         messageKey: binding.alert.messageKey,
@@ -271,7 +278,7 @@ const observations = (current: Session, event: PreparedInput) => {
     current: Session,
     previous: Session,
     event: PreparedInput,
-  ): { session: Session; cues: TimelineCues } => {
+  ): StructuredUpdate => {
     const { structured } = previous;
     if (structured !== undefined) {
       const frame = advanceFrame(current, event, {

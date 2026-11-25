@@ -53,7 +53,7 @@
     if (file.size > 20_000_000) {
       throw new Error(translate("timelineAuthoring.tooLarge"));
     }
-    const value = JSON.parse(await file.text()) as unknown;
+    const value: unknown = JSON.parse(await file.text());
     const projection = projectionSchema.safeParse(value);
     if (!projection.success) {
       return recordingSchema.parse(value);
@@ -65,7 +65,8 @@
     return projection.data.recording;
   }
   async function loadRecording(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const file =
+      event.currentTarget instanceof HTMLInputElement ? event.currentTarget.files?.[0] : undefined;
     if (file === undefined) {
       return;
     }

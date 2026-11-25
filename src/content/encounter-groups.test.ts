@@ -208,7 +208,12 @@ it("contains a failed fight initializer and retries on a new fight", () => {
   ]);
 });
 
-it("uses the narrower catalog prefix for host subscriptions and replay", () => {
+it.each([
+  { logText: "ready", mode: "prefix" },
+  { value: "ready: ", mode: "prefix" },
+] as const)("uses the narrower prefix for host subscriptions and replay with %j", (options) => {
+  const filter = { ...options };
+  Object.setPrototypeOf(filter, null);
   const prefixDefinition = {
       ...definition,
       id: "chat-prefix",
@@ -221,7 +226,7 @@ it("uses the narrower catalog prefix for host subscriptions and replay", () => {
           match: { text: "ready" },
           events: {
             gameLog: {
-              match: { code: "0038", text: { logText: "ready", mode: "prefix" } },
+              match: { code: "0038", text: filter },
               alert: { messageKey: "ready" },
             },
           },
@@ -248,7 +253,7 @@ it("uses the narrower catalog prefix for host subscriptions and replay", () => {
         elapsedMs: index,
       })),
     );
-  expect(chatRules.fromEncounter(encounter)).toContainEqual({
+  expect(chatRules.fromEncounters([encounter])).toContainEqual({
     code: "0038",
     mode: "prefix",
     text: "ready: ",

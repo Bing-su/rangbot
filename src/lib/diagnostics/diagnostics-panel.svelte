@@ -81,8 +81,8 @@
           <p class="text-xs text-muted-foreground">
             {uiTranslate("diagnostics.inputStatus.counts", hostCounts)}
           </p>
-          {#if hostCounts.shapes}<p>
-              {uiTranslate("diagnostics.inputStatus.shapes", hostCounts.shapes)}
+          {#if hostCounts.captureCounts}<p>
+              {uiTranslate("diagnostics.inputStatus.shapes", hostCounts.captureCounts)}
             </p>{/if}
           {#if hostCounts.packetProfile}<p>
               {uiTranslate(`packetCapture.profile.${hostCounts.packetProfile}`)}

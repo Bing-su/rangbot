@@ -1,4 +1,5 @@
 import examples from "$project/tests/fixtures/overlay-events.json";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { overlayEvent } from "./overlay-event";
@@ -202,7 +203,7 @@ describe("OverlayPlugin producer messages", () => {
   });
 
   it("reports cyclic object payloads as invalid instead of throwing", () => {
-    const msg: Record<string, unknown> = {},
+    const msg: Record<string, InputFixture> = {},
       shared = { value: 1 };
     msg.self = msg;
     expect(overlayEvent.parse({ msg, source: "fixture", type: "BroadcastMessage" })).toMatchObject({

@@ -306,16 +306,18 @@ export type EncounterTrigger<
 
 type CastTrigger = Extract<EncounterTrigger, { eventKind: "StartsUsing" }>;
 
-export function onCast<Response extends NonNullable<CastTrigger["response"]>>(
-  id: string,
-  match: NonNullable<CastTrigger["match"]>,
-  response: Response,
-): {
+type CastResponseTrigger<Response extends NonNullable<CastTrigger["response"]>> = {
   id: string;
   eventKind: "StartsUsing";
   match: NonNullable<CastTrigger["match"]>;
   response: Response;
-} {
+};
+
+export function onCast<Response extends NonNullable<CastTrigger["response"]>>(
+  id: string,
+  match: NonNullable<CastTrigger["match"]>,
+  response: Response,
+): CastResponseTrigger<Response> {
   return { id, eventKind: "StartsUsing", match, response };
 }
 

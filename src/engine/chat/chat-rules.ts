@@ -31,7 +31,6 @@ const rulesSchema = chatRulesSchema,
   },
   fromEncounters = (inputs: readonly unknown[]) =>
     fromSessions(inputs.map((input) => session.create(input))),
-  fromEncounter = (input: unknown) => fromEncounters([input]),
-  chatRules = { fromEncounter, fromEncounters, fromSessions, rulesSchema };
+  chatRules = { fromEncounters, fromSessions, rulesSchema };
 
 export { chatRules };

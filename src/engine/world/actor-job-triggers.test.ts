@@ -24,7 +24,7 @@ const definition = {
         guard: ({ world, event, capture }) => {
           const recipient = world.actor(event.targetId);
           return (
-            typeof capture.targetGeneration === "number" &&
+            recipient.generation !== undefined &&
             recipient.generation === capture.targetGeneration &&
             recipient.isRole("tank") &&
             world.player.isRole("healer")

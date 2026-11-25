@@ -1,4 +1,5 @@
 import type { diagnostics } from "$src/diagnostics";
+import type { SessionContextInput } from "$src/engine/session/session-schema";
 import { hostClient } from "$src/host/host-client";
 import type { PositionStatus } from "$src/host/host-client";
 import { overlayScale as scaleDefinition } from "$src/lib/overlay/overlay-scale";
@@ -53,7 +54,7 @@ interface Options {
   languages: () => { uiLanguage: string; contentLanguage: string };
   hasHost: () => boolean;
   hasInput: () => boolean;
-  setContext: (context: unknown) => void;
+  setContext: (context: SessionContextInput) => void;
 }
 
 const getStorage = () => globalThis.localStorage;
@@ -191,16 +192,17 @@ const create = (options: Options) => {
     if (unavailable) {
       return false;
     }
-    let candidate: Record<string, string>;
+    let encoded: string;
     try {
-      candidate = {
-        ...state.triggerOptions,
-        [optionStorageKey(encounterId, option.id)]: optionValue(option, value),
-      };
+      encoded = optionValue(option, value);
     } catch {
       failSettings();
       return false;
     }
+    const candidate = {
+      ...state.triggerOptions,
+      [optionStorageKey(encounterId, option.id)]: encoded,
+    };
     if (!saveSettings(candidate)) {
       return false;
     }

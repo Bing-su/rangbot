@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -19,7 +20,7 @@ const id = "10000001",
     imported: false,
     line: `[12:00:00.000] ${line}`,
   }),
-  message = (payload: unknown): Action => ({
+  message = (payload: InputFixture): Action => ({
     kind: "overlayEvent",
     imported: false,
     payload: JSON.stringify(payload),

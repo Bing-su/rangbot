@@ -41,6 +41,10 @@ function checkPlaceholders(
   }
 }
 
+const messageText = z.string();
+const isMessage = (value: Catalog | string): value is string =>
+  messageText.safeParse(value).success;
+
 function checkTranslation(
   source: Catalog,
   translated: Catalog,
@@ -52,15 +56,15 @@ function checkTranslation(
     const keyPath = [...path, key];
     if (reference === undefined) {
       context.addIssue({ code: "unrecognized_keys", keys: [key], path });
-    } else if (typeof reference === "string" && typeof message === "string") {
+    } else if (isMessage(reference) && isMessage(message)) {
       checkPlaceholders(reference, message, context, keyPath);
-    } else if (typeof reference !== "string" && typeof message !== "string") {
+    } else if (!isMessage(reference) && !isMessage(message)) {
       checkTranslation(reference, message, context, keyPath);
     } else {
       context.addIssue({
         code: "custom",
         path: keyPath,
-        message: typeof reference === "string" ? "Expected a message" : "Expected a table",
+        message: isMessage(reference) ? "Expected a message" : "Expected a table",
       });
     }
   }

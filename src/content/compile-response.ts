@@ -2,8 +2,15 @@ import type { PostRunContext } from "$src/engine/session/encounter-log-rule";
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { z } from "zod";
 
-const callback = z.custom<(context: PostRunContext) => unknown>(
-    (value) => typeof value === "function",
+type ResponseDecision = z.input<typeof sessionSchemas.postRunSchema>;
+
+interface CompiledResponse {
+  postRun: (context: PostRunContext) => ResponseDecision | null;
+}
+
+const callable = z.function(),
+  callback = z.custom<(context: PostRunContext) => ResponseDecision | null | undefined>(
+    (value) => callable.safeParse(value).success,
   ),
   responseSchema = z.strictObject({
     evaluate: callback,
@@ -18,9 +25,7 @@ const compileResponse = (binding: {
   resolve?: unknown;
   outputId?: unknown;
   postRun?: unknown;
-}): {
-  postRun: (context: PostRunContext) => z.input<typeof sessionSchemas.postRunSchema> | null;
-} => {
+}): CompiledResponse => {
   const response = responseSchema.parse(binding.response);
   if (
     binding.alert !== undefined ||
@@ -31,7 +36,7 @@ const compileResponse = (binding: {
   }
   const complete = binding.postRun === undefined ? undefined : callback.parse(binding.postRun);
   return {
-    postRun: (context: PostRunContext) => {
+    postRun: (context) => {
       const selection = selectionSchema.safeParse(response.evaluate(context));
       if (!selection.success) {
         return null;

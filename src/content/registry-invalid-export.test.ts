@@ -1,11 +1,10 @@
-import { expect, it, vi } from "vite-plus/test";
+import { expect, it } from "vite-plus/test";
 
-vi.mock("./encounters/00-misc/summerford-test/encounter", () => ({
-  encounter: () => ({ id: "summerford", zoneId: "86" }),
-}));
+import { registerEncounter } from "./registry";
 
-it("rejects a discovered function that was not created by defineEncounter", async () => {
-  await expect(import("./registry")).rejects.toThrow(
-    "Expected an encounter exported with defineEncounter: ./encounters/00-misc/summerford-test/encounter.ts",
+it("rejects a discovered function that was not created by defineEncounter", () => {
+  const path = "./encounters/00-misc/summerford-test/encounter.ts";
+  expect(() => registerEncounter(path, () => ({ id: "summerford", zoneId: "86" }))).toThrow(
+    `Expected an encounter exported with defineEncounter: ${path}`,
   );
 }, 5000);

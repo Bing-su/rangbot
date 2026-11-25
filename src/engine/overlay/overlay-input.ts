@@ -15,7 +15,7 @@ const freeze = (event: Event): Event => {
     const pending: unknown[] = [event];
     while (pending.length > 0) {
       const value = pending.pop();
-      if (typeof value === "object" && value !== null) {
+      if (value instanceof Object) {
         for (const child of Object.values(value)) {
           pending.push(child);
         }

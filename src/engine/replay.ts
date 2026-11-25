@@ -1,17 +1,12 @@
 import { z } from "zod";
 
-import { router } from "./encounter-router";
+import { type RouteDefinition, router } from "./encounter-router";
 import { inputAdapter } from "./input/input-adapter";
 import { replayRecordingSchema } from "./replay-recording";
 import { session } from "./session/session";
+import type { SessionContextInput } from "./session/session-schema";
 
-interface ReplayEncounter {
-  id: string;
-  encounter: unknown;
-  zoneIds?: readonly string[] | undefined;
-}
-
-const run = (encounter: unknown, input: unknown, context?: unknown) => {
+const run = (encounter: unknown, input: unknown, context?: SessionContextInput) => {
     const events = z.array(z.unknown()).parse(input),
       frames: ReturnType<typeof session.create>[] = [];
     let current = session.create(encounter, context);
@@ -22,7 +17,12 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     return { current, frames };
   },
   // Preserve the existing replay arguments while allowing an explicit session context.
-  runOrdered = (encounter: unknown, sourceId: unknown, input: unknown, context?: unknown) => {
+  runOrdered = (
+    encounter: unknown,
+    sourceId: string,
+    input: readonly unknown[],
+    context?: SessionContextInput,
+  ) => {
     const events = z.array(z.unknown()).parse(input),
       frames: ReturnType<typeof inputAdapter.step>[] = [];
     let current = inputAdapter.create(encounter, sourceId, context);
@@ -33,7 +33,12 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     }
     return { current, frames };
   },
-  runRouted = (encounters: unknown, sourceId: unknown, input: unknown, context?: unknown) => {
+  runRouted = (
+    encounters: readonly RouteDefinition[],
+    sourceId: string,
+    input: readonly unknown[],
+    context?: SessionContextInput,
+  ) => {
     const events = z.array(z.unknown()).parse(input),
       frames: ReturnType<typeof router.step>[] = [];
     let current = router.create(encounters, sourceId, context);
@@ -45,7 +50,7 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     return { current, frames };
   },
   recordingFrames = function* (
-    encounters: readonly ReplayEncounter[],
+    encounters: readonly RouteDefinition[],
     recording: z.output<typeof replayRecordingSchema>,
   ) {
     const available = new Map(encounters.map((entry) => [entry.id, entry]));
@@ -67,7 +72,7 @@ const run = (encounter: unknown, input: unknown, context?: unknown) => {
     }
     return current;
   },
-  runRecording = (encounters: readonly ReplayEncounter[], input: unknown) => {
+  runRecording = (encounters: readonly RouteDefinition[], input: unknown) => {
     const playback = recordingFrames(encounters, replayRecordingSchema.parse(input));
     const frames: ReturnType<typeof router.step>[] = [];
     let next = playback.next();

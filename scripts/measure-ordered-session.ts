@@ -11,9 +11,10 @@ import { readGlobalCatalogs } from "$src/content/global/messages";
 import type { EncounterRegistration } from "$src/content/registration";
 import { readCatalogs } from "$src/engine/content-catalog";
 import { router as encounterRouter } from "$src/engine/encounter-router";
+import type { z } from "zod";
 
 type State = ReturnType<typeof encounterRouter.create>;
-type Step = { at: number; input: (state: State) => Record<string, unknown> };
+type Step = { at: number; input: (state: State) => Record<string, z.output<z.ZodJSONSchema>> };
 type Scenario = {
   name: string;
   registration: EncounterRegistration;
@@ -234,7 +235,7 @@ const measure = (scenario: Scenario) => {
     stepMaxUs: Math.round((latencies.at(-1) ?? 0) * 1000),
     heapDeltaBytes: after.heapUsed - before.heapUsed,
     rssDeltaBytes: after.rss - before.rss,
-    gcAvailable: typeof globalThis.gc === "function",
+    gcAvailable: globalThis.gc !== undefined,
     capturedRecordsPerCycle: scenario.name === "summerford" ? captured.length : 0,
   };
 };

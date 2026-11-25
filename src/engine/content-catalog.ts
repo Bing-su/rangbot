@@ -52,7 +52,7 @@ const read = (source: string): Catalog => schema.parse(parse(source)),
             key.startsWith("global.") && Object.hasOwn(catalog.messages, key)
               ? catalog.messages[key]
               : undefined,
-          messageText = typeof message === "string" ? message : message?.[0],
+          messageText = Array.isArray(message) ? message[0] : message,
           source = Object.hasOwn(catalog.terms, key) ? catalog.terms[key] : messageText;
         if (source === undefined) {
           throw new Error(`Missing term reference: ${key}`);

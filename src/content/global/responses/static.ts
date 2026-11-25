@@ -11,13 +11,13 @@ type ResponseOptions = Readonly<
 const callout = (
     messageKey: string,
     options: Readonly<Omit<DecisionAlert, "messageKey">> = {},
-  ): DecisionAlert => ({
-    messageKey,
-    speechKey: messageKey,
-    severity: "alert",
-    ...(options.expiresAtMs === undefined ? { durationMs: 3000 } : {}),
-    ...options,
-  }),
+  ): DecisionAlert => {
+    const alert: DecisionAlert = { messageKey, speechKey: messageKey, severity: "alert" };
+    if (options.expiresAtMs === undefined) {
+      alert.durationMs = 3000;
+    }
+    return { ...alert, ...options };
+  },
   staticResponse = (
     messageKey: string,
     options: ResponseOptions,

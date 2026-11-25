@@ -2,7 +2,8 @@ import { surfaceSize } from "$src/lib/overlay/surface-size";
 import { z } from "zod";
 
 // Keep incoming host contracts together; transport code validates against these schemas.
-const shapesSchema = z.strictObject({
+const captureCountsField = "shapes",
+  captureCountsSchema = z.strictObject({
     networkCast: z.number().int().nonnegative(),
     networkZone: z.number().int().nonnegative(),
     parsedCast: z.number().int().nonnegative(),
@@ -104,13 +105,18 @@ const shapesSchema = z.strictObject({
     replayStatus: replayStatusSchema,
     replayEvidence: replayEvidenceSchema.nullable(),
   }),
-  countsSchema = z.strictObject({
-    imported: z.number().int().nonnegative(),
-    kind: z.literal("spikeCounts"),
-    live: z.number().int().nonnegative(),
-    packetProfile: packetProfileSchema.optional(),
-    shapes: shapesSchema.optional(),
-  }),
+  countsSchema = z
+    .strictObject({
+      imported: z.number().int().nonnegative(),
+      kind: z.literal("spikeCounts"),
+      live: z.number().int().nonnegative(),
+      packetProfile: packetProfileSchema.optional(),
+      [captureCountsField]: captureCountsSchema.optional(),
+    })
+    .transform(({ [captureCountsField]: captureCounts, ...counts }) => ({
+      ...counts,
+      captureCounts,
+    })),
   startSchema = z.strictObject({
     kind: z.literal("inputStarted"),
     sourceId: z.string().nonempty(),

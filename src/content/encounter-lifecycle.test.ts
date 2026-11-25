@@ -56,6 +56,35 @@ it.each(["0", ["123", "0123"] as const])("rejects invalid eligible regions %j", 
   );
 });
 
+it("rejects missing entries in eligible regions", () => {
+  const zoneId = ["123"];
+  zoneId.length = 2;
+  expect(() => compileEncounter({ ...definition, zoneId }, undefined, catalogs)).toThrow(
+    expect.objectContaining({ issues: [expect.objectContaining({ path: [1] })] }),
+  );
+});
+
+it("rejects missing entries in timeline cue IDs", () => {
+  const eventId: [string, ...string[]] = ["fight/main/hit"];
+  eventId.length = 2;
+  expect(() =>
+    compileEncounter(
+      {
+        ...definition,
+        triggers: [
+          {
+            id: "cue",
+            on: { kind: "timelineCue", eventId },
+            alert: { messageKey: "warning" },
+          },
+        ],
+      },
+      undefined,
+      catalogs,
+    ),
+  ).toThrow(expect.objectContaining({ issues: [expect.objectContaining({ path: [1] })] }));
+});
+
 it("runs a field follow-up without combat, a prior add record or a timeline", () => {
   const registration = compileEncounter(definition, undefined, catalogs),
     { frames, session: current } = runEncounter(registration.encounter, [

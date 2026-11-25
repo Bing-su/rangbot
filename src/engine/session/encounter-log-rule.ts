@@ -1,4 +1,4 @@
-import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
+import { type ChatTextMode, chatRuleSchema, chatTextMode } from "$src/engine/chat/chat-rule-schema";
 import type { PositionOutcome } from "$src/engine/input/position-query";
 import { type LogEvent, logEvent } from "$src/engine/log/log-event";
 import { translationRules } from "$src/engine/translation-rules";
@@ -67,8 +67,12 @@ type CancelContext = Readonly<{
   key: string | undefined;
 }>;
 
-const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()]),
+const stringValue = z.string(),
+  scalar = z.union([stringValue, z.number().finite(), z.boolean(), z.null()]),
   nameFields = new Set(["source", "target", "name", "ability", "effect"]),
+  logFieldsByKind = new Map<string, Readonly<Record<string, z.ZodType>>>(
+    logEvent.schema.options.map(({ shape: fields }) => [fields.kind.value, fields]),
+  ),
   patternGroups = z
     .strictObject({ patterns: z.array(z.array(z.string().nonempty()).nonempty()).nonempty() })
     .superRefine(({ patterns }, context) => {
@@ -90,7 +94,7 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
     if (field === undefined) {
       return undefined;
     }
-    if (typeof value === "object" && value !== null && !Array.isArray(value)) {
+    if (value instanceof Object && !Array.isArray(value)) {
       // matcherSchema already validated pattern groups; only scalar values need field normalization.
       return { success: true as const, data: value };
     }
@@ -100,7 +104,7 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
   matcherSchema = z
     .strictObject({
       eventKind: z.string(),
-      textMode: chatRuleSchema.shape.mode.default("exact"),
+      textMode: chatTextMode.default("exact"),
       match: z
         .record(z.string(), z.union([scalar, z.array(scalar).nonempty(), patternGroups]))
         .default({}),
@@ -114,8 +118,8 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
           path: ["textMode"],
         });
       }
-      const event = logEvent.schema.options.find(({ shape }) => shape.kind.value === eventKind);
-      if (event === undefined) {
+      const fields = logFieldsByKind.get(eventKind);
+      if (fields === undefined) {
         context.addIssue({
           code: "custom",
           message: "Unknown log event kind",
@@ -123,9 +127,8 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
         });
         return z.NEVER;
       }
-      const fields: Readonly<Record<string, z.ZodType>> = event.shape;
       for (const [key, value] of Object.entries(match)) {
-        const isPattern = typeof value === "object" && value !== null && !Array.isArray(value),
+        const isPattern = value instanceof Object && !Array.isArray(value),
           field =
             Object.hasOwn(fields, key) && key !== "kind" && (!isPattern || nameFields.has(key))
               ? fields[key]
@@ -162,11 +165,8 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
   compiledGroups = new WeakMap<object, readonly (readonly RegExp[])[]>(),
   matchesPatterns = (
     condition: { readonly patterns: readonly (readonly string[])[] },
-    candidate: unknown,
+    candidate: string,
   ): boolean => {
-    if (typeof candidate !== "string") {
-      return false;
-    }
     let compiled = compiledGroups.get(condition);
     if (compiled === undefined) {
       compiled = condition.patterns.map((group) => group.map(translationRules.wholePattern));
@@ -178,24 +178,26 @@ const scalar = z.union([z.string(), z.number().finite(), z.boolean(), z.null()])
     if (event.kind !== matcher.eventKind) {
       return false;
     }
-    const fields: Readonly<Record<string, unknown>> = event;
     return Object.entries(matcher.match).every(([key, value]) => {
-      if (typeof value === "object" && value !== null && !Array.isArray(value)) {
-        return matchesPatterns(value, fields[key]);
+      const candidate: unknown = Object.getOwnPropertyDescriptor(event, key)?.value;
+      if (value instanceof Object && !Array.isArray(value)) {
+        const text = stringValue.safeParse(candidate);
+        return text.success && matchesPatterns(value, text.data);
       }
       return alternatives(value).some((item) => {
-        if (event.kind === "gameLog" && typeof item === "string") {
+        const term = event.kind === "gameLog" ? stringValue.safeParse(item).data : undefined;
+        if (event.kind === "gameLog" && term !== undefined) {
           if (key === "code") {
-            return event.code.toUpperCase() === item.toUpperCase();
+            return event.code.toUpperCase() === term.toUpperCase();
           }
           if (key === "text" && matcher.textMode === "prefix") {
-            return event.text.startsWith(item);
+            return event.text.startsWith(term);
           }
           if (key === "text" && matcher.textMode === "suffix") {
-            return event.text.endsWith(item);
+            return event.text.endsWith(term);
           }
         }
-        return fields[key] === item;
+        return candidate === item;
       });
     });
   },

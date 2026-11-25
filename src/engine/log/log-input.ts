@@ -3,7 +3,7 @@ import { z } from "zod";
 import { combatants } from "./events/combatants";
 import { director } from "./events/director";
 import { gauges } from "./events/gauges";
-import { normalizeObservation } from "./events/normalize-observation";
+import { type LogObservationCandidate, normalizeObservation } from "./events/normalize-observation";
 import { periodicEffects } from "./events/periodic-effects";
 import { statusSnapshots } from "./events/status-snapshots";
 import { wire } from "./events/wire";
@@ -13,6 +13,10 @@ import { protocolLog } from "./protocol-log";
 
 type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
 type Result = { kind: "event"; event: LogEvent } | { kind: "ignored" } | { kind: "invalid" };
+interface ReadLogResult {
+  parsed: Result;
+  record: RecordData | undefined;
+}
 
 const { count, decimal } = wire,
   hp = count.pipe(logEvent.gainsEffect.shape.targetMaxHp),
@@ -120,23 +124,23 @@ const { count, decimal } = wire,
     }),
     logEvent.countdownCancel,
   ]),
-  changeZoneObservation = (record: RecordData): unknown => {
+  changeZoneObservation = (record: RecordData) => {
     const { fields, time } = record;
     return { kind: "zone", name: fields.name, time, zoneId: fields.id };
   },
-  changedPlayerObservation = (record: RecordData): unknown => {
+  changedPlayerObservation = (record: RecordData) => {
     const { fields, time } = record;
     return { kind: "player", name: fields.name, playerId: fields.id, time };
   },
-  playerStatsObservation = (record: RecordData): unknown => {
+  playerStatsObservation = (record: RecordData) => {
     const { fields, time } = record;
     return { job: fields.job, kind: "playerStats", time };
   },
-  gameLogObservation = (record: RecordData): unknown => {
+  gameLogObservation = (record: RecordData) => {
     const { fields, time } = record;
     return { code: fields.code, kind: "gameLog", text: fields.line, time };
   },
-  startsUsingObservation = (record: RecordData): unknown => {
+  startsUsingObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       ability: fields.ability,
@@ -154,18 +158,21 @@ const { count, decimal } = wire,
       time,
     };
   },
-  headMarkerObservation = (record: RecordData): unknown => {
+  headMarkerObservation = (record: RecordData) => {
     const { fields, time } = record;
-    return {
-      kind: "headMarker",
+    const marker = {
+      kind: "headMarker" as const,
       markerId: fields.id,
-      ...(fields.data0 === undefined ? {} : { data0: fields.data0 }),
       target: fields.target,
       targetId: fields.targetId,
       time,
     };
+    if (fields.data0 !== undefined) {
+      return { ...marker, data0: fields.data0 };
+    }
+    return marker;
   },
-  partyListObservation = (record: RecordData): unknown => {
+  partyListObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       kind: "party",
@@ -174,7 +181,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  abilityObservation = (record: RecordData): unknown => {
+  abilityObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       ability: fields.ability,
@@ -225,7 +232,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  gainsEffectObservation = (record: RecordData): unknown => {
+  gainsEffectObservation = (record: RecordData) => {
     const { fields, time } = record;
     const common = {
       count: fields.count,
@@ -248,7 +255,7 @@ const { count, decimal } = wire,
     }
     return common;
   },
-  actorMoveObservation = (record: RecordData): unknown => {
+  actorMoveObservation = (record: RecordData) => {
     const { fields, time } = record;
     const common = {
       heading: fields.heading,
@@ -266,7 +273,7 @@ const { count, decimal } = wire,
     }
     return common;
   },
-  spawnNpcExtraObservation = (record: RecordData): unknown => {
+  spawnNpcExtraObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       animationState: fields.animationState,
@@ -279,7 +286,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  actorControlExtraObservation = (record: RecordData): unknown => {
+  actorControlExtraObservation = (record: RecordData) => {
     const { fields, time } = record;
     const common = {
       category: fields.category,
@@ -298,7 +305,7 @@ const { count, decimal } = wire,
     }
     return common;
   },
-  lineRegistrationObservation = (record: RecordData): unknown => {
+  lineRegistrationObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -311,7 +318,7 @@ const { count, decimal } = wire,
       version: fields.version,
     };
   },
-  mapEffectObservation = (record: RecordData): unknown => {
+  mapEffectObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       flags: fields.flags,
@@ -323,7 +330,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  inCombatObservation = (record: RecordData): unknown => {
+  inCombatObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       inACTCombat: fields.inACTCombat,
@@ -336,7 +343,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  rSVDataObservation = (record: RecordData): unknown => {
+  rSVDataObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       key: fields.key,
@@ -348,7 +355,7 @@ const { count, decimal } = wire,
       value: fields.value,
     };
   },
-  networkCancelAbilityObservation = (record: RecordData): unknown => {
+  networkCancelAbilityObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -362,7 +369,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  wasDefeatedObservation = (record: RecordData): unknown => {
+  wasDefeatedObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       kind: record.kind,
@@ -375,7 +382,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  networkRaidMarkerObservation = (record: RecordData): unknown => {
+  networkRaidMarkerObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -391,7 +398,7 @@ const { count, decimal } = wire,
       z: fields.z,
     };
   },
-  networkTargetMarkerObservation = (record: RecordData): unknown => {
+  networkTargetMarkerObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -406,7 +413,7 @@ const { count, decimal } = wire,
       waymark: fields.waymark,
     };
   },
-  nameToggleObservation = (record: RecordData): unknown => {
+  nameToggleObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -420,7 +427,7 @@ const { count, decimal } = wire,
       toggle: fields.toggle,
     };
   },
-  tetherObservation = (record: RecordData): unknown => {
+  tetherObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -434,7 +441,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  mapObservation = (record: RecordData): unknown => {
+  mapObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -447,7 +454,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  systemLogMessageObservation = (record: RecordData): unknown => {
+  systemLogMessageObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -461,7 +468,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  fateDirectorObservation = (record: RecordData): unknown => {
+  fateDirectorObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       category: fields.category,
@@ -473,7 +480,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  cEDirectorObservation = (record: RecordData): unknown => {
+  cEDirectorObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       ceKey: fields.ceKey,
@@ -488,7 +495,7 @@ const { count, decimal } = wire,
       timeRemaining: fields.timeRemaining,
     };
   },
-  startsUsingExtraObservation = (record: RecordData): unknown => {
+  startsUsingExtraObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       heading: fields.heading,
@@ -503,7 +510,7 @@ const { count, decimal } = wire,
       z: fields.z,
     };
   },
-  abilityExtraObservation = (record: RecordData): unknown => {
+  abilityExtraObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       animationTargetId: fields.animationTargetId,
@@ -521,7 +528,7 @@ const { count, decimal } = wire,
       z: fields.z,
     };
   },
-  contentFinderSettingsObservation = (record: RecordData): unknown => {
+  contentFinderSettingsObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       explorerMode: fields.explorerMode,
@@ -538,7 +545,7 @@ const { count, decimal } = wire,
       zoneName: fields.zoneName,
     };
   },
-  npcYellObservation = (record: RecordData): unknown => {
+  npcYellObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       kind: record.kind,
@@ -550,7 +557,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  battleTalk2Observation = (record: RecordData): unknown => {
+  battleTalk2Observation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       displayMs: fields.displayMs,
@@ -564,7 +571,7 @@ const { count, decimal } = wire,
       time,
     };
   },
-  countdownObservation = (record: RecordData): unknown => {
+  countdownObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       countdownTime: fields.countdownTime,
@@ -578,7 +585,7 @@ const { count, decimal } = wire,
       worldId: fields.worldId,
     };
   },
-  countdownCancelObservation = (record: RecordData): unknown => {
+  countdownCancelObservation = (record: RecordData) => {
     const { fields, time } = record;
     return {
       id: fields.id,
@@ -591,45 +598,45 @@ const { count, decimal } = wire,
     };
   },
   // Unmapped families retain their raw record without inventing a canonical observation.
-  observations: Partial<Record<RecordData["kind"], (record: RecordData) => unknown>> = {
-    ChangeZone: changeZoneObservation,
-    ChangedPlayer: changedPlayerObservation,
-    PlayerStats: playerStatsObservation,
-    GameLog: gameLogObservation,
-    StartsUsing: startsUsingObservation,
-    HeadMarker: headMarkerObservation,
-    PartyList: partyListObservation,
-    Ability: abilityObservation,
-    NetworkAOEAbility: abilityObservation,
-    GainsEffect: gainsEffectObservation,
-    LosesEffect: gainsEffectObservation,
-    ActorMove: actorMoveObservation,
-    ActorSetPos: actorMoveObservation,
-    SpawnNpcExtra: spawnNpcExtraObservation,
-    ActorControlExtra: actorControlExtraObservation,
-    ActorControlSelfExtra: actorControlExtraObservation,
-    LineRegistration: lineRegistrationObservation,
-    MapEffect: mapEffectObservation,
-    InCombat: inCombatObservation,
-    RSVData: rSVDataObservation,
-    NetworkCancelAbility: networkCancelAbilityObservation,
-    WasDefeated: wasDefeatedObservation,
-    NetworkRaidMarker: networkRaidMarkerObservation,
-    NetworkTargetMarker: networkTargetMarkerObservation,
-    NameToggle: nameToggleObservation,
-    Tether: tetherObservation,
-    Map: mapObservation,
-    SystemLogMessage: systemLogMessageObservation,
-    FateDirector: fateDirectorObservation,
-    CEDirector: cEDirectorObservation,
-    StartsUsingExtra: startsUsingExtraObservation,
-    AbilityExtra: abilityExtraObservation,
-    ContentFinderSettings: contentFinderSettingsObservation,
-    NpcYell: npcYellObservation,
-    BattleTalk2: battleTalk2Observation,
-    Countdown: countdownObservation,
-    CountdownCancel: countdownCancelObservation,
-  },
+  observations = new Map<RecordData["kind"], (record: RecordData) => LogObservationCandidate>([
+    ["ChangeZone", changeZoneObservation],
+    ["ChangedPlayer", changedPlayerObservation],
+    ["PlayerStats", playerStatsObservation],
+    ["GameLog", gameLogObservation],
+    ["StartsUsing", startsUsingObservation],
+    ["HeadMarker", headMarkerObservation],
+    ["PartyList", partyListObservation],
+    ["Ability", abilityObservation],
+    ["NetworkAOEAbility", abilityObservation],
+    ["GainsEffect", gainsEffectObservation],
+    ["LosesEffect", gainsEffectObservation],
+    ["ActorMove", actorMoveObservation],
+    ["ActorSetPos", actorMoveObservation],
+    ["SpawnNpcExtra", spawnNpcExtraObservation],
+    ["ActorControlExtra", actorControlExtraObservation],
+    ["ActorControlSelfExtra", actorControlExtraObservation],
+    ["LineRegistration", lineRegistrationObservation],
+    ["MapEffect", mapEffectObservation],
+    ["InCombat", inCombatObservation],
+    ["RSVData", rSVDataObservation],
+    ["NetworkCancelAbility", networkCancelAbilityObservation],
+    ["WasDefeated", wasDefeatedObservation],
+    ["NetworkRaidMarker", networkRaidMarkerObservation],
+    ["NetworkTargetMarker", networkTargetMarkerObservation],
+    ["NameToggle", nameToggleObservation],
+    ["Tether", tetherObservation],
+    ["Map", mapObservation],
+    ["SystemLogMessage", systemLogMessageObservation],
+    ["FateDirector", fateDirectorObservation],
+    ["CEDirector", cEDirectorObservation],
+    ["StartsUsingExtra", startsUsingExtraObservation],
+    ["AbilityExtra", abilityExtraObservation],
+    ["ContentFinderSettings", contentFinderSettingsObservation],
+    ["NpcYell", npcYellObservation],
+    ["BattleTalk2", battleTalk2Observation],
+    ["Countdown", countdownObservation],
+    ["CountdownCancel", countdownCancelObservation],
+  ]),
   normalize = (record: RecordData): Result => {
     const familyResult =
       combatants.normalize(record) ??
@@ -640,9 +647,11 @@ const { count, decimal } = wire,
     if (familyResult !== undefined) {
       return familyResult;
     }
-    return normalizeObservation(schema, observations[record.kind]?.(record)) ?? { kind: "ignored" };
+    return (
+      normalizeObservation(schema, observations.get(record.kind)?.(record)) ?? { kind: "ignored" }
+    );
   },
-  read = (line: string): { parsed: Result; record: RecordData | undefined } => {
+  read = (line: string): ReadLogResult => {
     const result = protocolLog.parse(line);
     if (result.kind !== "event") {
       return { parsed: { kind: result.kind }, record: undefined };

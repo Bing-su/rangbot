@@ -30,12 +30,12 @@ const encounter = (
 describe("active encounter chat rules", () => {
   it("derives the same bounded subscriptions from already prepared sessions", () => {
     expect(chatRules.fromSessions([session.create(testEncounter)])).toEqual(
-      chatRules.fromEncounter(testEncounter),
+      chatRules.fromEncounters([testEncounter]),
     );
   });
 
   it("exports deduplicated literal rules without exposing unrelated chat", () => {
-    expect(chatRules.fromEncounter(testEncounter)).toEqual([
+    expect(chatRules.fromEncounters([testEncounter])).toEqual([
       ...sharedRules,
       { code: "0039", mode: "prefix", text: "전투 시작!" },
     ]);
@@ -43,7 +43,7 @@ describe("active encounter chat rules", () => {
 
   it("rejects input rules that exceed host limits", () => {
     expect(() =>
-      chatRules.fromEncounter(encounter([{ code: "001D", text: "x".repeat(257) }])),
+      chatRules.fromEncounters([encounter([{ code: "001D", text: "x".repeat(257) }])]),
     ).toThrow("Too big: expected string to have <=256 characters");
   });
 

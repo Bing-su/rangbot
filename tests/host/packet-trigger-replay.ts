@@ -193,10 +193,8 @@ assert.deepEqual(
   ["platform"],
 );
 
-const { state } = inputAdapter.step(
-  inputAdapter.create({ zoneId: "123" }, "memory"),
-  JSON.parse(fixtures.targetable) as unknown,
-);
+const targetable: unknown = JSON.parse(fixtures.targetable);
+const { state } = inputAdapter.step(inputAdapter.create({ zoneId: "123" }, "memory"), targetable);
 assert.deepEqual(state.session.messages[0]?.event, {
   TargetableEnemyList: [
     {
@@ -229,7 +227,7 @@ assert.equal(singleMapRecord.parsed.event.location, "FE");
 assert.equal(singleMapRecord.parsed.event.instance, "80000001");
 
 // Exercise the host's null withdrawals through the same schemas and ordered ingress as live polls.
-const targetInputs = fixtures.targetSnapshots.map((line) => JSON.parse(line) as unknown),
+const targetInputs = fixtures.targetSnapshots.map<unknown>((line) => JSON.parse(line)),
   targetReplay = replay.runOrdered({ zoneId: "123" }, "targets", targetInputs),
   targetMessages = targetReplay.frames.map((frame) => frame.state.session.messages[0]?.event);
 assert.equal(targetMessages.length, 9);
@@ -252,7 +250,7 @@ assert.deepEqual(targetMessages[8], targetMessages[2]);
 process.stdout.write("Target snapshots, withdrawal and recovery reached ordered input.\n");
 
 // Replay the host's numbered combat states and its separate unavailable control in receipt order.
-const combatInputs = fixtures.combatState.map((line) => JSON.parse(line) as unknown),
+const combatInputs = fixtures.combatState.map<unknown>((line) => JSON.parse(line)),
   combatReplay = replay.runOrdered({ zoneId: "123" }, "combat", combatInputs);
 assert.deepEqual(
   combatReplay.frames.map(({ state: { session } }) => {
@@ -276,7 +274,7 @@ assert.equal(withdrawal.state.session.cleared, false);
 process.stdout.write("Native combat flags and withdrawal reached ordered input.\n");
 
 // Use the host's actual first Add record, including its measured zero fields.
-const combatantInputs = fixtures.combatantPosition.map((line) => JSON.parse(line) as unknown),
+const combatantInputs = fixtures.combatantPosition.map<unknown>((line) => JSON.parse(line)),
   combatantSession = replay.runOrdered({ zoneId: "123" }, "combatant-position", combatantInputs)
     .current.session,
   position = sharedWorld
@@ -398,9 +396,9 @@ for (const field of ["header_hex", "payload_prefix_hex"] as const) {
   const invalidCapture = JSON.stringify({ ...batchCapture, packets: [batchPacket, invalidPacket] });
   assert.throws(
     () => packetCaptures.coverage(profiles, [invalidCapture]),
-    (error: unknown) =>
-      error instanceof z.ZodError &&
-      error.issues.some(({ path }) => path.join(".") === `packets.1.${field}`),
+    (cause: unknown) =>
+      cause instanceof z.ZodError &&
+      cause.issues.some(({ path }) => path.join(".") === `packets.1.${field}`),
   );
   const invalidReplay = replayCapture(invalidCapture);
   assert.equal(invalidReplay.status, 1, invalidReplay.stderr);

@@ -2,12 +2,12 @@ import { diagram } from "$src/content/instructions";
 import type { Instruction } from "$src/engine/instruction";
 
 // Cast duration deliberately selects the example direction; it is not a game mechanic.
-const visualForCast = (event: {
-    castTimeMs: number;
-  }): {
-    messageKey: string;
-    instruction?: Instruction;
-  } => {
+interface CastVisual {
+  messageKey: string;
+  instruction?: Instruction;
+}
+
+const visualForCast = (event: { castTimeMs: number }): CastVisual => {
     let destination = 0.2,
       messageKey = "moveLeft";
     if (event.castTimeMs === 5000) {

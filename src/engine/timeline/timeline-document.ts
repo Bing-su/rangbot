@@ -104,7 +104,7 @@ const text = z.string().nonempty(),
     );
     return Object.fromEntries(node.getProperties());
   },
-  shape = (node: Node, args: z.ZodType, fields: z.ZodType) => {
+  readNode = (node: Node, args: z.ZodType, fields: z.ZodType) => {
     args.parse(node.getArguments());
     return fields.parse(properties(node));
   },
@@ -123,14 +123,14 @@ const text = z.string().nonempty(),
   id = (node: Node) => text.parse(node.getArguments()[0]),
   sourceOffset = (node: Node) =>
     z.number().int().nonnegative().parse(timelineExpansion.location(node)?.start.offset),
-  reservedFields: Readonly<Record<string, readonly string[]>> = {
-    "boss-complete": ["from"],
-    enter: ["at", "before", "after", "from", "resume-at"],
-    "merge-when": ["at", "before", "after"],
-    sync: ["before", "after"],
-    until: ["at", "before", "after"],
-    when: ["at", "before", "after", "resume-at"],
-  },
+  reservedFields = new Map<string, readonly string[]>([
+    ["boss-complete", ["from"]],
+    ["enter", ["at", "before", "after", "from", "resume-at"]],
+    ["merge-when", ["at", "before", "after"]],
+    ["sync", ["before", "after"]],
+    ["until", ["at", "before", "after"]],
+    ["when", ["at", "before", "after", "resume-at"]],
+  ]),
   signalFields = (
     node: Node,
     props: ReturnType<typeof properties>,
@@ -147,7 +147,7 @@ const text = z.string().nonempty(),
       if (child.getName() === "from") {
         continue;
       }
-      shape(
+      readNode(
         child,
         z.array(z.string()).min(2),
         child.getName() === "regex"
@@ -182,7 +182,7 @@ const text = z.string().nonempty(),
     authoredAt: Primitive | undefined,
   ) => {
     const timed = ["sync", "enter", "merge-when", "until", "when"].includes(role),
-      reserved = reservedFields[role] ?? [],
+      reserved = reservedFields.get(role) ?? [],
       atMs = timed && authoredAt !== undefined ? authoredMilliseconds.parse(authoredAt) : undefined,
       beforeMs =
         timed && props.before !== undefined ? authoredMilliseconds.parse(props.before) : undefined,
@@ -219,7 +219,7 @@ const text = z.string().nonempty(),
       args = node.getArguments(),
       props = from === undefined ? properties(node) : { ...properties(node), from };
     (sync ? z.tuple([authoredMilliseconds, text]) : idArgs).parse(args);
-    const fields = signalFields(node, props, reservedFields[role] ?? []),
+    const fields = signalFields(node, props, reservedFields.get(role) ?? []),
       timing = signalTiming(role, props, sync ? args[0] : props.at);
     return signalSchema.parse({
       ...timing,
@@ -235,7 +235,7 @@ const text = z.string().nonempty(),
       return [signal(node)];
     }
     assert(!node.hasProperty("from"), "Specify from as a property or a list, not both");
-    shape(list, z.array(text).nonempty(), empty);
+    readNode(list, z.array(text).nonempty(), empty);
     only(list, []);
     const sources = z.array(text).nonempty().parse(list.getArguments());
     assert(new Set(sources).size === sources.length, "Duplicate phase in from list");
@@ -254,12 +254,11 @@ const text = z.string().nonempty(),
         .parse(properties(node));
     const authored = timelineExpansion.authoring(node);
     only(node, ["sync"]);
-    return {
+    const definition = {
       atMs,
       authoredAtMs: authored?.relativeMs ?? atMs,
       durationMs: props.duration,
       id: eventId,
-      ...(props.icon === undefined ? {} : { icon: props.icon }),
       name: props.name,
       sourceOffset: sourceOffset(node),
       sourceLine: timelineExpansion.location(node)?.start.line ?? 1,
@@ -269,6 +268,7 @@ const text = z.string().nonempty(),
       syncs: named(node, "sync").map((child) => signal(child)),
       visible: props.visible,
     };
+    return props.icon === undefined ? definition : { ...definition, icon: props.icon };
   },
   events = (node: Node) => named(node, "event").map(event),
   scheduleSyncs = (node: Node): ScheduleSync[] =>
@@ -277,7 +277,7 @@ const text = z.string().nonempty(),
       signal: signal(child),
     })),
   merge = (node: Node, inLoop: boolean) => {
-    shape(node, noArgs, empty);
+    readNode(node, noArgs, empty);
     only(node, ["when", "event", "sync"]);
     const when = named(node, "when").map((child) => {
       if (inLoop) {
@@ -295,7 +295,7 @@ const text = z.string().nonempty(),
   option = (node: Node, readLoop: (child: Node) => Loop): BranchOption => {
     const props = z
         .strictObject({ fallback: z.boolean().default(false) })
-        .parse(shape(node, idArgs, z.unknown())),
+        .parse(readNode(node, idArgs, z.unknown())),
       when = named(node, "when").map((child) => signal(child)),
       loops = named(node, "loop").map(readLoop);
     only(node, ["when", "requires", "event", "sync", "loop"]);
@@ -311,7 +311,7 @@ const text = z.string().nonempty(),
       id: id(node),
       loops,
       requires: named(node, "requires").map((child) => {
-        shape(child, z.tuple([text, text]), empty);
+        readNode(child, z.tuple([text, text]), empty);
         assert(children(child).length === 0, "requires cannot have children");
         return z.tuple([text, text]).parse(child.getArguments());
       }),
@@ -321,7 +321,7 @@ const text = z.string().nonempty(),
   branch = (node: Node, inLoop: boolean, readLoop: (child: Node) => Loop): Branch => {
     const props = z
         .strictObject({ close: authoredMilliseconds, open: authoredMilliseconds })
-        .parse(shape(node, idArgs, z.unknown())),
+        .parse(readNode(node, idArgs, z.unknown())),
       merges = named(node, "merge"),
       options = named(node, "option").map((child) => option(child, readLoop));
     only(node, ["option", "merge"]);
@@ -344,7 +344,7 @@ const text = z.string().nonempty(),
           every: authoredMilliseconds.refine((value) => value > 0),
           start: authoredMilliseconds,
         })
-        .parse(shape(node, idArgs, z.unknown())),
+        .parse(readNode(node, idArgs, z.unknown())),
       until = named(node, "until").map((child) => signal(child));
     only(node, ["until", "event", "sync", "branch"]);
     return {
@@ -360,7 +360,7 @@ const text = z.string().nonempty(),
     };
   },
   sequence = (node: Node) => {
-    shape(node, idArgs, empty);
+    readNode(node, idArgs, empty);
     only(node, ["on", "event", "sync"]);
     const on = named(node, "on").map((child) => {
         for (const field of ["at", "before", "after", "from", "resume-at"]) {
@@ -386,7 +386,7 @@ const text = z.string().nonempty(),
     return { atMs, from };
   },
   phase = (node: Node) => {
-    shape(node, idArgs, empty);
+    readNode(node, idArgs, empty);
     only(node, ["enter", "after", "sync", "event", "branch", "loop", "sequence"]);
     const enter = named(node, "enter").flatMap(enterSignals),
       after = named(node, "after").map(phaseAfter),
@@ -738,7 +738,7 @@ const text = z.string().nonempty(),
     if (root === undefined) {
       throw new Error("Expected one timeline root");
     }
-    shape(root, z.tuple([z.literal(2), text]), empty);
+    readNode(root, z.tuple([z.literal(2), text]), empty);
     only(root, [...lifecycleRoles, "event", "sync", "phase"]);
     // Construct the document only after validating the versioned root.
     const document = {
@@ -767,7 +767,7 @@ class CompiledTimeline {
 }
 
 function readTimeline(source: string | CompiledTimeline): ReturnType<typeof read> {
-  return typeof source === "string" ? read(source) : source.plan;
+  return source instanceof CompiledTimeline ? source.plan : read(source);
 }
 
 const timelineDocument = { compile: read, read: readTimeline, unchecked };

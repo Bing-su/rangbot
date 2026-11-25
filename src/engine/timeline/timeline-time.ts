@@ -42,7 +42,9 @@ interface Timing {
   readonly afterMs?: number | undefined;
 }
 
-function windowBounds(timing: Timing, atMs = timing.atMs): { startMs: number; endMs: number } {
+type TimeWindowBounds = { startMs: number; endMs: number };
+
+function windowBounds(timing: Timing, atMs = timing.atMs): TimeWindowBounds {
   if (atMs === undefined) {
     return { startMs: Number.NEGATIVE_INFINITY, endMs: Number.POSITIVE_INFINITY };
   }

@@ -115,13 +115,11 @@ it.each(["positions", "unavailable", "timeout"] as const)(
       ],
     } satisfies EncounterDefinition<{ enabled: boolean }>;
     const { encounter } = compileEncounter(configured, timeline, { en: catalog, ko: catalog });
+    const response = reply(4, 4, 4);
+    const completed =
+      outcome === "unavailable" ? { ...response, result: { kind: "unavailable" } } : response;
     const input =
-      outcome === "timeout"
-        ? { kind: "tick", sourceId, sequence: 4, elapsedMs: 1003 }
-        : {
-            ...reply(4, 4, 4),
-            ...(outcome === "unavailable" ? { result: { kind: "unavailable" } } : {}),
-          };
+      outcome === "timeout" ? { kind: "tick", sourceId, sequence: 4, elapsedMs: 1003 } : completed;
     const { frames, session: current } = runEncounter(
       encounter,
       [...opening, log(3, 3, "ChatLog 00:0038::disable"), input],

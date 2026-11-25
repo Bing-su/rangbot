@@ -10,7 +10,10 @@ const triggerOptions = z
   .unknown()
   // Zod drops this own key; reject it before parsing rather than silently losing saved data.
   .refine(
-    (value) => typeof value !== "object" || value === null || !Object.hasOwn(value, "__proto__"),
+    (value) =>
+      value === null ||
+      value === undefined ||
+      Object.getOwnPropertyDescriptor(value, "__proto__") === undefined,
     "Unsupported option key: __proto__",
   )
   .pipe(

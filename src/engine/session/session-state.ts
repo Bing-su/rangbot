@@ -1,3 +1,4 @@
+import type { hostChatRuleSchema } from "$src/engine/chat/chat-rules-schema";
 import type { iconSchema } from "$src/engine/icon";
 import type {
   IssuedPositionRequest,
@@ -23,7 +24,7 @@ import {
   encounterLogRule,
 } from "./encounter-log-rule";
 import type { SourceChange } from "./session-lifecycle";
-import { sessionSchemas as schemas } from "./session-schema";
+import { type SessionContextInput, sessionSchemas as schemas } from "./session-schema";
 
 type Input = z.output<typeof schemas.inputSchema>;
 interface Alert {
@@ -84,7 +85,61 @@ type ContentFailure = Readonly<{
 
 type Encounter = z.output<typeof schemas.encounterSchema>;
 
-const createStructured = (encounter: Encounter) => {
+interface StructuredState {
+  signalKinds: ReturnType<typeof timelineInput.inspect>["signalKinds"];
+  chatRules: z.output<typeof hostChatRuleSchema>[];
+  frame: ReturnType<typeof timelineRuntime.create>;
+  waits: TimelineWait[];
+  cueLastAt: ReadonlyMap<string, number> | undefined;
+}
+
+interface SessionState extends ReturnType<typeof createContexts> {
+  alerts: Alert[];
+  alertChanges: AlertChange[];
+  outputOwners: Map<string, { ownerId: string; active: boolean }>;
+  cleared: boolean;
+  contentFailures: ContentFailure[];
+  ruleTrace: {
+    contentId?: string;
+    ruleId: string;
+    ownerId: string;
+    sequence: number;
+    invocation: number;
+    atMs: number;
+    stage: "query" | "cancel" | "resolve";
+    reason: string;
+  }[];
+  elapsedMs: number;
+  sharedState: SharedState | undefined;
+  mechanicOwner: string | undefined;
+  cancellationTriggers: ReadonlySet<string>;
+  positionRequests: IssuedPositionRequest[];
+  logRuleTasks: LogRuleTask[];
+  logRuleState: Map<string, { localState: RuleState; suppressUntilMs: number; ownerId: string }>;
+  encounter: Encounter;
+  initialZonePending: boolean;
+  rootActorId: string | undefined;
+  defeatedActorId: string | undefined;
+  encounterReset: "ended" | "replaced" | undefined;
+  invocationOffset: number;
+  inputKind: Input["kind"] | undefined;
+  job: number | undefined;
+  logEvent: Readonly<LogEvent> | undefined;
+  messages: ReturnType<typeof overlayInput.fromLog>;
+  pending: PendingAlert[];
+  playerId: string | undefined;
+  playerName: string | undefined;
+  record: ReturnType<typeof logInput.read>["record"];
+  role: CombatRole | undefined;
+  sequence: number | undefined;
+  sourceChange: SourceChange | undefined;
+  structured: StructuredState | undefined;
+  world: typeof world.empty;
+  positionSequenceFloor: number;
+  zoneId: string | undefined;
+}
+
+const createStructured = (encounter: Encounter): StructuredState | undefined => {
     if (
       encounter.initialState === undefined &&
       encounter.encounterLogRules.some((rule) => rule.updateState !== undefined)
@@ -133,12 +188,12 @@ const createStructured = (encounter: Encounter) => {
           on: { eventId: trigger.entryId, kind: "timelineCue" },
         })),
       ),
-      waits: [] as TimelineWait[],
-      cueLastAt: undefined as ReadonlyMap<string, number> | undefined,
+      waits: [],
+      cueLastAt: undefined,
     };
   },
   createContexts = (
-    input: unknown,
+    input: SessionContextInput,
     encounter: { id: string; contentSettings?: ContentSettings | undefined },
   ) => {
     const { logLanguage, options } = schemas.contextSchema.parse(input);
@@ -167,58 +222,49 @@ const createStructured = (encounter: Encounter) => {
     }
     return triggers;
   },
-  create = (input: unknown, inputContext: unknown = { logLanguage: "unknown" }) => {
+  create = (
+    input: unknown,
+    inputContext: SessionContextInput = { logLanguage: "unknown" },
+  ): SessionState => {
     const encounter = schemas.encounterSchema.parse(input),
       structured = createStructured(encounter);
     return {
-      alerts: [] as Alert[],
-      alertChanges: [] as AlertChange[],
-      outputOwners: new Map<string, { ownerId: string; active: boolean }>(),
+      alerts: [],
+      alertChanges: [],
+      outputOwners: new Map(),
       cleared: false,
-      contentFailures: [] as ContentFailure[],
-      ruleTrace: [] as {
-        contentId?: string;
-        ruleId: string;
-        ownerId: string;
-        sequence: number;
-        invocation: number;
-        atMs: number;
-        stage: "query" | "cancel" | "resolve";
-        reason: string;
-      }[],
+      contentFailures: [],
+      ruleTrace: [],
       ...createContexts(inputContext, encounter),
       elapsedMs: 0,
-      sharedState: Object.freeze({}) as SharedState | undefined,
-      mechanicOwner: undefined as string | undefined,
+      sharedState: Object.freeze({}),
+      mechanicOwner: undefined,
       cancellationTriggers: cancellationTriggers(encounter),
-      positionRequests: [] as IssuedPositionRequest[],
-      logRuleTasks: [] as LogRuleTask[],
-      logRuleState: new Map<
-        string,
-        { localState: RuleState; suppressUntilMs: number; ownerId: string }
-      >(),
+      positionRequests: [],
+      logRuleTasks: [],
+      logRuleState: new Map(),
       encounter,
       initialZonePending: true,
-      rootActorId: undefined as string | undefined,
-      defeatedActorId: undefined as string | undefined,
-      encounterReset: undefined as "ended" | "replaced" | undefined,
+      rootActorId: undefined,
+      defeatedActorId: undefined,
+      encounterReset: undefined,
       invocationOffset: 0,
-      inputKind: undefined as Input["kind"] | undefined,
-      job: undefined as number | undefined,
-      logEvent: undefined as Readonly<LogEvent> | undefined,
-      messages: Object.freeze([]) as ReturnType<typeof overlayInput.fromLog>,
-      pending: [] as PendingAlert[],
-      playerId: undefined as string | undefined,
-      playerName: undefined as string | undefined,
+      inputKind: undefined,
+      job: undefined,
+      logEvent: undefined,
+      messages: Object.freeze([]),
+      pending: [],
+      playerId: undefined,
+      playerName: undefined,
       // Expose only this frame's source evidence; later ticks/loss/reset must not replay a stale record.
-      record: undefined as ReturnType<typeof logInput.read>["record"],
-      role: undefined as CombatRole | undefined,
-      sequence: undefined as number | undefined,
-      sourceChange: undefined as SourceChange | undefined,
+      record: undefined,
+      role: undefined,
+      sequence: undefined,
+      sourceChange: undefined,
       structured,
       world: world.empty,
       positionSequenceFloor: 0,
-      zoneId: undefined as string | undefined,
+      zoneId: undefined,
     };
   },
   createAlert = (
@@ -238,7 +284,7 @@ const createStructured = (encounter: Encounter) => {
     >,
     instruction?: Alert["instruction"],
   ): Alert => {
-    if (typeof durationMs !== "undefined" && !Number.isSafeInteger(dueMs + durationMs)) {
+    if (durationMs !== undefined && !Number.isSafeInteger(dueMs + durationMs)) {
       throw new RangeError("Alert expiration is outside the safe integer range");
     }
     if (countdownMs !== undefined && !Number.isSafeInteger(dueMs + countdownMs)) {
@@ -251,10 +297,10 @@ const createStructured = (encounter: Encounter) => {
       icon !== undefined && { icon },
       display === false && { display },
       countdownMs !== undefined && { countdownMs },
-      typeof durationMs !== "undefined" && { durationMs },
-      typeof severity !== "undefined" && { severity },
-      typeof sound !== "undefined" && { sound },
-      typeof speechKey !== "undefined" && { speechKey },
+      durationMs !== undefined && { durationMs },
+      severity !== undefined && { severity },
+      sound !== undefined && { sound },
+      speechKey !== undefined && { speechKey },
     );
     return alert;
   },

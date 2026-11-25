@@ -9,14 +9,19 @@ type Rule = Task["rule"];
 
 const keySchema = sessionSchemas.valuesSchema.keyType;
 
+// The encounter schema accepts only safe integer constants and authored calculators.
+function isFixedDuration(value: number | ((context: never) => number)): value is number {
+  return Number.isSafeInteger(value);
+}
+
 // Calculate deadlines and retries from logical time; the session owns task delivery.
 const prepareSchedule = (
   rule: Rule,
   continuation: Parameters<NonNullable<Rule["guard"]>>[0],
   elapsedMs: number,
 ) => {
-  const delayMs =
-      typeof rule.delayMs === "function" ? rule.delayMs(continuation) : (rule.delayMs ?? 0),
+  const delay = rule.delayMs ?? 0,
+    delayMs = isFixedDuration(delay) ? delay : delay(continuation),
     dueMs = elapsedMs + delayMs,
     taskKey = rule.task?.key?.(continuation);
   if (
@@ -35,8 +40,8 @@ const suppressionDeadline = (
   context: Parameters<NonNullable<Rule["condition"]>>[0],
   atMs: number,
 ) => {
-  const duration =
-      typeof rule.suppressMs === "function" ? rule.suppressMs(context) : (rule.suppressMs ?? 0),
+  const suppression = rule.suppressMs ?? 0,
+    duration = isFixedDuration(suppression) ? suppression : suppression(context),
     deadline = atMs + duration;
   return Number.isSafeInteger(duration) && duration >= 0 && Number.isSafeInteger(deadline)
     ? deadline
@@ -95,7 +100,7 @@ const continueWatch = (
   const matched =
     (context.query?.kind === "positions" || context.query?.kind === "distance") &&
     rule.watch.until(context);
-  if (typeof matched !== "boolean") {
+  if (!sessionSchemas.conditionResult.safeParse(matched).success) {
     return "invalidResult";
   }
   if (matched) {
@@ -106,15 +111,15 @@ const continueWatch = (
   }
   const dueMs = Math.min(elapsedMs + rule.watch.intervalMs, watch.expiresMs);
   const { query: _query, ...scheduled } = task;
+  const nextWatch = { ...watch, attempt: watch.attempt + 1 };
+  if (context.query !== undefined) {
+    nextWatch.lastQuery = context.query;
+  }
   return {
     retry: {
       ...scheduled,
       dueMs,
-      watch: {
-        ...watch,
-        attempt: watch.attempt + 1,
-        ...(context.query === undefined ? {} : { lastQuery: context.query }),
-      },
+      watch: nextWatch,
     },
   };
 };

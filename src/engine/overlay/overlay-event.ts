@@ -232,10 +232,9 @@ const json = z.json(),
           path: ["party"],
         },
       ),
-    z
-      .object({
+    jobGauge.schema
+      .extend({
         type: z.literal("JobGaugeChanged"),
-        ...jobGauge.schema.shape,
         Data: object.nullable(),
         BaseObject: json.optional(),
       })
@@ -284,6 +283,8 @@ const json = z.json(),
   ] as const,
   schema = z.discriminatedUnion("type", schemas).readonly(),
   envelope = z.object({ type: z.string() }),
+  envelopeInput = z.custom<z.output<typeof envelope>>((value) => envelope.safeParse(value).success),
+  jsonText = z.string(),
   types = new Set<string>(schemas.map((entry) => entry.shape.type.value));
 
 type Result =
@@ -291,8 +292,8 @@ type Result =
   | { readonly kind: "ignored" }
   | { readonly kind: "invalid"; readonly reason: string };
 
-const hasUnsupportedStructure = (input: unknown): boolean => {
-    const pending = [{ exit: false, value: input }],
+const hasUnsupportedStructure = (input: z.output<typeof envelope>): boolean => {
+    const pending: { exit: boolean; value: unknown }[] = [{ exit: false, value: input }],
       seen = new WeakSet(),
       active = new WeakSet();
     while (pending.length > 0) {
@@ -320,8 +321,12 @@ const hasUnsupportedStructure = (input: unknown): boolean => {
     return false;
   },
   // Reviver source text preserves 64-bit integer tokens; older engines fail explicitly rather than round IDs.
-  exactInteger = (_key: string, value: unknown, context?: { source?: string }): unknown => {
-    if (typeof value === "number" && Number.isInteger(value) && !Number.isSafeInteger(value)) {
+  exactInteger = (
+    _key: string,
+    value: z.output<z.ZodJSONSchema>,
+    context?: { source?: string },
+  ): z.output<z.ZodJSONSchema> => {
+    if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
       if (context?.source === undefined) {
         throw new Error("Cannot preserve unsafe integer precision from this JSON representation");
       }
@@ -335,21 +340,22 @@ const hasUnsupportedStructure = (input: unknown): boolean => {
   },
   parse = (input: unknown): Result => {
     let raw: unknown = input;
-    if (typeof input === "string") {
+    const encoded = jsonText.safeParse(input);
+    if (encoded.success) {
       try {
-        raw = JSON.parse(input, exactInteger);
+        raw = JSON.parse(encoded.data, exactInteger);
       } catch {
         return { kind: "invalid", reason: "Invalid JSON or unavailable integer precision" };
       }
     }
-    const header = envelope.safeParse(raw);
+    const header = envelopeInput.safeParse(raw);
     if (!header.success) {
       return { kind: "invalid", reason: "Missing event type" };
     }
     if (!types.has(header.data.type)) {
       return { kind: "ignored" };
     }
-    if (hasUnsupportedStructure(raw)) {
+    if (hasUnsupportedStructure(header.data)) {
       return { kind: "invalid", reason: "Cyclic payload or unsupported __proto__ key" };
     }
     try {

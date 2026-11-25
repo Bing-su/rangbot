@@ -78,7 +78,7 @@ const text = z.string().nonempty(),
     return result.concat(eventSignals);
   },
   // Reject the whole plan so an invalid inactive option cannot silently lose its warning.
-  read = (document: Document, input: unknown) => {
+  read = (document: Document, input: readonly unknown[]) => {
     const bindings = bindingsSchema.parse(input),
       events = definitions(document),
       ids = new Set<string>();

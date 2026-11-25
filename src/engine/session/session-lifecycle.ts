@@ -21,7 +21,7 @@ const bindRoot = (current: Session, event: LogEvent): Session => {
     if (actor === undefined) {
       return current;
     }
-    const parsed = logEvent.npcYell.shape.npcId.safeParse(actor);
+    const parsed = logEvent.npcActorId.safeParse(actor);
     if (!parsed.success) {
       return {
         ...current,

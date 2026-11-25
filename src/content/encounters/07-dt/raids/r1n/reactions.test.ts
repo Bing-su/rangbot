@@ -1,5 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { assert, integer, property } from "fast-check";
@@ -30,7 +31,7 @@ const log = combatInput.log,
   heading = (sequence: number, elapsedMs: number, angle: number) =>
     log(sequence, elapsedMs, `263 107:40000001:9311:100:100:0:${angle}`),
   tick = combatInput.tick,
-  run = (inputs: readonly Record<string, unknown>[]) =>
+  run = (inputs: readonly Record<string, InputFixture>[]) =>
     runEncounter(registration.encounter, [combatInput.zone(1, 0, "4C9"), ...inputs]),
   player = log(2, 0, "ChangePrimaryPlayer 02:10FF0001:Player");
 
@@ -277,7 +278,7 @@ describe("R1N reaction source parity", () => {
   it.each(["wipe", "reset", "sourceLost", "zone"])(
     "clears delayed Mouser work and observations on %s",
     (kind) => {
-      let invalidation: Record<string, unknown> = { kind, sequence: 4, elapsedMs: 150 };
+      let invalidation = { kind, sequence: 4, elapsedMs: 150 };
       if (kind === "wipe") {
         invalidation = log(4, 150, "Director 21:80034E6C:4000000F:B5D:00:00:00");
       }

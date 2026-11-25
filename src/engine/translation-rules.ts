@@ -47,7 +47,7 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
   ): readonly Rule[] =>
     entries.map(([key, value]) => {
       const pattern = new RegExp(key, "gi"),
-        alternatives = (typeof value === "string" ? [value] : value).map(resolve);
+        alternatives = [value].flat().map(resolve);
       for (const replacement of alternatives) {
         validateReplacement(pattern, replacement);
       }

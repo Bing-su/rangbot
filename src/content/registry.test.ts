@@ -82,7 +82,7 @@ describe("bundled encounter registration", () => {
         },
         { kind: "tick", sourceId, elapsedMs: 1002, sequence: 4 },
       ]);
-    expect(chatRules.fromEncounter(summerford.encounter)).toContainEqual({
+    expect(chatRules.fromEncounters([summerford.encounter])).toContainEqual({
       code: "0038",
       mode: "exact",
       text: command,
@@ -350,7 +350,7 @@ describe("bundled encounter registration", () => {
     if (summerford === undefined) {
       throw new Error("Summerford must be registered");
     }
-    expect(chatRules.fromEncounter(summerford.encounter)).toContainEqual({
+    expect(chatRules.fromEncounters([summerford.encounter])).toContainEqual({
       code: "001D",
       mode: "suffix",
       text: "나무인형을 보고 폭소를 터뜨립니다.",
@@ -488,7 +488,7 @@ describe("bundled encounter registration", () => {
     if (summerford === undefined) {
       throw new Error("Summerford must be registered");
     }
-    expect(chatRules.fromEncounter(summerford.encounter)).toEqual(
+    expect(chatRules.fromEncounters([summerford.encounter])).toEqual(
       expect.arrayContaining([
         { code: "0038", mode: "exact", text: start },
         { code: "0038", mode: "exact", text: reset },
@@ -534,7 +534,7 @@ describe("bundled encounter registration", () => {
     if (summerford === undefined) {
       throw new Error("Summerford must be registered");
     }
-    expect(chatRules.fromEncounter(summerford.encounter)).toContainEqual(summerfordBow.rule);
+    expect(chatRules.fromEncounters([summerford.encounter])).toContainEqual(summerfordBow.rule);
     for (const { code, matches, text } of summerfordBow.samples) {
       const { current } = replay.run(summerford.encounter, [
         { kind: "zoneSnapshot", elapsedMs: 0, sequence: 1, zoneId: "86" },

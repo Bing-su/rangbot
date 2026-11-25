@@ -25,7 +25,8 @@ const categorySchema = z.enum([
       ),
   }),
   // Enum keys make missing jobs and misspelled abbreviations fail at the same boundary.
-  // eslint-disable-next-line typescript/no-unsafe-type-assertion -- This local literal has exactly the declared own string keys, e.g. PLD.
+  // SAFETY: JobAbbreviation is derived from the own keys of this literal.
+  // eslint-disable-next-line typescript/no-unsafe-type-assertion
   abbreviationSchema = z.enum(Object.keys(jobIds) as JobAbbreviation[]),
   definitionsSchema = z.record(abbreviationSchema, definitionSchema),
   sourceSchema = z.strictObject({ revision: z.string().regex(/^[a-f0-9]{40}$/) });
@@ -42,7 +43,7 @@ type JobDefinition = Readonly<{
   capabilities: readonly JobCapability[];
 }>;
 
-const combatRoles: Record<JobCategory, CombatRole | undefined> = {
+const combatRoles = {
     tank: "tank",
     healer: "healer",
     melee: "dps",
@@ -50,7 +51,7 @@ const combatRoles: Record<JobCategory, CombatRole | undefined> = {
     magicalRanged: "dps",
     crafter: undefined,
     gatherer: undefined,
-  },
+  } satisfies Record<JobCategory, CombatRole | undefined>,
   readJobs = (text: string): Readonly<{ get: (id: number) => JobDefinition | undefined }> => {
     const { source: provenance, ...entries } = parse(text);
     sourceSchema.parse(provenance);

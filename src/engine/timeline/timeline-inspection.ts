@@ -1,7 +1,8 @@
-import { timelineDocument } from "./timeline-document";
-import type { CompiledTimeline } from "./timeline-document";
+import { z } from "zod";
+
+import { CompiledTimeline, timelineDocument } from "./timeline-document";
 import { timelinePlan } from "./timeline-plan";
-import { recordingSchema } from "./timeline-recording";
+import { type TimelineRecordingInput, recordingSchema } from "./timeline-recording";
 import { timelineRuntime } from "./timeline-runtime";
 import { windowBounds } from "./timeline-time";
 
@@ -36,15 +37,23 @@ function inspect(input: string | CompiledTimeline) {
 }
 
 async function sourceSha256(input: string | CompiledTimeline): Promise<string> {
-  const source = typeof input === "string" ? input : input.source;
-  if (typeof source !== "string") {
-    return source.sha256;
+  const source = input instanceof CompiledTimeline ? input.source : input;
+  const saved = z.object({ sha256: z.string() }).safeParse(source);
+  if (saved.success) {
+    return saved.data.sha256;
   }
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(z.string().parse(source)),
+  );
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-function replay(source: string | CompiledTimeline, input: unknown, cutoffMs: number) {
+function replay(
+  source: string | CompiledTimeline,
+  input: TimelineRecordingInput,
+  cutoffMs: number,
+) {
   const recording = recordingSchema.parse(input);
   if (!Number.isFinite(cutoffMs) || cutoffMs < 0 || cutoffMs > recording.end_ms) {
     throw new Error("Cutoff is outside recording");

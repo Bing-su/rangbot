@@ -238,22 +238,25 @@ function observation(event: Event): Observation | undefined {
   if (!Object.hasOwn(logFields, kind)) {
     return undefined;
   }
-  // The mapped declaration checks each reader against the event kind used for this lookup.
+  // SAFETY: The own-key check identifies a registered kind and the mapped declaration binds its readers to that event variant.
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   const readers = logFields[kind as keyof typeof logFields] as FieldReaders<Event>;
   return { kind, fields: readFields(readers, event) };
 }
 
-const signalFields: Readonly<Record<string, object>> = { ...logFields, ...otherFields };
+const signalFields = new Map(
+  Object.entries({ ...logFields, ...otherFields }).map(([kind, readers]) => [
+    kind,
+    new Set(Object.keys(readers)),
+  ]),
+);
 const checkFields = (signal: Signal, diagnostics: Diagnostic[]): void => {
-    const available = Object.hasOwn(signalFields, signal.kind)
-      ? signalFields[signal.kind]
-      : undefined;
+    const available = signalFields.get(signal.kind);
     if (available === undefined) {
       diagnostics.push({ field: undefined, kind: signal.kind, reason: "unsupported-kind" });
     } else {
       for (const field of Object.keys(signal.fields)) {
-        if (!Object.hasOwn(available, field)) {
+        if (!available.has(field)) {
           diagnostics.push({ field, kind: signal.kind, reason: "unsupported-field" });
         }
       }

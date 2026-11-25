@@ -44,10 +44,12 @@ function emptyInspection(): Report {
   };
 }
 
-function createReplayInspection(): {
+type ReplayInspection = {
   append: (frame: Frame, sourceLost: boolean) => void;
   snapshot: () => Report;
-} {
+};
+
+function createReplayInspection(): ReplayInspection {
   const result = emptyInspection();
   let suspended = new Set<string>();
 

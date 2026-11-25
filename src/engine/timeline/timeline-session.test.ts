@@ -35,8 +35,10 @@ const sourceId = "structured-host",
     echo(2, 0, "start-structured"),
   ],
   start = () => replay.runOrdered(fixture.encounter, sourceId, beginning).current,
-  advance = (state: ReturnType<typeof start>, input: unknown) =>
-    inputAdapter.step(state, input).state;
+  advance = (
+    state: ReturnType<typeof start>,
+    input: { kind: string; sequence: number; sourceId: string; elapsedMs: number },
+  ) => inputAdapter.step(state, input).state;
 
 it("skips only unresolved cross-clock sync corrections while continuing the session", () => {
   const encounter = {
@@ -83,7 +85,7 @@ describe("structured timelines in ordered sessions", () => {
         ko: "[messages]",
       }),
     );
-    expect(chatRules.fromEncounter(fixture.encounter).map((rule) => rule.text)).toEqual([
+    expect(chatRules.fromEncounters([fixture.encounter]).map((rule) => rule.text)).toEqual([
       "start-structured",
       "wipe-structured",
       "left-structured",
@@ -513,7 +515,7 @@ describe("structured timelines in ordered sessions", () => {
       // At 2500 the old warning is due, but cancellation takes precedence.
       restarted = advance(first, echo(5, 2500, "react-structured")),
       delivered = advance(restarted, tick(6, 4000));
-    expect(chatRules.fromEncounter(encounter).map((rule) => rule.text)).toContain(
+    expect(chatRules.fromEncounters([encounter]).map((rule) => rule.text)).toContain(
       "react-structured",
     );
     expect(first.session.pending).toHaveLength(1);

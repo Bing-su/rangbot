@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 
@@ -36,7 +37,7 @@ it.each(["", 'quote"', "line\n", "pipe|", "x".repeat(129)])(
     expect(schema.safeParse({ requestId, result: { kind: "unavailable" } }).success).toBe(false);
   },
 );
-const reply = (heading: unknown) => ({
+const reply = (heading: InputFixture) => ({
   requestId: "2:0",
   result: {
     kind: "positions",

@@ -22,7 +22,7 @@ const base = { time: wire.time },
     messageType: z.literal("Director"),
   }),
   inputSchema = actorControl,
-  observation = (record: RecordData): unknown => {
+  observation = (record: RecordData) => {
     const { fields, time } = record;
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Other families are dispatched by log-input.
     switch (record.kind) {

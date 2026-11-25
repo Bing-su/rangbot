@@ -56,15 +56,14 @@ const empty: World = Object.freeze({}),
     if (event?.type === "InCombat") {
       const transition = combatTransition(previous.combat?.event.inGameCombat, event.inGameCombat);
       const start = transition === "entered" ? { elapsedMs, sequence } : previous.combat?.start;
+      const observation = { elapsedMs, event, kind, sequence };
       return Object.freeze({
         ...previous,
-        combat: Object.freeze({
-          elapsedMs,
-          event,
-          kind,
-          sequence,
-          ...(event.inGameCombat && start !== undefined ? { start: Object.freeze(start) } : {}),
-        }),
+        combat: Object.freeze(
+          event.inGameCombat && start !== undefined
+            ? { ...observation, start: Object.freeze(start) }
+            : observation,
+        ),
       });
     }
     if (event?.type === "ChangeMap") {

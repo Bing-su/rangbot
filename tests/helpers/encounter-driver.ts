@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import type { EncounterRegistration } from "$src/content/registration";
 import { inputAdapter } from "$src/engine/input/input-adapter";
 import type { positionQuery } from "$src/engine/input/position-query";
@@ -15,7 +16,7 @@ export type Driver = {
   readonly failures: Session["contentFailures"];
   readonly changes: Session["alertChanges"];
   readonly records: ReturnType<typeof executionRecord>[];
-  next: (input: Record<string, unknown>) => Session;
+  next: (input: Record<string, InputFixture>) => Session;
   log: (elapsedMs: number, line: string) => Session;
   tick: (elapsedMs: number) => Session;
   request: (frame?: Session) => Session["positionRequests"][number];
@@ -35,13 +36,16 @@ export function encounterDriver(
 ): Driver {
   let current = inputAdapter.create(registration.encounter, sourceId, { logLanguage, options });
   const frames: Session[] = [];
-  const next = (input: Record<string, unknown>) => {
-    const result = inputAdapter.step(current, {
+  const next = (input: Record<string, InputFixture>) => {
+    const envelope = {
       sourceId,
       sequence: (current.session.sequence ?? 0) + 1,
-      ...(input.kind === "log" || input.kind === "overlayEvent" ? { imported: false } : {}),
-      ...input,
-    });
+    };
+    const event =
+      input.kind === "log" || input.kind === "overlayEvent"
+        ? { ...envelope, imported: false, ...input }
+        : { ...envelope, ...input };
+    const result = inputAdapter.step(current, event);
     if (result.outcome === "discontinuity") {
       throw new Error(
         `Unexpected input sequence gap: ${current.session.sequence} -> ${result.input.sequence}; use sourceLost to test connection loss`,
@@ -92,7 +96,7 @@ export function encounterDriver(
 
 export function runEncounter(
   encounter: unknown,
-  inputs: readonly Record<string, unknown>[],
+  inputs: readonly Record<string, InputFixture>[],
   sourceId = "test",
   context: { logLanguage?: string; options?: Record<string, string> } = {},
 ): Driver {

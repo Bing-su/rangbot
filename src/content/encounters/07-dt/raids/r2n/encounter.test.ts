@@ -1,5 +1,6 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -15,7 +16,7 @@ const cast = (
   name = "Honey B. Lovely",
   target = { id: "E0000000", name: "" },
 ) => combatInput.log(sequence, atMs, combatInput.cast(id, { id: "40000001", name }, target));
-const run = (inputs: readonly Record<string, unknown>[]) =>
+const run = (inputs: readonly Record<string, InputFixture>[]) =>
   runEncounter(registration.encounter, [combatInput.zone(1, 0, "4CB"), ...inputs]);
 
 it.each([

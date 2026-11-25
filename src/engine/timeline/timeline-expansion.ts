@@ -509,10 +509,11 @@ function normalize(root: Node) {
       node.getName() === "event"
         ? authoredMilliseconds.safeParse(node.getArgument(1)).data
         : undefined;
-    authoring.set(node, {
-      ...(relativeMs === undefined ? {} : { relativeMs }),
-      shared: false,
-    });
+    const metadata: Authoring = { shared: false };
+    if (relativeMs !== undefined) {
+      metadata.relativeMs = relativeMs;
+    }
+    authoring.set(node, metadata);
     for (const child of children(node)) {
       record(child);
     }
@@ -555,8 +556,9 @@ function normalize(root: Node) {
         !node.hasProperty("from") && named(node, "from").length === 0,
         "from-phase and from are mutually exclusive",
       );
+      const groupId = text.safeParse(group).data;
       requireCondition(
-        typeof group === "string" && groups.has(group),
+        groupId !== undefined && groups.has(groupId),
         `Unknown from-phase: ${group}`,
       );
       node.deleteProperty("from-phase");
@@ -567,7 +569,7 @@ function normalize(root: Node) {
         ...named(node, "from").flatMap((child) => child.getArguments()),
       ];
       requireCondition(
-        refs.every((ref) => ref === undefined || (typeof ref === "string" && ref.includes("/"))),
+        refs.every((ref) => ref === undefined || text.safeParse(ref).data?.includes("/") === true),
         "from requires a canonical progression reference; use from-phase for groups",
       );
     }

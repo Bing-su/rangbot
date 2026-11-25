@@ -36,7 +36,7 @@ function withoutImportedPayload(input: z.output<typeof inputProtocol>) {
 }
 
 export function createReplayRecorder(
-  metadata: unknown,
+  metadata: z.input<typeof metadataSchema>,
   maximumBytes = 8 * 1024 * 1024,
 ): ReplayRecorder {
   const header = metadataSchema.parse(metadata);

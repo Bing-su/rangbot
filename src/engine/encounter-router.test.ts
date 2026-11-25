@@ -239,7 +239,8 @@ describe("encounter routing", () => {
   });
 
   it("rejects duplicate encounter IDs and zero territory IDs", () => {
-    expect(() => router.create([definitions[0], definitions[0]], sourceId)).toThrow(
+    const duplicate = definition("duplicate", "86", "alertA");
+    expect(() => router.create([duplicate, duplicate], sourceId)).toThrow(
       "Encounter IDs must be unique and territory IDs nonzero",
     );
     expect(() => router.create([{ encounter: { zoneId: "0" }, id: "a" }], sourceId)).toThrow(

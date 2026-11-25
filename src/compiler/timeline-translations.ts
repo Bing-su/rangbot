@@ -1,4 +1,5 @@
 import { Node } from "@bgotink/kdl";
+import { z } from "zod";
 
 import { content } from "../engine/content";
 import { CompiledTimeline, timelineDocument } from "../engine/timeline/timeline-document";
@@ -12,6 +13,9 @@ type ResolveText = (key: string) => string[];
 type ResolveName = (name: string, literal?: boolean) => string[] | undefined;
 
 const referencePrefix = "@logText:",
+  textArgument = z.string(),
+  nameArguments = z.tuple([textArgument], textArgument),
+  timeArgument = z.number(),
   timelineNameFields: ReadonlySet<string> = new Set([
     "source",
     "target",
@@ -44,14 +48,12 @@ const referencePrefix = "@logText:",
     ),
   ],
   expandField = (field: Node, resolveText: ResolveText) => {
-    const [name, reference] = field.getArguments();
-    if (
-      name !== "line" ||
-      typeof reference !== "string" ||
-      !reference.startsWith(referencePrefix)
-    ) {
+    const [name, argument] = field.getArguments();
+    const parsed = textArgument.safeParse(argument);
+    if (name !== "line" || !parsed.success || !parsed.data.startsWith(referencePrefix)) {
       return;
     }
+    const reference = parsed.data;
     const entry = field.getArgumentEntry(1);
     if (entry === undefined || field.getArguments().length !== 2) {
       throw new Error("A timeline log text reference must be the only value in its line field");
@@ -90,26 +92,19 @@ const referencePrefix = "@logText:",
     return [...new Set(patterns.filter((pattern): pattern is string => pattern !== undefined))];
   },
   expandNameField = (field: Node, resolveName: ResolveName): void => {
-    const [name, ...values] = field.getArguments();
-    if (
-      typeof name !== "string" ||
-      !timelineNameFields.has(name) ||
-      values.some((value) => typeof value !== "string")
-    ) {
+    const parsed = nameArguments.safeParse(field.getArguments());
+    if (!parsed.success || !timelineNameFields.has(parsed.data[0])) {
       return;
     }
+    const [, ...values] = parsed.data;
     const literal = field.getName() === "field",
-      expansions = values.map((value) =>
-        typeof value === "string" ? resolveName(value, literal) : undefined,
-      );
+      expansions = values.map((value) => resolveName(value, literal));
     if (expansions.every((value) => value === undefined)) {
       return;
     }
     const originals = new Set(field.getArgumentEntries().slice(1)),
       aliases = values.flatMap(
-        (value, index) =>
-          expansions[index] ??
-          (typeof value === "string" ? [literal ? translationRules.escape(value) : value] : []),
+        (value, index) => expansions[index] ?? [literal ? translationRules.escape(value) : value],
       );
     field.setName("regex");
     field.setProperty("ignore-case", true);
@@ -122,11 +117,11 @@ const referencePrefix = "@logText:",
     const originalFields = [...node.findNodesByName("field"), ...node.findNodesByName("regex")];
     for (const entry of node.getPropertyEntries()) {
       const name = entry.getName(),
-        value = entry.getValue();
-      if (name === null || !timelineNameFields.has(name) || typeof value !== "string") {
+        value = textArgument.safeParse(entry.getValue());
+      if (name === null || !timelineNameFields.has(name) || !value.success) {
         continue;
       }
-      const aliases = resolveName(value);
+      const aliases = resolveName(value.data);
       if (aliases === undefined) {
         continue;
       }
@@ -145,7 +140,8 @@ const referencePrefix = "@logText:",
     }
   },
   expandNode = (node: Node, resolveText: ResolveText, resolveName: ResolveName): void => {
-    const explicitSyncTime = node.getName() === "sync" && typeof node.getArgument(0) === "number";
+    const explicitSyncTime =
+      node.getName() === "sync" && timeArgument.safeParse(node.getArgument(0)).success;
     const signalKind = node.getArgument(explicitSyncTime ? 1 : 0);
     if (signalKind === "GameLog") {
       for (const field of [...node.findNodesByName("field"), ...node.findNodesByName("regex")]) {

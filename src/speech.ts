@@ -145,11 +145,12 @@ const stopActive = () => {
     options.onStatus?.("queued");
     next();
   },
-  canPreview = () =>
-    typeof globalThis.speechSynthesis !== "undefined" &&
-    active === undefined &&
-    pending.length === 0,
-  speech = { cancel, cancelOwner, canPreview, speak };
+  available = () => {
+    const browser: Partial<Pick<typeof globalThis, "speechSynthesis">> = globalThis;
+    return browser.speechSynthesis !== undefined;
+  },
+  canPreview = () => available() && active === undefined && pending.length === 0,
+  speech = { available, cancel, cancelOwner, canPreview, speak };
 
 export { speech };
 export type { Status as SpeechStatus };

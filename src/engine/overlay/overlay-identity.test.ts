@@ -1,5 +1,6 @@
 import statusTimeline from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { example as encounter } from "$project/tests/fixtures/synthetic-example/encounter";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import type { RuleContext } from "$src/content/authoring";
 import { compileEncounter } from "$src/content/compile-encounter";
 import { sameActor } from "$src/engine/actor-id";
@@ -22,7 +23,7 @@ const sourceId = "identity-source",
     sequence,
     sourceId,
   }),
-  message = (sequence: number, elapsedMs: number, payload: unknown) => ({
+  message = (sequence: number, elapsedMs: number, payload: InputFixture) => ({
     elapsedMs,
     imported: false,
     kind: "overlayEvent",

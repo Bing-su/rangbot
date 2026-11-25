@@ -1,4 +1,3 @@
-import type { LogEvent } from "$src/engine/log/log-event";
 import { overlayInput } from "$src/engine/overlay/overlay-input";
 import { world } from "$src/engine/world/world";
 
@@ -6,7 +5,7 @@ import { delivery } from "./session-delivery";
 import { applyEncounterLogRules } from "./session-encounter-log-rules";
 import { prepare } from "./session-input";
 import { resetsEncounter, updateLifecycle } from "./session-lifecycle";
-import { sessionSchemas as schemas } from "./session-schema";
+import { type SessionContextInput, sessionSchemas as schemas } from "./session-schema";
 import { sessionState } from "./session-state";
 import { updateStructured } from "./session-structured-timeline";
 
@@ -231,7 +230,7 @@ const { create, createContexts } = sessionState,
   },
   // Input kinds have distinct reset and delivery semantics.
   advance = (session: Session, event: PreparedInput): Session => {
-    const current = {
+    const current: Session = {
       ...session,
       alerts: [],
       alertChanges: [],
@@ -240,7 +239,7 @@ const { create, createContexts } = sessionState,
       ruleTrace: [],
       elapsedMs: event.elapsedMs,
       inputKind: event.kind,
-      logEvent: undefined as Readonly<LogEvent> | undefined,
+      logEvent: undefined,
       messages: Object.freeze([]),
       encounterReset: undefined,
       record: undefined,
@@ -306,7 +305,7 @@ const { create, createContexts } = sessionState,
     };
     return finishStep(current, previous, event);
   },
-  setContext = (session: Session, context: unknown) => ({
+  setContext = (session: Session, context: SessionContextInput) => ({
     ...session,
     ...createContexts(context, session.encounter),
   }),

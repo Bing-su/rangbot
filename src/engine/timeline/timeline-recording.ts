@@ -38,9 +38,15 @@ interface RecordingReplay {
   diagnostics: { kind: string; id: string; sourceEventIndex: number | undefined }[];
 }
 
+interface TimelineRecordingInput {
+  version: number;
+  end_ms: number;
+  observations: ReadonlyArray<z.input<typeof recordingSchema>["observations"][number]>;
+}
+
 function replayTimelineRecording(
   document: ReturnType<typeof timelineDocument.read>,
-  input: unknown,
+  input: TimelineRecordingInput,
 ): RecordingReplay {
   const recording = recordingSchema.parse(input);
   let frame = timelineRuntime.create(document);
@@ -77,3 +83,4 @@ function replayTimelineRecording(
 }
 
 export { recordingSchema, replayTimelineRecording };
+export type { TimelineRecordingInput };

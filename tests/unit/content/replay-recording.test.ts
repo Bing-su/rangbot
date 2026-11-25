@@ -1,3 +1,4 @@
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
 import { router } from "$src/engine/encounter-router";
 import { replay } from "$src/engine/replay";
@@ -7,7 +8,7 @@ import { z } from "zod";
 
 vi.setConfig({ testTimeout: 5000 });
 const metadata = {
-  formatVersion: 1,
+  formatVersion: 1 as const,
   revision: "synthetic-test-revision",
   encounterIds: ["dt-raid-r1n", "dt-raid-r3s"],
   sourceId: "recorded-source",
@@ -48,7 +49,7 @@ const response = (sequence: number, elapsedMs: number, sampledAtMs: number) => (
 });
 
 function recordScenario() {
-  const inputs: Record<string, unknown>[] = opening.map((input) =>
+  const inputs: Record<string, InputFixture>[] = opening.map((input) =>
     Object.assign({}, input, { sourceId: metadata.sourceId }),
   );
   let live = router.create(encounters, metadata.sourceId, metadata.context);
@@ -93,9 +94,13 @@ it("round-trips stale and fresh replies with the same registration order as the 
   expect(replayed.current.session.alerts).toMatchObject([
     { contentId: "dt-raid-r3s", messageKey: "tethered", dueMs: 1080, values: { dir: "N" } },
   ]);
+  const [firstEncounter, secondEncounter] = encounters;
+  if (firstEncounter === undefined || secondEncounter === undefined) {
+    throw new Error("The replay fixture requires two encounters");
+  }
   expect(
     replay.runRouted(
-      [encounters[1], encounters[0]],
+      [secondEncounter, firstEncounter],
       recording.sourceId,
       recording.inputs,
       recording.context,

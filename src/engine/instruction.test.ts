@@ -1,4 +1,5 @@
 import { scene } from "$project/tests/fixtures/synthetic-example/scene";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { diagram } from "$src/content/instructions";
 import { array, assert, constantFrom, integer, property, record } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -7,7 +8,7 @@ import { instructionSchema as instruction } from "./instruction";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const makeScene = (element: unknown) => ({
+const makeScene = (element: InputFixture) => ({
   elements: [element],
   reference: { kind: "screen" },
 });

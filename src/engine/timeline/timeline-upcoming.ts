@@ -264,10 +264,12 @@ function finish(result: Projection, maxRows: number) {
   }
   // Only the new projection is sorted; execution state stays immutable.
   result.rows.sort((left, right) => left.remainingMs - right.remainingMs);
-  const alternatives = result.alternatives.map((alternative) => ({
-    ...alternative,
-    rows: [] as UpcomingRow[],
-  }));
+  const alternatives = result.alternatives.map(
+    (alternative): Projection["alternatives"][number] => ({
+      ...alternative,
+      rows: [],
+    }),
+  );
   let pending = result.alternatives.map((alternative, option) => ({ alternative, option }));
   for (let index = 0; remaining > 0 && pending.length > 0; index += 1) {
     pending = pending.filter(({ alternative }) => index < alternative.rows.length);

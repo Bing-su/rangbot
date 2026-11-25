@@ -141,7 +141,7 @@ it("compiles observed choices, timed joins, late correction and recovery without
 it("keeps a nominal schedule and timed join when the choice is missing", () => {
   const result = replayTimelineRecording(timelineDocument.read(source), {
     ...input,
-    observations: [input.observations[0]],
+    observations: input.observations.slice(0, 1),
   });
   expect(result.events).toEqual([{ eventId: "fight/continuation/joined", atMs: 9000 }]);
 });
@@ -155,7 +155,7 @@ it("declares a branch join without broadening observed entry to the nominal path
   ]);
   const nominal = replayTimelineRecording(timelineDocument.read(joined), {
     ...input,
-    observations: [input.observations[0], { at_ms: 7500, type: "Join", fields: {} }],
+    observations: [...input.observations.slice(0, 1), { at_ms: 7500, type: "Join", fields: {} }],
   });
   expect(nominal.events).toEqual([{ eventId: "fight/continuation/joined", atMs: 9000 }]);
 });

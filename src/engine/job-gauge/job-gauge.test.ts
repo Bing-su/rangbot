@@ -223,7 +223,8 @@ describe("current native job-gauge profile", () => {
       type: "JobGaugeChanged",
     });
     expect(result.current.session.job).toBeUndefined();
-    expect(overlayEvent.parse(JSON.parse(payload) as unknown).kind).toBe("event");
+    const decoded: unknown = JSON.parse(payload);
+    expect(overlayEvent.parse(decoded).kind).toBe("event");
     expect(
       overlayEvent.parse({ Data: null, Job: 32, RawData: bytes, type: "JobGaugeChanged" }).kind,
     ).toBe("invalid");

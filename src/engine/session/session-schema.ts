@@ -22,6 +22,16 @@ import {
 
 type WorldQueries = ReturnType<typeof world.queries>;
 
+interface SessionContextInput {
+  logLanguage: string;
+  options?: z.output<typeof triggerOptions> | undefined;
+}
+
+const callable = z.function();
+// Preserve callback identity while validating authored content. Call sites validate decisions.
+const authoredCallback = <Callback>() =>
+  z.custom<Callback>((value) => callable.safeParse(value).success);
+
 const maximumLogLanguageLength = 32,
   maximumTerritoryIdLength = 8,
   identifier = z
@@ -30,6 +40,7 @@ const maximumLogLanguageLength = 32,
     .transform((value) => value.toUpperCase()),
   zoneIdentifier = identifier.transform((value) => value.replace(/^0+(?=.)/, "")),
   milliseconds = z.number().int().nonnegative(),
+  conditionResult = z.boolean(),
   severitySchema = z.enum(["info", "alert", "alarm"]),
   soundSchema = z.enum(["powerUp"]),
   contextSchema = z.strictObject({
@@ -85,32 +96,30 @@ const maximumLogLanguageLength = 32,
     messageKey: z.string().nonempty(),
     values: valuesSchema.optional(),
   }),
+  timelineEntryId = z.string().nonempty(),
   timelineTriggerSchema = z
     .strictObject({
       ...visibleAlertFields,
       beforeMs: milliseconds,
-      condition: z
-        .custom<(context: { readonly state: SharedState | undefined }) => boolean>(
-          (value) => typeof value === "function",
-        )
-        .optional(),
+      condition:
+        authoredCallback<
+          (context: { readonly state: SharedState | undefined }) => boolean
+        >().optional(),
       delayMs: milliseconds.optional(),
       elapsedValueKey: valuesSchema.keyType.optional(),
-      entryId: z.string().nonempty(),
+      entryId: timelineEntryId,
       outputId: valuesSchema.keyType.optional(),
       order: milliseconds.optional(),
       resolveParameters: z.array(z.string()).optional(),
       suppression: z
         .strictObject({ group: z.string().nonempty(), durationMs: milliseconds })
         .optional(),
-      resolve: z
-        .custom<
-          (world: WorldQueries) => {
-            messageKey: string;
-            values: Readonly<Record<string, string | number>>;
-          }
-        >((value) => typeof value === "function")
-        .optional(),
+      resolve: authoredCallback<
+        (world: WorldQueries) => {
+          messageKey: string;
+          values: Readonly<Record<string, string | number>>;
+        }
+      >().optional(),
       waitMs: milliseconds.positive().optional(),
     })
     .refine(hasOutput, { message: "An invisible trigger must request audio" })
@@ -120,6 +129,30 @@ const maximumLogLanguageLength = 32,
         message: "A measured wait requires both waitMs and elapsedValueKey",
       },
     ),
+  taskSchema = z
+    .strictObject({
+      key: authoredCallback<(context: ContinuationContext) => string>().optional(),
+      policy: z.enum(["once", "replace"]).optional(),
+      cancelOn: z
+        .union([
+          z.strictObject({
+            triggerId: z.union([
+              z.string().trim().nonempty(),
+              z.array(z.string().trim().nonempty()).nonempty(),
+            ]),
+          }),
+          z.strictObject({
+            on: encounterLogRule.matcherSchema,
+            matches: authoredCallback<(context: CancelContext) => boolean>(),
+          }),
+        ])
+        .optional(),
+    })
+    .refine((task) => task.policy === undefined || task.key !== undefined, {
+      message: "A task replacement policy requires a key",
+      path: ["policy"],
+    })
+    .optional(),
   encounterLogRuleSchema = z
     .strictObject({
       order: milliseconds.optional(),
@@ -127,98 +160,39 @@ const maximumLogLanguageLength = 32,
       on: encounterLogRule.matcherSchema,
       phases: z.array(z.string().nonempty()).nonempty().optional(),
       groupId: z.string().nonempty().optional(),
-      groupCondition: z
-        .custom<(context: RuleContext) => boolean>((value) => typeof value === "function")
-        .optional(),
-      updateState: z
-        .custom<(context: RuleContext) => SharedState>((value) => typeof value === "function")
-        .optional(),
-      condition: z
-        .custom<(context: RuleContext) => boolean>((value) => typeof value === "function")
-        .optional(),
-      capture: z
-        .custom<(context: RuleContext) => SharedState>((value) => typeof value === "function")
-        .optional(),
+      groupCondition: authoredCallback<(context: RuleContext) => boolean>().optional(),
+      updateState: authoredCallback<(context: RuleContext) => SharedState>().optional(),
+      condition: authoredCallback<(context: RuleContext) => boolean>().optional(),
+      capture: authoredCallback<(context: RuleContext) => SharedState>().optional(),
       delayMs: z
-        .union([
-          milliseconds,
-          z.custom<(context: ContinuationContext) => number>(
-            (value) => typeof value === "function",
-          ),
-        ])
+        .union([milliseconds, authoredCallback<(context: ContinuationContext) => number>()])
         .optional(),
-      request: z
-        .custom<(context: ContinuationContext) => PositionRequest | undefined>(
-          (value) => typeof value === "function",
-        )
-        .optional(),
+      request:
+        authoredCallback<
+          (context: ContinuationContext) => PositionRequest | undefined
+        >().optional(),
       watch: z
         .strictObject({
           intervalMs: milliseconds.min(100),
           timeoutMs: milliseconds.positive(),
-          until: z.custom<(context: ContinuationContext) => boolean>(
-            (value) => typeof value === "function",
-          ),
-          onExpire: z
-            .custom<(context: WatchExpiryContext) => z.input<typeof postRunSchema> | undefined>(
-              (value) => typeof value === "function",
-            )
-            .optional(),
+          until: authoredCallback<(context: ContinuationContext) => boolean>(),
+          onExpire:
+            authoredCallback<
+              (context: WatchExpiryContext) => z.input<typeof postRunSchema> | undefined
+            >().optional(),
         })
         .optional(),
-      guard: z
-        .custom<(context: ContinuationContext) => boolean>((value) => typeof value === "function")
-        .optional(),
-      instance: z
-        .custom<(context: RuleContext["event"]) => string>((value) => typeof value === "function")
-        .optional(),
-      task: z
-        .strictObject({
-          key: z
-            .custom<(context: ContinuationContext) => string>(
-              (value) => typeof value === "function",
-            )
-            .optional(),
-          policy: z.enum(["once", "replace"]).optional(),
-          cancelOn: z
-            .union([
-              z.strictObject({
-                triggerId: z.union([
-                  z.string().trim().nonempty(),
-                  z.array(z.string().trim().nonempty()).nonempty(),
-                ]),
-              }),
-              z.strictObject({
-                on: encounterLogRule.matcherSchema,
-                matches: z.custom<(context: CancelContext) => boolean>(
-                  (value) => typeof value === "function",
-                ),
-              }),
-            ])
-            .optional(),
-        })
-        .refine((task) => task.policy === undefined || task.key !== undefined, {
-          message: "A task replacement policy requires a key",
-          path: ["policy"],
-        })
-        .optional(),
-      initialLocalState: z
-        .custom<() => RuleState>((value) => typeof value === "function")
-        .optional(),
-      preRun: z
-        .custom<(context: RuleContext) => RuleState>((value) => typeof value === "function")
-        .optional(),
-      outputId: z
-        .custom<(context: ContinuationContext) => string>((value) => typeof value === "function")
-        .optional(),
-      postRun: z
-        .custom<(context: PostRunContext) => z.input<typeof postRunSchema> | undefined>(
-          (value) => typeof value === "function",
-        )
-        .optional(),
-      resolve: z
-        .custom<(context: ContinuationContext) => RuleState>((value) => typeof value === "function")
-        .optional(),
+      guard: authoredCallback<(context: ContinuationContext) => boolean>().optional(),
+      instance: authoredCallback<(context: RuleContext["event"]) => string>().optional(),
+      task: taskSchema,
+      initialLocalState: authoredCallback<() => RuleState>().optional(),
+      preRun: authoredCallback<(context: RuleContext) => RuleState>().optional(),
+      outputId: authoredCallback<(context: ContinuationContext) => string>().optional(),
+      postRun:
+        authoredCallback<
+          (context: PostRunContext) => z.input<typeof postRunSchema> | undefined
+        >().optional(),
+      resolve: authoredCallback<(context: ContinuationContext) => RuleState>().optional(),
       alert: z
         .strictObject({
           ...visibleAlertFields,
@@ -229,10 +203,7 @@ const maximumLogLanguageLength = 32,
       resolveParameters: z.array(z.string()).optional(),
       scope: z.enum(["encounter", "phase", "territory"]).default("encounter"),
       suppressMs: z
-        .union([
-          milliseconds,
-          z.custom<(context: RuleContext) => number>((value) => typeof value === "function"),
-        ])
+        .union([milliseconds, authoredCallback<(context: RuleContext) => number>()])
         .optional(),
     })
     .refine((rule) => rule.watch === undefined || rule.request !== undefined, {
@@ -260,10 +231,8 @@ const maximumLogLanguageLength = 32,
         message: "Encounter log rule IDs must be unique",
       })
       .default([]),
-    initialState: z.custom<() => SharedState>((value) => typeof value === "function").optional(),
-    rootActor: z
-      .custom<(event: LogEvent) => string | undefined>((value) => typeof value === "function")
-      .optional(),
+    initialState: authoredCallback<() => SharedState>().optional(),
+    rootActor: authoredCallback<(event: LogEvent) => string | undefined>().optional(),
     resetOn: z.array(encounterLogRule.matcherSchema).default([]),
 
     timeline: z.union([z.string().nonempty(), z.instanceof(CompiledTimeline)]).optional(),
@@ -328,7 +297,9 @@ const maximumLogLanguageLength = 32,
     }),
   ]),
   sessionSchemas = {
-    taskSchema: encounterLogRuleSchema.shape.task,
+    conditionResult,
+    taskSchema,
+    timelineEntryId,
     captureSchema,
     contextSchema,
     encounterSchema,
@@ -343,3 +314,4 @@ const maximumLogLanguageLength = 32,
   };
 
 export { sessionSchemas };
+export type { SessionContextInput };

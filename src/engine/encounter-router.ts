@@ -3,16 +3,29 @@ import { z } from "zod";
 import { inputAdapter } from "./input/input-adapter";
 import { session } from "./session/session";
 import { delivery } from "./session/session-delivery";
-import { sessionSchemas } from "./session/session-schema";
+import { type SessionContextInput, sessionSchemas } from "./session/session-schema";
 import { timelineDisplay } from "./timeline/timeline-display";
 import { timelinePlan } from "./timeline/timeline-plan";
 import { timelineUpcoming } from "./timeline/timeline-upcoming";
 
 type Session = ReturnType<typeof session.create>;
 type ActiveContent = { id: string; session: Session };
+interface RouteDefinition {
+  id: string;
+  encounter: unknown;
+  zoneIds?: readonly string[] | undefined;
+}
 type TimelineDiagnostic = NonNullable<Session["structured"]>["frame"]["diagnostics"][number] & {
   contentId: string;
 };
+interface RoutedSession extends ReturnType<typeof inputAdapter.create> {
+  sourceSession: Session;
+  entries: ReturnType<typeof prepare>;
+  sessions: ActiveContent[];
+  selectedId: string | undefined;
+  clearedContentIds: string[];
+  timelineDiagnostics: TimelineDiagnostic[];
+}
 
 const definitions = z.array(
     z.strictObject({
@@ -51,7 +64,7 @@ const definitions = z.array(
       entry.session.ruleTrace.map((trace) => Object.assign({}, trace, { contentId: entry.id })),
     ),
   }),
-  prepare = (input: unknown) => {
+  prepare = (input: readonly RouteDefinition[]) => {
     let invocationOffset = 0;
     const entries = definitions.parse(input).map((entry) => {
         const initialSession = session.create(entry.encounter),
@@ -73,19 +86,23 @@ const definitions = z.array(
     }
     return Object.freeze(entries);
   },
-  createPrepared = (entries: ReturnType<typeof prepare>, sourceId: unknown, context?: unknown) => {
+  createPrepared = (
+    entries: ReturnType<typeof prepare>,
+    sourceId: string,
+    context?: SessionContextInput,
+  ): RoutedSession => {
     const source = inputAdapter.create(emptyEncounter, sourceId, context);
     return {
       ...source,
       sourceSession: source.session,
       entries,
-      sessions: [] as ActiveContent[],
-      selectedId: undefined as string | undefined,
-      clearedContentIds: [] as string[],
-      timelineDiagnostics: [] as TimelineDiagnostic[],
+      sessions: [],
+      selectedId: undefined,
+      clearedContentIds: [],
+      timelineDiagnostics: [],
     };
   },
-  create = (input: unknown, sourceId: unknown, context?: unknown) =>
+  create = (input: readonly RouteDefinition[], sourceId: string, context?: SessionContextInput) =>
     createPrepared(prepare(input), sourceId, context),
   step = (state: ReturnType<typeof create>, input: unknown) => {
     const result = inputAdapter.step(
@@ -172,7 +189,7 @@ const definitions = z.array(
     upcoming.sort((left, right) => left.remainingMs - right.remainingMs);
     return { upcoming, display: views.flatMap((view) => view.display) };
   },
-  setContext = (state: ReturnType<typeof create>, context: unknown) => {
+  setContext = (state: ReturnType<typeof create>, context: SessionContextInput) => {
     const source = session.setContext(state.sourceSession, context),
       active = state.sessions.map((entry) => ({
         id: entry.id,
@@ -183,3 +200,4 @@ const definitions = z.array(
   router = { prepare, createPrepared, create, step, timeline, setContext };
 
 export { router };
+export type { RouteDefinition };

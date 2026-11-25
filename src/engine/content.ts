@@ -24,9 +24,9 @@ type MessageAnalysis = {
 // Authoring is synchronous; use the runtime's nesting parser without loading resources or a backend.
 const referenceParser = createInstance(
   { initAsync: false, lng: "en", resources: {} },
-  (error: unknown) => {
-    if (error !== undefined && error !== null) {
-      throw new Error("Could not initialize the message reference parser", { cause: error });
+  (cause: unknown) => {
+    if (cause !== undefined && cause !== null) {
+      throw new Error("Could not initialize the message reference parser", { cause });
     }
   },
 );
@@ -97,11 +97,7 @@ const josaPairs = [
   displayDictionary = (entries: Catalog["messages"]) =>
     Object.fromEntries(
       Object.entries(entries).map(([key, value]) => {
-        if (typeof value === "string") {
-          return [key, value] as const;
-        }
-        const [first] = value;
-        return [key, first] as const;
+        return [key, Array.isArray(value) ? value[0] : value] as const;
       }),
     ),
   expandMessageTerms = (catalog: Catalog, message: string): string =>
@@ -183,7 +179,7 @@ const josaPairs = [
       required = new Set(parameters(expanded));
     referenceParser.services.interpolator.nest(
       expanded,
-      (nestedKey: unknown, rawOptions: unknown) => {
+      (nestedKey, rawOptions) => {
         const key = z.string().parse(nestedKey),
           options = referenceOptions.parse(rawOptions),
           requested = options.lng === undefined ? locale : displayLocale(options.lng);
@@ -225,7 +221,7 @@ const josaPairs = [
   parametersForMessage = (analysis: MessageAnalysis, key: string): string[] => {
     const { catalogs } = analysis;
     const value = Object.hasOwn(catalogs.en.messages, key) ? catalogs.en.messages[key] : undefined,
-      first = typeof value === "string" ? value : value?.[0];
+      first = Array.isArray(value) ? value[0] : value;
     return first === undefined
       ? []
       : templateParameters(analysis, "en", first, new Set([`en/${key}`]));
@@ -320,11 +316,13 @@ const josaPairs = [
     });
     // Encode the pair in the formatter name so interpolation values cannot override it.
     for (const pair of josaPairs) {
-      instance.services.formatter?.add(`josa-${pair}`, (value: unknown) => {
-        if (typeof value === "string") {
-          return josa(value, pair);
+      instance.services.formatter?.add(`josa-${pair}`, (value) => {
+        const text = z.string().safeParse(value);
+        if (text.success) {
+          return josa(text.data, pair);
         }
-        return typeof value === "number" ? String(value) : "";
+        const number = z.number().safeParse(value);
+        return number.success ? String(number.data) : "";
       });
     }
     validateMessages(state);
@@ -347,26 +345,28 @@ const josaPairs = [
       // Nested translations may mutate replacement values, so copy them first.
       values = { ...options.values },
       missingParameters = new Set<string>(),
-      missingInterpolationHandler = (_text: string, match: unknown) => {
+      missingInterpolationHandler = (_text: string, match: RegExpMatchArray) => {
         if (Array.isArray(match)) {
-          const captures: readonly unknown[] = match,
-            [, parameter] = captures;
-          if (typeof parameter === "string") {
-            missingParameters.add(parameter.replace(/,.*/, "").trim());
+          const parameter = z.string().safeParse(match[1]);
+          if (parameter.success) {
+            missingParameters.add(parameter.data.replace(/,.*/, "").trim());
           }
         }
         return "";
       };
     if (template !== undefined || instance.exists(key, { lng: language, ns: namespace })) {
-      const result = instance.t(key, {
-        ...(template === undefined ? {} : { defaultValue: template }),
+      const translation = {
         lng: language,
         missingInterpolationHandler,
         ns: namespace,
         // The i18next runtime forwards replacement options to nested calls; retain missing-value reporting there too.
         replace: { ...values, lng: language, ns: namespace, missingInterpolationHandler },
-        returnDetails: true,
-      });
+        returnDetails: true as const,
+      };
+      const result = instance.t(
+        key,
+        template === undefined ? translation : { ...translation, defaultValue: template },
+      );
       if (instances.get(instance)?.missingReference === true) {
         return { kind: "missing" as const, key, language, namespace, reason: "reference" as const };
       }

@@ -102,6 +102,22 @@ it("explains rejected evidence without accepting coordinates from another actor 
   ).toEqual({ kind: "missing", reason: "heading" });
 });
 
+it("resolves actor references by ID and generation even without a prototype", () => {
+  const reference = { id, generation: null };
+  Object.setPrototypeOf(reference, null);
+  expect(inspectPositionEvidence(view, reference, { maxAgeMs: 1000 })).toMatchObject({
+    kind: "available",
+    sample: { x: 100, y: 145, sampledAtMs: 100 },
+  });
+
+  const expiredReference = { id, generation: 999 };
+  Object.setPrototypeOf(expiredReference, null);
+  expect(inspectPositionEvidence(view, expiredReference, { maxAgeMs: 1000 })).toEqual({
+    kind: "missing",
+    reason: "actorChanged",
+  });
+});
+
 it("requests only missing evidence with a separate query age budget", () => {
   const actor = view.actor(id).reference;
   const options = { maxAgeMs: 1000, notBeforeMs: 101, required: "heading" as const };

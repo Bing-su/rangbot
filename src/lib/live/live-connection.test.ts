@@ -1,4 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
 import { content } from "$src/engine/content";
 import { router } from "$src/engine/encounter-router";
@@ -39,7 +40,7 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
     cleared,
     frame,
   });
-  const send = (data: unknown) => target.dispatchEvent(new MessageEvent("message", { data }));
+  const send = (data: InputFixture) => target.dispatchEvent(new MessageEvent("message", { data }));
   const start = (sourceId = "live") => send({ kind: "inputStarted", sourceId });
   const tick = (sequence: number, sourceId = "live", elapsedMs = sequence) =>
     send({ kind: "tick", sequence, sourceId, elapsedMs });
@@ -604,9 +605,11 @@ const recordingScenarios = [
   },
 ] as const;
 
+type RecordingFixture = Readonly<Record<string, InputFixture>>;
+
 function replyToRecordingQuery(
   live: ReturnType<typeof setup>,
-  send: (input: object) => void,
+  send: (input: RecordingFixture) => void,
   query: (typeof recordingScenarios)[number]["query"],
 ) {
   if (query !== undefined) {
@@ -646,7 +649,7 @@ function captureRecordingScenario(
     throw new Error("Expected live recording to start");
   }
   let sequence = 0;
-  const send = (input: object) => {
+  const send = (input: RecordingFixture) => {
     sequence += 1;
     live.send({ ...input, sourceId: "private-recording-source", sequence });
   };

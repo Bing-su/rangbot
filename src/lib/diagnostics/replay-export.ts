@@ -1,6 +1,10 @@
+import type { replayRecordingSchema } from "$src/engine/replay-recording";
 import { z } from "zod";
 
-export async function prepareReplayExport(recording: unknown, signal: AbortSignal): Promise<Blob> {
+export async function prepareReplayExport(
+  recording: z.output<typeof replayRecordingSchema>,
+  signal: AbortSignal,
+): Promise<Blob> {
   signal.throwIfAborted();
   const worker = new Worker(new URL("./replay-export.worker.ts", import.meta.url), {
     type: "module",

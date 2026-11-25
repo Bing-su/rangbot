@@ -5,6 +5,8 @@ import { drawOverlay } from "$src/lib/overlay/draw-overlay";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
 import { settings } from "$src/settings/settings";
 import { settingsStore } from "$src/settings/settings-store";
+import { speech } from "$src/speech";
+import { z } from "zod";
 
 type Probe = Awaited<ReturnType<typeof hostClient.probe>>;
 type HostEvidence = Extract<Probe, { status: "received" }>["evidence"];
@@ -63,14 +65,10 @@ const live = (
     status: Result["status"],
     code: string,
     actual?: Evidence,
-  ): Result => ({
-    code,
-    durationMs: 0,
-    mode: "live",
-    status,
-    testId,
-    ...(actual === undefined ? {} : { actual }),
-  }),
+  ): Result => {
+    const result: Result = { code, durationMs: 0, mode: "live", status, testId };
+    return actual === undefined ? result : { ...result, actual };
+  },
   sample = (
     testId: string,
     fixtureId: string,
@@ -104,7 +102,7 @@ const live = (
       };
     }
   },
-  timeline = (): Evidence => {
+  timeline = () => {
     const encounter = registry.find(({ id }) => id === "summerford");
     if (encounter === undefined) {
       throw new Error("Missing diagnostic encounter");
@@ -137,7 +135,7 @@ const live = (
       remainingAlerts: current.session.alerts.length,
     };
   },
-  settingsRoundTrip = (): Evidence => {
+  settingsRoundTrip = () => {
     const baseline = settings.decode(undefined);
     if (baseline.kind !== "missing") {
       throw new Error("Missing settings defaults");
@@ -180,7 +178,9 @@ const live = (
   },
   input = (host: HostEvidence | undefined, observed: Observations): Result[] => {
     const current =
-      typeof host?.inputSource === "string" && host.inputSource === observed.inputSource;
+      host?.inputSource !== undefined &&
+      host.inputSource !== null &&
+      host.inputSource === observed.inputSource;
     const sequence = current ? observed.inputSequence : undefined;
     const receipt = sequence === undefined ? "pending" : "passed";
     return [
@@ -360,8 +360,7 @@ const live = (
     } as const;
     const profile = host.packetProfile;
     const reception = host.packetCallbacks > 0 ? "passed" : "pending";
-    const current =
-      typeof host.inputSource === "string" && host.inputSource === observed.inputSource;
+    const current = host.inputSource !== null && host.inputSource === observed.inputSource;
     const receipt = current ? observed : undefined;
     const subscription = host.packetAttachFailures > 0 ? "failed" : "unavailable";
     const families = host.packetFamilies.flatMap((family) => [
@@ -507,7 +506,7 @@ const live = (
         "OBSERVE_DISCONNECT",
         {
           browserClearedOnLoss: observed.disconnected,
-          hostObservedGameLoss: typeof host?.gameSourceLost === "string",
+          hostObservedGameLoss: host?.gameSourceLost !== undefined && host.gameSourceLost !== null,
           lossSourceMatches,
         },
       ),
@@ -528,10 +527,10 @@ const live = (
     if (host === undefined) {
       return [live("audio.output", "unavailable", "HOST_UNAVAILABLE")];
     }
+    const constructor = z.function();
     const speechAvailable =
-      typeof globalThis.speechSynthesis !== "undefined" &&
-      typeof SpeechSynthesisUtterance === "function";
-    const soundAvailable = typeof Audio === "function";
+      speech.available() && constructor.safeParse(globalThis.SpeechSynthesisUtterance).success;
+    const soundAvailable = constructor.safeParse(globalThis.Audio).success;
     return [
       live("audio.api", speechAvailable && soundAvailable ? "passed" : "unavailable", "AUDIO_API", {
         sound: soundAvailable,

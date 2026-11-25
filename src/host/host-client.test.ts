@@ -1,4 +1,5 @@
 import wire from "$project/tests/fixtures/overlay-input.json";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { hostClient } from "./host-client";
@@ -71,7 +72,7 @@ describe("experimental host messages", () => {
       preview = vi.fn<Parameters<typeof hostClient.listenSurfacePreview>[0]>(),
       capture = vi.fn<Parameters<typeof hostClient.listenPacketCapture>[0]>(),
       replay = vi.fn<Parameters<typeof hostClient.listenPacketCapture>[1]>(),
-      emit = (data: unknown) => events.dispatchEvent(new MessageEvent("message", { data }));
+      emit = (data: InputFixture) => events.dispatchEvent(new MessageEvent("message", { data }));
     vi.stubGlobal("chrome", {
       webview: {
         addEventListener: events.addEventListener.bind(events),
@@ -178,7 +179,7 @@ describe("experimental host messages", () => {
   });
   it("passes producer JSON text intact and reports invalid overlay event envelopes", () => {
     const target = new EventTarget(),
-      receive = vi.fn<(message: unknown) => void>();
+      receive = vi.fn<Parameters<typeof hostClient.listenInput>[0]>();
     vi.stubGlobal("chrome", {
       webview: {
         addEventListener: target.addEventListener.bind(target),
@@ -194,14 +195,31 @@ describe("experimental host messages", () => {
     target.dispatchEvent(new MessageEvent<unknown>("message", { data: wire[0] }));
     expect(receive).toHaveBeenLastCalledWith(wire[0]);
     target.dispatchEvent(
+      new MessageEvent("message", { data: { kind: "overlayStatus", ok: true } }),
+    );
+    expect(receive).toHaveBeenCalledOnce();
+    target.dispatchEvent(
       new MessageEvent("message", { data: { ...wire[0], payload: { type: "PartyChanged" } } }),
     );
     expect(receive).toHaveBeenLastCalledWith("invalid");
+    const started = { kind: "inputStarted", sourceId: "test" };
+    target.dispatchEvent(new MessageEvent("message", { data: started }));
+    expect(receive).toHaveBeenLastCalledWith(started);
+    target.dispatchEvent(new MessageEvent("message", { data: { ...started, sourceId: "" } }));
+    expect(receive).toHaveBeenLastCalledWith("invalid");
+    target.dispatchEvent(new MessageEvent("message", { data: { kind: "inputConfigError" } }));
+    expect(receive.mock.calls.map(([event]) => event)).toEqual([
+      wire[0],
+      "invalid",
+      started,
+      "invalid",
+      "invalid",
+    ]);
     stop();
   });
   it("accepts a native-table position reply larger than the former 8 KiB limit", () => {
     const target = new EventTarget(),
-      receive = vi.fn<(message: unknown) => void>(),
+      receive = vi.fn<Parameters<typeof hostClient.listenInput>[0]>(),
       result = {
         kind: "positions",
         positions: Array.from({ length: 629 }, (_, index) => ({
@@ -227,7 +245,11 @@ describe("experimental host messages", () => {
     );
     target.dispatchEvent(new MessageEvent("message", { data: { ...header, payload } }));
     expect(payload.length).toBeGreaterThan(8192);
-    expect(receive).toHaveBeenLastCalledWith({ ...header, requestId: "2:0", result });
+    const directReply = { ...header, requestId: "2:0", result };
+    expect(receive).toHaveBeenLastCalledWith(directReply);
+    receive.mockClear();
+    target.dispatchEvent(new MessageEvent("message", { data: directReply }));
+    expect(receive).toHaveBeenCalledExactlyOnceWith(directReply);
     target.dispatchEvent(
       new MessageEvent("message", { data: { ...header, payload: " ".repeat(256 * 1024 + 1) } }),
     );
@@ -237,7 +259,7 @@ describe("experimental host messages", () => {
 
   it("removes the listener when the view is disposed", () => {
     const target = new EventTarget(),
-      receive = vi.fn<(message: unknown) => void>(),
+      receive = vi.fn<Parameters<typeof hostClient.listen>[0]>(),
       expectedCount = 1,
       bridge = {
         addEventListener: target.addEventListener.bind(target),

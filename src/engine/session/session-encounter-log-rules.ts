@@ -41,7 +41,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       });
     }
   },
-  readState = (input: unknown) => {
+  readState = (input: RuleState["localState"]) => {
     const result = schemas.valuesSchema.safeParse(input);
     return result.success ? Object.freeze(result.data) : undefined;
   },
@@ -75,7 +75,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
         Object.freeze({ ...captured, capture: snapshot }),
         target.elapsedMs,
       );
-    return typeof schedule === "string"
+    return schedule === "invalidResult"
       ? schedule
       : {
           ...schedule,
@@ -110,14 +110,17 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       }),
       common = rule.groupCondition === undefined ? true : rule.groupCondition(context),
       admitted = common && (rule.condition === undefined ? true : rule.condition(context));
-    if (typeof common !== "boolean" || typeof admitted !== "boolean") {
+    if (
+      !schemas.conditionResult.safeParse(common).success ||
+      !schemas.conditionResult.safeParse(admitted).success
+    ) {
       return "invalidResult";
     }
     if (!admitted) {
       return undefined;
     }
     const suppressUntilMs = suppressionDeadline(rule, context, elapsedMs);
-    if (typeof suppressUntilMs === "string") {
+    if (suppressUntilMs === "invalidResult") {
       return suppressUntilMs;
     }
     const localState = rule.preRun === undefined ? initial : readState(rule.preRun(context));
@@ -125,7 +128,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       return "invalidResult";
     }
     const result = prepareContinuation(rule, Object.freeze({ ...context, localState }), target);
-    return typeof result === "string" ? result : { ...result, suppressUntilMs };
+    return result === "invalidResult" ? result : { ...result, suppressUntilMs };
   },
   territoryOwner = (target: Session) =>
     target.zoneId === target.encounter.zoneId && target.sourceChange !== "player-invalidated"
@@ -171,7 +174,12 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     const newIds = [...ids].filter((id) => !snapshot.outputOwners.has(outputKey(task.ownerId, id)));
     return newIds.length === 0 || snapshot.outputOwners.size + newIds.length <= maximumOwnedEntries;
   },
-  parseTransition = (task: Task, snapshot: Session, result: unknown, outputId?: string) => {
+  parseTransition = (
+    task: Task,
+    snapshot: Session,
+    result: ReturnType<NonNullable<Rule["postRun"]>>,
+    outputId?: string,
+  ) => {
     const transition = schemas.postRunSchema.safeParse(result === undefined ? {} : result);
     if (
       !transition.success ||
@@ -212,14 +220,11 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       return "invalidResult";
     }
     if (rule.alert !== undefined) {
-      transition.alerts = [
-        {
-          ...rule.alert,
-          id: outputId,
-          ...(rule.resolve === undefined ? {} : { values: values.data }),
-        },
-        ...(transition.alerts ?? []),
-      ];
+      const alert: NonNullable<typeof transition.alerts>[number] = { ...rule.alert, id: outputId };
+      if (rule.resolve !== undefined) {
+        alert.values = values.data;
+      }
+      transition.alerts = [alert, ...(transition.alerts ?? [])];
     }
     return { transition };
   },
@@ -235,18 +240,20 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     if (snapshot.sharedState === undefined) {
       return undefined;
     }
-    const context = Object.freeze({
+    const observations = {
         context: snapshot.triggerContext,
         event: task.event,
         nowMs: task.dueMs,
         capture: task.capture,
         localState,
         state: rule.scope === "territory" ? undefined : snapshot.sharedState,
-        ...(query === undefined ? {} : { query }),
         world: world.queries(snapshot.world, task.dueMs, snapshot.positionSequenceFloor),
-      }),
+      },
+      context: Parameters<NonNullable<Rule["guard"]>>[0] = Object.freeze(
+        query === undefined ? observations : { ...observations, query },
+      ),
       relevant = rule.guard === undefined ? true : rule.guard(context);
-    if (typeof relevant !== "boolean") {
+    if (!schemas.conditionResult.safeParse(relevant).success) {
       return "invalidResult";
     }
     if (!relevant) {
@@ -256,7 +263,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       query === undefined
         ? requestPositions(task, context, elapsedMs, issuedSequence)
         : continueWatch(task, context, elapsedMs);
-    if (continued !== undefined && typeof continued === "object" && "expiredAtMs" in continued) {
+    if (continued !== undefined && continued !== "invalidResult" && "expiredAtMs" in continued) {
       const { expiredAtMs } = continued;
       const { query: _query, ...expiryContext } = context;
       const transition = parseTransition(
@@ -371,7 +378,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     return true;
   },
   finish = (target: Session, task: Task, outcome: ReturnType<typeof resolve>) => {
-    if (typeof outcome === "string") {
+    if (outcome === "invalidResult") {
       trace(target, task, "resolve", outcome, task.dueMs);
       report(target, task.rule, outcome);
       return false;
@@ -423,7 +430,8 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       if (
         finish(target, task, resolved) &&
         active &&
-        typeof resolved === "object" &&
+        resolved !== undefined &&
+        resolved !== "invalidResult" &&
         "transition" in resolved
       ) {
         const { localState, state: sharedState } = resolved.transition;
@@ -455,7 +463,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       const result = matcher.matches(
         Object.freeze({ event, original: task.event, capture: task.capture, key: task.taskKey }),
       );
-      if (typeof result === "boolean") {
+      if (schemas.conditionResult.safeParse(result).success) {
         if (result) {
           trace(target, task, "cancel", "event");
         }
@@ -496,7 +504,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
         target.logRuleTasks = original;
         return undefined;
       }
-      return typeof outcome === "object" && "transition" in outcome
+      return outcome !== undefined && outcome !== "invalidResult" && "transition" in outcome
         ? {
             localState: Object.freeze(outcome.transition.localState ?? localState),
             sharedState: freeze(outcome.transition.state ?? sharedState ?? emptyState, true),
@@ -526,7 +534,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
         return true;
       }
       const ids = cancellation.triggerId;
-      if (typeof ids === "string" ? ids === id : ids.includes(id)) {
+      if (Array.isArray(ids) ? ids.includes(id) : ids === id) {
         trace(target, task, "cancel", "trigger");
         return false;
       }
@@ -552,7 +560,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
           prior === undefined && target.logRuleState.size >= maximumOwnedEntries
             ? "invalidResult"
             : admit(rule, observations, prior, target);
-      if (typeof result === "string") {
+      if (result === "invalidResult") {
         report(target, rule, result);
         return;
       }
@@ -742,15 +750,15 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       return undefined;
     }
     // Settle in the old scopes and world before applying the record at the end of this interval.
-    const logical = {
+    const logical: Session = {
       ...previous,
       elapsedMs: current.elapsedMs,
       sequence: current.sequence,
       pending: cues,
-      alertChanges: [] as Session["alertChanges"],
-      contentFailures: [] as Session["contentFailures"],
-      ruleTrace: [] as Session["ruleTrace"],
-      positionRequests: [] as Session["positionRequests"],
+      alertChanges: [],
+      contentFailures: [],
+      ruleTrace: [],
+      positionRequests: [],
       logRuleTasks: [...retained.logRuleTasks],
       logRuleState: new Map(retained.logRuleState),
       outputOwners: new Map(retained.outputOwners),

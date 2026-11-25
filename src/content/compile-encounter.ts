@@ -4,8 +4,9 @@ import {
   resolveLogText,
   timelineNameFields,
 } from "$src/compiler/timeline-translations";
-import { type ChatTextMode, chatRuleSchema } from "$src/engine/chat/chat-rule-schema";
+import { type ChatTextMode, chatText, chatTextMode } from "$src/engine/chat/chat-rule-schema";
 import { type CatalogSources, readCatalogs } from "$src/engine/content-catalog";
+import type { SharedState } from "$src/engine/session/encounter-log-rule";
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { translationRules } from "$src/engine/translation-rules";
 import {
@@ -30,25 +31,21 @@ type Cue = Omit<
   "condition"
 > & { condition?: unknown };
 type Alert = { messageKey: string; speechKey?: string | undefined };
-type Binding = Partial<
-  Record<
-    | "condition"
-    | "capture"
-    | "delayMs"
-    | "guard"
-    | "instance"
-    | "task"
-    | "initialLocalState"
-    | "preRun"
-    | "outputId"
-    | "postRun"
-    | "request"
-    | "resolve"
-    | "updateState"
-    | "watch",
-    unknown
-  >
-> & {
+type Binding = {
+  condition?: unknown;
+  capture?: unknown;
+  delayMs?: unknown;
+  guard?: unknown;
+  instance?: unknown;
+  task?: unknown;
+  initialLocalState?: unknown;
+  preRun?: unknown;
+  outputId?: unknown;
+  postRun?: unknown;
+  request?: unknown;
+  resolve?: unknown;
+  updateState?: unknown;
+  watch?: unknown;
   match?: Match | undefined;
   alert?: Alert | undefined;
   response?: unknown;
@@ -71,7 +68,7 @@ type Definition = {
   id: string;
   zoneId: string | readonly string[];
   settings?: EncounterDefinition["settings"];
-  initialState?: () => unknown;
+  initialState?: () => SharedState;
   rootActor?: EncounterDefinition["rootActor"];
   resetOn?: EncounterDefinition["resetOn"];
   triggers?: readonly (Cue | LogDefinition)[];
@@ -111,7 +108,7 @@ type SuppliedContext<Context, Capture, Options> = Options extends unknown
   ? WithOptions<WithCapture<Context, Capture>, Options>
   : never;
 
-type InvalidConsumers<Value, Capture, Options> = Value extends (context: infer Context) => unknown
+type InvalidConsumers<Value, Capture, Options> = Value extends (context: infer Context) => void
   ? [SuppliedContext<Context, Capture, Options>] extends [Context]
     ? never
     : true
@@ -150,15 +147,17 @@ type CheckedDefinition<D> = [IncompatibleTriggers<D>] extends [never]
   ? unknown
   : { readonly [incompatibleHooks]: IncompatibleTriggers<D> };
 
-const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
-  textOptionsSchema = z.union([
+const textModeSchema = chatTextMode.default("exact"),
+  directTextSchema = z.union([chatText, z.array(chatText).nonempty()]),
+  authoredTextSchema = z.union([
+    directTextSchema.transform((value) => ({ value, mode: "exact" as const })),
     z.strictObject({ logText: z.string().nonempty(), mode: textModeSchema }),
-    z.strictObject({
-      value: z.union([z.string(), z.array(z.string()).nonempty()]),
-      mode: textModeSchema,
-    }),
+    z.strictObject({ value: directTextSchema, mode: textModeSchema }),
   ]),
-  alternatives = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]),
+  isList: <Value>(value: Value | readonly Value[]) => value is readonly Value[] = Array.isArray,
+  alternatives = <Value>(value: Value | readonly Value[]): readonly Value[] =>
+    isList(value) ? value : [value],
+  cueIdsSchema = z.array(sessionSchemas.timelineEntryId),
   observedKinds = (kind: string) =>
     kind === "ActionEffect" ? ["Ability", "NetworkAOEAbility"] : [kind],
   bindEncounter = (definition: Definition, compiled: CompiledContent): EncounterRegistration => {
@@ -176,7 +175,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
       )
       .nonempty()
       .refine((regions) => new Set(regions).size === regions.length && !regions.includes("0"))
-      .parse(typeof definition.zoneId === "string" ? [definition.zoneId] : definition.zoneId);
+      .parse(alternatives(definition.zoneId));
     const { en: english, ko: korean } = compiled.catalogs,
       text = resolveLogText([english.logText, korean.logText]),
       { messageContract } = compiled,
@@ -190,17 +189,16 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             if (!timelineNameFields.has(field)) {
               return [field, value];
             }
-            const values = alternatives(value),
+            const values = alternatives(value).map((entry) => z.string().safeParse(entry).data),
               translated = values.map((entry) =>
-                typeof entry === "string" ? nameValues([english, korean], entry) : undefined,
+                entry === undefined ? undefined : nameValues([english, korean], entry),
               );
             if (translated.every((patterns) => patterns === undefined)) {
               return [field, value];
             }
             const patterns = values.flatMap(
               (entry, index) =>
-                translated[index] ??
-                (typeof entry === "string" ? [translationRules.escape(entry)] : []),
+                translated[index] ?? (entry === undefined ? [] : [translationRules.escape(entry)]),
             );
             return [field, { patterns: [patterns] }];
           }),
@@ -231,21 +229,20 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
         let textMode: ChatTextMode | undefined;
         if (eventKind === "gameLog") {
           textMode = "exact";
-          const { text: pattern } = specific;
-          if (typeof pattern === "object" && pattern !== null && !Array.isArray(pattern)) {
-            // Resolve the authoring form once for both host subscriptions and replay.
-            const options = textOptionsSchema.parse(pattern);
-            textMode = options.mode;
+          // Validate each filter before intersection can hide an empty or oversized alternative.
+          if (common.text !== undefined) {
+            directTextSchema.parse(common.text);
+          }
+          if (specific.text !== undefined) {
+            const authoredText = authoredTextSchema.parse(specific.text);
+            textMode = authoredText.mode;
             specific = {
               ...specific,
-              text: "logText" in options ? text(options.logText) : options.value,
+              text:
+                "logText" in authoredText
+                  ? directTextSchema.parse(text(authoredText.logText))
+                  : authoredText.value,
             };
-          }
-          // Validate each filter before intersection can hide an empty or oversized alternative.
-          for (const patternText of [common.text, specific.text]) {
-            if (patternText !== undefined) {
-              z.array(chatRuleSchema.shape.text).nonempty().parse(alternatives(patternText));
-            }
           }
         }
         const { phase, ...match } = triggerMatch.combine(
@@ -289,11 +286,10 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
         }
       }
     }
-    return {
+    const registration: EncounterRegistration = {
       id: definition.id,
       zoneIds,
       catalogs: compiled.catalogs,
-      ...(settings === undefined ? {} : { settings }),
       encounter: {
         id: definition.id,
         contentSettings: settings,
@@ -347,7 +343,7 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
             return [];
           }
           const { on, alert, condition } = rule,
-            eventIds = new Set(typeof on.eventId === "string" ? [on.eventId] : on.eventId);
+            eventIds = new Set(cueIdsSchema.parse(alternatives(on.eventId)));
           if (eventIds.size === 0) {
             throw new Error(`Timeline cue requires at least one event ID: ${rule.id}`);
           }
@@ -367,11 +363,13 @@ const textModeSchema = chatRuleSchema.shape.mode.default("exact"),
         }),
       },
     };
+    return settings === undefined ? registration : { ...registration, settings };
   };
 
-const encounterFactories = new WeakSet();
-const isEncounterFactory = (value: unknown): value is EncounterFactory =>
-  typeof value === "function" && encounterFactories.has(value);
+const encounterFactories = new WeakSet<EncounterFactory>();
+const encounterFactorySchema = z
+  .custom<EncounterFactory>()
+  .refine((factory) => encounterFactories.has(factory));
 
 const defineEncounter = <const D extends Definition>(
   definition: D & NoInfer<CheckedDefinition<D>>,
@@ -392,4 +390,4 @@ function compileEncounter<const D extends Definition>(
   );
 }
 
-export { compileEncounter, defineEncounter, isEncounterFactory };
+export { compileEncounter, defineEncounter, encounterFactorySchema };

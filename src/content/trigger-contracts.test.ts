@@ -295,17 +295,15 @@ it.each([false, true])("delivers dynamic audio-only alerts with owned=%s", (owne
         eventKind: "gameLog",
         match: { code: "0038", text: "warn" },
 
-        postRun: () => ({
-          alerts: [
-            {
-              ...(owned ? { id: "audio" } : {}),
-              messageKey: "warning",
-              display: false,
-              durationMs: 2500,
-              speechKey: "warning",
-            },
-          ],
-        }),
+        postRun: () => {
+          const alert = {
+            messageKey: "warning",
+            display: false,
+            durationMs: 2500,
+            speechKey: "warning",
+          };
+          return { alerts: [owned ? { ...alert, id: "audio" } : alert] };
+        },
       },
     ],
   } satisfies EncounterDefinition;

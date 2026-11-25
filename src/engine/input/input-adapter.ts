@@ -1,6 +1,6 @@
 import { session } from "$src/engine/session/session";
 import { prepare } from "$src/engine/session/session-input";
-import type { sessionSchemas } from "$src/engine/session/session-schema";
+import type { SessionContextInput, sessionSchemas } from "$src/engine/session/session-schema";
 import { z } from "zod";
 
 import { inputProtocol } from "./input-protocol";
@@ -15,11 +15,15 @@ type Result<Kind extends Outcome = Outcome> = {
 
 const sequenceStep = 1,
   source = z.string().nonempty(),
-  create = (encounter: unknown, sourceId: unknown, context?: unknown): State => ({
+  create = (encounter: unknown, sourceId: string, context?: SessionContextInput): State => ({
     session: session.create(encounter, context),
     sourceId: source.parse(sourceId),
   }),
-  advance = <Kind extends Outcome>(state: State, outcome: Kind, input: unknown): Result<Kind> => {
+  advance = <Kind extends Outcome>(
+    state: State,
+    outcome: Kind,
+    input: z.input<typeof sessionSchemas.inputSchema>,
+  ): Result<Kind> => {
     const prepared = prepare(input);
     return {
       outcome,
@@ -79,10 +83,10 @@ const sequenceStep = 1,
     if (event.sourceId !== state.sourceId) {
       throw new Error("Unexpected input source");
     }
-    if (typeof previous !== "undefined" && event.sequence <= previous) {
+    if (previous !== undefined && event.sequence <= previous) {
       throw new RangeError("Input sequence is out of order");
     }
-    if (typeof previous !== "undefined" && event.sequence - previous !== sequenceStep) {
+    if (previous !== undefined && event.sequence - previous !== sequenceStep) {
       return advance(state, "discontinuity", {
         elapsedMs: event.elapsedMs,
         kind: "sourceLost",

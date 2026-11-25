@@ -1,4 +1,5 @@
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { alertPresentation } from "$src/engine/alert-presentation";
 import { session } from "$src/engine/session/session";
 import { assert, constantFrom, integer, property } from "fast-check";
@@ -9,6 +10,19 @@ import { compileEncounter } from "./compile-encounter";
 import { callout, responses } from "./global/responses";
 
 vi.setConfig({ testTimeout: 5000 });
+
+type ResponseOverrides = Partial<
+  Pick<NonNullable<Parameters<typeof compileEncounter>[0]["triggers"]>[number], "id">
+> & {
+  alert?: { messageKey: string; speechKey?: string };
+  capture?: unknown;
+  delayMs?: unknown;
+  outputId?: unknown;
+  postRun?: unknown;
+  resolve?: unknown;
+  response?: unknown;
+  suppressMs?: unknown;
+};
 
 const catalogs = {
     en: '[messages]\nwarning="Warning"\nspoken="Move {{player}}"',
@@ -21,7 +35,7 @@ const catalogs = {
     sequence,
     line: `[12:00:00.000] ChatLog 00:0038::${text}`,
   }),
-  compile = (options: Record<string, unknown>, sources = catalogs) =>
+  compile = (options: ResponseOverrides, sources = catalogs) =>
     compileEncounter(
       {
         id: "responses",
@@ -209,7 +223,7 @@ it("evaluates once at the deadline with current evidence and original capture", 
 
 it.each(["sourceLost", "reset", "zone", "wipe"])("cancels delayed responses on %s", (kind) => {
   const evaluate = vi.fn<ResponseDefinition["evaluate"]>(warning.evaluate);
-  let invalidation: Record<string, unknown> = { kind, elapsedMs: 5, sequence: 3 };
+  let invalidation: InputFixture = { kind, elapsedMs: 5, sequence: 3 };
   if (kind === "zone") {
     invalidation = {
       kind: "log",

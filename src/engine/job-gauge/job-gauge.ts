@@ -89,7 +89,7 @@ const layout = "FFXIVClientStructs:b69073ae2d789527fc1b9a78aa7aa590e0f299dc",
     }
   },
   // Match only non-obsolete upstream public properties; raw flags and reserved bytes remain available separately.
-  derived = (name: (typeof definitions)[number]["name"], view: DataView): Record<string, Value> => {
+  derived = (name: (typeof definitions)[number]["name"], view: DataView) => {
     if (name === "BlackMage") {
       const stance = view.getInt8(2);
       return { AstralStacks: Math.max(stance, 0), UmbralStacks: Math.max(-stance, 0) };
@@ -146,7 +146,7 @@ const layout = "FFXIVClientStructs:b69073ae2d789527fc1b9a78aa7aa590e0f299dc",
       kind: "event",
     };
   },
-  parse = (input: unknown): Result => {
+  parse = (input: z.output<z.ZodJSONSchema>): Result => {
     const result = schema.safeParse(input);
     if (!result.success) {
       return { kind: "invalid", reason: result.error.message };

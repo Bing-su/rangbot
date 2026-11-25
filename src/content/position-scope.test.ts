@@ -138,11 +138,11 @@ it("keeps encounter floors independent while the router shares territory evidenc
     chat(4, "wipe"),
     chat(5, "probe"),
   ]) {
-    current = router.step(current, {
-      ...input,
-      sourceId: "scope",
-      ...(input.kind === "log" ? { imported: false } : {}),
-    }).state;
+    const event = { ...input, sourceId: "scope" };
+    current = router.step(
+      current,
+      input.kind === "log" ? { ...event, imported: false } : event,
+    ).state;
   }
   expect(current.session.alerts.map(({ contentId, values }) => ({ contentId, values }))).toEqual([
     { contentId: "position-scope", values: { encounter: "invalidated", territory: "available" } },

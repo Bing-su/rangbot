@@ -1,7 +1,8 @@
 import type { diagnostics } from "$src/diagnostics";
 import { chatRules } from "$src/engine/chat/chat-rules";
-import { router } from "$src/engine/encounter-router";
+import { type RouteDefinition, router } from "$src/engine/encounter-router";
 import { createReplayRecorder } from "$src/engine/replay-recording";
+import type { SessionContextInput } from "$src/engine/session/session-schema";
 import { hostClient } from "$src/host/host-client";
 import type { Observations } from "$src/lib/diagnostics/act-diagnostics";
 import { isEqual } from "es-toolkit";
@@ -16,12 +17,8 @@ type Recorder = ReturnType<typeof createReplayRecorder>;
 type RecordingState = Readonly<{ status: Recorder["status"] | "idle" | "armed"; bytes: number }>;
 
 interface ConnectionOptions {
-  encounters: readonly {
-    id: string;
-    encounter: unknown;
-    zoneIds?: readonly string[] | undefined;
-  }[];
-  context: () => unknown;
+  encounters: readonly RouteDefinition[];
+  context: () => SessionContextInput;
   contentLanguage: () => string;
   diagnostic: (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => void;
   connected: () => void;
@@ -31,7 +28,7 @@ interface ConnectionOptions {
 
 interface LiveConnection {
   start: (options: ConnectionOptions) => () => void;
-  setContext: (context: unknown) => void;
+  setContext: (context: SessionContextInput) => void;
   recordNextSession: () => void;
   stopRecording: () => void;
   discardRecording: () => void;
@@ -325,7 +322,7 @@ const createLiveConnection = (): LiveConnection => {
       globalThis.clearInterval(watchdog);
     };
   };
-  const setContext = (context: unknown) => {
+  const setContext = (context: SessionContextInput) => {
     if (state !== undefined) {
       const next = router.setContext(state, context);
       if (!isEqual(state.sourceSession.context, next.sourceSession.context)) {

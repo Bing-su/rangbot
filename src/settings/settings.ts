@@ -71,7 +71,7 @@ const version = 12,
     }
   },
   encode = (input: unknown) => stringify(settingsSchema.parse(input)),
-  settings = { decode, defaults, encode, version };
+  settings = { decode, defaults, encode, version } as const;
 
 export { settings };
 export type Settings = z.infer<typeof settingsSchema>;

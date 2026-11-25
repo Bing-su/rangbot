@@ -2,6 +2,7 @@ import examples from "$project/tests/fixtures/overlay-events.json";
 import wire from "$project/tests/fixtures/overlay-input.json";
 import statusTimeline from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { example as encounter } from "$project/tests/fixtures/synthetic-example/encounter";
+import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { router } from "$src/engine/encounter-router";
 import { inputAdapter as adapter } from "$src/engine/input/input-adapter";
 import { replay } from "$src/engine/replay";
@@ -13,7 +14,7 @@ import { overlayInput } from "./overlay-input";
 vi.setConfig({ testTimeout: 5000 });
 
 const sourceId = "overlay-fixture",
-  message = (payload: unknown, sequence = 1) => ({
+  message = (payload: InputFixture, sequence = 1) => ({
     elapsedMs: sequence,
     imported: false,
     kind: "overlayEvent",
@@ -193,12 +194,16 @@ describe("ordered OverlayPlugin event input", () => {
       throw new Error("Missing broadcast fixture");
     }
     const { msg } = snapshot.event;
-    if (typeof msg !== "object" || msg === null) {
+    if (!(msg instanceof Object)) {
       throw new Error("Missing nested object");
+    }
+    const values: unknown = Object.getOwnPropertyDescriptor(msg, "values")?.value;
+    if (!Array.isArray(values)) {
+      throw new Error("Missing nested values");
     }
     expect(Object.isFrozen(snapshot)).toBe(true);
     expect(Object.isFrozen(msg)).toBe(true);
-    expect(Object.isFrozen(Reflect.get(msg, "values"))).toBe(true);
+    expect(Object.isFrozen(values)).toBe(true);
     expect(Reflect.set(msg, "values", [])).toBe(false);
   });
 

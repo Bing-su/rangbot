@@ -88,11 +88,12 @@ export function inspectPositionEvidence(
   options: EvidenceOptions,
   query?: PositionOutcome,
 ): EvidenceResult {
-  const actor = view.actor(typeof target === "string" ? target : target?.id);
+  const isReference = typeof target === "object" && target !== null;
+  const actor = view.actor(isReference ? target.id : (target ?? undefined));
   if (actor.id === undefined) {
     return { kind: "missing", reason: "invalidActor" };
   }
-  if (typeof target === "object" && target !== null && !actor.matchesReference(target)) {
+  if (isReference && !actor.matchesReference(target)) {
     return { kind: "missing", reason: "actorChanged" };
   }
   return inspectSamples(view, actor.id, options, query);
@@ -141,12 +142,15 @@ export function missingPositionRequest(
       missing.add(actor.id);
     }
   }
-  return missing.size === 0
-    ? undefined
-    : {
-        actorIds: [...missing],
-        ...timing,
-        ...(evidence.notBeforeMs === undefined ? {} : { notBeforeMs: evidence.notBeforeMs }),
-        ...(evidence.required === "heading" ? { required: ["heading"] as const } : {}),
-      };
+  if (missing.size === 0) {
+    return undefined;
+  }
+  const request: PositionRequest = { actorIds: [...missing], ...timing };
+  if (evidence.notBeforeMs !== undefined) {
+    request.notBeforeMs = evidence.notBeforeMs;
+  }
+  if (evidence.required === "heading") {
+    request.required = ["heading"];
+  }
+  return request;
 }
