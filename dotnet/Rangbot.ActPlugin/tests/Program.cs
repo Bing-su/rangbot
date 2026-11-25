@@ -89,7 +89,7 @@ internal static class Program
                 CheckPositionQueryRefresh(assembly);
             }).GetAwaiter().GetResult();
             CheckProcessSource(assembly);
-            CheckOverlayMessage(assembly);
+            CheckSurfaceDescriptors(assembly);
             CheckChatFilter(assembly);
             CheckPositioning(assembly);
             CheckSurfacePositionCommands(plugin);
@@ -1288,13 +1288,13 @@ internal static class Program
         Action<string> post = messages.Add;
         string request = Guid.NewGuid().ToString("N");
 
-        reply.Invoke(diagnostics, ["invalid", null, false, null, post]);
-        reply.Invoke(diagnostics, [request, null, false, null, post]);
+        reply.Invoke(diagnostics, ["invalid", null, null, post]);
+        reply.Invoke(diagnostics, [request, null, null, post]);
         Dictionary<string, object> message = new JavaScriptSerializer()
             .Deserialize<Dictionary<string, object>>(messages.Single());
         if (!Equals(message["kind"], "hostDiagnostics") || !Equals(message["requestId"], request)
             || !Equals(message["packetProfile"], "Unavailable") || !Equals(message["captureStatus"], "Idle")
-            || message["inputSource"] is not null || message["preview"] is not null)
+            || message["inputSource"] is not null || message.ContainsKey("preview"))
         {
             throw new InvalidOperationException("The diagnostic reply must describe the idle input without changing it.");
         }
@@ -1336,22 +1336,20 @@ internal static class Program
         }
     }
 
-    private static void CheckOverlayMessage(Assembly assembly)
+    private static void CheckSurfaceDescriptors(Assembly assembly)
     {
-        Type messageType = assembly.GetType("Rangbot.Host.OverlayMessage", true)!;
-        MethodInfo parse = messageType.GetMethod("Parse")!;
-        byte[] header = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 1, 124, 0, 0, 1, 184];
-        string json = "{\"sourceId\":\"smoke\",\"sequence\":1,\"expiresMs\":4000,\"image\":\"" + Convert.ToBase64String(header) + "\"}";
-        object? valid = parse.Invoke(null, [json, "smoke", 0L, 0L]);
-        if (valid is null || messageType.GetProperty("Image")!.GetValue(valid) is not byte[]
-            || parse.Invoke(null, [json, "smoke", 0L, 4000L]) is not null)
-        {
-            throw new InvalidOperationException("The .NET Framework overlay message validation failed.");
-        }
         Type surfaceType = assembly.GetType("Rangbot.Host.SurfaceUpdate", true)!;
         MethodInfo read = surfaceType.GetMethod("Parse")!, present = surfaceType.GetMethod("CanPresent")!;
         const string descriptor = "{\"surface\":\"alerts\",\"sourceId\":\"smoke\",\"sequence\":2,\"frameId\":3,\"width\":560,\"height\":240,\"expiresMs\":3000,\"preview\":false}";
         object surface = read.Invoke(null, [descriptor]) ?? throw new InvalidOperationException("Surface descriptor rejected.");
+        const string diagnostic = """{"surface":"diagnostic","sourceId":"diagnostic","sequence":0,"frameId":1,"width":560,"height":520,"expiresMs":null,"preview":true}""";
+        if (read.Invoke(null, [diagnostic]) is not object preview
+            || surfaceType.GetProperty("Diagnostic")!.GetValue(preview) is not true
+            || read.Invoke(null, [diagnostic.Replace("true", "false")]) is not null
+            || read.Invoke(null, [diagnostic.Replace("520", "2")]) is not null)
+        {
+            throw new InvalidOperationException("Shared diagnostic descriptor validation failed.");
+        }
         // Late work, including expiry and source loss, cannot permanently disable the producer.
         if (present.Invoke(surface, ["smoke", 1L, 2L, 2L, 0L]) is not true
             || present.Invoke(surface, ["replacement", 1L, 2L, 2L, 0L]) is not null

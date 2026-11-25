@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { hostClient } from "$src/host/host-client";
+  import { type DiagnosticPreviewStatus, hostClient } from "$src/host/host-client";
   import { onMount } from "svelte";
 
   import { drawOverlay } from "./draw-overlay";
@@ -31,6 +31,11 @@
     previewSurface: Surface;
   } = $props();
   let snapshotAt = 0;
+  let drawDiagnostic: (() => Promise<DiagnosticPreviewStatus>) | undefined;
+
+  export async function previewDiagnostic(): Promise<DiagnosticPreviewStatus> {
+    return (await drawDiagnostic?.()) ?? "unavailable";
+  }
   $effect(() => {
     snapshotAt = checkpoint === undefined ? 0 : performance.now();
   });
@@ -81,6 +86,12 @@
         }
       },
       stream = createSurfaceStream(failed, wake);
+
+    drawDiagnostic = async () => {
+      const canvas = document.createElement("canvas");
+      await drawOverlay(canvas, $state.snapshot(preview));
+      return disposed ? "unavailable" : stream.previewDiagnostic(canvas);
+    };
 
     $effect(() => {
       // Track nested settings before async drawing so resize, opacity and localization wake the renderer.
@@ -136,7 +147,7 @@
         hadFailure = await drawOverlay(canvas, work.display, surface);
       }
       if (disposed || settings !== work.configuration || work.current !== checkpoint) {
-        // Cancelled drawing may have changed the canvas; the next image must be rebuilt even if its key returns.
+        // The canvas may hold pixels from a stale frame even if its cache key returns.
         cached.delete(surface);
         return false;
       }
@@ -244,6 +255,7 @@
     wake();
     return () => {
       disposed = true;
+      drawDiagnostic = undefined;
       globalThis.clearTimeout(timer);
       stream.dispose();
     };

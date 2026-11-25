@@ -38,7 +38,7 @@ internal sealed partial class Host
                 {
                     previewExpirations.Remove(surface);
                     OverlayWindow? target = surface == "timeline" ? host.overlay : host.alertsOverlay;
-                    if (target?.IsPositioning != true) { target?.UpdateFrame(null); }
+                    if (target?.IsPositioning != true) { target?.ClearFrame(); }
                 }
             }
         }
@@ -62,12 +62,24 @@ internal sealed partial class Host
             }
 
             buffers.Clear(); presentedFrames.Clear(); unavailablePositions.Clear();
-            foreach (string surface in new[] { "timeline", "alerts" })
+            foreach (string surface in new[] { "timeline", "alerts", "diagnostic" })
             {
-                CoreWebView2SharedBuffer buffer = core.Environment.CreateSharedBuffer(SurfaceUpdate.Capacity);
-                buffers.Add(surface, buffer);
-                core.PostSharedBufferToScript(buffer, CoreWebView2SharedBufferAccess.ReadWrite,
-                    JsonSerializer.Serialize(new { kind = "overlayBuffer", surface, capacity = SurfaceUpdate.Capacity }));
+                try
+                {
+                    CoreWebView2SharedBuffer buffer = core.Environment.CreateSharedBuffer(SurfaceUpdate.Capacity);
+                    buffers.Add(surface, buffer);
+                    core.PostSharedBufferToScript(buffer, CoreWebView2SharedBufferAccess.ReadWrite,
+                        JsonSerializer.Serialize(new { kind = "overlayBuffer", surface, capacity = SurfaceUpdate.Capacity }));
+                }
+                catch (Exception) when (surface == "diagnostic")
+                {
+                    if (buffers.TryGetValue(surface, out CoreWebView2SharedBuffer? buffer))
+                    {
+                        buffers.Remove(surface);
+                        buffer.Dispose();
+                    }
+                    diagnostics.WriteLog("error", "overlay", "DIAGNOSTIC_SURFACE_CONNECT_FAILED");
+                }
             }
         }
 
@@ -75,12 +87,13 @@ internal sealed partial class Host
         {
             SurfaceUpdate? update = SurfaceUpdate.Parse(json);
             if (update is null) { host.ClearOverlay(); return; }
-            bool ok = false;
+            bool ok = update.Diagnostic;
+            string? diagnostic = update.Diagnostic ? "unavailable" : null;
             try
             {
                 lock (gameInput.SyncRoot)
                 {
-                    OverlayWindow? target = update.Surface == "timeline" ? host.overlay : host.alertsOverlay;
+                    OverlayWindow? target = update.Surface == "alerts" ? host.alertsOverlay : host.overlay;
                     if (target is null || target.IsDisposed || !buffers.TryGetValue(update.Surface, out CoreWebView2SharedBuffer? buffer))
                     {
                         return;
@@ -93,7 +106,15 @@ internal sealed partial class Host
                         return;
                     }
 
-                    if (update.Preview)
+                    if (update.Diagnostic)
+                    {
+                        if (!target.IsHandleCreated || host.overlayExpires is not null
+                            || IsPreviewing("timeline") || IsPreviewing("alerts"))
+                        {
+                            return;
+                        }
+                    }
+                    else if (update.Preview)
                     {
                         if (!IsPreviewing(update.Surface))
                         {
@@ -113,7 +134,7 @@ internal sealed partial class Host
                         if (permitted is null) { ok = true; return; }
                         if (!permitted.Value)
                         {
-                            target.UpdateFrame(null);
+                            target.ClearFrame();
                             return;
                         }
 
@@ -130,21 +151,41 @@ internal sealed partial class Host
                         pixelCopies[update.Surface] = pixels;
                     }
                     Marshal.Copy(buffer.Buffer, pixels, 0, pixels.Length);
-                    bool available = target.UpdatePixels(pixels, update.Width, update.Height);
-                    if (update.Height > 2) { ReportPositionAvailability(core, update.Surface, available); }
+                    if (update.Diagnostic)
+                    {
+                        diagnostics.ShowPreview(target, pixels, update.Width, update.Height);
+                        diagnostic = "displayed";
+                    }
+                    else
+                    {
+                        bool available = target.UpdatePixels(pixels, update.Width, update.Height);
+                        if (!update.IsClear)
+                        {
+                            if (available) { diagnostics.ClosePreview(); }
+                            ReportPositionAvailability(core, update.Surface, available);
+                        }
+                    }
                     presentedFrames[update.Surface] = update.FrameId;
                     ok = true;
                 }
             }
             catch (Exception)
             {
-                host.ClearOverlay();
+                if (update.Diagnostic) { diagnostic = "failed"; }
+                else { host.ClearOverlay(); }
                 diagnostics.WriteLog("error", "overlay", "SURFACE_PRESENT_FAILED");
             }
             finally
             {
                 // Acknowledge after copying so the producer cannot overwrite pixels being read.
-                core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind = "surfacePresented", surface = update.Surface, frameId = update.FrameId, ok }));
+                try
+                {
+                    core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind = "surfacePresented", surface = update.Surface, frameId = update.FrameId, ok, diagnostic }));
+                }
+                catch (Exception) when (update.Diagnostic)
+                {
+                    diagnostics.WriteLog("error", "overlay", "DIAGNOSTIC_SURFACE_ACK_FAILED");
+                }
             }
         }
 
@@ -154,7 +195,7 @@ internal sealed partial class Host
             if (!changed) { return; }
             if (!available)
             {
-                (surface == "timeline" ? host.overlay : host.alertsOverlay)?.UpdateFrame(null);
+                (surface == "timeline" ? host.overlay : host.alertsOverlay)?.ClearFrame();
                 diagnostics.WriteLog("warning", "overlay", "SURFACE_POSITION_UNAVAILABLE");
             }
             PostPositionRestore(core.PostWebMessageAsJson, surface, available);
@@ -184,6 +225,7 @@ internal sealed partial class Host
                     view.CoreWebView2.NavigationStarting += (_, args) =>
                     {
                         gameInput.DetachPage();
+                        diagnostics.ClosePreview();
                         host.ClearOverlay(force: true);
                         previewExpirations.Clear();
                         host.overlay?.CancelPositioning();
@@ -194,6 +236,7 @@ internal sealed partial class Host
                     view.CoreWebView2.ProcessFailed += (_, _) =>
                     {
                         gameInput.DetachPage();
+                        diagnostics.ClosePreview();
                         host.ClearOverlay(force: true);
                         previewExpirations.Clear();
                         host.overlay?.CancelPositioning();
@@ -248,7 +291,11 @@ internal sealed partial class Host
                 {
                     string surface = message.Substring(previewPrefix.Length);
                     bool ok = surface is "timeline" or "alerts";
-                    if (ok) { previewExpirations[surface] = gameInput.Clock.ElapsedMilliseconds + 4000; }
+                    if (ok)
+                    {
+                        diagnostics.ClosePreview();
+                        previewExpirations[surface] = gameInput.Clock.ElapsedMilliseconds + 4000;
+                    }
                     core.PostWebMessageAsJson(JsonSerializer.Serialize(new { kind = "surfacePreviewStatus", surface, ok }));
                     return;
                 }
@@ -259,8 +306,8 @@ internal sealed partial class Host
                 {
                     string surface = message.Substring(clearSurfacePrefix.Length);
                     previewExpirations.Remove(surface);
-                    if (surface == "timeline") { host.overlay?.UpdateFrame(null); }
-                    if (surface == "alerts") { host.alertsOverlay?.UpdateFrame(null); }
+                    if (surface == "timeline") { host.overlay?.ClearFrame(); }
+                    if (surface == "alerts") { host.alertsOverlay?.ClearFrame(); }
                     return;
                 }
                 const string positionPrefix = "rangbot:position:";
@@ -274,7 +321,7 @@ internal sealed partial class Host
                 const string diagnosticsPrefix = "rangbot:diagnostics:";
                 if (message.StartsWith(diagnosticsPrefix, StringComparison.Ordinal))
                 {
-                    diagnostics.Reply(message.Substring(diagnosticsPrefix.Length), host.overlay, host.overlayExpires is not null,
+                    diagnostics.Reply(message.Substring(diagnosticsPrefix.Length), host.overlay,
                         host.diagnosticFrameSequence, core.PostWebMessageAsJson);
                     return;
                 }
@@ -413,7 +460,7 @@ internal sealed partial class Host
             if (action != "on")
             {
                 previewExpirations.Remove(surface);
-                target.UpdateFrame(null);
+                target.ClearFrame();
             }
 
             post(save

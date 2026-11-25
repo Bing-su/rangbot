@@ -400,29 +400,10 @@ const live = (
       ...captureChecks(host),
     ];
   },
-  overlayImage = async (frame: OverlayFrame) => {
-    const canvas = document.createElement("canvas"),
-      surface = document.createElement("canvas");
-    await drawOverlay(surface, frame);
-    // The one-shot diagnostic protocol has a fixed size; live output uses raw shared surfaces.
-    canvas.width = (380 * frame.scale) / 100;
-    canvas.height = (440 * frame.scale) / 100;
-    const context = canvas.getContext("2d");
-    context?.drawImage(surface, 0, 0);
-    if (context === null || context.getImageData(10, 10, 1, 1).data[3] === 0) {
-      throw new Error("Sample timeline was not painted");
-    }
-    return {
-      height: canvas.height,
-      image: canvas.toDataURL("image/png").slice("data:image/png;base64,".length),
-      width: canvas.width,
-    };
-  },
   canvas = async (frame: OverlayFrame): Promise<Result> => {
     const start = performance.now();
     try {
       const rendered = document.createElement("canvas");
-      // Check the live renderer's physical bounds, not the fixed-size diagnostic PNG protocol.
       await drawOverlay(rendered, frame);
       return {
         ...sample("overlay.canvas", "overlay.preview", frame.surfaceSizes.timeline, () => ({
@@ -579,7 +560,7 @@ const live = (
     pluginVersion: host?.pluginVersion ?? null,
     region: host?.region ?? null,
   }),
-  actDiagnostics = { canvas, checks, collect, environment, overlayImage };
+  actDiagnostics = { canvas, checks, collect, environment };
 
 export { actDiagnostics };
 export type { Check, Observations, Result, Run };

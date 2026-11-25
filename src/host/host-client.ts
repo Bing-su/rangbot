@@ -31,16 +31,22 @@ interface HostBridge {
   postMessage?: (message: string) => void;
 }
 
+const surfaceChannel = z.enum(["timeline", "alerts", "diagnostic"]);
+export type SurfaceChannel = z.infer<typeof surfaceChannel>;
+
 interface SurfaceFrame {
   sourceId: string;
   sequence: number;
   expiresMs: number | null;
   preview: boolean;
-  surface: "timeline" | "alerts";
+  surface: SurfaceChannel;
   frameId: number;
   width: number;
   height: number;
 }
+
+const diagnosticPreviewStatus = z.enum(["displayed", "unavailable", "failed"]);
+export type DiagnosticPreviewStatus = z.infer<typeof diagnosticPreviewStatus>;
 
 const maximumStartPayloadLength = 65_536,
   hostPosition = z.strictObject({ left: z.int32(), top: z.int32() }),
@@ -95,9 +101,7 @@ const maximumStartPayloadLength = 65_536,
     kind: z.literal("hostDiagnostics"),
     requestId: z.string(),
   }),
-  probe = async (
-    preview?: string,
-  ): Promise<
+  probe = async (): Promise<
     | { status: "received"; evidence: z.output<typeof diagnosticResponse> }
     | { status: "unavailable" | "timeout" | "invalid" | "sendFailed" }
   > => {
@@ -126,8 +130,7 @@ const maximumStartPayloadLength = 65_536,
       };
       bridge.addEventListener("message", receive);
       try {
-        const command = preview === undefined ? requestId : `${requestId}:${preview}`;
-        bridge.postMessage?.(`rangbot:diagnostics:${command}`);
+        bridge.postMessage?.(`rangbot:diagnostics:${requestId}`);
       } catch {
         resolve({ status: "sendFailed" });
       }
@@ -327,8 +330,13 @@ const maximumStartPayloadLength = 65_536,
     }
   },
   connectSurfaces = (
-    receive: (surface: "timeline" | "alerts", buffer: ArrayBuffer) => void,
-    acknowledge: (surface: "timeline" | "alerts", frameId: number, ok: boolean) => void,
+    receive: (surface: SurfaceChannel, buffer: ArrayBuffer) => void,
+    acknowledge: (
+      surface: SurfaceChannel,
+      frameId: number,
+      ok: boolean,
+      diagnostic?: DiagnosticPreviewStatus | null,
+    ) => void,
     fail: () => void,
   ) => {
     const bridge = findBridge();
@@ -340,13 +348,13 @@ const maximumStartPayloadLength = 65_536,
     const buffers: ArrayBuffer[] = [],
       received = new Set<string>(),
       timeout = globalThis.setTimeout(() => {
-        if (received.size !== 2) {
+        if (!received.has("timeline") || !received.has("alerts")) {
           fail();
         }
       }, 3000),
       metadata = z.strictObject({
         kind: z.literal("overlayBuffer"),
-        surface: z.enum(["timeline", "alerts"]),
+        surface: surfaceChannel,
         capacity: z.literal(5_760_000),
       }),
       shared = (event: Event) => {
@@ -377,13 +385,19 @@ const maximumStartPayloadLength = 65_536,
         const parsed = z
           .strictObject({
             kind: z.literal("surfacePresented"),
-            surface: z.enum(["timeline", "alerts"]),
+            surface: surfaceChannel,
             frameId: z.number().int().positive(),
             ok: z.boolean(),
+            diagnostic: diagnosticPreviewStatus.nullish(),
           })
           .safeParse(data);
         if (parsed.success) {
-          acknowledge(parsed.data.surface, parsed.data.frameId, parsed.data.ok);
+          acknowledge(
+            parsed.data.surface,
+            parsed.data.frameId,
+            parsed.data.ok,
+            parsed.data.diagnostic,
+          );
         }
       };
     bridge.addEventListener("sharedbufferreceived", shared);

@@ -109,8 +109,8 @@ internal sealed partial class Host : IActPluginV1, IDisposable
     private void ClearOverlay(bool force = false)
     {
         overlayExpires = null;
-        if (force || webView?.IsPreviewing("timeline") != true) { overlay?.UpdateFrame(null); }
-        if (force || webView?.IsPreviewing("alerts") != true) { alertsOverlay?.UpdateFrame(null); }
+        if (force || webView?.IsPreviewing("timeline") != true) { overlay?.ClearFrame(); }
+        if (force || webView?.IsPreviewing("alerts") != true) { alertsOverlay?.ClearFrame(); }
     }
 
     private void UpdateCounts(object? sender, EventArgs args)

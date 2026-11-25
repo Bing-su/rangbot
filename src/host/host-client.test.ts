@@ -133,7 +133,6 @@ describe("experimental host messages", () => {
       overlayHeight: null,
       overlayPositionVisible: null,
       overlayFrameSequence: null,
-      preview: null,
       overlayReady: true,
       packetCallbacks: 0,
       packetFamilies: [],

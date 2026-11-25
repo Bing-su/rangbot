@@ -1,9 +1,6 @@
 using System;
 using System.Drawing;
-using System.Drawing.Imaging;
 using System.Globalization;
-using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Rangbot.Host;
 
@@ -160,40 +157,17 @@ internal sealed class OverlayWindow : Form
         }
     }
 
-    public void UpdateFrame(byte[]? png)
+    internal void ClearFrame()
     {
-        // PNG remains a one-shot diagnostic input; live animation uses shared RGBA pixels.
-        if (png is null)
-        {
-            Size size = new(Math.Max(32, Width), Math.Max(32, Height));
-            surface.Update(Handle, Location, size, new byte[size.Width * size.Height * 4]);
-            return;
-        }
-        using MemoryStream stream = new(png);
-        using Image decoded = Image.FromStream(stream);
-        using Bitmap bitmap = new(decoded.Width, decoded.Height, PixelFormat.Format32bppArgb);
-        using (Graphics graphics = Graphics.FromImage(bitmap))
-        {
-            graphics.DrawImageUnscaled(decoded, 0, 0);
-        }
-
-        BitmapData data = bitmap.LockBits(new Rectangle(0, 0, bitmap.Width, bitmap.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-        byte[] rgba = new byte[bitmap.Width * bitmap.Height * 4];
-        try { Marshal.Copy(data.Scan0, rgba, 0, rgba.Length); }
-        finally { bitmap.UnlockBits(data); }
-        for (int index = 0; index < rgba.Length; index += 4)
-        {
-            (rgba[index], rgba[index + 2]) = (rgba[index + 2], rgba[index]);
-        }
-
-        if (!UpdatePixels(rgba, bitmap.Width, bitmap.Height)) { throw new InvalidOperationException("Overlay position is unavailable."); }
+        Size size = new(Math.Max(32, Width), Math.Max(32, Height));
+        surface.Update(Handle, Location, size, new byte[size.Width * size.Height * 4]);
     }
 
     internal bool UpdatePixels(byte[] rgba, int width, int height)
     {
         // Ignore stale render sizes until the browser receives the completed native resize.
         if (positioning && (resizing || width != Width || height != Height)) { return true; }
-        if (height <= 2) { UpdateFrame(null); return true; }
+        if (height <= 2) { ClearFrame(); return true; }
         if (height < 32) { height = 32; Array.Resize(ref rgba, width * height * 4); }
         Size size = new(width, height);
         if (!IsVisibleOnMonitor(new Rectangle(Location, size)))

@@ -79,7 +79,7 @@ internal static class Program
         CheckCallbackLineSelection();
         CheckChatFilters();
         CheckSpikeCounts();
-        CheckOverlayMessages();
+        CheckSurfaceDescriptors();
         CheckOverlayPositions();
         CheckOverlayScale();
         CheckConcurrentOrdering();
@@ -2012,7 +2012,6 @@ internal static class Program
         Require(OverlayScale.TryGetSize("75", out System.Drawing.Size small) && small == new System.Drawing.Size(285, 330), "75 percent must preserve the frame aspect ratio");
         Require(OverlayScale.TryGetSize("150", out System.Drawing.Size large) && large == new System.Drawing.Size(570, 660), "150 percent must preserve the frame aspect ratio");
         Require(!OverlayScale.TryGetSize("0", out _) && !OverlayScale.TryGetSize("125.5", out _) && !OverlayScale.TryGetSize("999999999999999999999999", out _), "unsupported and overflowing scales must fail closed");
-        Require(!OverlayScale.IsSupportedSize(uint.MaxValue, uint.MaxValue), "oversized frame dimensions must be rejected");
     }
 
     private static void CheckOverlayPositions()
@@ -2488,30 +2487,23 @@ internal static class Program
         Require(JsonNode.DeepEquals(expected, JsonNode.Parse(SpikeCounts.ToJson(5, 2, 1, 2, 0, 0, PacketProfileStatus.Active))), "diagnostic message must match the shared fixture");
     }
 
-    private static void CheckOverlayMessages()
+    private static void CheckSurfaceDescriptors()
     {
-        byte[] header = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 1, 124, 0, 0, 1, 184];
-        string valid = "{\"sourceId\":\"act-1\",\"sequence\":5,\"expiresMs\":5000,\"image\":\"" + Convert.ToBase64String(header) + "\"}";
-        OverlayMessage? message = OverlayMessage.Parse(valid, "act-1", 4, 2000);
-        Require(message?.Image is not null && message.ExpiresMs == 5000, "valid frame header must be accepted");
-        byte[] larger = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 1, 219, 0, 0, 2, 38];
-        string scaled = "{\"sourceId\":\"act-1\",\"sequence\":5,\"expiresMs\":5000,\"image\":\"" + Convert.ToBase64String(larger) + "\"}";
-        Require(OverlayMessage.Parse(scaled, "act-1", 4, 2000)?.Image is not null, "125 percent frame must be accepted");
-        larger[23]++;
-        string invalidSize = "{\"sourceId\":\"act-1\",\"sequence\":5,\"expiresMs\":5000,\"image\":\"" + Convert.ToBase64String(larger) + "\"}";
-        Require(OverlayMessage.Parse(invalidSize, "act-1", 4, 2000) is null, "unsupported frame dimensions must be rejected");
-        Require(OverlayMessage.Parse(valid, "act-2", 4, 2000, out bool oldSource) is null && oldSource,
-            "a frame from a replaced source must be ignored");
-        Require(OverlayMessage.Parse(valid, "act-1", 6, 2000, out bool oldSequence) is null && oldSequence,
-            "an older frame from the same source must be ignored");
-        Require(OverlayMessage.Parse(valid, "act-1", 4, 5000) is null, "expired alert must be rejected");
-        Require(OverlayMessage.Parse(valid, "act-1", 4, 999) is null, "overlong lifetime must be rejected");
-        Require(OverlayMessage.Parse("{}", "act-1", 0, 0) is null, "missing fields must be rejected");
-        Require(OverlayMessage.Parse("{invalid", "act-1", 0, 0, out bool malformedIsObsolete) is null && !malformedIsObsolete,
-            "malformed JSON must remain a frame failure");
-        OverlayMessage? empty = OverlayMessage.Parse("{\"sourceId\":\"act-1\",\"sequence\":6,\"expiresMs\":null,\"image\":null}", "act-1", 5, 2000);
-        Require(empty is not null && empty.Image is null, "empty display must be accepted");
-        Require(OverlayMessage.Parse("{\"sourceId\":\"act-1\",\"sequence\":6,\"expiresMs\":5000,\"image\":\"aGVsbG8=\"}", "act-1", 5, 2000) is null, "non-PNG data must be rejected");
+        const string live = """{"surface":"alerts","sourceId":"act-1","sequence":5,"frameId":6,"width":560,"height":440,"expiresMs":5000,"preview":false}""";
+        SurfaceUpdate? frame = SurfaceUpdate.Parse(live);
+        Require(frame is not null && !frame.Diagnostic && frame.CanPresent("act-1", 4, 5, 5, 2000) is true, "current live frame must be accepted");
+        Require(frame?.CanPresent("act-2", 4, 5, 5, 2000) is null && frame?.CanPresent("act-1", 6, 6, 5, 2000) is null,
+            "replaced sources and older frames must be ignored");
+        Require(frame?.CanPresent("act-1", 4, 5, 5, 5000) is null, "expired frames must be ignored");
+        Require(frame?.CanPresent("act-1", 4, 5, 5, 999) is false, "overlong lifetime must be rejected");
+        Require(frame is { IsClear: false } && SurfaceUpdate.Parse(live.Replace("440", "2", StringComparison.Ordinal)) is { IsClear: true },
+            "a clear frame remains valid without presenting live content");
+        const string diagnostic = """{"surface":"diagnostic","sourceId":"diagnostic","sequence":0,"frameId":1,"width":560,"height":520,"expiresMs":null,"preview":true}""";
+        Require(SurfaceUpdate.Parse(diagnostic) is { Diagnostic: true, Width: 560, Height: 520 }, "diagnostics must support configured window sizes");
+        Require(SurfaceUpdate.Parse(diagnostic.Replace("true", "false", StringComparison.Ordinal)) is null, "diagnostic frames require preview mode");
+        Require(SurfaceUpdate.Parse(diagnostic.Replace("null", "4000", StringComparison.Ordinal)) is null, "diagnostics use the host preview lifetime");
+        Require(SurfaceUpdate.Parse(diagnostic.Replace("520", "2", StringComparison.Ordinal)) is null, "an empty diagnostic frame cannot be displayed");
+        Require(SurfaceUpdate.Parse("{}") is null && SurfaceUpdate.Parse("{invalid") is null, "missing fields and malformed JSON must be rejected");
     }
 
     private static void Require(bool condition, string message)

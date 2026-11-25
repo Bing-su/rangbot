@@ -11,7 +11,6 @@
   import logo from "./assets/rangbot.svg";
   import { diagnostics } from "./diagnostics";
   import { hostClient } from "./host/host-client";
-  import { actDiagnostics } from "./lib/diagnostics/act-diagnostics";
   import type { Run } from "./lib/diagnostics/act-diagnostics";
   import { diagnosticController } from "./lib/diagnostics/diagnostic-controller.svelte";
   import InfoPanel from "./lib/diagnostics/info-panel.svelte";
@@ -41,7 +40,8 @@
   let primaryTab = $state("settings");
 
   let diagnosticEntries: ReturnType<typeof diagnostics.append> = $state([]),
-    trainingFrame: OverlayFrame | undefined = $state();
+    trainingFrame: OverlayFrame | undefined = $state(),
+    liveSurfaces: ReturnType<typeof LiveSurfaces> | undefined = $state();
 
   const logDiagnostic = (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => {
     diagnosticEntries = diagnostics.append(diagnosticEntries, kind, Date.now());
@@ -143,15 +143,12 @@
         alerts: preferences.state.overlayAlerts ? frame.alerts : [],
       };
     },
-    runPreview = async (kind: PreviewKind, report: PreviewReport, frame?: OverlayFrame) => {
+    runPreview = async (kind: PreviewKind, report: PreviewReport) => {
       try {
         if (kind === "overlay") {
-          const { image } = await actDiagnostics.overlayImage(frame ?? diagnosticFrame());
-          const probe = await hostClient.probe(image);
-          if (probe.status !== "received" || probe.evidence.preview !== "Displayed") {
-            const unavailable =
-              probe.status === "unavailable" ||
-              (probe.status === "received" && probe.evidence.preview === "Unavailable");
+          const result = await liveSurfaces?.previewDiagnostic();
+          if (result !== "displayed") {
+            const unavailable = result === undefined || result === "unavailable";
             report(
               unavailable ? "unavailable" : "failed",
               unavailable ? "OVERLAY_PREVIEW_UNAVAILABLE" : "OVERLAY_PREVIEW_FAILED",
@@ -410,6 +407,7 @@
 <!-- Keep long panels, such as diagnostics, from pushing navigation below the viewport. -->
 <main class="flex h-svh flex-col overflow-hidden p-3 sm:p-4">
   <LiveSurfaces
+    bind:this={liveSurfaces}
     {checkpoint}
     frame={livePresentation.frame}
     {demoFrame}

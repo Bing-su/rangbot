@@ -1,14 +1,25 @@
-import { hostClient } from "$src/host/host-client";
+import {
+  type DiagnosticPreviewStatus,
+  type SurfaceChannel,
+  hostClient,
+} from "$src/host/host-client";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
 import { createSurfaceStream } from "./surface-stream";
 
 vi.setConfig({ testTimeout: 5000 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 const setup = () => {
     // Capacity is validated by the bridge; these tests need only enough bytes for their pixels.
-    const buffers = { timeline: new ArrayBuffer(64), alerts: new ArrayBuffer(64) },
+    const buffers = {
+        timeline: new ArrayBuffer(64),
+        alerts: new ArrayBuffer(64),
+        diagnostic: new ArrayBuffer(64),
+      },
       failed = vi.fn<() => void>(),
       disposed = vi.fn<() => void>(),
       cleared = vi.spyOn(hostClient, "clearOverlays").mockReturnValue(true),
@@ -17,6 +28,7 @@ const setup = () => {
     vi.spyOn(hostClient, "connectSurfaces").mockImplementation((receive, ack) => {
       receive("timeline", buffers.timeline);
       receive("alerts", buffers.alerts);
+      receive("diagnostic", buffers.diagnostic);
       acknowledge = ack;
       return disposed;
     });
@@ -27,8 +39,8 @@ const setup = () => {
       posted,
       cleared,
       stream: createSurfaceStream(failed),
-      ack: (surface: "timeline" | "alerts", id: number, ok = true) =>
-        acknowledge?.(surface, id, ok),
+      ack: (surface: SurfaceChannel, id: number, ok = true, diagnostic?: DiagnosticPreviewStatus) =>
+        acknowledge?.(surface, id, ok, diagnostic),
     };
   },
   checkpoint = { sourceId: "test", sequence: 1, expiresMs: 3000, preview: false },
@@ -77,6 +89,71 @@ it("stops a rejected surface while the other surface remains available", () => {
   expect(failed).toHaveBeenCalledOnce();
   expect(posted).toHaveBeenCalledOnce();
   expect(cleared).toHaveBeenCalledExactlyOnceWith("alerts");
+});
+
+it("keeps pending diagnostic and live frames on separate buffers", async () => {
+  const { stream, buffers, posted, ack } = setup();
+  const live = canvas();
+  stream.send("timeline", live, checkpoint);
+  ack("timeline", 1);
+  const sample = stream.previewDiagnostic(
+    canvas(3, () => ({ data: new Uint8ClampedArray(12).fill(64) })),
+  );
+  stream.send("timeline", live, checkpoint, false);
+  expect(posted.mock.calls.map(([frame]) => frame.surface)).toEqual([
+    "timeline",
+    "diagnostic",
+    "timeline",
+  ]);
+  expect(new Uint8Array(buffers.diagnostic)[0]).toBe(64);
+  expect(new Uint8Array(buffers.timeline)[0]).toBe(128);
+  ack("diagnostic", 2, true, "displayed");
+  await expect(sample).resolves.toBe("displayed");
+});
+
+it("keeps the live surface usable when the host cannot display a diagnostic preview", async () => {
+  const { stream, ack, failed } = setup();
+  const sample = stream.previewDiagnostic(canvas());
+  ack("diagnostic", 1, true, "unavailable");
+  await expect(sample).resolves.toBe("unavailable");
+  expect(stream.ready("timeline")).toBe(true);
+  expect(failed).not.toHaveBeenCalled();
+});
+
+it("keeps sending live frames when a diagnostic acknowledgement never arrives", async () => {
+  vi.useFakeTimers();
+  const { stream, posted, ack, cleared, failed } = setup();
+  const sample = stream.previewDiagnostic(canvas());
+  await vi.advanceTimersByTimeAsync(3001);
+  await expect(sample).resolves.toBe("failed");
+  stream.send("timeline", canvas(), checkpoint);
+  expect(posted.mock.calls.map(([frame]) => frame.surface)).toEqual(["diagnostic", "timeline"]);
+  expect(stream.deadline()).toBeDefined();
+  expect(cleared).not.toHaveBeenCalled();
+  expect(failed).not.toHaveBeenCalled();
+  // The diagnostic buffer still belongs to the host until it acknowledges that exact frame.
+  await expect(stream.previewDiagnostic(canvas())).resolves.toBe("unavailable");
+  ack("diagnostic", 1, true, "displayed");
+  const retry = stream.previewDiagnostic(canvas());
+  ack("diagnostic", 3, true, "displayed");
+  await expect(retry).resolves.toBe("displayed");
+});
+
+it("allows another diagnostic and live frame after a diagnostic send failure", async () => {
+  const { stream, posted, ack, cleared, failed } = setup();
+  posted.mockReturnValueOnce(false);
+  await expect(stream.previewDiagnostic(canvas())).resolves.toBe("failed");
+  stream.send("timeline", canvas(), checkpoint);
+  const sample = stream.previewDiagnostic(canvas());
+  ack("diagnostic", 3, true, "displayed");
+  await expect(sample).resolves.toBe("displayed");
+  expect(posted.mock.calls.map(([frame]) => frame.surface)).toEqual([
+    "diagnostic",
+    "timeline",
+    "diagnostic",
+  ]);
+  expect(cleared).not.toHaveBeenCalled();
+  expect(failed).not.toHaveBeenCalled();
 });
 
 it("times out even an empty pending frame and suppresses repeated acknowledged clears", () => {

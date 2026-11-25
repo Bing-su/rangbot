@@ -21,17 +21,4 @@ public static class OverlayScale
         size = new Size(380 * percent / 100, 440 * percent / 100);
         return true;
     }
-
-    /// <summary>Accepts only frame dimensions corresponding to supported window sizes.</summary>
-    public static bool IsSupportedSize(uint width, uint height)
-    {
-        foreach (int percent in Supported)
-        {
-            if (width == (uint)(380 * percent / 100) && height == (uint)(440 * percent / 100))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
 }

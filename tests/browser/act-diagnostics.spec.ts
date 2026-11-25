@@ -6,6 +6,36 @@ import { z } from "zod";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
+    const capacity = 5_760_000;
+    const diagnosticBuffer = new ArrayBuffer(capacity);
+    const publishBuffer = (surface: string, buffer: ArrayBuffer) => {
+      globalThis.dispatchEvent(
+        Object.assign(new Event("sharedbufferreceived"), {
+          additionalData: { kind: "overlayBuffer", surface, capacity },
+          getBuffer: () => buffer,
+        }),
+      );
+    };
+    const observeDiagnosticFrame = (descriptor: string) => {
+      const frame: unknown = JSON.parse(descriptor);
+      if (
+        frame instanceof Object &&
+        "surface" in frame &&
+        frame.surface === "diagnostic" &&
+        "frameId" in frame &&
+        "width" in frame &&
+        "height" in frame
+      ) {
+        const pixels = new Uint8Array(
+          diagnosticBuffer,
+          0,
+          Number(frame.width) * Number(frame.height) * 4,
+        );
+        if (pixels.some((value, index) => index % 4 === 3 && value !== 0)) {
+          document.documentElement.dataset.diagnosticFrame = JSON.stringify(frame);
+        }
+      }
+    };
     Object.defineProperty(globalThis, "chrome", {
       configurable: true,
       value: {
@@ -13,6 +43,19 @@ test.beforeEach(async ({ page }) => {
           addEventListener: globalThis.addEventListener.bind(globalThis),
           removeEventListener: globalThis.removeEventListener.bind(globalThis),
           postMessage: (message: string) => {
+            if (message === "rangbot:surfaces:connect") {
+              for (const surface of ["timeline", "alerts", "diagnostic"]) {
+                publishBuffer(
+                  surface,
+                  surface === "diagnostic" ? diagnosticBuffer : new ArrayBuffer(capacity),
+                );
+              }
+              return;
+            }
+            if (message.startsWith("rangbot:surface:")) {
+              observeDiagnosticFrame(message.slice("rangbot:surface:".length));
+              return;
+            }
             if (message.startsWith("rangbot:surface-preview:")) {
               globalThis.dispatchEvent(
                 new MessageEvent("message", {
@@ -41,7 +84,7 @@ test.beforeEach(async ({ page }) => {
             if (!message.startsWith("rangbot:diagnostics:")) {
               return;
             }
-            const [, , requestId, image] = message.split(":");
+            const [, , requestId] = message.split(":");
             const inputSource = globalThis.diagnosticInputSource;
             const lostSource = globalThis.diagnosticLostSource;
             const height = globalThis.diagnosticOverlayHeight;
@@ -70,7 +113,6 @@ test.beforeEach(async ({ page }) => {
                   overlayHeight: height ?? null,
                   overlayPositionVisible: null,
                   overlayFrameSequence: null,
-                  preview: image === undefined ? null : "Displayed",
                   overlayReady: height !== undefined,
                   packetCallbacks: 1,
                   packetFamilies: [
@@ -284,13 +326,18 @@ test("sorts log sources by time and distinguishes filtered empty results", async
 test("runs isolated checks, preserves settings, and opens a failed check's log", async ({
   page,
 }) => {
-  await page.goto("/");
-  const original = await page.evaluate(() => localStorage.getItem("rangbot.settings"));
-  await page.getByRole("tab", { exact: true, name: "Diagnostics" }).click();
-  await expect(page.getByRole("tablist", { name: "Diagnostics" })).toHaveCSS(
-    "flex-direction",
-    "row",
-  );
+  const original = await test.step("Configures the window and opens Diagnostics", async () => {
+    await page.goto("/");
+    const windowWidth = page.getByRole("spinbutton", { name: "Window width" });
+    await windowWidth.fill("640");
+    await windowWidth.press("Tab");
+    await page.getByRole("tab", { exact: true, name: "Diagnostics" }).click();
+    await expect(page.getByRole("tablist", { name: "Diagnostics" })).toHaveCSS(
+      "flex-direction",
+      "row",
+    );
+    return page.evaluate(() => localStorage.getItem("rangbot.settings"));
+  });
   await page.getByRole("button", { name: "Run all" }).click();
   const rows = page.getByRole("region", { name: "Full Test" });
   await expect(rows.getByRole("button", { name: "Copy result" })).toBeEnabled();
@@ -323,7 +370,7 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
   const overlay = rows
     .getByRole("listitem")
     .filter({ has: page.getByRole("button", { name: "Rerun · Overlay" }) });
-  await test.step("Preview, confirm, and open a correlated log", async () => {
+  await test.step("Acknowledges a diagnostic frame at the configured width", async () => {
     await overlay.getByText("Details", { exact: true }).click();
     // Finish expansion before scrolling to Confirm, so it cannot move between pointer down and up.
     await overlay
@@ -332,6 +379,41 @@ test("runs isolated checks, preserves settings, and opens a failed check's log",
         await Promise.all(element.getAnimations().map(async (animation) => animation.finished));
       });
     await overlay.getByRole("button", { name: "Preview" }).click();
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-diagnostic-frame",
+      /"surface":"diagnostic"/u,
+    );
+    const frame = z
+      .object({ frameId: z.number().int(), width: z.number() })
+      .parse(JSON.parse((await page.locator("html").getAttribute("data-diagnostic-frame")) ?? ""));
+    await rows.getByRole("button", { name: "Copy result" }).click();
+    expect(await page.evaluate(() => String(globalThis.diagnosticCopy))).not.toContain(
+      "NATIVE_PREVIEW_SHOWN",
+    );
+    expect(frame.width).toBe(640);
+    await page.evaluate(
+      (frameId) =>
+        globalThis.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              kind: "surfacePresented",
+              surface: "diagnostic",
+              frameId,
+              ok: true,
+              diagnostic: "displayed",
+            },
+          }),
+        ),
+      frame.frameId,
+    );
+    await expect
+      .poll(async () => {
+        await rows.getByRole("button", { name: "Copy result" }).click();
+        return page.evaluate(() => String(globalThis.diagnosticCopy));
+      })
+      .toContain("NATIVE_PREVIEW_SHOWN");
+  });
+  await test.step("Confirms the preview and opens a correlated log", async () => {
     const beforeConfirmation = await page.evaluate(() => Date.now());
     await overlay.getByRole("button", { name: "Confirm" }).click();
     const confirmed = overlay.locator("li").filter({ hasText: "USER_CONFIRMED" });

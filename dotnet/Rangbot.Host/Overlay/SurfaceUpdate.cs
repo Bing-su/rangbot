@@ -13,7 +13,7 @@ public sealed class SurfaceUpdate
     /// <summary>Bytes reserved for each independently acknowledged surface.</summary>
     public const int Capacity = 900 * 1600 * 4;
 
-    /// <summary>The independently positioned destination.</summary>
+    /// <summary>The independently acknowledged pixel channel.</summary>
     [DataMember(Name = "surface", IsRequired = true)] public string Surface { get; private set; } = "";
 
     /// <summary>The authoritative input session.</summary>
@@ -37,6 +37,12 @@ public sealed class SurfaceUpdate
     /// <summary>Whether these pixels belong to an explicit positioning session.</summary>
     [DataMember(Name = "preview", IsRequired = true)] public bool Preview { get; private set; }
 
+    /// <summary>Whether to present the shared pixels in the temporary diagnostic window.</summary>
+    public bool Diagnostic => Surface == "diagnostic";
+
+    /// <summary>Whether this frame clears the surface.</summary>
+    public bool IsClear => Height <= 2;
+
     /// <summary>Rejects invalid descriptors before any shared memory is read.</summary>
     public static SurfaceUpdate? Parse(string json)
     {
@@ -49,9 +55,10 @@ public sealed class SurfaceUpdate
         {
             using MemoryStream input = new(Encoding.UTF8.GetBytes(json));
             SurfaceUpdate? result = new DataContractJsonSerializer(typeof(SurfaceUpdate)).ReadObject(input) as SurfaceUpdate;
-            if (result is null || result.Surface is not ("timeline" or "alerts")
+            if (result is null || result.Surface is not ("timeline" or "alerts" or "diagnostic")
                 || string.IsNullOrEmpty(result.SourceId) || result.SourceId.Length > 256
                 || result.FrameId < 1 || result.Sequence < 0 || (!result.Preview && result.Sequence == 0)
+                || (result.Diagnostic && (!result.Preview || result.IsClear || result.ExpiresMs is not null))
                 || result.Width is < 1 or > 900 || result.Height is < 1 or > 1600
                 || result.Width * result.Height * 4 > Capacity)
             {

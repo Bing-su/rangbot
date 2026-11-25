@@ -90,18 +90,15 @@ internal sealed class HostDiagnostics(GameInputSession gameInput)
         PostPluginLog(post);
     }
 
-    internal void Reply(string body, OverlayWindow? overlay, bool liveFrame, long? frameSequence, Action<string> post)
+    internal void Reply(string body, OverlayWindow? overlay, long? frameSequence, Action<string> post)
     {
-        int separator = body.IndexOf(':');
-        string token = separator < 0 ? body : body.Substring(0, separator);
-        if (!Guid.TryParseExact(token, "N", out Guid request) || body.Length > 280_000)
+        if (!Guid.TryParseExact(body, "N", out Guid request))
         {
             return;
         }
         try
         {
-            string? preview = separator < 0 ? null : ShowPreview(body.Substring(separator + 1), overlay, liveFrame);
-            post(ReadDiagnostics(request, preview, overlay, frameSequence));
+            post(ReadDiagnostics(request, overlay, frameSequence));
         }
         catch (Exception)
         {
@@ -140,34 +137,25 @@ internal sealed class HostDiagnostics(GameInputSession gameInput)
         }
     }
 
-    private string ShowPreview(string encoded, OverlayWindow? overlay, bool liveFrame)
+    internal void ShowPreview(OverlayWindow overlay, byte[] pixels, int width, int height)
     {
-        if (overlay is not { IsHandleCreated: true, IsDisposed: false, IsPositioning: false } || liveFrame)
-        {
-            return "Unavailable";
-        }
-        const int durationMs = 4000;
-        string frame = JsonSerializer.Serialize(new { sourceId = "diagnostic", sequence = 1, expiresMs = durationMs, image = encoded }, DiagnosticsJson);
-        OverlayMessage? message = OverlayMessage.Parse(frame, "diagnostic", 0, 0);
-        if (message?.Image is not byte[] image)
-        {
-            return "Rejected";
-        }
         ClosePreview();
         // Use a temporary native window so the live frame and saved position remain untouched.
         OverlayWindow preview = new() { ClientSize = overlay.ClientSize, Location = overlay.Location };
         try
         {
-            preview.UpdateFrame(image);
+            if (!preview.UpdatePixels(pixels, width, height))
+            {
+                throw new InvalidOperationException("The diagnostic overlay could not present its pixels.");
+            }
             preview.Show();
             diagnosticOverlay = preview;
-            diagnosticOverlayExpires = gameInput.Clock.ElapsedMilliseconds + durationMs;
-            return "Displayed";
+            diagnosticOverlayExpires = gameInput.Clock.ElapsedMilliseconds + 4000;
         }
         catch (Exception)
         {
             preview.Dispose();
-            return "Rejected";
+            throw;
         }
     }
 
@@ -177,7 +165,7 @@ internal sealed class HostDiagnostics(GameInputSession gameInput)
         diagnosticOverlay = null;
     }
 
-    private string ReadDiagnostics(Guid request, string? preview, OverlayWindow? overlay, long? frameSequence)
+    private string ReadDiagnostics(Guid request, OverlayWindow? overlay, long? frameSequence)
     {
         lock (gameInput.SyncRoot)
         {
@@ -210,7 +198,6 @@ internal sealed class HostDiagnostics(GameInputSession gameInput)
                 overlayHeight = overlay?.ClientSize.Height,
                 overlayPositionVisible = overlay?.IsPositionVisible,
                 overlayFrameSequence = evidence.InputSource is not null ? frameSequence : null,
-                preview,
                 captureStatus = gameInput.Capture.GetStatus(),
                 captureStarted = gameInput.Capture.Started,
                 captureStopped = gameInput.Capture.Stopped || gameInput.Capture.GetStatus() == "Ready",

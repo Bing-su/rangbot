@@ -70,6 +70,8 @@ Open **Encounter → Combat** and choose a fight from the list grouped by expans
 
 Full Test shows results and next actions. Expand technical details for codes and expected/actual values. A sample result covers synthetic input; live checks require the relevant game event and observation.
 
+The overlay diagnostic preview uses the configured timeline width and the same pixel transport as live overlays. It opens a temporary window while the overlays are idle and reports success after the host displays it.
+
 Plugin Log copies the currently filtered entries as JSON, including collapsed details. Recent alerts have a separate copy action. Review copied data before sharing. See [capture and replay](client-updates.md#capture-and-replay) for packet recording and saving.
 
 Enable **Record combat decisions** in Plugin Log before reproducing missing or late guidance. It keeps up to 100 recent execution records separately from errors and connection history. Turning it off stops collection but retains existing entries for copying; it defaults to off each time Rangbot starts. Content errors and their failure metadata are still recorded while it is off. The detailed records include rule outcomes, ownership, intended times, cancellations and query freshness/field requirements, but omit raw logs, captured values, requested actor IDs and target names. They explain decisions rather than reconstructing a complete combat replay. No data is uploaded automatically.
