@@ -6,8 +6,8 @@ import {
   callout,
   canCleanse,
   canInterrupt,
-  cardinals,
   defineEncounter,
+  direction4,
   isYou,
   onCast,
   responses,
@@ -47,11 +47,10 @@ export const encounter = defineEncounter({
       match: { id: "AB1F" },
       postRun: ({ event }) => {
         const from = bearingRadians({ x: 270, y: 12 }, event);
-        const direction =
-          from === undefined ? undefined : cardinals[Math.round(from / (Math.PI / 2)) % 4];
-        if (direction === undefined) {
+        if (from === undefined) {
           return { diagnostic: "insufficientEvidence" };
         }
+        const direction = direction4(from);
         return { alerts: [callout("knockbackFrom", { ...info, values: { direction } })] };
       },
     },

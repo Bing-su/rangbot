@@ -19,6 +19,7 @@ export {
   cardinals,
   intercardinals,
   isCardinal,
+  direction4,
   direction8,
   direction16,
   directions8,

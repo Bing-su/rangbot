@@ -5,6 +5,7 @@ import {
   bearingRadians,
   cardinals,
   direction16,
+  direction4,
   direction8,
   directions16,
   directions8,
@@ -58,6 +59,20 @@ it("chooses clockwise at every half sector including wrapped turns", () => {
         );
       }
     }
+  }
+});
+
+it("rounds to the nearest cardinal and breaks exact ties clockwise", () => {
+  for (const [boundary, before, after] of [
+    [45, "N", "E"],
+    [135, "E", "S"],
+    [225, "S", "W"],
+    [315, "W", "N"],
+  ] as const) {
+    const angle = (boundary * Math.PI) / 180;
+    expect(direction4(angle - 1e-8)).toBe(before);
+    expect(direction4(angle)).toBe(after);
+    expect(direction4(angle + 1e-8 - Math.PI * 2)).toBe(after);
   }
 });
 

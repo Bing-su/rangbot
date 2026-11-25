@@ -4,8 +4,8 @@ import {
   bearingRadians,
   beforeCastEnds,
   callout,
-  cardinals,
   defineEncounter,
+  direction4,
   isYou,
   onCast,
   responses,
@@ -166,10 +166,7 @@ export const encounter = defineEncounter({
           from.kind === "available" && to.kind === "available"
             ? bearingRadians(from.observation.event, to.observation.event)
             : undefined;
-        const direction =
-          bearing === undefined
-            ? null
-            : (cardinals[Math.round(bearing / (Math.PI / 2)) % cardinals.length] ?? null);
+        const direction = bearing === undefined ? null : direction4(bearing);
         const decision = {
           state: { ...state, fireDirections: [...state.fireDirections, direction] },
         };

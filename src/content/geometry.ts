@@ -68,6 +68,10 @@ function directionAt<Direction extends string>(
   return direction;
 }
 
+export function direction4(bearing: number): (typeof cardinals)[number] {
+  return directionAt(cardinals, directionIndex(bearing, 4));
+}
+
 export function direction8(bearing: number): Direction8 {
   return directionAt(directions8, directionIndex(bearing, 8));
 }

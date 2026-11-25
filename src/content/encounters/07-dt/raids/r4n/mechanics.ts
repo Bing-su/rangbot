@@ -4,8 +4,8 @@ import {
   type Side,
   bearingRadians,
   callout,
+  direction4,
   direction8,
-  directions8,
   distance2d,
   headingBearingRadians,
   rotate8,
@@ -13,11 +13,7 @@ import {
 
 export function cleaveSafeDirection(heading: number, side: Side): Direction8 {
   // Clone cleaves are cardinal; round to four facings before rotating to the safe half.
-  const bearing = headingBearingRadians(heading);
-  const facing = directions8[(Math.round(bearing / (Math.PI / 2)) % 4) * 2];
-  if (facing === undefined) {
-    throw new Error("Missing cardinal direction");
-  }
+  const facing = direction4(headingBearingRadians(heading));
   return rotate8(facing, side === "left" ? 2 : -2);
 }
 export function collapseCleaves(directions: readonly Direction8[]): readonly Direction8[] {

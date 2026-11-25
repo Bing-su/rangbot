@@ -5,7 +5,7 @@ import {
   type RuleContext,
   bearingRadians,
   callout,
-  cardinals,
+  direction4,
   direction8,
   headingBearingRadians,
   memoryNpcId,
@@ -50,10 +50,7 @@ function recordPosition(state: State, world: World, id: string, point: Point2 | 
   if (actor === null || bearing === undefined) {
     return state;
   }
-  const direction = cardinals[Math.round(bearing / (Math.PI / 2)) % 4];
-  if (direction === undefined) {
-    return state;
-  }
+  const direction = direction4(bearing);
   const holes = state.blackHoles;
   return {
     ...state,
