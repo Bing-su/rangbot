@@ -9,9 +9,8 @@ import { statusSnapshots } from "./events/status-snapshots";
 import { wire } from "./events/wire";
 import { logEvent } from "./log-event";
 import type { LogEvent } from "./log-event";
-import { protocolLog } from "./protocol-log";
+import { type RecordData, observationHeader, protocolLog } from "./protocol-log";
 
-type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
 type Result = { kind: "event"; event: LogEvent } | { kind: "ignored" } | { kind: "invalid" };
 interface ReadLogResult {
   parsed: Result;
@@ -184,8 +183,9 @@ const { count, decimal } = wire,
     };
   },
   abilityObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       ability: fields.ability,
       abilityId: fields.id,
       actionSequence: fields.sequence,
@@ -193,9 +193,6 @@ const { count, decimal } = wire,
         flags: record.rawFields[8 + index * 2],
         value: record.rawFields[9 + index * 2],
       })),
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       metadata: {
         actionAnimationId: fields.actionAnimationId,
         actionId: fields.actionId,
@@ -231,7 +228,6 @@ const { count, decimal } = wire,
         y: fields.targetY,
         z: fields.targetZ,
       },
-      time,
     };
   },
   gainsEffectObservation = (record: RecordData) => {
@@ -258,14 +254,11 @@ const { count, decimal } = wire,
     return common;
   },
   actorMoveObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     const common = {
+      ...observationHeader(record),
       heading: fields.heading,
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
-      time,
       x: fields.x,
       y: fields.y,
       z: fields.z,
@@ -276,31 +269,25 @@ const { count, decimal } = wire,
     return common;
   },
   spawnNpcExtraObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       animationState: fields.animationState,
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       parentId: fields.parentId,
       tetherId: fields.tetherId,
-      time,
     };
   },
   actorControlExtraObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     const common = {
+      ...observationHeader(record),
       category: fields.category,
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       param1: fields.param1,
       param2: fields.param2,
       param3: fields.param3,
       param4: fields.param4,
-      time,
     };
     if (record.kind === "ActorControlSelfExtra") {
       return { ...common, param5: fields.param5, param6: fields.param6 };
@@ -308,92 +295,71 @@ const { count, decimal } = wire,
     return common;
   },
   lineRegistrationObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
       source: fields.source,
-      time,
       version: fields.version,
     };
   },
   mapEffectObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       flags: fields.flags,
       instance: fields.instance,
-      kind: record.kind,
-      lineType: record.lineType,
       location: fields.location,
-      messageType: record.messageType,
-      time,
     };
   },
   inCombatObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       inACTCombat: fields.inACTCombat,
       inGameCombat: fields.inGameCombat,
       isACTChanged: fields.isACTChanged,
       isGameChanged: fields.isGameChanged,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
-      time,
     };
   },
   rSVDataObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       key: fields.key,
-      kind: record.kind,
-      lineType: record.lineType,
       locale: fields.locale,
-      messageType: record.messageType,
-      time,
       value: fields.value,
     };
   },
   networkCancelAbilityObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
       reason: fields.reason,
       source: fields.source,
       sourceId: fields.sourceId,
-      time,
     };
   },
   wasDefeatedObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
+      ...observationHeader(record),
       source: fields.source,
       sourceId: fields.sourceId,
       target: fields.target,
       targetId: fields.targetId,
-      time,
     };
   },
   networkRaidMarkerObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
       operation: fields.operation,
-      time,
       waymark: fields.waymark,
       x: fields.x,
       y: fields.y,
@@ -401,201 +367,159 @@ const { count, decimal } = wire,
     };
   },
   networkTargetMarkerObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
       operation: fields.operation,
       targetId: fields.targetId,
       targetName: fields.targetName,
-      time,
       waymark: fields.waymark,
     };
   },
   nameToggleObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
       targetId: fields.targetId,
       targetName: fields.targetName,
-      time,
       toggle: fields.toggle,
     };
   },
   tetherObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       source: fields.source,
       sourceId: fields.sourceId,
       target: fields.target,
       targetId: fields.targetId,
-      time,
     };
   },
   mapObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       placeName: fields.placeName,
       placeNameSub: fields.placeNameSub,
       regionName: fields.regionName,
-      time,
     };
   },
   systemLogMessageObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
       instance: fields.instance,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       param0: fields.param0,
       param1: fields.param1,
       param2: fields.param2,
-      time,
     };
   },
   fateDirectorObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       category: fields.category,
       fateId: fields.fateId,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       progress: fields.progress,
-      time,
     };
   },
   cEDirectorObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       ceKey: fields.ceKey,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       numPlayers: fields.numPlayers,
       popTime: fields.popTime,
       progress: fields.progress,
       status: fields.status,
-      time,
       timeRemaining: fields.timeRemaining,
     };
   },
   startsUsingExtraObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       heading: fields.heading,
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       sourceId: fields.sourceId,
-      time,
       x: fields.x,
       y: fields.y,
       z: fields.z,
     };
   },
   abilityExtraObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       animationTargetId: fields.animationTargetId,
       dataFlag: fields.dataFlag,
       globalEffectCounter: fields.globalEffectCounter,
       heading: fields.heading,
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       sourceId: fields.sourceId,
-      time,
       x: fields.x,
       y: fields.y,
       z: fields.z,
     };
   },
   contentFinderSettingsObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       explorerMode: fields.explorerMode,
       inContentFinderContent: fields.inContentFinderContent,
-      kind: record.kind,
       levelSync: fields.levelSync,
-      lineType: record.lineType,
-      messageType: record.messageType,
       minimalItemLevel: fields.minimalItemLevel,
       silenceEcho: fields.silenceEcho,
-      time,
       unrestrictedParty: fields.unrestrictedParty,
       zoneId: fields.zoneId,
       zoneName: fields.zoneName,
     };
   },
   npcYellObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
+      ...observationHeader(record),
       npcId: fields.npcId,
       npcNameId: fields.npcNameId,
       npcYellId: fields.npcYellId,
-      time,
     };
   },
   battleTalk2Observation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       displayMs: fields.displayMs,
       instance: fields.instance,
       instanceContentTextId: fields.instanceContentTextId,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       npcId: fields.npcId,
       npcNameId: fields.npcNameId,
-      time,
     };
   },
   countdownObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       countdownTime: fields.countdownTime,
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
       result: fields.result,
-      time,
       worldId: fields.worldId,
     };
   },
   countdownCancelObservation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     return {
+      ...observationHeader(record),
       id: fields.id,
-      kind: record.kind,
-      lineType: record.lineType,
-      messageType: record.messageType,
       name: fields.name,
-      time,
       worldId: fields.worldId,
     };
   },

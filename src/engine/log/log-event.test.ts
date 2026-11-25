@@ -1,8 +1,8 @@
+import { parseLine } from "$project/tests/helpers/parsed-log";
 import { describe, expect, expectTypeOf, it, vi } from "vite-plus/test";
 
 import { logEvent } from "./log-event";
 import type { LogEvent } from "./log-event";
-import { parseLine } from "./parsed-log";
 
 vi.setConfig({ testTimeout: 5000 });
 

@@ -1,10 +1,8 @@
-import type { protocolLog } from "$src/engine/log/protocol-log";
+import { type RecordData, observationHeader } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
 import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
-
-type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
 
 const base = { time: wire.time },
   actorId = z.string().regex(/^[0-9a-f]{8}$/i),
@@ -63,11 +61,12 @@ const base = { time: wire.time },
     z: coordinateInput,
   }),
   observation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Other families are dispatched by log-input.
     switch (record.kind) {
       case "NetworkDoT": {
         return {
+          ...observationHeader(record),
           currentHp: fields.currentHp,
           currentMp: fields.currentMp,
           damage: fields.damage,
@@ -75,11 +74,8 @@ const base = { time: wire.time },
           effectId: fields.effectId,
           heading: fields.heading,
           id: fields.id,
-          kind: record.kind,
-          lineType: record.lineType,
           maxHp: fields.maxHp,
           maxMp: fields.maxMp,
-          messageType: record.messageType,
           name: fields.name,
           source: fields.source,
           sourceCurrentHp: fields.sourceCurrentHp,
@@ -91,7 +87,6 @@ const base = { time: wire.time },
           sourceX: fields.sourceX,
           sourceY: fields.sourceY,
           sourceZ: fields.sourceZ,
-          time,
           which: fields.which,
           x: fields.x,
           y: fields.y,

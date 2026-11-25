@@ -1,10 +1,8 @@
-import type { protocolLog } from "$src/engine/log/protocol-log";
+import { type RecordData, observationHeader } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
 import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
-
-type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
 
 const base = { time: wire.time },
   hex = z.string().regex(/^[0-9a-f]+$/i),
@@ -23,21 +21,18 @@ const base = { time: wire.time },
   }),
   inputSchema = actorControl,
   observation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Other families are dispatched by log-input.
     switch (record.kind) {
       case "ActorControl": {
         return {
+          ...observationHeader(record),
           command: fields.command,
           data0: fields.data0,
           data1: fields.data1,
           data2: fields.data2,
           data3: fields.data3,
           instance: fields.instance,
-          kind: record.kind,
-          lineType: record.lineType,
-          messageType: record.messageType,
-          time,
         };
       }
       default: {

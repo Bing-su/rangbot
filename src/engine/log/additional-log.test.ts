@@ -1,7 +1,6 @@
+import { parseLine } from "$project/tests/helpers/parsed-log";
 // Network fields follow the documented ACT record layout.
 import { describe, expect, it, vi } from "vite-plus/test";
-
-import { parseLine } from "./parsed-log";
 
 vi.setConfig({ testTimeout: 5000 });
 

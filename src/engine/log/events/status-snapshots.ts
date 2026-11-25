@@ -1,10 +1,8 @@
-import type { protocolLog } from "$src/engine/log/protocol-log";
+import { type RecordData, observationHeader } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
 import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
-
-type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
 
 const base = { time: wire.time },
   actorId = z.string().regex(/^[0-9a-f]{8}$/i),
@@ -92,11 +90,12 @@ const base = { time: wire.time },
     }),
   ]),
   observation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Other families are dispatched by log-input.
     switch (record.kind) {
       case "StatusEffect": {
         return {
+          ...observationHeader(record),
           currentShield: fields.currentShield,
           data0: fields.data0,
           data1: fields.data1,
@@ -104,16 +103,12 @@ const base = { time: wire.time },
           heading: fields.heading,
           hp: fields.hp,
           jobLevelData: fields.jobLevelData,
-          kind: record.kind,
-          lineType: record.lineType,
           maxHp: fields.maxHp,
           maxMp: fields.maxMp,
-          messageType: record.messageType,
           mp: fields.mp,
           statusWords: record.rawFields.slice(18),
           target: fields.target,
           targetId: fields.targetId,
-          time,
           x: fields.x,
           y: fields.y,
           z: fields.z,
@@ -121,31 +116,25 @@ const base = { time: wire.time },
       }
       case "StatusList3": {
         return {
+          ...observationHeader(record),
           id: fields.id,
-          kind: record.kind,
-          lineType: record.lineType,
-          messageType: record.messageType,
           name: fields.name,
           statusWords: record.rawFields.slice(4),
-          time,
         };
       }
       case "StatusEffectListForay3": {
         return {
+          ...observationHeader(record),
           currentHp: fields.currentHp,
           currentMp: fields.currentMp,
           currentShield: fields.currentShield,
           heading: fields.heading,
           id: fields.id,
           jobLevelData: fields.jobLevelData,
-          kind: record.kind,
-          lineType: record.lineType,
           maxHp: fields.maxHp,
           maxMp: fields.maxMp,
-          messageType: record.messageType,
           name: fields.name,
           statusWords: record.rawFields.slice(15),
-          time,
           x: fields.x,
           y: fields.y,
           z: fields.z,

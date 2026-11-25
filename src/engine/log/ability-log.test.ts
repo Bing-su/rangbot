@@ -1,6 +1,5 @@
+import { parseLine } from "$project/tests/helpers/parsed-log";
 import { describe, expect, it, vi } from "vite-plus/test";
-
-import { parseLine } from "./parsed-log";
 
 vi.setConfig({ testTimeout: 5000 });
 

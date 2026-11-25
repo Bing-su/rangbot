@@ -218,4 +218,14 @@ const byType = new Map<string, Definition>(
   },
   protocolLog = { definitions, parse };
 
-export { protocolLog };
+function observationHeader({
+  kind,
+  lineType,
+  messageType,
+  time,
+}: RecordData): Pick<RecordData, "kind" | "lineType" | "messageType" | "time"> {
+  return { kind, lineType, messageType, time };
+}
+
+export { observationHeader, protocolLog };
+export type { RecordData };

@@ -1,4 +1,4 @@
-import { parseLine } from "$src/engine/log/parsed-log";
+import { parseLine } from "$project/tests/helpers/parsed-log";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { timelineDocument } from "./timeline-document";

@@ -1,5 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
-import { parseLine } from "$src/engine/log/parsed-log";
+import { parseLine } from "$project/tests/helpers/parsed-log";
 import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });

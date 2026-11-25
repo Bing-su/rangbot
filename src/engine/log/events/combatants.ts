@@ -1,10 +1,8 @@
-import type { protocolLog } from "$src/engine/log/protocol-log";
+import { type RecordData, observationHeader } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
 import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
-
-type RecordData = Extract<ReturnType<typeof protocolLog.parse>, { kind: "event" }>["event"];
 
 const base = { time: wire.time },
   hex32 = z.string().regex(/^[0-9a-f]{8}$/i),
@@ -128,27 +126,24 @@ const base = { time: wire.time },
     }),
   ]),
   observation = (record: RecordData) => {
-    const { fields, time } = record;
+    const { fields } = record;
     // oxlint-disable-next-line typescript/switch-exhaustiveness-check -- Other families go through log-input.
     switch (record.kind) {
       case "AddedCombatant":
       case "RemovedCombatant": {
         const common = {
+          ...observationHeader(record),
           currentHp: fields.currentHp,
           currentMp: fields.currentMp,
           heading: fields.heading,
           hp: fields.hp,
           id: fields.id,
           job: fields.job,
-          kind: record.kind,
           level: fields.level,
-          lineType: record.lineType,
-          messageType: record.messageType,
           mp: fields.mp,
           name: fields.name,
           npcBaseId: fields.npcBaseId,
           npcNameId: fields.npcNameId,
-          time,
           world: fields.world,
           x: fields.x,
           y: fields.y,
@@ -161,30 +156,24 @@ const base = { time: wire.time },
       }
       case "CombatantMemory": {
         return {
+          ...observationHeader(record),
           change: fields.change,
           entries: record.repeating,
           id: fields.id,
-          kind: record.kind,
-          lineType: record.lineType,
-          messageType: record.messageType,
-          time,
         };
       }
       case "NetworkEffectResult": {
         return {
+          ...observationHeader(record),
           currentHp: fields.currentHp,
           currentMp: fields.currentMp,
           currentShield: fields.currentShield,
           heading: fields.heading,
           id: fields.id,
-          kind: record.kind,
-          lineType: record.lineType,
           maxHp: fields.maxHp,
           maxMp: fields.maxMp,
-          messageType: record.messageType,
           name: fields.name,
           sequenceId: fields.sequenceId,
-          time,
           x: fields.x,
           y: fields.y,
           z: fields.z,
@@ -192,17 +181,14 @@ const base = { time: wire.time },
       }
       case "NetworkUpdateHP": {
         return {
+          ...observationHeader(record),
           currentHp: fields.currentHp,
           currentMp: fields.currentMp,
           heading: fields.heading,
           id: fields.id,
-          kind: record.kind,
-          lineType: record.lineType,
           maxHp: fields.maxHp,
           maxMp: fields.maxMp,
-          messageType: record.messageType,
           name: fields.name,
-          time,
           x: fields.x,
           y: fields.y,
           z: fields.z,

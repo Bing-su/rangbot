@@ -1,9 +1,8 @@
+import { parseLine } from "$project/tests/helpers/parsed-log";
 import { session } from "$src/engine/session/session";
 import { world } from "$src/engine/world/world";
 import { assert, integer, property, uniqueArray } from "fast-check";
 import { describe, expect, it, vi } from "vite-plus/test";
-
-import { parseLine } from "./parsed-log";
 
 vi.setConfig({ testTimeout: 5000 });
 
