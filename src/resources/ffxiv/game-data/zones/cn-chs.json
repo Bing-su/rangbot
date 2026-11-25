@@ -1,7 +1,7 @@
 {
   "edition": "cn",
   "api": "https://boilmaster-chs.augenfrosch.dev/api",
-  "version": "5c744a8d8daafb25",
+  "version": "a72e645591e5bf8b",
   "language": "chs",
   "schema": "exdschema@2:rev:e773c41a90aed788cf4c1c48469fa85618ef01fb",
   "rows": [

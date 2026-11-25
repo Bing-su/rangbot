@@ -1,7 +1,7 @@
 {
   "edition": "tw",
   "api": "https://boilmaster-tc.augenfrosch.dev/api",
-  "version": "a3fd242bcc1416ef",
+  "version": "bb7e329953b56b0f",
   "language": "tc",
   "schema": "exdschema@2:rev:cc92abc5e4968ce74999696070225431942a94ff",
   "rows": [
