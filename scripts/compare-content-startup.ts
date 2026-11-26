@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
 
 import { chromium } from "@playwright/test";
@@ -156,8 +157,9 @@ async function compare(first: string, second: string) {
   }
 }
 
-const [, , baseline, precompiled] = process.argv;
-if (baseline === undefined || precompiled === undefined) {
+const { positionals } = parseArgs({ allowPositionals: true });
+const [baseline, precompiled] = positionals;
+if (baseline === undefined || precompiled === undefined || positionals.length !== 2) {
   throw new Error(
     "Usage: bun scripts/compare-content-startup.ts <baseline-dist> <precompiled-dist>",
   );

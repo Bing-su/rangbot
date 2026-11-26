@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 import { parse } from "smol-toml";
 import { z } from "zod";
@@ -57,18 +58,18 @@ const runCoverage = async (paths: string[]) => {
   );
 };
 
-const run = async (paths: string[]) => {
-  if (paths[0] === "--replay") {
-    return runReplay(paths.slice(1));
+const run = async (mode: string | undefined, paths: string[]) => {
+  if (mode === "replay") {
+    return runReplay(paths);
   }
-  if (paths[0] === "--coverage") {
-    return runCoverage(paths.slice(1));
+  if (mode === "coverage") {
+    return runCoverage(paths);
   }
-  const [mode, opcode, inspectionPath] = paths;
-  if (mode === "--ability-extra-aoe") {
-    const [, , slots, capturePath] = paths;
+  const [opcode, inspectionPath] = paths;
+  if (mode === "ability-extra-aoe") {
+    const [, slots, capturePath] = paths;
     if (
-      paths.length !== 4 ||
+      paths.length !== 3 ||
       opcode === undefined ||
       slots === undefined ||
       capturePath === undefined
@@ -83,13 +84,13 @@ const run = async (paths: string[]) => {
       unsignedDecimal.pipe(abilityExtraAoeSlots).parse(slots),
     );
   }
-  if (mode === "--map-effect-single" || mode === "--actor-cast") {
-    if (paths.length !== 3 || opcode === undefined || inspectionPath === undefined) {
-      throw new Error(`Usage: bun run captures ${mode} <decimal-opcode> <capture.json>`);
+  if (mode === "map-effect-single" || mode === "actor-cast") {
+    if (paths.length !== 2 || opcode === undefined || inspectionPath === undefined) {
+      throw new Error(`Usage: bun run captures --${mode} <decimal-opcode> <capture.json>`);
     }
     const source = await readFile(inspectionPath, "utf8"),
       selected = unsignedDecimal.pipe(opcodeSchema).parse(opcode);
-    return mode === "--actor-cast"
+    return mode === "actor-cast"
       ? inspectActorCast(source, selected)
       : inspectSingleMapEffect(source, selected);
   }
@@ -103,7 +104,22 @@ const run = async (paths: string[]) => {
 };
 
 if (import.meta.main) {
-  const report = await run(process.argv.slice(2));
+  const { positionals, tokens } = parseArgs({
+    allowPositionals: true,
+    options: {
+      replay: { type: "boolean" },
+      coverage: { type: "boolean" },
+      "ability-extra-aoe": { type: "boolean" },
+      "map-effect-single": { type: "boolean" },
+      "actor-cast": { type: "boolean" },
+    },
+    tokens: true,
+  });
+  const modeOptions = tokens.filter((token) => token.kind === "option");
+  if (modeOptions.length > 1) {
+    throw new Error("Specify at most one capture mode option.");
+  }
+  const report = await run(modeOptions[0]?.name, positionals);
   // Replay emits the external ACT log protocol; investigation commands emit one JSON document.
   if (report !== undefined) {
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");

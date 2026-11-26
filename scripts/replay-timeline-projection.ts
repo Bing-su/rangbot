@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { recordingSchema, replayTimelineRecording } from "$src/engine/timeline/timeline-recording";
@@ -14,7 +15,8 @@ const envelopeSchema = z.object({
 });
 
 async function main() {
-  const args = z.tuple([z.string(), z.string(), z.string()]).parse(process.argv.slice(2));
+  const { positionals } = parseArgs({ allowPositionals: true });
+  const args = z.tuple([z.string(), z.string(), z.string()]).parse(positionals);
   const [source, projection] = await Promise.all([
     readFile(args[0], "utf8"),
     readFile(args[1], "utf8"),

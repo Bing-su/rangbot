@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { readFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
 
 import { parse } from "smol-toml";
 import { z } from "zod";
@@ -89,8 +90,9 @@ const compareOpcodes = (
 };
 
 if (import.meta.main) {
-  const path = process.argv.at(2);
-  if (path === undefined || process.argv.length !== 3) {
+  const { positionals } = parseArgs({ allowPositionals: true });
+  const [path] = positionals;
+  if (path === undefined || positionals.length !== 1) {
     throw new Error("Usage: bun run compare:opcodes <path-to-upstream-opcodes.jsonc>");
   }
 

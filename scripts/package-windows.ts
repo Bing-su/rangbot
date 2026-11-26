@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 
 import { zipSync } from "fflate";
 import { z } from "zod";
@@ -48,15 +49,10 @@ function run(command: string, args: string[], captureOutput = false) {
   return captureOutput ? result.stdout.trim() : "";
 }
 
-function readPackageIdentity(args: string[]): PackageIdentity {
+function readPackageIdentity(tag: string | undefined): PackageIdentity {
   const revision = commitHash.parse(run("git", ["rev-parse", "HEAD"], true));
-  if (args.length === 0) {
+  if (tag === undefined) {
     return { revision };
-  }
-
-  const [option, tag] = args;
-  if (args.length !== 2 || option !== "--release" || tag === undefined) {
-    throw new Error("Usage: bun run package:windows [--release vYYYY.MM.DD[.N]]");
   }
 
   const match = releaseTagPattern.exec(tag);
@@ -183,7 +179,12 @@ function writeArchive(staging: string, identity: PackageIdentity) {
 }
 
 function packageWindows() {
-  const identity = readPackageIdentity(process.argv.slice(2));
+  const { values } = parseArgs({ options: { release: { type: "string", multiple: true } } });
+  const releaseTags = values.release ?? [];
+  if (releaseTags.length > 1) {
+    throw new Error("Specify --release only once.");
+  }
+  const identity = readPackageIdentity(releaseTags[0]);
   const outputRoot = path.join(root, "artifacts", "windows");
   const output = path.join(outputRoot, identity.version ?? identity.revision);
   if (existsSync(output)) {

@@ -1,6 +1,7 @@
 import { ok, strictEqual } from "node:assert";
 import { readFileSync } from "node:fs";
 import { cpuUsage, memoryUsage } from "node:process";
+import { parseArgs } from "node:util";
 
 import { compileContent } from "$src/compiler/compile-content";
 import type { EncounterDefinition } from "$src/content/authoring";
@@ -24,6 +25,12 @@ type Scenario = {
   alertsPerCycle: number;
 };
 
+const { positionals } = parseArgs({ allowPositionals: true });
+const [capturePath] = positionals;
+if (positionals.length > 1) {
+  throw new Error("Usage: bun scripts/measure-ordered-session.ts [capture-path]");
+}
+
 const sourceId = "measure-ordered-session",
   read = (directory: string, file: string) =>
     readFileSync(
@@ -37,7 +44,6 @@ const sourceId = "measure-ordered-session",
   echo = (at: number, text: string) => log(at, `ChatLog 00:0038::${text}`),
   tick = (at: number): Step => ({ at, input: () => ({ kind: "tick" }) }),
   reset = (at: number): Step => ({ at, input: () => ({ kind: "reset" }) }),
-  capturePath = process.argv[2],
   captured =
     capturePath === undefined ? [] : readFileSync(capturePath, "utf8").trim().split(/\r?\n/u),
   summerfordDirectory = "00-misc/summerford-test",
