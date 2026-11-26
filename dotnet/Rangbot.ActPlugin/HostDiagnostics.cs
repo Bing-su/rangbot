@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Advanced_Combat_Tracker;
@@ -174,7 +175,7 @@ internal sealed class HostDiagnostics(GameInputSession gameInput)
             {
                 kind = "hostDiagnostics",
                 requestId = request.ToString("N", CultureInfo.InvariantCulture),
-                pluginVersion = typeof(Host).Assembly.GetName().Version?.ToString(),
+                pluginVersion = typeof(Host).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion,
                 actVersion = typeof(FormActMain).Assembly.GetName().Version?.ToString(),
                 evidence.GameBuild,
                 evidence.Region,

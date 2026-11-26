@@ -24,6 +24,14 @@ const buildProperties = z.object({
     PkgMicrosoft_Web_WebView2: z.string().min(1),
   }),
 });
+const commitHash = z.union([z.hash("sha1"), z.hash("sha256")]);
+const releaseTagPattern = /^v([0-9]{4})\.([0-9]{2})\.([0-9]{2})(?:\.([1-9][0-9]{0,4}))?$/;
+
+type PackageIdentity = {
+  revision: string;
+  version?: string;
+  fileVersion?: string;
+};
 
 function run(command: string, args: string[], captureOutput = false) {
   const result = spawnSync(command, args, {
@@ -38,6 +46,43 @@ function run(command: string, args: string[], captureOutput = false) {
     throw new Error(`${command} ${args.join(" ")} failed (${result.signal ?? result.status}).`);
   }
   return captureOutput ? result.stdout.trim() : "";
+}
+
+function readPackageIdentity(args: string[]): PackageIdentity {
+  const revision = commitHash.parse(run("git", ["rev-parse", "HEAD"], true));
+  if (args.length === 0) {
+    return { revision };
+  }
+
+  const [option, tag] = args;
+  if (args.length !== 2 || option !== "--release" || tag === undefined) {
+    throw new Error("Usage: bun run package:windows [--release vYYYY.MM.DD[.N]]");
+  }
+
+  const match = releaseTagPattern.exec(tag);
+  if (match === null) {
+    throw new Error(`Invalid release tag ${tag}: expected vYYYY.MM.DD[.N].`);
+  }
+  const [, year, month, day, hotfix] = match;
+  if (year === "0000" || !z.iso.date().safeParse(`${year}-${month}-${day}`).success) {
+    throw new Error(`Invalid release date in ${tag}.`);
+  }
+  if (hotfix !== undefined && Number(hotfix) > 65535) {
+    throw new Error(`Release revision in ${tag} exceeds the Windows file version limit.`);
+  }
+
+  const tagRevision = run("git", ["rev-parse", "--verify", `refs/tags/${tag}^{commit}`], true);
+  if (tagRevision !== revision) {
+    throw new Error(`Release tag ${tag} must point to HEAD.`);
+  }
+  if (run("git", ["status", "--porcelain=v1", "--untracked-files=all"], true) !== "") {
+    throw new Error(`Release tag ${tag} requires a clean checkout.`);
+  }
+  return {
+    revision,
+    version: tag.slice(1),
+    fileVersion: `${year}.${month}.${day}.${hotfix ?? "0"}`,
+  };
 }
 
 function addDirectory(files: Map<string, Uint8Array>, directory: string, prefix: string) {
@@ -84,14 +129,19 @@ function sha256(bytes: Uint8Array) {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-function compilePayload(staging: string) {
+function compilePayload(staging: string, identity: PackageIdentity) {
   const web = path.join(staging, "web");
   const build = path.join(staging, "build");
   const msbuildArgs = [
     "-property:Configuration=Release",
     `-property:ArtifactsPath=${path.join(staging, "dotnet")}`,
     `-property:RangbotWebRoot=${web}`,
+    `-property:InformationalVersion=${identity.version ?? `dev+${identity.revision}`}`,
+    "-property:IncludeSourceRevisionInInformationalVersion=false",
   ];
+  if (identity.fileVersion !== undefined) {
+    msbuildArgs.push(`-property:FileVersion=${identity.fileVersion}`);
+  }
   run(process.execPath, ["run", "build", "--outDir", web]);
   run("dotnet", ["build", actProject, "--output", build, ...msbuildArgs]);
   const metadata = run(
@@ -111,12 +161,13 @@ function compilePayload(staging: string) {
   };
 }
 
-function writeArchive(staging: string, revision: string) {
-  const { payload, actReferenceVersion } = compilePayload(staging);
+function writeArchive(staging: string, identity: PackageIdentity) {
+  const { revision, version } = identity;
+  const { payload, actReferenceVersion } = compilePayload(staging, identity);
   const entries = [...payload];
   entries.sort(([left], [right]) => left.localeCompare(right, "en"));
   const files = entries.map(([name, bytes]) => ({ path: name, sha256: sha256(bytes) }));
-  const manifest = { revision, actReferenceVersion, files };
+  const manifest = { version, revision, actReferenceVersion, files };
   const zip = zipSync({
     ...Object.fromEntries(entries),
     "manifest.json": Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
@@ -124,7 +175,7 @@ function writeArchive(staging: string, revision: string) {
 
   const result = path.join(staging, "result");
   mkdirSync(result);
-  const archive = `rangbot-${revision}.zip`;
+  const archive = `rangbot-${version ?? revision}.zip`;
   const checksum = `${sha256(zip)}  ${archive}`;
   writeFileSync(path.join(result, archive), zip);
   writeFileSync(path.join(result, `${archive}.sha256`), `${checksum}\n`);
@@ -132,11 +183,9 @@ function writeArchive(staging: string, revision: string) {
 }
 
 function packageWindows() {
-  const revision = z
-    .union([z.hash("sha1"), z.hash("sha256")])
-    .parse(run("git", ["rev-parse", "HEAD"], true));
+  const identity = readPackageIdentity(process.argv.slice(2));
   const outputRoot = path.join(root, "artifacts", "windows");
-  const output = path.join(outputRoot, revision);
+  const output = path.join(outputRoot, identity.version ?? identity.revision);
   if (existsSync(output)) {
     throw new Error(`Output already exists: ${output}`);
   }
@@ -144,7 +193,7 @@ function packageWindows() {
   mkdirSync(outputRoot, { recursive: true });
   const staging = mkdtempSync(path.join(outputRoot, ".package-"));
   try {
-    const { result, archive, checksum } = writeArchive(staging, revision);
+    const { result, archive, checksum } = writeArchive(staging, identity);
     renameSync(result, output);
     process.stdout.write(`${checksum}\n${path.join(output, archive)}\n`);
   } finally {

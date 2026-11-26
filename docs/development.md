@@ -40,13 +40,30 @@ Run from the repository root. [package.json](../package.json) defines the Bun sc
 | Check Rust formatting                             | `cargo fmt --all -- --check`                            |
 | Lint Rust tools                                   | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Test Rust tools                                   | `cargo test --workspace`                                |
-| Package a revisioned Windows ZIP                  | `bun run package:windows`                               |
+| Package a Windows development ZIP                 | `bun run package:windows`                               |
 
 [`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks.
 
 `vp check` and `vp lint` use the Oxlint and tsrs versions bundled with `vite-plus`. When upgrading Vite+, match the direct `@oxlint/plugins` dependency used by the local lint rules to the bundled version.
 
-`bun run package:windows` builds the web assets and Release plugin on Windows and Linux. It writes the ZIP and its `.sha256` checksum to `artifacts/windows/<revision>/` once both are ready. The directory name comes from Git HEAD. A failed build can be retried with the same command, and existing revision directories are protected from overwrite. Run `bun run check:content` separately to verify registered content.
+## Windows releases
+
+Rangbot uses the public release date in Korea Standard Time. Tag the first release of the day as `vYYYY.MM.DD`. Append `.1`, `.2`, and so on for subsequent releases that day. Publish a new version whenever the contents of a published ZIP change.
+
+From a clean checkout of the release commit:
+
+```powershell
+git tag -a v2026.11.26 -m "Rangbot 2026.11.26"
+bun run package:windows --release v2026.11.26
+```
+
+The release command requires the specified tag to point to `HEAD`. It builds the web assets and ACT plugin on Windows or Linux. The ZIP and `.sha256` checksum go in `artifacts/windows/<version>/`. The ZIP name, `manifest.json` and plugin diagnostics show the release version. The manifest also records the full commit SHA as `revision`. The Windows DLL file version has four numeric parts, with revision `0` for the first release of the day.
+
+`bun run package:windows` produces a development ZIP and checksum under `artifacts/windows/<revision>/`, named by the `HEAD` commit SHA. Existing output directories are protected from overwrite, and a failed build can be retried with the same command.
+
+Run `bun run check:content` separately to verify registered content. Begin the release notes with the game regions and exact builds checked, and state the verification performed, such as live ACT checks or capture replay. See the [client update checks](client-updates.md) after a game patch.
+
+## Verification by change
 
 | Changed area                   | Verification                                                                                 |
 | ------------------------------ | -------------------------------------------------------------------------------------------- |

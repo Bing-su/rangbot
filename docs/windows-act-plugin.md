@@ -12,6 +12,8 @@ Rangbot runs in an ACT plugin tab and displays separate timeline and alert overl
 
 An unavailable profile or input source is reported explicitly. Sample replay success does not establish live regional compatibility. Imported logs do not execute encounter rules. See [settings and diagnostics](ui-settings.md) for navigation and reporting controls.
 
+The release version in **Diagnostics** identifies the Rangbot package by its release date and any same-day revision. Check the release notes for the game regions and builds verified with that package.
+
 ## Upgrades, settings and rollback
 
 The WebView2 profile is `Rangbot.WebView2/` beside the registered DLL. It contains settings and browser data; the plugin directory must be writable.
