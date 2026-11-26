@@ -44,6 +44,8 @@ Run from the repository root. [package.json](../package.json) defines the Bun sc
 
 [`Rangbot.slnx`](../Rangbot.slnx) builds the portable host, packet replay tool and host checks. [`Rangbot.Act.slnx`](../dotnet/Rangbot.Act.slnx) builds the ACT plugin and its smoke test executable. Build the web assets before building the ACT solution. Changes to shared C# source need both C# check commands because the two solutions compile it for different target frameworks.
 
+`vp check` and `vp lint` use the Oxlint and tsrs versions bundled with `vite-plus`. When upgrading Vite+, match the direct `@oxlint/plugins` dependency used by the local lint rules to the bundled version.
+
 `bun run package:windows` builds the web assets and Release plugin on Windows and Linux. It writes the ZIP and its `.sha256` checksum to `artifacts/windows/<revision>/` once both are ready. The directory name comes from Git HEAD. A failed build can be retried with the same command, and existing revision directories are protected from overwrite. Run `bun run check:content` separately to verify registered content.
 
 | Changed area                   | Verification                                                                                 |
