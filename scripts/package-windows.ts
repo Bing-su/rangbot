@@ -44,6 +44,9 @@ function run(command: string, args: string[], captureOutput = false) {
     throw result.error;
   }
   if (result.status !== 0) {
+    if (captureOutput && result.stdout !== "") {
+      process.stderr.write(result.stdout);
+    }
     throw new Error(`${command} ${args.join(" ")} failed (${result.signal ?? result.status}).`);
   }
   return captureOutput ? result.stdout.trim() : "";
@@ -113,11 +116,9 @@ function readPayload(build: string, webViewPackage: string) {
     throw new Error("Missing web application.");
   }
   addDirectory(files, path.join(root, "docs", "licenses"), "licenses");
-  files.set(
-    "licenses/webview2-LICENSE.txt",
-    readFileSync(path.join(webViewPackage, "LICENSE.txt")),
-  );
-  files.set("licenses/webview2-NOTICE.txt", readFileSync(path.join(webViewPackage, "NOTICE.txt")));
+  for (const name of ["LICENSE.txt", "NOTICE.txt"]) {
+    files.set(`licenses/webview2-${name}`, readFileSync(path.join(webViewPackage, name)));
+  }
   return files;
 }
 
@@ -128,7 +129,14 @@ function sha256(bytes: Uint8Array) {
 function compilePayload(staging: string, identity: PackageIdentity) {
   const web = path.join(staging, "web");
   const build = path.join(staging, "build");
-  const msbuildArgs = [
+  const buildArgs = [
+    "build",
+    actProject,
+    "--output",
+    build,
+    // A property query alone evaluates the project without building it.
+    "-target:Build",
+    "-getProperty:ActReferenceVersion,PkgMicrosoft_Web_WebView2",
     "-property:Configuration=Release",
     `-property:ArtifactsPath=${path.join(staging, "dotnet")}`,
     `-property:RangbotWebRoot=${web}`,
@@ -136,20 +144,10 @@ function compilePayload(staging: string, identity: PackageIdentity) {
     "-property:IncludeSourceRevisionInInformationalVersion=false",
   ];
   if (identity.fileVersion !== undefined) {
-    msbuildArgs.push(`-property:FileVersion=${identity.fileVersion}`);
+    buildArgs.push(`-property:FileVersion=${identity.fileVersion}`);
   }
   run(process.execPath, ["run", "build", "--outDir", web]);
-  run("dotnet", ["build", actProject, "--output", build, ...msbuildArgs]);
-  const metadata = run(
-    "dotnet",
-    [
-      "msbuild",
-      actProject,
-      "-getProperty:ActReferenceVersion,PkgMicrosoft_Web_WebView2",
-      ...msbuildArgs,
-    ],
-    true,
-  );
+  const metadata = run("dotnet", buildArgs, true);
   const { Properties: properties } = buildProperties.parse(JSON.parse(metadata));
   return {
     payload: readPayload(build, properties.PkgMicrosoft_Web_WebView2),
@@ -157,7 +155,7 @@ function compilePayload(staging: string, identity: PackageIdentity) {
   };
 }
 
-function writeArchive(staging: string, identity: PackageIdentity) {
+function writeArchive(staging: string, archivePath: string, identity: PackageIdentity) {
   const { revision, version } = identity;
   const { payload, actReferenceVersion } = compilePayload(staging, identity);
   const entries = [...payload];
@@ -169,24 +167,19 @@ function writeArchive(staging: string, identity: PackageIdentity) {
     "manifest.json": Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
   });
 
-  const result = path.join(staging, "result");
-  mkdirSync(result);
-  const archive = `rangbot-${version ?? revision}.zip`;
-  const checksum = `${sha256(zip)}  ${archive}`;
-  writeFileSync(path.join(result, archive), zip);
-  writeFileSync(path.join(result, `${archive}.sha256`), `${checksum}\n`);
-  return { result, archive, checksum };
+  const checksum = `${sha256(zip)}  ${path.basename(archivePath)}`;
+  mkdirSync(path.dirname(archivePath));
+  writeFileSync(archivePath, zip);
+  writeFileSync(`${archivePath}.sha256`, `${checksum}\n`);
+  return checksum;
 }
 
-function packageWindows() {
-  const { values } = parseArgs({ options: { release: { type: "string", multiple: true } } });
-  const releaseTags = values.release ?? [];
-  if (releaseTags.length > 1) {
-    throw new Error("Specify --release only once.");
-  }
-  const identity = readPackageIdentity(releaseTags[0]);
+function packageWindows(tag: string | undefined) {
+  const identity = readPackageIdentity(tag);
+  const label = identity.version ?? identity.revision;
+  const archive = `rangbot-${label}.zip`;
   const outputRoot = path.join(root, "artifacts", "windows");
-  const output = path.join(outputRoot, identity.version ?? identity.revision);
+  const output = path.join(outputRoot, label);
   if (existsSync(output)) {
     throw new Error(`Output already exists: ${output}`);
   }
@@ -194,7 +187,8 @@ function packageWindows() {
   mkdirSync(outputRoot, { recursive: true });
   const staging = mkdtempSync(path.join(outputRoot, ".package-"));
   try {
-    const { result, archive, checksum } = writeArchive(staging, identity);
+    const result = path.join(staging, "result");
+    const checksum = writeArchive(staging, path.join(result, archive), identity);
     renameSync(result, output);
     process.stdout.write(`${checksum}\n${path.join(output, archive)}\n`);
   } finally {
@@ -208,7 +202,12 @@ function packageWindows() {
 }
 
 try {
-  packageWindows();
+  const { values } = parseArgs({ options: { release: { type: "string", multiple: true } } });
+  const releaseTags = values.release ?? [];
+  if (releaseTags.length > 1) {
+    throw new Error("Specify --release only once.");
+  }
+  packageWindows(releaseTags[0]);
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error);
   process.stderr.write(`Windows package failed: ${message}\n`);
