@@ -21,7 +21,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const actProject = "dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj";
 const buildProperties = z.object({
   Properties: z.object({
-    ActReferenceVersion: z.string().min(1),
+    PkgAdvancedCombatTracker: z.string().min(1),
     PkgMicrosoft_Web_WebView2: z.string().min(1),
   }),
 });
@@ -136,7 +136,7 @@ function compilePayload(staging: string, identity: PackageIdentity) {
     build,
     // A property query alone evaluates the project without building it.
     "-target:Build",
-    "-getProperty:ActReferenceVersion,PkgMicrosoft_Web_WebView2",
+    "-getProperty:PkgAdvancedCombatTracker,PkgMicrosoft_Web_WebView2",
     "-property:Configuration=Release",
     `-property:ArtifactsPath=${path.join(staging, "dotnet")}`,
     `-property:RangbotWebRoot=${web}`,
@@ -151,7 +151,8 @@ function compilePayload(staging: string, identity: PackageIdentity) {
   const { Properties: properties } = buildProperties.parse(JSON.parse(metadata));
   return {
     payload: readPayload(build, properties.PkgMicrosoft_Web_WebView2),
-    actReferenceVersion: properties.ActReferenceVersion,
+    // NuGet names the final directory of the package path after its resolved version.
+    actReferenceVersion: path.basename(properties.PkgAdvancedCombatTracker),
   };
 }
 

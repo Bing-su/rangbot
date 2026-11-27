@@ -6,14 +6,14 @@ This guide owns repository setup, check commands and contribution workflow. User
 
 Use versions compatible with the checked-out manifests. Install dependencies from the lockfile.
 
-| Tool                                        | Version source / requirement                                                                                                                      |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bun                                         | `packageManager` in [package.json](../package.json)                                                                                               |
-| Node.js                                     | Required by the installed Vite+ toolchain; Node.js 24 or later for this configuration                                                             |
-| .NET SDK                                    | .NET 10 SDK, with the target framework in [Directory.Build.props](../Directory.Build.props)                                                       |
-| ACT build references                        | [ActBuild.props](../dotnet/Rangbot.ActPlugin/ActBuild.props) and [Rangbot.ActPlugin.csproj](../dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj) |
-| Rust                                        | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock)                                                      |
-| Windows, ACT, FFXIV_ACT_Plugin and WebView2 | Required for live plugin checks                                                                                                                   |
+| Tool                                        | Version source / requirement                                                                 |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Bun                                         | `packageManager` in [package.json](../package.json)                                          |
+| Node.js                                     | Required by the installed Vite+ toolchain; Node.js 24 or later for this configuration        |
+| .NET SDK                                    | .NET 10 SDK, with the target framework in [Directory.Build.props](../Directory.Build.props)  |
+| NuGet package versions                      | [Directory.Packages.props](../Directory.Packages.props)                                      |
+| Rust                                        | Stable toolchain compatible with [Cargo.toml](../Cargo.toml) and [Cargo.lock](../Cargo.lock) |
+| Windows, ACT, FFXIV_ACT_Plugin and WebView2 | Required for live plugin checks                                                              |
 
 ```powershell
 bun install --frozen-lockfile

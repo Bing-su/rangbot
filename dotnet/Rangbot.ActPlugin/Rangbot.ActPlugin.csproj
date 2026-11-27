@@ -8,7 +8,7 @@
     <Compile Remove="tests/**/*.cs" />
     <!-- ACT enumerates types before the embedded dependency resolver can run. -->
     <Compile Include="../Rangbot.Host/**/*.cs" Exclude="../Rangbot.Host/bin/**/*.cs;../Rangbot.Host/obj/**/*.cs" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.Web.WebView2" GeneratePathProperty="true" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
     <Content Include="$(RangbotWebRoot)/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

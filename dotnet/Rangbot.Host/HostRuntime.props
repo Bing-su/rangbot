@@ -3,8 +3,8 @@
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Jint" Version="[4.17.0]" />
-    <PackageReference Include="Tomlyn" Version="[2.11.0]" />
+    <PackageReference Include="Jint" />
+    <PackageReference Include="Tomlyn" />
     <EmbeddedResource Include="$(MSBuildThisFileDirectory)Ffxiv/Packets/ffxiv-opcodes.toml" LogicalName="Rangbot.Host.ffxiv-opcodes.toml" />
   </ItemGroup>
 </Project>
