@@ -28,8 +28,8 @@ assert.match(
   result.stderr,
   /Decoder output: 4 records from 4 packets, 1 emitted none, 1 rejected\./u,
 );
-assert.match(result.stderr, /No decoder output: opcode 735, packets 1\./u);
-assert.match(result.stderr, /Decoder rejected payload or frame: opcode 583, packets 1\./u);
+assert.match(result.stderr, /No decoder output: opcode 373, packets 1\./u);
+assert.match(result.stderr, /Decoder rejected payload or frame: opcode 187, packets 1\./u);
 
 const output = result.stdout.trimEnd().split(/\r?\n/u),
   status = overlayEvent.parse(output.at(-1)),
@@ -341,7 +341,7 @@ mapBatch[19] = 5;
 const shortPrefixes = z
   .object({ source: z.looseObject({ plugin_version: z.string() }) })
   .parse(JSON.parse(fixtures.packetCapture));
-const batchPacket = capturedPacket(583, 256, mapBatch);
+const batchPacket = capturedPacket(187, 256, mapBatch);
 const batchCapture = {
   format_version: 1,
   kind: "packet_capture",
@@ -350,7 +350,7 @@ const batchCapture = {
   packets: [
     batchPacket,
     capturedPacket(65535, 256, Buffer.alloc(128)),
-    capturedPacket(374, 256, Buffer.alloc(128)),
+    capturedPacket(300, 256, Buffer.alloc(128)),
   ],
 };
 const batchReplay = replayCapture(JSON.stringify(batchCapture));
@@ -370,7 +370,7 @@ const alternateNumberCapture =
     .replace('"format_version":1', '"format_version":1.0')
     .replace('"payload_prefix_bytes":128', '"payload_prefix_bytes":128.0')
     .replaceAll('"elapsed_ms":0', '"elapsed_ms":0e0')
-    .replace('"opcode":583', '"opcode":5.83e2')
+    .replace('"opcode":187', '"opcode":1.87e2')
     .replace('"payload_bytes":256', '"payload_bytes":256.0');
 assert.deepEqual(
   packetCaptures.coverage(profiles, [alternateNumberCapture]),

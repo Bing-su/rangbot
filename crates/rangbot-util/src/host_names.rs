@@ -119,18 +119,18 @@ mod tests {
             .ok_or_else(|| miette!("Missing baseline"))?;
         let names = for_client(hash)?.ok_or_else(|| miette!("Missing names"))?;
         assert_eq!(names.region, "Korean");
-        assert_eq!(names.build, "2026.11.03.0000.0000");
+        assert_eq!(names.build, "2026.11.25.0000.0000");
         assert_eq!(names.packets.len(), 21);
         assert_eq!(
-            names.packets.get(&352).map(String::as_str),
+            names.packets.get(&804).map(String::as_str),
             Some("ActorCast")
         );
         assert_eq!(
-            names.packets.get(&400).map(String::as_str),
+            names.packets.get(&842).map(String::as_str),
             Some("Ability1")
         );
         assert_eq!(
-            names.packets.get(&374).map(String::as_str),
+            names.packets.get(&300).map(String::as_str),
             Some("NpcSpawn")
         );
         Ok(())

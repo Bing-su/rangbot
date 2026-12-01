@@ -338,10 +338,10 @@ internal static class Program
     {
         // Exercise JSON serialization in the byte-loaded .NET Framework plugin, including its embedded dependencies.
         Type type = assembly.GetType("Rangbot.Host.PacketCapture", true)!;
-        object capture = Activator.CreateInstance(type, ["KR", "2026.11.03.0000.0000", new Version(3, 0), 100L, false])!;
+        object capture = Activator.CreateInstance(type, ["KR", "2026.11.25.0000.0000", new Version(3, 0), 100L, false])!;
         byte[] packet = new byte[32 + 1080];
         BitConverter.GetBytes((uint)packet.Length).CopyTo(packet, 0);
-        BitConverter.GetBytes((ushort)594).CopyTo(packet, 18);
+        BitConverter.GetBytes((ushort)360).CopyTo(packet, 18);
         type.GetMethod("Add")!.Invoke(capture, [2_147_483_748L, packet]);
         type.GetMethod("Stop")!.Invoke(capture, null);
         using StringWriter writer = new();
@@ -403,7 +403,7 @@ internal static class Program
     private sealed class Repository : IRepository
     {
         public bool GameAttached { get; set; } = true;
-        public string GameVersion { get; set; } = "2026.11.03.0000.0000";
+        public string GameVersion { get; set; } = "2026.11.25.0000.0000";
         public uint Territory { get; set; } = 134;
         public int PlayerJob { get; set; } = 21;
         public Action? CombatantsRead { get; set; }
@@ -494,7 +494,7 @@ internal static class Program
             throw new InvalidOperationException("An unavailable network callback must remain unsubscribed.");
         }
         // The repository can publish a build while the packet callback is still unavailable.
-        const string publishedVersion = "2026.11.03.0000.0000";
+        const string publishedVersion = "2026.11.25.0000.0000";
         field("publishedGameVersion").SetValue(host, publishedVersion);
         plugin.Events.NetworkReady = true;
         field("nextSubscriptionAttempt").SetValue(host, 0L);
@@ -527,7 +527,7 @@ internal static class Program
         }
         byte[] packet = new byte[64];
         BitConverter.GetBytes(packet.Length).CopyTo(packet, 0);
-        BitConverter.GetBytes((ushort)837).CopyTo(packet, 18);
+        BitConverter.GetBytes((ushort)185).CopyTo(packet, 18);
         BitConverter.GetBytes(0x4001F001u).CopyTo(packet, 32);
         plugin.Events.Receive(packet);
         events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
@@ -536,7 +536,7 @@ internal static class Program
             throw new InvalidOperationException("Packets must wait for a known build.");
         }
         Type decoderType = assembly.GetType("Rangbot.Host.FfxivPacketLogs", true)!;
-        field("packetDecoder").SetValue(host, Activator.CreateInstance(decoderType, "2026.11.03.0000.0000", null, "Global"));
+        field("packetDecoder").SetValue(host, Activator.CreateInstance(decoderType, "2026.11.25.0000.0000", null, "Global"));
         plugin.Events.Receive(packet);
         events = (System.Collections.IEnumerable)bufferType.GetMethod("Drain")!.Invoke(buffer, null)!;
         object observed = events.Cast<object>().Single();
@@ -601,7 +601,7 @@ internal static class Program
             throw new InvalidOperationException("A reconnect must acknowledge and activate a fresh source.");
         }
         buffer = field("input").GetValue(host)!;
-        field("packetDecoder").SetValue(host, Activator.CreateInstance(decoderType, "2026.11.03.0000.0000", null, "Global"));
+        field("packetDecoder").SetValue(host, Activator.CreateInstance(decoderType, "2026.11.25.0000.0000", null, "Global"));
         plugin.Events.Receive(packet);
         delivered.Clear();
         drain.Invoke(host, [(Action<object>)delivered.Add, true]);
@@ -755,12 +755,12 @@ internal static class Program
         }
         // The packet source may start before the initial territory is known.
         Type decoderType = assembly.GetType("Rangbot.Host.FfxivPacketLogs", true)!;
-        object decoder = Activator.CreateInstance(decoderType, "2026.11.03.0000.0000", null, "Global")!;
+        object decoder = Activator.CreateInstance(decoderType, "2026.11.25.0000.0000", null, "Global")!;
         field("packetDecoder").SetValue(host, decoder);
         MethodInfo decode = decoderType.GetMethod("Decode", [typeof(long), typeof(byte[])])!;
         byte[] engagement = new byte[48];
         BitConverter.GetBytes(engagement.Length).CopyTo(engagement, 0);
-        BitConverter.GetBytes((ushort)622).CopyTo(engagement, 18);
+        BitConverter.GetBytes((ushort)772).CopyTo(engagement, 18);
         engagement[42] = 1;
         if (((IReadOnlyList<string>)decode.Invoke(decoder, [0L, engagement])!).Count != 1)
         {
@@ -801,7 +801,7 @@ internal static class Program
         }
         string payload = (string)observed[0].GetType().GetProperty("Payload")!.GetValue(observed[0])!;
         Dictionary<string, object> version = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(payload);
-        if ((string)version["type"] != "GameVersion" || (string)version["gameVersion"] != "2026.11.03.0000.0000")
+        if ((string)version["type"] != "GameVersion" || (string)version["gameVersion"] != "2026.11.25.0000.0000")
         {
             throw new InvalidOperationException("The game version must reach the ordered queue as producer JSON.");
         }
@@ -1305,7 +1305,7 @@ internal static class Program
         // Reading a real profile forces Tomlyn and its dependencies to load through the ACT bootstrap.
         Type profiles = assembly.GetType("Rangbot.Host.FfxivOpcodeProfiles", throwOnError: true)!;
         MethodInfo forBuild = profiles.GetMethod("ForBuild", BindingFlags.Static | BindingFlags.NonPublic)!;
-        object? profile = forBuild.Invoke(null, ["2026.11.03.0000.0000", "Global"]);
+        object? profile = forBuild.Invoke(null, ["2026.11.25.0000.0000", "Global"]);
         if (profile is null || !AppDomain.CurrentDomain.GetAssemblies().Any(dependency =>
             dependency.GetName().Name == "Tomlyn" && dependency.Location.Length == 0))
         {

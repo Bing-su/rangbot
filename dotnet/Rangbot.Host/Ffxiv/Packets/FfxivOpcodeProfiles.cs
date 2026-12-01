@@ -62,17 +62,13 @@ internal static class FfxivOpcodeProfiles
         {
             return Bundled.Value.TryGetValue((build, region), out Dictionary<ushort, Layout>? profile) ? profile : null;
         }
-        // Build-only lookup is safe only when there is exactly one possible region.
-        Dictionary<ushort, Layout>[] matches = Bundled.Value
-            .Where(entry => entry.Key.Build == build)
-            .Select(entry => entry.Value)
-            .Take(2)
-            .ToArray();
-        return matches.Length == 1 ? matches[0] : null;
+        return NeedsRegion(build) ? null : Bundled.Value.FirstOrDefault(entry => entry.Key.Build == build).Value;
     }
 
     internal static bool NeedsRegion(string? build)
-        => build is not null && Bundled.Value.Keys.Count(key => key.Build == build) > 1;
+        => build is not null && (Bundled.Value.Keys.Count(key => key.Build == build) > 1
+            // Global and Korean clients shared this build with the still-active Chinese profile.
+            || build == "2026.11.03.0000.0000" && Bundled.Value.ContainsKey((build, "Chinese")));
 
     // The layout catalog drives both the inventory and the capture allowlist.
     internal static string CaptureGroup(string layout)

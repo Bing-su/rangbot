@@ -1,5 +1,5 @@
 # Exact executable identity prevents a later patch from inheriting old opcode names.
-# Korean client installed on 2026-11-10; see docs/client-updates.md.
-[clients.a416573b4ff07c6ecd02ae639346ac534b266d3ccf4370e84a1caad60c385ed6]
+# See docs/client-updates.md for the verification procedure.
+[clients.68eaee9bb50ebcdcf680287b12804ef32ef99bb33567a18074b40f6f4f0a518e]
 region = "Korean"
-build = "2026.11.03.0000.0000"
+build = "2026.11.25.0000.0000"

@@ -1,36 +1,37 @@
-# Baseline opcode source: OverlayPlugin 43afdd5956d06d689eb5cb723f86203b19a3ebae (Global/CN/KR 7.58 common packets).
+# Global/KR 7.58h common opcodes: OverlayPlugin PR #564 at 93916d5e5a26cb3d59555846d81701d9ddcc21ae.
+# Chinese 7.58 common opcodes: OverlayPlugin 43afdd5956d06d689eb5cb723f86203b19a3ebae.
 # Layouts and TC opcodes: Machina 9b1c21d64618a8b1bef58a162d9cc9d58c4bcb98.
-# Other Global/CN opcodes use the same-build Korean client mapping; native layouts remain region-specific.
-# TC ActorCast follows the pinned Global struct; Global/CN/KR share the packed cast layout for this build.
+# The other Global opcodes use the same-build Korean mapping. The Chinese profile uses the prior Korean baseline.
+# TC ActorCast follows the pinned Global struct. Global, Chinese and Korean profiles use the packed cast layout.
 # Minimum sizes cover fields read by the decoder, excluding unused trailing padding.
 # RSV values and MapEffect batches also validate their declared lengths/counts before reading.
 
 [Global]
-build = "2026.11.03.0000.0000"
+build = "2026.11.25.0000.0000"
 
 [Global.packets]
-NpcSpawn = { opcode = 374, minimum_payload_bytes = 150 }
+NpcSpawn = { opcode = 300, minimum_payload_bytes = 150 }
 # Only nine payload bytes are consumed; neither the 16-byte struct nor manifest size=11 is an equality gate.
-MapEffect = { opcode = 151, minimum_payload_bytes = 9 }
-MapEffect4 = { opcode = 583, minimum_payload_bytes = 19 }
-MapEffect8 = { opcode = 357, minimum_payload_bytes = 35 }
-MapEffect12 = { opcode = 394, minimum_payload_bytes = 51 }
-CEDirector = { opcode = 622, minimum_payload_bytes = 16 }
-RSVData = { opcode = 594, minimum_payload_bytes = 52 }
-NpcYell = { opcode = 837, minimum_payload_bytes = 14 }
-BattleTalk2 = { opcode = 236, minimum_payload_bytes = 40 }
-Countdown = { opcode = 604, minimum_payload_bytes = 59 }
-CountdownCancel = { opcode = 137, minimum_payload_bytes = 56 }
-ActorMove = { opcode = 174, minimum_payload_bytes = 12 }
-ActorSetPos = { opcode = 934, minimum_payload_bytes = 20 }
-ActorControl = { opcode = 735, minimum_payload_bytes = 20 }
-ActorControlSelf = { opcode = 169, minimum_payload_bytes = 32 }
-ActorCast = { opcode = 352, minimum_payload_bytes = 30 }
-Ability1 = { opcode = 400, minimum_payload_bytes = 28 }
-Ability8 = { opcode = 563, minimum_payload_bytes = 630 }
-Ability16 = { opcode = 281, minimum_payload_bytes = 1206 }
-Ability24 = { opcode = 924, minimum_payload_bytes = 1782 }
-Ability32 = { opcode = 221, minimum_payload_bytes = 2358 }
+MapEffect = { opcode = 334, minimum_payload_bytes = 9 }
+MapEffect4 = { opcode = 187, minimum_payload_bytes = 19 }
+MapEffect8 = { opcode = 955, minimum_payload_bytes = 35 }
+MapEffect12 = { opcode = 780, minimum_payload_bytes = 51 }
+CEDirector = { opcode = 772, minimum_payload_bytes = 16 }
+RSVData = { opcode = 360, minimum_payload_bytes = 52 }
+NpcYell = { opcode = 185, minimum_payload_bytes = 14 }
+BattleTalk2 = { opcode = 847, minimum_payload_bytes = 40 }
+Countdown = { opcode = 612, minimum_payload_bytes = 59 }
+CountdownCancel = { opcode = 981, minimum_payload_bytes = 56 }
+ActorMove = { opcode = 962, minimum_payload_bytes = 12 }
+ActorSetPos = { opcode = 939, minimum_payload_bytes = 20 }
+ActorControl = { opcode = 373, minimum_payload_bytes = 20 }
+ActorControlSelf = { opcode = 846, minimum_payload_bytes = 32 }
+ActorCast = { opcode = 804, minimum_payload_bytes = 30 }
+Ability1 = { opcode = 842, minimum_payload_bytes = 28 }
+Ability8 = { opcode = 872, minimum_payload_bytes = 630 }
+Ability16 = { opcode = 700, minimum_payload_bytes = 1206 }
+Ability24 = { opcode = 120, minimum_payload_bytes = 1782 }
+Ability32 = { opcode = 105, minimum_payload_bytes = 2358 }
 
 [TC]
 build = "2026.09.14.0000.0000"
@@ -89,35 +90,35 @@ Ability24 = { opcode = 924, minimum_payload_bytes = 1782 }
 Ability32 = { opcode = 221, minimum_payload_bytes = 2358 }
 
 [Korean]
-build = "2026.11.03.0000.0000"
+build = "2026.11.25.0000.0000"
 
 [Korean.packets]
-# Client a416573b: 17 normalized code matches; four mappings additionally inspected with LLVM.
+# Client 68eaee9b: 17 normalized code matches and four mappings verified by static inspection.
 # See docs/client-updates.md for the verification boundary and update procedure.
 # The Korean client forwards 656 bytes; native consumers corroborate the required 150-byte prefix.
-NpcSpawn = { opcode = 374, minimum_payload_bytes = 150 }
-# Opcode 151 forwards 16 bytes; its processor reads fields at +0,+4,+6,+8.
+NpcSpawn = { opcode = 300, minimum_payload_bytes = 150 }
+# MapEffect forwards 16 bytes; its processor reads fields at +0,+4,+6,+8.
 # This corroborates the fields inside the minimum prefix, not live ACT callback delivery.
-MapEffect = { opcode = 151, minimum_payload_bytes = 9 }
-MapEffect4 = { opcode = 583, minimum_payload_bytes = 19 }
-MapEffect8 = { opcode = 357, minimum_payload_bytes = 35 }
-MapEffect12 = { opcode = 394, minimum_payload_bytes = 51 }
-CEDirector = { opcode = 622, minimum_payload_bytes = 16 }
+MapEffect = { opcode = 334, minimum_payload_bytes = 9 }
+MapEffect4 = { opcode = 187, minimum_payload_bytes = 19 }
+MapEffect8 = { opcode = 955, minimum_payload_bytes = 35 }
+MapEffect12 = { opcode = 780, minimum_payload_bytes = 51 }
+CEDirector = { opcode = 772, minimum_payload_bytes = 16 }
 # Direct consumer reads length at +0, key at +4 and value at +0x34.
-RSVData = { opcode = 594, minimum_payload_bytes = 52 }
-NpcYell = { opcode = 837, minimum_payload_bytes = 14 }
-# Shared wrapper selects 40 bytes for 236, 48 for 364, and 64 for 560.
-BattleTalk2 = { opcode = 236, minimum_payload_bytes = 40 }
-Countdown = { opcode = 604, minimum_payload_bytes = 59 }
-CountdownCancel = { opcode = 137, minimum_payload_bytes = 56 }
-ActorMove = { opcode = 174, minimum_payload_bytes = 12 }
-ActorSetPos = { opcode = 934, minimum_payload_bytes = 20 }
-# Wrappers still forward 24/40 bytes; the shared category-filter fingerprint changed, but the consumed prefix is unchanged.
-ActorControl = { opcode = 735, minimum_payload_bytes = 20 }
-ActorControlSelf = { opcode = 169, minimum_payload_bytes = 32 }
-ActorCast = { opcode = 352, minimum_payload_bytes = 30 }
-Ability1 = { opcode = 400, minimum_payload_bytes = 28 }
-Ability8 = { opcode = 563, minimum_payload_bytes = 630 }
-Ability16 = { opcode = 281, minimum_payload_bytes = 1206 }
-Ability24 = { opcode = 924, minimum_payload_bytes = 1782 }
-Ability32 = { opcode = 221, minimum_payload_bytes = 2358 }
+RSVData = { opcode = 360, minimum_payload_bytes = 52 }
+NpcYell = { opcode = 185, minimum_payload_bytes = 14 }
+# The BattleTalk wrapper selects 40 bytes for 847, 48 for 286, and 64 for 916.
+BattleTalk2 = { opcode = 847, minimum_payload_bytes = 40 }
+Countdown = { opcode = 612, minimum_payload_bytes = 59 }
+CountdownCancel = { opcode = 981, minimum_payload_bytes = 56 }
+ActorMove = { opcode = 962, minimum_payload_bytes = 12 }
+ActorSetPos = { opcode = 939, minimum_payload_bytes = 20 }
+# ActorControl and ActorControlSelf forward 24 and 40 bytes, respectively.
+ActorControl = { opcode = 373, minimum_payload_bytes = 20 }
+ActorControlSelf = { opcode = 846, minimum_payload_bytes = 32 }
+ActorCast = { opcode = 804, minimum_payload_bytes = 30 }
+Ability1 = { opcode = 842, minimum_payload_bytes = 28 }
+Ability8 = { opcode = 872, minimum_payload_bytes = 630 }
+Ability16 = { opcode = 700, minimum_payload_bytes = 1206 }
+Ability24 = { opcode = 120, minimum_payload_bytes = 1782 }
+Ability32 = { opcode = 105, minimum_payload_bytes = 2358 }
