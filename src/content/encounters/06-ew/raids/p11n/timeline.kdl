@@ -1,0 +1,346 @@
+// Adapted from cactbot's 06-ew/raid/p11n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Eleventh Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 7.4 StartsUsing id="81E2" source=Themis before=7.4 after=10.0
+            event eunomia-121 12.1 name=Eunomia {
+                sync Ability id="81E2" source=Themis
+            }
+            event center-162 16.2 name=--center-- {
+                sync Ability id="8235" source=Themis
+            }
+            event divisive-ruling-in-255 25.5 name="Divisive Ruling (in)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event ripples-of-gloom-282 28.2 name="Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B7" "81B8"
+                }
+            }
+            event divisive-ruling-out-378 37.8 name="Divisive Ruling (out)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-404 40.4 name="Divine Ruination" {
+                sync Ability id="81B6" source=Themis
+            }
+            event divisive-ruling-random-501 50.1 name="Divisive Ruling (random)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-ripples-of-gloom-527 52.7 name="Divine Ruination/Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B6" "81B7" "81B8"
+                }
+            }
+            event eunomia-609 60.9 name=Eunomia {
+                sync Ability id="81E2" source=Themis
+            }
+            event center-670 67.0 name=--center-- {
+                sync Ability id="8235" source=Themis before=30.0 after=30.0
+            }
+            event dark-and-light-731 73.1 name="Dark and Light" {
+                sync Ability id="81C3" source=Themis
+            }
+            event sigils-of-discord-802 80.2 name="Sigils of Discord" {
+                sync Ability id="81C4" source=Themis before=80.2 after=15.0
+            }
+            event dineis-cast-903 90.3 name="Dineis (cast)" {
+                sync Ability id="8725" source=Themis
+            }
+            event dineis-puddle-1-943 94.3 name="Dineis (puddle 1)"
+            event dineis-puddle-2-963 96.3 name="Dineis (puddle 2)"
+            event emissary-s-will-1003 100.3 name="Emissary's Will" {
+                sync Ability id="81C7" source=Themis
+            }
+            event dismissal-ruling-dynamo-1124 112.4 name="Dismissal Ruling (dynamo)" {
+                sync Ability id="81FB" source=Themis
+            }
+            event outer-dark-1160 116.0 name="Outer Dark" {
+                sync Ability id="86F4" source=Themis
+            }
+            event dismissal-ruling-chariot-1231 123.1 name="Dismissal Ruling (chariot)" {
+                sync Ability id="81FA" source=Themis
+            }
+            event inner-light-1267 126.7 name="Inner Light" {
+                sync Ability id="86F3" source=Themis
+            }
+            event dike-1328 132.8 name=Dike {
+                sync Ability id="81E3" source=Themis
+            }
+            event center-1380 138.0 name=--center-- {
+                sync Ability id="8235" source=Themis
+            }
+            event dark-and-light-1441 144.1 name="Dark and Light" {
+                sync Ability id="81C3" source=Themis
+            }
+            event sigils-of-discord-1512 151.2 name="Sigils of Discord" {
+                sync Ability id="81C4" source=Themis
+            }
+            event dismissal-ruling-random-1643 164.3 name="Dismissal Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81FA" "81FB"
+                }
+            }
+            event inner-light-outer-dark-1679 167.9 name="Inner Light/Outer Dark" {
+                sync Ability source=Themis {
+                    field id "86F3" "86F4"
+                }
+            }
+            event emissary-s-will-1740 174.0 name="Emissary's Will" {
+                sync Ability id="81C7" source=Themis
+            }
+            event upheld-ruling-cleave-dynamo-1864 186.4 name="Upheld Ruling (cleave -> dynamo)" {
+                sync Ability id="81BA" source=Themis before=186.4 after=10.0
+            }
+            event dark-perimeter-1930 193.0 name="Dark Perimeter" {
+                sync Ability id="81BE" source=Themis
+            }
+            event upheld-ruling-stack-chariot-2010 201.0 name="Upheld Ruling (stack -> chariot)" {
+                sync Ability id="81B9" source=Themis
+            }
+            event lightburst-2067 206.7 name=Lightburst {
+                sync Ability id="81BD" source=Themis
+            }
+            event styx-x5-2163 216.3 name="Styx x5" duration=5.0 {
+                sync Ability id="81DB" source=Themis before=216.3 after=10.0
+            }
+            event center-2280 228.0 name=--center-- {
+                sync Ability id="8235" source=Themis before=30.0 after=30.0
+            }
+            event dark-and-light-2353 235.3 name="Dark and Light" {
+                sync Ability id="81C3" source=Themis
+            }
+            event sigils-of-discord-2424 242.4 name="Sigils of Discord" {
+                sync Ability id="81C4" source=Themis
+            }
+            event divisive-ruling-in-out-2565 256.5 name="Divisive Ruling (in/out)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-ripples-of-gloom-2591 259.1 name="Divine Ruination/Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B6" "81B7" "81B8"
+                }
+            }
+            event dismissal-ruling-random-2713 271.3 name="Dismissal Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81FA" "81FB"
+                }
+            }
+            event inner-light-outer-dark-2749 274.9 name="Inner Light/Outer Dark" {
+                sync Ability source=Themis {
+                    field id "86F3" "86F4"
+                }
+            }
+            event emissary-s-will-2810 281.0 name="Emissary's Will" {
+                sync Ability id="81C7" source=Themis
+            }
+            event dike-2901 290.1 name=Dike {
+                sync Ability id="81E3" source=Themis
+            }
+            event center-2973 297.3 name=--center-- {
+                sync Ability id="8235" source=Themis before=30.0 after=30.0
+            }
+            event dineis-cast-3023 302.3 name="Dineis (cast)" {
+                sync Ability id="8725" source=Themis
+            }
+            event dineis-puddle-1-3063 306.3 name="Dineis (puddle 1)"
+            event dineis-puddle-2-3083 308.3 name="Dineis (puddle 2)"
+            event divisive-ruling-in-out-3117 311.7 name="Divisive Ruling (in/out)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-ripples-of-gloom-3143 314.3 name="Divine Ruination/Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B6" "81B7" "81B8"
+                }
+            }
+            event upheld-ruling-random-3227 322.7 name="Upheld Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81B9" "81BA"
+                }
+            }
+            event dark-perimeter-lightburst-3293 329.3 name="Dark Perimeter/Lightburst" {
+                sync Ability source=Themis {
+                    field id "81BE" "81BD"
+                }
+            }
+            event eunomia-3369 336.9 name=Eunomia {
+                sync Ability id="81E2" source=Themis
+            }
+            event shadowed-messengers-3461 346.1 name="Shadowed Messengers" {
+                sync Ability id="81D4" source=Themis
+            }
+            event center-3568 356.8 name=--center-- {
+                sync Ability id="8235" source=Themis before=15.0 after=15.0
+            }
+            event divisive-ruling-3576 357.6 name="Divisive Ruling" {
+                sync Ability id="81D7" source="Illusory Themis"
+            }
+            event divine-ruination-3607 360.7 name="Divine Ruination" {
+                sync Ability id="81D8" source="Illusory Themis"
+            }
+            event ripples-of-gloom-3607 360.7 name="Ripples of Gloom" {
+                sync Ability source="Illusory Themis" {
+                    field id "81D9" "81DA"
+                }
+            }
+            sync 361.8 Ability id="81E0" source=Themis before=361.8 after=10.0
+            event blinding-light-3670 367.0 name="Blinding Light" {
+                sync Ability id="81E1" source=Themis
+            }
+            event dismissal-ruling-random-3720 372.0 name="Dismissal Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81FA" "81FB"
+                }
+            }
+            event inner-light-outer-dark-3756 375.6 name="Inner Light/Outer Dark" {
+                sync Ability source=Themis {
+                    field id "86F3" "86F4"
+                }
+            }
+            event styx-x5-3807 380.7 name="Styx x5" duration=5.0 {
+                sync Ability id="81DB" source=Themis
+            }
+        }
+        step rotation {
+            enter Ability id="8235" source=Themis from="fight/opening" at=391.4 before=15 after=15
+            after 391.4 from="fight/opening"
+            enter Ability id="8235" source=Themis from="fight/rotation" at=208.2 before=30 after=30
+            event center-3914 0.0 name=--center--
+            event dineis-cast-3964 5.0 name="Dineis (cast)" {
+                sync Ability id="8725" source=Themis
+            }
+            event dineis-puddle-1-4004 9.0 name="Dineis (puddle 1)"
+            event dineis-puddle-2-4024 11.0 name="Dineis (puddle 2)"
+            event divisive-ruling-in-out-4060 14.6 name="Divisive Ruling (in/out)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-ripples-of-gloom-4086 17.2 name="Divine Ruination/Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B6" "81B7" "81B8"
+                }
+            }
+            event upheld-ruling-random-4173 25.9 name="Upheld Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81B9" "81BA"
+                }
+            }
+            event dark-perimeter-lightburst-4230 31.6 name="Dark Perimeter/Lightburst" {
+                sync Ability source=Themis {
+                    field id "81BE" "81BD"
+                }
+            }
+            event eunomia-4316 40.2 name=Eunomia {
+                sync Ability id="81E2" source=Themis
+            }
+            event center-4368 45.4 name=--center-- {
+                sync Ability id="8235" source=Themis before=30.0 after=30.0
+            }
+            event dark-and-light-4440 52.6 name="Dark and Light" {
+                sync Ability id="81C3" source=Themis
+            }
+            event sigils-of-discord-4511 59.7 name="Sigils of Discord" {
+                sync Ability id="81C4" source=Themis
+            }
+            event divisive-ruling-in-out-4651 73.7 name="Divisive Ruling (in/out)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-ripples-of-gloom-4677 76.3 name="Divine Ruination/Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B6" "81B7" "81B8"
+                }
+            }
+            event dismissal-ruling-random-4799 88.5 name="Dismissal Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81FA" "81FB"
+                }
+            }
+            event inner-light-outer-dark-4835 92.1 name="Inner Light/Outer Dark" {
+                sync Ability source=Themis {
+                    field id "86F3" "86F4"
+                }
+            }
+            event emissary-s-will-4896 98.2 name="Emissary's Will" {
+                sync Ability id="81C7" source=Themis
+            }
+            event dike-4987 107.3 name=Dike {
+                sync Ability id="81E3" source=Themis
+            }
+            event center-5059 114.5 name=--center-- {
+                sync Ability id="8235" source=Themis before=30.0 after=30.0
+            }
+            event dineis-cast-5109 119.5 name="Dineis (cast)" {
+                sync Ability id="8725" source=Themis
+            }
+            event dineis-5149 123.5 name=Dineis
+            event dineis-5169 125.5 name=Dineis
+            event divisive-ruling-in-out-5203 128.9 name="Divisive Ruling (in/out)" {
+                sync Ability id="81B5" source=Themis
+            }
+            event divine-ruination-ripples-of-gloom-5229 131.5 name="Divine Ruination/Ripples of Gloom" {
+                sync Ability source=Themis {
+                    field id "81B6" "81B7" "81B8"
+                }
+            }
+            event upheld-ruling-random-5315 140.1 name="Upheld Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81B9" "81BA"
+                }
+            }
+            event dark-perimeter-lightburst-5372 145.8 name="Dark Perimeter/Lightburst" {
+                sync Ability source=Themis {
+                    field id "81BE" "81BD"
+                }
+            }
+            event eunomia-5456 154.2 name=Eunomia {
+                sync Ability id="81E2" source=Themis
+            }
+            event shadowed-messengers-5547 163.3 name="Shadowed Messengers" {
+                sync Ability id="81D4" source=Themis
+            }
+            event center-5654 174.0 name=--center-- {
+                sync Ability id="8235" source=Themis
+            }
+            event divisive-ruling-5661 174.7 name="Divisive Ruling" {
+                sync Ability id="81D7" source="Illusory Themis"
+            }
+            event divine-ruination-5692 177.8 name="Divine Ruination" {
+                sync Ability id="81D8" source="Illusory Themis"
+            }
+            event ripples-of-gloom-5692 177.8 name="Ripples of Gloom" {
+                sync Ability source="Illusory Themis" {
+                    field id "81D9" "81DA"
+                }
+            }
+            sync 178.9 Ability id="81E0" source=Themis
+            event blinding-light-5755 184.1 name="Blinding Light" {
+                sync Ability id="81E1" source=Themis
+            }
+            event dismissal-ruling-random-5805 189.1 name="Dismissal Ruling (random)" {
+                sync Ability source=Themis {
+                    field id "81FA" "81FB"
+                }
+            }
+            event inner-light-outer-dark-5841 192.7 name="Inner Light/Outer Dark" {
+                sync Ability source=Themis {
+                    field id "86F3" "86F4"
+                }
+            }
+            event styx-x5-5892 197.8 name="Styx x5" duration=5.0 {
+                sync Ability id="81DB" source=Themis
+            }
+            event center-5996 208.2 name=--center--
+            event dineis-cast-6046 213.2 name="Dineis (cast)"
+            event dineis-puddle-1-6086 217.2 name="Dineis (puddle 1)"
+            event dineis-puddle-2-6106 219.2 name="Dineis (puddle 2)"
+            event divisive-ruling-in-out-6142 222.8 name="Divisive Ruling (in/out)"
+            event divine-ruination-ripples-of-gloom-6168 225.4 name="Divine Ruination/Ripples of Gloom"
+            event upheld-ruling-random-6255 234.1 name="Upheld Ruling (random)"
+            event dark-perimeter-lightburst-6312 239.8 name="Dark Perimeter/Lightburst"
+            event eunomia-6398 248.4 name=Eunomia
+        }
+    }
+}

@@ -1,0 +1,381 @@
+// Adapted from cactbot's 06-ew/raid/p1s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Asphodelos: The First Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 9.4 StartsUsing before=11.0 after=9.0 id="6629" source=Erichthonios
+            event heavy-hand-141 14.1 name="Heavy Hand" {
+                sync Ability id="6629" source=Erichthonios
+            }
+            sync 18.2 Ability id="65F5" source=Erichthonios
+            event aetherial-shackles-228 22.8 name="Aetherial Shackles" {
+                sync Ability id="6625" source=Erichthonios
+            }
+            event warder-s-wrath-319 31.9 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event chain-pain-417 41.7 name="Chain Pain" {
+                sync Ability id="6627" source=Erichthonios
+            }
+            event gaoler-s-flail-585 58.5 name="Gaoler's Flail" {
+                sync Ability before=3.0 after=2.0 source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event gaoler-s-flail-613 61.3 name="Gaoler's Flail" {
+                sync Ability before=2.0 after=3.0 source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event pitiless-flail-of-grace-pitiless-flail-of-purgation-721 72.1 name="Pitiless Flail of Grace/Pitiless Flail of Purgation" {
+                sync Ability source=Erichthonios {
+                    regex id "660[EF]"
+                }
+            }
+            event true-flare-true-holy-755 75.5 name="True Flare/True Holy" {
+                sync Ability source=Erichthonios {
+                    regex id "661[01]"
+                }
+            }
+            event gaoler-s-flail-919 91.9 name="Gaoler's Flail" {
+                sync Ability before=3.0 after=2.0 source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event gaoler-s-flail-947 94.7 name="Gaoler's Flail" {
+                sync Ability before=2.0 after=3.0 source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event warder-s-wrath-1053 105.3 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event intemperance-1185 118.5 name=Intemperance {
+                sync Ability id="661E" source=Erichthonios
+            }
+            sync 122.6 Ability id="65F5" source=Erichthonios
+            event intemperate-torment-1344 134.4 name="Intemperate Torment" {
+                sync Ability source=Erichthonios {
+                    field id "661F" "6620"
+                }
+            }
+            event first-element-1353 135.3 name="First Element" {
+                sync Ability id="6621" source=Erichthonios
+            }
+            event warder-s-wrath-1414 141.4 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event second-element-1464 146.4 name="Second Element" {
+                sync Ability id="6621" source=Erichthonios
+            }
+            event warder-s-wrath-1516 151.6 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event third-element-1573 157.3 name="Third Element" {
+                sync Ability id="6621" source=Erichthonios
+            }
+            event pitiless-flail-of-grace-pitiless-flail-of-purgation-1679 167.9 name="Pitiless Flail of Grace/Pitiless Flail of Purgation" {
+                sync Ability source=Erichthonios {
+                    regex id "660[EF]"
+                }
+            }
+            event true-flare-true-holy-1711 171.1 name="True Flare/True Holy" {
+                sync Ability source=Erichthonios {
+                    regex id "661[01]"
+                }
+            }
+            event shining-cells-1882 188.2 name="Shining Cells" {
+                sync Ability id="6616" source=Erichthonios
+            }
+            sync 194.5 Ability id="65F5" source=Erichthonios
+            event powerful-fire-powerful-light-2086 208.6 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-2086 208.6 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-2114 211.4 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-2114 211.4 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event pitiless-flail-of-grace-pitiless-flail-of-purgation-2242 224.2 name="Pitiless Flail of Grace/Pitiless Flail of Purgation" {
+                sync Ability source=Erichthonios {
+                    regex id "660[EF]"
+                }
+            }
+            event true-flare-true-holy-2276 227.6 name="True Flare/True Holy" {
+                sync Ability source=Erichthonios {
+                    regex id "661[01]"
+                }
+            }
+            sync 229.7 Ability id="65F5" source=Erichthonios
+            event powerful-fire-powerful-light-2437 243.7 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-2437 243.7 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-2465 246.5 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-2465 246.5 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event shackles-of-time-2551 255.1 name="Shackles of Time" {
+                sync Ability id="661C" source=Erichthonios
+            }
+            event heavy-hand-2653 265.3 name="Heavy Hand" {
+                sync Ability id="6629" source=Erichthonios
+            }
+            event inevitable-flame-inevitable-light-2700 270.0 name="Inevitable Flame/Inevitable Light" {
+                sync Ability source=Erichthonios {
+                    regex id "6EC[12]"
+                }
+            }
+            event slam-shut-2784 278.4 name="Slam Shut" {
+                sync Ability id="6617" source=Erichthonios
+            }
+            sync 289.6 Ability id="65F5" source=Erichthonios
+            event fourfold-shackles-2942 294.2 name="Fourfold Shackles" {
+                sync Ability id="6626" source=Erichthonios
+            }
+            event chain-pain-1-3032 303.2 name="Chain Pain #1" {
+                sync Ability id="6627" source=Erichthonios
+            }
+            event chain-pain-2-3082 308.2 name="Chain Pain #2" {
+                sync Ability id="6627" source=Erichthonios
+            }
+            event chain-pain-3-3132 313.2 name="Chain Pain #3" {
+                sync Ability id="6627" source=Erichthonios
+            }
+            event chain-pain-4-3182 318.2 name="Chain Pain #4" {
+                sync Ability id="6627" source=Erichthonios
+            }
+            event warder-s-wrath-3284 328.4 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event intemperance-3416 341.6 name=Intemperance {
+                sync Ability id="661E" source=Erichthonios
+            }
+            sync 345.7 Ability id="65F5" source=Erichthonios
+            event intemperate-torment-3574 357.4 name="Intemperate Torment" {
+                sync Ability source=Erichthonios {
+                    field id "661F" "6620"
+                }
+            }
+            event first-element-3586 358.6 name="First Element" {
+                sync Ability id="6621" source=Erichthonios
+            }
+            event second-element-3696 369.6 name="Second Element" {
+                sync Ability id="6621" source=Erichthonios
+            }
+            event gaoler-s-flail-in-out-3740 374.0 name="Gaoler's Flail In/Out" {
+                sync Ability before=3.0 after=2.0 source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event gaoler-s-flail-out-in-3768 376.8 name="Gaoler's Flail Out/In" {
+                sync Ability before=2.0 after=3.0 source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event third-element-3806 380.6 name="Third Element" {
+                sync Ability id="6621" source=Erichthonios
+            }
+            event warder-s-wrath-3894 389.4 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event shining-cells-4076 407.6 name="Shining Cells" {
+                sync Ability id="6616" source=Erichthonios
+            }
+            choice shackles at=417.8 {
+                option time-first {
+                    when Ability id="661C" source=Erichthonios before=20 after=20
+                    event shackles-of-time-6178 0.0 name="Shackles of Time"
+                    event pitiless-flail-of-grace-pitiless-flail-of-purgation-6251 7.3 name="Pitiless Flail of Grace/Pitiless Flail of Purgation" {
+                        sync Ability source=Erichthonios {
+                            regex id "660[EF]"
+                        }
+                    }
+                    event true-flare-true-holy-6284 10.6 name="True Flare/True Holy" {
+                        sync Ability source=Erichthonios {
+                            regex id "661[01]"
+                        }
+                    }
+                    event inevitable-flame-inevitable-light-6328 15.0 name="Inevitable Flame/Inevitable Light" {
+                        sync Ability source=Erichthonios {
+                            regex id "6EC[12]"
+                        }
+                    }
+                    event warder-s-wrath-6419 24.1 name="Warder's Wrath" {
+                        sync Ability id="662A" source=Erichthonios
+                    }
+                    sync 31.3 Ability id="65F5" source=Erichthonios
+                    event aetherial-shackles-6539 36.1 name="Aetherial Shackles" {
+                        sync Ability id="6625" source=Erichthonios
+                    }
+                    event aetherchain-6651 47.3 name=Aetherchain {
+                        sync Ability id="6619" source=Erichthonios
+                    }
+                    event powerful-fire-powerful-light-6660 48.2 name="Powerful Fire/Powerful Light" {
+                        sync Ability source=Erichthonios {
+                            regex id "661[AB]"
+                        }
+                    }
+                    event chain-pain-6729 55.1 name="Chain Pain" {
+                        sync Ability id="6627" source=Erichthonios
+                    }
+                    event powerful-fire-powerful-light-6742 56.4 name="Powerful Fire/Powerful Light" {
+                        sync Ability source=Erichthonios {
+                            regex id "661[AB]"
+                        }
+                    }
+                }
+                option aetherial-first {
+                    when Ability id="6625" source=Erichthonios before=20 after=20
+                    event aetherial-shackles-10108 0.0 name="Aetherial Shackles"
+                    event aetherchain-10219 11.1 name=Aetherchain {
+                        sync Ability id="6619" source=Erichthonios
+                    }
+                    event powerful-fire-powerful-light-10228 12.0 name="Powerful Fire/Powerful Light" {
+                        sync Ability source=Erichthonios {
+                            regex id "661[AB]"
+                        }
+                    }
+                    event chain-pain-10297 18.9 name="Chain Pain" {
+                        sync Ability id="6627" source=Erichthonios
+                    }
+                    event powerful-fire-powerful-light-10310 20.2 name="Powerful Fire/Powerful Light" {
+                        sync Ability source=Erichthonios {
+                            regex id "661[AB]"
+                        }
+                    }
+                    event warder-s-wrath-10403 29.5 name="Warder's Wrath" {
+                        sync Ability id="662A" source=Erichthonios
+                    }
+                    event shackles-of-time-10515 40.7 name="Shackles of Time" {
+                        sync Ability id="661C" source=Erichthonios
+                    }
+                    event pitiless-flail-of-grace-pitiless-flail-of-purgation-10589 48.1 name="Pitiless Flail of Grace/Pitiless Flail of Purgation" {
+                        sync Ability source=Erichthonios {
+                            regex id "660[EF]"
+                        }
+                    }
+                    event true-flare-true-holy-10621 51.3 name="True Flare/True Holy" {
+                        sync Ability source=Erichthonios {
+                            regex id "661[01]"
+                        }
+                    }
+                    event inevitable-flame-inevitable-light-10664 55.6 name="Inevitable Flame/Inevitable Light" {
+                        sync Ability source=Erichthonios {
+                            regex id "6EC[12]"
+                        }
+                    }
+                }
+            }
+        }
+        step final {
+            enter Ability id="662A" source=Erichthonios from="fight/opening/shackles/time-first" at=67.7
+            enter Ability id="65F5" source=Erichthonios from="fight/opening/shackles/time-first" at=74.9 resume-at=7.2
+            enter Ability id="662A" source=Erichthonios from="fight/opening/shackles/aetherial-first" at=66.5
+            after 66.5 from="fight/opening/shackles/aetherial-first"
+            event warder-s-wrath-10773 0.0 name="Warder's Wrath"
+            sync 7.2 Ability id="65F5" source=Erichthonios
+            event powerful-fire-powerful-light-10986 21.3 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-10986 21.3 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-11014 24.1 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-11014 24.1 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-11157 38.4 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-11157 38.4 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-11195 42.2 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-11195 42.2 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-11342 56.9 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-11342 56.9 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event powerful-fire-powerful-light-11373 60.0 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    regex id "661[AB]"
+                }
+            }
+            event gaoler-s-flail-11373 60.0 name="Gaoler's Flail" {
+                sync Ability source=Erichthonios {
+                    regex id "6DA[2-9A-D]"
+                }
+            }
+            event warder-s-wrath-11527 75.4 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event warder-s-wrath-11619 84.6 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            event warder-s-wrath-11711 93.8 name="Warder's Wrath" {
+                sync Ability id="662A" source=Erichthonios
+            }
+            sync 99.7 Ability id="65F5" source=Erichthonios
+            event lethe-enrage-11906 113.3 name="Lethe (enrage)" {
+                sync Ability id="6618" source=Erichthonios
+            }
+        }
+    }
+}

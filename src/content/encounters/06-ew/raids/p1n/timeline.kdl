@@ -1,0 +1,196 @@
+// Adapted from cactbot's 06-ew/raid/p1n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Asphodelos: The First Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 8.7 StartsUsing source=Erichthonios before=10.0 after=9.0 {
+                field id "6DA3" "6DA2"
+            }
+            event gaoler-s-flail-left-gaoler-s-flail-right-174 17.4 name="Gaoler's Flail Left/Gaoler's Flail Right" {
+                sync Ability source=Erichthonios {
+                    field id "6DA3" "6DA2"
+                }
+            }
+            event gaoler-s-flail-right-gaoler-s-flail-left-285 28.5 name="Gaoler's Flail Right/Gaoler's Flail Left" {
+                sync Ability source=Erichthonios {
+                    field id "6DA2" "6DA3"
+                }
+            }
+            event warder-s-wrath-390 39.0 name="Warder's Wrath" {
+                sync Ability id="65F4" source=Erichthonios
+            }
+            event knockback-stack-462 46.2 name="--knockback stack--" {
+                sync Ability id="6D15" source=Erichthonios
+            }
+            event pitiless-flail-515 51.5 name="Pitiless Flail" {
+                sync Ability id="65E5" source=Erichthonios
+            }
+            event true-holy-586 58.6 name="True Holy" {
+                sync Ability id="65E7" source=Erichthonios
+            }
+            event gaoler-s-flail-left-gaoler-s-flail-right-705 70.5 name="Gaoler's Flail Left/Gaoler's Flail Right" {
+                sync Ability source=Erichthonios {
+                    field id "6DA3" "6DA2"
+                }
+            }
+            event heavy-hand-811 81.1 name="Heavy Hand" {
+                sync Ability id="65F3" source=Erichthonios
+            }
+            event intemperance-932 93.2 name=Intemperance {
+                sync Ability id="65EE" source=Erichthonios
+            }
+            event middle-973 97.3 name=--middle-- {
+                sync Ability id="65F5" source=Erichthonios
+            }
+            event intemperate-torment-1051 105.1 name="Intemperate Torment" {
+                sync Ability id="65EF" source=Erichthonios
+            }
+            event hot-spell-cold-spell-1-1077 107.7 name="Hot Spell/Cold Spell 1" {
+                sync Ability source=Erichthonios {
+                    field id "65F0" "54F1"
+                }
+            }
+            event hot-spell-cold-spell-2-1167 116.7 name="Hot Spell/Cold Spell 2" {
+                sync Ability source=Erichthonios {
+                    field id "6CC5" "6CC6"
+                }
+            }
+            event hot-spell-cold-spell-3-1257 125.7 name="Hot Spell/Cold Spell 3" {
+                sync Ability source=Erichthonios {
+                    field id "6CC5" "6CC6"
+                }
+            }
+            event warder-s-wrath-1353 135.3 name="Warder's Wrath" {
+                sync Ability id="65F4" source=Erichthonios
+            }
+            event heavy-hand-1476 147.6 name="Heavy Hand" {
+                sync Ability id="65F3" source=Erichthonios
+            }
+            event shining-cells-1627 162.7 name="Shining Cells" {
+                sync Ability id="65E9" source=Erichthonios
+            }
+            event aetherchain-1749 174.9 name=Aetherchain {
+                sync Ability id="65EB" source=Erichthonios
+            }
+            event powerful-fire-powerful-light-1758 175.8 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    field id "65EC" "65ED"
+                }
+            }
+            event aetherchain-1831 183.1 name=Aetherchain {
+                sync Ability id="65EB" source=Erichthonios
+            }
+            event powerful-fire-powerful-light-1840 184.0 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    field id "65EC" "65ED"
+                }
+            }
+        }
+        step rotation {
+            enter Ability id="65F5" source=Erichthonios from="fight/opening" at=188.3 before=2.5 after=2.5
+            after 188.3 from="fight/opening"
+            // The repeat needs the later center action. If it is missed, show only the source's trailing rows.
+            enter Ability id="65F5" source=Erichthonios from="fight/rotation" at=171.7 before=50 after=50
+            event middle-1883 0.0 name=--middle--
+            event aetherflail-left-aetherflail-right-1987 10.4 name="Aetherflail Left/Aetherflail Right" {
+                sync Ability source=Erichthonios {
+                    field id "6DA3" "6DA2"
+                }
+            }
+            event powerful-fire-powerful-light-1988 10.5 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    field id "65EC" "65ED"
+                }
+            }
+            event aetherflail-right-aetherflail-left-2098 21.5 name="Aetherflail Right/Aetherflail Left" {
+                sync Ability source=Erichthonios {
+                    field id "6DA2" "6DA3"
+                }
+            }
+            event powerful-fire-powerful-light-2099 21.6 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    field id "65EC" "65ED"
+                }
+            }
+            event knockback-stack-2143 26.0 name="--knockback stack--" {
+                sync Ability id="6D15" source=Erichthonios
+            }
+            event pitiless-flail-2196 31.3 name="Pitiless Flail" {
+                sync Ability id="65E5" source=Erichthonios
+            }
+            event true-holy-2267 38.4 name="True Holy" {
+                sync Ability id="65E7" source=Erichthonios
+            }
+            event middle-2329 44.6 name=--middle-- {
+                sync Ability id="65F5" source=Erichthonios
+            }
+            event aetherflail-left-aetherflail-right-2433 55.0 name="Aetherflail Left/Aetherflail Right" {
+                sync Ability source=Erichthonios {
+                    field id "6DA3" "6DA2"
+                }
+            }
+            event powerful-fire-powerful-light-2434 55.1 name="Powerful Fire/Powerful Light" {
+                sync Ability source=Erichthonios {
+                    field id "65EC" "65ED"
+                }
+            }
+            event slam-shut-2608 72.5 name="Slam Shut" {
+                sync Ability id="65EA" source=Erichthonios
+            }
+            event intemperance-2700 81.7 name=Intemperance {
+                sync Ability id="65EE" source=Erichthonios
+            }
+            event middle-2741 85.8 name=--middle-- {
+                sync Ability id="65F5" source=Erichthonios
+            }
+            event intemperate-torment-2817 93.4 name="Intemperate Torment" {
+                sync Ability id="65EF" source=Erichthonios
+            }
+            event hot-spell-cold-spell-1-2843 96.0 name="Hot Spell/Cold Spell 1" {
+                sync Ability source=Erichthonios {
+                    field id "65F0" "54F1"
+                }
+            }
+            event hot-spell-cold-spell-2-2933 105.0 name="Hot Spell/Cold Spell 2" {
+                sync Ability source=Erichthonios {
+                    field id "6CC5" "6CC6"
+                }
+            }
+            event hot-spell-cold-spell-3-3023 114.0 name="Hot Spell/Cold Spell 3" {
+                sync Ability source=Erichthonios {
+                    field id "6CC5" "6CC6"
+                }
+            }
+            event gaoler-s-flail-right-gaoler-s-flail-left-3056 117.3 name="Gaoler's Flail Right/Gaoler's Flail Left" {
+                sync Ability source=Erichthonios {
+                    field id "6DA2" "6DA3"
+                }
+            }
+            event warder-s-wrath-3161 127.8 name="Warder's Wrath" {
+                sync Ability id="65F4" source=Erichthonios
+            }
+            event warder-s-wrath-3273 139.0 name="Warder's Wrath" {
+                sync Ability id="65F4" source=Erichthonios
+            }
+            event heavy-hand-3366 148.3 name="Heavy Hand" {
+                sync Ability id="65F3" source=Erichthonios
+            }
+            event shining-cells-3558 167.5 name="Shining Cells" {
+                sync Ability id="65E9" source=Erichthonios
+            }
+            event middle-3600 171.7 name=--middle--
+            event aetherflail-left-aetherflail-right-3703 182.0 name="Aetherflail Left/Aetherflail Right"
+            event powerful-fire-powerful-light-3704 182.1 name="Powerful Fire/Powerful Light"
+            event aetherflail-right-aetherflail-left-3814 193.1 name="Aetherflail Right/Aetherflail Left"
+            event powerful-fire-powerful-light-3815 193.2 name="Powerful Fire/Powerful Light"
+            event knockback-stack-3859 197.6 name="--knockback stack--"
+            event pitiless-flail-3912 202.9 name="Pitiless Flail"
+            event true-holy-3983 210.0 name="True Holy"
+            event middle-4045 216.2 name=--middle--
+        }
+    }
+}

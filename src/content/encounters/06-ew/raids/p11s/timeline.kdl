@@ -1,0 +1,340 @@
+// Adapted from cactbot's 06-ew/raid/p11s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Eleventh Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 11.0 StartsUsing before=12.0 after=10.0 id="822B" source=Themis
+            event eunomia-160 16.0 name=Eunomia {
+                sync Ability id="822B" source=Themis
+            }
+            event dike-1-261 26.1 name="Dike 1" {
+                sync Ability id="822D" source=Themis
+            }
+            event dike-2-292 29.2 name="Dike 2" {
+                sync Ability id="822E" source=Themis
+            }
+            event jury-overruling-423 42.3 name="Jury Overruling" {
+                sync Ability source=Themis {
+                    field id "81E6" "81E7"
+                }
+            }
+            event inevitable-law-inevitable-sentence-483 48.3 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event upheld-overruling-617 61.7 name="Upheld Overruling" {
+                sync Ability source=Themis {
+                    field id "87D3" "87D4"
+                }
+            }
+            event inevitable-law-inevitable-sentence-663 66.3 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event middle-703 70.3 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event divisive-overruling-799 79.9 name="Divisive Overruling" {
+                sync Ability source=Themis {
+                    field id "81EC" "81ED"
+                }
+            }
+            event inevitable-law-inevitable-sentence-845 84.5 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event styx-x5-937 93.7 name="Styx x5" duration=4.4 {
+                sync Ability id="8217" source=Themis
+            }
+            event middle-1052 105.2 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event arcane-revelation-1133 113.3 name="Arcane Revelation" {
+                sync Ability source=Themis {
+                    field id "820D" "820E"
+                }
+            }
+            event dismissal-overruling-1204 120.4 name="Dismissal Overruling" {
+                sync Ability source=Themis {
+                    field id "8784" "8785"
+                }
+            }
+            event arche-1228 122.8 name=Arche {
+                sync Ability source="Arcane Sphere" {
+                    field id "8213" "8214"
+                }
+            }
+            event inevitable-law-inevitable-sentence-1258 125.8 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event middle-1455 145.5 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event shadowed-messengers-1526 152.6 name="Shadowed Messengers" {
+                sync Ability id="8219" source=Themis
+            }
+            event divisive-ruling-1669 166.9 name="Divisive Ruling" {
+                sync Ability id="821C" source="Illusory Themis"
+            }
+            event divisive-overruling-1696 169.6 name="Divisive Overruling" {
+                sync Ability source=Themis {
+                    field id "87B3" "87B4"
+                }
+            }
+            event inevitable-law-inevitable-sentence-1741 174.1 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event upheld-ruling-1795 179.5 name="Upheld Ruling" {
+                sync Ability id="8221" source="Illusory Themis"
+            }
+            event lightburst-1835 183.5 name=Lightburst {
+                sync Ability id="8224" source="Illusory Themis"
+            }
+            event dark-perimeter-1835 183.5 name="Dark Perimeter" {
+                sync Ability id="8225" source="Illusory Themis"
+            }
+            event jury-overruling-1892 189.2 name="Jury Overruling" {
+                sync Ability source=Themis {
+                    field id "81E6" "81E7"
+                }
+            }
+            event inevitable-law-inevitable-sentence-1952 195.2 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event styx-x6-2033 203.3 name="Styx x6" duration=5.5 {
+                sync Ability id="8217" source=Themis
+            }
+            event lightstream-cast-2209 220.9 name="Lightstream (cast)" {
+                sync Ability id="8203" source=Themis
+            }
+            sync 230.6 Ability id="867F" source=Themis
+            event lightstream-x7-2332 233.2 name="Lightstream x7" duration=6.1 {
+                sync Ability id="8207" source="Arcane Cylinder"
+            }
+            event divisive-overruling-2401 240.1 name="Divisive Overruling" {
+                sync Ability source=Themis {
+                    field id "81EC" "81ED"
+                }
+            }
+            event inevitable-law-inevitable-sentence-2447 244.7 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event eunomia-2568 256.8 name=Eunomia {
+                sync Ability id="822B" source=Themis
+            }
+            event upheld-overruling-2712 271.2 name="Upheld Overruling" {
+                sync Ability source=Themis {
+                    field id "87D3" "87D4"
+                }
+            }
+            event inevitable-law-inevitable-sentence-2756 275.6 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event middle-2866 286.6 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event dark-and-light-2939 293.9 name="Dark and Light" {
+                sync Ability id="81FE" source=Themis
+            }
+            event arcane-revelation-3070 307.0 name="Arcane Revelation" {
+                sync Ability source=Themis {
+                    field id "820F" "8210"
+                }
+            }
+            event unlucky-lot-3167 316.7 name="Unlucky Lot" {
+                sync Ability source="Arcane Sphere" {
+                    field id "8215" "8216"
+                }
+            }
+            event jury-overruling-3231 323.1 name="Jury Overruling" {
+                sync Ability source=Themis {
+                    field id "81E6" "81E7"
+                }
+            }
+            event inevitable-law-inevitable-sentence-3291 329.1 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event divisive-overruling-3415 341.5 name="Divisive Overruling" {
+                sync Ability source=Themis {
+                    field id "81EC" "81ED"
+                }
+            }
+            event inevitable-law-inevitable-sentence-3461 346.1 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event emissary-s-will-3532 353.2 name="Emissary's Will" {
+                sync Ability id="8202" source=Themis
+            }
+            event styx-x7-3614 361.4 name="Styx x7" duration=6.6 {
+                sync Ability id="8217" source=Themis
+            }
+            event dike-1-3802 380.2 name="Dike 1" {
+                sync Ability id="822D" source=Themis
+            }
+            event dike-2-3833 383.3 name="Dike 2" {
+                sync Ability id="822E" source=Themis
+            }
+            event middle-3954 395.4 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event dark-current-cast-4025 402.5 name="Dark Current (cast)" {
+                sync Ability id="8204" source=Themis
+            }
+            event dark-current-x8-4106 410.6 name="Dark Current x8" duration=7.0 {
+                sync Ability id="8209" source=Themis
+            }
+            event blinding-light-4125 412.5 name="Blinding Light" {
+                sync Ability id="8229" source=Themis
+            }
+            event jury-overruling-4266 426.6 name="Jury Overruling" {
+                sync Ability source=Themis {
+                    field id "81E6" "81E7"
+                }
+            }
+            event inevitable-law-inevitable-sentence-4326 432.6 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event upheld-overruling-4460 446.0 name="Upheld Overruling" {
+                sync Ability source=Themis {
+                    field id "87D3" "87D4"
+                }
+            }
+            event inevitable-law-inevitable-sentence-4504 450.4 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event middle-4564 456.4 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event divisive-overruling-4662 466.2 name="Divisive Overruling" {
+                sync Ability source=Themis {
+                    field id "81EC" "81ED"
+                }
+            }
+            event inevitable-law-inevitable-sentence-4708 470.8 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event eunomia-4839 483.9 name=Eunomia {
+                sync Ability id="822B" source=Themis
+            }
+            event middle-5031 503.1 name=--middle-- {
+                sync Ability id="867F" source=Themis
+            }
+            event letter-of-the-law-5102 510.2 name="Letter of the Law" {
+                sync Ability id="87D2" source=Themis
+            }
+            event twofold-revelation-5173 517.3 name="Twofold Revelation" {
+                sync Ability source=Themis {
+                    field id "8211" "8212"
+                }
+            }
+            event heart-of-judgment-5264 526.4 name="Heart of Judgment" {
+                sync Ability id="8226" source=Themis
+            }
+            event arche-5270 527.0 name=Arche {
+                sync Ability source="Arcane Sphere" {
+                    field id "8213" "8214"
+                }
+            }
+            event unlucky-lot-5270 527.0 name="Unlucky Lot" {
+                sync Ability source="Arcane Sphere" {
+                    field id "8215" "8216"
+                }
+            }
+            event upheld-ruling-5295 529.5 name="Upheld Ruling" {
+                sync Ability id="8221" source="Illusory Themis"
+            }
+            event lightburst-5335 533.5 name=Lightburst {
+                sync Ability id="8224" source="Illusory Themis"
+            }
+            event dark-perimeter-5335 533.5 name="Dark Perimeter" {
+                sync Ability id="8225" source="Illusory Themis"
+            }
+            event explosion-5384 538.4 name=Explosion {
+                sync Ability id="8227" source=Themis
+            }
+            event divisive-ruling-5418 541.8 name="Divisive Ruling" {
+                sync Ability id="821C" source="Illusory Themis"
+            }
+            event dismissal-overruling-5474 547.4 name="Dismissal Overruling" {
+                sync Ability source=Themis {
+                    field id "8784" "8785"
+                }
+            }
+            event inevitable-law-inevitable-sentence-5530 553.0 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event styx-x8-5616 561.6 name="Styx x8" duration=7.7 {
+                sync Ability id="8217" source=Themis
+            }
+            event lightstream-cast-5804 580.4 name="Lightstream (cast)" {
+                sync Ability id="8203" source=Themis
+            }
+            sync 589.5 Ability id="867F" source=Themis
+            event lightstream-x7-5926 592.6 name="Lightstream x7" duration=6.1 {
+                sync Ability id="8207" source="Arcane Cylinder"
+            }
+            event divisive-overruling-5989 598.9 name="Divisive Overruling" {
+                sync Ability source=Themis {
+                    field id "81EC" "81ED"
+                }
+            }
+            event inevitable-law-inevitable-sentence-6034 603.4 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event dike-1-6195 619.5 name="Dike 1" {
+                sync Ability id="822D" source=Themis
+            }
+            event dike-2-6226 622.6 name="Dike 2" {
+                sync Ability id="822E" source=Themis
+            }
+            event jury-overruling-6387 638.7 name="Jury Overruling" {
+                sync Ability source=Themis {
+                    field id "81E6" "81E7"
+                }
+            }
+            event inevitable-law-inevitable-sentence-6447 644.7 name="Inevitable Law/Inevitable Sentence" {
+                sync Ability source=Themis {
+                    field id "81FC" "81FD"
+                }
+            }
+            event eunomia-6558 655.8 name=Eunomia {
+                sync Ability id="822B" source=Themis
+            }
+            sync 662.5 StartsUsing before=30.0 after=10.0 id="822C" source=Themis
+            event ultimate-verdict-enrage-6725 672.5 name="Ultimate Verdict (enrage)" {
+                sync Ability id="822C" source=Themis
+            }
+        }
+    }
+}

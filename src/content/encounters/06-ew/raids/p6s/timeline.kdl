@@ -1,0 +1,364 @@
+// Adapted from cactbot's 06-ew/raid/p6s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Abyssos: The Sixth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 9.5 StartsUsing before=10.0 after=5.0 id="7860" source=Hegemone
+            event hemitheos-s-dark-iv-142 14.2 name="Hemitheos's Dark IV" {
+                sync Ability id="7860" source=Hegemone
+            }
+            event synergy-280 28.0 name=Synergy {
+                sync Ability source=Hegemone {
+                    field id "7887" "788A"
+                }
+            }
+            sync 35.1 Ability id="784C" source=Hegemone
+            event aetheric-polyominoid-420 42.0 name="Aetheric Polyominoid" {
+                sync Ability before=15.0 after=15.0 id="7866" source=Hegemone
+            }
+            sync 42.0 Ability id="7854" source=Hegemone
+            event unholy-darkness-486 48.6 name="Unholy Darkness" {
+                sync Ability source=Hegemone {
+                    field id "786D" "786E" "7891"
+                }
+            }
+            event polyominous-dark-iv-546 54.6 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event exocleaver-1-547 54.7 name="Exocleaver 1" {
+                sync Ability before=2.0 after=2.0 source=Hegemone {
+                    field id "7869" "786B"
+                }
+            }
+            event unholy-darkness-568 56.8 name="Unholy Darkness" {
+                sync Ability id="7892" source=Hegemone
+            }
+            event exocleaver-2-572 57.2 name="Exocleaver 2" {
+                sync Ability before=2.0 after=2.0 source=Hegemone {
+                    field id "7869" "786B"
+                }
+            }
+            sync 71.2 Ability id="7864" source=Hegemone
+            event "1-pathogenic-cells-717" 71.7 name="#1 Pathogenic Cells"
+            event "2-pathogenic-cells-736" 73.6 name="#2 Pathogenic Cells"
+            event "3-pathogenic-cells-756" 75.6 name="#3 Pathogenic Cells"
+            event "4-pathogenic-cells-775" 77.5 name="#4 Pathogenic Cells"
+            event "5-pathogenic-cells-795" 79.5 name="#5 Pathogenic Cells"
+            event "6-pathogenic-cells-814" 81.4 name="#6 Pathogenic Cells"
+            event "7-pathogenic-cells-834" 83.4 name="#7 Pathogenic Cells"
+            event "8-pathogenic-cells-853" 85.3 name="#8 Pathogenic Cells"
+            sync 91.9 Ability id="784C" source=Hegemone
+            event aetherial-exchange-977 97.7 name="Aetherial Exchange" {
+                sync Ability before=100.0 after=30.0 id="784D" source=Hegemone
+            }
+            event exchange-of-agonies-1044 104.4 name="Exchange Of Agonies" {
+                sync Ability id="786C" source=Hegemone
+            }
+            event choros-ixou-1-1116 111.6 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event unholy-darkness-1123 112.3 name="Unholy Darkness" {
+                sync Ability source=Hegemone {
+                    field id "786D" "786E" "7891"
+                }
+            }
+            event choros-ixou-2-1147 114.7 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event synergy-1285 128.5 name=Synergy {
+                sync Ability source=Hegemone {
+                    field id "7887" "788A"
+                }
+            }
+            event hemitheos-s-dark-iv-1414 141.4 name="Hemitheos's Dark IV" {
+                sync Ability before=30.0 after=30.0 id="7860" source=Hegemone
+            }
+            event transmission-1532 153.2 name=Transmission {
+                sync Ability id="7861" source=Hegemone
+            }
+            sync 159.0 Ability id="784C" source=Hegemone
+            event choros-ixou-1-1661 166.1 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event chelic-claw-reek-havoc-1680 168.0 name="Chelic Claw/Reek Havoc" {
+                sync Ability source=Parasitos {
+                    field id "79EE" "79EF"
+                }
+            }
+            event choros-ixou-2-1692 169.2 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event aetherial-exchange-1790 179.0 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-1857 185.7 name="Polyominoid Sigma" {
+                sync Ability before=30.0 after=30.0 id="7868" source=Hegemone
+            }
+            sync 185.7 Ability id="7854" source=Hegemone
+            event dark-dome-1-1953 195.3 name="Dark Dome 1" {
+                sync Ability id="788B" source=Hegemone
+            }
+            event polyominous-dark-iv-2001 200.1 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event dark-dome-2-2001 200.1 name="Dark Dome 2" {
+                sync Ability id="788C" source=Hegemone
+            }
+            sync 204.0 Ability id="784C" source=Hegemone
+            event aetherial-exchange-2098 209.8 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event exchange-of-agonies-2165 216.5 name="Exchange Of Agonies" {
+                sync Ability before=30.0 after=30.0 id="786C" source=Hegemone
+            }
+            event exocleaver-1-2244 224.4 name="Exocleaver 1" {
+                sync Ability before=2.0 after=2.0 source=Hegemone {
+                    field id "7869" "786B"
+                }
+            }
+            event unholy-darkness-2244 224.4 name="Unholy Darkness" {
+                sync Ability id="7A0F" source=Hegemone
+            }
+            event exocleaver-2-2270 227.0 name="Exocleaver 2" {
+                sync Ability before=2.0 after=2.0 source=Hegemone {
+                    field id "7869" "786B"
+                }
+            }
+            event synergy-2393 239.3 name=Synergy {
+                sync Ability source=Hegemone {
+                    field id "7887" "788A"
+                }
+            }
+            event hemitheos-s-dark-iv-2522 252.2 name="Hemitheos's Dark IV" {
+                sync Ability before=30.0 after=30.0 id="7860" source=Hegemone
+            }
+            event aetherial-exchange-2620 262.0 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-2687 268.7 name="Polyominoid Sigma" {
+                sync Ability id="7868" source=Hegemone
+            }
+            sync 268.7 Ability id="7854" source=Hegemone
+            event unholy-darkness-2753 275.3 name="Unholy Darkness" {
+                sync Ability id="7892" source=Hegemone
+            }
+            event polyominous-dark-iv-2823 282.3 name="Polyominous Dark IV" {
+                sync Ability before=30.0 after=30.0 id="7867" source=Hegemone
+            }
+            sync 287.3 Ability id="784C" source=Hegemone
+            event dark-ashes-2940 294.0 name="Dark Ashes" {
+                sync Ability id="788D" source=Hegemone
+            }
+            event choros-ixou-1-3020 302.0 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event dark-ashes-3030 303.0 name="Dark Ashes" {
+                sync Ability id="788E" source=Hegemone
+            }
+            event choros-ixou-2-3051 305.1 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            sync 311.8 Ability id="784C" source=Hegemone
+            event cachexia-3176 317.6 name=Cachexia {
+                sync Ability before=30.0 after=30.0 id="7876" source=Hegemone
+            }
+            event aetheronecrosis-1-3266 326.6 name="Aetheronecrosis 1"
+            event aetheronecrosis-2-3306 330.6 name="Aetheronecrosis 2"
+            event aetheronecrosis-3-3346 334.6 name="Aetheronecrosis 3"
+            event dual-predation-3348 334.8 name="Dual Predation" {
+                sync Ability id="7878" source=Hegemone
+            }
+            event predation-1-3358 335.8 name="Predation 1" {
+                sync Ability source=Hegemone {
+                    field id "787A" "787B"
+                }
+            }
+            event aetheronecrosis-4-3387 338.7 name="Aetheronecrosis 4"
+            event predation-2-3399 339.9 name="Predation 2" {
+                sync Ability source=Hegemone {
+                    field id "787A" "787B"
+                }
+            }
+            event predation-3-3439 343.9 name="Predation 3" {
+                sync Ability source=Hegemone {
+                    field id "787A" "787B"
+                }
+            }
+            event predation-4-3479 347.9 name="Predation 4" {
+                sync Ability source=Hegemone {
+                    field id "787A" "787B"
+                }
+            }
+            event ptera-ixou-3569 356.9 name="Ptera Ixou" {
+                sync Ability id="787C" source=Hegemone
+            }
+            event synergy-3722 372.2 name=Synergy {
+                sync Ability source=Hegemone {
+                    field id "7887" "788A"
+                }
+            }
+            event hemitheos-s-dark-iv-3843 384.3 name="Hemitheos's Dark IV" {
+                sync Ability before=30.0 after=30.0 id="7860" source=Hegemone
+            }
+            event aetheric-polyominoid-3950 395.0 name="Aetheric Polyominoid" {
+                sync Ability id="7866" source=Hegemone
+            }
+            sync 395.0 Ability id="7854" source=Hegemone
+            event dark-sphere-4016 401.6 name="Dark Sphere" {
+                sync Ability id="788F" source=Hegemone
+            }
+            event dark-dome-1-4077 407.7 name="Dark Dome 1" {
+                sync Ability id="788B" source=Hegemone
+            }
+            event polyominous-dark-iv-4086 408.6 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event dark-dome-2-4126 412.6 name="Dark Dome 2" {
+                sync Ability id="788C" source=Hegemone
+            }
+            sync 417.5 Ability before=30.0 after=30.0 id="784C" source=Hegemone
+            event aetherial-exchange-4234 423.4 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event exchange-of-agonies-4301 430.1 name="Exchange Of Agonies" {
+                sync Ability id="786C" source=Hegemone
+            }
+            event choros-ixou-1-4373 437.3 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event unholy-darkness-4378 437.8 name="Unholy Darkness" {
+                sync Ability source=Hegemone {
+                    field id "786D" "786E" "7891"
+                }
+            }
+            event choros-ixou-2-4402 440.2 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event aetherial-exchange-4499 449.9 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-4566 456.6 name="Polyominoid Sigma" {
+                sync Ability id="7868" source=Hegemone
+            }
+            sync 456.6 Ability id="7854" source=Hegemone
+            sync 461.2 Ability id="784C" source=Hegemone
+            event choros-ixou-1-4683 468.3 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event polyominous-dark-iv-4692 469.2 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event choros-ixou-2-4714 471.4 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event synergy-4850 485.0 name=Synergy {
+                sync Ability source=Hegemone {
+                    field id "7887" "788A"
+                }
+            }
+            event hemitheos-s-dark-iv-4971 497.1 name="Hemitheos's Dark IV" {
+                sync Ability id="7860" source=Hegemone
+            }
+            sync 503.9 Ability id="784C" source=Hegemone
+            event cachexia-5097 509.7 name=Cachexia {
+                sync Ability id="7876" source=Hegemone
+            }
+            event transmission-5174 517.4 name=Transmission {
+                sync Ability before=30.0 after=30.0 id="7861" source=Hegemone
+            }
+            event aetherial-exchange-5251 525.1 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-5318 531.8 name="Polyominoid Sigma" {
+                sync Ability id="7868" source=Hegemone
+            }
+            sync 531.8 Ability id="7854" source=Hegemone
+            sync 537.5 Ability id="784C" source=Hegemone
+            event polyominous-dark-iv-5453 545.3 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event dark-sphere-5454 545.4 name="Dark Sphere" {
+                sync Ability id="7880" source=Hegemone
+            }
+            event ptera-ixou-5454 545.4 name="Ptera Ixou" {
+                sync Ability before=30.0 after=30.0 id="787C" source=Hegemone
+            }
+            event unholy-darkness-5454 545.4 name="Unholy Darkness" {
+                sync Ability id="787F" source=Hegemone
+            }
+            event chelic-claw-reek-havoc-5464 546.4 name="Chelic Claw/Reek Havoc" {
+                sync Ability source=Parasitos {
+                    field id "79EE" "79EF"
+                }
+            }
+            sync 551.6 Ability id="7A19" source=Hegemone
+            event aetheric-polyominoid-5587 558.7 name="Aetheric Polyominoid" {
+                sync Ability id="7866" source=Hegemone
+            }
+            sync 558.7 Ability id="7854" source=Hegemone
+            event dark-dome-5673 567.3 name="Dark Dome" {
+                sync Ability id="788B" source=Hegemone
+            }
+            event polyominous-dark-iv-5717 571.7 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event dark-dome-5721 572.1 name="Dark Dome" {
+                sync Ability id="788C" source=Hegemone
+            }
+            sync 577.0 Ability id="784C" source=Hegemone
+            event aetheric-polyominoid-5837 583.7 name="Aetheric Polyominoid" {
+                sync Ability id="7866" source=Hegemone
+            }
+            sync 583.7 Ability id="7854" source=Hegemone
+            event choros-ixou-1-5928 592.8 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event polyominous-dark-iv-5935 593.5 name="Polyominous Dark IV" {
+                sync Ability id="7867" source=Hegemone
+            }
+            event choros-ixou-2-5959 595.9 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7881" "7882" "7883" "7884"
+                }
+            }
+            event synergy-6089 608.9 name=Synergy {
+                sync Ability source=Hegemone {
+                    field id "7887" "788A"
+                }
+            }
+            event hemitheos-s-dark-iv-6218 621.8 name="Hemitheos's Dark IV" {
+                sync Ability id="7860" source=Hegemone
+            }
+            sync 631.0 StartsUsing before=1000.0 after=10.0 id="7893" source=Hegemone
+            event hemitheos-s-dark-iv-enrage-6407 640.7 name="Hemitheos's Dark IV (enrage)" {
+                sync Ability id="7893" source=Hegemone
+            }
+        }
+    }
+}

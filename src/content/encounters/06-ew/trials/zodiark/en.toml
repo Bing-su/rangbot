@@ -1,0 +1,13 @@
+[messages]
+algedonNe = "Go NE (knockback)"
+algedonNw = "Go NW (knockback)"
+
+[names]
+"Arcane Sigil" = "$&"
+Behemoth = "$&"
+Python = "$&"
+Zodiark = "$&"
+
+[timeline]
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

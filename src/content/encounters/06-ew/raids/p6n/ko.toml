@@ -1,0 +1,29 @@
+[messages]
+goFrontBack = "앞/뒤로"
+shortParasite = "짧은 기생 디버프 대상자"
+longParasite = "긴 기생 디버프 대상자"
+faceOutside = "바깥 보기: 기생"
+rotateLeft = "왼쪽으로 회전"
+rotateRight = "오른쪽으로 회전"
+oppositeTetheredSafespot = "선 연결된 기둥의 안전지대로"
+
+[names]
+Hegemone = "헤게모네"
+Parasitos = "기생생물"
+
+[timeline]
+random = "랜덤"
+sides = "옆"
+front = "앞"
+back = "뒤"
+"Aetherial Exchange" = "에테르 변환"
+"Aetheric Polyominoid" = "에테르 폴리오미노"
+"Choros Ixou" = "기생체의 춤"
+"Dark Ashes" = "어둠의 잿더미"
+"Hemitheos's Dark IV" = "헤미테오스 다쟈"
+"Polyominoid Sigma" = "에테르 폴리오미노Σ"
+"Polyominous Dark IV" = "다쟈 폴리오미노"
+"Reek Havoc" = "입김"
+"Strophe Ixou" = "기생체의 회전"
+Synergy = "협동 공격"
+Transmission = "기생"

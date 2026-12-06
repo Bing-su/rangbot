@@ -1,0 +1,30 @@
+[messages]
+flareOnYou = "플레어 대상자"
+lineStackOn = "{{player}} 직선 쉐어"
+"direction.N" = "북쪽"
+"direction.E" = "동쪽"
+"direction.S" = "남쪽"
+"direction.W" = "서쪽"
+"corners.N" = "북쪽 모서리"
+"corners.E" = "동쪽 모서리"
+"corners.S" = "남쪽 모서리"
+"corners.W" = "서쪽 모서리"
+
+[names]
+Hippokampos = "히포캄포스"
+
+[timeline]
+'--middle--' = '$t(global.middle)'
+'\(knockback\)' = "(넉백)"
+"Coherence Flare" = "간섭 공격 (플레어)"
+"Coherence Line" = "간섭 공격 (쉐어)"
+"Dissociation(?! Dive)" = "머리 분리"
+"Dissociation Dive" = "머리 분리 (돌진)"
+"Doubled Impact" = "이중 충격"
+"Murky Depths" = "짙은 탁류"
+"Predatory Sight" = "먹잇감 각인"
+"Sewage Deluge" = "하수 범람"
+"Sewage Eruption" = "하수 분출"
+Shockwave = "충격 파동"
+"Spoken Cataract" = "숨결 홍수"
+"Tainted Flood" = "오염 침수"

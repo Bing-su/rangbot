@@ -1,0 +1,160 @@
+// Adapted from cactbot's 06-ew/raid/p10n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Tenth Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 7.9 StartsUsing id="8259" source=Pandæmonium before=15.0 after=15.0
+            event silkspit-marked-109 10.9 name="Silkspit (marked)" {
+                sync Ability id="8259" source=Pandæmonium
+            }
+            event silkspit-resolves-230 23.0 name="Silkspit (resolves)" {
+                sync Ability id="825A" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-354 35.4 name="Pandaemoniac Pillars" {
+                sync Ability id="825D" source=Pandæmonium
+            }
+            event imprisonment-434 43.4 name=Imprisonment {
+                sync Ability id="8262" source=Pandæmonium
+            }
+            event ultima-501 50.1 name=Ultima {
+                sync Ability id="827B" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-599 59.9 name="Pandaemoniac Pillars" {
+                sync Ability id="825D" source=Pandæmonium
+            }
+            event cannonspawn-678 67.8 name=Cannonspawn {
+                sync Ability id="8264" source=Pandæmonium
+            }
+            sync 74.6 Ability id="87A2" source=Pandæmonium
+            event pandaemoniac-meltdown-800 80.0 name="Pandaemoniac Meltdown" {
+                sync Ability id="8276" source=Pandæmonium
+            }
+            event soul-grasp-901 90.1 name="Soul Grasp" {
+                sync Ability id="8278" source=Pandæmonium
+            }
+            event entangling-web-1013 101.3 name="Entangling Web" {
+                sync Ability id="8721" source=Pandæmonium
+            }
+            event silkspit-marked-1147 114.7 name="Silkspit (marked)" {
+                sync Ability id="8259" source=Pandæmonium
+            }
+            event silkspit-resolves-1267 126.7 name="Silkspit (resolves)" {
+                sync Ability id="825A" source=Pandæmonium
+            }
+            event pandaemoniac-ray-1404 140.4 name="Pandaemoniac Ray" {
+                sync Ability source=Pandæmonium {
+                    regex id "826[57]"
+                }
+            }
+            event parted-plumes-1506 150.6 name="Parted Plumes" duration=11.0 {
+                sync Ability id="8270" source=Pandæmonium
+            }
+            sync 165.2 Ability id="87A2" source=Pandæmonium
+            event pandaemoniac-meltdown-1705 170.5 name="Pandaemoniac Meltdown" {
+                sync Ability id="8276" source=Pandæmonium
+            }
+            event soul-grasp-1797 179.7 name="Soul Grasp" {
+                sync Ability id="8278" source=Pandæmonium
+            }
+            event entangling-web-1910 191.0 name="Entangling Web" {
+                sync Ability id="8721" source=Pandæmonium
+            }
+            event pandaemoniac-ray-2105 210.5 name="Pandaemoniac Ray" {
+                sync Ability source=Pandæmonium {
+                    regex id "826[57]"
+                }
+            }
+            event touchdown-2246 224.6 name=Touchdown {
+                sync Ability id="8268" source=Pandæmonium
+            }
+            event ultima-2338 233.8 name=Ultima {
+                sync Ability id="827B" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-2457 245.7 name="Pandaemoniac Pillars" {
+                sync Ability id="825D" source=Pandæmonium
+            }
+            event imprisonment-cannonspawn-2535 253.5 name="Imprisonment/Cannonspawn" {
+                sync Ability source=Pandæmonium {
+                    regex id "826[24]"
+                }
+            }
+            sync 259.3 Ability id="87A2" source=Pandæmonium
+            event pandaemoniac-meltdown-2647 264.7 name="Pandaemoniac Meltdown" {
+                sync Ability id="8276" source=Pandæmonium
+            }
+            event harrowing-hell-x8-2728 272.8 name="Harrowing Hell (x8)" duration=12.0 {
+                sync Ability id="826A" source=Pandæmonium
+            }
+            event harrowing-hell-knockback-2890 289.0 name="Harrowing Hell (knockback)" {
+                sync Ability id="826F" source=Pandæmonium
+            }
+            event parted-plumes-3042 304.2 name="Parted Plumes" duration=11.0 {
+                sync Ability id="8270" source=Pandæmonium
+            }
+            event wicked-step-3227 322.7 name="Wicked Step" {
+                sync Ability id="8272" source=Pandæmonium
+            }
+        }
+        step rotation {
+            enter Ability id="825D" source=Pandæmonium from="fight/opening" at=339.5 before=2.5 after=2.5
+            after 339.5 from="fight/opening"
+            enter Ability id="825D" source=Pandæmonium from="fight/rotation" at=145.5 before=50 after=50
+            event pandaemoniac-pillars-3395 0.0 name="Pandaemoniac Pillars"
+            event imprisonment-cannonspawn-3474 7.9 name="Imprisonment/Cannonspawn" {
+                sync Ability source=Pandæmonium {
+                    regex id "826[24]"
+                }
+            }
+            event entangling-web-3532 13.7 name="Entangling Web" {
+                sync Ability id="8721" source=Pandæmonium
+            }
+            event touchdown-3744 34.9 name=Touchdown {
+                sync Ability id="8268" source=Pandæmonium
+            }
+            sync 41.0 Ability id="87A2" source=Pandæmonium
+            event pandaemoniac-meltdown-3858 46.3 name="Pandaemoniac Meltdown" {
+                sync Ability id="8276" source=Pandæmonium
+            }
+            event silkspit-marked-3920 52.5 name="Silkspit (marked)" {
+                sync Ability id="8259" source=Pandæmonium
+            }
+            event silkspit-resolves-4040 64.5 name="Silkspit (resolves)" {
+                sync Ability id="825A" source=Pandæmonium
+            }
+            event pandaemoniac-ray-4177 78.2 name="Pandaemoniac Ray" {
+                sync Ability source=Pandæmonium {
+                    regex id "826[57]"
+                }
+            }
+            event parted-plumes-4238 84.3 name="Parted Plumes" duration=11.0 {
+                sync Ability id="8270" source=Pandæmonium
+            }
+            event soul-grasp-4424 102.9 name="Soul Grasp" {
+                sync Ability id="8278" source=Pandæmonium
+            }
+            event ultima-4576 118.1 name=Ultima {
+                sync Ability id="827B" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-4850 145.5 name="Pandaemoniac Pillars"
+            event imprisonment-cannonspawn-4929 153.4 name="Imprisonment/Cannonspawn" {
+                sync Ability source=Pandæmonium {
+                    regex id "826[24]"
+                }
+            }
+            event entangling-web-4987 159.2 name="Entangling Web" {
+                sync Ability id="8721" source=Pandæmonium
+            }
+            event touchdown-5199 180.4 name=Touchdown {
+                sync Ability id="8268" source=Pandæmonium
+            }
+            sync 186.4 Ability id="87A2" source=Pandæmonium
+            event pandaemoniac-meltdown-5313 191.8 name="Pandaemoniac Meltdown" {
+                sync Ability id="8276" source=Pandæmonium
+            }
+        }
+    }
+}

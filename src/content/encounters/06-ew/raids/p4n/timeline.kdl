@@ -1,0 +1,225 @@
+// Adapted from cactbot's 06-ew/raid/p4n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Asphodelos: The Fourth Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 10.8 StartsUsing id="6A50" source=Hesperos before=20.0 after=20.0
+            event elegant-evisceration-158 15.8 name="Elegant Evisceration" {
+                sync Ability id="6A50" source=Hesperos
+            }
+            sync 24.0 Ability id="69CA" source=Hesperos
+            event setting-the-scene-1-310 31.0 name="Setting the Scene 1" {
+                sync Ability id="69CB" source=Hesperos
+            }
+            event pinax-432 43.2 name=Pinax {
+                sync Ability id="69CF" source=Hesperos
+            }
+            event levinstrike-pinax-533 53.3 name="Levinstrike Pinax" {
+                sync Ability id="6A3F" source=Hesperos
+            }
+            event decollation-654 65.4 name=Decollation {
+                sync Ability id="6A51" source=Hesperos
+            }
+            sync 69.6 Ability id="69CA" source=Hesperos
+            event setting-the-scene-2-766 76.6 name="Setting the Scene 2" {
+                sync Ability id="69CB" source=Hesperos
+            }
+            event pinax-888 88.8 name=Pinax {
+                sync Ability id="69CF" source=Hesperos
+            }
+            event well-pinax-989 98.9 name="Well Pinax" {
+                sync Ability id="6A3E" source=Hesperos
+            }
+            event hell-skewer-1121 112.1 name="Hell Skewer" {
+                sync Ability id="6A4F" source=Hesperos
+            }
+            event elegant-evisceration-1213 121.3 name="Elegant Evisceration" {
+                sync Ability id="6A50" source=Hesperos
+            }
+            sync 125.5 Ability id="69CA" source=Hesperos
+            event setting-the-scene-3-1325 132.5 name="Setting the Scene 3" {
+                sync Ability id="69CB" source=Hesperos
+            }
+            event pinax-1447 144.7 name=Pinax {
+                sync Ability id="69CF" source=Hesperos
+            }
+            event well-pinax-levinstrike-pinax-1548 154.8 name="Well Pinax/Levinstrike Pinax" {
+                sync Ability source=Hesperos {
+                    field id "6A3E" "6A3F"
+                }
+            }
+            event hell-skewer-1620 162.0 name="Hell Skewer" {
+                sync Ability id="6A4F" source=Hesperos
+            }
+            event acid-pinax-1657 165.7 name="Acid Pinax" {
+                sync Ability id="6A3C" source=Hesperos
+            }
+            event levinstrike-pinax-well-pinax-1767 176.7 name="Levinstrike Pinax/Well Pinax" {
+                sync Ability source=Hesperos {
+                    field id "6A3E" "6A3F"
+                }
+            }
+            event hell-skewer-1841 184.1 name="Hell Skewer" {
+                sync Ability id="6A4F" source=Hesperos
+            }
+            event bloodrake-1993 199.3 name=Bloodrake {
+                sync Ability id="6A40" source=Hesperos
+            }
+            event belone-coils-2084 208.4 name="Belone Coils" {
+                sync Ability id="69DD" source=Hesperos
+            }
+            event burst-2192 219.2 name=Burst {
+                sync Ability source=Hesperos {
+                    field id "6A44" "6A45" "6A46"
+                }
+            }
+            event hell-skewer-2233 223.3 name="Hell Skewer" {
+                sync Ability id="6A4F" source=Hesperos
+            }
+            event decollation-2325 232.5 name=Decollation {
+                sync Ability id="6A51" source=Hesperos
+            }
+            event middle-2397 239.7 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event directional-shift-2484 248.4 name="Directional Shift" {
+                sync Ability source=Hesperos {
+                    field id "6A4A" "6A4B" "6A4C" "6A4D"
+                }
+            }
+            event shifting-strike-cleave-2499 249.9 name="Shifting Strike (cleave)" {
+                sync Ability id="6A4E" source=Hesperos
+            }
+            event middle-2576 257.6 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event directional-shift-2662 266.2 name="Directional Shift" {
+                sync Ability source=Hesperos {
+                    field id "6DAE" "6DAF" "6DB0" "6DB1"
+                }
+            }
+            event shifting-strike-knockback-2679 267.9 name="Shifting Strike (knockback)" {
+                sync Ability id="6DB2" source=Hesperos
+            }
+            event middle-2694 269.4 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event directional-shift-2784 278.4 name="Directional Shift" {
+                sync Ability source=Hesperos {
+                    field id "6A4A" "6A4B" "6A4C" "6A4D" "6DAE" "6DAF" "6DB0" "6DB1"
+                }
+            }
+            event shifting-strike-2799 279.9 name="Shifting Strike" {
+                sync Ability source=Hesperos {
+                    field id "6DB2" "6A4E"
+                }
+            }
+            event middle-2856 285.6 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event bloodrake-2923 292.3 name=Bloodrake {
+                sync Ability id="6A40" source=Hesperos
+            }
+            event belone-bursts-3005 300.5 name="Belone Bursts" {
+                sync Ability id="69D9" source=Hesperos
+            }
+            event elegant-evisceration-3247 324.7 name="Elegant Evisceration" {
+                sync Ability id="6A50" source=Hesperos
+            }
+            sync 328.9 Ability id="69CA" source=Hesperos
+        }
+        step rotation {
+            enter Ability id="69CB" source=Hesperos from="fight/opening" at=335.9 before=2.5 after=2.5
+            after 335.9 from="fight/opening"
+            // Keep Pinax and Shifting Strike forecasts generic where the source allows random orders.
+            enter Ability id="69CB" source=Hesperos from="fight/rotation" at=166.8 before=50 after=50
+            event setting-the-scene-3359 0.0 name="Setting the Scene"
+            event bloodrake-3491 13.2 name=Bloodrake {
+                sync Ability id="6A40" source=Hesperos
+            }
+            event pinax-3583 22.4 name=Pinax {
+                sync Ability id="69CF" source=Hesperos
+            }
+            event pinax-1-3684 32.5 name="Pinax 1" {
+                sync Ability source=Hesperos {
+                    field id "6A3C" "6A3D" "6A3E" "6A3F"
+                }
+            }
+            event hell-skewer-3715 35.6 name="Hell Skewer" {
+                sync Ability id="6A4F" source=Hesperos
+            }
+            event pinax-2-3794 43.5 name="Pinax 2" {
+                sync Ability source=Hesperos {
+                    field id "6A3C" "6A3D" "6A3E" "6A3F"
+                }
+            }
+            sync 44.8 Ability id="69CE" source=Hesperos
+            event belone-coils-3863 50.4 name="Belone Coils" {
+                sync Ability id="69DD" source=Hesperos
+            }
+            event pinax-3-3904 54.5 name="Pinax 3" {
+                sync Ability source=Hesperos {
+                    field id "6A3C" "6A3D" "6A3E" "6A3F"
+                }
+            }
+            event burst-3971 61.2 name=Burst {
+                sync Ability source=Hesperos {
+                    field id "6A44" "6A45" "6A46"
+                }
+            }
+            event pinax-4-4034 67.5 name="Pinax 4" {
+                sync Ability source=Hesperos {
+                    field id "6A3C" "6A3D" "6A3E" "6A3F"
+                }
+            }
+            event middle-4045 68.6 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event directional-shift-4135 77.6 name="Directional Shift" {
+                sync Ability source=Hesperos {
+                    field id "6A4A" "6A4B" "6A4C" "6A4D" "6DAE" "6DAF" "6DB0" "6DB1"
+                }
+            }
+            event shifting-strike-4150 79.1 name="Shifting Strike" {
+                sync Ability source=Hesperos {
+                    field id "6DB2" "6A4E"
+                }
+            }
+            event decollation-4289 93.0 name=Decollation {
+                sync Ability id="6A51" source=Hesperos
+            }
+            event bloodrake-4381 102.2 name=Bloodrake {
+                sync Ability id="6A40" source=Hesperos
+            }
+            event belone-bursts-4463 110.4 name="Belone Bursts" {
+                sync Ability id="69D9" source=Hesperos
+            }
+            event middle-4545 118.6 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event westerly-shift-4631 127.2 name="Westerly Shift" {
+                sync Ability id="6DB1" source=Hesperos
+            }
+            event shifting-strike-4648 128.9 name="Shifting Strike" {
+                sync Ability id="6DB2" source=Hesperos
+            }
+            event decollation-4783 142.4 name=Decollation {
+                sync Ability id="6A51" source=Hesperos
+            }
+            event elegant-evisceration-4915 155.6 name="Elegant Evisceration" {
+                sync Ability id="6A50" source=Hesperos
+            }
+            sync 159.8 Ability id="69CA" source=Hesperos
+            event setting-the-scene-5027 166.8 name="Setting the Scene"
+            event bloodrake-5159 180.0 name=Bloodrake
+            event pinax-5251 189.2 name=Pinax
+            event pinax-1-5352 199.3 name="Pinax 1"
+            event hell-skewer-5383 202.4 name="Hell Skewer"
+            event pinax-2-5462 210.3 name="Pinax 2"
+        }
+    }
+}

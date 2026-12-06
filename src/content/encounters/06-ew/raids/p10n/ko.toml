@@ -1,0 +1,32 @@
+[messages]
+silkspitSpread = "산개 (기둥 피하기)"
+avoidMarkedPlayers = "징 대상자 피하기"
+avoidJails = "감옥 벗어나기"
+underJails = "감옥 아래로"
+getRightAndEast = "오른쪽/동쪽 =>"
+getLeftAndWest = "<= 왼쪽/서쪽"
+sidePlatforms = "옆 플랫폼으로"
+soakTower = "기둥 들어가기"
+avoidTowers = "기둥 피하기"
+watchTowers = "기둥 위치 확인"
+
+[names]
+"Pandæmonium" = "판데모니움"
+
+[timeline]
+'\(marked\)' = "(징)"
+'\(resolves\)' = "(실행)"
+'\(knockback\)' = "(넉백)"
+Cannonspawn = "산탄포"
+"Entangling Web" = "거대 거미줄"
+"Harrowing Hell" = "판데모니움 격돌"
+Imprisonment = "투옥"
+"Pandaemoniac Meltdown" = "판데모니움 멜튼"
+"Pandaemoniac Pillars" = "판데모니움 기둥"
+"Pandaemoniac Ray" = "판데모니움 광선"
+"Parted Plumes" = "깃털 분리"
+Silkspit = "거미줄 뱉기"
+"Soul Grasp" = "영혼 장악"
+Touchdown = "착지"
+Ultima = "알테마"
+"Wicked Step" = "뾰족다리"

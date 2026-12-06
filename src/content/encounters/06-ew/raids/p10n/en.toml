@@ -1,0 +1,14 @@
+[messages]
+silkspitSpread = "Spread (avoid posts)"
+avoidMarkedPlayers = "Avoid marked players"
+avoidJails = "Avoid jails"
+underJails = "Under jails"
+getRightAndEast = "Get Right/East =>"
+getLeftAndWest = "<= Get Left/West"
+sidePlatforms = "Side platform(s)"
+soakTower = "Soak tower"
+avoidTowers = "Avoid towers"
+watchTowers = "Watch the towers"
+
+[names]
+"Pandæmonium" = "$&"

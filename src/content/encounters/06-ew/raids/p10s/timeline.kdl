@@ -1,0 +1,370 @@
+// Adapted from cactbot's 06-ew/raid/p10s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Tenth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 9.1 StartsUsing before=15.0 after=15.0 id="82A5" source=Pandæmonium
+            event ultima-141 14.1 name=Ultima {
+                sync Ability id="82A5" source=Pandæmonium
+            }
+            event soul-grasp-x4-232 23.2 name="Soul Grasp x4" duration=5.7 {
+                sync Ability id="829F" source=Pandæmonium
+            }
+            event dividing-wings-cast-347 34.7 name="Dividing Wings (cast)" {
+                sync Ability id="8297" source=Pandæmonium
+            }
+            event steel-web-cast-408 40.8 name="Steel Web (cast)" {
+                sync Ability id="8723" source=Pandæmonium
+            }
+            event dividing-wings-cone-485 48.5 name="Dividing Wings (cone)" {
+                sync Ability id="8298" source=Pandæmonium
+            }
+            event steel-web-share-487 48.7 name="Steel Web (share)" {
+                sync Ability id="827F" source=Pandæmonium
+            }
+            event pandaemon-s-holy-circles-of-pandaemonium-587 58.7 name="Pandaemon's Holy/Circles of Pandaemonium" {
+                sync Ability source=Pandæmonium {
+                    field id "82A6" "82A7"
+                }
+            }
+            sync 67.4 Ability id="8299" source=Pandæmonium
+            event wicked-step-1-685 68.5 name="Wicked Step 1" {
+                sync Ability id="829A" source=Pandæmonium
+            }
+            event wicked-step-2-709 70.9 name="Wicked Step 2" {
+                sync Ability id="829B" source=Pandæmonium
+            }
+            event entangling-web-cast-786 78.6 name="Entangling Web (cast)" {
+                sync Ability id="8722" source=Pandæmonium
+            }
+            event entangling-web-896 89.6 name="Entangling Web" {
+                sync Ability id="827E" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-960 96.0 name="Pandaemoniac Pillars" {
+                sync Ability id="8280" source=Pandæmonium
+            }
+            event bury-973 97.3 name=Bury {
+                sync Ability id="8282" source=Pandæmonium
+            }
+            event pandaemon-s-holy-circles-of-pandaemonium-1029 102.9 name="Pandaemon's Holy/Circles of Pandaemonium" {
+                sync Ability source=Pandæmonium {
+                    field id "82A6" "82A7"
+                }
+            }
+            event peal-of-damnation-1030 103.0 name="Peal of Damnation" {
+                sync Ability id="87B0" source="Pandæmoniac Pillar"
+            }
+            event silkspit-cast-1084 108.4 name="Silkspit (cast)" {
+                sync Ability id="827C" source=Pandæmonium
+            }
+            event silkspit-1184 118.4 name=Silkspit {
+                sync Ability id="827D" source=Pandæmonium
+            }
+            event daemoniac-bonds-1228 122.8 name="Daemoniac Bonds" {
+                sync Ability id="82A1" source=Pandæmonium
+            }
+            sync 126.9 Ability id="6854" source=Pandæmonium
+            event pandaemoniac-meltdown-1319 131.9 name="Pandaemoniac Meltdown" {
+                sync Ability id="829D" source=Pandæmonium
+            }
+            event touchdown-1442 144.2 name=Touchdown {
+                sync Ability id="828D" source=Pandæmonium
+            }
+            event daemoniac-bonds-1-1458 145.8 name="Daemoniac Bonds 1" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event daemoniac-bonds-2-1488 148.8 name="Daemoniac Bonds 2" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event ultima-1598 159.8 name=Ultima {
+                sync Ability id="82A5" source=Pandæmonium
+            }
+            event soul-grasp-x4-1689 168.9 name="Soul Grasp x4" duration=5.7 {
+                sync Ability id="829F" source=Pandæmonium
+            }
+            event daemoniac-bonds-1850 185.0 name="Daemoniac Bonds" {
+                sync Ability id="82A1" source=Pandæmonium
+            }
+            event pandaemoniac-turrets-1941 194.1 name="Pandaemoniac Turrets" {
+                sync Ability id="87AF" source=Pandæmonium
+            }
+            event bury-1954 195.4 name=Bury {
+                sync Ability id="8282" source=Pandæmonium
+            }
+            event peal-of-condemnation-1-2061 206.1 name="Peal of Condemnation 1" {
+                sync Ability id="8288" source="Pandæmoniac Pillar"
+            }
+            event peal-of-condemnation-2-2107 210.7 name="Peal of Condemnation 2" {
+                sync Ability id="8288" source="Pandæmoniac Pillar"
+            }
+            event peal-of-condemnation-3-2151 215.1 name="Peal of Condemnation 3" {
+                sync Ability id="8288" source="Pandæmoniac Pillar"
+            }
+            event peal-of-condemnation-4-2197 219.7 name="Peal of Condemnation 4" {
+                sync Ability id="8288" source="Pandæmoniac Pillar"
+            }
+            event daemoniac-bonds-1-2239 223.9 name="Daemoniac Bonds 1" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event daemoniac-bonds-2-2269 226.9 name="Daemoniac Bonds 2" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event pandaemoniac-ray-2338 233.8 name="Pandaemoniac Ray" {
+                sync Ability source=Pandæmonium {
+                    field id "8289" "828B"
+                }
+            }
+            event jade-passage-2376 237.6 name="Jade Passage" {
+                sync Ability id="828C" source="Arcane Sphere"
+            }
+            event ultima-2493 249.3 name=Ultima {
+                sync Ability id="82A5" source=Pandæmonium
+            }
+            event soul-grasp-x4-2584 258.4 name="Soul Grasp x4" duration=5.7 {
+                sync Ability id="829F" source=Pandæmonium
+            }
+            sync 277.5 Ability id="8299" source=Pandæmonium
+            event wicked-step-1-2786 278.6 name="Wicked Step 1" {
+                sync Ability id="829A" source=Pandæmonium
+            }
+            event wicked-step-2-2810 281.0 name="Wicked Step 2" {
+                sync Ability id="829B" source=Pandæmonium
+            }
+            event entangling-web-cast-2887 288.7 name="Entangling Web (cast)" {
+                sync Ability id="8722" source=Pandæmonium
+            }
+            event silkspit-cast-2989 298.9 name="Silkspit (cast)" {
+                sync Ability id="827C" source=Pandæmonium
+            }
+            event entangling-web-2996 299.6 name="Entangling Web" {
+                sync Ability id="827E" source=Pandæmonium
+            }
+            event daemoniac-bonds-3080 308.0 name="Daemoniac Bonds" {
+                sync Ability id="82A1" source=Pandæmonium
+            }
+            event silkspit-3089 308.9 name=Silkspit {
+                sync Ability id="827D" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-3162 316.2 name="Pandaemoniac Pillars" {
+                sync Ability id="8280" source=Pandæmonium
+            }
+            event bury-3175 317.5 name=Bury {
+                sync Ability id="8282" source=Pandæmonium
+            }
+            event pandaemon-s-holy-circles-of-pandaemonium-3231 323.1 name="Pandaemon's Holy/Circles of Pandaemonium" {
+                sync Ability source=Pandæmonium {
+                    field id "82A6" "82A7"
+                }
+            }
+            event peal-of-damnation-3232 323.2 name="Peal of Damnation" {
+                sync Ability id="87B0" source="Pandæmoniac Pillar"
+            }
+            event daemoniac-bonds-1-3299 329.9 name="Daemoniac Bonds 1" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event pandaemoniac-ray-3306 330.6 name="Pandaemoniac Ray" {
+                sync Ability source=Pandæmonium {
+                    field id "8289" "828B"
+                }
+            }
+            event daemoniac-bonds-2-3339 333.9 name="Daemoniac Bonds 2" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event jade-passage-3343 334.3 name="Jade Passage"
+            event dividing-wings-3386 338.6 name="Dividing Wings" {
+                sync Ability id="8297" source=Pandæmonium
+            }
+            event steel-web-cast-3447 344.7 name="Steel Web (cast)" {
+                sync Ability id="8723" source=Pandæmonium
+            }
+            event touchdown-3568 356.8 name=Touchdown {
+                sync Ability id="828D" source=Pandæmonium
+            }
+            event dividing-wings-3574 357.4 name="Dividing Wings" {
+                sync Ability id="8298" source=Pandæmonium
+            }
+            event steel-web-3577 357.7 name="Steel Web" {
+                sync Ability id="827F" source=Pandæmonium
+            }
+            event touchdown-3577 357.7 name=Touchdown {
+                sync Ability id="828E" source=Pandæmonium
+            }
+            sync 370.3 Ability id="6854" source=Pandæmonium
+            event pandaemoniac-meltdown-3753 375.3 name="Pandaemoniac Meltdown" {
+                sync Ability id="829D" source=Pandæmonium
+            }
+            event soul-grasp-x4-3846 384.6 name="Soul Grasp x4" duration=5.7 {
+                sync Ability id="829F" source=Pandæmonium
+            }
+            event dividing-wings-4050 405.0 name="Dividing Wings" {
+                sync Ability id="8297" source=Pandæmonium
+            }
+            event pandaemoniac-web-cast-4111 411.1 name="Pandaemoniac Web (cast)" {
+                sync Ability id="8724" source=Pandæmonium
+            }
+            event dividing-wings-4189 418.9 name="Dividing Wings" {
+                sync Ability id="8298" source=Pandæmonium
+            }
+            event steel-web-4191 419.1 name="Steel Web" {
+                sync Ability id="827F" source=Pandæmonium
+            }
+            event pandaemon-s-holy-4192 419.2 name="Pandaemon's Holy" {
+                sync Ability id="82A6" source=Pandæmonium
+            }
+            event entangling-web-4221 422.1 name="Entangling Web" {
+                sync Ability id="827E" source=Pandæmonium
+            }
+            event daemoniac-bonds-4264 426.4 name="Daemoniac Bonds" {
+                sync Ability id="82A1" source=Pandæmonium
+            }
+            event entangling-web-4281 428.1 name="Entangling Web" {
+                sync Ability id="827E" source=Pandæmonium
+            }
+            event harrowing-hell-cast-4378 437.8 name="Harrowing Hell (cast)" {
+                sync Ability id="828F" source=Pandæmonium
+            }
+            event harrowing-hell-1-4388 438.8 name="Harrowing Hell 1" {
+                sync Ability id="8290" source=Pandæmonium
+            }
+            event harrowing-hell-2-4408 440.8 name="Harrowing Hell 2" {
+                sync Ability id="8291" source=Pandæmonium
+            }
+            event harrowing-hell-3-4426 442.6 name="Harrowing Hell 3" {
+                sync Ability id="8292" source=Pandæmonium
+            }
+            event harrowing-hell-4-4443 444.3 name="Harrowing Hell 4" {
+                sync Ability id="8293" source=Pandæmonium
+            }
+            event harrowing-hell-5-4460 446.0 name="Harrowing Hell 5" {
+                sync Ability id="86B9" source=Pandæmonium
+            }
+            event harrowing-hell-6-4476 447.6 name="Harrowing Hell 6" {
+                sync Ability id="86BA" source=Pandæmonium
+            }
+            event harrowing-hell-7-4489 448.9 name="Harrowing Hell 7" {
+                sync Ability id="86BB" source=Pandæmonium
+            }
+            event harrowing-hell-8-4501 450.1 name="Harrowing Hell 8" {
+                sync Ability id="86BC" source=Pandæmonium
+            }
+            event harrowing-hell-knockback-4540 454.0 name="Harrowing Hell (knockback)" {
+                sync Ability id="8294" source=Pandæmonium
+            }
+            event daemoniac-bonds-1-4593 459.3 name="Daemoniac Bonds 1" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event daemoniac-bonds-2-4623 462.3 name="Daemoniac Bonds 2" {
+                sync Ability source=Pandæmonium {
+                    field id "82A2" "82A3" "87AE"
+                }
+            }
+            event ultima-4805 480.5 name=Ultima {
+                sync Ability id="82A5" source=Pandæmonium
+            }
+            event soul-grasp-x4-4906 490.6 name="Soul Grasp x4" duration=5.7 {
+                sync Ability id="829F" source=Pandæmonium
+            }
+            sync 512.9 Ability id="8299" source=Pandæmonium
+            event wicked-step-1-5140 514.0 name="Wicked Step 1" {
+                sync Ability id="829A" source=Pandæmonium
+            }
+            event wicked-step-2-5164 516.4 name="Wicked Step 2" {
+                sync Ability id="829B" source=Pandæmonium
+            }
+            event entangling-web-cast-5231 523.1 name="Entangling Web (cast)" {
+                sync Ability id="8722" source=Pandæmonium
+            }
+            event entangling-web-5341 534.1 name="Entangling Web" {
+                sync Ability id="827E" source=Pandæmonium
+            }
+            event parted-plumes-5438 543.8 name="Parted Plumes" duration=10.0 {
+                sync Ability id="8295" source=Pandæmonium
+            }
+            event pandaemoniac-ray-5559 555.9 name="Pandaemoniac Ray" {
+                sync Ability source=Pandæmonium {
+                    field id "8289" "828B"
+                }
+            }
+            event jade-passage-5597 559.7 name="Jade Passage" {
+                sync Ability id="828C" source="Arcane Sphere"
+            }
+            event pandaemon-s-holy-circles-of-pandaemonium-5630 563.0 name="Pandaemon's Holy/Circles of Pandaemonium" {
+                sync Ability source=Pandæmonium {
+                    field id "82A6" "82A7"
+                }
+            }
+            event silkspit-cast-5691 569.1 name="Silkspit (cast)" {
+                sync Ability id="827C" source=Pandæmonium
+            }
+            event silkspit-5791 579.1 name=Silkspit {
+                sync Ability id="827D" source=Pandæmonium
+            }
+            event pandaemoniac-pillars-5864 586.4 name="Pandaemoniac Pillars" {
+                sync Ability id="8280" source=Pandæmonium
+            }
+            event bury-5873 587.3 name=Bury {
+                sync Ability id="8281" source="Pandæmoniac Pillar"
+            }
+            event pandaemon-s-holy-circles-of-pandaemonium-5933 593.3 name="Pandaemon's Holy/Circles of Pandaemonium" {
+                sync Ability source=Pandæmonium {
+                    field id "82A6" "82A7"
+                }
+            }
+            event peal-of-damnation-5934 593.4 name="Peal of Damnation" {
+                sync Ability id="87B0" source="Pandæmoniac Pillar"
+            }
+            sync 595.8 Ability id="6854" source=Pandæmonium
+            event pandaemoniac-meltdown-6008 600.8 name="Pandaemoniac Meltdown" {
+                sync Ability id="829D" source=Pandæmonium
+            }
+            event harrowing-hell-cast-6235 623.5 name="Harrowing Hell (cast)" {
+                sync Ability id="828F" source=Pandæmonium
+            }
+            event harrowing-hell-1-6245 624.5 name="Harrowing Hell 1" {
+                sync Ability id="8290" source=Pandæmonium
+            }
+            event harrowing-hell-2-6265 626.5 name="Harrowing Hell 2" {
+                sync Ability id="8291" source=Pandæmonium
+            }
+            event harrowing-hell-3-6283 628.3 name="Harrowing Hell 3" {
+                sync Ability id="8292" source=Pandæmonium
+            }
+            event harrowing-hell-4-6300 630.0 name="Harrowing Hell 4" {
+                sync Ability id="8293" source=Pandæmonium
+            }
+            event harrowing-hell-5-6317 631.7 name="Harrowing Hell 5" {
+                sync Ability id="86B9" source=Pandæmonium
+            }
+            event harrowing-hell-6-6333 633.3 name="Harrowing Hell 6" {
+                sync Ability id="86BA" source=Pandæmonium
+            }
+            event harrowing-hell-7-6346 634.6 name="Harrowing Hell 7" {
+                sync Ability id="86BB" source=Pandæmonium
+            }
+            event harrowing-hell-8-6358 635.8 name="Harrowing Hell 8" {
+                sync Ability id="86BC" source=Pandæmonium
+            }
+            event harrowing-hell-enrage-6397 639.7 name="Harrowing Hell (enrage)" {
+                sync Ability id="8294" source=Pandæmonium
+            }
+        }
+    }
+}

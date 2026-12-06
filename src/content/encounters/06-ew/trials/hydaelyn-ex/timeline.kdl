@@ -1,0 +1,448 @@
+// Adapted from cactbot's 06-ew/trial/hydaelyn-ex.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Minstrel's Ballad: Hydaelyn's Call" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase opening {
+        step pull {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter StartsUsing resume-at=11.0 id="65C1" source=Hydaelyn
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 11.0 StartsUsing before=15.0 after=15.0 id="65C1" source=Hydaelyn
+            event heros-s-radiance-160 16.0 name="Heros's Radiance" {
+                sync Ability id="65C1" source=Hydaelyn
+            }
+            event shining-saber-261 26.1 name="Shining Saber" {
+                sync Ability id="68C8" source=Hydaelyn
+            }
+            event crystallize-356 35.6 name=Crystallize {
+                sync Ability id="659A" source=Hydaelyn
+            }
+            choice first-mantle at=44.8 {
+                option highest-holy {
+                    when Ability id="6598" source=Hydaelyn
+                    event highest-holy-1448 0.0 name="Highest Holy"
+                    sync 3.1 Ability id="65A0" source=Hydaelyn
+                    event crystalline-water-iii-1488 4.0 name="Crystalline Water III" {
+                        sync Ability id="65A2" source=Hydaelyn
+                    }
+                    event magos-s-radiance-1564 11.6 name="Magos's Radiance" {
+                        sync Ability id="65C2" source=Hydaelyn
+                    }
+                    event aureole-lateral-aureole-1666 21.8 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6C91" "6F13"
+                        }
+                    }
+                    event crystallize-1757 30.9 name=Crystallize {
+                        sync Ability id="659C" source=Hydaelyn
+                    }
+                    event anthelion-1849 40.1 name=Anthelion {
+                        sync Ability id="6594" source=Hydaelyn
+                    }
+                    sync 43.2 Ability id="65A1" source=Hydaelyn
+                    event crystalline-blizzard-iii-1889 44.1 name="Crystalline Blizzard III" {
+                        sync Ability id="65A4" source=Hydaelyn
+                    }
+                    event mousa-s-scorn-1971 52.3 name="Mousa's Scorn" {
+                        sync Ability id="65C0" source=Hydaelyn
+                    }
+                    event aureole-lateral-aureole-2073 62.5 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6F11" "65C5"
+                        }
+                    }
+                    event crystallize-2166 71.8 name=Crystallize
+                    event equinox-2258 81.0 name=Equinox
+                    event crystalline-water-stone-iii-2298 85.0 name="Crystalline Water/Stone III"
+                    event untargetable-2319 87.1 name=--untargetable--
+                }
+                option anthelion {
+                    when Ability id="6594" source=Hydaelyn
+                    event anthelion-2429 0.0 name=Anthelion
+                    sync 3.1 Ability id="65A1" source=Hydaelyn
+                    event crystalline-water-iii-2469 4.0 name="Crystalline Water III" {
+                        sync Ability id="65A2" source=Hydaelyn
+                    }
+                    event mousa-s-scorn-2551 12.2 name="Mousa's Scorn" {
+                        sync Ability id="65C0" source=Hydaelyn
+                    }
+                    event aureole-lateral-aureole-2653 22.4 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6F11" "65C5"
+                        }
+                    }
+                    event crystallize-2761 33.2 name=Crystallize {
+                        sync Ability id="659D" source=Hydaelyn
+                    }
+                    event highest-holy-2853 42.4 name="Highest Holy" {
+                        sync Ability id="6598" source=Hydaelyn
+                    }
+                    sync 45.5 Ability id="65A0" source=Hydaelyn
+                    event crystalline-blizzard-iii-2892 46.3 name="Crystalline Blizzard III" {
+                        sync Ability id="65A4" source=Hydaelyn
+                    }
+                    event magos-s-radiance-2969 54.0 name="Magos's Radiance" {
+                        sync Ability id="65C2" source=Hydaelyn
+                    }
+                }
+            }
+        }
+        step third-crystallize {
+            enter Ability from="opening/pull/first-mantle/highest-holy" at=62.5 before=2.5 after=2.5 source=Hydaelyn {
+                field id "6F11" "65C5"
+            }
+            enter Ability from="opening/pull/first-mantle/anthelion" at=64.2 before=2.5 after=2.5 source=Hydaelyn {
+                field id "6C91" "6F13"
+            }
+            after 64.2 from="opening/pull/first-mantle/anthelion"
+            event aureole-lateral-aureole-3071 0.0 name="Aureole/Lateral Aureole"
+            event crystallize-3164 9.3 name=Crystallize {
+                sync Ability source=Hydaelyn {
+                    field id "659E" "6ED5" "659A" "659B"
+                }
+            }
+            event equinox-3256 18.5 name=Equinox {
+                sync Ability id="65C3" source=Hydaelyn
+            }
+            sync 21.6 Ability id="659F" source=Hydaelyn
+            event crystalline-water-stone-iii-3296 22.5 name="Crystalline Water/Stone III" {
+                sync Ability source=Hydaelyn {
+                    regex id "65A[23]"
+                }
+            }
+            event untargetable-3317 24.6 name=--untargetable--
+        }
+    }
+    phase intermission {
+        step crystals {
+            enter Ability from-phase=opening id="65BC" source=Hydaelyn
+            enter Ability resume-at=0 id="65BC" source=Hydaelyn
+            event pure-crystal-3443 8.1 name="Pure Crystal" {
+                sync Ability id="65BD" source=Hydaelyn
+            }
+            event targetable-3443 8.1 name=--targetable--
+        }
+    }
+    phase final {
+        step exodus {
+            enter Ability from-phase=opening id="65BB" source=Hydaelyn
+            enter Ability from-phase=intermission id="65BB" source=Hydaelyn
+            enter Ability resume-at=0 id="65BB" source=Hydaelyn
+            enter Ability from-phase=intermission resume-at=14.8 id="662B" source=Hydaelyn
+            enter Ability resume-at=14.8 id="662B" source=Hydaelyn
+            event exodus-14336 0.0 name=Exodus
+            event exodus-14484 14.8 name=Exodus {
+                sync Ability id="662B" source=Hydaelyn
+            }
+            event targetable-14537 20.1 name=--targetable--
+            event halo-14688 35.2 name=Halo {
+                sync Ability id="65A5" source=Hydaelyn
+            }
+            event lightwave-14769 43.3 name=Lightwave {
+                sync Ability id="6693" source=Hydaelyn
+            }
+            event light-of-the-crystal-14887 55.1 name="Light of the Crystal"
+            event top-middle-14907 57.1 name=--top-middle-- {
+                sync Ability id="65A9" source=Hydaelyn
+            }
+            event light-of-the-crystal-14908 57.2 name="Light of the Crystal"
+            event infralateral-arc-x3-14966 63.0 name="Infralateral Arc x3" duration=3.2 {
+                sync Ability id="6669" source=Hydaelyn
+            }
+            event light-of-the-crystal-14978 64.2 name="Light of the Crystal" {
+                sync Ability id="65A6" source=Hydaelyn
+            }
+            event lightwave-15058 72.2 name=Lightwave {
+                sync Ability id="6693" source=Hydaelyn
+            }
+            event top-middle-15090 75.4 name=--top-middle-- {
+                sync Ability id="65A9" source=Hydaelyn
+            }
+            event heros-s-glory-15154 81.8 name="Heros's Glory" {
+                sync Ability id="65A8" source=Hydaelyn
+            }
+            event light-of-the-crystal-15205 86.9 name="Light of the Crystal" {
+                sync Ability id="65A6" source=Hydaelyn
+            }
+            event light-of-the-crystal-15239 90.3 name="Light of the Crystal" {
+                sync Ability id="65A6" source=Hydaelyn
+            }
+            event light-of-the-crystal-15271 93.5 name="Light of the Crystal"
+            event top-middle-15287 95.1 name=--top-middle-- {
+                sync Ability id="65A9" source=Hydaelyn
+            }
+            event light-of-the-crystal-15299 96.3 name="Light of the Crystal" {
+                sync Ability id="65A6" source=Hydaelyn
+            }
+            event heros-s-glory-15351 101.5 name="Heros's Glory" {
+                sync Ability id="65A8" source=Hydaelyn
+            }
+            event light-of-the-crystal-15363 102.7 name="Light of the Crystal" {
+                sync Ability id="65A6" source=Hydaelyn
+            }
+            event halo-15446 111.0 name=Halo {
+                sync Ability id="65A5" source=Hydaelyn
+            }
+            event heros-s-sundering-15557 122.1 name="Heros's Sundering" {
+                sync Ability id="65BF" source=Hydaelyn
+            }
+            event shining-saber-15658 132.2 name="Shining Saber" {
+                sync Ability id="68C8" source=Hydaelyn
+            }
+            choice second-mantle at=141.7 {
+                option parhelion {
+                    when Ability id="6594" source=Hydaelyn
+                    event anthelion-16753 0.0 name=Anthelion
+                    event mousa-s-scorn-16855 10.2 name="Mousa's Scorn" {
+                        sync Ability id="65C0" source=Hydaelyn
+                    }
+                    event middle-16907 15.4 name=--middle-- {
+                        sync Ability id="6E7A" source=Hydaelyn
+                    }
+                    event parhelion-16972 21.9 name=Parhelion {
+                        sync Ability id="65B0" source=Hydaelyn
+                    }
+                    event beacon-1-16975 22.2 name="Beacon 1"
+                    event beacon-2-16991 23.8 name="Beacon 2"
+                    event beacon-3-17007 25.4 name="Beacon 3"
+                    event crystallize-17060 30.7 name=Crystallize {
+                        sync Ability id="6ED5" source=Hydaelyn
+                    }
+                    event subparhelion-17141 38.8 name=Subparhelion {
+                        sync Ability id="6C56" source=Hydaelyn
+                    }
+                    event crystalline-water-iii-17161 40.8 name="Crystalline Water III" {
+                        sync Ability id="65A2" source=Hydaelyn
+                    }
+                    event beacon-1-17163 41.0 name="Beacon 1"
+                    sync 41.9 Ability id="65A1" source=Hydaelyn
+                    event beacon-2-17179 42.6 name="Beacon 2"
+                    event beacon-3-17195 44.2 name="Beacon 3"
+                    event aureole-lateral-aureole-17244 49.1 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6F11" "65C5"
+                        }
+                    }
+                    event highest-holy-17335 58.2 name="Highest Holy" {
+                        sync Ability id="6598" source=Hydaelyn
+                    }
+                    event magos-s-radiance-17436 68.3 name="Magos's Radiance" {
+                        sync Ability id="65C2" source=Hydaelyn
+                    }
+                    event crystallize-17527 77.4 name=Crystallize {
+                        sync Ability id="659C" source=Hydaelyn
+                    }
+                    event top-middle-17559 80.6 name=--top-middle-- {
+                        sync Ability id="65A9" source=Hydaelyn
+                    }
+                    event parhelic-circle-17635 88.2 name="Parhelic Circle" {
+                        sync Ability id="65AC" source=Hydaelyn
+                    }
+                    sync 89.0 Ability id="65AE" source="Mystic Refulgence"
+                    event incandescence-17654 90.1 name=Incandescence {
+                        sync Ability id="65AF" source="Mystic Refulgence"
+                    }
+                    sync 91.4 Ability id="65A0" source=Hydaelyn
+                    event crystalline-blizzard-iii-17689 93.6 name="Crystalline Blizzard III" {
+                        sync Ability id="65A4" source=Hydaelyn
+                    }
+                    event aureole-lateral-aureole-17747 99.4 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6C91" "6F13"
+                        }
+                    }
+                    event equinox-17838 108.5 name=Equinox {
+                        sync Ability id="65C3" source=Hydaelyn
+                    }
+                    event middle-17910 115.7 name=--middle-- {
+                        sync Ability id="65A9" source=Hydaelyn
+                    }
+                    event radiant-halo-17976 122.3 name="Radiant Halo" {
+                        sync Ability id="65B4" source=Hydaelyn
+                    }
+                    event lightwave-18067 131.4 name=Lightwave {
+                        sync Ability source=Hydaelyn {
+                            regex id "669[345]"
+                        }
+                    }
+                    event echoes-x5-18263 151.0 name="Echoes x5"
+                    event bright-spectrum-18340 158.7 name="Bright Spectrum"
+                    event dichroic-spectrum-18340 158.7 name="Dichroic Spectrum"
+                    event crystallize-18463 171.0 name=Crystallize
+                }
+                option parhelic-circle {
+                    when Ability id="6598" source=Hydaelyn
+                    event highest-holy-19661 0.0 name="Highest Holy"
+                    event magos-s-radiance-19763 10.2 name="Magos's Radiance" {
+                        sync Ability id="65C2" source=Hydaelyn
+                    }
+                    event crystallize-19854 19.3 name=Crystallize {
+                        sync Ability id="659C" source=Hydaelyn
+                    }
+                    event top-middle-19886 22.5 name=--top-middle-- {
+                        sync Ability id="65A9" source=Hydaelyn
+                    }
+                    event parhelic-circle-19963 30.2 name="Parhelic Circle" {
+                        sync Ability id="65AC" source=Hydaelyn
+                    }
+                    sync 31.0 Ability id="65AE" source="Mystic Refulgence"
+                    event incandescence-19982 32.1 name=Incandescence {
+                        sync Ability id="65AF" source="Mystic Refulgence"
+                    }
+                    sync 33.4 Ability id="65A0" source=Hydaelyn
+                    event crystalline-blizzard-iii-20017 35.6 name="Crystalline Blizzard III" {
+                        sync Ability id="65A4" source=Hydaelyn
+                    }
+                    event aureole-lateral-aureole-20076 41.5 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6C91" "6F13"
+                        }
+                    }
+                    event anthelion-20167 50.6 name=Anthelion {
+                        sync Ability id="6594" source=Hydaelyn
+                    }
+                    event mousa-s-scorn-20269 60.8 name="Mousa's Scorn" {
+                        sync Ability id="65C0" source=Hydaelyn
+                    }
+                    event middle-20321 66.0 name=--middle-- {
+                        sync Ability id="6E7A" source=Hydaelyn
+                    }
+                    event parhelion-20387 72.6 name=Parhelion {
+                        sync Ability id="65B0" source=Hydaelyn
+                    }
+                    event beacon-1-20390 72.9 name="Beacon 1"
+                    event beacon-2-20406 74.5 name="Beacon 2"
+                    event beacon-3-20422 76.1 name="Beacon 3"
+                    event crystallize-20475 81.4 name=Crystallize {
+                        sync Ability id="6ED5" source=Hydaelyn
+                    }
+                    event subparhelion-20556 89.5 name=Subparhelion {
+                        sync Ability id="6C56" source=Hydaelyn
+                    }
+                    event crystalline-water-iii-20576 91.5 name="Crystalline Water III" {
+                        sync Ability id="65A2" source=Hydaelyn
+                    }
+                    event beacon-1-20578 91.7 name="Beacon 1"
+                    sync 92.6 Ability id="65A1" source=Hydaelyn
+                    event beacon-2-20594 93.3 name="Beacon 2"
+                    event beacon-3-20610 94.9 name="Beacon 3"
+                    event aureole-lateral-aureole-20658 99.7 name="Aureole/Lateral Aureole" {
+                        sync Ability source=Hydaelyn {
+                            field id "6F11" "65C5"
+                        }
+                    }
+                    event equinox-20749 108.8 name=Equinox {
+                        sync Ability id="65C3" source=Hydaelyn
+                    }
+                    event top-middle-20821 116.0 name=--top-middle-- {
+                        sync Ability id="65A9" source=Hydaelyn
+                    }
+                    event radiant-halo-20886 122.5 name="Radiant Halo" {
+                        sync Ability id="65B4" source=Hydaelyn
+                    }
+                    event lightwave-20977 131.6 name=Lightwave {
+                        sync Ability source=Hydaelyn {
+                            regex id "669[345]"
+                        }
+                    }
+                    event echoes-x5-21172 151.1 name="Echoes x5"
+                    event bright-spectrum-21250 158.9 name="Bright Spectrum"
+                    event dichroic-spectrum-21250 158.9 name="Dichroic Spectrum"
+                    event crystallize-21373 171.2 name=Crystallize
+                }
+            }
+        }
+        step lightwaves {
+            enter Ability from="final/exodus/second-mantle/parhelion" at=131.4 before=2.5 after=2.5 source=Hydaelyn {
+                regex id "669[345]"
+            }
+            enter Ability from="final/exodus/second-mantle/parhelic-circle" at=131.6 before=2.5 after=2.5 source=Hydaelyn {
+                regex id "669[345]"
+            }
+            event lightwave-22067 0.0 name=Lightwave
+            event echoes-x5-22263 19.6 name="Echoes x5" duration=4.5 {
+                sync Ability id="65B5" source=Hydaelyn
+            }
+            event bright-spectrum-22340 27.3 name="Bright Spectrum" {
+                sync Ability id="65B9" source=Hydaelyn
+            }
+            event dichroic-spectrum-22340 27.3 name="Dichroic Spectrum" {
+                sync Ability id="65B8" source=Hydaelyn
+            }
+            event crystallize-22463 39.6 name=Crystallize {
+                sync Ability id="659A" source=Hydaelyn
+            }
+            event shining-saber-22539 47.2 name="Shining Saber" {
+                sync Ability id="68C8" source=Hydaelyn
+            }
+            event crystalline-water-iii-22582 51.5 name="Crystalline Water III" {
+                sync Ability id="65A2" source=Hydaelyn
+            }
+            event highest-holy-anthelion-22632 56.5 name="Highest Holy/Anthelion" {
+                sync Ability source=Hydaelyn {
+                    field id "6594" "6598"
+                }
+            }
+            sync 59.6 Ability source=Hydaelyn {
+                regex id "65A[01]"
+            }
+            event lightwave-22744 67.7 name=Lightwave {
+                sync Ability source=Hydaelyn {
+                    regex id "669[345]"
+                }
+            }
+            event echoes-x5-22939 87.2 name="Echoes x5" {
+                sync Ability source=Hydaelyn {
+                    regex id "65B[67]"
+                }
+            }
+            event bright-spectrum-23018 95.1 name="Bright Spectrum" {
+                sync Ability id="65B9" source=Hydaelyn
+            }
+            event dichroic-spectrum-23018 95.1 name="Dichroic Spectrum" {
+                sync Ability id="65B8" source=Hydaelyn
+            }
+            event crystallize-23140 107.3 name=Crystallize {
+                sync Ability source=Hydaelyn {
+                    regex id "659[CD]"
+                }
+            }
+            event aureole-lateral-aureole-23217 115.0 name="Aureole/Lateral Aureole" {
+                sync Ability source=Hydaelyn {
+                    field id "6C91" "6F13" "6F11" "65C5"
+                }
+            }
+            event crystalline-blizzard-iii-23259 119.2 name="Crystalline Blizzard III" {
+                sync Ability id="65A4" source=Hydaelyn
+            }
+            event highest-holy-anthelion-23309 124.2 name="Highest Holy/Anthelion" {
+                sync Ability source=Hydaelyn {
+                    field id "6594" "6598"
+                }
+            }
+            sync 127.3 Ability source=Hydaelyn {
+                regex id "65A[01]"
+            }
+            event crystallize-23421 135.4 name=Crystallize {
+                sync Ability id="659E" source=Hydaelyn
+            }
+            event aureole-lateral-aureole-23503 143.6 name="Aureole/Lateral Aureole" {
+                sync Ability source=Hydaelyn {
+                    field id "6C91" "6F13" "6F11" "65C5"
+                }
+            }
+            event crystalline-stone-iii-23545 147.8 name="Crystalline Stone III" {
+                sync Ability id="65A3" source=Hydaelyn
+            }
+            event equinox-23595 152.8 name=Equinox {
+                sync Ability id="65C3" source=Hydaelyn
+            }
+            sync 155.9 Ability id="659F" source=Hydaelyn
+            sync 163.0 StartsUsing before=100.0 after=10.0 id="5FFB" source=Hydaelyn
+            event heros-s-radiance-enrage-23797 173.0 name="Heros's Radiance Enrage" {
+                sync Ability id="5FFB" source=Hydaelyn
+            }
+        }
+    }
+}

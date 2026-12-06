@@ -1,0 +1,17 @@
+[messages]
+flareOnYou = "Flare on YOU"
+lineStackOn = "Line stack on {{player}}"
+"direction.N" = "North"
+"direction.E" = "East"
+"direction.S" = "South"
+"direction.W" = "West"
+"corners.N" = "North Corners"
+"corners.E" = "East Corners"
+"corners.S" = "South Corners"
+"corners.W" = "West Corners"
+
+[names]
+Hippokampos = "$&"
+
+[timeline]
+'--middle--' = '$t(global.middle)'

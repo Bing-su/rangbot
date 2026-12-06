@@ -1,0 +1,466 @@
+// Adapted from cactbot's 06-ew/raid/p9s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Ninth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 7.2 StartsUsing before=10.0 after=10.0 id="814C" source=Kokytos
+            event gluttony-s-augur-122 12.2 name="Gluttony's Augur" {
+                sync Ability id="814C" source=Kokytos
+            }
+            event middle-196 19.6 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event ravening-mage-1-253 25.3 name="Ravening (Mage #1)" {
+                sync Ability id="8118" source=Kokytos
+            }
+            event soul-surge-320 32.0 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event duality-of-death-470 47.0 name="Duality of Death" {
+                sync Ability id="8151" source=Kokytos
+            }
+            event aero-iv-fire-iv-1-479 47.9 name="Aero IV/Fire IV #1"
+            event aero-iv-fire-iv-2-502 50.2 name="Aero IV/Fire IV #2"
+            event dualspell-fire-ice-604 60.4 name="Dualspell (Fire/Ice)" {
+                sync Ability id="8154" source=Kokytos
+            }
+            sync 63.7 Ability source=Kokytos {
+                field id "8122" "8123"
+            }
+            event blizzard-iii-681 68.1 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-681 68.1 name="Pile Pyre" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158"
+                }
+            }
+            event dualspell-thunder-ice-734 73.4 name="Dualspell (Thunder/Ice)" {
+                sync Ability id="8155" source=Kokytos
+            }
+            sync 76.7 Ability source=Kokytos {
+                field id "8123" "815C"
+            }
+            event blizzard-iii-811 81.1 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event thunder-iii-811 81.1 name="Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "815A" "815B"
+                }
+            }
+            event dualspell-fire-ice-864 86.4 name="Dualspell (Fire/Ice)" {
+                sync Ability id="8154" source=Kokytos
+            }
+            sync 89.7 Ability source=Kokytos {
+                field id "8122" "8123"
+            }
+            event blizzard-iii-941 94.1 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-941 94.1 name="Pile Pyre" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158"
+                }
+            }
+            event disgorge-1018 101.8 name=Disgorge {
+                sync Ability id="8124" source=Kokytos
+            }
+            event ravening-fighter-1142 114.2 name="Ravening (Fighter)" {
+                sync Ability before=40.0 after=40.0 id="8119" source=Kokytos
+            }
+            event soul-surge-1209 120.9 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event ascendant-fist-1340 134.0 name="Ascendant Fist" {
+                sync Ability id="816F" source=Kokytos
+            }
+            event archaic-rockbreaker-cast-1464 146.4 name="Archaic Rockbreaker (cast)" {
+                sync Ability id="815F" source=Kokytos
+            }
+            event shockwave-1480 148.0 name=Shockwave {
+                sync Ability id="8160" source=Kokytos
+            }
+            event archaic-rockbreaker-stacks-1493 149.3 name="Archaic Rockbreaker (stacks)" {
+                sync Ability id="8162" source=Kokytos
+            }
+            event front-combination-rear-combination-1555 155.5 name="Front Combination/Rear Combination" {
+                sync Ability source=Kokytos {
+                    field id "8167" "8168" "8169" "816A"
+                }
+            }
+            event archaic-rockbreaker-1-1558 155.8 name="Archaic Rockbreaker #1" {
+                sync Ability id="8161" source=Kokytos
+            }
+            event inside-roundhouse-outside-roundhouse-1563 156.3 name="Inside Roundhouse/Outside Roundhouse" {
+                sync Ability source=Kokytos {
+                    field id "8238" "8239"
+                }
+            }
+            event swinging-kick-1587 158.7 name="Swinging Kick" {
+                sync Ability source=Kokytos {
+                    field id "816B" "816C"
+                }
+            }
+            event archaic-rockbreaker-2-1617 161.7 name="Archaic Rockbreaker #2" {
+                sync Ability id="8161" source=Kokytos
+            }
+            event outside-roundhouse-inside-roundhouse-1624 162.4 name="Outside Roundhouse/Inside Roundhouse" {
+                sync Ability source=Kokytos {
+                    field id "8239" "8238"
+                }
+            }
+            event archaic-demolish-1687 168.7 name="Archaic Demolish" {
+                sync Ability id="816D" source=Kokytos
+            }
+            event gluttony-s-augur-1758 175.8 name="Gluttony's Augur" {
+                sync Ability id="814C" source=Kokytos
+            }
+            event ascendant-fist-1871 187.1 name="Ascendant Fist" {
+                sync Ability id="816F" source=Kokytos
+            }
+            event disgorge-1945 194.5 name=Disgorge {
+                sync Ability id="8125" source=Kokytos
+            }
+            event middle-2029 202.9 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event ravening-chimera-1-2082 208.2 name="Ravening (Chimera #1)" {
+                sync Ability id="817B" source=Kokytos
+            }
+            event soul-surge-2148 214.8 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event levinstrike-summoning-2214 221.4 name="Levinstrike Summoning" {
+                sync Ability id="817C" source=Kokytos
+            }
+            event scrambled-succession-2335 233.5 name="Scrambled Succession" {
+                sync Ability id="817D" source=Kokytos
+            }
+            event untargetable-2336 233.6 name=--untargetable--
+            sync 233.7 Ability id="8144" source=Kokytos
+            sync 235.3 Ability id="817E" source=Kokytos
+            event firemeld-1-2384 238.4 name="Firemeld #1" {
+                sync Ability id="8180" source=Kokytos
+            }
+            event icemeld-1-2385 238.5 name="Icemeld #1" {
+                sync Ability id="8183" source="Kokytos's Echo"
+            }
+            event shock-1-2394 239.4 name="Shock #1" {
+                sync Ability id="8181" source=Kokytos
+            }
+            sync 239.4 Ability id="8144" source=Kokytos
+            sync 241.0 Ability id="817E" source=Kokytos
+            event firemeld-2-2441 244.1 name="Firemeld #2" {
+                sync Ability id="8180" source=Kokytos
+            }
+            event icemeld-2-2443 244.3 name="Icemeld #2" {
+                sync Ability id="8190" source="Kokytos's Echo"
+            }
+            event shock-2-2452 245.2 name="Shock #2" {
+                sync Ability id="8181" source=Kokytos
+            }
+            sync 245.2 Ability id="8144" source=Kokytos
+            sync 246.6 Ability id="817E" source=Kokytos
+            event firemeld-3-2497 249.7 name="Firemeld #3" {
+                sync Ability id="8180" source=Kokytos
+            }
+            event icemeld-3-2500 250.0 name="Icemeld #3" {
+                sync Ability id="8191" source="Kokytos's Echo"
+            }
+            event shock-3-2507 250.7 name="Shock #3" {
+                sync Ability id="8181" source=Kokytos
+            }
+            sync 250.7 Ability id="8144" source=Kokytos
+            sync 252.3 Ability id="817E" source=Kokytos
+            event firemeld-4-2554 255.4 name="Firemeld #4" {
+                sync Ability id="8180" source=Kokytos
+            }
+            event icemeld-4-2558 255.8 name="Icemeld #4" {
+                sync Ability id="8192" source="Kokytos's Echo"
+            }
+            event shock-4-2565 256.5 name="Shock #4" {
+                sync Ability id="8181" source=Kokytos
+            }
+            event middle-2565 256.5 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event targetable-2581 258.1 name=--targetable--
+            sync 262.2 Ability source=Kokytos {
+                field id "8122" "8123" "815C"
+            }
+            event two-minds-2651 265.1 name="Two Minds" {
+                sync Ability source=Kokytos {
+                    field id "8184" "8185"
+                }
+            }
+            event blizzard-iii-2662 266.2 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-thunder-iii-2662 266.2 name="Pile Pyre/Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158" "815A" "815B"
+                }
+            }
+            event gluttony-s-augur-2722 272.2 name="Gluttony's Augur" {
+                sync Ability id="814C" source=Kokytos
+            }
+            event disgorge-2763 276.3 name=Disgorge {
+                sync Ability id="8236" source=Kokytos
+            }
+            event middle-2847 284.7 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event ravening-beast-2891 289.1 name="Ravening (Beast)" {
+                sync Ability id="811A" source=Kokytos
+            }
+            event soul-surge-2970 297.0 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event charybdis-3026 302.6 name=Charybdis {
+                sync Ability id="8170" source=Kokytos
+            }
+            event comet-3097 309.7 name=Comet {
+                sync Ability id="8172" source=Kokytos
+            }
+            event beastly-bile-cast-3187 318.7 name="Beastly Bile (cast)" {
+                sync Ability id="8177" source=Kokytos
+            }
+            event thunderbolt-1-3238 323.8 name="Thunderbolt #1" {
+                sync Ability id="8179" source=Kokytos
+            }
+            event beastly-bile-1-3257 325.7 name="Beastly Bile #1" {
+                sync Ability id="8178" source=Kokytos
+            }
+            event thunderbolt-2-3299 329.9 name="Thunderbolt #2" {
+                sync Ability id="8179" source=Kokytos
+            }
+            event beastly-bile-2-3317 331.7 name="Beastly Bile #2" {
+                sync Ability id="8178" source=Kokytos
+            }
+            event burst-1-3325 332.5 name="Burst #1" {
+                sync Ability id="8174" source=Comet
+            }
+            event burst-2-3385 338.5 name="Burst #2" {
+                sync Ability id="8174" source=Comet
+            }
+            event ecliptic-meteor-3413 341.3 name="Ecliptic Meteor" {
+                sync Ability id="8175" source=Kokytos
+            }
+            event burst-3-3494 349.4 name="Burst #3" {
+                sync Ability id="8174" source=Comet
+            }
+            event beastly-fury-3550 355.0 name="Beastly Fury" {
+                sync Ability id="8186" source=Kokytos
+            }
+            event disgorge-3572 357.2 name=Disgorge {
+                sync Ability id="8126" source=Kokytos
+            }
+            event middle-3689 368.9 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event ravening-chimera-2-3742 374.2 name="Ravening (Chimera #2)" {
+                sync Ability id="817B" source=Kokytos
+            }
+            event soul-surge-3808 380.8 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event duality-of-death-3937 393.7 name="Duality of Death" {
+                sync Ability id="8151" source=Kokytos
+            }
+            event aero-iv-fire-iv-1-3946 394.6 name="Aero IV/Fire IV #1"
+            event aero-iv-fire-iv-2-3964 396.4 name="Aero IV/Fire IV #2"
+            event archaic-rockbreaker-cast-4029 402.9 name="Archaic Rockbreaker (cast)" {
+                sync Ability id="815F" source=Kokytos
+            }
+            event shockwave-4045 404.5 name=Shockwave {
+                sync Ability id="8160" source=Kokytos
+            }
+            event archaic-rockbreaker-stacks-4058 405.8 name="Archaic Rockbreaker (stacks)" {
+                sync Ability id="8162" source=Kokytos
+            }
+            event archaic-rockbreaker-1-4125 412.5 name="Archaic Rockbreaker #1" {
+                sync Ability id="8161" source=Kokytos
+            }
+            event dualspell-4132 413.2 name=Dualspell {
+                sync Ability source=Kokytos {
+                    field id "8154" "8155"
+                }
+            }
+            sync 416.5 Ability source=Kokytos {
+                field id "8122" "8123" "815C"
+            }
+            event archaic-rockbreaker-2-4185 418.5 name="Archaic Rockbreaker #2" {
+                sync Ability id="8161" source=Kokytos
+            }
+            event blizzard-iii-4209 420.9 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-thunder-iii-4209 420.9 name="Pile Pyre/Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158" "815A" "815B"
+                }
+            }
+            event gluttony-s-augur-4262 426.2 name="Gluttony's Augur" {
+                sync Ability id="814C" source=Kokytos
+            }
+            event chimeric-succession-4386 438.6 name="Chimeric Succession" {
+                sync Ability id="81BB" source=Kokytos
+            }
+            event icemeld-1-4495 449.5 name="Icemeld #1" {
+                sync Ability id="8183" source="Kokytos's Echo"
+            }
+            event icemeld-2-4525 452.5 name="Icemeld #2" {
+                sync Ability id="8190" source="Kokytos's Echo"
+            }
+            event front-firestrikes-rear-firestrikes-4542 454.2 name="Front Firestrikes/Rear Firestrikes" {
+                sync Ability source=Kokytos {
+                    field id "878E" "878F"
+                }
+            }
+            event pyremeld-4544 454.4 name=Pyremeld {
+                sync Ability source=Kokytos {
+                    field id "8793" "8794"
+                }
+            }
+            event icemeld-3-4558 455.8 name="Icemeld #3" {
+                sync Ability id="8191" source="Kokytos's Echo"
+            }
+            event icemeld-4-4586 458.6 name="Icemeld #4" {
+                sync Ability id="8192" source="Kokytos's Echo"
+            }
+            event swinging-kick-4597 459.7 name="Swinging Kick" {
+                sync Ability source=Kokytos {
+                    field id "8795" "8796"
+                }
+            }
+            event middle-4618 461.8 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            sync 467.4 Ability source=Kokytos {
+                field id "8122" "8123" "815C"
+            }
+            event two-minds-4703 470.3 name="Two Minds" {
+                sync Ability source=Kokytos {
+                    field id "8184" "8185"
+                }
+            }
+            event blizzard-iii-4714 471.4 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-thunder-iii-4714 471.4 name="Pile Pyre/Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158" "815A" "815B"
+                }
+            }
+            event disgorge-4724 472.4 name=Disgorge {
+                sync Ability id="8236" source=Kokytos
+            }
+            event middle-4808 480.8 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event ravening-mage-2-4861 486.1 name="Ravening (Mage #2)" {
+                sync Ability id="8118" source=Kokytos
+            }
+            event soul-surge-4927 492.7 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event dualspell-5003 500.3 name=Dualspell {
+                sync Ability source=Kokytos {
+                    field id "8154" "8155"
+                }
+            }
+            sync 503.6 Ability source=Kokytos {
+                field id "8122" "8123" "815C"
+            }
+            event blizzard-iii-5082 508.2 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-thunder-iii-5082 508.2 name="Pile Pyre/Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158" "815A" "815B"
+                }
+            }
+            event gluttony-s-augur-5135 513.5 name="Gluttony's Augur" {
+                sync Ability id="814C" source=Kokytos
+            }
+            event dualspell-5206 520.6 name=Dualspell {
+                sync Ability source=Kokytos {
+                    field id "8154" "8155"
+                }
+            }
+            sync 523.9 Ability source=Kokytos {
+                field id "8122" "8123" "815C"
+            }
+            event blizzard-iii-5285 528.5 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-thunder-iii-5285 528.5 name="Pile Pyre/Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158" "815A" "815B"
+                }
+            }
+            event duality-of-death-5348 534.8 name="Duality of Death" {
+                sync Ability id="8151" source=Kokytos
+            }
+            event aero-iv-fire-iv-1-5357 535.7 name="Aero IV/Fire IV #1"
+            event aero-iv-fire-iv-2-5380 538.0 name="Aero IV/Fire IV #2"
+            event dualspell-5440 544.0 name=Dualspell {
+                sync Ability source=Kokytos {
+                    field id "8154" "8155"
+                }
+            }
+            sync 547.3 Ability source=Kokytos {
+                field id "8122" "8123" "815C"
+            }
+            event blizzard-iii-5519 551.9 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "8157" "8159"
+                }
+            }
+            event pile-pyre-thunder-iii-5519 551.9 name="Pile Pyre/Thunder III" {
+                sync Ability source=Kokytos {
+                    field id "8156" "8158" "815A" "815B"
+                }
+            }
+            event gluttony-s-augur-5571 557.1 name="Gluttony's Augur" {
+                sync Ability id="814C" source=Kokytos
+            }
+            event disgorge-5647 564.7 name=Disgorge {
+                sync Ability id="8124" source=Kokytos
+            }
+            event middle-5731 573.1 name=--middle-- {
+                sync Ability id="8144" source=Kokytos
+            }
+            event ravening-final-5785 578.5 name="Ravening (Final)" {
+                sync Ability id="817B" source=Kokytos
+            }
+            event soul-surge-5851 585.1 name="Soul Surge" {
+                sync Ability id="811B" source=Kokytos
+            }
+            event disintegration-enrage-5977 597.7 name="Disintegration (enrage)" {
+                sync Ability id="818A" source=Kokytos
+            }
+        }
+    }
+}

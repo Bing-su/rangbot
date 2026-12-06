@@ -1,0 +1,265 @@
+// Adapted from cactbot's 06-ew/trial/asura.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Gilded Araya" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event lower-realm-113 11.3 name="Lower Realm" {
+                sync Ability before=10.0 after=5.0 id="8CA1" source=Asura
+            }
+            event center-184 18.4 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event asuri-chakra-267 26.7 name="Asuri Chakra" {
+                sync Ability id="8C9A" source=Asura
+            }
+            event cutting-jewel-398 39.8 name="Cutting Jewel" {
+                sync Ability before=40.0 after=10.0 id="8CA0" source=Asura
+            }
+            event center-479 47.9 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event ephemerality-550 55.0 name=Ephemerality {
+                sync Ability id="8C96" source=Asura
+            }
+            event laceration-632 63.2 name=Laceration {
+                sync Ability id="8C97" source="Phantom Asura"
+            }
+            event center-682 68.2 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            sync 71.6 Ability id="8CA9" source="Asura Image"
+            event divinity-716 71.6 name=Divinity {
+                sync Ability id="8CA8" source=Asura
+            }
+            sync 87.6 Ability id="8C7F" source=Asura
+            event iconography-pedestal-purge-972 97.2 name="Iconography: Pedestal Purge" {
+                sync Ability id="8C81" source=Asura
+            }
+            event pedestal-purge-1043 104.3 name="Pedestal Purge" {
+                sync Ability id="8C82" source="Asura Image"
+            }
+            event iconic-execution-release-1043 104.3 name="Iconic Execution (release)" {
+                sync Ability id="8CB1" source=Asura
+            }
+            event iconography-wheel-of-deincarnation-1144 114.4 name="Iconography: Wheel Of Deincarnation" {
+                sync Ability id="8C83" source=Asura
+            }
+            event wheel-of-deincarnation-1215 121.5 name="Wheel Of Deincarnation" {
+                sync Ability id="8C84" source="Asura Image"
+            }
+            event iconic-execution-release-1215 121.5 name="Iconic Execution (release)" {
+                sync Ability id="8CB1" source=Asura
+            }
+            event iconography-bladewise-1319 131.9 name="Iconography: Bladewise" {
+                sync Ability id="8C85" source=Asura
+            }
+            event bladewise-1390 139.0 name=Bladewise {
+                sync Ability id="8C86" source="Asura Image"
+            }
+            event iconic-execution-release-1390 139.0 name="Iconic Execution (release)" {
+                sync Ability id="8CB1" source=Asura
+            }
+            sync 144.1 Ability id="8CAA" source="Asura Image"
+            event center-1491 149.1 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event six-bladed-khadga-preview-1515 151.5 name="Six-bladed Khadga (preview)" duration=12.7 {
+                sync StartsUsing id="8C88" source=Asura
+            }
+            event six-bladed-khadga-execute-1642 164.2 name="Six-bladed Khadga (execute)" {
+                sync Ability id="8C88" source=Asura
+            }
+            event khadga-1-1652 165.2 name="Khadga 1" {
+                sync Ability id="8C89" source=Asura
+            }
+            event khadga-2-1672 167.2 name="Khadga 2" {
+                sync Ability id="8C8D" source=Asura
+            }
+            event khadga-3-1692 169.2 name="Khadga 3" {
+                sync Ability id="8C8C" source=Asura
+            }
+            event khadga-4-1712 171.2 name="Khadga 4" {
+                sync Ability id="8C8A" source=Asura
+            }
+            event khadga-5-1732 173.2 name="Khadga 5" {
+                sync Ability id="8C8E" source=Asura
+            }
+            event khadga-6-1752 175.2 name="Khadga 6" {
+                sync Ability id="8C8B" source=Asura
+            }
+            event center-1823 182.3 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            sync 184.4 Ability id="8CB6" source=Asura
+            sync 192.4 Ability id="8C90" source=Asura
+            event the-face-of-wrath-1925 192.5 name="The Face Of Wrath" {
+                sync Ability id="8CA6" source=Asura
+            }
+            sync 197.5 Ability id="8CB3" source=Asura
+            event myriad-aspects-1-1985 198.5 name="Myriad Aspects 1" {
+                sync Ability id="8CB4" source=Asura
+            }
+            event myriad-aspects-2-2005 200.5 name="Myriad Aspects 2" {
+                sync Ability id="8CB5" source=Asura
+            }
+            event center-2046 204.6 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event bladescatter-x24-2117 211.7 name="Bladescatter x24" duration=10.0 {
+                sync Ability id="8C98" source=Asura
+            }
+            event lower-realm-2288 228.8 name="Lower Realm" {
+                sync Ability id="8CA1" source=Asura
+            }
+            event center-2360 236.0 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+        }
+        step rotation {
+            enter Ability from="fight/opening" at=238.4 before=100.0 after=10.0 id="8C7F" source=Asura
+            after 238.4 from="fight/opening"
+            enter Ability from="fight/rotation" at=223.5 before=100.0 after=10.0 id="8C7F" source=Asura
+            after 223.5 from="fight/rotation"
+            event iconography-pedestal-purge-wheel-of-deincarnation-bladewise-1-2481 9.7 name="Iconography: Pedestal Purge/Wheel Of Deincarnation/Bladewise 1" {
+                sync Ability source=Asura {
+                    field id "8C81" "8C83" "8C85"
+                }
+            }
+            event iconic-execution-store-2543 15.9 name="Iconic Execution (store)" {
+                sync Ability id="8CB2" source=Asura
+            }
+            event pedestal-purge-wheel-of-deincarnation-bladewise-2614 23.0 name="Pedestal Purge/Wheel Of Deincarnation/Bladewise" {
+                sync Ability source="Asura Image" {
+                    field id "8C82" "8C84" "8C86"
+                }
+            }
+            event iconic-execution-release-2614 23.0 name="Iconic Execution (release)" {
+                sync Ability id="8CB1" source=Asura
+            }
+            event iconography-pedestal-purge-wheel-of-deincarnation-bladewise-2-2715 33.1 name="Iconography: Pedestal Purge/Wheel Of Deincarnation/Bladewise 2" {
+                sync Ability source=Asura {
+                    field id "8C81" "8C83" "8C85"
+                }
+            }
+            event iconic-execution-store-2776 39.2 name="Iconic Execution (store)" {
+                sync Ability id="8CB2" source=Asura
+            }
+            event pedestal-purge-wheel-of-deincarnation-bladewise-2847 46.3 name="Pedestal Purge/Wheel Of Deincarnation/Bladewise" {
+                sync Ability source="Asura Image" {
+                    field id "8C82" "8C84" "8C86"
+                }
+            }
+            event iconic-execution-release-2847 46.3 name="Iconic Execution (release)" {
+                sync Ability id="8CB1" source=Asura
+            }
+            event iconography-pedestal-purge-wheel-of-deincarnation-bladewise-3-2954 57.0 name="Iconography: Pedestal Purge/Wheel Of Deincarnation/Bladewise 3" {
+                sync Ability source=Asura {
+                    field id "8C81" "8C83" "8C85"
+                }
+            }
+            event iconic-execution-store-3015 63.1 name="Iconic Execution (store)" {
+                sync Ability id="8CB2" source=Asura
+            }
+            event pedestal-purge-wheel-of-deincarnation-bladewise-3086 70.2 name="Pedestal Purge/Wheel Of Deincarnation/Bladewise" {
+                sync Ability source="Asura Image" {
+                    field id "8C82" "8C84" "8C86"
+                }
+            }
+            event iconic-execution-release-3086 70.2 name="Iconic Execution (release)" {
+                sync Ability id="8CB1" source=Asura
+            }
+            sync 75.3 Ability id="8CAA" source="Asura Image"
+            event center-3197 81.3 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event six-bladed-khadga-preview-3222 83.8 name="Six-bladed Khadga (preview)" duration=12.7 {
+                sync StartsUsing id="8C88" source=Asura
+            }
+            event six-bladed-khadga-execute-3349 96.5 name="Six-bladed Khadga (execute)" {
+                sync Ability id="8C88" source=Asura
+            }
+            event khadga-1-3359 97.5 name="Khadga 1" {
+                sync Ability id="8C89" source=Asura
+            }
+            event khadga-2-3379 99.5 name="Khadga 2" {
+                sync Ability before=1.5 after=1.5 source=Asura {
+                    field id "8C8C" "8C8D"
+                }
+            }
+            event khadga-3-3399 101.5 name="Khadga 3" {
+                sync Ability before=1.5 after=1.5 source=Asura {
+                    field id "8C8C" "8C8D"
+                }
+            }
+            event khadga-4-3419 103.5 name="Khadga 4" {
+                sync Ability id="8C8A" source=Asura
+            }
+            event khadga-5-3439 105.5 name="Khadga 5" {
+                sync Ability before=1.5 after=1.5 source=Asura {
+                    field id "8C8B" "8C8E"
+                }
+            }
+            event khadga-6-3459 107.5 name="Khadga 6" {
+                sync Ability before=1.5 after=1.5 source=Asura {
+                    field id "8C8B" "8C8E"
+                }
+            }
+            event center-3530 114.6 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event many-faces-3591 120.7 name="Many Faces" {
+                sync Ability id="8C8F" source=Asura
+            }
+            sync 122.7 Ability id="8CB7" source=Asura
+            sync 130.7 Ability source=Asura {
+                field id "8C90" "8C95"
+            }
+            event the-face-of-wrath-the-face-of-delight-3692 130.8 name="The Face Of Wrath/The Face Of Delight" {
+                sync Ability source=Asura {
+                    field id "8CA6" "8CA7"
+                }
+            }
+            sync 135.8 Ability id="8CB3" source=Asura
+            event myriad-aspects-1-3752 136.8 name="Myriad Aspects 1" {
+                sync Ability id="8CB4" source=Asura
+            }
+            event myriad-aspects-2-3772 138.8 name="Myriad Aspects 2" {
+                sync Ability id="8CB5" source=Asura
+            }
+            event center-3834 145.0 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            sync 147.1 Ability id="8CA2" source=Asura
+            event ordered-chaos-3914 153.0 name="Ordered Chaos" {
+                sync Ability id="8CA3" source=Asura
+            }
+            event asuri-chakra-3935 155.1 name="Asuri Chakra" {
+                sync Ability id="8C9A" source=Asura
+            }
+            event lower-realm-4066 168.2 name="Lower Realm" {
+                sync Ability id="8CA1" source=Asura
+            }
+            event center-4137 175.3 name=--center-- {
+                sync Ability id="8C7E" source=Asura
+            }
+            event ephemerality-4208 182.4 name=Ephemerality {
+                sync Ability id="8C96" source=Asura
+            }
+            event laceration-4291 190.7 name=Laceration {
+                sync Ability id="8C97" source="Phantom Asura"
+            }
+            event bladescatter-x24-4344 196.0 name="Bladescatter x24" duration=10.0 {
+                sync Ability id="8C98" source=Asura
+            }
+            event cutting-jewel-4525 214.1 name="Cutting Jewel" {
+                sync Ability id="8CA0" source=Asura
+            }
+            sync 221.3 Ability id="8C7E" source=Asura
+            event divine-awakening-4619 223.5 name="Divine Awakening"
+        }
+    }
+}

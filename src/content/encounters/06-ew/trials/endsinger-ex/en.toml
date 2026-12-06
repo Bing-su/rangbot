@@ -1,0 +1,25 @@
+[messages]
+starKnockback = "$t(global.dir{{dir}}) Knockback"
+knockbackLean = "$t(global.dir{{dir}}) Knockback -> $t(global.dir{{lean}})"
+aoeLean = "Go $t(global.dir{{dir}}) (lean $t(global.dir{{lean}}))"
+sixHeadSafe = "$t(global.dir{{first}}) / $t(global.dir{{second}})"
+sides = "Out (Sides)"
+sidesTower = "Tower + Outside"
+sidesGroups = "Outside + Healer Groups"
+middle = "Inside (Middle)"
+middleTower = "Tower + Inside"
+middleGroups = "Inside + Healer Groups"
+stackMiddle = "Stack in Middle"
+breakChains = "Break Chains"
+donut = "Stack Donut"
+flare = "Flare"
+
+[names]
+"Azure Star" = "$&"
+"Fiery Star" = "$&"
+"The Endsinger" = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

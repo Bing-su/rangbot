@@ -1,0 +1,32 @@
+[messages]
+"avoidClones" = "Avoid clones"
+"icon.out" = "Out => Away from Image"
+"icon.outSpeech" = "Out then Away from Image"
+"icon.in" = "In => Under Image"
+"icon.inSpeech" = "In then Under Image"
+"icon.sides" = "Avoid Cleave => Sides of Image"
+"icon.sidesSpeech" = "Avoid Cleave then Sides of Image"
+"jump.out" = "Out => Away from Image After Jump"
+"jump.outSpeech" = "Out then Away from Image After Jump"
+"jump.in" = "In => Under Image After Jump"
+"jump.inSpeech" = "In then Under Image After Jump"
+"jump.sides" = "Avoid Cleave => Sides of Image After Jump"
+"jump.sidesSpeech" = "Avoid Cleave then Sides of Image After Jump"
+"imagePosition.in" = "under image"
+"imagePosition.out" = "away from image"
+"imagePosition.sides" = "sides of image"
+"iconDirection" = "Go $t(global.dir{{direction}}) ($t(imagePosition.{{icon}}))"
+"iconSides" = "Go $t(global.dir{{first}}) / $t(global.dir{{second}}) ($t(imagePosition.sides))"
+iconSidesSpeech = "Go $t(global.dir{{first}}) $t(global.dir{{second}}) ($t(imagePosition.sides))"
+"blueHalf" = "Stand in blue half"
+"redHalf" = "Stand in red half"
+"khadga" = "$t(global.dir{{first}}) (x2) => $t(global.dir{{second}}) (x2) => $t(global.dir{{third}}) => $t(global.dir{{fourth}})"
+khadgaSpeech = "$t(global.dir{{first}}) twice then $t(global.dir{{second}}) twice then $t(global.dir{{third}}) then $t(global.dir{{fourth}})"
+
+[names]
+"(?<! )Asura(?! )" = "$&"
+"Asura Image" = "$&"
+"Phantom Asura" = "$&"
+
+[timeline]
+--center-- = "$t(global.middle)"

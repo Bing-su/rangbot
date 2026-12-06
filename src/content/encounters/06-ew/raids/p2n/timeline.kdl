@@ -1,0 +1,148 @@
+// Adapted from cactbot's 06-ew/raid/p2n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Asphodelos: The Second Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 9.3 StartsUsing id="680F" source=Hippokampos before=20.0 after=20.0
+            event murky-depths-143 14.3 name="Murky Depths" {
+                sync Ability id="680F" source=Hippokampos
+            }
+            event doubled-impact-266 26.6 name="Doubled Impact" {
+                sync Ability id="680E" source=Hippokampos
+            }
+            event middle-328 32.8 name=--middle-- {
+                sync Ability id="6835" source=Hippokampos
+            }
+            event spoken-cataract-436 43.6 name="Spoken Cataract" {
+                sync Ability source=Hippokampos {
+                    field id "67F7" "67F8" "67F9" "67FD"
+                }
+            }
+            event spoken-cataract-583 58.3 name="Spoken Cataract" {
+                sync Ability source=Hippokampos {
+                    field id "67F7" "67F8" "67F9" "67FD"
+                }
+            }
+            event murky-depths-720 72.0 name="Murky Depths" {
+                sync Ability id="680F" source=Hippokampos
+            }
+            event middle-772 77.2 name=--middle-- {
+                sync Ability id="6835" source=Hippokampos
+            }
+            event sewage-deluge-846 84.6 name="Sewage Deluge" {
+                sync Ability id="67F6" source=Hippokampos
+            }
+            event tainted-flood-1110 111.0 name="Tainted Flood" {
+                sync Ability id="6809" source=Hippokampos
+            }
+            event predatory-sight-1269 126.9 name="Predatory Sight" {
+                sync Ability id="680B" source=Hippokampos
+            }
+            event shockwave-1373 137.3 name=Shockwave {
+                sync Ability id="6807" source=Hippokampos
+            }
+            event dissociation-1486 148.6 name=Dissociation {
+                sync Ability id="6804" source=Hippokampos
+            }
+            sync 153.7 Ability id="6805" source=Hippokampos
+            event dissociation-dive-1658 165.8 name="Dissociation Dive" {
+                sync Ability id="6806" source=Hippokampos
+            }
+            sync 172.5 Ability id="6D14" source=Hippokampos
+            event coherence-flare-1782 178.2 name="Coherence Flare" {
+                sync Ability id="6800" source=Hippokampos
+            }
+            event coherence-line-1807 180.7 name="Coherence Line" {
+                sync Ability id="6802" source=Hippokampos
+            }
+            sync 182.7 Ability id="6803" source=Hippokampos
+            event murky-depths-1948 194.8 name="Murky Depths" {
+                sync Ability id="680F" source=Hippokampos
+            }
+        }
+        step rotation {
+            enter Ability id="6835" source=Hippokampos from="fight/opening" at=201.0 before=2.5 after=2.5
+            after 201.0 from="fight/opening"
+            // The repeat needs the later center action. If it is missed, show only the source's trailing rows.
+            enter Ability id="6835" source=Hippokampos from="fight/rotation" at=191.3 before=50 after=50
+            event middle-2010 0.0 name=--middle--
+            event sewage-deluge-2086 7.6 name="Sewage Deluge" {
+                sync Ability id="67F6" source=Hippokampos
+            }
+            event tainted-flood-2271 26.1 name="Tainted Flood" {
+                sync Ability id="6809" source=Hippokampos
+            }
+            event spoken-cataract-2350 34.0 name="Spoken Cataract" {
+                sync Ability source=Hippokampos {
+                    field id "67F7" "67F8" "67F9" "67FD"
+                }
+            }
+            event sewage-eruption-1-2507 49.7 name="Sewage Eruption 1"
+            event sewage-eruption-2-2522 51.2 name="Sewage Eruption 2"
+            event sewage-eruption-3-2537 52.7 name="Sewage Eruption 3"
+            event spoken-cataract-2595 58.5 name="Spoken Cataract" {
+                sync Ability source=Hippokampos {
+                    field id "67F7" "67F8" "67F9" "67FD"
+                }
+            }
+            event tainted-flood-2734 72.4 name="Tainted Flood" {
+                sync Ability id="6809" source=Hippokampos
+            }
+            event predatory-sight-2798 78.8 name="Predatory Sight" {
+                sync Ability id="680B" source=Hippokampos
+            }
+            event murky-depths-2870 86.0 name="Murky Depths" {
+                sync Ability id="680F" source=Hippokampos
+            }
+            event dissociation-2962 95.2 name=Dissociation {
+                sync Ability id="6804" source=Hippokampos
+            }
+            sync 100.3 Ability id="6805" source=Hippokampos
+            event shockwave-knockback-3107 109.7 name="Shockwave (knockback)" {
+                sync Ability id="6807" source=Hippokampos
+            }
+            event dissociation-dive-3134 112.4 name="Dissociation Dive" {
+                sync Ability id="6806" source=Hippokampos
+            }
+            event middle-3189 117.9 name=--middle-- {
+                sync Ability id="6835" source=Hippokampos
+            }
+            event dissociation-3253 124.3 name=Dissociation {
+                sync Ability id="6804" source=Hippokampos
+            }
+            sync 129.4 Ability id="6805" source=Hippokampos
+            sync 141.3 Ability id="6D14" source=Hippokampos
+            event dissociation-dive-3425 141.5 name="Dissociation Dive" {
+                sync Ability id="6806" source=Hippokampos
+            }
+            event sewage-eruption-1-3425 141.5 name="Sewage Eruption 1"
+            event sewage-eruption-2-3440 143.0 name="Sewage Eruption 2"
+            event sewage-eruption-3-3455 144.5 name="Sewage Eruption 3"
+            event coherence-flare-3479 146.9 name="Coherence Flare" {
+                sync Ability id="6800" source=Hippokampos
+            }
+            event coherence-line-3504 149.4 name="Coherence Line" {
+                sync Ability id="6802" source=Hippokampos
+            }
+            sync 151.4 Ability id="6803" source=Hippokampos
+            event murky-depths-3606 159.6 name="Murky Depths" {
+                sync Ability id="680F" source=Hippokampos
+            }
+            event murky-depths-3718 170.8 name="Murky Depths" {
+                sync Ability id="680F" source=Hippokampos
+            }
+            event doubled-impact-3831 182.1 name="Doubled Impact" {
+                sync Ability id="680E" source=Hippokampos
+            }
+            event middle-3923 191.3 name=--middle--
+            event sewage-deluge-3997 198.7 name="Sewage Deluge"
+            event tainted-flood-4182 217.2 name="Tainted Flood"
+            event spoken-cataract-4261 225.1 name="Spoken Cataract"
+            event sewage-eruption-1-4418 240.8 name="Sewage Eruption 1"
+        }
+    }
+}

@@ -1,0 +1,282 @@
+// Adapted from cactbot's 06-ew/trial/rubicante-ex.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Mount Ordeals (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl {
+        field command "4000000F" "40000010"
+    }
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 7.0 StartsUsing before=10.0 after=20.0 id="7D2C" source=Rubicante
+            event inferno-aoe-120 12.0 name="Inferno (aoe)" {
+                sync Ability id="7D2C" source=Rubicante
+            }
+            event middle-151 15.1 name=--middle-- {
+                sync Ability id="7CBC" source=Rubicante
+            }
+            event hope-abandon-ye-174 17.4 name="Hope Abandon Ye" {
+                sync Ability id="7F27" source=Rubicante
+            }
+            event arcane-revelation-268 26.8 name="Arcane Revelation" {
+                sync Ability id="7CBE" source=Rubicante
+            }
+            event ordeal-of-purgation-1-490 49.0 name="Ordeal of Purgation 1" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-570 57.0 name="Fiery Expiation" {
+                sync Ability source="Circle of Purgatory" {
+                    field id "7CEF" "7CF0"
+                }
+            }
+            event ordeal-of-purgation-2-758 75.8 name="Ordeal of Purgation 2" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-838 83.8 name="Fiery Expiation" {
+                sync Ability id="7CF0" source="Circle of Purgatory"
+            }
+            event shattering-heat-979 97.9 name="Shattering Heat" {
+                sync Ability id="7D2D" source=Rubicante
+            }
+            event middle-1051 105.1 name=--middle-- {
+                sync Ability id="7CBC" source=Rubicante
+            }
+            event arch-inferno-1131 113.1 name="Arch Inferno" {
+                sync Ability id="7CF9" source=Rubicante
+            }
+            event inferno-devil-x2-1131 113.1 name="Inferno Devil x2" duration=26.0 {
+                sync Ability id="7CFB" source=Rubicante
+            }
+            sync 116.2 Ability id="7D00" source=Rubicante
+            event spike-of-flame-fourfold-flame-twinfold-flame-1-1221 122.1 name="Spike of Flame/Fourfold Flame/Twinfold Flame 1" {
+                sync Ability source=Rubicante {
+                    field id "7D02" "7D03" "7D04"
+                }
+            }
+            event conflagration-1263 126.3 name=Conflagration {
+                sync Ability id="7CFD" source=Rubicante
+            }
+            sync 129.4 Ability id="7D00" source=Rubicante
+            event spike-of-flame-fourfold-flame-twinfold-flame-2-1353 135.3 name="Spike of Flame/Fourfold Flame/Twinfold Flame 2" {
+                sync Ability source=Rubicante {
+                    field id "7D02" "7D03" "7D04"
+                }
+            }
+            event radial-flagration-1425 142.5 name="Radial Flagration" {
+                sync Ability id="7CFE" source=Rubicante
+            }
+            event inferno-aoe-1526 152.6 name="Inferno (aoe)" {
+                sync Ability id="7D2C" source=Rubicante
+            }
+            event middle-1557 155.7 name=--middle-- {
+                sync Ability id="7CBC" source=Rubicante
+            }
+            event hope-abandon-ye-1579 157.9 name="Hope Abandon Ye" {
+                sync Ability id="7F27" source=Rubicante
+            }
+            event arcane-revelation-1673 167.3 name="Arcane Revelation" {
+                sync Ability id="7CBE" source=Rubicante
+            }
+            event ordeal-of-purgation-3-1903 190.3 name="Ordeal of Purgation 3" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-1983 198.3 name="Fiery Expiation" {
+                sync Ability id="7CEF" source="Circle of Purgatory"
+            }
+            event ordeal-of-purgation-4-2172 217.2 name="Ordeal of Purgation 4" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-2252 225.2 name="Fiery Expiation" {
+                sync Ability id="7CF0" source="Circle of Purgatory"
+            }
+            event untargetable-2303 230.3 name=--untargetable--
+            sync 232.7 Ability before=500.0 after=0.0 id="7D05" source=Rubicante
+            event ghastly-flame-2408 240.8 name="Ghastly Flame" {
+                sync Ability id="7D0D" source=Flamesent
+            }
+            event ghastly-torch-2448 244.8 name="Ghastly Torch" {
+                sync Ability id="7D09" source="Greater Flamesent"
+            }
+            event ghastly-wind-2478 247.8 name="Ghastly Wind" {
+                sync Ability id="7D0B" source=Flamesent
+            }
+            event ghastly-torch-2508 250.8 name="Ghastly Torch" {
+                sync Ability id="7D09" source="Greater Flamesent"
+            }
+            event shattering-heat-2598 259.8 name="Shattering Heat" {
+                sync Ability id="7D0A" source=Flamesent
+            }
+            event ghastly-flame-2708 270.8 name="Ghastly Flame" {
+                sync Ability id="7D0D" source=Flamesent
+            }
+        }
+        step final {
+            enter StartsUsing from="fight/opening" id="7D06" source=Rubicante
+            enter StartsUsing resume-at=0 id="7D06" source=Rubicante
+            enter Ability from="fight/opening" resume-at=4 id="7D06" source=Rubicante
+            enter Ability resume-at=4 id="7D06" source=Rubicante
+            sync 4.0 Ability id="7D06" source=Rubicante
+            event blazing-rapture-10098 13.8 name="Blazing Rapture" {
+                sync Ability id="7D07" source=Rubicante
+            }
+            event middle-10344 38.4 name=--middle-- {
+                sync Ability id="7CBD" source=Rubicante
+            }
+            event flamespire-brand-10405 44.5 name="Flamespire Brand" {
+                sync Ability id="7D13" source=Rubicante
+            }
+            sync 52.6 Ability id="7D17" source=Rubicante
+            sync 53.9 Ability id="7D18" source=Rubicante
+            event flamerake-1-10511 55.1 name="Flamerake 1" {
+                sync Ability id="7D19" source=Rubicante
+            }
+            event flamerake-2-10531 57.1 name="Flamerake 2" {
+                sync Ability id="7D1C" source=Rubicante
+            }
+            event blooming-welt-10535 57.5 name="Blooming Welt" {
+                sync Ability id="7D14" source=Rubicante
+            }
+            event furious-welt-10535 57.5 name="Furious Welt" {
+                sync Ability id="7D15" source=Rubicante
+            }
+            event flamerake-3-10555 59.5 name="Flamerake 3" {
+                sync Ability id="7D1D" source=Rubicante
+            }
+            event stinging-welt-10565 60.5 name="Stinging Welt" {
+                sync Ability id="7D16" source=Rubicante
+            }
+            event explosive-pyre-10599 63.9 name="Explosive Pyre" {
+                sync Ability id="7D11" source=Rubicante
+            }
+            event inferno-spread-10669 70.9 name="Inferno (spread)" {
+                sync Ability id="7D0F" source=Rubicante
+            }
+            event middle-10710 75.0 name=--middle-- {
+                sync Ability id="7CBD" source=Rubicante
+            }
+            event scalding-ring-scalding-signal-10780 82.0 name="Scalding Ring/Scalding Signal" {
+                sync Ability source=Rubicante {
+                    field id "7D25" "7D24"
+                }
+            }
+            event scalding-fleet-10791 83.1 name="Scalding Fleet" {
+                sync Ability id="7D26" source="Rubicante Mirage"
+            }
+            event sweeping-immolation-10881 92.1 name="Sweeping Immolation" {
+                sync Ability id="7D21" source=Rubicante
+            }
+            event scalding-fleet-10885 92.5 name="Scalding Fleet"
+            event partial-immolation-total-immolation-10885 92.5 name="Partial Immolation/Total Immolation" {
+                sync Ability source=Rubicante {
+                    field id "7D22" "7D23"
+                }
+            }
+            event explosive-pyre-10942 98.2 name="Explosive Pyre" {
+                sync Ability id="7D11" source=Rubicante
+            }
+            event dualfire-11023 106.3 name=Dualfire {
+                sync Ability id="7D2E" source=Rubicante
+            }
+            event middle-11125 116.5 name=--middle-- {
+                sync Ability id="7CBC" source=Rubicante
+            }
+            event hope-abandon-ye-11147 118.7 name="Hope Abandon Ye" {
+                sync Ability id="7F27" source=Rubicante
+            }
+            event arcane-revelation-11241 128.1 name="Arcane Revelation" {
+                sync Ability id="7CBE" source=Rubicante
+            }
+            event ordeal-of-purgation-5-11468 150.8 name="Ordeal of Purgation 5" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-11548 158.8 name="Fiery Expiation" {
+                sync Ability source="Circle of Purgatory" {
+                    field id "7CEF" "7CF0"
+                }
+            }
+            event ordeal-of-purgation-6-11731 177.1 name="Ordeal of Purgation 6" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-11811 185.1 name="Fiery Expiation" {
+                sync Ability source="Circle of Purgatory" {
+                    field id "7CEF" "7CF0"
+                }
+            }
+            event inferno-aoe-11902 194.2 name="Inferno (aoe)" {
+                sync Ability id="7D2C" source=Rubicante
+            }
+            event middle-11994 203.4 name=--middle-- {
+                sync Ability id="7CBD" source=Rubicante
+            }
+            sync 211.4 Ability before=20.0 after=20.0 id="7D28" source=Rubicante
+            event flamespire-claw-1-12078 211.8 name="Flamespire Claw 1"
+            event flamespire-claw-2-12102 214.2 name="Flamespire Claw 2"
+            event flamespire-claw-3-12126 216.6 name="Flamespire Claw 3"
+            event flamespire-claw-4-12154 219.4 name="Flamespire Claw 4"
+            event flamespire-claw-5-12182 222.2 name="Flamespire Claw 5"
+            event flamespire-claw-6-12210 225.0 name="Flamespire Claw 6"
+            event flamespire-claw-7-12236 227.6 name="Flamespire Claw 7"
+            event flamespire-claw-8-12260 230.0 name="Flamespire Claw 8"
+            event inferno-spread-12360 240.0 name="Inferno (spread)" {
+                sync Ability id="7D0F" source=Rubicante
+            }
+            event middle-12401 244.1 name=--middle-- {
+                sync Ability id="7CBD" source=Rubicante
+            }
+            event scalding-ring-scalding-signal-12471 251.1 name="Scalding Ring/Scalding Signal" {
+                sync Ability source=Rubicante {
+                    field id "7D25" "7D24"
+                }
+            }
+            event scalding-fleet-12482 252.2 name="Scalding Fleet" {
+                sync Ability id="7D26" source="Rubicante Mirage"
+            }
+            event sweeping-immolation-12574 261.4 name="Sweeping Immolation" {
+                sync Ability id="7D20" source=Rubicante
+            }
+            event scalding-fleet-12577 261.7 name="Scalding Fleet" {
+                sync Ability id="7D27" source="Rubicante Mirage"
+            }
+            event partial-immolation-total-immolation-12578 261.8 name="Partial Immolation/Total Immolation" {
+                sync Ability source=Rubicante {
+                    field id "7D22" "7D23"
+                }
+            }
+            event explosive-pyre-12635 267.5 name="Explosive Pyre" {
+                sync Ability id="7D11" source=Rubicante
+            }
+            event dualfire-12715 275.5 name=Dualfire {
+                sync Ability id="7D2E" source=Rubicante
+            }
+            event middle-12818 285.8 name=--middle-- {
+                sync Ability id="7CBC" source=Rubicante
+            }
+            event hope-abandon-ye-12841 288.1 name="Hope Abandon Ye" {
+                sync Ability id="7F27" source=Rubicante
+            }
+            event arcane-revelation-12935 297.5 name="Arcane Revelation" {
+                sync Ability id="7CBE" source=Rubicante
+            }
+            event ordeal-of-purgation-7-13158 319.8 name="Ordeal of Purgation 7" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-13238 327.8 name="Fiery Expiation" {
+                sync Ability id="7CEF" source="Circle of Purgatory"
+            }
+            event ordeal-of-purgation-8-13422 346.2 name="Ordeal of Purgation 8" {
+                sync Ability id="80E9" source=Rubicante
+            }
+            event fiery-expiation-13502 354.2 name="Fiery Expiation" {
+                sync Ability id="7CF0" source="Circle of Purgatory"
+            }
+            event middle-13594 363.4 name=--middle-- {
+                sync Ability id="7CBC" source=Rubicante
+            }
+            event inferno-enrage-13717 375.7 name="Inferno Enrage" {
+                sync Ability id="7D2B" source=Rubicante
+            }
+            event untargetable-13717 375.7 name=--untargetable--
+        }
+    }
+}

@@ -1,0 +1,518 @@
+// Adapted from cactbot's 06-ew/trial/ultima-un.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Ultima's Bane (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase garuda {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability from="garuda/opening" at=55.0 before=10.0 after=10.0 resume-at=3.2 id="6EEE" source="The Ultima Weapon"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event viscous-aetheroplasm-32 3.2 name="Viscous Aetheroplasm" {
+                sync Ability before=3.2 after=10.0 id="6EEE" source="The Ultima Weapon"
+            }
+            event vulcan-burst-151 15.1 name="Vulcan Burst" {
+                sync Ability id="6EFD" source="The Ultima Weapon"
+            }
+            event mistral-song-166 16.6 name="Mistral Song" {
+                sync Ability id="6EFC" source="Ultima Garuda"
+            }
+            event homing-lasers-264 26.4 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-297 29.7 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-330 33.0 name="Viscous Aetheroplasm" {
+                sync Ability before=10.0 after=10.0 id="6EEE" source="The Ultima Weapon"
+            }
+            event eye-of-the-storm-413 41.3 name="Eye of the Storm" {
+                sync Ability id="6EFE" source="The Ultima Weapon"
+            }
+            event geocrush-439 43.9 name=Geocrush {
+                sync Ability id="6EFF" source="Ultima Titan"
+            }
+            event homing-lasers-484 48.4 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-517 51.7 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-550 55.0 name="Viscous Aetheroplasm"
+            event vulcan-burst-669 66.9 name="Vulcan Burst"
+            event mistral-song-684 68.4 name="Mistral Song"
+            event homing-lasers-782 78.2 name="Homing Lasers"
+            event ceruleum-vent-815 81.5 name="Ceruleum Vent"
+            event viscous-aetheroplasm-848 84.8 name="Viscous Aetheroplasm"
+        }
+    }
+    phase titan {
+        step rotation {
+            enter StartsUsing from="garuda/opening" at=98.3 before=98.3 after=5.0 id="6F00" source="The Ultima Weapon"
+            // The preceding Tank Purge sync at 66.5 owns the early part of the repeat window.
+            enter Ability from="titan/rotation" at=114.2 before=17.7 after=30.0 resume-at=66.5 id="6EF9" source="The Ultima Weapon"
+            event radiant-plume-1000 1.7 name="Radiant Plume" {
+                sync Ability before=1.7 after=2.5 id="6F00" source="The Ultima Weapon"
+            }
+            event weight-of-the-land-1030 4.7 name="Weight of the Land" {
+                sync Ability id="6F01" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-1071 8.8 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event tank-purge-1159 17.6 name="Tank Purge" {
+                sync Ability before=17.6 after=30.0 id="6EF9" source="The Ultima Weapon"
+            }
+            event homing-lasers-1193 21.0 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event radiant-plume-1256 27.3 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event weight-of-the-land-1296 31.3 name="Weight of the Land" {
+                sync Ability id="6F01" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-1307 32.4 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-1340 35.7 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event homing-lasers-1413 43.0 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event radiant-plume-1486 50.3 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event weight-of-the-land-1516 53.3 name="Weight of the Land" {
+                sync Ability id="6F01" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-1527 54.4 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-1560 57.7 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event tank-purge-1648 66.5 name="Tank Purge" {
+                sync Ability before=30.0 after=30.0 id="6EF9" source="The Ultima Weapon"
+            }
+            event homing-lasers-1682 69.9 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event radiant-plume-1755 77.2 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event weight-of-the-land-1795 81.2 name="Weight of the Land" {
+                sync Ability id="6F01" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-1796 81.3 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-1829 84.6 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event homing-lasers-1903 92.0 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-1957 97.4 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event radiant-plume-1986 100.3 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event weight-of-the-land-2016 103.3 name="Weight of the Land" {
+                sync Ability id="6F01" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-2037 105.4 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event tank-purge-2125 114.2 name="Tank Purge"
+            event homing-lasers-2159 117.6 name="Homing Lasers"
+            event radiant-plume-2232 124.9 name="Radiant Plume"
+            event weight-of-the-land-2272 128.9 name="Weight of the Land"
+            event ceruleum-vent-2273 129.0 name="Ceruleum Vent"
+            event viscous-aetheroplasm-2306 132.3 name="Viscous Aetheroplasm"
+        }
+    }
+    phase ifrit {
+        step opening {
+            enter StartsUsing from="garuda/opening" at=297.3 before=297.3 after=0.0 id="6F03" source="The Ultima Weapon"
+            enter StartsUsing from="titan/rotation" at=199.0 before=199.0 after=0.0 id="6F03" source="The Ultima Weapon"
+            event eruption-x5-3000 2.7 name="Eruption x5" duration=8.0
+            event viscous-aetheroplasm-3066 9.3 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event tank-purge-3153 18.0 name="Tank Purge" {
+                sync Ability before=15.0 after=15.0 id="6EF9" source="The Ultima Weapon"
+            }
+            event homing-lasers-3186 21.3 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-3239 26.6 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-3272 29.9 name="Viscous Aetheroplasm?"
+            sync 35.1 StartsUsing before=20.0 after=2.5 id="6F00" source="The Ultima Weapon"
+            event radiant-plume-3351 37.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event crimson-cyclone-3379 40.6 name="Crimson Cyclone" {
+                sync Ability id="6F04" source="Ultima Ifrit"
+            }
+            event radiant-plume-3392 41.9 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event radiant-plume-3432 45.9 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-3454 48.1 name="Viscous Aetheroplasm" {
+                sync Ability before=15.0 after=15.0 id="6EEE" source="The Ultima Weapon"
+            }
+            event crimson-cyclone-3459 48.6 name="Crimson Cyclone" {
+                sync Ability id="6F04" source="Ultima Ifrit"
+            }
+            event radiant-plume-3471 49.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event homing-lasers-3527 55.4 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event eruption-x5-3606 63.3 name="Eruption x5" duration=8.0
+            event ceruleum-vent-3651 67.8 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-3685 71.2 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event tank-purge-3772 79.9 name="Tank Purge" {
+                sync Ability before=15.0 after=15.0 id="6EF9" source="The Ultima Weapon"
+            }
+            event homing-lasers-3806 83.3 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            // Keep the source previews on this clock until a branch selector arrives.
+            event ceruleum-vent-3859 88.6 name="Ceruleum Vent?"
+            event radiant-plume-3879 90.6 name="Radiant Plume?"
+            event viscous-aetheroplasm-3892 91.9 name="Viscous Aetheroplasm?"
+            event crimson-cyclone-3907 93.4 name="Crimson Cyclone?"
+            event radiant-plume-3920 94.7 name="Radiant Plume?"
+            event radiant-plume-3960 98.7 name="Radiant Plume?"
+            event homing-lasers-3965 99.2 name="Homing Lasers?"
+        }
+        step vent {
+            enter Ability from="ifrit/opening" at=88.6 before=15.0 after=15.0 id="6EEF" source="The Ultima Weapon"
+            event ceruleum-vent-4500 0.0 name="Ceruleum Vent"
+            event viscous-aetheroplasm-4533 3.3 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event homing-lasers-4606 10.6 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-4660 16.0 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+        }
+        step early-eruption {
+            // This later Eruption cast can restore the rotation after both initial selectors were missed.
+            enter StartsUsing from="ifrit/opening" at=169.2 before=30.0 after=1.0 id="6F03" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/vent" at=16.5 before=16.5 after=1.0 id="6F03" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/early-cyclone" at=30.1 before=20.0 after=20.0 id="6F03" source="The Ultima Weapon"
+            event eruption-x5-4692 2.7 name="Eruption x5" duration=8.0
+            event viscous-aetheroplasm-4750 8.5 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event tank-purge-4838 17.3 name="Tank Purge" {
+                sync Ability before=15.0 after=15.0 id="6EF9" source="The Ultima Weapon"
+            }
+            event homing-lasers-4871 20.6 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-4925 26.0 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event radiant-plume-4954 28.9 name="Radiant Plume?"
+            event viscous-aetheroplasm-4958 29.3 name="Viscous Aetheroplasm?"
+            event crimson-cyclone-4982 31.7 name="Crimson Cyclone?"
+            event radiant-plume-4995 33.0 name="Radiant Plume"
+            event homing-lasers-5031 36.6 name="Homing Lasers?"
+            event radiant-plume-5035 37.0 name="Radiant Plume?"
+            event crimson-cyclone-5063 39.8 name="Crimson Cyclone?"
+        }
+        step early-cyclone {
+            enter StartsUsing from="ifrit/opening" at=87.9 before=15.0 after=15.0 id="6F00" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/early-eruption" at=26.2 before=20.0 after=20.0 id="6F00" source="The Ultima Weapon"
+            event radiant-plume-5500 2.7 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event crimson-cyclone-5528 5.5 name="Crimson Cyclone" {
+                sync Ability id="6F04" source="Ultima Ifrit"
+            }
+            event radiant-plume-5541 6.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event radiant-plume-5581 10.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event crimson-cyclone-5609 13.6 name="Crimson Cyclone" {
+                sync Ability id="6F04" source="Ultima Ifrit"
+            }
+            event ceruleum-vent-5611 13.8 name="Ceruleum Vent?"
+            event radiant-plume-5621 14.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-5644 17.1 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event homing-lasers-5717 24.4 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-5771 29.8 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event eruption-x5-5801 32.8 name="Eruption x5?"
+            event viscous-aetheroplasm-5804 33.1 name="Viscous Aetheroplasm?"
+            event viscous-aetheroplasm-5859 38.6 name="Viscous Aetheroplasm?"
+            event homing-lasers-5877 40.4 name="Homing Lasers?"
+            event ceruleum-vent-5930 45.7 name="Ceruleum Vent?"
+            event tank-purge-5947 47.4 name="Tank Purge"
+        }
+        step bridge {
+            enter Ability from="ifrit/early-eruption" at=29.3 before=15.0 after=15.0 id="6EEE" source="The Ultima Weapon"
+            enter Ability from="ifrit/early-cyclone" at=33.1 before=5.0 after=5.0 id="6EEE" source="The Ultima Weapon"
+            event viscous-aetheroplasm-6500 0.0 name="Viscous Aetheroplasm"
+            event tank-purge-6587 8.7 name="Tank Purge?"
+            event homing-lasers-6620 12.0 name="Homing Lasers" {
+                sync Ability before=12.0 after=5.0 id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-6673 17.3 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-6707 20.7 name="Viscous Aetheroplasm?"
+            event radiant-plume-6726 22.6 name="Radiant Plume?"
+            event eruption-x5-6737 23.7 name="Eruption x5?"
+            event crimson-cyclone-6754 25.4 name="Crimson Cyclone?"
+            event radiant-plume-6767 26.7 name="Radiant Plume?"
+            event homing-lasers-6780 28.0 name="Homing Lasers?"
+            event radiant-plume-6807 30.7 name="Radiant Plume?"
+            event tank-purge-6843 34.3 name="Tank Purge?"
+        }
+        step late-cyclone {
+            enter StartsUsing from="ifrit/bridge" at=19.9 before=15.0 after=15.0 id="6F00" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/late-eruption" at=27.8 before=15.0 after=15.0 id="6F00" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/late-lasers" at=13.2 before=13.2 after=15.0 id="6F00" source="The Ultima Weapon"
+            event radiant-plume-7000 2.7 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event crimson-cyclone-7028 5.5 name="Crimson Cyclone" {
+                sync Ability id="6F04" source="Ultima Ifrit"
+            }
+            event radiant-plume-7041 6.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event radiant-plume-7081 10.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event crimson-cyclone-7109 13.6 name="Crimson Cyclone" {
+                sync Ability id="6F04" source="Ultima Ifrit"
+            }
+            event radiant-plume-7121 14.8 name="Radiant Plume" {
+                sync Ability id="6F00" source="The Ultima Weapon"
+            }
+            event homing-lasers-7161 18.8 name="Homing Lasers" {
+                sync Ability before=12.0 after=5.0 id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-7214 24.1 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-7247 27.4 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event eruption-x5-7300 32.7 name="Eruption x5?"
+            event homing-lasers-7320 34.7 name="Homing Lasers?"
+            event ceruleum-vent-7373 40.0 name="Ceruleum Vent?"
+            event viscous-aetheroplasm-7406 43.3 name="Viscous Aetheroplasm?"
+            event tank-purge-7406 43.3 name="Tank Purge?"
+            event homing-lasers-7439 46.6 name="Homing Lasers?"
+        }
+        step late-eruption {
+            enter StartsUsing from="ifrit/bridge" at=21.0 before=15.0 after=15.0 id="6F03" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/late-cyclone" at=30.0 before=15.0 after=15.0 id="6F03" source="The Ultima Weapon"
+            enter StartsUsing from="ifrit/late-lasers" at=12.3 before=12.3 after=15.0 id="6F03" source="The Ultima Weapon"
+            event eruption-x5-8000 2.7 name="Eruption x5" duration=8.0
+            event tank-purge-8106 13.3 name="Tank Purge" {
+                sync Ability before=13.3 after=15.0 id="6EF9" source="The Ultima Weapon"
+            }
+            event homing-lasers-8139 16.6 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-8192 21.9 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-8225 25.2 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event radiant-plume-8278 30.5 name="Radiant Plume?"
+            event homing-lasers-8298 32.5 name="Homing Lasers?"
+            event crimson-cyclone-8306 33.3 name="Crimson Cyclone?"
+            event radiant-plume-8319 34.6 name="Radiant Plume?"
+            event ceruleum-vent-8351 37.8 name="Ceruleum Vent?"
+            event radiant-plume-8359 38.6 name="Radiant Plume?"
+            event viscous-aetheroplasm-8384 41.1 name="Viscous Aetheroplasm?"
+        }
+        step late-lasers {
+            enter Ability from="ifrit/bridge" at=28.0 before=10.0 after=10.0 id="6EF0" source="The Ultima Weapon"
+            enter Ability from="ifrit/late-cyclone" at=34.7 before=10.0 after=10.0 id="6EF0" source="The Ultima Weapon"
+            enter Ability from="ifrit/late-eruption" at=32.5 before=10.0 after=10.0 id="6EF0" source="The Ultima Weapon"
+            event homing-lasers-9000 0.0 name="Homing Lasers"
+            event ceruleum-vent-9053 5.3 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-9086 8.6 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event eruption-x5-9150 15.0 name="Eruption x5?"
+            event radiant-plume-9159 15.9 name="Radiant Plume?"
+            event crimson-cyclone-9187 18.7 name="Crimson Cyclone?"
+            event radiant-plume-9200 20.0 name="Radiant Plume?"
+            event radiant-plume-9240 24.0 name="Radiant Plume?"
+            event tank-purge-9241 24.1 name="Tank Purge?"
+            event homing-lasers-9274 27.4 name="Homing Lasers?"
+        }
+    }
+    phase final {
+        step awaiting-purge {
+            // Recover the final phase if the first Boom was missed or combat was already underway.
+            enter Ability from-phase=garuda source="The Ultima Weapon" {
+                field id "6EF1" "6EF2" "6EF3" "6EF4"
+            }
+            enter Ability from-phase=titan source="The Ultima Weapon" {
+                field id "6EF1" "6EF2" "6EF3" "6EF4"
+            }
+            enter Ability from-phase=ifrit source="The Ultima Weapon" {
+                field id "6EF1" "6EF2" "6EF3" "6EF4"
+            }
+            enter Ability resume-at=0.0 source="The Ultima Weapon" {
+                field id "6EF1" "6EF2" "6EF3" "6EF4" "6EF6"
+            }
+        }
+        step rotation {
+            enter Ability from-phase=garuda id="6EF6" source="The Ultima Weapon"
+            enter Ability from-phase=titan id="6EF6" source="The Ultima Weapon"
+            enter Ability from-phase=ifrit id="6EF6" source="The Ultima Weapon"
+            enter StartsUsing from="final/awaiting-purge" resume-at=42.7 id="6EF9" source="The Ultima Weapon"
+            // The first Tank Purge sync owns the overlap until its window ends at 87.7.
+            enter StartsUsing from="final/rotation" at=113.6 before=25.9 after=45.0 resume-at=42.7 id="6EF9" source="The Ultima Weapon"
+            event aetheric-boom-10000 0.0 name="Aetheric Boom"
+            event viscous-aetheroplasm-10113 11.3 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event homing-lasers-10156 15.6 name="Homing Lasers" {
+                sync Ability id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-10199 19.9 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-10231 23.1 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event magitek-ray-1-10341 34.1 name="Magitek Ray 1" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event magitek-ray-2-10371 37.1 name="Magitek Ray 2" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event magitek-ray-3-10401 40.1 name="Magitek Ray 3" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            sync 42.7 StartsUsing before=42.7 after=45.0 id="6EF9" source="The Ultima Weapon"
+            event tank-purge-10459 45.9 name="Tank Purge" {
+                sync Ability id="6EF9" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-10492 49.2 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event diffractive-laser-10525 52.5 name="Diffractive Laser" {
+                sync Ability before=20.0 after=20.0 id="6EF1" source="The Ultima Weapon"
+            }
+            event homing-lasers-10548 54.8 name="Homing Lasers" {
+                sync Ability before=20.0 after=20.0 id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-10591 59.1 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-10624 62.4 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event magitek-ray-1-10705 70.5 name="Magitek Ray 1" {
+                sync Ability before=15.0 after=1.0 source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event magitek-ray-2-10735 73.5 name="Magitek Ray 2" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event magitek-ray-3-10765 76.5 name="Magitek Ray 3" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event viscous-aetheroplasm-10808 80.8 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event diffractive-laser-10841 84.1 name="Diffractive Laser" {
+                sync Ability before=10.0 after=20.0 id="6EF1" source="The Ultima Weapon"
+            }
+            event homing-lasers-10864 86.4 name="Homing Lasers" {
+                sync Ability before=10.0 after=20.0 id="6EF0" source="The Ultima Weapon"
+            }
+            event ceruleum-vent-10907 90.7 name="Ceruleum Vent" {
+                sync Ability id="6EEF" source="The Ultima Weapon"
+            }
+            event viscous-aetheroplasm-10940 94.0 name="Viscous Aetheroplasm" {
+                sync Ability id="6EEE" source="The Ultima Weapon"
+            }
+            event magitek-ray-1-11051 105.1 name="Magitek Ray 1" {
+                sync Ability before=15.0 after=1.0 source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event magitek-ray-2-11081 108.1 name="Magitek Ray 2" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event magitek-ray-3-11110 111.0 name="Magitek Ray 3" {
+                sync Ability source="The Ultima Weapon" {
+                    field id "6EF2" "6EF3" "6EF4"
+                }
+            }
+            event tank-purge-11168 116.8 name="Tank Purge"
+            event viscous-aetheroplasm-11202 120.2 name="Viscous Aetheroplasm"
+            event diffractive-laser-11235 123.5 name="Diffractive Laser"
+            event homing-lasers-11258 125.8 name="Homing Lasers"
+            event ceruleum-vent-11301 130.1 name="Ceruleum Vent"
+            event viscous-aetheroplasm-11334 133.4 name="Viscous Aetheroplasm"
+            event magitek-ray-1-11415 141.5 name="Magitek Ray 1"
+        }
+    }
+    phase enrage {
+        step ultima {
+            enter StartsUsing from-phase=garuda id="6EFB" source="The Ultima Weapon"
+            enter StartsUsing from-phase=titan id="6EFB" source="The Ultima Weapon"
+            enter StartsUsing from-phase=ifrit id="6EFB" source="The Ultima Weapon"
+            enter StartsUsing from-phase=final id="6EFB" source="The Ultima Weapon"
+            enter StartsUsing resume-at=0.0 id="6EFB" source="The Ultima Weapon"
+            event ultima-enrage-100000 10.7 name="Ultima Enrage" {
+                sync Ability id="6EFB" source="The Ultima Weapon"
+            }
+        }
+    }
+}

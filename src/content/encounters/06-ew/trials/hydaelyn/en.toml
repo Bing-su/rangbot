@@ -1,0 +1,22 @@
+[messages]
+"crystal.spread" = "$t(global.spread)"
+crystallize = "Crystallize: $t(crystal.{{crystal}})"
+"crystal.partyStack" = "Party Stack"
+mantle = "$t(mantlePosition.{{position}}) => $t(crystal.{{crystal}})"
+mantleSpeech = "$t(mantlePosition.{{position}}) then $t(crystal.{{crystal}})"
+"mantlePosition.getIn" = "$t(global.getIn)"
+"mantlePosition.getOut" = "$t(global.getOut)"
+"mantlePosition.check" = "$t(checkMantle)"
+checkMantle = "Check the mantle marker"
+avoidLineEnds = "Avoid Line Ends"
+echoes = "Stack 5x"
+
+[names]
+"Echo of Hydaelyn" = "$&"
+"Mystic Refulgence" = "$&"
+"(?<!of )Hydaelyn" = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

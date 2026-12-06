@@ -1,0 +1,48 @@
+[messages]
+lineThenIn = "직선 장판 -> 안으로"
+lineThenOut = "직선 장판 -> 바깥으로"
+lightPuddle = "빛 장판 안으로"
+darkPuddle = "어둠 장판 안으로"
+baitPuddles = "장판 유도 x2"
+knockbackThenIn = "넉백 -> 안으로"
+knockbackStayOut = "넉백 -> 바깥에 있기"
+tankBusters = "탱버"
+cleaveThenIn = '"{{target}}"에게 광역기 -> 안으로'
+cleaveStayIn = "광역기 대상자 -> 안에 있기"
+stackThenOut = '"{{target}}" 쉐어 -> 밖으로'
+lineThenInOnDark = "직선 장판 -> 어두운 장판 피하기"
+
+[names]
+"^Themis$" = "테미스"
+"Illusory Themis" = "테미스의 환영"
+
+[timeline]
+'--center--' = '$t(global.middle)'
+'\(random\)' = "(랜덤)"
+'\(cast\)' = "(시전)"
+'\(puddle' = "(장판"
+'\(in/out\)' = "(안/밖)"
+'\(in\)' = "(안)"
+'\(out\)' = "(밖)"
+'dynamo\)' = "도넛)"
+'chariot\)' = "원형)"
+'\(cleave' = "(탱버"
+'\(stack' = "(쉐어"
+"Blinding Light" = "빛 폭탄"
+"Dark Perimeter" = "어둠의 둘레"
+"Dark and Light" = "빛과 어둠의 조정"
+Dike = "디케"
+Dineis = "디네"
+"Dismissal Ruling" = "퇴거 집행"
+"Divine Ruination" = "빛의 폭발"
+"Divisive Ruling" = "분할 집행"
+"Emissary's Will" = "조정"
+Eunomia = "에우노미아"
+"Inner Light" = "내면의 빛"
+Lightburst = "빛 분출"
+"Outer Dark" = "외면의 어둠"
+"Ripples of Gloom" = "어둠의 충격"
+"Shadowed Messengers" = "계율의 환영"
+"Sigils of Discord" = "부조화의 인장"
+Styx = "스틱스"
+"Upheld Ruling" = "확정 집행"

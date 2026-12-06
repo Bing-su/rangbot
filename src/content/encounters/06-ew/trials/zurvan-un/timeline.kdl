@@ -1,0 +1,472 @@
+// Adapted from cactbot's 06-ew/trial/zurvan-un.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Containment Bay Z1T9 (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="8559" source=Zurvan resume-at=40.6
+            enter Ability id="8569" source=Zurvan resume-at=1000.0
+            enter StartsUsing id="8592" source=Zurvan resume-at=1989.7
+            enter Ability id="8579" source=Zurvan from="fight/main" at=108.5 before=2.5 after=2.5 resume-at=80.0
+            // The preceding Soar sync owns matching hits until its window closes at 313.1.
+            enter Ability id="857E" source=Zurvan from="fight/main" at=339.8 before=26.7 after=30.0 resume-at=221.3
+            enter Ability id="8562" source=Zurvan from="fight/main" at=465.1 before=15.0 after=15.0 resume-at=423.2
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event metal-cutter-64 6.4 name="Metal Cutter" {
+                sync Ability before=6.5 after=2.5 id="857F" source=Zurvan
+            }
+            event metal-cutter-105 10.5 name="Metal Cutter" {
+                sync Ability id="857F" source=Zurvan
+            }
+            event flare-star-circles-166 16.6 name="Flare Star (circles)" {
+                sync Ability id="8557" source=Zurvan
+            }
+            event flare-star-explosion-173 17.3 name="Flare Star (explosion)" {
+                sync Ability id="8558" source=Zurvan
+            }
+            event metal-cutter-219 21.9 name="Metal Cutter" {
+                sync Ability id="857F" source=Zurvan
+            }
+            event metal-cutter-280 28.0 name="Metal Cutter" {
+                sync Ability id="857F" source=Zurvan
+            }
+            event flare-star-circles-350 35.0 name="Flare Star (circles)" {
+                sync Ability id="8557" source=Zurvan
+            }
+            event flare-star-explosion-357 35.7 name="Flare Star (explosion)" {
+                sync Ability id="8558" source=Zurvan
+            }
+            event the-purge-406 40.6 name="the Purge" {
+                sync Ability before=40.6 after=10.0 id="8559" source=Zurvan
+            }
+            event untargetable-496 49.6 name=--untargetable--
+            event targetable-586 58.6 name=--targetable--
+            event metal-cutter-617 61.7 name="Metal Cutter" {
+                sync Ability before=61.7 after=2.5 id="8579" source=Zurvan
+            }
+            event metal-cutter-668 66.8 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event wave-cannon-avoid-739 73.9 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event metal-cutter-800 80.0 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-851 85.1 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-902 90.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-953 95.3 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event wave-cannon-avoid-1024 102.4 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event metal-cutter-1085 108.5 name="Metal Cutter"
+            event metal-cutter-1136 113.6 name="Metal Cutter"
+            event metal-cutter-1187 118.7 name="Metal Cutter"
+            event metal-cutter-1238 123.8 name="Metal Cutter"
+            event wave-cannon-avoid-1309 130.9 name="Wave Cannon (avoid)"
+            event metal-cutter-1370 137.0 name="Metal Cutter"
+            event metal-cutter-1421 142.1 name="Metal Cutter"
+            // Eidos opens the first push. Soar alternates between one and two follow-up cleaves.
+            event eidos-2000 200.0 name=Eidos {
+                sync Ability before=200.0 after=10.0 id="855A" source=Zurvan
+            }
+            event metal-cutter-2061 206.1 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-2112 211.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event soar-2213 221.3 name=Soar {
+                sync Ability before=30.0 after=30.0 id="857E" source=Zurvan
+            }
+            event untargetable-2214 221.4 name=--untargetable--
+            event flaming-halberd-2304 230.4 name="Flaming Halberd" {
+                sync Ability id="855D" source=Zurvan
+            }
+            event demonic-dive-2355 235.5 name="Demonic Dive" {
+                sync Ability id="855E" source=Zurvan
+            }
+            event cool-flame-2364 236.4 name="Cool Flame" {
+                sync Ability id="855F" source=Zurvan
+            }
+            event targetable-2385 238.5 name=--targetable--
+            event metal-cutter-2416 241.6 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-2467 246.7 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event the-demon-s-claw-2548 254.8 name="The Demon's Claw" {
+                sync Ability id="857A" source=Zurvan
+            }
+            event wave-cannon-stack-2619 261.9 name="Wave Cannon (stack)" {
+                sync Ability id="857B" source=Zurvan
+            }
+            event metal-cutter-2680 268.0 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-2731 273.1 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event soar-2831 283.1 name=Soar {
+                sync Ability before=30.0 after=30.0 id="857E" source=Zurvan
+            }
+            event untargetable-2832 283.2 name=--untargetable--
+            event flaming-halberd-2922 292.2 name="Flaming Halberd" {
+                sync Ability id="855D" source=Zurvan
+            }
+            event demonic-dive-2973 297.3 name="Demonic Dive" {
+                sync Ability id="855E" source=Zurvan
+            }
+            event cool-flame-2982 298.2 name="Cool Flame" {
+                sync Ability id="855F" source=Zurvan
+            }
+            event targetable-3003 300.3 name=--targetable--
+            event metal-cutter-3034 303.4 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event the-demon-s-claw-3115 311.5 name="The Demon's Claw" {
+                sync Ability id="857A" source=Zurvan
+            }
+            event wave-cannon-stack-3186 318.6 name="Wave Cannon (stack)" {
+                sync Ability id="857B" source=Zurvan
+            }
+            event metal-cutter-3247 324.7 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-3298 329.8 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event soar-3398 339.8 name=Soar
+            event twin-spirit-3398 339.8 name="Twin Spirit"
+            event untargetable-3399 339.9 name=--untargetable--
+            event flaming-halberd-3489 348.9 name="Flaming Halberd"
+            event twin-spirit-3489 348.9 name="Twin Spirit"
+            event demonic-dive-3540 354.0 name="Demonic Dive"
+            event cool-flame-3550 355.0 name="Cool Flame"
+            event targetable-3571 357.1 name=--targetable--
+            // Second Eidos push.
+            event eidos-4000 400.0 name=Eidos {
+                sync Ability before=150.0 after=50.0 id="8560" source=Zurvan
+            }
+            event ice-and-fire-4031 403.1 name="Ice and Fire" {
+                sync Ability before=403.1 after=10.0 id="8561" source=Zurvan
+            }
+            event metal-cutter-4072 407.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-4112 411.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-4152 415.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event biting-halberd-4232 423.2 name="Biting Halberd" {
+                sync Ability id="8562" source=Zurvan
+            }
+            event southern-cross-snapshot-4293 429.3 name="Southern Cross (snapshot)" {
+                sync Ability before=430.0 after=10.0 id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-4329 432.9 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-4346 434.6 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-4447 444.7 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8563" "8564"
+                }
+            }
+            event metal-cutter-4488 448.8 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-4529 452.9 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event metal-cutter-4570 457.0 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event biting-halberd-4651 465.1 name="Biting Halberd"
+            event southern-cross-snapshot-4712 471.2 name="Southern Cross (snapshot)"
+            event southern-cross-puddle-4748 474.8 name="Southern Cross (puddle)"
+            event metal-cutter-4765 476.5 name="Metal Cutter"
+            event biting-halberd-ciclicle-tail-end-4866 486.6 name="Biting Halberd/Ciclicle/Tail End"
+            event metal-cutter-4949 494.9 name="Metal Cutter"
+            // Add phase has no fixed event timing. Its finish realigns the next schedule.
+            sync 500.0 Ability before=500.0 after=10.0 id="8567" source=Zurvan
+            // Eidos and Ahura Mazda lead into the final rotation.
+            event eidos-9903 990.3 name=Eidos {
+                sync Ability before=500.0 after=10.0 id="8568" source=Zurvan
+            }
+            event ahura-mazda-10000 1000.0 name="Ahura Mazda" {
+                sync Ability before=1000.0 after=10.0 id="8569" source=Zurvan
+            }
+            event targetable-10182 1018.2 name=--targetable--
+            event infinite-fire-infinite-ice-10244 1024.4 name="Infinite Fire/Infinite Ice" {
+                sync Ability source=Zurvan {
+                    field id "8570" "8571"
+                }
+            }
+            event wave-cannon-avoid-10325 1032.5 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event tyrfing-x5-10397 1039.7 name="Tyrfing x5" duration=5.0 {
+                sync Ability before=1040.0 after=5.0 id="8576" source=Zurvan
+            }
+            event fire-iii-10448 1044.8 name="Fire III" {
+                sync Ability id="8578" source=Zurvan
+            }
+            event southern-cross-snapshot-10509 1050.9 name="Southern Cross (snapshot)" {
+                sync Ability id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-10545 1054.5 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-10562 1056.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event broken-seal-10653 1065.3 name="Broken Seal" {
+                sync Ability before=30.0 after=30.0 id="857D" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-10810 1081.0 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8564" "8563"
+                }
+            }
+            event metal-cutter-10863 1086.3 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event infinite-fire-infinite-ice-10911 1091.1 name="Infinite Fire/Infinite Ice" {
+                sync Ability source=Zurvan {
+                    field id "8570" "8571"
+                }
+            }
+            event wave-cannon-avoid-10995 1099.5 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event tyrfing-x6-11066 1106.6 name="Tyrfing x6" duration=6.0 {
+                sync Ability id="8576" source=Zurvan
+            }
+            event fire-iii-11127 1112.7 name="Fire III" {
+                sync Ability id="8578" source=Zurvan
+            }
+            event southern-cross-snapshot-11188 1118.8 name="Southern Cross (snapshot)" {
+                sync Ability id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-11224 1122.4 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-11241 1124.1 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event broken-seal-11332 1133.2 name="Broken Seal" {
+                sync Ability id="857D" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-11479 1147.9 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8564" "8563"
+                }
+            }
+            event metal-cutter-11540 1154.0 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event soar-11641 1164.1 name=Soar {
+                sync Ability before=100.0 after=20.0 id="857E" source=Zurvan
+            }
+            event untargetable-11642 1164.2 name=--untargetable--
+            event flaming-halberd-11732 1173.2 name="Flaming Halberd" {
+                sync Ability id="855D" source=Zurvan
+            }
+            event demonic-dive-11783 1178.3 name="Demonic Dive" {
+                sync Ability id="855E" source=Zurvan
+            }
+            event cool-flame-11792 1179.2 name="Cool Flame" {
+                sync Ability id="855F" source=Zurvan
+            }
+            event targetable-11813 1181.3 name=--targetable--
+            event the-demon-s-claw-11874 1187.4 name="The Demon's Claw" {
+                sync Ability id="857A" source=Zurvan
+            }
+            event wave-cannon-stack-11945 1194.5 name="Wave Cannon (stack)" {
+                sync Ability id="857B" source=Zurvan
+            }
+            event infinite-fire-infinite-ice-12006 1200.6 name="Infinite Fire/Infinite Ice" {
+                sync Ability source=Zurvan {
+                    field id "8570" "8571"
+                }
+            }
+            event wave-cannon-avoid-12087 1208.7 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event tyrfing-x7-12158 1215.8 name="Tyrfing x7" duration=7.0 {
+                sync Ability id="8576" source=Zurvan
+            }
+            event fire-iii-12229 1222.9 name="Fire III" {
+                sync Ability id="8578" source=Zurvan
+            }
+            event southern-cross-snapshot-12290 1229.0 name="Southern Cross (snapshot)" {
+                sync Ability id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-12326 1232.6 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-12343 1234.3 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event broken-seal-12434 1243.4 name="Broken Seal" {
+                sync Ability before=30.0 after=30.0 id="857D" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-12584 1258.4 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8564" "8563"
+                }
+            }
+            event metal-cutter-12645 1264.5 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event infinite-fire-infinite-ice-12696 1269.6 name="Infinite Fire/Infinite Ice" {
+                sync Ability source=Zurvan {
+                    field id "8570" "8571"
+                }
+            }
+            event wave-cannon-avoid-12777 1277.7 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event tyrfing-x8-12848 1284.8 name="Tyrfing x8" duration=8.0 {
+                sync Ability id="8576" source=Zurvan
+            }
+            event fire-iii-12929 1292.9 name="Fire III" {
+                sync Ability id="8578" source=Zurvan
+            }
+            event southern-cross-snapshot-12990 1299.0 name="Southern Cross (snapshot)" {
+                sync Ability id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-13026 1302.6 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-13043 1304.3 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event broken-seal-13134 1313.4 name="Broken Seal" {
+                sync Ability id="857D" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-13286 1328.6 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8564" "8563"
+                }
+            }
+            event metal-cutter-13348 1334.8 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event soar-13448 1344.8 name=Soar {
+                sync Ability before=100.0 after=20.0 id="857E" source=Zurvan
+            }
+            event untargetable-13449 1344.9 name=--untargetable--
+            event flaming-halberd-13539 1353.9 name="Flaming Halberd" {
+                sync Ability id="855D" source=Zurvan
+            }
+            event demonic-dive-13590 1359.0 name="Demonic Dive" {
+                sync Ability id="855E" source=Zurvan
+            }
+            event cool-flame-13599 1359.9 name="Cool Flame" {
+                sync Ability id="855F" source=Zurvan
+            }
+            event targetable-13620 1362.0 name=--targetable--
+            event the-demon-s-claw-13681 1368.1 name="The Demon's Claw" {
+                sync Ability id="857A" source=Zurvan
+            }
+            event wave-cannon-stack-13752 1375.2 name="Wave Cannon (stack)" {
+                sync Ability id="857B" source=Zurvan
+            }
+            event infinite-fire-infinite-ice-13813 1381.3 name="Infinite Fire/Infinite Ice" {
+                sync Ability source=Zurvan {
+                    field id "8570" "8571"
+                }
+            }
+            event wave-cannon-avoid-13895 1389.5 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event tyrfing-x9-13966 1396.6 name="Tyrfing x9" duration=9.0 {
+                sync Ability id="8576" source=Zurvan
+            }
+            event fire-iii-14057 1405.7 name="Fire III" {
+                sync Ability id="8578" source=Zurvan
+            }
+            event southern-cross-snapshot-14118 1411.8 name="Southern Cross (snapshot)" {
+                sync Ability id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-14154 1415.4 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-14171 1417.1 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event broken-seal-14262 1426.2 name="Broken Seal" {
+                sync Ability before=30.0 after=30.0 id="857D" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-14412 1441.2 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8564" "8563"
+                }
+            }
+            // The source leaves a forecast through the tenth Tyrfing.
+            event metal-cutter-14474 1447.4 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event infinite-fire-infinite-ice-14525 1452.5 name="Infinite Fire/Infinite Ice" {
+                sync Ability source=Zurvan {
+                    field id "8570" "8571"
+                }
+            }
+            event wave-cannon-avoid-14606 1460.6 name="Wave Cannon (avoid)" {
+                sync Ability id="857C" source=Zurvan
+            }
+            event tyrfing-x10-14677 1467.7 name="Tyrfing x10" duration=10.0 {
+                sync Ability id="8576" source=Zurvan
+            }
+            event fire-iii-14758 1475.8 name="Fire III" {
+                sync Ability id="8578" source=Zurvan
+            }
+            event southern-cross-snapshot-14819 1481.9 name="Southern Cross (snapshot)" {
+                sync Ability id="8565" source=Zurvan
+            }
+            event southern-cross-puddle-14855 1485.5 name="Southern Cross (puddle)" {
+                sync Ability id="8566" source=Zurvan
+            }
+            event metal-cutter-14872 1487.2 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event broken-seal-14963 1496.3 name="Broken Seal" {
+                sync Ability id="857D" source=Zurvan
+            }
+            event biting-halberd-ciclicle-tail-end-15115 1511.5 name="Biting Halberd/Ciclicle/Tail End" {
+                sync Ability source=Zurvan {
+                    field id "8562" "8564" "8563"
+                }
+            }
+            event metal-cutter-15177 1517.7 name="Metal Cutter" {
+                sync Ability id="8579" source=Zurvan
+            }
+            event soar-15277 1527.7 name=Soar {
+                sync Ability id="857E" source=Zurvan
+            }
+            event untargetable-15278 1527.8 name=--untargetable--
+            // The observed Flame Halberd cast anchors the enrage.
+            sync 1989.7 StartsUsing before=2000.0 after=100.0 id="8592" source=Zurvan
+            event flame-halberd-enrage-19988 1998.8 name="Flame Halberd Enrage" {
+                sync Ability id="8592" source=Zurvan
+            }
+            event untargetable-19988 1998.8 name=--untargetable--
+            sync 2000.0 Ability id="8591" source=Zurvan
+        }
+    }
+}

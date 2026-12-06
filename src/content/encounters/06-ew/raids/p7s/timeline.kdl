@@ -1,0 +1,334 @@
+// Adapted from cactbot's 06-ew/raid/p7s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Abyssos: The Seventh Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event spark-of-life-130 13.0 name="Spark of Life" {
+                sync Ability before=50.0 after=50.0 id="7839" source=Agdistis
+            }
+            event condensed-aero-ii-dispersed-aero-ii-263 26.3 name="Condensed Aero II/Dispersed Aero II" {
+                sync Ability source=Agdistis {
+                    field id "7836" "7835"
+                }
+            }
+            sync 34.1 Ability id="782E" source=Agdistis
+            event immortal-s-obol-427 42.7 name="Immortal's Obol" {
+                sync Ability id="780C" source=Agdistis
+            }
+            event blades-of-attis-446 44.6 name="Blades of Attis" duration=14.0 {
+                sync Ability id="782F" source=Agdistis
+            }
+            event forbidden-fruit-594 59.4 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-645 64.5 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            sync 70.7 Ability id="783A" source=Agdistis
+            event hemitheos-s-holy-iii-798 79.8 name="Hemitheos's Holy III" {
+                sync Ability id="783B" source=Agdistis
+            }
+            event bough-of-attis-far-800 80.0 name="Bough of Attis (far)" {
+                sync Ability id="7826" source=Agdistis
+            }
+            event stymphalian-strike-803 80.3 name="Stymphalian Strike" {
+                sync Ability id="7815" source="Immature Stymphalide"
+            }
+            event condensed-aero-ii-dispersed-aero-ii-917 91.7 name="Condensed Aero II/Dispersed Aero II" {
+                sync Ability source=Agdistis {
+                    field id "7836" "7835"
+                }
+            }
+            event spark-of-life-1025 102.5 name="Spark of Life" {
+                sync Ability id="7839" source=Agdistis
+            }
+            event inviolate-bonds-1118 111.8 name="Inviolate Bonds" {
+                sync Ability id="781A" source=Agdistis
+            }
+            event bough-of-attis-close-1218 121.8 name="Bough of Attis (close)" {
+                sync Ability id="7821" source=Agdistis
+            }
+            event hemitheos-s-aero-iii-1219 121.9 name="Hemitheos's Aero III" {
+                sync Ability id="781B" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-1219 121.9 name="Hemitheos's Holy III" {
+                sync Ability id="781C" source=Agdistis
+            }
+            event bough-of-attis-arrow-1294 129.4 name="Bough of Attis (arrow)" {
+                sync Ability source=Agdistis {
+                    field id "7823" "7824"
+                }
+            }
+            event hemitheos-s-aero-iii-1329 132.9 name="Hemitheos's Aero III" {
+                sync Ability id="781B" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-1329 132.9 name="Hemitheos's Holy III" {
+                sync Ability id="781C" source=Agdistis
+            }
+            event roots-of-attis-1386 138.6 name="Roots of Attis" {
+                sync Ability id="780E" source=Agdistis
+            }
+            event condensed-aero-ii-dispersed-aero-ii-1571 157.1 name="Condensed Aero II/Dispersed Aero II" {
+                sync Ability source=Agdistis {
+                    field id "7836" "7835"
+                }
+            }
+            event forbidden-fruit-1658 165.8 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-1709 170.9 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event multicast-1760 176.0 name=Multicast {
+                sync Ability id="79F5" source=Agdistis
+            }
+            event hemitheos-s-aero-iv-1820 182.0 name="Hemitheos's Aero IV" {
+                sync Ability id="7A0B" source=Agdistis
+            }
+            event hemitheos-s-holy-1858 185.8 name="Hemitheos's Holy" {
+                sync Ability id="7832" source=Agdistis
+            }
+            event stymphalian-strike-1868 186.8 name="Stymphalian Strike" {
+                sync Ability id="7815" source="Immature Stymphalide"
+            }
+            event roots-of-attis-1941 194.1 name="Roots of Attis" {
+                sync Ability id="780E" source=Agdistis
+            }
+            event forbidden-fruit-2055 205.5 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-2106 210.6 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            sync 217.4 Ability id="783A" source=Agdistis
+            event hemitheos-s-holy-iii-2234 223.4 name="Hemitheos's Holy III" {
+                sync Ability id="783B" source=Agdistis
+            }
+            event bough-of-attis-close-2406 240.6 name="Bough of Attis (close)" {
+                sync Ability id="7821" source=Agdistis
+            }
+            event bough-of-attis-arrow-2482 248.2 name="Bough of Attis (arrow)" {
+                sync Ability source=Agdistis {
+                    field id "7823" "7824"
+                }
+            }
+            event condensed-aero-ii-dispersed-aero-ii-2583 258.3 name="Condensed Aero II/Dispersed Aero II" {
+                sync Ability source=Agdistis {
+                    field id "7836" "7835"
+                }
+            }
+            event forbidden-fruit-2660 266.0 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-2711 271.1 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event bullish-swipe-2867 286.7 name="Bullish Swipe" {
+                sync Ability id="7818" source="Immature Minotaur"
+            }
+            event bullish-slash-2867 286.7 name="Bullish Slash" {
+                sync Ability id="7817" source="Immature Minotaur"
+            }
+            event static-path-2867 286.7 name="Static Path" {
+                sync Ability id="7813" source="Immature Io"
+            }
+            sync 294.8 Ability id="782E" source=Agdistis
+            event multicast-3009 300.9 name=Multicast {
+                sync Ability id="79F5" source=Agdistis
+            }
+            event blades-of-attis-3053 305.3 name="Blades of Attis" duration=14.0 {
+                sync Ability id="782F" source=Agdistis
+            }
+            event hemitheos-s-aero-iv-3070 307.0 name="Hemitheos's Aero IV" {
+                sync Ability id="7834" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-3097 309.7 name="Hemitheos's Holy III" {
+                sync Ability id="783B" source=Agdistis
+            }
+            event condensed-aero-ii-dispersed-aero-ii-3242 324.2 name="Condensed Aero II/Dispersed Aero II" {
+                sync Ability source=Agdistis {
+                    field id "7836" "7835"
+                }
+            }
+            event forbidden-fruit-3339 333.9 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-3390 339.0 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event shadow-of-attis-3427 342.7 name="Shadow of Attis" {
+                sync Ability id="782B" source=Agdistis
+            }
+            event bronze-bellows-3542 354.2 name="Bronze Bellows" {
+                sync Ability id="7816" source="Immature Stymphalide"
+            }
+            event spark-of-life-3633 363.3 name="Spark of Life" {
+                sync Ability id="7839" source=Agdistis
+            }
+            event immortal-s-obol-3761 376.1 name="Immortal's Obol" {
+                sync Ability id="780C" source=Agdistis
+            }
+            event forbidden-fruit-3852 385.2 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-3903 390.3 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event inviolate-purgation-3964 396.4 name="Inviolate Purgation" {
+                sync Ability id="781E" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-4075 407.5 name="Hemitheos's Holy III" {
+                sync Ability id="781C" source=Agdistis
+            }
+            event hemitheos-s-aero-iii-4075 407.5 name="Hemitheos's Aero III" {
+                sync Ability id="781B" source=Agdistis
+            }
+            event stymphalian-strike-4079 407.9 name="Stymphalian Strike" {
+                sync Ability id="7815" source="Immature Stymphalide"
+            }
+            event hemitheos-s-aero-iii-4225 422.5 name="Hemitheos's Aero III" {
+                sync Ability id="781B" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-4225 422.5 name="Hemitheos's Holy III" {
+                sync Ability id="781C" source=Agdistis
+            }
+            event hemitheos-s-glare-iii-4226 422.6 name="Hemitheos's Glare III" {
+                sync Ability id="7820" source=Agdistis
+            }
+            event hemitheos-s-tornado-4226 422.6 name="Hemitheos's Tornado" {
+                sync Ability id="781F" source=Agdistis
+            }
+            event light-of-life-1-4297 429.7 name="Light of Life 1" {
+                sync Ability id="78E2" source=Agdistis
+            }
+            event hemitheos-s-aero-iii-4375 437.5 name="Hemitheos's Aero III" {
+                sync Ability id="781B" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-4375 437.5 name="Hemitheos's Holy III" {
+                sync Ability id="781C" source=Agdistis
+            }
+            event hemitheos-s-tornado-4375 437.5 name="Hemitheos's Tornado" {
+                sync Ability id="781F" source=Agdistis
+            }
+            event hemitheos-s-glare-iii-4375 437.5 name="Hemitheos's Glare III" {
+                sync Ability id="7820" source=Agdistis
+            }
+            event hemitheos-s-tornado-4375-2 437.5 name="Hemitheos's Tornado" {
+                sync Ability id="781F" source=Agdistis
+            }
+            event hemitheos-s-aero-iii-4525 452.5 name="Hemitheos's Aero III" {
+                sync Ability id="781B" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-4525 452.5 name="Hemitheos's Holy III" {
+                sync Ability id="781C" source=Agdistis
+            }
+            event hemitheos-s-tornado-4525 452.5 name="Hemitheos's Tornado" {
+                sync Ability id="781F" source=Agdistis
+            }
+            event hemitheos-s-glare-iii-4525 452.5 name="Hemitheos's Glare III" {
+                sync Ability id="7820" source=Agdistis
+            }
+            event hemitheos-s-tornado-4525-2 452.5 name="Hemitheos's Tornado" {
+                sync Ability id="781F" source=Agdistis
+            }
+            event light-of-life-2-4608 460.8 name="Light of Life 2" {
+                sync Ability id="78E2" source=Agdistis
+            }
+            event hemitheos-s-tornado-4675 467.5 name="Hemitheos's Tornado" {
+                sync Ability id="781F" source=Agdistis
+            }
+            event hemitheos-s-glare-iii-4675 467.5 name="Hemitheos's Glare III" {
+                sync Ability id="7820" source=Agdistis
+            }
+            event forbidden-fruit-4762 476.2 name="Forbidden Fruit" {
+                sync Ability id="7810" source=Agdistis
+            }
+            event eggs-4813 481.3 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event roots-of-attis-4864 486.4 name="Roots of Attis" {
+                sync Ability id="780E" source=Agdistis
+            }
+            event hemitheos-s-glare-4935 493.5 name="Hemitheos's Glare" {
+                sync Ability id="7828" source=Agdistis
+            }
+            event chasing-aoe-4985 498.5 name="--chasing aoe--" duration=5.5 {
+                sync Ability id="7829" source=Agdistis
+            }
+            event stymphalian-strike-5011 501.1 name="Stymphalian Strike" {
+                sync Ability id="7815" source="Immature Stymphalide"
+            }
+            event famine-s-harvest-5080 508.0 name="Famine's Harvest" {
+                sync Ability id="7A4F" source=Agdistis
+            }
+            event eggs-5131 513.1 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event bullish-swipe-5287 528.7 name="Bullish Swipe" {
+                sync Ability id="7818" source="Immature Minotaur"
+            }
+            event bullish-slash-5287 528.7 name="Bullish Slash" {
+                sync Ability id="7817" source="Immature Minotaur"
+            }
+            event stymphalian-strike-5289 528.9 name="Stymphalian Strike" {
+                sync Ability id="7815" source="Immature Stymphalide"
+            }
+            event death-s-harvest-5406 540.6 name="Death's Harvest" {
+                sync Ability id="7A50" source=Agdistis
+            }
+            event eggs-5457 545.7 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event static-path-5613 561.3 name="Static Path" {
+                sync Ability id="7813" source="Immature Io"
+            }
+            event stymphalian-strike-5616 561.6 name="Stymphalian Strike" {
+                sync Ability id="7815" source="Immature Stymphalide"
+            }
+            event war-s-harvest-5733 573.3 name="War's Harvest" {
+                sync Ability id="7A51" source=Agdistis
+            }
+            event eggs-5784 578.4 name=--eggs-- {
+                sync Ability id="7811" source=Agdistis
+            }
+            event bullish-slash-5940 594.0 name="Bullish Slash" {
+                sync Ability id="7817" source="Immature Minotaur"
+            }
+            event bronze-bellows-5940 594.0 name="Bronze Bellows" {
+                sync Ability id="7816" source="Immature Stymphalide"
+            }
+            event static-path-5940 594.0 name="Static Path" {
+                sync Ability id="7813" source="Immature Io"
+            }
+            event spark-of-life-6070 607.0 name="Spark of Life" {
+                sync Ability id="7839" source=Agdistis
+            }
+            sync 617.3 Ability id="783A" source=Agdistis
+            event bough-of-attis-close-6263 626.3 name="Bough of Attis (close)" {
+                sync Ability id="7821" source=Agdistis
+            }
+            event hemitheos-s-holy-iii-6275 627.5 name="Hemitheos's Holy III" {
+                sync Ability id="783B" source=Agdistis
+            }
+            event bough-of-attis-arrow-6339 633.9 name="Bough of Attis (arrow)" {
+                sync Ability source=Agdistis {
+                    field id "7823" "7824"
+                }
+            }
+            event spark-of-life-6431 643.1 name="Spark of Life" {
+                sync Ability id="7839" source=Agdistis
+            }
+            event spark-of-life-6563 656.3 name="Spark of Life" {
+                sync Ability id="7839" source=Agdistis
+            }
+            sync 663.5 StartsUsing before=50.0 after=50.0 id="783F" source=Agdistis
+            event light-of-life-enrage-6735 673.5 name="Light of Life (enrage)" {
+                sync Ability id="783F" source=Agdistis
+            }
+        }
+    }
+}

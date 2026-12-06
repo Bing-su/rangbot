@@ -1,0 +1,347 @@
+// Adapted from cactbot's 06-ew/trial/hydaelyn.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Mothercrystal" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase opening {
+        step mantle {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter StartsUsing resume-at=11.1 id="65D7" source=Hydaelyn
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 11.1 StartsUsing before=20.0 after=20.0 id="65D7" source=Hydaelyn
+            event heros-s-radiance-161 16.1 name="Heros's Radiance" {
+                sync Ability id="65D7" source=Hydaelyn
+            }
+            event middle-233 23.3 name=--middle-- {
+                sync Ability id="65A9" source=Hydaelyn
+            }
+            event dawn-mantle-299 29.9 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            event anthelion-362 36.2 name=Anthelion {
+                sync Ability id="65C8" source=Hydaelyn
+            }
+            event mousa-s-scorn-453 45.3 name="Mousa's Scorn" {
+                sync Ability id="65D6" source=Hydaelyn
+            }
+            event middle-525 52.5 name=--middle-- {
+                sync Ability id="6E7A" source=Hydaelyn
+            }
+            event dawn-mantle-588 58.8 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            event highest-holy-651 65.1 name="Highest Holy" {
+                sync Ability id="65C7" source=Hydaelyn
+            }
+            event magos-s-radiance-742 74.2 name="Magos's Radiance" {
+                sync Ability id="65D8" source=Hydaelyn
+            }
+            event middle-787 78.7 name=--middle-- {
+                sync Ability id="65A9" source=Hydaelyn
+            }
+            event dawn-mantle-851 85.1 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            event equinox-914 91.4 name=Equinox {
+                sync Ability id="65C3" source=Hydaelyn
+            }
+            event heros-s-sundering-1006 100.6 name="Heros's Sundering" {
+                sync Ability id="65D5" source=Hydaelyn
+            }
+            event middle-1078 107.8 name=--middle-- {
+                sync Ability id="65A9" source=Hydaelyn
+            }
+            event dawn-mantle-1141 114.1 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            choice holy at=120.4 {
+                option anthelion {
+                    when Ability before=30 after=30 id="65C8" source=Hydaelyn
+                    event anthelion-2204 0.0 name=Anthelion
+                    event mousa-s-scorn-2295 9.1 name="Mousa's Scorn" {
+                        sync Ability id="65D6" source=Hydaelyn
+                    }
+                    event middle-2337 13.3 name=--middle-- {
+                        sync Ability id="6E7A" source=Hydaelyn
+                    }
+                    event dawn-mantle-2400 19.6 name="Dawn Mantle" {
+                        sync Ability id="6C0C" source=Hydaelyn
+                    }
+                    event equinox-2463 25.9 name=Equinox {
+                        sync Ability id="65C3" source=Hydaelyn
+                    }
+                    event untargetable-2544 34.0 name=--untargetable--
+                }
+                option highest-holy {
+                    when Ability before=30 after=30 id="65C7" source=Hydaelyn
+                    event highest-holy-3204 0.0 name="Highest Holy"
+                    event magos-s-radiance-3295 9.1 name="Magos's Radiance" {
+                        sync Ability id="65D8" source=Hydaelyn
+                    }
+                    event middle-3340 13.6 name=--middle-- {
+                        sync Ability id="65A9" source=Hydaelyn
+                    }
+                    event dawn-mantle-3403 19.9 name="Dawn Mantle" {
+                        sync Ability id="6C0C" source=Hydaelyn
+                    }
+                    event equinox-3466 26.2 name=Equinox {
+                        sync Ability id="65C3" source=Hydaelyn
+                    }
+                    event untargetable-3547 34.3 name=--untargetable--
+                }
+            }
+        }
+    }
+    phase intermission {
+        step crystals {
+            enter Ability from-phase=opening id="65D3" source=Hydaelyn
+            enter Ability resume-at=0 id="65D3" source=Hydaelyn
+            event targetable-8124 8.0 name=--targetable--
+            event hydaelyn-s-ray-8267 22.3 name="Hydaelyn's Ray" {
+                sync Ability id="65CC" source="Echo of Hydaelyn"
+            }
+            event crystallize-8288 24.4 name=Crystallize {
+                sync Ability id="6C51" source="Echo of Hydaelyn"
+            }
+            event crystalline-stone-iii-8377 33.3 name="Crystalline Stone III" {
+                sync Ability id="6C59" source="Echo of Hydaelyn"
+            }
+            sync 35.7 Ability id="659F" source="Echo of Hydaelyn"
+            event hydaelyn-s-ray-8538 49.4 name="Hydaelyn's Ray" {
+                sync Ability id="65CC" source="Echo of Hydaelyn"
+            }
+            event crystallize-8589 54.5 name=Crystallize {
+                sync Ability id="6CCD" source="Echo of Hydaelyn"
+            }
+            event crystalline-blizzard-iii-8678 63.4 name="Crystalline Blizzard III" {
+                sync Ability id="6C5A" source="Echo of Hydaelyn"
+            }
+            sync 65.8 Ability id="659F" source="Echo of Hydaelyn"
+            event hydaelyn-s-ray-8809 76.5 name="Hydaelyn's Ray" {
+                sync Ability id="65CC" source="Echo of Hydaelyn"
+            }
+            event crystallize-8860 81.6 name=Crystallize {
+                sync Ability id="6C51" source="Echo of Hydaelyn"
+            }
+            event crystalline-stone-iii-8949 90.5 name="Crystalline Stone III" {
+                sync Ability id="6C59" source="Echo of Hydaelyn"
+            }
+        }
+    }
+    phase final {
+        step exodus {
+            enter Ability from-phase=intermission id="65BB" source=Hydaelyn
+            enter Ability from-phase=opening id="65BB" source=Hydaelyn
+            enter Ability resume-at=0 id="65BB" source=Hydaelyn
+            enter Ability from-phase=intermission resume-at=14.8 id="65D2" source=Hydaelyn
+            enter Ability from-phase=opening resume-at=14.8 id="65D2" source=Hydaelyn
+            enter Ability resume-at=14.8 id="65D2" source=Hydaelyn
+            event exodus-10000 0.0 name=Exodus
+            event exodus-10148 14.8 name=Exodus {
+                sync Ability id="65D2" source=Hydaelyn
+            }
+            event targetable-10200 20.0 name=--targetable--
+            sync 29.2 Ability id="65A9" source=Hydaelyn
+            event crystallize-10348 34.8 name=Crystallize {
+                sync Ability id="659C" source=Hydaelyn
+            }
+            event dawn-mantle-10428 42.8 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            choice order at=49.1 {
+                option circle-first {
+                    when Ability before=30 after=30 id="65C7" source=Hydaelyn
+                    event highest-holy-20491 0.0 name="Highest Holy"
+                    event crystalline-blizzard-iii-20520 2.9 name="Crystalline Blizzard III" {
+                        sync Ability id="6C5A" source=Hydaelyn
+                    }
+                    sync 3.1 Ability id="65A0" source=Hydaelyn
+                    sync 9.2 Ability id="65A9" source=Hydaelyn
+                    event parhelic-circle-20660 16.9 name="Parhelic Circle" {
+                        sync Ability id="65AC" source=Hydaelyn
+                    }
+                    sync 17.7 Ability id="65AE" source="Mystic Refulgence"
+                    sync 17.7 Ability id="65AD" source="Mystic Refulgence"
+                    event incandescence-20693 20.2 name=Incandescence {
+                        sync Ability id="65CD" source="Mystic Refulgence"
+                    }
+                    event magos-s-radiance-20772 28.1 name="Magos's Radiance" {
+                        sync Ability id="65D8" source=Hydaelyn
+                    }
+                    sync 32.7 Ability id="65A9" source=Hydaelyn
+                    event crystallize-20875 38.4 name=Crystallize {
+                        sync Ability id="659C" source=Hydaelyn
+                    }
+                    event dawn-mantle-20956 46.5 name="Dawn Mantle" {
+                        sync Ability id="6C0C" source=Hydaelyn
+                    }
+                    event anthelion-21019 52.8 name=Anthelion {
+                        sync Ability id="65C8" source=Hydaelyn
+                    }
+                    sync 55.9 Ability id="65A1" source=Hydaelyn
+                    event crystalline-blizzard-iii-21057 56.6 name="Crystalline Blizzard III" {
+                        sync Ability id="6C5A" source=Hydaelyn
+                    }
+                    event mousa-s-scorn-21171 68.0 name="Mousa's Scorn" {
+                        sync Ability id="65D6" source=Hydaelyn
+                    }
+                    event middle-21212 72.1 name=--middle-- {
+                        sync Ability id="6E7A" source=Hydaelyn
+                    }
+                    event parhelion-21277 78.6 name=Parhelion {
+                        sync Ability id="65B0" source=Hydaelyn
+                    }
+                    event beacon-1-21280 78.9 name="Beacon 1"
+                    event beacon-2-21296 80.5 name="Beacon 2"
+                    event beacon-3-21312 82.1 name="Beacon 3"
+                    event subparhelion-21376 88.5 name=Subparhelion {
+                        sync Ability id="6C56" source=Hydaelyn
+                    }
+                    sync 92.7 Ability id="6E7A" source=Hydaelyn
+                    event beacon-1-21440 94.9 name="Beacon 1"
+                    event beacon-2-21456 96.5 name="Beacon 2"
+                    event beacon-3-21472 98.1 name="Beacon 3"
+                    event crystallize-21473 98.2 name=Crystallize
+                    event dawn-mantle-21554 106.3 name="Dawn Mantle"
+                    event equinox-21617 112.6 name=Equinox
+                    event crystalline-blizzard-iii-crystalline-stone-iii-21655 116.4 name="Crystalline Blizzard III/Crystalline Stone III"
+                }
+                option parhelion-first {
+                    when Ability before=30 after=30 id="65C8" source=Hydaelyn
+                    event anthelion-30491 0.0 name=Anthelion
+                    sync 3.2 Ability id="65A1" source=Hydaelyn
+                    event crystalline-blizzard-iii-30530 3.9 name="Crystalline Blizzard III" {
+                        sync Ability id="6C5A" source=Hydaelyn
+                    }
+                    event mousa-s-scorn-30644 15.3 name="Mousa's Scorn" {
+                        sync Ability id="65D6" source=Hydaelyn
+                    }
+                    sync 19.5 Ability id="6E7A" source=Hydaelyn
+                    event parhelion-30751 26.0 name=Parhelion {
+                        sync Ability id="65B0" source=Hydaelyn
+                    }
+                    event beacon-1-30753 26.2 name="Beacon 1"
+                    event beacon-2-30769 27.8 name="Beacon 2"
+                    event beacon-3-30785 29.4 name="Beacon 3"
+                    event subparhelion-30849 35.8 name=Subparhelion {
+                        sync Ability id="6C56" source=Hydaelyn
+                    }
+                    sync 40.0 Ability id="6E7A" source=Hydaelyn
+                    event beacon-1-30912 42.1 name="Beacon 1"
+                    event beacon-2-30928 43.7 name="Beacon 2"
+                    event beacon-3-30944 45.3 name="Beacon 3"
+                    event crystallize-30945 45.4 name=Crystallize {
+                        sync Ability id="659E" source=Hydaelyn
+                    }
+                    event dawn-mantle-31025 53.4 name="Dawn Mantle" {
+                        sync Ability id="6C0C" source=Hydaelyn
+                    }
+                    event highest-holy-31088 59.7 name="Highest Holy" {
+                        sync Ability id="65C7" source=Hydaelyn
+                    }
+                    sync 62.8 Ability id="65A0" source=Hydaelyn
+                    event crystalline-stone-iii-31127 63.6 name="Crystalline Stone III" {
+                        sync Ability id="6C59" source=Hydaelyn
+                    }
+                    sync 69.0 Ability id="65A9" source=Hydaelyn
+                    event parhelic-circle-31258 76.7 name="Parhelic Circle" {
+                        sync Ability id="65AC" source=Hydaelyn
+                    }
+                    sync 77.5 Ability id="65AE" source="Mystic Refulgence"
+                    sync 77.5 Ability id="65AD" source="Mystic Refulgence"
+                    event incandescence-31291 80.0 name=Incandescence {
+                        sync Ability id="65CD" source="Mystic Refulgence"
+                    }
+                    event magos-s-radiance-31369 87.8 name="Magos's Radiance" {
+                        sync Ability id="65D8" source=Hydaelyn
+                    }
+                    sync 92.4 Ability id="65A9" source=Hydaelyn
+                }
+            }
+        }
+        step convergence {
+            enter Ability from="final/exodus/order/circle-first" at=98.2 before=50.0 after=50.0 id="659E" source=Hydaelyn
+            enter Ability from="final/exodus/order/parhelion-first" at=98.1 before=2.5 after=2.5 id="659C" source=Hydaelyn
+            after 98.1 from="final/exodus/order/parhelion-first"
+            event crystallize-31472 0.0 name=Crystallize
+            event dawn-mantle-31552 8.0 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            event equinox-31615 14.3 name=Equinox {
+                sync Ability id="65C3" source=Hydaelyn
+            }
+            sync 17.4 Ability id="659F" source=Hydaelyn
+            event crystalline-blizzard-iii-crystalline-stone-iii-31654 18.2 name="Crystalline Blizzard III/Crystalline Stone III" {
+                sync Ability source=Hydaelyn {
+                    field id "6C5A" "6C59"
+                }
+            }
+            event heros-s-sundering-31769 29.7 name="Heros's Sundering" {
+                sync Ability id="65D5" source=Hydaelyn
+            }
+            sync 32.8 Ability id="65A9" source=Hydaelyn
+            event radiant-halo-31865 39.3 name="Radiant Halo" {
+                sync Ability id="65D0" source=Hydaelyn
+            }
+        }
+        step lightwave {
+            enter StartsUsing source=Hydaelyn {
+                from "opening/mantle" "opening/mantle/holy/anthelion" "opening/mantle/holy/highest-holy" "intermission/crystals" "final/exodus" "final/exodus/order/circle-first" "final/exodus/order/parhelion-first"
+                field id "6693" "6694" "6695"
+            }
+            enter Ability resume-at=4.0 source=Hydaelyn {
+                from "opening/mantle" "opening/mantle/holy/anthelion" "opening/mantle/holy/highest-holy" "intermission/crystals" "final/exodus" "final/exodus/order/circle-first" "final/exodus/order/parhelion-first"
+                field id "6693" "6694" "6695"
+            }
+            enter StartsUsing resume-at=0 source=Hydaelyn {
+                field id "6693" "6694" "6695"
+            }
+            enter Ability resume-at=4.0 source=Hydaelyn {
+                field id "6693" "6694" "6695"
+            }
+            enter StartsUsing from="final/convergence" at=44.6 before=2.5 after=2.5 source=Hydaelyn {
+                field id "6693" "6694" "6695"
+            }
+            after 44.6 from="final/convergence"
+            enter StartsUsing from="final/lightwave" at=54 before=30.0 after=30.0 source=Hydaelyn {
+                field id "6693" "6694" "6695"
+            }
+            event lightwave-31958 4.0 name=Lightwave {
+                sync Ability source=Hydaelyn {
+                    field id "6693" "6694" "6695"
+                }
+            }
+            event echoes-32039 12.1 name=Echoes {
+                sync Ability source=Hydaelyn {
+                    field id "65B5" "65B6" "65B7"
+                }
+            }
+            event crystallize-32211 29.3 name=Crystallize {
+                sync Ability source=Hydaelyn {
+                    regex id "659[CE]"
+                }
+            }
+            event middle-32243 32.5 name=--middle-- {
+                sync Ability source=Hydaelyn {
+                    field id "65A9" "6E7A"
+                }
+            }
+            event dawn-mantle-32307 38.9 name="Dawn Mantle" {
+                sync Ability id="6C0C" source=Hydaelyn
+            }
+            event highest-holy-anthelion-equinox-32370 45.2 name="Highest Holy/Anthelion/Equinox" {
+                sync Ability source=Hydaelyn {
+                    field id "65C3" "65C7" "65C8"
+                }
+            }
+            event crystalline-blizzard-iii-crystalline-stone-iii-32399 48.1 name="Crystalline Blizzard III/Crystalline Stone III"
+            event lightwave-32498 58.0 name=Lightwave
+            event echoes-32579 66.1 name=Echoes
+            event crystallize-32751 83.3 name=Crystallize
+            event middle-32783 86.5 name=--middle--
+            event dawn-mantle-32847 92.9 name="Dawn Mantle"
+            event highest-holy-anthelion-equinox-32910 99.2 name="Highest Holy/Anthelion/Equinox"
+            event crystalline-blizzard-iii-crystalline-stone-iii-32939 102.1 name="Crystalline Blizzard III/Crystalline Stone III"
+        }
+    }
+}

@@ -1,0 +1,850 @@
+// Adapted from cactbot's 06-ew/raid/p8s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Abyssos: The Eighth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase stage {
+        step pull {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+        }
+    }
+    phase door {
+        step opening {
+            enter Ability id="7947" source=Hephaistos from="stage/pull"
+            enter Ability id="7947" source=Hephaistos resume-at=0.0
+            sync 0.0 Ability before=1.0 after=0.0 id="7947" source=Hephaistos
+            sync 7.1 StartsUsing before=20.0 after=20.0 id="7944" source=Hephaistos
+            event genesis-of-flame-121 12.1 name="Genesis of Flame" {
+                sync Ability id="7944" source=Hephaistos
+            }
+            event conceptual-octaflare-conceptual-tetraflare-182 18.2 name="Conceptual Octaflare/Conceptual Tetraflare" {
+                sync Ability source=Hephaistos {
+                    field id "7914" "7915"
+                }
+            }
+            event volcanic-torches-244 24.4 name="Volcanic Torches" {
+                sync Ability id="78F7" source=Hephaistos
+            }
+            sync 30.6 Ability id="7108" source=Hephaistos
+            event torch-flame-385 38.5 name="Torch Flame" {
+                sync Ability id="7927" source=Hephaistos
+            }
+            event sunforge-399 39.9 name=Sunforge {
+                sync Ability id="7911" source=Hephaistos
+            }
+            event scorching-fang-sun-s-pinion-409 40.9 name="Scorching Fang/Sun's Pinion" {
+                sync Ability source=Hephaistos {
+                    field id "7912" "7913"
+                }
+            }
+            event emergent-octaflare-emergent-tetraflare-411 41.1 name="Emergent Octaflare/Emergent Tetraflare" {
+                sync Ability source=Hephaistos {
+                    field id "7918" "7919"
+                }
+            }
+            event flameviper-1-483 48.3 name="Flameviper 1" {
+                sync Ability id="7945" source=Hephaistos
+            }
+            event flameviper-2-515 51.5 name="Flameviper 2" {
+                sync Ability id="7946" source=Hephaistos
+            }
+            sync 58.7 Ability id="7108" source=Hephaistos
+            event reforged-reflection-639 63.9 name="Reforged Reflection"
+            choice reflection at=63.9 {
+                option snake-first {
+                    when Ability id="794C" source=Hephaistos before=100 after=100
+                    event reforged-reflection-1639 0.0 name="Reforged Reflection"
+                    event snaking-kick-1712 7.3 name="Snaking Kick" {
+                        sync Ability id="7929" source=Hephaistos
+                    }
+                    event gorgomanteia-1773 13.4 name=Gorgomanteia {
+                        sync Ability id="791A" source=Hephaistos
+                    }
+                    event into-the-shadows-1834 19.5 name="Into the Shadows" {
+                        sync Ability id="792A" source=Hephaistos
+                    }
+                    sync 33.6 Ability id="792B" source=Gorgon
+                    event petrifaction-1-1986 34.7 name="Petrifaction 1" {
+                        sync Ability id="6724" source=Gorgon
+                    }
+                    event eye-of-the-gorgon-1-2011 37.2 name="Eye of the Gorgon 1" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event blood-of-the-gorgon-1-2042 40.3 name="Blood of the Gorgon 1" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    sync 41.6 Ability id="792B" source=Gorgon
+                    event petrifaction-2-2067 42.8 name="Petrifaction 2" {
+                        sync Ability id="6724" source=Gorgon
+                    }
+                    event eye-of-the-gorgon-2-2092 45.3 name="Eye of the Gorgon 2" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event blood-of-the-gorgon-2-2122 48.3 name="Blood of the Gorgon 2" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    sync 52.9 Ability id="7949" source=Hephaistos
+                    event ektothermos-2218 57.9 name=Ektothermos {
+                        sync Ability id="79EA" source=Hephaistos
+                    }
+                    sync 60.9 Ability id="7949" source=Hephaistos
+                    event illusory-creation-2402 76.3 name="Illusory Creation" {
+                        sync Ability id="791C" source=Hephaistos
+                    }
+                    event creation-on-command-2463 82.4 name="Creation on Command" {
+                        sync Ability id="794F" source=Hephaistos
+                    }
+                    event sunforge-2541 90.2 name=Sunforge {
+                        sync Ability id="7950" source="Illusory Hephaistos"
+                    }
+                    event manifold-flames-2545 90.6 name="Manifold Flames" {
+                        sync Ability id="7921" source=Hephaistos
+                    }
+                    event scorching-fang-2551 91.2 name="Scorching Fang" {
+                        sync Ability id="7952" source="Illusory Hephaistos"
+                    }
+                    event scorched-pinion-2551 91.2 name="Scorched Pinion" {
+                        sync Ability id="7953" source="Illusory Hephaistos"
+                    }
+                    event hemitheos-s-flare-2553 91.4 name="Hemitheos's Flare" {
+                        sync Ability id="72CE" source=Hephaistos
+                    }
+                    event manifold-flames-2587 94.8 name="Manifold Flames" {
+                        sync Ability id="7922" source=Hephaistos
+                    }
+                    event nest-of-flamevipers-2595 95.6 name="Nest of Flamevipers" {
+                        sync Ability id="7920" source=Hephaistos
+                    }
+                    event sunforge-2662 102.3 name=Sunforge {
+                        sync Ability source="Illusory Hephaistos" {
+                            field id "7950" "7951"
+                        }
+                    }
+                    event tetraflare-nest-of-flamevipers-2668 102.9 name="Tetraflare/Nest of Flamevipers" {
+                        sync Ability source=Hephaistos {
+                            field id "791E" "791F"
+                        }
+                    }
+                    event scorching-fang-scorched-pinion-2672 103.3 name="Scorching Fang/Scorched Pinion" {
+                        sync Ability source="Illusory Hephaistos" {
+                            field id "7952" "7953"
+                        }
+                    }
+                    event emergent-octaflare-emergent-tetraflare-2676 103.7 name="Emergent Octaflare/Emergent Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7918" "7919"
+                        }
+                    }
+                    event torch-flame-2798 115.9 name="Torch Flame" {
+                        sync Ability id="7927" source=Hephaistos
+                    }
+                    event genesis-of-flame-2839 120.0 name="Genesis of Flame" {
+                        sync Ability id="7944" source=Hephaistos
+                    }
+                    sync 127.2 Ability id="7108" source=Hephaistos
+                    event reforged-reflection-2964 132.5 name="Reforged Reflection" {
+                        sync Ability id="794B" source=Hephaistos
+                    }
+                    event footprint-3028 138.9 name=Footprint {
+                        sync Ability id="7109" source=Hephaistos
+                    }
+                    event uplift-1-3097 145.8 name="Uplift 1"
+                    event uplift-2-3118 147.9 name="Uplift 2"
+                    event uplift-3-3140 150.1 name="Uplift 3"
+                    event uplift-4-3161 152.2 name="Uplift 4"
+                    sync 158.4 Ability id="7936" source=Hephaistos
+                    event stomp-dead-1-3225 158.6 name="Stomp Dead 1"
+                    event stomp-dead-2-3248 160.9 name="Stomp Dead 2"
+                    event stomp-dead-3-3271 163.2 name="Stomp Dead 3"
+                    event stomp-dead-4-3293 165.4 name="Stomp Dead 4"
+                    event conceptual-octaflare-conceptual-tetraflare-3467 182.8 name="Conceptual Octaflare/Conceptual Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7914" "7915"
+                        }
+                    }
+                    event fourfold-fires-3528 188.9 name="Fourfold Fires" {
+                        sync Ability before=300.0 after=10.0 id="78F2" source=Hephaistos
+                    }
+                    event abyssal-fires-3586 194.7 name="Abyssal Fires" {
+                        sync Ability id="7954" source=Hephaistos
+                    }
+                    sync 198.1 Ability id="78F0" source=Hephaistos
+                    event cthonic-vent-1-3679 204.0 name="Cthonic Vent 1" {
+                        sync Ability id="7925" source=Suneater
+                    }
+                    event cthonic-vent-2-3769 213.0 name="Cthonic Vent 2" {
+                        sync Ability id="794E" source=Suneater
+                    }
+                    event tetraflare-octaflare-3772 213.3 name="Tetraflare/Octaflare" {
+                        sync Ability source=Hephaistos {
+                            field id "791E" "791D"
+                        }
+                    }
+                    sync 217.5 Ability id="7108" source=Hephaistos
+                    event cthonic-vent-3-3859 222.0 name="Cthonic Vent 3" {
+                        sync Ability id="7926" source=Suneater
+                    }
+                    event sunforge-3906 226.7 name=Sunforge {
+                        sync Ability source=Hephaistos {
+                            field id "7910" "7911"
+                        }
+                    }
+                    event scorching-fang-sun-s-pinion-3916 227.7 name="Scorching Fang/Sun's Pinion" {
+                        sync Ability source=Hephaistos {
+                            field id "7912" "7913"
+                        }
+                    }
+                    event emergent-octaflare-emergent-tetraflare-3918 227.9 name="Emergent Octaflare/Emergent Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7918" "7919"
+                        }
+                    }
+                    event flameviper-1-3990 235.1 name="Flameviper 1" {
+                        sync Ability id="7945" source=Hephaistos
+                    }
+                    event flameviper-2-4022 238.3 name="Flameviper 2" {
+                        sync Ability id="7946" source=Hephaistos
+                    }
+                    sync 245.5 Ability id="7108" source=Hephaistos
+                    event reforged-reflection-4146 250.7 name="Reforged Reflection" {
+                        sync Ability id="794C" source=Hephaistos
+                    }
+                    event snaking-kick-4219 258.0 name="Snaking Kick" {
+                        sync Ability id="7929" source=Hephaistos
+                    }
+                    event gorgomanteia-4280 264.1 name=Gorgomanteia {
+                        sync Ability id="791A" source=Hephaistos
+                    }
+                    event into-the-shadows-4341 270.2 name="Into the Shadows" {
+                        sync Ability id="792A" source=Hephaistos
+                    }
+                    sync 284.2 Ability id="792B" source=Gorgon
+                    event petrifaction-4493 285.4 name=Petrifaction {
+                        sync Ability id="6724" source=Gorgon
+                    }
+                    event gorgospit-outside-4503 286.4 name="Gorgospit (outside)" {
+                        sync Ability id="7932" source="Illusory Hephaistos"
+                    }
+                    event blood-of-the-gorgon-1-4518 287.9 name="Blood of the Gorgon 1" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    event eye-of-the-gorgon-1-4518 287.9 name="Eye of the Gorgon 1" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event illusory-creation-4564 292.5 name="Illusory Creation" {
+                        sync Ability id="7931" source=Hephaistos
+                    }
+                    event blood-of-the-gorgon-2-4578 293.9 name="Blood of the Gorgon 2" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    event eye-of-the-gorgon-2-4578 293.9 name="Eye of the Gorgon 2" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event gorgospit-line-4653 301.4 name="Gorgospit (line)" {
+                        sync Ability id="7932" source="Illusory Hephaistos"
+                    }
+                    event crown-of-the-gorgon-4669 303.0 name="Crown of the Gorgon" {
+                        sync Ability id="792E" source=Hephaistos
+                    }
+                    event breath-of-the-gorgon-4678 303.9 name="Breath of the Gorgon" {
+                        sync Ability id="7930" source=Hephaistos
+                    }
+                    event flameviper-1-4810 317.1 name="Flameviper 1" {
+                        sync Ability id="7945" source=Hephaistos
+                    }
+                    event flameviper-2-4842 320.3 name="Flameviper 2" {
+                        sync Ability id="7946" source=Hephaistos
+                    }
+                    sync 327.5 Ability id="7108" source=Hephaistos
+                    event reforged-reflection-4966 332.7 name="Reforged Reflection" {
+                        sync Ability id="794B" source=Hephaistos
+                    }
+                    event footprint-5031 339.2 name=Footprint {
+                        sync Ability id="7109" source=Hephaistos
+                    }
+                    event quadrupedal-impact-quadrupedal-crush-5094 345.5 name="Quadrupedal Impact/Quadrupedal Crush" {
+                        sync Ability source=Hephaistos {
+                            field id "7A04" "7A05"
+                        }
+                    }
+                    event conceptual-diflare-conceptual-tetraflare-5158 351.9 name="Conceptual Diflare/Conceptual Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7917" "7916"
+                        }
+                    }
+                    sync 358.1 Ability id="793B" source=Hephaistos
+                    sync 360.3 Ability id="793D" source=Hephaistos
+                    sync 362.5 Ability id="793B" source=Hephaistos
+                    sync 364.7 Ability id="793C" source=Hephaistos
+                    event untargetable-5310 367.1 name=--untargetable--
+                    event blazing-footfalls-5310 367.1 name="Blazing Footfalls" {
+                        sync Ability id="7938" source=Hephaistos
+                    }
+                    event trailblaze-1-5316 367.7 name="Trailblaze 1" {
+                        sync Ability id="793E" source=Hephaistos
+                    }
+                    event emergent-diflare-emergent-tetraflare-5328 368.9 name="Emergent Diflare/Emergent Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "791B" "7919"
+                        }
+                    }
+                    sync 371.8 Ability id="793F" source=Hephaistos
+                    event quadrupedal-impact-quadrupedal-crush-5366 372.7 name="Quadrupedal Impact/Quadrupedal Crush" {
+                        sync Ability id="7107" source=Hephaistos
+                    }
+                    sync 375.6 Ability id="7939" source=Hephaistos
+                    event trailblaze-2-5402 376.3 name="Trailblaze 2" {
+                        sync Ability id="793E" source=Hephaistos
+                    }
+                    sync 378.3 Ability id="793A" source=Hephaistos
+                    event quadrupedal-impact-quadrupedal-crush-5431 379.2 name="Quadrupedal Impact/Quadrupedal Crush" {
+                        sync Ability id="7106" source=Hephaistos
+                    }
+                    event torch-flame-5465 382.6 name="Torch Flame" {
+                        sync Ability id="7927" source=Hephaistos
+                    }
+                    event targetable-5474 383.5 name=--targetable--
+                    sync 388.7 Ability id="7108" source=Hephaistos
+                    event genesis-of-flame-5599 396.0 name="Genesis of Flame" {
+                        sync Ability id="7944" source=Hephaistos
+                    }
+                    event untargetable-5681 404.2 name=--untargetable--
+                    event genesis-of-flame-enrage-5731 409.2 name="Genesis of Flame (enrage)" {
+                        sync Ability id="794A" source=Hephaistos
+                    }
+                }
+                option beast-first {
+                    when Ability id="794B" source=Hephaistos before=100 after=100
+                    event reforged-reflection-11639 0.0 name="Reforged Reflection"
+                    event footprint-11703 6.4 name=Footprint {
+                        sync Ability before=100.0 after=100.0 id="7109" source=Hephaistos
+                    }
+                    event uplift-1-11772 13.3 name="Uplift 1"
+                    event uplift-2-11793 15.4 name="Uplift 2"
+                    event uplift-3-11815 17.6 name="Uplift 3"
+                    event uplift-4-11836 19.7 name="Uplift 4"
+                    sync 25.9 Ability id="7936" source=Hephaistos
+                    event stomp-dead-1-11900 26.1 name="Stomp Dead 1"
+                    event stomp-dead-2-11923 28.4 name="Stomp Dead 2"
+                    event stomp-dead-3-11946 30.7 name="Stomp Dead 3"
+                    event stomp-dead-4-11968 32.9 name="Stomp Dead 4"
+                    event illusory-creation-12141 50.2 name="Illusory Creation" {
+                        sync Ability id="791C" source=Hephaistos
+                    }
+                    event creation-on-command-12202 56.3 name="Creation on Command" {
+                        sync Ability id="794F" source=Hephaistos
+                    }
+                    event sunforge-12280 64.1 name=Sunforge {
+                        sync Ability id="7950" source="Illusory Hephaistos"
+                    }
+                    event manifold-flames-12284 64.5 name="Manifold Flames" {
+                        sync Ability id="7921" source=Hephaistos
+                    }
+                    event scorching-fang-12290 65.1 name="Scorching Fang" {
+                        sync Ability id="7952" source="Illusory Hephaistos"
+                    }
+                    event scorched-pinion-12290 65.1 name="Scorched Pinion" {
+                        sync Ability id="7953" source="Illusory Hephaistos"
+                    }
+                    event hemitheos-s-flare-12292 65.3 name="Hemitheos's Flare" {
+                        sync Ability id="72CE" source=Hephaistos
+                    }
+                    event manifold-flames-12326 68.7 name="Manifold Flames" {
+                        sync Ability id="7922" source=Hephaistos
+                    }
+                    event nest-of-flamevipers-12334 69.5 name="Nest of Flamevipers" {
+                        sync Ability id="7920" source=Hephaistos
+                    }
+                    event sunforge-12401 76.2 name=Sunforge {
+                        sync Ability source="Illusory Hephaistos" {
+                            field id "7950" "7951"
+                        }
+                    }
+                    event tetraflare-nest-of-flamevipers-12407 76.8 name="Tetraflare/Nest of Flamevipers" {
+                        sync Ability source=Hephaistos {
+                            field id "791E" "791F"
+                        }
+                    }
+                    event scorching-fang-scorched-pinion-12411 77.2 name="Scorching Fang/Scorched Pinion" {
+                        sync Ability source="Illusory Hephaistos" {
+                            field id "7952" "7953"
+                        }
+                    }
+                    event emergent-octaflare-emergent-tetraflare-12415 77.6 name="Emergent Octaflare/Emergent Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7918" "7919"
+                        }
+                    }
+                    event torch-flame-12537 89.8 name="Torch Flame" {
+                        sync Ability id="7927" source=Hephaistos
+                    }
+                    event genesis-of-flame-12578 93.9 name="Genesis of Flame" {
+                        sync Ability id="7944" source=Hephaistos
+                    }
+                    sync 101.1 Ability id="7108" source=Hephaistos
+                    event reforged-reflection-12702 106.3 name="Reforged Reflection" {
+                        sync Ability id="794C" source=Hephaistos
+                    }
+                    event snaking-kick-12775 113.6 name="Snaking Kick" {
+                        sync Ability id="7929" source=Hephaistos
+                    }
+                    event gorgomanteia-12836 119.7 name=Gorgomanteia {
+                        sync Ability id="791A" source=Hephaistos
+                    }
+                    event into-the-shadows-12897 125.8 name="Into the Shadows" {
+                        sync Ability id="792A" source=Hephaistos
+                    }
+                    sync 139.9 Ability id="792B" source=Gorgon
+                    event petrifaction-1-13049 141.0 name="Petrifaction 1" {
+                        sync Ability id="6724" source=Gorgon
+                    }
+                    event eye-of-the-gorgon-1-13074 143.5 name="Eye of the Gorgon 1" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event blood-of-the-gorgon-1-13105 146.6 name="Blood of the Gorgon 1" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    sync 147.9 Ability id="792B" source=Gorgon
+                    event petrifaction-2-13130 149.1 name="Petrifaction 2" {
+                        sync Ability id="6724" source=Gorgon
+                    }
+                    event eye-of-the-gorgon-2-13155 151.6 name="Eye of the Gorgon 2" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event blood-of-the-gorgon-2-13185 154.6 name="Blood of the Gorgon 2" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    sync 159.2 Ability id="7949" source=Hephaistos
+                    event ektothermos-13281 164.2 name=Ektothermos {
+                        sync Ability id="79EA" source=Hephaistos
+                    }
+                    sync 167.2 Ability id="7949" source=Hephaistos
+                    event conceptual-octaflare-conceptual-tetraflare-13465 182.6 name="Conceptual Octaflare/Conceptual Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7914" "7915"
+                        }
+                    }
+                    event fourfold-fires-13526 188.7 name="Fourfold Fires" {
+                        sync Ability before=300.0 after=10.0 id="78F2" source=Hephaistos
+                    }
+                    event abyssal-fires-13584 194.5 name="Abyssal Fires" {
+                        sync Ability id="7954" source=Hephaistos
+                    }
+                    sync 197.9 Ability id="78F0" source=Hephaistos
+                    event cthonic-vent-1-13677 203.8 name="Cthonic Vent 1" {
+                        sync Ability id="7925" source=Suneater
+                    }
+                    event cthonic-vent-2-13767 212.8 name="Cthonic Vent 2" {
+                        sync Ability id="794E" source=Suneater
+                    }
+                    event tetraflare-octaflare-13770 213.1 name="Tetraflare/Octaflare" {
+                        sync Ability source=Hephaistos {
+                            field id "791E" "791D"
+                        }
+                    }
+                    sync 217.3 Ability id="7108" source=Hephaistos
+                    event cthonic-vent-3-13857 221.8 name="Cthonic Vent 3" {
+                        sync Ability id="7926" source=Suneater
+                    }
+                    event sunforge-13904 226.5 name=Sunforge {
+                        sync Ability source=Hephaistos {
+                            field id "7910" "7911"
+                        }
+                    }
+                    event scorching-fang-sun-s-pinion-13914 227.5 name="Scorching Fang/Sun's Pinion" {
+                        sync Ability source=Hephaistos {
+                            field id "7912" "7913"
+                        }
+                    }
+                    event emergent-octaflare-emergent-tetraflare-13916 227.7 name="Emergent Octaflare/Emergent Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7918" "7919"
+                        }
+                    }
+                    event flameviper-1-13988 234.9 name="Flameviper 1" {
+                        sync Ability id="7945" source=Hephaistos
+                    }
+                    event flameviper-2-14020 238.1 name="Flameviper 2" {
+                        sync Ability id="7946" source=Hephaistos
+                    }
+                    sync 245.2 Ability id="7108" source=Hephaistos
+                    event reforged-reflection-14143 250.4 name="Reforged Reflection" {
+                        sync Ability id="794B" source=Hephaistos
+                    }
+                    event footprint-14208 256.9 name=Footprint {
+                        sync Ability id="7109" source=Hephaistos
+                    }
+                    event quadrupedal-impact-quadrupedal-crush-14271 263.2 name="Quadrupedal Impact/Quadrupedal Crush" {
+                        sync Ability source=Hephaistos {
+                            field id "7A04" "7A05"
+                        }
+                    }
+                    event conceptual-diflare-conceptual-tetraflare-14335 269.6 name="Conceptual Diflare/Conceptual Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "7917" "7916"
+                        }
+                    }
+                    sync 275.8 Ability id="793B" source=Hephaistos
+                    sync 278.0 Ability id="793D" source=Hephaistos
+                    sync 280.2 Ability id="793B" source=Hephaistos
+                    sync 282.4 Ability id="793C" source=Hephaistos
+                    event untargetable-14487 284.8 name=--untargetable--
+                    event blazing-footfalls-14487 284.8 name="Blazing Footfalls" {
+                        sync Ability id="7938" source=Hephaistos
+                    }
+                    event trailblaze-1-14493 285.4 name="Trailblaze 1" {
+                        sync Ability id="793E" source=Hephaistos
+                    }
+                    event emergent-diflare-emergent-tetraflare-14505 286.6 name="Emergent Diflare/Emergent Tetraflare" {
+                        sync Ability source=Hephaistos {
+                            field id "791B" "7919"
+                        }
+                    }
+                    sync 289.5 Ability id="793F" source=Hephaistos
+                    event quadrupedal-impact-quadrupedal-crush-14543 290.4 name="Quadrupedal Impact/Quadrupedal Crush" {
+                        sync Ability id="7107" source=Hephaistos
+                    }
+                    sync 293.3 Ability id="7939" source=Hephaistos
+                    event trailblaze-2-14579 294.0 name="Trailblaze 2" {
+                        sync Ability id="793E" source=Hephaistos
+                    }
+                    sync 296.0 Ability id="793A" source=Hephaistos
+                    event quadrupedal-impact-quadrupedal-crush-14608 296.9 name="Quadrupedal Impact/Quadrupedal Crush" {
+                        sync Ability id="7106" source=Hephaistos
+                    }
+                    event torch-flame-14642 300.3 name="Torch Flame" {
+                        sync Ability id="7927" source=Hephaistos
+                    }
+                    event targetable-14651 301.2 name=--targetable--
+                    sync 306.4 Ability id="7108" source=Hephaistos
+                    event flameviper-1-14777 313.8 name="Flameviper 1" {
+                        sync Ability id="7945" source=Hephaistos
+                    }
+                    event flameviper-2-14809 317.0 name="Flameviper 2" {
+                        sync Ability id="7946" source=Hephaistos
+                    }
+                    sync 324.1 Ability id="7108" source=Hephaistos
+                    event reforged-reflection-14932 329.3 name="Reforged Reflection" {
+                        sync Ability id="794C" source=Hephaistos
+                    }
+                    event snaking-kick-15005 336.6 name="Snaking Kick" {
+                        sync Ability id="7929" source=Hephaistos
+                    }
+                    event gorgomanteia-15066 342.7 name=Gorgomanteia {
+                        sync Ability id="791A" source=Hephaistos
+                    }
+                    event into-the-shadows-15127 348.8 name="Into the Shadows" {
+                        sync Ability id="792A" source=Hephaistos
+                    }
+                    sync 362.8 Ability id="792B" source=Gorgon
+                    event petrifaction-15279 364.0 name=Petrifaction {
+                        sync Ability id="6724" source=Gorgon
+                    }
+                    event gorgospit-outside-15289 365.0 name="Gorgospit (outside)" {
+                        sync Ability id="7932" source="Illusory Hephaistos"
+                    }
+                    event blood-of-the-gorgon-1-15304 366.5 name="Blood of the Gorgon 1" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    event eye-of-the-gorgon-1-15304 366.5 name="Eye of the Gorgon 1" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event illusory-creation-15350 371.1 name="Illusory Creation" {
+                        sync Ability id="7931" source=Hephaistos
+                    }
+                    event blood-of-the-gorgon-2-15364 372.5 name="Blood of the Gorgon 2" {
+                        sync Ability id="792F" source=Hephaistos
+                    }
+                    event eye-of-the-gorgon-2-15364 372.5 name="Eye of the Gorgon 2" {
+                        sync Ability id="792D" source=Hephaistos
+                    }
+                    event gorgospit-line-15439 380.0 name="Gorgospit (line)" {
+                        sync Ability id="7932" source="Illusory Hephaistos"
+                    }
+                    event crown-of-the-gorgon-15455 381.6 name="Crown of the Gorgon" {
+                        sync Ability id="792E" source=Hephaistos
+                    }
+                    event breath-of-the-gorgon-15464 382.5 name="Breath of the Gorgon" {
+                        sync Ability id="7930" source=Hephaistos
+                    }
+                    event genesis-of-flame-15594 395.5 name="Genesis of Flame" {
+                        sync Ability id="7944" source=Hephaistos
+                    }
+                    event untargetable-15674 403.5 name=--untargetable--
+                    event genesis-of-flame-enrage-15724 408.5 name="Genesis of Flame (enrage)" {
+                        sync Ability id="794A" source=Hephaistos
+                    }
+                }
+            }
+        }
+    }
+    phase final {
+        step main {
+            enter Ability id="72C2" source=Hephaistos from="stage/pull" resume-at=5.0
+            enter Ability id="72C2" source=Hephaistos from-phase=door resume-at=5.0
+            enter StartsUsing id="79DF" source=Hephaistos from="stage/pull" resume-at=11.0
+            enter StartsUsing id="79DF" source=Hephaistos from-phase=door resume-at=11.0
+            enter Ability id="75ED" source=Hephaistos resume-at=185.3
+            event auto-50050 5.0 name=--auto--
+            event auto-50080 8.0 name=--auto--
+            event auto-50110 11.0 name=--auto--
+            sync 11.0 StartsUsing before=6000.0 after=10.0 id="79DF" source=Hephaistos
+            event aioniopyr-50160 16.0 name=Aioniopyr {
+                sync Ability id="79DF" source=Hephaistos
+            }
+            event auto-50190 19.0 name=--auto--
+            event auto-50220 22.0 name=--auto--
+            event tyrant-s-unholy-darkness-50272 27.2 name="Tyrant's Unholy Darkness" {
+                sync Ability id="79DD" source=Hephaistos
+            }
+            event auto-50322 32.2 name=--auto--
+            event auto-50353 35.3 name=--auto--
+            event natural-alignment-1-50404 40.4 name="Natural Alignment 1" {
+                sync Ability before=20.0 after=20.0 id="79BB" source=Hephaistos
+            }
+            event twist-nature-50495 49.5 name="Twist Nature" {
+                sync Ability id="79BC" source=Hephaistos
+            }
+            event tyrant-s-flare-50556 55.6 name="Tyrant's Flare" {
+                sync Ability id="7A89" source=Hephaistos
+            }
+            event forcible-fire-iii-forcible-fire-ii-50586 58.6 name="Forcible Fire III/Forcible Fire II" {
+                sync Ability source=Hephaistos {
+                    field id "79BF" "79C0"
+                }
+            }
+            event tyrant-s-flare-50586 58.6 name="Tyrant's Flare" {
+                sync Ability id="7A8A" source=Hephaistos
+            }
+            event forcible-fire-ii-forcible-fire-iii-50646 64.6 name="Forcible Fire II/Forcible Fire III" {
+                sync Ability source=Hephaistos {
+                    field id "79C0" "79BF"
+                }
+            }
+            event ashing-blaze-50646 64.6 name="Ashing Blaze" {
+                sync Ability source=Hephaistos {
+                    field id "79D7" "79D8"
+                }
+            }
+            event forcible-trifire-forcible-difreeze-50764 76.4 name="Forcible Trifire/Forcible Difreeze" {
+                sync Ability source=Hephaistos {
+                    field id "79BD" "79BE"
+                }
+            }
+            event forcible-difreeze-forcible-trifire-50824 82.4 name="Forcible Difreeze/Forcible Trifire" {
+                sync Ability source=Hephaistos {
+                    field id "79BE" "79BD"
+                }
+            }
+            event aioniopyr-50887 88.7 name=Aioniopyr {
+                sync Ability before=20.0 after=20.0 id="79DF" source=Hephaistos
+            }
+            event auto-50917 91.7 name=--auto--
+            event auto-50948 94.8 name=--auto--
+            event tyrant-s-unholy-darkness-51019 101.9 name="Tyrant's Unholy Darkness" {
+                sync Ability id="79DD" source=Hephaistos
+            }
+            event auto-51069 106.9 name=--auto--
+            sync 114.1 Ability id="79AC" source=Hephaistos
+            event high-concept-1-51186 118.6 name="High Concept 1" {
+                sync Ability before=20.0 after=20.0 id="710A" source=Hephaistos
+            }
+            event untargetable-51186 118.6 name=--untargetable--
+            event arcane-control-51263 126.3 name="Arcane Control" {
+                sync Ability id="79B6" source=Hephaistos
+            }
+            event conceptual-shift-51267 126.7 name="Conceptual Shift" {
+                sync Ability id="79AD" source=Hephaistos
+            }
+            event splicer-51267 126.7 name=Splicer {
+                sync Ability id="79B3" source=Hephaistos
+            }
+            event ashing-blaze-51385 138.5 name="Ashing Blaze" {
+                sync Ability source=Hephaistos {
+                    field id "79D7" "79D8"
+                }
+            }
+            event arcane-channel-51385 138.5 name="Arcane Channel" {
+                sync Ability id="79B7" source=Hephaistos
+            }
+            event arcane-control-51446 144.6 name="Arcane Control" {
+                sync Ability id="79B6" source=Hephaistos
+            }
+            event conceptual-shift-51447 144.7 name="Conceptual Shift" {
+                sync Ability id="79AD" source=Hephaistos
+            }
+            event ashing-blaze-51567 156.7 name="Ashing Blaze" {
+                sync Ability source=Hephaistos {
+                    field id "79D7" "79D8"
+                }
+            }
+            event arcane-channel-51567 156.7 name="Arcane Channel" {
+                sync Ability id="79B7" source=Hephaistos
+            }
+            event targetable-51598 159.8 name=--targetable--
+            event deconceptualize-51628 162.8 name=Deconceptualize {
+                sync Ability id="7A8E" source=Hephaistos
+            }
+            event aioniopyr-51709 170.9 name=Aioniopyr {
+                sync Ability before=20.0 after=20.0 id="79DF" source=Hephaistos
+            }
+            event auto-51740 174.0 name=--auto--
+            event auto-51771 177.1 name=--auto--
+            event auto-51801 180.1 name=--auto--
+            event limitless-desolation-51853 185.3 name="Limitless Desolation" {
+                sync Ability id="75ED" source=Hephaistos
+            }
+            event tyrant-s-fire-iii-1-51865 186.5 name="Tyrant's Fire III 1" {
+                sync Ability id="75F0" source=Hephaistos
+            }
+            event tyrant-s-fire-iii-2-51895 189.5 name="Tyrant's Fire III 2" {
+                sync Ability id="75F0" source=Hephaistos
+            }
+            event tyrant-s-fire-iii-3-51925 192.5 name="Tyrant's Fire III 3" {
+                sync Ability id="75F0" source=Hephaistos
+            }
+            event tyrant-s-fire-iii-4-51955 195.5 name="Tyrant's Fire III 4" {
+                sync Ability id="75F0" source=Hephaistos
+            }
+            event tyrant-s-flare-ii-51975 197.5 name="Tyrant's Flare II" {
+                sync Ability id="7A88" source=Hephaistos
+            }
+            event burst-1-51975 197.5 name="Burst 1"
+            event tyrant-s-flare-ii-52004 200.4 name="Tyrant's Flare II"
+            event burst-2-52004 200.4 name="Burst 2"
+            event tyrant-s-flare-ii-52034 203.4 name="Tyrant's Flare II"
+            event burst-3-52034 203.4 name="Burst 3"
+            event tyrant-s-flare-ii-52063 206.3 name="Tyrant's Flare II"
+            event burst-4-52063 206.3 name="Burst 4"
+            event aioniopyr-52132 213.2 name=Aioniopyr {
+                sync Ability before=20.0 after=20.0 id="79DF" source=Hephaistos
+            }
+            event auto-52163 216.3 name=--auto--
+            event auto-52193 219.3 name=--auto--
+            event tyrant-s-unholy-darkness-52263 226.3 name="Tyrant's Unholy Darkness" {
+                sync Ability id="79DD" source=Hephaistos
+            }
+            event auto-52314 231.4 name=--auto--
+            event auto-52344 234.4 name=--auto--
+            event natural-alignment-2-52415 241.5 name="Natural Alignment 2" {
+                sync Ability id="79BB" source=Hephaistos
+            }
+            event inverse-magicks-52476 247.6 name="Inverse Magicks" {
+                sync Ability id="79C2" source=Hephaistos
+            }
+            event twist-nature-52537 253.7 name="Twist Nature" {
+                sync Ability id="79BC" source=Hephaistos
+            }
+            event forcible-fire-iii-forcible-fire-ii-52629 262.9 name="Forcible Fire III/Forcible Fire II" {
+                sync Ability source=Hephaistos {
+                    field id "79BF" "79C0"
+                }
+            }
+            event forcible-fire-ii-forcible-fire-iii-52689 268.9 name="Forcible Fire II/Forcible Fire III" {
+                sync Ability source=Hephaistos {
+                    field id "79C0" "79BF"
+                }
+            }
+            event forcible-trifire-forcible-difreeze-52818 281.8 name="Forcible Trifire/Forcible Difreeze" {
+                sync Ability source=Hephaistos {
+                    field id "79BD" "79BE"
+                }
+            }
+            event forcible-difreeze-forcible-trifire-52879 287.9 name="Forcible Difreeze/Forcible Trifire" {
+                sync Ability source=Hephaistos {
+                    field id "79BE" "79BD"
+                }
+            }
+            event ashing-blaze-52938 293.8 name="Ashing Blaze" {
+                sync Ability source=Hephaistos {
+                    field id "79D7" "79D8"
+                }
+            }
+            event aioniopyr-53019 301.9 name=Aioniopyr {
+                sync Ability before=20.0 after=20.0 id="79DF" source=Hephaistos
+            }
+            event auto-53050 305.0 name=--auto--
+            event auto-53080 308.0 name=--auto--
+            event tyrant-s-unholy-darkness-53150 315.0 name="Tyrant's Unholy Darkness" {
+                sync Ability id="79DD" source=Hephaistos
+            }
+            event auto-53202 320.2 name=--auto--
+            sync 327.2 Ability id="79AC" source=Hephaistos
+            event high-concept-2-53317 331.7 name="High Concept 2" {
+                sync Ability before=20.0 after=20.0 id="710A" source=Hephaistos
+            }
+            event untargetable-53317 331.7 name=--untargetable--
+            event arcane-control-53394 339.4 name="Arcane Control" {
+                sync Ability id="79B6" source=Hephaistos
+            }
+            event conceptual-shift-53398 339.8 name="Conceptual Shift" {
+                sync Ability id="79AD" source=Hephaistos
+            }
+            event splicer-53398 339.8 name=Splicer {
+                sync Ability id="79B3" source=Hephaistos
+            }
+            event ashing-blaze-53516 351.6 name="Ashing Blaze" {
+                sync Ability source=Hephaistos {
+                    field id "79D7" "79D8"
+                }
+            }
+            event arcane-channel-53516 351.6 name="Arcane Channel" {
+                sync Ability id="79B7" source=Hephaistos
+            }
+            event arcane-control-53577 357.7 name="Arcane Control" {
+                sync Ability id="79B6" source=Hephaistos
+            }
+            event conceptual-shift-53578 357.8 name="Conceptual Shift" {
+                sync Ability id="79AD" source=Hephaistos
+            }
+            event end-of-days-53700 370.0 name="End of Days" {
+                sync Ability id="79B9" source="Illusory Hephaistos"
+            }
+            event arcane-channel-53700 370.0 name="Arcane Channel" {
+                sync Ability id="79B7" source=Hephaistos
+            }
+            event targetable-53739 373.9 name=--targetable--
+            event ego-death-53900 390.0 name="Ego Death" {
+                sync Ability id="79BA" source=Hephaistos
+            }
+            sync 403.4 Ability id="79F0" source=Hephaistos
+            event aionagonia-1-54245 424.5 name="Aionagonia 1" {
+                sync Ability before=20.0 after=20.0 id="7A22" source=Hephaistos
+            }
+            event dominion-54346 434.6 name=Dominion {
+                sync Ability id="79D9" source=Hephaistos
+            }
+            event orogenic-deformation-54357 435.7 name="Orogenic Deformation" {
+                sync Ability id="79DB" source=Hephaistos
+            }
+            event orogenic-shift-1-54427 442.7 name="Orogenic Shift 1" {
+                sync Ability id="79DC" source=Hephaistos
+            }
+            event orogenic-shift-2-54487 448.7 name="Orogenic Shift 2" {
+                sync Ability id="79DC" source=Hephaistos
+            }
+            event aionagonia-2-54538 453.8 name="Aionagonia 2" {
+                sync Ability id="7A22" source=Hephaistos
+            }
+            event dominion-54639 463.9 name=Dominion {
+                sync Ability id="79D9" source=Hephaistos
+            }
+            event orogenic-deformation-54650 465.0 name="Orogenic Deformation" {
+                sync Ability id="79DB" source=Hephaistos
+            }
+            event orogenic-shift-1-54720 472.0 name="Orogenic Shift 1" {
+                sync Ability id="79DC" source=Hephaistos
+            }
+            event orogenic-shift-2-54780 478.0 name="Orogenic Shift 2" {
+                sync Ability id="79DC" source=Hephaistos
+            }
+            event aionagonia-3-54830 483.0 name="Aionagonia 3" {
+                sync Ability before=20.0 after=20.0 id="7A22" source=Hephaistos
+            }
+            sync 490.3 StartsUsing before=50.0 after=50.0 id="79E4" source=Hephaistos
+            event ego-death-enrage-55063 506.3 name="Ego Death (enrage)" {
+                sync Ability id="79E4" source=Hephaistos
+            }
+        }
+    }
+}

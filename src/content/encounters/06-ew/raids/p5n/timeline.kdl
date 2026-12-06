@@ -1,0 +1,152 @@
+// Adapted from cactbot's 06-ew/raid/p5n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Abyssos: The Fifth Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 10.3 Ability id="76D6" source=Proto-Carbuncle before=11.0 after=10.0
+            event searing-ray-191 19.1 name="Searing Ray" {
+                sync Ability id="76D7" source=Proto-Carbuncle
+            }
+            event ruby-glow-282 28.2 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle
+            }
+            sync 31.4 Ability id="76D6" source=Proto-Carbuncle
+            event searing-ray-397 39.7 name="Searing Ray" {
+                sync Ability id="76D8" source=Proto-Carbuncle
+            }
+            event crunch-519 51.9 name=Crunch {
+                sync Ability id="76F0" source=Proto-Carbuncle
+            }
+            event topaz-stones-591 59.1 name="Topaz Stones" {
+                sync Ability id="76DE" source=Proto-Carbuncle
+            }
+            sync 59.1 Ability id="76DF" source=Proto-Carbuncle
+            event ruby-glow-753 75.3 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle
+            }
+            event topaz-stones-814 81.4 name="Topaz Stones" {
+                sync Ability id="76DE" source=Proto-Carbuncle
+            }
+            sync 81.4 Ability id="76DF" source=Proto-Carbuncle
+            event sonic-howl-976 97.6 name="Sonic Howl" {
+                sync Ability id="76F2" source=Proto-Carbuncle
+            }
+            sync 101.8 Ability id="76D6" source=Proto-Carbuncle
+            event searing-ray-1104 110.4 name="Searing Ray" {
+                sync Ability id="76D7" source=Proto-Carbuncle
+            }
+            event crunch-1176 117.6 name=Crunch {
+                sync Ability id="76F0" source=Proto-Carbuncle
+            }
+            event sonic-howl-1267 126.7 name="Sonic Howl" {
+                sync Ability id="76F2" source=Proto-Carbuncle
+            }
+            sync 128.8 Ability id="76E3" source=Proto-Carbuncle
+            sync 138.9 Ability id="78EA" source=Proto-Carbuncle
+            event untargetable-1442 144.2 name=--untargetable-- {
+                sync Ability id="78EB" source=Proto-Carbuncle
+            }
+            event targetable-1892 189.2 name=--targetable--
+            event ruby-glow-1997 199.7 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle before=20.0 after=20.0
+            }
+            event topaz-stones-2058 205.8 name="Topaz Stones" {
+                sync Ability id="76DE" source=Proto-Carbuncle
+            }
+            sync 205.8 Ability id="76DF" source=Proto-Carbuncle
+            event toxic-crunch-2209 220.9 name="Toxic Crunch" {
+                sync Ability id="76F1" source=Proto-Carbuncle
+            }
+            event venom-squall-2380 238.0 name="Venom Squall" {
+                sync Ability id="76EC" source=Proto-Carbuncle
+            }
+            event venom-rain-2458 245.8 name="Venom Rain" {
+                sync Ability id="76ED" source=Proto-Carbuncle
+            }
+            event venom-pool-2528 252.8 name="Venom Pool" {
+                sync Ability id="76EF" source=Proto-Carbuncle
+            }
+            event sonic-howl-2612 261.2 name="Sonic Howl" {
+                sync Ability id="76F2" source=Proto-Carbuncle
+            }
+            event topaz-stones-2723 272.3 name="Topaz Stones" {
+                sync Ability id="76DE" source=Proto-Carbuncle
+            }
+            sync 272.3 Ability id="76DF" source=Proto-Carbuncle
+            event toxic-crunch-2814 281.4 name="Toxic Crunch" {
+                sync Ability id="76F1" source=Proto-Carbuncle
+            }
+            sync 300.6 Ability id="76E3" source=Proto-Carbuncle
+            event untargetable-3118 311.8 name=--untargetable-- {
+                sync Ability id="76E5" source=Proto-Carbuncle
+            }
+            event starving-stampede-3118 311.8 name="Starving Stampede" duration=6.0 {
+                sync Ability id="76E5" source=Proto-Carbuncle
+            }
+            event targetable-3178 317.8 name=--targetable--
+            sync 324.8 Ability id="7A21" source=Proto-Carbuncle before=5.0 after=5.0
+            sync 325.9 Ability id="76D6" source=Proto-Carbuncle
+            event ruby-glow-3341 334.1 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle
+            }
+        }
+        step rotation {
+            enter Ability id="76E6" source=Proto-Carbuncle from="fight/opening" at=340.2 before=5 after=5
+            after 340.2 from="fight/opening"
+            // A later Topaz Cluster resolution starts a new rotation.
+            enter Ability id="76E6" source=Proto-Carbuncle from="fight/rotation" at=148.5 before=5 after=5
+            event topaz-cluster-3402 0.0 name="Topaz Cluster"
+            sync 2.0 Ability id="76E8" source=Proto-Carbuncle
+            sync 4.0 Ability id="76E9" source=Proto-Carbuncle
+            sync 6.0 Ability id="76EA" source=Proto-Carbuncle
+            sync 19.1 Ability id="76D6" source=Proto-Carbuncle
+            event searing-ray-3681 27.9 name="Searing Ray" {
+                sync Ability id="76D7" source=Proto-Carbuncle
+            }
+            event ruby-glow-3823 42.1 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle
+            }
+            event topaz-stones-3884 48.2 name="Topaz Stones" {
+                sync Ability id="76DE" source=Proto-Carbuncle
+            }
+            sync 48.2 Ability id="76DF" source=Proto-Carbuncle
+            sync 54.3 Ability id="76D6" source=Proto-Carbuncle
+            event searing-ray-4028 62.6 name="Searing Ray" {
+                sync Ability id="76D8" source=Proto-Carbuncle
+            }
+            event toxic-crunch-4159 75.7 name="Toxic Crunch" {
+                sync Ability id="76F1" source=Proto-Carbuncle
+            }
+            event ruby-glow-4250 84.8 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle
+            }
+            event topaz-stones-4311 90.9 name="Topaz Stones" {
+                sync Ability id="76DE" source=Proto-Carbuncle
+            }
+            sync 90.9 Ability id="76DF" source=Proto-Carbuncle
+            event venom-squall-4382 98.0 name="Venom Squall" {
+                sync Ability id="76EC" source=Proto-Carbuncle
+            }
+            event venom-rain-4460 105.8 name="Venom Rain" {
+                sync Ability id="76ED" source=Proto-Carbuncle
+            }
+            event venom-pool-4530 112.8 name="Venom Pool" {
+                sync Ability id="76EF" source=Proto-Carbuncle
+            }
+            event sonic-howl-4633 123.1 name="Sonic Howl" {
+                sync Ability id="76F2" source=Proto-Carbuncle
+            }
+            event toxic-crunch-4755 135.3 name="Toxic Crunch" {
+                sync Ability id="76F1" source=Proto-Carbuncle
+            }
+            event ruby-glow-4826 142.4 name="Ruby Glow" {
+                sync Ability id="76D4" source=Proto-Carbuncle
+            }
+            event topaz-cluster-4887 148.5 name="Topaz Cluster"
+        }
+    }
+}

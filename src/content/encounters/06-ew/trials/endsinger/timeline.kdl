@@ -1,0 +1,225 @@
+// Adapted from cactbot's 06-ew/trial/endsinger.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Final Day" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase opening {
+        step elegeia {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 8.7 StartsUsing before=15.0 after=15.0 id="662C" source="The Endsinger"
+            event elegeia-137 13.7 name=Elegeia {
+                sync Ability id="662C" source="The Endsinger"
+            }
+            event elegeia-369 36.9 name=Elegeia {
+                sync Ability id="662C" source="The Endsinger"
+            }
+            event galaxias-561 56.1 name=Galaxias {
+                sync Ability id="6C69" source="The Endsinger"
+            }
+            event elenchos-693 69.3 name=Elenchos {
+                sync Ability id="6644" source="The Endsinger"
+            }
+            sync 87.6 Ability id="664A" source="The Endsinger"
+            event death-s-embrace-936 93.6 name="Death's Embrace" {
+                sync Ability id="6649" source="The Endsinger"
+            }
+            event aporrhoia-1058 105.8 name=Aporrhoia {
+                sync Ability id="663D" source="The Endsinger"
+            }
+            event elenchos-1154 115.4 name=Elenchos {
+                sync Ability id="663E" source="The Endsinger"
+            }
+            event hubris-1200 120.0 name=Hubris {
+                sync Ability id="6652" source="The Endsinger"
+            }
+            event elegeia-unforgotten-1322 132.2 name="Elegeia Unforgotten" {
+                sync Ability id="6682" source="The Endsinger"
+            }
+            event fatalism-1584 158.4 name=Fatalism {
+                sync Ability id="6632" source="The Endsinger"
+            }
+            event elegeia-unforgotten-1856 185.6 name="Elegeia Unforgotten" {
+                sync Ability id="6682" source="The Endsinger"
+            }
+            event fatalism-2117 211.7 name=Fatalism {
+                sync Ability id="6632" source="The Endsinger"
+            }
+            event galaxias-2239 223.9 name=Galaxias {
+                sync Ability id="6C69" source="The Endsinger"
+            }
+            event ekstasis-2381 238.1 name=Ekstasis {
+                sync Ability id="6645" source="The Endsinger"
+            }
+            event epigonoi-2419 241.9 name=Epigonoi {
+                sync Ability id="6646" source="The Endsinger"
+            }
+            sync 244.4 Ability id="6647" source="The Endsinger"
+            sync 262.1 Ability id="6692" source="The Endsinger"
+            event untargetable-2651 265.1 name=--untargetable--
+            event interstellar-2744 274.4 name=Interstellar {
+                sync Ability id="664D" source="The Endsinger"
+            }
+            event nemesis-2766 276.6 name=Nemesis {
+                sync Ability id="664E" source="The Endsinger"
+            }
+            event targetable-2826 282.6 name=--targetable--
+            event aporrhoia-2857 285.7 name=Aporrhoia {
+                sync Ability id="663D" source="The Endsinger"
+            }
+            event elenchos-2953 295.3 name=Elenchos {
+                sync Ability id="663E" source="The Endsinger"
+            }
+            event elegeia-unforgotten-3131 313.1 name="Elegeia Unforgotten" {
+                sync Ability id="6682" source="The Endsinger"
+            }
+            event elegeia-unforgotten-3323 332.3 name="Elegeia Unforgotten" {
+                sync Ability id="6682" source="The Endsinger"
+            }
+            event fatalism-3575 357.5 name=Fatalism {
+                sync Ability id="6632" source="The Endsinger"
+            }
+            event galaxias-3697 369.7 name=Galaxias {
+                sync Ability id="6C69" source="The Endsinger"
+            }
+            event fatalism-3759 375.9 name=Fatalism {
+                sync Ability id="6632" source="The Endsinger"
+            }
+            event nemesis-3880 388.0 name=Nemesis {
+                sync Ability id="6654" source="The Endsinger"
+            }
+            sync 401.2 Ability id="664A" source="The Endsinger"
+            event death-s-embrace-4072 407.2 name="Death's Embrace" {
+                sync Ability id="6649" source="The Endsinger"
+            }
+            event elenchos-4173 417.3 name=Elenchos {
+                sync Ability id="6644" source="The Endsinger"
+            }
+            event hubris-4264 426.4 name=Hubris {
+                sync Ability id="6652" source="The Endsinger"
+            }
+            event aporrhoia-4366 436.6 name=Aporrhoia {
+                sync Ability id="663D" source="The Endsinger"
+            }
+            event elenchos-4462 446.2 name=Elenchos {
+                sync Ability id="663E" source="The Endsinger"
+            }
+            event elenchos-4508 450.8 name=Elenchos {
+                sync Ability id="6644" source="The Endsinger"
+            }
+            event elegeia-4640 464.0 name=Elegeia {
+                sync Ability id="662C" source="The Endsinger"
+            }
+            event nemesis-4832 483.2 name=Nemesis {
+                sync Ability id="6654" source="The Endsinger"
+            }
+            event untargetable-4903 490.3 name=--untargetable--
+            event interstellar-4996 499.6 name=Interstellar {
+                sync Ability id="664D" source="The Endsinger"
+            }
+            event nemesis-5018 501.8 name=Nemesis {
+                sync Ability id="664E" source="The Endsinger"
+            }
+            event targetable-5078 507.8 name=--targetable--
+            sync 513.9 Ability id="664A" source="The Endsinger"
+            event death-s-embrace-5199 519.9 name="Death's Embrace" {
+                sync Ability id="6649" source="The Endsinger"
+            }
+            event hubris-5392 539.2 name=Hubris {
+                sync Ability id="6652" source="The Endsinger"
+            }
+            event aporrhoia-5494 549.4 name=Aporrhoia {
+                sync Ability id="663D" source="The Endsinger"
+            }
+            event elenchos-5590 559.0 name=Elenchos {
+                sync Ability id="663E" source="The Endsinger"
+            }
+            event elenchos-5635 563.5 name=Elenchos {
+                sync Ability id="6644" source="The Endsinger"
+            }
+            event elegeia-5767 576.7 name=Elegeia {
+                sync Ability id="662C" source="The Endsinger"
+            }
+        }
+    }
+    phase intermission {
+        step planetes {
+            enter Ability from-phase=opening id="6B58" source="The Endsinger"
+            enter Ability resume-at=0 id="6B58" source="The Endsinger"
+            event planetes-10000 0.0 name=Planetes
+            event untargetable-10000 0.0 name=--untargetable--
+            event targetable-10143 14.3 name=--targetable--
+            event meteor-radiant-10234 23.4 name="Meteor Radiant" {
+                sync Ability id="6656" source=Kakodaimon
+            }
+            event crash-10352 35.2 name=Crash {
+                sync Ability id="6657" source=Kakodaimon
+            }
+            event crash-10402 40.2 name=Crash {
+                sync Ability id="6657" source=Kakodaimon
+            }
+            event crash-10452 45.2 name=Crash {
+                sync Ability id="6657" source=Kakodaimon
+            }
+            event crash-10502 50.2 name=Crash {
+                sync Ability id="6657" source=Kakodaimon
+            }
+            event meteor-outburst-10566 56.6 name="Meteor Outburst" {
+                sync Ability id="665C" source=Kakodaimon
+            }
+        }
+        step katastrophe {
+            enter Ability from="intermission/planetes" at=67.8 before=2.5 after=2.5 id="665B" source=Kakodaimon
+            after 67.8 from="intermission/planetes"
+            enter Ability from="intermission/katastrophe" at=11.1 before=2.5 after=2.5 id="665B" source=Kakodaimon
+            event katastrophe-10678 0.0 name=Katastrophe
+            event katastrophe-10789 11.1 name=Katastrophe
+            event katastrophe-10900 22.2 name=Katastrophe
+            event katastrophe-11011 33.3 name=Katastrophe
+            event katastrophe-11122 44.4 name=Katastrophe
+            event katastrophe-11233 55.5 name=Katastrophe
+        }
+        step ultimate-fate {
+            enter BattleTalk2 instanceContentTextId="7552" {
+                from "opening/elegeia" "intermission/planetes" "intermission/katastrophe"
+            }
+            enter BattleTalk2 resume-at=0 instanceContentTextId="7552"
+            enter Ability resume-at=12.2 id="6B59" source="The Endsinger" {
+                from "opening/elegeia" "intermission/planetes" "intermission/katastrophe"
+            }
+            enter Ability resume-at=12.2 id="6B59" source="The Endsinger"
+            event ultimate-fate-12122 12.2 name="Ultimate Fate" {
+                sync Ability before=10.0 after=10.0 id="6B59" source="The Endsinger"
+            }
+            event targetable-12189 18.9 name=--targetable--
+        }
+    }
+    phase final {
+        step fatalism {
+            enter Ability from-phase=opening id="6B5B" source="The Endsinger"
+            enter Ability from-phase=intermission id="6B5B" source="The Endsinger"
+            enter Ability resume-at=0 id="6B5B" source="The Endsinger"
+            event fatalism-20000 0.0 name=Fatalism
+            event untargetable-20360 36.0 name=--untargetable--
+            event targetable-20740 74.0 name=--targetable--
+            event telos-20861 86.1 name=Telos {
+                sync Ability id="665E" source="The Endsinger"
+            }
+        }
+        step telomania {
+            enter Ability from="final/fatalism" at=99.3 before=2.5 after=2.5 id="665F" source="The Endsinger"
+            after 99.3 from="final/fatalism"
+            enter Ability from="final/telomania" at=25.2 before=10.0 after=30.0 id="665F" source="The Endsinger"
+            event telomania-cast-20993 0.0 name="Telomania (cast)"
+            event telomania-small-x4-21036 4.3 name="Telomania (small) x4" duration=5.0
+            event telomania-big-21146 15.3 name="Telomania (big)" {
+                sync Ability id="6661" source="The Endsinger"
+            }
+            event dead-star-x3-21201 20.8 name="Dead Star x3" duration=6.0
+            event telomania-cast-21245 25.2 name="Telomania (cast)"
+            event telomania-small-x4-21288 29.5 name="Telomania (small) x4" duration=5.0
+            event telomania-big-21398 40.5 name="Telomania (big)"
+            event dead-star-x3-21453 46.0 name="Dead Star x3" duration=6.0
+        }
+    }
+}

@@ -1,0 +1,30 @@
+[messages]
+baitTogether = "Stack to Bait Puddles"
+outAndAway = "Out and Away"
+wall = "Wall"
+inThenSpread = "In => Spread"
+inThenStack = "In => Healer Groups"
+wallThenSpread = "Wall => Spread"
+wallThenStack = "Wall + Healer Groups"
+spreadOut = "Spread Out"
+proteanSpread = "Protean Spread"
+baitThenSpread = "Bait Middle => Out + Spread"
+rushTether = "Brutal Rush tether on You"
+partnerStack = "Partner Stack"
+partnerStackUnmarked = "Partner Stack (unmarked)"
+flareOnYou = "Flare on YOU"
+baitMiddle = "Bait Middle"
+puddleNumber = "{{count}}"
+circle = "Red Circle"
+triangle = "Green Triangle"
+square = "Purple Square"
+cross = "Blue X"
+
+[names]
+Barbariccia = "$&"
+"Stiff Breeze" = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

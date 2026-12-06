@@ -1,0 +1,21 @@
+[messages]
+leftFlank = "Left Flank"
+rightFlank = "Right Flank"
+threeWings = "$t(wing.{{first}}) => $t(wing.{{second}}) => $t(wing.{{third}})"
+"wing.left" = "Left"
+"wing.right" = "Right"
+followDonut = "Follow Donut"
+shortThenLongDonuts = "Short Donut => Long Donut"
+followDonutAvoidCleave = "Follow Donut (avoid cleave)"
+avoidSpheres = "Avoid Spheres"
+avoidChainedPlatforms = "Avoid Chained Platforms"
+
+[names]
+Anthropos = "$&"
+Athena = "$&"
+"Thymou Idea" = "$&"
+
+[timeline]
+'--adds targetable--' = "Adds targetable"
+'--untargetable--' = '$t(global.untargetable)'
+'--targetable--' = '$t(global.targetable)'

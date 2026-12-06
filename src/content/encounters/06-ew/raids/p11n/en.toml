@@ -1,0 +1,20 @@
+[messages]
+lineThenIn = "Line Cleave -> In"
+lineThenOut = "Line Cleave -> Out"
+lightPuddle = "Get in light puddle"
+darkPuddle = "Get in dark puddle"
+baitPuddles = "Bait puddles x2"
+knockbackThenIn = "Knockback -> get in"
+knockbackStayOut = "Knockback -> stay out"
+tankBusters = "Tank Busters"
+cleaveThenIn = "Cleaving {{target}} -> get in"
+cleaveStayIn = "Cleave on YOU -> stay in"
+stackThenOut = "Stack on {{target}} -> get out"
+lineThenInOnDark = "Line Cleave -> In on dark adds"
+
+[names]
+"^Themis$" = "$&"
+"Illusory Themis" = "$&"
+
+[timeline]
+'--center--' = '$t(global.middle)'

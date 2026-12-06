@@ -1,0 +1,233 @@
+// Adapted from cactbot's 06-ew/trial/sophia-un.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Containment Bay P1T6 (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="7DB8" source=Sophia resume-at=110.6
+            enter Ability id="7D9C" source=Sophia resume-at=250.0
+            enter Ability from="fight/main" at=639.0 before=30.0 after=30.0 resume-at=420.5 id="7DA4" source=Sophia
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event thunder-ii-120 12.0 name="Thunder II" {
+                sync Ability before=12.0 after=5.0 id="7DAA" source=Sophia
+            }
+            event gnosis-224 22.4 name=Gnosis {
+                sync Ability id="7DBC" source=Barbelo
+            }
+            event arms-of-wisdom-414 41.4 name="Arms Of Wisdom?" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event clones-appear-560 56.0 name="--clones appear--" {
+                sync AddedCombatant before=56.0 after=5.0 name="Aion Teleos"
+            }
+            event thunder-ii-iii-636 63.6 name="Thunder II/III" {
+                sync Ability source=Sophia {
+                    field id "7DA6" "7DAA"
+                }
+            }
+            sync 63.6 Ability before=30.0 after=2.5 id="7DA5" source="Aion Teleos"
+            event aero-iii-697 69.7 name="Aero III" {
+                sync Ability id="7DA8" source=Sophia
+            }
+            sync 69.7 Ability id="7DA5" source="Aion Teleos"
+            event execute-798 79.8 name=Execute {
+                sync Ability id="7DA4" source=Sophia
+            }
+            event arms-of-wisdom-902 90.2 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event cloudy-heavens-1106 110.6 name="Cloudy Heavens" {
+                sync Ability before=110.6 after=0.0 id="7DB8" source=Sophia
+            }
+            event untargetable-1116 111.6 name=--untargetable--
+            event adds-spawn-1116 111.6 name="--adds spawn--"
+            event horizontal-kenoma-vertical-kenoma-1209 120.9 name="Horizontal Kenoma/Vertical Kenoma" {
+                sync Ability source="The First Demiurge" {
+                    field id "7DB5" "7DB6"
+                }
+            }
+            event gnostic-spear-1219 121.9 name="Gnostic Spear" {
+                sync Ability id="7DB3" source="The Third Demiurge"
+            }
+            event divine-spark-1259 125.9 name="Divine Spark"
+            event ring-of-pain-1290 129.0 name="Ring Of Pain" {
+                sync Ability id="7DB4" source="The Third Demiurge"
+            }
+            event horizontal-kenoma-vertical-kenoma-1351 135.1 name="Horizontal Kenoma/Vertical Kenoma" {
+                sync Ability source="The First Demiurge" {
+                    field id "7DB5" "7DB6"
+                }
+            }
+            event gnostic-spear-1473 147.3 name="Gnostic Spear?" {
+                sync Ability id="7DB3" source="The Third Demiurge"
+            }
+            event horizontal-kenoma-vertical-kenoma-1492 149.2 name="Horizontal Kenoma/Vertical Kenoma" {
+                sync Ability source="The First Demiurge" {
+                    field id "7DB5" "7DB6"
+                }
+            }
+            event zombification-enrage-1916 191.6 name="Zombification Enrage?"
+            event the-scales-of-wisdom-2500 250.0 name="The Scales Of Wisdom" {
+                sync Ability before=250.0 after=5.0 id="7D9C" source=Sophia
+            }
+            event the-scales-of-wisdom-2675 267.5 name="The Scales Of Wisdom" {
+                sync Ability id="7DC6" source=Sophia
+            }
+            event targetable-2729 272.9 name=--targetable--
+            event quasar-snapshot-2808 280.8 name="Quasar (Snapshot)" {
+                sync Ability source=Sophia {
+                    field id "7D9B" "7DA1"
+                }
+            }
+            event quasar-meteor-detonate-2868 286.8 name="Quasar (Meteor Detonate)" {
+                sync Ability id="7E81" source=Sophia
+            }
+            event aero-iii-thunder-ii-thunder-iii-2913 291.3 name="Aero III/Thunder II/Thunder III" {
+                sync Ability before=41.3 after=5.0 source=Sophia {
+                    field id "7DA6" "7DA8" "7DAA"
+                }
+            }
+            event quasar-tethers-2971 297.1 name="Quasar Tethers" {
+                sync Ability id="7D9B" source=Sophia
+            }
+            event quasar-tilt-3057 305.7 name="Quasar (Tilt)" {
+                sync Ability id="7E46" source=Sophia
+            }
+            event cintamani-x2-3107 310.7 name="Cintamani x2" duration=3.0
+            event arms-of-wisdom-3188 318.8 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event thunder-ii-3283 328.3 name="Thunder II" {
+                sync Ability before=35.8 after=5.0 id="7DAA" source=Sophia
+            }
+            event quasar-tethers-3340 334.0 name="Quasar Tethers" {
+                sync Ability id="7DA1" source=Sophia
+            }
+            event untargetable-3350 335.0 name=--untargetable--
+            event onrush-3412 341.2 name=Onrush {
+                sync Ability id="7DBB" source=Sophia
+            }
+            event quasar-tilt-3418 341.8 name="Quasar (Tilt)"
+            event targetable-3454 345.4 name=--targetable--
+            event dischordant-cleansing-3615 361.5 name="Dischordant Cleansing"
+            event cintamani-x2-3615 361.5 name="Cintamani x2" duration=3.0
+            event arms-of-wisdom-3708 370.8 name="Arms Of Wisdom" {
+                sync Ability before=30.0 after=5.0 id="7DBE" source=Sophia
+            }
+            event clones-appear-3790 379.0 name="--clones appear--" {
+                sync AddedCombatant before=60.0 after=20.0 name="Aion Teleos"
+            }
+            event cintamani-x3-3820 382.0 name="Cintamani x3" duration=6.0
+            sync 393.3 Ability id="7DA5" source="Aion Teleos"
+            event thunder-ii-iii-3933 393.3 name="Thunder II/III" {
+                sync Ability source=Sophia {
+                    field id "7DA6" "7DAA"
+                }
+            }
+            sync 399.4 Ability id="7DA5" source="Aion Teleos"
+            event aero-iii-3994 399.4 name="Aero III" {
+                sync Ability before=30.0 after=5.0 id="7DA8" source=Sophia
+            }
+            event arms-of-wisdom-4085 408.5 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event light-dew-4198 419.8 name="Light Dew" {
+                sync Ability id="7DB9" source=Barbelo
+            }
+            event execute-4205 420.5 name=Execute {
+                sync Ability before=30.0 after=30.0 id="7DA4" source=Sophia
+            }
+            event cintamani-x3-4293 429.3 name="Cintamani x3" duration=6.0
+            event arms-of-wisdom-4407 440.7 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event quasar-tethers-4465 446.5 name="Quasar Tethers" {
+                sync Ability id="7D9B" source=Sophia
+            }
+            event quasar-tilt-4552 455.2 name="Quasar (Tilt)" {
+                sync Ability id="7E46" source=Sophia
+            }
+            event light-dew-4577 457.7 name="Light Dew" {
+                sync Ability before=30.0 after=30.0 id="7DB9" source=Barbelo
+            }
+            event thunder-iii-4700 470.0 name="Thunder III" {
+                sync Ability id="7DA6" source=Sophia
+            }
+            event arms-of-wisdom-4783 478.3 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event quasar-tethers-4845 484.5 name="Quasar Tethers" {
+                sync Ability id="7DA1" source=Sophia
+            }
+            event untargetable-4855 485.5 name=--untargetable--
+            event quasar-tilt-4932 493.2 name="Quasar (Tilt)" {
+                sync Ability id="7E46" source=Sophia
+            }
+            event onrush-4947 494.7 name=Onrush {
+                sync Ability id="7DBB" source=Sophia
+            }
+            event light-dew-4957 495.7 name="Light Dew" {
+                sync Ability before=30.0 after=30.0 id="7DBA" source=Barbelo
+            }
+            event targetable-4990 499.0 name=--targetable--
+            event cintamani-x3-5071 507.1 name="Cintamani x3" duration=6.0
+            event arms-of-wisdom-5183 518.3 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event thunder-ii-5254 525.4 name="Thunder II" {
+                sync Ability id="7DAA" source=Sophia
+            }
+            event dischordant-cleansing-5359 535.9 name="Dischordant Cleansing"
+            event gnosis-5397 539.7 name=Gnosis {
+                sync Ability before=30.0 after=5.0 id="7DBC" source=Barbelo
+            }
+            event arms-of-wisdom-5522 552.2 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event quasar-tethers-5670 567.0 name="Quasar Tethers" {
+                sync Ability id="7D9B" source=Sophia
+            }
+            event dischordant-cleansing-5683 568.3 name="Dischordant Cleansing"
+            event quasar-tilt-5757 575.7 name="Quasar (Tilt)"
+            event clones-appear-5775 577.5 name="--clones appear--" {
+                sync AddedCombatant before=60.0 after=5.0 name="Aion Teleos"
+            }
+            event cintamani-x3-5815 581.5 name="Cintamani x3" duration=6.0
+            event arms-of-wisdom-5928 592.8 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            sync 599.9 Ability before=10.0 after=2.5 id="7DA5" source="Aion Teleos"
+            event thunder-ii-iii-5999 599.9 name="Thunder II/III" {
+                sync Ability source=Sophia {
+                    field id "7DA6" "7DAA"
+                }
+            }
+            sync 606.1 Ability id="7DA5" source="Aion Teleos"
+            event aero-iii-6061 606.1 name="Aero III" {
+                sync Ability id="7DA8" source=Sophia
+            }
+            event quasar-snapshot-6119 611.9 name="Quasar (Snapshot)" {
+                sync Ability source=Sophia {
+                    field id "7D9B" "7DA1"
+                }
+            }
+            event quasar-meteor-detonate-6179 617.9 name="Quasar (Meteor Detonate)" {
+                sync Ability id="7E81" source=Sophia
+            }
+            event arms-of-wisdom-6244 624.4 name="Arms Of Wisdom" {
+                sync Ability id="7DBE" source=Sophia
+            }
+            event dischordant-cleansing-6366 636.6 name="Dischordant Cleansing"
+            event execute-6390 639.0 name=Execute
+            event cintamani-x3-6509 650.9 name="Cintamani x3"
+            event arms-of-wisdom-6623 662.3 name="Arms Of Wisdom"
+            event quasar-tethers-6681 668.1 name="Quasar Tethers"
+            event quasar-tilt-6769 676.9 name="Quasar (Tilt)"
+            event light-dew-6793 679.3 name="Light Dew"
+            event thunder-iii-6916 691.6 name="Thunder III"
+            event arms-of-wisdom-6999 699.9 name="Arms Of Wisdom"
+        }
+    }
+}

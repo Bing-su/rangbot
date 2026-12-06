@@ -1,0 +1,23 @@
+[names]
+"Execrated Wile" = "Execrated Wile"
+Zurvan = "Zurvan"
+
+[timeline]
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"
+
+[messages]
+waveCannon = "Wave Cannon"
+waveCannonTarget = "Wave Cannon on YOU"
+avoidWaveCannon = "Away from {{target}} -- Wave Cannon"
+demonClawYou = "Knockback from boss on YOU"
+demonicSpread = "Spread -- Don't stack!"
+outsideHitbox = "Stay outside hitbox"
+baitSouthernCross = "Bait Ice Puddles"
+tethered = "Tethered"
+tetherBuddy = "Tethered with {{buddy}}"
+fireOnYou = "Fire on you"
+iceOnYou = "Ice on you"
+sealFire = "Fire towers with {{buddy}}"
+sealIce = "Ice towers with {{buddy}}"
+checkSeal = "Check mark and tether partner for towers"

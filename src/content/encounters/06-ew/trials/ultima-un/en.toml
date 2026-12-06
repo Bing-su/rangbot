@@ -1,0 +1,15 @@
+[names]
+"The Ultima Weapon" = "The Ultima Weapon"
+"Ultima Garuda" = "Ultima Garuda"
+"Ultima Titan" = "Ultima Titan"
+"Ultima Ifrit" = "Ultima Ifrit"
+
+[messages]
+homingLasers = "Spread--Homing Lasers"
+meleeKnockback = "Melee knockback"
+homingOnYou = "Homing Aetheroplasm on YOU"
+avoidHomingAetheroplasm = "Avoid Homing Aetheroplasm"
+checkHomingTarget = "Check Homing Aetheroplasm target"
+boomCardinals = "Orbs: Cardinals"
+boomNorthSouthFirst = "Orbs: Cardinals (N/S first)"
+boomIntercardinals = "Orbs: Intercardinals"

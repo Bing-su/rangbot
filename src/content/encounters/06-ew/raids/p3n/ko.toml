@@ -1,0 +1,42 @@
+[messages]
+startMiddle = "가운데에 있다가 밖으로"
+outOfMiddle = "맵 바깥쪽으로"
+standOnDarkenedFire = "불꽃 위에 서기"
+avoidCharge = "돌진 피하기"
+separateSunbirds = "원 끼리 겹치지 않게 하기"
+splitIntercardinals = "대각선 쪽으로 나눠 자리잡기"
+ashenEye = "$t(direction.{{first}}) => $t(direction.{{second}})"
+"direction.N" = "북쪽"
+"direction.E" = "동쪽"
+"direction.S" = "남쪽"
+"direction.W" = "서쪽"
+
+[names]
+Phoinix = "페넥스"
+Sparkfledged = "화령조"
+Sunbird = "양염조"
+
+[timeline]
+'--targetable--' = '$t(global.targetable)'
+'--untargetable--' = '$t(global.untargetable)'
+'--adds targetable--' = "쫄 타겟 가능"
+'--fire expands--' = "불장판 커짐"
+'--giant fireplume\?--' = "특대 장판?"
+"Ashen Eye" = "어둠의 눈동자"
+"Blazing Rain" = "불비"
+"Brightened Fire" = "빛의 불꽃"
+'(?<!\w )Charplume' = "어둠의 겁화천초"
+"Darkened Fire" = "어둠의 불꽃"
+"Dead Rebirth" = "검은 불사조"
+"Devouring Brand" = "십자 불길"
+"Experimental Charplume" = "마력 연성: 어둠의 겁화천초"
+"Experimental Fireplume" = "마력 연성: 겁화천초"
+"Flames of Undeath" = "반혼의 불꽃"
+"Flare of Condemnation" = "지옥불 화격"
+"Fledgling Flight" = "새떼 비상"
+"Heat of Condemnation" = "지옥불 염격"
+"Joint Pyre" = "동반 연소"
+"Left Cinderwing/Right Cinderwing" = "왼/오른날개 소각"
+"Scorched Exaltation" = "잿더미 화염"
+"Searing Breeze" = "열 분사"
+"Trail of Condemnation" = "지옥불 불길"

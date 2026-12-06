@@ -1,0 +1,223 @@
+// Adapted from cactbot's 06-ew/raid/p6n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Abyssos: The Sixth Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            event aetheric-polyominoid-101 10.1 name="Aetheric Polyominoid" {
+                sync Ability id="7853" source=Hegemone before=11.0 after=5.0
+            }
+            sync 10.1 Ability id="7854" source=Hegemone
+            event polyominous-dark-iv-200 20.0 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            sync 23.8 Ability id="784C" source=Hegemone
+            event choros-ixou-1-309 30.9 name="Choros Ixou 1" {
+                sync Ability source=Hegemone {
+                    field id "7857" "7858"
+                }
+            }
+            event choros-ixou-2-410 41.0 name="Choros Ixou 2" {
+                sync Ability source=Hegemone {
+                    field id "7857" "7858"
+                }
+            }
+            event choros-ixou-3-511 51.1 name="Choros Ixou 3" {
+                sync Ability source=Hegemone {
+                    field id "7857" "7858"
+                }
+            }
+            event hemitheos-s-dark-iv-626 62.6 name="Hemitheos's Dark IV" {
+                sync Ability id="784E" source=Hegemone before=65.0 after=10.0
+            }
+            event transmission-1-743 74.3 name="Transmission 1" {
+                sync Ability id="784F" source=Hegemone
+            }
+            event transmission-2-840 84.0 name="Transmission 2" {
+                sync Ability id="784F" source=Hegemone
+            }
+            event reek-havoc-1-911 91.1 name="Reek Havoc 1" {
+                sync Ability id="79ED" source=Parasitos
+            }
+            event reek-havoc-2-1008 100.8 name="Reek Havoc 2" {
+                sync Ability id="79ED" source=Parasitos
+            }
+            event synergy-1099 109.9 name=Synergy {
+                sync Ability id="785B" source=Hegemone
+            }
+            event aetheric-polyominoid-1218 121.8 name="Aetheric Polyominoid" {
+                sync Ability id="7853" source=Hegemone
+            }
+            sync 121.8 Ability id="7854" source=Hegemone
+            sync 127.5 Ability id="784C" source=Hegemone
+            event choros-ixou-1347 134.7 name="Choros Ixou" {
+                sync Ability source=Hegemone {
+                    field id "7857" "7858"
+                }
+            }
+            event polyominous-dark-iv-1359 135.9 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            sync 141.3 Ability id="784C" source=Hegemone
+            event strophe-ixou-x8-1491 149.1 name="Strophe Ixou x8" {
+                sync Ability id="7A11" source=Hegemone
+            }
+            event hemitheos-s-dark-iv-1707 170.7 name="Hemitheos's Dark IV" {
+                sync Ability id="784E" source=Hegemone before=30.0 after=30.0
+            }
+            sync 177.5 Ability id="784C" source=Hegemone
+            event transmission-1852 185.2 name=Transmission {
+                sync Ability id="784F" source=Hegemone
+            }
+            event choros-ixou-1954 195.4 name="Choros Ixou" {
+                sync Ability id="7858" source=Hegemone
+            }
+            event reek-havoc-1-2018 201.8 name="Reek Havoc 1" {
+                sync Ability id="79ED" source=Parasitos
+            }
+            sync 203.0 Ability id="785E" source=Hegemone
+            event reek-havoc-2-2118 211.8 name="Reek Havoc 2" {
+                sync Ability id="79ED" source=Parasitos
+            }
+            event dark-ashes-2118 211.8 name="Dark Ashes" {
+                sync Ability id="785F" source=Hegemone
+            }
+            event synergy-2214 221.4 name=Synergy {
+                sync Ability id="785B" source=Hegemone before=30.0 after=30.0
+            }
+            event hemitheos-s-dark-iv-2343 234.3 name="Hemitheos's Dark IV" {
+                sync Ability id="784E" source=Hegemone
+            }
+            event aetherial-exchange-2441 244.1 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-2508 250.8 name="Polyominoid Sigma" {
+                sync Ability id="7856" source=Hegemone
+            }
+            sync 250.8 Ability id="7854" source=Hegemone
+            event polyominous-dark-iv-2625 262.5 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event aetherial-exchange-2705 270.5 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-2772 277.2 name="Polyominoid Sigma" {
+                sync Ability id="7856" source=Hegemone
+            }
+            sync 277.2 Ability id="7854" source=Hegemone
+            event polyominous-dark-iv-2889 288.9 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event hemitheos-s-dark-iv-2979 297.9 name="Hemitheos's Dark IV" {
+                sync Ability id="784E" source=Hegemone before=30.0 after=30.0
+            }
+            event aetherial-exchange-3077 307.7 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-3144 314.4 name="Polyominoid Sigma" {
+                sync Ability id="7856" source=Hegemone
+            }
+            sync 314.4 Ability id="7854" source=Hegemone
+            sync 319.0 Ability id="784C" source=Hegemone
+            event strophe-ixou-x8-3268 326.8 name="Strophe Ixou x8" duration=11.5 {
+                sync Ability id="7A11" source=Hegemone
+            }
+            event polyominous-dark-iv-3270 327.0 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event synergy-3473 347.3 name=Synergy {
+                sync Ability id="785B" source=Hegemone before=30.0 after=30.0
+            }
+        }
+        step rotation {
+            enter Ability id="784E" source=Hegemone from="fight/opening" at=360.2 before=2.5 after=2.5
+            after 360.2 from="fight/opening"
+            // Repeat once the later raidwide resolves.
+            enter Ability id="784E" source=Hegemone from="fight/rotation" at=183.7 before=50 after=50
+            event hemitheos-s-dark-iv-3602 0.0 name="Hemitheos's Dark IV"
+            event transmission-3720 11.8 name=Transmission {
+                sync Ability id="784F" source=Hegemone
+            }
+            event aetheric-polyominoid-3817 21.5 name="Aetheric Polyominoid" {
+                sync Ability id="7853" source=Hegemone
+            }
+            sync 21.5 Ability id="7854" source=Hegemone
+            event reek-havoc-1-3887 28.5 name="Reek Havoc 1" {
+                sync Ability id="79ED" source=Parasitos
+            }
+            event polyominous-dark-iv-3940 33.8 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event reek-havoc-2-3987 38.5 name="Reek Havoc 2" {
+                sync Ability id="79ED" source=Parasitos
+            }
+            event aetherial-exchange-4074 47.2 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-4141 53.9 name="Polyominoid Sigma" {
+                sync Ability id="7856" source=Hegemone
+            }
+            sync 53.9 Ability id="7854" source=Hegemone
+            sync 59.0 Ability id="784C" source=Hegemone
+            event choros-ixou-4264 66.2 name="Choros Ixou" {
+                sync Ability source=Hegemone {
+                    field id "7857" "7858"
+                }
+            }
+            event polyominous-dark-iv-4271 66.9 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event synergy-4372 77.0 name=Synergy {
+                sync Ability id="785B" source=Hegemone
+            }
+            event hemitheos-s-dark-iv-4501 89.9 name="Hemitheos's Dark IV" {
+                sync Ability id="784E" source=Hegemone
+            }
+            event aetherial-exchange-4599 99.7 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-4666 106.4 name="Polyominoid Sigma" {
+                sync Ability id="7856" source=Hegemone
+            }
+            sync 106.4 Ability id="7854" source=Hegemone
+            sync 114.0 Ability id="785E" source=Hegemone
+            event polyominous-dark-iv-4829 122.7 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event dark-ashes-4831 122.9 name="Dark Ashes" {
+                sync Ability id="785F" source=Hegemone
+            }
+            event aetherial-exchange-4913 131.1 name="Aetherial Exchange" {
+                sync Ability id="784D" source=Hegemone
+            }
+            event polyominoid-sigma-4980 137.8 name="Polyominoid Sigma" {
+                sync Ability id="7856" source=Hegemone
+            }
+            sync 137.8 Ability id="7854" source=Hegemone
+            sync 142.4 Ability id="784C" source=Hegemone
+            event strophe-ixou-x8-5105 150.3 name="Strophe Ixou x8" duration=11.5 {
+                sync Ability id="7A11" source=Hegemone
+            }
+            event polyominous-dark-iv-5106 150.4 name="Polyominous Dark IV" {
+                sync Ability id="7855" source=Hegemone
+            }
+            event synergy-5310 170.8 name=Synergy {
+                sync Ability id="785B" source=Hegemone
+            }
+            event hemitheos-s-dark-iv-5439 183.7 name="Hemitheos's Dark IV"
+            event transmission-5557 195.5 name=Transmission
+            event aetheric-polyominoid-5654 205.2 name="Aetheric Polyominoid"
+            event reek-havoc-1-5724 212.2 name="Reek Havoc 1"
+            event polyominous-dark-iv-5777 217.5 name="Polyominous Dark IV"
+            event reek-havoc-2-5824 222.2 name="Reek Havoc 2"
+            event aetherial-exchange-5911 230.9 name="Aetherial Exchange"
+            event polyominoid-sigma-5978 237.6 name="Polyominoid Sigma"
+            event choros-ixou-6101 249.9 name="Choros Ixou"
+            event polyominous-dark-iv-6108 250.6 name="Polyominous Dark IV"
+            event synergy-6209 260.7 name=Synergy
+        }
+    }
+}

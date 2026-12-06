@@ -1,0 +1,211 @@
+// Adapted from cactbot's 06-ew/raid/p3n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Asphodelos: The Third Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 9.1 StartsUsing source=Phoinix before=9.1 after=5.0 {
+                field id "6696" "6698"
+            }
+            event experimental-fireplume-138 13.8 name="Experimental Fireplume" {
+                sync Ability source=Phoinix before=13.8 after=5.0 {
+                    field id "6696" "6698"
+                }
+            }
+            event giant-fireplume-190 19.0 name="--giant fireplume?--"
+            event experimental-fireplume-310 31.0 name="Experimental Fireplume" {
+                sync Ability source=Phoinix {
+                    field id "6696" "6698"
+                }
+            }
+            event giant-fireplume-371 37.1 name="--giant fireplume?--"
+            event scorched-exaltation-492 49.2 name="Scorched Exaltation" {
+                sync Ability id="66B8" source=Phoinix
+            }
+            event heat-of-condemnation-614 61.4 name="Heat of Condemnation" {
+                sync Ability id="66B2" source=Phoinix before=61.4 after=10.0
+            }
+            event darkened-fire-756 75.6 name="Darkened Fire" {
+                sync Ability id="6EDA" source=Phoinix
+            }
+            sync 85.7 Ability id="6EDC" source=Phoinix
+            event brightened-fire-1-861 86.1 name="Brightened Fire #1"
+            event brightened-fire-2-872 87.2 name="Brightened Fire #2"
+            event brightened-fire-3-884 88.4 name="Brightened Fire #3"
+            event brightened-fire-4-895 89.5 name="Brightened Fire #4"
+            event left-cinderwing-right-cinderwing-1056 105.6 name="Left Cinderwing/Right Cinderwing" {
+                sync Ability source=Phoinix {
+                    field id "66B4" "66B5"
+                }
+            }
+            event untargetable-1107 110.7 name=--untargetable--
+            event trail-of-condemnation-1180 118.0 name="Trail of Condemnation" {
+                sync Ability id="66AD" source=Phoinix before=118.0 after=10.0
+            }
+            event adds-targetable-1268 126.8 name="--adds targetable--"
+        }
+        step sunbirds {
+            enter Ability id="66A2" source=Phoinix from="fight/opening" at=127.0 before=2.5 after=2.5
+            after 127.0 from="fight/opening"
+            enter Ability id="66A2" source=Phoinix from="fight/sunbirds" at=8.1 before=2.5 after=2.5
+            event blazing-rain-1270 0.0 name="Blazing Rain"
+            event blazing-rain-1351 8.1 name="Blazing Rain"
+            event blazing-rain-1432 16.2 name="Blazing Rain"
+            event blazing-rain-1513 24.3 name="Blazing Rain"
+            event blazing-rain-1594 32.4 name="Blazing Rain"
+            event blazing-rain-1675 40.5 name="Blazing Rain"
+            event blazing-rain-1756 48.6 name="Blazing Rain"
+            event blazing-rain-1837 56.7 name="Blazing Rain"
+        }
+        step rebirth {
+            // The first Flames of Undeath identifies this step even if the pull was missed.
+            enter Ability id="66A3" source=Phoinix resume-at=0
+            enter Ability id="66A3" source=Phoinix from="fight/opening" at=200.0 before=200 after=10
+            enter Ability id="66A3" source=Phoinix from="fight/sunbirds" at=73.0 before=73 after=10
+            enter Ability id="66A9" source=Phoinix resume-at=21.2
+            enter Ability id="66A9" source=Phoinix from="fight/opening" at=221.2 before=221.2 after=60 resume-at=21.2
+            enter Ability id="66A9" source=Phoinix from="fight/sunbirds" at=94.2 before=94.2 after=60 resume-at=21.2
+            after 73.0 from="fight/sunbirds"
+            event flames-of-undeath-2000 0.0 name="Flames of Undeath"
+            event targetable-2020 2.0 name=--targetable--
+            event blazing-rain-2034 3.4 name="Blazing Rain" {
+                sync Ability id="66A2" source=Phoinix
+            }
+            event joint-pyre-2062 6.2 name="Joint Pyre" {
+                sync Ability id="66A5" source=Sparkfledged
+            }
+            sync 9.1 Ability id="66AC" source=Phoinix
+            event dead-rebirth-2212 21.2 name="Dead Rebirth" {
+                sync Ability id="66A9" source=Phoinix before=221.2 after=60.0
+            }
+            event left-cinderwing-right-cinderwing-2314 31.4 name="Left Cinderwing/Right Cinderwing" {
+                sync Ability source=Phoinix {
+                    field id "66B4" "66B5"
+                }
+            }
+            event fledgling-flight-2396 39.6 name="Fledgling Flight" {
+                sync Ability id="66AA" source=Phoinix
+            }
+            event ashen-eye-1-2538 53.8 name="Ashen Eye #1"
+            event ashen-eye-2-2557 55.7 name="Ashen Eye #2"
+            event experimental-charplume-2577 57.7 name="Experimental Charplume" {
+                sync Ability id="669C" source=Phoinix
+            }
+            event ashen-eye-3-2577 57.7 name="Ashen Eye #3"
+            event ashen-eye-4-2597 59.7 name="Ashen Eye #4"
+            event charplume-2628 62.8 name=Charplume {
+                sync Ability id="669D" source=Phoinix
+            }
+            sync 62.8 Ability id="66AC" source=Phoinix
+            event heat-of-condemnation-2779 77.9 name="Heat of Condemnation" {
+                sync Ability id="66B2" source=Phoinix
+            }
+            sync 89.2 Ability id="669E" source=Phoinix
+            event devouring-brand-2913 91.3 name="Devouring Brand" duration=13.0 {
+                sync Ability id="66A0" source=Phoinix
+            }
+            event fire-expands-3007 100.7 name="--fire expands--" {
+                sync Ability id="6D82" source=Phoinix
+            }
+            sync 105.6 Ability id="66B6" source=Phoinix
+            event searing-breeze-3087 108.7 name="Searing Breeze" {
+                sync Ability id="66B7" source=Phoinix
+            }
+            event scorched-exaltation-3168 116.8 name="Scorched Exaltation" {
+                sync Ability id="66B8" source=Phoinix
+            }
+            event experimental-charplume-3260 126.0 name="Experimental Charplume" {
+                sync Ability id="669C" source=Phoinix
+            }
+            event charplume-3311 131.1 name=Charplume {
+                sync Ability id="669D" source=Phoinix
+            }
+            event experimental-fireplume-3351 135.1 name="Experimental Fireplume" {
+                sync Ability source=Phoinix before=30.0 after=30.0 {
+                    field id "6696" "6698"
+                }
+            }
+            event giant-fireplume-3412 141.2 name="--giant fireplume?--"
+            event untargetable-3492 149.2 name=--untargetable--
+            event trail-of-condemnation-3565 156.5 name="Trail of Condemnation" {
+                sync Ability id="66AD" source=Phoinix
+            }
+            event targetable-3612 161.2 name=--targetable--
+        }
+        step rotation {
+            enter Ability id="66B2" source=Phoinix from="fight/rebirth" at=169.3 before=2.5 after=2.5
+            after 169.3 from="fight/rebirth"
+            enter Ability id="66B2" source=Phoinix from="fight/rotation" at=158.9 before=2.5 after=2.5
+            event heat-of-condemnation-3693 0.0 name="Heat of Condemnation"
+            event fledgling-flight-3785 9.2 name="Fledgling Flight" {
+                sync Ability id="66AA" source=Phoinix
+            }
+            event ashen-eye-1-3924 23.1 name="Ashen Eye #1"
+            event ashen-eye-2-3943 25.0 name="Ashen Eye #2"
+            event ashen-eye-3-3963 27.0 name="Ashen Eye #3"
+            event ashen-eye-4-3983 29.0 name="Ashen Eye #4"
+            event experimental-fireplume-3997 30.4 name="Experimental Fireplume" {
+                sync Ability source=Phoinix {
+                    field id "6696" "6698"
+                }
+            }
+            event giant-fireplume-4058 36.5 name="--giant fireplume?--"
+            sync 36.6 Ability id="66AC" source=Phoinix
+            sync 47.7 Ability id="66B6" source=Phoinix
+            event searing-breeze-x3-4201 50.8 name="Searing Breeze x3"
+            event devouring-brand-4221 52.8 name="Devouring Brand" duration=15.0 {
+                sync Ability id="669E" source=Phoinix
+            }
+            event darkened-fire-4334 64.1 name="Darkened Fire" {
+                sync Ability id="6EDA" source=Phoinix
+            }
+            event fire-expands-4338 64.5 name="--fire expands--" {
+                sync Ability id="6D82" source=Phoinix
+            }
+            sync 74.4 Ability id="6EDC" source=Phoinix
+            event brightened-fire-1-4440 74.7 name="Brightened Fire #1"
+            event brightened-fire-2-4452 75.9 name="Brightened Fire #2"
+            event brightened-fire-3-4463 77.0 name="Brightened Fire #3"
+            event brightened-fire-4-4475 78.2 name="Brightened Fire #4"
+            event left-cinderwing-right-cinderwing-4636 94.3 name="Left Cinderwing/Right Cinderwing" {
+                sync Ability source=Phoinix before=30.0 after=30.0 {
+                    field id "66B4" "66B5"
+                }
+            }
+            event scorched-exaltation-4747 105.4 name="Scorched Exaltation" {
+                sync Ability id="66B8" source=Phoinix
+            }
+            event experimental-charplume-4849 115.6 name="Experimental Charplume" {
+                sync Ability id="669C" source=Phoinix
+            }
+            event charplume-4900 120.7 name=Charplume {
+                sync Ability id="669D" source=Phoinix
+            }
+            event experimental-fireplume-4940 124.7 name="Experimental Fireplume" {
+                sync Ability source=Phoinix before=30.0 after=30.0 {
+                    field id "6696" "6698"
+                }
+            }
+            event giant-fireplume-5001 130.8 name="--giant fireplume?--"
+            event untargetable-5081 138.8 name=--untargetable--
+            event trail-of-condemnation-5154 146.1 name="Trail of Condemnation" {
+                sync Ability id="66AD" source=Phoinix
+            }
+            event flare-of-condemnation-5189 149.6 name="Flare of Condemnation" {
+                sync Ability id="66B0" source=Phoinix
+            }
+            event targetable-5201 150.8 name=--targetable--
+            event heat-of-condemnation-5282 158.9 name="Heat of Condemnation"
+            event fledgling-flight-5374 168.1 name="Fledgling Flight"
+            event ashen-eye-1-5513 182.0 name="Ashen Eye #1"
+            event ashen-eye-2-5532 183.9 name="Ashen Eye #2"
+            event ashen-eye-3-5552 185.9 name="Ashen Eye #3"
+            event ashen-eye-4-5572 187.9 name="Ashen Eye #4"
+            event experimental-fireplume-5586 189.3 name="Experimental Fireplume"
+            event giant-fireplume-5647 195.4 name="--giant fireplume?--"
+        }
+    }
+}

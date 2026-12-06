@@ -1,0 +1,24 @@
+[messages]
+backOfHead = "Back of head"
+frontOfHead = "Front of head"
+avariceMarks = "Marks: {{player1}}, {{player2}}"
+avariceOnYou = "Avarice on YOU"
+arrowFirst = "Arrow First"
+spreadFirst = "Spread First"
+flareTether = "Flare Tether"
+flareLineStack = "Line Stack (behind tank)"
+flareLineTank = "Line Stack (be in front)"
+squareAcross = "#$t(squareAcrossSpeech)"
+squareAcrossSpeech = "{{num}} Square, go across"
+squareBoss = "#$t(squareBossSpeech)"
+squareBossSpeech = "{{num}} Square, boss tile"
+triangle = "#$t(triangleSpeech)"
+triangleSpeech = "{{num}} Triangle"
+
+[names]
+Hippokampos = "$&"
+
+[timeline]
+"--middle--" = "$t(global.middle)"
+"--targetable--" = "$t(global.targetable)"
+"--untargetable--" = "$t(global.untargetable)"

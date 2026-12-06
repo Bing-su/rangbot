@@ -1,0 +1,296 @@
+// Adapted from cactbot's 06-ew/raid/p9n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Ninth Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            // These opening casts use different IDs from the repeated mage block.
+            enter Ability id="814E" source=Kokytos resume-at=48.4
+            enter Ability id="814F" source=Kokytos resume-at=68.1
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 7.0 Ability id="8115" source=Kokytos before=10.0 after=10.0
+            event gluttony-s-augur-182 18.2 name="Gluttony's Augur" {
+                sync Ability id="8116" source=Kokytos before=15.0 after=15.0
+            }
+            event ravening-mage-264 26.4 name="Ravening (Mage)" {
+                sync Ability id="8118" source=Kokytos
+            }
+            sync 41.7 Ability id="8144" source=Kokytos
+            event fire-iii-cast-484 48.4 name="Fire III (cast)" {
+                sync Ability id="814E" source=Kokytos
+            }
+            sync 51.7 Ability id="8122" source=Kokytos
+            event fire-iii-resolve-563 56.3 name="Fire III (resolve)" {
+                sync Ability id="8120" source=Kokytos
+            }
+            event blizzard-iii-cast-681 68.1 name="Blizzard III (cast)" {
+                sync Ability id="814F" source=Kokytos
+            }
+            sync 71.4 Ability id="8123" source=Kokytos
+            event blizzard-iii-resolve-760 76.0 name="Blizzard III (resolve)" {
+                sync Ability id="8121" source=Kokytos
+            }
+            event dualspell-826 82.6 name=Dualspell {
+                sync Ability id="811D" source=Kokytos
+            }
+            sync 85.9 Ability source=Kokytos {
+                regex id "812[23]"
+            }
+            event fire-iii-903 90.3 name="Fire III" {
+                sync Ability source=Kokytos {
+                    field id "8120" "811E"
+                }
+            }
+            event blizzard-iii-903 90.3 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "811F" "8121"
+                }
+            }
+            event global-spell-998 99.8 name="Global Spell" {
+                sync Ability id="8141" source=Kokytos
+            }
+            event disgorge-1030 103.0 name=Disgorge {
+                sync Ability id="8124" source=Kokytos
+            }
+            event ravening-fighter-1152 115.2 name="Ravening (Fighter)" {
+                sync Ability id="8119" source=Kokytos
+            }
+            event archaic-rockbreaker-1366 136.6 name="Archaic Rockbreaker" {
+                sync Ability id="8128" source=Kokytos
+            }
+            event shockwave-1382 138.2 name=Shockwave {
+                sync Ability id="8129" source=Kokytos
+            }
+            event archaic-rockbreaker-1-1451 145.1 name="Archaic Rockbreaker 1" {
+                sync Ability id="812A" source=Kokytos
+            }
+            event archaic-rockbreaker-2-1501 150.1 name="Archaic Rockbreaker 2" {
+                sync Ability id="812A" source=Kokytos
+            }
+            event archaic-demolish-1567 156.7 name="Archaic Demolish" {
+                sync Ability id="812F" source=Kokytos
+            }
+            event gluttony-s-augur-1638 163.8 name="Gluttony's Augur" {
+                sync Ability id="8116" source=Kokytos
+            }
+            event ascendant-fist-1709 170.9 name="Ascendant Fist" {
+                sync Ability id="8131" source=Kokytos
+            }
+            event front-combination-rear-combination-1832 183.2 name="Front Combination/Rear Combination" {
+                sync Ability source=Kokytos {
+                    regex id "814[8A]"
+                }
+            }
+            event outside-roundhouse-1834 183.4 name="Outside Roundhouse" {
+                sync Ability id="812C" source=Kokytos
+            }
+            event swinging-kick-1864 186.4 name="Swinging Kick" {
+                sync Ability source=Kokytos {
+                    regex id "812[DE]"
+                }
+            }
+            event disgorge-1905 190.5 name=Disgorge {
+                sync Ability id="8125" source=Kokytos
+            }
+            sync 198.8 Ability id="8144" source=Kokytos
+            event ravening-behemoth-2035 203.5 name="Ravening (Behemoth)" {
+                sync Ability id="811A" source=Kokytos
+            }
+            event charybdis-2208 220.8 name=Charybdis {
+                sync Ability id="8132" source=Kokytos
+            }
+            sync 221.8 Ability id="8133" source=Kokytos
+            event beastly-roar-2269 226.9 name="Beastly Roar" {
+                sync Ability id="8138" source=Kokytos
+            }
+            event beastly-bile-2290 229.0 name="Beastly Bile" {
+                sync Ability id="813D" source=Kokytos
+            }
+            event pulverizing-pounce-2381 238.1 name="Pulverizing Pounce" {
+                sync Ability id="813F" source=Kokytos
+            }
+            event gluttonous-rampage-2534 253.4 name="Gluttonous Rampage" {
+                sync Ability id="8139" source=Kokytos
+            }
+            event ravenous-bite-1-2536 253.6 name="Ravenous Bite 1"
+            event ravenous-bite-2-2557 255.7 name="Ravenous Bite 2"
+            event touchdown-2579 257.9 name=Touchdown {
+                sync Ability id="8137" source=Kokytos
+            }
+            sync 258.1 Ability id="8146" source=Kokytos
+            event comet-2688 268.8 name=Comet {
+                sync Ability id="8134" source=Kokytos
+            }
+            sync 269.8 Ability id="8135" source=Comet
+            sync 277.8 Ability id="813B" source=Kokytos
+            sync 278.8 Ability id="813C" source=Kokytos
+            event ecliptic-meteor-2798 279.8 name="Ecliptic Meteor" {
+                sync Ability id="8188" source=Kokytos
+            }
+            sync 279.9 Ability id="8143" source=Comet
+            event burst-2859 285.9 name=Burst {
+                sync Ability id="8136" source=Comet
+            }
+            event pulverizing-pounce-2860 286.0 name="Pulverizing Pounce" {
+                sync Ability id="813F" source=Kokytos
+            }
+            event disgorge-2888 288.8 name=Disgorge {
+                sync Ability id="8126" source=Kokytos
+            }
+        }
+        step rotation {
+            enter Ability id="8118" source=Kokytos from="fight/opening" at=304.3 before=2.5 after=2.5
+            after 304.3 from="fight/opening"
+            enter Ability id="8118" source=Kokytos from="fight/rotation" at=245.5 before=50 after=50
+            event ravening-mage-3043 0.0 name="Ravening (Mage)"
+            sync 14.3 Ability id="8144" source=Kokytos
+            event iceflame-summoning-3252 20.9 name="Iceflame Summoning" {
+                sync Ability id="86E1" source=Kokytos
+            }
+            sync 25.8 Ability source=Kokytos {
+                regex id "812[23]"
+            }
+            sync 31.8 Ability source="Ice Sphere" {
+                regex id "872[9A]"
+            }
+            sync 31.8 Ability source="Fire Sphere" {
+                regex id "872[78]"
+            }
+            event sphere-shatter-3361 31.8 name="Sphere Shatter" {
+                sync Ability source="Ice Sphere" {
+                    regex id "86E[45]"
+                }
+            }
+            event explosion-3361 31.8 name=Explosion {
+                sync Ability source="Fire Sphere" {
+                    regex id "86E[23]"
+                }
+            }
+            event iceflame-summoning-3407 36.4 name="Iceflame Summoning" {
+                sync Ability id="86E1" source=Kokytos
+            }
+            sync 41.3 Ability source=Kokytos {
+                regex id "812[23]"
+            }
+            sync 47.3 Ability source="Ice Sphere" {
+                regex id "872[9A]"
+            }
+            sync 47.3 Ability source="Fire Sphere" {
+                regex id "872[78]"
+            }
+            event sphere-shatter-3516 47.3 name="Sphere Shatter" {
+                sync Ability source="Ice Sphere" {
+                    regex id "86E[45]"
+                }
+            }
+            event explosion-3516 47.3 name=Explosion {
+                sync Ability source="Fire Sphere" {
+                    regex id "86E[23]"
+                }
+            }
+            event dualspell-3560 51.7 name=Dualspell {
+                sync Ability id="811D" source=Kokytos
+            }
+            sync 55.0 Ability source=Kokytos {
+                regex id "812[23]"
+            }
+            event blizzard-iii-3638 59.5 name="Blizzard III" {
+                sync Ability source=Kokytos {
+                    field id "811F" "8121"
+                }
+            }
+            event fire-iii-3638 59.5 name="Fire III" {
+                sync Ability source=Kokytos {
+                    field id "811E" "8120"
+                }
+            }
+            event global-spell-3705 66.2 name="Global Spell" {
+                sync Ability id="8141" source=Kokytos
+            }
+            event disgorge-3727 68.4 name=Disgorge {
+                sync Ability id="8124" source=Kokytos
+            }
+            event ravening-fighter-3850 80.7 name="Ravening (Fighter)" {
+                sync Ability id="8119" source=Kokytos
+            }
+            event archaic-rockbreaker-4032 98.9 name="Archaic Rockbreaker" {
+                sync Ability id="8128" source=Kokytos
+            }
+            event shockwave-4048 100.5 name=Shockwave {
+                sync Ability id="8129" source=Kokytos
+            }
+            event archaic-rockbreaker-1-4117 107.4 name="Archaic Rockbreaker 1" {
+                sync Ability id="812A" source=Kokytos
+            }
+            event archaic-rockbreaker-2-4167 112.4 name="Archaic Rockbreaker 2" {
+                sync Ability id="812A" source=Kokytos
+            }
+            event front-combination-rear-combination-4218 117.5 name="Front Combination/Rear Combination" {
+                sync Ability source=Kokytos {
+                    regex id "814[789A]"
+                }
+            }
+            event inside-roundhouse-outside-roundhouse-4220 117.7 name="Inside Roundhouse/Outside Roundhouse" {
+                sync Ability source=Kokytos {
+                    regex id "812[BC]"
+                }
+            }
+            event swinging-kick-4250 120.7 name="Swinging Kick" {
+                sync Ability source=Kokytos {
+                    regex id "812[DE]"
+                }
+            }
+            event gluttony-s-augur-4331 128.8 name="Gluttony's Augur" {
+                sync Ability id="8116" source=Kokytos
+            }
+            event ascendant-fist-4454 141.1 name="Ascendant Fist" {
+                sync Ability id="8131" source=Kokytos
+            }
+            event disgorge-4475 143.2 name=Disgorge {
+                sync Ability id="8125" source=Kokytos
+            }
+            sync 153.6 Ability id="8144" source=Kokytos
+            event ravening-behemoth-4625 158.2 name="Ravening (Behemoth)" {
+                sync Ability id="811A" source=Kokytos
+            }
+            event comet-4861 181.8 name=Comet {
+                sync Ability id="8134" source=Kokytos
+            }
+            sync 182.8 Ability id="8135" source=Comet
+            sync 190.8 Ability id="813B" source=Kokytos
+            sync 191.8 Ability id="813C" source=Kokytos
+            event ecliptic-meteor-4971 192.8 name="Ecliptic Meteor" {
+                sync Ability id="8188" source=Kokytos
+            }
+            sync 192.9 Ability id="8143" source=Comet
+            event beastly-bile-5012 196.9 name="Beastly Bile" {
+                sync Ability id="813D" source=Kokytos
+            }
+            event burst-5031 198.8 name=Burst {
+                sync Ability id="8136" source=Comet
+            }
+            event pulverizing-pounce-5103 206.0 name="Pulverizing Pounce" {
+                sync Ability id="813F" source=Kokytos
+            }
+            event gluttonous-rampage-5237 219.4 name="Gluttonous Rampage" {
+                sync Ability id="8139" source=Kokytos
+            }
+            event ravenous-bite-1-5239 219.6 name="Ravenous Bite 1"
+            event ravenous-bite-2-5261 221.8 name="Ravenous Bite 2"
+            event touchdown-5281 223.8 name=Touchdown {
+                sync Ability id="8137" source=Kokytos
+            }
+            sync 224.2 Ability id="8146" source=Kokytos
+            event disgorge-5313 227.0 name=Disgorge {
+                sync Ability id="8126" source=Kokytos
+            }
+            event ravening-mage-5498 245.5 name="Ravening (Mage)"
+            event iceflame-summoning-5707 266.4 name="Iceflame Summoning"
+            event sphere-shatter-5816 277.3 name="Sphere Shatter"
+            event explosion-5816 277.3 name=Explosion
+            event iceflame-summoning-5862 281.9 name="Iceflame Summoning"
+        }
+    }
+}

@@ -1,0 +1,21 @@
+[messages]
+goToCorner = "Go to Corner"
+middleKnockback = "Middle Knockback"
+otherRoleTower = "Get Other Role Tower"
+otherRoleOrbs = "Pop other role orbs"
+"shiftCleave.north" = "Go North Edge"
+"shiftCleave.east" = "Go East Edge"
+"shiftCleave.south" = "Go South Edge"
+"shiftCleave.west" = "Go West Edge"
+"shiftKnockback.north" = "North Knockback"
+"shiftKnockback.east" = "East Knockback"
+"shiftKnockback.south" = "South Knockback"
+"shiftKnockback.west" = "West Knockback"
+
+[names]
+Hesperos = "$&"
+
+[timeline]
+'--middle--' = '$t(global.middle)'
+"Well Pinax/Levinstrike Pinax" = "Well/Levinstrike Pinax"
+"Levinstrike Pinax/Well Pinax" = "Levinstrike/Well Pinax"

@@ -1,0 +1,289 @@
+// Adapted from cactbot's 06-ew/raid/p12n.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Twelfth Circle" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat inGameCombat="1" before=0.0 after=1.0
+            sync 7.0 StartsUsing id="82D9" source=Athena before=20.0 after=20.0
+            event on-the-soul-120 12.0 name="On the Soul" {
+                sync Ability id="82D9" source=Athena
+            }
+            event trinity-of-souls-1-291 29.1 name="Trinity of Souls 1" {
+                sync Ability source=Athena {
+                    regex id "82C[12]"
+                }
+            }
+            event trinity-of-souls-2-318 31.8 name="Trinity of Souls 2" {
+                sync Ability source=Athena {
+                    regex id "82C[34]"
+                }
+            }
+            event trinity-of-souls-3-344 34.4 name="Trinity of Souls 3" {
+                sync Ability source=Athena {
+                    regex id "82C[56]"
+                }
+            }
+            event paradeigma-437 43.7 name=Paradeigma {
+                sync Ability id="82C7" source=Athena
+            }
+            sync 47.9 Ability id="8314" source="Thymou Idea"
+            event ray-of-light-571 57.1 name="Ray of Light" {
+                sync Ability id="82C8" source=Anthropos
+            }
+            event white-flame-571 57.1 name="White Flame" {
+                sync Ability id="82C9" source=Anthropos
+            }
+            event trinity-of-souls-1-708 70.8 name="Trinity of Souls 1" {
+                sync Ability source=Athena {
+                    regex id "82C[12]"
+                }
+            }
+            event trinity-of-souls-2-735 73.5 name="Trinity of Souls 2" {
+                sync Ability source=Athena {
+                    regex id "82C[34]"
+                }
+            }
+            event trinity-of-souls-3-761 76.1 name="Trinity of Souls 3" {
+                sync Ability source=Athena {
+                    regex id "82C[56]"
+                }
+            }
+            event on-the-soul-843 84.3 name="On the Soul" {
+                sync Ability id="82D9" source=Athena
+            }
+            event glaukopis-925 92.5 name=Glaukopis {
+                sync Ability id="82D5" source=Athena
+            }
+            event superchain-theory-1046 104.6 name="Superchain Theory" {
+                sync Ability id="82BC" source=Athena
+            }
+            event superchain-coil-1198 119.8 name="Superchain Coil" {
+                sync Ability id="82BE" source=Athena
+            }
+            event superchain-burst-1198 119.8 name="Superchain Burst" {
+                sync Ability id="82BD" source=Athena
+            }
+            event superchain-theory-1308 130.8 name="Superchain Theory" {
+                sync Ability id="82BC" source=Athena
+            }
+            event superchain-coil-1-1440 144.0 name="Superchain Coil 1" {
+                sync Ability id="82BE" source=Athena
+            }
+            event superchain-coil-2-1470 147.0 name="Superchain Coil 2" {
+                sync Ability id="82BE" source=Athena
+            }
+            event parthenos-1550 155.0 name=Parthenos {
+                sync Ability id="82D8" source=Athena
+            }
+            event on-the-soul-1627 162.7 name="On the Soul" {
+                sync Ability id="82D9" source=Athena
+            }
+            sync 169.9 Ability id="8315" source=Athena
+            event unnatural-enchainment-1785 178.5 name="Unnatural Enchainment" {
+                sync Ability id="82BF" source=Athena
+            }
+            event sample-1796 179.6 name=Sample {
+                sync Ability id="82C0" source=Athena
+            }
+            event paradeigma-1866 186.6 name=Paradeigma {
+                sync Ability id="82C7" source=Athena
+            }
+            sync 190.8 Ability id="8314" source="Thymou Idea"
+            sync 196.8 Ability id="8315" source=Athena
+            event ray-of-light-2000 200.0 name="Ray of Light" {
+                sync Ability id="82C8" source=Anthropos
+            }
+            event white-flame-2000 200.0 name="White Flame" {
+                sync Ability id="82C9" source=Anthropos
+            }
+            event unnatural-enchainment-2051 205.1 name="Unnatural Enchainment" {
+                sync Ability id="82BF" source=Athena
+            }
+            event sample-2062 206.2 name=Sample {
+                sync Ability id="82C0" source=Athena
+            }
+            event trinity-of-souls-1-2212 221.2 name="Trinity of Souls 1" {
+                sync Ability source=Athena {
+                    regex id "82C[12]"
+                }
+            }
+            event trinity-of-souls-2-2239 223.9 name="Trinity of Souls 2" {
+                sync Ability source=Athena {
+                    regex id "82C[34]"
+                }
+            }
+            event trinity-of-souls-3-2265 226.5 name="Trinity of Souls 3" {
+                sync Ability source=Athena {
+                    regex id "82C[56]"
+                }
+            }
+            event on-the-soul-2347 234.7 name="On the Soul" {
+                sync Ability id="82D9" source=Athena
+            }
+            sync 241.8 Ability id="8315" source=Athena
+            event ultima-blade-2464 246.4 name="Ultima Blade" {
+                sync Ability id="82CB" source=Athena
+            }
+            event untargetable-2564 256.4 name=--untargetable--
+            event adds-targetable-2564 256.4 name="--adds targetable--"
+            sync 266.7 Ability id="82CD" source=Athena before=30.0 after=30.0
+            event palladion-1-2669 266.9 name="Palladion 1" {
+                sync Ability id="82CE" source=Athena
+            }
+            event ray-of-light-2685 268.5 name="Ray of Light" {
+                sync Ability id="82D4" source=Anthropos
+            }
+            event palladion-2-2701 270.1 name="Palladion 2" {
+                sync Ability id="82CE" source=Athena
+            }
+            event palladion-3-2731 273.1 name="Palladion 3" {
+                sync Ability id="82CE" source=Athena
+            }
+            event clear-cut-2741 274.1 name="Clear Cut" {
+                sync Ability id="82D3" source=Anthropos
+            }
+            event palladion-4-2762 276.2 name="Palladion 4" {
+                sync Ability id="82CE" source=Athena
+            }
+            event palladion-5-2792 279.2 name="Palladion 5" {
+                sync Ability id="82CE" source=Athena
+            }
+            event ray-of-light-2810 281.0 name="Ray of Light" {
+                sync Ability id="82D4" source=Anthropos
+            }
+            event palladion-6-2823 282.3 name="Palladion 6" {
+                sync Ability id="82CE" source=Athena
+            }
+            event palladion-7-2853 285.3 name="Palladion 7" {
+                sync Ability id="82CE" source=Athena
+            }
+            event clear-cut-2874 287.4 name="Clear Cut" {
+                sync Ability id="82D3" source=Anthropos
+            }
+            event palladion-8-2884 288.4 name="Palladion 8" {
+                sync Ability id="82CE" source=Athena
+            }
+            event ray-of-light-2934 293.4 name="Ray of Light" {
+                sync Ability id="82D4" source=Anthropos
+            }
+        }
+        step reentry {
+            // The source uses 500 as a virtual origin after Palladion. The actual pause is unclocked.
+            enter StartsUsing id="82D1" source=Athena from="fight/opening"
+            enter StartsUsing id="82D1" source=Athena resume-at=0
+            enter StartsUsing id="82D2" source=Athena from="fight/opening" resume-at=10.8
+            enter StartsUsing id="82D2" source=Athena resume-at=10.8
+            event palladion-5058 5.8 name=Palladion {
+                sync Ability id="82D1" source=Athena
+            }
+            sync 10.8 StartsUsing id="82D2" source=Athena
+            event theos-s-ultima-5178 17.8 name="Theos's Ultima" {
+                sync Ability id="82D2" source=Athena before=20.0 after=20.0
+            }
+            event targetable-5258 25.8 name=--targetable--
+        }
+        step rotation {
+            enter Ability id="82BC" source=Athena from="fight/reentry" at=37.4 before=2.5 after=2.5
+            after 37.4 from="fight/reentry"
+            // The source's late repeat is provisional and requires an observed Superchain.
+            enter Ability id="82BC" source=Athena from="fight/rotation" at=166.3 before=30 after=30
+            event superchain-theory-5374 0.0 name="Superchain Theory"
+            event superchain-burst-5505 13.1 name="Superchain Burst" {
+                sync Ability id="82BD" source=Athena
+            }
+            event parthenos-5546 17.2 name=Parthenos {
+                sync Ability id="82D8" source=Athena
+            }
+            event superchain-burst-5555 18.1 name="Superchain Burst" {
+                sync Ability id="82BD" source=Athena
+            }
+            event superchain-coil-5605 23.1 name="Superchain Coil" {
+                sync Ability id="82BE" source=Athena
+            }
+            event superchain-burst-5605 23.1 name="Superchain Burst" {
+                sync Ability id="82BD" source=Athena
+            }
+            event trinity-of-souls-1-5693 31.9 name="Trinity of Souls 1" {
+                sync Ability source=Athena {
+                    regex id "82C[12]"
+                }
+            }
+            event trinity-of-souls-2-5720 34.6 name="Trinity of Souls 2" {
+                sync Ability source=Athena {
+                    regex id "82C[34]"
+                }
+            }
+            event trinity-of-souls-3-5746 37.2 name="Trinity of Souls 3" {
+                sync Ability source=Athena {
+                    regex id "82C[56]"
+                }
+            }
+            event dialogos-stack-5828 45.4 name="Dialogos (stack)" {
+                sync Ability id="82D6" source=Athena
+            }
+            event dialogos-spread-5878 50.4 name="Dialogos (spread)" {
+                sync Ability id="82D7" source=Athena
+            }
+            event glaukopis-5965 59.1 name=Glaukopis {
+                sync Ability id="82D5" source=Athena
+            }
+            event paradeigma-6066 69.2 name=Paradeigma {
+                sync Ability id="82C7" source=Athena
+            }
+            event superchain-theory-6147 77.3 name="Superchain Theory" {
+                sync Ability id="82BC" source=Athena
+            }
+            event superchain-burst-6287 91.3 name="Superchain Burst" {
+                sync Ability id="82BD" source=Athena
+            }
+            event ray-of-light-6287 91.3 name="Ray of Light" {
+                sync Ability id="82C8" source=Anthropos
+            }
+            event white-flame-6287 91.3 name="White Flame" {
+                sync Ability id="82C9" source=Anthropos
+            }
+            event unnatural-enchainment-6316 94.2 name="Unnatural Enchainment" {
+                sync Ability id="82BF" source=Athena
+            }
+            event sample-6327 95.3 name=Sample {
+                sync Ability id="82C0" source=Athena
+            }
+            event parthenos-6437 106.3 name=Parthenos {
+                sync Ability id="82D8" source=Athena
+            }
+            event on-the-soul-6514 114.0 name="On the Soul" {
+                sync Ability id="82D9" source=Athena
+            }
+            event paradeigma-6616 124.2 name=Paradeigma {
+                sync Ability id="82C7" source=Athena
+            }
+            event dialogos-stack-6698 132.4 name="Dialogos (stack)" {
+                sync Ability id="82D6" source=Athena
+            }
+            event dialogos-spread-6748 137.4 name="Dialogos (spread)" {
+                sync Ability id="82D7" source=Athena
+            }
+            event ray-of-light-6788 141.4 name="Ray of Light" {
+                sync Ability id="82C8" source=Anthropos
+            }
+            event white-flame-6788 141.4 name="White Flame" {
+                sync Ability id="82C9" source=Anthropos
+            }
+            event glaukopis-6834 146.0 name=Glaukopis {
+                sync Ability id="82D5" source=Athena
+            }
+            event on-the-soul-6915 154.1 name="On the Soul" {
+                sync Ability id="82D9" source=Athena
+            }
+            event superchain-theory-7037 166.3 name="Superchain Theory"
+            event superchain-burst-7168 179.4 name="Superchain Burst"
+            event parthenos-7209 183.5 name=Parthenos
+            event superchain-burst-7218 184.4 name="Superchain Burst"
+            event superchain-coil-7268 189.4 name="Superchain Coil"
+            event superchain-burst-7268 189.4 name="Superchain Burst"
+        }
+    }
+}

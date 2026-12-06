@@ -1,0 +1,36 @@
+[messages]
+goToCorner = "구석으로"
+middleKnockback = "중앙에서 넉백"
+otherRoleTower = "내 직업군이 아닌쪽 장판 밟기"
+otherRoleOrbs = "내 직업군과 다른 구슬 터뜨리기"
+"shiftCleave.north" = "북쪽 구석으로"
+"shiftCleave.east" = "동쪽 구석으로"
+"shiftCleave.south" = "남쪽 구석으로"
+"shiftCleave.west" = "서쪽 구석으로"
+"shiftKnockback.north" = "북쪽 넉백"
+"shiftKnockback.east" = "동쪽 넉백"
+"shiftKnockback.south" = "남쪽 넉백"
+"shiftKnockback.west" = "서쪽 넉백"
+
+[names]
+Hesperos = "헤스페로스"
+
+[timeline]
+'--middle--' = '$t(global.middle)'
+'\(cleave\)' = "(칼)"
+'\(knockback\)' = "(넉백)"
+"Acid Pinax" = "독 배경판"
+"Belone Bursts" = "마법검 벨로네: 폭발"
+"Belone Coils" = "마법검 벨로네: 원형"
+Bloodrake = "피갈퀴"
+'Burst(?!s)' = "대폭발"
+Decollation = "집단 참수"
+"Directional Shift" = "이동 공격: 동서남북"
+"Elegant Evisceration" = "우아한 적출"
+"Hell Skewer" = "지옥 찌르기"
+"Levinstrike Pinax" = "번개 배경판"
+'(?<!\w )Pinax' = "배경판"
+"Setting the Scene" = "극장 창조"
+"Shifting Strike" = "이동 공격"
+"Well Pinax" = "물기둥 배경판"
+"Westerly Shift" = "이동 공격: 서"

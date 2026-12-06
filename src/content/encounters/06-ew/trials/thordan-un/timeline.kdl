@@ -1,0 +1,520 @@
+// Adapted from cactbot's 06-ew/trial/thordan-un.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Singularity Reactor (Unreal)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event ascalon-s-might-50 5.0 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event meteorain-148 14.8 name=Meteorain {
+                sync Ability id="89C2" source="King Thordan"
+            }
+            sync 15.1 Ability id="89C3" source="King Thordan"
+            sync 20.0 Ability id="89BE" source="King Thordan"
+            event ascalon-s-mercy-200 20.0 name="Ascalon's Mercy" {
+                sync Ability id="89BF" source="King Thordan"
+            }
+            event ascalon-s-might-221 22.1 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event the-dragon-s-eye-272 27.2 name="the Dragon's Eye" {
+                sync Ability id="89C7" source="King Thordan"
+            }
+            event the-dragon-s-gaze-373 37.3 name="the Dragon's Gaze" {
+                sync Ability id="89C8" source="King Thordan"
+            }
+            event ascalon-s-might-424 42.4 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event lightning-storm-511 51.1 name="Lightning Storm" {
+                sync Ability id="89C0" source="King Thordan"
+            }
+            sync 51.5 Ability id="89C1" source="King Thordan"
+            event the-dragon-s-rage-582 58.2 name="the Dragon's Rage" {
+                sync Ability id="89CA" source="King Thordan"
+            }
+            event ancient-quaga-633 63.3 name="Ancient Quaga" {
+                sync Ability id="89C4" source="King Thordan"
+            }
+            event ascalon-s-might-694 69.4 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event heavenly-heel-754 75.4 name="Heavenly Heel" {
+                sync Ability id="89C6" source="King Thordan"
+            }
+            event ascalon-s-might-775 77.5 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event untargetable-796 79.6 name=--untargetable--
+        }
+        step knights {
+            enter Ability from="fight/opening" at=82.4 before=82.4 after=10 id="89BA" source="King Thordan"
+            enter Ability resume-at=0 id="89BA" source="King Thordan"
+            sync 9.0 Ability id="89B7" source="Ser Charibert"
+            sync 11.0 Ability id="89B7" source="Ser Hermenost"
+            event chains-appear-957 13.3 name="--chains appear--"
+            sync 15.6 Ability before=10.0 after=10.0 id="89EA" source="Ser Charibert"
+            event heavensflame-1-984 16.0 name="Heavensflame 1"
+            event heavensflame-2-994 17.0 name="Heavensflame 2"
+            event towers-spawn-994 17.0 name="--towers spawn--"
+            event heavensflame-3-1004 18.0 name="Heavensflame 3"
+            event heavensflame-4-1014 19.0 name="Heavensflame 4"
+            sync 19.1 Ability id="89DB" source="Ser Hermenost"
+            event conviction-1043 21.9 name=Conviction {
+                sync Ability id="89DC" source="Ser Hermenost"
+            }
+            event sacred-cross-1074 25.0 name="Sacred Cross" duration=19.7 {
+                sync StartsUsing id="89CF" source="Ser Zephirin"
+            }
+            sync 44.7 Ability id="89CF" source="Ser Zephirin"
+            event spiral-thrust-1331 50.7 name="Spiral Thrust" {
+                sync Ability id="89E5" {
+                    field source "Ser Ignasse" "Ser Paulecrain" "Ser Vellguine"
+                }
+            }
+            event targetable-1402 57.8 name=--targetable--
+            event divine-right-1502 67.8 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holy-bladedance-1593 76.9 name="Holy Bladedance" {
+                sync Ability id="89D5" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event skyward-leap-1-1753 92.9 name="Skyward Leap 1" {
+                sync Ability id="89E8" source="Ser Vellguine"
+            }
+            event divine-right-1773 94.9 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event skyward-leap-2-1783 95.9 name="Skyward Leap 2" {
+                sync Ability id="89E8" source="Ser Paulecrain"
+            }
+            event heavenly-slash-1794 97.0 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event skyward-leap-3-1813 98.9 name="Skyward Leap 3" {
+                sync Ability id="89E8" source="Ser Ignasse"
+            }
+            event holiest-of-holy-1924 110.0 name="Holiest Of Holy" {
+                sync Ability id="89D4" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holy-bladedance-1985 116.1 name="Holy Bladedance" {
+                sync Ability id="89D5" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2056 123.2 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holiest-of-holy-2127 130.3 name="Holiest Of Holy" {
+                sync Ability id="89D4" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event heavenly-slash-2168 134.4 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2329 150.5 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holy-bladedance-2420 159.6 name="Holy Bladedance" {
+                sync Ability id="89D5" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2600 177.6 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event heavenly-slash-2621 179.7 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holiest-of-holy-2752 192.8 name="Holiest Of Holy" {
+                sync Ability id="89D4" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holy-bladedance-2813 198.9 name="Holy Bladedance" {
+                sync Ability id="89D5" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2883 205.9 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holiest-of-holy-2954 213.0 name="Holiest Of Holy" {
+                sync Ability id="89D4" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event heavenly-slash-2995 217.1 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+        }
+        step blades {
+            enter Ability from="fight/knights" at=217.1 before=2.5 after=2.5 id="89D3" {
+                field source "Ser Adelphel" "Ser Janlenoux"
+            }
+            enter Ability from="fight/blades" at=82.7 before=2.5 after=2.5 id="89D3" {
+                field source "Ser Adelphel" "Ser Janlenoux"
+            }
+            after 217.1 from="fight/knights"
+            after 82.7 from="fight/blades"
+            event heavenly-slash-2168 0.0 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2329 16.1 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holy-bladedance-2420 25.2 name="Holy Bladedance" {
+                sync Ability id="89D5" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2600 43.2 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event heavenly-slash-2621 45.3 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holiest-of-holy-2752 58.4 name="Holiest Of Holy" {
+                sync Ability id="89D4" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holy-bladedance-2813 64.5 name="Holy Bladedance" {
+                sync Ability id="89D5" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event divine-right-2883 71.5 name="Divine Right" {
+                sync Ability id="89D2" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event holiest-of-holy-2954 78.6 name="Holiest Of Holy" {
+                sync Ability id="89D4" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event heavenly-slash-2995 82.7 name="Heavenly Slash" {
+                sync Ability id="89D3" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+        }
+        step storm {
+            enter Ability id="89B7" from="fight/knights" at=267.6 before=150 after=10 source="Ser Paulecrain" resume-at=0.0
+            enter Ability id="89B7" from="fight/blades" source="Ser Paulecrain" resume-at=0.0
+            enter Ability id="89B7" from="fight/knights" at=269.6 before=150 after=10 source="Ser Grinnaux" resume-at=2.0
+            enter Ability id="89B7" from="fight/blades" source="Ser Grinnaux" resume-at=2.0
+            enter Ability id="89B7" from="fight/knights" at=270.6 before=150 after=10 source="Ser Haumeric" resume-at=3.0
+            enter Ability id="89B7" from="fight/blades" source="Ser Haumeric" resume-at=3.0
+            enter Ability from="fight/knights" id="89ED" source="Ser Haumeric" resume-at=9.6
+            enter Ability from="fight/blades" id="89ED" source="Ser Haumeric" resume-at=9.6
+            sync 0.0 Ability before=150.0 after=10.0 id="89B7" source="Ser Paulecrain"
+            sync 2.0 Ability before=150.0 after=10.0 id="89B7" source="Ser Grinnaux"
+            sync 3.0 Ability before=150.0 after=10.0 id="89B7" source="Ser Haumeric"
+            event hiemal-storm-3596 9.6 name="Hiemal Storm" {
+                sync Ability before=328.0 after=10.0 id="89ED" source="Ser Haumeric"
+            }
+            sync 9.8 Ability id="89EE" {
+                field source "Ser Haumeric" "Ser Noudenet"
+            }
+            event spiral-pierce-3602 10.2 name="Spiral Pierce" {
+                sync Ability id="89E6" {
+                    field source "Ser Ignasse" "Ser Paulecrain" "Ser Vellguine"
+                }
+            }
+            event dimensional-collapse-3615 11.5 name="Dimensional Collapse" {
+                sync Ability id="89D8" source="Ser Grinnaux"
+            }
+            sync 11.9 Ability id="89D9" source="Ser Grinnaux"
+            event faith-unmoving-3650 15.0 name="Faith Unmoving" {
+                sync Ability id="89DA" source="Ser Grinnaux"
+            }
+            event holy-meteor-3660 16.0 name="Holy Meteor" {
+                sync Ability before=220.0 after=10.0 id="89EF" source="Ser Noudenet"
+            }
+            event heavy-impact-set-1-3746 24.6 name="Heavy Impact Set 1" duration=10.0 {
+                sync Ability id="89DE" source="Ser Guerrique"
+            }
+            event comet-x4-3760 26.0 name="Comet x4" duration=4.0
+            event heavy-impact-set-2-3799 29.9 name="Heavy Impact Set 2" duration=10.0 {
+                sync Ability id="89DE" source="Ser Guerrique"
+            }
+            event comet-x4-3838 33.8 name="Comet x4" duration=4.0
+            event comet-impact-3981 48.1 name="Comet Impact" {
+                sync Ability id="89F2" source="Comet Circle"
+            }
+            event meteor-impact-enrage-4207 70.7 name="Meteor Impact Enrage" {
+                sync Ability id="89F3" source="Meteor Circle"
+            }
+        }
+        step final {
+            enter Ability from="fight/opening" id="89BB" source="King Thordan"
+            enter Ability from="fight/knights" id="89BB" source="King Thordan"
+            enter Ability from="fight/blades" id="89BB" source="King Thordan"
+            enter Ability from="fight/storm" id="89BB" source="King Thordan"
+            enter Ability resume-at=0 id="89BB" source="King Thordan"
+            event the-light-of-ascalon-1-4377 10.7 name="The Light Of Ascalon 1"
+            event the-light-of-ascalon-2-4391 12.1 name="The Light Of Ascalon 2"
+            event the-light-of-ascalon-3-4405 13.5 name="The Light Of Ascalon 3"
+            event the-light-of-ascalon-4-4419 14.9 name="The Light Of Ascalon 4"
+            event the-light-of-ascalon-5-4433 16.3 name="The Light Of Ascalon 5"
+            event the-light-of-ascalon-6-4447 17.7 name="The Light Of Ascalon 6"
+            event the-light-of-ascalon-7-4461 19.1 name="The Light Of Ascalon 7"
+            sync 20.2 Ability id="89CC" source="King Thordan"
+            sync 24.8 Ability id="89B9"
+            event ultimate-end-4558 28.8 name="Ultimate End" {
+                sync Ability id="89CD" source="King Thordan"
+            }
+            event targetable-4603 33.3 name=--targetable--
+            event the-dragon-s-eye-4664 39.4 name="the Dragon's Eye" {
+                sync Ability id="89C7" source="King Thordan"
+            }
+            event knights-of-the-round-4766 49.6 name="Knights Of the Round" {
+                sync Ability id="89CB" source="King Thordan"
+            }
+            event ascalon-s-might-4817 54.7 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event holy-shield-bash-4881 61.1 name="Holy Shield Bash" {
+                sync Ability id="89D6" {
+                    field source "Ser Adelphel" "Ser Janlenoux"
+                }
+            }
+            event spear-of-the-fury-4971 70.1 name="Spear Of the Fury" {
+                sync Ability id="89D1" source="Ser Zephirin"
+            }
+            event heavenly-heel-4995 72.5 name="Heavenly Heel" {
+                sync Ability id="89C6" source="King Thordan"
+            }
+            event the-dragon-s-gaze-the-dragon-s-glory-5046 77.6 name="The Dragon's Gaze/The Dragon's Glory" {
+                sync Ability source="King Thordan" {
+                    field id "89C8" "89C9"
+                }
+            }
+            event ancient-quaga-5166 89.6 name="Ancient Quaga" {
+                sync Ability id="89C4" source="King Thordan"
+            }
+            event the-dragon-s-eye-5218 94.8 name="the Dragon's Eye" {
+                sync Ability id="89C7" source="King Thordan"
+            }
+            event knights-of-the-round-5320 105.0 name="Knights Of the Round" {
+                sync Ability id="89CB" source="King Thordan"
+            }
+            event the-dragon-s-gaze-the-dragon-s-glory-5431 116.1 name="The Dragon's Gaze/The Dragon's Glory" {
+                sync Ability source="King Thordan" {
+                    field id "89C8" "89C9"
+                }
+            }
+            event conviction-5432 116.2 name=Conviction {
+                sync Ability id="89DB" source="Ser Hermenost"
+            }
+            event heavy-impact-1-5441 117.1 name="Heavy Impact 1" {
+                sync Ability id="89DF" source="Ser Guerrique"
+            }
+            event conviction-5460 119.0 name=Conviction {
+                sync Ability id="89DC" source="Ser Hermenost"
+            }
+            event heavy-impact-2-5460 119.0 name="Heavy Impact 2" {
+                sync Ability id="89E0" source="Ser Guerrique"
+            }
+            event heavy-impact-3-5480 121.0 name="Heavy Impact 3" {
+                sync Ability id="89E1" source="Ser Guerrique"
+            }
+            event heavy-impact-4-5500 123.0 name="Heavy Impact 4" {
+                sync Ability id="89E2" source="Ser Guerrique"
+            }
+            event dimensional-collapse-5524 125.4 name="Dimensional Collapse" {
+                sync Ability id="89D8" source="Ser Grinnaux"
+            }
+            sync 125.8 Ability id="89D9" source="Ser Grinnaux"
+            event faith-unmoving-5559 128.9 name="Faith Unmoving" {
+                sync Ability id="89DA" source="Ser Grinnaux"
+            }
+            event the-dragon-s-rage-5579 130.9 name="the Dragon's Rage" {
+                sync Ability id="89CA" source="King Thordan"
+            }
+            event ascalon-s-might-5630 136.0 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event the-dragon-s-eye-5721 145.1 name="the Dragon's Eye" {
+                sync Ability id="89C7" source="King Thordan"
+            }
+            event knights-of-the-round-5822 155.2 name="Knights Of the Round" {
+                sync Ability id="89CB" source="King Thordan"
+            }
+            event lightning-storm-5889 161.9 name="Lightning Storm" {
+                sync Ability id="89C0" source="King Thordan"
+            }
+            sync 162.3 Ability id="89C1" source="King Thordan"
+            event spiral-thrust-5973 170.3 name="Spiral Thrust" {
+                sync Ability id="89E5" source="Ser Vellguine"
+            }
+            event spiral-pierce-5973 170.3 name="Spiral Pierce" {
+                sync Ability id="89E6" source="Ser Paulecrain"
+            }
+            event skyward-leap-5975 170.5 name="Skyward Leap" {
+                sync Ability id="89E8" source="Ser Ignasse"
+            }
+            event the-dragon-s-rage-5989 171.9 name="the Dragon's Rage" {
+                sync Ability id="89CA" source="King Thordan"
+            }
+            event heavenly-heel-6099 182.9 name="Heavenly Heel" {
+                sync Ability id="89C6" source="King Thordan"
+            }
+            event ascalon-s-might-6120 185.0 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event the-dragon-s-eye-6221 195.1 name="the Dragon's Eye" {
+                sync Ability id="89C7" source="King Thordan"
+            }
+            event knights-of-the-round-6323 205.3 name="Knights Of the Round" {
+                sync Ability id="89CB" source="King Thordan"
+            }
+            event ascalon-s-might-6384 211.4 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event chains-appear-6415 214.5 name="--chains appear--"
+            event holy-meteor-6424 215.4 name="Holy Meteor" {
+                sync Ability id="89EF" source="Ser Noudenet"
+            }
+            event comet-x4-6435 216.5 name="Comet x4" duration=4.0
+            event the-dragon-s-gaze-the-dragon-s-glory-6435 216.5 name="The Dragon's Gaze/The Dragon's Glory" {
+                sync Ability source="King Thordan" {
+                    field id "89C8" "89C9"
+                }
+            }
+            sync 216.8 Ability id="89EA" source="Ser Charibert"
+            event heavensflame-1-6442 217.2 name="Heavensflame 1"
+            event heavensflame-2-6453 218.3 name="Heavensflame 2"
+            event heavensflame-3-6464 219.4 name="Heavensflame 3"
+            event hiemal-storm-6468 219.8 name="Hiemal Storm" {
+                sync Ability id="89ED" source="Ser Haumeric"
+            }
+            sync 220.4 Ability id="89EE" {
+                field source "Ser Haumeric" "Ser Noudenet"
+            }
+            event ascalon-s-mercy-6487 221.7 name="Ascalon's Mercy" {
+                sync Ability id="89BE" source="King Thordan"
+            }
+            event ancient-quaga-6568 229.8 name="Ancient Quaga" {
+                sync Ability id="89C4" source="King Thordan"
+            }
+            event heavenly-heel-6629 235.9 name="Heavenly Heel" {
+                sync Ability id="89C6" source="King Thordan"
+            }
+            event ancient-quaga-6680 241.0 name="Ancient Quaga" {
+                sync Ability id="89C4" source="King Thordan"
+            }
+            event the-dragon-s-eye-6731 246.1 name="the Dragon's Eye" {
+                sync Ability id="89C7" source="King Thordan"
+            }
+            event knights-of-the-round-6833 256.3 name="Knights Of the Round" {
+                sync Ability id="89CB" source="King Thordan"
+            }
+            event ascalon-s-might-6884 261.4 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event holiest-of-holy-6934 266.4 name="Holiest Of Holy" {
+                sync Ability id="89D4" source="Ser Janlenoux"
+            }
+            event ascalon-s-might-6985 271.5 name="Ascalon's Might" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event heavensward-leap-1-7046 277.6 name="Heavensward Leap 1" {
+                sync Ability id="89E9" source="Ser Vellguine"
+            }
+            event heavensward-leap-2-7076 280.6 name="Heavensward Leap 2" {
+                sync Ability id="89E9" source="Ser Paulecrain"
+            }
+            event heavensward-leap-3-7106 283.6 name="Heavensward Leap 3" {
+                sync Ability id="89E9" source="Ser Ignasse"
+            }
+            event sacred-cross-7187 291.7 name="Sacred Cross" duration=24.7 {
+                sync StartsUsing id="89D0" source="Ser Zephirin"
+            }
+            event pure-of-soul-7246 297.6 name="Pure Of Soul" {
+                sync Ability {
+                    field id "89F0" "89F1"
+                    field source "Ser Charibert" "Ser Noudenet" "Ser Haumeric"
+                }
+            }
+            event absolute-conviction-1-7326 305.6 name="Absolute Conviction 1" {
+                sync Ability id="89E3" source="Ser Guerrique"
+            }
+            event absolute-conviction-2-7355 308.5 name="Absolute Conviction 2" {
+                sync Ability id="89E4" source="Ser Hermenost"
+            }
+            event the-dragon-s-gaze-the-dragon-s-glory-7406 313.6 name="The Dragon's Gaze/The Dragon's Glory" {
+                sync Ability source="King Thordan" {
+                    field id "89C8" "89C9"
+                }
+            }
+            sync 316.4 Ability id="89D0" source="Ser Zephirin"
+            event ancient-quaga-7507 323.7 name="Ancient Quaga" {
+                sync Ability id="89C4" source="King Thordan"
+            }
+            event heavenly-heel-7598 332.8 name="Heavenly Heel" {
+                sync Ability id="89C6" source="King Thordan"
+            }
+            event ascalon-s-might-1-7619 334.9 name="Ascalon's Might 1" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event ascalon-s-might-2-7670 340.0 name="Ascalon's Might 2" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event ascalon-s-might-3-7701 343.1 name="Ascalon's Might 3" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event ascalon-s-might-4-7732 346.2 name="Ascalon's Might 4" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event ascalon-s-might-5-7763 349.3 name="Ascalon's Might 5" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event ascalon-s-might-6-7794 352.4 name="Ascalon's Might 6" {
+                sync Ability id="89BD" source="King Thordan"
+            }
+            event ancient-quaga-7914 364.4 name="Ancient Quaga" {
+                sync Ability id="89C5" source="King Thordan"
+            }
+        }
+    }
+}

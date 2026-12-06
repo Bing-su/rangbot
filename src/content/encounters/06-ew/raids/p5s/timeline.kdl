@@ -1,0 +1,280 @@
+// Adapted from cactbot's 06-ew/raid/p5s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Abyssos: The Fifth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 9.9 StartsUsing before=20.0 after=20.0 id="7720" source=Proto-Carbuncle
+            event sonic-howl-149 14.9 name="Sonic Howl" {
+                sync Ability id="7720" source=Proto-Carbuncle
+            }
+            event ruby-glow-1-220 22.0 name="Ruby Glow 1" {
+                sync Ability id="76F3" source=Proto-Carbuncle
+            }
+            event topaz-stones-291 29.1 name="Topaz Stones" {
+                sync Ability id="76FD" source=Proto-Carbuncle
+            }
+            sync 29.1 Ability id="76FE" source=Proto-Carbuncle
+            event topaz-ray-427 42.7 name="Topaz Ray" {
+                sync Ability id="79FE" source=Proto-Carbuncle
+            }
+            event ruby-reflection-433 43.3 name="Ruby Reflection" {
+                sync Ability id="7700" source=Proto-Carbuncle
+            }
+            event venomous-mass-563 56.3 name="Venomous Mass" {
+                sync Ability id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-635 63.5 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event towers-721 72.1 name=--towers-- duration=10.0
+            event venomous-mass-941 94.1 name="Venomous Mass" {
+                sync Ability before=20.0 after=20.0 id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-1013 101.3 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event ruby-glow-2-1156 115.6 name="Ruby Glow 2" {
+                sync Ability id="76F3" source=Proto-Carbuncle
+            }
+            event topaz-stones-1227 122.7 name="Topaz Stones" {
+                sync Ability id="76FD" source=Proto-Carbuncle
+            }
+            sync 122.7 Ability id="76FE" source=Proto-Carbuncle
+            sync 125.9 Ability id="76F5" source=Proto-Carbuncle
+            event double-rush-1-1332 133.2 name="Double Rush 1" {
+                sync Ability id="771B" source=Proto-Carbuncle
+            }
+            event double-rush-2-1352 135.2 name="Double Rush 2" {
+                sync Ability id="771C" source=Proto-Carbuncle
+            }
+            event topaz-ray-1361 136.1 name="Topaz Ray" {
+                sync Ability id="79FE" source=Proto-Carbuncle
+            }
+            event ruby-reflection-1367 136.7 name="Ruby Reflection" {
+                sync Ability id="76F8" source=Proto-Carbuncle
+            }
+            sync 137.3 Ability id="76F5" source=Proto-Carbuncle
+            event sonic-howl-1464 146.4 name="Sonic Howl" {
+                sync Ability id="7720" source=Proto-Carbuncle
+            }
+            event ruby-glow-3-1596 159.6 name="Ruby Glow 3" {
+                sync Ability id="76F3" source=Proto-Carbuncle
+            }
+            event topaz-cluster-1657 165.7 name="Topaz Cluster" {
+                sync Ability id="7702" source=Proto-Carbuncle
+            }
+            sync 165.7 Ability id="7703" source=Proto-Carbuncle
+            sync 168.1 Ability id="7704" source=Proto-Carbuncle
+            sync 170.5 Ability id="7705" source=Proto-Carbuncle
+            sync 173.1 Ability id="7706" source=Proto-Carbuncle
+            event ruby-reflection-1-1767 176.7 name="Ruby Reflection 1"
+            event ruby-reflection-2-1793 179.3 name="Ruby Reflection 2"
+            event ruby-reflection-3-1819 181.9 name="Ruby Reflection 3"
+            event ruby-reflection-4-1845 184.5 name="Ruby Reflection 4"
+            event venomous-mass-1931 193.1 name="Venomous Mass" {
+                sync Ability id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-2002 200.2 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event venom-squall-venom-surge-2116 211.6 name="Venom Squall/Venom Surge" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "7716" "7717"
+                }
+            }
+            event venom-rain-venom-pool-2155 215.5 name="Venom Rain/Venom Pool" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "7718" "771A"
+                }
+            }
+            event venom-drops-2215 221.5 name="Venom Drops" {
+                sync Ability id="7719" source=Proto-Carbuncle
+            }
+            event venom-pool-venom-rain-2245 224.5 name="Venom Pool/Venom Rain" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "771A" "7718"
+                }
+            }
+            event claw-to-tail-tail-to-claw-2328 232.8 name="Claw to Tail/Tail to Claw" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "770E" "7712"
+                }
+            }
+            sync 239.0 Ability id="76F5" source=Proto-Carbuncle
+            sync 245.1 Ability id="7708" source=Proto-Carbuncle
+            event untargetable-2561 256.1 name=--untargetable--
+            event starving-stampede-1-2570 257.0 name="Starving Stampede 1" duration=9.0
+            event starving-stampede-2-2584 258.4 name="Starving Stampede 2"
+            event starving-stampede-3-2598 259.8 name="Starving Stampede 3"
+            event starving-stampede-4-2612 261.2 name="Starving Stampede 4"
+            event starving-stampede-5-2625 262.5 name="Starving Stampede 5"
+            event starving-stampede-6-2637 263.7 name="Starving Stampede 6"
+            event starving-stampede-7-2649 264.9 name="Starving Stampede 7"
+            event starving-stampede-8-2660 266.0 name="Starving Stampede 8"
+            event targetable-2670 267.0 name=--targetable--
+            event targetable-2670-2 267.0 name=--targetable--
+            event venom-2703 270.3 name=Venom {
+                sync Ability id="770C" source=Proto-Carbuncle
+            }
+            event devour-2724 272.4 name=Devour {
+                sync Ability id="7849" source=Proto-Carbuncle
+            }
+            sync 275.5 Ability id="76F5" source=Proto-Carbuncle
+            sync 280.6 StartsUsing before=50.0 after=10.0 id="7720" source=Proto-Carbuncle
+            event sonic-howl-2856 285.6 name="Sonic Howl" {
+                sync Ability id="7720" source=Proto-Carbuncle
+            }
+            event ruby-glow-4-2927 292.7 name="Ruby Glow 4" {
+                sync Ability id="76F3" source=Proto-Carbuncle
+            }
+            event topaz-stones-2988 298.8 name="Topaz Stones" {
+                sync Ability id="76FD" source=Proto-Carbuncle
+            }
+            sync 298.8 Ability id="76FE" source=Proto-Carbuncle
+            event venom-pool-3059 305.9 name="Venom Pool" {
+                sync Ability id="79E2" source=Proto-Carbuncle
+            }
+            sync 311.1 Ability id="76F5" source=Proto-Carbuncle
+            event topaz-ray-3123 312.3 name="Topaz Ray" {
+                sync Ability id="79FE" source=Proto-Carbuncle
+            }
+            event ruby-reflection-3129 312.9 name="Ruby Reflection" {
+                sync Ability id="76F8" source=Proto-Carbuncle
+            }
+            event raging-claw-x7-searing-ray-3180 318.0 name="Raging Claw x7 / Searing Ray?"
+            event ruby-reflection-3188 318.8 name="Ruby Reflection?"
+            event venomous-mass-3321 332.1 name="Venomous Mass" {
+                sync Ability id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-3392 339.2 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event ruby-glow-5-3526 352.6 name="Ruby Glow 5" {
+                sync Ability id="76F3" source=Proto-Carbuncle
+            }
+            event topaz-stones-3597 359.7 name="Topaz Stones" {
+                sync Ability id="76FD" source=Proto-Carbuncle
+            }
+            sync 359.7 Ability id="76FE" source=Proto-Carbuncle
+            event topaz-ray-3733 373.3 name="Topaz Ray" {
+                sync Ability id="79FE" source=Proto-Carbuncle
+            }
+            event ruby-reflection-3739 373.9 name="Ruby Reflection" {
+                sync Ability id="7700" source=Proto-Carbuncle
+            }
+            event venom-squall-3739 373.9 name="Venom Squall" {
+                sync Ability id="7716" source=Proto-Carbuncle
+            }
+            event venom-rain-3778 377.8 name="Venom Rain" {
+                sync Ability id="7718" source=Proto-Carbuncle
+            }
+            event venom-drops-3838 383.8 name="Venom Drops" {
+                sync Ability id="7719" source=Proto-Carbuncle
+            }
+            event venom-pool-3868 386.8 name="Venom Pool" {
+                sync Ability id="771A" source=Proto-Carbuncle
+            }
+            event towers-3900 390.0 name=--towers-- duration=10.0
+            event claw-to-tail-tail-to-claw-4048 404.8 name="Claw to Tail/Tail to Claw" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "770E" "7712"
+                }
+            }
+            event venomous-mass-4170 417.0 name="Venomous Mass" {
+                sync Ability id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-4241 424.1 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event sonic-howl-4354 435.4 name="Sonic Howl" {
+                sync Ability id="7720" source=Proto-Carbuncle
+            }
+            event ruby-glow-6-4425 442.5 name="Ruby Glow 6" {
+                sync Ability id="76F3" source=Proto-Carbuncle
+            }
+            event topaz-stones-4486 448.6 name="Topaz Stones" {
+                sync Ability id="76FD" source=Proto-Carbuncle
+            }
+            sync 448.6 Ability id="76FE" source=Proto-Carbuncle
+            event venom-pool-4557 455.7 name="Venom Pool" {
+                sync Ability id="79E2" source=Proto-Carbuncle
+            }
+            event topaz-ray-4622 462.2 name="Topaz Ray" {
+                sync Ability id="79FE" source=Proto-Carbuncle
+            }
+            event ruby-reflection-4628 462.8 name="Ruby Reflection" {
+                sync Ability id="7700" source=Proto-Carbuncle
+            }
+            sync 465.6 Ability id="76F5" source=Proto-Carbuncle
+            event double-rush-1-4727 472.7 name="Double Rush 1" {
+                sync Ability id="771B" source=Proto-Carbuncle
+            }
+            event double-rush-2-4747 474.7 name="Double Rush 2" {
+                sync Ability id="771C" source=Proto-Carbuncle
+            }
+            sync 476.7 Ability id="76F5" source=Proto-Carbuncle
+            event venomous-mass-4827 482.7 name="Venomous Mass" {
+                sync Ability id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-4898 489.8 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event sonic-howl-5032 503.2 name="Sonic Howl" {
+                sync Ability id="7720" source=Proto-Carbuncle
+            }
+            event venom-squall-venom-surge-5114 511.4 name="Venom Squall/Venom Surge" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "7716" "7717"
+                }
+            }
+            event venom-rain-venom-pool-5153 515.3 name="Venom Rain/Venom Pool" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "7718" "771A"
+                }
+            }
+            event venom-drops-5213 521.3 name="Venom Drops" {
+                sync Ability id="7719" source=Proto-Carbuncle
+            }
+            event venom-pool-venom-rain-5243 524.3 name="Venom Pool/Venom Rain" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "771A" "7718"
+                }
+            }
+            event claw-to-tail-tail-to-claw-5307 530.7 name="Claw to Tail/Tail to Claw" {
+                sync Ability source=Proto-Carbuncle {
+                    field id "770E" "7712"
+                }
+            }
+            event venomous-mass-5441 544.1 name="Venomous Mass" {
+                sync Ability id="771D" source=Proto-Carbuncle
+            }
+            event toxic-crunch-5512 551.2 name="Toxic Crunch" {
+                sync Ability id="784A" source=Proto-Carbuncle
+            }
+            event sonic-shatter-5655 565.5 name="Sonic Shatter" {
+                sync Ability id="7721" source=Proto-Carbuncle
+            }
+            event sonic-shatter-5686 568.6 name="Sonic Shatter" {
+                sync Ability id="7722" source=Proto-Carbuncle
+            }
+            event sonic-shatter-5717 571.7 name="Sonic Shatter" {
+                sync Ability id="7722" source=Proto-Carbuncle
+            }
+            event sonic-shatter-5748 574.8 name="Sonic Shatter" {
+                sync Ability id="7722" source=Proto-Carbuncle
+            }
+            event sonic-shatter-5779 577.9 name="Sonic Shatter" {
+                sync Ability id="7722" source=Proto-Carbuncle
+            }
+            sync 583.0 Ability id="7708" source=Proto-Carbuncle
+            sync 593.4 StartsUsing before=1850.0 after=10.0 id="7723" source=Proto-Carbuncle
+            event acidic-slaver-enrage-5981 598.1 name="Acidic Slaver (enrage)" {
+                sync Ability id="7723" source=Proto-Carbuncle
+            }
+        }
+    }
+}

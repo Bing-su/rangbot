@@ -1,0 +1,17 @@
+[messages]
+goMiddle = "Get Middle"
+avoidLasers = "Avoid Head Lasers"
+cardinalEdge = "Cardinal edge"
+intercardinalEdge = "Intercardinal edge"
+safePair = "$t(global.direction.{{first}}) / $t(global.direction.{{second}})"
+safePairSpeech = "$t(global.direction.{{first}}) $t(global.direction.{{second}})"
+tankLimitBreak = "Tank LB NOW"
+
+[names]
+"Doomed Stars" = "$&"
+Kakodaimon = "$&"
+"The Endsinger" = "$&"
+
+[timeline]
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

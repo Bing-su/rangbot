@@ -1,0 +1,455 @@
+// Adapted from cactbot's 06-ew/trial/barbariccia-ex.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Storm's Crown (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter StartsUsing resume-at=10.1 id="7570" source=Barbariccia
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 10.1 StartsUsing before=11.0 after=10.0 id="7570" source=Barbariccia
+            event void-aero-iv-151 15.1 name="Void Aero IV" {
+                sync Ability id="7570" source=Barbariccia
+            }
+            event raging-storm-223 22.3 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            sync 25.7 StartsUsing before=10.0 after=10.0 source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            sync 31.7 Ability source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            event savage-barbery-line-donut-327 32.7 name="Savage Barbery (line/donut)" {
+                sync Ability source=Barbariccia {
+                    field id "7574" "757A"
+                }
+            }
+            event savage-barbery-out-348 34.8 name="Savage Barbery (out)" {
+                sync Ability source=Barbariccia {
+                    field id "7575" "757B"
+                }
+            }
+            sync 35.8 Ability id="75A4" source=Barbariccia
+            sync 44.9 Ability source=Barbariccia {
+                field id "757C" "757E"
+            }
+            event hair-raid-469 46.9 name="Hair Raid" {
+                sync Ability source=Barbariccia {
+                    field id "757D" "757F"
+                }
+            }
+            event hair-spray-deadly-twist-491 49.1 name="Hair Spray/Deadly Twist" {
+                sync Ability source=Barbariccia {
+                    field id "75A6" "75A7"
+                }
+            }
+            event raging-storm-510 51.0 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            sync 54.4 StartsUsing before=10.0 after=10.0 source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            sync 60.4 Ability source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            event savage-barbery-donut-line-614 61.4 name="Savage Barbery (donut/line)" {
+                sync Ability source=Barbariccia {
+                    field id "757A" "7574"
+                }
+            }
+            event savage-barbery-out-635 63.5 name="Savage Barbery (out)" {
+                sync Ability source=Barbariccia {
+                    field id "757B" "7575"
+                }
+            }
+            sync 64.5 Ability id="75A4" source=Barbariccia
+            sync 73.6 Ability source=Barbariccia {
+                field id "757E" "757C"
+            }
+            event hair-raid-756 75.6 name="Hair Raid" {
+                sync Ability source=Barbariccia {
+                    field id "757F" "757D"
+                }
+            }
+            event deadly-twist-hair-spray-779 77.9 name="Deadly Twist/Hair Spray" {
+                sync Ability source=Barbariccia {
+                    field id "75A7" "75A6"
+                }
+            }
+            event void-aero-iv-858 85.8 name="Void Aero IV" {
+                sync Ability id="7570" source=Barbariccia
+            }
+            event void-aero-iii-929 92.9 name="Void Aero III" {
+                sync Ability id="7571" source=Barbariccia
+            }
+            event raging-storm-1001 100.1 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            event teasing-tangles-1072 107.2 name="Teasing Tangles" {
+                sync Ability id="75A9" source=Barbariccia
+            }
+            event fetters-1080 108.0 name=Fetters {
+                sync Ability id="75B0" source=Barbariccia
+            }
+            sync 109.5 Ability id="75AC" source=Barbariccia
+            sync 110.3 Ability id="75A3" source=Barbariccia
+            event upbraid-1191 119.1 name=Upbraid {
+                sync Ability id="75A8" source=Barbariccia
+            }
+            event secret-breeze-ground-1196 119.6 name="Secret Breeze (ground)"
+            event secret-breeze-protean-1216 121.6 name="Secret Breeze (protean)"
+            event void-aero-iv-1307 130.7 name="Void Aero IV" {
+                sync Ability id="7570" source=Barbariccia
+            }
+            event raging-storm-1379 137.9 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            sync 146.3 Ability id="75B2" source=Barbariccia
+            event voidstrom-1520 152.0 name=Voidstrom duration=2.0
+            event curling-iron-1545 154.5 name="Curling Iron" {
+                sync Ability id="75B3" source=Barbariccia
+            }
+            sync 156.9 Ability id="75B4" source=Barbariccia
+            event untargetable-1606 160.6 name=--untargetable--
+            sync 163.7 Ability id="7488" source=Barbariccia
+            event catabasis-1717 171.7 name=Catabasis {
+                sync Ability id="7576" source=Barbariccia
+            }
+            event targetable-1718 171.8 name=--targetable--
+            event brutal-rush-1-1759 175.9 name="Brutal Rush 1"
+            event brutal-rush-2-1777 177.7 name="Brutal Rush 2"
+            event brutal-rush-3-1794 179.4 name="Brutal Rush 3"
+            event brutal-rush-4-1812 181.2 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            event winding-gale-1901 190.1 name="Winding Gale" {
+                sync Ability id="7486" source=Barbariccia
+            }
+            event boulder-break-1909 190.9 name="Boulder Break" {
+                sync Ability id="7383" source=Barbariccia
+            }
+            sync 192.7 Ability id="75A5" source=Barbariccia
+            event brittle-boulder-2038 203.8 name="Brittle Boulder" {
+                sync Ability id="759E" source=Barbariccia
+            }
+            event winding-gale-2046 204.6 name="Winding Gale" {
+                sync Ability id="7486" source=Barbariccia
+            }
+            event boulder-2048 204.8 name=Boulder {
+                sync Ability id="759D" source=Barbariccia
+            }
+            event tornado-chain-out-2084 208.4 name="Tornado Chain (out)" {
+                sync Ability id="758C" source=Barbariccia
+            }
+            event tornado-chain-in-2109 210.9 name="Tornado Chain (in)" {
+                sync Ability id="758D" source=Barbariccia
+            }
+            event upbraid-2120 212.0 name=Upbraid {
+                sync Ability id="75A8" source=Barbariccia
+            }
+            event brutal-rush-1-2149 214.9 name="Brutal Rush 1"
+            event brutal-rush-2-2165 216.5 name="Brutal Rush 2"
+            event brutal-rush-3-2183 218.3 name="Brutal Rush 3"
+            event brutal-rush-4-2199 219.9 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            sync 222.9 Ability id="7597" source=Barbariccia
+            event knuckle-drum-2252 225.2 name="Knuckle Drum" duration=7.5
+            sync 232.7 Ability id="7599" source=Barbariccia
+            event blow-away-2348 234.8 name="Blow Away" {
+                sync Ability id="7595" source=Barbariccia
+            }
+            event brutal-rush-1-2385 238.5 name="Brutal Rush 1"
+            event brutal-rush-2-2401 240.1 name="Brutal Rush 2"
+            event brutal-rush-3-2417 241.7 name="Brutal Rush 3"
+            event brutal-rush-4-2433 243.3 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            sync 244.9 Ability id="759A" source=Barbariccia
+            event impact-2501 250.1 name=Impact {
+                sync Ability id="759F" source=Barbariccia
+            }
+            event bold-boulder-2529 252.9 name="Bold Boulder" {
+                sync Ability id="759B" source=Barbariccia
+            }
+            event trample-2533 253.3 name=Trample {
+                sync Ability id="75A2" source=Barbariccia
+            }
+            event brutal-rush-1-2591 259.1 name="Brutal Rush 1"
+            event brutal-rush-2-2607 260.7 name="Brutal Rush 2"
+            event brutal-rush-3-2623 262.3 name="Brutal Rush 3"
+            event brutal-rush-4-2640 264.0 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            event teasing-tangles-2667 266.7 name="Teasing Tangles" {
+                sync Ability id="75AA" source=Barbariccia
+            }
+            event fetters-2675 267.5 name=Fetters {
+                sync Ability id="75B0" source=Barbariccia
+            }
+            sync 269.0 Ability id="75AC" source=Barbariccia
+            event blustery-ruler-2708 270.8 name="Blustery Ruler" {
+                sync Ability id="7591" source=Barbariccia
+            }
+            sync 278.0 Ability id="75A5" source=Barbariccia
+            event dry-blows-2791 279.1 name="Dry Blows" duration=8.2
+            event tornado-chain-out-2857 285.7 name="Tornado Chain (out)" {
+                sync Ability id="758C" source=Barbariccia
+            }
+            event tornado-chain-in-2881 288.1 name="Tornado Chain (in)" {
+                sync Ability id="758D" source=Barbariccia
+            }
+            event upbraid-2900 290.0 name=Upbraid {
+                sync Ability id="75A8" source=Barbariccia
+            }
+            sync 291.0 Ability id="7597" source=Barbariccia
+            event knuckle-drum-2933 293.3 name="Knuckle Drum" duration=7.5
+            sync 300.8 Ability id="7599" source=Barbariccia
+            sync 304.2 Ability id="75B5" source=Barbariccia
+            event voidstrom-3094 309.4 name=Voidstrom duration=2.0
+            event iron-out-3124 312.4 name="Iron Out" {
+                sync Ability id="7455" source=Barbariccia
+            }
+            event raging-storm-3185 318.5 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            event entanglement-3256 325.6 name=Entanglement {
+                sync Ability id="75AD" source=Barbariccia
+            }
+            event fetters-3264 326.4 name=Fetters {
+                sync Ability id="75B0" source=Barbariccia
+            }
+            sync 327.9 Ability id="75AF" source=Barbariccia
+            sync 335.1 Ability id="7580" source=Barbariccia
+            event secret-breeze-ground-3361 336.1 name="Secret Breeze (ground)"
+            event secret-breeze-protean-3382 338.2 name="Secret Breeze (protean)"
+            sync 341.4 StartsUsing before=10.0 after=10.0 source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            sync 347.4 Ability source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            event savage-barbery-line-donut-3484 348.4 name="Savage Barbery (line/donut)" {
+                sync Ability source=Barbariccia {
+                    field id "7574" "757A"
+                }
+            }
+            event savage-barbery-out-3505 350.5 name="Savage Barbery (out)" {
+                sync Ability source=Barbariccia {
+                    field id "7575" "757B"
+                }
+            }
+            sync 351.5 Ability id="75A4" source=Barbariccia
+            sync 360.6 Ability source=Barbariccia {
+                field id "757C" "757E"
+            }
+            event hair-raid-3626 362.6 name="Hair Raid" {
+                sync Ability source=Barbariccia {
+                    field id "757D" "757F"
+                }
+            }
+            event deadly-twist-hair-spray-3649 364.9 name="Deadly Twist/Hair Spray" {
+                sync Ability source=Barbariccia {
+                    field id "75A7" "75A6"
+                }
+            }
+            event void-aero-iv-3738 373.8 name="Void Aero IV" {
+                sync Ability id="7570" source=Barbariccia
+            }
+            event void-aero-iii-3809 380.9 name="Void Aero III" {
+                sync Ability id="7571" source=Barbariccia
+            }
+            event raging-storm-3881 388.1 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            event entanglement-3952 395.2 name=Entanglement {
+                sync Ability id="75AD" source=Barbariccia
+            }
+            event fetters-3960 396.0 name=Fetters {
+                sync Ability id="75B0" source=Barbariccia
+            }
+            sync 397.5 Ability id="75AF" source=Barbariccia
+            sync 400.4 Ability id="75A3" source=Barbariccia
+            event upbraid-4092 409.2 name=Upbraid {
+                sync Ability id="75A8" source=Barbariccia
+            }
+            sync 410.7 StartsUsing before=10.0 after=10.0 source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            sync 416.7 Ability source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            event savage-barbery-donut-line-4177 417.7 name="Savage Barbery (donut/line)" {
+                sync Ability source=Barbariccia {
+                    field id "757A" "7574"
+                }
+            }
+            event savage-barbery-out-4198 419.8 name="Savage Barbery (out)" {
+                sync Ability source=Barbariccia {
+                    field id "757B" "7575"
+                }
+            }
+            sync 426.8 Ability source=Barbariccia {
+                field id "757C" "757E"
+            }
+            event hair-raid-4288 428.8 name="Hair Raid" {
+                sync Ability source=Barbariccia {
+                    field id "757D" "757F"
+                }
+            }
+            event hair-spray-deadly-twist-4307 430.7 name="Hair Spray/Deadly Twist" {
+                sync Ability source=Barbariccia {
+                    field id "75A6" "75A7"
+                }
+            }
+            event void-aero-iv-4399 439.9 name="Void Aero IV" {
+                sync Ability id="7570" source=Barbariccia
+            }
+            event raging-storm-4471 447.1 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            sync 455.4 Ability id="75B2" source=Barbariccia
+            event voidstrom-4607 460.7 name=Voidstrom duration=2.0
+            event curling-iron-4637 463.7 name="Curling Iron" {
+                sync Ability id="75B3" source=Barbariccia
+            }
+            event brutal-rush-1-4688 468.8 name="Brutal Rush 1"
+            event brutal-rush-2-4706 470.6 name="Brutal Rush 2"
+            event brutal-rush-3-4723 472.3 name="Brutal Rush 3"
+            event brutal-rush-4-4741 474.1 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            sync 477.1 Ability id="7597" source=Barbariccia
+            event knuckle-drum-4794 479.4 name="Knuckle Drum" duration=7.5
+            sync 486.9 Ability id="7599" source=Barbariccia
+            event blow-away-4890 489.0 name="Blow Away" {
+                sync Ability id="7595" source=Barbariccia
+            }
+            event brutal-rush-1-5005 500.5 name="Brutal Rush 1"
+            event brutal-rush-2-5021 502.1 name="Brutal Rush 2"
+            event brittle-boulder-5031 503.1 name="Brittle Boulder" {
+                sync Ability id="759E" source=Barbariccia
+            }
+            event brutal-rush-3-5037 503.7 name="Brutal Rush 3"
+            event boulder-5041 504.1 name=Boulder {
+                sync Ability id="759D" source=Barbariccia
+            }
+            event brutal-rush-4-5054 505.4 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            sync 509.2 Ability id="75A5" source=Barbariccia
+            event tornado-chain-out-5131 513.1 name="Tornado Chain (out)" {
+                sync Ability id="758C" source=Barbariccia
+            }
+            event tornado-chain-in-5156 515.6 name="Tornado Chain (in)" {
+                sync Ability id="758D" source=Barbariccia
+            }
+            event impact-5185 518.5 name=Impact {
+                sync Ability id="759F" source=Barbariccia
+            }
+            event hair-spray-5210 521.0 name="Hair Spray" {
+                sync Ability id="75A6" source=Barbariccia
+            }
+            event brutal-rush-1-5228 522.8 name="Brutal Rush 1"
+            event brutal-rush-2-5244 524.4 name="Brutal Rush 2"
+            event brutal-rush-3-5262 526.2 name="Brutal Rush 3"
+            event brutal-rush-4-5279 527.9 name="Brutal Rush 4" {
+                sync Ability id="7584" source=Barbariccia
+            }
+            event blustery-ruler-5306 530.6 name="Blustery Ruler" {
+                sync Ability id="7591" source=Barbariccia
+            }
+            event dry-blows-5389 538.9 name="Dry Blows" duration=8.2
+            event tornado-chain-out-5436 543.6 name="Tornado Chain (out)" {
+                sync Ability id="758C" source=Barbariccia
+            }
+            event tornado-chain-in-5462 546.2 name="Tornado Chain (in)" {
+                sync Ability id="758D" source=Barbariccia
+            }
+            event boulder-break-5488 548.8 name="Boulder Break" {
+                sync Ability id="7383" source=Barbariccia
+            }
+            event winding-gale-5542 554.2 name="Winding Gale" {
+                sync Ability id="7486" source=Barbariccia
+            }
+            event tornado-chain-out-5619 561.9 name="Tornado Chain (out)" {
+                sync Ability id="758C" source=Barbariccia
+            }
+            event tornado-chain-in-5644 564.4 name="Tornado Chain (in)" {
+                sync Ability id="758D" source=Barbariccia
+            }
+            event winding-gale-5692 569.2 name="Winding Gale" {
+                sync Ability id="7486" source=Barbariccia
+            }
+            event trample-5720 572.0 name=Trample {
+                sync Ability id="75A2" source=Barbariccia
+            }
+            event bold-boulder-5729 572.9 name="Bold Boulder" {
+                sync Ability id="759B" source=Barbariccia
+            }
+            sync 576.9 Ability id="7597" source=Barbariccia
+            event knuckle-drum-5792 579.2 name="Knuckle Drum" duration=7.5
+            sync 586.7 Ability id="7599" source=Barbariccia
+            sync 589.0 Ability id="75B5" source=Barbariccia
+            event voidstrom-5942 594.2 name=Voidstrom duration=2.0
+            event iron-out-5972 597.2 name="Iron Out" {
+                sync Ability id="7455" source=Barbariccia
+            }
+            event raging-storm-6033 603.3 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            event entanglement-6104 610.4 name=Entanglement {
+                sync Ability id="75AD" source=Barbariccia
+            }
+            event fetters-6112 611.2 name=Fetters {
+                sync Ability id="75B0" source=Barbariccia
+            }
+            sync 612.7 Ability id="75AF" source=Barbariccia
+            sync 619.9 Ability id="7580" source=Barbariccia
+            event secret-breeze-ground-6209 620.9 name="Secret Breeze (ground)"
+            event secret-breeze-protean-6229 622.9 name="Secret Breeze (protean)"
+            sync 626.2 StartsUsing before=10.0 after=10.0 source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            sync 632.2 Ability source=Barbariccia {
+                field id "7573" "7464" "7465" "7466" "7489" "748B"
+            }
+            event savage-barbery-line-donut-6332 633.2 name="Savage Barbery (line/donut)" {
+                sync Ability source=Barbariccia {
+                    field id "7574" "757A"
+                }
+            }
+            event savage-barbery-out-6353 635.3 name="Savage Barbery (out)" {
+                sync Ability source=Barbariccia {
+                    field id "7575" "757B"
+                }
+            }
+            sync 636.3 Ability id="75A4" source=Barbariccia
+            sync 645.4 Ability source=Barbariccia {
+                field id "757C" "757E"
+            }
+            event hair-raid-6474 647.4 name="Hair Raid" {
+                sync Ability source=Barbariccia {
+                    field id "757D" "757F"
+                }
+            }
+            event hair-spray-deadly-twist-6497 649.7 name="Hair Spray/Deadly Twist" {
+                sync Ability source=Barbariccia {
+                    field id "75A6" "75A7"
+                }
+            }
+            event void-aero-iv-6586 658.6 name="Void Aero IV" {
+                sync Ability id="7570" source=Barbariccia
+            }
+            event raging-storm-6607 660.7 name="Raging Storm" {
+                sync Ability id="7572" source=Barbariccia
+            }
+            sync 664.0 StartsUsing before=700.0 after=10.0 id="75BE" source=Barbariccia
+            event maelstrom-enrage-6730 673.0 name="Maelstrom (enrage)" {
+                sync Ability id="75BE" source=Barbariccia
+            }
+        }
+    }
+}

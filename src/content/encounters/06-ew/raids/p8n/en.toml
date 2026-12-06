@@ -1,0 +1,26 @@
+[messages]
+goMiddle = "Get Middle"
+ventPair = "$t(global.dir{{first}}) / $t(global.dir{{second}})"
+torchPair = "$t(lane.{{first}}) / $t(lane.{{second}})"
+"direction.N" = "North"
+"direction.E" = "East"
+"direction.S" = "South"
+"direction.W" = "West"
+"lane.outsideNorth" = "Outside North"
+"lane.insideNorth" = "Inside North"
+"lane.outsideEast" = "Outside East"
+"lane.insideEast" = "Inside East"
+"lane.outsideSouth" = "Outside South"
+"lane.insideSouth" = "Inside South"
+"lane.outsideWest" = "Outside West"
+"lane.insideWest" = "Inside West"
+
+[names]
+"^Hephaistos$" = "$&"
+"Illusory Hephaistos" = "$&"
+Gorgon = "$&"
+Suneater = "$&"
+
+[timeline]
+'--targetable--' = '$t(global.targetable)'
+'--untargetable--' = '$t(global.untargetable)'

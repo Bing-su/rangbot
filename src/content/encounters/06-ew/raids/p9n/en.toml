@@ -1,0 +1,18 @@
+[messages]
+dropPuddlesOutside = "Drop Puddles Outside"
+behindAndUnder = "Get Behind and Under"
+frontAndUnder = "Go Front and Under"
+frontAndOut = "Go Front and Out"
+hideBehindMeteor = "Hide behind unbroken meteor"
+stretchTether = "Tankbuster on YOU -- stretch tether"
+tankbusterOnPlayer = "Tankbuster on {{player}}"
+
+[names]
+Comet = "$&"
+"Fire Sphere" = "$&"
+"Ice Sphere" = "$&"
+Kokytos = "$&"
+
+[timeline]
+"Front Combination/Rear Combination" = "Front/Rear Combination"
+"Inside Roundhouse/Outside Roundhouse" = "Inside/Outside Roundhouse"

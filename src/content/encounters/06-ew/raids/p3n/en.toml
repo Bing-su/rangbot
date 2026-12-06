@@ -1,0 +1,25 @@
+[messages]
+startMiddle = "Start Middle"
+outOfMiddle = "Out Of Middle Soon"
+standOnDarkenedFire = "Stand on Darkened Fire"
+avoidCharge = "Avoid Charge"
+separateSunbirds = "Pull add circles apart"
+splitIntercardinals = "Split Intercardinals"
+ashenEye = "$t(direction.{{first}}) => $t(direction.{{second}})"
+"direction.N" = "North"
+"direction.E" = "East"
+"direction.S" = "South"
+"direction.W" = "West"
+
+[names]
+Phoinix = "$&"
+Sparkfledged = "$&"
+Sunbird = "$&"
+
+[timeline]
+"Left Cinderwing/Right Cinderwing" = "Left/Right Cinderwing"
+'--targetable--' = '$t(global.targetable)'
+'--untargetable--' = '$t(global.untargetable)'
+'--adds targetable--' = "Adds targetable"
+'--fire expands--' = "Fire expands"
+'--giant fireplume\?--' = "Giant Fireplume?"

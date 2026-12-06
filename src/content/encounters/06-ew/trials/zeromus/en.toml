@@ -1,0 +1,18 @@
+[messages]
+healToFull = "Heal to full"
+avoidGlowingCircles = "Away from glowing circles"
+sableThread = "5x line stack on {{player}}"
+tower = "Stand in Tower"
+whirlingNE = "Northeast / Southwest"
+whirlingNESpeech = "Northeast Southwest"
+whirlingNW = "Northwest / Southeast"
+whirlingNWSpeech = "Northwest Southeast"
+northeast = "Northeast"
+northwest = "Northwest"
+akhRhai = "Spread + Stay Out"
+
+[names]
+Comet = "$&"
+Zeromus = "$&"
+
+[timeline]

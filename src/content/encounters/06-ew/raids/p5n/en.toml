@@ -1,0 +1,13 @@
+[messages]
+goFrontAvoid = "Go Front (avoid puddle)"
+emptyTile = "Get in empty tile (no stones)"
+avoidPuddles = "Move away from puddles"
+topazCluster = "start at $t(global.dir{{start}}) -> move to $t(global.dir{{end}})"
+starvingStampede = "Start in middle -> move to first jump"
+
+[names]
+"Proto-Carbuncle" = "$&"
+
+[timeline]
+'--targetable--' = '$t(global.targetable)'
+'--untargetable--' = '$t(global.untargetable)'

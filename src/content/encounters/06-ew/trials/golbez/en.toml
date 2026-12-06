@@ -1,0 +1,16 @@
+[messages]
+avoidMeteor = "Avoid meteor"
+behindThenOut = "Get behind, then out"
+behindThenOutSpeech = "Get behind, then out"
+galeSphere = "Clones: $t(global.dir{{first}})->$t(global.dir{{second}})->$t(global.dir{{third}})->$t(global.dir{{fourth}})"
+galeSphereSpeech = "Clones: $t(global.dir{{first}}) then $t(global.dir{{second}}) then $t(global.dir{{third}}) then $t(global.dir{{fourth}})"
+immolatingShade = "Out first => stack w/ {{player}}"
+immolatingShadeSpeech = "Out first then stack with {{player}}"
+
+[names]
+"Golbez(?!'s Shadow)" = "$&"
+"Golbez's Shadow" = "$&"
+
+[timeline]
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

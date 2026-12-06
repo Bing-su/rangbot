@@ -1,0 +1,195 @@
+// Adapted from cactbot's 06-ew/trial/golbez.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Voidcast Dais" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability resume-at=113.6 id="86FE" source=Golbez
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 11.0 Ability before=12.0 after=12.0 id="84B8" source=Golbez
+            event terrastorm-252 25.2 name=Terrastorm {
+                sync Ability id="8465" source=Golbez
+            }
+            event crescent-blade-303 30.3 name="Crescent Blade" {
+                sync Ability id="846B" source=Golbez
+            }
+            sync 37.0 Ability id="84B8" source=Golbez
+            event arctic-assault-421 42.1 name="Arctic Assault" {
+                sync Ability id="845E" source=Golbez
+            }
+            event crescent-blade-503 50.3 name="Crescent Blade" {
+                sync Ability id="846B" source=Golbez
+            }
+            event void-meteor-609 60.9 name="Void Meteor" duration=4.0 {
+                sync Ability id="84AC" source=Golbez
+            }
+            sync 69.1 Ability id="84B8" source=Golbez
+            event lingering-spark-742 74.2 name="Lingering Spark" duration=8.0 {
+                sync Ability id="8467" source=Golbez
+            }
+            event crescent-blade-865 86.5 name="Crescent Blade" {
+                sync Ability id="846B" source=Golbez
+            }
+            event binding-cold-971 97.1 name="Binding Cold" {
+                sync Ability id="84B2" source=Golbez
+            }
+            sync 106.3 Ability id="84B8" source=Golbez
+            event azdaja-s-shadow-1136 113.6 name="Azdaja's Shadow" {
+                sync Ability id="86FE" source=Golbez
+            }
+            event untargetable-1136 113.6 name=--untargetable--
+            event targetable-1286 128.6 name=--targetable--
+            event black-fang-1326 132.6 name="Black Fang" duration=6.5 {
+                sync Ability id="8471" source=Golbez
+            }
+            sync 142.7 Ability id="8475" source=Golbez
+            sync 150.8 Ability id="84B8" source=Golbez
+            event azdaja-s-shadow-1568 156.8 name="Azdaja's Shadow" {
+                sync Ability id="8476" source=Golbez
+            }
+            event shadow-crescent-1671 167.1 name="Shadow Crescent" {
+                sync Ability id="8487" source=Golbez
+            }
+            event rising-beacon-1694 169.4 name="Rising Beacon" {
+                sync Ability id="848F" source=Golbez
+            }
+            event burning-shade-1722 172.2 name="Burning Shade" {
+                sync Ability id="8493" source=Golbez
+            }
+            sync 172.8 Ability id="84B8" source=Golbez
+            event explosion-1867 186.7 name=Explosion {
+                sync Ability id="8499" source=Golbez
+            }
+            event double-meteor-1911 191.1 name="Double Meteor" {
+                sync Ability id="84B4" source=Golbez
+            }
+            sync 194.2 Ability id="8475" source=Golbez
+            sync 200.3 Ability id="84B8" source=Golbez
+            event gale-sphere-2056 205.6 name="Gale Sphere" {
+                sync Ability id="844D" source=Golbez
+            }
+            sync 225.3 Ability id="844E" source=Golbez
+            event void-stardust-preview-2343 234.3 name="Void Stardust (preview)" {
+                sync Ability id="84A3" source=Golbez
+            }
+            event void-stardust-2382 238.2 name="Void Stardust" duration=3.0 {
+                sync Ability id="84A5" source=Golbez
+            }
+            event void-meteor-2485 248.5 name="Void Meteor" duration=4.0 {
+                sync Ability id="84AC" source=Golbez
+            }
+            sync 259.7 Ability id="84B8" source=Golbez
+            event azdaja-s-shadow-2657 265.7 name="Azdaja's Shadow" {
+                sync Ability id="8476" source=Golbez
+            }
+            event lingering-spark-2740 274.0 name="Lingering Spark" duration=8.0 {
+                sync Ability id="8467" source=Golbez
+            }
+            event eventide-fall-2852 285.2 name="Eventide Fall" duration=4.6 {
+                sync Ability id="8482" source=Golbez
+            }
+            event gale-sphere-2985 298.5 name="Gale Sphere" {
+                sync Ability id="844D" source=Golbez
+            }
+            sync 318.2 Ability id="844E" source=Golbez
+            event shadow-crescent-3255 325.5 name="Shadow Crescent" {
+                sync Ability id="8487" source=Golbez
+            }
+            event rising-beacon-3278 327.8 name="Rising Beacon" {
+                sync Ability id="848F" source=Golbez
+            }
+            sync 330.0 Ability id="8475" source=Golbez
+            event immolating-shade-3314 331.4 name="Immolating Shade" {
+                sync Ability id="8495" source=Golbez
+            }
+        }
+        step rotation {
+            enter Ability from="fight/opening" at=340.1 before=2.5 after=2.5 id="84B2" source=Golbez
+            after 340.1 from="fight/opening"
+            enter Ability from="fight/rotation" at=181.9 before=60.0 after=60.0 id="84B2" source=Golbez
+            event binding-cold-3401 0.0 name="Binding Cold"
+            sync 6.2 Ability id="84B8" source=Golbez
+            event azdaja-s-shadow-3523 12.2 name="Azdaja's Shadow" {
+                sync Ability id="8476" source=Golbez
+            }
+            event void-stardust-preview-3605 20.4 name="Void Stardust (preview)" {
+                sync Ability id="84A3" source=Golbez
+            }
+            event void-stardust-3644 24.3 name="Void Stardust" duration=3.0 {
+                sync Ability id="84A5" source=Golbez
+            }
+            event arctic-assault-3707 30.6 name="Arctic Assault" {
+                sync Ability id="845E" source=Golbez
+            }
+            event terrastorm-3869 46.8 name=Terrastorm {
+                sync Ability id="8465" source=Golbez
+            }
+            event shadow-crescent-3912 51.1 name="Shadow Crescent" {
+                sync Ability id="8487" source=Golbez
+            }
+            event rising-beacon-3935 53.4 name="Rising Beacon" {
+                sync Ability id="848F" source=Golbez
+            }
+            event burning-shade-3963 56.2 name="Burning Shade" {
+                sync Ability id="8493" source=Golbez
+            }
+            sync 56.8 Ability id="84B8" source=Golbez
+            event explosion-4109 70.8 name=Explosion {
+                sync Ability id="849A" source=Golbez
+            }
+            event double-meteor-4153 75.2 name="Double Meteor" {
+                sync Ability id="84B4" source=Golbez
+            }
+            sync 78.3 Ability id="8475" source=Golbez
+            event void-meteor-4315 91.4 name="Void Meteor" duration=4.0 {
+                sync Ability id="84AC" source=Golbez
+            }
+            sync 101.6 Ability id="84B8" source=Golbez
+            event azdaja-s-shadow-4477 107.6 name="Azdaja's Shadow" {
+                sync Ability id="8476" source=Golbez
+            }
+            event lingering-spark-4561 116.0 name="Lingering Spark" duration=8.0 {
+                sync Ability id="8467" source=Golbez
+            }
+            event eventide-fall-4673 127.2 name="Eventide Fall" duration=4.6 {
+                sync Ability id="8482" source=Golbez
+            }
+            event gale-sphere-4804 140.3 name="Gale Sphere" {
+                sync Ability id="844D" source=Golbez
+            }
+            sync 160.0 Ability id="844E" source=Golbez
+            event shadow-crescent-5074 167.3 name="Shadow Crescent" {
+                sync Ability id="8487" source=Golbez
+            }
+            event rising-beacon-5097 169.6 name="Rising Beacon" {
+                sync Ability id="848F" source=Golbez
+            }
+            sync 171.8 Ability id="8475" source=Golbez
+            event binding-cold-5220 181.9 name="Binding Cold"
+            sync 188.1 Ability id="84B8" source=Golbez
+            event azdaja-s-shadow-5342 194.1 name="Azdaja's Shadow" {
+                sync Ability id="8476" source=Golbez
+            }
+            event void-stardust-preview-5424 202.3 name="Void Stardust (preview)" {
+                sync Ability id="84A3" source=Golbez
+            }
+            event void-stardust-5463 206.2 name="Void Stardust" {
+                sync Ability id="84A5" source=Golbez
+            }
+            event arctic-assault-5526 212.5 name="Arctic Assault" {
+                sync Ability id="845E" source=Golbez
+            }
+            event terrastorm-5688 228.7 name=Terrastorm {
+                sync Ability id="8465" source=Golbez
+            }
+            event shadow-crescent-5729 232.8 name="Shadow Crescent" {
+                sync Ability id="8487" source=Golbez
+            }
+            event rising-beacon-5752 235.1 name="Rising Beacon" {
+                sync Ability id="848F" source=Golbez
+            }
+        }
+    }
+}

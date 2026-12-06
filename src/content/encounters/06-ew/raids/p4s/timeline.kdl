@@ -1,0 +1,420 @@
+// Adapted from cactbot's 06-ew/raid/p4s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Asphodelos: The Fourth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 10.0 StartsUsing before=10.0 after=20.0 id="6A09" source=Hesperos
+            event decollation-150 15.0 name=Decollation {
+                sync Ability id="6A09" source=Hesperos
+            }
+            event bloodrake-232 23.2 name=Bloodrake {
+                sync Ability id="69D8" source=Hesperos
+            }
+            event aetheric-chlamys-303 30.3 name="Aetheric Chlamys" {
+                sync Ability id="69EC" source=Hesperos
+            }
+            event bloodrake-385 38.5 name=Bloodrake {
+                sync Ability id="69D8" source=Hesperos
+            }
+            event director-s-belone-477 47.7 name="Director's Belone" {
+                sync Ability id="69E6" source=Hesperos
+            }
+            event debuffs-485 48.5 name=--debuffs-- {
+                sync Ability id="69E7" source=Hesperos
+            }
+            event inversive-chlamys-639 63.9 name="Inversive Chlamys" {
+                sync Ability id="69ED" source=Hesperos
+            }
+            event cursed-casting-641 64.1 name="Cursed Casting" {
+                sync Ability source=Hesperos {
+                    field id "69E8" "69E9"
+                }
+            }
+            event inversive-chlamys-647 64.7 name="Inversive Chlamys" {
+                sync Ability source=Hesperos {
+                    field id "69EE" "69EF"
+                }
+            }
+            event decollation-731 73.1 name=Decollation {
+                sync Ability id="6A09" source=Hesperos
+            }
+            event elegant-evisceration-1-823 82.3 name="Elegant Evisceration 1" {
+                sync Ability id="6A08" source=Hesperos
+            }
+            event elegant-evisceration-2-855 85.5 name="Elegant Evisceration 2" {
+                sync Ability id="6819" source=Hesperos
+            }
+            sync 93.7 Ability id="69CA" source=Hesperos
+            event setting-the-scene-1007 100.7 name="Setting the Scene" {
+                sync Ability id="69CB" source=Hesperos
+            }
+            event pinax-1138 113.8 name=Pinax {
+                sync Ability id="69CF" source=Hesperos
+            }
+            event well-pinax-levinstrike-pinax-1239 123.9 name="Well Pinax/Levinstrike Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D6" "69D7"
+                }
+            }
+            event acid-pinax-lava-pinax-1268 126.8 name="Acid Pinax/Lava Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D4" "69D5"
+                }
+            }
+            event middle-1289 128.9 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event levinstrike-pinax-well-pinax-1368 136.8 name="Levinstrike Pinax/Well Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D7" "69D6"
+                }
+            }
+            event directional-shift-1384 138.4 name="Directional Shift" {
+                sync Ability source=Hesperos {
+                    field id "69FD" "69FE" "69FF" "6A00" "6A02" "6A03" "6A04" "6A05"
+                }
+            }
+            event shifting-strike-1401 140.1 name="Shifting Strike" {
+                sync Ability source=Hesperos {
+                    field id "6A01" "6A06"
+                }
+            }
+            event lava-pinax-acid-pinax-1477 147.7 name="Lava Pinax/Acid Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D5" "69D4"
+                }
+            }
+            event elegant-evisceration-1-1565 156.5 name="Elegant Evisceration 1" {
+                sync Ability id="6A08" source=Hesperos
+            }
+            event elegant-evisceration-2-1597 159.7 name="Elegant Evisceration 2" {
+                sync Ability id="6819" source=Hesperos
+            }
+            event bloodrake-1678 167.8 name=Bloodrake {
+                sync Ability id="69D8" source=Hesperos
+            }
+            sync 172.0 Ability id="69CA" source=Hesperos
+            event setting-the-scene-1790 179.0 name="Setting the Scene" {
+                sync Ability id="69CB" source=Hesperos
+            }
+            event vengeful-belone-1911 191.1 name="Vengeful Belone" {
+                sync Ability id="6E22" source=Hesperos
+            }
+            event role-debuffs-1919 191.9 name="--role debuffs--" {
+                sync Ability id="6E23" source=Hesperos
+            }
+            event elemental-belone-1993 199.3 name="Elemental Belone" {
+                sync Ability id="69F2" source=Hesperos
+            }
+            event element-debuffs-2001 200.1 name="--element debuffs--" {
+                sync Ability id="69F3" source=Hesperos
+            }
+            event bloodrake-2075 207.5 name=Bloodrake {
+                sync Ability id="69D8" source=Hesperos
+            }
+            event belone-bursts-2167 216.7 name="Belone Bursts" {
+                sync Ability id="69D9" source=Hesperos
+            }
+            event periaktoi-2308 230.8 name=Periaktoi {
+                sync Ability id="69F4" source=Hesperos
+            }
+            event acid-pinax-2308 230.8 name="Acid Pinax"
+            event well-pinax-2308 230.8 name="Well Pinax"
+            event lava-pinax-2308 230.8 name="Lava Pinax"
+            event levinstrike-pinax-2308 230.8 name="Levinstrike Pinax"
+            event bloodrake-2430 243.0 name=Bloodrake {
+                sync Ability id="69D8" source=Hesperos
+            }
+            event belone-coils-2501 250.1 name="Belone Coils" {
+                sync Ability id="69DD" source=Hesperos
+            }
+            event inversive-chlamys-2603 260.3 name="Inversive Chlamys" {
+                sync Ability id="69ED" source=Hesperos
+            }
+            event burst-2609 260.9 name=Burst {
+                sync Ability source=Hesperos {
+                    field id "69DE" "69DF" "69E0" "69E1"
+                }
+            }
+            event inversive-chlamys-2611 261.1 name="Inversive Chlamys"
+            event aetheric-chlamys-2674 267.4 name="Aetheric Chlamys" {
+                sync Ability id="69EC" source=Hesperos
+            }
+            event bloodrake-2756 275.6 name=Bloodrake {
+                sync Ability id="69D8" source=Hesperos
+            }
+            event belone-coils-2837 283.7 name="Belone Coils" {
+                sync Ability id="69DD" source=Hesperos
+            }
+            event burst-2945 294.5 name=Burst {
+                sync Ability source=Hesperos {
+                    field id "69DE" "69DF" "69E0" "69E1"
+                }
+            }
+            event director-s-belone-2979 297.9 name="Director's Belone" {
+                sync Ability id="69E6" source=Hesperos
+            }
+            event debuffs-2987 298.7 name=--debuffs-- {
+                sync Ability id="69E7" source=Hesperos
+            }
+            event inversive-chlamys-3141 314.1 name="Inversive Chlamys" {
+                sync Ability id="69ED" source=Hesperos
+            }
+            event cursed-casting-3143 314.3 name="Cursed Casting"
+            event inversive-chlamys-3149 314.9 name="Inversive Chlamys" {
+                sync Ability source=Hesperos {
+                    field id "69EE" "69EF"
+                }
+            }
+            event decollation-3233 323.3 name=Decollation {
+                sync Ability id="6A09" source=Hesperos
+            }
+            event elegant-evisceration-1-3325 332.5 name="Elegant Evisceration 1" {
+                sync Ability id="6A08" source=Hesperos
+            }
+            event elegant-evisceration-2-3357 335.7 name="Elegant Evisceration 2" {
+                sync Ability id="6819" source=Hesperos
+            }
+            sync 343.9 Ability id="69CA" source=Hesperos
+            event setting-the-scene-3509 350.9 name="Setting the Scene" {
+                sync Ability id="69CB" source=Hesperos
+            }
+            event pinax-3641 364.1 name=Pinax {
+                sync Ability id="69CF" source=Hesperos
+            }
+            event well-pinax-levinstrike-pinax-3742 374.2 name="Well Pinax/Levinstrike Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D6" "69D7"
+                }
+            }
+            event acid-pinax-lava-pinax-3771 377.1 name="Acid Pinax/Lava Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D4" "69D5"
+                }
+            }
+            event middle-3792 379.2 name=--middle-- {
+                sync Ability id="69CE" source=Hesperos
+            }
+            event levinstrike-pinax-well-pinax-3871 387.1 name="Levinstrike Pinax/Well Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D7" "69D6"
+                }
+            }
+            event directional-shift-3891 389.1 name="Directional Shift" {
+                sync Ability source=Hesperos {
+                    field id "69FD" "69FE" "69FF" "6A00" "6A02" "6A03" "6A04" "6A05"
+                }
+            }
+            event shifting-strike-3906 390.6 name="Shifting Strike" {
+                sync Ability source=Hesperos {
+                    field id "6A01" "6A06"
+                }
+            }
+            event lava-pinax-acid-pinax-3981 398.1 name="Lava Pinax/Acid Pinax" {
+                sync Ability source=Hesperos {
+                    field id "69D5" "69D4"
+                }
+            }
+            event decollation-4032 403.2 name=Decollation {
+                sync Ability id="6A09" source=Hesperos
+            }
+            event decollation-4124 412.4 name=Decollation {
+                sync Ability id="6A09" source=Hesperos
+            }
+            event decollation-4216 421.6 name=Decollation {
+                sync Ability id="6A09" source=Hesperos
+            }
+            event untargetable-4325 432.5 name=--untargetable--
+            event decollation-enrage-4376 437.6 name="Decollation (enrage)" {
+                sync Ability id="6A0B" source=Hesperos
+            }
+        }
+        step acts {
+            enter StartsUsing from="fight/main" resume-at=11.0 id="6A2D" source=Hesperos
+            enter StartsUsing from="fight/main" resume-at=26.2 id="6A0C" source=Hesperos
+            enter StartsUsing resume-at=26.2 id="6A0C" source=Hesperos
+            event start-10000 0.0 name=Start
+            sync 11.0 StartsUsing before=1011.0 after=0.0 id="6A2D" source=Hesperos
+            event searing-stream-10160 16.0 name="Searing Stream" {
+                sync Ability id="6A2D" source=Hesperos
+            }
+            event akanthai-act-1-10312 31.2 name="Akanthai: Act 1" {
+                sync Ability id="6A0C" source=Hesperos
+            }
+            event searing-stream-10404 40.4 name="Searing Stream" {
+                sync Ability id="6A2D" source=Hesperos
+            }
+            event wreath-of-thorns-1-10546 54.6 name="Wreath of Thorns 1" {
+                sync Ability id="6A2F" source=Hesperos
+            }
+            event hemitheos-s-fire-iv-10577 57.7 name="Hemitheos's Fire IV" {
+                sync Ability id="6A0D" source=Hesperos
+            }
+            event hemitheos-s-thunder-iii-10607 60.7 name="Hemitheos's Thunder III" {
+                sync Ability id="6A0E" source=Hesperos
+            }
+            event hemitheos-s-fire-iv-10637 63.7 name="Hemitheos's Fire IV" {
+                sync Ability id="6A0D" source=Hesperos
+            }
+            event nearsight-farsight-10709 70.9 name="Nearsight/Farsight" {
+                sync Ability source=Hesperos {
+                    field id "6A28" "6DDB"
+                }
+            }
+            event akanthai-act-2-10830 83.0 name="Akanthai: Act 2" {
+                sync Ability id="6EB4" source=Hesperos
+            }
+            event demigod-double-10922 92.2 name="Demigod Double" {
+                sync Ability id="6E78" source=Hesperos
+            }
+            event wreath-of-thorns-2-11024 102.4 name="Wreath of Thorns 2" {
+                sync Ability id="6A30" source=Hesperos
+            }
+            event hemitheos-s-dark-iv-11104 110.4 name="Hemitheos's Dark IV"
+            event dark-design-11137 113.7 name="Dark Design" {
+                sync Ability id="6A2A" source=Hesperos
+            }
+            event hemitheos-s-fire-iv-11155 115.5 name="Hemitheos's Fire IV" {
+                sync Ability source=Hesperos {
+                    field id "6A0D" "6A0E"
+                }
+            }
+            event hemitheos-s-thunder-iii-x2-11155 115.5 name="Hemitheos's Thunder III x2"
+            event hemitheos-s-fire-iii-x2-11159 115.9 name="Hemitheos's Fire III x2"
+            event hemitheos-s-thunder-iii-x2-11225 122.5 name="Hemitheos's Thunder III x2" {
+                sync Ability source=Hesperos {
+                    field id "6A0D" "6A0E"
+                }
+            }
+            event hemitheos-s-fire-iv-11225 122.5 name="Hemitheos's Fire IV"
+            event hemitheos-s-fire-iii-x2-11232 123.2 name="Hemitheos's Fire III x2"
+            event hemitheos-s-aero-iii-11242 124.2 name="Hemitheos's Aero III"
+            event ultimate-impulse-11297 129.7 name="Ultimate Impulse" {
+                sync Ability id="6A2C" source=Hesperos
+            }
+            event akanthai-act-3-11429 142.9 name="Akanthai: Act 3" {
+                sync Ability id="6EB5" source=Hesperos
+            }
+            event wreath-of-thorns-3-11551 155.1 name="Wreath of Thorns 3" {
+                sync Ability id="6A31" source=Hesperos
+            }
+            event kothornos-kick-1-11633 163.3 name="Kothornos Kick 1" {
+                sync Ability id="6A23" source=Hesperos
+            }
+            event kothornos-quake-1-11674 167.4 name="Kothornos Quake 1" {
+                sync Ability id="6E74" source=Hesperos
+            }
+            event hemitheos-s-thunder-iii-1-11682 168.2 name="Hemitheos's Thunder III 1" {
+                sync Ability id="6A0E" source=Hesperos
+            }
+            event hemitheos-s-water-iv-11702 170.2 name="Hemitheos's Water IV" {
+                sync Ability id="6A10" source=Hesperos
+            }
+            event kothornos-kick-2-11735 173.5 name="Kothornos Kick 2" {
+                sync Ability id="6A23" source=Hesperos
+            }
+            event hemitheos-s-thunder-iii-2-11742 174.2 name="Hemitheos's Thunder III 2" {
+                sync Ability id="6A0E" source=Hesperos
+            }
+            event kothornos-quake-2-11775 177.5 name="Kothornos Quake 2" {
+                sync Ability id="6A24" source=Hesperos
+            }
+            event nearsight-farsight-11877 187.7 name="Nearsight/Farsight" {
+                sync Ability source=Hesperos {
+                    field id "6A28" "6DDB"
+                }
+            }
+            event heart-stake-12018 201.8 name="Heart Stake" {
+                sync Ability id="6A2B" source=Hesperos
+            }
+            event heart-stake-ot-12050 205.0 name="Heart Stake OT" {
+                sync Ability id="6E77" source=Hesperos
+            }
+            event akanthai-act-4-12141 214.1 name="Akanthai: Act 4" {
+                sync Ability id="6EB6" source=Hesperos
+            }
+            event searing-stream-12233 223.3 name="Searing Stream" {
+                sync Ability id="6A2D" source=Hesperos
+            }
+            event wreath-of-thorns-4-12325 232.5 name="Wreath of Thorns 4" {
+                sync Ability id="6A32" source=Hesperos
+            }
+            event searing-stream-12406 240.6 name="Searing Stream" {
+                sync Ability id="6A2D" source=Hesperos
+            }
+            event ultimate-impulse-12758 275.8 name="Ultimate Impulse" {
+                sync Ability id="6A2C" source=Hesperos
+            }
+            event searing-stream-12901 290.1 name="Searing Stream" {
+                sync Ability id="6A2D" source=Hesperos
+            }
+            event akanthai-finale-12993 299.3 name="Akanthai: Finale" {
+                sync Ability id="6EB7" source=Hesperos
+            }
+            event wreath-of-thorns-5-13085 308.5 name="Wreath of Thorns 5" {
+                sync Ability id="6A34" source=Hesperos
+            }
+            event fleeting-impulse-x8-13165 316.5 name="Fleeting Impulse x8" duration=9.8 {
+                sync Ability id="6EB8" source=Hesperos
+            }
+            event hemitheos-s-aero-iii-13273 327.3 name="Hemitheos's Aero III" {
+                sync Ability id="6A1B" source=Hesperos
+            }
+            event wreath-of-thorns-6-13360 336.0 name="Wreath of Thorns 6" {
+                sync Ability id="6A35" source=Hesperos
+            }
+            event hemitheos-s-thunder-iii-x8-13391 339.1 name="Hemitheos's Thunder III x8"
+            event nearsight-farsight-13533 353.3 name="Nearsight/Farsight" {
+                sync Ability source=Hesperos {
+                    field id "6A28" "6DDB"
+                }
+            }
+            event searing-stream-13654 365.4 name="Searing Stream" {
+                sync Ability id="6A2D" source=Hesperos
+            }
+            event demigod-double-13745 374.5 name="Demigod Double" {
+                sync Ability id="6E78" source=Hesperos
+            }
+            event akanthai-curtain-call-13877 387.7 name="Akanthai: Curtain Call" {
+                sync Ability id="6A36" source=Hesperos
+            }
+            event hell-s-sting-1-14010 401.0 name="Hell's Sting 1" {
+                sync Ability id="6A20" source=Hesperos
+            }
+            event hell-s-sting-2-14041 404.1 name="Hell's Sting 2" {
+                sync Ability id="6A21" source=Hesperos
+            }
+            event hell-s-sting-1-14212 421.2 name="Hell's Sting 1" {
+                sync Ability id="6A20" source=Hesperos
+            }
+            event hell-s-sting-2-14243 424.3 name="Hell's Sting 2" {
+                sync Ability id="6A21" source=Hesperos
+            }
+            event ultimate-impulse-14404 440.4 name="Ultimate Impulse" {
+                sync Ability id="6A2C" source=Hesperos
+            }
+            event hell-s-sting-1-14505 450.5 name="Hell's Sting 1" {
+                sync Ability id="6A20" source=Hesperos
+            }
+            event hell-s-sting-2-14536 453.6 name="Hell's Sting 2" {
+                sync Ability id="6A21" source=Hesperos
+            }
+            event hell-s-sting-1-14707 470.7 name="Hell's Sting 1" {
+                sync Ability id="6A20" source=Hesperos
+            }
+            event hell-s-sting-2-14738 473.8 name="Hell's Sting 2" {
+                sync Ability id="6A21" source=Hesperos
+            }
+            event ultimate-impulse-14899 489.9 name="Ultimate Impulse" {
+                sync Ability id="6A2C" source=Hesperos
+            }
+            event ultimate-impulse-enrage-15048 504.8 name="Ultimate Impulse (enrage)" {
+                sync Ability id="6A37" source=Hesperos
+            }
+        }
+    }
+}

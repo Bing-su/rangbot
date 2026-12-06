@@ -1,0 +1,12 @@
+[messages]
+getTowers = "Get towers"
+moveCenterWhenSafe = "Move center when safe"
+edgeInCircle = "Get to edge (in circle)"
+avoidBehemoths = "Avoid Behemoths"
+avoidLineDashes = "Avoid line dashes"
+avoidExaflares = "Avoid Exaflares"
+
+[names]
+Agdistis = "$&"
+"Immature Io" = "$&"
+"Immature Stymphalide" = "$&"

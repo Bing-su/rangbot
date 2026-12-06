@@ -1,0 +1,322 @@
+// Adapted from cactbot's 06-ew/trial/endsinger-ex.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Minstrel's Ballad: Endsinger's Aria" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 7.0 StartsUsing before=10.0 after=10.0 id="6FF6" source="The Endsinger"
+            event elegeia-unforgotten-117 11.7 name="Elegeia Unforgotten" {
+                sync Ability id="6FF6" source="The Endsinger"
+            }
+            event star-collision-251 25.1 name="Star Collision" {
+                sync Ability {
+                    regex id "6FF[AB]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event diairesis-267 26.7 name=Diairesis {
+                sync Ability id="6FFC" source="The Endsinger"
+            }
+            event elegeia-unforgotten-299 29.9 name="Elegeia Unforgotten" {
+                sync Ability id="6FF6" source="The Endsinger"
+            }
+            event star-collision-433 43.3 name="Star Collision" {
+                sync Ability {
+                    regex id "6FF[AB]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event diairesis-449 44.9 name=Diairesis {
+                sync Ability id="6FFC" source="The Endsinger"
+            }
+            event grip-of-despair-553 55.3 name="Grip of Despair" {
+                sync Ability id="701D" source="The Endsinger"
+            }
+            event tower-explosion-646 64.6 name="Tower Explosion"
+            event elenchos-654 65.4 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event telos-745 74.5 name=Telos {
+                sync Ability id="702E" source="The Endsinger"
+            }
+            event hubris-846 84.6 name=Hubris {
+                sync Ability id="702C" source="The Endsinger"
+            }
+            event elegeia-unforgotten-968 96.8 name="Elegeia Unforgotten" {
+                sync Ability id="6FF6" source="The Endsinger"
+            }
+            event star-collision-1102 110.2 name="Star Collision" {
+                sync Ability {
+                    regex id "6FF[AB]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event diairesis-1118 111.8 name=Diairesis {
+                sync Ability id="6FFC" source="The Endsinger"
+            }
+            event eironeia-1141 114.1 name=Eironeia {
+                sync Ability id="702F" source="The Endsinger"
+            }
+            event fatalism-1223 122.3 name=Fatalism {
+                sync Ability id="6FFD" source="The Endsinger"
+            }
+            event star-collision-1-1326 132.6 name="Star Collision 1" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-2-1391 139.1 name="Star Collision 2" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event elenchos-1454 145.4 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event twinsong-s-aporrhoia-1546 154.6 name="Twinsong's Aporrhoia" {
+                sync Ability id="7007" source="The Endsinger"
+            }
+            event diairesis-1-1657 165.7 name="Diairesis 1" {
+                sync Ability id="7006" source="The Endsinger"
+            }
+            event diairesis-2-1748 174.8 name="Diairesis 2" {
+                sync Ability id="7006" source="The Endsinger"
+            }
+            event diairesis-3-1839 183.9 name="Diairesis 3" {
+                sync Ability id="6FFC" source="The Endsinger"
+            }
+            event theological-fatalism-1920 192.0 name="Theological Fatalism" {
+                sync Ability id="700B" source="The Endsinger"
+            }
+            event elenchos-2052 205.2 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event eironeia-2052 205.2 name=Eironeia {
+                sync Ability id="702F" source="The Endsinger"
+            }
+            event hubris-2144 214.4 name=Hubris {
+                sync Ability id="702C" source="The Endsinger"
+            }
+            event despair-unforgotten-2246 224.6 name="Despair Unforgotten" {
+                sync Ability id="7012" source="The Endsinger"
+            }
+            event benevolence-2321 232.1 name=Benevolence {
+                sync Ability id="7016" source="The Endsinger"
+            }
+            event despair-unforgotten-2378 237.8 name="Despair Unforgotten" {
+                sync Ability id="7012" source="The Endsinger"
+            }
+            event befoulment-2453 245.3 name=Befoulment {
+                sync Ability id="7014" source="The Endsinger"
+            }
+            event elenchos-2500 250.0 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event despair-unforgotten-2581 258.1 name="Despair Unforgotten" {
+                sync Ability id="7012" source="The Endsinger"
+            }
+            event benevolence-2656 265.6 name=Benevolence {
+                sync Ability id="7016" source="The Endsinger"
+            }
+            event theological-fatalism-2723 272.3 name="Theological Fatalism" {
+                sync Ability id="700B" source="The Endsinger"
+            }
+            event benevolence-2825 282.5 name=Benevolence {
+                sync Ability id="701A" source="The Endsinger"
+            }
+            event telomania-cast-2895 289.5 name="Telomania (cast)" {
+                sync Ability id="72C3" source="The Endsinger"
+            }
+            event telomania-small-x4-2914 291.4 name="Telomania (small) x4" duration=5.0
+            event telomania-big-2997 299.7 name="Telomania (big)" {
+                sync Ability id="72C5" source="The Endsinger"
+            }
+            event endsong-s-aporrhoia-3136 313.6 name="Endsong's Aporrhoia" {
+                sync Ability id="72B1" source="The Endsinger"
+            }
+            event endsong-1-3218 321.8 name="Endsong 1" {
+                sync Ability id="701B" source="The Endsinger"
+            }
+            event endsong-2-3323 332.3 name="Endsong 2" {
+                sync Ability id="701C" source="The Endsinger"
+            }
+            event endsong-3-3414 341.4 name="Endsong 3" {
+                sync Ability id="701C" source="The Endsinger"
+            }
+            event endsong-4-3505 350.5 name="Endsong 4" {
+                sync Ability id="701C" source="The Endsinger"
+            }
+            event elenchos-3540 354.0 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event telos-3631 363.1 name=Telos {
+                sync Ability id="702E" source="The Endsinger"
+            }
+            event hubris-3732 373.2 name=Hubris {
+                sync Ability id="702C" source="The Endsinger"
+            }
+            event elegeia-unforgotten-3874 387.4 name="Elegeia Unforgotten" {
+                sync Ability id="6FF6" source="The Endsinger"
+            }
+            event star-collision-4008 400.8 name="Star Collision" {
+                sync Ability {
+                    regex id "6FF[AB]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event diairesis-4024 402.4 name=Diairesis {
+                sync Ability id="6FFC" source="The Endsinger"
+            }
+            event eironeia-4047 404.7 name=Eironeia {
+                sync Ability id="702F" source="The Endsinger"
+            }
+            event fatalism-4108 410.8 name=Fatalism {
+                sync Ability id="6FFD" source="The Endsinger"
+            }
+            event fatalism-4209 420.9 name=Fatalism {
+                sync Ability id="6FFD" source="The Endsinger"
+            }
+            event star-collision-1-4211 421.1 name="Star Collision 1" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-2-4276 427.6 name="Star Collision 2" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-3-4312 431.2 name="Star Collision 3" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-4-4377 437.7 name="Star Collision 4" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event tower-explosion-4465 446.5 name="Tower Explosion"
+            event elenchos-4472 447.2 name=Elenchos {
+                sync Ability before=5.0 after=5.0 source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event telomania-cast-4563 456.3 name="Telomania (cast)" {
+                sync Ability id="72C3" source="The Endsinger"
+            }
+            event telomania-small-x4-4582 458.2 name="Telomania (small) x4" duration=5.0
+            event telomania-big-4665 466.5 name="Telomania (big)" {
+                sync Ability id="72C5" source="The Endsinger"
+            }
+            event twinsong-s-aporrhoia-4805 480.5 name="Twinsong's Aporrhoia" {
+                sync Ability id="7007" source="The Endsinger"
+            }
+            event diairesis-1-4916 491.6 name="Diairesis 1" {
+                sync Ability id="7006" source="The Endsinger"
+            }
+            event diairesis-2-5007 500.7 name="Diairesis 2" {
+                sync Ability id="7006" source="The Endsinger"
+            }
+            event diairesis-3-5099 509.9 name="Diairesis 3" {
+                sync Ability id="6FFC" source="The Endsinger"
+            }
+            event theological-fatalism-5180 518.0 name="Theological Fatalism" {
+                sync Ability id="700B" source="The Endsinger"
+            }
+            event elenchos-5311 531.1 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event eironeia-5311 531.1 name=Eironeia {
+                sync Ability id="702F" source="The Endsinger"
+            }
+            event hubris-5402 540.2 name=Hubris {
+                sync Ability id="702C" source="The Endsinger"
+            }
+            event endsong-s-aporrhoia-5504 550.4 name="Endsong's Aporrhoia" {
+                sync Ability id="72B1" source="The Endsinger"
+            }
+            event endsong-1-5586 558.6 name="Endsong 1" {
+                sync Ability id="701B" source="The Endsinger"
+            }
+            event endsong-2-5691 569.1 name="Endsong 2" {
+                sync Ability id="701C" source="The Endsinger"
+            }
+            event endsong-3-5781 578.1 name="Endsong 3" {
+                sync Ability id="701C" source="The Endsinger"
+            }
+            event endsong-4-5871 587.1 name="Endsong 4" {
+                sync Ability id="701C" source="The Endsinger"
+            }
+            event elenchos-5907 590.7 name=Elenchos {
+                sync Ability source="The Endsinger" {
+                    regex id "702[02]"
+                }
+            }
+            event telos-5998 599.8 name=Telos {
+                sync Ability id="702E" source="The Endsinger"
+            }
+            event fatalism-6130 613.0 name=Fatalism {
+                sync Ability id="6FFD" source="The Endsinger"
+            }
+            event fatalism-6231 623.1 name=Fatalism {
+                sync Ability id="6FFD" source="The Endsinger"
+            }
+            event star-collision-1-6233 623.3 name="Star Collision 1" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-2-6298 629.8 name="Star Collision 2" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-3-6334 633.4 name="Star Collision 3" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event star-collision-4-6399 639.9 name="Star Collision 4" {
+                sync Ability {
+                    regex id "700[24]"
+                    field source "Fiery Star" "Azure Star"
+                }
+            }
+            event telos-6472 647.2 name=Telos {
+                sync Ability id="702E" source="The Endsinger"
+            }
+            event fatalism-6614 661.4 name=Fatalism {
+                sync Ability id="7031" source="The Endsinger"
+            }
+            event untargetable-6837 683.7 name=--untargetable--
+            event ultimate-fate-enrage-6887 688.7 name="Ultimate Fate (enrage)" {
+                sync Ability id="7032" source="The Endsinger"
+            }
+        }
+    }
+}

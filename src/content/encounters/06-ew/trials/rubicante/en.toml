@@ -1,0 +1,16 @@
+[messages]
+avoidCone = "Avoid cone (from $t(global.direction.{{direction}}))"
+flamerake = "Avoid line cleave, then in"
+stackBehind = "Stack behind Boss"
+
+[names]
+"Circle of Purgatory" = "$&"
+"(?<!Greater )Flamesent" = "$&"
+"Greater Flamesent" = "$&"
+"Rubicante(?! )" = "$&"
+"Rubicante Mirage" = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

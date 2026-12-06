@@ -1,0 +1,532 @@
+// Adapted from cactbot's 06-ew/raid/p12s.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Anabaseios: The Twelfth Circle (Savage)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase athena {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event on-the-soul-111 11.1 name="On the Soul" {
+                sync Ability before=20.0 after=20.0 id="8304" source=Athena
+            }
+            event paradeigma-1-212 21.2 name="Paradeigma 1" {
+                sync Ability before=2.5 after=2.5 id="82ED" source=Athena
+            }
+            event middle-243 24.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="8315" source=Athena
+            }
+            event trinity-of-souls-1-367 36.7 name="Trinity of Souls 1" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82E7" "82E8"
+                }
+            }
+            event white-flame-367 36.7 name="White Flame" {
+                sync Ability before=2.5 after=2.5 id="82EF" source=Anthropos
+            }
+            event trinity-of-souls-2-393 39.3 name="Trinity of Souls 2" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82E9" "82EA"
+                }
+            }
+            event white-flame-417 41.7 name="White Flame" {
+                sync Ability before=2.5 after=2.5 id="82EF" source=Anthropos
+            }
+            event trinity-of-souls-3-419 41.9 name="Trinity of Souls 3" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82EB" "82EC"
+                }
+            }
+            event paradeigma-2-573 57.3 name="Paradeigma 2" {
+                sync Ability before=2.5 after=2.5 id="82ED" source=Athena
+            }
+            event engravement-of-souls-650 65.0 name="Engravement of Souls" {
+                sync Ability before=2.5 after=2.5 id="8305" source=Athena
+            }
+            event searing-radiance-shadowsear-748 74.8 name="Searing Radiance/Shadowsear" {
+                sync Ability before=2.5 after=2.5 source=Anthropos {
+                    regex id "82F[12]"
+                }
+            }
+            event astral-glow-umbral-glow-758 75.8 name="Astral Glow/Umbral Glow" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[CD]"
+                }
+            }
+            event astral-advance-umbral-advance-788 78.8 name="Astral Advance/Umbral Advance" {
+                sync Ability before=2.5 after=2.5 source=Anthropos {
+                    regex id "830[EF]"
+                }
+            }
+            event ray-of-light-818 81.8 name="Ray of Light" {
+                sync Ability before=2.5 after=2.5 id="82EE" source=Anthropos
+            }
+            event on-the-soul-888 88.8 name="On the Soul" {
+                sync Ability before=2.5 after=2.5 id="8304" source=Athena
+            }
+            event glaukopis-1-970 97.0 name="Glaukopis 1" {
+                sync Ability before=2.5 after=2.5 id="82FC" source=Athena
+            }
+            event glaukopis-2-1000 100.0 name="Glaukopis 2" {
+                sync Ability before=2.5 after=2.5 id="82FD" source=Athena
+            }
+            event superchain-theory-i-1161 116.1 name="Superchain Theory I" {
+                sync Ability before=2.5 after=2.5 id="82DA" source=Athena
+            }
+            event engravement-of-souls-1232 123.2 name="Engravement of Souls" {
+                sync Ability before=2.5 after=2.5 id="8305" source=Athena
+            }
+            event superchain-coil-superchain-burst-1282 128.2 name="Superchain Coil/Superchain Burst" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "82D[BC]"
+                }
+            }
+            event polarized-ray-1343 134.3 name="Polarized Ray" {
+                sync Ability before=2.5 after=2.5 id="8307" source=Athena
+            }
+            event superchain-coil-superchain-burst-1352 135.2 name="Superchain Coil/Superchain Burst" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "82D[BC]"
+                }
+            }
+            event astral-impact-umbral-impact-1355 135.5 name="Astral Impact/Umbral Impact" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[89]"
+                }
+            }
+            event superchain-coil-superchain-burst-1402 140.2 name="Superchain Coil/Superchain Burst"
+            event superchain-coil-superchain-burst-1422 142.2 name="Superchain Coil/Superchain Burst"
+            event astral-glow-umbral-glow-1435 143.5 name="Astral Glow/Umbral Glow" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[CD]"
+                }
+            }
+            event theos-s-holy-1452 145.2 name="Theos's Holy" {
+                sync Ability before=2.5 after=2.5 id="8306" source=Athena
+            }
+            event astral-advance-umbral-advance-1464 146.4 name="Astral Advance/Umbral Advance" {
+                sync Ability before=2.5 after=2.5 source=Anthropos {
+                    regex id "830[FE]"
+                }
+            }
+            event trinity-of-souls-1-1574 157.4 name="Trinity of Souls 1" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82E7" "82E8" "82E1" "82E2"
+                }
+            }
+            event trinity-of-souls-2-1601 160.1 name="Trinity of Souls 2" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82E9" "82EA"
+                }
+            }
+            event trinity-of-souls-3-1627 162.7 name="Trinity of Souls 3" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82EB" "82EC" "82E5" "82E6"
+                }
+            }
+            event apodialogos-peridialogos-1711 171.1 name="Apodialogos/Peridialogos" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[01]"
+                }
+            }
+            event dialogos-1721 172.1 name=Dialogos {
+                sync Ability before=2.5 after=2.5 id="8302" source=Athena
+            }
+            event on-the-soul-1788 178.8 name="On the Soul" {
+                sync Ability before=2.5 after=2.5 id="8304" source=Athena
+            }
+            event middle-1900 190.0 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="8315" source=Athena
+            }
+            event paradeigma-3-1953 195.3 name="Paradeigma 3" {
+                sync Ability before=2.5 after=2.5 id="82ED" source=Athena
+            }
+            event engravement-of-souls-2024 202.4 name="Engravement of Souls" {
+                sync Ability before=2.5 after=2.5 id="8305" source=Athena
+            }
+            event shock-2125 212.5 name=Shock {
+                sync Ability before=2.5 after=2.5 id="8312" source=Athena
+            }
+            event sample-2136 213.6 name=Sample {
+                sync Ability before=2.5 after=2.5 id="82E0" source=Athena
+            }
+            event searing-radiance-shadowsear-2137 213.7 name="Searing Radiance/Shadowsear" {
+                sync Ability before=2.5 after=2.5 source=Anthropos {
+                    regex id "82F[12]"
+                }
+            }
+            event theos-s-saltire-theos-s-cross-2205 220.5 name="Theos's Saltire/Theos's Cross" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[AB]"
+                }
+            }
+            event white-flame-2207 220.7 name="White Flame" {
+                sync Ability before=2.5 after=2.5 id="82EF" source=Anthropos
+            }
+            event astral-glow-umbral-glow-2208 220.8 name="Astral Glow/Umbral Glow" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[CD]"
+                }
+            }
+            event astral-advance-umbral-advance-2238 223.8 name="Astral Advance/Umbral Advance" {
+                sync Ability before=2.5 after=2.5 source=Anthropos {
+                    regex id "830[EF]"
+                }
+            }
+            event on-the-soul-2298 229.8 name="On the Soul" {
+                sync Ability before=2.5 after=2.5 id="8304" source=Athena
+            }
+            event glaukopis-1-2421 242.1 name="Glaukopis 1" {
+                sync Ability before=2.5 after=2.5 id="82FC" source=Athena
+            }
+            event glaukopis-2-2452 245.2 name="Glaukopis 2" {
+                sync Ability before=2.5 after=2.5 id="82FD" source=Athena
+            }
+            event middle-2543 254.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="8315" source=Athena
+            }
+            sync 259.9 Ability before=2.5 after=2.5 id="82F3" source=Athena
+            event ultima-blade-2673 267.3 name="Ultima Blade" {
+                sync Ability before=2.5 after=2.5 id="82F4" source=Athena
+            }
+            event untargetable-2800 280.0 name=--untargetable--
+            event palladion-1-2906 290.6 name="Palladion 1" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-2-2937 293.7 name="Palladion 2" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-3-2968 296.8 name="Palladion 3" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-4-2999 299.9 name="Palladion 4" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-5-3030 303.0 name="Palladion 5" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-6-3061 306.1 name="Palladion 6" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-7-3092 309.2 name="Palladion 7" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            event palladion-8-3124 312.4 name="Palladion 8" {
+                sync Ability before=1.5 after=0.5 id="82F6" source=Athena
+            }
+            sync 317.5 Ability before=2.5 after=2.5 id="82F8" source=Athena
+            event palladion-floor-drop-3215 321.5 name="Palladion (Floor Drop)" {
+                sync Ability before=20.0 after=20.0 id="82F9" source=Athena
+            }
+            event targetable-3244 324.4 name=--targetable--
+            event theos-s-ultima-3332 333.2 name="Theos's Ultima" {
+                sync Ability before=2.5 after=2.5 id="82FA" source=Athena
+            }
+            event superchain-theory-iia-3526 352.6 name="Superchain Theory IIA" {
+                sync Ability before=2.5 after=2.5 id="86FA" source=Athena
+            }
+            event trinity-of-souls-1-3657 365.7 name="Trinity of Souls 1" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82E7" "82E8" "82E1" "82E2"
+                }
+            }
+            event trinity-of-souls-2-3683 368.3 name="Trinity of Souls 2" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82E9" "82EA"
+                }
+            }
+            event trinity-of-souls-3-3707 370.7 name="Trinity of Souls 3" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    field id "82EB" "82EC" "82E5" "82E6"
+                }
+            }
+            event superchain-coil-superchain-burst-3740 374.0 name="Superchain Coil/Superchain Burst" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "82D[BC]"
+                }
+            }
+            event apodialogos-peridialogos-3802 380.2 name="Apodialogos/Peridialogos" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "830[01]"
+                }
+            }
+            event dialogos-3812 381.2 name=Dialogos {
+                sync Ability before=2.5 after=2.5 id="8302" source=Athena
+            }
+            event on-the-soul-3879 387.9 name="On the Soul" {
+                sync Ability before=2.5 after=2.5 id="8304" source=Athena
+            }
+            event middle-3951 395.1 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="8315" source=Athena
+            }
+            event superchain-theory-iib-4025 402.5 name="Superchain Theory IIB" {
+                sync Ability before=2.5 after=2.5 id="86FB" source=Athena
+            }
+            event paradeigma-4-4086 408.6 name="Paradeigma 4" {
+                sync Ability before=2.5 after=2.5 id="82ED" source=Athena
+            }
+            event superchain-coil-superchain-burst-4156 415.6 name="Superchain Coil/Superchain Burst" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "82D[BC]"
+                }
+            }
+            event parthenos-4186 418.6 name=Parthenos {
+                sync Ability before=2.5 after=2.5 id="8303" source=Athena
+            }
+            event superchain-coil-superchain-burst-4225 422.5 name="Superchain Coil/Superchain Burst" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "82D[BC]"
+                }
+            }
+            event ray-of-light-4249 424.9 name="Ray of Light" {
+                sync Ability before=2.5 after=2.5 id="82EE" source=Anthropos
+            }
+            event superchain-coil-superchain-burst-4315 431.5 name="Superchain Coil/Superchain Burst" {
+                sync Ability before=2.5 after=2.5 source=Athena {
+                    regex id "82D[BC]"
+                }
+            }
+            event unnatural-enchainment-4343 434.3 name="Unnatural Enchainment" {
+                sync Ability before=2.5 after=2.5 id="82DF" source=Athena
+            }
+            event sample-4354 435.4 name=Sample {
+                sync Ability before=2.5 after=2.5 id="82E0" source=Athena
+            }
+            event on-the-soul-4424 442.4 name="On the Soul" {
+                sync Ability before=2.5 after=2.5 id="8304" source=Athena
+            }
+            event on-the-soul-4505 450.5 name="On the Soul" {
+                sync Ability before=2.5 after=2.5 id="8304" source=Athena
+            }
+            event untargetable-4590 459.0 name=--untargetable-- {
+                sync StartsUsing before=2.5 after=2.5 id="8556" source=Athena
+            }
+            event theos-s-ultima-enrage-4660 466.0 name="Theos's Ultima (enrage)" {
+                sync Ability before=2.5 after=2.5 id="8556" source=Athena
+            }
+        }
+        step transition {
+            enter Ability id="834C" source=Athena
+        }
+    }
+    phase pallas {
+        step main {
+            enter AddedCombatant from="athena/main" at=1.0 before=10.0 after=3.0 resume-at=0.5 npcNameId="12383" name=Hemitheos job="00" level="5A" worldId="00" {
+                regex ownerId "0{4}"
+            }
+            enter StartsUsing id="8682" source="Pallas Athena" from-phase=athena resume-at=7.1
+            sync 7.1 StartsUsing before=1100.0 after=10.0 id="8682" source="Pallas Athena"
+            event ultima-1-10121 12.1 name="Ultima 1" {
+                sync Ability before=2.5 after=2.5 id="8682" source="Pallas Athena"
+            }
+            event palladian-grasp-1-10242 24.2 name="Palladian Grasp 1" {
+                sync Ability before=2.5 after=2.5 id="831A" source="Pallas Athena"
+            }
+            event palladian-grasp-2-10274 27.4 name="Palladian Grasp 2" {
+                sync Ability before=2.5 after=2.5 id="831B" source="Pallas Athena"
+            }
+            event gaiaochos-1-10408 40.8 name="Gaiaochos 1" {
+                sync Ability before=2.5 after=2.5 id="8326" source="Pallas Athena"
+            }
+            event summon-darkness-10519 51.9 name="Summon Darkness" {
+                sync Ability before=2.5 after=2.5 id="832F" source="Pallas Athena"
+            }
+            event tethers-10590 59.0 name=--tethers--
+            event ultima-ray-10638 63.8 name="Ultima Ray" {
+                sync Ability before=2.5 after=2.5 id="8330" source=Hemitheos
+            }
+            event missing-link-10651 65.1 name="Missing Link" {
+                sync Ability before=2.5 after=2.5 id="8586" source="Pallas Athena"
+            }
+            event demi-parhelion-10741 74.1 name="Demi Parhelion" {
+                sync Ability before=2.5 after=2.5 id="8327" source="Pallas Athena"
+            }
+            event geocentrism-10842 84.2 name=Geocentrism {
+                sync Ability before=2.5 after=2.5 source="Pallas Athena" {
+                    regex id "832[AB9]"
+                }
+            }
+            event divine-excoriation-10852 85.2 name="Divine Excoriation" {
+                sync Ability before=2.5 after=2.5 id="832E" source="Pallas Athena"
+            }
+            event ultima-2-10944 94.4 name="Ultima 2" {
+                sync Ability before=2.5 after=2.5 id="86F6" source="Pallas Athena"
+            }
+            event the-classical-concepts-1-11086 108.6 name="The Classical Concepts 1" {
+                sync Ability before=2.5 after=2.5 id="8331" source="Pallas Athena"
+            }
+            event implode-11300 130.0 name=Implode {
+                sync Ability before=2.5 after=2.5 id="8333" source="Concept of Water"
+            }
+            event palladian-ray-11334 133.4 name="Palladian Ray" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="8324" source="Pallas Athena"
+            }
+            event ultima-3-11438 143.8 name="Ultima 3" {
+                sync Ability before=2.5 after=2.5 id="8682" source="Pallas Athena"
+            }
+            sync 153.0 Ability before=2.5 after=2.5 id="8317" source="Pallas Athena"
+            event crush-helm-1-11538 153.8 name="Crush Helm 1"
+            event crush-helm-2-11549 154.9 name="Crush Helm 2"
+            event crush-helm-3-11560 156.0 name="Crush Helm 3"
+            event crush-helm-4-11571 157.1 name="Crush Helm 4"
+            event crush-helm-buster-11592 159.2 name="Crush Helm Buster" {
+                sync Ability before=2.5 after=2.5 id="8319" source="Pallas Athena"
+            }
+            event caloric-theory-1-11732 173.2 name="Caloric Theory 1" {
+                sync Ability before=2.5 after=2.5 id="8338" source="Pallas Athena"
+            }
+            event pyre-pulse-1-11859 185.9 name="Pyre Pulse 1" {
+                sync Ability before=2.5 after=2.5 id="833A" source="Pallas Athena"
+            }
+            event pyre-pulse-2-11973 197.3 name="Pyre Pulse 2" {
+                sync Ability before=2.5 after=2.5 id="833A" source="Pallas Athena"
+            }
+            event dynamic-atmosphere-11973 197.3 name="Dynamic Atmosphere" {
+                sync Ability before=2.5 after=2.5 id="833B" source="Pallas Athena"
+            }
+            event ekpyrosis-cast-12076 207.6 name="Ekpyrosis (cast)" {
+                sync Ability before=2.5 after=2.5 id="831E" source="Pallas Athena"
+            }
+            event ekpyrosis-proximity-12154 215.4 name="Ekpyrosis (proximity)" {
+                sync Ability before=2.5 after=2.5 id="8683" source="Pallas Athena"
+            }
+            event ekpyrosis-spread-12185 218.5 name="Ekpyrosis (spread)" {
+                sync Ability before=2.5 after=2.5 id="8322" source="Pallas Athena"
+            }
+            event ultima-4-12268 226.8 name="Ultima 4" {
+                sync Ability before=2.5 after=2.5 id="8682" source="Pallas Athena"
+            }
+            event pangenesis-12410 241.0 name=Pangenesis {
+                sync Ability before=2.5 after=2.5 id="833F" source="Pallas Athena"
+            }
+            event astral-advent-umbral-advent-1-12549 254.9 name="Astral Advent/Umbral Advent 1" {
+                sync Ability before=2.5 after=2.5 source=Hemitheos {
+                    regex id "834[34]"
+                }
+            }
+            event astral-advent-umbral-advent-2-12600 260.0 name="Astral Advent/Umbral Advent 2" {
+                sync Ability before=2.5 after=2.5 source=Hemitheos {
+                    regex id "834[34]"
+                }
+            }
+            event astral-advent-umbral-advent-3-12650 265.0 name="Astral Advent/Umbral Advent 3" {
+                sync Ability before=2.5 after=2.5 source=Hemitheos {
+                    regex id "834[34]"
+                }
+            }
+            event factor-in-12774 277.4 name="Factor In" {
+                sync Ability before=2.5 after=2.5 id="8347" source="Forbidden Factor"
+            }
+            event palladian-grasp-1-12804 280.4 name="Palladian Grasp 1" {
+                sync Ability before=2.5 after=2.5 id="831A" source="Pallas Athena"
+            }
+            event palladian-grasp-2-12836 283.6 name="Palladian Grasp 2" {
+                sync Ability before=2.5 after=2.5 id="831B" source="Pallas Athena"
+            }
+            event the-classical-concepts-2-12968 296.8 name="The Classical Concepts 2" {
+                sync Ability before=2.5 after=2.5 id="8331" source="Pallas Athena"
+            }
+            event panta-rhei-13139 313.9 name="Panta Rhei" {
+                sync Ability before=2.5 after=2.5 id="8336" source="Pallas Athena"
+            }
+            event palladian-ray-13227 322.7 name="Palladian Ray" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="8324" source="Pallas Athena"
+            }
+            event implode-13252 325.2 name=Implode {
+                sync Ability before=2.5 after=2.5 id="8333" source="Concept of Water"
+            }
+            event ultima-5-13331 333.1 name="Ultima 5" {
+                sync Ability before=2.5 after=2.5 id="8682" source="Pallas Athena"
+            }
+            sync 342.2 Ability before=2.5 after=2.5 id="8317" source="Pallas Athena"
+            event crush-helm-1-13430 343.0 name="Crush Helm 1"
+            event crush-helm-2-13441 344.1 name="Crush Helm 2"
+            event crush-helm-3-13452 345.2 name="Crush Helm 3"
+            event crush-helm-4-13463 346.3 name="Crush Helm 4"
+            event crush-helm-buster-13484 348.4 name="Crush Helm Buster" {
+                sync Ability before=2.5 after=2.5 id="8319" source="Pallas Athena"
+            }
+            event caloric-theory-2-13625 362.5 name="Caloric Theory 2" {
+                sync Ability before=2.5 after=2.5 id="8338" source="Pallas Athena"
+            }
+            event entropic-excess-1-13693 369.3 name="Entropic Excess 1" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-2-13723 372.3 name="Entropic Excess 2" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-3-13753 375.3 name="Entropic Excess 3" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-4-13783 378.3 name="Entropic Excess 4" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-5-13813 381.3 name="Entropic Excess 5" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-6-13843 384.3 name="Entropic Excess 6" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-7-13873 387.3 name="Entropic Excess 7" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event entropic-excess-8-13903 390.3 name="Entropic Excess 8" {
+                sync Ability before=1.5 after=1.5 id="833C" source="Pallas Athena"
+            }
+            event dynamic-atmosphere-13903 390.3 name="Dynamic Atmosphere" {
+                sync Ability before=2.5 after=2.5 id="833B" source="Pallas Athena"
+            }
+            event ekpyrosis-cast-13926 392.6 name="Ekpyrosis (cast)" {
+                sync Ability before=2.5 after=2.5 id="831E" source="Pallas Athena"
+            }
+            event ekpyrosis-proximity-14004 400.4 name="Ekpyrosis (proximity)" {
+                sync Ability before=2.5 after=2.5 id="8683" source="Pallas Athena"
+            }
+            event ekpyrosis-spread-14035 403.5 name="Ekpyrosis (spread)" {
+                sync Ability before=2.5 after=2.5 id="8322" source="Pallas Athena"
+            }
+            event ultima-6-14117 411.7 name="Ultima 6" {
+                sync Ability before=2.5 after=2.5 id="8682" source="Pallas Athena"
+            }
+            event gaiaochos-2-14259 425.9 name="Gaiaochos 2" {
+                sync Ability before=2.5 after=2.5 id="8326" source="Pallas Athena"
+            }
+            event summon-darkness-14370 437.0 name="Summon Darkness" {
+                sync Ability before=2.5 after=2.5 id="832F" source="Pallas Athena"
+            }
+            event demi-parhelion-14431 443.1 name="Demi Parhelion" {
+                sync Ability before=2.5 after=2.5 id="8327" source="Pallas Athena"
+            }
+            event tethers-14481 448.1 name=--tethers--
+            event geocentrism-14532 453.2 name=Geocentrism {
+                sync Ability before=2.5 after=2.5 source="Pallas Athena" {
+                    regex id "832[AB9]"
+                }
+            }
+            event ultima-ray-14538 453.8 name="Ultima Ray" {
+                sync Ability before=2.5 after=2.5 id="8330" source=Hemitheos
+            }
+            event missing-link-14540 454.0 name="Missing Link" {
+                sync Ability before=2.5 after=2.5 id="8586" source="Pallas Athena"
+            }
+            event divine-excoriation-14571 457.1 name="Divine Excoriation" {
+                sync Ability before=2.5 after=2.5 id="832E" source="Pallas Athena"
+            }
+            event summon-darkness-14652 465.2 name="Summon Darkness" {
+                sync Ability before=2.5 after=2.5 id="832F" source="Pallas Athena"
+            }
+            event ultima-blow-14762 476.2 name="Ultima Blow"
+            event ultima-7-14804 480.4 name="Ultima 7" {
+                sync Ability before=2.5 after=2.5 id="86F6" source="Pallas Athena"
+            }
+            event ultima-blow-14901 490.1 name="Ultima Blow"
+            event ultima-8-14946 494.6 name="Ultima 8" {
+                sync Ability before=2.5 after=2.5 id="86F6" source="Pallas Athena"
+            }
+            sync 508.4 StartsUsing before=30.0 after=30.0 id="8349" source="Pallas Athena"
+            event ignorabimus-15234 523.4 name=Ignorabimus {
+                sync Ability before=2.5 after=2.5 id="8349" source="Pallas Athena"
+            }
+        }
+    }
+}

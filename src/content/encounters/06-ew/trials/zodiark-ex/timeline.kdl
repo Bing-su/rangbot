@@ -1,0 +1,341 @@
+// Adapted from cactbot 06-ew/trial/zodiark-ex.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Minstrel’s Ballad: Zodiark’s Fall" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter Ability id="67E9" source=Zodiark resume-at=314.4
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            event kokytos-108 10.8 name=Kokytos {
+                sync Ability before=11.3 after=5.0 id="6C60" source=Zodiark
+            }
+            event paradeigma-1-210 21.0 name="Paradeigma 1" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            event keraunos-eidolon-330 33.0 name="Keraunos Eidolon" {
+                sync Ability id="67E1" source=Quetzalcoatl
+            }
+            event styx-x6-371 37.1 name="Styx x6" duration=5.5 {
+                sync Ability id="67F3" source=Zodiark
+            }
+            event ania-504 50.4 name=Ania {
+                sync Ability id="67EF" source=Zodiark
+            }
+            event exoterikos-1-605 60.5 name="Exoterikos 1" {
+                sync Ability id="67C1" source=Zodiark
+            }
+            event esoterikos-2-696 69.6 name="Esoterikos 2" {
+                sync Ability id="67C0" source=Zodiark
+            }
+            event esoteric-dyad-esoteric-sect-697 69.7 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event paradeigma-2-818 81.8 name="Paradeigma 2" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            event keraunos-eidolon-938 93.8 name="Keraunos Eidolon" {
+                sync Ability id="67E1" source=Quetzalcoatl
+            }
+            event algedon-939 93.9 name=Algedon {
+                sync Ability source=Zodiark {
+                    regex id "67E[CD]"
+                }
+            }
+            event meteoros-eidolon-943 94.3 name="Meteoros Eidolon" {
+                sync Ability id="67E2" source=Behemoth
+            }
+            event phobos-1061 106.1 name=Phobos {
+                sync Ability id="67F0" source=Zodiark
+            }
+            event paradeigma-3-1163 116.3 name="Paradeigma 3" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            sync 123.5 Ability id="67C1" source=Zodiark
+            event astral-flow-1356 135.6 name="Astral Flow" {
+                sync Ability source=Zodiark {
+                    regex id "666[23]"
+                }
+            }
+            event esoteric-dyad-esoteric-sect-1412 141.2 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event opheos-eidolon-1418 141.8 name="Opheos Eidolon" {
+                sync Ability id="67E3" source=python
+            }
+            event ania-1488 148.8 name=Ania {
+                sync Ability id="67EF" source=Zodiark
+            }
+            event paradeigma-4-1559 155.9 name="Paradeigma 4" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            event adikia-1660 166.0 name=Adikia {
+                sync Ability id="67F1" source=Zodiark
+            }
+            event opheos-eidolon-1674 167.4 name="Opheos Eidolon" {
+                sync Ability id="67E3" source=python
+            }
+            event adds-targetable-1774 177.4 name="--adds targetable--"
+            sync 182.3 Ability id="6631" source="Roiling Darkness"
+            sync 187.4 Ability id="6631" source="Roiling Darkness"
+            event esoteric-pattern-1-1906 190.6 name="Esoteric Pattern 1" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[456]"
+                }
+            }
+            sync 192.5 Ability id="6631" source="Roiling Darkness"
+            sync 197.6 Ability id="6631" source="Roiling Darkness"
+            event esoteric-pattern-2-2009 200.9 name="Esoteric Pattern 2" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[456]"
+                }
+            }
+            sync 202.6 Ability id="6631" source="Roiling Darkness"
+            sync 207.7 Ability id="6631" source="Roiling Darkness"
+            event esoteric-pattern-3-2112 211.2 name="Esoteric Pattern 3" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[456]"
+                }
+            }
+            event apomnemoneumata-enrage-2144 214.4 name="Apomnemoneumata Enrage?" {
+                sync Ability id="67E8" source=Zodiark
+            }
+            event apomnemoneumata-2259 225.9 name=Apomnemoneumata {
+                sync Ability id="6D7A" source=Zodiark
+            }
+            sync 314.4 Ability before=300.0 after=10.0 id="67E9" source=Zodiark
+            event apomnemoneumata-3259 325.9 name=Apomnemoneumata {
+                sync Ability id="6D7B" source=Zodiark
+            }
+            event targetable-3369 336.9 name=--targetable--
+            event astral-eclipse-3476 347.6 name="Astral Eclipse" {
+                sync Ability id="67C3" source=Zodiark
+            }
+            event untargetable-3476 347.6 name=--untargetable--
+            event targetable-3597 359.7 name=--targetable--
+            event explosion-1-3647 364.7 name="Explosion 1" {
+                sync Ability id="67E7" source=Zodiark
+            }
+            event explosion-2-3687 368.7 name="Explosion 2" {
+                sync Ability id="67E7" source=Zodiark
+            }
+            event explosion-3-3727 372.7 name="Explosion 3" {
+                sync Ability id="67E7" source=Zodiark
+            }
+            sync 374.8 Ability id="67C4" source=Zodiark
+            event esoteric-ray-1-3749 374.9 name="Esoteric Ray 1" {
+                sync Ability id="67E4" source="Arcane Sigil"
+            }
+            event esoteric-ray-2-3779 377.9 name="Esoteric Ray 2" {
+                sync Ability id="67E4" source="Arcane Sigil"
+            }
+            event paradeigma-5-3909 390.9 name="Paradeigma 5" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            event astral-flow-4061 406.1 name="Astral Flow" {
+                sync Ability source=Zodiark {
+                    regex id "666[23]"
+                }
+            }
+            sync 406.2 Ability id="52D1" source=Zodiark
+            event keraunos-eidolon-4119 411.9 name="Keraunos Eidolon" {
+                sync Ability id="67E1" source=Quetzalcoatl
+            }
+            event meteoros-eidolon-4124 412.4 name="Meteoros Eidolon" {
+                sync Ability id="67E2" source=Behemoth
+            }
+            event ania-4252 425.2 name=Ania {
+                sync Ability id="67EF" source=Zodiark
+            }
+            sync 437.3 Ability id="67C1" source=Zodiark
+            event algedon-4464 446.4 name=Algedon {
+                sync Ability source=Zodiark {
+                    regex id "67E[CD]"
+                }
+            }
+            event esoteric-dyad-esoteric-sect-4475 447.5 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event paradeigma-6-4606 460.6 name="Paradeigma 6" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            event astral-flow-4758 475.8 name="Astral Flow" {
+                sync Ability source=Zodiark {
+                    regex id "666[23]"
+                }
+            }
+            sync 475.9 Ability id="52D1" source=Zodiark
+            event keraunos-eidolon-4816 481.6 name="Keraunos Eidolon" {
+                sync Ability id="67E1" source=Quetzalcoatl
+            }
+            event opheos-eidolon-4816 481.6 name="Opheos Eidolon" {
+                sync Ability id="67E3" source=python
+            }
+            event styx-x7-4869 486.9 name="Styx x7" duration=8.0 {
+                sync Ability id="67F3" source=Zodiark
+            }
+            event esoteric-dyad-esoteric-sect-5060 506.0 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event trimorphos-exoterikos-5083 508.3 name="Trimorphos Exoterikos" {
+                sync Ability id="67C2" source=Zodiark
+            }
+            event esoteric-dyad-esoteric-sect-5101 510.1 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event esoteric-dyad-esoteric-sect-5141 514.1 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event adikia-5205 520.5 name=Adikia {
+                sync Ability id="67F1" source=Zodiark
+            }
+            event astral-eclipse-5357 535.7 name="Astral Eclipse" {
+                sync Ability id="67C3" source=Zodiark
+            }
+            event untargetable-5357 535.7 name=--untargetable--
+            event targetable-5478 547.8 name=--targetable--
+            event explosion-1-5528 552.8 name="Explosion 1" {
+                sync Ability id="67E7" source=Zodiark
+            }
+            event explosion-2-5568 556.8 name="Explosion 2" {
+                sync Ability id="67E7" source=Zodiark
+            }
+            event explosion-3-5608 560.8 name="Explosion 3" {
+                sync Ability id="67E7" source=Zodiark
+            }
+            event algedon-5653 565.3 name=Algedon {
+                sync Ability source=Zodiark {
+                    regex id "67E[CD]"
+                }
+            }
+            event ania-5775 577.5 name=Ania {
+                sync Ability id="67EF" source=Zodiark
+            }
+            event paradeigma-7-5876 587.6 name="Paradeigma 7" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            sync 594.7 Ability id="67C1" source=Zodiark
+            event astral-flow-6068 606.8 name="Astral Flow" {
+                sync Ability source=Zodiark {
+                    regex id "666[23]"
+                }
+            }
+            sync 606.9 Ability id="52D1" source=Zodiark
+            event esoteric-dyad-esoteric-sect-6124 612.4 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event opheos-eidolon-6130 613.0 name="Opheos Eidolon" {
+                sync Ability id="67E3" source=python
+            }
+            event phlegethon-x3-6159 615.9 name="Phlegethon x3" duration=4.0 {
+                sync Ability id="67EB" source=Zodiark
+            }
+            event styx-x8-6229 622.9 name="Styx x8" duration=9.0 {
+                sync Ability id="67F3" source=Zodiark
+            }
+            sync 639.3 Ability id="67C1" source=Zodiark
+            sync 648.4 Ability id="67C4" source=Zodiark
+            event esoteric-ray-1-6485 648.5 name="Esoteric Ray 1" {
+                sync Ability id="67E4" source="Arcane Sigil"
+            }
+            event esoteric-dyad-esoteric-sect-6485 648.5 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event esoteric-ray-2-6515 651.5 name="Esoteric Ray 2" {
+                sync Ability id="67E4" source="Arcane Sigil"
+            }
+            event paradeigma-8-6596 659.6 name="Paradeigma 8" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            sync 666.7 Ability id="67C1" source=Zodiark
+            event astral-flow-6788 678.8 name="Astral Flow" {
+                sync Ability source=Zodiark {
+                    regex id "666[23]"
+                }
+            }
+            sync 678.9 Ability id="52D1" source=Zodiark
+            event esoteric-dyad-esoteric-sect-6844 684.4 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event keraunos-eidolon-6850 685.0 name="Keraunos Eidolon" {
+                sync Ability id="67E1" source=Quetzalcoatl
+            }
+            event meteoros-eidolon-6855 685.5 name="Meteoros Eidolon" {
+                sync Ability id="67E2" source=Behemoth
+            }
+            event phobos-6939 693.9 name=Phobos {
+                sync Ability id="67F0" source=Zodiark
+            }
+            event esoteric-sect-7148 714.8 name="Esoteric Sect" {
+                sync Ability id="67E6" source="Arcane Sigil"
+            }
+            event trimorphos-exoterikos-7170 717.0 name="Trimorphos Exoterikos" {
+                sync Ability id="67C2" source=Zodiark
+            }
+            event esoteric-dyad-esoteric-sect-7187 718.7 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event esoteric-dyad-esoteric-sect-7227 722.7 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event algedon-7292 729.2 name=Algedon {
+                sync Ability source=Zodiark {
+                    regex id "67E[CD]"
+                }
+            }
+            event styx-x9-7384 738.4 name="Styx x9" duration=10.0 {
+                sync Ability id="67F3" source=Zodiark
+            }
+            event paradeigma-9-7518 751.8 name="Paradeigma 9" {
+                sync Ability id="67BF" source=Zodiark
+            }
+            sync 758.9 Ability id="67C1" source=Zodiark
+            event astral-flow-7710 771.0 name="Astral Flow" {
+                sync Ability source=Zodiark {
+                    regex id "666[23]"
+                }
+            }
+            sync 771.1 Ability id="52D1" source=Zodiark
+            event esoteric-dyad-esoteric-sect-7766 776.6 name="Esoteric Dyad/Esoteric Sect" {
+                sync Ability source="Arcane Sigil" {
+                    regex id "67E[56]"
+                }
+            }
+            event keraunos-eidolon-7772 777.2 name="Keraunos Eidolon" {
+                sync Ability id="67E1" source=Quetzalcoatl
+            }
+            event opheos-eidolon-7772 777.2 name="Opheos Eidolon" {
+                sync Ability id="67E3" source=python
+            }
+            event styx-x9-7821 782.1 name="Styx x9" duration=10.0 {
+                sync Ability id="67F3" source=Zodiark
+            }
+            event apomnemoneumata-enrage-8036 803.6 name="Apomnemoneumata Enrage" {
+                sync Ability id="67F5" source=Zodiark
+            }
+        }
+    }
+}

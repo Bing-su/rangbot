@@ -1,0 +1,213 @@
+// Adapted from cactbot's 06-ew/trial/zeromus.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Abyssal Fracture" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase opening {
+        step nox {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 6.7 StartsUsing before=10.0 after=10.0 id="8AF7" source=Zeromus
+            event abyssal-nox-117 11.7 name="Abyssal Nox" {
+                sync Ability id="8AF7" source=Zeromus
+            }
+            sync 20.7 Ability id="8AF8" source=Zeromus
+            event abyssal-echoes-277 27.7 name="Abyssal Echoes" {
+                sync Ability id="8AFA" source=Zeromus
+            }
+            sync 33.8 Ability id="8AEF" source=Zeromus
+            event sable-thread-x5-388 38.8 name="Sable Thread x5" duration=5.6 {
+                sync Ability id="8AEE" source=Zeromus
+            }
+            sync 44.4 Ability id="8AF1" source=Zeromus
+            event visceral-whirl-618 61.8 name="Visceral Whirl" {
+                sync Ability source=Zeromus {
+                    regex id "8AF[BE]"
+                }
+            }
+            event dark-matter-x3-730 73.0 name="Dark Matter x3" duration=4.1 {
+                sync Ability id="8B36" source=Zeromus
+            }
+            event flare-892 89.2 name=Flare {
+                sync Ability id="8B12" source=Zeromus
+            }
+            event nox-cast-953 95.3 name="Nox (cast)" {
+                sync Ability id="8D27" source=Zeromus
+            }
+            event prominence-spine-973 97.3 name="Prominence Spine" {
+                sync Ability id="8B16" source=Zeromus
+            }
+            event nox-x3-1013 101.3 name="Nox x3" duration=3.3 {
+                sync Ability id="8D29" source=Zeromus
+            }
+            event void-bio-1166 116.6 name="Void Bio" {
+                sync Ability id="8B17" source=Zeromus
+            }
+            event visceral-whirl-1308 130.8 name="Visceral Whirl" {
+                sync Ability source=Zeromus {
+                    regex id "8AF[BE]"
+                }
+            }
+            sync 135.8 StartsUsing before=20.0 after=20.0 id="8B03" source=Zeromus
+            event big-bang-1458 145.8 name="Big Bang" {
+                sync Ability id="8B03" source=Zeromus
+            }
+            event visceral-whirl-1639 163.9 name="Visceral Whirl" {
+                sync Ability source=Zeromus {
+                    regex id "8AF[BE]"
+                }
+            }
+            event the-dark-beckons-1727 172.7 name="The Dark Beckons" {
+                sync Ability id="8B0A" source=Zeromus
+            }
+            event the-dark-divides-1777 177.7 name="The Dark Divides" {
+                sync Ability id="8B09" source=Zeromus
+            }
+            event meteor-impact-1951 195.1 name="Meteor Impact" {
+                sync Ability id="8B0B" source=Zeromus
+            }
+            event dark-matter-x3-2102 210.2 name="Dark Matter x3" duration=4.1 {
+                sync Ability id="8B36" source=Zeromus
+            }
+            event black-hole-2255 225.5 name="Black Hole" {
+                sync Ability id="8D25" source=Zeromus
+            }
+            event fractured-eventide-2356 235.6 name="Fractured Eventide" {
+                sync Ability source=Zeromus {
+                    regex id "8AF[34]"
+                }
+            }
+            event void-meteor-2566 256.6 name="Void Meteor" {
+                sync Ability id="8B0C" source=Zeromus
+            }
+            event meteor-impact-proximity-2578 257.8 name="Meteor Impact (proximity)" {
+                sync Ability id="8B11" source=Comet
+            }
+            event meteor-impact-cast-2697 269.7 name="Meteor Impact (cast)" {
+                sync Ability id="8B0B" source=Zeromus
+            }
+            event meteor-impact-2741 274.1 name="Meteor Impact" {
+                sync Ability id="8B0F" source=Zeromus
+            }
+            event explosion-2801 280.1 name=Explosion {
+                sync Ability id="8D33" source=Comet
+            }
+            event black-hole-2867 286.7 name="Black Hole" {
+                sync Ability id="8D25" source=Zeromus
+            }
+            event fractured-eventide-2968 296.8 name="Fractured Eventide" {
+                sync Ability source=Zeromus {
+                    regex id "8AF[34]"
+                }
+            }
+            sync 309.9 StartsUsing before=20.0 after=20.0 id="8B04" source=Zeromus
+            event big-crunch-3199 319.9 name="Big Crunch" {
+                sync Ability id="8B04" source=Zeromus
+            }
+        }
+        step rotation {
+            enter Ability from="opening/nox" at=335.1 before=2.5 after=2.5 id="8AF7" source=Zeromus
+            after 335.1 from="opening/nox"
+            enter Ability from="opening/rotation" at=125.8 before=30.0 after=30.0 id="8AF7" source=Zeromus
+            after 125.8 from="opening/rotation"
+            event abyssal-nox-3351 0.0 name="Abyssal Nox"
+            sync 9.0 Ability id="8AF8" source=Zeromus
+            event abyssal-echoes-3511 16.0 name="Abyssal Echoes" {
+                sync Ability id="8AFA" source=Zeromus
+            }
+            sync 19.0 Ability id="8AEF" source=Zeromus
+            event sable-thread-x5-3591 24.0 name="Sable Thread x5" {
+                sync Ability id="8AEE" source=Zeromus
+            }
+            sync 29.6 Ability id="8AF1" source=Zeromus
+            event flare-3801 45.0 name=Flare {
+                sync Ability id="8B12" source=Zeromus
+            }
+            event nox-cast-3861 51.0 name="Nox (cast)" {
+                sync Ability id="8D27" source=Zeromus
+            }
+            event prominence-spine-3881 53.0 name="Prominence Spine" {
+                sync Ability id="8B16" source=Zeromus
+            }
+            event nox-x3-3921 57.0 name="Nox x3" duration=3.3 {
+                sync Ability id="8D29" source=Zeromus
+            }
+            event dark-matter-x3-4124 77.3 name="Dark Matter x3" duration=4.1 {
+                sync Ability id="8B36" source=Zeromus
+            }
+            event void-bio-4287 93.6 name="Void Bio" {
+                sync Ability id="8B17" source=Zeromus
+            }
+            event visceral-whirl-4428 107.7 name="Visceral Whirl" {
+                sync Ability id="8AFB" source=Zeromus
+            }
+        }
+    }
+    phase final {
+        step rend-the-rift {
+            enter StartsUsing from-phase=opening id="8B19" source=Zeromus
+            enter StartsUsing resume-at=0 id="8B19" source=Zeromus
+            enter Ability from-phase=opening resume-at=6 id="8B19" source=Zeromus
+            enter Ability resume-at=6 id="8B19" source=Zeromus
+            event rend-the-rift-10060 6.0 name="Rend the Rift" {
+                sync Ability id="8B19" source=Zeromus
+            }
+        }
+        step nostalgia {
+            enter Ability from="final/rend-the-rift" at=23.3 before=2.5 after=2.5 id="8B1A" source=Zeromus
+            after 23.3 from="final/rend-the-rift"
+            // A correction after the next repeat's window opens cannot identify the intended iteration.
+            enter Ability from="final/nostalgia" at=58.8 before=40 after=18.8 id="8B1A" source=Zeromus
+            after 58.8 from="final/nostalgia"
+            event nostalgia-10233 0.0 name=Nostalgia
+            event bury-1-10241 0.8 name="Bury 1" {
+                sync Ability id="8B1C" source=Zeromus
+            }
+            event bury-2-10251 1.8 name="Bury 2" {
+                sync Ability id="8B1D" source=Zeromus
+            }
+            event bury-3-10261 2.8 name="Bury 3" {
+                sync Ability id="8B1E" source=Zeromus
+            }
+            event bury-4-10271 3.8 name="Bury 4" {
+                sync Ability id="8B1F" source=Zeromus
+            }
+            event roar-5-10291 5.8 name="Roar 5" {
+                sync Ability id="8B20" source=Zeromus
+            }
+            event roar-6-10301 6.8 name="Roar 6" {
+                sync Ability id="8B21" source=Zeromus
+            }
+            event primal-roar-7-10331 9.8 name="Primal Roar 7" {
+                sync Ability id="8B22" source=Zeromus
+            }
+            event flow-of-the-abyss-10474 24.1 name="Flow of the Abyss" {
+                sync Ability id="8CF9" source=Zeromus
+            }
+            event dimensional-surge-10494 26.1 name="Dimensional Surge" {
+                sync Ability id="8B35" source=Zeromus
+            }
+            sync 34.6 Ability id="8B27" source=Zeromus
+            sync 36.2 Ability id="8B28" source=Zeromus
+            sync 37.2 Ability id="8B29" source=Zeromus
+            sync 38.2 Ability id="8B2A" source=Zeromus
+            sync 39.2 Ability id="8B2B" source=Zeromus
+            sync 40.2 Ability id="8B26" source=Zeromus
+            event chasmic-nails-1-10642 40.9 name="Chasmic Nails 1" {
+                sync Ability id="8B2C" source=Zeromus
+            }
+            event chasmic-nails-2-10650 41.7 name="Chasmic Nails 2" {
+                sync Ability id="8B2D" source=Zeromus
+            }
+            event chasmic-nails-3-10658 42.5 name="Chasmic Nails 3" {
+                sync Ability id="8B2E" source=Zeromus
+            }
+            event chasmic-nails-4-10665 43.2 name="Chasmic Nails 4" {
+                sync Ability id="8B2F" source=Zeromus
+            }
+            event chasmic-nails-5-10673 44.0 name="Chasmic Nails 5" {
+                sync Ability id="8B30" source=Zeromus
+            }
+        }
+    }
+}

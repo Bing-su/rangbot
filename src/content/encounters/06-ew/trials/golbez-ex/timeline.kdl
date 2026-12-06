@@ -1,0 +1,636 @@
+// Adapted from cactbot's 06-ew/trial/golbez-ex.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Voidcast Dais (Extreme)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase fight {
+        step opening {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            sync 0.0 InCombat before=0.0 after=1.0 inGameCombat="1"
+            sync 9.4 StartsUsing before=15.0 after=15.0 id="8464" source=Golbez
+            event terrastorm-cast-124 12.4 name="Terrastorm (cast)" {
+                sync Ability id="8464" source=Golbez
+            }
+            event terrastorm-hit-215 21.5 name="Terrastorm (hit)" {
+                sync Ability id="8466" source=Golbez
+            }
+            event lingering-spark-snapshot-225 22.5 name="Lingering Spark (snapshot)" {
+                sync Ability id="8468" source=Golbez
+            }
+            event lingering-spark-explode-266 26.6 name="Lingering Spark (explode)" {
+                sync Ability id="846A" source=Golbez
+            }
+            event phases-of-the-blade-front-318 31.8 name="Phases of the Blade (front)" {
+                sync Ability id="86DB" source=Golbez
+            }
+            sync 33.6 Ability id="86DD" source=Golbez
+            event phases-of-the-blade-back-353 35.3 name="Phases of the Blade (back)" {
+                sync Ability id="86F2" source=Golbez
+            }
+            event binding-cold-446 44.6 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event middle-528 52.8 name=--middle-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event gale-sphere-579 57.9 name="Gale Sphere" {
+                sync Ability id="844D" source=Golbez
+            }
+            sync 68.6 Ability id="844E" source=Golbez
+            event gale-sphere-1-712 71.2 name="Gale Sphere 1" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event arctic-assault-736 73.6 name="Arctic Assault" {
+                sync Ability id="845F" source=Golbez
+            }
+            event gale-sphere-2-746 74.6 name="Gale Sphere 2" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event gale-sphere-3-779 77.9 name="Gale Sphere 3" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event gale-sphere-4-815 81.5 name="Gale Sphere 4" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event phases-of-the-blade-front-867 86.7 name="Phases of the Blade (front)" {
+                sync Ability id="86DB" source=Golbez
+            }
+            sync 88.6 Ability id="86DD" source=Golbez
+            event phases-of-the-blade-back-903 90.3 name="Phases of the Blade (back)" {
+                sync Ability id="86F2" source=Golbez
+            }
+            event binding-cold-997 99.7 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event void-meteor-1078 107.8 name="Void Meteor" {
+                sync Ability id="84AD" source=Golbez
+            }
+            event void-comet-x4-1079 107.9 name="Void Comet x4" duration=3.0
+            event void-meteor-big-1119 111.9 name="Void Meteor (big)" {
+                sync Ability id="84B1" source=Golbez
+            }
+            event middle-1190 119.0 name=--middle-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event azdaja-s-shadow-1263 126.3 name="Azdaja's Shadow" {
+                sync Ability id="86FF" source=Golbez
+            }
+            sync 136.4 Ability id="8472" source="Shadow Dragon"
+            event black-fang-big-1364 136.4 name="Black Fang (big)" {
+                sync Ability id="8471" source=Golbez
+            }
+            event black-fang-small-x5-1403 140.3 name="Black Fang (small) x5" {
+                sync Ability id="871A" source=Golbez
+            }
+            event black-fang-big-1431 143.1 name="Black Fang (big)" {
+                sync Ability id="8474" source=Golbez
+            }
+            sync 144.4 Ability id="8475" source=Golbez
+            // The five-second cue falls inside the choice window.
+            // Keep it on the nominal clock until a shadow effect establishes the observed clock.
+            event flames-of-eventide-warning 159.7 name="Flames of Eventide 1" visible=#false
+            choice shadow at=159.5 {
+                shared {
+                    event flames-of-eventide-1 5.2 name="Flames of Eventide 1" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-2 8.3 name="Flames of Eventide 2" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-3 11.4 name="Flames of Eventide 3" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                }
+                option out {
+                    when Ability id="8478" source=Golbez
+                    event azdaja-s-shadow-2000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-2134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event phases-of-the-shadow-front-2207 20.7 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    sync 22.5 Ability id="86E9" source=Golbez
+                    event phases-of-the-shadow-back-2242 24.2 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                    event rising-beacon-out-2254 25.4 name="Rising Beacon (out)" {
+                        sync Ability id="86EC" source=Golbez
+                    }
+                    event immolating-shade-light-parties-2281 28.1 name="Immolating Shade (light parties)" {
+                        sync Ability id="8496" source=Golbez
+                    }
+                    event north-2287 28.7 name=--north-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                }
+                option in {
+                    when Ability id="8479" source=Golbez
+                    event azdaja-s-shadow-3000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-3134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event phases-of-the-shadow-front-3207 20.7 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    sync 22.5 Ability id="86E9" source=Golbez
+                    event phases-of-the-shadow-back-3242 24.2 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                    event rising-ring-under-3254 25.4 name="Rising Ring (under)" {
+                        sync Ability id="86ED" source=Golbez
+                    }
+                    event burning-shade-spread-3281 28.1 name="Burning Shade (spread)" {
+                        sync Ability id="8494" source=Golbez
+                    }
+                    event north-3287 28.7 name=--north-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                }
+            }
+        }
+        step first-descent {
+            enter Ability from="fight/opening" at=188.2 before=2.5 after=2.5 id="84B8" source=Golbez
+            enter Ability from="fight/opening/shadow/out" at=28.7 before=2.5 after=2.5 id="84B8" source=Golbez
+            after 28.7 from="fight/opening/shadow/out"
+            enter Ability from="fight/opening/shadow/in" at=28.7 before=2.5 after=2.5 id="84B8" source=Golbez
+            after 28.7 from="fight/opening/shadow/in"
+            event north-4000 0.0 name=--north-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event dragon-s-descent-4104 10.4 name="Dragon's Descent" {
+                sync Ability id="8498" source="Shadow Dragon"
+            }
+            event explosion-4128 12.8 name=Explosion {
+                sync Ability id="849D" source=Golbez
+            }
+            event double-meteor-4135 13.5 name="Double Meteor" {
+                sync Ability id="878C" source=Golbez
+            }
+            event cauterize-4151 15.1 name=Cauterize {
+                sync Ability id="84A2" source="Shadow Dragon"
+            }
+            sync 18.7 Ability id="8475" source=Golbez
+            event flames-of-eventide-warning 37.0 name="Flames of Eventide 1" visible=#false
+            choice shadow at=36.8 {
+                shared {
+                    event flames-of-eventide-1 5.2 name="Flames of Eventide 1" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-2 8.3 name="Flames of Eventide 2" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-3 11.4 name="Flames of Eventide 3" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event void-stardust-preview 18.5 name="Void Stardust (preview)" {
+                        sync Ability id="84A4" source=Golbez
+                    }
+                    event void-stardust 24.6 name="Void Stardust" duration=2.3 {
+                        sync Ability id="84A6" source=Golbez
+                    }
+                }
+                option out {
+                    when Ability id="8478" source=Golbez
+                    event azdaja-s-shadow-5000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-5134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event abyssal-quasar-5304 30.4 name="Abyssal Quasar" {
+                        sync Ability id="84AB" source=Golbez
+                    }
+                    event eventide-fall-5354 35.4 name="Eventide Fall?" {
+                        sync Ability id="8485" source=Golbez
+                    }
+                    event eventide-triad-5404 40.4 name="Eventide Triad?" {
+                        sync Ability id="8480" source=Golbez
+                    }
+                    event binding-cold-5485 48.5 name="Binding Cold" {
+                        sync Ability id="84B3" source=Golbez
+                    }
+                    event void-meteor-5566 56.6 name="Void Meteor" {
+                        sync Ability id="84AD" source=Golbez
+                    }
+                    event void-comet-x4-5567 56.7 name="Void Comet x4" duration=3.0
+                    event void-meteor-5607 60.7 name="Void Meteor" {
+                        sync Ability id="84B1" source=Golbez
+                    }
+                    event middle-5627 62.7 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event phases-of-the-shadow-front-5700 70.0 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    sync 71.8 Ability id="86E9" source=Golbez
+                    event phases-of-the-shadow-back-5735 73.5 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                    event rising-beacon-out-5747 74.7 name="Rising Beacon (out)" {
+                        sync Ability id="86EC" source=Golbez
+                    }
+                    sync 76.8 Ability id="8475" source=Golbez
+                    event immolating-shade-light-parties-5772 77.2 name="Immolating Shade (light parties)" {
+                        sync Ability id="8496" source=Golbez
+                    }
+                }
+                option in {
+                    when Ability id="8479" source=Golbez
+                    event azdaja-s-shadow-7000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-7134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event abyssal-quasar-7304 30.4 name="Abyssal Quasar" {
+                        sync Ability id="84AB" source=Golbez
+                    }
+                    event eventide-fall-7354 35.4 name="Eventide Fall?" {
+                        sync Ability id="8485" source=Golbez
+                    }
+                    event eventide-triad-7404 40.4 name="Eventide Triad?" {
+                        sync Ability id="8480" source=Golbez
+                    }
+                    event binding-cold-7485 48.5 name="Binding Cold" {
+                        sync Ability id="84B3" source=Golbez
+                    }
+                    event void-meteor-7566 56.6 name="Void Meteor" {
+                        sync Ability id="84AD" source=Golbez
+                    }
+                    event void-comet-x4-7567 56.7 name="Void Comet x4" duration=3.0
+                    event void-meteor-7607 60.7 name="Void Meteor" {
+                        sync Ability id="84B1" source=Golbez
+                    }
+                    event middle-7627 62.7 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event phases-of-the-shadow-front-7700 70.0 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    sync 71.8 Ability id="86E9" source=Golbez
+                    event phases-of-the-shadow-back-7735 73.5 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                    event rising-ring-under-7747 74.7 name="Rising Ring (under)" {
+                        sync Ability id="86ED" source=Golbez
+                    }
+                    sync 76.8 Ability id="8475" source=Golbez
+                    event burning-shade-spread-7772 77.2 name="Burning Shade (spread)" {
+                        sync Ability id="8494" source=Golbez
+                    }
+                }
+            }
+        }
+        step first-gale {
+            enter Ability from="fight/first-descent" at=114.0 before=2.5 after=2.5 source=Golbez {
+                field id "8496" "8494"
+            }
+            enter Ability from="fight/first-descent/shadow/out" at=77.2 before=2.5 after=2.5 id="8496" source=Golbez
+            after 77.2 from="fight/first-descent/shadow/out"
+            enter Ability from="fight/first-descent/shadow/in" at=77.2 before=2.5 after=2.5 id="8494" source=Golbez
+            after 77.2 from="fight/first-descent/shadow/in"
+            event burning-immolating-shade-10000 0.0 name="Burning/Immolating Shade"
+            event middle-10078 7.8 name=--middle-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event terrastorm-cast-10129 12.9 name="Terrastorm (cast)" {
+                sync Ability id="8464" source=Golbez
+            }
+            event arctic-assault-10190 19.0 name="Arctic Assault" {
+                sync Ability id="845F" source=Golbez
+            }
+            event void-blizzard-iii-10220 22.0 name="Void Blizzard III" {
+                sync Ability id="8462" source=Golbez
+            }
+            event terrastorm-hit-10220 22.0 name="Terrastorm (hit)" {
+                sync Ability id="8466" source=Golbez
+            }
+            event binding-cold-10291 29.1 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event middle-10352 35.2 name=--middle-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event gale-sphere-10403 40.3 name="Gale Sphere" {
+                sync Ability id="844D" source=Golbez
+            }
+            sync 51.0 Ability id="844E" source=Golbez
+            event void-tornado-void-aero-iii-10533 53.3 name="Void Tornado/Void Aero III" {
+                sync Ability source=Golbez {
+                    regex id "845[CD]"
+                }
+            }
+            event gale-sphere-1-10535 53.5 name="Gale Sphere 1" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event arctic-assault-10560 56.0 name="Arctic Assault" {
+                sync Ability id="845F" source=Golbez
+            }
+            event gale-sphere-2-10570 57.0 name="Gale Sphere 2" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event gale-sphere-3-10604 60.4 name="Gale Sphere 3" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event gale-sphere-4-10638 63.8 name="Gale Sphere 4" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event void-aero-iii-void-tornado-10650 65.0 name="Void Aero III/Void Tornado" {
+                sync Ability source=Golbez {
+                    regex id "845[CD]"
+                }
+            }
+            event phases-of-the-blade-front-10691 69.1 name="Phases of the Blade (front)" {
+                sync Ability id="86DB" source=Golbez
+            }
+            sync 71.0 Ability id="86DD" source=Golbez
+            event phases-of-the-blade-back-10727 72.7 name="Phases of the Blade (back)" {
+                sync Ability id="86F2" source=Golbez
+            }
+            event binding-cold-10821 82.1 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event flames-of-eventide-warning 98.4 name="Flames of Eventide 1" visible=#false
+            choice shadow at=98.2 {
+                shared {
+                    event flames-of-eventide-1 5.2 name="Flames of Eventide 1" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-2 8.3 name="Flames of Eventide 2" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-3 11.4 name="Flames of Eventide 3" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event void-stardust-preview 18.5 name="Void Stardust (preview)" {
+                        sync Ability id="84A4" source=Golbez
+                    }
+                    event void-stardust 24.6 name="Void Stardust" duration=2.3 {
+                        sync Ability id="84A6" source=Golbez
+                    }
+                }
+                option out {
+                    when Ability id="8478" source=Golbez
+                    event azdaja-s-shadow-12000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-12134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event abyssal-quasar-12304 30.4 name="Abyssal Quasar" {
+                        sync Ability id="84AB" source=Golbez
+                    }
+                    event lingering-spark-cast-12313 31.3 name="Lingering Spark (cast)" {
+                        sync Ability id="8468" source=Golbez
+                    }
+                    event lingering-spark-explode-12354 35.4 name="Lingering Spark (explode)" {
+                        sync Ability id="846A" source=Golbez
+                    }
+                    event eventide-fall-eventide-triad-12404 40.4 name="Eventide Fall/Eventide Triad" {
+                        sync Ability source=Golbez {
+                            regex id "848[05]"
+                        }
+                    }
+                    event phases-of-the-shadow-front-12514 51.4 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    sync 53.2 Ability id="86E9" source=Golbez
+                    event phases-of-the-shadow-back-12549 54.9 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                    event rising-beacon-out-12561 56.1 name="Rising Beacon (out)" {
+                        sync Ability id="86EC" source=Golbez
+                    }
+                    sync 58.2 Ability id="8475" source=Golbez
+                    event immolating-shade-light-parties-12586 58.6 name="Immolating Shade (light parties)" {
+                        sync Ability id="8496" source=Golbez
+                    }
+                }
+                option in {
+                    when Ability id="8479" source=Golbez
+                    event azdaja-s-shadow-14000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-14134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    event abyssal-quasar-14304 30.4 name="Abyssal Quasar" {
+                        sync Ability id="84AB" source=Golbez
+                    }
+                    event lingering-spark-cast-14313 31.3 name="Lingering Spark (cast)" {
+                        sync Ability id="8468" source=Golbez
+                    }
+                    event lingering-spark-explode-14354 35.4 name="Lingering Spark (explode)" {
+                        sync Ability id="846A" source=Golbez
+                    }
+                    event eventide-fall-eventide-triad-14404 40.4 name="Eventide Fall/Eventide Triad" {
+                        sync Ability source=Golbez {
+                            regex id "848[05]"
+                        }
+                    }
+                    event phases-of-the-shadow-front-14514 51.4 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    sync 53.2 Ability id="86E9" source=Golbez
+                    event phases-of-the-shadow-back-14549 54.9 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                    event rising-ring-under-14561 56.1 name="Rising Ring (under)" {
+                        sync Ability id="86ED" source=Golbez
+                    }
+                    sync 58.2 Ability id="8475" source=Golbez
+                    event burning-shade-spread-14586 58.6 name="Burning Shade (spread)" {
+                        sync Ability id="8494" source=Golbez
+                    }
+                }
+            }
+        }
+        step second-descent {
+            enter Ability from="fight/first-gale" at=156.8 before=2.5 after=2.5 source=Golbez {
+                field id "8496" "8494"
+            }
+            enter Ability from="fight/first-gale/shadow/out" at=58.6 before=2.5 after=2.5 id="8496" source=Golbez
+            after 58.6 from="fight/first-gale/shadow/out"
+            enter Ability from="fight/first-gale/shadow/in" at=58.6 before=2.5 after=2.5 id="8494" source=Golbez
+            after 58.6 from="fight/first-gale/shadow/in"
+            event burning-immolating-shade-16000 0.0 name="Burning/Immolating Shade"
+            event north-16004 0.4 name=--north-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event dragon-s-descent-16108 10.8 name="Dragon's Descent" {
+                sync Ability id="8498" source="Shadow Dragon"
+            }
+            event explosion-16132 13.2 name=Explosion {
+                sync Ability id="849D" source=Golbez
+            }
+            event double-meteor-16139 13.9 name="Double Meteor" {
+                sync Ability id="878C" source=Golbez
+            }
+            event cauterize-16155 15.5 name=Cauterize {
+                sync Ability id="84A2" source="Shadow Dragon"
+            }
+            sync 18.9 Ability id="8475" source=Golbez
+            event void-meteor-16290 29.0 name="Void Meteor" {
+                sync Ability id="84AD" source=Golbez
+            }
+            event void-comet-x4-16291 29.1 name="Void Comet x4" duration=3.0
+            event void-meteor-16331 33.1 name="Void Meteor" {
+                sync Ability id="84B1" source=Golbez
+            }
+            event middle-16402 40.2 name=--middle-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event gale-sphere-16453 45.3 name="Gale Sphere" {
+                sync Ability id="844D" source=Golbez
+            }
+            sync 56.0 Ability id="844E" source=Golbez
+            event void-tornado-void-aero-iii-16583 58.3 name="Void Tornado/Void Aero III" {
+                sync Ability source=Golbez {
+                    regex id "845[CD]"
+                }
+            }
+            event gale-sphere-1-16585 58.5 name="Gale Sphere 1" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event arctic-assault-16610 61.0 name="Arctic Assault" {
+                sync Ability id="845F" source=Golbez
+            }
+            event gale-sphere-2-16620 62.0 name="Gale Sphere 2" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event gale-sphere-3-16654 65.4 name="Gale Sphere 3" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event gale-sphere-4-16688 68.8 name="Gale Sphere 4" {
+                sync Ability source="Gale Sphere" {
+                    regex id "845[89AB]"
+                }
+            }
+            event void-aero-iii-void-tornado-16700 70.0 name="Void Aero III/Void Tornado" {
+                sync Ability source=Golbez {
+                    regex id "845[CD]"
+                }
+            }
+            event phases-of-the-blade-front-16741 74.1 name="Phases of the Blade (front)" {
+                sync Ability id="86DB" source=Golbez
+            }
+            sync 76.0 Ability id="86DD" source=Golbez
+            event phases-of-the-blade-back-16777 77.7 name="Phases of the Blade (back)" {
+                sync Ability id="86F2" source=Golbez
+            }
+            event binding-cold-16871 87.1 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event flames-of-eventide-warning 103.8 name="Flames of Eventide 1" visible=#false
+            choice shadow at=103.6 {
+                shared {
+                    event flames-of-eventide-1 5.2 name="Flames of Eventide 1" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-2 8.3 name="Flames of Eventide 2" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event flames-of-eventide-3 11.4 name="Flames of Eventide 3" {
+                        sync Ability id="847B" source=Golbez
+                    }
+                    event phases-of-the-shadow-front 20.7 name="Phases of the Shadow (front)" {
+                        sync Ability id="86E7" source=Golbez
+                    }
+                    event phases-of-the-shadow-back 24.2 name="Phases of the Shadow (back)" {
+                        sync Ability id="86EF" source=Golbez
+                    }
+                }
+                option out {
+                    when Ability id="8478" source=Golbez
+                    event azdaja-s-shadow-18000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-18134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    sync 22.5 Ability id="86E9" source=Golbez
+                    event rising-beacon-out-18254 25.4 name="Rising Beacon (out)" {
+                        sync Ability id="86EC" source=Golbez
+                    }
+                    event immolating-shade-light-parties-18281 28.1 name="Immolating Shade (light parties)" {
+                        sync Ability id="8496" source=Golbez
+                    }
+                }
+                option in {
+                    when Ability id="8479" source=Golbez
+                    event azdaja-s-shadow-19000 0.0 name="Azdaja's Shadow"
+                    event flames-of-eventide-warning 0.2 name="Flames of Eventide 1" visible=#false
+                    event middle-19134 13.4 name=--middle-- {
+                        sync Ability id="84B8" source=Golbez
+                    }
+                    sync 22.5 Ability id="86E9" source=Golbez
+                    event rising-ring-under-19254 25.4 name="Rising Ring (under)" {
+                        sync Ability id="86ED" source=Golbez
+                    }
+                    event burning-shade-spread-19281 28.1 name="Burning Shade (spread)" {
+                        sync Ability id="8494" source=Golbez
+                    }
+                }
+            }
+        }
+        step final {
+            enter Ability from="fight/second-descent" at=131.7 before=2.5 after=2.5 source=Golbez {
+                field id "8496" "8494"
+            }
+            enter Ability from="fight/second-descent/shadow/out" at=28.1 before=2.5 after=2.5 id="8496" source=Golbez
+            after 28.1 from="fight/second-descent/shadow/out"
+            enter Ability from="fight/second-descent/shadow/in" at=28.1 before=2.5 after=2.5 id="8494" source=Golbez
+            after 28.1 from="fight/second-descent/shadow/in"
+            event burning-immolating-shade-20000 0.0 name="Burning/Immolating Shade"
+            event binding-cold-20093 9.3 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event binding-cold-20225 22.5 name="Binding Cold" {
+                sync Ability id="84B3" source=Golbez
+            }
+            event void-meteor-20306 30.6 name="Void Meteor" {
+                sync Ability id="84AD" source=Golbez
+            }
+            event void-comet-x4-20307 30.7 name="Void Comet x4" duration=3.0
+            event void-meteor-20347 34.7 name="Void Meteor" {
+                sync Ability id="84B1" source=Golbez
+            }
+            event middle-20387 38.7 name=--middle-- {
+                sync Ability id="84B8" source=Golbez
+            }
+            event azdaja-s-shadow-20460 46.0 name="Azdaja's Shadow" {
+                sync Ability id="84B9" source=Golbez
+            }
+            sync 55.1 Ability id="84BB" source="Shadow Dragon"
+            event black-fang-big-20552 55.2 name="Black Fang (big)" {
+                sync Ability id="84BA" source=Golbez
+            }
+            event black-fang-small-x5-20591 59.1 name="Black Fang (small) x5" {
+                sync Ability id="871B" source=Golbez
+            }
+            event black-fang-enrage-20619 61.9 name="Black Fang (Enrage)" {
+                sync Ability id="84BC" source=Golbez
+            }
+        }
+    }
+}

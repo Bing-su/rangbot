@@ -1,0 +1,26 @@
+[messages]
+firePositions = "Fire Positions"
+rotatingPlume = "Get Middle (then rotate)"
+outwardPlume = "Get Middle (then out)"
+sidesAndSpread = "Sides + Spread"
+middlePairs = "Middle Pairs"
+brightFire = "{{num}}"
+directSunbird = "$t(global.direction.{{direction}}) (away from bird)"
+chainSunbird = "$t(global.direction.{{direction}}) (away from {{player}})"
+stacksAfter = "Stacks After"
+spreadAfter = "Spread After"
+sunsPinion = "Spread => Bird Tether"
+deathsTollCardinals = "Out + Cardinals"
+deathsTollIntercardinals = "Intercards + Out"
+deathsTollMiddle = "Middle"
+
+[names]
+"Darkblaze Twister" = "$&"
+"Fountain of Fire" = "$&"
+Phoinix = "$&"
+Sparkfledged = "$&"
+Sunbird = "$&"
+
+[timeline]
+"Left Cinderwing/Right Cinderwing" = "Left/Right Cinderwing"
+"Flare of Condemnation/Sparks of Condemnation" = "Flare/Sparks of Condemnation"

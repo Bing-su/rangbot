@@ -1,0 +1,12 @@
+[messages]
+goFrontBack = "Go Front/Back"
+shortParasite = "Short parasite on YOU"
+longParasite = "Long parasite on YOU"
+faceOutside = "Face outside: Parasite"
+rotateLeft = "Rotate left"
+rotateRight = "Rotate right"
+oppositeTetheredSafespot = "Be opposite tethered safespot"
+
+[names]
+Hegemone = "$&"
+Parasitos = "$&"

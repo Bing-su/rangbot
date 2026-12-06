@@ -1,0 +1,17 @@
+[messages]
+safeQuadrant = "$t(global.dir{{dir}})"
+safeCorner = "$t(global.dir{{dir}}) Corner (avoid poison)"
+topazRoute = "$t(global.dir{{first}}) -> $t(global.dir{{second}}) -> $t(global.dir{{third}}) -> $t(global.dir{{fourth}})"
+squall = "$t(global.spread) -> Bait -> $t(global.healerGroups)"
+surge = "$t(global.healerGroups) -> Bait -> $t(global.spread)"
+topazGroups = "Healer Groups on Topaz Stones"
+frontThenBack = "Front => Back"
+backThenFront = "Back => Front"
+moveFront = "Move Front"
+moveBehind = "Move Behind"
+
+[names]
+"Lively Bait" = "$&"
+Proto-Carbuncle = "$&"
+
+[timeline]
