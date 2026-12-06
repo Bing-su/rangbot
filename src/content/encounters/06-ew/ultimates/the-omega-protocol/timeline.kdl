@@ -1,0 +1,645 @@
+// Adapted from cactbot's 06-ew/ultimate/the_omega_protocol.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Omega Protocol" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase beetle {
+        step main {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+            enter StartsUsing resume-at=11 id="7B03" source=Omega
+            enter StartsUsing resume-at=64.2 id="7B0B" source=Omega
+            sync 11.0 StartsUsing before=20.0 after=20.0 id="7B03" source=Omega
+            event program-loop-150 15.0 name="Program Loop" {
+                sync Ability id="7B03" source=Omega
+            }
+            sync 21.0 StartsUsing id="7B07" source=Omega
+            sync 29.0 Ability id="7B07" source=Omega
+            event storage-violation-1-291 29.1 name="Storage Violation 1" {
+                sync Ability id="7B04" source=Omega
+            }
+            event blaster-1-291 29.1 name="Blaster 1" {
+                sync Ability id="7B08" source=Omega
+            }
+            event storage-violation-2-381 38.1 name="Storage Violation 2" {
+                sync Ability id="7B04" source=Omega
+            }
+            event blaster-2-381 38.1 name="Blaster 2" {
+                sync Ability id="7B08" source=Omega
+            }
+            event storage-violation-3-471 47.1 name="Storage Violation 3" {
+                sync Ability id="7B04" source=Omega
+            }
+            event blaster-3-471 47.1 name="Blaster 3" {
+                sync Ability id="7B08" source=Omega
+            }
+            event storage-violation-4-561 56.1 name="Storage Violation 4" {
+                sync Ability id="7B04" source=Omega
+            }
+            event blaster-4-561 56.1 name="Blaster 4" {
+                sync Ability id="7B09" source=Omega
+            }
+            sync 64.2 StartsUsing before=20.0 after=20.0 id="7B0B" source=Omega
+            event pantokrator-692 69.2 name=Pantokrator {
+                sync Ability id="7B0B" source=Omega
+            }
+            event flame-thrower-753 75.3 name="Flame Thrower" duration=25.6 {
+                sync Ability id="7B0D" source=Omega
+            }
+            event condensed-wave-cannon-kyrios-1-813 81.3 name="Condensed Wave Cannon Kyrios 1" {
+                sync Ability id="7B0F" source=Omega
+            }
+            event guided-missile-kyrios-1-813 81.3 name="Guided Missile Kyrios 1" {
+                sync Ability id="7B0E" source=Omega
+            }
+            event condensed-wave-cannon-kyrios-2-873 87.3 name="Condensed Wave Cannon Kyrios 2" {
+                sync Ability id="7B0F" source=Omega
+            }
+            event guided-missile-kyrios-2-873 87.3 name="Guided Missile Kyrios 2" {
+                sync Ability id="7B0E" source=Omega
+            }
+            event condensed-wave-cannon-kyrios-3-933 93.3 name="Condensed Wave Cannon Kyrios 3" {
+                sync Ability id="7B0F" source=Omega
+            }
+            event guided-missile-kyrios-3-933 93.3 name="Guided Missile Kyrios 3" {
+                sync Ability id="7B0E" source=Omega
+            }
+            event condensed-wave-cannon-kyrios-4-993 99.3 name="Condensed Wave Cannon Kyrios 4" {
+                sync Ability id="7B0F" source=Omega
+            }
+            event guided-missile-kyrios-4-993 99.3 name="Guided Missile Kyrios 4" {
+                sync Ability id="7B0E" source=Omega
+            }
+            event diffuse-wave-cannon-kyrios-x5-1080 108.0 name="Diffuse Wave Cannon Kyrios x5" duration=8.0
+            event wave-cannon-kyrios-1-1080 108.0 name="Wave Cannon Kyrios 1" {
+                sync Ability id="7B11" source=Omega
+            }
+            event wave-cannon-kyrios-2-1168 116.8 name="Wave Cannon Kyrios 2" {
+                sync Ability id="7B11" source=Omega
+            }
+            sync 122.7 StartsUsing before=20.0 after=20.0 id="7AF8" source=Omega
+            event atomic-ray-enrage-1277 127.7 name="Atomic Ray Enrage" {
+                sync Ability id="7AF8" source=Omega
+            }
+        }
+    }
+    phase party-synergy {
+        step main {
+            enter MapEffect flags="00020001" location="0A" {
+                from "beetle/main"
+            }
+            enter MapEffect resume-at=0 flags="00020001" location="0A"
+            enter StartsUsing resume-at=3.4 id="7B40" source=Omega
+            enter StartsUsing from="beetle/main" resume-at=3.4 id="7B40" source=Omega
+            event targetable-2023 2.3 name=--targetable--
+            sync 3.4 StartsUsing before=3.4 after=5.0 id="7B40" source=Omega
+            event firewall-2064 6.4 name=Firewall {
+                sync Ability id="7B40" source=Omega
+            }
+            event solar-ray-2145 14.5 name="Solar Ray" {
+                sync Ability id="7E6A" source=Omega
+            }
+            event party-synergy-2309 30.9 name="Party Synergy" {
+                sync Ability before=20.0 after=20.0 id="7B3E" source=Omega
+            }
+            event untargetable-2339 33.9 name=--untargetable--
+            sync 40.5 Ability id="7B1B" source=Omega
+            event superliminal-steel-optimized-blizzard-iii-2413 41.3 name="Superliminal Steel/Optimized Blizzard III" {
+                sync Ability source=Omega-F {
+                    field id "7B2A" "7B2D"
+                }
+            }
+            event efficient-bladework-beyond-strength-2413 41.3 name="Efficient Bladework/Beyond Strength" {
+                sync Ability source=Omega-M {
+                    field id "7B25" "7B26"
+                }
+            }
+            event optimized-fire-iii-2477 47.7 name="Optimized Fire III" {
+                sync Ability id="7B2F" source=Omega
+            }
+            event optical-laser-2480 48.0 name="Optical Laser" {
+                sync Ability id="7B21" source="Optical Unit"
+            }
+            sync 50.8 Ability id="7B1F" source=Omega
+            event discharger-2549 54.9 name=Discharger {
+                sync Ability id="7B2E" source=Omega
+            }
+            event spotlight-x2-2591 59.1 name="Spotlight x2" {
+                sync Ability id="7B30" source=Omega-M
+            }
+            event efficient-bladework-2591 59.1 name="Efficient Bladework" {
+                sync Ability id="7B26" source=Omega-M
+            }
+            event targetable-2621 62.1 name=--targetable--
+            event synthetic-shield-2722 72.2 name="Synthetic Shield" {
+                sync Ability id="7E71" source=Omega
+            }
+            event limitless-synergy-2824 82.4 name="Limitless Synergy" {
+                sync Ability before=20.0 after=20.0 id="7B38" source=Omega
+            }
+            sync 85.5 Ability id="7B42" source=Omega
+            event optimized-passage-of-arms-2874 87.4 name="Optimized Passage of Arms" {
+                sync Ability id="7B44" source=Omega
+            }
+            event synthetic-shield-2886 88.6 name="Synthetic Shield" {
+                sync Ability id="7E71" source=Omega-M
+            }
+            event optimized-bladedance-x2-2956 95.6 name="Optimized Bladedance x2" {
+                sync Ability id="7B34" source=Omega-M
+            }
+            event optimized-sagittarius-arrow-2957 95.7 name="Optimized Sagittarius Arrow" {
+                sync Ability id="7B33" source=Omega-M
+            }
+            event beyond-defense-3067 106.7 name="Beyond Defense" {
+                sync Ability id="7B27" source=Omega-M
+            }
+            event optimized-meteor-3097 109.7 name="Optimized Meteor" {
+                sync Ability id="7B31" source=Omega-F
+            }
+            event pile-pitch-3100 110.0 name="Pile Pitch" {
+                sync Ability id="7B29" source=Omega-M
+            }
+            event cosmo-memory-3188 118.8 name="Cosmo Memory" {
+                sync Ability id="7B22" source=Omega-M
+            }
+            event laser-shower-enrage-3474 147.4 name="Laser Shower Enrage" {
+                sync Ability id="7B45" source=Omega
+            }
+        }
+    }
+    phase hello-world {
+        step main {
+            enter Ability id="7B13" source=Omega {
+                from "beetle/main" "party-synergy/main"
+            }
+            enter Ability resume-at=0 id="7B13" source=Omega
+            sync 9.3 Ability id="7B4A" source=Omega
+            sync 12.3 Ability id="7B4B" source=Omega
+            event wave-repeater-1-4143 14.3 name="Wave Repeater 1" {
+                sync Ability id="7B4F" source=Omega
+            }
+            event wave-repeater-2-4164 16.4 name="Wave Repeater 2" {
+                sync Ability id="7B50" source=Omega
+            }
+            event wave-repeater-3-4184 18.4 name="Wave Repeater 3" {
+                sync Ability id="7B51" source=Omega
+            }
+            event wave-repeater-4-4204 20.4 name="Wave Repeater 4" {
+                sync Ability id="7B52" source=Omega
+            }
+            event wave-repeater-1-4224 22.4 name="Wave Repeater 1" {
+                sync Ability id="7B4F" source=Omega
+            }
+            event wave-repeater-2-4245 24.5 name="Wave Repeater 2" {
+                sync Ability id="7B50" source=Omega
+            }
+            event colossal-blow-4264 26.4 name="Colossal Blow" {
+                sync Ability before=1.0 after=1.0 id="7B4E" {
+                    field source "Left Arm Unit" "Right Arm Unit"
+                }
+            }
+            event wave-repeater-3-4266 26.6 name="Wave Repeater 3" {
+                sync Ability id="7B51" source=Omega
+            }
+            event high-powered-sniper-cannon-x2-4273 27.3 name="High-powered Sniper Cannon x2"
+            event sniper-cannon-x4-4284 28.4 name="Sniper Cannon x4"
+            event wave-repeater-4-4287 28.7 name="Wave Repeater 4" {
+                sync Ability id="7B52" source=Omega
+            }
+            event colossal-blow-4289 28.9 name="Colossal Blow" {
+                sync Ability before=1.0 after=1.0 id="7B4E" {
+                    field source "Left Arm Unit" "Right Arm Unit"
+                }
+            }
+            event targetable-4323 32.3 name=--targetable--
+            sync 36.3 StartsUsing before=40.0 after=40.0 id="7B55" source=Omega
+            event hello-world-4413 41.3 name="Hello, World" {
+                sync Ability id="7B55" source=Omega
+            }
+            sync 55.4 StartsUsing id="7B6F" source=Omega
+            event latent-defect-1-4644 64.4 name="Latent Defect 1" {
+                sync Ability id="7B6F" source=Omega
+            }
+            event patch-x2-4669 66.9 name="Patch x2"
+            sync 76.4 StartsUsing id="7B6F" source=Omega
+            event latent-defect-2-4854 85.4 name="Latent Defect 2" {
+                sync Ability id="7B6F" source=Omega
+            }
+            event patch-x2-4879 87.9 name="Patch x2"
+            sync 97.5 StartsUsing id="7B6F" source=Omega
+            event latent-defect-3-5065 106.5 name="Latent Defect 3" {
+                sync Ability id="7B6F" source=Omega
+            }
+            event patch-x2-5090 109.0 name="Patch x2"
+            sync 118.8 StartsUsing id="7B6F" source=Omega
+            event patch-5275 127.5 name=Patch
+            event latent-defect-4-5278 127.8 name="Latent Defect 4" {
+                sync Ability id="7B6F" source=Omega
+            }
+            event patch-5335 133.5 name=Patch
+            sync 142.1 StartsUsing before=30.0 after=30.0 id="7B64" source=Omega
+            event critical-error-5501 150.1 name="Critical Error" {
+                sync Ability id="7B64" source=Omega
+            }
+            sync 160.2 Ability id="7B46" source=Omega
+            event oversampled-wave-cannon-5714 171.4 name="Oversampled Wave Cannon" {
+                sync Ability source=Omega {
+                    field id "7B6B" "7B6C"
+                }
+            }
+            sync 177.4 StartsUsing before=50.0 after=50.0 id="7B48" source=Omega
+            event ion-efflux-enrage-5874 187.4 name="Ion Efflux Enrage" {
+                sync Ability id="7B48" source=Omega
+            }
+        }
+    }
+    phase blue-screen {
+        step main {
+            enter Ability id="7B47" source=Omega {
+                from "beetle/main" "party-synergy/main" "hello-world/main"
+            }
+            enter Ability resume-at=0 id="7B47" source=Omega
+            sync 7.1 Ability id="7B7A" source=Omega
+            event targetable-6071 7.1 name=--targetable--
+            sync 15.2 Ability id="7B46" source=Omega
+            sync 19.0 Ability id="5779" source=Omega
+            event wave-cannon-a-6214 21.4 name="Wave Cannon A" {
+                sync Ability id="7B81" source=Omega
+            }
+            event wave-cannon-b-6267 26.7 name="Wave Cannon B" {
+                sync Ability id="7F16" source=Omega
+            }
+            event wave-cannon-stacks-6270 27.0 name="Wave Cannon (stacks)" {
+                sync Ability id="7B7F" source=Omega
+            }
+            sync 29.1 Ability id="5779" source=Omega
+            event wave-repeater-1-6294 29.4 name="Wave Repeater 1" {
+                sync Ability id="7B4F" source=Omega
+            }
+            event wave-repeater-2-6315 31.5 name="Wave Repeater 2" {
+                sync Ability id="7B50" source=Omega
+            }
+            event wave-cannon-a-6315 31.5 name="Wave Cannon A" {
+                sync Ability id="7F16" source=Omega
+            }
+            event wave-repeater-3-6335 33.5 name="Wave Repeater 3" {
+                sync Ability id="7B51" source=Omega
+            }
+            event wave-repeater-4-6355 35.5 name="Wave Repeater 4" {
+                sync Ability id="7B52" source=Omega
+            }
+            event wave-cannon-b-6366 36.6 name="Wave Cannon B" {
+                sync Ability id="7B82" source=Omega
+            }
+            event wave-cannon-stacks-6368 36.8 name="Wave Cannon (stacks)" {
+                sync Ability id="7B7F" source=Omega
+            }
+            sync 39.0 Ability id="5779" source=Omega
+            event wave-cannon-a-6416 41.6 name="Wave Cannon A" {
+                sync Ability id="7B83" source=Omega
+            }
+            event wave-repeater-1-6466 46.6 name="Wave Repeater 1" {
+                sync Ability id="7B4F" source=Omega
+            }
+            event wave-cannon-b-6467 46.7 name="Wave Cannon B" {
+                sync Ability id="7B84" source=Omega
+            }
+            event wave-cannon-stacks-6469 46.9 name="Wave Cannon (stacks)" {
+                sync Ability id="7B7F" source=Omega
+            }
+            event wave-repeater-2-6486 48.6 name="Wave Repeater 2" {
+                sync Ability id="7B50" source=Omega
+            }
+            event wave-repeater-3-6506 50.6 name="Wave Repeater 3" {
+                sync Ability id="7B51" source=Omega
+            }
+            event wave-repeater-4-6526 52.6 name="Wave Repeater 4" {
+                sync Ability id="7B52" source=Omega
+            }
+            event blue-screen-enrage-6616 61.6 name="Blue Screen Enrage" {
+                sync Ability id="7B7B" source=Omega
+            }
+            event untargetable-6616 61.6 name=--untargetable--
+        }
+    }
+    phase run-dynamis {
+        step main {
+            enter Ability id="7B7C" source=Omega {
+                from "beetle/main" "party-synergy/main" "hello-world/main" "blue-screen/main"
+            }
+            enter Ability resume-at=0 id="7B7C" source=Omega
+            sync 6.0 Ability id="7B86" source=Omega-F
+            sync 6.0 Ability id="7B85" source=Omega-M
+            event targetable-7156 15.6 name=--targetable--
+            event solar-ray-1-7236 23.6 name="Solar Ray 1" {
+                sync Ability id="81AC" source=Omega-M
+            }
+            event solar-ray-2-7268 26.8 name="Solar Ray 2" {
+                sync Ability id="7B01" source=Omega-M
+            }
+            sync 33.9 Ability id="7B42" source=Omega-M
+            event run-mi-delta-version-7400 40.0 name="Run: ****mi* (Delta Version)" {
+                sync Ability id="7B88" source=Omega-M
+            }
+            event untargetable-7430 43.0 name=--untargetable--
+            event peripheral-synthesis-7502 50.2 name="Peripheral Synthesis" {
+                sync Ability id="7B8C" source=Omega
+            }
+            event archive-peripheral-7532 53.2 name="Archive Peripheral" {
+                sync Ability id="7F76" source=Omega
+            }
+            event patch-7612 61.2 name=Patch
+            event optical-laser-7632 63.2 name="Optical Laser" {
+                sync Ability id="7B21" source="Optical Unit"
+            }
+            event patch-7649 64.9 name=Patch
+            event explosion-7664 66.4 name=Explosion {
+                sync Ability id="7AFA" source="Rocket Punch"
+            }
+            event beyond-defense-7685 68.5 name="Beyond Defense" {
+                sync Ability id="7B27" source=Omega-M
+            }
+            event hyper-pulse-7711 71.1 name="Hyper Pulse" {
+                sync Ability id="7B70" source="Right Arm Unit"
+            }
+            event hyper-pulse-7718 71.8 name="Hyper Pulse"
+            event hyper-pulse-7724 72.4 name="Hyper Pulse"
+            event hyper-pulse-7730 73.0 name="Hyper Pulse"
+            event hyper-pulse-7736 73.6 name="Hyper Pulse"
+            event oversampled-wave-cannon-7736 73.6 name="Oversampled Wave Cannon" {
+                sync Ability id="7B6D" source=Omega
+            }
+            event pile-pitch-7740 74.0 name="Pile Pitch" {
+                sync Ability id="7B29" source=Omega-M
+            }
+            event hyper-pulse-7740 74.0 name="Hyper Pulse"
+            event patch-7820 82.0 name=Patch
+            event patch-7840 84.0 name=Patch
+            event swivel-cannon-7864 86.4 name="Swivel Cannon" {
+                sync Ability source=Omega {
+                    field id "7B94" "7B95"
+                }
+            }
+            event hello-distant-world-1-7870 87.0 name="Hello, Distant World 1" {
+                sync Ability id="8110" source=Omega-M
+            }
+            event hello-near-world-1-7870 87.0 name="Hello, Near World 1" {
+                sync Ability id="7B89" source=Omega-M
+            }
+            event hello-distant-world-2-7880 88.0 name="Hello, Distant World 2"
+            event hello-near-world-2-7880 88.0 name="Hello, Near World 2"
+            event hello-distant-world-3-7890 89.0 name="Hello, Distant World 3"
+            event hello-near-world-3-7890 89.0 name="Hello, Near World 3"
+            event targetable-7911 91.1 name=--targetable--
+            event solar-ray-1-8052 105.2 name="Solar Ray 1" {
+                sync Ability id="81AC" source=Omega-M
+            }
+            event solar-ray-2-8085 108.5 name="Solar Ray 2" {
+                sync Ability id="7B01" source=Omega-M
+            }
+            sync 115.6 Ability id="7B42" source=Omega-M
+            event run-mi-sigma-version-8217 121.7 name="Run: ****mi* (Sigma Version)" {
+                sync Ability id="8014" source=Omega-M
+            }
+            event untargetable-8247 124.7 name=--untargetable--
+            event subject-simulation-f-8390 139.0 name="Subject Simulation F" {
+                sync Ability id="7F2F" source=Omega-M
+            }
+            sync 140.0 Ability id="7B14" source=Omega-M
+            event program-loop-8404 140.4 name="Program Loop" {
+                sync Ability id="7B98" source=Omega
+            }
+            sync 141.1 Ability id="7B16" source=Omega-M
+            event hyper-pulse-8438 143.8 name="Hyper Pulse" {
+                sync Ability id="7B72" source="Right Arm Unit"
+            }
+            event wave-cannon-8440 144.0 name="Wave Cannon" {
+                sync Ability id="7B73" source=Omega
+            }
+            sync 145.1 Ability id="7F30" source=Omega-M
+            sync 148.7 Ability id="7B15" source=Omega
+            sync 149.3 Ability id="7B20" source=Omega-M
+            sync 151.3 Ability id="7B43" source=Omega-M
+            event discharger-8524 152.4 name=Discharger {
+                sync Ability id="7B2E" source=Omega-M
+            }
+            event storage-violation-x5-storage-violation-x6-8564 156.4 name="Storage Violation x5 / Storage Violation x6" {
+                sync Ability source=Omega {
+                    regex id "7B0[45]"
+                }
+            }
+            event rear-lasers-x14-8706 170.6 name="Rear Lasers x14" duration=7.8 {
+                sync Ability id="7B8F" source="Rear Power Unit"
+            }
+            event superliminal-steel-optimized-blizzard-iii-8737 173.7 name="Superliminal Steel/Optimized Blizzard III" {
+                sync Ability source=Omega-M {
+                    field id "7B2A" "7B2D"
+                }
+            }
+            event hello-near-world-1-8806 180.6 name="Hello, Near World 1" {
+                sync Ability id="7B89" source=Omega-F
+            }
+            event hello-distant-world-1-8806 180.6 name="Hello, Distant World 1" {
+                sync Ability id="8110" source=Omega-F
+            }
+            event hyper-pulse-8806 180.6 name="Hyper Pulse" {
+                sync Ability id="7B72" source="Right Arm Unit"
+            }
+            event hello-near-world-2-8816 181.6 name="Hello, Near World 2"
+            event hello-distant-world-2-8816 181.6 name="Hello, Distant World 2"
+            event hello-near-world-3-8826 182.6 name="Hello, Near World 3"
+            event hello-distant-world-3-8826 182.6 name="Hello, Distant World 3"
+            event targetable-8853 185.3 name=--targetable--
+            sync 187.3 Ability id="7C02" source=Omega-M
+            event solar-ray-1-8943 194.3 name="Solar Ray 1" {
+                sync Ability id="81AD" source=Omega-M
+            }
+            event solar-ray-2-8974 197.4 name="Solar Ray 2" {
+                sync Ability id="7B02" source=Omega-M
+            }
+            sync 204.6 Ability id="7B43" source=Omega-M
+            event run-mi-omega-version-9107 210.7 name="Run: ****mi* (Omega Version)" {
+                sync Ability id="8015" source=Omega-M
+            }
+            event diffuse-wave-cannon-9278 227.8 name="Diffuse Wave Cannon" {
+                sync Ability source=Omega {
+                    field id "7B9B" "7B9C"
+                }
+            }
+            event diffuse-wave-cannon-9319 231.9 name="Diffuse Wave Cannon" {
+                sync Ability source=Omega {
+                    field id "7B78" "7B77"
+                }
+            }
+            event untargetable-9356 235.6 name=--untargetable--
+            event hello-distant-world-1-9454 245.4 name="Hello, Distant World 1" {
+                sync Ability id="8110" source=Omega-F
+            }
+            event hello-near-world-1-9454 245.4 name="Hello, Near World 1" {
+                sync Ability id="7B89" source=Omega-F
+            }
+            event oversampled-wave-cannon-9458 245.8 name="Oversampled Wave Cannon" {
+                sync Ability id="7B6D" source=Omega
+            }
+            event hello-distant-world-2-9464 246.4 name="Hello, Distant World 2"
+            event hello-near-world-2-9464 246.4 name="Hello, Near World 2"
+            event hello-distant-world-3-9474 247.4 name="Hello, Distant World 3"
+            event hello-near-world-3-9474 247.4 name="Hello, Near World 3"
+            event blaster-x2-9616 261.6 name="Blaster x2" {
+                sync Ability id="7E75" source=Omega-F
+            }
+            event hello-distant-world-1-9634 263.4 name="Hello, Distant World 1" {
+                sync Ability id="8110" source=Omega-F
+            }
+            event hello-near-world-1-9634 263.4 name="Hello, Near World 1" {
+                sync Ability id="7B89" source=Omega-F
+            }
+            event hello-distant-world-2-9644 264.4 name="Hello, Distant World 2"
+            event hello-near-world-2-9644 264.4 name="Hello, Near World 2"
+            event hello-distant-world-3-9654 265.4 name="Hello, Distant World 3"
+            event hello-near-world-3-9654 265.4 name="Hello, Near World 3"
+            event targetable-9677 267.7 name=--targetable--
+            event solar-ray-1-9768 276.8 name="Solar Ray 1" {
+                sync Ability id="81AD" source=Omega-M
+            }
+            event solar-ray-2-9799 279.9 name="Solar Ray 2" {
+                sync Ability id="7B02" source=Omega-M
+            }
+            sync 288.2 Ability id="7B43" source=Omega-M
+            event blind-faith-9985 298.5 name="Blind Faith" {
+                sync Ability id="7B87" source=Omega-M
+            }
+            event blind-faith-enrage-9997 299.7 name="Blind Faith Enrage" {
+                sync Ability id="7F73" source=Omega-F
+            }
+        }
+    }
+    phase alpha-omega {
+        step main {
+            enter Ability id="7F72" source=Omega-F {
+                from "beetle/main" "party-synergy/main" "hello-world/main" "blue-screen/main" "run-dynamis/main"
+            }
+            enter Ability resume-at=0 id="7F72" source=Omega-F
+            event targetable-11547 54.7 name=--targetable--
+            event cosmo-memory-11678 67.8 name="Cosmo Memory" {
+                sync Ability id="7BA1" source="Alpha Omega"
+            }
+            sync 71.9 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-1-11728 72.8 name="Flash Gale 1" {
+                sync Ability id="7DDF" source=Omega-F
+            }
+            sync 75.1 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-2-11760 76.0 name="Flash Gale 2" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            event cosmo-arrow-11822 82.2 name="Cosmo Arrow" duration=14.0 {
+                sync Ability id="7BA2" source="Alpha Omega"
+            }
+            event cosmo-dive-11969 96.9 name="Cosmo Dive" {
+                sync Ability id="7BA6" source="Alpha Omega"
+            }
+            event cosmo-dive-far-11993 99.3 name="Cosmo Dive Far"
+            event cosmo-dive-near-x2-11993 99.3 name="Cosmo Dive Near x2"
+            sync 106.1 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-1-12070 107.0 name="Flash Gale 1" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            sync 109.3 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-2-12102 110.2 name="Flash Gale 2" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            event unlimited-wave-cannon-12154 115.4 name="Unlimited Wave Cannon" {
+                sync Ability id="7BAC" source="Alpha Omega"
+            }
+            event wave-cannon-puddle-1-12234 123.4 name="Wave Cannon Puddle 1"
+            event wave-cannon-puddle-2-12252 125.2 name="Wave Cannon Puddle 2"
+            event wave-cannon-puddle-3-12271 127.1 name="Wave Cannon Puddle 3"
+            event wave-cannon-puddle-4-12290 129.0 name="Wave Cannon Puddle 4"
+            event wave-cannon-puddle-5-12309 130.9 name="Wave Cannon Puddle 5"
+            event wave-cannon-puddle-6-12329 132.9 name="Wave Cannon Puddle 6"
+            event wave-cannon-1-12360 136.0 name="Wave Cannon 1"
+            event wave-cannon-2-12380 138.0 name="Wave Cannon 2"
+            sync 143.9 Ability id="7BA9" source="Alpha Omega"
+            event wave-cannon-wild-charge-12443 144.3 name="Wave Cannon (Wild Charge)"
+            sync 148.4 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-1-12493 149.3 name="Flash Gale 1" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            sync 151.6 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-2-12525 152.5 name="Flash Gale 2" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            event cosmo-arrow-12587 158.7 name="Cosmo Arrow" duration=14.0 {
+                sync Ability id="7BA2" source="Alpha Omega"
+            }
+            event wave-cannon-1-12699 169.9 name="Wave Cannon 1"
+            event wave-cannon-2-12719 171.9 name="Wave Cannon 2"
+            sync 177.8 Ability id="7BA9" source="Alpha Omega"
+            event wave-cannon-wild-charge-12782 178.2 name="Wave Cannon (Wild Charge)"
+            sync 182.3 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-1-12832 183.2 name="Flash Gale 1" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            sync 185.5 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-2-12864 186.4 name="Flash Gale 2" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            event unlimited-wave-cannon-12917 191.7 name="Unlimited Wave Cannon" {
+                sync Ability id="7BAC" source="Alpha Omega"
+            }
+            event wave-cannon-puddle-1-12997 199.7 name="Wave Cannon Puddle 1"
+            event wave-cannon-puddle-2-13015 201.5 name="Wave Cannon Puddle 2"
+            event wave-cannon-puddle-3-13034 203.4 name="Wave Cannon Puddle 3"
+            event wave-cannon-puddle-4-13053 205.3 name="Wave Cannon Puddle 4"
+            event wave-cannon-puddle-5-13072 207.2 name="Wave Cannon Puddle 5"
+            event wave-cannon-puddle-6-13092 209.2 name="Wave Cannon Puddle 6"
+            event cosmo-dive-13100 210.0 name="Cosmo Dive" {
+                sync Ability id="7BA6" source="Alpha Omega"
+            }
+            event cosmo-dive-far-13124 212.4 name="Cosmo Dive Far"
+            event cosmo-dive-near-x2-13124 212.4 name="Cosmo Dive Near x2"
+            sync 219.2 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-1-13201 220.1 name="Flash Gale 1" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            sync 222.4 Ability id="7C03" source="Alpha Omega"
+            event flash-gale-2-13232 223.2 name="Flash Gale 2" {
+                sync Ability id="7DDF" source="Alpha Omega"
+            }
+            event cosmo-meteor-13316 231.6 name="Cosmo Meteor" {
+                sync Ability id="7BB0" source="Alpha Omega"
+            }
+            event cosmo-meteor-baits-13356 235.6 name="Cosmo Meteor Baits" {
+                sync Ability id="7BB2" source="Alpha Omega"
+            }
+            event cosmo-meteor-1-x4-13367 236.7 name="Cosmo Meteor 1 x4"
+            event cosmo-meteor-2-x4-13377 237.7 name="Cosmo Meteor 2 x4"
+            event adds-targetable-13393 239.3 name="--adds targetable--"
+            event cosmo-meteor-1-x4-13427 242.7 name="Cosmo Meteor 1 x4"
+            event cosmo-meteor-2-x4-13437 243.7 name="Cosmo Meteor 2 x4"
+            event cosmo-meteor-stack-13547 254.7 name="Cosmo Meteor Stack" {
+                sync Ability id="7BB3" source="Alpha Omega"
+            }
+            event cosmo-meteor-flare-x3-13547 254.7 name="Cosmo Meteor Flare x3" {
+                sync Ability id="7BB4" source="Alpha Omega"
+            }
+            event cosmo-meteor-13557 255.7 name="Cosmo Meteor" {
+                sync Ability id="7BB1" source="Alpha Omega"
+            }
+            event cosmo-meteor-enrage-13570 257.0 name="Cosmo Meteor Enrage" {
+                sync Ability id="7BB5" source="Cosmo Meteor"
+            }
+            sync 261.7 StartsUsing before=5.0 after=5.0 id="7BB6" source="Alpha Omega"
+            event magic-number-13667 266.7 name="Magic Number" {
+                sync Ability id="7BB6" source="Alpha Omega"
+            }
+            sync 277.8 StartsUsing before=5.0 after=5.0 id="7BB6" source="Alpha Omega"
+            event magic-number-13828 282.8 name="Magic Number" {
+                sync Ability id="7BB6" source="Alpha Omega"
+            }
+            sync 291.9 StartsUsing before=50.0 after=50.0 id="7BA0" source="Alpha Omega"
+            event run-mi-enrage-14219 321.9 name="Run: ****mi* Enrage" {
+                sync Ability id="7BA0" source="Alpha Omega"
+            }
+        }
+    }
+}

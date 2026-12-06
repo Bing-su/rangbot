@@ -1,0 +1,824 @@
+// Adapted from cactbot's 06-ew/ultimate/dragonsongs_reprise_ultimate.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Dragonsong's Reprise (Ultimate)" {
+    start InCombat inGameCombat="1" isGameEntering="1"
+    wipe ActorControl command="4000000F"
+    finish InCombat isGameLeaving="1"
+    phase stage {
+        step pull {
+            enter InCombat inGameCombat="1" isGameEntering="1"
+        }
+    }
+    phase door {
+        step main {
+            enter StartsUsing id="62D4" source="Ser Adelphel" from="stage/pull" at=6.0 before=10.0 after=10.0 resume-at=6.0
+            enter StartsUsing id="62D4" source="Ser Adelphel" resume-at=6.0
+            event start-0 0.0 name=Start
+            sync 6.0 StartsUsing before=10.0 after=10.0 id="62D4" source="Ser Adelphel"
+            event holiest-of-holy-100 10.0 name="Holiest of Holy" {
+                sync Ability id="62D4" source="Ser Adelphel"
+            }
+            event empty-dimension-232 23.2 name="Empty Dimension" {
+                sync Ability id="62DA" source="Ser Grinnaux"
+            }
+            event holy-shield-bash-232 23.2 name="Holy Shield Bash" {
+                sync Ability id="62D1" source="Ser Adelphel"
+            }
+            sync 23.9 Ability id="63EB" source="Ser Adelphel"
+            event holy-bladedance-253 25.3 name="Holy Bladedance" duration=2.5 {
+                sync Ability id="62D2" source="Ser Adelphel"
+            }
+            event heavensblaze-282 28.2 name=Heavensblaze {
+                sync Ability id="62DD" source="Ser Charibert"
+            }
+            event middle-365 36.5 name=--middle-- {
+                sync Ability id="62E9" source="Ser Grinnaux"
+            }
+            event untargetable-384 38.4 name=--untargetable--
+            sync 43.6 Ability id="62D6" source="Ser Grinnaux"
+            event hyperdimensional-slash-1-448 44.8 name="Hyperdimensional Slash 1" {
+                sync Ability id="62D7" {
+                    field source "Ser Grinnaux" "Ser Charibert"
+                }
+            }
+            sync 50.7 Ability id="6315" source="Ser Grinnaux"
+            event hyperdimensional-slash-2-519 51.9 name="Hyperdimensional Slash 2" {
+                sync Ability id="62D7" {
+                    field source "Ser Grinnaux" "Ser Charibert"
+                }
+            }
+            event targetable-548 54.8 name=--targetable--
+            event faith-unmoving-598 59.8 name="Faith Unmoving" {
+                sync Ability id="62DC" source="Ser Grinnaux"
+            }
+            event holiest-of-holy-609 60.9 name="Holiest of Holy" {
+                sync Ability id="62D4" source="Ser Adelphel"
+            }
+            event untargetable-675 67.5 name=--untargetable--
+            event execution-691 69.1 name=Execution {
+                sync Ability id="62D5" source="Ser Adelphel"
+            }
+            event targetable-708 70.8 name=--targetable--
+            event faith-unmoving-862 86.2 name="Faith Unmoving" {
+                sync Ability id="62DC" source="Ser Grinnaux"
+            }
+            event heavensflame-882 88.2 name=Heavensflame {
+                sync Ability id="62DE" source="Ser Charibert"
+            }
+            event holiest-of-holy-1022 102.2 name="Holiest of Holy" {
+                sync Ability id="62D4" source="Ser Adelphel"
+            }
+            event empty-dimension-full-dimension-1042 104.2 name="Empty Dimension/Full Dimension" {
+                sync Ability source="Ser Grinnaux" {
+                    field id "62DA" "62DB"
+                }
+            }
+            event holiest-of-holy-1222 122.2 name="Holiest of Holy" {
+                sync Ability id="62D4" source="Ser Adelphel"
+            }
+            event the-bull-s-steel-1274 127.4 name="The Bull's Steel" {
+                sync Ability id="62CD" source="Ser Grinnaux"
+            }
+            event brightblade-s-steel-1274 127.4 name="Brightblade's Steel" {
+                sync Ability id="62CC" source="Ser Adelphel"
+            }
+            event faith-unmoving-1336 133.6 name="Faith Unmoving" {
+                sync Ability id="62DC" source="Ser Grinnaux"
+            }
+            event holiest-of-holy-1336 133.6 name="Holiest of Holy" {
+                sync Ability id="62D4" source="Ser Adelphel"
+            }
+        }
+    }
+    phase prison {
+        step main {
+            enter Ability id="62E1" source="Ser Grinnaux" from-phase=door
+            enter Ability id="62E1" source="Ser Grinnaux" resume-at=0.0
+            event planar-prison-5000 0.0 name="Planar Prison" {
+                sync Ability before=500.0 after=0.0 id="62E1" source="Ser Grinnaux"
+            }
+            event pure-of-heart-5000 0.0 name="Pure of Heart" duration=36.0 {
+                sync StartsUsing id="62E4" source="Ser Charibert"
+            }
+            event brightwinged-flight-5000 0.0 name="Brightwinged Flight" {
+                sync Ability id="6316" source="Ser Adelphel"
+            }
+            event spear-of-the-fury-5100 10.0 name="Spear of the Fury" {
+                sync Ability id="62E2" source="Ser Zephirin"
+            }
+            event brightwing-1-5159 15.9 name="Brightwing 1" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event brightwing-2-5209 20.9 name="Brightwing 2" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event skyblind-1-5238 23.8 name="Skyblind 1" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            event brightwing-3-5259 25.9 name="Brightwing 3" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event skyblind-2-5288 28.8 name="Skyblind 2" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            event brightwing-4-5309 30.9 name="Brightwing 4" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event skyblind-3-5338 33.8 name="Skyblind 3" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            event pure-of-heart-5359 35.9 name="Pure of Heart" {
+                sync Ability id="62E4" source="Ser Charibert"
+            }
+            event untargetable-5378 37.8 name=--untargetable--
+            event skyblind-4-5388 38.8 name="Skyblind 4" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+        }
+    }
+    phase thordan {
+        step main {
+            enter StartsUsing id="63C8" source="King Thordan" from-phase=prison resume-at=8.5
+            enter StartsUsing id="63C8" source="King Thordan" from-phase=door resume-at=8.5
+            enter StartsUsing id="63C8" source="King Thordan" from-phase=rescue at=55.9 before=60.0 after=200.0 resume-at=8.5
+            event targetable-5415 0.0 name=--targetable--
+            sync 8.5 StartsUsing before=600.0 after=10.0 id="63C8" source="King Thordan"
+            event ascalon-s-mercy-concealed-5530 11.5 name="Ascalon's Mercy Concealed" {
+                sync Ability id="63C8" source="King Thordan"
+            }
+            sync 13.1 Ability id="63C9" source="King Thordan"
+            event ascalon-s-might-1-5562 14.7 name="Ascalon's Might 1"
+            event ascalon-s-might-2-5578 16.3 name="Ascalon's Might 2"
+            event ascalon-s-might-3-5594 17.9 name="Ascalon's Might 3"
+            sync 20.7 Ability id="63C4" source="King Thordan"
+            event knights-of-the-round-5633 21.8 name="Knights of the Round" {
+                sync Ability id="63ED" source="King Thordan"
+            }
+            event strength-of-the-ward-5704 28.9 name="Strength of the Ward" {
+                sync Ability id="63D3" source="King Thordan"
+            }
+            event untargetable-5735 32.0 name=--untargetable--
+            sync 39.8 Ability id="63D5" source="Ser Guerrique"
+            event lightning-storm-5827 41.2 name="Lightning Storm" {
+                sync Ability id="63CC" source="King Thordan"
+            }
+            event heavy-impact-1-5830 41.5 name="Heavy Impact 1" {
+                sync Ability id="63D6" source="Ser Guerrique"
+            }
+            event spiral-thrust-5830 41.5 name="Spiral Thrust" {
+                sync Ability id="63D4" source="Ser Ignasse"
+            }
+            event heavy-impact-2-5849 43.4 name="Heavy Impact 2" {
+                sync Ability id="63D7" source="Ser Guerrique"
+            }
+            event heavy-impact-3-5868 45.3 name="Heavy Impact 3" {
+                sync Ability id="63D8" source="Ser Guerrique"
+            }
+            event ascalon-s-mercy-concealed-5881 46.6 name="Ascalon's Mercy Concealed" {
+                sync Ability id="63C8" source="King Thordan"
+            }
+            event heavy-impact-4-5887 47.2 name="Heavy Impact 4" {
+                sync Ability id="63D9" source="Ser Guerrique"
+            }
+            sync 48.2 Ability id="63C9" source="King Thordan"
+            sync 48.8 Ability id="63C4" source="King Thordan"
+            event heavy-impact-5-5906 49.1 name="Heavy Impact 5" {
+                sync Ability id="63DA" source="Ser Guerrique"
+            }
+            event dimensional-collapse-5981 56.6 name="Dimensional Collapse" {
+                sync Ability id="63DB" source="Ser Grinnaux"
+            }
+            event the-dragon-s-rage-5981 56.6 name="The Dragon's Rage" {
+                sync Ability id="63CE" source="King Thordan"
+            }
+            event skyward-leap-5990 57.5 name="Skyward Leap"
+            event holy-shield-bash-5994 57.9 name="Holy Shield Bash" {
+                sync Ability id="62D1" source="Ser Adelphel"
+            }
+            sync 58.4 Ability id="63DE" source="Ser Hermenost"
+            sync 58.6 Ability id="63EB" source="Ser Janlenoux"
+            event holy-bladedance-6015 60.0 name="Holy Bladedance" {
+                sync Ability id="62D2" source="Ser Adelphel"
+            }
+            sync 61.0 Ability id="63C4" source="King Thordan"
+            event conviction-6028 61.3 name=Conviction {
+                sync Ability id="63DF" source="Ser Hermenost"
+            }
+            event targetable-6049 63.4 name=--targetable--
+            event ancient-quaga-6110 69.5 name="Ancient Quaga" {
+                sync Ability id="63C6" source="King Thordan"
+            }
+            event heavenly-heel-6212 79.7 name="Heavenly Heel" {
+                sync Ability id="63C7" source="King Thordan"
+            }
+            event ascalon-s-might-1-6244 82.9 name="Ascalon's Might 1"
+            event ascalon-s-might-2-6260 84.5 name="Ascalon's Might 2"
+            event ascalon-s-might-3-6277 86.2 name="Ascalon's Might 3"
+            sync 89.0 Ability id="63C4" source="King Thordan"
+            event knights-of-the-round-6316 90.1 name="Knights of the Round" {
+                sync Ability id="63ED" source="King Thordan"
+            }
+            event sanctity-of-the-ward-6387 97.2 name="Sanctity of the Ward" {
+                sync Ability id="63E1" source="King Thordan"
+            }
+            event untargetable-6418 100.3 name=--untargetable--
+            event sacred-sever-1-6522 110.7 name="Sacred Sever 1"
+            event the-dragon-s-glory-6524 110.9 name="The Dragon's Glory" {
+                sync Ability id="63D2" source="King Thordan"
+            }
+            event the-dragon-s-gaze-6524 110.9 name="The Dragon's Gaze" {
+                sync Ability id="63D1" source="King Thordan"
+            }
+            event sacred-sever-2-6540 112.5 name="Sacred Sever 2"
+            event sacred-sever-3-6558 114.3 name="Sacred Sever 3"
+            event sacred-sever-4-6576 116.1 name="Sacred Sever 4"
+            sync 117.0 Ability id="63C4" source="King Thordan"
+            event heavens-stake-6698 128.3 name="Heavens' Stake" {
+                sync Ability id="6FAE" source="Ser Charibert"
+            }
+            event hiemal-storm-6698 128.3 name="Hiemal Storm" {
+                sync Ability id="63E6" source="Ser Haumeric"
+            }
+            event conviction-1-6719 130.4 name="Conviction 1" {
+                sync Ability id="737B" source="Ser Hermenost"
+            }
+            sync 133.2 Ability id="63E8" source="Ser Noudenet"
+            event holy-comet-1-6756 134.1 name="Holy Comet 1"
+            event holy-comet-2-6770 135.5 name="Holy Comet 2"
+            event holy-comet-3-6784 136.9 name="Holy Comet 3"
+            event holy-comet-4-6798 138.3 name="Holy Comet 4"
+            event holy-comet-5-6812 139.7 name="Holy Comet 5"
+            event holy-comet-6-6826 141.1 name="Holy Comet 6"
+            event holy-comet-7-6840 142.5 name="Holy Comet 7"
+            event faith-unmoving-6851 143.6 name="Faith Unmoving" {
+                sync Ability id="62DC" source="Ser Grinnaux"
+            }
+            event conviction-2-6852 143.7 name="Conviction 2" {
+                sync Ability id="6FEA" source="Ser Hermenost"
+            }
+            event targetable-6925 151.0 name=--targetable--
+            sync 151.1 Ability id="63BC" source="King Thordan"
+            sync 156.2 Ability before=20.0 after=20.0 id="63BD" source="King Thordan"
+            event ultimate-end-7061 164.6 name="Ultimate End" {
+                sync Ability id="63BE" source="King Thordan"
+            }
+            sync 170.3 Ability id="63BF" source="King Thordan"
+            event broad-swing-1-7184 176.9 name="Broad Swing 1" {
+                sync Ability source="King Thordan" {
+                    regex id "63C[01]"
+                }
+            }
+            event broad-swing-2-7269 185.4 name="Broad Swing 2" {
+                sync Ability source="King Thordan" {
+                    regex id "63C[01]"
+                }
+            }
+            sync 190.5 StartsUsing before=30.0 after=10.0 id="63C3" source="King Thordan"
+            event aetheric-burst-enrage-7380 196.5 name="Aetheric Burst Enrage" {
+                sync Ability id="63C3" source="King Thordan"
+            }
+        }
+    }
+    phase nidhogg {
+        step main {
+            enter NetworkCancelAbility id="63C3" source="King Thordan" from-phase=thordan
+            enter Ability id="6708" source=Nidhogg resume-at=6.9
+            enter Ability id="6708" source=Nidhogg from-phase=thordan resume-at=6.9
+            enter StartsUsing id="6708" source=Nidhogg from-phase=thordan resume-at=6.9
+            sync 0.0 NetworkCancelAbility before=300.0 after=0.0 id="63C3" source="King Thordan"
+            sync 6.9 Ability before=1000.0 after=0.0 id="6708" source=Nidhogg
+            event targetable-10023 9.2 name=--targetable--
+            event final-chorus-10023 9.2 name="Final Chorus" {
+                sync Ability id="6709" source=Nidhogg
+            }
+            event dive-from-grace-10205 27.4 name="Dive from Grace" {
+                sync Ability id="670D" source=Nidhogg
+            }
+            event lash-and-gnash-gnash-and-lash-10302 37.1 name="Lash and Gnash/Gnash and Lash" {
+                sync Ability source=Nidhogg {
+                    regex id "671[23]"
+                }
+            }
+            event tower-1-10304 37.3 name="Tower 1" {
+                sync Ability source=Nidhogg {
+                    field id "670E" "670F" "6710"
+                }
+            }
+            event eye-of-the-tyrant-10305 37.4 name="Eye of the Tyrant" {
+                sync Ability id="6714" source=Nidhogg
+            }
+            event darkdragon-dive-10369 43.8 name="Darkdragon Dive" {
+                sync Ability source=Nidhogg {
+                    regex id "671[1789B]"
+                }
+            }
+            event tower-2-10403 47.2 name="Tower 2" {
+                sync Ability source=Nidhogg {
+                    field id "670E" "670F" "6710"
+                }
+            }
+            event geirskogul-10440 50.9 name=Geirskogul {
+                sync Ability id="670A" source=Nidhogg
+            }
+            event darkdragon-dive-10469 53.8 name="Darkdragon Dive" {
+                sync Ability source=Nidhogg {
+                    regex id "671[1789B]"
+                }
+            }
+            event tower-3-10513 58.2 name="Tower 3" {
+                sync Ability source=Nidhogg {
+                    field id "670E" "670F" "6710"
+                }
+            }
+            event lash-and-gnash-gnash-and-lash-10517 58.6 name="Lash and Gnash/Gnash and Lash" {
+                sync Ability source=Nidhogg {
+                    regex id "671[23]"
+                }
+            }
+            event eye-of-the-tyrant-10520 58.9 name="Eye of the Tyrant" {
+                sync Ability id="6714" source=Nidhogg
+            }
+            event geirskogul-10540 60.9 name=Geirskogul {
+                sync Ability id="670A" source=Nidhogg
+            }
+            event darkdragon-dive-10579 64.8 name="Darkdragon Dive" {
+                sync Ability source=Nidhogg {
+                    regex id "671[1789B]"
+                }
+            }
+            event geirskogul-10649 71.8 name=Geirskogul {
+                sync Ability id="670A" source=Nidhogg
+            }
+            event drachenlance-10699 76.8 name=Drachenlance {
+                sync Ability id="670B" source=Nidhogg
+            }
+            event tower-x4-10730 79.9 name="Tower x4"
+            event darkdragon-dive-10770 83.9 name="Darkdragon Dive" {
+                sync Ability source=Nidhogg {
+                    regex id "671[1789B]"
+                }
+            }
+            event soul-tether-x2-10840 90.9 name="Soul Tether x2" {
+                sync Ability id="671C" source=Nidhogg
+            }
+            event geirskogul-10840 90.9 name=Geirskogul {
+                sync Ability id="670A" source=Nidhogg
+            }
+            event drachenlance-11078 114.7 name=Drachenlance {
+                sync Ability id="670B" source=Nidhogg
+            }
+            event revenge-of-the-horde-enrage-11209 127.8 name="Revenge of the Horde Enrage" {
+                sync Ability id="7436" source=Nidhogg
+            }
+        }
+    }
+    phase eyes {
+        step main {
+            enter Ability id="717A" source="Right Eye" from-phase=nidhogg
+            sync 0.0 Ability before=500.0 after=0.0 id="717A" source="Right Eye"
+            event targetable-15029 2.9 name=--targetable--
+            event soul-of-devotion-15030 3.0 name="Soul of Devotion" {
+                sync Ability id="68C6" source=Ysayle
+            }
+            event soul-of-friendship-15030 3.0 name="Soul of Friendship" {
+                sync Ability id="68C5" source=Haurchefant
+            }
+            event resentment-15102 10.2 name=Resentment {
+                sync Ability id="68BA" source=Estinien
+            }
+            event hatebound-15186 18.6 name=Hatebound {
+                sync Ability id="68BE" source="Right Eye"
+            }
+            event flare-nova-x2-15264 26.4 name="Flare Nova x2"
+            event flare-star-x4-15324 32.4 name="Flare Star x4"
+            sync 44.7 Ability id="68C3" source="Right Eye"
+            event mirage-dive-1-15455 45.5 name="Mirage Dive 1"
+            event mirage-dive-2-15506 50.6 name="Mirage Dive 2"
+            event mirage-dive-3-15557 55.7 name="Mirage Dive 3"
+            event mirage-dive-4-15608 60.8 name="Mirage Dive 4"
+            event steep-in-rage-15706 70.6 name="Steep in Rage"
+            event untargetable-15779 77.9 name=--untargetable--
+            event revenge-of-the-horde-enrage-15901 90.1 name="Revenge of the Horde Enrage" {
+                sync Ability id="6722" source=Nidhogg
+            }
+        }
+    }
+    phase rescue {
+        step main {
+            enter Ability id="62E1" source="Ser Grinnaux" from-phase=eyes
+            event planar-prison-20000 0.0 name="Planar Prison" {
+                sync Ability before=500.0 after=0.0 id="62E1" source="Ser Grinnaux"
+            }
+            event brightwinged-flight-20000 0.0 name="Brightwinged Flight" {
+                sync Ability id="6316" source="Ser Adelphel"
+            }
+            event spear-of-the-fury-20100 10.0 name="Spear of the Fury" {
+                sync Ability id="62E2" source="Ser Zephirin"
+            }
+            event brightwing-1-20159 15.9 name="Brightwing 1" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event brightwing-2-20210 21.0 name="Brightwing 2" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event skyblind-1-20240 24.0 name="Skyblind 1" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            event brightwing-3-20261 26.1 name="Brightwing 3" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event skyblind-2-20290 29.0 name="Skyblind 2" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            event brightwing-4-20311 31.1 name="Brightwing 4" {
+                sync Ability id="6319" source="Ser Charibert"
+            }
+            event skyblind-3-20341 34.1 name="Skyblind 3" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            event pure-of-heart-20363 36.3 name="Pure of Heart" {
+                sync Ability id="62E4" source="Ser Charibert"
+            }
+            event targetable-20383 38.3 name=--targetable--
+            event skyblind-4-20393 39.3 name="Skyblind 4" {
+                sync Ability id="631A" source="Ser Charibert"
+            }
+            sync 41.0 StartsUsing before=10.0 after=10.0 id="69B5" source="Spear of the Fury"
+            event pierce-enrage-20520 52.0 name="Pierce Enrage" {
+                sync Ability id="69B5" source="Spear of the Fury"
+            }
+        }
+    }
+    phase thordan-return {
+        step main {
+            enter Ability id="6317" source=Haurchefant
+            enter StartsUsing id="6B86" source="King Thordan" from-phase=rescue resume-at=15.2
+            enter StartsUsing id="6B86" source="King Thordan" resume-at=15.2
+            sync 0.0 Ability before=1000.0 after=0.0 id="6317" source=Haurchefant
+            event targetable-29959 15.1 name=--targetable--
+            sync 15.2 StartsUsing before=1000.0 after=10.0 id="6B86" source="King Thordan"
+            event incarnation-30000 19.2 name=Incarnation {
+                sync Ability id="6B86" source="King Thordan"
+            }
+            event the-dragon-s-eye-30062 25.4 name="The Dragon's Eye" {
+                sync Ability id="6B87" source="King Thordan"
+            }
+            sync 35.9 Ability id="63C4" source="King Thordan"
+            event knights-of-the-round-30178 37.0 name="Knights of the Round" {
+                sync Ability id="63ED" source="King Thordan"
+            }
+            event wrath-of-the-heavens-30249 44.1 name="Wrath of the Heavens" {
+                sync Ability id="6B89" source="King Thordan"
+            }
+            event untargetable-30280 47.2 name=--untargetable--
+            event chain-lightning-30344 53.6 name="Chain Lightning" {
+                sync Ability id="6B8F" source=Darkscale
+            }
+            event twisting-dive-30368 56.0 name="Twisting Dive" {
+                sync Ability id="6B8B" source=Vedrfolnir
+            }
+            event skyward-leap-30368 56.0 name="Skyward Leap"
+            event spiral-pierce-30368 56.0 name="Spiral Pierce"
+            event ascalon-s-mercy-revealed-30422 61.4 name="Ascalon's Mercy Revealed" {
+                sync Ability id="63CA" source="King Thordan"
+            }
+            event liquid-heaven-1-30431 62.3 name="Liquid Heaven 1"
+            event liquid-heaven-2-30443 63.5 name="Liquid Heaven 2"
+            event liquid-heaven-3-30455 64.7 name="Liquid Heaven 3"
+            sync 65.8 Ability id="63E4" source="Ser Charibert"
+            event liquid-heaven-4-30467 65.9 name="Liquid Heaven 4"
+            event altar-flare-1-30471 66.3 name="Altar Flare 1"
+            event liquid-heaven-5-30479 67.1 name="Liquid Heaven 5"
+            event altar-flare-2-30487 67.9 name="Altar Flare 2"
+            event cauterize-30501 69.3 name=Cauterize {
+                sync Ability id="6B8D" source=Darkscale
+            }
+            event altar-flare-3-30502 69.4 name="Altar Flare 3"
+            event empty-dimension-30503 69.5 name="Empty Dimension" {
+                sync Ability id="62DA" source="Ser Grinnaux"
+            }
+            event targetable-30514 70.6 name=--targetable--
+            event altar-flare-4-30517 70.9 name="Altar Flare 4"
+            event ancient-quaga-30574 76.6 name="Ancient Quaga" {
+                sync Ability id="63C6" source="King Thordan"
+            }
+            event heavenly-heel-30678 87.0 name="Heavenly Heel" {
+                sync Ability id="63C7" source="King Thordan"
+            }
+            event ascalon-s-might-1-30710 90.2 name="Ascalon's Might 1"
+            event ascalon-s-might-2-30726 91.8 name="Ascalon's Might 2"
+            event ascalon-s-might-3-30742 93.4 name="Ascalon's Might 3"
+            sync 96.2 Ability id="63C4" source="King Thordan"
+            event knights-of-the-round-30781 97.3 name="Knights of the Round" {
+                sync Ability id="63ED" source="King Thordan"
+            }
+            event death-of-the-heavens-30852 104.4 name="Death of the Heavens" {
+                sync Ability id="6B92" source="King Thordan"
+            }
+            event untargetable-30883 107.5 name=--untargetable--
+            event deathstorm-30922 111.4 name=Deathstorm {
+                sync Ability id="6B94" source=Darkscale
+            }
+            event heavy-impact-1-31004 119.6 name="Heavy Impact 1" {
+                sync Ability id="63D6" source="Ser Guerrique"
+            }
+            event lightning-storm-31020 121.2 name="Lightning Storm" {
+                sync Ability id="63CC" source="King Thordan"
+            }
+            event twisting-dive-31023 121.5 name="Twisting Dive"
+            event cauterize-31023 121.5 name=Cauterize {
+                sync Ability id="6B8D" source=Darkscale
+            }
+            event spear-of-the-fury-31023 121.5 name="Spear of the Fury"
+            event heavy-impact-2-31023 121.5 name="Heavy Impact 2"
+            event lightning-storm-31024 121.6 name="Lightning Storm"
+            event heavy-impact-3-31041 123.3 name="Heavy Impact 3" {
+                sync Ability id="63D8" source="Ser Guerrique"
+            }
+            event heavy-impact-4-31060 125.2 name="Heavy Impact 4" {
+                sync Ability id="63D9" source="Ser Guerrique"
+            }
+            event heavy-impact-5-31079 127.1 name="Heavy Impact 5" {
+                sync Ability id="63DA" source="Ser Guerrique"
+            }
+            event faith-unmoving-31155 134.7 name="Faith Unmoving"
+            event the-dragon-s-gaze-31155 134.7 name="The Dragon's Gaze"
+            event the-dragon-s-glory-31155 134.7 name="The Dragon's Glory"
+            event heavensflame-31174 136.6 name=Heavensflame {
+                sync Ability id="62DE" source="Ser Charibert"
+            }
+            event holy-meteor-31197 138.9 name="Holy Meteor" {
+                sync Ability id="6B97" source="Ser Noudenet"
+            }
+            event targetable-31207 139.9 name=--targetable--
+            event meteor-impact-31354 154.6 name="Meteor Impact?" {
+                sync Ability id="6B98" source="Meteor Circle"
+            }
+            event targetable-32000 219.2 name=--targetable--
+            sync 221.3 StartsUsing before=80.0 after=10.0 id="63C6" source="King Thordan"
+            event ancient-quaga-32081 227.3 name="Ancient Quaga" {
+                sync Ability id="63C6" source="King Thordan"
+            }
+            event heavenly-heel-32183 237.5 name="Heavenly Heel" {
+                sync Ability id="63C7" source="King Thordan"
+            }
+            event ascalon-s-might-1-32214 240.6 name="Ascalon's Might 1"
+            event ascalon-s-might-2-32230 242.2 name="Ascalon's Might 2"
+            event ascalon-s-might-3-32246 243.8 name="Ascalon's Might 3"
+            sync 248.7 StartsUsing id="6B88" source="King Thordan"
+            event aetheric-burst-enrage-32355 254.7 name="Aetheric Burst Enrage" {
+                sync Ability id="6B88" source="King Thordan"
+            }
+        }
+    }
+    phase dragons {
+        step main {
+            enter Ability id="6667" source="King Thordan"
+            sync 0.0 Ability before=500.0 after=0.0 id="6667" source="King Thordan"
+            event targetable-35173 17.3 name=--targetable--
+            event great-wyrmsbreath-35350 35.0 name="Great Wyrmsbreath" {
+                sync Ability id="6D35" source=Hraesvelgr
+            }
+            event dread-wyrmsbreath-35350 35.0 name="Dread Wyrmsbreath"
+            event swirling-blizzard-35357 35.7 name="Swirling Blizzard"
+            event ice-breath-35358 35.8 name="Ice Breath"
+            event holy-breath-35358 35.8 name="Holy Breath"
+            event flame-breath-35358 35.8 name="Flame Breath"
+            event staggering-breath-35358 35.8 name="Staggering Breath"
+            event mortal-vow-35430 43.0 name="Mortal Vow" {
+                sync Ability id="6D30" source=Nidhogg
+            }
+            event akh-afah-35543 54.3 name="Akh Afah" {
+                sync Ability id="6D42" source=Hraesvelgr
+            }
+            event untargetable-35583 58.3 name=--untargetable--
+            event targetable-35595 59.5 name=--targetable--
+            event hallowed-wings-35674 67.4 name="Hallowed Wings" {
+                sync Ability source=Hraesvelgr {
+                    field id "6D23" "6D24" "6D26" "6D27"
+                }
+            }
+            event hallowed-plume-35682 68.2 name="Hallowed Plume"
+            event cauterize-35685 68.5 name=Cauterize {
+                sync Ability id="6D3E" source=Nidhogg
+            }
+            event untargetable-35688 68.8 name=--untargetable--
+            event targetable-35719 71.9 name=--targetable--
+            event mortal-vow-35770 77.0 name="Mortal Vow" {
+                sync Ability id="6D31" source=Nidhogg
+            }
+            event wroth-flames-35824 82.4 name="Wroth Flames" {
+                sync Ability id="6D45" source=Nidhogg
+            }
+            event untargetable-35833 83.3 name=--untargetable--
+            event targetable-35845 84.5 name=--targetable--
+            event akh-morn-1-35932 93.2 name="Akh Morn 1" {
+                sync Ability id="6D46" source=Nidhogg
+            }
+            event cauterize-35933 93.3 name=Cauterize {
+                sync Ability id="6D3F" source=Hraesvelgr
+            }
+            event untargetable-35938 93.8 name=--untargetable--
+            event akh-morn-2-35949 94.9 name="Akh Morn 2"
+            event akh-morn-3-35965 96.5 name="Akh Morn 3"
+            event akh-morn-4-35981 98.1 name="Akh Morn 4"
+            event targetable-35991 99.1 name=--targetable--
+            event hot-tail-hot-wing-36052 105.2 name="Hot Tail/Hot Wing" {
+                sync Ability source=Nidhogg {
+                    field id "6D2D" "6D2B"
+                }
+            }
+            event spreading-flames-36072 107.2 name="Spreading Flames"
+            event entangled-flames-36072 107.2 name="Entangled Flames"
+            event spreading-flames-36072-2 107.2 name="Spreading Flames"
+            event entangled-flames-36072-2 107.2 name="Entangled Flames"
+            event mortal-vow-36111 111.1 name="Mortal Vow" {
+                sync Ability id="6D31" source=Nidhogg
+            }
+            event akh-afah-36234 123.4 name="Akh Afah" {
+                sync Ability id="6D42" source=Hraesvelgr
+            }
+            event hallowed-wings-36354 135.4 name="Hallowed Wings" {
+                sync Ability source=Hraesvelgr {
+                    field id "6D23" "6D24" "6D26" "6D27"
+                }
+            }
+            event hot-tail-hot-wing-36354 135.4 name="Hot Tail/Hot Wing"
+            event hallowed-plume-36355 135.5 name="Hallowed Plume"
+            event mortal-vow-36451 145.1 name="Mortal Vow" {
+                sync Ability id="6D31" source=Nidhogg
+            }
+            event great-wyrmsbreath-36551 155.1 name="Great Wyrmsbreath" {
+                sync Ability id="6D35" source=Hraesvelgr
+            }
+            event dread-wyrmsbreath-36551 155.1 name="Dread Wyrmsbreath"
+            event swirling-blizzard-36558 155.8 name="Swirling Blizzard"
+            event ice-breath-36559 155.9 name="Ice Breath"
+            event holy-orb-36559 155.9 name="Holy Orb"
+            event flame-breath-36559 155.9 name="Flame Breath"
+            event dark-orb-36559 155.9 name="Dark Orb"
+            event untargetable-36612 161.2 name=--untargetable--
+            event targetable-36624 162.4 name=--targetable--
+            event cauterize-36684 168.4 name=Cauterize {
+                sync Ability id="6D3F" source=Hraesvelgr
+            }
+            event untargetable-36687 168.7 name=--untargetable--
+            sync 174.5 Ability id="6D40" source=Hraesvelgr
+            event touchdown-36754 175.4 name=Touchdown {
+                sync Ability id="70E7" {
+                    field source Hraesvelgr Nidhogg
+                }
+            }
+            event targetable-36757 175.7 name=--targetable--
+            event mortal-vow-36791 179.1 name="Mortal Vow" {
+                sync Ability id="6D31" source=Nidhogg
+            }
+            event revenge-of-the-horde-enrage-37018 201.8 name="Revenge of the Horde (enrage)" {
+                sync Ability id="6D21" {
+                    field source Hraesvelgr Nidhogg
+                }
+            }
+            event resentment-37118 211.8 name=Resentment?
+            event shockwave-37188 218.8 name=Shockwave?
+            event alternative-end-37446 244.6 name="Alternative End?"
+        }
+    }
+    phase resentment {
+        step main {
+            enter Ability id="717A" source="Right Eye" from-phase=dragons
+            sync 0.0 Ability before=200.0 after=0.0 id="717A" source="Right Eye"
+            event resentment-38095 0.0 name=Resentment
+            event shockwave-38265 17.0 name=Shockwave?
+            event alternative-end-38423 32.8 name="Alternative End?"
+        }
+    }
+    phase dragon-king {
+        step main {
+            enter Ability id="71E4" {
+                field source "King Thordan" Nidhogg
+            }
+            enter Ability id="71E4" resume-at=0.0 {
+                field source "King Thordan" Nidhogg
+            }
+            event shockwave-40000 0.0 name=Shockwave {
+                sync Ability before=400.0 after=0.0 id="71E4" {
+                    field source "King Thordan" Nidhogg
+                }
+            }
+            sync 1.8 Ability id="63F3" source="Left Eye"
+            event alternative-end-40158 15.8 name="Alternative End" {
+                sync Ability id="7438" source="Dragon-king Thordan"
+            }
+            event targetable-40248 24.8 name=--targetable--
+            sync 35.1 Ability id="6D9B" source="Dragon-king Thordan"
+            event exaflare-s-edge-40360 36.0 name="Exaflare's Edge" duration=9.3
+            event ice-of-ascalon-flames-of-ascalon-40362 36.2 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability {
+                    field id "6D92" "6D91"
+                    field source Nidhogg "Dragon-king Thordan"
+                }
+            }
+            sync 43.2 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-1-40443 44.3 name="Trinity 1"
+            sync 47.3 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-2-40484 48.4 name="Trinity 2"
+            sync 56.3 Ability id="6D93" source="Dragon-king Thordan"
+            event akh-morn-s-edge-x5-40570 57.0 name="Akh Morn's Edge x5" duration=5.5
+            event ice-of-ascalon-flames-of-ascalon-40571 57.1 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 67.8 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-3-40689 68.9 name="Trinity 3"
+            sync 71.9 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-4-40730 73.0 name="Trinity 4"
+            sync 82.9 Ability id="6D99" source="Dragon-king Thordan"
+            event gigaflare-s-edge-x3-40839 83.9 name="Gigaflare's Edge x3" duration=7.9
+            event ice-of-ascalon-flames-of-ascalon-40840 84.0 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 100.9 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-5-41020 102.0 name="Trinity 5"
+            sync 104.9 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-6-41060 106.0 name="Trinity 6"
+            sync 113.9 Ability id="6D9B" source="Dragon-king Thordan"
+            event exaflare-s-edge-41148 114.8 name="Exaflare's Edge" duration=9.3
+            event ice-of-ascalon-flames-of-ascalon-41150 115.0 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 121.9 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-1-41229 122.9 name="Trinity 1"
+            sync 125.8 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-2-41269 126.9 name="Trinity 2"
+            sync 134.9 Ability id="6D93" source="Dragon-king Thordan"
+            event akh-morn-s-edge-x6-41356 135.6 name="Akh Morn's Edge x6" duration=6.6
+            event ice-of-ascalon-flames-of-ascalon-41357 135.7 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 147.5 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-3-41486 148.6 name="Trinity 3"
+            sync 151.6 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-4-41527 152.7 name="Trinity 4"
+            event gigaflare-s-edge-x3-41626 162.6 name="Gigaflare's Edge x3" duration=7.9 {
+                sync Ability id="6D99" source="Dragon-king Thordan"
+            }
+            event ice-of-ascalon-flames-of-ascalon-41637 163.7 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 180.8 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-5-41819 181.9 name="Trinity 5"
+            sync 184.9 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-6-41860 186.0 name="Trinity 6"
+            sync 193.9 Ability id="6D9B" source="Dragon-king Thordan"
+            event exaflare-s-edge-41948 194.8 name="Exaflare's Edge" duration=9.3
+            event ice-of-ascalon-flames-of-ascalon-41950 195.0 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 201.9 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-1-42029 202.9 name="Trinity 1"
+            sync 205.8 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-2-42069 206.9 name="Trinity 2"
+            sync 214.8 Ability id="6D93" source="Dragon-king Thordan"
+            event akh-morn-s-edge-x7-42155 215.5 name="Akh Morn's Edge x7" duration=7.7
+            event ice-of-ascalon-flames-of-ascalon-42156 215.6 name="Ice of Ascalon/Flames of Ascalon" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "6D92" "6D91"
+                }
+            }
+            sync 228.5 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-3-42296 229.6 name="Trinity 3"
+            sync 232.6 Ability id="6D9E" source="Dragon-king Thordan"
+            event trinity-4-42337 233.7 name="Trinity 4"
+            sync 245.6 Ability id="6E2E" source="Dragon-king Thordan"
+            event morn-afah-s-edge-x3-42463 246.3 name="Morn Afah's Edge x3" {
+                sync Ability source="Dragon-king Thordan" {
+                    field id "730F" "7310" "7311"
+                }
+            }
+            sync 248.7 Ability id="6E2F" source="Dragon-king Thordan"
+            event morn-afah-s-edge-x3-42495 249.5 name="Morn Afah's Edge x3" {
+                sync Ability id="6E30" source="Dragon-king Thordan"
+            }
+        }
+    }
+    phase enrage {
+        step main {
+            enter Ability id="6E2F" source="Dragon-king Thordan" from-phase=dragon-king at=251.8 before=1.0 after=2.5
+            loop morn-afah start=0 every=3.1 {
+                event morn-afah-edge 0.8 name="Morn Afah's Edge x3" {
+                    sync Ability id="6E30" source="Dragon-king Thordan"
+                }
+            }
+        }
+    }
+}

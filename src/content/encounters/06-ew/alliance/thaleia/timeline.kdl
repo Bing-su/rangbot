@@ -1,0 +1,1430 @@
+// Adapted from cactbot's 06-ew/alliance/thaleia.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 Thaleia {
+    start SystemLogMessage id="7DC" {
+        field param1 "1169" "116A" "116B" "116D"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase thaliak {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1169"
+            sync 5.0 StartsUsing before=10.0 after=10.0 id="88D1" source=Thaliak
+            event katarraktes-10100 10.0 name=Katarraktes {
+                sync Ability id="88D1" source=Thaliak
+            }
+            event middle-10161 16.1 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event rheognosis-cast-10234 23.4 name="Rheognosis (cast)" {
+                sync Ability id="88C4" source=Thaliak
+            }
+            sync 29.5 Ability id="88C6" source=Thaliak
+            event rheognosis-10436 43.6 name=Rheognosis {
+                sync Ability id="88C7" source=Thaliak
+            }
+            event thlipsis-10516 51.6 name=Thlipsis {
+                sync Ability id="88D8" source=Thaliak
+            }
+            event middle-10597 59.7 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event left-bank-right-bank-10670 67.0 name="Left Bank/Right Bank" {
+                sync Ability source=Thaliak {
+                    field id "88D2" "88D3"
+                }
+            }
+            event right-bank-left-bank-10741 74.1 name="Right Bank/Left Bank" {
+                sync Ability source=Thaliak {
+                    field id "88D3" "88D2"
+                }
+            }
+            event hydroptosis-10802 80.2 name=Hydroptosis {
+                sync Ability id="88D4" source=Thaliak
+            }
+            event rhyton-10923 92.3 name=Rhyton {
+                sync Ability id="88D6" source=Thaliak
+            }
+            event middle-10995 99.5 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event tetraktys-cast-11078 107.8 name="Tetraktys (cast)" {
+                sync Ability id="88C9" source=Thaliak
+            }
+            event tetraktys-1-11158 115.8 name="Tetraktys 1" {
+                sync Ability id="88CA" source=Thaliak
+            }
+            event tetraktys-2-11184 118.4 name="Tetraktys 2"
+            event tetraktys-3-11208 120.8 name="Tetraktys 3"
+            event tetraktys-4-11232 123.2 name="Tetraktys 4"
+            event tetraktys-5-11256 125.6 name="Tetraktys 5 "
+            event tetraktys-6-11280 128.0 name="Tetraktys 6"
+            event tetraktuos-kosmos-1-cast-11339 133.9 name="Tetraktuos Kosmos 1 (cast)" {
+                sync Ability id="88CC" source=Thaliak
+            }
+            event tetraktuos-kosmos-1-11428 142.8 name="Tetraktuos Kosmos 1" {
+                sync Ability id="88CD" source=Thaliak
+            }
+            event tetraktuos-kosmos-2-cast-11451 145.1 name="Tetraktuos Kosmos 2 (cast)" {
+                sync Ability id="88CC" source=Thaliak
+            }
+            event tetraktuos-kosmos-2-11540 154.0 name="Tetraktuos Kosmos 2" {
+                sync Ability id="88CD" source=Thaliak
+            }
+            event middle-11643 164.3 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event rheognosis-petrine-11715 171.5 name="Rheognosis Petrine" {
+                sync Ability id="88C5" source=Thaliak
+            }
+            sync 177.6 Ability id="88C6" source=Thaliak
+            event rheognosis-11917 191.7 name=Rheognosis {
+                sync Ability id="88C7" source=Thaliak
+            }
+            event middle-11977 197.7 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event hieroglyphika-1-12051 205.1 name="Hieroglyphika 1" {
+                sync Ability id="88CF" source=Thaliak
+            }
+            sync 225.1 Ability id="88D0" source=Thaliak
+            event hieroglyphika-2-12345 234.5 name="Hieroglyphika 2" {
+                sync Ability id="88CF" source=Thaliak
+            }
+            sync 254.5 Ability id="88D0" source=Thaliak
+            event left-bank-right-bank-12586 258.6 name="Left Bank/Right Bank" {
+                sync Ability source=Thaliak {
+                    field id "8C2C" "8C2D"
+                }
+            }
+            event middle-12647 264.7 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event tetraktys-cast-12729 272.9 name="Tetraktys (cast)" {
+                sync Ability id="88C9" source=Thaliak
+            }
+            event tetraktys-1-12809 280.9 name="Tetraktys 1" {
+                sync Ability id="88CA" source=Thaliak
+            }
+            event tetraktys-2-12835 283.5 name="Tetraktys 2"
+            event tetraktys-3-12859 285.9 name="Tetraktys 3"
+            event tetraktys-4-12883 288.3 name="Tetraktys 4"
+            event tetraktys-5-12907 290.7 name="Tetraktys 5"
+            event tetraktys-6-12931 293.1 name="Tetraktys 6"
+            event tetraktuos-kosmos-1-cast-12971 297.1 name="Tetraktuos Kosmos 1 (cast)" {
+                sync Ability id="88CC" source=Thaliak
+            }
+            event tetraktuos-kosmos-1-13060 306.0 name="Tetraktuos Kosmos 1" {
+                sync Ability id="88CD" source=Thaliak
+            }
+            event tetraktuos-kosmos-2-cast-13083 308.3 name="Tetraktuos Kosmos 2 (cast)" {
+                sync Ability id="88CC" source=Thaliak
+            }
+            event tetraktuos-kosmos-2-13172 317.2 name="Tetraktuos Kosmos 2" {
+                sync Ability id="88CD" source=Thaliak
+            }
+            event rhyton-13316 331.6 name=Rhyton {
+                sync Ability id="88D6" source=Thaliak
+            }
+            event middle-13377 337.7 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event rheognosis-petrine-13449 344.9 name="Rheognosis Petrine" {
+                sync Ability id="88C5" source=Thaliak
+            }
+            sync 351.0 Ability id="88C6" source=Thaliak
+            event rheognosis-13651 365.1 name=Rheognosis {
+                sync Ability id="88C7" source=Thaliak
+            }
+            event thlipsis-13731 373.1 name=Thlipsis {
+                sync Ability id="88D8" source=Thaliak
+            }
+            event middle-13792 379.2 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event hieroglyphika-13865 386.5 name=Hieroglyphika {
+                sync Ability id="88CF" source=Thaliak
+            }
+            sync 406.5 Ability id="88D0" source=Thaliak
+            event left-bank-right-bank-14105 410.5 name="Left Bank/Right Bank" {
+                sync Ability source=Thaliak {
+                    field id "8C2C" "8C2D"
+                }
+            }
+            event hydroptosis-14166 416.6 name=Hydroptosis {
+                sync Ability id="88D4" source=Thaliak
+            }
+            event katarraktes-14277 427.7 name=Katarraktes {
+                sync Ability id="88D1" source=Thaliak
+            }
+            event middle-14339 433.9 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+        }
+        step rotation {
+            after 442.1 from="thaliak/opening"
+            enter Ability from="thaliak/opening" at=442.1 before=40.0 after=40.0 id="88C9" source=Thaliak
+            after 169.2 from="thaliak/rotation"
+            enter Ability from="thaliak/rotation" at=169.2 before=40.0 after=40.0 id="88C9" source=Thaliak
+            event tetraktys-cast-12729 0.0 name="Tetraktys (cast)" {
+                sync Ability id="88C9" source=Thaliak
+            }
+            event tetraktys-1-12809 8.0 name="Tetraktys 1" {
+                sync Ability id="88CA" source=Thaliak
+            }
+            event tetraktys-2-12835 10.6 name="Tetraktys 2"
+            event tetraktys-3-12859 13.0 name="Tetraktys 3"
+            event tetraktys-4-12883 15.4 name="Tetraktys 4"
+            event tetraktys-5-12907 17.8 name="Tetraktys 5"
+            event tetraktys-6-12931 20.2 name="Tetraktys 6"
+            event tetraktuos-kosmos-1-cast-12971 24.2 name="Tetraktuos Kosmos 1 (cast)" {
+                sync Ability id="88CC" source=Thaliak
+            }
+            event tetraktuos-kosmos-1-13060 33.1 name="Tetraktuos Kosmos 1" {
+                sync Ability id="88CD" source=Thaliak
+            }
+            event tetraktuos-kosmos-2-cast-13083 35.4 name="Tetraktuos Kosmos 2 (cast)" {
+                sync Ability id="88CC" source=Thaliak
+            }
+            event tetraktuos-kosmos-2-13172 44.3 name="Tetraktuos Kosmos 2" {
+                sync Ability id="88CD" source=Thaliak
+            }
+            event rhyton-13316 58.7 name=Rhyton {
+                sync Ability id="88D6" source=Thaliak
+            }
+            event middle-13377 64.8 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event rheognosis-petrine-13449 72.0 name="Rheognosis Petrine" {
+                sync Ability id="88C5" source=Thaliak
+            }
+            sync 78.1 Ability id="88C6" source=Thaliak
+            event rheognosis-13651 92.2 name=Rheognosis {
+                sync Ability id="88C7" source=Thaliak
+            }
+            event thlipsis-13731 100.2 name=Thlipsis {
+                sync Ability id="88D8" source=Thaliak
+            }
+            event middle-13792 106.3 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+            event hieroglyphika-13865 113.6 name=Hieroglyphika {
+                sync Ability id="88CF" source=Thaliak
+            }
+            sync 133.6 Ability id="88D0" source=Thaliak
+            event left-bank-right-bank-14105 137.6 name="Left Bank/Right Bank" {
+                sync Ability source=Thaliak {
+                    field id "8C2C" "8C2D"
+                }
+            }
+            event hydroptosis-14166 143.7 name=Hydroptosis {
+                sync Ability id="88D4" source=Thaliak
+            }
+            event katarraktes-14277 154.8 name=Katarraktes {
+                sync Ability id="88D1" source=Thaliak
+            }
+            event middle-14339 161.0 name=--middle-- {
+                sync Ability id="88DB" source=Thaliak
+            }
+        }
+    }
+    phase llymlaen {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="116A"
+            sync 7.1 StartsUsing before=10.0 after=10.0 id="880B" source=Llymlaen
+            event tempest-20121 12.1 name=Tempest {
+                sync Ability id="880B" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-20232 23.2 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event wind-rose-seafoam-spiral-20323 32.3 name="Wind Rose/Seafoam Spiral" {
+                sync Ability source=Llymlaen {
+                    field id "880C" "880D"
+                }
+            }
+            event middle-20416 41.6 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event navigator-s-trident-20494 49.4 name="Navigator's Trident" {
+                sync Ability id="880E" source=Llymlaen
+            }
+            event dire-straits-1-20505 50.5 name="Dire Straits 1"
+            event dire-straits-2-20523 52.3 name="Dire Straits 2"
+            event jump-20527 52.7 name=--jump-- {
+                sync Ability id="8CCF" source=Llymlaen
+            }
+            event navigator-s-trident-20609 60.9 name="Navigator's Trident" {
+                sync Ability id="8811" source=Llymlaen
+            }
+            event middle-20640 64.0 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-20730 73.0 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event surging-wave-20840 84.0 name="Surging Wave" {
+                sync Ability id="8812" source=Llymlaen
+            }
+            event shockwave-20852 85.2 name=Shockwave {
+                sync Ability id="8814" source=Llymlaen
+            }
+            event left-strait-right-strait-21052 105.2 name="Left Strait/Right Strait" {
+                sync Ability source=Llymlaen {
+                    field id "8851" "8852"
+                }
+            }
+            event deep-dive-21134 113.4 name="Deep Dive" {
+                sync Ability id="8819" source=Llymlaen
+            }
+            sync 122.6 StartsUsing before=20.0 after=20.0 id="881A" source=Llymlaen
+            event torrential-tridents-21266 126.6 name="Torrential Tridents" {
+                sync Ability id="881A" source=Llymlaen
+            }
+            event landing-1-21294 129.4 name="Landing 1"
+            event landing-2-21304 130.4 name="Landing 2"
+            event landing-3-21314 131.4 name="Landing 3"
+            event landing-4-21324 132.4 name="Landing 4"
+            event landing-5-21334 133.4 name="Landing 5"
+            event landing-6-21344 134.4 name="Landing 6"
+            event landing-1-21424 142.4 name="Landing 1"
+            event landing-2-21434 143.4 name="Landing 2"
+            event landing-3-21444 144.4 name="Landing 3"
+            event landing-4-21454 145.4 name="Landing 4"
+            event landing-5-21464 146.4 name="Landing 5"
+            event landing-6-21474 147.4 name="Landing 6"
+            event stormy-seas-21478 147.8 name="Stormy Seas" {
+                sync Ability id="881D" source=Llymlaen
+            }
+            event stormwhorl-1-21526 152.6 name="Stormwhorl 1"
+            event stormwhorl-2-21546 154.6 name="Stormwhorl 2"
+            event stormwhorl-3-21566 156.6 name="Stormwhorl 3"
+            event stormwinds-21576 157.6 name=Stormwinds {
+                sync Ability id="881F" source=Llymlaen
+            }
+            event jump-21660 166.0 name=--jump-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event denizens-of-the-deep-21713 171.3 name="Denizens of the Deep" {
+                sync Ability id="8820" source=Llymlaen
+            }
+            event middle-21782 178.2 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event wind-rose-21853 185.3 name="Wind Rose" {
+                sync Ability id="880C" source=Llymlaen
+            }
+            event serpents-tide-1-21854 185.4 name="Serpents' Tide 1" {
+                sync Ability source=Thalaos {
+                    field id "8828" "8829"
+                }
+            }
+            event serpents-tide-2-21965 196.5 name="Serpents' Tide 2" {
+                sync Ability source=Thalaos {
+                    field id "8828" "8829"
+                }
+            }
+            event right-strait-22013 201.3 name="  /Right Strait" {
+                sync Ability source=Llymlaen {
+                    field id "8851" "8852"
+                }
+            }
+            event serpents-tide-3-22074 207.4 name="Serpents' Tide 3" {
+                sync Ability source=Thalaos {
+                    field id "8828" "8829"
+                }
+            }
+            event maelstrom-22120 212.0 name=Maelstrom {
+                sync Ability id="882A" source=Llymlaen
+            }
+            event middle-22133 213.3 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            sync 217.3 Ability id="8824" source=Llymlaen
+            event godsbane-22203 220.3 name=Godsbane {
+                sync Ability id="8821" source=Llymlaen
+            }
+            event middle-22305 230.5 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event navigator-s-trident-22383 238.3 name="Navigator's Trident" {
+                sync Ability id="880E" source=Llymlaen
+            }
+            event dire-straits-1-22393 239.3 name="Dire Straits 1"
+            event dire-straits-2-22411 241.1 name="Dire Straits 2"
+            event jump-22415 241.5 name=--jump-- {
+                sync Ability id="8CCF" source=Llymlaen
+            }
+            event navigator-s-trident-22497 249.7 name="Navigator's Trident" {
+                sync Ability id="8811" source=Llymlaen
+            }
+            event serpents-tide-22508 250.8 name="Serpents' Tide" {
+                sync Ability source=Thalaos {
+                    field id "8828" "8829"
+                }
+            }
+            event middle-22528 252.8 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-22618 261.8 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event surging-wave-22728 272.8 name="Surging Wave" {
+                sync Ability id="8812" source=Llymlaen
+            }
+            event shockwave-22740 274.0 name=Shockwave {
+                sync Ability id="8814" source=Llymlaen
+            }
+            sync 281.9 Ability id="8815" source=Llymlaen
+            event to-the-last-1-22821 282.1 name="To the Last 1"
+            event to-the-last-2-22841 284.1 name="To the Last 2"
+            event to-the-last-3-22862 286.2 name="To the Last 3"
+            event left-strait-right-strait-22943 294.3 name="Left Strait/Right Strait" {
+                sync Ability source=Llymlaen {
+                    field id "8851" "8852"
+                }
+            }
+            event middle-22974 297.4 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event hard-water-1-23046 304.6 name="Hard Water 1" {
+                sync Ability id="8835" source=Perykos
+            }
+            event hard-water-2-23066 306.6 name="Hard Water 2" {
+                sync Ability id="8836" source=Thalaos
+            }
+            event deep-dive-3-23085 308.5 name="Deep Dive 3" {
+                sync Ability id="8834" source=Llymlaen
+            }
+            sync 314.7 StartsUsing before=20.0 after=20.0 id="881A" source=Llymlaen
+            event torrential-tridents-23187 318.7 name="Torrential Tridents" {
+                sync Ability id="881A" source=Llymlaen
+            }
+            event landing-1-23215 321.5 name="Landing 1"
+            event landing-2-23225 322.5 name="Landing 2"
+            event landing-3-23235 323.5 name="Landing 3"
+            event landing-4-23245 324.5 name="Landing 4"
+            event landing-5-23255 325.5 name="Landing 5"
+            event landing-6-23265 326.5 name="Landing 6"
+            event landing-1-23365 336.5 name="Landing 1"
+            event landing-2-23375 337.5 name="Landing 2"
+            event landing-3-23385 338.5 name="Landing 3"
+            event landing-4-23395 339.5 name="Landing 4"
+            event landing-5-23405 340.5 name="Landing 5"
+            event stormy-seas-23409 340.9 name="Stormy Seas" {
+                sync Ability id="881D" source=Llymlaen
+            }
+            event landing-6-23413 341.3 name="Landing 6"
+            event stormwhorl-1-23455 345.5 name="Stormwhorl 1"
+            event stormwhorl-2-23475 347.5 name="Stormwhorl 2"
+            event stormwhorl-3-23495 349.5 name="Stormwhorl 3"
+            event stormwinds-23507 350.7 name=Stormwinds {
+                sync Ability id="881F" source=Llymlaen
+            }
+            event serpents-tide-23550 355.0 name="Serpents' Tide" {
+                sync Ability id="8829" source=Thalaos
+            }
+            event maelstrom-23596 359.6 name=Maelstrom {
+                sync Ability id="882A" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-23639 363.9 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event middle-23660 366.0 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            sync 370.0 Ability id="8824" source=Llymlaen
+            event godsbane-23730 373.0 name=Godsbane {
+                sync Ability id="8821" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-23922 392.2 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event stormy-seas-23943 394.3 name="Stormy Seas" {
+                sync Ability id="881D" source=Llymlaen
+            }
+            event stormwhorl-1-23991 399.1 name="Stormwhorl 1"
+            event stormwhorl-2-24011 401.1 name="Stormwhorl 2"
+            event stormwhorl-3-24031 403.1 name="Stormwhorl 3"
+            event stormwinds-24041 404.1 name=Stormwinds
+            event left-strait-right-strait-24104 410.4 name="Left Strait/Right Strait" {
+                sync Ability source=Llymlaen {
+                    field id "8851" "8852"
+                }
+            }
+            event tempest-24215 421.5 name=Tempest {
+                sync Ability id="880B" source=Llymlaen
+            }
+            event middle-24318 431.8 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+        }
+        step rotation {
+            after 439.6 from="llymlaen/opening"
+            enter Ability from="llymlaen/opening" at=439.6 before=40.0 after=40.0 id="880E" source=Llymlaen
+            after 201.3 from="llymlaen/rotation"
+            enter Ability from="llymlaen/rotation" at=201.3 before=40.0 after=40.0 id="880E" source=Llymlaen
+            event navigator-s-trident-22383 0.0 name="Navigator's Trident" {
+                sync Ability id="880E" source=Llymlaen
+            }
+            event dire-straits-1-22393 1.0 name="Dire Straits 1"
+            event dire-straits-2-22411 2.8 name="Dire Straits 2"
+            event jump-22415 3.2 name=--jump-- {
+                sync Ability id="8CCF" source=Llymlaen
+            }
+            event navigator-s-trident-22497 11.4 name="Navigator's Trident" {
+                sync Ability id="8811" source=Llymlaen
+            }
+            event serpents-tide-22508 12.5 name="Serpents' Tide" {
+                sync Ability source=Thalaos {
+                    field id "8828" "8829"
+                }
+            }
+            event middle-22528 14.5 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-22618 23.5 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event surging-wave-22728 34.5 name="Surging Wave" {
+                sync Ability id="8812" source=Llymlaen
+            }
+            event shockwave-22740 35.7 name=Shockwave {
+                sync Ability id="8814" source=Llymlaen
+            }
+            sync 43.6 Ability id="8815" source=Llymlaen
+            event to-the-last-1-22821 43.8 name="To the Last 1"
+            event to-the-last-2-22841 45.8 name="To the Last 2"
+            event to-the-last-3-22862 47.9 name="To the Last 3"
+            event left-strait-right-strait-22943 56.0 name="Left Strait/Right Strait" {
+                sync Ability source=Llymlaen {
+                    field id "8851" "8852"
+                }
+            }
+            event middle-22974 59.1 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            event hard-water-1-23046 66.3 name="Hard Water 1" {
+                sync Ability id="8835" source=Perykos
+            }
+            event hard-water-2-23066 68.3 name="Hard Water 2" {
+                sync Ability id="8836" source=Thalaos
+            }
+            event deep-dive-3-23085 70.2 name="Deep Dive 3" {
+                sync Ability id="8834" source=Llymlaen
+            }
+            sync 76.4 StartsUsing before=20.0 after=20.0 id="881A" source=Llymlaen
+            event torrential-tridents-23187 80.4 name="Torrential Tridents" {
+                sync Ability id="881A" source=Llymlaen
+            }
+            event landing-1-23215 83.2 name="Landing 1"
+            event landing-2-23225 84.2 name="Landing 2"
+            event landing-3-23235 85.2 name="Landing 3"
+            event landing-4-23245 86.2 name="Landing 4"
+            event landing-5-23255 87.2 name="Landing 5"
+            event landing-6-23265 88.2 name="Landing 6"
+            event landing-1-23365 98.2 name="Landing 1"
+            event landing-2-23375 99.2 name="Landing 2"
+            event landing-3-23385 100.2 name="Landing 3"
+            event landing-4-23395 101.2 name="Landing 4"
+            event landing-5-23405 102.2 name="Landing 5"
+            event stormy-seas-23409 102.6 name="Stormy Seas" {
+                sync Ability id="881D" source=Llymlaen
+            }
+            event landing-6-23413 103.0 name="Landing 6"
+            event stormwhorl-1-23455 107.2 name="Stormwhorl 1"
+            event stormwhorl-2-23475 109.2 name="Stormwhorl 2"
+            event stormwhorl-3-23495 111.2 name="Stormwhorl 3"
+            event stormwinds-23507 112.4 name=Stormwinds {
+                sync Ability id="881F" source=Llymlaen
+            }
+            event serpents-tide-23550 116.7 name="Serpents' Tide" {
+                sync Ability id="8829" source=Thalaos
+            }
+            event maelstrom-23596 121.3 name=Maelstrom {
+                sync Ability id="882A" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-23639 125.6 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event middle-23660 127.7 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+            sync 131.7 Ability id="8824" source=Llymlaen
+            event godsbane-23730 134.7 name=Godsbane {
+                sync Ability id="8821" source=Llymlaen
+            }
+            event seafoam-spiral-wind-rose-23922 153.9 name="Seafoam Spiral/Wind Rose" {
+                sync Ability source=Llymlaen {
+                    field id "880D" "880C"
+                }
+            }
+            event stormy-seas-23943 156.0 name="Stormy Seas" {
+                sync Ability id="881D" source=Llymlaen
+            }
+            event stormwhorl-1-23991 160.8 name="Stormwhorl 1"
+            event stormwhorl-2-24011 162.8 name="Stormwhorl 2"
+            event stormwhorl-3-24031 164.8 name="Stormwhorl 3"
+            event stormwinds-24041 165.8 name=Stormwinds
+            event left-strait-right-strait-24104 172.1 name="Left Strait/Right Strait" {
+                sync Ability source=Llymlaen {
+                    field id "8851" "8852"
+                }
+            }
+            event tempest-24215 183.2 name=Tempest {
+                sync Ability id="880B" source=Llymlaen
+            }
+            event middle-24318 193.5 name=--middle-- {
+                sync Ability id="8809" source=Llymlaen
+            }
+        }
+    }
+    phase oschon {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="116B"
+            sync 10.0 Ability before=10.0 after=10.0 id="8999" source=Oschon
+            event sudden-downpour-30140 14.0 name="Sudden Downpour" {
+                sync Ability id="8999" source=Oschon
+            }
+            event middle-30181 18.1 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+            sync 19.3 Ability id="882F" source=Oschon
+            sync 25.3 Ability id="898E" source=Oschon
+            event trek-shot-30289 28.9 name="Trek Shot" {
+                sync Ability id="8C44" source=Oschon
+            }
+            event middle-30336 33.6 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+            event reproduce-30377 37.7 name=Reproduce {
+                sync Ability id="8989" source=Oschon
+            }
+            sync 40.7 Ability source=Oschon {
+                field id "8830" "8831"
+            }
+            sync 47.7 Ability source="Oschon's Avatar" {
+                field id "898A" "898B"
+            }
+            event swinging-draw-30538 53.8 name="Swinging Draw" {
+                sync Ability id="898C" source="Oschon's Avatar"
+            }
+            event middle-30549 54.9 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+            event reproduce-30592 59.2 name=Reproduce {
+                sync Ability id="8989" source=Oschon
+            }
+            sync 62.2 Ability source=Oschon {
+                field id "8830" "8831"
+            }
+            sync 69.2 Ability source="Oschon's Avatar" {
+                field id "898A" "898B"
+            }
+            event swinging-draw-x2-30753 75.3 name="Swinging Draw x2" {
+                sync Ability id="898C" source="Oschon's Avatar"
+            }
+            event middle-30764 76.4 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+            event flinted-foehn-x6-30820 82.0 name="Flinted Foehn x6" duration=5.6 {
+                sync Ability id="89A3" source=Oschon
+            }
+            event soaring-minuet-30942 94.2 name="Soaring Minuet" {
+                sync Ability id="8D0E" source=Oschon
+            }
+            event the-arrow-31013 101.3 name="The Arrow" {
+                sync Ability id="899B" source=Oschon
+            }
+            event reproduce-31094 109.4 name=Reproduce {
+                sync Ability id="8989" source=Oschon
+            }
+            sync 112.4 Ability source=Oschon {
+                field id "8830" "8831"
+            }
+            sync 119.4 Ability source="Oschon's Avatar" {
+                field id "898A" "898B"
+            }
+            event swinging-draw-x2-31255 125.5 name="Swinging Draw x2" {
+                sync Ability id="898C" source="Oschon's Avatar"
+            }
+            event sudden-downpour-31295 129.5 name="Sudden Downpour" {
+                sync Ability id="8999" source=Oschon
+            }
+            event middle-31336 133.6 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+            event downhill-cast-31379 137.9 name="Downhill (cast)" {
+                sync Ability id="899F" source=Oschon
+            }
+            event climbing-shot-31450 145.0 name="Climbing Shot" {
+                sync Ability source=Oschon {
+                    field id "8990" "8991" "8992" "8993"
+                }
+            }
+            event downhill-31468 146.8 name=Downhill {
+                sync Ability id="89A1" source=Oschon
+            }
+            event soaring-minuet-31531 153.1 name="Soaring Minuet" {
+                sync Ability id="8994" source=Oschon
+            }
+            event flinted-foehn-x6-31608 160.8 name="Flinted Foehn x6" duration=5.6 {
+                sync Ability id="89A3" source=Oschon
+            }
+            sync 168.1 Ability source=Oschon {
+                field id "882E" "882F"
+            }
+            sync 174.1 Ability source=Oschon {
+                field id "898D" "898E"
+            }
+            event trek-shot-31777 177.7 name="Trek Shot" {
+                sync Ability source=Oschon {
+                    field id "898F" "8C44"
+                }
+            }
+            event sudden-downpour-1-31844 184.4 name="Sudden Downpour 1" {
+                sync Ability id="8999" source=Oschon
+            }
+            event sudden-downpour-2-31905 190.5 name="Sudden Downpour 2" {
+                sync Ability id="8999" source=Oschon
+            }
+            event middle-31977 197.7 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+        }
+        step rotation {
+            after 202.0 from="oschon/opening"
+            enter Ability from="oschon/opening" at=202.0 before=40.0 after=40.0 id="8989" source=Oschon
+            after 92.6 from="oschon/rotation"
+            enter Ability from="oschon/rotation" at=92.6 before=40.0 after=40.0 id="8989" source=Oschon
+            event reproduce-31094 0.0 name=Reproduce {
+                sync Ability id="8989" source=Oschon
+            }
+            sync 3.0 Ability source=Oschon {
+                field id "8830" "8831"
+            }
+            sync 10.0 Ability source="Oschon's Avatar" {
+                field id "898A" "898B"
+            }
+            event swinging-draw-x2-31255 16.1 name="Swinging Draw x2" {
+                sync Ability id="898C" source="Oschon's Avatar"
+            }
+            event sudden-downpour-31295 20.1 name="Sudden Downpour" {
+                sync Ability id="8999" source=Oschon
+            }
+            event middle-31336 24.2 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+            event downhill-cast-31379 28.5 name="Downhill (cast)" {
+                sync Ability id="899F" source=Oschon
+            }
+            event climbing-shot-31450 35.6 name="Climbing Shot" {
+                sync Ability source=Oschon {
+                    field id "8990" "8991" "8992" "8993"
+                }
+            }
+            event downhill-31468 37.4 name=Downhill {
+                sync Ability id="89A1" source=Oschon
+            }
+            event soaring-minuet-31531 43.7 name="Soaring Minuet" {
+                sync Ability id="8994" source=Oschon
+            }
+            event flinted-foehn-x6-31608 51.4 name="Flinted Foehn x6" duration=5.6 {
+                sync Ability id="89A3" source=Oschon
+            }
+            sync 58.7 Ability source=Oschon {
+                field id "882E" "882F"
+            }
+            sync 64.7 Ability source=Oschon {
+                field id "898D" "898E"
+            }
+            event trek-shot-31777 68.3 name="Trek Shot" {
+                sync Ability source=Oschon {
+                    field id "898F" "8C44"
+                }
+            }
+            event sudden-downpour-1-31844 75.0 name="Sudden Downpour 1" {
+                sync Ability id="8999" source=Oschon
+            }
+            event sudden-downpour-2-31905 81.1 name="Sudden Downpour 2" {
+                sync Ability id="8999" source=Oschon
+            }
+            event middle-31977 88.3 name=--middle-- {
+                sync Ability id="8998" source=Oschon
+            }
+        }
+    }
+    phase oschon-grown {
+        step opening {
+            enter StartsUsing resume-at=0 id="89A7" source=Oschon
+            enter StartsUsing from-phase=oschon id="89A7" source=Oschon
+            event lofty-peaks-35050 5.0 name="Lofty Peaks" {
+                sync Ability id="89A7" source=Oschon
+            }
+            event untargetable-35050 5.0 name=--untargetable--
+            event moving-mountains-1-35060 6.0 name="Moving Mountains 1"
+            event moving-mountains-2-35076 7.6 name="Moving Mountains 2"
+            event moving-mountains-3-35092 9.2 name="Moving Mountains 3"
+            event peak-peril-35131 13.1 name="Peak Peril" {
+                sync Ability id="8CE4" source=Oschon
+            }
+            event shockwave-35289 28.9 name=Shockwave {
+                sync Ability id="89A8" source=Oschon
+            }
+            event targetable-35309 30.9 name=--targetable--
+            event piton-pull-1-35440 44.0 name="Piton Pull 1" {
+                sync Ability source=Oschon {
+                    field id "89A9" "89AA"
+                }
+            }
+            event piton-pull-2-35561 56.1 name="Piton Pull 2" {
+                sync Ability source=Oschon {
+                    field id "89A9" "89AA"
+                }
+            }
+            event altitude-35682 68.2 name=Altitude {
+                sync Ability id="89AF" source=Oschon
+            }
+            event flinted-foehn-x6-35789 78.9 name="Flinted Foehn x6" duration=5.6 {
+                sync Ability id="89A4" source=Oschon
+            }
+            event wandering-shot-1-35951 95.1 name="Wandering Shot 1" {
+                sync Ability source=Oschon {
+                    field id "8CF6" "8CF7"
+                }
+            }
+            event great-whirlwind-1-35988 98.8 name="Great Whirlwind 1" {
+                sync Ability id="89AE" source=Oschon
+            }
+            event wandering-shot-2-36094 109.4 name="Wandering Shot 2" {
+                sync Ability source=Oschon {
+                    field id "8CF6" "8CF7"
+                }
+            }
+            event great-whirlwind-2-36131 113.1 name="Great Whirlwind 2" {
+                sync Ability id="89AE" source=Oschon
+            }
+            event the-arrow-36225 122.5 name="The Arrow" {
+                sync Ability id="899C" source=Oschon
+            }
+            event arrow-trail-36317 131.7 name="Arrow Trail" duration=18.0 {
+                sync Ability id="89B2" source=Oschon
+            }
+            event downhill-1-36429 142.9 name="Downhill 1" {
+                sync Ability id="8C45" source=Oschon
+            }
+            event downhill-2-36469 146.9 name="Downhill 2" {
+                sync Ability id="8C45" source=Oschon
+            }
+            event downhill-3-36509 150.9 name="Downhill 3" {
+                sync Ability id="8C45" source=Oschon
+            }
+            event piton-pull-36579 157.9 name="Piton Pull" {
+                sync Ability source=Oschon {
+                    field id "89A9" "89AA"
+                }
+            }
+            event downhill-cast-36681 168.1 name="Downhill (cast)" {
+                sync Ability id="89A0" source=Oschon
+            }
+            event wandering-volley-36812 181.2 name="Wandering Volley" {
+                sync Ability source=Oschon {
+                    field id "89AC" "89AD"
+                }
+            }
+            event downhill-36824 182.4 name=Downhill {
+                sync Ability id="89A2" source=Oschon
+            }
+            event great-whirlwind-36847 184.7 name="Great Whirlwind" {
+                sync Ability id="89AE" source=Oschon
+            }
+            event piton-pull-36921 192.1 name="Piton Pull" {
+                sync Ability source=Oschon {
+                    field id "89A9" "89AA"
+                }
+            }
+            event flinted-foehn-x6-37026 202.6 name="Flinted Foehn x6" duration=5.6 {
+                sync Ability id="89A4" source=Oschon
+            }
+            event the-arrow-37156 215.6 name="The Arrow" {
+                sync Ability id="899C" source=Oschon
+            }
+            event altitude-37247 224.7 name=Altitude {
+                sync Ability id="89AF" source=Oschon
+            }
+            event sudden-downpour-1-37368 236.8 name="Sudden Downpour 1" {
+                sync Ability id="899A" source=Oschon
+            }
+            event sudden-downpour-2-37469 246.9 name="Sudden Downpour 2" {
+                sync Ability id="899A" source=Oschon
+            }
+        }
+        step rotation {
+            after 258.1 from="oschon-grown/opening"
+            enter Ability from="oschon-grown/opening" at=258.1 before=40.0 after=40.0 id="89B2" source=Oschon
+            after 126.4 from="oschon-grown/rotation"
+            enter Ability from="oschon-grown/rotation" at=126.4 before=40.0 after=40.0 id="89B2" source=Oschon
+            event arrow-trail-36317 0.0 name="Arrow Trail" duration=18.0 {
+                sync Ability id="89B2" source=Oschon
+            }
+            event downhill-1-36429 11.2 name="Downhill 1" {
+                sync Ability id="8C45" source=Oschon
+            }
+            event downhill-2-36469 15.2 name="Downhill 2" {
+                sync Ability id="8C45" source=Oschon
+            }
+            event downhill-3-36509 19.2 name="Downhill 3" {
+                sync Ability id="8C45" source=Oschon
+            }
+            event piton-pull-36579 26.2 name="Piton Pull" {
+                sync Ability source=Oschon {
+                    field id "89A9" "89AA"
+                }
+            }
+            event downhill-cast-36681 36.4 name="Downhill (cast)" {
+                sync Ability id="89A0" source=Oschon
+            }
+            event wandering-volley-36812 49.5 name="Wandering Volley" {
+                sync Ability source=Oschon {
+                    field id "89AC" "89AD"
+                }
+            }
+            event downhill-36824 50.7 name=Downhill {
+                sync Ability id="89A2" source=Oschon
+            }
+            event great-whirlwind-36847 53.0 name="Great Whirlwind" {
+                sync Ability id="89AE" source=Oschon
+            }
+            event piton-pull-36921 60.4 name="Piton Pull" {
+                sync Ability source=Oschon {
+                    field id "89A9" "89AA"
+                }
+            }
+            event flinted-foehn-x6-37026 70.9 name="Flinted Foehn x6" duration=5.6 {
+                sync Ability id="89A4" source=Oschon
+            }
+            event the-arrow-37156 83.9 name="The Arrow" {
+                sync Ability id="899C" source=Oschon
+            }
+            event altitude-37247 93.0 name=Altitude {
+                sync Ability id="89AF" source=Oschon
+            }
+            event sudden-downpour-1-37368 105.1 name="Sudden Downpour 1" {
+                sync Ability id="899A" source=Oschon
+            }
+            event sudden-downpour-2-37469 115.2 name="Sudden Downpour 2" {
+                sync Ability id="899A" source=Oschon
+            }
+        }
+    }
+    phase eulogia {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="116D"
+            sync 9.6 StartsUsing before=10.0 after=10.0 id="8A03" source=Eulogia
+            event dawn-of-time-40146 14.6 name="Dawn of Time" {
+                sync Ability id="8A03" source=Eulogia
+            }
+            sync 19.9 Ability id="8A02" source=Eulogia
+            sync 22.0 Ability id="8A08" source=Eulogia
+            event first-form-40314 31.4 name="First Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0A" "8A0D" "8A10"
+                }
+            }
+            event second-form-40385 38.5 name="Second Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0B" "8A0E" "8A11"
+                }
+            }
+            event third-form-40456 45.6 name="Third Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0C" "8A0F" "8A12"
+                }
+            }
+            sync 49.7 Ability id="8A16" source=Eulogia
+            event quintessence-1-40499 49.9 name="Quintessence 1" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-2-40536 53.6 name="Quintessence 2" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-3-40572 57.2 name="Quintessence 3" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            sync 71.5 Ability id="8A02" source=Eulogia
+            sync 73.7 Ability id="8A08" source=Eulogia
+            event first-form-40831 83.1 name="First Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0A" "8A0D" "8A10"
+                }
+            }
+            event second-form-40903 90.3 name="Second Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0B" "8A0E" "8A11"
+                }
+            }
+            event third-form-40974 97.4 name="Third Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0C" "8A0F" "8A12"
+                }
+            }
+            sync 101.5 Ability id="8A16" source=Eulogia
+            event quintessence-1-41017 101.7 name="Quintessence 1" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-2-41054 105.4 name="Quintessence 2" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-3-41090 109.0 name="Quintessence 3" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event sunbeam-41220 122.0 name=Sunbeam {
+                sync Ability id="8A00" source=Eulogia
+            }
+            event middle-41282 128.2 name=--middle-- {
+                sync Ability id="8A02" source=Eulogia
+            }
+            event the-whorl-41374 137.4 name="The Whorl" {
+                sync Ability id="8A2F" source=Eulogia
+            }
+            event love-s-light-41445 144.5 name="Love's Light" {
+                sync Ability id="8A30" source=Eulogia
+            }
+            event full-bright-41526 152.6 name="Full Bright" {
+                sync Ability id="8A31" source=Eulogia
+            }
+            event first-blush-1-41637 163.7 name="First Blush 1" {
+                sync Ability id="8A33" source=Eulogia
+            }
+            event first-blush-2-41657 165.7 name="First Blush 2" {
+                sync Ability id="8A34" source=Eulogia
+            }
+            event first-blush-3-41677 167.7 name="First Blush 3" {
+                sync Ability id="8A35" source=Eulogia
+            }
+            event first-blush-4-41697 169.7 name="First Blush 4" {
+                sync Ability id="8A36" source=Eulogia
+            }
+            event solar-fans-41727 172.7 name="Solar Fans" {
+                sync Ability id="8A3B" source=Eulogia
+            }
+            event radiant-rhythm-1-41758 175.8 name="Radiant Rhythm 1"
+            event radiant-rhythm-2-41779 177.9 name="Radiant Rhythm 2"
+            event radiant-rhythm-3-41800 180.0 name="Radiant Rhythm 3"
+            event radiant-rhythm-4-41821 182.1 name="Radiant Rhythm 4"
+            event radiant-finish-41876 187.6 name="Radiant Finish" {
+                sync Ability id="8A40" source=Eulogia
+            }
+            event hydrostasis-cast-41937 193.7 name="Hydrostasis (cast)" {
+                sync Ability id="8A37" source=Eulogia
+            }
+            event time-and-tide-42017 201.7 name="Time and Tide" {
+                sync Ability id="8A32" source=Eulogia
+            }
+            event hydrostasis-3-42046 204.6 name="Hydrostasis 3" {
+                sync Ability id="8A38" source=Eulogia
+            }
+            event hydrostasis-1-42076 207.6 name="Hydrostasis 1" {
+                sync Ability id="8A39" source=Eulogia
+            }
+            event hydrostasis-2-42106 210.6 name="Hydrostasis 2" {
+                sync Ability id="8A3A" source=Eulogia
+            }
+            event destructive-bolt-42189 218.9 name="Destructive Bolt" {
+                sync Ability id="8CEC" source=Eulogia
+            }
+            event middle-42230 223.0 name=--middle-- {
+                sync Ability id="8A02" source=Eulogia
+            }
+            event hieroglyphika-42303 230.3 name=Hieroglyphika {
+                sync Ability id="8A43" source=Eulogia
+            }
+            sync 247.4 Ability id="8A44" source=Eulogia
+            event hand-of-the-destroyer-42522 252.2 name="Hand of the Destroyer" {
+                sync Ability source=Eulogia {
+                    field id "8A47" "8A48"
+                }
+            }
+            event middle-42563 256.3 name=--middle-- {
+                sync Ability id="8A02" source=Eulogia
+            }
+            event matron-s-breath-42614 261.4 name="Matron's Breath" {
+                sync Ability id="8A4B" source=Eulogia
+            }
+            event blueblossoms-giltblossoms-1-42765 276.5 name="Blueblossoms/Giltblossoms 1" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event blueblossoms-giltblossoms-2-42801 280.1 name="Blueblossoms/Giltblossoms 2" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event blueblossoms-giltblossoms-3-42837 283.7 name="Blueblossoms/Giltblossoms 3" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event blueblossoms-giltblossoms-4-42873 287.3 name="Blueblossoms/Giltblossoms 4" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event torrential-tridents-42907 290.7 name="Torrential Tridents" {
+                sync Ability id="8A4E" source=Eulogia
+            }
+            event landing-1-42916 291.6 name="Landing 1"
+            event landing-2-42927 292.7 name="Landing 2"
+            event landing-3-42938 293.8 name="Landing 3"
+            event landing-4-42949 294.9 name="Landing 4"
+            event landing-5-42959 295.9 name="Landing 5"
+            event landing-6-42970 297.0 name="Landing 6"
+            event lightning-bolt-1-43051 305.1 name="Lightning Bolt 1"
+            event lightning-bolt-2-43061 306.1 name="Lightning Bolt 2"
+            event lightning-bolt-3-43071 307.1 name="Lightning Bolt 3"
+            event lightning-bolt-4-43081 308.1 name="Lightning Bolt 4"
+            event lightning-bolt-5-43091 309.1 name="Lightning Bolt 5"
+            event lightning-bolt-6-43101 310.1 name="Lightning Bolt 6"
+            event destructive-bolt-43167 316.7 name="Destructive Bolt" {
+                sync Ability id="8CEC" source=Eulogia
+            }
+            event byregot-s-strike-43271 327.1 name="Byregot's Strike" {
+                sync Ability id="8A52" source=Eulogia
+            }
+            event thousandfold-thrust-43340 334.0 name="Thousandfold Thrust" duration=5.4 {
+                sync Ability source=Eulogia {
+                    field id "8A57" "8A58"
+                }
+            }
+            event middle-43430 343.0 name=--middle-- {
+                sync Ability id="8A02" source=Eulogia
+            }
+            event as-above-so-below-43502 350.2 name="As Above, So Below" {
+                sync Ability source=Eulogia {
+                    field id "8A5B" "8A5C"
+                }
+            }
+            event climbing-shot-43623 362.3 name="Climbing Shot" {
+                sync Ability source=Eulogia {
+                    field id "8D0A" "8D0B"
+                }
+            }
+            event soaring-minuet-43728 372.8 name="Soaring Minuet" {
+                sync Ability id="8A69" source=Eulogia
+            }
+            event middle-43771 377.1 name=--middle-- {
+                sync Ability id="8A08" source=Eulogia
+            }
+            event the-builder-s-art-43829 382.9 name="The Builder's Art" {
+                sync Ability id="8A22" source=Eulogia
+            }
+            event the-destroyer-s-might-43845 384.5 name="The Destroyer's Might" {
+                sync Ability id="8A23" source=Eulogia
+            }
+            event the-warden-s-radiance-43861 386.1 name="The Warden's Radiance" {
+                sync Ability id="8A24" source=Eulogia
+            }
+            event the-traders-equity-43875 387.5 name="The Traders' Equity" {
+                sync Ability id="8A25" source=Eulogia
+            }
+            event the-matron-s-plenty-43891 389.1 name="The Matron's Plenty" {
+                sync Ability id="8A26" source=Eulogia
+            }
+            event the-keeper-s-gravity-43907 390.7 name="The Keeper's Gravity" {
+                sync Ability id="8A27" source=Eulogia
+            }
+            event the-fury-s-ambition-43921 392.1 name="The Fury's Ambition" {
+                sync Ability id="8A28" source=Eulogia
+            }
+            event the-lover-s-devotion-43937 393.7 name="The Lover's Devotion" {
+                sync Ability id="8A29" source=Eulogia
+            }
+            event the-scholar-s-wisdom-43953 395.3 name="The Scholar's Wisdom" {
+                sync Ability id="8A2A" source=Eulogia
+            }
+            event the-spinner-s-cunning-43967 396.7 name="The Spinner's Cunning" {
+                sync Ability id="8A2B" source=Eulogia
+            }
+            event the-navigator-s-command-43983 398.3 name="The Navigator's Command" {
+                sync Ability id="8A2D" source=Eulogia
+            }
+            event the-wanderer-s-whimsy-43999 399.9 name="The Wanderer's Whimsy" {
+                sync Ability id="8A2E" source=Eulogia
+            }
+            event eudaimon-eorzea-44022 402.2 name="Eudaimon Eorzea" {
+                sync Ability id="8A2C" source=Eulogia
+            }
+            sync 418.0 Ability id="8A02" source=Eulogia
+            sync 420.3 Ability id="8A08" source=Eulogia
+            event first-form-44297 429.7 name="First Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0A" "8A0D" "8A10"
+                }
+            }
+            event second-form-44369 436.9 name="Second Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0B" "8A0E" "8A11"
+                }
+            }
+            event third-form-44441 444.1 name="Third Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0C" "8A0F" "8A12"
+                }
+            }
+            sync 448.2 Ability id="8A16" source=Eulogia
+            event quintessence-1-44484 448.4 name="Quintessence 1" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-2-44521 452.1 name="Quintessence 2" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-3-44557 455.7 name="Quintessence 3" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event sunbeam-44685 468.5 name=Sunbeam {
+                sync Ability id="8A00" source=Eulogia
+            }
+            event middle-44769 476.9 name=--middle-- {
+                sync Ability id="8A02" source=Eulogia
+            }
+            event the-whorl-44862 486.2 name="The Whorl" {
+                sync Ability id="8A2F" source=Eulogia
+            }
+        }
+    }
+    // Once the scripted sequence ends, each cast selects its own repeat schedule.
+    phase eulogia-repeat {
+        step quintessence {
+            enter Ability from="eulogia/opening" at=400 before=0 after=10000 id="8A08" source=Eulogia
+            enter Ability from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A08" source=Eulogia
+            event first-form-44297 9.4 name="First Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0A" "8A0D" "8A10"
+                }
+            }
+            event second-form-44369 16.6 name="Second Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0B" "8A0E" "8A11"
+                }
+            }
+            event third-form-44441 23.8 name="Third Form" {
+                sync Ability source=Eulogia {
+                    field id "8A0C" "8A0F" "8A12"
+                }
+            }
+            sync 27.9 Ability id="8A16" source=Eulogia
+            event quintessence-1-44484 28.1 name="Quintessence 1" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-2-44521 31.8 name="Quintessence 2" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event quintessence-3-44557 35.4 name="Quintessence 3" {
+                sync Ability source=Eulogia {
+                    field id "8A17" "8A18" "8A19"
+                }
+            }
+            event sunbeam-44685 48.2 name=Sunbeam {
+                sync Ability id="8A00" source=Eulogia
+            }
+            event middle-44769 56.6 name=--middle-- {
+                sync Ability id="8A02" source=Eulogia
+            }
+            event the-whorl-44862 65.9 name="The Whorl" {
+                sync Ability id="8A2F" source=Eulogia
+            }
+        }
+        step solar-fans {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A3B" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A3B" source=Eulogia
+            event solar-fans-50030 3.0 name="Solar Fans" {
+                sync Ability id="8A3B" source=Eulogia
+            }
+            event radiant-rhythm-1-50061 6.1 name="Radiant Rhythm 1"
+            event radiant-rhythm-2-50082 8.2 name="Radiant Rhythm 2"
+            event radiant-rhythm-3-50103 10.3 name="Radiant Rhythm 3"
+            event radiant-rhythm-4-50124 12.4 name="Radiant Rhythm 4"
+            event radiant-finish-50178 17.8 name="Radiant Finish" {
+                sync Ability id="8A40" source=Eulogia
+            }
+        }
+        step matrons-breath {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A4B" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A4B" source=Eulogia
+            event matron-s-breath-51030 3.0 name="Matron's Breath" {
+                sync Ability id="8A4B" source=Eulogia
+            }
+            event blueblossoms-giltblossoms-1-51181 18.1 name="Blueblossoms/Giltblossoms 1" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event blueblossoms-giltblossoms-2-51217 21.7 name="Blueblossoms/Giltblossoms 2" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event blueblossoms-giltblossoms-3-51253 25.3 name="Blueblossoms/Giltblossoms 3" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+            event blueblossoms-giltblossoms-4-51289 28.9 name="Blueblossoms/Giltblossoms 4" {
+                sync Ability source=Eulogia {
+                    field id "8A4C" "8A4D"
+                }
+            }
+        }
+        step as-above-so-below {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 source=Eulogia {
+                field id "8A5B" "8A5C"
+            }
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 source=Eulogia {
+                field id "8A5B" "8A5C"
+            }
+            event as-above-so-below-52050 5.0 name="As Above, So Below" {
+                sync Ability source=Eulogia {
+                    field id "8A5B" "8A5C"
+                }
+            }
+            event climbing-shot-52171 17.1 name="Climbing Shot" {
+                sync Ability source=Eulogia {
+                    field id "8D0A" "8D0B"
+                }
+            }
+            event soaring-minuet-52274 27.4 name="Soaring Minuet" {
+                sync Ability id="8A69" source=Eulogia
+            }
+            event destructive-bolt-52376 37.6 name="Destructive Bolt" {
+                sync Ability id="8CEC" source=Eulogia
+            }
+        }
+        step torrential-tridents {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A4E" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A4E" source=Eulogia
+            event torrential-tridents-53020 2.0 name="Torrential Tridents" {
+                sync Ability id="8A4E" source=Eulogia
+            }
+            event landing-1-53029 2.9 name="Landing 1"
+            event landing-2-53040 4.0 name="Landing 2"
+            event landing-3-53051 5.1 name="Landing 3"
+            event landing-4-53062 6.2 name="Landing 4"
+            event landing-5-53072 7.2 name="Landing 5"
+            event landing-6-53083 8.3 name="Landing 6"
+            event lightning-bolt-1-53164 16.4 name="Lightning Bolt 1"
+            event lightning-bolt-2-53174 17.4 name="Lightning Bolt 2"
+            event lightning-bolt-3-53184 18.4 name="Lightning Bolt 3"
+            event lightning-bolt-4-53194 19.4 name="Lightning Bolt 4"
+            event lightning-bolt-5-53204 20.4 name="Lightning Bolt 5"
+            event lightning-bolt-6-53214 21.4 name="Lightning Bolt 6"
+        }
+        step loves-light {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A30" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A30" source=Eulogia
+            event love-s-light-54040 4.0 name="Love's Light" {
+                sync Ability id="8A30" source=Eulogia
+            }
+            event full-bright-54121 12.1 name="Full Bright" {
+                sync Ability id="8A31" source=Eulogia
+            }
+            event first-blush-1-54232 23.2 name="First Blush 1" {
+                sync Ability id="8A33" source=Eulogia
+            }
+            event first-blush-2-54252 25.2 name="First Blush 2" {
+                sync Ability id="8A34" source=Eulogia
+            }
+            event first-blush-3-54272 27.2 name="First Blush 3" {
+                sync Ability id="8A35" source=Eulogia
+            }
+            event first-blush-4-54292 29.2 name="First Blush 4" {
+                sync Ability id="8A36" source=Eulogia
+            }
+        }
+        step hieroglyphika {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A43" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A43" source=Eulogia
+            event hieroglyphika-55050 5.0 name=Hieroglyphika {
+                sync Ability id="8A43" source=Eulogia
+            }
+            sync 22.1 Ability id="8A44" source=Eulogia
+            event hand-of-the-destroyer-55268 26.8 name="Hand of the Destroyer" {
+                sync Ability source=Eulogia {
+                    field id "8A47" "8A48"
+                }
+            }
+            event destructive-bolt-55379 37.9 name="Destructive Bolt" {
+                sync Ability id="8CEC" source=Eulogia
+            }
+        }
+        step hydrostasis {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A37" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A37" source=Eulogia
+            event hydrostasis-56040 4.0 name=Hydrostasis {
+                sync Ability id="8A37" source=Eulogia
+            }
+            event time-and-tide-56120 12.0 name="Time and Tide" {
+                sync Ability id="8A32" source=Eulogia
+            }
+            event hydrostasis-3-56149 14.9 name="Hydrostasis 3" {
+                sync Ability id="8A38" source=Eulogia
+            }
+            event hydrostasis-1-56179 17.9 name="Hydrostasis 1" {
+                sync Ability id="8A39" source=Eulogia
+            }
+            event hydrostasis-2-56209 20.9 name="Hydrostasis 2" {
+                sync Ability id="8A3A" source=Eulogia
+            }
+        }
+        step byregots-strike {
+            enter StartsUsing from="eulogia/opening" at=400 before=0 after=10000 id="8A52" source=Eulogia
+            enter StartsUsing from-phase=eulogia-repeat at=0.1 before=0 after=10000 id="8A52" source=Eulogia
+            event byregot-s-strike-57060 6.0 name="Byregot's Strike" {
+                sync Ability id="8A52" source=Eulogia
+            }
+            event thousandfold-thrust-57129 12.9 name="Thousandfold Thrust" duration=5.4 {
+                sync Ability source=Eulogia {
+                    field id "8A57" "8A58"
+                }
+            }
+            event destructive-bolt-57271 27.1 name="Destructive Bolt" {
+                sync Ability id="8CEC" source=Eulogia
+            }
+        }
+    }
+}

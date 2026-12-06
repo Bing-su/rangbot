@@ -1,0 +1,790 @@
+// Adapted from cactbot's 06-ew/alliance/euphrosyne.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 Euphrosyne {
+    start SystemLogMessage id="7DC" {
+        field param1 "10A9" "10AB" "10AD" "10BC"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase nophica {
+        step main {
+            enter SystemLogMessage id="7DC" param1="10A9"
+            enter Ability from="nophica/main" at=322.3 before=50.0 after=50.0 resume-at=170.3 id="7C08" source=Nophica
+            sync 7.0 StartsUsing before=20.0 after=20.0 id="7C24" source=Nophica
+            event abundance-10120 12.0 name=Abundance {
+                sync Ability before=2.5 after=2.5 id="7C24" source=Nophica
+            }
+            event matron-s-plenty-10207 20.7 name="Matron's Plenty" {
+                sync Ability before=2.5 after=2.5 id="7C08" source=Nophica
+            }
+            event the-giving-land-10318 31.8 name="The Giving Land" {
+                sync Ability before=2.5 after=2.5 id="801A" source=Nophica
+            }
+            event spring-flowers-10320 32.0 name="Spring Flowers" {
+                sync Ability before=2.5 after=2.5 id="7C10" source=Nophica
+            }
+            sync 34.9 Ability before=2.5 after=2.5 id="7C0A" source=Nophica
+            event the-giving-land-10430 43.0 name="The Giving Land" {
+                sync Ability before=2.5 after=2.5 id="8018" source=Nophica
+            }
+            event matron-s-harvest-10561 56.1 name="Matron's Harvest" {
+                sync Ability before=2.5 after=2.5 id="7C1D" source=Nophica
+            }
+            sync 68.2 Ability before=2.5 after=2.5 id="7C0B" source=Nophica
+            event reaper-s-gale-1-10688 68.8 name="Reaper's Gale 1"
+            event reaper-s-gale-2-10712 71.2 name="Reaper's Gale 2"
+            event matron-s-plenty-10759 75.9 name="Matron's Plenty" {
+                sync Ability before=2.5 after=2.5 id="7C08" source=Nophica
+            }
+            event floral-haze-10840 84.0 name="Floral Haze" {
+                sync Ability before=2.5 after=2.5 id="7DEB" source=Nophica
+            }
+            event the-giving-land-10921 92.1 name="The Giving Land" {
+                sync Ability before=2.5 after=2.5 id="8018" source=Nophica
+            }
+            sync 94.2 Ability before=2.5 after=2.5 id="7C0A" source=Nophica
+            event the-giving-land-11023 102.3 name="The Giving Land" {
+                sync Ability before=2.5 after=2.5 id="801A" source=Nophica
+            }
+            event matron-s-harvest-11155 115.5 name="Matron's Harvest" {
+                sync Ability before=2.5 after=2.5 id="7C1E" source=Nophica
+            }
+            event middle-11237 123.7 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7C25" source=Nophica
+            }
+            event blueblossoms-giltblossoms-1-11438 143.8 name="Blueblossoms/Giltblossoms 1" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-2-11498 149.8 name="Blueblossoms/Giltblossoms 2" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-3-11558 155.8 name="Blueblossoms/Giltblossoms 3" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event abundance-11615 161.5 name=Abundance {
+                sync Ability before=2.5 after=2.5 id="7C24" source=Nophica
+            }
+            event matron-s-plenty-11703 170.3 name="Matron's Plenty" {
+                sync Ability before=2.5 after=2.5 id="7C08" source=Nophica
+            }
+            event floral-haze-11794 179.4 name="Floral Haze" {
+                sync Ability before=2.5 after=2.5 id="7DEB" source=Nophica
+            }
+            event landwaker-11855 185.5 name=Landwaker {
+                sync Ability before=2.5 after=2.5 id="7C19" source=Nophica
+            }
+            sync 192.6 Ability before=2.5 after=2.5 id="7C0C" source=Nophica
+            event reaper-s-gale-1-11932 193.2 name="Reaper's Gale 1"
+            event landwaker-11955 195.5 name=Landwaker {
+                sync Ability before=2.5 after=2.5 id="7C1C" source=Nophica
+            }
+            event reaper-s-gale-2-11956 195.6 name="Reaper's Gale 2"
+            event the-giving-land-11996 199.6 name="The Giving Land" {
+                sync Ability before=2.5 after=2.5 id="8018" source=Nophica
+            }
+            event sowing-circle-12067 206.7 name="Sowing Circle" duration=14.3 {
+                sync Ability before=2.5 after=2.5 id="7C11" source=Nophica
+            }
+            sync 208.8 Ability before=2.5 after=2.5 id="7C0A" source=Nophica
+            event the-giving-land-12158 215.8 name="The Giving Land" {
+                sync Ability before=2.5 after=2.5 id="801A" source=Nophica
+            }
+            event matron-s-harvest-12279 227.9 name="Matron's Harvest" {
+                sync Ability before=2.5 after=2.5 id="7C1E" source=Nophica
+            }
+            sync 236.1 Ability before=2.5 after=2.5 id="7C25" source=Nophica
+            event matron-s-breath-12405 240.5 name="Matron's Breath" {
+                sync Ability before=2.5 after=2.5 id="7C1F" source=Nophica
+            }
+            event blueblossoms-giltblossoms-1-12561 256.1 name="Blueblossoms/Giltblossoms 1" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-2-12597 259.7 name="Blueblossoms/Giltblossoms 2" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-3-12633 263.3 name="Blueblossoms/Giltblossoms 3" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-4-12669 266.9 name="Blueblossoms/Giltblossoms 4" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-5-12705 270.5 name="Blueblossoms/Giltblossoms 5" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event blueblossoms-giltblossoms-6-12741 274.1 name="Blueblossoms/Giltblossoms 6" {
+                sync Ability before=2.5 after=2.5 source=Nophica {
+                    field id "7C20" "7C21"
+                }
+            }
+            event furrow-12801 280.1 name=Furrow {
+                sync Ability before=2.5 after=2.5 id="7C16" source=Nophica
+            }
+            event heavens-earth-12882 288.2 name="Heavens' Earth" {
+                sync Ability before=2.5 after=2.5 id="7C22" source=Nophica
+            }
+            event abundance-12994 299.4 name=Abundance {
+                sync Ability before=2.5 after=2.5 id="7C24" source=Nophica
+            }
+            event abundance-13085 308.5 name=Abundance {
+                sync Ability before=2.5 after=2.5 id="7C24" source=Nophica
+            }
+            event matron-s-plenty-13223 322.3 name="Matron's Plenty"
+            event floral-haze-13314 331.4 name="Floral Haze"
+            event landwaker-13375 337.5 name=Landwaker
+            event reaper-s-gale-1-13452 345.2 name="Reaper's Gale 1"
+            event landwaker-13475 347.5 name=Landwaker
+            event reaper-s-gale-2-13476 347.6 name="Reaper's Gale 2"
+            event the-giving-land-13516 351.6 name="The Giving Land"
+            event sowing-circle-13587 358.7 name="Sowing Circle"
+            event the-giving-land-13678 367.8 name="The Giving Land"
+        }
+    }
+    phase althyk-and-nymeia {
+        step main {
+            enter SystemLogMessage id="7DC" param1="10AB"
+            sync 9.0 StartsUsing before=10.0 after=10.0 id="7A38" source=Nymeia
+            event spinner-s-wheel-20135 13.5 name="Spinner's Wheel" {
+                sync Ability before=2.5 after=2.5 id="7A38" source=Nymeia
+            }
+            sync 19.2 StartsUsing before=10.0 after=10.0 id="7A46" source=Althyk
+            event mythril-greataxe-20262 26.2 name="Mythril Greataxe" {
+                sync Ability before=2.5 after=2.5 id="7A46" source=Althyk
+            }
+            event spinner-s-wheel-20411 41.1 name="Spinner's Wheel" {
+                sync Ability before=10.0 after=10.0 id="7A38" source=Nymeia
+            }
+            event time-and-tide-20527 52.7 name="Time and Tide" {
+                sync Ability before=2.5 after=2.5 id="7A39" source=Althyk
+            }
+            sync 73.9 StartsUsing before=10.0 after=10.0 id="7A47" source=Althyk
+            event axioma-20789 78.9 name=Axioma {
+                sync Ability before=2.5 after=2.5 id="7A47" source=Althyk
+            }
+            event hydroptosis-20872 87.2 name=Hydroptosis {
+                sync Ability before=2.5 after=2.5 id="7A44" source=Nymeia
+            }
+            event inexorable-pull-20992 99.2 name="Inexorable Pull" {
+                sync Ability before=2.5 after=2.5 id="7A42" source=Althyk
+            }
+            event hydrorythmos-21139 113.9 name=Hydrorythmos duration=8.0 {
+                sync Ability before=2.5 after=2.5 id="7A3F" source=Nymeia
+            }
+            event mythril-greataxe-21256 125.6 name="Mythril Greataxe" {
+                sync Ability before=2.5 after=2.5 id="7A46" source=Althyk
+            }
+            event middle-21378 137.8 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7A4A" source=Althyk
+            }
+            event hydrostasis-21441 144.1 name=Hydrostasis {
+                sync Ability before=2.5 after=2.5 id="7A3A" source=Nymeia
+            }
+            event petrai-21451 145.1 name=Petrai {
+                sync Ability before=2.5 after=2.5 id="7A48" source=Althyk
+            }
+            event hydrostasis-1-21612 161.2 name="Hydrostasis 1" {
+                sync Ability before=2.5 after=2.5 id="7A3B" source=Nymeia
+            }
+            event hydrostasis-2-21642 164.2 name="Hydrostasis 2" {
+                sync Ability before=2.5 after=2.5 id="7A3C" source=Nymeia
+            }
+            event hydrostasis-3-21672 167.2 name="Hydrostasis 3" {
+                sync Ability before=2.5 after=2.5 id="7A3D" source=Nymeia
+            }
+            event spinner-s-wheel-21851 185.1 name="Spinner's Wheel" {
+                sync Ability before=20.0 after=20.0 id="7A38" source=Nymeia
+            }
+            event mythril-greataxe-22140 214.0 name="Mythril Greataxe" {
+                sync Ability before=2.5 after=2.5 id="7A46" source=Althyk
+            }
+            event hydroptosis-22184 218.4 name=Hydroptosis {
+                sync Ability before=2.5 after=2.5 id="7A44" source=Nymeia
+            }
+            event petrai-22352 235.2 name=Petrai {
+                sync Ability before=2.5 after=2.5 id="7A48" source=Althyk
+            }
+            event middle-22402 240.2 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7A4A" source=Althyk
+            }
+            event philotes-22439 243.9 name=Philotes {
+                sync Ability before=2.5 after=2.5 source=Althyk {
+                    field id "7A35" "7A36"
+                }
+            }
+            event hydrostasis-22477 247.7 name=Hydrostasis {
+                sync Ability before=20.0 after=20.0 id="7A3A" source=Nymeia
+            }
+            event time-and-tide-22610 261.0 name="Time and Tide" {
+                sync Ability before=2.5 after=2.5 id="7A39" source=Althyk
+            }
+            event hydrostasis-1-22618 261.8 name="Hydrostasis 1" {
+                sync Ability before=2.5 after=2.5 id="7A3E" source=Nymeia
+            }
+            event hydrostasis-2-22648 264.8 name="Hydrostasis 2" {
+                sync Ability before=2.5 after=2.5 id="7A3B" source=Nymeia
+            }
+            event hydrostasis-3-22678 267.8 name="Hydrostasis 3" {
+                sync Ability before=2.5 after=2.5 id="7A3C" source=Nymeia
+            }
+            sync 284.5 StartsUsing before=20.0 after=20.0 id="7A47" source=Althyk
+            event axioma-22895 289.5 name=Axioma {
+                sync Ability before=2.5 after=2.5 id="7A47" source=Althyk
+            }
+            event spinner-s-wheel-23023 302.3 name="Spinner's Wheel" {
+                sync Ability before=2.5 after=2.5 id="7A38" source=Nymeia
+            }
+            event hydrorythmos-23094 309.4 name=Hydrorythmos {
+                sync Ability before=2.5 after=2.5 id="7A3F" source=Nymeia
+            }
+            event time-and-tide-23138 313.8 name="Time and Tide" {
+                sync Ability before=2.5 after=2.5 id="7A39" source=Althyk
+            }
+            event philotes-23221 322.1 name=Philotes {
+                sync Ability before=2.5 after=2.5 id="7A36" source=Althyk
+            }
+            event hydroptosis-23392 339.2 name=Hydroptosis {
+                sync Ability before=2.5 after=2.5 id="7A44" source=Nymeia
+            }
+            event inexorable-pull-23432 343.2 name="Inexorable Pull" {
+                sync Ability before=2.5 after=2.5 id="7A42" source=Althyk
+            }
+            event petrai-23564 356.4 name=Petrai {
+                sync Ability before=2.5 after=2.5 id="7A48" source=Althyk
+            }
+            event axioma-23724 372.4 name=Axioma {
+                sync Ability before=2.5 after=2.5 id="7A47" source=Althyk
+            }
+            event spinner-s-wheel-23851 385.1 name="Spinner's Wheel" {
+                sync Ability before=2.5 after=2.5 id="7A38" source=Nymeia
+            }
+            event mythril-greataxe-23879 387.9 name="Mythril Greataxe" {
+                sync Ability before=2.5 after=2.5 id="7A46" source=Althyk
+            }
+            event middle-23901 390.1 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7A4A" source=Althyk
+            }
+            event philotes-23935 393.5 name=Philotes {
+                sync Ability before=2.5 after=2.5 id="7A36" source=Althyk
+            }
+            event hydrostasis-24016 401.6 name=Hydrostasis {
+                sync Ability before=20.0 after=20.0 id="7A3A" source=Nymeia
+            }
+            event time-and-tide-24136 413.6 name="Time and Tide" {
+                sync Ability before=2.5 after=2.5 id="7A39" source=Althyk
+            }
+            event hydrostasis-1-24156 415.6 name="Hydrostasis 1" {
+                sync Ability before=2.5 after=2.5 id="7A3E" source=Nymeia
+            }
+            event hydrostasis-2-24186 418.6 name="Hydrostasis 2" {
+                sync Ability before=2.5 after=2.5 id="7A3B" source=Nymeia
+            }
+            event hydrostasis-3-24216 421.6 name="Hydrostasis 3" {
+                sync Ability before=2.5 after=2.5 id="7A3C" source=Nymeia
+            }
+            event axioma-24419 441.9 name=Axioma {
+                sync Ability before=2.5 after=2.5 id="7A47" source=Althyk
+            }
+            event philotes-24472 447.2 name=Philotes {
+                sync Ability before=2.5 after=2.5 id="7A36" source=Althyk
+            }
+            event spinner-s-wheel-24559 455.9 name="Spinner's Wheel" {
+                sync Ability before=20.0 after=20.0 id="7A38" source=Nymeia
+            }
+            event hydrorythmos-24630 463.0 name=Hydrorythmos {
+                sync Ability before=2.5 after=2.5 id="7A3F" source=Nymeia
+            }
+            event time-and-tide-24674 467.4 name="Time and Tide" {
+                sync Ability before=2.5 after=2.5 id="7A39" source=Althyk
+            }
+            event philotes-24757 475.7 name=Philotes {
+                sync Ability before=2.5 after=2.5 id="7A36" source=Althyk
+            }
+            event hydroptosis-24888 488.8 name=Hydroptosis {
+                sync Ability before=2.5 after=2.5 id="7A44" source=Nymeia
+            }
+            event inexorable-pull-24928 492.8 name="Inexorable Pull" {
+                sync Ability before=2.5 after=2.5 id="7A42" source=Althyk
+            }
+            sync 496.9 Ability before=2.5 after=2.5 id="7A4A" source=Althyk
+            sync 509.3 StartsUsing before=200.0 after=200.0 id="7A4C" source=Althyk
+            event neikos-enrage-25193 519.3 name="Neikos Enrage" {
+                sync Ability before=2.5 after=2.5 id="7A4C" source=Althyk
+            }
+        }
+    }
+    phase halone {
+        step main {
+            enter SystemLogMessage id="7DC" param1="10AD"
+            enter Ability from="halone/main" at=742.2 before=50.0 after=50.0 resume-at=578.1 id="7D7C" source=Halone
+            sync 9.0 StartsUsing before=2.5 after=2.5 id="7D79" source=Halone
+            event rain-of-spears-x3-30130 13.0 name="Rain of Spears x3" {
+                sync Ability before=2.5 after=2.5 id="7D79" source=Halone
+            }
+            sync 24.6 StartsUsing before=2.5 after=2.5 id="7D45" source=Halone
+            sync 37.9 Ability before=2.5 after=2.5 id="7D45" source=Halone
+            event tetrapagos-1-30381 38.1 name="Tetrapagos 1"
+            event tetrapagos-2-30401 40.1 name="Tetrapagos 2"
+            event tetrapagos-3-30421 42.1 name="Tetrapagos 3"
+            event tetrapagos-4-30441 44.1 name="Tetrapagos 4"
+            sync 49.2 StartsUsing before=2.5 after=2.5 id="7D45" source=Halone
+            sync 62.2 Ability before=2.5 after=2.5 id="7D45" source=Halone
+            event tetrapagos-1-30624 62.4 name="Tetrapagos 1"
+            event tetrapagos-2-30644 64.4 name="Tetrapagos 2"
+            event tetrapagos-3-30664 66.4 name="Tetrapagos 3"
+            event tetrapagos-4-30684 68.4 name="Tetrapagos 4"
+            sync 77.4 Ability before=2.5 after=2.5 id="80AD" source=Halone
+            event doom-spear-1-30784 78.4 name="Doom Spear 1" {
+                sync Ability before=2.5 after=2.5 id="80AF" source=Halone
+            }
+            event doom-spear-2-30804 80.4 name="Doom Spear 2" {
+                sync Ability before=2.5 after=2.5 id="80B0" source=Halone
+            }
+            event doom-spear-3-30824 82.4 name="Doom Spear 3" {
+                sync Ability before=2.5 after=2.5 id="80B1" source=Halone
+            }
+            event spears-three-30878 87.8 name="Spears Three" {
+                sync Ability before=2.5 after=2.5 id="7D77" source=Halone
+            }
+            event middle-30950 95.0 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            event thousandfold-thrust-31029 102.9 name="Thousandfold Thrust" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D57" source=Halone
+            }
+            event middle-31117 111.7 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            event thousandfold-thrust-31198 119.8 name="Thousandfold Thrust" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D57" source=Halone
+            }
+            event middle-31299 129.9 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            sync 136.3 Ability before=2.5 after=2.5 id="7D5A" source=Halone
+            event lochos-31422 142.2 name=Lochos duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D5B" source=Halone
+            }
+            event middle-31493 149.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            event will-of-the-fury-31537 153.7 name="Will of the Fury" {
+                sync Ability before=2.5 after=2.5 id="7D5D" source=Halone
+            }
+            sync 159.6 Ability before=2.5 after=2.5 id="7D5E" source=Halone
+            sync 161.6 Ability before=2.5 after=2.5 id="7D5F" source=Halone
+            sync 163.6 Ability before=2.5 after=2.5 id="7D60" source=Halone
+            sync 165.6 Ability before=2.5 after=2.5 id="7D61" source=Halone
+            event wrath-of-halone-31659 165.9 name="Wrath of Halone" {
+                sync Ability before=2.5 after=2.5 id="7D63" source=Halone
+            }
+            event north-31803 180.3 name=--north-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            sync 182.0 Ability before=2.5 after=2.5 id="7D68" source=Halone
+            event untargetable-31850 185.0 name=--untargetable--
+            event adds-targetable-31878 187.8 name="--adds targetable--"
+            event niphas-32050 205.0 name=Niphas {
+                sync Ability before=2.5 after=2.5 id="7D69" source="Glacial Spear"
+            }
+            event ice-dart-32050 205.0 name="Ice Dart" {
+                sync Ability before=2.5 after=2.5 id="7D66" source=Halone
+            }
+            event cheimon-32230 223.0 name=Cheimon {
+                sync Ability before=2.5 after=2.5 id="7D6A" source="Glacial Spear"
+            }
+            event ice-dart-32390 239.0 name="Ice Dart" {
+                sync Ability before=2.5 after=2.5 id="7D66" source=Halone
+            }
+            event fury-s-aegis-35000 500.0 name="Fury's Aegis" {
+                sync Ability before=500.0 after=0.0 id="7D6E" source=Halone
+            }
+            event shockwave-35010 501.0 name=Shockwave {
+                sync Ability before=2.5 after=2.5 id="7D6F" source=Halone
+            }
+            event fury-s-aegis-35089 508.9 name="Fury's Aegis" duration=8.5 {
+                sync Ability before=2.5 after=2.5 id="7D70" source=Halone
+            }
+            sync 509.5 Ability before=2.5 after=2.5 id="7D71" source=Halone
+            sync 509.9 Ability before=2.5 after=2.5 id="7D72" source=Halone
+            sync 510.5 Ability before=2.5 after=2.5 id="7D73" source=Halone
+            sync 511.1 Ability before=2.5 after=2.5 id="7D74" source=Halone
+            sync 517.4 Ability before=2.5 after=2.5 id="7D75" source=Halone
+            sync 525.4 Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            event targetable-35254 525.4 name=--targetable--
+            event middle-35318 531.8 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            sync 538.2 Ability before=2.5 after=2.5 id="7D5A" source=Halone
+            event thousandfold-thrust-35477 547.7 name="Thousandfold Thrust" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D57" source=Halone
+            }
+            event lochos-35479 547.9 name=Lochos duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D5B" source=Halone
+            }
+            event ice-dart-35569 556.9 name="Ice Dart" {
+                sync Ability before=2.5 after=2.5 id="7D66" source=Halone
+            }
+            event will-of-the-fury-35616 561.6 name="Will of the Fury" {
+                sync Ability before=2.5 after=2.5 id="7D5D" source=Halone
+            }
+            sync 567.5 Ability before=2.5 after=2.5 id="7D5E" source=Halone
+            sync 569.5 Ability before=2.5 after=2.5 id="7D5F" source=Halone
+            sync 571.5 Ability before=2.5 after=2.5 id="7D60" source=Halone
+            sync 573.5 Ability before=2.5 after=2.5 id="7D61" source=Halone
+            event wrath-of-halone-35738 573.8 name="Wrath of Halone" {
+                sync Ability before=2.5 after=2.5 id="7D63" source=Halone
+            }
+            sync 575.5 Ability before=2.5 after=2.5 id="7D62" source=Halone
+            sync 578.1 Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            sync 592.5 Ability before=2.5 after=2.5 id="7D59" source=Halone
+            event tetrapagos-1-35927 592.7 name="Tetrapagos 1"
+            event tetrapagos-2-35947 594.7 name="Tetrapagos 2"
+            event tetrapagos-3-35967 596.7 name="Tetrapagos 3"
+            event tetrapagos-4-35987 598.7 name="Tetrapagos 4"
+            event thousandfold-thrust-36028 602.8 name="Thousandfold Thrust" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D57" source=Halone
+            }
+            event middle-36152 615.2 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="80AD" source=Halone
+            }
+            event doom-spear-1-36162 616.2 name="Doom Spear 1" {
+                sync Ability before=2.5 after=2.5 id="80AF" source=Halone
+            }
+            event doom-spear-2-36182 618.2 name="Doom Spear 2" {
+                sync Ability before=2.5 after=2.5 id="80B0" source=Halone
+            }
+            event doom-spear-3-36202 620.2 name="Doom Spear 3" {
+                sync Ability before=2.5 after=2.5 id="80B1" source=Halone
+            }
+            event rain-of-spears-x3-36256 625.6 name="Rain of Spears x3" {
+                sync Ability before=2.5 after=2.5 id="7D79" source=Halone
+            }
+            event middle-36388 638.8 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            event chalaza-36435 643.5 name=Chalaza {
+                sync Ability before=2.5 after=2.5 id="7D65" source=Halone
+            }
+            event ice-rondel-36504 650.4 name="Ice Rondel" {
+                sync Ability before=2.5 after=2.5 id="7D67" source=Halone
+            }
+            event ice-dart-36504 650.4 name="Ice Dart" {
+                sync Ability before=2.5 after=2.5 id="7D66" source=Halone
+            }
+            sync 661.7 Ability before=2.5 after=2.5 id="7D45" source=Halone
+            event tetrapagos-1-36619 661.9 name="Tetrapagos 1"
+            event tetrapagos-2-36639 663.9 name="Tetrapagos 2"
+            event tetrapagos-3-36659 665.9 name="Tetrapagos 3"
+            event tetrapagos-4-36679 667.9 name="Tetrapagos 4"
+            event spears-three-36742 674.2 name="Spears Three" {
+                sync Ability before=2.5 after=2.5 id="7D77" source=Halone
+            }
+            event middle-36803 680.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7D7C" source=Halone
+            }
+            sync 686.7 Ability before=2.5 after=2.5 id="7D5A" source=Halone
+            event thousandfold-thrust-36966 696.6 name="Thousandfold Thrust" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D57" source=Halone
+            }
+            event lochos-36966 696.6 name=Lochos duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="7D5B" source=Halone
+            }
+            event ice-dart-37057 705.7 name="Ice Dart" {
+                sync Ability before=2.5 after=2.5 id="7D66" source=Halone
+            }
+            event will-of-the-fury-37104 710.4 name="Will of the Fury" {
+                sync Ability before=2.5 after=2.5 id="7D5D" source=Halone
+            }
+            sync 716.3 Ability before=2.5 after=2.5 id="7D5E" source=Halone
+            sync 718.3 Ability before=2.5 after=2.5 id="7D5F" source=Halone
+            sync 720.3 Ability before=2.5 after=2.5 id="7D60" source=Halone
+            sync 722.3 Ability before=2.5 after=2.5 id="7D61" source=Halone
+            event wrath-of-halone-37226 722.6 name="Wrath of Halone" {
+                sync Ability before=2.5 after=2.5 id="7D63" source=Halone
+            }
+            sync 724.3 Ability before=2.5 after=2.5 id="7D62" source=Halone
+            event rain-of-spears-37311 731.1 name="Rain of Spears" {
+                sync Ability before=2.5 after=2.5 id="7D79" source=Halone
+            }
+            event middle-37422 742.2 name=--middle--
+            event tetrapagos-1-37568 756.8 name="Tetrapagos 1"
+            event tetrapagos-2-37588 758.8 name="Tetrapagos 2"
+            event tetrapagos-3-37608 760.8 name="Tetrapagos 3"
+            event tetrapagos-4-37628 762.8 name="Tetrapagos 4"
+            event thousandfold-thrust-37669 766.9 name="Thousandfold Thrust"
+        }
+    }
+    phase menphina {
+        step main {
+            enter SystemLogMessage id="7DC" param1="10BC"
+            enter Ability from="menphina/main" at=785.4 before=50.0 after=50.0 resume-at=586.4 id="7BEE" source=Menphina
+            event blue-moon-40131 13.1 name="Blue Moon" {
+                sync Ability before=2.5 after=2.5 id="7BFA" source=Menphina
+            }
+            event love-s-light-40209 20.9 name="Love's Light" {
+                sync Ability before=2.5 after=2.5 id="7BB8" source=Menphina
+            }
+            event full-bright-40266 26.6 name="Full Bright" {
+                sync Ability before=2.5 after=2.5 id="7BBB" source=Menphina
+            }
+            event first-blush-40380 38.0 name="First Blush" {
+                sync Ability before=2.5 after=2.5 id="7BBC" source=Menphina
+            }
+            event middle-40403 40.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7BD3" source=Menphina
+            }
+            event midnight-frost-40486 48.6 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BCB" "7BCC"
+                }
+            }
+            event lunar-kiss-40612 61.2 name="Lunar Kiss" {
+                sync Ability before=2.5 after=2.5 id="7BF7" source=Menphina
+            }
+            sync 70.0 Ability before=2.5 after=2.5 id="7BF5" source=Menphina
+            event silver-mirror-1-40700 70.0 name="Silver Mirror 1"
+            event silver-mirror-2-40720 72.0 name="Silver Mirror 2"
+            event silver-mirror-3-40740 74.0 name="Silver Mirror 3"
+            sync 76.7 Ability before=2.5 after=2.5 id="7BC8" source=Menphina
+            event moonset-1-40777 77.7 name="Moonset 1"
+            event moonset-2-40799 79.9 name="Moonset 2"
+            event moonset-3-40821 82.1 name="Moonset 3"
+            event winter-halo-40885 88.5 name="Winter Halo" {
+                sync Ability before=2.5 after=2.5 id="7BC6" source=Menphina
+            }
+            event love-s-light-40972 97.2 name="Love's Light" {
+                sync Ability before=2.5 after=2.5 id="7BB9" source=Menphina
+            }
+            event full-bright-41029 102.9 name="Full Bright" {
+                sync Ability before=2.5 after=2.5 id="7BBB" source=Menphina
+            }
+            event lovers-bridge-1-41099 109.9 name="Lovers' Bridge 1" {
+                sync Ability before=2.5 after=2.5 id="7BBD" source=Menphina
+            }
+            event middle-41128 112.8 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7BD3" source=Menphina
+            }
+            event lovers-bridge-2-41160 116.0 name="Lovers' Bridge 2" {
+                sync Ability before=2.5 after=2.5 id="7BBE" source=Menphina
+            }
+            event midnight-frost-41210 121.0 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BCB" "7BCC"
+                }
+            }
+            sync 125.8 Ability before=2.5 after=2.5 id="7BD3" source=Menphina
+            event selenain-mysteria-41315 131.5 name="Selenain Mysteria" {
+                sync Ability before=2.5 after=2.5 id="7ABC" source=Menphina
+            }
+            event untargetable-41315 131.5 name=--untargetable--
+            event adds-targetable-41358 135.8 name="--adds targetable--"
+            event ancient-blizzard-41454 145.4 name="Ancient Blizzard"
+            event keen-moonbeam-41483 148.3 name="Keen Moonbeam" {
+                sync Ability before=2.5 after=2.5 id="7BF4" source=Menphina
+            }
+            event ancient-blizzard-41552 155.2 name="Ancient Blizzard"
+            event keen-moonbeam-41629 162.9 name="Keen Moonbeam" {
+                sync Ability before=2.5 after=2.5 id="7BF4" source=Menphina
+            }
+            event ancient-blizzard-41698 169.8 name="Ancient Blizzard"
+            sync 500.0 StartsUsing before=500.0 after=0.0 id="8064" source=Menphina
+            event rise-of-the-twin-moons-45100 510.0 name="Rise of the Twin Moons" {
+                sync Ability before=2.5 after=2.5 id="8064" source=Menphina
+            }
+            event targetable-45132 513.2 name=--targetable--
+            event midnight-frost-45266 526.6 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BD7" "7BD8" "7BD9" "7BDA"
+                }
+            }
+            event waxing-claw-45268 526.8 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            event playful-orbit-45355 535.5 name="Playful Orbit" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE2" "7BE3"
+                }
+            }
+            event midnight-frost-45457 545.7 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE4" "7BE5" "7BE6" "7BE7" "7F0A" "7F0B" "7F0C" "7F0D"
+                }
+            }
+            event waxing-claw-45458 545.8 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            sync 548.8 Ability before=2.5 after=2.5 source=Menphina {
+                field id "7C06" "7C07"
+            }
+            event blue-moon-45589 558.9 name="Blue Moon" {
+                sync Ability before=2.5 after=2.5 id="7BFB" source=Menphina
+            }
+            sync 566.7 Ability before=2.5 after=2.5 id="7BF3" source=Menphina
+            event keen-moonbeam-45733 573.3 name="Keen Moonbeam" {
+                sync Ability before=2.5 after=2.5 id="7BF4" source=Menphina
+            }
+            event midnight-frost-45793 579.3 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BD7" "7BD8" "7BD9" "7BDA"
+                }
+            }
+            event waxing-claw-45794 579.4 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            event cratering-chill-45864 586.4 name="Cratering Chill" {
+                sync Ability before=2.5 after=2.5 id="7BEE" source=Menphina
+            }
+            event winter-solstice-45935 593.5 name="Winter Solstice" {
+                sync Ability before=2.5 after=2.5 id="7BED" source=Menphina
+            }
+            sync 593.8 Ability before=2.5 after=2.5 id="7BEF" source=Menphina
+            event playful-orbit-45979 597.9 name="Playful Orbit" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE2" "7BE3"
+                }
+            }
+            event winter-halo-46081 608.1 name="Winter Halo" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE8" "7BE9" "7F0E" "7F0F" "7BDB" "7BDC"
+                }
+            }
+            event waxing-claw-46082 608.2 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            sync 611.2 Ability before=2.5 after=2.5 source=Menphina {
+                field id "7C06" "7C07"
+            }
+            event moonset-rays-46193 619.3 name="Moonset Rays" {
+                sync Ability before=2.5 after=2.5 id="80F9" source=Menphina
+            }
+            event love-s-light-46280 628.0 name="Love's Light" {
+                sync Ability before=2.5 after=2.5 id="7BC3" source=Menphina
+            }
+            event full-bright-46327 632.7 name="Full Bright" {
+                sync Ability before=2.5 after=2.5 id="7BC5" source=Menphina
+            }
+            sync 639.5 Ability before=2.5 after=2.5 id="7BBD" source=Menphina
+            event lovers-bridge-1-46455 645.5 name="Lovers' Bridge 1"
+            event lovers-bridge-2-46455 645.5 name="Lovers' Bridge 2"
+            sync 651.6 Ability before=2.5 after=2.5 id="7AAA" source=Menphina
+            event silver-mirror-1-46516 651.6 name="Silver Mirror 1"
+            event silver-mirror-2-46536 653.6 name="Silver Mirror 2"
+            event silver-mirror-3-46556 655.6 name="Silver Mirror 3"
+            event midnight-frost-winter-halo-46613 661.3 name="Midnight Frost/Winter Halo" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BD7" "7BD8" "7BD9" "7BDA" "7BE8" "7BE9" "7F0E" "7F0F" "7BDB" "7BDC"
+                }
+            }
+            event waxing-claw-46615 661.5 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            event love-s-light-46715 671.5 name="Love's Light" {
+                sync Ability before=2.5 after=2.5 id="7BC2" source=Menphina
+            }
+            event full-bright-46762 676.2 name="Full Bright" {
+                sync Ability before=2.5 after=2.5 id="7BC5" source=Menphina
+            }
+            event playful-orbit-46814 681.4 name="Playful Orbit" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE2" "7BE3"
+                }
+            }
+            event first-blush-46874 687.4 name="First Blush" {
+                sync Ability before=2.5 after=2.5 id="7BBC" source=Menphina
+            }
+            event midnight-frost-46915 691.5 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE4" "7BE5" "7BE6" "7BE7" "7F0A" "7F0B" "7F0C" "7F0D"
+                }
+            }
+            event waxing-claw-46917 691.7 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            sync 694.6 Ability before=2.5 after=2.5 source=Menphina {
+                field id "7C06" "7C07"
+            }
+            event moonset-rays-47027 702.7 name="Moonset Rays" {
+                sync Ability before=2.5 after=2.5 id="80F9" source=Menphina
+            }
+            event lunar-kiss-47174 717.4 name="Lunar Kiss" {
+                sync Ability before=2.5 after=2.5 id="7BF8" source=Menphina
+            }
+            event love-s-light-47252 725.2 name="Love's Light" {
+                sync Ability before=2.5 after=2.5 id="7BC3" source=Menphina
+            }
+            event full-bright-47299 729.9 name="Full Bright" {
+                sync Ability before=2.5 after=2.5 id="7BC5" source=Menphina
+            }
+            event lovers-bridge-1-47367 736.7 name="Lovers' Bridge 1" {
+                sync Ability before=2.5 after=2.5 id="7BBD" source=Menphina
+            }
+            event midnight-frost-47397 739.7 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    regex id "7BCF" "7BD0" "7BD[789A]" "7BE[4567]" "7F0[ABCD]"
+                }
+            }
+            event lovers-bridge-2-47427 742.7 name="Lovers' Bridge 2" {
+                sync Ability before=2.5 after=2.5 id="7BBE" source=Menphina
+            }
+            event blue-moon-47485 748.5 name="Blue Moon" {
+                sync Ability before=2.5 after=2.5 id="7BFB" source=Menphina
+            }
+            event lunar-kiss-47592 759.2 name="Lunar Kiss" {
+                sync Ability before=2.5 after=2.5 id="7BF8" source=Menphina
+            }
+            sync 765.9 Ability before=2.5 after=2.5 id="7BF3" source=Menphina
+            event keen-moonbeam-47725 772.5 name="Keen Moonbeam" {
+                sync Ability before=2.5 after=2.5 id="7BF4" source=Menphina
+            }
+            event midnight-frost-47782 778.2 name="Midnight Frost" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BD7" "7BD8" "7BD9" "7BDA"
+                }
+            }
+            event waxing-claw-47784 778.4 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+            event cratering-chill-47854 785.4 name="Cratering Chill"
+            event winter-solstice-47925 792.5 name="Winter Solstice"
+            event playful-orbit-47969 796.9 name="Playful Orbit" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE2" "7BE3"
+                }
+            }
+            event winter-halo-48071 807.1 name="Winter Halo"
+            event waxing-claw-48072 807.2 name="Waxing Claw" {
+                sync Ability before=2.5 after=2.5 source=Menphina {
+                    field id "7BE0" "7BE1"
+                }
+            }
+        }
+    }
+}

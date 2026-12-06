@@ -1,0 +1,1038 @@
+// Adapted from cactbot's 06-ew/alliance/aglaia.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 Aglaia {
+    start SystemLogMessage id="7DC" {
+        field param1 "104D" "104E" "104F" "1050" "1051" "1052"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase byregot {
+        step main {
+            enter SystemLogMessage id="7DC" param1="104D"
+            enter Ability from="byregot/main" at=398.1 before=50.0 after=50.0 resume-at=227.4 id="716A" source=Byregot
+            sync 5.5 StartsUsing before=10.0 after=10.0 id="7176" source=Byregot
+            event ordeal-of-thunder-10105 10.5 name="Ordeal of Thunder" {
+                sync Ability before=2.5 after=2.5 id="7176" source=Byregot
+            }
+            event byregot-s-strike-10224 22.4 name="Byregot's Strike" {
+                sync Ability before=2.5 after=2.5 id="725A" source=Byregot
+            }
+            event byregot-s-ward-10367 36.7 name="Byregot's Ward" {
+                sync Ability before=2.5 after=2.5 id="7175" source=Byregot
+            }
+            event builder-s-build-10448 44.8 name="Builder's Build" {
+                sync Ability before=2.5 after=2.5 id="72F9" source=Byregot
+            }
+            event byregot-s-strike-10532 53.2 name="Byregot's Strike" {
+                sync Ability before=2.5 after=2.5 id="7167" source=Byregot
+            }
+            event middle-10604 60.4 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event the-builder-s-forge-10629 62.9 name="The Builder's Forge" {
+                sync Ability before=2.5 after=2.5 id="716A" source=Byregot
+            }
+            sync 69.4 Ability before=2.5 after=2.5 id="7174" source=Byregot
+            event peal-of-the-hammer-10833 83.3 name="Peal of the Hammer" {
+                sync Ability before=2.5 after=2.5 id="716F" source=Byregot
+            }
+            sync 108.3 Ability before=2.5 after=2.5 id="7171" source=Byregot
+            event hammer-11101 110.1 name=--hammer--
+            event peal-of-the-hammer-11104 110.4 name="Peal of the Hammer" {
+                sync Ability before=2.5 after=2.5 id="716F" source=Byregot
+            }
+            event hammer-11272 127.2 name=--hammer--
+            event levinforge-11276 127.6 name=Levinforge {
+                sync Ability before=2.5 after=2.5 id="7172" source=Byregot
+            }
+            event peal-of-the-hammer-11291 129.1 name="Peal of the Hammer" {
+                sync Ability before=2.5 after=2.5 id="716F" source=Byregot
+            }
+            event north-11353 135.3 name=--north-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event hammer-11459 145.9 name=--hammer--
+            event byregot-s-spire-11481 148.1 name="Byregot's Spire" {
+                sync Ability before=2.5 after=2.5 id="7170" source=Byregot
+            }
+            event middle-11512 151.2 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event the-builder-s-forge-11534 153.4 name="The Builder's Forge" {
+                sync Ability before=2.5 after=2.5 id="716A" source=Byregot
+            }
+            sync 168.0 StartsUsing before=10.0 after=10.0 id="72F9" source=Byregot
+            event builder-s-build-11710 171.0 name="Builder's Build?" {
+                sync Ability before=2.5 after=2.5 id="72F9" source=Byregot
+            }
+            sync 173.7 StartsUsing before=10.0 after=10.0 source=Byregot {
+                field id "725A" "7167"
+            }
+            event byregot-s-strike-11797 179.7 name="Byregot's Strike" {
+                sync Ability before=2.5 after=2.5 source=Byregot {
+                    field id "725A" "7167"
+                }
+            }
+            event ordeal-of-thunder-11878 187.8 name="Ordeal of Thunder" {
+                sync Ability before=2.5 after=2.5 id="7176" source=Byregot
+            }
+            event reproduce-11969 196.9 name=Reproduce {
+                sync Ability before=2.5 after=2.5 id="716B" source=Byregot
+            }
+            event builder-s-build-11998 199.8 name="Builder's Build" {
+                sync Ability before=2.5 after=2.5 id="72FA" source="Byregot's Avatar"
+            }
+            event cloud-to-ground-12078 207.8 name="Cloud to Ground" duration=7.6 {
+                sync Ability before=2.5 after=2.5 id="716C" source="Byregot's Avatar"
+            }
+            event byregot-s-ward-12230 223.0 name="Byregot's Ward" {
+                sync Ability before=2.5 after=2.5 id="7175" source=Byregot
+            }
+            event middle-12251 225.1 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event the-builder-s-forge-12274 227.4 name="The Builder's Forge" {
+                sync Ability before=2.5 after=2.5 id="716A" source=Byregot
+            }
+            sync 234.1 Ability before=2.5 after=2.5 id="7174" source=Byregot
+            sync 247.7 Ability before=2.5 after=2.5 id="7171" source=Byregot
+            event peal-of-the-hammer-12498 249.8 name="Peal of the Hammer" {
+                sync Ability before=2.5 after=2.5 id="716F" source=Byregot
+            }
+            event hammer-12666 266.6 name=--hammer--
+            event levinforge-12670 267.0 name=Levinforge {
+                sync Ability before=2.5 after=2.5 id="7172" source=Byregot
+            }
+            sync 274.8 Ability before=2.5 after=2.5 id="7171" source=Byregot
+            event peal-of-the-hammer-12769 276.9 name="Peal of the Hammer" {
+                sync Ability before=2.5 after=2.5 id="716F" source=Byregot
+            }
+            event hammer-12937 293.7 name=--hammer--
+            event levinforge-12941 294.1 name=Levinforge {
+                sync Ability before=2.5 after=2.5 id="7172" source=Byregot
+            }
+            event peal-of-the-hammer-12956 295.6 name="Peal of the Hammer" {
+                sync Ability before=2.5 after=2.5 id="716F" source=Byregot
+            }
+            event north-13018 301.8 name=--north-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event hammer-13124 312.4 name=--hammer--
+            event byregot-s-spire-13146 314.6 name="Byregot's Spire" {
+                sync Ability before=2.5 after=2.5 id="7170" source=Byregot
+            }
+            event middle-13177 317.7 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event the-builder-s-forge-13199 319.9 name="The Builder's Forge" {
+                sync Ability before=2.5 after=2.5 id="716A" source=Byregot
+            }
+            sync 334.5 StartsUsing before=10.0 after=10.0 id="72F9" source=Byregot
+            event builder-s-build-13375 337.5 name="Builder's Build?" {
+                sync Ability before=2.5 after=2.5 id="72F9" source=Byregot
+            }
+            sync 340.2 StartsUsing before=10.0 after=10.0 source=Byregot {
+                field id "725A" "7167"
+            }
+            event byregot-s-strike-13462 346.2 name="Byregot's Strike" {
+                sync Ability before=2.5 after=2.5 source=Byregot {
+                    field id "725A" "7167"
+                }
+            }
+            event ordeal-of-thunder-13543 354.3 name="Ordeal of Thunder" {
+                sync Ability before=2.5 after=2.5 id="7176" source=Byregot
+            }
+            event byregot-s-ward-13665 366.5 name="Byregot's Ward" {
+                sync Ability before=2.5 after=2.5 id="7175" source=Byregot
+            }
+            event reproduce-13746 374.6 name=Reproduce {
+                sync Ability before=2.5 after=2.5 id="716B" source=Byregot
+            }
+            event builder-s-build-13775 377.5 name="Builder's Build" {
+                sync Ability before=2.5 after=2.5 id="72FA" source="Byregot's Avatar"
+            }
+            event cloud-to-ground-13855 385.5 name="Cloud to Ground" duration=7.6 {
+                sync Ability before=2.5 after=2.5 id="716C" source="Byregot's Avatar"
+            }
+            event middle-13957 395.7 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="7169" source=Byregot
+            }
+            event the-builder-s-forge-13981 398.1 name="The Builder's Forge"
+            event peal-of-the-hammer-14205 420.5 name="Peal of the Hammer"
+            event hammer-14373 437.3 name=--hammer--
+            event levinforge-14377 437.7 name=Levinforge
+            event peal-of-the-hammer-14475 447.5 name="Peal of the Hammer"
+            event hammer-14643 464.3 name=--hammer--
+            event levinforge-14647 464.7 name=Levinforge
+            event peal-of-the-hammer-14662 466.2 name="Peal of the Hammer"
+            event north-14724 472.4 name=--north--
+            event hammer-14830 483.0 name=--hammer--
+            event byregot-s-spire-14852 485.2 name="Byregot's Spire"
+        }
+    }
+    phase emissary {
+        step main {
+            enter SystemLogMessage id="7DC" param1="104E"
+            sync 4.8 StartsUsing before=10.0 after=10.0 id="70E0" source="Rhalgr's Emissary"
+            event destructive-static-20128 12.8 name="Destructive Static" {
+                sync Ability before=2.5 after=2.5 id="70E0" source="Rhalgr's Emissary"
+            }
+            event destructive-charge-20198 19.8 name="Destructive Charge" duration=17.0 {
+                sync Ability before=2.5 after=2.5 id="70DA" source="Rhalgr's Emissary"
+            }
+            sync 36.9 Ability before=2.5 after=2.5 id="70DB" source="Rhalgr's Emissary"
+            event lightning-bolt-x3-20375 37.5 name="Lightning Bolt x3" duration=8.0 {
+                sync Ability before=2.5 after=2.5 id="70E1" source="Rhalgr's Emissary"
+            }
+            event bolts-from-the-blue-20527 52.7 name="Bolts from the Blue" {
+                sync Ability before=2.5 after=2.5 id="70E3" source="Rhalgr's Emissary"
+            }
+            event destructive-charge-20581 58.1 name="Destructive Charge" duration=17.0 {
+                sync Ability before=2.5 after=2.5 id="70DA" source="Rhalgr's Emissary"
+            }
+            sync 75.2 Ability before=2.5 after=2.5 id="70DB" source="Rhalgr's Emissary"
+            event destructive-static-20781 78.1 name="Destructive Static" {
+                sync Ability before=2.5 after=2.5 id="70E0" source="Rhalgr's Emissary"
+            }
+            event boltloop-1-20874 87.4 name="Boltloop 1" {
+                sync Ability before=2.5 after=2.5 id="70DD" source="Rhalgr's Emissary"
+            }
+            event boltloop-2-20894 89.4 name="Boltloop 2" {
+                sync Ability before=2.5 after=2.5 id="70DE" source="Rhalgr's Emissary"
+            }
+            event boltloop-3-20914 91.4 name="Boltloop 3" {
+                sync Ability before=2.5 after=2.5 id="70DF" source="Rhalgr's Emissary"
+            }
+            event destructive-strike-21006 100.6 name="Destructive Strike" {
+                sync Ability before=2.5 after=2.5 id="70D9" source="Rhalgr's Emissary"
+            }
+            event bolts-from-the-blue-21117 111.7 name="Bolts from the Blue" {
+                sync Ability before=2.5 after=2.5 id="70E3" source="Rhalgr's Emissary"
+            }
+            event destructive-charge-21181 118.1 name="Destructive Charge" duration=17.0 {
+                sync Ability before=2.5 after=2.5 id="70DA" source="Rhalgr's Emissary"
+            }
+            sync 135.2 Ability before=2.5 after=2.5 id="70DB" source="Rhalgr's Emissary"
+            event lightning-bolt-x3-21357 135.7 name="Lightning Bolt x3" duration=8.0 {
+                sync Ability before=2.5 after=2.5 id="70E1" source="Rhalgr's Emissary"
+            }
+        }
+    }
+    phase rhalgr {
+        step main {
+            enter SystemLogMessage id="7DC" param1="104F"
+            enter Ability from="rhalgr/main" at=369.7 before=30.0 after=30.0 resume-at=236.7 id="70A7" source=Rhalgr
+            sync 7.5 StartsUsing before=10.0 after=10.0 id="70A5" source=Rhalgr
+            event lightning-reign-30125 12.5 name="Lightning Reign" {
+                sync Ability before=2.5 after=2.5 id="70A5" source=Rhalgr
+            }
+            event advent-of-the-eighth-30236 23.6 name="Advent of the Eighth" {
+                sync Ability before=2.5 after=2.5 id="70A7" source=Rhalgr
+            }
+            event hand-of-the-destroyer-30387 38.7 name="Hand of the Destroyer" {
+                sync Ability before=2.5 after=2.5 source=Rhalgr {
+                    regex id "70A[89]"
+                }
+            }
+            event broken-world-summon-30546 54.6 name="Broken World (summon)" {
+                sync Ability before=2.5 after=2.5 id="70A6" source=Rhalgr
+            }
+            event broken-world-proximity-30673 67.3 name="Broken World (proximity)" {
+                sync Ability before=2.5 after=2.5 id="70B6" source=Rhalgr
+            }
+            event rhalgr-s-beacon-30781 78.1 name="Rhalgr's Beacon" {
+                sync Ability before=2.5 after=2.5 id="70AA" source=Rhalgr
+            }
+            event advent-of-the-eighth-30943 94.3 name="Advent of the Eighth" {
+                sync Ability before=2.5 after=2.5 id="70A7" source=Rhalgr
+            }
+            event hand-of-the-destroyer-31095 109.5 name="Hand of the Destroyer" {
+                sync Ability before=2.5 after=2.5 source=Rhalgr {
+                    regex id "70A[89]"
+                }
+            }
+            event destructive-bolt-31253 125.3 name="Destructive Bolt" {
+                sync Ability before=2.5 after=2.5 id="70A4" source=Rhalgr
+            }
+            event advent-of-the-eighth-31365 136.5 name="Advent of the Eighth" {
+                sync Ability before=2.5 after=2.5 id="70A7" source=Rhalgr
+            }
+            event jump-31426 142.6 name=--jump-- {
+                sync Ability before=2.5 after=2.5 id="70AE" source=Rhalgr
+            }
+            event broken-world-summon-31470 147.0 name="Broken World (summon)" {
+                sync Ability before=2.5 after=2.5 id="70A6" source=Rhalgr
+            }
+            event hand-of-the-destroyer-31581 158.1 name="Hand of the Destroyer" {
+                sync Ability before=2.5 after=2.5 id="70AC" source=Rhalgr
+            }
+            event broken-world-fake-31639 163.9 name="Broken World (fake)" {
+                sync Ability before=2.5 after=2.5 id="71DD" source=Rhalgr
+            }
+            event advent-of-the-eighth-31802 180.2 name="Advent of the Eighth" {
+                sync Ability before=2.5 after=2.5 id="70A7" source=Rhalgr
+            }
+            event broken-world-summon-31893 189.3 name="Broken World (summon)" {
+                sync Ability before=2.5 after=2.5 id="70A6" source=Rhalgr
+            }
+            event hand-of-the-destroyer-32004 200.4 name="Hand of the Destroyer" {
+                sync Ability before=2.5 after=2.5 id="70AC" source=Rhalgr
+            }
+            event broken-world-fake-32062 206.2 name="Broken World (fake)" {
+                sync Ability before=2.5 after=2.5 id="71DD" source=Rhalgr
+            }
+            event middle-32146 214.6 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70AE" source=Rhalgr
+            }
+            event bronze-work-32225 222.5 name="Bronze Work" {
+                sync Ability before=2.5 after=2.5 id="70AB" source=Rhalgr
+            }
+            event bronze-lightning-1-32230 223.0 name="Bronze Lightning 1" {
+                sync Ability before=1.0 after=1.0 id="70B9" source=Rhalgr
+            }
+            event striking-meteor-1-32250 225.0 name="Striking Meteor 1" {
+                sync Ability before=1.0 after=1.0 id="70BB" source=Rhalgr
+            }
+            event bronze-lightning-2-32250 225.0 name="Bronze Lightning 2" {
+                sync Ability before=1.0 after=1.0 id="70B9" source=Rhalgr
+            }
+            event striking-meteor-2-32270 227.0 name="Striking Meteor 2" {
+                sync Ability before=1.0 after=1.0 id="70BB" source=Rhalgr
+            }
+            event destructive-bolt-32306 230.6 name="Destructive Bolt" {
+                sync Ability before=2.5 after=2.5 id="70A4" source=Rhalgr
+            }
+            event advent-of-the-eighth-32367 236.7 name="Advent of the Eighth" {
+                sync Ability before=2.5 after=2.5 id="70A7" source=Rhalgr
+            }
+            event broken-world-summon-32458 245.8 name="Broken World (summon)" {
+                sync Ability before=2.5 after=2.5 id="70A6" source=Rhalgr
+            }
+            event hand-of-the-destroyer-32569 256.9 name="Hand of the Destroyer" {
+                sync Ability before=2.5 after=2.5 id="70A9" source=Rhalgr
+            }
+            event broken-world-proximity-32585 258.5 name="Broken World (proximity)" {
+                sync Ability before=2.5 after=2.5 id="70B6" source=Rhalgr
+            }
+            event lightning-storm-32659 265.9 name="Lightning Storm" {
+                sync Ability before=2.5 after=2.5 id="70BA" source=Rhalgr
+            }
+            event hell-of-lightning-32747 274.7 name="Hell of Lightning" {
+                sync Ability before=2.5 after=2.5 id="70AD" source=Rhalgr
+            }
+            event rhalgr-s-beacon-32861 286.1 name="Rhalgr's Beacon" {
+                sync Ability before=2.5 after=2.5 id="70AA" source=Rhalgr
+            }
+            event shock-32898 289.8 name=Shock {
+                sync Ability before=2.5 after=2.5 id="70B3" source="Lightning Orb"
+            }
+            event advent-of-the-eighth-33022 302.2 name="Advent of the Eighth" {
+                sync Ability before=2.5 after=2.5 id="70A7" source=Rhalgr
+            }
+            event broken-world-summon-33113 311.3 name="Broken World (summon)" {
+                sync Ability before=2.5 after=2.5 id="70A6" source=Rhalgr
+            }
+            event hand-of-the-destroyer-33224 322.4 name="Hand of the Destroyer" {
+                sync Ability before=2.5 after=2.5 source=Rhalgr {
+                    regex id "70A[C9]"
+                }
+            }
+            event broken-world-fake-33283 328.3 name="Broken World (fake)" {
+                sync Ability before=2.5 after=2.5 id="71DD" source=Rhalgr
+            }
+            event lightning-reign-33376 337.6 name="Lightning Reign" {
+                sync Ability before=2.5 after=2.5 id="70A5" source=Rhalgr
+            }
+            event middle-33478 347.8 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70AE" source=Rhalgr
+            }
+            event bronze-work-33555 355.5 name="Bronze Work" {
+                sync Ability before=2.5 after=2.5 id="70AB" source=Rhalgr
+            }
+            event bronze-lightning-1-33560 356.0 name="Bronze Lightning 1" {
+                sync Ability before=1.0 after=1.0 id="70B9" source=Rhalgr
+            }
+            event striking-meteor-1-33580 358.0 name="Striking Meteor 1" {
+                sync Ability before=1.0 after=1.0 id="70BB" source=Rhalgr
+            }
+            event bronze-lightning-2-33580 358.0 name="Bronze Lightning 2" {
+                sync Ability before=1.0 after=1.0 id="70B9" source=Rhalgr
+            }
+            event striking-meteor-2-33600 360.0 name="Striking Meteor 2" {
+                sync Ability before=1.0 after=1.0 id="70BB" source=Rhalgr
+            }
+            event destructive-bolt-33636 363.6 name="Destructive Bolt" {
+                sync Ability before=2.5 after=2.5 id="70A4" source=Rhalgr
+            }
+            event advent-of-the-eighth-33697 369.7 name="Advent of the Eighth"
+            event broken-world-summon-33788 378.8 name="Broken World (summon)"
+            event hand-of-the-destroyer-33899 389.9 name="Hand of the Destroyer"
+            event broken-world-proximity-33915 391.5 name="Broken World (proximity)"
+            event lightning-storm-33989 398.9 name="Lightning Storm"
+        }
+    }
+    phase lions {
+        step main {
+            enter SystemLogMessage id="7DC" param1="1050"
+            sync 7.0 StartsUsing before=10.0 after=10.0 id="71D7" source="Lioness of Aglaia"
+            event double-immolation-40120 12.0 name="Double Immolation" {
+                sync Ability before=2.5 after=2.5 id="71D7" source="Lioness of Aglaia"
+            }
+            sync 19.8 Ability before=10.0 after=10.0 id="71CD" source="Lioness of Aglaia"
+            event slash-and-burn-40281 28.1 name="Slash and Burn" {
+                sync Ability before=2.5 after=2.5 {
+                    field id "71D0" "71D2"
+                    field source "Lion of Aglaia" "Lioness of Aglaia"
+                }
+            }
+            event slash-and-burn-40313 31.3 name="Slash and Burn" {
+                sync Ability before=2.5 after=2.5 {
+                    field id "71D6" "71D5"
+                    field source "Lioness of Aglaia" "Lion of Aglaia"
+                }
+            }
+            sync 36.1 Ability before=10.0 after=10.0 id="71CD" source="Lioness of Aglaia"
+            event slash-and-burn-40447 44.7 name="Slash and Burn" {
+                sync Ability before=2.5 after=2.5 {
+                    field id "71D0" "71D2"
+                    field source "Lion of Aglaia" "Lioness of Aglaia"
+                }
+            }
+            event slash-and-burn-40479 47.9 name="Slash and Burn" {
+                sync Ability before=2.5 after=2.5 {
+                    field id "71D6" "71D5"
+                    field source "Lioness of Aglaia" "Lion of Aglaia"
+                }
+            }
+            sync 56.7 Ability before=10.0 after=10.0 id="71CD" source="Lioness of Aglaia"
+            event roaring-blaze-40638 63.8 name="Roaring Blaze" {
+                sync Ability before=2.5 after=2.5 id="71CE" source="Lioness of Aglaia"
+            }
+            event roaring-blaze-40668 66.8 name="Roaring Blaze" {
+                sync Ability before=2.5 after=2.5 id="71CF" source="Lion of Aglaia"
+            }
+            sync 72.4 Ability before=10.0 after=10.0 id="71CD" source="Lioness of Aglaia"
+            event roaring-blaze-40795 79.5 name="Roaring Blaze" {
+                sync Ability before=2.5 after=2.5 id="71CE" source="Lion of Aglaia"
+            }
+            event roaring-blaze-40825 82.5 name="Roaring Blaze" {
+                sync Ability before=2.5 after=2.5 id="71CF" source="Lioness of Aglaia"
+            }
+            event rejuvenating-spark-40851 85.1 name="Rejuvenating Spark" {
+                sync Ability before=2.5 after=2.5 id="71D9" {
+                    field source "Lion of Aglaia" "Lioness of Aglaia"
+                }
+            }
+            sync 93.4 Ability before=10.0 after=10.0 id="71CD" source="Lioness of Aglaia"
+            event slash-and-burn-41017 101.7 name="Slash and Burn" {
+                sync Ability before=2.5 after=2.5 id="71D2" source="Lioness of Aglaia"
+            }
+            sync 500.0 StartsUsing before=500.0 after=100.0 id="72C0" source="Lion of Aglaia"
+            event trial-by-fire-45040 504.0 name="Trial by Fire" {
+                sync Ability before=2.5 after=2.5 id="72C0" source="Lion of Aglaia"
+            }
+            event roaring-blaze-45155 515.5 name="Roaring Blaze" {
+                sync Ability before=2.5 after=2.5 id="72BF" source="Lion of Aglaia"
+            }
+            event trial-by-fire-45269 526.9 name="Trial by Fire"
+            event roaring-blaze-45384 538.4 name="Roaring Blaze"
+            event trial-by-fire-45498 549.8 name="Trial by Fire"
+            event roaring-blaze-45613 561.3 name="Roaring Blaze"
+            sync 800.0 StartsUsing before=800.0 after=100.0 id="72C1" source="Lioness of Aglaia"
+            event spinning-slash-48040 804.0 name="Spinning Slash" {
+                sync Ability before=2.5 after=2.5 id="72C1" source="Lioness of Aglaia"
+            }
+            event roaring-blaze-48155 815.5 name="Roaring Blaze" {
+                sync Ability before=2.5 after=2.5 id="72BF" source="Lioness of Aglaia"
+            }
+            event spinning-slash-48269 826.9 name="Spinning Slash"
+            event roaring-blaze-48384 838.4 name="Roaring Blaze"
+            event spinning-slash-48498 849.8 name="Spinning Slash"
+            event roaring-blaze-48613 861.3 name="Roaring Blaze"
+        }
+    }
+    phase azeyma {
+        step main {
+            enter SystemLogMessage id="7DC" param1="1051"
+            enter Ability from="azeyma/main" at=461.6 before=50.0 after=50.0 resume-at=270.5 id="7080" source=Azeyma
+            sync 6.2 StartsUsing before=10.0 after=10.0 id="70A0" source=Azeyma
+            event warden-s-prominence-50122 12.2 name="Warden's Prominence" {
+                sync Ability before=2.5 after=2.5 id="70A0" source=Azeyma
+            }
+            event middle-50183 18.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 19.9 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-wings-50302 30.2 name="Solar Wings" {
+                sync Ability before=2.5 after=2.5 id="7081" source=Azeyma
+            }
+            event solar-flair-50379 37.9 name="Solar Flair" {
+                sync Ability before=2.5 after=2.5 id="7084" source=Sunstorm
+            }
+            event warden-s-warmth-50506 50.6 name="Warden's Warmth" {
+                sync Ability before=2.5 after=2.5 id="709E" source=Azeyma
+            }
+            event middle-50567 56.7 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 58.3 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-wings-50652 65.2 name="Solar Wings" {
+                sync Ability before=2.5 after=2.5 id="7081" source=Azeyma
+            }
+            event sun-s-shine-50706 70.6 name="Sun's Shine" {
+                sync Ability before=2.5 after=2.5 id="7085" source=Azeyma
+            }
+            sync 73.5 Ability before=2.5 after=2.5 id="7315" source="Azeyma's Heat"
+            event haute-air-50814 81.4 name="Haute Air" {
+                sync Ability before=2.5 after=2.5 id="7086" source="Azeyma's Heat"
+            }
+            event solar-flair-50840 84.0 name="Solar Flair" {
+                sync Ability before=2.5 after=2.5 id="7084" source=Sunstorm
+            }
+            event middle-50847 84.7 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 86.3 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-fans-50931 93.1 name="Solar Fans" {
+                sync Ability before=2.5 after=2.5 id="708D" source=Azeyma
+            }
+            event radiant-rhythm-51013 101.3 name="Radiant Rhythm" {
+                sync Ability before=2.5 after=2.5 id="708F" source=Azeyma
+            }
+            event radiant-rhythm-51027 102.7 name="Radiant Rhythm"
+            event radiant-rhythm-51041 104.1 name="Radiant Rhythm"
+            event radiant-rhythm-51055 105.5 name="Radiant Rhythm"
+            event radiant-finish-51099 109.9 name="Radiant Finish" {
+                sync Ability before=2.5 after=2.5 id="7091" source=Azeyma
+            }
+            sync 116.0 Ability before=2.5 after=2.5 id="72B0" source=Azeyma
+            event warden-s-warmth-51261 126.1 name="Warden's Warmth" {
+                sync Ability before=2.5 after=2.5 id="709E" source=Azeyma
+            }
+            event fleeting-spark-51379 137.9 name="Fleeting Spark" {
+                sync Ability before=2.5 after=2.5 id="709C" source=Azeyma
+            }
+            event middle-51433 143.3 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 144.9 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-fold-51520 152.0 name="Solar Fold" {
+                sync Ability before=2.5 after=2.5 id="7088" source=Azeyma
+            }
+            event solar-fold-51520-2 152.0 name="Solar Fold" {
+                sync Ability before=2.5 after=2.5 id="71EE" source=Azeyma
+            }
+            event sun-s-shine-51571 157.1 name="Sun's Shine" {
+                sync Ability before=2.5 after=2.5 id="7085" source=Azeyma
+            }
+            sync 160.0 Ability before=2.5 after=2.5 id="7315" source="Azeyma's Heat"
+            event haute-air-51749 174.9 name="Haute Air" {
+                sync Ability before=2.5 after=2.5 id="708A" source="Azeyma's Heat"
+            }
+            event dancing-flame-51760 176.0 name="Dancing Flame" {
+                sync Ability before=2.5 after=2.5 id="708B" source=Azeyma
+            }
+            event warden-s-prominence-51842 184.2 name="Warden's Prominence" {
+                sync Ability before=2.5 after=2.5 id="70A0" source=Azeyma
+            }
+            event middle-51884 188.4 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            event wildfire-ward-51950 195.0 name="Wildfire Ward" {
+                sync Ability before=2.5 after=2.5 id="709A" source=Azeyma
+            }
+            event illuminating-glimpse-1-52112 211.2 name="Illuminating Glimpse 1" {
+                sync Ability before=2.5 after=2.5 id="709B" source="Azeyma's Heat"
+            }
+            event illuminating-glimpse-2-52153 215.3 name="Illuminating Glimpse 2" {
+                sync Ability before=2.5 after=2.5 id="709B" source="Azeyma's Heat"
+            }
+            event illuminating-glimpse-3-52193 219.3 name="Illuminating Glimpse 3" {
+                sync Ability before=2.5 after=2.5 id="709B" source="Azeyma's Heat"
+            }
+            event jump-52252 225.2 name=--jump-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            event noble-dawn-52308 230.8 name="Noble Dawn" {
+                sync Ability before=2.5 after=2.5 id="7095" source=Azeyma
+            }
+            event sunbeam-1-52346 234.6 name="Sunbeam 1"
+            event sunbeam-2-52366 236.6 name="Sunbeam 2"
+            event sunbeam-3-52386 238.6 name="Sunbeam 3"
+            event sunbeam-1-52416 241.6 name="Sunbeam 1"
+            event sunbeam-2-52436 243.6 name="Sunbeam 2"
+            event sunbeam-3-52456 245.6 name="Sunbeam 3"
+            event jump-52488 248.8 name=--jump-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            event sublime-sunset-52597 259.7 name="Sublime Sunset" {
+                sync Ability before=2.5 after=2.5 id="7098" source=Azeyma
+            }
+            event sunset-52603 260.3 name=Sunset {
+                sync Ability before=2.5 after=2.5 id="7099" source="Prodigal Sun"
+            }
+            event middle-52689 268.9 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 270.5 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-fans-52774 277.4 name="Solar Fans" {
+                sync Ability before=2.5 after=2.5 id="708D" source=Azeyma
+            }
+            event radiant-rhythm-52856 285.6 name="Radiant Rhythm" {
+                sync Ability before=2.5 after=2.5 id="708F" source=Azeyma
+            }
+            event radiant-rhythm-52870 287.0 name="Radiant Rhythm"
+            event radiant-rhythm-52884 288.4 name="Radiant Rhythm"
+            event radiant-rhythm-52898 289.8 name="Radiant Rhythm"
+            event radiant-rhythm-52912 291.2 name="Radiant Rhythm"
+            event radiant-finish-52956 295.6 name="Radiant Finish" {
+                sync Ability before=2.5 after=2.5 id="7091" source=Azeyma
+            }
+            event fleeting-spark-53061 306.1 name="Fleeting Spark" {
+                sync Ability before=2.5 after=2.5 id="709C" source=Azeyma
+            }
+            sync 309.8 Ability before=2.5 after=2.5 id="72B0" source=Azeyma
+            event middle-53170 317.0 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 318.6 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-wings-53258 325.8 name="Solar Wings" {
+                sync Ability before=2.5 after=2.5 id="7081" source=Azeyma
+            }
+            event sun-s-shine-53312 331.2 name="Sun's Shine" {
+                sync Ability before=2.5 after=2.5 id="7085" source=Azeyma
+            }
+            sync 334.1 Ability before=2.5 after=2.5 id="7315" source="Azeyma's Heat"
+            event haute-air-53420 342.0 name="Haute Air" {
+                sync Ability before=2.5 after=2.5 id="7086" source="Azeyma's Heat"
+            }
+            event solar-flair-53447 344.7 name="Solar Flair" {
+                sync Ability before=2.5 after=2.5 id="7084" source=Sunstorm
+            }
+            event warden-s-warmth-53524 352.4 name="Warden's Warmth" {
+                sync Ability before=2.5 after=2.5 id="709E" source=Azeyma
+            }
+            event middle-53576 357.6 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            sync 359.2 Ability before=2.5 after=2.5 id="7080" source=Azeyma
+            event solar-fold-53664 366.4 name="Solar Fold" {
+                sync Ability before=2.5 after=2.5 id="7088" source=Azeyma
+            }
+            event sun-s-shine-53715 371.5 name="Sun's Shine" {
+                sync Ability before=2.5 after=2.5 id="7085" source=Azeyma
+            }
+            sync 374.4 Ability before=2.5 after=2.5 id="7315" source="Azeyma's Heat"
+            event haute-air-53893 389.3 name="Haute Air" {
+                sync Ability before=2.5 after=2.5 id="708A" source="Azeyma's Heat"
+            }
+            event dancing-flame-53904 390.4 name="Dancing Flame" {
+                sync Ability before=2.5 after=2.5 id="708B" source=Azeyma
+            }
+            event warden-s-prominence-53966 396.6 name="Warden's Prominence" {
+                sync Ability before=2.5 after=2.5 id="70A0" source=Azeyma
+            }
+            sync 402.7 Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            event noble-dawn-54083 408.3 name="Noble Dawn" {
+                sync Ability before=2.5 after=2.5 id="7095" source=Azeyma
+            }
+            event sunbeam-1-54121 412.1 name="Sunbeam 1"
+            event sunbeam-2-54141 414.1 name="Sunbeam 2"
+            event sunbeam-3-54161 416.1 name="Sunbeam 3"
+            event sunbeam-1-54191 419.1 name="Sunbeam 1"
+            event sunbeam-2-54211 421.1 name="Sunbeam 2"
+            event sunbeam-3-54231 423.1 name="Sunbeam 3"
+            event fleeting-spark-54310 431.0 name="Fleeting Spark" {
+                sync Ability before=2.5 after=2.5 id="709C" source=Azeyma
+            }
+            sync 433.4 Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            event sublime-sunset-54447 444.7 name="Sublime Sunset" {
+                sync Ability before=2.5 after=2.5 id="7098" source=Azeyma
+            }
+            event sunset-54452 445.2 name=Sunset {
+                sync Ability before=2.5 after=2.5 id="7099" source="Prodigal Sun"
+            }
+            event warden-s-warmth-54538 453.8 name="Warden's Warmth" {
+                sync Ability before=2.5 after=2.5 id="709E" source=Azeyma
+            }
+            event middle-54600 460.0 name=--middle-- {
+                sync Ability before=2.5 after=2.5 id="70A2" source=Azeyma
+            }
+            event solar-fans-54685 468.5 name="Solar Fans"
+            event radiant-rhythm-54767 476.7 name="Radiant Rhythm"
+            event radiant-rhythm-54781 478.1 name="Radiant Rhythm"
+            event radiant-rhythm-54795 479.5 name="Radiant Rhythm"
+            event radiant-rhythm-54809 480.9 name="Radiant Rhythm"
+            event radiant-rhythm-54823 482.3 name="Radiant Rhythm"
+            event radiant-finish-54867 486.7 name="Radiant Finish"
+            event fleeting-spark-54972 497.2 name="Fleeting Spark"
+        }
+    }
+    phase naldthal {
+        step main {
+            enter SystemLogMessage id="7DC" param1="1052"
+            sync 8.2 StartsUsing before=10.0 after=10.0 id="70E9" source=Nald'thal
+            event as-above-so-below-60132 13.2 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event heat-above-flames-below-60274 27.4 name="Heat Above, Flames Below" {
+                sync Ability before=2.5 after=2.5 id="73A5" source=Nald'thal
+            }
+            event as-above-so-below-60365 36.5 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event heat-above-flames-below-60497 49.7 name="Heat Above, Flames Below" {
+                sync Ability before=2.5 after=2.5 id="73A4" source=Nald'thal
+            }
+            sync 56.8 Ability before=2.5 after=2.5 id="73CD" source=Nald'thal
+            event heavens-trial-60618 61.8 name="Heavens' Trial" {
+                sync Ability before=2.5 after=2.5 id="711E" source=Nald'thal
+            }
+            event smelting-60627 62.7 name=Smelting {
+                sync Ability before=2.5 after=2.5 id="7120" source=Nald'thal
+            }
+            event golden-tenet-60700 70.0 name="Golden Tenet" {
+                sync Ability before=2.5 after=2.5 id="711A" source=Nald'thal
+            }
+            event as-above-so-below-60816 81.6 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 id="70E8" source=Nald'thal
+            }
+            event far-above-deep-below-60958 95.8 name="Far Above, Deep Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "73A[AB]"
+                }
+            }
+            event far-flung-fire-60967 96.7 name="Far-flung Fire?" {
+                sync Ability before=2.5 after=2.5 id="73AD" source=Nald
+            }
+            sync 102.0 StartsUsing before=10.0 after=10.0 source=Nald'thal {
+                regex id "70E[89]"
+            }
+            event deepest-pit-61021 102.1 name="Deepest Pit?" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="73C7" source=Thal
+            }
+            event as-above-so-below-61070 107.0 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "70E[89]"
+                }
+            }
+            event once-above-ever-below-61212 121.2 name="Once Above, Ever Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "73BF" "73C0" "741C" "741D"
+                }
+            }
+            sync 132.6 StartsUsing before=10.0 after=10.0 source=Nald'thal {
+                regex id "72B[79]"
+            }
+            event hell-of-fire-61406 140.6 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "72B[79]"
+                }
+            }
+            sync 147.2 Ability before=2.5 after=2.5 id="710D" source=Nald'thal
+            event wayward-soul-61523 152.3 name="Wayward Soul" duration=20.0 {
+                sync Ability before=2.5 after=2.5 id="710E" source=Nald'thal
+            }
+            event wayward-soul-61753 175.3 name="Wayward Soul" duration=20.0 {
+                sync Ability before=2.5 after=2.5 id="710E" source=Nald'thal
+            }
+            sync 193.5 Ability before=2.5 after=2.5 id="710F" source=Nald'thal
+            sync 199.2 StartsUsing before=10.0 after=10.0 source=Nald'thal {
+                regex id "72B[79]"
+            }
+            event hell-of-fire-62072 207.2 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "72B[79]"
+                }
+            }
+            event fired-up-i-62241 224.1 name="Fired Up I" {
+                sync Ability before=2.5 after=2.5 id="7111" source=Nald'thal
+            }
+            event fired-up-ii-62302 230.2 name="Fired Up II" {
+                sync Ability before=2.5 after=2.5 id="738A" source=Nald'thal
+            }
+            event fortune-s-flux-62403 240.3 name="Fortune's Flux" {
+                sync Ability before=2.5 after=2.5 id="7113" source=Nald'thal
+            }
+            sync 242.8 Ability before=2.5 after=2.5 id="7430" source=Thal
+            event seventh-passage-62428 242.8 name="Seventh Passage" {
+                sync Ability before=2.5 after=2.5 id="73AF" {
+                    field source Thal Nald'thal
+                }
+            }
+            event seventh-passage-62445 244.5 name="Seventh Passage" {
+                sync Ability before=2.5 after=2.5 id="7118" source=Nald'thal
+            }
+            sync 244.8 Ability before=2.5 after=2.5 id="7431" source=Thal
+            event fired-up-i-62509 250.9 name="Fired Up I" {
+                sync Ability before=2.5 after=2.5 id="7112" source=Nald'thal
+            }
+            event fired-up-ii-62570 257.0 name="Fired Up II" {
+                sync Ability before=2.5 after=2.5 id="7389" source=Nald'thal
+            }
+            event fired-up-iii-62631 263.1 name="Fired Up III" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "741[9A]"
+                }
+            }
+            event fortune-s-flux-62732 273.2 name="Fortune's Flux" {
+                sync Ability before=2.5 after=2.5 id="7113" source=Nald'thal
+            }
+            event seventh-passage-1-62751 275.1 name="Seventh Passage 1" {
+                sync Ability before=2.5 after=2.5 id="7119" source=Nald'thal
+            }
+            event seventh-passage-2-62778 277.8 name="Seventh Passage 2"
+            event seventh-passage-3-62792 279.2 name="Seventh Passage 3"
+            event soul-s-measure-62897 289.7 name="Soul's Measure" {
+                sync Ability before=2.5 after=2.5 id="7122" source=Nald'thal
+            }
+            event untargetable-62908 290.8 name=--untargetable--
+            sync 300.0 Ability before=300.0 after=10.0 id="7123" source=Nald'thal
+            event equal-weight-63110 311.0 name="Equal Weight" {
+                sync Ability before=2.5 after=2.5 id="7124" source="Soul Vessel"
+            }
+            sync 311.2 Ability before=2.5 after=2.5 id="7386" source=Nald'thal
+            event twingaze-63226 322.6 name=Twingaze {
+                sync Ability before=2.5 after=2.5 id="712A" source="Soul Vessel"
+            }
+            event magmatic-spell-63395 339.5 name="Magmatic Spell" {
+                sync Ability before=2.5 after=2.5 id="712D" source="Soul Vessel"
+            }
+            event twingaze-63460 346.0 name=Twingaze {
+                sync Ability before=2.5 after=2.5 id="712A" source="Soul Vessel"
+            }
+        }
+        step scales {
+            enter StartsUsing from="naldthal/main" id="7125" source=Nald'thal
+            enter StartsUsing resume-at=0.0 id="7125" source=Nald'thal
+            event balance-70125 12.5 name=Balance {
+                sync Ability before=2.5 after=2.5 id="7125" source=Nald'thal
+            }
+            event tipped-scales-70146 14.6 name="Tipped Scales" {
+                sync Ability before=2.5 after=2.5 id="7388" source=Nald'thal
+            }
+            event targetable-70587 58.7 name=--targetable--
+            event as-above-so-below-70702 70.2 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event once-above-ever-below-70844 84.4 name="Once Above, Ever Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "73BF" "73C0" "741C" "741D"
+                }
+            }
+            sync 91.6 Ability before=2.5 after=2.5 id="73CD" source=Nald'thal
+            event stygian-tenet-70955 95.5 name="Stygian Tenet?" {
+                sync Ability before=2.5 after=2.5 id="711C" source=Nald'thal
+            }
+            event heavens-trial-70966 96.6 name="Heavens' Trial?" {
+                sync Ability before=2.5 after=2.5 id="711E" source=Nald'thal
+            }
+            event smelting-70975 97.5 name=Smelting? {
+                sync Ability before=2.5 after=2.5 id="7120" source=Nald
+            }
+            event as-above-so-below-71057 105.7 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event hearth-above-flight-below-71199 119.9 name="Hearth Above, Flight Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "741B" "73CA" "73CB" "73CC"
+                }
+            }
+            event far-flung-fire-71211 121.1 name="Far-flung Fire?" {
+                sync Ability before=2.5 after=2.5 id="73AD" source=Nald
+            }
+            event deepest-pit-71257 125.7 name="Deepest Pit?" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="73C7" source=Thal
+            }
+            event golden-tenet-hells-trial-71311 131.1 name="Golden Tenet/Hells' Trial" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "7121" "711A"
+                }
+            }
+            event hell-of-fire-71476 147.6 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "72B[79]"
+                }
+            }
+            event wayward-soul-71611 161.1 name="Wayward Soul?"
+            event fired-up-i-71635 163.5 name="Fired Up I?"
+            event fired-up-ii-71696 169.6 name="Fired Up II?"
+            event fired-up-iii-71757 175.7 name="Fired Up III?"
+        }
+        step wayward {
+            enter Ability from="naldthal/scales" at=156.0 before=100.0 after=100.0 id="710D" source=Nald'thal
+            event wayward-soul-80034 5.1 name="Wayward Soul" {
+                sync Ability before=2.5 after=2.5 id="710E" source=Nald'thal
+            }
+            sync 25.3 Ability before=2.5 after=2.5 id="710F" source=Nald'thal
+            event hell-of-fire-80343 36.0 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 id="72B7" source=Nald'thal
+            }
+            event stygian-tenet-80445 46.2 name="Stygian Tenet" {
+                sync Ability before=2.5 after=2.5 id="711C" source=Nald'thal
+            }
+            event hells-trial-80596 61.3 name="Hells' Trial" {
+                sync Ability before=2.5 after=2.5 id="7121" source=Nald'thal
+            }
+        }
+        step final {
+            enter StartsUsing from="naldthal/scales" at=159.5 before=100.0 after=100.0 resume-at=89.3 id="7112" source=Nald'thal
+            enter Ability from="naldthal/wayward" at=71.9 before=2.5 after=2.5 source=Nald'thal {
+                field id "70E8" "70E9"
+            }
+            after 71.9 from="naldthal/wayward"
+            enter Ability from="naldthal/final" at=330.9 before=50.0 after=50.0 resume-at=0.0 source=Nald'thal {
+                field id "70E8" "70E9"
+            }
+            event as-above-so-below-80702 0.0 name="As Above, So Below"
+            event once-above-ever-below-80844 14.2 name="Once Above, Ever Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "73BF" "73C0" "741C" "741D"
+                }
+            }
+            sync 21.4 Ability before=2.5 after=2.5 id="73CD" source=Nald'thal
+            event stygian-tenet-80955 25.3 name="Stygian Tenet?" {
+                sync Ability before=2.5 after=2.5 id="711C" source=Nald'thal
+            }
+            event heavens-trial-80966 26.4 name="Heavens' Trial?" {
+                sync Ability before=2.5 after=2.5 id="711E" source=Nald'thal
+            }
+            event smelting-80975 27.3 name=Smelting? {
+                sync Ability before=2.5 after=2.5 id="7120" source=Nald
+            }
+            event as-above-so-below-81057 35.5 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event hearth-above-flight-below-81199 49.7 name="Hearth Above, Flight Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "741B" "73CA" "73CB" "73CC"
+                }
+            }
+            event far-flung-fire-81211 50.9 name="Far-flung Fire?" {
+                sync Ability before=2.5 after=2.5 id="73AD" source=Nald
+            }
+            event deepest-pit-81257 55.5 name="Deepest Pit?" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="73C7" source=Thal
+            }
+            event golden-tenet-hells-trial-81311 60.9 name="Golden Tenet/Hells' Trial" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "7121" "711A"
+                }
+            }
+            event hell-of-fire-81476 77.4 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "72B[79]"
+                }
+            }
+            sync 89.3 StartsUsing before=20.0 after=20.0 id="7112" source=Nald'thal
+            event fired-up-i-81635 93.3 name="Fired Up I" {
+                sync Ability before=2.5 after=2.5 id="7112" source=Nald'thal
+            }
+            event fired-up-ii-81696 99.4 name="Fired Up II" {
+                sync Ability before=2.5 after=2.5 id="7389" source=Nald'thal
+            }
+            event fired-up-iii-81757 105.5 name="Fired Up III" {
+                sync Ability before=2.5 after=2.5 id="7419" source=Nald'thal
+            }
+            event fortune-s-flux-81858 115.6 name="Fortune's Flux" {
+                sync Ability before=2.5 after=2.5 id="7113" source=Nald'thal
+            }
+            event seventh-passage-1-81877 117.5 name="Seventh Passage 1" {
+                sync Ability before=2.5 after=2.5 id="7119" source=Nald'thal
+            }
+            event seventh-passage-2-81904 120.2 name="Seventh Passage 2"
+            event seventh-passage-3-81917 121.5 name="Seventh Passage 3"
+            sync 126.9 Ability before=2.5 after=2.5 id="73CD" source=Nald'thal
+            event heavens-trial-82021 131.9 name="Heavens' Trial" {
+                sync Ability before=2.5 after=2.5 id="711E" source=Nald'thal
+            }
+            event smelting-82030 132.8 name=Smelting {
+                sync Ability before=2.5 after=2.5 id="7120" source=Nald'thal
+            }
+            event golden-tenet-82123 142.1 name="Golden Tenet" {
+                sync Ability before=2.5 after=2.5 id="711A" source=Nald'thal
+            }
+            event hells-trial-82275 157.3 name="Hells' Trial" {
+                sync Ability before=2.5 after=2.5 id="7121" source=Nald'thal
+            }
+            event as-above-so-below-82385 168.3 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event once-above-ever-below-82527 182.5 name="Once Above, Ever Below" {
+                sync Ability before=2.5 after=2.5 id="73C0" source=Nald'thal
+            }
+            event stygian-tenet-82638 193.6 name="Stygian Tenet?" {
+                sync Ability before=2.5 after=2.5 id="711C" source=Nald'thal
+            }
+            event heavens-trial-82649 194.7 name="Heavens' Trial?" {
+                sync Ability before=2.5 after=2.5 id="711E" source=Nald'thal
+            }
+            event smelting-82658 195.6 name=Smelting? {
+                sync Ability before=2.5 after=2.5 id="7120" source=Nald
+            }
+            event as-above-so-below-82740 203.8 name="As Above, So Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "70E8" "70E9"
+                }
+            }
+            event hearth-above-flight-below-82882 218.0 name="Hearth Above, Flight Below" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "741B" "73CA" "73CB" "73CC"
+                }
+            }
+            event far-flung-fire-82894 219.2 name="Far-flung Fire?" {
+                sync Ability before=2.5 after=2.5 id="73AD" source=Nald
+            }
+            event deepest-pit-82940 223.8 name="Deepest Pit?" duration=4.0 {
+                sync Ability before=2.5 after=2.5 id="73C7" source=Thal
+            }
+            event golden-tenet-hells-trial-82994 229.2 name="Golden Tenet/Hells' Trial" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    field id "7121" "711A"
+                }
+            }
+            event hell-of-fire-83159 245.7 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "72B[79]"
+                }
+            }
+            sync 253.9 Ability before=20.0 after=20.0 id="710D" source=Nald'thal
+            event wayward-soul-83292 259.0 name="Wayward Soul" {
+                sync Ability before=2.5 after=2.5 id="710E" source=Nald'thal
+            }
+            sync 274.2 Ability before=2.5 after=2.5 id="710F" source=Nald'thal
+            sync 276.9 StartsUsing before=10.0 after=10.0 source=Nald'thal {
+                regex id "72B[79]"
+            }
+            event hell-of-fire-83551 284.9 name="Hell of Fire" {
+                sync Ability before=2.5 after=2.5 source=Nald'thal {
+                    regex id "72B[79]"
+                }
+            }
+            event stygian-tenet-83753 305.1 name="Stygian Tenet" {
+                sync Ability before=2.5 after=2.5 id="711C" source=Nald'thal
+            }
+            event hells-trial-83905 320.3 name="Hells' Trial" {
+                sync Ability before=2.5 after=2.5 id="7121" source=Nald'thal
+            }
+            event as-above-so-below-84011 330.9 name="As Above, So Below"
+            event once-above-ever-below-84153 345.1 name="Once Above, Ever Below"
+            event stygian-tenet-84264 356.2 name="Stygian Tenet?"
+            event heavens-trial-84275 357.3 name="Heavens' Trial?"
+            event smelting-84284 358.2 name=Smelting?
+            event as-above-so-below-84366 366.4 name="As Above, So Below"
+            event hearth-above-flight-below-84508 380.6 name="Hearth Above, Flight Below"
+        }
+    }
+}
