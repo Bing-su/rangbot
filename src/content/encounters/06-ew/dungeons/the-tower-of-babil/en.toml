@@ -1,0 +1,26 @@
+[messages]
+scraplineClose = "Close to boss"
+scraplineFar = "Away from boss"
+poundClose = "Go center next to Scrapline"
+poundFar = "Go sides away from Scrapline"
+shrink = "Purple pad to shrink"
+frog = "Green pad for frog"
+avoidBombLines = "Avoid bomb lines"
+safeQuadrant = "Go to safe quadrant"
+awayFromTether = "Away from your tether add"
+getToCorner = "Get to a corner!"
+chasingPuddles = "5x chasing puddles on you!"
+
+[names]
+Anima = "$&"
+Barnabas = "$&"
+"Iron Nail" = "$&"
+Lugae = "$&"
+"Magitek Chakram" = "$&"
+"Magitek Explosive" = "$&"
+Mega-graviton = "$&"
+Thunderball = "$&"
+
+[timeline]
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

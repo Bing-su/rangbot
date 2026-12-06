@@ -1,0 +1,2150 @@
+// Adapted from cactbot's 06-ew/dungeon/aloalo_island.txt.
+timeline 2 "Aloalo Island" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1128" "112B" "1129" "112C" "112A" "112D" "11DE"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase quaqua-left {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1128"
+            event middle-10061 6.1 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            sync 7.4 StartsUsing before=10.0 after=10.0 id="8B94" source=Quaqua
+            event made-magic-10124 12.4 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-10225 22.5 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event middle-10247 24.7 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event ravaging-axe-10275 27.5 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event made-magic-10312 31.2 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-10413 41.3 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-10462 46.2 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event middle-10515 51.5 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            choice route at=52.6 {
+                option sunny {
+                    when StartsUsing at=52.6 before=40.0 after=40.0 id="8B8C" source=Quaqua
+                    event arcane-armaments-12576 5.0 name="Arcane Armaments" {
+                        sync Ability id="8B8C" source=Quaqua
+                    }
+                    event hammer-landing-1-12677 15.1 name="Hammer Landing 1" {
+                        sync Ability id="8B8D" source=Quaqua
+                    }
+                    event hammer-landing-2-12697 17.1 name="Hammer Landing 2"
+                    event hammer-landing-3-12717 19.1 name="Hammer Landing 3"
+                    event middle-12798 27.2 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-12865 33.9 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-12926 40.0 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event howl-12978 45.2 name=Howl {
+                        sync Ability id="8B96" source=Quaqua
+                    }
+                    event scalding-waves-13087 56.1 name="Scalding Waves" duration=15.0 {
+                        sync Ability id="8B97" source="Anala Familiar"
+                    }
+                    event middle-13170 64.4 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-13237 71.1 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-13309 78.3 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event made-magic-13371 84.5 name="Made Magic" {
+                        sync Ability id="8B94" source=Quaqua
+                    }
+                    event arcane-armaments-13472 94.6 name="Arcane Armaments" {
+                        sync Ability id="8B88" source=Quaqua
+                    }
+                    event ravaging-axe-13521 99.5 name="Ravaging Axe" {
+                        sync Ability id="8B8A" source="Aetheric Charge"
+                    }
+                    event ringing-quoits-13521 99.5 name="Ringing Quoits" {
+                        sync Ability id="8B8B" source="Aetheric Charge"
+                    }
+                    event howl-13614 108.8 name=Howl {
+                        sync Ability id="8B96" source=Quaqua
+                    }
+                    event scalding-waves-13723 119.7 name="Scalding Waves" duration=15.0 {
+                        sync Ability id="8B97" source="Anala Familiar"
+                    }
+                    event middle-13864 133.8 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-13929 140.3 name="Arcane Armaments" {
+                        sync Ability id="8B8C" source=Quaqua
+                    }
+                    event hammer-landing-1-14030 150.4 name="Hammer Landing 1" {
+                        sync Ability id="8B8D" source=Quaqua
+                    }
+                    event hammer-landing-2-14050 152.4 name="Hammer Landing 2"
+                    event hammer-landing-3-14070 154.4 name="Hammer Landing 3"
+                    event middle-14161 163.5 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-14229 170.3 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-14291 176.5 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                }
+                option rainy {
+                    when StartsUsing at=52.6 before=40.0 after=40.0 id="8B90" source=Quaqua
+                    event arcane-armaments-16576 5.0 name="Arcane Armaments" {
+                        sync Ability id="8B90" source=Quaqua
+                    }
+                    event jump-16597 7.1 name=--jump-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event rout-1-16666 14.0 name="Rout 1" {
+                        sync Ability id="8B91" source=Quaqua
+                    }
+                    event rout-2-16684 15.8 name="Rout 2"
+                    event rout-3-16700 17.4 name="Rout 3"
+                    event rout-4-16716 19.0 name="Rout 4"
+                    event middle-16787 26.1 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-16855 32.9 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-16916 39.0 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event howl-16969 44.3 name=Howl {
+                        sync Ability id="8B96" source=Quaqua
+                    }
+                    event cloud-to-ground-17068 54.2 name="Cloud to Ground" duration=18.6 {
+                        sync Ability id="8B9B" source="Drake Familiar"
+                    }
+                    event middle-17322 79.6 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event made-magic-17384 85.8 name="Made Magic" {
+                        sync Ability id="8B94" source=Quaqua
+                    }
+                    event arcane-armaments-17485 95.9 name="Arcane Armaments" {
+                        sync Ability id="8B88" source=Quaqua
+                    }
+                    event ravaging-axe-17534 100.8 name="Ravaging Axe" {
+                        sync Ability id="8B8A" source="Aetheric Charge"
+                    }
+                    event ringing-quoits-17534 100.8 name="Ringing Quoits" {
+                        sync Ability id="8B8B" source="Aetheric Charge"
+                    }
+                    event howl-17627 110.1 name=Howl {
+                        sync Ability id="8B96" source=Quaqua
+                    }
+                    event cloud-to-ground-17726 120.0 name="Cloud to Ground" duration=18.6 {
+                        sync Ability id="8B9B" source="Drake Familiar"
+                    }
+                    event middle-17879 135.3 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-17941 141.5 name="Arcane Armaments" {
+                        sync Ability id="8B90" source=Quaqua
+                    }
+                    event jump-17961 143.5 name=--jump-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event rout-1-18028 150.2 name="Rout 1" {
+                        sync Ability id="8B91" source=Quaqua
+                    }
+                    event rout-2-18045 151.9 name="Rout 2"
+                    event rout-3-18061 153.5 name="Rout 3"
+                    event rout-4-18079 155.3 name="Rout 4"
+                    event middle-18140 161.4 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-18208 168.2 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-18269 174.3 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                }
+            }
+        }
+        step quaqua-left-sunny-loop {
+            after 182.7 from="quaqua-left/opening/route/sunny"
+            enter Ability from="quaqua-left/opening/route/sunny" at=182.7 before=40.0 after=40.0 id="8B94" source=Quaqua
+            after 98.2 from="quaqua-left/quaqua-left-sunny-loop"
+            enter Ability from="quaqua-left/quaqua-left-sunny-loop" at=98.2 before=40.0 after=40.0 id="8B94" source=Quaqua
+            event made-magic-13371 0.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-13472 10.1 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ravaging-axe-13521 15.0 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event ringing-quoits-13521 15.0 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event howl-13614 24.3 name=Howl {
+                sync Ability id="8B96" source=Quaqua
+            }
+            event scalding-waves-13723 35.2 name="Scalding Waves" duration=15.0 {
+                sync Ability id="8B97" source="Anala Familiar"
+            }
+            event middle-13864 49.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-13929 55.8 name="Arcane Armaments" {
+                sync Ability id="8B8C" source=Quaqua
+            }
+            event hammer-landing-1-14030 65.9 name="Hammer Landing 1" {
+                sync Ability id="8B8D" source=Quaqua
+            }
+            event hammer-landing-2-14050 67.9 name="Hammer Landing 2"
+            event hammer-landing-3-14070 69.9 name="Hammer Landing 3"
+            event middle-14161 79.0 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event violet-storm-14229 85.8 name="Violet Storm" {
+                sync Ability id="8B95" source=Quaqua
+            }
+            event middle-14291 92.0 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+        }
+        step quaqua-left-rainy-loop {
+            after 180.5 from="quaqua-left/opening/route/rainy"
+            enter Ability from="quaqua-left/opening/route/rainy" at=180.5 before=2.5 after=2.5 id="8B94" source=Quaqua
+            after 94.7 from="quaqua-left/quaqua-left-rainy-loop"
+            enter Ability from="quaqua-left/quaqua-left-rainy-loop" at=94.7 before=2.5 after=2.5 id="8B94" source=Quaqua
+            event made-magic-17384 0.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-17485 10.1 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ravaging-axe-17534 15.0 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event ringing-quoits-17534 15.0 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event howl-17627 24.3 name=Howl {
+                sync Ability id="8B96" source=Quaqua
+            }
+            event cloud-to-ground-17726 34.2 name="Cloud to Ground" duration=18.6 {
+                sync Ability id="8B9B" source="Drake Familiar"
+            }
+            event middle-17879 49.5 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-17941 55.7 name="Arcane Armaments" {
+                sync Ability id="8B90" source=Quaqua
+            }
+            event jump-17961 57.7 name=--jump-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event rout-1-18028 64.4 name="Rout 1" {
+                sync Ability id="8B91" source=Quaqua
+            }
+            event rout-2-18045 66.1 name="Rout 2"
+            event rout-3-18061 67.7 name="Rout 3"
+            event rout-4-18079 69.5 name="Rout 4"
+            event middle-18140 75.6 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event violet-storm-18208 82.4 name="Violet Storm" {
+                sync Ability id="8B95" source=Quaqua
+            }
+            event middle-18269 88.5 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+        }
+    }
+    phase ketuduke {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="112B"
+            sync 9.0 StartsUsing id="8AA5" source=Ketuduke
+            event tidal-roar-20140 14.0 name="Tidal Roar" {
+                sync Ability id="8AA5" source=Ketuduke
+            }
+            event spring-crystals-20230 23.0 name="Spring Crystals" {
+                sync Ability id="8A79" source=Ketuduke
+            }
+            event saturate-20380 38.0 name=Saturate {
+                sync Ability id="8A7C" source="Spring Crystal"
+            }
+            event spring-crystals-20442 44.2 name="Spring Crystals" {
+                sync Ability id="8A79" source=Ketuduke
+            }
+            event saturate-20592 59.2 name=Saturate {
+                sync Ability id="8A7E" source="Spring Crystal"
+            }
+            event spring-crystals-20664 66.4 name="Spring Crystals" {
+                sync Ability id="8A79" source=Ketuduke
+            }
+            event bubble-net-20755 75.5 name="Bubble Net" {
+                sync Ability id="8A80" source=Ketuduke
+            }
+            event fluke-typhoon-cast-20876 87.6 name="Fluke Typhoon (cast)" {
+                sync Ability id="8A84" source=Ketuduke
+            }
+            event fluke-typhoon-20936 93.6 name="Fluke Typhoon" {
+                sync Ability id="8A85" source=Ketuduke
+            }
+            event saturate-20967 96.7 name=Saturate {
+                sync Ability id="8A7F" source="Spring Crystal"
+            }
+            event strewn-bubbles-21075 107.5 name="Strewn Bubbles" {
+                sync Ability id="8A86" source=Ketuduke
+            }
+            event sphere-shatter-21145 114.5 name="Sphere Shatter" {
+                sync Ability id="8A87" source=Ketuduke
+            }
+            event receding-twintides-encroaching-twintides-21235 123.5 name="Receding Twintides/Encroaching Twintides" {
+                sync Ability source=Ketuduke {
+                    field id "8A9D" "8A9F"
+                }
+            }
+            event far-tide-near-tide-21275 127.5 name="Far Tide/Near Tide" {
+                sync Ability source=Ketuduke {
+                    field id "8AA0" "8A9E"
+                }
+            }
+            event middle-21342 134.2 name=--middle-- {
+                sync Ability id="8A77" source=Ketuduke
+            }
+            choice route at=137.0 {
+                option path-two {
+                    when StartsUsing at=137.0 before=2.5 after=2.5 id="8D11" source=Ketuduke
+                    event tidal-wave-cast-23392 2.2 name="Tidal Wave (cast)" {
+                        sync Ability id="8D11" source=Ketuduke
+                    }
+                    event tidal-wave-23462 9.2 name="Tidal Wave" {
+                        sync Ability id="8D12" source=Ketuduke
+                    }
+                    event hydrosurge-23473 10.3 name=Hydrosurge {
+                        sync Ability id="8A8B" source=Ketuduke
+                    }
+                    event spring-crystals-23631 26.1 name="Spring Crystals" {
+                        sync Ability id="8A79" source=Ketuduke
+                    }
+                    event summon-23701 33.1 name=Summon {
+                        sync Ability id="8A8E" source="Zeal-blind Zozone"
+                    }
+                    event wavefoam-23772 40.2 name=Wavefoam {
+                        sync Ability id="8D13" source="Summoned Apa"
+                    }
+                    event fluke-typhoon-23902 53.2 name="Fluke Typhoon" {
+                        sync Ability id="8A8F" source="Summoned Anila"
+                    }
+                    event saturate-23920 55.0 name=Saturate {
+                        sync Ability id="8A7F" source="Spring Crystal"
+                    }
+                }
+                option path-three-or-four {
+                    when StartsUsing at=137.0 before=2.5 after=2.5 id="8A92" source=Ketuduke
+                    event roar-24420 5.0 name=Roar {
+                        sync Ability id="8A92" source=Ketuduke
+                    }
+                    event bubble-net-24548 17.8 name="Bubble Net" {
+                        sync Ability id="8A93" source=Ketuduke
+                    }
+                    event updraft-24654 28.4 name=Updraft {
+                        sync Ability id="8D0F" source=Ketuduke
+                    }
+                    event hundred-lashings-24676 30.6 name="Hundred Lashings?" {
+                        sync Ability id="8A97" source="Aloalo Zaratan"
+                    }
+                    event shock-24705 33.5 name=Shock? {
+                        sync Ability id="8A9A" source="Aloalo Ogrebon"
+                    }
+                }
+                option path-one {
+                    when StartsUsing at=146.4 before=2.5 after=2.5 id="8A79" source=Ketuduke
+                    event spring-crystals-22486 2.2 name="Spring Crystals" {
+                        sync Ability id="8A79" source=Ketuduke
+                    }
+                    event summon-22543 7.9 name=Summon {
+                        sync Ability id="8A8E" source="Zeal-blind Zozone"
+                    }
+                    event bubble-net-22587 12.3 name="Bubble Net" {
+                        sync Ability id="8A80" source=Ketuduke
+                    }
+                    event fluke-typhoon-cast-22647 18.3 name="Fluke Typhoon (cast)" {
+                        sync Ability id="8A84" source=Ketuduke
+                    }
+                    event fluke-typhoon-22707 24.3 name="Fluke Typhoon" {
+                        sync Ability id="8A85" source=Ketuduke
+                    }
+                    event water-iii-22734 27.0 name="Water III" {
+                        sync Ability id="8D14" source="Summoned Apa"
+                    }
+                    event saturate-22738 27.4 name=Saturate {
+                        sync Ability id="8A7F" source="Spring Crystal"
+                    }
+                }
+            }
+        }
+        step ketuduke-loop {
+            after 71.2 from="ketuduke/opening/route/path-two"
+            enter Ability from="ketuduke/opening/route/path-two" at=71.2 before=40.0 after=40.0 id="8A79" source=Ketuduke
+            after 123.8 from="ketuduke/ketuduke-loop"
+            enter Ability from="ketuduke/ketuduke-loop" at=123.8 before=40.0 after=40.0 id="8A79" source=Ketuduke
+            after 39.4 from="ketuduke/opening/route/path-three-or-four"
+            enter Ability from="ketuduke/opening/route/path-three-or-four" at=39.4 before=40.0 after=40.0 id="8A79" source=Ketuduke
+            after 44.6 from="ketuduke/opening/route/path-one"
+            enter Ability from="ketuduke/opening/route/path-one" at=44.6 before=40.0 after=40.0 id="8A79" source=Ketuduke
+            event spring-crystals-28000 0.0 name="Spring Crystals" {
+                sync Ability id="8A79" source=Ketuduke
+            }
+            event bubble-net-28100 10.0 name="Bubble Net" {
+                sync Ability id="8A80" source=Ketuduke
+            }
+            event fluke-typhoon-cast-28160 16.0 name="Fluke Typhoon (cast)" {
+                sync Ability id="8A84" source=Ketuduke
+            }
+            event fluke-typhoon-28220 22.0 name="Fluke Typhoon" {
+                sync Ability id="8A85" source=Ketuduke
+            }
+            event hydrobomb-cast-28228 22.8 name="Hydrobomb (cast)" {
+                sync Ability id="8AA1" source=Ketuduke
+            }
+            event saturate-28250 25.0 name=Saturate {
+                sync Ability id="8A7D" source="Spring Crystal"
+            }
+            event hydrobomb-1-28279 27.9 name="Hydrobomb 1"
+            event hydrobomb-2-28299 29.9 name="Hydrobomb 2"
+            event hydrobomb-3-28319 31.9 name="Hydrobomb 3"
+            event blowing-bubbles-28379 37.9 name="Blowing Bubbles" {
+                sync Ability id="8A88" source=Ketuduke
+            }
+            event middle-28439 43.9 name=--middle-- {
+                sync Ability id="8A77" source=Ketuduke
+            }
+            event receding-twintides-encroaching-twintides-28518 51.8 name="Receding Twintides/Encroaching Twintides" {
+                sync Ability source=Ketuduke {
+                    field id "8A9D" "8A9F"
+                }
+            }
+            event far-tide-near-tide-28558 55.8 name="Far Tide/Near Tide" {
+                sync Ability source=Ketuduke {
+                    field id "8AA0" "8A9E"
+                }
+            }
+            event tidal-roar-28675 67.5 name="Tidal Roar" {
+                sync Ability id="8AA5" source=Ketuduke
+            }
+            event middle-28743 74.3 name=--middle-- {
+                sync Ability id="8A77" source=Ketuduke
+            }
+            event strewn-bubbles-28794 79.4 name="Strewn Bubbles" {
+                sync Ability id="8A86" source=Ketuduke
+            }
+            event sphere-shatter-28864 86.4 name="Sphere Shatter" {
+                sync Ability id="8A87" source=Ketuduke
+            }
+            event receding-twintides-encroaching-twintides-28874 87.4 name="Receding Twintides/Encroaching Twintides" {
+                sync Ability source=Ketuduke {
+                    field id "8A9D" "8A9F"
+                }
+            }
+            event far-tide-near-tide-28914 91.4 name="Far Tide/Near Tide" {
+                sync Ability source=Ketuduke {
+                    field id "8AA0" "8A9E"
+                }
+            }
+            event hydroblast-29031 103.1 name=Hydroblast {
+                sync Ability id="8AA3" source=Ketuduke
+            }
+            event tidal-roar-29148 114.8 name="Tidal Roar" {
+                sync Ability id="8AA5" source=Ketuduke
+            }
+        }
+    }
+    phase quaqua-middle {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1129"
+            event middle-30070 7.0 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            sync 8.4 StartsUsing before=10.0 after=10.0 id="8B94" source=Quaqua
+            event made-magic-30134 13.4 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-30235 23.5 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event middle-30256 25.6 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event ravaging-axe-30284 28.4 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event made-magic-30320 32.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-30421 42.1 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-30470 47.0 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event middle-30523 52.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            choice route at=53.4 {
+                option water {
+                    when StartsUsing at=53.4 before=40.0 after=40.0 id="8B8C" source=Quaqua
+                    event arcane-armaments-31584 5.0 name="Arcane Armaments" {
+                        sync Ability id="8B8C" source=Quaqua
+                    }
+                    event hammer-landing-1-31687 15.3 name="Hammer Landing 1" {
+                        sync Ability id="8B8D" source=Quaqua
+                    }
+                    event hammer-landing-2-31707 17.3 name="Hammer Landing 2"
+                    event hammer-landing-3-31727 19.3 name="Hammer Landing 3"
+                    event middle-31807 27.3 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-31875 34.1 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-31936 40.2 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-32030 49.6 name="Arcane Armaments" {
+                        sync Ability id="8B9F" source=Quaqua
+                    }
+                    event elemental-impact-32102 56.8 name="Elemental Impact" {
+                        sync Ability id="8BA0" source=Quaqua
+                    }
+                    event flowing-lance-32243 70.9 name="Flowing Lance" duration=12.0 {
+                        sync Ability id="8BA1" source=Quaqua
+                    }
+                    event middle-32531 99.7 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event made-magic-32592 105.8 name="Made Magic" {
+                        sync Ability id="8B94" source=Quaqua
+                    }
+                    event arcane-armaments-32692 115.8 name="Arcane Armaments" {
+                        sync Ability id="8B88" source=Quaqua
+                    }
+                    event ringing-quoits-32741 120.7 name="Ringing Quoits" {
+                        sync Ability id="8B8B" source="Aetheric Charge"
+                    }
+                    event ravaging-axe-32741 120.7 name="Ravaging Axe" {
+                        sync Ability id="8B8A" source="Aetheric Charge"
+                    }
+                    event middle-32794 126.0 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-32887 135.3 name="Arcane Armaments" {
+                        sync Ability id="8B9F" source=Quaqua
+                    }
+                    event elemental-impact-32959 142.5 name="Elemental Impact" {
+                        sync Ability id="8BA0" source=Quaqua
+                    }
+                    event flowing-lance-33100 156.6 name="Flowing Lance" duration=12.0 {
+                        sync Ability id="8BA1" source=Quaqua
+                    }
+                    event middle-33298 176.4 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-33361 182.7 name="Arcane Armaments" {
+                        sync Ability id="8B8C" source=Quaqua
+                    }
+                    event hammer-landing-1-33462 192.8 name="Hammer Landing 1" {
+                        sync Ability id="8B8D" source=Quaqua
+                    }
+                    event hammer-landing-2-33482 194.8 name="Hammer Landing 2"
+                    event hammer-landing-3-33502 196.8 name="Hammer Landing 3"
+                    sync 204.9 Ability id="8B8F" source=Quaqua
+                    event violet-storm-33651 211.7 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-33712 217.8 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                }
+                option poison {
+                    when StartsUsing at=53.4 before=40.0 after=40.0 id="8B90" source=Quaqua
+                    event arcane-armaments-34584 5.0 name="Arcane Armaments" {
+                        sync Ability id="8B90" source=Quaqua
+                    }
+                    event jump-34604 7.0 name=--jump-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event rout-1-34673 13.9 name="Rout 1" {
+                        sync Ability id="8B91" source=Quaqua
+                    }
+                    event rout-2-34691 15.7 name="Rout 2"
+                    event rout-3-34707 17.3 name="Rout 3"
+                    event rout-4-34723 18.9 name="Rout 4"
+                    event middle-34795 26.1 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-34863 32.9 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-34924 39.0 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-35015 48.1 name="Arcane Armaments" {
+                        sync Ability id="8BA3" source=Quaqua
+                    }
+                    event middle-35256 72.2 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-35324 79.0 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-35386 85.2 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event made-magic-35447 91.3 name="Made Magic" {
+                        sync Ability id="8B94" source=Quaqua
+                    }
+                    event arcane-armaments-35548 101.4 name="Arcane Armaments" {
+                        sync Ability id="8B88" source=Quaqua
+                    }
+                    event ringing-quoits-35597 106.3 name="Ringing Quoits" {
+                        sync Ability id="8B8B" source="Aetheric Charge"
+                    }
+                    event ravaging-axe-35597 106.3 name="Ravaging Axe" {
+                        sync Ability id="8B8A" source="Aetheric Charge"
+                    }
+                    event middle-35650 111.6 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-35742 120.8 name="Arcane Armaments" {
+                        sync Ability id="8BA3" source=Quaqua
+                    }
+                    sync 136.9 Ability id="8B8F" source=Quaqua
+                    event arcane-armaments-35966 143.2 name="Arcane Armaments" {
+                        sync Ability id="8B90" source=Quaqua
+                    }
+                    event jump-35986 145.2 name=--jump-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event rout-1-36054 152.0 name="Rout 1" {
+                        sync Ability id="8B91" source=Quaqua
+                    }
+                    event rout-2-36072 153.8 name="Rout 2"
+                    event rout-3-36088 155.4 name="Rout 3"
+                    event rout-4-36105 157.1 name="Rout 4"
+                    sync 164.3 Ability id="8B8F" source=Quaqua
+                    event violet-storm-36244 171.0 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    sync 177.2 Ability id="8B8F" source=Quaqua
+                }
+            }
+        }
+        step quaqua-middle-water-loop {
+            after 224.0 from="quaqua-middle/opening/route/water"
+            enter Ability from="quaqua-middle/opening/route/water" at=224.0 before=40.0 after=40.0 id="8B94" source=Quaqua
+            after 118.2 from="quaqua-middle/quaqua-middle-water-loop"
+            enter Ability from="quaqua-middle/quaqua-middle-water-loop" at=118.2 before=40.0 after=40.0 id="8B94" source=Quaqua
+            event made-magic-32592 0.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-32692 10.0 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-32741 14.9 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event ravaging-axe-32741 14.9 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event middle-32794 20.2 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-32887 29.5 name="Arcane Armaments" {
+                sync Ability id="8B9F" source=Quaqua
+            }
+            event elemental-impact-32959 36.7 name="Elemental Impact" {
+                sync Ability id="8BA0" source=Quaqua
+            }
+            event flowing-lance-33100 50.8 name="Flowing Lance" duration=12.0 {
+                sync Ability id="8BA1" source=Quaqua
+            }
+            event middle-33298 70.6 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-33361 76.9 name="Arcane Armaments" {
+                sync Ability id="8B8C" source=Quaqua
+            }
+            event hammer-landing-1-33462 87.0 name="Hammer Landing 1" {
+                sync Ability id="8B8D" source=Quaqua
+            }
+            event hammer-landing-2-33482 89.0 name="Hammer Landing 2"
+            event hammer-landing-3-33502 91.0 name="Hammer Landing 3"
+            sync 99.1 Ability id="8B8F" source=Quaqua
+            event violet-storm-33651 105.9 name="Violet Storm" {
+                sync Ability id="8B95" source=Quaqua
+            }
+            event middle-33712 112.0 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+        }
+        step quaqua-middle-poison-loop {
+            after 183.3 from="quaqua-middle/opening/route/poison"
+            enter Ability from="quaqua-middle/opening/route/poison" at=183.3 before=40.0 after=40.0 id="8B94" source=Quaqua
+            after 92.0 from="quaqua-middle/quaqua-middle-poison-loop"
+            enter Ability from="quaqua-middle/quaqua-middle-poison-loop" at=92.0 before=40.0 after=40.0 id="8B94" source=Quaqua
+            event made-magic-35447 0.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-35548 10.1 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-35597 15.0 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event ravaging-axe-35597 15.0 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event middle-35650 20.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-35742 29.5 name="Arcane Armaments" {
+                sync Ability id="8BA3" source=Quaqua
+            }
+            sync 45.6 Ability id="8B8F" source=Quaqua
+            event arcane-armaments-35966 51.9 name="Arcane Armaments" {
+                sync Ability id="8B90" source=Quaqua
+            }
+            event jump-35986 53.9 name=--jump-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event rout-1-36054 60.7 name="Rout 1" {
+                sync Ability id="8B91" source=Quaqua
+            }
+            event rout-2-36072 62.5 name="Rout 2"
+            event rout-3-36088 64.1 name="Rout 3"
+            event rout-4-36105 65.8 name="Rout 4"
+            sync 73.0 Ability id="8B8F" source=Quaqua
+            event violet-storm-36244 79.7 name="Violet Storm" {
+                sync Ability id="8B95" source=Quaqua
+            }
+            sync 85.9 Ability id="8B8F" source=Quaqua
+        }
+    }
+    phase lala {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="112C"
+            sync 11.2 StartsUsing before=10.0 after=10.0 id="887F" source=Lala
+            event inferno-theorem-40162 16.2 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event middle-40193 19.3 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+            event arcane-blight-40274 27.4 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "886F" "8870" "8871" "8872"
+                }
+            }
+            event arcane-plot-40405 40.5 name="Arcane Plot" {
+                sync Ability id="8875" source=Lala
+            }
+            event inferno-theorem-40626 62.6 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event middle-40697 69.7 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+            event arcane-blight-40778 77.8 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "886F" "8870" "8871" "8872"
+                }
+            }
+            event analysis-40889 88.9 name=Analysis {
+                sync Ability id="887B" source=Lala
+            }
+            event targeted-light-41027 102.7 name="Targeted Light" {
+                sync Ability id="8CDC" source=Lala
+            }
+            choice route at=111.0 {
+                option path-five {
+                    when StartsUsing at=111.0 before=40.0 after=40.0 id="8882" source=Lala
+                    event faunal-figure-42140 3.0 name="Faunal Figure" {
+                        sync Ability id="8882" source=Lala
+                    }
+                    event flail-smash-42273 16.3 name="Flail Smash" {
+                        sync Ability id="8883" source=Rodiaki
+                    }
+                    event strategic-strike-42352 24.2 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-42434 32.4 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                    event arcane-blight-42517 40.7 name="Arcane Blight" {
+                        sync Ability source=Lala {
+                            field id "886F" "8870" "8871" "8872"
+                        }
+                    }
+                    event analysis-42608 49.8 name=Analysis {
+                        sync Ability id="887B" source=Lala
+                    }
+                    event targeted-light-42725 61.5 name="Targeted Light" {
+                        sync Ability id="8CDC" source=Lala
+                    }
+                    event arcane-plot-42836 72.6 name="Arcane Plot" {
+                        sync Ability id="8876" source=Lala
+                    }
+                    event calculated-trajectory-42997 88.7 name="Calculated Trajectory" {
+                        sync Ability id="887D" source=Lala
+                    }
+                    event inferno-theorem-43148 103.8 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event faunal-figure-43249 113.9 name="Faunal Figure" {
+                        sync Ability id="8882" source=Lala
+                    }
+                    event arcane-plot-43320 121.0 name="Arcane Plot" {
+                        sync Ability id="8875" source=Lala
+                    }
+                    event flail-smash-43507 139.7 name="Flail Smash" {
+                        sync Ability id="8A6C" source=Rodiaki
+                    }
+                    event inferno-theorem-43531 142.1 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event strategic-strike-43632 152.2 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-43714 160.4 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                }
+                option path-six {
+                    when StartsUsing at=111.0 before=40.0 after=40.0 id="8880" source=Lala
+                    event floral-figure-44140 3.0 name="Floral Figure" {
+                        sync Ability id="8880" source=Lala
+                    }
+                    event rolling-spout-44278 16.8 name="Rolling Spout" {
+                        sync Ability id="8881" source=Kapokapo
+                    }
+                    event strategic-strike-44352 24.2 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-44434 32.4 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                    event arcane-blight-44517 40.7 name="Arcane Blight" {
+                        sync Ability source=Lala {
+                            field id "886F" "8870" "8871" "8872"
+                        }
+                    }
+                    event analysis-44608 49.8 name=Analysis {
+                        sync Ability id="887B" source=Lala
+                    }
+                    event targeted-light-44725 61.5 name="Targeted Light" {
+                        sync Ability id="8CDC" source=Lala
+                    }
+                    event arcane-plot-44836 72.6 name="Arcane Plot" {
+                        sync Ability id="8876" source=Lala
+                    }
+                    event calculated-trajectory-44997 88.7 name="Calculated Trajectory" {
+                        sync Ability id="887D" source=Lala
+                    }
+                    event inferno-theorem-45148 103.8 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event floral-figure-45250 114.0 name="Floral Figure" {
+                        sync Ability id="8880" source=Lala
+                    }
+                    event arcane-plot-45321 121.1 name="Arcane Plot" {
+                        sync Ability id="8875" source=Lala
+                    }
+                    event rolling-spout-45538 142.8 name="Rolling Spout" {
+                        sync Ability id="8A6B" source=Kapokapo
+                    }
+                    event inferno-theorem-45584 147.4 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event strategic-strike-45685 157.5 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-45767 165.7 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                }
+                option path-seven {
+                    when StartsUsing at=111.0 before=40.0 after=40.0 id="8884" source=Lala
+                    event constructive-figure-46140 3.0 name="Constructive Figure" {
+                        sync Ability id="8884" source=Lala
+                    }
+                    event aero-ii-46291 18.1 name="Aero II" {
+                        sync Ability id="8885" source="Aloalo Golem"
+                    }
+                    event strategic-strike-46349 23.9 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-46431 32.1 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                    event arcane-blight-46513 40.3 name="Arcane Blight" {
+                        sync Ability source=Lala {
+                            field id "886F" "8870" "8871" "8872"
+                        }
+                    }
+                    event analysis-46604 49.4 name=Analysis {
+                        sync Ability id="887B" source=Lala
+                    }
+                    event targeted-light-46721 61.1 name="Targeted Light" {
+                        sync Ability id="8CDC" source=Lala
+                    }
+                    event arcane-plot-46832 72.2 name="Arcane Plot" {
+                        sync Ability id="8876" source=Lala
+                    }
+                    event calculated-trajectory-46993 88.3 name="Calculated Trajectory" {
+                        sync Ability id="887D" source=Lala
+                    }
+                    event inferno-theorem-47144 103.4 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event constructive-figure-47246 113.6 name="Constructive Figure" {
+                        sync Ability id="8884" source=Lala
+                    }
+                    event arcane-plot-47315 120.5 name="Arcane Plot" {
+                        sync Ability id="8875" source=Lala
+                    }
+                    event aero-ii-47505 139.5 name="Aero II" {
+                        sync Ability id="8A6D" source="Aloalo Golem"
+                    }
+                    event inferno-theorem-47526 141.6 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event strategic-strike-47627 151.7 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-47709 159.9 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                }
+                option path-eight {
+                    when StartsUsing at=111.0 before=40.0 after=40.0 id="8D2C" source=Lala
+                    event volcanic-coordinates-cast-48140 3.0 name="Volcanic Coordinates (cast)" {
+                        sync Ability id="8D2C" source=Lala
+                    }
+                    event volcanic-coordinates-1-48241 13.1 name="Volcanic Coordinates 1" {
+                        sync Ability id="8D2D" source=Lala
+                    }
+                    event volcanic-coordinates-2-48311 20.1 name="Volcanic Coordinates 2" {
+                        sync Ability id="8D2D" source=Lala
+                    }
+                    event strategic-strike-48361 25.1 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-48443 33.3 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                    event arcane-blight-48524 41.4 name="Arcane Blight" {
+                        sync Ability source=Lala {
+                            field id "886F" "8870" "8871" "8872"
+                        }
+                    }
+                    event analysis-48615 50.5 name=Analysis {
+                        sync Ability id="887B" source=Lala
+                    }
+                    event targeted-light-48732 62.2 name="Targeted Light" {
+                        sync Ability id="8CDC" source=Lala
+                    }
+                    event arcane-plot-48843 73.3 name="Arcane Plot" {
+                        sync Ability id="8876" source=Lala
+                    }
+                    event calculated-trajectory-49004 89.4 name="Calculated Trajectory" {
+                        sync Ability id="887D" source=Lala
+                    }
+                    event inferno-theorem-49155 104.5 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event volcanic-coordinates-cast-49256 114.6 name="Volcanic Coordinates (cast)" {
+                        sync Ability id="8D2C" source=Lala
+                    }
+                    event arcane-plot-49337 122.7 name="Arcane Plot" {
+                        sync Ability id="8875" source=Lala
+                    }
+                    event volcanic-coordinates-1-49357 124.7 name="Volcanic Coordinates 1" {
+                        sync Ability id="8D2D" source=Lala
+                    }
+                    event volcanic-coordinates-2-49427 131.7 name="Volcanic Coordinates 2" {
+                        sync Ability id="8D2D" source=Lala
+                    }
+                    event inferno-theorem-49549 143.9 name="Inferno Theorem" {
+                        sync Ability id="887F" source=Lala
+                    }
+                    event strategic-strike-49670 156.0 name="Strategic Strike" {
+                        sync Ability id="887E" source=Lala
+                    }
+                    event middle-49752 164.2 name=--middle-- {
+                        sync Ability id="8874" source=Lala
+                    }
+                }
+            }
+        }
+        step lala-05-loop {
+            after 168.7 from="lala/opening/route/path-five"
+            enter Ability from="lala/opening/route/path-five" at=168.7 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            after 128.0 from="lala/lala-05-loop"
+            enter Ability from="lala/lala-05-loop" at=128.0 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            event arcane-blight-42517 0.0 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "886F" "8870" "8871" "8872"
+                }
+            }
+            event analysis-42608 9.1 name=Analysis {
+                sync Ability id="887B" source=Lala
+            }
+            event targeted-light-42725 20.8 name="Targeted Light" {
+                sync Ability id="8CDC" source=Lala
+            }
+            event arcane-plot-42836 31.9 name="Arcane Plot" {
+                sync Ability id="8876" source=Lala
+            }
+            event calculated-trajectory-42997 48.0 name="Calculated Trajectory" {
+                sync Ability id="887D" source=Lala
+            }
+            event inferno-theorem-43148 63.1 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event faunal-figure-43249 73.2 name="Faunal Figure" {
+                sync Ability id="8882" source=Lala
+            }
+            event arcane-plot-43320 80.3 name="Arcane Plot" {
+                sync Ability id="8875" source=Lala
+            }
+            event flail-smash-43507 99.0 name="Flail Smash" {
+                sync Ability id="8A6C" source=Rodiaki
+            }
+            event inferno-theorem-43531 101.4 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event strategic-strike-43632 111.5 name="Strategic Strike" {
+                sync Ability id="887E" source=Lala
+            }
+            event middle-43714 119.7 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+        }
+        step lala-06-loop {
+            after 173.9 from="lala/opening/route/path-six"
+            enter Ability from="lala/opening/route/path-six" at=173.9 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            after 133.2 from="lala/lala-06-loop"
+            enter Ability from="lala/lala-06-loop" at=133.2 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            event arcane-blight-44517 0.0 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "886F" "8870" "8871" "8872"
+                }
+            }
+            event analysis-44608 9.1 name=Analysis {
+                sync Ability id="887B" source=Lala
+            }
+            event targeted-light-44725 20.8 name="Targeted Light" {
+                sync Ability id="8CDC" source=Lala
+            }
+            event arcane-plot-44836 31.9 name="Arcane Plot" {
+                sync Ability id="8876" source=Lala
+            }
+            event calculated-trajectory-44997 48.0 name="Calculated Trajectory" {
+                sync Ability id="887D" source=Lala
+            }
+            event inferno-theorem-45148 63.1 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event floral-figure-45250 73.3 name="Floral Figure" {
+                sync Ability id="8880" source=Lala
+            }
+            event arcane-plot-45321 80.4 name="Arcane Plot" {
+                sync Ability id="8875" source=Lala
+            }
+            event rolling-spout-45538 102.1 name="Rolling Spout" {
+                sync Ability id="8A6B" source=Kapokapo
+            }
+            event inferno-theorem-45584 106.7 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event strategic-strike-45685 116.8 name="Strategic Strike" {
+                sync Ability id="887E" source=Lala
+            }
+            event middle-45767 125.0 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+        }
+        step lala-07-loop {
+            after 168.1 from="lala/opening/route/path-seven"
+            enter Ability from="lala/opening/route/path-seven" at=168.1 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            after 127.8 from="lala/lala-07-loop"
+            enter Ability from="lala/lala-07-loop" at=127.8 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            event arcane-blight-46513 0.0 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "886F" "8870" "8871" "8872"
+                }
+            }
+            event analysis-46604 9.1 name=Analysis {
+                sync Ability id="887B" source=Lala
+            }
+            event targeted-light-46721 20.8 name="Targeted Light" {
+                sync Ability id="8CDC" source=Lala
+            }
+            event arcane-plot-46832 31.9 name="Arcane Plot" {
+                sync Ability id="8876" source=Lala
+            }
+            event calculated-trajectory-46993 48.0 name="Calculated Trajectory" {
+                sync Ability id="887D" source=Lala
+            }
+            event inferno-theorem-47144 63.1 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event constructive-figure-47246 73.3 name="Constructive Figure" {
+                sync Ability id="8884" source=Lala
+            }
+            event arcane-plot-47315 80.2 name="Arcane Plot" {
+                sync Ability id="8875" source=Lala
+            }
+            event aero-ii-47505 99.2 name="Aero II" {
+                sync Ability id="8A6D" source="Aloalo Golem"
+            }
+            event inferno-theorem-47526 101.3 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event strategic-strike-47627 111.4 name="Strategic Strike" {
+                sync Ability id="887E" source=Lala
+            }
+            event middle-47709 119.6 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+        }
+        step lala-08-loop {
+            after 172.5 from="lala/opening/route/path-eight"
+            enter Ability from="lala/opening/route/path-eight" at=172.5 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            after 131.1 from="lala/lala-08-loop"
+            enter Ability from="lala/lala-08-loop" at=131.1 before=40.0 after=40.0 source=Lala {
+                field id "886F" "8870" "8871" "8872"
+            }
+            event arcane-blight-48524 0.0 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "886F" "8870" "8871" "8872"
+                }
+            }
+            event analysis-48615 9.1 name=Analysis {
+                sync Ability id="887B" source=Lala
+            }
+            event targeted-light-48732 20.8 name="Targeted Light" {
+                sync Ability id="8CDC" source=Lala
+            }
+            event arcane-plot-48843 31.9 name="Arcane Plot" {
+                sync Ability id="8876" source=Lala
+            }
+            event calculated-trajectory-49004 48.0 name="Calculated Trajectory" {
+                sync Ability id="887D" source=Lala
+            }
+            event inferno-theorem-49155 63.1 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event volcanic-coordinates-cast-49256 73.2 name="Volcanic Coordinates (cast)" {
+                sync Ability id="8D2C" source=Lala
+            }
+            event arcane-plot-49337 81.3 name="Arcane Plot" {
+                sync Ability id="8875" source=Lala
+            }
+            event volcanic-coordinates-1-49357 83.3 name="Volcanic Coordinates 1" {
+                sync Ability id="8D2D" source=Lala
+            }
+            event volcanic-coordinates-2-49427 90.3 name="Volcanic Coordinates 2" {
+                sync Ability id="8D2D" source=Lala
+            }
+            event inferno-theorem-49549 102.5 name="Inferno Theorem" {
+                sync Ability id="887F" source=Lala
+            }
+            event strategic-strike-49670 114.6 name="Strategic Strike" {
+                sync Ability id="887E" source=Lala
+            }
+            event middle-49752 122.8 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+        }
+    }
+    phase quaqua-right {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="112A"
+            event middle-50078 7.8 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            sync 9.1 StartsUsing before=10.0 after=10.0 id="8B94" source=Quaqua
+            event made-magic-50141 14.1 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-50242 24.2 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event middle-50263 26.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event ravaging-axe-50290 29.0 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event made-magic-50328 32.8 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-50429 42.9 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-50478 47.8 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event middle-50531 53.1 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            choice route at=54.3 {
+                option fixed {
+                    when StartsUsing at=54.3 before=40.0 after=40.0 id="8B8C" source=Quaqua
+                    event arcane-armaments-51593 5.0 name="Arcane Armaments" {
+                        sync Ability id="8B8C" source=Quaqua
+                    }
+                    event hammer-landing-1-51694 15.1 name="Hammer Landing 1" {
+                        sync Ability id="8B8D" source=Quaqua
+                    }
+                    event hammer-landing-2-51714 17.1 name="Hammer Landing 2"
+                    event hammer-landing-3-51734 19.1 name="Hammer Landing 3"
+                    event middle-51815 27.2 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-51883 34.0 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-51944 40.1 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-pursuit-52008 46.5 name="Arcane Pursuit" {
+                        sync Ability id="8BA4" source=Quaqua
+                    }
+                    event cleanse-52141 59.8 name=--cleanse-- {
+                        sync Ability id="8BAD"
+                    }
+                    event middle-52149 60.6 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event cleanse-52168 62.5 name=--cleanse-- {
+                        sync Ability id="8BAD"
+                    }
+                    event arcane-pursuit-52211 66.8 name="Arcane Pursuit" {
+                        sync Ability id="8BA4" source=Quaqua
+                    }
+                    event cleanse-52371 82.8 name=--cleanse-- {
+                        sync Ability id="8BA6"
+                    }
+                    event cleanse-52441 89.8 name=--cleanse-- {
+                        sync Ability id="8BA6"
+                    }
+                    event middle-52482 93.9 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event made-magic-52546 100.3 name="Made Magic" {
+                        sync Ability id="8B94" source=Quaqua
+                    }
+                    event arcane-armaments-52647 110.4 name="Arcane Armaments" {
+                        sync Ability id="8B88" source=Quaqua
+                    }
+                    event ringing-quoits-52696 115.3 name="Ringing Quoits" {
+                        sync Ability id="8B8B" source="Aetheric Charge"
+                    }
+                    event ravaging-axe-52696 115.3 name="Ravaging Axe" {
+                        sync Ability id="8B8A" source="Aetheric Charge"
+                    }
+                    event middle-52749 120.6 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-pursuit-52811 126.8 name="Arcane Pursuit" {
+                        sync Ability id="8BA4" source=Quaqua
+                    }
+                    event cleanse-52971 142.8 name=--cleanse-- {
+                        sync Ability id="8BA6"
+                    }
+                    event middle-52972 142.9 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-53033 149.0 name="Arcane Armaments" {
+                        sync Ability id="8B8C" source=Quaqua
+                    }
+                    event cleanse-53041 149.8 name=--cleanse-- {
+                        sync Ability id="8BA6"
+                    }
+                    event hammer-landing-1-53136 159.3 name="Hammer Landing 1" {
+                        sync Ability id="8B8D" source=Quaqua
+                    }
+                    event hammer-landing-2-53157 161.4 name="Hammer Landing 2"
+                    event hammer-landing-3-53177 163.4 name="Hammer Landing 3"
+                    sync 171.5 Ability id="8B8F" source=Quaqua
+                    event violet-storm-53326 178.3 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    sync 184.4 Ability id="8B8F" source=Quaqua
+                }
+                option untouched {
+                    when StartsUsing at=54.3 before=40.0 after=40.0 id="8B90" source=Quaqua
+                    event arcane-armaments-54593 5.0 name="Arcane Armaments" {
+                        sync Ability id="8B90" source=Quaqua
+                    }
+                    event jump-54613 7.0 name=--jump-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event rout-1-54680 13.7 name="Rout 1" {
+                        sync Ability id="8B91" source=Quaqua
+                    }
+                    event rout-2-54697 15.4 name="Rout 2"
+                    event rout-3-54713 17.0 name="Rout 3"
+                    event rout-4-54731 18.8 name="Rout 4"
+                    event middle-54802 25.9 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-54870 32.7 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event arcane-intervention-1-55042 49.9 name="Arcane Intervention 1" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event arcane-intervention-2-55132 58.9 name="Arcane Intervention 2" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event arcane-intervention-3-55222 67.9 name="Arcane Intervention 3" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event arcane-intervention-4-55252 70.9 name="Arcane Intervention 4" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event middle-55292 74.9 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-55359 81.6 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-55421 87.8 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event made-magic-55483 94.0 name="Made Magic" {
+                        sync Ability id="8B94" source=Quaqua
+                    }
+                    event arcane-armaments-55584 104.1 name="Arcane Armaments" {
+                        sync Ability id="8B88" source=Quaqua
+                    }
+                    event ringing-quoits-55633 109.0 name="Ringing Quoits" {
+                        sync Ability id="8B8B" source="Aetheric Charge"
+                    }
+                    event ravaging-axe-55633 109.0 name="Ravaging Axe" {
+                        sync Ability id="8B8A" source="Aetheric Charge"
+                    }
+                    event arcane-intervention-1-55756 121.3 name="Arcane Intervention 1" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event arcane-intervention-2-55846 130.3 name="Arcane Intervention 2" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event arcane-intervention-3-55936 139.3 name="Arcane Intervention 3" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event arcane-intervention-4-55966 142.3 name="Arcane Intervention 4" {
+                        sync Ability id="8BAE" source=Quaqua
+                    }
+                    event middle-55966 142.3 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event arcane-armaments-56028 148.5 name="Arcane Armaments" {
+                        sync Ability id="8B90" source=Quaqua
+                    }
+                    event jump-56049 150.6 name=--jump-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event rout-1-56117 157.4 name="Rout 1" {
+                        sync Ability id="8B91" source=Quaqua
+                    }
+                    event rout-2-56135 159.2 name="Rout 2"
+                    event rout-3-56151 160.8 name="Rout 3"
+                    event rout-4-56167 162.4 name="Rout 4"
+                    event middle-56198 165.5 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                    event violet-storm-56265 172.2 name="Violet Storm" {
+                        sync Ability id="8B95" source=Quaqua
+                    }
+                    event middle-56336 179.3 name=--middle-- {
+                        sync Ability id="8B8F" source=Quaqua
+                    }
+                }
+            }
+        }
+        step quaqua-right-fixed-loop {
+            after 190.7 from="quaqua-right/opening/route/fixed"
+            enter Ability from="quaqua-right/opening/route/fixed" at=190.7 before=40.0 after=40.0 id="8B94" source=Quaqua
+            after 90.4 from="quaqua-right/quaqua-right-fixed-loop"
+            enter Ability from="quaqua-right/quaqua-right-fixed-loop" at=90.4 before=40.0 after=40.0 id="8B94" source=Quaqua
+            event made-magic-52546 0.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-52647 10.1 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-52696 15.0 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event ravaging-axe-52696 15.0 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event middle-52749 20.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-pursuit-52811 26.5 name="Arcane Pursuit" {
+                sync Ability id="8BA4" source=Quaqua
+            }
+            event cleanse-52971 42.5 name=--cleanse-- {
+                sync Ability id="8BA6"
+            }
+            event middle-52972 42.6 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-53033 48.7 name="Arcane Armaments" {
+                sync Ability id="8B8C" source=Quaqua
+            }
+            event cleanse-53041 49.5 name=--cleanse-- {
+                sync Ability id="8BA6"
+            }
+            event hammer-landing-1-53136 59.0 name="Hammer Landing 1" {
+                sync Ability id="8B8D" source=Quaqua
+            }
+            event hammer-landing-2-53157 61.1 name="Hammer Landing 2"
+            event hammer-landing-3-53177 63.1 name="Hammer Landing 3"
+            sync 71.2 Ability id="8B8F" source=Quaqua
+            event violet-storm-53326 78.0 name="Violet Storm" {
+                sync Ability id="8B95" source=Quaqua
+            }
+            sync 84.1 Ability id="8B8F" source=Quaqua
+        }
+        step quaqua-right-untouched-loop {
+            after 185.4 from="quaqua-right/opening/route/untouched"
+            enter Ability from="quaqua-right/opening/route/untouched" at=185.4 before=40.0 after=40.0 id="8B94" source=Quaqua
+            after 91.4 from="quaqua-right/quaqua-right-untouched-loop"
+            enter Ability from="quaqua-right/quaqua-right-untouched-loop" at=91.4 before=40.0 after=40.0 id="8B94" source=Quaqua
+            event made-magic-55483 0.0 name="Made Magic" {
+                sync Ability id="8B94" source=Quaqua
+            }
+            event arcane-armaments-55584 10.1 name="Arcane Armaments" {
+                sync Ability id="8B88" source=Quaqua
+            }
+            event ringing-quoits-55633 15.0 name="Ringing Quoits" {
+                sync Ability id="8B8B" source="Aetheric Charge"
+            }
+            event ravaging-axe-55633 15.0 name="Ravaging Axe" {
+                sync Ability id="8B8A" source="Aetheric Charge"
+            }
+            event arcane-intervention-1-55756 27.3 name="Arcane Intervention 1" {
+                sync Ability id="8BAE" source=Quaqua
+            }
+            event arcane-intervention-2-55846 36.3 name="Arcane Intervention 2" {
+                sync Ability id="8BAE" source=Quaqua
+            }
+            event arcane-intervention-3-55936 45.3 name="Arcane Intervention 3" {
+                sync Ability id="8BAE" source=Quaqua
+            }
+            event arcane-intervention-4-55966 48.3 name="Arcane Intervention 4" {
+                sync Ability id="8BAE" source=Quaqua
+            }
+            event middle-55966 48.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event arcane-armaments-56028 54.5 name="Arcane Armaments" {
+                sync Ability id="8B90" source=Quaqua
+            }
+            event jump-56049 56.6 name=--jump-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event rout-1-56117 63.4 name="Rout 1" {
+                sync Ability id="8B91" source=Quaqua
+            }
+            event rout-2-56135 65.2 name="Rout 2"
+            event rout-3-56151 66.8 name="Rout 3"
+            event rout-4-56167 68.4 name="Rout 4"
+            event middle-56198 71.5 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+            event violet-storm-56265 78.2 name="Violet Storm" {
+                sync Ability id="8B95" source=Quaqua
+            }
+            event middle-56336 85.3 name=--middle-- {
+                sync Ability id="8B8F" source=Quaqua
+            }
+        }
+    }
+    phase statice {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="112D"
+            event hidden-mine-60040 4.0 name="Hidden Mine"
+            sync 22.6 StartsUsing before=30.0 after=30.0 id="892E" source=Statice
+            event surprise-balloon-60266 26.6 name="Surprise Balloon" {
+                sync Ability id="892E" source=Statice
+            }
+            event surprise-needle-60347 34.7 name="Surprise Needle" {
+                sync Ability id="8930" source=Needle
+            }
+            event pop-60356 35.6 name=Pop {
+                sync Ability id="892F" source=Statice
+            }
+            event "4-tonze-weight-60367" 36.7 name="4-tonze Weight" {
+                sync Ability id="8931" source=Statice
+            }
+            event middle-60439 43.9 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event trick-reload-60496 49.6 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event trigger-happy-60635 63.5 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event trick-reload-60726 72.6 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event trigger-happy-60865 86.5 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event pinwheel-60956 95.6 name=Pinwheel {
+                sync Ability id="8933" source=Statice
+            }
+            event fire-spread-61073 107.3 name="Fire Spread" duration=10.0 {
+                sync Ability id="8934" source=Statice
+            }
+            event aero-iv-61169 116.9 name="Aero IV" {
+                sync Ability id="8929" source=Statice
+            }
+            choice route at=124.1 {
+                option path-nine {
+                    when StartsUsing at=124.1 before=40.0 after=40.0 id="8945" source=Statice
+                    event whoopee-cushion-62281 4.0 name="Whoopee Cushion" {
+                        sync Ability id="8945" source=Statice
+                    }
+                    event fair-flight-62462 22.1 name="Fair Flight" {
+                        sync Ability id="8946" source=Statice
+                    }
+                    event middle-62625 38.4 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event dartboard-62671 43.0 name=Dartboard {
+                        sync Ability id="8938" source=Statice
+                    }
+                    event thunderstorm-1-62752 51.1 name="Thunderstorm 1" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event thunderstorm-2-62792 55.1 name="Thunderstorm 2" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event thunderstorm-3-62832 59.1 name="Thunderstorm 3" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event meteor-sledgemagic-hunks-of-junk-happy-surprise-63004 76.3 name="Meteor/Sledgemagic/Hunks of Junk/Happy Surprise" {
+                        sync Ability source=Statice {
+                            field id "893A" "893B" "893C" "893D"
+                        }
+                    }
+                    event pinwheel-63105 86.4 name=Pinwheel {
+                        sync Ability id="8933" source=Statice
+                    }
+                    event middle-63136 89.5 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event trick-reload-63192 95.1 name="Trick Reload" {
+                        sync Ability id="892A" source=Statice
+                    }
+                    event fire-spread-63301 106.0 name="Fire Spread" duration=10.0 {
+                        sync Ability id="8934" source=Statice
+                    }
+                    event trigger-happy-63331 109.0 name="Trigger Happy" {
+                        sync Ability id="892B" source=Statice
+                    }
+                    event aero-iv-63432 119.1 name="Aero IV" {
+                        sync Ability id="8929" source=Statice
+                    }
+                    event middle-63504 126.3 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event surprise-balloon-63558 131.7 name="Surprise Balloon" {
+                        sync Ability id="892E" source=Statice
+                    }
+                    event trick-reload-63629 138.8 name="Trick Reload" {
+                        sync Ability id="892A" source=Statice
+                    }
+                    event surprise-needle-63745 150.4 name="Surprise Needle" {
+                        sync Ability id="8930" source=Needle
+                    }
+                    event pop-63754 151.3 name=Pop {
+                        sync Ability id="892F" source=Statice
+                    }
+                    event trigger-happy-63770 152.9 name="Trigger Happy" {
+                        sync Ability id="892B" source=Statice
+                    }
+                    event whoopee-cushion-63882 164.1 name="Whoopee Cushion" {
+                        sync Ability id="8945" source=Statice
+                    }
+                    event shocking-abandon-63952 171.1 name="Shocking Abandon" {
+                        sync Ability id="8928" source=Statice
+                    }
+                    event fair-flight-64063 182.2 name="Fair Flight" {
+                        sync Ability id="8946" source=Statice
+                    }
+                }
+                option path-ten {
+                    when StartsUsing at=124.1 before=40.0 after=40.0 id="893E" source=Statice
+                    event present-box-64281 4.0 name="Present Box" {
+                        sync Ability id="893E" source=Statice
+                    }
+                    event faerie-ring-1-64368 12.7 name="Faerie Ring 1" {
+                        sync Ability id="893F" source="Surprising Staff"
+                    }
+                    event faerie-road-1-64374 13.3 name="Faerie Road 1"
+                    event faerie-ring-2-64425 18.4 name="Faerie Ring 2" {
+                        sync Ability id="893F" source="Surprising Staff"
+                    }
+                    event faerie-road-2-64429 18.8 name="Faerie Road 2"
+                    event faerie-ring-3-64479 23.8 name="Faerie Ring 3" {
+                        sync Ability id="893F" source="Surprising Staff"
+                    }
+                    event faerie-road-3-64481 24.0 name="Faerie Road 3"
+                    event middle-64571 33.0 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event dartboard-64617 37.6 name=Dartboard {
+                        sync Ability id="8938" source=Statice
+                    }
+                    event thunderstorm-1-64698 45.7 name="Thunderstorm 1" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event thunderstorm-2-64738 49.7 name="Thunderstorm 2" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event thunderstorm-3-64778 53.7 name="Thunderstorm 3" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event meteor-sledgemagic-hunks-of-junk-happy-surprise-64950 70.9 name="Meteor/Sledgemagic/Hunks of Junk/Happy Surprise" {
+                        sync Ability source=Statice {
+                            field id "893A" "893B" "893C" "893D"
+                        }
+                    }
+                    event pinwheel-65081 84.0 name=Pinwheel {
+                        sync Ability id="8933" source=Statice
+                    }
+                    event middle-65112 87.1 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event trick-reload-65165 92.4 name="Trick Reload" {
+                        sync Ability id="892A" source=Statice
+                    }
+                    event fire-spread-65275 103.4 name="Fire Spread" {
+                        sync Ability id="8934" source=Statice
+                    }
+                    event trigger-happy-65304 106.3 name="Trigger Happy" {
+                        sync Ability id="892B" source=Statice
+                    }
+                    event aero-iv-65405 116.4 name="Aero IV" {
+                        sync Ability id="8929" source=Statice
+                    }
+                    event middle-65477 123.6 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event surprise-balloon-65534 129.3 name="Surprise Balloon" {
+                        sync Ability id="892E" source=Statice
+                    }
+                    event trick-reload-65605 136.4 name="Trick Reload" {
+                        sync Ability id="892A" source=Statice
+                    }
+                    event surprise-needle-65721 148.0 name="Surprise Needle" {
+                        sync Ability id="8930" source=Needle
+                    }
+                    event pop-65730 148.9 name=Pop {
+                        sync Ability id="892F" source=Statice
+                    }
+                    event trigger-happy-65744 150.3 name="Trigger Happy" {
+                        sync Ability id="892B" source=Statice
+                    }
+                    event present-box-65855 161.4 name="Present Box" {
+                        sync Ability id="893E" source=Statice
+                    }
+                    event faerie-ring-1-65942 170.1 name="Faerie Ring 1" {
+                        sync Ability id="893F" source="Surprising Staff"
+                    }
+                    event faerie-road-1-65948 170.7 name="Faerie Road 1"
+                    event faerie-ring-2-65999 175.8 name="Faerie Ring 2" {
+                        sync Ability id="893F" source="Surprising Staff"
+                    }
+                    event faerie-road-2-66004 176.3 name="Faerie Road 2"
+                    event shocking-abandon-66015 177.4 name="Shocking Abandon" {
+                        sync Ability id="8928" source=Statice
+                    }
+                    event faerie-ring-3-66055 181.4 name="Faerie Ring 3" {
+                        sync Ability id="893F" source="Surprising Staff"
+                    }
+                    event faerie-road-3-66060 181.9 name="Faerie Road 3"
+                }
+                option path-eleven {
+                    when StartsUsing at=124.1 before=40.0 after=40.0 id="8936" source=Statice
+                    event jack-in-the-box-66281 4.0 name=Jack-in-the-box {
+                        sync Ability id="8936" source=Statice
+                    }
+                    event burst-66472 23.1 name=Burst {
+                        sync Ability id="8937" source="Treasure Box"
+                    }
+                    sync 35.5 Ability id="8927" source=Statice
+                    event dartboard-66640 39.9 name=Dartboard {
+                        sync Ability id="8938" source=Statice
+                    }
+                    event thunderstorm-1-66721 48.0 name="Thunderstorm 1" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event thunderstorm-2-66761 52.0 name="Thunderstorm 2" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event thunderstorm-3-66801 56.0 name="Thunderstorm 3" {
+                        sync Ability id="8939" source=Statice
+                    }
+                    event meteor-sledgemagic-hunks-of-junk-happy-surprise-66972 73.1 name="Meteor/Sledgemagic/Hunks of Junk/Happy Surprise" {
+                        sync Ability source=Statice {
+                            field id "893A" "893B" "893C" "893D"
+                        }
+                    }
+                    event pinwheel-67073 83.2 name=Pinwheel {
+                        sync Ability id="8933" source=Statice
+                    }
+                    event middle-67104 86.3 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event trick-reload-67157 91.6 name="Trick Reload" {
+                        sync Ability id="892A" source=Statice
+                    }
+                    event fire-spread-67267 102.6 name="Fire Spread" {
+                        sync Ability id="8934" source=Statice
+                    }
+                    event trigger-happy-67296 105.5 name="Trigger Happy" {
+                        sync Ability id="892B" source=Statice
+                    }
+                    event aero-iv-67397 115.6 name="Aero IV" {
+                        sync Ability id="8929" source=Statice
+                    }
+                    event middle-67469 122.8 name=--middle-- {
+                        sync Ability id="8927" source=Statice
+                    }
+                    event surprise-balloon-67523 128.2 name="Surprise Balloon" {
+                        sync Ability id="892E" source=Statice
+                    }
+                    event trick-reload-67594 135.3 name="Trick Reload" {
+                        sync Ability id="892A" source=Statice
+                    }
+                    event surprise-needle-67710 146.9 name="Surprise Needle" {
+                        sync Ability id="8930" source=Needle
+                    }
+                    event pop-67719 147.8 name=Pop {
+                        sync Ability id="892F" source=Statice
+                    }
+                    event trigger-happy-67735 149.4 name="Trigger Happy" {
+                        sync Ability id="892B" source=Statice
+                    }
+                    event jack-in-the-box-67846 160.5 name=Jack-in-the-box {
+                        sync Ability id="8936" source=Statice
+                    }
+                    event shocking-abandon-67937 169.6 name="Shocking Abandon" {
+                        sync Ability id="8928" source=Statice
+                    }
+                    event burst-68018 177.7 name=Burst {
+                        sync Ability id="8937" source="Treasure Box"
+                    }
+                }
+            }
+        }
+        step statice-09-loop {
+            after 195.5 from="statice/opening/route/path-nine"
+            enter Ability from="statice/opening/route/path-nine" at=195.5 before=40.0 after=40.0 id="8933" source=Statice
+            after 109.1 from="statice/statice-09-loop"
+            enter Ability from="statice/statice-09-loop" at=109.1 before=40.0 after=40.0 id="8933" source=Statice
+            event pinwheel-63105 0.0 name=Pinwheel {
+                sync Ability id="8933" source=Statice
+            }
+            event middle-63136 3.1 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event trick-reload-63192 8.7 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event fire-spread-63301 19.6 name="Fire Spread" duration=10.0 {
+                sync Ability id="8934" source=Statice
+            }
+            event trigger-happy-63331 22.6 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event aero-iv-63432 32.7 name="Aero IV" {
+                sync Ability id="8929" source=Statice
+            }
+            event middle-63504 39.9 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event surprise-balloon-63558 45.3 name="Surprise Balloon" {
+                sync Ability id="892E" source=Statice
+            }
+            event trick-reload-63629 52.4 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event surprise-needle-63745 64.0 name="Surprise Needle" {
+                sync Ability id="8930" source=Needle
+            }
+            event pop-63754 64.9 name=Pop {
+                sync Ability id="892F" source=Statice
+            }
+            event trigger-happy-63770 66.5 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event whoopee-cushion-63882 77.7 name="Whoopee Cushion" {
+                sync Ability id="8945" source=Statice
+            }
+            event shocking-abandon-63952 84.7 name="Shocking Abandon" {
+                sync Ability id="8928" source=Statice
+            }
+            event fair-flight-64063 95.8 name="Fair Flight" {
+                sync Ability id="8946" source=Statice
+            }
+        }
+        step statice-10-loop {
+            after 189.6 from="statice/opening/route/path-ten"
+            enter Ability from="statice/opening/route/path-ten" at=189.6 before=40.0 after=40.0 id="8933" source=Statice
+            after 105.6 from="statice/statice-10-loop"
+            enter Ability from="statice/statice-10-loop" at=105.6 before=40.0 after=40.0 id="8933" source=Statice
+            event pinwheel-65081 0.0 name=Pinwheel {
+                sync Ability id="8933" source=Statice
+            }
+            event middle-65112 3.1 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event trick-reload-65165 8.4 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event fire-spread-65275 19.4 name="Fire Spread" {
+                sync Ability id="8934" source=Statice
+            }
+            event trigger-happy-65304 22.3 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event aero-iv-65405 32.4 name="Aero IV" {
+                sync Ability id="8929" source=Statice
+            }
+            event middle-65477 39.6 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event surprise-balloon-65534 45.3 name="Surprise Balloon" {
+                sync Ability id="892E" source=Statice
+            }
+            event trick-reload-65605 52.4 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event surprise-needle-65721 64.0 name="Surprise Needle" {
+                sync Ability id="8930" source=Needle
+            }
+            event pop-65730 64.9 name=Pop {
+                sync Ability id="892F" source=Statice
+            }
+            event trigger-happy-65744 66.3 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event present-box-65855 77.4 name="Present Box" {
+                sync Ability id="893E" source=Statice
+            }
+            event faerie-ring-1-65942 86.1 name="Faerie Ring 1" {
+                sync Ability id="893F" source="Surprising Staff"
+            }
+            event faerie-road-1-65948 86.7 name="Faerie Road 1"
+            event faerie-ring-2-65999 91.8 name="Faerie Ring 2" {
+                sync Ability id="893F" source="Surprising Staff"
+            }
+            event faerie-road-2-66004 92.3 name="Faerie Road 2"
+            event shocking-abandon-66015 93.4 name="Shocking Abandon" {
+                sync Ability id="8928" source=Statice
+            }
+            event faerie-ring-3-66055 97.4 name="Faerie Ring 3" {
+                sync Ability id="893F" source="Surprising Staff"
+            }
+            event faerie-road-3-66060 97.9 name="Faerie Road 3"
+        }
+        step statice-11-loop {
+            after 193.0 from="statice/opening/route/path-eleven"
+            enter Ability from="statice/opening/route/path-eleven" at=193.0 before=40.0 after=40.0 id="8933" source=Statice
+            after 109.8 from="statice/statice-11-loop"
+            enter Ability from="statice/statice-11-loop" at=109.8 before=40.0 after=40.0 id="8933" source=Statice
+            event pinwheel-67073 0.0 name=Pinwheel {
+                sync Ability id="8933" source=Statice
+            }
+            event middle-67104 3.1 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event trick-reload-67157 8.4 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event fire-spread-67267 19.4 name="Fire Spread" {
+                sync Ability id="8934" source=Statice
+            }
+            event trigger-happy-67296 22.3 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event aero-iv-67397 32.4 name="Aero IV" {
+                sync Ability id="8929" source=Statice
+            }
+            event middle-67469 39.6 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event surprise-balloon-67523 45.0 name="Surprise Balloon" {
+                sync Ability id="892E" source=Statice
+            }
+            event trick-reload-67594 52.1 name="Trick Reload" {
+                sync Ability id="892A" source=Statice
+            }
+            event surprise-needle-67710 63.7 name="Surprise Needle" {
+                sync Ability id="8930" source=Needle
+            }
+            event pop-67719 64.6 name=Pop {
+                sync Ability id="892F" source=Statice
+            }
+            event trigger-happy-67735 66.2 name="Trigger Happy" {
+                sync Ability id="892B" source=Statice
+            }
+            event jack-in-the-box-67846 77.3 name=Jack-in-the-box {
+                sync Ability id="8936" source=Statice
+            }
+            event shocking-abandon-67937 86.4 name="Shocking Abandon" {
+                sync Ability id="8928" source=Statice
+            }
+            event burst-68018 94.5 name=Burst {
+                sync Ability id="8937" source="Treasure Box"
+            }
+        }
+    }
+    phase loquloqui {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="11DE"
+            sync 6.8 StartsUsing before=10.0 after=10.0 id="87BC" source=Loquloqui
+            event long-lost-light-70118 11.8 name="Long-lost Light" {
+                sync Ability id="87BC" source=Loquloqui
+            }
+            event middle-70180 18.0 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event summoning-rite-70254 25.4 name="Summoning Rite" {
+                sync Ability id="87BF" source=Loquloqui
+            }
+            event o-life-flourish-70335 33.5 name="O Life, Flourish" {
+                sync Ability id="87C4" source=Loquloqui
+            }
+            event rush-70421 42.1 name=Rush {
+                sync Ability id="87C0" source="Uolosapa Loqua"
+            }
+            event middle-70437 43.7 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event summoning-rite-70508 50.8 name="Summoning Rite" {
+                sync Ability id="87BF" source=Loquloqui
+            }
+            event o-life-flourish-70589 58.9 name="O Life, Flourish" {
+                sync Ability id="87C4" source=Loquloqui
+            }
+            event turnabout-70676 67.6 name=Turnabout {
+                sync Ability id="87C2" source="Repuruba Loqua"
+            }
+            event protective-will-70752 75.2 name="Protective Will" {
+                sync Ability id="87BE" source=Loquloqui
+            }
+            event middle-70813 81.3 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-petals-unfurl-70895 89.5 name="O Petals, Unfurl" {
+                sync Ability id="87C5" source=Loquloqui
+            }
+            event middle-71088 108.8 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event pliant-petals-71099 109.9 name="Pliant Petals" {
+                sync Ability id="87C6" source=Loquloqui
+            }
+            event land-wave-71183 118.3 name="Land Wave" {
+                sync Ability id="87BD" source=Loquloqui
+            }
+            event middle-71245 124.5 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-isle-bloom-71326 132.6 name="O Isle, Bloom" {
+                sync Ability id="87C7" source=Loquloqui
+            }
+            event brilliant-blossoms-x12-71440 144.0 name="Brilliant Blossoms x12" duration=5.0
+            event long-lost-light-71567 156.7 name="Long-lost Light" {
+                sync Ability id="87BC" source=Loquloqui
+            }
+            event middle-71629 162.9 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-sky-be-mine-71711 171.1 name="O Sky, Be Mine" {
+                sync Ability id="87C9" source=Loquloqui
+            }
+            event sanctuary-71812 181.2 name=Sanctuary {
+                sync Ability id="87CA" source=Loquloqui
+            }
+            event stirring-of-spirits-1-71893 189.3 name="Stirring of Spirits 1" {
+                sync Ability id="87CB" source=Loquloqui
+            }
+            event islebloom-light-71917 191.7 name="Islebloom Light" {
+                sync Ability id="87CD" source=Loquloqui
+            }
+            event shockwave-2-71921 192.1 name="Shockwave 2" {
+                sync Ability id="87CC" source=Loquloqui
+            }
+            event shockwave-3-71949 194.9 name="Shockwave 3" {
+                sync Ability id="87CC" source=Loquloqui
+            }
+            event islebloom-light-71972 197.2 name="Islebloom Light" {
+                sync Ability id="87CD" source=Loquloqui
+            }
+            event shockwave-4-71976 197.6 name="Shockwave 4" {
+                sync Ability id="87CC" source=Loquloqui
+            }
+            event shockwave-5-72004 200.4 name="Shockwave 5" {
+                sync Ability id="87CC" source=Loquloqui
+            }
+            event islebloom-light-72026 202.6 name="Islebloom Light" {
+                sync Ability id="87CD" source=Loquloqui
+            }
+            event middle-72063 206.3 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event summoning-rite-72135 213.5 name="Summoning Rite" {
+                sync Ability id="87BF" source=Loquloqui
+            }
+            event o-life-flourish-72216 221.6 name="O Life, Flourish" {
+                sync Ability id="87C4" source=Loquloqui
+            }
+            event turnabout-72302 230.2 name=Turnabout {
+                sync Ability id="87C2" source="Repuruba Loqua"
+            }
+            event rush-72302 230.2 name=Rush {
+                sync Ability id="87C0" source="Uolosapa Loqua"
+            }
+            event protective-will-72359 235.9 name="Protective Will" {
+                sync Ability id="87BE" source=Loquloqui
+            }
+            event middle-72420 242.0 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-petals-unfurl-72501 250.1 name="O Petals, Unfurl" {
+                sync Ability id="87C5" source=Loquloqui
+            }
+            event pliant-petals-1-72645 264.5 name="Pliant Petals 1" {
+                sync Ability id="87C6" source=Loquloqui
+            }
+            event pliant-petals-2-72704 270.4 name="Pliant Petals 2" {
+                sync Ability id="87C6" source=Loquloqui
+            }
+            event long-lost-light-72763 276.3 name="Long-lost Light" {
+                sync Ability id="87BC" source=Loquloqui
+            }
+            event middle-72825 282.5 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-isle-bloom-72908 290.8 name="O Isle, Bloom" {
+                sync Ability id="87C7" source=Loquloqui
+            }
+            event brilliant-blossoms-x12-73022 302.2 name="Brilliant Blossoms x12" duration=5.0
+            event land-wave-73092 309.2 name="Land Wave" {
+                sync Ability id="87BD" source=Loquloqui
+            }
+            event middle-73153 315.3 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+        }
+        step loquloqui-loop {
+            after 322.4 from="loquloqui/opening"
+            enter Ability from="loquloqui/opening" at=322.4 before=40.0 after=40.0 id="87BF" source=Loquloqui
+            after 108.9 from="loquloqui/loquloqui-loop"
+            enter Ability from="loquloqui/loquloqui-loop" at=108.9 before=40.0 after=40.0 id="87BF" source=Loquloqui
+            event summoning-rite-72135 0.0 name="Summoning Rite" {
+                sync Ability id="87BF" source=Loquloqui
+            }
+            event o-life-flourish-72216 8.1 name="O Life, Flourish" {
+                sync Ability id="87C4" source=Loquloqui
+            }
+            event turnabout-72302 16.7 name=Turnabout {
+                sync Ability id="87C2" source="Repuruba Loqua"
+            }
+            event rush-72302 16.7 name=Rush {
+                sync Ability id="87C0" source="Uolosapa Loqua"
+            }
+            event protective-will-72359 22.4 name="Protective Will" {
+                sync Ability id="87BE" source=Loquloqui
+            }
+            event middle-72420 28.5 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-petals-unfurl-72501 36.6 name="O Petals, Unfurl" {
+                sync Ability id="87C5" source=Loquloqui
+            }
+            event pliant-petals-1-72645 51.0 name="Pliant Petals 1" {
+                sync Ability id="87C6" source=Loquloqui
+            }
+            event pliant-petals-2-72704 56.9 name="Pliant Petals 2" {
+                sync Ability id="87C6" source=Loquloqui
+            }
+            event long-lost-light-72763 62.8 name="Long-lost Light" {
+                sync Ability id="87BC" source=Loquloqui
+            }
+            event middle-72825 69.0 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+            event o-isle-bloom-72908 77.3 name="O Isle, Bloom" {
+                sync Ability id="87C7" source=Loquloqui
+            }
+            event brilliant-blossoms-x12-73022 88.7 name="Brilliant Blossoms x12" duration=5.0
+            event land-wave-73092 95.7 name="Land Wave" {
+                sync Ability id="87BD" source=Loquloqui
+            }
+            event middle-73153 101.8 name=--middle-- {
+                sync Ability id="87BB" source=Loquloqui
+            }
+        }
+    }
+}

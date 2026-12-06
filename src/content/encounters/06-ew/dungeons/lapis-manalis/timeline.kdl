@@ -1,0 +1,387 @@
+// Adapted from cactbot's 06-ew/dungeon/lapis_manalis.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Lapis Manalis" {
+    start SystemLogMessage id="7DC" {
+        field param1 "10B2" "10B3" "10B4"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    // A new seal can reanchor the opening when both previous stop logs were missed.
+    phase albion {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10B2"
+            enter SystemLogMessage id="7DC" param1="10B2" from="albion/opening" at=0.1 before=0.0 after=90.2
+            sync 6.0 Ability id="802C" source=Albion
+            event call-of-the-mountain-106 10.6 name="Call of the Mountain" {
+                sync Ability id="7A7C" source=Albion
+            }
+            event wildlife-crossing-1-129 12.9 name="Wildlife Crossing 1" duration=15.0 {
+                sync MapEffect flags="00020001" before=5.0 after=5.0
+            }
+            event wildlife-crossing-2-269 26.9 name="Wildlife Crossing 2" duration=15.0 {
+                sync MapEffect flags="00020001" before=5.0 after=5.0
+            }
+            event albion-s-embrace-414 41.4 name="Albion's Embrace" {
+                sync Ability id="7A85" source=Albion
+            }
+            sync 48.4 Ability id="802C" source=Albion
+            event left-slam-right-slam-551 55.1 name="Left Slam/Right Slam" {
+                sync Ability source=Albion {
+                    field id "802E" "802D"
+                }
+            }
+            event knock-on-ice-657 65.7 name="Knock on Ice" {
+                sync Ability id="7A7F" source=Albion
+            }
+            event icebreaker-720 72.0 name=Icebreaker {
+                sync Ability id="7A81" source=Albion
+            }
+            sync 75.0 Ability id="7A82" source=Albion
+            event icy-throes-812 81.2 name="Icy Throes" {
+                sync Ability source=Albion {
+                    field id "800F" "7A83"
+                }
+            }
+            sync 81.6 Ability id="802C" source=Albion
+            event icy-throes-862 86.2 name="Icy Throes" {
+                sync Ability id="7FB9" source=Albion
+            }
+        }
+        step rotation {
+            enter Ability id="7A84" source=Albion from="albion/opening" at=90.2
+            after 90.2 from="albion/opening"
+            enter Ability id="7A84" source=Albion from="albion/rotation" at=85.6 before=30.0 after=30.0
+            event roar-of-albion-902 0.0 name="Roar of Albion"
+            event call-of-the-mountain-1033 13.1 name="Call of the Mountain" {
+                sync Ability id="7A7C" source=Albion
+            }
+            event wildlife-crossing-1-1061 15.9 name="Wildlife Crossing 1" duration=15.0 {
+                sync MapEffect flags="00020001" before=5.0 after=5.0
+            }
+            sync 18.5 Ability id="802C" source=Albion
+            event left-slam-right-slam-1155 25.3 name="Left Slam/Right Slam" {
+                sync Ability source=Albion {
+                    field id "802E" "802D"
+                }
+            }
+            event wildlife-crossing-2-1200 29.8 name="Wildlife Crossing 2" duration=15.0 {
+                sync MapEffect flags="00020001" before=5.0 after=5.0
+            }
+            sync 33.7 Ability id="802C" source=Albion
+            event left-slam-right-slam-1308 40.6 name="Left Slam/Right Slam" {
+                sync Ability source=Albion {
+                    field id "802E" "802D"
+                }
+            }
+            event albion-s-embrace-1414 51.2 name="Albion's Embrace" {
+                sync Ability id="7A85" source=Albion
+            }
+            event knock-on-ice-1515 61.3 name="Knock on Ice" {
+                sync Ability id="7A7F" source=Albion
+            }
+            event icebreaker-1576 67.4 name=Icebreaker {
+                sync Ability id="7A81" source=Albion
+            }
+            sync 70.4 Ability id="7A82" source=Albion
+            event icy-throes-1668 76.6 name="Icy Throes" {
+                sync Ability source=Albion {
+                    field id "800F" "7A83"
+                }
+            }
+            sync 77.0 Ability id="802C" source=Albion
+            event icy-throes-1718 81.6 name="Icy Throes" {
+                sync Ability id="7FB9" source=Albion
+            }
+            event roar-of-albion-1758 85.6 name="Roar of Albion"
+            event call-of-the-mountain-1889 98.7 name="Call of the Mountain"
+            event wildlife-crossing-1-1917 101.5 name="Wildlife Crossing 1"
+            event left-slam-right-slam-2011 110.9 name="Left Slam/Right Slam"
+            event wildlife-crossing-2-2056 115.4 name="Wildlife Crossing 2"
+            event left-slam-right-slam-2164 126.2 name="Left Slam/Right Slam"
+        }
+    }
+    phase galatea-magna {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10B3"
+            enter SystemLogMessage id="7DC" param1="10B3" from="galatea-magna/opening" at=0.1 before=0.0 after=174.3
+            sync 10.2 Ability id="7F71" source="Galatea Magna"
+            event waxing-cycle-waning-cycle-10152 15.2 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A91" "7F6E"
+                }
+            }
+            sync 16.8 Ability id="7F6F" source="Galatea Magna"
+            event waxing-cycle-waning-cycle-10172 17.2 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A93" "7F70"
+                }
+            }
+            event soul-scythe-10283 28.3 name="Soul Scythe" {
+                sync Ability id="7A9A" source="Galatea Magna"
+            }
+            event soul-nebula-10374 37.4 name="Soul Nebula" {
+                sync Ability id="7A9E" source="Galatea Magna"
+            }
+            sync 49.1 Ability id="7A9B" source="Galatea Magna"
+            event scarecrow-chase-1-10511 51.1 name="Scarecrow Chase 1" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-2-10541 54.1 name="Scarecrow Chase 2" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event tenebrism-10641 64.1 name=Tenebrism {
+                sync Ability id="7A96" source="Galatea Magna"
+            }
+            event burst-1-10711 71.1 name="Burst 1"
+            event burst-2-10731 73.1 name="Burst 2"
+            event burst-3-10751 75.1 name="Burst 3"
+            event burst-4-10771 77.1 name="Burst 4"
+            event stony-gaze-x4-10791 79.1 name="Stony Gaze x4" {
+                sync Ability id="7A99" source="Galatea Magna"
+            }
+            event waxing-cycle-waning-cycle-10911 91.1 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A91" "7F6E"
+                }
+            }
+            sync 92.7 Ability id="7A92" source="Galatea Magna"
+            event waxing-cycle-waning-cycle-10939 93.9 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A93" "7F70"
+                }
+            }
+            event soul-scythe-11031 103.1 name="Soul Scythe" {
+                sync Ability id="7A9A" source="Galatea Magna"
+            }
+            event soul-nebula-11111 111.1 name="Soul Nebula" {
+                sync Ability id="7A9E" source="Galatea Magna"
+            }
+            sync 122.8 Ability id="7A9B" source="Galatea Magna"
+            event scarecrow-chase-1-11248 124.8 name="Scarecrow Chase 1" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-2-11278 127.8 name="Scarecrow Chase 2" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-3-11308 130.8 name="Scarecrow Chase 3" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-4-11338 133.8 name="Scarecrow Chase 4" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event tenebrism-11408 140.8 name=Tenebrism {
+                sync Ability id="7A96" source="Galatea Magna"
+            }
+            event burst-1-11478 147.8 name="Burst 1"
+            event burst-2-11498 149.8 name="Burst 2"
+            event burst-3-11518 151.8 name="Burst 3"
+            event burst-4-11538 153.8 name="Burst 4"
+            event stony-gaze-x4-11558 155.8 name="Stony Gaze x4" {
+                sync Ability id="7A99" source="Galatea Magna"
+            }
+            event waxing-cycle-waning-cycle-11629 162.9 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A91" "7F6E"
+                }
+            }
+            sync 164.5 Ability id="7A92" source="Galatea Magna"
+            event waxing-cycle-waning-cycle-11656 165.6 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A93" "7F70"
+                }
+            }
+        }
+        step rotation {
+            enter Ability id="7A9A" source="Galatea Magna" from="galatea-magna/opening" at=174.3
+            after 174.3 from="galatea-magna/opening"
+            enter Ability id="7A9A" source="Galatea Magna" from="galatea-magna/rotation" at=81.7 before=30.0 after=30.0
+            event soul-scythe-11743 0.0 name="Soul Scythe"
+            event soul-nebula-11823 8.0 name="Soul Nebula" {
+                sync Ability id="7A9E" source="Galatea Magna"
+            }
+            sync 19.7 Ability id="7A9B" source="Galatea Magna"
+            event scarecrow-chase-1-11960 21.7 name="Scarecrow Chase 1" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-2-11990 24.7 name="Scarecrow Chase 2" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-3-12020 27.7 name="Scarecrow Chase 3" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event scarecrow-chase-4-12051 30.8 name="Scarecrow Chase 4" {
+                sync Ability id="7FBF" source="Galatea Magna"
+            }
+            event tenebrism-12120 37.7 name=Tenebrism {
+                sync Ability id="7A96" source="Galatea Magna"
+            }
+            event burst-1-12190 44.7 name="Burst 1"
+            event burst-2-12210 46.7 name="Burst 2"
+            event burst-3-12230 48.7 name="Burst 3"
+            event burst-4-12250 50.7 name="Burst 4"
+            event stony-gaze-x4-12270 52.7 name="Stony Gaze x4"
+            event dark-harvest-12320 57.7 name="Dark Harvest" {
+                sync Ability id="7A9F" source="Galatea Magna"
+            }
+            event waxing-cycle-waning-cycle-12441 69.8 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A91" "7F6E"
+                }
+            }
+            sync 71.4 Ability id="7F6F" source="Galatea Magna"
+            event waxing-cycle-waning-cycle-12461 71.8 name="Waxing Cycle/Waning Cycle" {
+                sync Ability source="Galatea Magna" {
+                    field id "7A93" "7F70"
+                }
+            }
+            event soul-scythe-12560 81.7 name="Soul Scythe"
+            event soul-nebula-12640 89.7 name="Soul Nebula"
+            event scarecrow-chase-1-12777 103.4 name="Scarecrow Chase 1"
+            event scarecrow-chase-2-12807 106.4 name="Scarecrow Chase 2"
+            event scarecrow-chase-3-12837 109.4 name="Scarecrow Chase 3"
+            event scarecrow-chase-4-12867 112.4 name="Scarecrow Chase 4"
+            event tenebrism-12936 119.3 name=Tenebrism
+        }
+    }
+    phase cagnazzo {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10B4"
+            enter SystemLogMessage id="7DC" param1="10B4" from="cagnazzo/opening" at=0.1 before=0.0 after=100000.0
+            event stygian-deluge-20156 15.6 name="Stygian Deluge" {
+                sync Ability id="79A3" source=Cagnazzo
+            }
+            sync 25.4 Ability id="798F" source=Cagnazzo
+            event antediluvian-1-20380 38.0 name="Antediluvian 1" {
+                sync Ability id="7990" source=Cagnazzo
+            }
+            event antediluvian-2-20420 42.0 name="Antediluvian 2" {
+                sync Ability id="7990" source=Cagnazzo
+            }
+            sync 43.3 Ability id="7991" source=Cagnazzo
+            event body-slam-20443 44.3 name="Body Slam" {
+                sync Ability source=Cagnazzo {
+                    field id "7992" "7993"
+                }
+            }
+            event antediluvian-3-20460 46.0 name="Antediluvian 3" {
+                sync Ability id="7990" source=Cagnazzo
+            }
+            sync 51.1 Ability id="799B" source=Cagnazzo
+            sync 60.9 Ability id="7FB4" source=Cagnazzo
+            event hydraulic-ram-20628 62.8 name="Hydraulic Ram" duration=6.0
+            sync 69.4 Ability id="7996" source=Cagnazzo
+            sync 73.5 Ability id="799B" source=Cagnazzo
+            sync 84.6 Ability id="7A8F" source=Cagnazzo
+            event hydrofall-20852 85.2 name=Hydrofall {
+                sync Ability id="7A90" source=Cagnazzo
+            }
+            event cursed-tide-20959 95.9 name="Cursed Tide" {
+                sync Ability id="799A" source=Cagnazzo
+            }
+            event untargetable-20995 99.5 name=--untargetable--
+            sync 99.5 Ability id="799B" source=Cagnazzo
+            sync 102.9 Ability id="799C" source=Cagnazzo
+            event neap-tide-21137 113.7 name="Neap Tide" {
+                sync Ability id="799E" source=Cagnazzo
+            }
+            event hydrovent-21181 118.1 name=Hydrovent {
+                sync Ability id="79A0" source=Cagnazzo
+            }
+            event spring-tide-21247 124.7 name="Spring Tide" {
+                sync Ability id="799F" source=Cagnazzo
+            }
+            event hydrovent-21341 134.1 name=Hydrovent {
+                sync Ability id="79A0" source=Cagnazzo
+            }
+            event hydrovent-21451 145.1 name=Hydrovent {
+                sync Ability id="79A0" source=Cagnazzo
+            }
+        }
+        // The add phase has variable duration. Only the dialogue or Tsunami sets this clock.
+        step surge {
+            enter GameLog code="0044" from="cagnazzo/opening" {
+                regex line @logText:cagnazzoSurge
+            }
+            enter Ability id="79A1" source=Cagnazzo resume-at=13.0 {
+                from "albion/opening" "albion/rotation" "galatea-magna/opening" "galatea-magna/rotation" "cagnazzo/opening"
+            }
+            enter Ability id="79A1" source=Cagnazzo resume-at=13.0
+            event tsunami-25130 13.0 name=Tsunami {
+                sync Ability id="79A1" source=Cagnazzo before=500.0 after=1.0
+            }
+            event targetable-25169 16.9 name=--targetable--
+            sync 23.0 Ability id="799B" source=Cagnazzo
+            sync 30.1 Ability id="7986" source=Cagnazzo
+            event voidcleaver-25310 31.0 name=Voidcleaver {
+                sync Ability id="7987" source=Cagnazzo
+            }
+            event void-miasma-1-25400 40.0 name="Void Miasma 1" {
+                sync Ability id="7FB3" source=Cagnazzo
+            }
+            event void-miasma-2-25460 46.0 name="Void Miasma 2" {
+                sync Ability id="7FB3" source=Cagnazzo
+            }
+            sync 46.3 Ability id="7988" source=Cagnazzo
+            event lifescleaver-x8-25473 47.3 name="Lifescleaver x8" {
+                sync Ability id="7989" source=Cagnazzo
+            }
+            event void-miasma-3-25520 52.0 name="Void Miasma 3" {
+                sync Ability id="7FB3" source=Cagnazzo
+            }
+            event void-torrent-25567 56.7 name="Void Torrent" {
+                sync Ability id="798E" source=Cagnazzo
+            }
+            sync 64.5 Ability id="799B" source=Cagnazzo
+        }
+        step rotation {
+            enter Ability id="7FB4" source=Cagnazzo from="cagnazzo/surge" at=74.3
+            after 74.3 from="cagnazzo/surge"
+            enter Ability id="7FB4" source=Cagnazzo from="cagnazzo/rotation" at=112.3 before=30.0 after=30.0
+            event hydraulic-ram-25762 1.9 name="Hydraulic Ram" duration=6.0
+            sync 8.5 Ability id="7996" source=Cagnazzo
+            sync 12.5 Ability id="799B" source=Cagnazzo
+            event stygian-deluge-25979 23.6 name="Stygian Deluge" {
+                sync Ability id="79A3" source=Cagnazzo
+            }
+            sync 35.4 Ability id="798F" source=Cagnazzo
+            event antediluvian-1-26223 48.0 name="Antediluvian 1" {
+                sync Ability id="7990" source=Cagnazzo
+            }
+            event antediluvian-2-26263 52.0 name="Antediluvian 2" {
+                sync Ability id="7990" source=Cagnazzo
+            }
+            sync 53.3 Ability id="7991" source=Cagnazzo
+            event body-slam-26286 54.3 name="Body Slam" {
+                sync Ability source=Cagnazzo {
+                    field id "7992" "7993"
+                }
+            }
+            event antediluvian-3-26303 56.0 name="Antediluvian 3" {
+                sync Ability id="7990" source=Cagnazzo
+            }
+            sync 61.0 Ability id="799B" source=Cagnazzo
+            sync 68.3 Ability id="7986" source=Cagnazzo
+            event voidcleaver-26435 69.2 name=Voidcleaver {
+                sync Ability id="7987" source=Cagnazzo
+            }
+            event void-miasma-1-26525 78.2 name="Void Miasma 1" {
+                sync Ability id="7FB3" source=Cagnazzo
+            }
+            event void-miasma-2-26585 84.2 name="Void Miasma 2" {
+                sync Ability id="7FB3" source=Cagnazzo
+            }
+            sync 84.4 Ability id="7988" source=Cagnazzo
+            event lifescleaver-x8-26597 85.4 name="Lifescleaver x8" {
+                sync Ability id="7989" source=Cagnazzo
+            }
+            event void-miasma-3-26645 90.2 name="Void Miasma 3" {
+                sync Ability id="7FB3" source=Cagnazzo
+            }
+            event void-torrent-26691 94.8 name="Void Torrent" {
+                sync Ability id="798E" source=Cagnazzo
+            }
+            sync 102.6 Ability id="799B" source=Cagnazzo
+            event hydraulic-ram-26885 114.2 name="Hydraulic Ram" duration=6.0
+            event stygian-deluge-27103 136.0 name="Stygian Deluge"
+        }
+    }
+}

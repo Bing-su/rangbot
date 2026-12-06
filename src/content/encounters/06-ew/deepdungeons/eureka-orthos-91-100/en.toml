@@ -1,0 +1,20 @@
+[messages]
+avoidLines = "Avoid line AoEs"
+checkTemperature = "Check your fire or ice debuff"
+getHitByFire = "Get hit by Fire"
+getHitByIce = "Get hit by Ice"
+
+[names]
+Excalibur = "$&"
+Orthodrone = "$&"
+Orthonaught = "$&"
+"Orthos Fitter" = "$&"
+"Orthos Mining Drone" = "$&"
+"Orthos Mithridates" = "$&"
+"Orthos Motherbit" = "$&"
+"Orthos Sphinx" = "$&"
+"Orthos Zaghnal" = "$&"
+"Orthosystem α" = "$&"
+"Orthosystem γ" = "$&"
+"Servomechanical Orthochimera" = "$&"
+"Servomechanical Orthotaur" = "$&"

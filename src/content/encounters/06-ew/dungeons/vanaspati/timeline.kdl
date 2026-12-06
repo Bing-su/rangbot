@@ -1,0 +1,256 @@
+// Adapted from cactbot's 06-ew/dungeon/vanaspati.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 Vanaspati {
+    start SystemLogMessage id="7DC" {
+        field param1 FAC FAD FAE
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase snatcher {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=FAC
+            sync 7.1 StartsUsing id="6238" source="Terminus Snatcher" before=10.0 after=10.0
+            event note-of-despair-121 12.1 name="Note of Despair" {
+                sync Ability id="6238" source="Terminus Snatcher"
+            }
+            event mouth-off-196 19.6 name="Mouth Off" {
+                sync Ability id="6231" source="Terminus Snatcher"
+            }
+            event vitriol-314 31.4 name=Vitriol {
+                sync Ability id="6232" source="Terminus Snatcher"
+            }
+            event last-gasp-410 41.0 name="Last Gasp" {
+                sync Ability id="6235" source="Terminus Snatcher"
+            }
+            event mouth-off-487 48.7 name="Mouth Off" {
+                sync Ability id="6231" source="Terminus Snatcher"
+            }
+            event what-is-left-what-is-right-598 59.8 name="What Is Left/What Is Right" {
+                sync Ability source="Terminus Snatcher" {
+                    field id "6233" "6234"
+                }
+            }
+            event vitriol-605 60.5 name=Vitriol {
+                sync Ability id="6232" source="Terminus Snatcher"
+            }
+        }
+        step rotation {
+            enter Ability id="6238" source="Terminus Snatcher" from="snatcher/opening" at=72.1
+            after 72.1 from="snatcher/opening"
+            enter Ability id="6238" source="Terminus Snatcher" from="snatcher/rotation" at=77.2 before=40.0 after=40.0
+            event note-of-despair-721 0.0 name="Note of Despair"
+            event lost-hope-804 8.3 name="Lost Hope" {
+                sync Ability id="6237" source="Terminus Snatcher"
+            }
+            event mouth-off-855 13.4 name="Mouth Off" {
+                sync Ability id="6231" source="Terminus Snatcher"
+            }
+            event vitriol-973 25.2 name=Vitriol {
+                sync Ability id="6232" source="Terminus Snatcher"
+            }
+            event last-gasp-1070 34.9 name="Last Gasp" {
+                sync Ability id="6235" source="Terminus Snatcher"
+            }
+            event mouth-off-1148 42.7 name="Mouth Off" {
+                sync Ability id="6231" source="Terminus Snatcher"
+            }
+            event what-is-left-what-is-right-1259 53.8 name="What Is Left/What Is Right" {
+                sync Ability source="Terminus Snatcher" {
+                    field id "6233" "6234"
+                }
+            }
+            event vitriol-1266 54.5 name=Vitriol {
+                sync Ability id="6232" source="Terminus Snatcher"
+            }
+            event what-is-left-what-is-right-1371 65.0 name="What Is Left/What Is Right" {
+                sync Ability source="Terminus Snatcher" {
+                    field id "6233" "6234"
+                }
+            }
+            event wallow-1382 66.1 name=Wallow {
+                sync Ability id="6236" source="Terminus Snatcher"
+            }
+            event note-of-despair-1493 77.2 name="Note of Despair"
+            event lost-hope-1576 85.5 name="Lost Hope"
+            event mouth-off-1627 90.6 name="Mouth Off"
+            event vitriol-1745 102.4 name=Vitriol
+            event last-gasp-1842 112.1 name="Last Gasp"
+        }
+    }
+    phase wrecker {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=FAD
+            sync 6.2 StartsUsing id="6241" source="Terminus Wrecker" before=6.2 after=10.0
+            event meaningless-destruction-10112 11.2 name="Meaningless Destruction" {
+                sync Ability id="6241" source="Terminus Wrecker"
+            }
+            event unholy-water-10214 21.4 name="Unholy Water" {
+                sync Ability id="6CCC" source="Terminus Wrecker"
+            }
+            event aether-siphon-10268 26.8 name="Aether Siphon" {
+                sync Ability id="623A" source="Terminus Wrecker"
+            }
+            event aether-spray-knockback-10362 36.2 name="Aether Spray (Knockback)" {
+                sync Ability id="623C" source="Terminus Wrecker"
+            }
+            event total-wreck-10485 48.5 name="Total Wreck" {
+                sync Ability id="6242" source="Terminus Wrecker"
+            }
+            event unholy-water-10538 53.8 name="Unholy Water" {
+                sync Ability id="6CCC" source="Terminus Wrecker"
+            }
+            event aether-siphon-10592 59.2 name="Aether Siphon" {
+                sync Ability id="6239" source="Terminus Wrecker"
+            }
+            event aether-spray-bubble-10685 68.5 name="Aether Spray (Bubble)" {
+                sync Ability id="623B" source="Terminus Wrecker"
+            }
+        }
+        step rotation {
+            enter Ability id="6241" source="Terminus Wrecker" from="wrecker/opening" at=80.7
+            after 80.7 from="wrecker/opening"
+            enter Ability id="6241" source="Terminus Wrecker" from="wrecker/rotation" at=81.7 before=40.0 after=40.0
+            event meaningless-destruction-10807 0.0 name="Meaningless Destruction"
+            event unholy-water-10910 10.3 name="Unholy Water" {
+                sync Ability id="6CCC" source="Terminus Wrecker"
+            }
+            event aether-siphon-10964 15.7 name="Aether Siphon" {
+                sync Ability id="623A" source="Terminus Wrecker"
+            }
+            event aether-spray-knockback-11058 25.1 name="Aether Spray (Knockback)" {
+                sync Ability id="623C" source="Terminus Wrecker"
+            }
+            sync 32.2 Ability id="623F" source="Terminus Wrecker"
+            event poison-heart-11180 37.3 name="Poison Heart" {
+                sync Ability id="6CCB" source="Terminus Wrecker"
+            }
+            event total-wreck-11252 44.5 name="Total Wreck" {
+                sync Ability id="6242" source="Terminus Wrecker"
+            }
+            event unholy-water-11355 54.8 name="Unholy Water" {
+                sync Ability id="6CCC" source="Terminus Wrecker"
+            }
+            event aether-siphon-11409 60.2 name="Aether Siphon" {
+                sync Ability id="6239" source="Terminus Wrecker"
+            }
+            event aether-spray-bubble-11502 69.5 name="Aether Spray (Bubble)" {
+                sync Ability id="623B" source="Terminus Wrecker"
+            }
+            event meaningless-destruction-11624 81.7 name="Meaningless Destruction"
+            event unholy-water-11727 92.0 name="Unholy Water"
+            event aether-siphon-11781 97.4 name="Aether Siphon"
+            event aether-spray-knockback-11875 106.8 name="Aether Spray (Knockback)"
+            event poison-heart-11997 119.0 name="Poison Heart"
+            event total-wreck-12069 126.2 name="Total Wreck"
+            event unholy-water-12172 136.5 name="Unholy Water"
+            event aether-siphon-12226 141.9 name="Aether Siphon"
+            event aether-spray-bubble-12319 151.2 name="Aether Spray (Bubble)"
+        }
+    }
+    phase svarbhanu {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=FAE
+            sync 5.1 StartsUsing id="6252" source=Svarbhanu before=5.1 after=10.0
+            event flames-of-decay-20101 10.1 name="Flames of Decay" {
+                sync Ability id="6252" source=Svarbhanu
+            }
+            event chaotic-pulse-20180 18.0 name="Chaotic Pulse" {
+                sync Ability id="6B61" source=Svarbhanu
+            }
+            sync 20.1 Ability id="624C" source=Svarbhanu
+            event aetherial-disruption-20270 27.0 name="Aetherial Disruption" {
+                sync Ability id="6248" source=Svarbhanu
+            }
+            event chaotic-undercurrent-20279 27.9 name="Chaotic Undercurrent" {
+                sync Ability id="624A" source=Svarbhanu
+            }
+            event chaotic-pulse-20346 34.6 name="Chaotic Pulse" {
+                sync Ability id="6B61" source=Svarbhanu
+            }
+            sync 39.7 Ability id="624E" source=Svarbhanu
+            sync 41.9 Ability id="624D" source=Svarbhanu
+            event aetherial-disruption-20488 48.8 name="Aetherial Disruption" {
+                sync Ability id="6248" source=Svarbhanu
+            }
+            event cosmic-kiss-spread-20493 49.3 name="Cosmic Kiss (Spread)" {
+                sync Ability id="6250" source=Svarbhanu
+            }
+            event chaotic-undercurrent-20497 49.7 name="Chaotic Undercurrent" {
+                sync Ability id="624B" source=Svarbhanu
+            }
+            event gnashing-of-teeth-20611 61.1 name="Gnashing of Teeth" {
+                sync Ability id="6253" source=Svarbhanu
+            }
+            event chaotic-pulse-20682 68.2 name="Chaotic Pulse" {
+                sync Ability id="6B61" source=Svarbhanu
+            }
+            sync 73.3 Ability id="624E" source=Svarbhanu
+            sync 75.5 Ability id="624C" source=Svarbhanu
+            event cosmic-kiss-knockback-20804 80.4 name="Cosmic Kiss (Knockback)" {
+                sync Ability id="6251" source=Svarbhanu
+            }
+            event aetherial-disruption-20824 82.4 name="Aetherial Disruption" {
+                sync Ability id="6248" source=Svarbhanu
+            }
+            event chaotic-undercurrent-20833 83.3 name="Chaotic Undercurrent" {
+                sync Ability id="624A" source=Svarbhanu
+            }
+            sync 94.4 Ability id="624E" source=Svarbhanu
+            event untargetable-20964 96.4 name=--untargetable--
+            sync 105.2 Ability id="6249" source=Svarbhanu
+            sync 110.3 Ability id="6249" source=Svarbhanu
+            event meteor-1-21107 110.7 name="--meteor 1--" {
+                sync Ability id="631E" source=Svarbhanu
+            }
+            event cosmic-kiss-21145 114.5 name="Cosmic Kiss" {
+                sync Ability id="624F" source=Svarbhanu
+            }
+            sync 115.4 Ability id="6249" source=Svarbhanu
+            event meteor-2-21158 115.8 name="--meteor 2--" {
+                sync Ability id="631E" source=Svarbhanu
+            }
+            event cosmic-kiss-21195 119.5 name="Cosmic Kiss" {
+                sync Ability id="624F" source=Svarbhanu
+            }
+            event meteor-3-21209 120.9 name="--meteor 3--" {
+                sync Ability id="631E" source=Svarbhanu
+            }
+            event cosmic-kiss-21235 123.5 name="Cosmic Kiss" {
+                sync Ability id="624F" source=Svarbhanu
+            }
+            event targetable-21251 125.1 name=--targetable--
+        }
+        step rotation {
+            enter Ability id="6252" source=Svarbhanu from="svarbhanu/opening" at=136.2 before=100.0 after=10.0
+            after 136.2 from="svarbhanu/opening"
+            enter Ability id="6252" source=Svarbhanu from="svarbhanu/rotation" at=51.5 before=30.0 after=30.0
+            event flames-of-decay-21362 0.0 name="Flames of Decay"
+            event chaotic-pulse-21434 7.2 name="Chaotic Pulse" {
+                sync Ability id="6B61" source=Svarbhanu
+            }
+            sync 12.3 Ability id="624E" source=Svarbhanu
+            sync 14.5 Ability id="624C" source=Svarbhanu
+            event cosmic-kiss-knockback-21556 19.4 name="Cosmic Kiss (Knockback)" {
+                sync Ability id="6251" source=Svarbhanu
+            }
+            event aetherial-disruption-21576 21.4 name="Aetherial Disruption" {
+                sync Ability id="6248" source=Svarbhanu
+            }
+            event chaotic-undercurrent-21585 22.3 name="Chaotic Undercurrent" {
+                sync Ability id="624A" source=Svarbhanu
+            }
+            event cosmic-kiss-spread-21596 23.4 name="Cosmic Kiss (Spread)" {
+                sync Ability id="6250" source=Svarbhanu
+            }
+            event gnashing-of-teeth-21698 33.6 name="Gnashing of Teeth" {
+                sync Ability id="6253" source=Svarbhanu
+            }
+            event flames-of-decay-21877 51.5 name="Flames of Decay"
+            event chaotic-pulse-21949 58.7 name="Chaotic Pulse"
+            event cosmic-kiss-knockback-22071 70.9 name="Cosmic Kiss (Knockback)"
+            event aetherial-disruption-22091 72.9 name="Aetherial Disruption"
+            event chaotic-undercurrent-22100 73.8 name="Chaotic Undercurrent"
+            event cosmic-kiss-spread-22111 74.9 name="Cosmic Kiss (Spread)"
+            event gnashing-of-teeth-22213 85.1 name="Gnashing of Teeth"
+        }
+    }
+}

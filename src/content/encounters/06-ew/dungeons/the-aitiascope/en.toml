@@ -1,0 +1,19 @@
+[messages]
+backRightFrontLeft = "Back Right / Front Left"
+backLeftFrontRight = "Back Left / Front Right"
+brokenCrystal = "Hide behind broken crystal"
+crosshairs = "Away from Crosshairs"
+hideBehindIce = "Hide Behind Ice"
+
+[names]
+Aethershot = "$&"
+"Amon the Undying" = "$&"
+"Livia the Undeterred" = "$&"
+"Rhitahtyn the Unshakable" = "$&"
+"Sinking Regret" = "$&"
+"Ysayle's Spirit" = "$&"
+
+[timeline]
+"Left Firaga Forte/Right Firaga Forte" = "Left/Right Firaga Forte"
+--middle-- = "$t(global.middle)"
+--north-- = "$&"

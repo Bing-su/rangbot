@@ -1,0 +1,2439 @@
+// Adapted from cactbot's 06-ew/dungeon/mount_rokkon.txt.
+timeline 2 "Mount Rokkon" {
+    start SystemLogMessage id="7DC" {
+        field param1 "10DC" "10DF" "10DD" "10E0" "10DE" "10E1" "10E2"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase yozakura-left {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10DC"
+            event glory-neverlasting-10116 11.6 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            event art-of-the-windblossom-10216 21.6 name="Art of the Windblossom" {
+                sync Ability id="8369" source="Yozakura the Fleeting"
+            }
+            event oka-ranman-10307 30.7 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            event middle-10358 35.8 name=--middle-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-fleeting-10401 40.1 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-10495 49.5 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-10527 52.7 name="Seal of the Blossom" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            sync 59.7 Ability id="8612" source="Yozakura the Fleeting"
+            choice route at=60.8 {
+                option rain {
+                    when StartsUsing at=60.9 before=50.0 after=50.0 id="837E" source="Yozakura the Fleeting"
+                    event bunshin-13659 5.0 name=Bunshin {
+                        sync Ability id="837E" source="Yozakura the Fleeting"
+                    }
+                    event shadowflight-cast-13750 14.1 name="Shadowflight (cast)" {
+                        sync Ability id="837F" source="Yozakura the Fleeting"
+                    }
+                    event shadowflight-13800 19.1 name=Shadowflight {
+                        sync Ability id="8380" source="Mirrored Yozakura"
+                    }
+                    event art-of-the-fireblossom-13852 24.3 name="Art of the Fireblossom" {
+                        sync Ability id="8368" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-13943 33.4 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    event middle-13994 38.5 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-fleeting-14035 42.6 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-14169 56.0 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-1-14201 59.2 name="Seal of the Blossom 1" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event seal-of-riotous-bloom-14251 64.2 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-2-14281 67.2 name="Seal of the Blossom 2" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    sync 76.3 Ability id="8612" source="Yozakura the Fleeting"
+                    event bunshin-14434 82.5 name=Bunshin {
+                        sync Ability id="837E" source="Yozakura the Fleeting"
+                    }
+                    event mudrain-14515 90.6 name=Mudrain {
+                        sync Ability id="8389" source="Yozakura the Fleeting"
+                    }
+                    sync 95.8 Ability id="838B" source="Yozakura the Fleeting"
+                    event icebloom-1-14609 100.0 name="Icebloom 1"
+                    event icebloom-2-14629 102.0 name="Icebloom 2"
+                    event mud-pie-cast-14648 103.9 name="Mud Pie (cast)" {
+                        sync Ability id="838D" source="Yozakura the Fleeting"
+                    }
+                    event icebloom-3-14649 104.0 name="Icebloom 3"
+                    event mud-pie-14719 111.0 name="Mud Pie"
+                    event shadowflight-cast-14727 111.8 name="Shadowflight (cast)" {
+                        sync Ability id="837F" source="Yozakura the Fleeting"
+                    }
+                    event shadowflight-14777 116.8 name=Shadowflight {
+                        sync Ability id="8380" source="Mirrored Yozakura"
+                    }
+                    event kuge-rantsui-14849 124.0 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event glory-neverlasting-14931 132.2 name="Glory Neverlasting" {
+                        sync Ability id="83A9" source="Yozakura the Fleeting"
+                    }
+                }
+                option wind {
+                    when StartsUsing at=60.8 before=50.0 after=50.0 id="838F" source="Yozakura the Fleeting"
+                    sync 3.0 Ability id="838F" source="Yozakura the Fleeting"
+                    event windblossom-whirl-16701 9.3 name="Windblossom Whirl" {
+                        sync Ability id="8390" source="Yozakura the Fleeting"
+                    }
+                    event levinblossom-strike-16701 9.3 name="Levinblossom Strike" {
+                        sync Ability id="8392" source="Yozakura the Fleeting"
+                    }
+                    event windblossom-whirl-16752 14.4 name="Windblossom Whirl" {
+                        sync Ability id="86F0" source="Yozakura the Fleeting"
+                    }
+                    event levinblossom-strike-16752 14.4 name="Levinblossom Strike" {
+                        sync Ability id="8392" source="Yozakura the Fleeting"
+                    }
+                    event windblossom-whirl-16802 19.4 name="Windblossom Whirl" {
+                        sync Ability id="86F0" source="Yozakura the Fleeting"
+                    }
+                    event levinblossom-strike-16802 19.4 name="Levinblossom Strike" {
+                        sync Ability id="8392" source="Yozakura the Fleeting"
+                    }
+                    event windblossom-whirl-16852 24.4 name="Windblossom Whirl" {
+                        sync Ability id="86F0" source="Yozakura the Fleeting"
+                    }
+                    event levinblossom-strike-16852 24.4 name="Levinblossom Strike" {
+                        sync Ability id="8392" source="Yozakura the Fleeting"
+                    }
+                    event drifting-petals-16872 26.4 name="Drifting Petals" {
+                        sync Ability id="8393" source="Yozakura the Fleeting"
+                    }
+                    event windblossom-whirl-16933 32.5 name="Windblossom Whirl" {
+                        sync Ability id="8390" source="Yozakura the Fleeting"
+                    }
+                    event levinblossom-strike-16933 32.5 name="Levinblossom Strike" {
+                        sync Ability id="8392" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-fireblossom-16963 35.5 name="Art of the Fireblossom" {
+                        sync Ability id="8368" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-17054 44.6 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    sync 49.7 Ability id="8612" source="Yozakura the Fleeting"
+                    event seal-of-the-fleeting-17148 54.0 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-17282 67.4 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-1-17314 70.6 name="Seal of the Blossom 1" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event seal-of-riotous-bloom-17364 75.6 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-2-17394 78.6 name="Seal of the Blossom 2" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    sync 87.8 Ability id="8612" source="Yozakura the Fleeting"
+                    event seasons-of-the-fleeting-17595 98.7 name="Seasons of the Fleeting" {
+                        sync Ability id="8381" source="Yozakura the Fleeting"
+                    }
+                    event season-of-element-1-17604 99.6 name="Season of Element 1"
+                    event season-of-element-2-17625 101.7 name="Season of Element 2"
+                    event season-of-element-3-17646 103.8 name="Season of Element 3"
+                    event season-of-element-4-17667 105.9 name="Season of Element 4"
+                    event kuge-rantsui-17760 115.2 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event glory-neverlasting-17842 123.4 name="Glory Neverlasting" {
+                        sync Ability id="83A9" source="Yozakura the Fleeting"
+                    }
+                    sync 128.5 Ability id="8612" source="Yozakura the Fleeting"
+                    sync 129.7 StartsUsing id="838F" source="Yozakura the Fleeting"
+                }
+            }
+        }
+        step repeat-rain {
+            after 142.4 from="yozakura-left/opening/route/rain"
+            enter Ability from="yozakura-left/opening/route/rain" at=142.4 before=20.0 after=20.0 id="836E" source="Yozakura the Fleeting"
+            after 109.0 from="yozakura-left/repeat-rain"
+            enter Ability from="yozakura-left/repeat-rain" at=109.0 before=20.0 after=20.0 id="836E" source="Yozakura the Fleeting"
+            event oka-ranman-13943 0.0 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            event middle-13994 5.1 name=--middle-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-fleeting-14035 9.2 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-14169 22.6 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-1-14201 25.8 name="Seal of the Blossom 1" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event seal-of-riotous-bloom-14251 30.8 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-2-14281 33.8 name="Seal of the Blossom 2" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            sync 42.9 Ability id="8612" source="Yozakura the Fleeting"
+            event bunshin-14434 49.1 name=Bunshin {
+                sync Ability id="837E" source="Yozakura the Fleeting"
+            }
+            event mudrain-14515 57.2 name=Mudrain {
+                sync Ability id="8389" source="Yozakura the Fleeting"
+            }
+            sync 62.4 Ability id="838B" source="Yozakura the Fleeting"
+            event icebloom-1-14609 66.6 name="Icebloom 1"
+            event icebloom-2-14629 68.6 name="Icebloom 2"
+            event mud-pie-cast-14648 70.5 name="Mud Pie (cast)" {
+                sync Ability id="838D" source="Yozakura the Fleeting"
+            }
+            event icebloom-3-14649 70.6 name="Icebloom 3"
+            event mud-pie-14719 77.6 name="Mud Pie"
+            event shadowflight-cast-14727 78.4 name="Shadowflight (cast)" {
+                sync Ability id="837F" source="Yozakura the Fleeting"
+            }
+            event shadowflight-14777 83.4 name=Shadowflight {
+                sync Ability id="8380" source="Mirrored Yozakura"
+            }
+            event kuge-rantsui-14849 90.6 name="Kuge Rantsui" {
+                sync Ability id="83AA" source="Yozakura the Fleeting"
+            }
+            event glory-neverlasting-14931 98.8 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+        }
+        step repeat-wind {
+            after 132.7 from="yozakura-left/opening/route/wind"
+            enter Ability from="yozakura-left/opening/route/wind" at=132.7 before=30.0 after=30.0 id="838F" source="Yozakura the Fleeting"
+            after 129.7 from="yozakura-left/repeat-wind"
+            enter Ability from="yozakura-left/repeat-wind" at=129.7 before=30.0 after=30.0 id="838F" source="Yozakura the Fleeting"
+            sync 0.0 Ability id="838F" source="Yozakura the Fleeting"
+            event windblossom-whirl-16701 6.3 name="Windblossom Whirl" {
+                sync Ability id="8390" source="Yozakura the Fleeting"
+            }
+            event levinblossom-strike-16701 6.3 name="Levinblossom Strike" {
+                sync Ability id="8392" source="Yozakura the Fleeting"
+            }
+            event windblossom-whirl-16752 11.4 name="Windblossom Whirl" {
+                sync Ability id="86F0" source="Yozakura the Fleeting"
+            }
+            event levinblossom-strike-16752 11.4 name="Levinblossom Strike" {
+                sync Ability id="8392" source="Yozakura the Fleeting"
+            }
+            event windblossom-whirl-16802 16.4 name="Windblossom Whirl" {
+                sync Ability id="86F0" source="Yozakura the Fleeting"
+            }
+            event levinblossom-strike-16802 16.4 name="Levinblossom Strike" {
+                sync Ability id="8392" source="Yozakura the Fleeting"
+            }
+            event windblossom-whirl-16852 21.4 name="Windblossom Whirl" {
+                sync Ability id="86F0" source="Yozakura the Fleeting"
+            }
+            event levinblossom-strike-16852 21.4 name="Levinblossom Strike" {
+                sync Ability id="8392" source="Yozakura the Fleeting"
+            }
+            event drifting-petals-16872 23.4 name="Drifting Petals" {
+                sync Ability id="8393" source="Yozakura the Fleeting"
+            }
+            event windblossom-whirl-16933 29.5 name="Windblossom Whirl" {
+                sync Ability id="8390" source="Yozakura the Fleeting"
+            }
+            event levinblossom-strike-16933 29.5 name="Levinblossom Strike" {
+                sync Ability id="8392" source="Yozakura the Fleeting"
+            }
+            event art-of-the-fireblossom-16963 32.5 name="Art of the Fireblossom" {
+                sync Ability id="8368" source="Yozakura the Fleeting"
+            }
+            event oka-ranman-17054 41.6 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            sync 46.7 Ability id="8612" source="Yozakura the Fleeting"
+            event seal-of-the-fleeting-17148 51.0 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-17282 64.4 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-1-17314 67.6 name="Seal of the Blossom 1" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event seal-of-riotous-bloom-17364 72.6 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-2-17394 75.6 name="Seal of the Blossom 2" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            sync 84.8 Ability id="8612" source="Yozakura the Fleeting"
+            event seasons-of-the-fleeting-17595 95.7 name="Seasons of the Fleeting" {
+                sync Ability id="8381" source="Yozakura the Fleeting"
+            }
+            event season-of-element-1-17604 96.6 name="Season of Element 1"
+            event season-of-element-2-17625 98.7 name="Season of Element 2"
+            event season-of-element-3-17646 100.8 name="Season of Element 3"
+            event season-of-element-4-17667 102.9 name="Season of Element 4"
+            event kuge-rantsui-17760 112.2 name="Kuge Rantsui" {
+                sync Ability id="83AA" source="Yozakura the Fleeting"
+            }
+            event glory-neverlasting-17842 120.4 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            sync 125.5 Ability id="8612" source="Yozakura the Fleeting"
+            sync 126.7 StartsUsing id="838F" source="Yozakura the Fleeting"
+        }
+    }
+    phase moko {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10DF"
+            event kenki-release-20119 11.9 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            event middle-20221 22.1 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event iai-kasumi-giri-20285 28.5 name=Iai-kasumi-giri {
+                sync Ability id="8587" source="Moko the Restless"
+            }
+            event iai-kasumi-giri-20356 35.6 name=Iai-kasumi-giri {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[98A]"
+                }
+            }
+            event iai-kasumi-giri-20487 48.7 name=Iai-kasumi-giri {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[98A]"
+                }
+            }
+            event soldiers-of-death-20568 56.8 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event iron-rain-20718 71.8 name="Iron Rain" {
+                sync Ability id="8594" source="Ashigaru Kyuhei"
+            }
+            event soldiers-of-death-20749 74.9 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event spearman-s-orders-20836 83.6 name="Spearman's Orders" {
+                sync Ability id="8595" source="Moko the Restless"
+            }
+            sync 83.6 Ability id="8596" source="Moko the Restless"
+            sync 95.7 Ability id="8596" source="Moko the Restless"
+            event soldiers-of-death-21031 103.1 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event iron-rain-21181 118.1 name="Iron Rain" {
+                sync Ability id="8594" source="Ashigaru Kyuhei"
+            }
+            event kenki-release-21242 124.2 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            event middle-21314 131.4 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-21435 143.5 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-21471 147.1 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event double-kasumi-giri-1-21602 160.2 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-21638 163.8 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            choice route at=169.0 {
+                option swords {
+                    when StartsUsing at=169.0 before=50.0 after=50.0 id="85A8" source="Moko the Restless"
+                    event untempered-sword-22720 3.0 name="Untempered Sword" {
+                        sync Ability id="85A8" source="Moko the Restless"
+                    }
+                    event unsheathing-1-22760 7.0 name="Unsheathing 1" {
+                        sync Ability id="85A9" source="Ancient Katana"
+                    }
+                    event unsheathing-2-22800 11.0 name="Unsheathing 2" {
+                        sync Ability id="85A9" source="Ancient Katana"
+                    }
+                    event veil-sever-1-22822 13.2 name="Veil Sever 1" {
+                        sync Ability id="85AA" source="Ancient Katana"
+                    }
+                    event unsheathing-3-22841 15.1 name="Unsheathing 3" {
+                        sync Ability id="85A9" source="Ancient Katana"
+                    }
+                    event veil-sever-2-22863 17.3 name="Veil Sever 2" {
+                        sync Ability id="85AA" source="Ancient Katana"
+                    }
+                    event unsheathing-4-22882 19.2 name="Unsheathing 4" {
+                        sync Ability id="85A9" source="Ancient Katana"
+                    }
+                    event veil-sever-3-22904 21.4 name="Veil Sever 3" {
+                        sync Ability id="85AA" source="Ancient Katana"
+                    }
+                    event veil-sever-4-22944 25.4 name="Veil Sever 4" {
+                        sync Ability id="85AA" source="Ancient Katana"
+                    }
+                    event middle-22981 29.1 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event iai-kasumi-giri-23044 35.4 name=Iai-kasumi-giri {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[789A]"
+                        }
+                    }
+                    event kenki-release-23115 42.5 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    sync 48.7 Ability id="85AF" source="Moko the Restless"
+                    event azure-auspice-23241 55.1 name="Azure Auspice" {
+                        sync Ability id="859C" source="Moko the Restless"
+                    }
+                    event boundless-azure-23297 60.7 name="Boundless Azure" {
+                        sync Ability id="859D" source="Moko the Restless"
+                    }
+                    event upwell-1-23424 73.4 name="Upwell 1" duration=10.0 {
+                        sync Ability id="859F" source="Moko the Restless"
+                    }
+                    event upwell-2-23483 79.3 name="Upwell 2" duration=10.0 {
+                        sync Ability id="859F" source="Moko the Restless"
+                    }
+                    event upwell-3-23563 87.3 name="Upwell 3" duration=10.0 {
+                        sync Ability id="859F" source="Moko the Restless"
+                    }
+                    event middle-23667 97.7 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event double-kasumi-giri-1-23788 109.8 name="Double Kasumi-giri 1" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[BCDE]"
+                        }
+                    }
+                    event double-kasumi-giri-2-23824 113.4 name="Double Kasumi-giri 2" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858F" "859[012]"
+                        }
+                    }
+                    event kenki-release-23895 120.5 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    event soldiers-of-death-23986 129.6 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event spearman-s-orders-24073 138.3 name="Spearman's Orders" {
+                        sync Ability id="8595" source="Moko the Restless"
+                    }
+                    sync 138.3 Ability id="8596" source="Moko the Restless"
+                    sync 149.8 Ability id="8596" source="Moko the Restless"
+                    event soldiers-of-death-24262 157.2 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event iron-rain-24412 172.2 name="Iron Rain" {
+                        sync Ability id="8594" source="Ashigaru Kyuhei"
+                    }
+                }
+                option oni {
+                    when StartsUsing at=170.5 before=50.0 after=50.0 id="85AB" source="Moko the Restless"
+                    event moonless-night-25735 3.0 name="Moonless Night" {
+                        sync Ability id="85AB" source="Moko the Restless"
+                    }
+                    event clearout-1-25817 11.2 name="Clearout 1" {
+                        sync Ability id="85AC" source="Oni's Claw"
+                    }
+                    event clearout-2-25909 20.4 name="Clearout 2" {
+                        sync Ability id="85AC" source="Oni's Claw"
+                    }
+                    event middle-25957 25.2 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event iai-kasumi-giri-26019 31.4 name=Iai-kasumi-giri {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[789A]"
+                        }
+                    }
+                    event kenki-release-26090 38.5 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    sync 44.7 Ability id="85AF" source="Moko the Restless"
+                    event scarlet-auspice-26216 51.1 name="Scarlet Auspice" {
+                        sync Ability id="8598" source="Moko the Restless"
+                    }
+                    event boundless-scarlet-26272 56.7 name="Boundless Scarlet" {
+                        sync Ability id="8599" source="Moko the Restless"
+                    }
+                    event explosion-1-26419 71.4 name="Explosion 1" {
+                        sync Ability id="859B" source="Moko the Restless"
+                    }
+                    event explosion-2-26469 76.4 name="Explosion 2" {
+                        sync Ability id="859B" source="Moko the Restless"
+                    }
+                    event explosion-3-26519 81.4 name="Explosion 3" {
+                        sync Ability id="859B" source="Moko the Restless"
+                    }
+                    event middle-26523 81.8 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event double-kasumi-giri-1-26645 94.0 name="Double Kasumi-giri 1" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[BCDE]"
+                        }
+                    }
+                    event double-kasumi-giri-2-26681 97.6 name="Double Kasumi-giri 2" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858F" "859[012]"
+                        }
+                    }
+                    event kenki-release-26752 104.7 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    event soldiers-of-death-26843 113.8 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event spearman-s-orders-26930 122.5 name="Spearman's Orders" {
+                        sync Ability id="8595" source="Moko the Restless"
+                    }
+                    sync 122.5 Ability id="8596" source="Moko the Restless"
+                    sync 134.2 Ability id="8596" source="Moko the Restless"
+                    event soldiers-of-death-27123 141.8 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event iron-rain-27273 156.8 name="Iron Rain" {
+                        sync Ability id="8594" source="Ashigaru Kyuhei"
+                    }
+                }
+                option tengu {
+                    when StartsUsing at=169.0 before=50.0 after=50.0 id="85A1" source="Moko the Restless"
+                    event tengu-yobi-28720 3.0 name=Tengu-yobi {
+                        sync Ability id="85A1" source="Moko the Restless"
+                    }
+                    event yama-kagura-28840 15.0 name=Yama-kagura {
+                        sync Ability id="85A2" source="Ill-come Tengu"
+                    }
+                    event middle-28891 20.1 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event iai-kasumi-giri-28954 26.4 name=Iai-kasumi-giri {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[789A]"
+                        }
+                    }
+                    event yama-kagura-29086 39.6 name=Yama-kagura {
+                        sync Ability id="85A2" source="Ill-come Tengu"
+                    }
+                    event ghastly-grasp-29106 41.6 name="Ghastly Grasp" {
+                        sync Ability id="85A3" source="Moko the Restless"
+                    }
+                    event kenki-release-29186 49.6 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    sync 55.7 Ability id="85AF" source="Moko the Restless"
+                    event azure-auspice-29311 62.1 name="Azure Auspice" {
+                        sync Ability id="859C" source="Moko the Restless"
+                    }
+                    event boundless-azure-29367 67.7 name="Boundless Azure" {
+                        sync Ability id="859D" source="Moko the Restless"
+                    }
+                    event upwell-1-29494 80.4 name="Upwell 1" duration=10.0 {
+                        sync Ability id="859F" source="Moko the Restless"
+                    }
+                    event upwell-2-29554 86.4 name="Upwell 2" duration=10.0 {
+                        sync Ability id="859F" source="Moko the Restless"
+                    }
+                    event upwell-3-29634 94.4 name="Upwell 3" duration=10.0 {
+                        sync Ability id="859F" source="Moko the Restless"
+                    }
+                    event middle-29738 104.8 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event double-kasumi-giri-1-29859 116.9 name="Double Kasumi-giri 1" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[BCDE]"
+                        }
+                    }
+                    event double-kasumi-giri-2-29895 120.5 name="Double Kasumi-giri 2" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858F" "859[012]"
+                        }
+                    }
+                    event kenki-release-29966 127.6 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    event soldiers-of-death-30057 136.7 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event spearman-s-orders-30143 145.3 name="Spearman's Orders" {
+                        sync Ability id="8595" source="Moko the Restless"
+                    }
+                    sync 145.3 Ability id="8596" source="Moko the Restless"
+                    sync 157.0 Ability id="8596" source="Moko the Restless"
+                    event soldiers-of-death-30334 164.4 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event iron-rain-30484 179.4 name="Iron Rain" {
+                        sync Ability id="8594" source="Ashigaru Kyuhei"
+                    }
+                }
+                option spirits {
+                    when StartsUsing at=169.0 before=50.0 after=50.0 id="85A5" source="Moko the Restless"
+                    event spiritspark-31720 3.0 name=Spiritspark {
+                        sync Ability id="85A5" source="Moko the Restless"
+                    }
+                    event spiritflame-1-31770 8.0 name="Spiritflame 1" {
+                        sync Ability id="85A6" source="Moko the Restless"
+                    }
+                    event spiritflame-2-31828 13.8 name="Spiritflame 2" {
+                        sync Ability id="85A6" source="Moko the Restless"
+                    }
+                    event spiritflame-3-31886 19.6 name="Spiritflame 3" {
+                        sync Ability id="85A6" source="Moko the Restless"
+                    }
+                    event spiritflame-4-31943 25.3 name="Spiritflame 4" {
+                        sync Ability id="85A6" source="Moko the Restless"
+                    }
+                    event middle-32051 36.1 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event iai-kasumi-giri-32114 42.4 name=Iai-kasumi-giri {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[789A]"
+                        }
+                    }
+                    event kenki-release-32185 49.5 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    sync 55.7 Ability id="85AF" source="Moko the Restless"
+                    event scarlet-auspice-32309 61.9 name="Scarlet Auspice" {
+                        sync Ability id="8598" source="Moko the Restless"
+                    }
+                    event boundless-scarlet-32365 67.5 name="Boundless Scarlet" {
+                        sync Ability id="8599" source="Moko the Restless"
+                    }
+                    event explosion-1-32513 82.3 name="Explosion 1" {
+                        sync Ability id="859B" source="Moko the Restless"
+                    }
+                    event explosion-2-32563 87.3 name="Explosion 2" {
+                        sync Ability id="859B" source="Moko the Restless"
+                    }
+                    event explosion-3-32613 92.3 name="Explosion 3" {
+                        sync Ability id="859B" source="Moko the Restless"
+                    }
+                    event middle-32617 92.7 name=--middle-- {
+                        sync Ability id="85AF" source="Moko the Restless"
+                    }
+                    event double-kasumi-giri-1-32739 104.9 name="Double Kasumi-giri 1" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858[BCDE]"
+                        }
+                    }
+                    event double-kasumi-giri-2-32775 108.5 name="Double Kasumi-giri 2" {
+                        sync Ability source="Moko the Restless" {
+                            regex id "858F" "859[012]"
+                        }
+                    }
+                    event kenki-release-32846 115.6 name="Kenki Release" {
+                        sync Ability id="85AD" source="Moko the Restless"
+                    }
+                    event soldiers-of-death-32937 124.7 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event spearman-s-orders-33024 133.4 name="Spearman's Orders" {
+                        sync Ability id="8595" source="Moko the Restless"
+                    }
+                    sync 133.4 Ability id="8596" source="Moko the Restless"
+                    sync 145.1 Ability id="8596" source="Moko the Restless"
+                    event soldiers-of-death-33217 152.7 name="Soldiers of Death" {
+                        sync Ability id="8593" source="Moko the Restless"
+                    }
+                    event iron-rain-33367 167.7 name="Iron Rain" {
+                        sync Ability id="8594" source="Ashigaru Kyuhei"
+                    }
+                }
+            }
+        }
+        step repeat-swords {
+            after 179.4 from="moko/opening/route/swords"
+            enter Ability from="moko/opening/route/swords" at=179.4 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            after 217.0 from="moko/repeat-swords"
+            enter Ability from="moko/repeat-swords" at=217.0 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            event middle-22314 0.0 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-22435 12.1 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-22471 15.7 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event double-kasumi-giri-1-22602 28.8 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-22638 32.4 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            sync 37.6 StartsUsing id="85A8" source="Moko the Restless"
+            event untempered-sword-22720 40.6 name="Untempered Sword" {
+                sync Ability id="85A8" source="Moko the Restless"
+            }
+            event unsheathing-1-22760 44.6 name="Unsheathing 1" {
+                sync Ability id="85A9" source="Ancient Katana"
+            }
+            event unsheathing-2-22800 48.6 name="Unsheathing 2" {
+                sync Ability id="85A9" source="Ancient Katana"
+            }
+            event veil-sever-1-22822 50.8 name="Veil Sever 1" {
+                sync Ability id="85AA" source="Ancient Katana"
+            }
+            event unsheathing-3-22841 52.7 name="Unsheathing 3" {
+                sync Ability id="85A9" source="Ancient Katana"
+            }
+            event veil-sever-2-22863 54.9 name="Veil Sever 2" {
+                sync Ability id="85AA" source="Ancient Katana"
+            }
+            event unsheathing-4-22882 56.8 name="Unsheathing 4" {
+                sync Ability id="85A9" source="Ancient Katana"
+            }
+            event veil-sever-3-22904 59.0 name="Veil Sever 3" {
+                sync Ability id="85AA" source="Ancient Katana"
+            }
+            event veil-sever-4-22944 63.0 name="Veil Sever 4" {
+                sync Ability id="85AA" source="Ancient Katana"
+            }
+            event middle-22981 66.7 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event iai-kasumi-giri-23044 73.0 name=Iai-kasumi-giri {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[789A]"
+                }
+            }
+            event kenki-release-23115 80.1 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            sync 86.3 Ability id="85AF" source="Moko the Restless"
+            event azure-auspice-23241 92.7 name="Azure Auspice" {
+                sync Ability id="859C" source="Moko the Restless"
+            }
+            event boundless-azure-23297 98.3 name="Boundless Azure" {
+                sync Ability id="859D" source="Moko the Restless"
+            }
+            event upwell-1-23424 111.0 name="Upwell 1" duration=10.0 {
+                sync Ability id="859F" source="Moko the Restless"
+            }
+            event upwell-2-23483 116.9 name="Upwell 2" duration=10.0 {
+                sync Ability id="859F" source="Moko the Restless"
+            }
+            event upwell-3-23563 124.9 name="Upwell 3" duration=10.0 {
+                sync Ability id="859F" source="Moko the Restless"
+            }
+            event middle-23667 135.3 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-23788 147.4 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-23824 151.0 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event kenki-release-23895 158.1 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            event soldiers-of-death-23986 167.2 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event spearman-s-orders-24073 175.9 name="Spearman's Orders" {
+                sync Ability id="8595" source="Moko the Restless"
+            }
+            sync 175.9 Ability id="8596" source="Moko the Restless"
+            sync 187.4 Ability id="8596" source="Moko the Restless"
+            event soldiers-of-death-24262 194.8 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event iron-rain-24412 209.8 name="Iron Rain" {
+                sync Ability id="8594" source="Ashigaru Kyuhei"
+            }
+        }
+        step repeat-oni {
+            after 164.0 from="moko/opening/route/oni"
+            enter Ability from="moko/opening/route/oni" at=164.0 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            after 203.1 from="moko/repeat-oni"
+            enter Ability from="moko/repeat-oni" at=203.1 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            event middle-25314 0.0 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-25435 12.1 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-25471 15.7 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event double-kasumi-giri-1-25602 28.8 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-25638 32.4 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            sync 37.7 Ability id="85AF" source="Moko the Restless"
+            sync 39.1 StartsUsing id="85AB" source="Moko the Restless"
+            event moonless-night-25735 42.1 name="Moonless Night" {
+                sync Ability id="85AB" source="Moko the Restless"
+            }
+            event clearout-1-25817 50.3 name="Clearout 1" {
+                sync Ability id="85AC" source="Oni's Claw"
+            }
+            event clearout-2-25909 59.5 name="Clearout 2" {
+                sync Ability id="85AC" source="Oni's Claw"
+            }
+            event middle-25957 64.3 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event iai-kasumi-giri-26019 70.5 name=Iai-kasumi-giri {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[789A]"
+                }
+            }
+            event kenki-release-26090 77.6 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            sync 83.8 Ability id="85AF" source="Moko the Restless"
+            event scarlet-auspice-26216 90.2 name="Scarlet Auspice" {
+                sync Ability id="8598" source="Moko the Restless"
+            }
+            event boundless-scarlet-26272 95.8 name="Boundless Scarlet" {
+                sync Ability id="8599" source="Moko the Restless"
+            }
+            event explosion-1-26419 110.5 name="Explosion 1" {
+                sync Ability id="859B" source="Moko the Restless"
+            }
+            event explosion-2-26469 115.5 name="Explosion 2" {
+                sync Ability id="859B" source="Moko the Restless"
+            }
+            event explosion-3-26519 120.5 name="Explosion 3" {
+                sync Ability id="859B" source="Moko the Restless"
+            }
+            event middle-26523 120.9 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-26645 133.1 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-26681 136.7 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event kenki-release-26752 143.8 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            event soldiers-of-death-26843 152.9 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event spearman-s-orders-26930 161.6 name="Spearman's Orders" {
+                sync Ability id="8595" source="Moko the Restless"
+            }
+            sync 161.6 Ability id="8596" source="Moko the Restless"
+            sync 173.3 Ability id="8596" source="Moko the Restless"
+            event soldiers-of-death-27123 180.9 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event iron-rain-27273 195.9 name="Iron Rain" {
+                sync Ability id="8594" source="Ashigaru Kyuhei"
+            }
+        }
+        step repeat-tengu {
+            after 186.6 from="moko/opening/route/tengu"
+            enter Ability from="moko/opening/route/tengu" at=186.6 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            after 224.2 from="moko/repeat-tengu"
+            enter Ability from="moko/repeat-tengu" at=224.2 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            event middle-28314 0.0 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-28435 12.1 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-28471 15.7 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event double-kasumi-giri-1-28602 28.8 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-28638 32.4 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            sync 37.6 StartsUsing id="85A1" source="Moko the Restless"
+            event tengu-yobi-28720 40.6 name=Tengu-yobi {
+                sync Ability id="85A1" source="Moko the Restless"
+            }
+            event yama-kagura-28840 52.6 name=Yama-kagura {
+                sync Ability id="85A2" source="Ill-come Tengu"
+            }
+            event middle-28891 57.7 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event iai-kasumi-giri-28954 64.0 name=Iai-kasumi-giri {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[789A]"
+                }
+            }
+            event yama-kagura-29086 77.2 name=Yama-kagura {
+                sync Ability id="85A2" source="Ill-come Tengu"
+            }
+            event ghastly-grasp-29106 79.2 name="Ghastly Grasp" {
+                sync Ability id="85A3" source="Moko the Restless"
+            }
+            event kenki-release-29186 87.2 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            sync 93.3 Ability id="85AF" source="Moko the Restless"
+            event azure-auspice-29311 99.7 name="Azure Auspice" {
+                sync Ability id="859C" source="Moko the Restless"
+            }
+            event boundless-azure-29367 105.3 name="Boundless Azure" {
+                sync Ability id="859D" source="Moko the Restless"
+            }
+            event upwell-1-29494 118.0 name="Upwell 1" duration=10.0 {
+                sync Ability id="859F" source="Moko the Restless"
+            }
+            event upwell-2-29554 124.0 name="Upwell 2" duration=10.0 {
+                sync Ability id="859F" source="Moko the Restless"
+            }
+            event upwell-3-29634 132.0 name="Upwell 3" duration=10.0 {
+                sync Ability id="859F" source="Moko the Restless"
+            }
+            event middle-29738 142.4 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-29859 154.5 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-29895 158.1 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event kenki-release-29966 165.2 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            event soldiers-of-death-30057 174.3 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event spearman-s-orders-30143 182.9 name="Spearman's Orders" {
+                sync Ability id="8595" source="Moko the Restless"
+            }
+            sync 182.9 Ability id="8596" source="Moko the Restless"
+            sync 194.6 Ability id="8596" source="Moko the Restless"
+            event soldiers-of-death-30334 202.0 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event iron-rain-30484 217.0 name="Iron Rain" {
+                sync Ability id="8594" source="Ashigaru Kyuhei"
+            }
+        }
+        step repeat-spirits {
+            after 174.9 from="moko/opening/route/spirits"
+            enter Ability from="moko/opening/route/spirits" at=174.9 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            after 212.5 from="moko/repeat-spirits"
+            enter Ability from="moko/repeat-spirits" at=212.5 before=30.0 after=30.0 id="85AF" source="Moko the Restless"
+            event middle-31314 0.0 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-31435 12.1 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-31471 15.7 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event double-kasumi-giri-1-31602 28.8 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-31638 32.4 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            sync 37.6 StartsUsing id="85A5" source="Moko the Restless"
+            event spiritspark-31720 40.6 name=Spiritspark {
+                sync Ability id="85A5" source="Moko the Restless"
+            }
+            event spiritflame-1-31770 45.6 name="Spiritflame 1" {
+                sync Ability id="85A6" source="Moko the Restless"
+            }
+            event spiritflame-2-31828 51.4 name="Spiritflame 2" {
+                sync Ability id="85A6" source="Moko the Restless"
+            }
+            event spiritflame-3-31886 57.2 name="Spiritflame 3" {
+                sync Ability id="85A6" source="Moko the Restless"
+            }
+            event spiritflame-4-31943 62.9 name="Spiritflame 4" {
+                sync Ability id="85A6" source="Moko the Restless"
+            }
+            event middle-32051 73.7 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event iai-kasumi-giri-32114 80.0 name=Iai-kasumi-giri {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[789A]"
+                }
+            }
+            event kenki-release-32185 87.1 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            sync 93.3 Ability id="85AF" source="Moko the Restless"
+            event scarlet-auspice-32309 99.5 name="Scarlet Auspice" {
+                sync Ability id="8598" source="Moko the Restless"
+            }
+            event boundless-scarlet-32365 105.1 name="Boundless Scarlet" {
+                sync Ability id="8599" source="Moko the Restless"
+            }
+            event explosion-1-32513 119.9 name="Explosion 1" {
+                sync Ability id="859B" source="Moko the Restless"
+            }
+            event explosion-2-32563 124.9 name="Explosion 2" {
+                sync Ability id="859B" source="Moko the Restless"
+            }
+            event explosion-3-32613 129.9 name="Explosion 3" {
+                sync Ability id="859B" source="Moko the Restless"
+            }
+            event middle-32617 130.3 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event double-kasumi-giri-1-32739 142.5 name="Double Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858[BCDE]"
+                }
+            }
+            event double-kasumi-giri-2-32775 146.1 name="Double Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    regex id "858F" "859[012]"
+                }
+            }
+            event kenki-release-32846 153.2 name="Kenki Release" {
+                sync Ability id="85AD" source="Moko the Restless"
+            }
+            event soldiers-of-death-32937 162.3 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event spearman-s-orders-33024 171.0 name="Spearman's Orders" {
+                sync Ability id="8595" source="Moko the Restless"
+            }
+            sync 171.0 Ability id="8596" source="Moko the Restless"
+            sync 182.7 Ability id="8596" source="Moko the Restless"
+            event soldiers-of-death-33217 190.3 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event iron-rain-33367 205.3 name="Iron Rain" {
+                sync Ability id="8594" source="Ashigaru Kyuhei"
+            }
+        }
+    }
+    phase yozakura-middle {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10DD"
+            event glory-neverlasting-40116 11.6 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            choice route at=15.7 {
+                option tatami {
+                    when StartsUsing at=16.7 before=20.0 after=20.0 id="8394" source="Yozakura the Fleeting"
+                    event tatami-trap-41197 3.0 name="Tatami Trap" {
+                        sync Ability id="8394" source="Yozakura the Fleeting"
+                    }
+                    event kuge-rantsui-41298 13.1 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event tatami-gaeshi-41359 19.2 name=Tatami-gaeshi {
+                        sync Ability id="8395" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-windblossom-41462 29.5 name="Art of the Windblossom" {
+                        sync Ability id="8369" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-41553 38.6 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    event middle-41604 43.7 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-fleeting-41645 47.8 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-41739 57.2 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-41769 60.2 name="Seal of the Blossom" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event middle-41840 67.3 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event tatami-trap-41882 71.5 name="Tatami Trap" {
+                        sync Ability id="8394" source="Yozakura the Fleeting"
+                    }
+                    event levinblossom-lance-1-41954 78.7 name="Levinblossom Lance 1" duration=5.0 {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "839[78]"
+                        }
+                    }
+                    event levinblossom-lance-2-42077 91.0 name="Levinblossom Lance 2" duration=5.0 {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "839[78]"
+                        }
+                    }
+                    event tatami-gaeshi-42177 101.0 name=Tatami-gaeshi {
+                        sync Ability id="8395" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-fireblossom-42249 108.2 name="Art of the Fireblossom" {
+                        sync Ability id="8368" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-42340 117.3 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    event middle-42391 122.4 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-fleeting-42432 126.5 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-42568 140.1 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-1-42599 143.2 name="Seal of the Blossom 1" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event seal-of-riotous-bloom-42649 148.2 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-2-42679 151.2 name="Seal of the Blossom 2" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event kuge-rantsui-42809 164.2 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event glory-neverlasting-42891 172.4 name="Glory Neverlasting" {
+                        sync Ability id="83A9" source="Yozakura the Fleeting"
+                    }
+                    event middle-42932 176.5 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                }
+                option shafts {
+                    when StartsUsing at=15.7 before=20.0 after=20.0 id="8369" source="Yozakura the Fleeting"
+                    event art-of-the-windblossom-43207 5.0 name="Art of the Windblossom" {
+                        sync Ability id="8369" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-43298 14.1 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    event middle-43349 19.2 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-fleeting-43391 23.4 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-43486 32.9 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-43518 36.1 name="Seal of the Blossom" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event north-43588 43.1 name=--north-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event silent-whistle-43631 47.4 name="Silent Whistle" {
+                        sync Ability id="839B" source="Yozakura the Fleeting"
+                    }
+                    event donden-gaeshi-43732 57.5 name=Donden-gaeshi {
+                        sync Ability id="839C" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-fluff-43845 68.8 name="Art of the Fluff" {
+                        sync Ability id="839E" source=Shiromaru
+                    }
+                    event fireblossom-flare-43865 70.8 name="Fireblossom Flare" {
+                        sync Ability id="83A0" source="Yozakura the Fleeting"
+                    }
+                    event fireblossom-flare-43916 75.9 name="Fireblossom Flare" {
+                        sync Ability id="83A0" source="Yozakura the Fleeting"
+                    }
+                    event donden-gaeshi-43935 77.8 name=Donden-gaeshi {
+                        sync Ability id="839C" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-fluff-44048 89.1 name="Art of the Fluff" {
+                        sync Ability id="839E" source=Shiromaru
+                    }
+                    event fireblossom-flare-44068 91.1 name="Fireblossom Flare" {
+                        sync Ability id="83A0" source="Yozakura the Fleeting"
+                    }
+                    event fireblossom-flare-44119 96.2 name="Fireblossom Flare" {
+                        sync Ability id="83A0" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-fireblossom-44178 102.1 name="Art of the Fireblossom" {
+                        sync Ability id="8368" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-44270 111.3 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    event middle-44321 116.4 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-fleeting-44364 120.7 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-44501 134.4 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-1-44532 137.5 name="Seal of the Blossom 1" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event seal-of-riotous-bloom-44582 142.5 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-2-44614 145.7 name="Seal of the Blossom 2" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event kuge-rantsui-44743 158.6 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event glory-neverlasting-44825 166.8 name="Glory Neverlasting" {
+                        sync Ability id="83A9" source="Yozakura the Fleeting"
+                    }
+                    event north-44866 170.9 name=--north-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                }
+            }
+        }
+        step repeat-tatami {
+            after 180.6 from="yozakura-middle/opening/route/tatami"
+            enter Ability from="yozakura-middle/opening/route/tatami" at=180.6 before=30.0 after=30.0 id="8394" source="Yozakura the Fleeting"
+            after 109.1 from="yozakura-middle/repeat-tatami"
+            enter Ability from="yozakura-middle/repeat-tatami" at=109.1 before=30.0 after=30.0 id="8394" source="Yozakura the Fleeting"
+            event tatami-trap-41882 0.0 name="Tatami Trap" {
+                sync Ability id="8394" source="Yozakura the Fleeting"
+            }
+            event levinblossom-lance-1-41954 7.2 name="Levinblossom Lance 1" duration=5.0 {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "839[78]"
+                }
+            }
+            event levinblossom-lance-2-42077 19.5 name="Levinblossom Lance 2" duration=5.0 {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "839[78]"
+                }
+            }
+            event tatami-gaeshi-42177 29.5 name=Tatami-gaeshi {
+                sync Ability id="8395" source="Yozakura the Fleeting"
+            }
+            event art-of-the-fireblossom-42249 36.7 name="Art of the Fireblossom" {
+                sync Ability id="8368" source="Yozakura the Fleeting"
+            }
+            event oka-ranman-42340 45.8 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            event middle-42391 50.9 name=--middle-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-fleeting-42432 55.0 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-42568 68.6 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-1-42599 71.7 name="Seal of the Blossom 1" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event seal-of-riotous-bloom-42649 76.7 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-2-42679 79.7 name="Seal of the Blossom 2" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event kuge-rantsui-42809 92.7 name="Kuge Rantsui" {
+                sync Ability id="83AA" source="Yozakura the Fleeting"
+            }
+            event glory-neverlasting-42891 100.9 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            event middle-42932 105.0 name=--middle-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+        }
+        step repeat-shafts {
+            enter Ability from="yozakura-middle/opening/route/shafts" at=175.2 before=50.0 after=50.0 id="839B" source="Yozakura the Fleeting"
+            enter Ability from="yozakura-middle/repeat-shafts" at=127.8 before=50.0 after=50.0 id="839B" source="Yozakura the Fleeting"
+            event silent-whistle-43631 0.0 name="Silent Whistle" {
+                sync Ability id="839B" source="Yozakura the Fleeting"
+            }
+            event donden-gaeshi-43732 10.1 name=Donden-gaeshi {
+                sync Ability id="839C" source="Yozakura the Fleeting"
+            }
+            event art-of-the-fluff-43845 21.4 name="Art of the Fluff" {
+                sync Ability id="839E" source=Shiromaru
+            }
+            event fireblossom-flare-43865 23.4 name="Fireblossom Flare" {
+                sync Ability id="83A0" source="Yozakura the Fleeting"
+            }
+            event fireblossom-flare-43916 28.5 name="Fireblossom Flare" {
+                sync Ability id="83A0" source="Yozakura the Fleeting"
+            }
+            event donden-gaeshi-43935 30.4 name=Donden-gaeshi {
+                sync Ability id="839C" source="Yozakura the Fleeting"
+            }
+            event art-of-the-fluff-44048 41.7 name="Art of the Fluff" {
+                sync Ability id="839E" source=Shiromaru
+            }
+            event fireblossom-flare-44068 43.7 name="Fireblossom Flare" {
+                sync Ability id="83A0" source="Yozakura the Fleeting"
+            }
+            event fireblossom-flare-44119 48.8 name="Fireblossom Flare" {
+                sync Ability id="83A0" source="Yozakura the Fleeting"
+            }
+            event art-of-the-fireblossom-44178 54.7 name="Art of the Fireblossom" {
+                sync Ability id="8368" source="Yozakura the Fleeting"
+            }
+            event oka-ranman-44270 63.9 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            event middle-44321 69.0 name=--middle-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-fleeting-44364 73.3 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-44501 87.0 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-1-44532 90.1 name="Seal of the Blossom 1" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event seal-of-riotous-bloom-44582 95.1 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-2-44614 98.3 name="Seal of the Blossom 2" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event kuge-rantsui-44743 111.2 name="Kuge Rantsui" {
+                sync Ability id="83AA" source="Yozakura the Fleeting"
+            }
+            event glory-neverlasting-44825 119.4 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            event north-44866 123.5 name=--north-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+        }
+    }
+    phase gorai {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10E0"
+            sync 12.6 StartsUsing id="8500" source="Gorai the Uncaged"
+            event unenlightenment-50176 17.6 name=Unenlightenment {
+                sync Ability id="8500" source="Gorai the Uncaged"
+            }
+            event flickering-flame-50271 27.1 name="Flickering Flame" {
+                sync Ability id="84D5" source="Gorai the Uncaged"
+            }
+            event plectrum-of-power-50374 37.4 name="Plectrum of Power" {
+                sync Ability id="84D8" source="Gorai the Uncaged"
+            }
+            event fire-spread-50401 40.1 name="Fire Spread" {
+                sync Ability id="84DA" source="Gorai the Uncaged"
+            }
+            event flickering-flame-50473 47.3 name="Flickering Flame" {
+                sync Ability id="84D5" source="Gorai the Uncaged"
+            }
+            event morphic-melody-50576 57.6 name="Morphic Melody" {
+                sync Ability id="84D9" source="Gorai the Uncaged"
+            }
+            event fire-spread-50603 60.3 name="Fire Spread" {
+                sync Ability id="84DB" source="Gorai the Uncaged"
+            }
+            event sulphuric-stone-50726 72.6 name="Sulphuric Stone" {
+                sync Ability id="84D6" source="Gorai the Uncaged"
+            }
+            event plectrum-of-power-50829 82.9 name="Plectrum of Power" {
+                sync Ability id="84D8" source="Gorai the Uncaged"
+            }
+            event falling-rock-50856 85.6 name="Falling Rock" {
+                sync Ability id="84DD" source="Gorai the Uncaged"
+            }
+            event sulphuric-stone-50928 92.8 name="Sulphuric Stone" {
+                sync Ability id="84D6" source="Gorai the Uncaged"
+            }
+            event morphic-melody-51031 103.1 name="Morphic Melody" {
+                sync Ability id="84D9" source="Gorai the Uncaged"
+            }
+            event falling-rock-51058 105.8 name="Falling Rock" {
+                sync Ability id="84DE" source="Gorai the Uncaged"
+            }
+            event middle-51111 111.1 name=--middle--
+            choice route at=112.1 {
+                option oni {
+                    when StartsUsing at=114.3 before=30.0 after=30.0 id="84ED" source="Gorai the Uncaged"
+                    event pure-shock-52168 2.5 name="Pure Shock" {
+                        sync Ability id="84ED" source="Gorai the Uncaged"
+                    }
+                    event stun-52185 4.2 name=--stun-- {
+                        sync Ability id="84EF" source="Gorai the Uncaged"
+                    }
+                    event wily-wall-52202 5.9 name="Wily Wall" {
+                        sync Ability id="84F0" source="Shishu White Baboon"
+                    }
+                    event targetable-52222 7.9 name=--targetable--
+                    event impure-purgation-1-52281 13.8 name="Impure Purgation 1" {
+                        sync Ability id="84E7" source="Gorai the Uncaged"
+                    }
+                    event impure-purgation-2-52301 15.8 name="Impure Purgation 2" {
+                        sync Ability id="84E8" source="Gorai the Uncaged"
+                    }
+                    event spike-of-flame-52361 21.8 name="Spike of Flame" {
+                        sync Ability id="84E4" source="Gorai the Uncaged"
+                    }
+                    event string-snap-1-52450 30.7 name="String Snap 1" {
+                        sync Ability id="84EA" source="Gorai the Uncaged"
+                    }
+                    event string-snap-2-52470 32.7 name="String Snap 2" {
+                        sync Ability id="84EB" source="Gorai the Uncaged"
+                    }
+                    event string-snap-3-52490 34.7 name="String Snap 3" {
+                        sync Ability id="84EC" source="Gorai the Uncaged"
+                    }
+                    event self-destruct-52523 38.0 name=Self-destruct {
+                        sync Ability id="84F1" source="Shishu White Baboon"
+                    }
+                    event middle-52604 46.1 name=--middle-- {
+                        sync Ability id="84D3" source="Gorai the Uncaged"
+                    }
+                }
+                option dog {
+                    when StartsUsing at=112.1 before=30.0 after=30.0 id="84F2" source="Gorai the Uncaged"
+                    event thundercall-53151 3.0 name=Thundercall {
+                        sync Ability id="84F2" source="Gorai the Uncaged"
+                    }
+                    event shock-53290 16.9 name=Shock {
+                        sync Ability id="84DC" source="Ball of Levin"
+                    }
+                    event humble-hammer-53350 22.9 name="Humble Hammer" duration=8.8 {
+                        sync Ability id="84F6" source="Gorai the Uncaged"
+                    }
+                    sync 34.2 Ability id="84D3" source="Gorai the Uncaged"
+                    event thundercall-53516 39.5 name=Thundercall {
+                        sync Ability id="84F2" source="Gorai the Uncaged"
+                    }
+                    event humble-hammer-53595 47.4 name="Humble Hammer" duration=8.8 {
+                        sync Ability id="84F6" source="Gorai the Uncaged"
+                    }
+                    event shock-53765 64.4 name=Shock {
+                        sync Ability id="84F3" source="Ball of Levin"
+                    }
+                    sync 67.8 Ability id="84D3" source="Gorai the Uncaged"
+                }
+                option imp {
+                    when StartsUsing at=112.1 before=30.0 after=30.0 id="84F8" source="Gorai the Uncaged"
+                    event fighting-spirits-54171 5.0 name="Fighting Spirits" {
+                        sync Ability id="84F8" source="Gorai the Uncaged"
+                    }
+                    event worldly-pursuit-1-54261 14.0 name="Worldly Pursuit 1" {
+                        sync Ability id="84FB" source="Gorai the Uncaged"
+                    }
+                    event worldly-pursuit-2-54299 17.8 name="Worldly Pursuit 2" {
+                        sync Ability id="84FC" source="Gorai the Uncaged"
+                    }
+                    event worldly-pursuit-3-54337 21.6 name="Worldly Pursuit 3" {
+                        sync Ability id="84FC" source="Gorai the Uncaged"
+                    }
+                    event worldly-pursuit-4-54375 25.4 name="Worldly Pursuit 4" {
+                        sync Ability id="84FC" source="Gorai the Uncaged"
+                    }
+                    event worldly-pursuit-5-54413 29.2 name="Worldly Pursuit 5" {
+                        sync Ability id="84FC" source="Gorai the Uncaged"
+                    }
+                    event biwa-breaker-1-54474 35.3 name="Biwa Breaker 1" {
+                        sync Ability id="84FD" source="Gorai the Uncaged"
+                    }
+                    event biwa-breaker-2-54491 37.0 name="Biwa Breaker 2"
+                    event biwa-breaker-3-54508 38.7 name="Biwa Breaker 3"
+                    event biwa-breaker-4-54525 40.4 name="Biwa Breaker 4"
+                    event biwa-breaker-5-54542 42.1 name="Biwa Breaker 5"
+                    sync 49.8 Ability id="84D3" source="Gorai the Uncaged"
+                }
+            }
+        }
+        step reincarnation {
+            after 53.4 from="gorai/opening/route/oni"
+            enter Ability from="gorai/opening/route/oni" at=53.4 before=30.0 after=30.0 id="84DF" source="Gorai the Uncaged"
+            after 156.7 from="gorai/reincarnation"
+            // The next repeat opens 56.7s after the scheduled entry.
+            enter Ability from="gorai/reincarnation" at=156.7 before=100.0 after=56.7 id="84DF" source="Gorai the Uncaged"
+            after 75.1 from="gorai/opening/route/dog"
+            enter Ability from="gorai/opening/route/dog" at=75.1 before=30.0 after=30.0 id="84DF" source="Gorai the Uncaged"
+            after 57.0 from="gorai/opening/route/imp"
+            enter Ability from="gorai/opening/route/imp" at=57.0 before=30.0 after=30.0 id="84DF" source="Gorai the Uncaged"
+            event rousing-reincarnation-55677 0.0 name="Rousing Reincarnation" {
+                sync Ability id="84DF" source="Gorai the Uncaged"
+            }
+            event malformed-prayer-55740 6.3 name="Malformed Prayer" {
+                sync Ability id="84E1" source="Gorai the Uncaged"
+            }
+            event burst-1-55850 17.3 name="Burst 1" {
+                sync Ability id="84E2" source="Gorai the Uncaged"
+            }
+            event impure-purgation-1-55862 18.5 name="Impure Purgation 1" {
+                sync Ability id="84E7" source="Gorai the Uncaged"
+            }
+            event impure-purgation-2-55882 20.5 name="Impure Purgation 2" {
+                sync Ability id="84E8" source="Gorai the Uncaged"
+            }
+            event burst-2-55910 23.3 name="Burst 2" {
+                sync Ability id="84E2" source="Gorai the Uncaged"
+            }
+            event burst-3-55970 29.3 name="Burst 3" {
+                sync Ability id="84E2" source="Gorai the Uncaged"
+            }
+            event spike-of-flame-55991 31.4 name="Spike of Flame" {
+                sync Ability id="84E4" source="Gorai the Uncaged"
+            }
+            event unenlightenment-56109 43.2 name=Unenlightenment {
+                sync Ability id="8500" source="Gorai the Uncaged"
+            }
+            event flame-and-sulphur-56202 52.5 name="Flame and Sulphur" {
+                sync Ability id="84D7" source="Gorai the Uncaged"
+            }
+            event plectrum-of-power-morphic-melody-56305 62.8 name="Plectrum of Power/Morphic Melody" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "84D8" "84D9"
+                }
+            }
+            event falling-rock-56332 65.5 name="Falling Rock" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "84DD" "84DE"
+                }
+            }
+            event fire-spread-56332 65.5 name="Fire Spread" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "84DA" "84DB"
+                }
+            }
+            event flame-and-sulphur-56414 73.7 name="Flame and Sulphur" {
+                sync Ability id="84D7" source="Gorai the Uncaged"
+            }
+            event morphic-melody-plectrum-of-power-56517 84.0 name="Morphic Melody/Plectrum of Power" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "84D9" "84D8"
+                }
+            }
+            event falling-rock-56544 86.7 name="Falling Rock" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "84DD" "84DE"
+                }
+            }
+            event fire-spread-56544 86.7 name="Fire Spread" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "84DA" "84DB"
+                }
+            }
+            event torching-torment-56645 96.8 name="Torching Torment" {
+                sync Ability id="84FE" source="Gorai the Uncaged"
+            }
+            event unenlightenment-56768 109.1 name=Unenlightenment {
+                sync Ability id="8500" source="Gorai the Uncaged"
+            }
+            event string-snap-1-56871 119.4 name="String Snap 1" {
+                sync Ability id="84EA" source="Gorai the Uncaged"
+            }
+            event string-snap-2-56891 121.4 name="String Snap 2" {
+                sync Ability id="84EB" source="Gorai the Uncaged"
+            }
+            event string-snap-3-56911 123.4 name="String Snap 3" {
+                sync Ability id="84EC" source="Gorai the Uncaged"
+            }
+            event spike-of-flame-56970 129.3 name="Spike of Flame" {
+                sync Ability id="84E4" source="Gorai the Uncaged"
+            }
+            event unenlightenment-57088 141.1 name=Unenlightenment {
+                sync Ability id="8500" source="Gorai the Uncaged"
+            }
+            event middle-57172 149.5 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+        }
+    }
+    phase yozakura-right {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10DE"
+            event glory-neverlasting-60120 12.0 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            choice route at=16.1 {
+                option nubuki {
+                    when StartsUsing at=16.1 before=30.0 after=30.0 id="8368" source="Yozakura the Fleeting"
+                    event art-of-the-fireblossom-61191 3.0 name="Art of the Fireblossom" {
+                        sync Ability id="8368" source="Yozakura the Fleeting"
+                    }
+                    sync 7.2 Ability id="8612" source="Yozakura the Fleeting"
+                    event bunshin-61296 13.5 name=Bunshin {
+                        sync Ability id="837E" source="Yozakura the Fleeting"
+                    }
+                    event shadowflight-cast-61387 22.6 name="Shadowflight (cast)" {
+                        sync Ability id="837F" source="Yozakura the Fleeting"
+                    }
+                    event shadowflight-61436 27.5 name=Shadowflight {
+                        sync Ability id="8380" source="Mirrored Yozakura"
+                    }
+                    event oka-ranman-61508 34.7 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    sync 39.8 Ability id="8612" source="Yozakura the Fleeting"
+                    event seal-of-the-fleeting-61600 43.9 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-61694 53.3 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-61726 56.5 name="Seal of the Blossom" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event nubuki-61826 66.5 name=Nubuki {
+                        sync Ability id="83A1" source="Yozakura the Fleeting"
+                    }
+                    sync 75.6 Ability id="83A4" source="Yozakura the Fleeting"
+                    event root-arrangement-1-61947 78.6 name="Root Arrangement 1" {
+                        sync Ability id="83A5" source="Yozakura the Fleeting"
+                    }
+                    event root-arrangement-2-61958 79.7 name="Root Arrangement 2"
+                    event root-arrangement-3-61968 80.7 name="Root Arrangement 3"
+                    event root-arrangement-4-61978 81.7 name="Root Arrangement 4"
+                    sync 90.6 Ability id="83A4" source="Yozakura the Fleeting"
+                    event root-arrangement-1-62097 93.6 name="Root Arrangement 1" {
+                        sync Ability id="83A5" source="Yozakura the Fleeting"
+                    }
+                    event root-arrangement-2-62108 94.7 name="Root Arrangement 2"
+                    event root-arrangement-3-62118 95.7 name="Root Arrangement 3"
+                    event root-arrangement-4-62128 96.7 name="Root Arrangement 4"
+                    event art-of-the-windblossom-62217 105.6 name="Art of the Windblossom" {
+                        sync Ability id="8369" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-62308 114.7 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    sync 119.8 Ability id="8612" source="Yozakura the Fleeting"
+                    event seal-of-the-fleeting-62401 124.0 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-62538 137.7 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-1-62570 140.9 name="Seal of the Blossom 1" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event seal-of-riotous-bloom-62620 145.9 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-2-62650 148.9 name="Seal of the Blossom 2" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event kuge-rantsui-62780 161.9 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event glory-neverlasting-62862 170.1 name="Glory Neverlasting" {
+                        sync Ability id="83A9" source="Yozakura the Fleeting"
+                    }
+                }
+                option witherwind {
+                    when StartsUsing at=16.1 before=30.0 after=30.0 id="8369" source="Yozakura the Fleeting"
+                    event art-of-the-windblossom-63211 5.0 name="Art of the Windblossom" {
+                        sync Ability id="8369" source="Yozakura the Fleeting"
+                    }
+                    sync 9.2 Ability id="8612" source="Yozakura the Fleeting"
+                    event seasons-of-the-fleeting-63361 20.0 name="Seasons of the Fleeting" {
+                        sync Ability id="8381" source="Yozakura the Fleeting"
+                    }
+                    event season-of-element-1-63370 20.9 name="Season of Element 1"
+                    event season-of-element-2-63391 23.0 name="Season of Element 2"
+                    event season-of-element-3-63412 25.1 name="Season of Element 3"
+                    event season-of-element-4-63433 27.2 name="Season of Element 4"
+                    event oka-ranman-63516 35.5 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    event middle-63567 40.6 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-fleeting-63608 44.7 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-63702 54.1 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-63734 57.3 name="Seal of the Blossom" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event middle-63804 64.3 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                    event witherwind-63845 68.4 name=Witherwind {
+                        sync Ability id="83A7" source="Yozakura the Fleeting"
+                    }
+                    event mudrain-63896 73.5 name=Mudrain {
+                        sync Ability id="8389" source="Yozakura the Fleeting"
+                    }
+                    sync 83.7 Ability id="8612" source="Yozakura the Fleeting"
+                    event drifting-petals-64058 89.7 name="Drifting Petals" {
+                        sync Ability id="8393" source="Yozakura the Fleeting"
+                    }
+                    event art-of-the-fireblossom-64299 113.8 name="Art of the Fireblossom" {
+                        sync Ability id="8368" source="Yozakura the Fleeting"
+                    }
+                    event oka-ranman-64390 122.9 name="Oka Ranman" {
+                        sync Ability id="836E" source="Yozakura the Fleeting"
+                    }
+                    sync 128.0 Ability id="8612" source="Yozakura the Fleeting"
+                    event seal-of-the-fleeting-64483 132.2 name="Seal of the Fleeting" {
+                        sync Ability id="8379" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-riotous-bloom-64617 145.6 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-1-64647 148.6 name="Seal of the Blossom 1" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event seal-of-riotous-bloom-64698 153.7 name="Seal of Riotous Bloom" {
+                        sync Ability id="8374" source="Yozakura the Fleeting"
+                    }
+                    event seal-of-the-blossom-2-64730 156.9 name="Seal of the Blossom 2" {
+                        sync Ability source="Yozakura the Fleeting" {
+                            regex id "837[5678]"
+                        }
+                    }
+                    event kuge-rantsui-64860 169.9 name="Kuge Rantsui" {
+                        sync Ability id="83AA" source="Yozakura the Fleeting"
+                    }
+                    event glory-neverlasting-64942 178.1 name="Glory Neverlasting" {
+                        sync Ability id="83A9" source="Yozakura the Fleeting"
+                    }
+                    event middle-64983 182.2 name=--middle-- {
+                        sync Ability id="8612" source="Yozakura the Fleeting"
+                    }
+                }
+            }
+        }
+        step repeat-nubuki {
+            after 177.2 from="yozakura-right/opening/route/nubuki"
+            enter Ability from="yozakura-right/opening/route/nubuki" at=177.2 before=30.0 after=30.0 id="83A1" source="Yozakura the Fleeting"
+            after 110.7 from="yozakura-right/repeat-nubuki"
+            enter Ability from="yozakura-right/repeat-nubuki" at=110.7 before=30.0 after=30.0 id="83A1" source="Yozakura the Fleeting"
+            event nubuki-61826 0.0 name=Nubuki {
+                sync Ability id="83A1" source="Yozakura the Fleeting"
+            }
+            sync 9.1 Ability id="83A4" source="Yozakura the Fleeting"
+            event root-arrangement-1-61947 12.1 name="Root Arrangement 1" {
+                sync Ability id="83A5" source="Yozakura the Fleeting"
+            }
+            event root-arrangement-2-61958 13.2 name="Root Arrangement 2"
+            event root-arrangement-3-61968 14.2 name="Root Arrangement 3"
+            event root-arrangement-4-61978 15.2 name="Root Arrangement 4"
+            sync 24.1 Ability id="83A4" source="Yozakura the Fleeting"
+            event root-arrangement-1-62097 27.1 name="Root Arrangement 1" {
+                sync Ability id="83A5" source="Yozakura the Fleeting"
+            }
+            event root-arrangement-2-62108 28.2 name="Root Arrangement 2"
+            event root-arrangement-3-62118 29.2 name="Root Arrangement 3"
+            event root-arrangement-4-62128 30.2 name="Root Arrangement 4"
+            event art-of-the-windblossom-62217 39.1 name="Art of the Windblossom" {
+                sync Ability id="8369" source="Yozakura the Fleeting"
+            }
+            event oka-ranman-62308 48.2 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            sync 53.3 Ability id="8612" source="Yozakura the Fleeting"
+            event seal-of-the-fleeting-62401 57.5 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-62538 71.2 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-1-62570 74.4 name="Seal of the Blossom 1" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event seal-of-riotous-bloom-62620 79.4 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-2-62650 82.4 name="Seal of the Blossom 2" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event kuge-rantsui-62780 95.4 name="Kuge Rantsui" {
+                sync Ability id="83AA" source="Yozakura the Fleeting"
+            }
+            event glory-neverlasting-62862 103.6 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+        }
+        step repeat-witherwind {
+            after 186.3 from="yozakura-right/opening/route/witherwind"
+            enter Ability from="yozakura-right/opening/route/witherwind" at=186.3 before=30.0 after=30.0 id="83A7" source="Yozakura the Fleeting"
+            after 117.9 from="yozakura-right/repeat-witherwind"
+            enter Ability from="yozakura-right/repeat-witherwind" at=117.9 before=30.0 after=30.0 id="83A7" source="Yozakura the Fleeting"
+            event witherwind-63845 0.0 name=Witherwind {
+                sync Ability id="83A7" source="Yozakura the Fleeting"
+            }
+            event mudrain-63896 5.1 name=Mudrain {
+                sync Ability id="8389" source="Yozakura the Fleeting"
+            }
+            sync 15.3 Ability id="8612" source="Yozakura the Fleeting"
+            event drifting-petals-64058 21.3 name="Drifting Petals" {
+                sync Ability id="8393" source="Yozakura the Fleeting"
+            }
+            event art-of-the-fireblossom-64299 45.4 name="Art of the Fireblossom" {
+                sync Ability id="8368" source="Yozakura the Fleeting"
+            }
+            event oka-ranman-64390 54.5 name="Oka Ranman" {
+                sync Ability id="836E" source="Yozakura the Fleeting"
+            }
+            sync 59.6 Ability id="8612" source="Yozakura the Fleeting"
+            event seal-of-the-fleeting-64483 63.8 name="Seal of the Fleeting" {
+                sync Ability id="8379" source="Yozakura the Fleeting"
+            }
+            event seal-of-riotous-bloom-64617 77.2 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-1-64647 80.2 name="Seal of the Blossom 1" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event seal-of-riotous-bloom-64698 85.3 name="Seal of Riotous Bloom" {
+                sync Ability id="8374" source="Yozakura the Fleeting"
+            }
+            event seal-of-the-blossom-2-64730 88.5 name="Seal of the Blossom 2" {
+                sync Ability source="Yozakura the Fleeting" {
+                    regex id "837[5678]"
+                }
+            }
+            event kuge-rantsui-64860 101.5 name="Kuge Rantsui" {
+                sync Ability id="83AA" source="Yozakura the Fleeting"
+            }
+            event glory-neverlasting-64942 109.7 name="Glory Neverlasting" {
+                sync Ability id="83A9" source="Yozakura the Fleeting"
+            }
+            event middle-64983 113.8 name=--middle-- {
+                sync Ability id="8612" source="Yozakura the Fleeting"
+            }
+        }
+    }
+    phase shishio {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10E1"
+            event enkyo-70157 15.7 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-70178 17.8 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event stormcloud-summons-70220 22.0 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-70267 26.7 name=Smokeater {
+                sync Ability id="83D8" source=Shishio
+            }
+            event once-on-rokujo-70368 36.8 name="Once on Rokujo" {
+                sync Ability id="83DD" source=Shishio
+            }
+            event splitting-cry-70534 53.4 name="Splitting Cry" {
+                sync Ability id="83F6" source=Shishio
+            }
+            event middle-70555 55.5 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event stormcloud-summons-70598 59.8 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-1-70645 64.5 name="Smokeater 1" {
+                sync Ability id="83D8" source=Shishio
+            }
+            event smokeater-2-70666 66.6 name="Smokeater 2"
+            event smokeater-3-70685 68.5 name="Smokeater 3?"
+            event haunting-cry-70930 93.0 name="Haunting Cry" {
+                sync Ability id="83E8" source=Shishio
+            }
+            sync 104.0 StartsUsing id="83EE" source="Feral Thrall"
+            choice route at=93.9 {
+                option feral {
+                    when Ability at=110.0 before=30.0 after=30.0 id="83EE" source="Feral Thrall"
+                    event rush-72100 0.0 name=Rush
+                    event vasoconstrictor-1-72120 2.0 name="Vasoconstrictor 1" {
+                        sync Ability id="83EF" source="Venomous Thrall"
+                    }
+                    event vasoconstrictor-2-72170 7.0 name="Vasoconstrictor 2" {
+                        sync Ability id="83EF" source="Venomous Thrall"
+                    }
+                    sync 7.0 Ability id="83F7" source=Shishio
+                    event thunder-vortex-72230 13.0 name="Thunder Vortex" {
+                        sync Ability id="83F4" source=Shishio
+                    }
+                    event splitting-cry-72302 20.2 name="Splitting Cry" {
+                        sync Ability id="83F6" source=Shishio
+                    }
+                }
+                option venomous {
+                    when StartsUsing at=93.9 before=30.0 after=30.0 id="83E9" source=Shishio
+                    event focused-tremor-72989 5.0 name="Focused Tremor" {
+                        sync Ability id="83E9" source=Shishio
+                    }
+                    event yoki-cast-73032 9.3 name="Yoki (cast)" {
+                        sync Ability id="83EA" source=Shishio
+                    }
+                    event yoki-1-73080 14.1 name="Yoki 1" {
+                        sync Ability id="83EB" source=Shishio
+                    }
+                    event yoki-2-73120 18.1 name="Yoki 2" {
+                        sync Ability id="83EB" source=Shishio
+                    }
+                    sync 21.4 Ability id="83F7" source=Shishio
+                    event yoki-uzu-73243 30.4 name=Yoki-uzu {
+                        sync Ability id="83EC" source=Shishio
+                    }
+                }
+                option devilish {
+                    when StartsUsing at=97.0 before=30.0 after=30.0 id="83F0" source="Devilish Thrall"
+                    event left-swipe-1-74050 8.0 name="Left Swipe 1" {
+                        sync Ability id="83F1" source="Devilish Thrall"
+                    }
+                    event right-swipe-1-74050 8.0 name="Right Swipe 1" {
+                        sync Ability id="83F0" source="Devilish Thrall"
+                    }
+                    event left-swipe-2-74153 18.3 name="Left Swipe 2" {
+                        sync Ability id="83F1" source="Devilish Thrall"
+                    }
+                    event right-swipe-2-74153 18.3 name="Right Swipe 2" {
+                        sync Ability id="83F0" source="Devilish Thrall"
+                    }
+                    event splitting-cry-74243 27.3 name="Splitting Cry" {
+                        sync Ability id="83F6" source=Shishio
+                    }
+                }
+                option haunting {
+                    when StartsUsing at=99.0 before=30.0 after=30.0 id="872B" source="Haunting Thrall"
+                    event reisho-76030 4.0 name=Reisho {
+                        sync Ability id="872B" source="Haunting Thrall"
+                    }
+                    event middle-76111 12.1 name=--middle-- {
+                        sync Ability id="83F7" source=Shishio
+                    }
+                    event thunder-vortex-76171 18.1 name="Thunder Vortex" {
+                        sync Ability id="83F4" source=Shishio
+                    }
+                    event splitting-cry-76243 25.3 name="Splitting Cry" {
+                        sync Ability id="83F6" source=Shishio
+                    }
+                }
+            }
+        }
+        step shared-rotation {
+            after 30.3 from="shishio/opening/route/feral"
+            enter Ability from="shishio/opening/route/feral" at=30.3 before=30.0 after=30.0 id="83F5" source=Shishio
+            after 40.5 from="shishio/opening/route/venomous"
+            enter Ability from="shishio/opening/route/venomous" at=40.5 before=30.0 after=30.0 id="83F5" source=Shishio
+            after 37.4 from="shishio/opening/route/devilish"
+            enter Ability from="shishio/opening/route/devilish" at=37.4 before=30.0 after=30.0 id="83F5" source=Shishio
+            after 35.4 from="shishio/opening/route/haunting"
+            enter Ability from="shishio/opening/route/haunting" at=35.4 before=30.0 after=30.0 id="83F5" source=Shishio
+            event enkyo-76344-2 0.0 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-76365 2.1 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event stormcloud-summons-76407 6.3 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-76454 11.0 name=Smokeater {
+                sync Ability id="83D8" source=Shishio
+            }
+            event thunder-onefold-76505 16.1 name="Thunder Onefold" {
+                sync Ability id="83E1" source=Shishio
+            }
+            event splitting-cry-76781 43.7 name="Splitting Cry" {
+                sync Ability id="83F6" source=Shishio
+            }
+            event jump-76842 49.8 name=--jump-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event noble-pursuit-76935 59.1 name="Noble Pursuit" {
+                sync Ability id="83E6" source=Shishio
+            }
+            event levinburst-76944 60.0 name=Levinburst {
+                sync Ability id="83E7" source=Rairin
+            }
+            event thunder-vortex-77004 66.0 name="Thunder Vortex" {
+                sync Ability id="83F4" source=Shishio
+            }
+            event enkyo-77075 73.1 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-77137 79.3 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event stormcloud-summons-77179 83.5 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-1-77226 88.2 name="Smokeater 1" {
+                sync Ability id="83D8" source=Shishio
+            }
+            event smokeater-2-77247 90.3 name="Smokeater 2?"
+            event smokeater-3-77266 92.2 name="Smokeater 3?"
+            event enkyo-77502 115.8 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-77574 123.0 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event stormcloud-summons-77616 127.2 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-1-77663 131.9 name="Smokeater 1" {
+                sync Ability id="83D8" source=Shishio
+            }
+            event smokeater-2-77684 134.0 name="Smokeater 2?"
+            event smokeater-3-77704 136.0 name="Smokeater 3?"
+            event thunder-onefold-thunder-twofold-thunder-threefold-77734 139.0 name="Thunder Onefold/Thunder Twofold/Thunder Threefold"
+            event splitting-cry-77988 164.4 name="Splitting Cry" {
+                sync Ability id="83F6" source=Shishio
+            }
+            event jump-78049 170.5 name=--jump-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event noble-pursuit-78142 179.8 name="Noble Pursuit" {
+                sync Ability id="83E6" source=Shishio
+            }
+            event levinburst-78151 180.7 name=Levinburst {
+                sync Ability id="83E7" source=Rairin
+            }
+            event thunder-vortex-78211 186.7 name="Thunder Vortex" {
+                sync Ability id="83F4" source=Shishio
+            }
+            event enkyo-78282 193.8 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-78354 201.0 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+        }
+        step stormcloud-repeat {
+            after 205.2 from="shishio/shared-rotation"
+            enter Ability from="shishio/shared-rotation" at=205.2 before=30.0 after=30.0 id="83D7" source=Shishio
+            after 121.7 from="shishio/stormcloud-repeat"
+            enter Ability from="shishio/stormcloud-repeat" at=121.7 before=30.0 after=30.0 id="83D7" source=Shishio
+            event stormcloud-summons-77179 0.0 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-1-77226 4.7 name="Smokeater 1" {
+                sync Ability id="83D8" source=Shishio
+            }
+            event smokeater-2-77247 6.8 name="Smokeater 2?"
+            event smokeater-3-77266 8.7 name="Smokeater 3?"
+            event enkyo-77502 32.3 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-77574 39.5 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event stormcloud-summons-77616 43.7 name="Stormcloud Summons" {
+                sync Ability id="83D7" source=Shishio
+            }
+            event smokeater-1-77663 48.4 name="Smokeater 1" {
+                sync Ability id="83D8" source=Shishio
+            }
+            event smokeater-2-77684 50.5 name="Smokeater 2?"
+            event smokeater-3-77704 52.5 name="Smokeater 3?"
+            event thunder-onefold-thunder-twofold-thunder-threefold-77734 55.5 name="Thunder Onefold/Thunder Twofold/Thunder Threefold"
+            event splitting-cry-77988 80.9 name="Splitting Cry" {
+                sync Ability id="83F6" source=Shishio
+            }
+            event jump-78049 87.0 name=--jump-- {
+                sync Ability id="83F7" source=Shishio
+            }
+            event noble-pursuit-78142 96.3 name="Noble Pursuit" {
+                sync Ability id="83E6" source=Shishio
+            }
+            event levinburst-78151 97.2 name=Levinburst {
+                sync Ability id="83E7" source=Rairin
+            }
+            event thunder-vortex-78211 103.2 name="Thunder Vortex" {
+                sync Ability id="83F4" source=Shishio
+            }
+            event enkyo-78282 110.3 name=Enkyo {
+                sync Ability id="83F5" source=Shishio
+            }
+            event middle-78354 117.5 name=--middle-- {
+                sync Ability id="83F7" source=Shishio
+            }
+        }
+    }
+    phase enenra {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10E2"
+            event flagrant-combustion-80130 13.0 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event jump-80161 16.1 name=--jump-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event out-of-the-smoke-80299 29.9 name="Out of the Smoke" {
+                sync Ability id="804C" source=Enenra
+            }
+            sync 30.1 Ability id="804E" source=Enenra
+            event into-the-fire-80340 34.0 name="Into the Fire" {
+                sync Ability id="804D" source=Enenra
+            }
+            event kiseru-clamor-1-80431 43.1 name="Kiseru Clamor 1" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event kiseru-clamor-2-80472 47.2 name="Kiseru Clamor 2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event jump-80493 49.3 name=--jump-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event out-of-the-smoke-80631 63.1 name="Out of the Smoke" {
+                sync Ability id="804C" source=Enenra
+            }
+            sync 63.3 Ability id="804E" source=Enenra
+            event into-the-fire-80672 67.2 name="Into the Fire" {
+                sync Ability id="804D" source=Enenra
+            }
+            event west-80734 73.4 name=--west-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event smoke-and-mirrors-80774 77.4 name="Smoke and Mirrors" {
+                sync Ability id="8043" source=Enenra
+            }
+            sync 77.7 Ability id="8045" source=Enenra
+            event kiseru-clamor-x2-80834 83.4 name="Kiseru Clamor x2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event kiseru-clamor-x2-80875 87.5 name="Kiseru Clamor x2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event jump-80897 89.7 name=--jump-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event out-of-the-smoke-x2-81035 103.5 name="Out of the Smoke x2" {
+                sync Ability id="804C" source=Enenra
+            }
+            sync 103.7 Ability id="804E" source=Enenra
+            event into-the-fire-x2-81076 107.6 name="Into the Fire x2"
+            sync 111.8 Ability id="84C2" source=Enenra
+            sync 121.6 Ability source=Enenra {
+                field id "8062" "8063"
+            }
+            event clearing-smoke-smoke-rings-81250 125.0 name="Clearing Smoke/Smoke Rings" {
+                sync Ability source=Enenra {
+                    field id "8052" "8053"
+                }
+            }
+            event smoke-stack-81308 130.8 name="Smoke Stack" {
+                sync Ability id="8046" source=Enenra
+            }
+            sync 136.3 Ability id="84C2" source=Enenra
+            event smoldering-damnation-81420 142.0 name="Smoldering Damnation" {
+                sync Ability id="804F" source=Enenra
+            }
+            event smoldering-1-81546 154.6 name="Smoldering 1"
+            event smoldering-2-81572 157.2 name="Smoldering 2"
+            event smoldering-3-81598 159.8 name="Smoldering 3"
+            event pipe-cleaner-81627 162.7 name="Pipe Cleaner" {
+                sync Ability id="8054" source=Enenra
+            }
+            event west-81678 167.8 name=--west-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            sync 169.4 StartsUsing before=10.0 after=20.0 id="8043" source=Enenra
+            event smoke-and-mirrors-81719 171.9 name="Smoke and Mirrors" {
+                sync Ability id="8043" source=Enenra
+            }
+            sync 172.2 Ability id="8045" source=Enenra
+            event flagrant-combustion-x2-81799 179.9 name="Flagrant Combustion x2" {
+                sync Ability id="8042" source=Enenra
+            }
+            sync 182.9 Ability id="84C2" source=Enenra
+            event smoldering-damnation-81887 188.7 name="Smoldering Damnation" {
+                sync Ability id="804F" source=Enenra
+            }
+            sync 195.3 Ability id="84C2" source=Enenra
+            event smoldering-1-82013 201.3 name="Smoldering 1"
+            event smoldering-2-82039 203.9 name="Smoldering 2"
+            sync 205.1 Ability source=Enenra {
+                field id "8062" "8063"
+            }
+            event smoldering-3-82063 206.3 name="Smoldering 3"
+            event clearing-smoke-smoke-rings-82085 208.5 name="Clearing Smoke/Smoke Rings" {
+                sync Ability source=Enenra {
+                    field id "8052" "8053"
+                }
+            }
+            event smoke-stack-82143 214.3 name="Smoke Stack" {
+                sync Ability id="8046" source=Enenra
+            }
+            event flagrant-combustion-82227 222.7 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event snuff-82389 238.9 name=Snuff {
+                sync Ability id="8056" source=Enenra
+            }
+            event uplift-82431 243.1 name=Uplift {
+                sync Ability id="8057" source=Enenra
+            }
+            event flagrant-combustion-82480 248.0 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event kiseru-clamor-1-82581 258.1 name="Kiseru Clamor 1" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event kiseru-clamor-2-82622 262.2 name="Kiseru Clamor 2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event jump-82643 264.3 name=--jump-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event out-of-the-smoke-82779 277.9 name="Out of the Smoke" {
+                sync Ability id="804C" source=Enenra
+            }
+            sync 278.1 Ability id="804E" source=Enenra
+            event into-the-fire-82820 282.0 name="Into the Fire" {
+                sync Ability id="804D" source=Enenra
+            }
+            event flagrant-combustion-82911 291.1 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event flagrant-combustion-83002 300.2 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            sync 313.4 Ability id="84C2" source=Enenra
+        }
+        step repeat {
+            after 317.4 from="enenra/opening"
+            enter Ability from="enenra/opening" at=317.4 before=30.0 after=30.0 id="8043" source=Enenra
+            after 240.0 from="enenra/repeat"
+            enter Ability from="enenra/repeat" at=240.0 before=30.0 after=30.0 id="8043" source=Enenra
+            event smoke-and-mirrors-80774 0.0 name="Smoke and Mirrors" {
+                sync Ability id="8043" source=Enenra
+            }
+            sync 0.3 Ability id="8045" source=Enenra
+            event kiseru-clamor-x2-80834 6.0 name="Kiseru Clamor x2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event kiseru-clamor-x2-80875 10.1 name="Kiseru Clamor x2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event jump-80897 12.3 name=--jump-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event out-of-the-smoke-x2-81035 26.1 name="Out of the Smoke x2" {
+                sync Ability id="804C" source=Enenra
+            }
+            sync 26.3 Ability id="804E" source=Enenra
+            event into-the-fire-x2-81076 30.2 name="Into the Fire x2"
+            sync 34.4 Ability id="84C2" source=Enenra
+            sync 44.2 Ability source=Enenra {
+                field id "8062" "8063"
+            }
+            event clearing-smoke-smoke-rings-81250 47.6 name="Clearing Smoke/Smoke Rings" {
+                sync Ability source=Enenra {
+                    field id "8052" "8053"
+                }
+            }
+            event smoke-stack-81308 53.4 name="Smoke Stack" {
+                sync Ability id="8046" source=Enenra
+            }
+            sync 58.9 Ability id="84C2" source=Enenra
+            event smoldering-damnation-81420 64.6 name="Smoldering Damnation" {
+                sync Ability id="804F" source=Enenra
+            }
+            event smoldering-1-81546 77.2 name="Smoldering 1"
+            event smoldering-2-81572 79.8 name="Smoldering 2"
+            event smoldering-3-81598 82.4 name="Smoldering 3"
+            event pipe-cleaner-81627 85.3 name="Pipe Cleaner" {
+                sync Ability id="8054" source=Enenra
+            }
+            event west-81678 90.4 name=--west-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            sync 92.0 StartsUsing before=10.0 after=20.0 id="8043" source=Enenra
+            event smoke-and-mirrors-81719 94.5 name="Smoke and Mirrors" {
+                sync Ability id="8043" source=Enenra
+            }
+            sync 94.8 Ability id="8045" source=Enenra
+            event flagrant-combustion-x2-81799 102.5 name="Flagrant Combustion x2" {
+                sync Ability id="8042" source=Enenra
+            }
+            sync 105.5 Ability id="84C2" source=Enenra
+            event smoldering-damnation-81887 111.3 name="Smoldering Damnation" {
+                sync Ability id="804F" source=Enenra
+            }
+            sync 117.9 Ability id="84C2" source=Enenra
+            event smoldering-1-82013 123.9 name="Smoldering 1"
+            event smoldering-2-82039 126.5 name="Smoldering 2"
+            sync 127.7 Ability source=Enenra {
+                field id "8062" "8063"
+            }
+            event smoldering-3-82063 128.9 name="Smoldering 3"
+            event clearing-smoke-smoke-rings-82085 131.1 name="Clearing Smoke/Smoke Rings" {
+                sync Ability source=Enenra {
+                    field id "8052" "8053"
+                }
+            }
+            event smoke-stack-82143 136.9 name="Smoke Stack" {
+                sync Ability id="8046" source=Enenra
+            }
+            event flagrant-combustion-82227 145.3 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event snuff-82389 161.5 name=Snuff {
+                sync Ability id="8056" source=Enenra
+            }
+            event uplift-82431 165.7 name=Uplift {
+                sync Ability id="8057" source=Enenra
+            }
+            event flagrant-combustion-82480 170.6 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event kiseru-clamor-1-82581 180.7 name="Kiseru Clamor 1" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event kiseru-clamor-2-82622 184.8 name="Kiseru Clamor 2" duration=6.0 {
+                sync Ability id="8048" source=Enenra
+            }
+            event jump-82643 186.9 name=--jump-- {
+                sync Ability id="84C2" source=Enenra
+            }
+            event out-of-the-smoke-82779 200.5 name="Out of the Smoke" {
+                sync Ability id="804C" source=Enenra
+            }
+            sync 200.7 Ability id="804E" source=Enenra
+            event into-the-fire-82820 204.6 name="Into the Fire" {
+                sync Ability id="804D" source=Enenra
+            }
+            event flagrant-combustion-82911 213.7 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            event flagrant-combustion-83002 222.8 name="Flagrant Combustion" {
+                sync Ability id="8042" source=Enenra
+            }
+            sync 236.0 Ability id="84C2" source=Enenra
+        }
+    }
+}

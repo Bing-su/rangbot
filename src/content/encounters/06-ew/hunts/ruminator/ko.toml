@@ -1,0 +1,7 @@
+[messages]
+"step.in" = "$t(global.getIn)"
+"step.out" = "$t(global.getOut)"
+sequence = "$t(step.{{first}}) => $t(step.{{second}}) => $t(step.{{third}}) => $t(step.{{fourth}})"
+
+[names]
+Ruminator = "되새기는 자"

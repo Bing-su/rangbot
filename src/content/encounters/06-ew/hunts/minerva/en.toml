@@ -1,0 +1,10 @@
+[messages]
+missileOnYou = "GTFO with marker"
+missileOther = "Away from marker"
+missileUnknown = "Check the missile marker"
+ringOnYou = "Place donut marker under"
+ringOther = "Stack on marker"
+ringUnknown = "Check the donut marker"
+
+[names]
+Minerva = "$&"

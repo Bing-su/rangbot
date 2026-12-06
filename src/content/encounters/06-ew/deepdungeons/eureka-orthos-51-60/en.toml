@@ -1,0 +1,18 @@
+[messages]
+avoidSwipes = "Avoid swipes x8"
+backThenFront = "Back => Front"
+backThenFrontSpeech = "Back then Front"
+frontThenBack = "Front => Back"
+frontThenBackSpeech = "Front then Back"
+stopAttackingTarget = "Stop attacking {{target}}"
+swipeRepeat = "Left => Front x3 => Left => Front x3"
+swipeRewind = "Left => Front x6 => Left"
+
+[names]
+"Orthos Big Claw" = "Orthos Big Claw"
+"Orthos Ice Sprite" = "Orthos Ice Sprite"
+"Orthos Rockfin" = "Orthos Rockfin"
+"Orthos Stingray" = "Orthos Stingray"
+"Orthos Ymir" = "Orthos Ymir"
+"Orthos Zaratan" = "Orthos Zaratan"
+"Servomechanical Minotaur 16" = "Servomechanical Minotaur 16"

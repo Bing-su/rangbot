@@ -1,0 +1,9 @@
+[messages]
+stanceSequence = "$t(direction.{{first}}) => $t(direction.{{second}}) => $t(direction.{{third}}) => $t(direction.{{fourth}})"
+"direction.front" = "앞"
+"direction.back" = "뒤"
+"direction.left" = "왼쪽"
+"direction.right" = "오른쪽"
+
+[names]
+"Sphatika" = "스파티카"

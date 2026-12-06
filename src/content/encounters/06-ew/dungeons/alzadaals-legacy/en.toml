@@ -1,0 +1,15 @@
+[messages]
+avoidBitLasers = "Avoid bit lasers"
+avoidSpikes = "Steer away from spikes"
+avoidTentacleExplosions = "Avoid tentacle explosions"
+avoidTetheredColor = "Avoid tethered color"
+dodgeFountains = "Dodge 3 to 1"
+safeDirection = "Go $t(global.dir{{direction}})"
+safeWedge = "Go $t(global.dir{{direction}}) / $t(global.dir{{otherDirection}})"
+
+[names]
+Ambujam = "$&"
+"Armored Chariot" = "$&"
+"Armored Drudge" = "$&"
+Kapikulu = "$&"
+"Scarlet Tentacle" = "$&"

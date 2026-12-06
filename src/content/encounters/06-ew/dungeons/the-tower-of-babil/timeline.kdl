@@ -1,0 +1,403 @@
+// Adapted from cactbot's 06-ew/dungeon/the_tower_of_babil.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Tower of Babil" {
+    start SystemLogMessage id="7DC" {
+        field param1 "101C" "101D" "101E"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase barnabas {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="101C"
+            enter StartsUsing id="6247" source=Barnabas resume-at=5.7
+            sync 5.7 StartsUsing id="6247" source=Barnabas before=5.7 after=5.0
+            event ground-and-pound-89 8.9 name="Ground and Pound" {
+                sync Ability id="6247" source=Barnabas
+            }
+            event ground-and-pound-273 27.3 name="Ground and Pound" {
+                sync Ability id="62EA" source=Barnabas
+            }
+        }
+        step polarity {
+            // The rotation waits 2.4s longer after its last Ground and Pound than the opener.
+            after 28.0 from="barnabas/opening"
+            after 40.7 from="barnabas/thundercall"
+            choice order at=5.8 {
+                option scrapline {
+                    when StartsUsing source=Barnabas before=5.8 after=5.0 {
+                        field id "6246" "62F0"
+                    }
+                    event dynamic-scrapline-2000 6.7 name="Dynamic Scrapline" {
+                        sync Ability source=Barnabas {
+                            field id "6246" "62F0"
+                        }
+                    }
+                    sync 7.8 Ability id="61DD" source=Barnabas
+                    event electromagnetic-release-2025 9.2 name="Electromagnetic Release" {
+                        sync Ability id="62F1" source=Barnabas
+                    }
+                    event shocking-force-2147 21.4 name="Shocking Force" {
+                        sync Ability id="62EC" source=Barnabas before=15.0 after=15.0
+                    }
+                    event dynamic-pound-2317 38.4 name="Dynamic Pound" {
+                        sync Ability source=Barnabas {
+                            field id "6245" "62EE"
+                        }
+                    }
+                    sync 39.5 Ability id="6075" source=Barnabas
+                    event electromagnetic-release-2342 40.9 name="Electromagnetic Release" {
+                        sync Ability id="62EF" source=Barnabas
+                    }
+                }
+                option pound {
+                    when StartsUsing at=8.4 source=Barnabas before=8.4 after=5.0 {
+                        field id "6245" "62EE"
+                    }
+                    event dynamic-pound-3000 6.7 name="Dynamic Pound" {
+                        sync Ability source=Barnabas {
+                            field id "6245" "62EE"
+                        }
+                    }
+                    sync 7.8 Ability id="6075" source=Barnabas
+                    event electromagnetic-release-3025 9.2 name="Electromagnetic Release" {
+                        sync Ability id="62EF" source=Barnabas
+                    }
+                    event shocking-force-3147 21.4 name="Shocking Force" {
+                        sync Ability id="62EC" source=Barnabas before=15.0 after=15.0
+                    }
+                    event dynamic-scrapline-3299 36.6 name="Dynamic Scrapline" {
+                        sync Ability source=Barnabas {
+                            field id "6246" "62F0"
+                        }
+                    }
+                    sync 37.7 Ability id="61DD" source=Barnabas
+                    event electromagnetic-release-3324 39.1 name="Electromagnetic Release" {
+                        sync Ability id="62F1" source=Barnabas
+                    }
+                }
+            }
+        }
+        step thundercall {
+            enter Ability id="62ED" source=Barnabas {
+                from "barnabas/polarity" "barnabas/polarity/order/scrapline" "barnabas/polarity/order/pound"
+            }
+            after 51.5 from="barnabas/polarity/order/scrapline"
+            after 49.4 from="barnabas/polarity/order/pound"
+            event thundercall-4000 0.0 name=Thundercall
+            event rolling-scrapline-4065 6.5 name="Rolling Scrapline" {
+                sync Ability id="62EB" source=Barnabas
+            }
+            event shock-4068 6.8 name=Shock {
+                sync Ability id="62F2" source=Thunderball
+            }
+            event shocking-force-4170 17.0 name="Shocking Force" {
+                sync Ability id="62EC" source=Barnabas
+            }
+            event ground-and-pound-1-4256 25.6 name="Ground and Pound 1" {
+                sync Ability id="62EA" source=Barnabas
+            }
+            event ground-and-pound-2-4316 31.6 name="Ground and Pound 2" {
+                sync Ability id="62EA" source=Barnabas
+            }
+            event ground-and-pound-3-4376 37.6 name="Ground and Pound 3" {
+                sync Ability id="62EA" source=Barnabas
+            }
+        }
+    }
+    phase lugae {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="101D"
+            event thermal-suppression-10097 9.7 name="Thermal Suppression" {
+                sync Ability id="62FA" source=Lugae before=9.7 after=10.0
+            }
+            event magitek-missile-10182 18.2 name="Magitek Missile" {
+                sync Ability id="62F6" source=Lugae
+            }
+            event surface-missile-10225 22.5 name="Surface Missile" {
+                sync Ability id="62F7" source=Lugae
+            }
+            event magitek-ray-10288 28.8 name="Magitek Ray" {
+                sync Ability id="62FC" source=Lugae
+            }
+            // The inline schedules mirror the replay steps below so both pads can be previewed.
+            choice pads at=39.8 {
+                option chakram {
+                    // The second Chakram uses the same ID 8.5s later.
+                    when Ability id="62F3" source=Lugae
+                    event magitek-chakram-12000 0.0 name="Magitek Chakram"
+                    event magitek-chakram-12085 8.5 name="Magitek Chakram" {
+                        sync Ability id="62F3" source=Lugae
+                    }
+                    event mighty-blow-12110 11.0 name="Mighty Blow" {
+                        sync Ability id="62F4" source="Magitek Chakram"
+                    }
+                    event mighty-blow-12195 19.5 name="Mighty Blow" {
+                        sync Ability id="62F4" source="Magitek Chakram"
+                    }
+                    event thermal-suppression-12270 27.0 name="Thermal Suppression" {
+                        sync Ability id="62FA" source=Lugae
+                    }
+                    event magitek-ray-12326 32.6 name="Magitek Ray" {
+                        sync Ability id="62FC" source=Lugae
+                    }
+                    event magitek-explosive-12441 44.1 name="Magitek Explosive" {
+                        sync Ability id="62F8" source=Lugae
+                    }
+                    event explosion-12551 55.1 name=Explosion {
+                        sync Ability id="62F9" source="Magitek Explosive"
+                    }
+                }
+                option downpour {
+                    when Ability id="62F5" source=Lugae at=40.3 before=40.3 after=10.0
+                    event downpour-12669 0.0 name=Downpour
+                    event magitek-missile-12744 7.5 name="Magitek Missile" {
+                        sync Ability id="62F6" source=Lugae
+                    }
+                    event surface-missile-12787 11.8 name="Surface Missile" {
+                        sync Ability id="62F7" source=Lugae
+                    }
+                    event magitek-missile-12799 13.0 name="Magitek Missile" {
+                        sync Ability id="62F6" source=Lugae
+                    }
+                    event surface-missile-12842 17.3 name="Surface Missile" {
+                        sync Ability id="62F7" source=Lugae
+                    }
+                    event magitek-missile-12854 18.5 name="Magitek Missile" {
+                        sync Ability id="62F6" source=Lugae
+                    }
+                    event surface-missile-12897 22.8 name="Surface Missile" {
+                        sync Ability id="62F7" source=Lugae
+                    }
+                    event thermal-suppression-12949 28.0 name="Thermal Suppression" {
+                        sync Ability id="62FA" source=Lugae before=30.0 after=30.0
+                    }
+                    event magitek-ray-13004 33.5 name="Magitek Ray" {
+                        sync Ability id="62FC" source=Lugae
+                    }
+                    event magitek-explosive-13120 45.1 name="Magitek Explosive" {
+                        sync Ability id="62F8" source=Lugae
+                    }
+                    event explosion-13230 56.1 name=Explosion {
+                        sync Ability id="62F9" source="Magitek Explosive"
+                    }
+                    event magitek-chakram-13353 68.4 name="Magitek Chakram"
+                    event magitek-chakram-13438 76.9 name="Magitek Chakram"
+                    event mighty-blow-13463 79.4 name="Mighty Blow"
+                    event mighty-blow-13549 88.0 name="Mighty Blow"
+                    event thermal-suppression-13624 95.5 name="Thermal Suppression"
+                    event magitek-ray-13680 101.1 name="Magitek Ray"
+                }
+            }
+        }
+        step chakram {
+            enter Ability id="62F3" source=Lugae at=68.4 {
+                from "lugae/opening/pads/downpour" "lugae/downpour"
+            }
+            event magitek-chakram-12000 0.0 name="Magitek Chakram"
+            event magitek-chakram-12085 8.5 name="Magitek Chakram" {
+                sync Ability id="62F3" source=Lugae
+            }
+            event mighty-blow-12110 11.0 name="Mighty Blow" {
+                sync Ability id="62F4" source="Magitek Chakram"
+            }
+            event mighty-blow-12195 19.5 name="Mighty Blow" {
+                sync Ability id="62F4" source="Magitek Chakram"
+            }
+            event thermal-suppression-12270 27.0 name="Thermal Suppression" {
+                sync Ability id="62FA" source=Lugae
+            }
+            event magitek-ray-12326 32.6 name="Magitek Ray" {
+                sync Ability id="62FC" source=Lugae
+            }
+            event magitek-explosive-12441 44.1 name="Magitek Explosive" {
+                sync Ability id="62F8" source=Lugae
+            }
+            event explosion-12551 55.1 name=Explosion {
+                sync Ability id="62F9" source="Magitek Explosive"
+            }
+        }
+        step downpour {
+            enter Ability id="62F5" source=Lugae at=66.9 before=66.9 after=10.0 {
+                from "lugae/opening/pads/chakram" "lugae/chakram"
+            }
+            after 66.9 from="lugae/opening/pads/chakram"
+            after 66.9 from="lugae/chakram"
+            // A later Downpour identifies this same block after the opening choice expires.
+            enter Ability id="62F5" source=Lugae from="lugae/opening" at=106.7 before=56.4 after=60.0
+            event downpour-12669 0.0 name=Downpour
+            event magitek-missile-12744 7.5 name="Magitek Missile" {
+                sync Ability id="62F6" source=Lugae
+            }
+            event surface-missile-12787 11.8 name="Surface Missile" {
+                sync Ability id="62F7" source=Lugae
+            }
+            event magitek-missile-12799 13.0 name="Magitek Missile" {
+                sync Ability id="62F6" source=Lugae
+            }
+            event surface-missile-12842 17.3 name="Surface Missile" {
+                sync Ability id="62F7" source=Lugae
+            }
+            event magitek-missile-12854 18.5 name="Magitek Missile" {
+                sync Ability id="62F6" source=Lugae
+            }
+            event surface-missile-12897 22.8 name="Surface Missile" {
+                sync Ability id="62F7" source=Lugae
+            }
+            event thermal-suppression-12949 28.0 name="Thermal Suppression" {
+                sync Ability id="62FA" source=Lugae before=30.0 after=30.0
+            }
+            event magitek-ray-13004 33.5 name="Magitek Ray" {
+                sync Ability id="62FC" source=Lugae
+            }
+            event magitek-explosive-13120 45.1 name="Magitek Explosive" {
+                sync Ability id="62F8" source=Lugae
+            }
+            event explosion-13230 56.1 name=Explosion {
+                sync Ability id="62F9" source="Magitek Explosive"
+            }
+            event magitek-chakram-13353 68.4 name="Magitek Chakram"
+            event magitek-chakram-13438 76.9 name="Magitek Chakram"
+            event mighty-blow-13463 79.4 name="Mighty Blow"
+            event mighty-blow-13549 88.0 name="Mighty Blow"
+            event thermal-suppression-13624 95.5 name="Thermal Suppression"
+            event magitek-ray-13680 101.1 name="Magitek Ray"
+        }
+    }
+    phase anima {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="101E"
+            event lunar-nail-20098 9.8 name="Lunar Nail" {
+                sync Ability id="62FE" source=Anima before=9.8 after=10.0
+            }
+            event phantom-pain-20207 20.7 name="Phantom Pain" {
+                sync Ability id="62FF" source=Anima
+            }
+            event mega-graviton-20298 29.8 name="Mega Graviton" {
+                sync Ability id="6300" source=Anima
+            }
+            event pater-patriae-20378 37.8 name="Pater Patriae" {
+                sync Ability id="6306" source=Anima
+            }
+            event aetherial-pull-20437 43.7 name="Aetherial Pull" {
+                sync Ability id="6301" source=Mega-graviton before=43.7 after=10.0
+            }
+            event graviton-spark-20458 45.8 name="Graviton Spark" {
+                sync Ability id="6302" source=Mega-graviton
+            }
+            event boundless-pain-20584 58.4 name="Boundless Pain" {
+                sync Ability id="6303" source=Anima
+            }
+            sync 58.5 Ability id="6675" source=Anima
+            event boundless-pain-20596 59.6 name="Boundless Pain" duration=11.0 {
+                sync Ability id="6304" source=Anima
+            }
+            event imperatum-20825 82.5 name=Imperatum
+        }
+        step imperatum {
+            enter Ability id="6309" source=Anima from="anima/opening" at=82.5 before=82.5 after=10.0
+            enter Ability id="6309" source=Anima resume-at=0
+            enter Ability id="5D79" source=Anima from="anima/opening" resume-at=2.5
+            event imperatum-20825 0.0 name=Imperatum
+            event untargetable-20833 0.8 name=--untargetable--
+            sync 2.5 Ability id="5D79" source=Anima
+            event targetable-21015 19.0 name=--targetable--
+            sync 27.3 Ability id="630B" source=Anima
+            event obliviating-claw-1-21166 34.1 name="Obliviating Claw #1" {
+                sync Ability id="630C" source="Iron Nail"
+            }
+            event obliviating-claw-2-21216 39.1 name="Obliviating Claw #2" {
+                sync Ability id="630C" source="Iron Nail"
+            }
+            event charnel-claw-1-21276 45.1 name="Charnel Claw #1" {
+                sync Ability id="630D" source="Iron Nail"
+            }
+            event charnel-claw-2-21326 50.1 name="Charnel Claw #2" {
+                sync Ability id="630D" source="Iron Nail"
+            }
+            sync 52.6 Ability id="6A5C" source=Anima
+            event obliviating-claw-21436 61.1 name="Obliviating Claw" {
+                sync Ability id="630A" source=Anima
+            }
+            event coffin-scratch-x5-21491 66.6 name="Coffin Scratch x5" duration=5.0 {
+                sync Ability id="630E" source=Anima
+            }
+            sync 73.2 Ability id="6A5C" source=Anima
+            sync 81.7 Ability id="630B" source=Anima
+            event obliviating-claw-1-21710 88.5 name="Obliviating Claw #1" {
+                sync Ability id="630C" source="Iron Nail"
+            }
+            event obliviating-claw-2-21760 93.5 name="Obliviating Claw #2" {
+                sync Ability id="630C" source="Iron Nail"
+            }
+            event charnel-claw-1-21820 99.5 name="Charnel Claw #1" {
+                sync Ability id="630D" source="Iron Nail"
+            }
+            event charnel-claw-2-21870 104.5 name="Charnel Claw #2" {
+                sync Ability id="630D" source="Iron Nail"
+            }
+            sync 107.0 Ability id="6A5C" source=Anima before=20.0 after=20.0
+            event untargetable-21929 110.4 name=--untargetable--
+            event oblivion-21991 116.6 name=Oblivion duration=5.0 {
+                sync Ability id="630F" source=Anima
+            }
+        }
+        step oblivion {
+            enter Ability id="630F" source=Anima {
+                from "anima/opening" "anima/imperatum"
+            }
+            event oblivion-21991 0.0 name=Oblivion duration=5.0
+        }
+        step return {
+            enter Ability id="5D40" source=Anima {
+                from "anima/opening" "anima/imperatum"
+            }
+            enter Ability id="5D40" source=Anima resume-at=0
+            enter Ability id="5D40" source=Anima from="anima/oblivion" at=6.7 before=6.7 after=30.0
+            // The observed Oblivion places the return sync 6.7s later in the source.
+            after 6.7 from="anima/oblivion"
+            event targetable-22162 10.4 name=--targetable--
+            sync 23.6 Ability id="6303" source=Anima
+            sync 23.7 Ability id="6675" source=Anima
+            event boundless-pain-22306 24.8 name="Boundless Pain" duration=12.0 {
+                sync Ability id="6304" source=Anima
+            }
+        }
+        step rotation {
+            enter Ability id="6306" source=Anima from="anima/return" at=44.0
+            after 44.0 from="anima/return"
+            enter Ability id="6306" source=Anima from="anima/rotation" at=118.8 before=15.0 after=15.0
+            event pater-patriae-22498 0.0 name="Pater Patriae"
+            event lunar-nail-22583 8.5 name="Lunar Nail" {
+                sync Ability id="62FE" source=Anima
+            }
+            event phantom-pain-22692 19.4 name="Phantom Pain" {
+                sync Ability id="62FF" source=Anima before=30.0 after=30.0
+            }
+            event erupting-pain-22892 39.4 name="Erupting Pain" {
+                sync Ability id="6308" source=Anima
+            }
+            sync 39.8 Ability id="6307" source=Anima
+            event mega-graviton-23021 52.3 name="Mega Graviton" {
+                sync Ability id="6300" source=Anima before=30.0 after=30.0
+            }
+            event pater-patriae-23101 60.3 name="Pater Patriae" {
+                sync Ability id="6306" source=Anima
+            }
+            event aetherial-pull-23160 66.2 name="Aetherial Pull" {
+                sync Ability id="6301" source=Mega-graviton
+            }
+            sync 77.8 Ability id="6307" source=Anima
+            event erupting-pain-23276 77.8 name="Erupting Pain" {
+                sync Ability id="6308" source=Anima
+            }
+            event boundless-pain-23494 99.6 name="Boundless Pain" duration=12.0 {
+                sync Ability id="6304" source=Anima
+            }
+            event pater-patriae-23686 118.8 name="Pater Patriae"
+            event lunar-nail-23771 127.3 name="Lunar Nail"
+            event phantom-pain-23880 138.2 name="Phantom Pain"
+            event erupting-pain-24080 158.2 name="Erupting Pain"
+            event mega-graviton-24209 171.1 name="Mega Graviton"
+            event pater-patriae-24289 179.1 name="Pater Patriae"
+        }
+    }
+}

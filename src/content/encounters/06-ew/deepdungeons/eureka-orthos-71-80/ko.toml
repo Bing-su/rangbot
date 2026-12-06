@@ -1,0 +1,20 @@
+[messages]
+frontOrSides = "앞/옆으로"
+pullIntoSafeSpot = "안전지대로 당겨지기"
+pushIntoSafeSpot = "안전지대로 밀려나기"
+stayBehind = "뒤로 이동 (뒤에 머물기)"
+stunOrBreakLineOfSight = "기절 또는 {{target}}의 시야 밖으로 숨기"
+
+[names]
+"Bird of Orthos" = "오르토스 새"
+"Orthos Coeurl" = "오르토스 커얼"
+"Orthos Flamebeast" = "오르토스 불꽃 야수"
+"Orthos Gulo Gulo" = "오르토스 굴로굴로"
+"Orthos Kargas" = "오르토스 카르가스"
+"Orthos Primelephas" = "오르토스 프리멜레파스"
+"Orthos Sasquatch" = "오르토스 사스콰치"
+"Orthos Skatene" = "오르토스 스카네테"
+"Orthos Thunderbeast" = "오르토스 번개 야수"
+"Orthos Toco Toco" = "오르토스 총총새"
+Proto-Kaliya = "프로토 칼리야"
+"Weapons Drone" = "무인 포격기"

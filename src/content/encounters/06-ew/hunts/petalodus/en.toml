@@ -1,0 +1,7 @@
+[messages]
+waterOnYou = "GTFO with water"
+waterOther = "Away from water marker"
+waterUnknown = "Check the water marker"
+
+[names]
+Petalodus = "$&"

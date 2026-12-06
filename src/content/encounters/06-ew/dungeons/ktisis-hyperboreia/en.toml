@@ -1,0 +1,19 @@
+[messages]
+backRight = "Get behind and right"
+backLeft = "Get behind and left"
+unbrokenMeteor = "Hide behind unbroken meteor"
+
+[names]
+Hermes = "$&"
+"Ice Pillar" = "$&"
+Karukeion = "$&"
+"Ladon Lord" = "$&"
+Lyssa = "$&"
+Meteor = "$&"
+"Pyric Sphere" = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"
+--rotate-- = "$&"

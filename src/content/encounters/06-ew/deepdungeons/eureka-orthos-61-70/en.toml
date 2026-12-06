@@ -1,0 +1,12 @@
+[messages]
+awayFromBoss = "Run Away From Boss"
+stopAttackingTarget = "Stop attacking {{target}}"
+
+[names]
+Aeturna = "Aeturna"
+"Orthos Basilisk" = "Orthos Basilisk"
+"Orthos Cobra" = "Orthos Cobra"
+"Orthos Drake" = "Orthos Drake"
+"Orthos Falak" = "Orthos Falak"
+"Orthos Gowrow" = "Orthos Gowrow"
+"Orthos Palleon" = "Orthos Palleon"

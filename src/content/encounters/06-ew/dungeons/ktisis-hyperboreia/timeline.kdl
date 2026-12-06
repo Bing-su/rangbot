@@ -1,0 +1,272 @@
+// Adapted from cactbot's 06-ew/dungeon/ktisis_hyperboreia.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Ktisis Hyperboreia" {
+    start SystemLogMessage id="7DC" {
+        field param1 EB6 EB7 EB8
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase lyssa {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=EB6
+            event skull-dasher-107 10.7 name="Skull Dasher" {
+                sync Ability id="625E" source=Lyssa before=10.7 after=10.0
+            }
+            event frostbite-and-seek-212 21.2 name="Frostbite and Seek" {
+                sync Ability id="6257" source=Lyssa
+            }
+            event untargetable-232 23.2 name=--untargetable--
+            event punishing-slice-352 35.2 name="Punishing Slice" {
+                sync Ability id="6259" source=Lyssa before=35.2 after=30.0
+            }
+            event targetable-363 36.3 name=--targetable--
+            event middle-420 42.0 name=--middle--
+            event icicall-460 46.0 name=Icicall {
+                sync Ability id="625A" source=Lyssa
+            }
+            event ice-pillar-509 50.9 name="Ice Pillar" {
+                sync Ability id="625B" source="Ice Pillar"
+            }
+            event frigid-stomp-542 54.2 name="Frigid Stomp" {
+                sync Ability id="625D" source=Lyssa
+            }
+            event pillar-pierce-600 60.0 name="Pillar Pierce" {
+                sync Ability id="631F" source="Ice Pillar" before=60.0 after=30.0
+            }
+            event skull-dasher-706 70.6 name="Skull Dasher" {
+                sync Ability id="625E" source=Lyssa
+            }
+            event frostbite-and-seek-810 81.0 name="Frostbite and Seek" {
+                sync Ability id="6257" source=Lyssa
+            }
+            event untargetable-831 83.1 name=--untargetable--
+            event punishing-slice-980 98.0 name="Punishing Slice" {
+                sync Ability id="6259" source=Lyssa
+            }
+            event targetable-991 99.1 name=--targetable--
+            event frigid-stomp-1092 109.2 name="Frigid Stomp" {
+                sync Ability id="625D" source=Lyssa before=30.0 after=30.0
+            }
+            event middle-1146 114.6 name=--middle--
+            event icicall-1186 118.6 name=Icicall {
+                sync Ability id="625A" source=Lyssa
+            }
+            event ice-pillar-1235 123.5 name="Ice Pillar" {
+                sync Ability id="625B" source="Ice Pillar"
+            }
+        }
+        step rotation {
+            enter Ability id="631F" source="Ice Pillar" from="lyssa/opening" at=132.5 before=30.0 after=30.0
+            after 132.5 from="lyssa/opening"
+            enter Ability id="631F" source="Ice Pillar" from="lyssa/rotation" at=76.1
+            event pillar-pierce-1325 0.0 name="Pillar Pierce"
+            event heavy-smash-1338 1.3 name="Heavy Smash" {
+                sync Ability id="625C" source=Lyssa
+            }
+            event skull-dasher-1461 13.6 name="Skull Dasher" {
+                sync Ability id="625E" source=Lyssa
+            }
+            event frostbite-and-seek-1567 24.2 name="Frostbite and Seek" {
+                sync Ability id="6257" source=Lyssa
+            }
+            event untargetable-1587 26.2 name=--untargetable--
+            event punishing-slice-1737 41.2 name="Punishing Slice" {
+                sync Ability id="6259" source=Lyssa
+            }
+            event targetable-1748 42.3 name=--targetable--
+            event frigid-stomp-1849 52.4 name="Frigid Stomp" {
+                sync Ability id="625D" source=Lyssa before=30.0 after=30.0
+            }
+            event middle-1907 58.2 name=--middle--
+            event icicall-1947 62.2 name=Icicall {
+                sync Ability id="625A" source=Lyssa
+            }
+            event ice-pillar-1995 67.0 name="Ice Pillar" {
+                sync Ability id="625B" source="Ice Pillar"
+            }
+            event pillar-pierce-2086 76.1 name="Pillar Pierce"
+            event heavy-smash-2099 77.4 name="Heavy Smash"
+            event skull-dasher-2222 89.7 name="Skull Dasher"
+            event frostbite-and-seek-2328 100.3 name="Frostbite and Seek"
+            event untargetable-2348 102.3 name=--untargetable--
+            event punishing-slice-2498 117.3 name="Punishing Slice"
+        }
+    }
+    phase ladon {
+        step first {
+            enter SystemLogMessage id="7DC" param1=EB7
+            event scratch-10103 10.3 name=Scratch {
+                sync Ability id="648F" source="Ladon Lord" before=10.3 after=10.0
+            }
+            event inhale-10193 19.3 name=Inhale {
+                sync Ability id="6484" source="Ladon Lord"
+            }
+            sync 25.5 Ability id="6485" source="Ladon Lord"
+            event rotate-10272 27.2 name=--rotate--
+            event pyric-breath-10342 34.2 name="Pyric Breath" {
+                sync Ability id="6486" source="Ladon Lord" before=34.2 after=10.0
+            }
+        }
+        step opening {
+            enter Ability id="6484" source="Ladon Lord" from="ladon/first" at=45.3
+            after 45.3 from="ladon/first"
+            event inhale-10453 0.0 name=Inhale
+            sync 6.3 Ability id="6485" source="Ladon Lord"
+            event rotate-10531 7.8 name=--rotate--
+            event pyric-breath-1-10601 14.8 name="Pyric Breath #1"
+            event pyric-breath-2-10622 16.9 name="Pyric Breath #2"
+            sync 22.0 Ability id="648C" source="Ladon Lord"
+        }
+        step rotation {
+            enter Ability id="6484" source="Ladon Lord" from="ladon/opening" at=29.1 before=15.0 after=15.0
+            after 29.1 from="ladon/opening"
+            enter Ability id="6484" source="Ladon Lord" from="ladon/rotation" at=84.4
+            event inhale-10744 0.0 name=Inhale
+            event pyric-sphere-10774 3.0 name="Pyric Sphere" {
+                sync Ability id="6490" source="Pyric Sphere"
+            }
+            sync 5.4 Ability id="6485" source="Ladon Lord"
+            event rotate-10819 7.5 name=--rotate--
+            event pyric-sphere-10825 8.1 name="Pyric Sphere" {
+                sync Ability id="6491" source="Pyric Sphere"
+            }
+            event pyric-breath-1-10889 14.5 name="Pyric Breath #1"
+            event pyric-breath-2-10910 16.6 name="Pyric Breath #2"
+            event intimidation-10991 24.7 name=Intimidation {
+                sync Ability id="648D" source="Ladon Lord"
+            }
+            sync 30.9 Ability id="648C" source="Ladon Lord"
+            event inhale-11104 36.0 name=Inhale {
+                sync Ability id="6484" source="Ladon Lord" before=30.0 after=30.0
+            }
+            event pyric-sphere-1-11154 41.0 name="Pyric Sphere #1" {
+                sync Ability id="6490" source="Pyric Sphere"
+            }
+            event pyric-sphere-2-11205 46.1 name="Pyric Sphere #2" {
+                sync Ability id="6491" source="Pyric Sphere"
+            }
+            event pyric-blast-11229 48.5 name="Pyric Blast" {
+                sync Ability id="648E" source="Ladon Lord" before=10.0 after=10.0
+            }
+            sync 51.8 Ability id="6485" source="Ladon Lord"
+            event rotate-11280 53.6 name=--rotate--
+            event pyric-breath-1-11350 60.6 name="Pyric Breath #1"
+            event pyric-breath-2-11371 62.7 name="Pyric Breath #2"
+            event scratch-11463 71.9 name=Scratch {
+                sync Ability id="648F" source="Ladon Lord"
+            }
+            sync 77.0 Ability id="648C" source="Ladon Lord" before=30.0 after=30.0
+            event inhale-11588 84.4 name=Inhale
+            event pyric-sphere-11618 87.4 name="Pyric Sphere"
+            event rotate-11663 91.9 name=--rotate--
+            event pyric-sphere-11669 92.5 name="Pyric Sphere"
+            event pyric-breath-1-11733 98.9 name="Pyric Breath #1"
+            event pyric-breath-2-11754 101.0 name="Pyric Breath #2"
+            event intimidation-11835 109.1 name=Intimidation
+        }
+    }
+    phase hermes {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=EB8
+            event trismegistos-20131 13.1 name=Trismegistos {
+                sync Ability id="651E" source=Hermes before=13.1 after=10.0
+            }
+            event middle-20202 20.2 name=--middle--
+            event hermetica-20242 24.2 name=Hermetica {
+                sync Ability id="6520" source=Hermes
+            }
+            event true-aero-iv-20297 29.7 name="True Aero IV" {
+                sync Ability id="6521" source=Karukeion
+            }
+            event true-tornado-20384 38.4 name="True Tornado" {
+                sync Ability id="652E" source=Hermes
+            }
+            sync 38.5 Ability id="652F" source=Hermes
+            sync 38.5 Ability source=Hermes {
+                field id "6530" "6531"
+            }
+        }
+        step rotation {
+            enter Ability id="6522" source=Hermes from="hermes/opening" at=46.6 before=46.6 after=30.0
+            after 46.6 from="hermes/opening"
+            // The source proposes this repeat. Re-enter on Meteor and keep the authored tail if it is missed.
+            enter Ability id="6522" source=Hermes from="hermes/rotation" at=158.3
+            event meteor-20466 0.0 name=Meteor
+            event cosmic-kiss-20547 8.1 name="Cosmic Kiss" {
+                sync Ability id="6523" source=Meteor
+            }
+            event double-20557 9.1 name=Double {
+                sync Ability id="6524" source=Hermes
+            }
+            event hermetica-20638 17.2 name=Hermetica {
+                sync Ability id="6525" source=Hermes
+            }
+            event true-aero-iv-1-20663 19.7 name="True Aero IV #1"
+            event true-aero-iv-2-20693 22.7 name="True Aero IV #2"
+            event middle-20747 28.1 name=--middle--
+            event double-20787 32.1 name=Double {
+                sync Ability id="6524" source=Hermes
+            }
+            sync 34.2 Ability id="651F" source=Hermes
+            event true-aero-20858 39.2 name="True Aero" {
+                sync Ability id="652B" source=Hermes
+            }
+            sync 40.0 Ability id="652C" source=Hermes
+            sync 43.1 Ability id="652D" source=Hermes
+            event trismegistos-21050 58.4 name=Trismegistos {
+                sync Ability id="651E" source=Hermes before=30.0 after=30.0
+            }
+            event quadruple-21153 68.7 name=Quadruple {
+                sync Ability id="6526" source=Hermes
+            }
+            event hermetica-21294 82.8 name=Hermetica {
+                sync Ability id="6527" source=Hermes
+            }
+            event true-aero-iv-1-21319 85.3 name="True Aero IV #1" {
+                sync Ability id="6CBD" source=Karukeion
+            }
+            event true-aero-iv-2-21349 88.3 name="True Aero IV #2" {
+                sync Ability id="6CBD" source=Karukeion
+            }
+            event true-aero-iv-3-21379 91.3 name="True Aero IV #3" {
+                sync Ability id="6CBD" source=Karukeion
+            }
+            event double-21407 94.1 name=Double {
+                sync Ability id="6524" source=Hermes before=30.0 after=10.0
+            }
+            event true-aero-iv-4-21409 94.3 name="True Aero IV #4" {
+                sync Ability id="6CBD" source=Karukeion
+            }
+            event true-aero-ii-1-21478 101.2 name="True Aero II #1" {
+                sync Ability source=Hermes {
+                    field id "6528" "6529"
+                }
+            }
+            event true-aero-ii-2-21523 105.7 name="True Aero II #2" {
+                sync Ability id="652A" source=Hermes
+            }
+            event double-21600 113.4 name=Double {
+                sync Ability id="6524" source=Hermes
+            }
+            event true-tornado-21672 120.6 name="True Tornado" {
+                sync Ability id="652E" source=Hermes before=30.0 after=30.0
+            }
+            sync 120.7 Ability source=Hermes {
+                field id "6530" "6531"
+            }
+            sync 124.3 Ability id="6532" source=Hermes
+            event trismegistos-21865 139.9 name=Trismegistos {
+                sync Ability id="651E" source=Hermes
+            }
+            event trismegistos-21947 148.1 name=Trismegistos {
+                sync Ability id="651E" source=Hermes
+            }
+            event meteor-22049 158.3 name=Meteor
+            event cosmic-kiss-22130 166.4 name="Cosmic Kiss"
+            event double-22140 167.4 name=Double
+            event hermetica-22221 175.5 name=Hermetica
+            event true-aero-iv-1-22246 178.0 name="True Aero IV #1"
+            event true-aero-iv-2-22276 181.0 name="True Aero IV #2"
+            event double-22370 190.4 name=Double
+        }
+    }
+}

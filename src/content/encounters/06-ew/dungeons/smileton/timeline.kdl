@@ -1,0 +1,258 @@
+// Adapted from cactbot's 06-ew/dungeon/smileton.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 Smileton {
+    start SystemLogMessage id="7DC" {
+        field param1 EBE EBF EC0
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase face {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=EBE
+            enter SystemLogMessage id="7DC" param1=EBE from="face/opening" at=0.1 before=0.0 after=63.8
+            event lines-of-fire-10090 9.0 name="Lines of Fire" {
+                sync Ability id="6735" source=Face
+            }
+            event mixed-feelings-10181 18.1 name="Mixed Feelings" {
+                sync Ability id="6738" source=Face
+            }
+            event lines-of-fire-10232 23.2 name="Lines of Fire" {
+                sync Ability id="6735" source=Face
+            }
+            event mixed-feelings-10323 32.3 name="Mixed Feelings" {
+                sync Ability id="6738" source=Face
+            }
+            event off-my-lawn-10434 43.4 name="Off My Lawn" {
+                sync Ability id="673E" source=Face
+            }
+            event temper-temper-10444 44.4 name="Temper, Temper" {
+                sync Ability id="6740" source=Face
+            }
+            event temper-s-flare-10546 54.6 name="Temper's Flare" {
+                sync Ability id="6743" source=Face
+            }
+        }
+        step rotation {
+            enter Ability id="6739" source=Face from="face/opening" at=63.8
+            after 63.8 from="face/opening"
+            // After a missed repeat, the next predicted Upside Down is 27.5s later.
+            enter Ability id="6739" source=Face from="face/rotation" at=86.6 before=50.0 after=25.0
+            event upside-down-10638 0.0 name="Upside Down"
+            event lines-of-fire-10720 8.2 name="Lines of Fire" {
+                sync Ability id="6735" source=Face
+            }
+            event off-my-lawn-10791 15.3 name="Off My Lawn" {
+                sync Ability id="673E" source=Face
+            }
+            event mixed-feelings-10811 17.3 name="Mixed Feelings" {
+                sync Ability id="6738" source=Face
+            }
+            event upside-down-10913 27.5 name="Upside Down" {
+                sync Ability id="6739" source=Face
+            }
+            event lines-of-fire-10995 35.7 name="Lines of Fire" {
+                sync Ability id="6735" source=Face
+            }
+            event temper-temper-11067 42.9 name="Temper, Temper" {
+                sync Ability id="6740" source=Face
+            }
+            event mixed-feelings-11087 44.9 name="Mixed Feelings" {
+                sync Ability id="6738" source=Face
+            }
+            event lines-of-fire-11127 48.9 name="Lines of Fire" {
+                sync Ability id="6735" source=Face
+            }
+            event off-my-lawn-11198 56.0 name="Off My Lawn" {
+                sync Ability id="673E" source=Face
+            }
+            event mixed-feelings-11218 58.0 name="Mixed Feelings" {
+                sync Ability id="6738" source=Face
+            }
+            event heart-on-fire-iv-11330 69.2 name="Heart on Fire IV" {
+                sync Ability id="6742" source=Face
+            }
+            event temper-s-flare-11402 76.4 name="Temper's Flare" {
+                sync Ability id="6743" source=Face
+            }
+            event upside-down-11504 86.6 name="Upside Down"
+            event lines-of-fire-11586 94.8 name="Lines of Fire"
+            event off-my-lawn-11657 101.9 name="Off My Lawn"
+            event mixed-feelings-11677 103.9 name="Mixed Feelings"
+            event upside-down-11779 114.1 name="Upside Down"
+            event lines-of-fire-11861 122.3 name="Lines of Fire"
+        }
+    }
+    phase frameworker {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=EBF
+            // A new seal can restart the arena after the source's finite forecast ends.
+            enter SystemLogMessage id="7DC" param1=EBF from="frameworker/opening" at=0.1 before=0.0 after=100000.0
+            event circular-saw-20110 11.0 name="Circular Saw" {
+                sync Ability id="6745" source=Frameworker
+            }
+            sync 17.6 Ability id="674A" source=Frameworker
+            event leap-forward-20228 22.8 name="Leap Forward" {
+                sync Ability id="6746" source=Frameworker
+            }
+            event print-workers-20320 32.0 name="Print Workers" {
+                sync Ability id="6DBC" source=Frameworker
+            }
+            event leap-forward-20442 44.2 name="Leap Forward" {
+                sync Ability id="6747" source="Printed Worker"
+            }
+            event omnidimensional-onslaught-20592 59.2 name="Omnidimensional Onslaught" {
+                sync Ability id="6748" source=Frameworker
+            }
+            event print-workers-20704 70.4 name="Print Workers" {
+                sync Ability id="6DBC" source=Frameworker
+            }
+            event leap-forward-20821 82.1 name="Leap Forward" {
+                sync Ability id="6747" source="Printed Worker"
+            }
+            event print-workers-20956 95.6 name="Print Workers" {
+                sync Ability id="6DBC" source=Frameworker
+            }
+            event leap-forward-21073 107.3 name="Leap Forward" {
+                sync Ability id="6747" source="Printed Worker"
+            }
+            event leap-forward-21120 112.0 name="Leap Forward" {
+                sync Ability id="6746" source=Frameworker
+            }
+            event print-workers-21222 122.2 name="Print Workers" {
+                sync Ability id="6DBC" source=Frameworker
+            }
+            event leap-forward-21339 133.9 name="Leap Forward" {
+                sync Ability id="6747" source="Printed Worker"
+            }
+            event omnidimensional-onslaught-21364 136.4 name="Omnidimensional Onslaught" {
+                sync Ability id="6748" source=Frameworker
+            }
+            event steel-beam-21406 140.6 name="Steel Beam" {
+                sync Ability id="6744" source=Frameworker
+            }
+        }
+    }
+    phase big-cheese {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=EC0
+            enter SystemLogMessage id="7DC" param1=EC0 from="big-cheese/opening" at=0.1 before=0.0 after=124.7
+            event explosives-distribution-30090 9.0 name="Explosives Distribution" {
+                sync Ability id="674E" source="The Big Cheese"
+            }
+            event iron-kiss-30222 22.2 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event piercing-missile-30282 28.2 name="Piercing Missile" {
+                sync Ability id="6751" source="The Big Cheese"
+            }
+            event dispense-explosives-30364 36.4 name="Dispense Explosives" {
+                sync Ability id="6C30" source="The Big Cheese"
+            }
+            sync 37.6 Ability id="6C34" source="Excavation Bomb"
+            event explosives-distribution-30416 41.6 name="Explosives Distribution" {
+                sync Ability id="674E" source="The Big Cheese"
+            }
+            event iron-kiss-30548 54.8 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event explosive-power-30588 58.8 name="Explosive Power" {
+                sync Ability id="6C31" source="The Big Cheese"
+            }
+            event excavated-30600 60.0 name=Excavated {
+                sync Ability id="6C32" source="Excavation Bomb"
+            }
+            event explosives-distribution-30640 64.0 name="Explosives Distribution" {
+                sync Ability id="674E" source="The Big Cheese"
+            }
+            event left-disassembler-right-disassembler-30771 77.1 name="Left Disassembler/Right Disassembler" {
+                sync Ability source="The Big Cheese" {
+                    field id "674F" "6750"
+                }
+            }
+            event iron-kiss-30771 77.1 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event dispense-explosives-30862 86.2 name="Dispense Explosives" {
+                sync Ability id="6C30" source="The Big Cheese"
+            }
+            sync 87.4 Ability id="6C34" source="Excavation Bomb"
+            event explosives-distribution-30914 91.4 name="Explosives Distribution" {
+                sync Ability id="674E" source="The Big Cheese"
+            }
+            event iron-kiss-31046 104.6 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event electric-arc-31086 108.6 name="Electric Arc" {
+                sync Ability id="6753" source="The Big Cheese"
+            }
+            event iron-kiss-31212 121.2 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+        }
+        step rotation {
+            enter Ability source="The Big Cheese" from="big-cheese/opening" at=124.7 {
+                field id "674F" "6750"
+            }
+            after 124.7 from="big-cheese/opening"
+            enter Ability source="The Big Cheese" from="big-cheese/rotation" at=110.4 before=30.0 after=30.0 {
+                field id "674F" "6750"
+            }
+            event left-disassembler-right-disassembler-31247 0.0 name="Left Disassembler/Right Disassembler"
+            event iron-kiss-31378 13.1 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event leveling-missile-31419 17.2 name="Leveling Missile" {
+                sync Ability id="6754" source="The Big Cheese"
+            }
+            event explosive-power-31470 22.3 name="Explosive Power" {
+                sync Ability id="6C31" source="The Big Cheese"
+            }
+            event excavated-31482 23.5 name=Excavated {
+                sync Ability id="6C32" source="Excavation Bomb"
+            }
+            event piercing-missile-31582 33.5 name="Piercing Missile" {
+                sync Ability id="6751" source="The Big Cheese"
+            }
+            event violent-discharge-31653 40.6 name="Violent Discharge" {
+                sync Ability id="6752" source="The Big Cheese"
+            }
+            event explosives-distribution-31734 48.7 name="Explosives Distribution" {
+                sync Ability id="674E" source="The Big Cheese"
+            }
+            event left-disassembler-right-disassembler-31865 61.8 name="Left Disassembler/Right Disassembler" {
+                sync Ability source="The Big Cheese" {
+                    field id "674F" "6750"
+                }
+            }
+            event iron-kiss-31865 61.8 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event dispense-explosives-31966 71.9 name="Dispense Explosives" {
+                sync Ability id="6C30" source="The Big Cheese"
+            }
+            sync 73.1 Ability id="6C34" source="Excavation Bomb"
+            event explosives-distribution-32018 77.1 name="Explosives Distribution" {
+                sync Ability id="674E" source="The Big Cheese"
+            }
+            event iron-kiss-32150 90.3 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event electric-arc-32190 94.3 name="Electric Arc" {
+                sync Ability id="6753" source="The Big Cheese"
+            }
+            event iron-kiss-32316 106.9 name="Iron Kiss" {
+                sync Ability id="674D" source=Bomb
+            }
+            event excavated-32345 109.8 name=Excavated {
+                sync Ability id="6C32" source="Excavation Bomb"
+            }
+            event left-disassembler-right-disassembler-32351 110.4 name="Left Disassembler/Right Disassembler"
+            event iron-kiss-32483 123.6 name="Iron Kiss"
+            event leveling-missile-32523 127.6 name="Leveling Missile"
+            event explosive-power-32574 132.7 name="Explosive Power"
+            event excavated-32586 133.9 name=Excavated
+            event piercing-missile-32686 143.9 name="Piercing Missile"
+            event violent-discharge-32757 151.0 name="Violent Discharge"
+            event explosives-distribution-32838 159.1 name="Explosives Distribution"
+        }
+    }
+}

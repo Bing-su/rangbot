@@ -1,0 +1,15 @@
+[messages]
+silentMouth = "Go To Silent Mouth"
+getInBubble = "Get In Bubble"
+oppositeColor = "Go To Opposite Color"
+
+[names]
+Svarbhanu = "$&"
+"Terminus Snatcher" = "$&"
+"Terminus Twitcher" = "$&"
+"Terminus Wrecker" = "$&"
+
+[timeline]
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"
+"What Is Left/What Is Right" = "What Is Left/Right"

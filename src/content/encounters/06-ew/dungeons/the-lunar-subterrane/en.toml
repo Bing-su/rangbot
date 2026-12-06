@@ -1,0 +1,25 @@
+[messages]
+awayFromOrbs = "Away from orbs"
+blueSquareSafe = "Blue Square Safe"
+checkStaffLanes = "Check staff lanes"
+cleanseDoom = "Cleanse {{player}}'s Doom"
+fountMiddle = "Get Middle"
+pinkTriangleSafe = "Pink Triangle Safe"
+sidesOnWall = "Go Sides on Wall"
+staffNortheast = "Inner northeast safe"
+staffNorthwest = "Inner northwest safe"
+staffSoutheast = "Inner southeast safe"
+staffSouthwest = "Inner southwest safe"
+watchOrbs = "Watch Orbs"
+
+[names]
+"Aetheric Charge" = "$&"
+"Damcyan Antlion" = "$&"
+"Dark Elf" = "$&"
+Durante = "$&"
+"Hexing Staff" = "$&"
+"Stone Pillar" = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--north-- = "North"

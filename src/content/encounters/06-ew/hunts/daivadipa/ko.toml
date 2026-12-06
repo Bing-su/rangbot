@@ -1,0 +1,12 @@
+[messages]
+forwardMarch = "강제이동: 앞"
+backwardMarch = "강제이동: 뒤"
+leftMarch = "강제이동: 왼쪽"
+rightMarch = "강제이동: 오른쪽"
+blueThenRed = "파랑 => 빨강"
+redThenBlue = "빨강 => 파랑"
+blueThenRedSpeech = "파랑 그리고 빨강"
+redThenBlueSpeech = "빨강 그리고 파랑"
+
+[names]
+"Daivadipa" = "다이바디파"

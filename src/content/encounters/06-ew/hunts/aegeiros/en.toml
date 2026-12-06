@@ -1,0 +1,6 @@
+[messages]
+outAndBehind = "$t(global.getBehindAndOut)"
+getFront = "Get Front"
+
+[names]
+Aegeiros = "$&"

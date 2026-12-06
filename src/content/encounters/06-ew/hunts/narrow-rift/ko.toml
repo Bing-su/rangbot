@@ -1,0 +1,6 @@
+[messages]
+outThenIn = "밖으로 => 안으로"
+inThenOut = "안으로 => 밖으로"
+
+[names]
+"Narrow-rift" = "내로 리프트"

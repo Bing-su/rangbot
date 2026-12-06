@@ -1,0 +1,327 @@
+// Adapted from cactbot's 06-ew/dungeon/the_tower_of_zot.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Tower of Zot" {
+    start SystemLogMessage id="7DC" {
+        field param1 E95 E96 E97
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase minduruva {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=E95
+            event manusya-bio-89 8.9 name="Manusya Bio" {
+                sync Ability id="62A0" source=Minduruva before=8.9 after=5.0
+            }
+            sync 12.1 Ability id="6299" source=Minduruva
+            event manusya-blizzard-iii-175 17.5 name="Manusya Blizzard III" {
+                sync Ability id="6296" source=Minduruva
+            }
+            event manusya-fire-iii-226 22.6 name="Manusya Fire III" {
+                sync Ability id="6295" source=Minduruva
+            }
+            event manusya-thunder-iii-x7-278 27.8 name="Manusya Thunder III x7" {
+                sync Ability id="6293" source=Minduruva
+            }
+            event manusya-bio-iii-329 32.9 name="Manusya Bio III" {
+                sync Ability id="6298" source=Minduruva
+            }
+            sync 34.1 Ability id="6299" source=Minduruva
+            event transmute-element-iii-380 38.0 name="Transmute Element III" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 38.9 Ability id="629B" source=Minduruva
+            event manusya-fire-423 42.3 name="Manusya Fire" {
+                sync Ability id="6463" source=Minduruva
+            }
+            event manusya-element-iii-477 47.7 name="Manusya Element III"
+            event delayed-element-iii-518 51.8 name="Delayed Element III"
+            event manusya-bio-619 61.9 name="Manusya Bio" {
+                sync Ability id="62A0" source=Minduruva
+            }
+            event dhrupad-690 69.0 name=Dhrupad {
+                sync Ability id="629C" source=Minduruva before=30.0 after=30.0
+            }
+            event manusya-fire-703 70.3 name="Manusya Fire" {
+                sync Ability id="629D" source=Minduruva
+            }
+            event manusya-blizzard-714 71.4 name="Manusya Blizzard" {
+                sync Ability id="629E" source=Minduruva
+            }
+            event manusya-thunder-725 72.5 name="Manusya Thunder" {
+                sync Ability id="629F" source=Minduruva
+            }
+            sync 75.7 Ability id="6299" source=Minduruva
+            event transmute-element-iii-1-799 79.9 name="Transmute Element III #1" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 80.8 Ability id="629B" source=Minduruva
+            event transmute-element-iii-2-840 84.0 name="Transmute Element III #2" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 84.9 Ability id="629B" source=Minduruva
+            event manusya-element-iii-893 89.3 name="Manusya Element III"
+            event delayed-element-iii-1-934 93.4 name="Delayed Element III #1"
+            event delayed-element-iii-2-975 97.5 name="Delayed Element III #2"
+            event dhrupad-1076 107.6 name=Dhrupad {
+                sync Ability id="629C" source=Minduruva before=30.0 after=30.0
+            }
+            event manusya-fire-1088 108.8 name="Manusya Fire" {
+                sync Ability id="629D" source=Minduruva
+            }
+            event manusya-blizzard-1099 109.9 name="Manusya Blizzard" {
+                sync Ability id="629E" source=Minduruva
+            }
+            event manusya-thunder-1110 111.0 name="Manusya Thunder" {
+                sync Ability id="629F" source=Minduruva
+            }
+            event manusya-bio-1171 117.1 name="Manusya Bio" {
+                sync Ability id="62A0" source=Minduruva
+            }
+            sync 127.3 Ability id="6299" source=Minduruva
+            event transmute-element-iii-1-1315 131.5 name="Transmute Element III #1" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 132.4 Ability id="629B" source=Minduruva
+            event transmute-element-iii-2-1355 135.5 name="Transmute Element III #2" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 136.4 Ability id="629B" source=Minduruva
+            event manusya-element-iii-1408 140.8 name="Manusya Element III"
+            event delayed-element-iii-1-1449 144.9 name="Delayed Element III #1"
+            event delayed-element-iii-2-1489 148.9 name="Delayed Element III #2"
+            event dhrupad-1590 159.0 name=Dhrupad {
+                sync Ability id="629C" source=Minduruva before=30.0 after=30.0
+            }
+        }
+        step rotation {
+            enter Ability id="629D" source=Minduruva from="minduruva/opening" at=160.1 before=2.5 after=2.5
+            after 160.1 from="minduruva/opening"
+            enter Ability id="629D" source=Minduruva from="minduruva/rotation" at=51.3 before=2.5 after=2.5
+            event manusya-fire-1601 0.0 name="Manusya Fire"
+            event manusya-blizzard-1612 1.1 name="Manusya Blizzard" {
+                sync Ability id="629E" source=Minduruva
+            }
+            event manusya-thunder-1623 2.2 name="Manusya Thunder" {
+                sync Ability id="629F" source=Minduruva
+            }
+            event manusya-bio-1684 8.3 name="Manusya Bio" {
+                sync Ability id="62A0" source=Minduruva
+            }
+            sync 18.5 Ability id="6299" source=Minduruva
+            event transmute-element-iii-1-1828 22.7 name="Transmute Element III #1" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 23.6 Ability id="629B" source=Minduruva
+            event transmute-element-iii-2-1868 26.7 name="Transmute Element III #2" {
+                sync Ability source=Minduruva {
+                    field id "629A" "631B" "631C" "631D"
+                }
+            }
+            sync 27.6 Ability id="629B" source=Minduruva
+            event manusya-element-iii-1921 32.0 name="Manusya Element III"
+            event delayed-element-iii-1-1962 36.1 name="Delayed Element III #1"
+            event delayed-element-iii-2-2002 40.1 name="Delayed Element III #2"
+            event dhrupad-2103 50.2 name=Dhrupad {
+                sync Ability id="629C" source=Minduruva before=30.0 after=30.0
+            }
+            event manusya-fire-2114 51.3 name="Manusya Fire"
+            event manusya-blizzard-2125 52.4 name="Manusya Blizzard"
+            event manusya-thunder-2136 53.5 name="Manusya Thunder"
+            event manusya-bio-2197 59.6 name="Manusya Bio"
+            event transmute-element-iii-1-2341 74.0 name="Transmute Element III #1"
+            event transmute-element-iii-2-2381 78.0 name="Transmute Element III #2"
+        }
+    }
+    phase sanduruva {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=E96
+            event isitva-siddhi-10093 9.3 name="Isitva Siddhi" {
+                sync Ability id="62A9" source=Sanduruva before=1009.3 after=5.0
+            }
+            event prapti-siddhi-1-10157 15.7 name="Prapti Siddhi #1" {
+                sync Ability id="62A8" source=Sanduruva
+            }
+            event prapti-siddhi-2-10196 19.6 name="Prapti Siddhi #2"
+            event prapti-siddhi-3-10234 23.4 name="Prapti Siddhi #3"
+            event prapti-siddhi-4-10274 27.4 name="Prapti Siddhi #4"
+            event manusya-berserk-10323 32.3 name="Manusya Berserk" {
+                sync Ability id="62A1" source=Sanduruva before=15.0 after=15.0
+            }
+            event explosive-force-10415 41.5 name="Explosive Force" {
+                sync Ability id="62A2" source=Sanduruva
+            }
+            event sphere-shatter-10435 43.5 name="Sphere Shatter" {
+                sync Ability id="62A4" source="Berserker Sphere"
+            }
+            event prakamya-siddhi-10506 50.6 name="Prakamya Siddhi" {
+                sync Ability id="62A3" source=Sanduruva
+            }
+        }
+        step rotation {
+            enter Ability id="62A6" source=Sanduruva from="sanduruva/opening" at=55.8 before=1055.8 after=10
+            after 55.8 from="sanduruva/opening"
+            enter Ability id="62A6" source=Sanduruva from="sanduruva/rotation" at=71.5 before=2.5 after=2.5
+            event manusya-stop-10599 4.1 name="Manusya Stop" {
+                sync Ability id="62A7" source=Sanduruva
+            }
+            event prapti-siddhi-1-10671 11.3 name="Prapti Siddhi #1" {
+                sync Ability id="62A8" source=Sanduruva
+            }
+            event prapti-siddhi-2-10709 15.1 name="Prapti Siddhi #2"
+            event prapti-siddhi-3-10748 19.0 name="Prapti Siddhi #3"
+            event prapti-siddhi-4-10787 22.9 name="Prapti Siddhi #4"
+            event manusya-confuse-10877 31.9 name="Manusya Confuse" {
+                sync Ability id="62A5" source=Sanduruva
+            }
+            event explosive-force-11028 47.0 name="Explosive Force" {
+                sync Ability id="62A2" source=Sanduruva
+            }
+            event sphere-shatter-11049 49.1 name="Sphere Shatter" {
+                sync Ability id="62A4" source="Berserker Sphere"
+            }
+            event prakamya-siddhi-11120 56.2 name="Prakamya Siddhi" {
+                sync Ability id="62A3" source=Sanduruva
+            }
+            event isitva-siddhi-11202 64.4 name="Isitva Siddhi" {
+                sync Ability id="62A9" source=Sanduruva before=30.0 after=30.0
+            }
+            event manusya-stop-11314 75.6 name="Manusya Stop"
+            event prapti-siddhi-1-11386 82.8 name="Prapti Siddhi #1"
+            event prapti-siddhi-2-11424 86.6 name="Prapti Siddhi #2"
+            event prapti-siddhi-3-11463 90.5 name="Prapti Siddhi #3"
+            event prapti-siddhi-4-11502 94.4 name="Prapti Siddhi #4"
+            event manusya-confuse-11592 103.4 name="Manusya Confuse"
+        }
+    }
+    phase magus-sisters {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=E97
+            enter Ability id="62BA" source=Cinduruva resume-at=2.5
+            sync 2.5 Ability id="62BA" source=Cinduruva before=2002.5 after=2.0
+            event samsara-20098 9.8 name=Samsara {
+                sync Ability id="62B9" source=Cinduruva
+            }
+            event manusya-faith-20256 25.6 name="Manusya Faith" {
+                sync Ability id="62AA" source=Sanduruva
+            }
+            event manusya-reflect-20258 25.8 name="Manusya Reflect" {
+                sync Ability id="62AB" source=Cinduruva
+            }
+            event delta-attack-20267 26.7 name="Delta Attack" {
+                sync Ability source=Minduruva {
+                    field id "62AC" "62AD" "62AE"
+                }
+            }
+            event delta-blizzard-fire-thunder-iii-20349 34.9 name="Delta Blizzard/Fire/Thunder III" duration=10.0
+            event dhrupad-20562 56.2 name=Dhrupad {
+                sync Ability id="62C1" source=Minduruva
+            }
+            event isitva-siddhi-20563 56.3 name="Isitva Siddhi" {
+                sync Ability id="62C0" source=Sanduruva
+            }
+            event manusya-fire-20573 57.3 name="Manusya Fire" {
+                sync Ability id="62C2" source=Minduruva
+            }
+            event manusya-blizzard-20584 58.4 name="Manusya Blizzard" {
+                sync Ability id="62C3" source=Minduruva
+            }
+            event manusya-thunder-20595 59.5 name="Manusya Thunder" {
+                sync Ability id="62C4" source=Minduruva
+            }
+            event manusya-fire-20636 63.6 name="Manusya Fire" {
+                sync Ability id="62C7" source=Minduruva
+            }
+            event prapti-siddhi-20646 64.6 name="Prapti Siddhi" {
+                sync Ability id="62BB" source=Sanduruva
+            }
+            event samsara-20670 67.0 name=Samsara {
+                sync Ability id="62B9" source=Cinduruva
+            }
+            event manusya-blizzard-20678 67.8 name="Manusya Blizzard" {
+                sync Ability id="62C8" source=Minduruva
+            }
+            event prapti-siddhi-20685 68.5 name="Prapti Siddhi" {
+                sync Ability id="62BB" source=Sanduruva
+            }
+            event manusya-thunder-20719 71.9 name="Manusya Thunder" {
+                sync Ability id="62C9" source=Minduruva
+            }
+        }
+        step rotation {
+            enter Ability id="62A6" source=Sanduruva from="magus-sisters/opening" at=75.1 before=100 after=30
+            after 75.1 from="magus-sisters/opening"
+            // Each surviving sister can restart the rotation at her own observed action.
+            enter Ability id="62AA" source=Sanduruva from="magus-sisters/rotation" at=59.6 before=30 after=30 resume-at=5.2
+            enter Ability id="62AB" source=Cinduruva from="magus-sisters/rotation" at=59.7 before=30 after=30 resume-at=5.3
+            enter Ability source=Minduruva from="magus-sisters/rotation" at=60.5 before=30 after=30 resume-at=6.1 {
+                field id "62AC" "62AD" "62AE"
+            }
+            event manusya-faith-20803 5.2 name="Manusya Faith" {
+                sync Ability id="62AA" source=Sanduruva before=30.0 after=30.0
+            }
+            event manusya-reflect-20804 5.3 name="Manusya Reflect" {
+                sync Ability id="62AB" source=Cinduruva before=30.0 after=30.0
+            }
+            event delta-attack-20812 6.1 name="Delta Attack" {
+                sync Ability source=Minduruva {
+                    field id "62AC" "62AD" "62AE"
+                }
+            }
+            event delta-blizzard-fire-thunder-iii-20894 14.3 name="Delta Blizzard/Fire/Thunder III" duration=10.0
+            event dhrupad-21106 35.5 name=Dhrupad {
+                sync Ability id="62C1" source=Minduruva before=30.0 after=30.0
+            }
+            event isitva-siddhi-21107 35.6 name="Isitva Siddhi" {
+                sync Ability id="62C0" source=Sanduruva before=30.0 after=30.0
+            }
+            event manusya-fire-21117 36.6 name="Manusya Fire" {
+                sync Ability id="62C2" source=Minduruva
+            }
+            event manusya-blizzard-21128 37.7 name="Manusya Blizzard" {
+                sync Ability id="62C3" source=Minduruva
+            }
+            event manusya-thunder-21139 38.8 name="Manusya Thunder" {
+                sync Ability id="62C4" source=Minduruva
+            }
+            event manusya-fire-21180 42.9 name="Manusya Fire" {
+                sync Ability id="62C7" source=Minduruva
+            }
+            event prapti-siddhi-21189 43.8 name="Prapti Siddhi" {
+                sync Ability id="62BB" source=Sanduruva before=30.0 after=2.5
+            }
+            event samsara-21213 46.2 name=Samsara {
+                sync Ability id="62B9" source=Cinduruva before=30.0 after=30.0
+            }
+            event manusya-blizzard-21221 47.0 name="Manusya Blizzard" {
+                sync Ability id="62C8" source=Minduruva
+            }
+            event prapti-siddhi-21227 47.6 name="Prapti Siddhi" {
+                sync Ability id="62BB" source=Sanduruva
+            }
+            event manusya-thunder-21262 51.1 name="Manusya Thunder" {
+                sync Ability id="62C9" source=Minduruva
+            }
+            sync 54.4 Ability id="62A6" source=Sanduruva before=30.0 after=30.0
+            event manusya-faith-21347 59.6 name="Manusya Faith"
+            event manusya-reflect-21348 59.7 name="Manusya Reflect"
+            event delta-attack-21356 60.5 name="Delta Attack"
+            event delta-blizzard-fire-thunder-iii-21438 68.7 name="Delta Blizzard/Fire/Thunder III"
+            event dhrupad-21650 89.9 name=Dhrupad
+            event isitva-siddhi-21651 90.0 name="Isitva Siddhi"
+            event manusya-fire-21661 91.0 name="Manusya Fire"
+            event manusya-blizzard-21672 92.1 name="Manusya Blizzard"
+            event manusya-thunder-21683 93.2 name="Manusya Thunder"
+        }
+    }
+}

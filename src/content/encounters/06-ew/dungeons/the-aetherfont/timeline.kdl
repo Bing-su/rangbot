@@ -1,0 +1,278 @@
+// Adapted from cactbot's 06-ew/dungeon/aetherfont.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Aetherfont" {
+    start SystemLogMessage id="7DC" {
+        field param1 "10CD" "10CE" "10CF"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    // A seal restarts the opening if the preceding wipe and combat exit were lost.
+    phase lyngbakr {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10CD"
+            enter SystemLogMessage id="7DC" param1="10CD" from="lyngbakr/opening" at=0.1 before=0.0 after=54.8
+            sync 6.3 StartsUsing id="823A" source=Lyngbakr before=10.0 after=10.0
+            event upsweep-1113 11.3 name=Upsweep {
+                sync Ability id="823A" source=Lyngbakr
+            }
+            event tidal-breath-1217 21.7 name="Tidal Breath" {
+                sync Ability id="8240" source=Lyngbakr
+            }
+            event body-slam-1318 31.8 name="Body Slam" {
+                sync Ability id="8237" source=Lyngbakr
+            }
+            event upsweep-1405 40.5 name=Upsweep {
+                sync Ability id="823A" source=Lyngbakr
+            }
+            event resonant-frequency-small-1466 46.6 name="Resonant Frequency (small)" {
+                sync Ability id="823B" source=Lyngbakr
+            }
+        }
+        // Source-observed repeats reanchor the clock. Missing effects leave the authored tail.
+        step rotation {
+            enter Ability id="8237" source=Lyngbakr from="lyngbakr/opening" at=54.8
+            after 54.8 from="lyngbakr/opening"
+            enter Ability id="8237" source=Lyngbakr from="lyngbakr/rotation" at=109.7 before=30.0 after=30.0
+            event body-slam-1548 0.0 name="Body Slam"
+            event upsweep-1635 8.7 name=Upsweep {
+                sync Ability id="823A" source=Lyngbakr
+            }
+            event explosive-frequency-big-1745 19.7 name="Explosive Frequency (big)" {
+                sync Ability id="823C" source=Lyngbakr
+            }
+            event floodstide-1745 19.7 name=Floodstide {
+                sync Ability id="823D" source=Lyngbakr
+            }
+            event waterspout-1805 25.7 name=Waterspout {
+                sync Ability id="823E" source=Lyngbakr
+            }
+            event tidalspout-1865 31.7 name=Tidalspout {
+                sync Ability id="823F" source=Lyngbakr
+            }
+            event tidal-breath-1926 37.8 name="Tidal Breath" {
+                sync Ability id="8240" source=Lyngbakr
+            }
+            event body-slam-2032 48.4 name="Body Slam" {
+                sync Ability id="8237" source=Lyngbakr
+            }
+            event upsweep-2119 57.1 name=Upsweep {
+                sync Ability id="823A" source=Lyngbakr
+            }
+            event resonant-frequency-small-2180 63.2 name="Resonant Frequency (small)" {
+                sync Ability id="823B" source=Lyngbakr
+            }
+            event explosive-frequency-big-2230 68.2 name="Explosive Frequency (big)" {
+                sync Ability id="823C" source=Lyngbakr
+            }
+            event tidal-breath-2290 74.2 name="Tidal Breath" {
+                sync Ability id="8240" source=Lyngbakr
+            }
+            event sonic-bloop-2372 82.4 name="Sonic Bloop" {
+                sync Ability id="8241" source=Lyngbakr
+            }
+            event upsweep-2453 90.5 name=Upsweep {
+                sync Ability id="823A" source=Lyngbakr
+            }
+            event upsweep-2524 97.6 name=Upsweep {
+                sync Ability id="823A" source=Lyngbakr
+            }
+            event body-slam-2645 109.7 name="Body Slam"
+            event upsweep-2732 118.4 name=Upsweep
+            event explosive-frequency-big-2842 129.4 name="Explosive Frequency (big)"
+            event floodstide-2842 129.4 name=Floodstide
+            event waterspout-2902 135.4 name=Waterspout
+            event tidalspout-2962 141.4 name=Tidalspout
+        }
+    }
+    phase arkas {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10CE"
+            enter SystemLogMessage id="7DC" param1="10CE" from="arkas/opening" at=0.1 before=0.0 after=72.3
+            // Only the initial Battle Cry uses 872D.
+            enter StartsUsing id="872D" source=Arkas resume-at=5.0
+            enter StartsUsing id="872D" source=Arkas from-phase=lyngbakr resume-at=5.0
+            enter Ability id="872D" source=Arkas resume-at=10.0
+            enter Ability id="872D" source=Arkas from-phase=lyngbakr resume-at=10.0
+            sync 5.0 StartsUsing id="872D" source=Arkas before=10.0 after=10.0
+            event battle-cry-5100 10.0 name="Battle Cry" {
+                sync Ability id="872D" source=Arkas
+            }
+            event lightning-leap-5213 21.3 name="Lightning Leap" {
+                sync Ability id="824E" source=Arkas
+            }
+            sync 22.3 Ability id="8799" source=Arkas
+            event forked-fissures-5284 28.4 name="Forked Fissures" {
+                sync Ability id="8251" source=Arkas
+            }
+            event lightning-leap-5314 31.4 name="Lightning Leap" {
+                sync Ability id="824F" source=Arkas
+            }
+            sync 32.4 Ability id="8250" source=Arkas
+            event forked-fissures-5385 38.5 name="Forked Fissures" {
+                sync Ability id="8251" source=Arkas
+            }
+            event ripper-claw-5481 48.1 name="Ripper Claw" {
+                sync Ability id="8258" source=Arkas
+            }
+            event spinning-claw-5581 58.1 name="Spinning Claw" {
+                sync Ability id="8252" source=Arkas
+            }
+            event spun-lightning-5637 63.7 name="Spun Lightning" {
+                sync Ability id="8253" source=Arkas
+            }
+        }
+        step rotation {
+            enter Ability id="8254" source=Arkas from="arkas/opening" at=72.3
+            after 72.3 from="arkas/opening"
+            enter Ability id="8254" source=Arkas from="arkas/rotation" at=92.7 before=30.0 after=30.0
+            event battle-cry-5723 0.0 name="Battle Cry"
+            event lightning-rampage-1-5834 11.1 name="Lightning Rampage 1" {
+                sync Ability id="860E" source=Arkas
+            }
+            sync 12.1 Ability id="879A" source=Arkas
+            event lightning-rampage-2-5884 16.1 name="Lightning Rampage 2" {
+                sync Ability id="860F" source=Arkas
+            }
+            sync 17.1 Ability id="8611" source=Arkas
+            event forked-fissures-5904 18.1 name="Forked Fissures" {
+                sync Ability id="8251" source=Arkas
+            }
+            event lightning-rampage-3-5944 22.1 name="Lightning Rampage 3" {
+                sync Ability id="860F" source=Arkas
+            }
+            sync 23.0 Ability id="8611" source=Arkas
+            event forked-fissures-5954 23.1 name="Forked Fissures" {
+                sync Ability id="8251" source=Arkas
+            }
+            event lightning-rampage-4-6004 28.1 name="Lightning Rampage 4" {
+                sync Ability id="8610" source=Arkas
+            }
+            sync 29.0 Ability id="8611" source=Arkas
+            event forked-fissures-6015 29.2 name="Forked Fissures" {
+                sync Ability id="8251" source=Arkas
+            }
+            event forked-fissures-6075 35.2 name="Forked Fissures" {
+                sync Ability id="8251" source=Arkas
+            }
+            event lightning-claw-6132 40.9 name="Lightning Claw" {
+                sync Ability id="8798" source=Arkas
+            }
+            event electrify-6210 48.7 name=Electrify {
+                sync Ability id="8257" source=Arkas
+            }
+            event ripper-claw-6292 56.9 name="Ripper Claw" {
+                sync Ability id="8258" source=Arkas
+            }
+            event electric-eruption-6418 69.5 name="Electric Eruption" {
+                sync Ability id="834F" source=Arkas
+            }
+            event shock-6464 74.1 name=Shock {
+                sync Ability id="8255" source=Arkas
+            }
+            event spinning-claw-6518 79.5 name="Spinning Claw" {
+                sync Ability id="8252" source=Arkas
+            }
+            event spun-lightning-6574 85.1 name="Spun Lightning" {
+                sync Ability id="8253" source=Arkas
+            }
+            event battle-cry-6650 92.7 name="Battle Cry"
+            event lightning-rampage-1-6761 103.8 name="Lightning Rampage 1"
+            event lightning-rampage-2-6811 108.8 name="Lightning Rampage 2"
+            event forked-fissures-6831 110.8 name="Forked Fissures"
+            event lightning-rampage-3-6871 114.8 name="Lightning Rampage 3"
+            event forked-fissures-6881 115.8 name="Forked Fissures"
+            event lightning-rampage-4-6931 120.8 name="Lightning Rampage 4"
+            event forked-fissures-6942 121.9 name="Forked Fissures"
+            event forked-fissures-7002 127.9 name="Forked Fissures"
+        }
+    }
+    phase octomammoth {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10CF"
+            enter SystemLogMessage id="7DC" param1="10CF" from="octomammoth/opening" at=0.1 before=0.0 after=208.3
+            sync 4.6 StartsUsing id="824C" source=Octomammoth before=10.0 after=10.0
+            event tidal-roar-10096 9.6 name="Tidal Roar" {
+                sync Ability id="824C" source=Octomammoth
+            }
+            event octostroke-10327 32.7 name=Octostroke {
+                sync Ability id="8243" source=Octomammoth
+            }
+            event clearout-10330 33.0 name=Clearout {
+                sync Ability id="8244" source="Mammoth Tentacle"
+            }
+            event vivid-eyes-10450 45.0 name="Vivid Eyes" {
+                sync Ability id="824B" source=Octomammoth
+            }
+            event saline-spit-10531 53.1 name="Saline Spit" {
+                sync Ability id="8248" source=Octomammoth
+            }
+            event tidal-breath-10715 71.5 name="Tidal Breath" {
+                sync Ability id="824A" source=Octomammoth
+            }
+            event tidal-roar-10788 78.8 name="Tidal Roar" {
+                sync Ability id="824C" source=Octomammoth
+            }
+            event telekinesis-tether-10910 91.0 name="Telekinesis (tether)" {
+                sync Ability id="8245" source=Octomammoth
+            }
+            event telekinesis-explosion-11018 101.8 name="Telekinesis (explosion)" {
+                sync Ability id="8247" source=Octomammoth
+            }
+            sync 103.9 Ability id="8246" source=Octomammoth
+            event clearout-11308 130.8 name=Clearout {
+                sync Ability id="8244" source="Mammoth Tentacle"
+            }
+            event breathstroke-11308 130.8 name=Breathstroke {
+                sync Ability id="86F7" source=Octomammoth
+            }
+            event saline-spit-11361 136.1 name="Saline Spit" {
+                sync Ability id="8248" source=Octomammoth
+            }
+            event vivid-eyes-11432 143.2 name="Vivid Eyes" {
+                sync Ability id="824B" source=Octomammoth
+            }
+            event water-drop-11442 144.2 name="Water Drop" {
+                sync Ability id="8684" source=Octomammoth
+            }
+            event telekinesis-tether-11565 156.5 name="Telekinesis (tether)" {
+                sync Ability id="8245" source=Octomammoth
+            }
+            event telekinesis-explosion-11673 167.3 name="Telekinesis (explosion)" {
+                sync Ability id="8247" source=Octomammoth
+            }
+            sync 169.4 Ability id="8246" source=Octomammoth
+            event tidal-roar-11784 178.4 name="Tidal Roar" {
+                sync Ability id="824C" source=Octomammoth
+            }
+        }
+        step rotation {
+            enter Ability id="8244" source="Mammoth Tentacle" from="octomammoth/opening" at=208.3
+            enter Ability id="86F7" source=Octomammoth from="octomammoth/opening" at=208.3
+            after 208.3 from="octomammoth/opening"
+            enter Ability id="8244" source="Mammoth Tentacle" from="octomammoth/rotation" at=58.3 before=30.0 after=30.0
+            event clearout-12083 0.0 name=Clearout {
+                sync Ability id="8244" source="Mammoth Tentacle"
+            }
+            event breathstroke-12083 0.0 name=Breathstroke {
+                sync Ability id="86F7" source=Octomammoth
+            }
+            event saline-spit-12136 5.3 name="Saline Spit" {
+                sync Ability id="8248" source=Octomammoth
+            }
+            event vivid-eyes-12207 12.4 name="Vivid Eyes" {
+                sync Ability id="824B" source=Octomammoth
+            }
+            event water-drop-12217 13.4 name="Water Drop" {
+                sync Ability id="8684" source=Octomammoth
+            }
+            event tidal-roar-12328 24.5 name="Tidal Roar" {
+                sync Ability id="824C" source=Octomammoth
+            }
+            event clearout-12666 58.3 name=Clearout
+            event breathstroke-12666 58.3 name=Breathstroke
+            event saline-spit-12719 63.6 name="Saline Spit"
+            event vivid-eyes-12790 70.7 name="Vivid Eyes"
+            event water-drop-12800 71.7 name="Water Drop"
+            event tidal-roar-12911 82.8 name="Tidal Roar"
+        }
+    }
+}

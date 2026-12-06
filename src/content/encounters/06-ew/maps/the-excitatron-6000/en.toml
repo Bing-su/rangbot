@@ -1,0 +1,8 @@
+[messages]
+rareSpawn = "{{name}} spawned!"
+mandragorasSpawn = "Exciting Mandragoras spawned, kill in order!"
+moveAround = "Move!"
+
+[names]
+"Lucky Face" = "$&"
+"Lucky Sphinx" = "$&"

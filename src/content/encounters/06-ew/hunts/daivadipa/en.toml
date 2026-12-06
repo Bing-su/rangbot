@@ -1,0 +1,12 @@
+[messages]
+forwardMarch = "Forward March"
+backwardMarch = "Backward March"
+leftMarch = "Left March"
+rightMarch = "Right March"
+blueThenRed = "Blue => Red"
+redThenBlue = "Red => Blue"
+blueThenRedSpeech = "Blue then Red"
+redThenBlueSpeech = "Red then Blue"
+
+[names]
+"Daivadipa" = "$&"

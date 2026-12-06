@@ -1,0 +1,647 @@
+// Adapted from cactbot's 06-ew/dungeon/another_mount_rokkon-savage.txt.
+timeline 2 "Another Mount Rokkon (Savage)" {
+    start SystemLogMessage id="7DC" {
+        field param1 "10F8" "10F9" "10FA"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase shishio {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10F8"
+            enter StartsUsing resume-at=7.0 id="8441" source=Shishio
+            sync 7.0 StartsUsing before=10000.0 after=0.0 id="8441" source=Shishio
+            event enkyo-10120 12.0 name=Enkyo {
+                sync Ability id="8441" source=Shishio
+            }
+            event middle-10141 14.1 name=--middle-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event stormcloud-summons-circles-10194 19.4 name="Stormcloud Summons (circles)" {
+                sync Ability id="841F" source=Shishio
+            }
+            event smokeater-1-10241 24.1 name="Smokeater 1" {
+                sync Ability id="8420" source=Shishio
+            }
+            event smokeater-2-10262 26.2 name="Smokeater 2?"
+            event smokeater-3-10283 28.3 name="Smokeater 3?"
+            sync 46.5 StartsUsing before=10.0 after=10.0 id="8442" source=Shishio
+            event splitting-cry-10515 51.5 name="Splitting Cry" {
+                sync Ability id="8442" source=Shishio
+            }
+            event slither-10555 55.5 name=Slither {
+                sync Ability id="8443" source=Shishio
+            }
+            event north-10607 60.7 name=--north-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event noble-pursuit-1-10710 71.0 name="Noble Pursuit 1" {
+                sync Ability id="842E" source=Shishio
+            }
+            event levinburst-1-10718 71.8 name="Levinburst 1"
+            event noble-pursuit-2-10725 72.5 name="Noble Pursuit 2"
+            event levinburst-2-10733 73.3 name="Levinburst 2"
+            event noble-pursuit-3-10740 74.0 name="Noble Pursuit 3"
+            event levinburst-3-10748 74.8 name="Levinburst 3"
+            event noble-pursuit-4-10755 75.5 name="Noble Pursuit 4"
+            event levinburst-4-10763 76.3 name="Levinburst 4"
+            event enkyo-10817 81.7 name=Enkyo {
+                sync Ability id="8441" source=Shishio
+            }
+            event middle-10838 83.8 name=--middle-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event unnatural-wail-10888 88.8 name="Unnatural Wail" {
+                sync Ability id="843E" source=Shishio
+            }
+            event haunting-cry-10939 93.9 name="Haunting Cry" {
+                sync Ability id="8431" source=Shishio
+            }
+            event right-swipe-11059 105.9 name="Right Swipe" {
+                sync Ability id="8432" source="Devilish Thrall"
+            }
+            event left-swipe-11059 105.9 name="Left Swipe" {
+                sync Ability id="8433" source="Devilish Thrall"
+            }
+            event unnatural-ailment-unnatural-force-1-11068 106.8 name="Unnatural Ailment/Unnatural Force 1" {
+                sync Ability source=Shishio {
+                    field id "843F" "8440"
+                }
+            }
+            event right-swipe-11129 112.9 name="Right Swipe" {
+                sync Ability id="8432" source="Devilish Thrall"
+            }
+            event left-swipe-11129 112.9 name="Left Swipe" {
+                sync Ability id="8433" source="Devilish Thrall"
+            }
+            event unnatural-force-unnatural-ailment-2-11138 113.8 name="Unnatural Force/Unnatural Ailment 2" {
+                sync Ability source=Shishio {
+                    field id "8440" "843F"
+                }
+            }
+            event middle-11181 118.1 name=--middle-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event stormcloud-summons-lines-11234 123.4 name="Stormcloud Summons (lines)" {
+                sync Ability id="841F" source=Shishio
+            }
+            event smokeater-1-11281 128.1 name="Smokeater 1" {
+                sync Ability id="8420" source=Shishio
+            }
+            event smokeater-2-11302 130.2 name="Smokeater 2?"
+            event smokeater-3-11322 132.2 name="Smokeater 3?"
+            event middle-11557 155.7 name=--middle-- {
+                sync Ability before=10.0 after=10.0 id="8444" source=Shishio
+            }
+            event unnatural-wail-11608 160.8 name="Unnatural Wail" {
+                sync Ability id="843E" source=Shishio
+            }
+            event eye-of-the-thunder-vortex-vortex-of-the-thunder-eye-11681 168.1 name="Eye of the Thunder Vortex/Vortex of the Thunder Eye" {
+                sync Ability source=Shishio {
+                    field id "843A" "843C"
+                }
+            }
+            event unnatural-ailment-unnatural-force-1-11688 168.8 name="Unnatural Ailment/Unnatural Force 1" {
+                sync Ability source=Shishio {
+                    field id "843F" "8440"
+                }
+            }
+            event vortex-of-the-thunder-eye-eye-of-the-thunder-vortex-11721 172.1 name="Vortex of the Thunder Eye/Eye of the Thunder Vortex" {
+                sync Ability source=Shishio {
+                    field id "843B" "843D"
+                }
+            }
+            event unnatural-force-unnatural-ailment-2-11728 172.8 name="Unnatural Force/Unnatural Ailment 2" {
+                sync Ability source=Shishio {
+                    field id "8440" "843F"
+                }
+            }
+            event enkyo-11814 181.4 name=Enkyo {
+                sync Ability id="8441" source=Shishio
+            }
+            event haunting-cry-11895 189.5 name="Haunting Cry" {
+                sync Ability id="8431" source=Shishio
+            }
+            sync 194.6 Ability id="8444" source=Shishio
+            event vengeful-souls-12119 211.9 name="Vengeful Souls" {
+                sync Ability id="8435" source=Shishio
+            }
+            event stygian-aura-12119 211.9 name="Stygian Aura" {
+                sync Ability id="8437" source=Shishio
+            }
+            event vermilion-aura-12119 211.9 name="Vermilion Aura" {
+                sync Ability id="8436" source=Shishio
+            }
+            event thunder-vortex-12190 219.0 name="Thunder Vortex" {
+                sync Ability id="8439" source=Shishio
+            }
+            event splitting-cry-12263 226.3 name="Splitting Cry" {
+                sync Ability id="8442" source=Shishio
+            }
+            event slither-12303 230.3 name=Slither {
+                sync Ability id="8443" source=Shishio
+            }
+            event middle-12355 235.5 name=--middle-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event stormcloud-summons-circles-12408 240.8 name="Stormcloud Summons (circles)" {
+                sync Ability id="841F" source=Shishio
+            }
+            event smokeater-1-12455 245.5 name="Smokeater 1" {
+                sync Ability id="8420" source=Shishio
+            }
+            event smokeater-2-12476 247.6 name="Smokeater 2?"
+            event smokeater-3-12497 249.7 name="Smokeater 3?"
+            event middle-12671 267.1 name=--middle-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event stormcloud-summons-lines-12722 272.2 name="Stormcloud Summons (lines)" {
+                sync Ability id="841F" source=Shishio
+            }
+            event smokeater-1-12769 276.9 name="Smokeater 1" {
+                sync Ability id="8420" source=Shishio
+            }
+            event smokeater-2-12790 279.0 name="Smokeater 2?"
+            event smokeater-3-12810 281.0 name="Smokeater 3?"
+            event middle-13074 307.4 name=--middle-- {
+                sync Ability id="8444" source=Shishio
+            }
+            event unnatural-wail-13125 312.5 name="Unnatural Wail" {
+                sync Ability id="843E" source=Shishio
+            }
+            event eye-of-the-thunder-vortex-vortex-of-the-thunder-eye-13198 319.8 name="Eye of the Thunder Vortex/Vortex of the Thunder Eye" {
+                sync Ability source=Shishio {
+                    field id "843A" "843C"
+                }
+            }
+            event unnatural-ailment-unnatural-force-1-13204 320.4 name="Unnatural Ailment/Unnatural Force 1" {
+                sync Ability source=Shishio {
+                    field id "843F" "8440"
+                }
+            }
+            event vortex-of-the-thunder-eye-eye-of-the-thunder-vortex-13238 323.8 name="Vortex of the Thunder Eye/Eye of the Thunder Vortex" {
+                sync Ability source=Shishio {
+                    field id "843B" "843D"
+                }
+            }
+            event unnatural-force-unnatural-ailment-2-13244 324.4 name="Unnatural Force/Unnatural Ailment 2" {
+                sync Ability source=Shishio {
+                    field id "8440" "843F"
+                }
+            }
+            sync 329.4 StartsUsing before=20.0 after=20.0 id="841E" source=Shishio
+            event enkyo-enrage-13394 339.4 name="Enkyo Enrage" {
+                sync Ability id="841E" source=Shishio
+            }
+        }
+    }
+    phase gorai {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10F9"
+            enter StartsUsing resume-at=9.3 id="8534" source="Gorai the Uncaged"
+            enter StartsUsing resume-at=9.3 id="8534" source="Gorai the Uncaged" from="shishio/opening"
+            sync 9.3 StartsUsing before=10000.0 after=0.0 id="8534" source="Gorai the Uncaged"
+            event unenlightenment-20143 14.3 name=Unenlightenment {
+                sync Ability id="8534" source="Gorai the Uncaged"
+            }
+            event middle-20217 21.7 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event seal-of-scurrying-sparks-20280 28.0 name="Seal of Scurrying Sparks" {
+                sync Ability id="8503" source="Gorai the Uncaged"
+            }
+            event flame-and-sulphur-20333 33.3 name="Flame and Sulphur" {
+                sync Ability id="8508" source="Gorai the Uncaged"
+            }
+            event brazen-ballad-20446 44.6 name="Brazen Ballad" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "8509" "850A"
+                }
+            }
+            event falling-rock-20477 47.7 name="Falling Rock" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "853F" "8540"
+                }
+            }
+            event fire-spread-20477 47.7 name="Fire Spread" {
+                sync Ability source="Gorai the Uncaged" {
+                    field id "853C" "853D"
+                }
+            }
+            event greater-ball-of-fire-20480 48.0 name="Greater Ball of Fire" {
+                sync Ability id="8539" source="Gorai the Uncaged"
+            }
+            event impure-purgation-1-20556 55.6 name="Impure Purgation 1" {
+                sync Ability id="8552" source="Gorai the Uncaged"
+            }
+            event impure-purgation-2-20576 57.6 name="Impure Purgation 2" {
+                sync Ability id="8553" source="Gorai the Uncaged"
+            }
+            event middle-20635 63.5 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event thundercall-20687 68.7 name=Thundercall {
+                sync Ability id="8520" source="Gorai the Uncaged"
+            }
+            event humble-hammer-20796 79.6 name="Humble Hammer" {
+                sync Ability id="8502" source="Gorai the Uncaged"
+            }
+            event flintlock-20832 83.2 name=Flintlock {
+                sync Ability id="8526" source="Gorai the Uncaged"
+            }
+            event shock-20836 83.6 name=Shock {
+                sync Ability id="8521" source="Ball of Levin"
+            }
+            event torching-torment-20945 94.5 name="Torching Torment" {
+                sync Ability id="8532" source="Gorai the Uncaged"
+            }
+            event middle-21009 100.9 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event rousing-reincarnation-21080 108.0 name="Rousing Reincarnation" {
+                sync Ability id="8512" source="Gorai the Uncaged"
+            }
+            event malformed-prayer-21143 114.3 name="Malformed Prayer" {
+                sync Ability id="8518" source="Gorai the Uncaged"
+            }
+            event pointed-purgation-1-21263 126.3 name="Pointed Purgation 1" {
+                sync Ability id="8548" source="Gorai the Uncaged"
+            }
+            event burst-1-21264 126.4 name="Burst 1" {
+                sync Ability id="8546" source="Gorai the Uncaged"
+            }
+            event pointed-purgation-2-21324 132.4 name="Pointed Purgation 2" {
+                sync Ability id="8548" source="Gorai the Uncaged"
+            }
+            event burst-2-21324 132.4 name="Burst 2" {
+                sync Ability id="8546" source="Gorai the Uncaged"
+            }
+            event pointed-purgation-3-21384 138.4 name="Pointed Purgation 3" {
+                sync Ability id="8548" source="Gorai the Uncaged"
+            }
+            event burst-3-21384 138.4 name="Burst 3" {
+                sync Ability id="8546" source="Gorai the Uncaged"
+            }
+            event pointed-purgation-4-21444 144.4 name="Pointed Purgation 4" {
+                sync Ability id="8548" source="Gorai the Uncaged"
+            }
+            event burst-4-21444 144.4 name="Burst 4" {
+                sync Ability id="8546" source="Gorai the Uncaged"
+            }
+            event unenlightenment-21557 155.7 name=Unenlightenment {
+                sync Ability id="8534" source="Gorai the Uncaged"
+            }
+            event middle-21631 163.1 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event seal-of-scurrying-sparks-21692 169.2 name="Seal of Scurrying Sparks" {
+                sync Ability id="8503" source="Gorai the Uncaged"
+            }
+            event cloud-to-ground-21785 178.5 name="Cloud to Ground" duration=6.3 {
+                sync Ability id="854D" source="Gorai the Uncaged"
+            }
+            event greater-ball-of-fire-great-ball-of-fire-21805 180.5 name="Greater Ball of Fire/Great Ball of Fire" {
+                sync Ability before=1.0 after=1.0 source="Gorai the Uncaged" {
+                    field id "8539" "853A"
+                }
+            }
+            event great-ball-of-fire-greater-ball-of-fire-21835 183.5 name="Great Ball of Fire/Greater Ball of Fire" {
+                sync Ability before=1.0 after=1.0 source="Gorai the Uncaged" {
+                    field id "853A" "8539"
+                }
+            }
+            event middle-21935 193.5 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event fighting-spirits-22022 202.2 name="Fighting Spirits" {
+                sync Ability id="854F" source="Gorai the Uncaged"
+            }
+            event worldly-pursuit-1-22055 205.5 name="Worldly Pursuit 1" {
+                sync Ability id="8550" source="Gorai the Uncaged"
+            }
+            event worldly-pursuit-2-22086 208.6 name="Worldly Pursuit 2" {
+                sync Ability id="8550" source="Gorai the Uncaged"
+            }
+            event worldly-pursuit-3-22116 211.6 name="Worldly Pursuit 3" {
+                sync Ability id="8550" source="Gorai the Uncaged"
+            }
+            event worldly-pursuit-4-22146 214.6 name="Worldly Pursuit 4" {
+                sync Ability id="8550" source="Gorai the Uncaged"
+            }
+            event worldly-pursuit-5-22176 217.6 name="Worldly Pursuit 5" {
+                sync Ability id="8550" source="Gorai the Uncaged"
+            }
+            event torching-torment-22322 232.2 name="Torching Torment" {
+                sync Ability id="8532" source="Gorai the Uncaged"
+            }
+            event middle-22386 238.6 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event malformed-reincarnation-22458 245.8 name="Malformed Reincarnation" {
+                sync Ability id="8514" source="Gorai the Uncaged"
+            }
+            event malformed-prayer-22522 252.2 name="Malformed Prayer" {
+                sync Ability id="8518" source="Gorai the Uncaged"
+            }
+            event flickering-flame-22653 265.3 name="Flickering Flame" {
+                sync Ability id="8510" source="Gorai the Uncaged"
+            }
+            event burst-1-22673 267.3 name="Burst 1"
+            event burst-2-22699 269.9 name="Burst 2"
+            event burst-3-22719 271.9 name="Burst 3"
+            event fire-spread-1-22726 272.6 name="Fire Spread 1"
+            event fire-spread-2-22746 274.6 name="Fire Spread 2"
+            event middle-22829 282.9 name=--middle-- {
+                sync Ability id="84D3" source="Gorai the Uncaged"
+            }
+            event seal-of-scurrying-sparks-22890 289.0 name="Seal of Scurrying Sparks" {
+                sync Ability id="8503" source="Gorai the Uncaged"
+            }
+            event flame-and-sulphur-22943 294.3 name="Flame and Sulphur" {
+                sync Ability id="8508" source="Gorai the Uncaged"
+            }
+            event brazen-ballad-23056 305.6 name="Brazen Ballad" {
+                sync Ability id="850A" source="Gorai the Uncaged"
+            }
+            event falling-rock-23087 308.7 name="Falling Rock" {
+                sync Ability id="8540" source="Gorai the Uncaged"
+            }
+            event fire-spread-23087 308.7 name="Fire Spread" {
+                sync Ability id="853D" source="Gorai the Uncaged"
+            }
+            event greater-ball-of-fire-23091 309.1 name="Greater Ball of Fire" {
+                sync Ability id="8539" source="Gorai the Uncaged"
+            }
+            event unenlightenment-23183 318.3 name=Unenlightenment {
+                sync Ability id="8534" source="Gorai the Uncaged"
+            }
+            sync 325.4 StartsUsing id="8536" source="Gorai the Uncaged"
+            event living-hell-enrage-23354 335.4 name="Living Hell Enrage" {
+                sync Ability id="8536" source="Gorai the Uncaged"
+            }
+        }
+    }
+    phase moko {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="10FA"
+            enter StartsUsing resume-at=11.4 id="860C" source="Moko the Restless"
+            enter StartsUsing resume-at=11.4 id="860C" source="Moko the Restless" {
+                from "shishio/opening" "gorai/opening"
+            }
+            sync 11.4 StartsUsing before=10000.0 after=10.0 id="860C" source="Moko the Restless"
+            event kenki-release-30164 16.4 name="Kenki Release" {
+                sync Ability id="860C" source="Moko the Restless"
+            }
+            event triple-kasumi-giri-1-30356 35.6 name="Triple Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E4" "85E5" "85E6" "85E7" "85EE" "85EF" "85F0" "85F1"
+                }
+            }
+            event triple-kasumi-giri-2-30386 38.6 name="Triple Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event triple-kasumi-giri-3-30416 41.6 name="Triple Kasumi-giri 3" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event triple-kasumi-giri-1-30557 55.7 name="Triple Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E4" "85E5" "85E6" "85E7" "85EE" "85EF" "85F0" "85F1"
+                }
+            }
+            event triple-kasumi-giri-2-30587 58.7 name="Triple Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event triple-kasumi-giri-3-30617 61.7 name="Triple Kasumi-giri 3" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            sync 63.8 Ability source="Moko the Restless" {
+                field id "871F" "8720"
+            }
+            event lateral-slice-30711 71.1 name="Lateral Slice" {
+                sync Ability id="860D" source="Moko the Restless"
+            }
+            event middle-30772 77.2 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event scarlet-auspice-30833 83.3 name="Scarlet Auspice" {
+                sync Ability id="8600" source="Moko the Restless"
+            }
+            event boundless-scarlet-30889 88.9 name="Boundless Scarlet" {
+                sync Ability id="8599" source="Moko the Restless"
+            }
+            event invocation-of-vengeance-30960 96.0 name="Invocation of Vengeance" {
+                sync Ability id="85BD" source="Moko the Restless"
+            }
+            event fleeting-iai-giri-cast-31081 108.1 name="Fleeting Iai-giri (cast)" {
+                sync Ability id="85C2" source="Moko the Restless"
+            }
+            event jump-31083 108.3 name=--jump-- {
+                sync Ability id="85C3" source="Moko the Restless"
+            }
+            event fleeting-iai-giri-31106 110.6 name="Fleeting Iai-giri" {
+                sync Ability source="Moko the Restless" {
+                    field id "85F6" "85F7" "85F8"
+                }
+            }
+            event explosion-1-31117 111.7 name="Explosion 1" {
+                sync Ability id="8602" source="Moko the Restless"
+            }
+            event vengeful-flame-vengeful-pyre-31118 111.8 name="Vengeful Flame/Vengeful Pyre" {
+                sync Ability source="Moko the Restless" {
+                    field id "8608" "8609"
+                }
+            }
+            event explosion-2-31186 118.6 name="Explosion 2" {
+                sync Ability id="8602" source="Moko the Restless"
+            }
+            event vengeful-pyre-vengeful-flame-31197 119.7 name="Vengeful Pyre/Vengeful Flame" {
+                sync Ability source="Moko the Restless" {
+                    field id "8609" "8608"
+                }
+            }
+            event kenki-release-31276 127.6 name="Kenki Release" {
+                sync Ability id="860C" source="Moko the Restless"
+            }
+            event middle-31348 134.8 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event shadow-twin-31390 139.0 name=Shadow-twin {
+                sync Ability id="85C7" source="Moko the Restless"
+            }
+            event moonless-night-31451 145.1 name="Moonless Night" {
+                sync Ability id="860A" source="Moko the Restless"
+            }
+            event near-edge-far-edge-1-31542 154.2 name="Near Edge/Far Edge 1" {
+                sync Ability source="Moko the Restless" {
+                    field id "85D9" "85D8"
+                }
+            }
+            event double-iai-giri-x2-31542 154.2 name="Double Iai-giri x2" {
+                sync Ability id="85C8" source="Moko's Shadow"
+            }
+            event clearout-x3-31542 154.2 name="Clearout x3" {
+                sync Ability id="8C22" source="Oni's Claw"
+            }
+            event jump-31542 154.2 name=--jump-- {
+                sync Ability id="85C9" source="Moko's Shadow"
+            }
+            event shadow-kasumi-giri-1-31569 156.9 name="Shadow Kasumi-giri 1" {
+                sync Ability id="85F9" source="Moko's Shadow"
+            }
+            event shadow-kasumi-giri-2-31600 160.0 name="Shadow Kasumi-giri 2" {
+                sync Ability source="Moko's Shadow" {
+                    field id "86CC" "86CD" "86CE"
+                }
+            }
+            event moonless-night-31654 165.4 name="Moonless Night" {
+                sync Ability id="860A" source="Moko the Restless"
+            }
+            event far-edge-near-edge-2-31745 174.5 name="Far Edge/Near Edge 2" {
+                sync Ability source="Moko the Restless" {
+                    field id "85D8" "85D9"
+                }
+            }
+            event double-iai-giri-x2-31745 174.5 name="Double Iai-giri x2" {
+                sync Ability id="85C8" source="Moko's Shadow"
+            }
+            event clearout-x3-31745 174.5 name="Clearout x3" {
+                sync Ability id="8C22" source="Oni's Claw"
+            }
+            event jump-31747 174.7 name=--jump-- {
+                sync Ability id="85C9" source="Moko's Shadow"
+            }
+            event shadow-kasumi-giri-1-31768 176.8 name="Shadow Kasumi-giri 1" {
+                sync Ability id="85F9" source="Moko's Shadow"
+            }
+            event shadow-kasumi-giri-2-31798 179.8 name="Shadow Kasumi-giri 2" {
+                sync Ability source="Moko's Shadow" {
+                    field id "86CC" "86CD" "86CE"
+                }
+            }
+            event kenki-release-31871 187.1 name="Kenki Release" {
+                sync Ability id="860C" source="Moko the Restless"
+            }
+            event middle-31953 195.3 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event azure-auspice-32014 201.4 name="Azure Auspice" {
+                sync Ability id="8603" source="Moko the Restless"
+            }
+            event boundless-azure-32070 207.0 name="Boundless Azure" {
+                sync Ability id="859D" source="Moko the Restless"
+            }
+            event upwell-1-32188 218.8 name="Upwell 1" {
+                sync Ability id="8605" source="Moko the Restless"
+            }
+            event upwell-2-32218 221.8 name="Upwell 2" {
+                sync Ability id="8605" source="Moko the Restless"
+            }
+            event upwell-3-32248 224.8 name="Upwell 3" {
+                sync Ability id="8605" source="Moko the Restless"
+            }
+            event middle-32252 225.2 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event upwell-4-32278 227.8 name="Upwell 4" {
+                sync Ability id="8605" source="Moko the Restless"
+            }
+            event triple-kasumi-giri-1-32387 238.7 name="Triple Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E4" "85E5" "85E6" "85E7" "85EE" "85EF" "85F0" "85F1"
+                }
+            }
+            event triple-kasumi-giri-2-32417 241.7 name="Triple Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event triple-kasumi-giri-3-32447 244.7 name="Triple Kasumi-giri 3" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event kenki-release-32518 251.8 name="Kenki Release" {
+                sync Ability id="860C" source="Moko the Restless"
+            }
+            sync 254.9 Ability source="Moko the Restless" {
+                field id "871F" "8720"
+            }
+            event middle-32600 260.0 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event soldiers-of-death-32641 264.1 name="Soldiers of Death" {
+                sync Ability id="8593" source="Moko the Restless"
+            }
+            event shadow-twin-32702 270.2 name=Shadow-twin {
+                sync Ability id="85C7" source="Moko the Restless"
+            }
+            event double-iai-giri-x4-32854 285.4 name="Double Iai-giri x4" {
+                sync Ability id="85C8" source="Moko's Shadow"
+            }
+            event jump-32856 285.6 name=--jump-- {
+                sync Ability id="85C9" source="Moko's Shadow"
+            }
+            event iron-storm-32859 285.9 name="Iron Storm" {
+                sync Ability id="85FF" source="Ashigaru Kyuhei"
+            }
+            event iron-rain-32859 285.9 name="Iron Rain" {
+                sync Ability id="85FE" source="Ashigaru Kyuhei"
+            }
+            event shadow-kasumi-giri-1-32883 288.3 name="Shadow Kasumi-giri 1" {
+                sync Ability id="85F9" source="Moko's Shadow"
+            }
+            event shadow-kasumi-giri-2-32913 291.3 name="Shadow Kasumi-giri 2" {
+                sync Ability source="Moko's Shadow" {
+                    field id "86CC" "86CE"
+                }
+            }
+            event iron-storm-32917 291.7 name="Iron Storm" {
+                sync Ability id="87AA" source="Ashigaru Kyuhei"
+            }
+            event iron-rain-32917 291.7 name="Iron Rain" {
+                sync Ability id="87A9" source="Ashigaru Kyuhei"
+            }
+            event middle-32918 291.8 name=--middle-- {
+                sync Ability id="85AF" source="Moko the Restless"
+            }
+            event triple-kasumi-giri-1-33051 305.1 name="Triple Kasumi-giri 1" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E4" "85E5" "85E6" "85E7" "85EE" "85EF" "85F0" "85F1"
+                }
+            }
+            event triple-kasumi-giri-2-33082 308.2 name="Triple Kasumi-giri 2" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event triple-kasumi-giri-3-33113 311.3 name="Triple Kasumi-giri 3" {
+                sync Ability source="Moko the Restless" {
+                    field id "85E8" "85E9" "85EA" "85EB" "85F2" "85F3" "85F4" "85F5"
+                }
+            }
+            event kenki-release-33183 318.3 name="Kenki Release" {
+                sync Ability id="860C" source="Moko the Restless"
+            }
+            sync 321.4 Ability source="Moko the Restless" {
+                field id "871F" "8720"
+            }
+            event lateral-slice-33288 328.8 name="Lateral Slice" {
+                sync Ability id="860D" source="Moko the Restless"
+            }
+            event kenki-release-33368 336.8 name="Kenki Release" {
+                sync Ability id="860C" source="Moko the Restless"
+            }
+            sync 342.0 StartsUsing before=10.0 after=10.0 id="85E2" source="Moko the Restless"
+            event kenki-release-enrage-33520 352.0 name="Kenki Release Enrage" {
+                sync Ability id="85E2" source="Moko the Restless"
+            }
+        }
+    }
+}

@@ -1,0 +1,588 @@
+// Adapted from cactbot's 06-ew/dungeon/another_aloalo_island.txt.
+timeline 2 "Another Aloalo Island" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1146" "1147" "1148"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase ketuduke {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1146"
+            sync 10.2 StartsUsing before=20.0 after=20.0 id="8AD4" source=Ketuduke
+            event tidal-roar-10152 15.2 name="Tidal Roar" {
+                sync Ability id="8AD4" source=Ketuduke
+            }
+            event middle-10220 22.0 name=--middle-- {
+                sync Ability id="8A77" source=Ketuduke
+            }
+            event spring-crystals-1-10270 27.0 name="Spring Crystals 1" {
+                sync Ability id="8AA8" source=Ketuduke
+            }
+            event bubble-net-10340 34.0 name="Bubble Net" {
+                sync Ability id="8AAD" source=Ketuduke
+            }
+            event hydrobullet-hydrofall-buff-10410 41.0 name="Hydrobullet/Hydrofall (buff)" {
+                sync Ability source=Ketuduke {
+                    field id "8AB8" "8AB4"
+                }
+            }
+            event fluke-gale-cast-10500 50.0 name="Fluke Gale (cast)" {
+                sync Ability id="8AB1" source=Ketuduke
+            }
+            event fluke-gale-1-10600 60.0 name="Fluke Gale 1" {
+                sync Ability id="8AB2" source=Ketuduke
+            }
+            event fluke-gale-2-10620 62.0 name="Fluke Gale 2" {
+                sync Ability id="8AB3" source=Ketuduke
+            }
+            event saturate-10650 65.0 name=Saturate {
+                sync Ability id="8AAC" source="Spring Crystal"
+            }
+            event hydrobullet-hydrofall-10651 65.1 name="Hydrobullet/Hydrofall" {
+                sync Ability source=Ketuduke {
+                    field id "8ABA" "8AB7"
+                }
+            }
+            event hydrofall-hydrobullet-buff-10740 74.0 name="Hydrofall/Hydrobullet (buff)" {
+                sync Ability source=Ketuduke {
+                    field id "8AB4" "8AB8"
+                }
+            }
+            event hydrobullet-hydrofall-buff-10771 77.1 name="Hydrobullet/Hydrofall (buff)" {
+                sync Ability source=Ketuduke {
+                    field id "8C6D" "8AB5"
+                }
+            }
+            event blowing-bubbles-10843 84.3 name="Blowing Bubbles" {
+                sync Ability id="8ABD" source=Ketuduke
+            }
+            event hydrobomb-x3-10914 91.4 name="Hydrobomb x3" {
+                sync Ability id="8AD0" source=Ketuduke
+            }
+            event hydrofall-hydrobullet-10963 96.3 name="Hydrofall/Hydrobullet" {
+                sync Ability source=Ketuduke {
+                    field id "8AB7" "8ABA"
+                }
+            }
+            event hydrobomb-x3-10996 99.6 name="Hydrobomb x3" {
+                sync Ability id="8AD0" source=Ketuduke
+            }
+            event hydrobullet-hydrobullet-11025 102.5 name="Hydrobullet/Hydrobullet" {
+                sync Ability source=Ketuduke {
+                    field id "8ABA" "8AB7"
+                }
+            }
+            event hydrofall-buff-11136 113.6 name="Hydrofall (buff)" {
+                sync Ability id="8AB4" source=Ketuduke
+            }
+            event strewn-bubbles-11189 118.9 name="Strewn Bubbles" {
+                sync Ability id="8ABB" source=Ketuduke
+            }
+            event receding-twintides-encroaching-twintides-11303 130.3 name="Receding Twintides/Encroaching Twintides" {
+                sync Ability source=Ketuduke {
+                    field id "8ACC" "8ACE"
+                }
+            }
+            event sphere-shatter-1-11309 130.9 name="Sphere Shatter 1" {
+                sync Ability id="8ABC" source=Ketuduke
+            }
+            event far-tide-near-tide-11334 133.4 name="Far Tide/Near Tide" {
+                sync Ability source=Ketuduke {
+                    field id "8ACF" "8ACD"
+                }
+            }
+            event sphere-shatter-2-11340 134.0 name="Sphere Shatter 2" {
+                sync Ability id="8ABC" source=Ketuduke
+            }
+            event hydrofall-11340 134.0 name=Hydrofall {
+                sync Ability id="8AB7" source=Ketuduke
+            }
+            event hydrobullet-buff-11437 143.7 name="Hydrobullet (buff)" {
+                sync Ability id="8AB8" source=Ketuduke
+            }
+            event roar-11497 149.7 name=Roar {
+                sync Ability id="8AC4" source=Ketuduke
+            }
+            event spring-crystals-2-11546 154.6 name="Spring Crystals 2" {
+                sync Ability id="8AA8" source=Ketuduke
+            }
+            event bubble-net-11646 164.6 name="Bubble Net" {
+                sync Ability id="8AC5" source=Ketuduke
+            }
+            event hydrobullet-11770 177.0 name=Hydrobullet {
+                sync Ability id="8ABA" source=Ketuduke
+            }
+            event saturate-11776 177.6 name=Saturate {
+                sync Ability id="8AAC" source="Spring Crystal"
+            }
+            event updraft-11827 182.7 name=Updraft {
+                sync Ability id="8AC7" source=Ketuduke
+            }
+            event hundred-lashings-11841 184.1 name="Hundred Lashings" {
+                sync Ability id="8ACA" source="Aloalo Zaratan"
+            }
+            event middle-11907 190.7 name=--middle-- {
+                sync Ability id="8A77" source=Ketuduke
+            }
+            event hydrofall-hydrobullet-buff-11994 199.4 name="Hydrofall/Hydrobullet (buff)" {
+                sync Ability source=Ketuduke {
+                    field id "8AB4" "8AB8"
+                }
+            }
+            event hydrobullet-hydrofall-buff-12024 202.4 name="Hydrobullet/Hydrofall (buff)" {
+                sync Ability source=Ketuduke {
+                    field id "8C6D" "8AB5"
+                }
+            }
+            event angry-seas-12104 210.4 name="Angry Seas" {
+                sync Ability id="8AC1" source=Ketuduke
+            }
+            event hydrofall-hydrobullet-12116 211.6 name="Hydrofall/Hydrobullet" {
+                sync Ability source=Ketuduke {
+                    field id "8AB7" "8ABA"
+                }
+            }
+            event hydrobullet-hydrobullet-12122 212.2 name="Hydrobullet/Hydrobullet" {
+                sync Ability {
+                    field id "8ABA" "8AB7"
+                }
+            }
+            event spring-crystals-3-12148 214.8 name="Spring Crystals 3" {
+                sync Ability id="8AA8" source=Ketuduke
+            }
+            event hydrobullet-12168 216.8 name=Hydrobullet {
+                sync Ability id="8ABA" source=Ketuduke
+            }
+            event bubble-net-12218 221.8 name="Bubble Net" {
+                sync Ability id="8AAD" source=Ketuduke
+            }
+            event fluke-typhoon-cast-12278 227.8 name="Fluke Typhoon (cast)" {
+                sync Ability id="8AAF" source=Ketuduke
+            }
+            event fluke-typhoon-12338 233.8 name="Fluke Typhoon" {
+                sync Ability id="8AB0" source=Ketuduke
+            }
+            event saturate-12364 236.4 name=Saturate {
+                sync Ability id="8AAB" source="Spring Crystal"
+            }
+            event burst-x4-12388 238.8 name="Burst x4" {
+                sync Ability id="8AC2" source=Ketuduke
+            }
+            event spring-crystals-4-12467 246.7 name="Spring Crystals 4" {
+                sync Ability id="8AA8" source=Ketuduke
+            }
+            event bubble-net-12537 253.7 name="Bubble Net" {
+                sync Ability id="8AAD" source=Ketuduke
+            }
+            event hydrobullet-hydrofall-buff-12607 260.7 name="Hydrobullet/Hydrofall (buff)" {
+                sync Ability source=Ketuduke {
+                    field id "8AB8" "8AB4"
+                }
+            }
+            event fluke-gale-cast-12698 269.8 name="Fluke Gale (cast)" {
+                sync Ability id="8AB1" source=Ketuduke
+            }
+            event fluke-gale-1-12799 279.9 name="Fluke Gale 1" {
+                sync Ability id="8AB2" source=Ketuduke
+            }
+            event fluke-gale-2-12819 281.9 name="Fluke Gale 2" {
+                sync Ability id="8AB3" source=Ketuduke
+            }
+            event saturate-12849 284.9 name=Saturate {
+                sync Ability id="8AAC" source="Spring Crystal"
+            }
+            event hydrobullet-hydrofall-12850 285.0 name="Hydrobullet/Hydrofall" {
+                sync Ability source=Ketuduke {
+                    field id "8ABA" "8AB7"
+                }
+            }
+            event hydrofall-buff-12939 293.9 name="Hydrofall (buff)" {
+                sync Ability id="8AB4" source=Ketuduke
+            }
+            event strewn-bubbles-12992 299.2 name="Strewn Bubbles" {
+                sync Ability id="8ABB" source=Ketuduke
+            }
+            event receding-twintides-encroaching-twintides-13106 310.6 name="Receding Twintides/Encroaching Twintides" {
+                sync Ability source=Ketuduke {
+                    field id "8ACC" "8ACE"
+                }
+            }
+            event sphere-shatter-1-13112 311.2 name="Sphere Shatter 1" {
+                sync Ability id="8ABC" source=Ketuduke
+            }
+            event far-tide-near-tide-13137 313.7 name="Far Tide/Near Tide" {
+                sync Ability source=Ketuduke {
+                    field id "8ACF" "8ACD"
+                }
+            }
+            event sphere-shatter-2-13143 314.3 name="Sphere Shatter 2" {
+                sync Ability id="8ABC" source=Ketuduke
+            }
+            event hydrofall-13143 314.3 name=Hydrofall {
+                sync Ability id="8AB7" source=Ketuduke
+            }
+            event tidal-roar-13250 325.0 name="Tidal Roar" {
+                sync Ability id="8AD4" source=Ketuduke
+            }
+            sync 331.8 StartsUsing id="8AD6" source=Ketuduke
+            event tidal-roar-enrage-13418 341.8 name="Tidal Roar Enrage" {
+                sync Ability id="8AD6" source=Ketuduke
+            }
+        }
+    }
+    phase lala {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1147"
+            sync 6.1 StartsUsing before=20.0 after=20.0 id="88AE" source=Lala
+            event inferno-theorem-20111 11.1 name="Inferno Theorem" {
+                sync Ability id="88AE" source=Lala
+            }
+            event middle-20132 13.2 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+            event angular-addition-20183 18.3 name="Angular Addition" {
+                sync Ability source=Lala {
+                    field id "8889" "8D2E"
+                }
+            }
+            event arcane-blight-20264 26.4 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "888B" "888C" "888D" "888E"
+                }
+            }
+            event middle-20296 29.6 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+            event analysis-20347 34.7 name=Analysis {
+                sync Ability id="8895" source=Lala
+            }
+            event arcane-array-1-20398 39.8 name="Arcane Array 1" {
+                sync Ability id="8890" source=Lala
+            }
+            event angular-addition-20449 44.9 name="Angular Addition" {
+                sync Ability source=Lala {
+                    field id "8889" "8D2E"
+                }
+            }
+            event bright-pulse-20456 45.6 name="Bright Pulse" {
+                sync Ability id="8891" source=Lala
+            }
+            event radiance-1-20469 46.9 name="Radiance 1" {
+                sync Ability id="8894" source="Arcane Globe"
+            }
+            event arcane-blight-20530 53.0 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "888B" "888C" "888D" "888E"
+                }
+            }
+            event radiance-2-20541 54.1 name="Radiance 2"
+            event targeted-light-20612 61.2 name="Targeted Light" {
+                sync Ability id="8CDE" source=Lala
+            }
+            event strategic-strike-20725 72.5 name="Strategic Strike" {
+                sync Ability id="88AD" source=Lala
+            }
+            event planar-tactics-20856 85.6 name="Planar Tactics" {
+                sync Ability id="8898" source=Lala
+            }
+            event arcane-mine-21007 100.7 name="Arcane Mine" {
+                sync Ability id="8899" source=Lala
+            }
+            event symmetric-surge-x2-21086 108.6 name="Symmetric Surge x2" {
+                sync Ability id="889E" source=Lala
+            }
+            event inferno-theorem-21128 112.8 name="Inferno Theorem" {
+                sync Ability id="88AE" source=Lala
+            }
+            event strategic-strike-21229 122.9 name="Strategic Strike" {
+                sync Ability id="88AD" source=Lala
+            }
+            event middle-21311 131.1 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+            event spatial-tactics-21383 138.3 name="Spatial Tactics" {
+                sync Ability id="88A0" source=Lala
+            }
+            event arcane-array-2-21434 143.4 name="Arcane Array 2" {
+                sync Ability id="889F" source=Lala
+            }
+            event bright-pulse-21492 149.2 name="Bright Pulse" {
+                sync Ability id="8891" source=Lala
+            }
+            event inferno-divide-1-21505 150.5 name="Inferno Divide 1" {
+                sync Ability before=1.0 after=1.0 id="8893" source="Arcane Font"
+            }
+            event radiance-21505 150.5 name=Radiance {
+                sync Ability id="8D1F" source="Arcane Globe"
+            }
+            event inferno-divide-2-21529 152.9 name="Inferno Divide 2" {
+                sync Ability before=1.0 after=1.0 id="8893" source="Arcane Font"
+            }
+            event inferno-divide-3-21566 156.6 name="Inferno Divide 3" {
+                sync Ability before=1.0 after=1.0 id="8893" source="Arcane Font"
+            }
+            event angular-addition-21576 157.6 name="Angular Addition" {
+                sync Ability source=Lala {
+                    field id "8889" "8D2E"
+                }
+            }
+            event inferno-divide-4-21578 157.8 name="Inferno Divide 4" {
+                sync Ability before=1.0 after=1.0 id="8893" source="Arcane Font"
+            }
+            event inferno-divide-5-21602 160.2 name="Inferno Divide 5" {
+                sync Ability before=1.0 after=1.0 id="8893" source="Arcane Font"
+            }
+            event arcane-blight-21656 165.6 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "888B" "888C" "888D" "888E"
+                }
+            }
+            event inferno-theorem-21737 173.7 name="Inferno Theorem" {
+                sync Ability id="88AE" source=Lala
+            }
+            event inferno-theorem-21848 184.8 name="Inferno Theorem" {
+                sync Ability id="88AE" source=Lala
+            }
+            event symmetric-surge-21969 196.9 name="Symmetric Surge" {
+                sync Ability id="88A1" source=Lala
+            }
+            event constructive-figure-22020 202.0 name="Constructive Figure" {
+                sync Ability id="88A3" source=Lala
+            }
+            event arcane-plot-22071 207.1 name="Arcane Plot" {
+                sync Ability id="88A2" source=Lala
+            }
+            event bright-pulse-22129 212.9 name="Bright Pulse" {
+                sync Ability id="8891" source=Lala
+            }
+            event arcane-point-22212 221.2 name="Arcane Point" {
+                sync Ability id="88A5" source=Lala
+            }
+            event aero-ii-22218 221.8 name="Aero II" {
+                sync Ability id="88A4" source="Aloalo Golem"
+            }
+            event powerful-light-22220 222.0 name="Powerful Light" {
+                sync Ability id="88A6" source=Lala
+            }
+            event explosive-theorem-22303 230.3 name="Explosive Theorem" {
+                sync Ability id="88A7" source=Lala
+            }
+            event symmetric-surge-x2-22347 234.7 name="Symmetric Surge x2" {
+                sync Ability id="889E" source=Lala
+            }
+            event telluric-theorem-22354 235.4 name="Telluric Theorem" {
+                sync Ability id="88A9" source=Lala
+            }
+            event strategic-strike-22484 248.4 name="Strategic Strike" {
+                sync Ability id="88AD" source=Lala
+            }
+            event inferno-theorem-22565 256.5 name="Inferno Theorem" {
+                sync Ability id="88AE" source=Lala
+            }
+            event middle-22636 263.6 name=--middle-- {
+                sync Ability id="8874" source=Lala
+            }
+            event analysis-22690 269.0 name=Analysis {
+                sync Ability id="8895" source=Lala
+            }
+            event arcane-array-3-22741 274.1 name="Arcane Array 3" {
+                sync Ability id="8890" source=Lala
+            }
+            event angular-addition-22792 279.2 name="Angular Addition" {
+                sync Ability source=Lala {
+                    field id "8889" "8D2E"
+                }
+            }
+            event bright-pulse-22799 279.9 name="Bright Pulse" {
+                sync Ability id="8891" source=Lala
+            }
+            event radiance-1-22812 281.2 name="Radiance 1" {
+                sync Ability id="8894" source="Arcane Globe"
+            }
+            event arcane-blight-22873 287.3 name="Arcane Blight" {
+                sync Ability source=Lala {
+                    field id "888B" "888C" "888D" "888E"
+                }
+            }
+            event radiance-2-22909 290.9 name="Radiance 2" {
+                sync Ability id="8894" source="Arcane Globe"
+            }
+            event targeted-light-22956 295.6 name="Targeted Light" {
+                sync Ability id="8CDE" source=Lala
+            }
+            event strategic-strike-23067 306.7 name="Strategic Strike" {
+                sync Ability id="88AD" source=Lala
+            }
+            event inferno-theorem-23168 316.8 name="Inferno Theorem" {
+                sync Ability id="88AE" source=Lala
+            }
+            sync 319.9 StartsUsing before=20.0 after=20.0 id="8C25" source=Lala
+            event inferno-theorem-enrage-23299 329.9 name="Inferno Theorem Enrage" {
+                sync Ability id="8C25" source=Lala
+            }
+        }
+    }
+    phase statice {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1148"
+            sync 8.8 StartsUsing before=20.0 after=20.0 id="8949" source=Statice
+            event aero-iv-30138 13.8 name="Aero IV" {
+                sync Ability id="8949" source=Statice
+            }
+            event middle-30180 18.0 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event trick-reload-30234 23.4 name="Trick Reload" {
+                sync Ability id="894A" source=Statice
+            }
+            event trapshooting-1-30382 38.2 name="Trapshooting 1" {
+                sync Ability id="8D1A" source=Statice
+            }
+            event trigger-happy-30486 48.6 name="Trigger Happy" {
+                sync Ability id="894B" source=Statice
+            }
+            event ring-a-ring-o-explosions-30565 56.5 name="Ring a Ring o' Explosions" {
+                sync Ability id="895C" source=Statice
+            }
+            event trapshooting-2-30706 70.6 name="Trapshooting 2" {
+                sync Ability id="8959" source=Statice
+            }
+            event burst-30746 74.6 name=Burst {
+                sync Ability id="895D" source=Bomb
+            }
+            event middle-30818 81.8 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event trick-reload-30874 87.4 name="Trick Reload" {
+                sync Ability id="894A" source=Statice
+            }
+            event ring-a-ring-o-explosions-31012 101.2 name="Ring a Ring o' Explosions" {
+                sync Ability id="895C" source=Statice
+            }
+            event dartboard-of-dancing-explosives-31063 106.3 name="Dartboard of Dancing Explosives " {
+                sync Ability id="8CBD" source=Statice
+            }
+            event trapshooting-1-31201 120.1 name="Trapshooting 1" {
+                sync Ability id="8959" source=Statice
+            }
+            event burst-31220 122.0 name=Burst {
+                sync Ability id="895D" source=Bomb
+            }
+            event uncommon-ground-31253 125.3 name="Uncommon Ground" {
+                sync Ability id="8954" source=Statice
+            }
+            event middle-31323 132.3 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event surprise-balloon-31377 137.7 name="Surprise Balloon" {
+                sync Ability id="894D" source=Statice
+            }
+            event beguiling-glitter-31448 144.8 name="Beguiling Glitter" {
+                sync Ability id="8963" source=Statice
+            }
+            event surprise-needle-1-31498 149.8 name="Surprise Needle 1"
+            event pop-1-31507 150.7 name="Pop 1" {
+                sync Ability id="894E" source=Statice
+            }
+            event surprise-needle-2-31515 151.5 name="Surprise Needle 2"
+            event trigger-happy-31524 152.4 name="Trigger Happy" {
+                sync Ability id="894B" source=Statice
+            }
+            event surprise-needle-3-31532 153.2 name="Surprise Needle 3"
+            event surprise-needle-4-31549 154.9 name="Surprise Needle 4"
+            event pop-2-31556 155.6 name="Pop 2" {
+                sync Ability id="894E" source=Statice
+            }
+            event trapshooting-2-31604 160.4 name="Trapshooting 2" {
+                sync Ability id="8959" source=Statice
+            }
+            event aero-iv-31725 172.5 name="Aero IV" {
+                sync Ability id="8949" source=Statice
+            }
+            event untargetable-31797 179.7 name=--untargetable--
+            event middle-31797 179.7 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event ring-a-ring-o-explosions-31841 184.1 name="Ring a Ring o' Explosions" {
+                sync Ability id="895C" source=Statice
+            }
+            event present-box-1-31892 189.2 name="Present Box 1" {
+                sync Ability id="8955" source=Statice
+            }
+            event fireworks-cast-31943 194.3 name="Fireworks (cast)" {
+                sync Ability id="895E" source=Statice
+            }
+            event fireworks-32040 204.0 name=Fireworks {
+                sync Ability id="895F" source=Statice
+            }
+            event burst-32042 204.2 name=Burst {
+                sync Ability id="895D" source=Bomb
+            }
+            event faerie-ring-32043 204.3 name="Faerie Ring" {
+                sync Ability id="8956" source="Surprising Staff"
+            }
+            event targetable-32063 206.3 name=--targetable--
+            event shocking-abandon-32125 212.5 name="Shocking Abandon" {
+                sync Ability id="8948" source=Statice
+            }
+            event pinwheeling-dartboard-32227 222.7 name="Pinwheeling Dartboard" {
+                sync Ability id="8CBC" source=Statice
+            }
+            event fireworks-cast-32314 231.4 name="Fireworks (cast)" {
+                sync Ability id="895E" source=Statice
+            }
+            event fire-spread-32334 233.4 name="Fire Spread" duration=11.0 {
+                sync Ability id="8952" source=Statice
+            }
+            event fireworks-32413 241.3 name=Fireworks {
+                sync Ability id="895F" source=Statice
+            }
+            event uncommon-ground-32416 241.6 name="Uncommon Ground" {
+                sync Ability id="8954" source=Statice
+            }
+            event aero-iv-32536 253.6 name="Aero IV" {
+                sync Ability id="8949" source=Statice
+            }
+            event middle-32608 260.8 name=--middle-- {
+                sync Ability id="8927" source=Statice
+            }
+            event beguiling-glitter-32665 266.5 name="Beguiling Glitter" {
+                sync Ability id="8963" source=Statice
+            }
+            event trick-reload-32736 273.6 name="Trick Reload" {
+                sync Ability id="894A" source=Statice
+            }
+            event trapshooting-1-32884 288.4 name="Trapshooting 1" {
+                sync Ability id="8D1A" source=Statice
+            }
+            event present-box-2-32955 295.5 name="Present Box 2" {
+                sync Ability id="8955" source=Statice
+            }
+            event ring-a-ring-o-explosions-33022 302.2 name="Ring a Ring o' Explosions" {
+                sync Ability id="895C" source=Statice
+            }
+            event trigger-happy-33096 309.6 name="Trigger Happy" {
+                sync Ability id="894B" source=Statice
+            }
+            event faerie-ring-33102 310.2 name="Faerie Ring" {
+                sync Ability id="8956" source="Surprising Staff"
+            }
+            event trapshooting-2-33165 316.5 name="Trapshooting 2" {
+                sync Ability id="8959" source=Statice
+            }
+            event burst-33204 320.4 name=Burst {
+                sync Ability id="895D" source=Bomb
+            }
+            event aero-iv-33276 327.6 name="Aero IV" {
+                sync Ability id="8949" source=Statice
+            }
+            event aero-iv-33357 335.7 name="Aero IV" {
+                sync Ability id="8949" source=Statice
+            }
+            sync 338.8 StartsUsing id="8C23" source=Statice
+            event aero-iv-enrage-33488 348.8 name="Aero IV Enrage" {
+                sync Ability id="8C23" source=Statice
+            }
+        }
+    }
+}

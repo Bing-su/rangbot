@@ -1,0 +1,28 @@
+[messages]
+awayFromTetheredRock = "Away from tethered rock"
+getTowers = "Get towers"
+hideBehindBoulder = "Hide Behind Boulder"
+inThenOut = "In => Out"
+outThenIn = "Out => In"
+stampede = "Stampede from $t(lane.{{side}}) ($t(lane.{{row}}) Row)"
+"lane.east" = "East"
+"lane.middleNorth" = "Middle-North"
+"lane.middleSouth" = "Middle-South"
+"lane.north" = "North"
+"lane.south" = "South"
+"lane.west" = "West"
+
+[logText]
+cagnazzoSurge = 'No more games!.*?'
+
+[names]
+Albion = "$&"
+"Albus Griffin" = "$&"
+Cagnazzo = "$&"
+"Galatea Magna" = "$&"
+
+[timeline]
+"Left Slam/Right Slam" = "Left/Right Slam"
+"Waxing Cycle/Waning Cycle" = "Waxing/Waning Cycle"
+--targetable-- = "$t(global.targetable)"
+--untargetable-- = "$t(global.untargetable)"

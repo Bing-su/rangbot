@@ -1,0 +1,13 @@
+[messages]
+fireOrb = "Under Orb {{num}}"
+bioOrb = "Behind Orb {{num}}"
+fireThenBio = "Get Under => Behind Orb {{num}}"
+bioThenFire = "Get Behind => Under Orb {{num}}"
+emptySpot = "Go behind empty spot"
+stillClone = "Go behind still clone"
+
+[names]
+"Berserker Sphere" = "$&"
+Cinduruva = "$&"
+Minduruva = "$&"
+Sanduruva = "$&"

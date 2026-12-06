@@ -1,0 +1,10 @@
+[messages]
+aoeGetMiddle = "AoE + Get Middle"
+behindAvoidTentacles = "Get Behind (Avoid Tentacles)"
+betweenPlatforms = "Stand Between Platforms"
+
+[names]
+Arkas = "$&"
+Lyngbakr = "$&"
+"Mammoth Tentacle" = "$&"
+Octomammoth = "$&"

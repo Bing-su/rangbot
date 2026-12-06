@@ -1,0 +1,18 @@
+[messages]
+frontThenBack = "Front => Back"
+backThenFront = "Back => Front"
+underBack = "Under => Back"
+sidesBack = "Sides => Back"
+underFront = "Under => Front"
+sidesFront = "Sides => Front"
+frontThenBackSpeech = "Front then Back"
+backThenFrontSpeech = "Back then Front"
+underBackSpeech = "Under then Back"
+sidesBackSpeech = "Sides then Back"
+underFrontSpeech = "Under then Front"
+sidesFrontSpeech = "Sides then Front"
+northSouthEdge = "Go North / South edge"
+eastWestEdge = "Go East / West edge"
+
+[names]
+"Chi" = "$&"

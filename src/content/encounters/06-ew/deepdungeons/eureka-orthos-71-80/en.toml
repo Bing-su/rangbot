@@ -1,0 +1,20 @@
+[messages]
+frontOrSides = "Go Front / Sides"
+pullIntoSafeSpot = "Get pulled into safe spot"
+pushIntoSafeSpot = "Get pushed into safe spot"
+stayBehind = "Get Behind (Stay Behind)"
+stunOrBreakLineOfSight = "Stun or Break line-of-sight to {{target}}"
+
+[names]
+"Bird of Orthos" = "$&"
+"Orthos Coeurl" = "$&"
+"Orthos Flamebeast" = "$&"
+"Orthos Gulo Gulo" = "$&"
+"Orthos Kargas" = "$&"
+"Orthos Primelephas" = "$&"
+"Orthos Sasquatch" = "$&"
+"Orthos Skatene" = "$&"
+"Orthos Thunderbeast" = "$&"
+"Orthos Toco Toco" = "$&"
+Proto-Kaliya = "$&"
+"Weapons Drone" = "$&"

@@ -1,0 +1,18 @@
+[messages]
+frontThenBack = "앞으로 => 뒤로"
+backThenFront = "뒤로 => 앞으로"
+underBack = "안으로 => 뒤로"
+sidesBack = "옆으로 => 뒤로"
+underFront = "안으로 => 앞으로"
+sidesFront = "옆으로 => 앞으로"
+frontThenBackSpeech = "앞으로 그리고 뒤로"
+backThenFrontSpeech = "뒤로 그리고 앞으로"
+underBackSpeech = "안으로 그리고 뒤로"
+sidesBackSpeech = "옆으로 그리고 뒤로"
+underFrontSpeech = "안으로 그리고 앞으로"
+sidesFrontSpeech = "옆으로 그리고 앞으로"
+northSouthEdge = "남/북쪽 끝으로"
+eastWestEdge = "동/서쪽 끝으로"
+
+[names]
+"Chi" = "키"

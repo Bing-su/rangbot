@@ -1,0 +1,8 @@
+[messages]
+rareSpawn = "{{name}} 등장!"
+mandragorasSpawn = "만드라즈 등장, 순서대로 잡기"
+moveAround = "움직이기!"
+
+[names]
+"Lucky Face" = "행운의 얼굴"
+"Lucky Sphinx" = "행운의 스핑크스"

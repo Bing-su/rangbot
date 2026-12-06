@@ -1,0 +1,6 @@
+[messages]
+getFront = "Get Front"
+awayFromJump = "Away from jump"
+
+[names]
+"Arch-Eta" = "$&"

@@ -1,0 +1,237 @@
+// Adapted from cactbot's 06-ew/dungeon/the_fell_court_of_troia.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Fell Court of Troia" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1058" "1059" "105A"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase dreamers {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1058"
+            enter SystemLogMessage id="7DC" param1="1058" from="dreamers/opening" at=0.1 before=0.0 after=100000.0
+        }
+        step dark-vision {
+            // Both early waves share this cast and impact timing. Their ordinal is unknown.
+            enter StartsUsing id="73B8" source="Evil Dreamer" resume-at=0.0
+            enter StartsUsing id="73B8" source="Evil Dreamer" from="dreamers/dark-vision" at=8.0 before=0.0 after=100000.0
+            event dark-vision-12080 8.0 name="Dark Vision" {
+                sync Ability id="73B8" source="Evil Dreamer"
+            }
+            // Without the wave ordinal or a source cast length, only the effect fixes Gravity's time.
+            reaction void-gravity {
+                on Ability id="73BA" source="Evil Dreamer"
+                event void-gravity-14080 0.0 name="Void Gravity"
+            }
+        }
+        step unite-mare {
+            enter StartsUsing id="73BB" source="Evil Dreamer" resume-at=0.0
+            enter StartsUsing id="73BB" source="Evil Dreamer" from="dreamers/dark-vision"
+            event dark-vision-16080 8.0 name="Dark Vision" {
+                sync Ability id="73BB" source="Evil Dreamer"
+            }
+            event unite-mare-16080 8.0 name="Unite Mare" {
+                sync Ability id="73BC" source="Evil Dreamer"
+            }
+        }
+        step nightmare-pending {
+            // The source uses this cast ID again for enrage. Wait for a timed Unite Mare effect.
+            enter StartsUsing id="73BE" source="Evil Dreamer" {
+                from "dreamers/opening" "dreamers/dark-vision" "dreamers/unite-mare"
+            }
+        }
+        step nightmare {
+            enter Ability id="73B6" source="Evil Dreamer" from="dreamers/nightmare-pending" at=17.0 resume-at=17.0
+            enter Ability id="73B6" source="Evil Dreamer" from="dreamers/nightmare-pending" at=28.0 resume-at=28.0
+            enter Ability id="73B6" source="Evil Dreamer" from="dreamers/nightmare-pending" at=39.0 resume-at=39.0
+            enter Ability id="73B6" source="Evil Dreamer" from="dreamers/nightmare-pending" at=50.0 resume-at=50.0
+            event unite-mare-18170 17.0 name="Unite Mare" {
+                sync Ability id="73B6" source="Evil Dreamer"
+            }
+            event unite-mare-18280 28.0 name="Unite Mare" {
+                sync Ability id="73B6" source="Evil Dreamer"
+            }
+            event unite-mare-18390 39.0 name="Unite Mare" {
+                sync Ability id="73B6" source="Evil Dreamer"
+            }
+            event unite-mare-18500 50.0 name="Unite Mare" {
+                sync Ability id="73B6" source="Evil Dreamer"
+            }
+            event endless-nightmare-enrage-18600 60.0 name="Endless Nightmare Enrage" {
+                sync StartsUsing id="73BE" source="Evil Dreamer"
+            }
+        }
+    }
+    phase beatrice {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1059"
+            enter SystemLogMessage id="7DC" param1="1059" from="beatrice/opening" at=0.1 before=0.0 after=100000.0
+            event middle-20113 11.3 name=--middle-- {
+                sync Ability id="747C" source=Beatrice
+            }
+            event eye-of-troia-20165 16.5 name="Eye of Troia" {
+                sync Ability id="747A" source=Beatrice
+            }
+            event death-foreseen-20225 22.5 name="Death Foreseen" {
+                sync Ability id="747D" source=Beatrice
+            }
+            event beatific-scorn-x4-20297 29.7 name="Beatific Scorn x4"
+            event beatific-scorn-1-20405 40.5 name="Beatific Scorn 1"
+            event beatific-scorn-2-20422 42.2 name="Beatific Scorn 2"
+            event beatific-scorn-3-20438 43.8 name="Beatific Scorn 3"
+            event beatific-scorn-4-20455 45.5 name="Beatific Scorn 4"
+            sync 48.4 Ability id="747B" source=Beatrice
+            event hush-20606 60.6 name=Hush {
+                sync Ability id="7480" source=Beatrice
+            }
+            event middle-20677 67.7 name=--middle-- {
+                sync Ability id="747C" source=Beatrice
+            }
+        }
+        step rotation {
+            enter Ability id="747E" source=Beatrice from="beatrice/opening" at=74.0
+            after 74.0 from="beatrice/opening"
+            enter Ability id="747E" source=Beatrice from="beatrice/rotation" at=90.2 before=80.0 after=80.0
+            event voidshaker-20740 0.0 name=Voidshaker
+            event void-nail-20770 3.0 name="Void Nail" {
+                sync Ability id="747F" source=Beatrice
+            }
+            event middle-20842 10.2 name=--middle-- {
+                sync Ability id="747C" source=Beatrice
+            }
+            event eye-of-troia-20894 15.4 name="Eye of Troia" {
+                sync Ability id="747A" source=Beatrice
+            }
+            event death-foreseen-1-21005 26.5 name="Death Foreseen 1" {
+                sync Ability id="7484" source=Beatrice
+            }
+            event toric-void-21005 26.5 name="Toric Void" {
+                sync Ability id="7485" source=Beatrice
+            }
+            event death-foreseen-2-21045 30.5 name="Death Foreseen 2" {
+                sync Ability id="7484" source=Beatrice
+            }
+            event toric-void-21046 30.6 name="Toric Void" {
+                sync Ability id="79E6" source=Beatrice
+            }
+            event void-nail-21074 33.4 name="Void Nail" {
+                sync Ability id="747F" source=Beatrice
+            }
+            event middle-21148 40.8 name=--middle-- {
+                sync Ability id="747C" source=Beatrice
+            }
+            event beatific-scorn-x4-21200 46.0 name="Beatific Scorn x4"
+            event antipressure-21229 48.9 name=Antipressure {
+                sync Ability id="79E8" source=Beatrice
+            }
+            event beatific-scorn-1-21307 56.7 name="Beatific Scorn 1"
+            event beatific-scorn-2-21324 58.4 name="Beatific Scorn 2"
+            event beatific-scorn-3-21340 60.0 name="Beatific Scorn 3"
+            event beatific-scorn-4-21357 61.7 name="Beatific Scorn 4"
+            sync 64.6 Ability id="747B" source=Beatrice
+            event hush-21508 76.8 name=Hush {
+                sync Ability id="7480" source=Beatrice
+            }
+            event middle-21579 83.9 name=--middle-- {
+                sync Ability id="747C" source=Beatrice
+            }
+            event voidshaker-21642 90.2 name=Voidshaker
+            event void-nail-21672 93.2 name="Void Nail"
+            event middle-21744 100.4 name=--middle--
+            event eye-of-troia-21796 105.6 name="Eye of Troia"
+            event death-foreseen-1-21907 116.7 name="Death Foreseen 1"
+            event toric-void-21907 116.7 name="Toric Void"
+            event death-foreseen-2-21947 120.7 name="Death Foreseen 2"
+            event toric-void-21948 120.8 name="Toric Void"
+            event void-nail-21976 123.6 name="Void Nail"
+        }
+    }
+    phase scarmiglione {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="105A"
+            enter SystemLogMessage id="7DC" param1="105A" from="scarmiglione/opening" at=0.1 before=0.0 after=100000.0
+            sync 5.1 Ability id="7631" source=Scarmiglione before=5.1 after=10.0
+            event cursed-echo-30091 9.1 name="Cursed Echo" {
+                sync Ability id="7631" source=Scarmiglione
+            }
+            sync 16.3 Ability id="761D" source=Scarmiglione
+            event rotten-rampage-30271 27.1 name="Rotten Rampage" {
+                sync Ability id="7617" source=Scarmiglione
+            }
+            sync 34.2 Ability id="761A" source=Scarmiglione
+            event blighted-bedevilment-30416 41.6 name="Blighted Bedevilment" {
+                sync Ability id="761B" source=Scarmiglione
+            }
+            event vacuum-wave-30422 42.2 name="Vacuum Wave" {
+                sync Ability id="761C" source=Scarmiglione
+            }
+            sync 48.3 Ability id="761D" source=Scarmiglione
+            event blighted-bladework-30615 61.5 name="Blighted Bladework" {
+                sync Ability id="7633" source=Scarmiglione
+            }
+            event blighted-sweep-30725 72.5 name="Blighted Sweep" {
+                sync Ability id="7635" source=Scarmiglione
+            }
+            event firedamp-30836 83.6 name=Firedamp {
+                sync Ability id="7636" source=Scarmiglione
+            }
+            sync 88.9 Ability id="761D" source=Scarmiglione
+            event creeping-decay-30953 95.3 name="Creeping Decay" {
+                sync Ability id="7620" source=Scarmiglione
+            }
+        }
+        step adds {
+            enter Ability id="7624" source=Scarmiglione resume-at=0.0
+            enter Ability id="7624" source=Scarmiglione from="scarmiglione/opening" at=98.4
+            after 98.4 from="scarmiglione/opening"
+            event untargetable-30984 0.0 name=--untargetable--
+            event nox-31155 17.1 name=Nox {
+                sync Ability id="7621" source=Scarmiglione
+            }
+            event void-gravity-void-vortex-31185 20.1 name="Void Gravity/Void Vortex"
+            event nox-31421 43.7 name=Nox {
+                sync Ability id="7621" source=Scarmiglione
+            }
+            event void-vortex-void-gravity-31481 49.7 name="Void Vortex/Void Gravity"
+            event corruptor-s-pitch-31918 93.4 name="Corruptor's Pitch" duration=8.0 {
+                sync Ability id="7625" source=Scarmiglione before=93.4 after=50.0
+            }
+        }
+        step rotation {
+            // After the adds, either Rotten Rampage rotation or its unique Void Vortex setup can recover the clock.
+            enter Ability id="7617" source=Scarmiglione from="scarmiglione/adds"
+            enter Ability id="762D" source=Scarmiglione resume-at=19.2
+            enter Ability id="762D" source=Scarmiglione from="scarmiglione/adds" resume-at=19.2
+            enter Ability id="7617" source=Scarmiglione from="scarmiglione/rotation" at=96.2 before=50.0 after=50.0
+            event rotten-rampage-32227 0.0 name="Rotten Rampage"
+            sync 7.1 Ability id="761A" source=Scarmiglione
+            event blighted-bedevilment-32372 14.5 name="Blighted Bedevilment" {
+                sync Ability id="761B" source=Scarmiglione
+            }
+            event vacuum-wave-32378 15.1 name="Vacuum Wave" {
+                sync Ability id="761C" source=Scarmiglione
+            }
+            sync 19.2 Ability id="762D" source=Scarmiglione
+            event void-vortex-32469 24.2 name="Void Vortex" {
+                sync Ability id="762E" source=Scarmiglione
+            }
+            sync 31.3 Ability id="761D" source=Scarmiglione
+            event blighted-bladework-32662 43.5 name="Blighted Bladework" {
+                sync Ability id="7633" source=Scarmiglione
+            }
+            event blighted-sweep-32772 54.5 name="Blighted Sweep" {
+                sync Ability id="7635" source=Scarmiglione
+            }
+            event firedamp-32914 68.7 name=Firedamp {
+                sync Ability id="7636" source=Scarmiglione
+            }
+            event cursed-echo-33015 78.8 name="Cursed Echo" {
+                sync Ability id="7631" source=Scarmiglione
+            }
+            sync 86.0 Ability id="761D" source=Scarmiglione
+            event rotten-rampage-33189 96.2 name="Rotten Rampage"
+            event blighted-bedevilment-33334 110.7 name="Blighted Bedevilment"
+            event vacuum-wave-33340 111.3 name="Vacuum Wave"
+            event void-vortex-33431 120.4 name="Void Vortex"
+        }
+    }
+}

@@ -1,0 +1,2624 @@
+// Adapted from cactbot's 06-ew/dungeon/the_sildihn_subterrane.txt.
+timeline 2 "The Sil'dihn Subterrane" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1068" "1070" "106D" "1069" "1071" "106E" "1076"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase geryon-left {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1068"
+            sync 5.6 StartsUsing id="74CF" source="Geryon the Steer"
+            event colossal-strike-10106 10.6 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            choice route at=14.7 {
+                option pump {
+                    when StartsUsing at=19.7 before=20.0 after=20.0 id="74C7" source="Geryon the Steer"
+                    event exploding-catapult-12247 5.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event explosion-12415 21.8 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-12461 26.4 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-slam-12563 36.6 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event explosion-12617 42.0 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-12657 46.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-12728 53.1 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    event runaway-runoff-12839 64.2 name="Runaway Runoff" {
+                        sync Ability id="74D7" source="Geryon the Steer"
+                    }
+                    event explosion-12883 68.6 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-12927 73.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 76.1 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-13040 84.3 name="Colossal Launch" {
+                        sync Ability id="74C8" source="Geryon the Steer"
+                    }
+                    sync 89.5 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-13106 90.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-13165 96.8 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-13276 107.9 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-13330 113.3 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-13380 118.3 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-13474 127.7 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 135.8 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-13644 144.7 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 146.1 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-13676 147.9 name="Gigantomill 1"
+                    event gigantomill-2-13694 149.7 name="Gigantomill 2"
+                    event gigantomill-3-13712 151.5 name="Gigantomill 3"
+                    event gigantomill-4-13730 153.3 name="Gigantomill 4"
+                    event exploding-catapult-13827 163.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-13898 170.1 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    event runaway-runoff-14009 181.2 name="Runaway Runoff" {
+                        sync Ability id="74D7" source="Geryon the Steer"
+                    }
+                    event explosion-14055 185.8 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-14101 190.4 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 193.5 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-colossal-swing-14215 201.8 name="Colossal Launch / Colossal Swing" {
+                        sync Ability source="Geryon the Steer" {
+                            field id "74C8" "74D1"
+                        }
+                    }
+                    event explosion-14281 208.4 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-14349 215.2 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event colossal-strike-14453 225.6 name="Colossal Strike" {
+                        sync Ability id="74CF" source="Geryon the Steer"
+                    }
+                    sync 229.7 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-14567 237.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-14678 248.1 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-14732 253.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-14782 258.5 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-14876 267.9 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 276.0 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-15046 284.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 286.3 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-15078 288.1 name="Gigantomill 1"
+                    event gigantomill-2-15096 289.9 name="Gigantomill 2"
+                    event gigantomill-3-15114 291.7 name="Gigantomill 3"
+                    event gigantomill-4-15132 293.5 name="Gigantomill 4"
+                    event exploding-catapult-15229 303.2 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-15300 310.3 name="Subterranean Shudder"
+                    event runaway-runoff-15411 321.4 name="Runaway Runoff"
+                    event explosion-15457 326.0 name=Explosion
+                    event exploding-catapult-15503 330.6 name="Exploding Catapult"
+                    event colossal-launch-15617 342.0 name="Colossal Launch"
+                    event explosion-15683 348.6 name=Explosion
+                }
+                option no-pump {
+                    when StartsUsing at=14.7 before=20.0 after=20.0 id="74D2" source="Geryon the Steer"
+                    event subterranean-shudder-20197 5.0 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    sync 11.1 Ability id="74C6" source="Geryon the Steer"
+                    event runaway-sludge-20268 12.1 name="Runaway Sludge" {
+                        sync Ability id="74D6" source="Geryon the Steer"
+                    }
+                    event shockwave-20331 18.4 name=Shockwave {
+                        sync Ability id="74CE" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-20423 27.6 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event explosion-20590 44.3 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-20636 48.9 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-slam-20738 59.1 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event explosion-20792 64.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-20832 68.5 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 71.6 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-20945 79.8 name="Colossal Launch" {
+                        sync Ability id="74C8" source="Geryon the Steer"
+                    }
+                    event explosion-21012 86.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event subterranean-shudder-21048 90.1 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    sync 92.2 Ability id="74C6" source="Geryon the Steer"
+                    event runaway-sludge-21119 97.2 name="Runaway Sludge" {
+                        sync Ability id="74D6" source="Geryon the Steer"
+                    }
+                    sync 102.4 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-21189 104.2 name="Gigantomill 1"
+                    event gigantomill-2-21207 106.0 name="Gigantomill 2"
+                    event gigantomill-3-21225 107.8 name="Gigantomill 3"
+                    event gigantomill-4-21243 109.6 name="Gigantomill 4"
+                    sync 114.3 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-21363 121.6 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-21474 132.7 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-21528 138.1 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-21578 143.1 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-21672 152.5 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    sync 158.6 Ability id="74C6" source="Geryon the Steer"
+                    event runaway-sludge-21743 159.6 name="Runaway Sludge" {
+                        sync Ability id="74D6" source="Geryon the Steer"
+                    }
+                    event shockwave-21806 165.9 name=Shockwave {
+                        sync Ability id="74CE" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-21907 176.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 179.1 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-colossal-swing-22020 187.3 name="Colossal Launch / Colossal Swing" {
+                        sync Ability source="Geryon the Steer" {
+                            field id "74C8" "74D1"
+                        }
+                    }
+                    event explosion-22087 194.0 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-22153 200.6 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event colossal-strike-22257 211.0 name="Colossal Strike" {
+                        sync Ability id="74CF" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-22358 221.1 name="Subterranean Shudder"
+                    event runaway-sludge-22429 228.2 name="Runaway Sludge"
+                    event gigantomill-1-22499 235.2 name="Gigantomill 1"
+                    event gigantomill-2-22517 237.0 name="Gigantomill 2"
+                    event gigantomill-3-22535 238.8 name="Gigantomill 3"
+                    event gigantomill-4-22553 240.6 name="Gigantomill 4"
+                }
+            }
+        }
+        step repeat-pump {
+            enter Ability from="geryon-left/opening/route/pump" at=310.3 before=80.0 after=80.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-left/repeat-pump" at=140.2 before=80.0 after=80.0 id="74D2" source="Geryon the Steer"
+            event subterranean-shudder-13898 0.0 name="Subterranean Shudder"
+            event runaway-runoff-14009 11.1 name="Runaway Runoff" {
+                sync Ability id="74D7" source="Geryon the Steer"
+            }
+            event explosion-14055 15.7 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-14101 20.3 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 23.4 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-14215 31.7 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-14281 38.3 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-14349 45.1 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-14453 55.5 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            sync 59.6 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-14567 66.9 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-14678 78.0 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-14732 83.4 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-14782 88.4 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event exploding-catapult-14876 97.8 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 105.9 Ability id="74C6" source="Geryon the Steer"
+            event explosion-15046 114.8 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 116.2 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-15078 118.0 name="Gigantomill 1"
+            event gigantomill-2-15096 119.8 name="Gigantomill 2"
+            event gigantomill-3-15114 121.6 name="Gigantomill 3"
+            event gigantomill-4-15132 123.4 name="Gigantomill 4"
+            event exploding-catapult-15229 133.1 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+        }
+        step repeat-no-pump {
+            enter Ability from="geryon-left/opening/route/no-pump" at=221.1 before=40.0 after=40.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-left/repeat-no-pump" at=131.0 before=40.0 after=40.0 id="74D2" source="Geryon the Steer"
+            event subterranean-shudder-21048 0.0 name="Subterranean Shudder"
+            sync 2.1 Ability id="74C6" source="Geryon the Steer"
+            event runaway-sludge-21119 7.1 name="Runaway Sludge" {
+                sync Ability id="74D6" source="Geryon the Steer"
+            }
+            sync 12.3 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-21189 14.1 name="Gigantomill 1"
+            event gigantomill-2-21207 15.9 name="Gigantomill 2"
+            event gigantomill-3-21225 17.7 name="Gigantomill 3"
+            event gigantomill-4-21243 19.5 name="Gigantomill 4"
+            sync 24.2 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-21363 31.5 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-21474 42.6 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-21528 48.0 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-21578 53.0 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event subterranean-shudder-21672 62.4 name="Subterranean Shudder" {
+                sync Ability id="74D2" source="Geryon the Steer"
+            }
+            sync 68.5 Ability id="74C6" source="Geryon the Steer"
+            event runaway-sludge-21743 69.5 name="Runaway Sludge" {
+                sync Ability id="74D6" source="Geryon the Steer"
+            }
+            event shockwave-21806 75.8 name=Shockwave {
+                sync Ability id="74CE" source="Geryon the Steer"
+            }
+            event exploding-catapult-21907 85.9 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 89.0 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-22020 97.2 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-22087 103.9 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-22153 110.5 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-22257 120.9 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+        }
+    }
+    phase geryon-middle {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1070"
+            sync 5.0 StartsUsing id="74CF" source="Geryon the Steer"
+            event colossal-strike-30100 10.0 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            event exploding-catapult-30191 19.1 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event explosion-30358 35.8 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-30404 40.4 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-slam-30506 50.6 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event explosion-30560 56.0 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event subterranean-shudder-30600 60.0 name="Subterranean Shudder" {
+                sync Ability id="74D2" source="Geryon the Steer"
+            }
+            choice route at=62.1 {
+                option intake {
+                    when MapEffect at=62.1 before=70.0 after=70.0 flags="00020001" location="09"
+                    event exploding-catapult-32671 5.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event intake-32762 14.1 name=Intake {
+                        sync Ability before=300.0 after=10.0 id="74D9" source="Geryon the Steer"
+                    }
+                    event explosion-32806 18.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-32852 23.1 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 26.2 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-32965 34.4 name="Colossal Launch" {
+                        sync Ability id="74C8" source="Geryon the Steer"
+                    }
+                    event explosion-33032 41.1 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-33068 44.7 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 52.8 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-33239 61.8 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 63.2 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-33271 65.0 name="Gigantomill 1"
+                    event gigantomill-2-33289 66.8 name="Gigantomill 2"
+                    event gigantomill-3-33307 68.6 name="Gigantomill 3"
+                    event gigantomill-4-33325 70.4 name="Gigantomill 4"
+                    sync 74.1 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-33435 81.4 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-33546 92.5 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-33600 97.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-33650 102.9 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-33744 112.3 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-33815 119.4 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event intake-33906 128.5 name=Intake {
+                        sync Ability id="74D9" source="Geryon the Steer"
+                    }
+                    event explosion-33950 132.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-33996 137.5 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 140.6 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-colossal-swing-34108 148.7 name="Colossal Launch / Colossal Swing" {
+                        sync Ability source="Geryon the Steer" {
+                            field id "74C8" "74D1"
+                        }
+                    }
+                    event explosion-34175 155.4 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-34243 162.2 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event colossal-strike-34337 171.6 name="Colossal Strike" {
+                        sync Ability id="74CF" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-34428 180.7 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 188.8 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-34596 197.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 198.9 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-34628 200.7 name="Gigantomill 1"
+                    event gigantomill-2-34646 202.5 name="Gigantomill 2"
+                    event gigantomill-3-34664 204.3 name="Gigantomill 3"
+                    event gigantomill-4-34682 206.1 name="Gigantomill 4"
+                    sync 209.8 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-34792 217.1 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-34903 228.2 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-34957 233.6 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-35007 238.6 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-35101 248.0 name="Subterranean Shudder"
+                    event exploding-catapult-35172 255.1 name="Exploding Catapult"
+                    event intake-35263 264.2 name=Intake
+                    event explosion-35307 268.6 name=Explosion
+                    event exploding-catapult-35353 273.2 name="Exploding Catapult"
+                }
+                option boulder {
+                    when MapEffect at=62.1 before=70.0 after=70.0 flags="20000004" location="0A"
+                    event exploding-catapult-40671 5.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event rolling-boulder-40782 16.1 name="Rolling Boulder"
+                    event explosion-40817 19.6 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-40861 24.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 27.1 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-40973 35.2 name="Colossal Launch" {
+                        sync Ability id="74C8" source="Geryon the Steer"
+                    }
+                    sync 40.4 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-41039 41.8 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-41098 47.7 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-41209 58.8 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-41263 64.2 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-41313 69.2 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-41407 78.6 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 86.7 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-41576 95.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 96.9 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-41608 98.7 name="Gigantomill 1"
+                    event gigantomill-2-41626 100.5 name="Gigantomill 2"
+                    event gigantomill-3-41644 102.3 name="Gigantomill 3 "
+                    event gigantomill-4-41662 104.1 name="Gigantomill 4"
+                    event subterranean-shudder-41749 112.8 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-41820 119.9 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event rolling-boulder-41931 131.0 name="Rolling Boulder"
+                    event explosion-41966 134.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-42011 139.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 142.1 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-colossal-swing-42123 150.2 name="Colossal Launch / Colossal Swing" {
+                        sync Ability source="Geryon the Steer" {
+                            field id "74C8" "74D1"
+                        }
+                    }
+                    event explosion-42180 155.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-42247 162.6 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event colossal-strike-42341 172.0 name="Colossal Strike" {
+                        sync Ability id="74CF" source="Geryon the Steer"
+                    }
+                    sync 176.1 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-42455 183.4 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-42566 194.5 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-42620 199.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-42670 204.9 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-42764 214.3 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 222.4 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-42934 231.3 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 232.7 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-42966 234.5 name="Gigantomill 1"
+                    event gigantomill-2-42984 236.3 name="Gigantomill 2"
+                    event gigantomill-3-43002 238.1 name="Gigantomill 3"
+                    event gigantomill-4-43020 239.9 name="Gigantomill 4"
+                    event subterranean-shudder-43107 248.6 name="Subterranean Shudder"
+                    event exploding-catapult-43178 255.7 name="Exploding Catapult"
+                    event rolling-boulder-43289 266.8 name="Rolling Boulder"
+                    event explosion-43324 270.3 name=Explosion
+                    event exploding-catapult-43369 274.8 name="Exploding Catapult"
+                }
+            }
+        }
+        step fallback-intake {
+            enter Ability from="geryon-middle/opening" at=76.2 before=70.0 after=70.0 id="74D9" source="Geryon the Steer"
+            event intake-32762 0.0 name=Intake
+            event explosion-32806 4.4 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-32852 9.0 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 12.1 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-32965 20.3 name="Colossal Launch" {
+                sync Ability id="74C8" source="Geryon the Steer"
+            }
+            event explosion-33032 27.0 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-33068 30.6 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 38.7 Ability id="74C6" source="Geryon the Steer"
+            event explosion-33239 47.7 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 49.1 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-33271 50.9 name="Gigantomill 1"
+            event gigantomill-2-33289 52.7 name="Gigantomill 2"
+            event gigantomill-3-33307 54.5 name="Gigantomill 3"
+            event gigantomill-4-33325 56.3 name="Gigantomill 4"
+            sync 60.0 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-33435 67.3 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-33546 78.4 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-33600 83.8 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-33650 88.8 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event subterranean-shudder-33744 98.2 name="Subterranean Shudder" {
+                sync Ability id="74D2" source="Geryon the Steer"
+            }
+            event exploding-catapult-33815 105.3 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event intake-33906 114.4 name=Intake {
+                sync Ability id="74D9" source="Geryon the Steer"
+            }
+            event explosion-33950 118.8 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-33996 123.4 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 126.5 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-34108 134.6 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-34175 141.3 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-34243 148.1 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-34337 157.5 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            event exploding-catapult-34428 166.6 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 174.7 Ability id="74C6" source="Geryon the Steer"
+            event explosion-34596 183.4 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 184.8 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-34628 186.6 name="Gigantomill 1"
+            event gigantomill-2-34646 188.4 name="Gigantomill 2"
+            event gigantomill-3-34664 190.2 name="Gigantomill 3"
+            event gigantomill-4-34682 192.0 name="Gigantomill 4"
+            sync 195.7 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-34792 203.0 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-34903 214.1 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-34957 219.5 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-35007 224.5 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event subterranean-shudder-35101 233.9 name="Subterranean Shudder"
+            event exploding-catapult-35172 241.0 name="Exploding Catapult"
+            event intake-35263 250.1 name=Intake
+            event explosion-35307 254.5 name=Explosion
+            event exploding-catapult-35353 259.1 name="Exploding Catapult"
+        }
+        step repeat-intake {
+            enter Ability from="geryon-middle/opening/route/intake" at=248.0 before=80.0 after=80.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-middle/fallback-intake" at=233.9 before=80.0 after=80.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-middle/repeat-intake" at=135.7 before=80.0 after=80.0 id="74D2" source="Geryon the Steer"
+            event subterranean-shudder-33744 0.0 name="Subterranean Shudder"
+            event exploding-catapult-33815 7.1 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event intake-33906 16.2 name=Intake {
+                sync Ability id="74D9" source="Geryon the Steer"
+            }
+            event explosion-33950 20.6 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-33996 25.2 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 28.3 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-34108 36.4 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-34175 43.1 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-34243 49.9 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-34337 59.3 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            event exploding-catapult-34428 68.4 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 76.5 Ability id="74C6" source="Geryon the Steer"
+            event explosion-34596 85.2 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 86.6 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-34628 88.4 name="Gigantomill 1"
+            event gigantomill-2-34646 90.2 name="Gigantomill 2"
+            event gigantomill-3-34664 92.0 name="Gigantomill 3"
+            event gigantomill-4-34682 93.8 name="Gigantomill 4"
+            sync 97.5 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-34792 104.8 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-34903 115.9 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-34957 121.3 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-35007 126.3 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+        }
+        step fallback-boulder {
+            enter Ability from="geryon-middle/opening" at=78.2 before=70.0 after=70.0 id="74DA" source="Geryon the Steer"
+            event rolling-boulder-40782 0.0 name="Rolling Boulder"
+            event explosion-40817 3.5 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-40861 7.9 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 11.0 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-40973 19.1 name="Colossal Launch" {
+                sync Ability id="74C8" source="Geryon the Steer"
+            }
+            sync 24.3 Ability id="74C6" source="Geryon the Steer"
+            event explosion-41039 25.7 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-41098 31.6 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-41209 42.7 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-41263 48.1 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-41313 53.1 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event exploding-catapult-41407 62.5 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 70.6 Ability id="74C6" source="Geryon the Steer"
+            event explosion-41576 79.4 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 80.8 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-41608 82.6 name="Gigantomill 1"
+            event gigantomill-2-41626 84.4 name="Gigantomill 2"
+            event gigantomill-3-41644 86.2 name="Gigantomill 3 "
+            event gigantomill-4-41662 88.0 name="Gigantomill 4"
+            event subterranean-shudder-41749 96.7 name="Subterranean Shudder" {
+                sync Ability id="74D2" source="Geryon the Steer"
+            }
+            event exploding-catapult-41820 103.8 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event rolling-boulder-41931 114.9 name="Rolling Boulder"
+            event explosion-41966 118.4 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-42011 122.9 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 126.0 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-42123 134.1 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-42180 139.8 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-42247 146.5 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-42341 155.9 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            sync 160.0 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-42455 167.3 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-42566 178.4 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-42620 183.8 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-42670 188.8 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event exploding-catapult-42764 198.2 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 206.3 Ability id="74C6" source="Geryon the Steer"
+            event explosion-42934 215.2 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 216.6 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-42966 218.4 name="Gigantomill 1"
+            event gigantomill-2-42984 220.2 name="Gigantomill 2"
+            event gigantomill-3-43002 222.0 name="Gigantomill 3"
+            event gigantomill-4-43020 223.8 name="Gigantomill 4"
+            event subterranean-shudder-43107 232.5 name="Subterranean Shudder"
+            event exploding-catapult-43178 239.6 name="Exploding Catapult"
+            event rolling-boulder-43289 250.7 name="Rolling Boulder"
+            event explosion-43324 254.2 name=Explosion
+            event exploding-catapult-43369 258.7 name="Exploding Catapult"
+        }
+        step repeat-boulder {
+            enter Ability from="geryon-middle/opening/route/boulder" at=248.6 before=70.0 after=70.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-middle/fallback-boulder" at=232.5 before=70.0 after=70.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-middle/repeat-boulder" at=135.8 before=70.0 after=70.0 id="74D2" source="Geryon the Steer"
+            event subterranean-shudder-41749 0.0 name="Subterranean Shudder" {
+                sync Ability id="74D2" source="Geryon the Steer"
+            }
+            event exploding-catapult-41820 7.1 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event rolling-boulder-41931 18.2 name="Rolling Boulder"
+            event explosion-41966 21.7 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event exploding-catapult-42011 26.2 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 29.3 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-42123 37.4 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-42180 43.1 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-42247 49.8 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-42341 59.2 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            sync 63.3 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-42455 70.6 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-42566 81.7 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-42620 87.1 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-42670 92.1 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event exploding-catapult-42764 101.5 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 109.6 Ability id="74C6" source="Geryon the Steer"
+            event explosion-42934 118.5 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            sync 119.9 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-42966 121.7 name="Gigantomill 1"
+            event gigantomill-2-42984 123.5 name="Gigantomill 2"
+            event gigantomill-3-43002 125.3 name="Gigantomill 3"
+            event gigantomill-4-43020 127.1 name="Gigantomill 4"
+        }
+    }
+    phase geryon-right {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="106D"
+            sync 5.0 StartsUsing id="74CF" source="Geryon the Steer"
+            event colossal-strike-50100 10.0 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            event subterranean-shudder-50201 20.1 name="Subterranean Shudder" {
+                sync Ability id="74D2" source="Geryon the Steer"
+            }
+            choice route at=23.2 {
+                option leak {
+                    when Ability at=30.2 before=10.0 after=10.0 id="74D8" source="Geryon the Steer"
+                    event suddenly-sewage-1-50302 0.0 name="Suddenly Sewage 1"
+                    event suddenly-sewage-2-50322 2.0 name="Suddenly Sewage 2"
+                    event exploding-catapult-50402 10.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event explosion-50569 26.7 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-50615 31.3 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-slam-50717 41.5 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event explosion-50771 46.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-50811 50.9 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 54.0 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-50924 62.2 name="Colossal Launch" {
+                        sync Ability id="74C8" source="Geryon the Steer"
+                    }
+                    event explosion-50991 68.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-51027 72.5 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 80.6 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-51197 89.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 90.9 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-51229 92.7 name="Gigantomill 1"
+                    event gigantomill-2-51247 94.5 name="Gigantomill 2"
+                    event gigantomill-3-51265 96.3 name="Gigantomill 3"
+                    event gigantomill-4-51283 98.1 name="Gigantomill 4"
+                    sync 101.8 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-51393 109.1 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-51504 120.2 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-51558 125.6 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-51608 130.6 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-51702 140.0 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    sync 144.1 Ability id="74C6" source="Geryon the Steer"
+                    event suddenly-sewage-1-51803 150.1 name="Suddenly Sewage 1"
+                    event colossal-swing-51817 151.5 name="Colossal Swing" {
+                        sync Ability id="74D1" source="Geryon the Steer"
+                    }
+                    event suddenly-sewage-2-51823 152.1 name="Suddenly Sewage 2"
+                    event exploding-catapult-51909 160.7 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 163.8 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-colossal-swing-52024 172.2 name="Colossal Launch / Colossal Swing" {
+                        sync Ability source="Geryon the Steer" {
+                            field id "74C8" "74D1"
+                        }
+                    }
+                    event explosion-52091 178.9 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-52158 185.6 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event colossal-strike-52252 195.0 name="Colossal Strike" {
+                        sync Ability id="74CF" source="Geryon the Steer"
+                    }
+                    event exploding-catapult-52343 204.1 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 212.2 Ability id="74C6" source="Geryon the Steer"
+                    event explosion-52513 221.1 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 222.5 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-52545 224.3 name="Gigantomill 1"
+                    event gigantomill-2-52563 226.1 name="Gigantomill 2"
+                    event gigantomill-3-52581 227.9 name="Gigantomill 3"
+                    event gigantomill-4-52599 229.7 name="Gigantomill 4"
+                    sync 233.4 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-52709 240.7 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-52820 251.8 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-52874 257.2 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-52924 262.2 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-53018 271.6 name="Subterranean Shudder"
+                    event suddenly-sewage-1-53119 281.7 name="Suddenly Sewage 1"
+                    event colossal-swing-53133 283.1 name="Colossal Swing"
+                    event suddenly-sewage-2-53139 283.7 name="Suddenly Sewage 2"
+                    event exploding-catapult-53225 292.3 name="Exploding Catapult"
+                }
+                option no-leak {
+                    when Ability at=23.2 before=30.0 after=30.0 id="74C6" source="Geryon the Steer"
+                    sync 10.4 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-60354 12.2 name="Gigantomill 1"
+                    event gigantomill-2-60372 14.0 name="Gigantomill 2"
+                    event gigantomill-3-60390 15.8 name="Gigantomill 3"
+                    event gigantomill-4-60408 17.6 name="Gigantomill 4"
+                    event exploding-catapult-60495 26.3 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event explosion-60662 43.0 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-60708 47.6 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-slam-60810 57.8 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event explosion-60864 63.2 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event exploding-catapult-60904 67.2 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 70.3 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-61016 78.4 name="Colossal Launch" {
+                        sync Ability id="74C8" source="Geryon the Steer"
+                    }
+                    event explosion-61083 85.1 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    sync 85.7 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-61162 93.0 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-61273 104.1 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-61327 109.5 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-61377 114.5 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-61471 123.9 name="Subterranean Shudder" {
+                        sync Ability id="74D2" source="Geryon the Steer"
+                    }
+                    sync 127.0 Ability id="74C6" source="Geryon the Steer"
+                    sync 137.3 Ability source="Geryon the Steer" {
+                        regex id "74C[9A]"
+                    }
+                    event gigantomill-1-61623 139.1 name="Gigantomill 1"
+                    event gigantomill-2-61641 140.9 name="Gigantomill 2"
+                    event gigantomill-3-61659 142.7 name="Gigantomill 3"
+                    event gigantomill-4-61677 144.5 name="Gigantomill 4"
+                    event exploding-catapult-61764 153.2 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    sync 156.3 Ability id="74C6" source="Geryon the Steer"
+                    event colossal-launch-colossal-swing-61877 164.5 name="Colossal Launch / Colossal Swing" {
+                        sync Ability source="Geryon the Steer" {
+                            field id "74C8" "74D1"
+                        }
+                    }
+                    event explosion-61944 171.2 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-62010 177.8 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event colossal-strike-62104 187.2 name="Colossal Strike" {
+                        sync Ability id="74CF" source="Geryon the Steer"
+                    }
+                    sync 191.3 Ability id="74C6" source="Geryon the Steer"
+                    event exploding-catapult-62218 198.6 name="Exploding Catapult" {
+                        sync Ability id="74C7" source="Geryon the Steer"
+                    }
+                    event colossal-charge-62329 209.7 name="Colossal Charge" {
+                        sync Ability source="Geryon the Steer" {
+                            regex id "74C[CD]"
+                        }
+                    }
+                    event explosion-62383 215.1 name=Explosion {
+                        sync Ability source="Powder Keg" {
+                            regex id "74D[45]"
+                        }
+                    }
+                    event colossal-slam-62433 220.1 name="Colossal Slam" {
+                        sync Ability id="74D0" source="Geryon the Steer"
+                    }
+                    event subterranean-shudder-62527 229.5 name="Subterranean Shudder"
+                    event gigantomill-1-62679 244.7 name="Gigantomill 1"
+                    event gigantomill-2-62697 246.5 name="Gigantomill 2"
+                    event gigantomill-3-62715 248.3 name="Gigantomill 3"
+                    event gigantomill-4-62733 250.1 name="Gigantomill 4"
+                    event exploding-catapult-62820 258.8 name="Exploding Catapult"
+                }
+            }
+        }
+        step completed {
+            enter Ability from="geryon-right/opening/route/leak" at=271.6 before=70.0 after=70.0 id="74D2" source="Geryon the Steer"
+        }
+        step repeat-no-leak {
+            enter Ability from="geryon-right/opening/route/no-leak" at=229.5 before=70.0 after=70.0 id="74D2" source="Geryon the Steer"
+            enter Ability from="geryon-right/repeat-no-leak" at=105.6 before=70.0 after=70.0 id="74D2" source="Geryon the Steer"
+            event subterranean-shudder-61471 0.0 name="Subterranean Shudder"
+            sync 3.1 Ability id="74C6" source="Geryon the Steer"
+            sync 13.4 Ability source="Geryon the Steer" {
+                regex id "74C[9A]"
+            }
+            event gigantomill-1-61623 15.2 name="Gigantomill 1"
+            event gigantomill-2-61641 17.0 name="Gigantomill 2"
+            event gigantomill-3-61659 18.8 name="Gigantomill 3"
+            event gigantomill-4-61677 20.6 name="Gigantomill 4"
+            event exploding-catapult-61764 29.3 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            sync 32.4 Ability id="74C6" source="Geryon the Steer"
+            event colossal-launch-colossal-swing-61877 40.6 name="Colossal Launch / Colossal Swing" {
+                sync Ability source="Geryon the Steer" {
+                    field id "74C8" "74D1"
+                }
+            }
+            event explosion-61944 47.3 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-62010 53.9 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+            event colossal-strike-62104 63.3 name="Colossal Strike" {
+                sync Ability id="74CF" source="Geryon the Steer"
+            }
+            sync 67.4 Ability id="74C6" source="Geryon the Steer"
+            event exploding-catapult-62218 74.7 name="Exploding Catapult" {
+                sync Ability id="74C7" source="Geryon the Steer"
+            }
+            event colossal-charge-62329 85.8 name="Colossal Charge" {
+                sync Ability source="Geryon the Steer" {
+                    regex id "74C[CD]"
+                }
+            }
+            event explosion-62383 91.2 name=Explosion {
+                sync Ability source="Powder Keg" {
+                    regex id "74D[45]"
+                }
+            }
+            event colossal-slam-62433 96.2 name="Colossal Slam" {
+                sync Ability id="74D0" source="Geryon the Steer"
+            }
+        }
+    }
+    phase silkie {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1069"
+            sync 9.3 StartsUsing before=10.0 after=10.0 id="772C" source=Silkie
+            event total-wash-70143 14.3 name="Total Wash" {
+                sync Ability id="772C" source=Silkie
+            }
+            event squeaky-left-squeaky-right-70220 22.0 name="Squeaky Left/Squeaky Right" {
+                sync Ability source=Silkie {
+                    field id "772E" "772D"
+                }
+            }
+            event carpet-beater-70409 40.9 name="Carpet Beater" {
+                sync Ability id="772B" source=Silkie
+            }
+            event squeaky-left-squeaky-right-70516 51.6 name="Squeaky Left/Squeaky Right" {
+                sync Ability source=Silkie {
+                    field id "772E" "772D"
+                }
+            }
+            event chilling-suds-70696 69.6 name="Chilling Suds" {
+                sync Ability id="7736" source=Silkie
+            }
+            event soap-s-up-70767 76.7 name="Soap's Up" {
+                sync Ability id="7737" source=Silkie
+            }
+            event chilling-duster-70777 77.7 name="Chilling Duster" {
+                sync Ability id="7738" source=Silkie
+            }
+            event bracing-suds-70868 86.8 name="Bracing Suds" {
+                sync Ability id="7735" source=Silkie
+            }
+            event soap-s-up-70939 93.9 name="Soap's Up" {
+                sync Ability id="7737" source=Silkie
+            }
+            event bracing-duster-70949 94.9 name="Bracing Duster" {
+                sync Ability id="7739" source=Silkie
+            }
+            event bracing-suds-chilling-suds-71040 104.0 name="Bracing Suds / Chilling Suds" {
+                sync Ability source=Silkie {
+                    field id "7735" "7736"
+                }
+            }
+            event slippery-soap-71128 112.8 name="Slippery Soap" {
+                sync Ability id="773A" source=Silkie
+            }
+            event bracing-duster-chilling-duster-71162 116.2 name="Bracing Duster / Chilling Duster" {
+                sync Ability source=Silkie {
+                    field id "773B" "773C"
+                }
+            }
+            event spot-remover-71283 128.3 name="Spot Remover" {
+                sync Ability id="7742" source=Silkie
+            }
+            event dust-bluster-71374 137.4 name="Dust Bluster" {
+                sync Ability id="7744" source=Silkie
+            }
+            event total-wash-71485 148.5 name="Total Wash" {
+                sync Ability id="772C" source=Silkie
+            }
+            sync 196.9 StartsUsing before=20.0 after=100.0 id="773D" source=Silkie
+            event fresh-puff-72009 200.9 name="Fresh Puff" {
+                sync Ability id="773D" source=Silkie
+            }
+            event chilling-suds-72103 210.3 name="Chilling Suds" {
+                sync Ability id="7736" source=Silkie
+            }
+            event squeaky-left-squeaky-right-72170 217.0 name="Squeaky Left/Squeaky Right" {
+                sync Ability source=Silkie {
+                    field id "772E" "772D"
+                }
+            }
+            event soaping-spree-72339 233.9 name="Soaping Spree" {
+                sync Ability id="773E" source=Silkie
+            }
+            event chilling-duster-72349 234.9 name="Chilling Duster" {
+                sync Ability id="773F" source="Silken Puff"
+            }
+            event total-wash-72450 245.0 name="Total Wash" {
+                sync Ability id="772C" source=Silkie
+            }
+            event bracing-suds-chilling-suds-72562 256.2 name="Bracing Suds / Chilling Suds" {
+                sync Ability source=Silkie {
+                    field id "7735" "7736"
+                }
+            }
+            event slippery-soap-72640 264.0 name="Slippery Soap" {
+                sync Ability id="773A" source=Silkie
+            }
+            event bracing-duster-chilling-duster-72676 267.6 name="Bracing Duster / Chilling Duster" {
+                sync Ability source=Silkie {
+                    field id "773B" "773C"
+                }
+            }
+            event squeaky-left-squeaky-right-72788 278.8 name="Squeaky Left/Squeaky Right" {
+                sync Ability source=Silkie {
+                    field id "772E" "772D"
+                }
+            }
+            event carpet-beater-72987 298.7 name="Carpet Beater" {
+                sync Ability id="772B" source=Silkie
+            }
+            event spot-remover-73064 306.4 name="Spot Remover" {
+                sync Ability id="7742" source=Silkie
+            }
+            event dust-bluster-73155 315.5 name="Dust Bluster" {
+                sync Ability id="7744" source=Silkie
+            }
+            event total-wash-73266 326.6 name="Total Wash" {
+                sync Ability id="772C" source=Silkie
+            }
+            event bracing-suds-chilling-suds-73377 337.7 name="Bracing Suds / Chilling Suds" {
+                sync Ability source=Silkie {
+                    field id "7735" "7736"
+                }
+            }
+            event slippery-soap-73454 345.4 name="Slippery Soap" {
+                sync Ability id="773A" source=Silkie
+            }
+            event bracing-duster-chilling-duster-73488 348.8 name="Bracing Duster / Chilling Duster" {
+                sync Ability source=Silkie {
+                    field id "773B" "773C"
+                }
+            }
+            event squeaky-left-squeaky-right-73599 359.9 name="Squeaky Left/Squeaky Right"
+            event carpet-beater-73798 379.8 name="Carpet Beater"
+            event spot-remover-73875 387.5 name="Spot Remover"
+            event dust-bluster-73966 396.6 name="Dust Bluster"
+            event total-wash-74077 407.7 name="Total Wash"
+            event bracing-suds-chilling-suds-74188 418.8 name="Bracing Suds / Chilling Suds"
+            event slippery-soap-74265 426.5 name="Slippery Soap"
+            event bracing-duster-chilling-duster-74299 429.9 name="Bracing Duster / Chilling Duster"
+        }
+        step repeat {
+            enter Ability from="silkie/opening" at=359.9 before=20.0 after=20.0 source=Silkie {
+                field id "772E" "772D"
+            }
+            enter Ability from="silkie/repeat" at=81.1 before=20.0 after=20.0 source=Silkie {
+                field id "772E" "772D"
+            }
+            event squeaky-left-squeaky-right-72788 0.0 name="Squeaky Left/Squeaky Right"
+            event carpet-beater-72987 19.9 name="Carpet Beater" {
+                sync Ability id="772B" source=Silkie
+            }
+            event spot-remover-73064 27.6 name="Spot Remover" {
+                sync Ability id="7742" source=Silkie
+            }
+            event dust-bluster-73155 36.7 name="Dust Bluster" {
+                sync Ability id="7744" source=Silkie
+            }
+            event total-wash-73266 47.8 name="Total Wash" {
+                sync Ability id="772C" source=Silkie
+            }
+            event bracing-suds-chilling-suds-73377 58.9 name="Bracing Suds / Chilling Suds" {
+                sync Ability source=Silkie {
+                    field id "7735" "7736"
+                }
+            }
+            event slippery-soap-73454 66.6 name="Slippery Soap" {
+                sync Ability id="773A" source=Silkie
+            }
+            event bracing-duster-chilling-duster-73488 70.0 name="Bracing Duster / Chilling Duster" {
+                sync Ability source=Silkie {
+                    field id "773B" "773C"
+                }
+            }
+        }
+    }
+    phase gladiator {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1071"
+            sync 7.0 StartsUsing before=20.0 after=20.0 id="7656" source="Gladiator of Sil'dih"
+            event flash-of-steel-80120 12.0 name="Flash of Steel" {
+                sync Ability id="7656" source="Gladiator of Sil'dih"
+            }
+            event middle-80192 19.2 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event ring-of-might-out-80314 31.4 name="Ring of Might (out)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "763F" "7640" "7641"
+                }
+            }
+            sync 31.4 Ability id="77BF" source="Gladiator of Sil'dih"
+            event ring-of-might-in-80334 33.4 name="Ring of Might (in)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "7642" "7643" "7644"
+                }
+            }
+            event sculptor-s-passion-80446 44.6 name="Sculptor's Passion" {
+                sync Ability id="764A" source="Gladiator of Sil'dih"
+            }
+            event middle-80508 50.8 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event ring-of-might-out-80636 63.6 name="Ring of Might (out)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "763F" "7640" "7641"
+                }
+            }
+            sync 63.6 Ability id="77BF" source="Gladiator of Sil'dih"
+            event ring-of-might-in-80656 65.6 name="Ring of Might (in)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "7642" "7643" "7644"
+                }
+            }
+            event flash-of-steel-80788 78.8 name="Flash of Steel?" {
+                sync Ability id="764C" source="Gladiator of Sil'dih"
+            }
+            sync 117.0 StartsUsing before=120.0 after=20.0 id="7657" source="Gladiator of Sil'dih"
+            event mighty-smite-81220 122.0 name="Mighty Smite" {
+                sync Ability id="7657" source="Gladiator of Sil'dih"
+            }
+            event corner-81281 128.1 name=--corner-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-near-81413 141.3 name="Rush of Might (near)" {
+                sync Ability id="763D" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-far-81433 143.3 name="Rush of Might (far)" {
+                sync Ability id="763E" source="Gladiator of Sil'dih"
+            }
+            event wrath-of-ruin-81520 152.0 name="Wrath of Ruin" {
+                sync Ability id="7645" source="Gladiator of Sil'dih"
+            }
+            event rack-and-ruin-1-81642 164.2 name="Rack and Ruin 1" {
+                sync Ability id="7646" source=Regret
+            }
+            event sculptor-s-passion-81652 165.2 name="Sculptor's Passion" {
+                sync Ability id="764A" source="Gladiator of Sil'dih"
+            }
+            event rack-and-ruin-2-81672 167.2 name="Rack and Ruin 2" {
+                sync Ability id="7646" source=Regret
+            }
+            sync 167.3 Ability id="7639" source="Gladiator of Sil'dih"
+            event rush-of-might-near-81805 180.5 name="Rush of Might (near)" {
+                sync Ability id="763D" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-far-81825 182.5 name="Rush of Might (far)" {
+                sync Ability id="763E" source="Gladiator of Sil'dih"
+            }
+            event flash-of-steel-81982 198.2 name="Flash of Steel" {
+                sync Ability id="7656" source="Gladiator of Sil'dih"
+            }
+            event sundered-remains-82063 206.3 name="Sundered Remains" {
+                sync Ability id="7648" source="Gladiator of Sil'dih"
+            }
+            event middle-82144 214.4 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event sundered-remains-mid-82184 218.4 name="Sundered Remains (mid)"
+            event ring-of-might-out-82269 226.9 name="Ring of Might (out)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "763F" "7640" "7641"
+                }
+            }
+            sync 226.9 Ability id="77BF" source="Gladiator of Sil'dih"
+            event ring-of-might-in-82289 228.9 name="Ring of Might (in)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "7642" "7643" "7644"
+                }
+            }
+            event mighty-smite-82401 240.1 name="Mighty Smite" {
+                sync Ability id="7657" source="Gladiator of Sil'dih"
+            }
+            event wrath-of-ruin-82532 253.2 name="Wrath of Ruin" {
+                sync Ability id="7645" source="Gladiator of Sil'dih"
+            }
+            event corner-82593 259.3 name=--corner-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event rack-and-ruin-1-82653 265.3 name="Rack and Ruin 1" {
+                sync Ability id="7646" source=Regret
+            }
+            event rack-and-ruin-2-82683 268.3 name="Rack and Ruin 2" {
+                sync Ability id="7646" source=Regret
+            }
+            event rush-of-might-near-82724 272.4 name="Rush of Might (near)" {
+                sync Ability id="763D" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-far-82744 274.4 name="Rush of Might (far)" {
+                sync Ability id="763E" source="Gladiator of Sil'dih"
+            }
+            event flash-of-steel-82911 291.1 name="Flash of Steel"
+            event sundered-remains-82992 299.2 name="Sundered Remains"
+            event middle-83073 307.3 name=--middle--
+            event sundered-remains-mid-83113 311.3 name="Sundered Remains (mid)"
+            event ring-of-might-out-83198 319.8 name="Ring of Might (out)"
+            event ring-of-might-in-83218 321.8 name="Ring of Might (in)"
+        }
+        step repeat {
+            enter Ability from="gladiator/opening" at=291.1 before=70.0 after=70.0 id="7656" source="Gladiator of Sil'dih"
+            enter Ability from="gladiator/repeat" at=92.9 before=70.0 after=70.0 id="7656" source="Gladiator of Sil'dih"
+            event sundered-remains-82063 8.1 name="Sundered Remains" {
+                sync Ability id="7648" source="Gladiator of Sil'dih"
+            }
+            event middle-82144 16.2 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event sundered-remains-mid-82184 20.2 name="Sundered Remains (mid)"
+            event ring-of-might-out-82269 28.7 name="Ring of Might (out)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "763F" "7640" "7641"
+                }
+            }
+            sync 28.7 Ability id="77BF" source="Gladiator of Sil'dih"
+            event ring-of-might-in-82289 30.7 name="Ring of Might (in)" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "7642" "7643" "7644"
+                }
+            }
+            event mighty-smite-82401 41.9 name="Mighty Smite" {
+                sync Ability id="7657" source="Gladiator of Sil'dih"
+            }
+            event wrath-of-ruin-82532 55.0 name="Wrath of Ruin" {
+                sync Ability id="7645" source="Gladiator of Sil'dih"
+            }
+            event corner-82593 61.1 name=--corner-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event rack-and-ruin-1-82653 67.1 name="Rack and Ruin 1" {
+                sync Ability id="7646" source=Regret
+            }
+            event rack-and-ruin-2-82683 70.1 name="Rack and Ruin 2" {
+                sync Ability id="7646" source=Regret
+            }
+            event rush-of-might-near-82724 74.2 name="Rush of Might (near)" {
+                sync Ability id="763D" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-far-82744 76.2 name="Rush of Might (far)" {
+                sync Ability id="763E" source="Gladiator of Sil'dih"
+            }
+        }
+    }
+    phase zeless-gah {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="106E"
+            sync 10.6 StartsUsing before=20.0 after=20.0 id="74AE" source="Shadowcaster Zeless Gah"
+            event show-of-strength-90156 15.6 name="Show of Strength" {
+                sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+            }
+            choice route at=19.7 {
+                option gale {
+                    when StartsUsing at=19.7 before=20.0 after=20.0 id="74A2" source="Shadowcaster Zeless Gah"
+                    event infern-gale-100237 4.0 name="Infern Gale" {
+                        sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 4.8 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    event knockback-100301 10.4 name=--knockback-- {
+                        sync Ability id="74A3" source="Infern Brand"
+                    }
+                    event infern-brand-100410 21.3 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-100523 32.6 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-100602 40.5 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-100683 48.6 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-100775 57.8 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-100820 62.3 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event infern-gale-100856 65.9 name="Infern Gale" {
+                        sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 66.7 Ability id="7495" source="Infern Brand"
+                    event knockback-100920 72.3 name=--knockback-- {
+                        sync Ability id="74A3" source="Infern Brand"
+                    }
+                    event infern-brand-101029 83.2 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-ward-101111 91.4 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 92.2 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 100.6 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-101241 104.4 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 106.8 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    sync 113.9 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-101343 114.6 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-101363 116.6 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-101419 122.2 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-101541 134.4 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-101663 146.6 name="Cryptic Portal" {
+                        sync Ability id="7493" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-101708 151.1 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-101756 155.9 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-101877 168.0 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 171.2 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event infern-ward-101961 176.4 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 177.2 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 183.6 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-102071 187.4 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-gale-102135 193.8 name="Infern Gale" {
+                        sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 194.6 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 198.0 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event knockback-102199 200.2 name=--knockback-- {
+                        sync Ability id="74A3" source="Infern Brand"
+                    }
+                    sync 205.1 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-102255 205.8 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-102275 207.8 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-102332 213.5 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-102454 225.7 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-gale-102525 232.8 name="Infern Gale" {
+                        sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 233.6 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    event knockback-102588 239.1 name=--knockback-- {
+                        sync Ability id="74A3" source="Infern Brand"
+                    }
+                    event cryptic-portal-102606 240.9 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-102651 245.4 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-102699 250.2 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-102780 258.3 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-102902 270.5 name="Cryptic Portal" {
+                        sync Ability id="7493" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-102947 275.0 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event show-of-strength-102993 279.6 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-103115 291.8 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 295.0 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event infern-ward-103201 300.4 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 301.2 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 307.5 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-103310 311.3 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-gale-103374 317.7 name="Infern Gale" {
+                        sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 318.5 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 321.9 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event knockback-103438 324.1 name=--knockback-- {
+                        sync Ability id="74A3" source="Infern Brand"
+                    }
+                    sync 328.9 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-103493 329.6 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-103513 331.6 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-103570 337.3 name="Show of Strength"
+                    event infern-brand-103692 349.5 name="Infern Brand"
+                    event infern-gale-103763 356.6 name="Infern Gale"
+                }
+                option brand {
+                    when StartsUsing at=23.8 before=20.0 after=20.0 id="7491" source="Shadowcaster Zeless Gah"
+                    event infern-brand-110278 4.0 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event blazing-benifice-110391 15.3 name="Blazing Benifice" {
+                        sync Ability id="74A5" source="Arcane Font"
+                    }
+                    event firesteel-fracture-110470 23.2 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-110551 31.3 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-110665 42.7 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event infern-brand-110784 54.6 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-110876 63.8 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event blazing-benifice-110921 68.3 name="Blazing Benifice" {
+                        sync Ability id="74A5" source="Arcane Font"
+                    }
+                    event show-of-strength-110977 73.9 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-111059 82.1 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-111151 91.3 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-111196 95.8 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event infern-brand-111283 104.5 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-ward-111364 112.6 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 113.4 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 121.7 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-111493 125.5 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-111577 133.9 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-111690 145.2 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event cryptic-portal-111778 154.0 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event blazing-benifice-111823 158.5 name="Blazing Benifice" {
+                        sync Ability id="74A5" source="Arcane Font"
+                    }
+                    event firesteel-fracture-111890 165.2 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 169.4 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    sync 176.5 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-112010 177.2 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-112030 179.2 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-112137 189.9 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-112259 202.1 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 205.3 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event infern-ward-112344 210.6 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 211.4 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 217.8 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-112454 221.6 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 225.8 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-112503 226.5 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-112523 228.5 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-112580 234.2 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-112702 246.4 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event blazing-benifice-112815 257.7 name="Blazing Benifice" {
+                        sync Ability id="74A5" source="Arcane Font"
+                    }
+                    event cryptic-portal-112823 258.5 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-112868 263.0 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-112935 269.7 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-113016 277.8 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-113129 289.1 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event cryptic-portal-113217 297.9 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event blazing-benifice-113262 302.4 name="Blazing Benifice" {
+                        sync Ability id="74A5" source="Arcane Font"
+                    }
+                    event show-of-strength-113328 309.0 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-113450 321.2 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 324.4 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event infern-ward-113534 329.6 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 330.4 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 336.7 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-113643 340.5 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 344.6 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-113691 345.3 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-113711 347.3 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-113767 352.9 name="Show of Strength"
+                    event infern-brand-113889 365.1 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event blazing-benifice-114002 376.4 name="Blazing Benifice" {
+                        sync Ability id="74A5" source="Arcane Font"
+                    }
+                    event cryptic-portal-114010 377.2 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-114055 381.7 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-114122 388.4 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                }
+                option well {
+                    when StartsUsing at=19.7 before=20.0 after=20.0 id="74A7" source="Shadowcaster Zeless Gah"
+                    event infern-well-120237 4.0 name="Infern Well" {
+                        sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 4.9 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 12.5 Ability id="74A8" source="Infern Brand"
+                    event draw-in-120337 14.0 name="--draw in--" {
+                        sync Ability id="74AA" source="Infern Brand"
+                    }
+                    event infern-brand-120431 23.4 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-120545 34.8 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-120625 42.8 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-120706 50.9 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-120798 60.1 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-120843 64.6 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event infern-well-120879 68.2 name="Infern Well" {
+                        sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 69.0 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 76.5 Ability id="74A8" source="Infern Brand"
+                    event draw-in-120977 78.0 name="--draw in--" {
+                        sync Ability id="74AA" source="Infern Brand"
+                    }
+                    event infern-brand-121071 87.4 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-ward-121152 95.5 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 96.3 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 104.7 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-121282 108.5 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 110.9 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    sync 118.1 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-121385 118.8 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-121405 120.8 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-121461 126.4 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-121583 138.6 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-121705 150.8 name="Cryptic Portal" {
+                        sync Ability id="7493" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-121750 155.3 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-121797 160.0 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-121919 172.2 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 175.3 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event infern-ward-122004 180.7 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 181.5 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 187.8 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-122113 191.6 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-well-122177 198.0 name="Infern Well" {
+                        sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 198.8 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 204.2 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    sync 206.4 Ability id="74A8" source="Infern Brand"
+                    event draw-in-122276 207.9 name="--draw in--" {
+                        sync Ability id="74AA" source="Infern Brand"
+                    }
+                    sync 211.4 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-122318 212.1 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-122338 214.1 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-122394 219.7 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-122516 231.9 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-well-122587 239.0 name="Infern Well" {
+                        sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 239.8 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 247.4 Ability id="74A8" source="Infern Brand"
+                    event draw-in-122686 248.9 name="--draw in--" {
+                        sync Ability id="74AA" source="Infern Brand"
+                    }
+                    event cryptic-portal-122689 249.2 name="Cryptic Portal" {
+                        sync Ability id="7492" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-122734 253.7 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event firesteel-fracture-122782 258.5 name="Firesteel Fracture" {
+                        sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-122863 266.6 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    event cryptic-portal-122985 278.8 name="Cryptic Portal" {
+                        sync Ability id="7493" source="Shadowcaster Zeless Gah"
+                    }
+                    event burn-123030 283.3 name=Burn {
+                        sync Ability id="748F" source="Ball of Fire"
+                    }
+                    event show-of-strength-123076 287.9 name="Show of Strength" {
+                        sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-brand-123198 300.1 name="Infern Brand" {
+                        sync Ability id="7491" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 303.2 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    event infern-ward-123281 308.4 name="Infern Ward" {
+                        sync Ability id="7496" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 309.2 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 315.5 Ability id="749F" source="Shadowcaster Zeless Gah"
+                    event pure-fire-123390 319.3 name="Pure Fire" {
+                        sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+                    }
+                    event infern-well-123454 325.7 name="Infern Well" {
+                        sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+                    }
+                    sync 326.5 Ability id="7495" source="Shadowcaster Zeless Gah"
+                    sync 331.9 Ability id="74BE" source="Shadowcaster Zeless Gah"
+                    sync 334.1 Ability id="74A8" source="Infern Brand"
+                    event infern-well-123553 335.6 name="Infern Well" {
+                        sync Ability id="74AA" source="Infern Brand"
+                    }
+                    sync 339.1 Ability id="749A" source="Shadowcaster Zeless Gah"
+                    event cast-shadow-1-123595 339.8 name="Cast Shadow 1" {
+                        sync Ability id="749B" source="Shadowcaster Zeless Gah"
+                    }
+                    event cast-shadow-2-123615 341.8 name="Cast Shadow 2" {
+                        sync Ability id="749D" source="Shadowcaster Zeless Gah"
+                    }
+                    event show-of-strength-123671 347.4 name="Show of Strength"
+                    event infern-brand-123793 359.6 name="Infern Brand"
+                    event infern-well-123864 366.7 name="Infern Well"
+                }
+            }
+        }
+        step repeat-gale {
+            enter Ability from="zeless-gah/opening/route/gale" at=337.3 before=30.0 after=30.0 id="74AE" source="Shadowcaster Zeless Gah"
+            enter Ability from="zeless-gah/repeat-gale" at=123.8 before=30.0 after=30.0 id="74AE" source="Shadowcaster Zeless Gah"
+            event show-of-strength-102332 0.0 name="Show of Strength"
+            event infern-brand-102454 12.2 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event infern-gale-102525 19.3 name="Infern Gale" {
+                sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+            }
+            sync 20.1 Ability id="7495" source="Shadowcaster Zeless Gah"
+            event knockback-102588 25.6 name=--knockback-- {
+                sync Ability id="74A3" source="Infern Brand"
+            }
+            event cryptic-portal-102606 27.4 name="Cryptic Portal" {
+                sync Ability id="7492" source="Shadowcaster Zeless Gah"
+            }
+            event burn-102651 31.9 name=Burn {
+                sync Ability id="748F" source="Ball of Fire"
+            }
+            event firesteel-fracture-102699 36.7 name="Firesteel Fracture" {
+                sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-102780 44.8 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event cryptic-portal-102902 57.0 name="Cryptic Portal" {
+                sync Ability id="7493" source="Shadowcaster Zeless Gah"
+            }
+            event burn-102947 61.5 name=Burn {
+                sync Ability id="748F" source="Ball of Fire"
+            }
+            event show-of-strength-102993 66.1 name="Show of Strength" {
+                sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-103115 78.3 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            sync 81.5 Ability id="74BE" source="Shadowcaster Zeless Gah"
+            event infern-ward-103201 86.9 name="Infern Ward" {
+                sync Ability id="7496" source="Shadowcaster Zeless Gah"
+            }
+            sync 87.7 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 94.0 Ability id="749F" source="Shadowcaster Zeless Gah"
+            event pure-fire-103310 97.8 name="Pure Fire" {
+                sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+            }
+            event infern-gale-103374 104.2 name="Infern Gale" {
+                sync Ability id="74A2" source="Shadowcaster Zeless Gah"
+            }
+            sync 105.0 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 108.4 Ability id="74BE" source="Shadowcaster Zeless Gah"
+            event knockback-103438 110.6 name=--knockback-- {
+                sync Ability id="74A3" source="Infern Brand"
+            }
+            sync 115.4 Ability id="749A" source="Shadowcaster Zeless Gah"
+            event cast-shadow-1-103493 116.1 name="Cast Shadow 1" {
+                sync Ability id="749B" source="Shadowcaster Zeless Gah"
+            }
+            event cast-shadow-2-103513 118.1 name="Cast Shadow 2" {
+                sync Ability id="749D" source="Shadowcaster Zeless Gah"
+            }
+        }
+        step repeat-brand {
+            enter Ability from="zeless-gah/opening/route/brand" at=352.9 before=30.0 after=30.0 id="74AE" source="Shadowcaster Zeless Gah"
+            enter Ability from="zeless-gah/repeat-brand" at=118.7 before=30.0 after=30.0 id="74AE" source="Shadowcaster Zeless Gah"
+            event show-of-strength-112580 0.0 name="Show of Strength"
+            event infern-brand-112702 12.2 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event blazing-benifice-112815 23.5 name="Blazing Benifice" {
+                sync Ability id="74A5" source="Arcane Font"
+            }
+            event cryptic-portal-112823 24.3 name="Cryptic Portal" {
+                sync Ability id="7492" source="Shadowcaster Zeless Gah"
+            }
+            event burn-112868 28.8 name=Burn {
+                sync Ability id="748F" source="Ball of Fire"
+            }
+            event firesteel-fracture-112935 35.5 name="Firesteel Fracture" {
+                sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-113016 43.6 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event burn-113129 54.9 name=Burn {
+                sync Ability id="748F" source="Ball of Fire"
+            }
+            event cryptic-portal-113217 63.7 name="Cryptic Portal" {
+                sync Ability id="7492" source="Shadowcaster Zeless Gah"
+            }
+            event blazing-benifice-113262 68.2 name="Blazing Benifice" {
+                sync Ability id="74A5" source="Arcane Font"
+            }
+            event show-of-strength-113328 74.8 name="Show of Strength" {
+                sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-113450 87.0 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            sync 90.2 Ability id="74BE" source="Shadowcaster Zeless Gah"
+            event infern-ward-113534 95.4 name="Infern Ward" {
+                sync Ability id="7496" source="Shadowcaster Zeless Gah"
+            }
+            sync 96.2 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 102.5 Ability id="749F" source="Shadowcaster Zeless Gah"
+            event pure-fire-113643 106.3 name="Pure Fire" {
+                sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+            }
+            sync 110.4 Ability id="749A" source="Shadowcaster Zeless Gah"
+            event cast-shadow-1-113691 111.1 name="Cast Shadow 1" {
+                sync Ability id="749B" source="Shadowcaster Zeless Gah"
+            }
+            event cast-shadow-2-113711 113.1 name="Cast Shadow 2" {
+                sync Ability id="749D" source="Shadowcaster Zeless Gah"
+            }
+        }
+        step repeat-well {
+            enter Ability from="zeless-gah/opening/route/well" at=347.4 before=30.0 after=30.0 id="74AE" source="Shadowcaster Zeless Gah"
+            enter Ability from="zeless-gah/repeat-well" at=127.7 before=30.0 after=30.0 id="74AE" source="Shadowcaster Zeless Gah"
+            event show-of-strength-122394 0.0 name="Show of Strength"
+            event infern-brand-122516 12.2 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event infern-well-122587 19.3 name="Infern Well" {
+                sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+            }
+            sync 20.1 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 27.7 Ability id="74A8" source="Infern Brand"
+            event draw-in-122686 29.2 name="--draw in--" {
+                sync Ability id="74AA" source="Infern Brand"
+            }
+            event cryptic-portal-122689 29.5 name="Cryptic Portal" {
+                sync Ability id="7492" source="Shadowcaster Zeless Gah"
+            }
+            event burn-122734 34.0 name=Burn {
+                sync Ability id="748F" source="Ball of Fire"
+            }
+            event firesteel-fracture-122782 38.8 name="Firesteel Fracture" {
+                sync Ability id="74AC" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-122863 46.9 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event cryptic-portal-122985 59.1 name="Cryptic Portal" {
+                sync Ability id="7493" source="Shadowcaster Zeless Gah"
+            }
+            event burn-123030 63.6 name=Burn {
+                sync Ability id="748F" source="Ball of Fire"
+            }
+            event show-of-strength-123076 68.2 name="Show of Strength" {
+                sync Ability id="74AE" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-123198 80.4 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            sync 83.5 Ability id="74BE" source="Shadowcaster Zeless Gah"
+            event infern-ward-123281 88.7 name="Infern Ward" {
+                sync Ability id="7496" source="Shadowcaster Zeless Gah"
+            }
+            sync 89.5 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 95.8 Ability id="749F" source="Shadowcaster Zeless Gah"
+            event pure-fire-123390 99.6 name="Pure Fire" {
+                sync Ability id="74A0" source="Shadowcaster Zeless Gah"
+            }
+            event infern-well-123454 106.0 name="Infern Well" {
+                sync Ability id="74A7" source="Shadowcaster Zeless Gah"
+            }
+            sync 106.8 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 112.2 Ability id="74BE" source="Shadowcaster Zeless Gah"
+            sync 114.4 Ability id="74A8" source="Infern Brand"
+            event infern-well-123553 115.9 name="Infern Well" {
+                sync Ability id="74AA" source="Infern Brand"
+            }
+            sync 119.4 Ability id="749A" source="Shadowcaster Zeless Gah"
+            event cast-shadow-1-123595 120.1 name="Cast Shadow 1" {
+                sync Ability id="749B" source="Shadowcaster Zeless Gah"
+            }
+            event cast-shadow-2-123615 122.1 name="Cast Shadow 2" {
+                sync Ability id="749D" source="Shadowcaster Zeless Gah"
+            }
+        }
+    }
+    phase thorne {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1076"
+            sync 11.8 StartsUsing id="70EB" source="Thorne Knight"
+            event cogwheel-130168 16.8 name=Cogwheel {
+                sync Ability id="70EB" source="Thorne Knight"
+            }
+            event spring-to-life-130303 30.3 name="Spring to Life" {
+                sync Ability source="Thorne Knight" {
+                    field id "70ED" "70EE"
+                }
+            }
+            sync 31.1 Ability id="7126" source="Magicked Puppet"
+            event magic-cannon-130341 34.1 name="Magic Cannon" {
+                sync Ability id="70F7" source="Magicked Puppet"
+            }
+            event amalj-aa-artillery-130347 34.7 name="Amalj'aa Artillery" {
+                sync Ability id="70F8" source="Amalj'aa Artillery Carriage"
+            }
+            sync 37.1 Ability id="7127" source="Magicked Puppet"
+            event blistering-blow-130525 52.5 name="Blistering Blow" {
+                sync Ability id="70EA" source="Thorne Knight"
+            }
+            event spring-to-life-130646 64.6 name="Spring to Life" {
+                sync Ability source="Thorne Knight" {
+                    field id "70ED" "70EE"
+                }
+            }
+            sync 65.4 Ability id="7126" source="Magicked Puppet"
+            event magic-cannon-130684 68.4 name="Magic Cannon" {
+                sync Ability id="70F7" source="Magicked Puppet"
+            }
+            event amalj-aa-artillery-130691 69.1 name="Amalj'aa Artillery" {
+                sync Ability id="70F8" source="Amalj'aa Artillery Carriage"
+            }
+            sync 71.5 Ability id="7127" source="Magicked Puppet"
+            event fore-honor-130751 75.1 name="Fore Honor" {
+                sync Ability id="70EC" source="Thorne Knight"
+            }
+            event slashburn-130908 90.8 name=Slashburn {
+                sync Ability source="Thorne Knight" {
+                    field id "70EF" "70F0" "70F1" "7102"
+                }
+            }
+            sync 103.5 Ability id="70F5" source="Thorne Knight"
+            event signal-flare-1-131050 105.0 name="Signal Flare 1"
+            event signal-flare-2-131066 106.6 name="Signal Flare 2"
+            event signal-flare-3-131082 108.2 name="Signal Flare 3"
+            event blistering-blow-131141 114.1 name="Blistering Blow" {
+                sync Ability id="70EA" source="Thorne Knight"
+            }
+            event slashburn-131311 131.1 name=Slashburn {
+                sync Ability source="Thorne Knight" {
+                    field id "70EF" "70F0" "70F1" "7102"
+                }
+            }
+            event blaze-of-glory-131427 142.7 name="Blaze of Glory" {
+                sync Ability id="70F4" source="Thorne Knight"
+            }
+            event spring-to-life-131526 152.6 name="Spring to Life" {
+                sync Ability source="Thorne Knight" {
+                    field id "70ED" "70EE"
+                }
+            }
+            sync 153.4 Ability id="7126" source="Magicked Puppet"
+            event magic-cannon-131563 156.3 name="Magic Cannon" {
+                sync Ability id="70F7" source="Magicked Puppet"
+            }
+            event amalj-aa-artillery-131570 157.0 name="Amalj'aa Artillery" {
+                sync Ability id="70F8" source="Amalj'aa Artillery Carriage"
+            }
+            event explosion-131570 157.0 name=Explosion {
+                sync Ability id="70FD" source="Ball of Fire"
+            }
+            sync 159.4 Ability id="7127" source="Magicked Puppet"
+            event slashburn-131692 169.2 name=Slashburn {
+                sync Ability source="Thorne Knight" {
+                    field id "70EF" "70F0" "70F1" "7102"
+                }
+            }
+            event blaze-of-glory-131787 178.7 name="Blaze of Glory" {
+                sync Ability id="70F4" source="Thorne Knight"
+            }
+            event explosion-131931 193.1 name=Explosion {
+                sync Ability id="70FD" source="Ball of Fire"
+            }
+            event slashburn-131931 193.1 name=Slashburn {
+                sync Ability source="Thorne Knight" {
+                    field id "70EF" "70F0" "70F1" "7102"
+                }
+            }
+            sync 205.7 Ability id="70F5" source="Thorne Knight"
+            event signal-flare-1-132073 207.3 name="Signal Flare 1"
+            event signal-flare-2-132089 208.9 name="Signal Flare 2"
+            event signal-flare-3-132104 210.4 name="Signal Flare 3"
+            event fore-honor-132143 214.3 name="Fore Honor" {
+                sync Ability id="70EC" source="Thorne Knight"
+            }
+            event cogwheel-132214 221.4 name=Cogwheel {
+                sync Ability id="70EB" source="Thorne Knight"
+            }
+            event blaze-of-glory-132341 234.1 name="Blaze of Glory" {
+                sync Ability id="70F4" source="Thorne Knight"
+            }
+            event spring-to-life-132441 244.1 name="Spring to Life" {
+                sync Ability source="Thorne Knight" {
+                    field id "70ED" "70EE"
+                }
+            }
+            sync 244.9 Ability id="7126" source="Magicked Puppet"
+            event magic-cannon-132479 247.9 name="Magic Cannon" {
+                sync Ability id="70F7" source="Magicked Puppet"
+            }
+            event amalj-aa-artillery-132485 248.5 name="Amalj'aa Artillery" {
+                sync Ability id="70F8" source="Amalj'aa Artillery Carriage"
+            }
+            event explosion-132485 248.5 name=Explosion {
+                sync Ability id="70FD" source="Ball of Fire"
+            }
+            sync 250.9 Ability id="7127" source="Magicked Puppet"
+            event cogwheel-132532 253.2 name=Cogwheel {
+                sync Ability id="70EB" source="Thorne Knight"
+            }
+            event blaze-of-glory-132658 265.8 name="Blaze of Glory" {
+                sync Ability id="70F4" source="Thorne Knight"
+            }
+            event slashburn-132803 280.3 name=Slashburn {
+                sync Ability source="Thorne Knight" {
+                    field id "70EF" "70F0" "70F1" "7102"
+                }
+            }
+            event explosion-132803 280.3 name=Explosion {
+                sync Ability id="70FD" source="Ball of Fire"
+            }
+            sync 293.0 Ability id="70F5" source="Thorne Knight"
+            event signal-flare-1-132946 294.6 name="Signal Flare 1"
+            event signal-flare-2-132962 296.2 name="Signal Flare 2"
+            event signal-flare-3-132977 297.7 name="Signal Flare 3"
+            event fore-honor-133016 301.6 name="Fore Honor" {
+                sync Ability id="70EC" source="Thorne Knight"
+            }
+            event cogwheel-133088 308.8 name=Cogwheel
+            event blaze-of-glory-133215 321.5 name="Blaze of Glory"
+            event spring-to-life-133315 331.5 name="Spring to Life"
+            event magic-cannon-133353 335.3 name="Magic Cannon"
+            event amalj-aa-artillery-133359 335.9 name="Amalj'aa Artillery"
+            event explosion-133359 335.9 name=Explosion
+        }
+        step repeat {
+            enter Ability from="thorne/opening" at=308.8 before=40.0 after=40.0 id="70EB" source="Thorne Knight"
+            enter Ability from="thorne/repeat" at=87.4 before=40.0 after=40.0 id="70EB" source="Thorne Knight"
+            event cogwheel-132214 0.0 name=Cogwheel
+            event blaze-of-glory-132341 12.7 name="Blaze of Glory" {
+                sync Ability id="70F4" source="Thorne Knight"
+            }
+            event spring-to-life-132441 22.7 name="Spring to Life" {
+                sync Ability source="Thorne Knight" {
+                    field id "70ED" "70EE"
+                }
+            }
+            sync 23.5 Ability id="7126" source="Magicked Puppet"
+            event magic-cannon-132479 26.5 name="Magic Cannon" {
+                sync Ability id="70F7" source="Magicked Puppet"
+            }
+            event amalj-aa-artillery-132485 27.1 name="Amalj'aa Artillery" {
+                sync Ability id="70F8" source="Amalj'aa Artillery Carriage"
+            }
+            event explosion-132485 27.1 name=Explosion {
+                sync Ability id="70FD" source="Ball of Fire"
+            }
+            sync 29.5 Ability id="7127" source="Magicked Puppet"
+            event cogwheel-132532 31.8 name=Cogwheel {
+                sync Ability id="70EB" source="Thorne Knight"
+            }
+            event blaze-of-glory-132658 44.4 name="Blaze of Glory" {
+                sync Ability id="70F4" source="Thorne Knight"
+            }
+            event slashburn-132803 58.9 name=Slashburn {
+                sync Ability source="Thorne Knight" {
+                    field id "70EF" "70F0" "70F1" "7102"
+                }
+            }
+            event explosion-132803 58.9 name=Explosion {
+                sync Ability id="70FD" source="Ball of Fire"
+            }
+            sync 71.6 Ability id="70F5" source="Thorne Knight"
+            event signal-flare-1-132946 73.2 name="Signal Flare 1"
+            event signal-flare-2-132962 74.8 name="Signal Flare 2"
+            event signal-flare-3-132977 76.3 name="Signal Flare 3"
+            event fore-honor-133016 80.2 name="Fore Honor" {
+                sync Ability id="70EC" source="Thorne Knight"
+            }
+        }
+    }
+}

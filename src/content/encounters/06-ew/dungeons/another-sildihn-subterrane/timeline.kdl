@@ -1,0 +1,508 @@
+// Adapted from cactbot's 06-ew/dungeon/another_sildihn_subterrane.txt.
+timeline 2 "Another Sil'dihn Subterrane" {
+    start SystemLogMessage id="7DD" param1="1087"
+    start SystemLogMessage id="7DC" {
+        field param1 "1088" "1089"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase silkie {
+        step main {
+            enter SystemLogMessage id="7DD" param1="1087"
+            enter StartsUsing resume-at=12.2 id="7759" source=Silkie
+            sync 12.2 StartsUsing before=15.0 after=15.0 id="7759" source=Silkie
+            event fizzling-suds-149 14.9 name="Fizzling Suds" {
+                sync Ability id="7759" source=Silkie
+            }
+            event soap-s-up-210 21.0 name="Soap's Up" {
+                sync Ability id="775A" source=Silkie
+            }
+            event fizzling-duster-220 22.0 name="Fizzling Duster" {
+                sync Ability id="775D" source=Silkie
+            }
+            event dust-bluster-322 32.2 name="Dust Bluster" {
+                sync Ability id="776C" source=Silkie
+            }
+            event middle-322 32.2 name=--middle--
+            event fresh-puff-1-384 38.4 name="Fresh Puff 1" {
+                sync Ability id="7766" source=Silkie
+            }
+            event bracing-suds-435 43.5 name="Bracing Suds" {
+                sync Ability id="7757" source=Silkie
+            }
+            sync 50.1 Ability source=Silkie {
+                field id "7751" "7752"
+            }
+            event squeaky-clean-516 51.6 name="Squeaky Clean" duration=3.2 {
+                sync Ability id="7753" source=Silkie
+            }
+            sync 53.3 Ability id="7754" source=Silkie
+            sync 54.8 Ability source=Silkie {
+                field id "7755" "7756"
+            }
+            event chilling-suds-619 61.9 name="Chilling Suds" {
+                sync Ability id="7758" source=Silkie
+            }
+            sync 64.0 Ability id="79FB" source=Silkie
+            event slippery-soap-690 69.0 name="Slippery Soap" {
+                sync Ability id="775E" source=Silkie
+            }
+            event chilling-duster-730 73.0 name="Chilling Duster" {
+                sync Ability id="7763" source=Silkie
+            }
+            event carpet-beater-806 80.6 name="Carpet Beater" {
+                sync Ability id="774F" source=Silkie
+            }
+            event soaping-spree-897 89.7 name="Soaping Spree" {
+                sync Ability id="7767" source=Silkie
+            }
+            event chilling-duster-fizzling-duster-897 89.7 name="Chilling Duster / Fizzling Duster"
+            event bracing-duster-897 89.7 name="Bracing Duster"
+            event chilling-duster-897 89.7 name="Chilling Duster"
+            event total-wash-1-1009 100.9 name="Total Wash 1" {
+                sync Ability id="7750" source=Silkie
+            }
+            event bracing-suds-chilling-suds-1060 106.0 name="Bracing Suds / Chilling Suds" {
+                sync Ability source=Silkie {
+                    field id "7757" "7758"
+                }
+            }
+            event fresh-puff-2-1121 112.1 name="Fresh Puff 2" {
+                sync Ability id="7766" source=Silkie
+            }
+            event middle-1163 116.3 name=--middle--
+            event puff-and-tumble-1231 123.1 name="Puff and Tumble" duration=0.7
+            event soaping-spree-1295 129.5 name="Soaping Spree" {
+                sync Ability id="7767" source=Silkie
+            }
+            event fizzling-duster-x2-1295 129.5 name="Fizzling Duster x2"
+            event chilling-duster-x2-1295 129.5 name="Chilling Duster x2"
+            event bracing-duster-chilling-duster-1295 129.5 name="Bracing Duster / Chilling Duster"
+            event bracing-suds-fizzling-suds-1346 134.6 name="Bracing Suds / Fizzling Suds" {
+                sync Ability source=Silkie {
+                    field id "7757" "7759"
+                }
+            }
+            sync 136.7 Ability id="79FB" source=Silkie
+            event slippery-soap-1417 141.7 name="Slippery Soap" {
+                sync Ability id="775E" source=Silkie
+            }
+            event bracing-duster-fizzling-duster-1457 145.7 name="Bracing Duster / Fizzling Duster" {
+                sync Ability source=Silkie {
+                    field id "7764" "7765"
+                }
+            }
+            event total-wash-2-1601 160.1 name="Total Wash 2" {
+                sync Ability id="7750" source=Silkie
+            }
+            event fresh-puff-3-1662 166.2 name="Fresh Puff 3" {
+                sync Ability id="7766" source=Silkie
+            }
+            event eastern-ewers-1723 172.3 name="Eastern Ewers" {
+                sync Ability id="776D" source=Silkie
+            }
+            event rinse-1786 178.6 name=Rinse duration=7.3 {
+                sync Ability id="776F" source="Eastern Ewer"
+            }
+            event soaping-spree-1881 188.1 name="Soaping Spree" {
+                sync Ability id="7767" source=Silkie
+            }
+            event bracing-duster-chilling-duster-fizzling-duster-1881 188.1 name="Bracing Duster / Chilling Duster / Fizzling Duster"
+            event fizzling-duster-1881 188.1 name="Fizzling Duster"
+            event chilling-suds-1952 195.2 name="Chilling Suds" {
+                sync Ability id="7758" source=Silkie
+            }
+            event carpet-beater-2023 202.3 name="Carpet Beater" {
+                sync Ability id="774F" source=Silkie
+            }
+            sync 204.4 Ability id="79FB" source="Eastern Ewer"
+            event slippery-soap-2094 209.4 name="Slippery Soap" {
+                sync Ability id="775E" source=Silkie
+            }
+            event chilling-duster-2134 213.4 name="Chilling Duster" {
+                sync Ability id="7763" source=Silkie
+            }
+            event bracing-suds-2259 225.9 name="Bracing Suds" {
+                sync Ability id="7757" source=Silkie
+            }
+            event soaping-spree-2330 233.0 name="Soaping Spree" {
+                sync Ability id="7767" source=Silkie
+            }
+            event chilling-duster-x6-2330 233.0 name="Chilling Duster x6"
+            event bracing-duster-2330 233.0 name="Bracing Duster"
+            event dust-bluster-2442 244.2 name="Dust Bluster" {
+                sync Ability id="776C" source=Silkie
+            }
+            event north-2442 244.2 name=--north--
+            event bracing-suds-2496 249.6 name="Bracing Suds" {
+                sync Ability id="7757" source=Silkie
+            }
+            event fresh-puff-4-2557 255.7 name="Fresh Puff 4" {
+                sync Ability id="7766" source=Silkie
+            }
+            sync 262.3 Ability source=Silkie {
+                field id "7751" "7752"
+            }
+            event squeaky-clean-2638 263.8 name="Squeaky Clean" duration=3.2 {
+                sync Ability id="7753" source=Silkie
+            }
+            sync 265.5 Ability id="7754" source=Silkie
+            event puff-and-tumble-x4-2669 266.9 name="Puff and Tumble x4" duration=0.7
+            sync 266.9 Ability source=Silkie {
+                field id "7755" "7756"
+            }
+            event soaping-spree-2760 276.0 name="Soaping Spree" {
+                sync Ability id="7767" source=Silkie
+            }
+            event chilling-duster-x4-2760 276.0 name="Chilling Duster x4"
+            event bracing-duster-2760 276.0 name="Bracing Duster"
+            event total-wash-3-2831 283.1 name="Total Wash 3" {
+                sync Ability id="7750" source=Silkie
+            }
+            event bracing-suds-chilling-suds-fizzling-suds-2923 292.3 name="Bracing Suds / Chilling Suds / Fizzling Suds" {
+                sync Ability source=Silkie {
+                    field id "7757" "7758" "7759"
+                }
+            }
+            sync 294.4 Ability id="79FB" source=Silkie
+            event slippery-soap-2994 299.4 name="Slippery Soap" {
+                sync Ability id="775E" source=Silkie
+            }
+            event bracing-duster-chilling-duster-fizzling-duster-3035 303.5 name="Bracing Duster / Chilling Duster / Fizzling Duster" {
+                sync Ability source=Silkie {
+                    field id "7764" "7763" "7765"
+                }
+            }
+            event bracing-suds-chilling-suds-fizzling-suds-3090 309.0 name="Bracing Suds / Chilling Suds / Fizzling Suds" {
+                sync Ability source=Silkie {
+                    field id "7757" "7758" "7759"
+                }
+            }
+            sync 311.1 Ability id="79FB" source=Silkie
+            event slippery-soap-3161 316.1 name="Slippery Soap" {
+                sync Ability id="775E" source=Silkie
+            }
+            event bracing-duster-chilling-duster-fizzling-duster-3200 320.0 name="Bracing Duster / Chilling Duster / Fizzling Duster" {
+                sync Ability source=Silkie {
+                    field id "7764" "7763" "7765"
+                }
+            }
+            sync 322.9 StartsUsing before=15.0 after=5.0 id="79E0" source=Silkie
+            event total-wash-enrage-3329 332.9 name="Total Wash (enrage)" {
+                sync Ability id="79E0" source=Silkie
+            }
+            event total-wash-enrage-3381 338.1 name="Total Wash (enrage)" {
+                sync Ability id="79F9" source=Silkie
+            }
+        }
+    }
+    phase gladiator {
+        step main {
+            enter SystemLogMessage id="7DC" param1="1088"
+            enter StartsUsing resume-at=6.8 id="7671" source="Gladiator of Sil'dih"
+            enter StartsUsing resume-at=6.8 id="7671" source="Gladiator of Sil'dih" from="silkie/main"
+            sync 6.8 StartsUsing before=1007.3 after=5.0 id="7671" source="Gladiator of Sil'dih"
+            event flash-of-steel-10115 11.5 name="Flash of Steel" {
+                sync Ability id="7671" source="Gladiator of Sil'dih"
+            }
+            event specter-of-might-10236 23.6 name="Specter of Might" {
+                sync Ability id="7673" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-1-10383 38.3 name="Rush of Might 1" {
+                sync Ability id="765B" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-2-10404 40.4 name="Rush of Might 2" {
+                sync Ability id="765C" source="Gladiator of Sil'dih"
+            }
+            event specter-of-might-10428 42.8 name="Specter of Might" {
+                sync Ability id="7673" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-1-10575 57.5 name="Rush of Might 1" {
+                sync Ability id="765B" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-2-10596 59.6 name="Rush of Might 2" {
+                sync Ability id="765C" source="Gladiator of Sil'dih"
+            }
+            sync 62.0 Ability id="6854" source="Gladiator of Sil'dih"
+            event sculptor-s-passion-10670 67.0 name="Sculptor's Passion" {
+                sync Ability id="766C" source="Gladiator of Sil'dih"
+            }
+            event mighty-smite-10824 82.4 name="Mighty Smite" {
+                sync Ability id="7672" source="Gladiator of Sil'dih"
+            }
+            event curse-of-the-fallen-10955 95.5 name="Curse of the Fallen" {
+                sync Ability id="7674" source="Gladiator of Sil'dih"
+            }
+            event middle-10976 97.6 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            sync 110.2 Ability id="77BF" source="Gladiator of Sil'dih"
+            event echo-of-the-fallen-11136 113.6 name="Echo of the Fallen" {
+                sync Ability id="7675" source="Gladiator of Sil'dih"
+            }
+            event flash-of-steel-11213 121.3 name="Flash of Steel" {
+                sync Ability id="7671" source="Gladiator of Sil'dih"
+            }
+            event middle-11315 131.5 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event hateful-visage-11366 136.6 name="Hateful Visage" {
+                sync Ability id="766E" source="Gladiator of Sil'dih"
+            }
+            event wrath-of-ruin-11417 141.7 name="Wrath of Ruin" {
+                sync Ability id="7663" source="Gladiator of Sil'dih"
+            }
+            event gold-flame-x4-11507 150.7 name="Gold Flame x4" {
+                sync Ability id="766F" source="Hateful Visage"
+            }
+            event silver-flame-x4-11507 150.7 name="Silver Flame x4"
+            event nothing-beside-remains-11523 152.3 name="Nothing beside Remains" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "768B" "768C"
+                }
+            }
+            event flash-of-steel-11614 161.4 name="Flash of Steel" {
+                sync Ability id="7671" source="Gladiator of Sil'dih"
+            }
+            event accursed-visage-11716 171.6 name="Accursed Visage" {
+                sync Ability id="768D" source="Gladiator of Sil'dih"
+            }
+            event wrath-of-ruin-11767 176.7 name="Wrath of Ruin" {
+                sync Ability id="7663" source="Gladiator of Sil'dih"
+            }
+            event gold-flame-x4-11857 185.7 name="Gold Flame x4" {
+                sync Ability id="766F" source="Hateful Visage"
+            }
+            event silver-flame-x4-11857 185.7 name="Silver Flame x4"
+            event nothing-beside-remains-11873 187.3 name="Nothing beside Remains" {
+                sync Ability source="Gladiator of Sil'dih" {
+                    field id "768B" "768C"
+                }
+            }
+            event flash-of-steel-11964 196.4 name="Flash of Steel" {
+                sync Ability id="7671" source="Gladiator of Sil'dih"
+            }
+            event middle-12066 206.6 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event curse-of-the-monument-12127 212.7 name="Curse of the Monument" {
+                sync Ability id="7666" source="Gladiator of Sil'dih"
+            }
+            event sundered-remains-1-12199 219.9 name="Sundered Remains 1"
+            event sundered-remains-2-12205 220.5 name="Sundered Remains 2"
+            event sundered-remains-3-12211 221.1 name="Sundered Remains 3"
+            event sundered-remains-4-12217 221.7 name="Sundered Remains 4"
+            event sundered-remains-5-12223 222.3 name="Sundered Remains 5"
+            event middle-12249 224.9 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event scream-of-the-fallen-12329 232.9 name="Scream of the Fallen" {
+                sync Ability id="7678" source="Gladiator of Sil'dih"
+            }
+            event colossal-wreck-12333 233.3 name="Colossal Wreck" {
+                sync Ability id="7669" source="Gladiator of Sil'dih"
+            }
+            event explosion-12338 233.8 name=Explosion {
+                sync Ability id="766A" source="Gladiator of Sil'dih"
+            }
+            event scream-of-the-fallen-12370 237.0 name="Scream of the Fallen" {
+                sync Ability id="7678" source="Gladiator of Sil'dih"
+            }
+            event explosion-12378 237.8 name=Explosion {
+                sync Ability id="766A" source="Gladiator of Sil'dih"
+            }
+            event flash-of-steel-12450 245.0 name="Flash of Steel" {
+                sync Ability id="7671" source="Gladiator of Sil'dih"
+            }
+            event specter-of-might-12592 259.2 name="Specter of Might" {
+                sync Ability id="7673" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-1-12739 273.9 name="Rush of Might 1" {
+                sync Ability id="765B" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-2-12760 276.0 name="Rush of Might 2" {
+                sync Ability id="765C" source="Gladiator of Sil'dih"
+            }
+            event specter-of-might-12783 278.3 name="Specter of Might" {
+                sync Ability id="7673" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-1-12930 293.0 name="Rush of Might 1" {
+                sync Ability id="765B" source="Gladiator of Sil'dih"
+            }
+            event rush-of-might-2-12951 295.1 name="Rush of Might 2" {
+                sync Ability id="765C" source="Gladiator of Sil'dih"
+            }
+            sync 297.5 Ability id="6854" source="Gladiator of Sil'dih"
+            event sculptor-s-passion-13026 302.6 name="Sculptor's Passion" {
+                sync Ability id="766C" source="Gladiator of Sil'dih"
+            }
+            event middle-13115 311.5 name=--middle-- {
+                sync Ability id="7639" source="Gladiator of Sil'dih"
+            }
+            event flash-of-steel-13189 318.9 name="Flash of Steel" {
+                sync Ability id="7671" source="Gladiator of Sil'dih"
+            }
+            sync 321.0 StartsUsing before=15.0 after=5.0 id="7679" source="Gladiator of Sil'dih"
+            event flash-of-steel-enrage-13310 331.0 name="Flash of Steel (enrage)" {
+                sync Ability id="7679" source="Gladiator of Sil'dih"
+            }
+        }
+    }
+    phase zeless-gah {
+        step main {
+            enter SystemLogMessage id="7DC" param1="1089"
+            enter StartsUsing resume-at=6.8 id="74AF" source="Shadowcaster Zeless Gah"
+            enter StartsUsing resume-at=6.8 id="74AF" source="Shadowcaster Zeless Gah" {
+                from "silkie/main" "gladiator/main"
+            }
+            sync 6.8 StartsUsing before=2007.3 after=5.0 id="74AF" source="Shadowcaster Zeless Gah"
+            event show-of-strength-20115 11.5 name="Show of Strength" {
+                sync Ability id="74AF" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-20237 23.7 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event cryptic-portal-20308 30.8 name="Cryptic Portal" {
+                sync Ability id="7494" source="Shadowcaster Zeless Gah"
+            }
+            sync 41.9 Ability id="74B0" source="Shadowcaster Zeless Gah"
+            event firesteel-strike-1-20423 42.3 name="Firesteel Strike 1"
+            event burn-x4-20433 43.3 name="Burn x4" {
+                sync Ability id="7490" source="Ball of Fire"
+            }
+            event firesteel-strike-2-20437 43.7 name="Firesteel Strike 2"
+            sync 51.6 Ability id="74B3" source="Shadowcaster Zeless Gah"
+            event blessed-beacon-1-20520 52.0 name="Blessed Beacon 1" {
+                sync Ability id="74B4" source="Shadowcaster Zeless Gah"
+            }
+            event blessed-beacon-2-20541 54.1 name="Blessed Beacon 2" {
+                sync Ability id="74B5" source="Shadowcaster Zeless Gah"
+            }
+            event firesteel-fracture-20644 64.4 name="Firesteel Fracture" {
+                sync Ability id="74AD" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-20766 76.6 name="Infern Brand" duration=12.0 {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event cryptic-flames-20880 88.0 name="Cryptic Flames" duration=12.0 {
+                sync Ability id="74B6" source="Shadowcaster Zeless Gah"
+            }
+            event middle-20949 94.9 name=--middle-- {
+                sync Ability id="74BE" source="Shadowcaster Zeless Gah"
+            }
+            event blazing-benifice-1-21014 101.4 name="Blazing Benifice 1" {
+                sync Ability id="74A6" source="Arcane Font"
+            }
+            sync 102.0 Ability id="749A" source="Shadowcaster Zeless Gah"
+            event cast-shadow-1-21027 102.7 name="Cast Shadow 1" {
+                sync Ability id="749C" source="Shadowcaster Zeless Gah"
+            }
+            event cast-shadow-2-21047 104.7 name="Cast Shadow 2" {
+                sync Ability id="749E" source="Shadowcaster Zeless Gah"
+            }
+            event blazing-benifice-2-21135 113.5 name="Blazing Benifice 2" {
+                sync Ability id="74A6" source="Arcane Font"
+            }
+            event firesteel-fracture-21177 117.7 name="Firesteel Fracture" {
+                sync Ability id="74AD" source="Shadowcaster Zeless Gah"
+            }
+            event show-of-strength-21268 126.8 name="Show of Strength" {
+                sync Ability id="74AF" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-21390 139.0 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            sync 147.1 Ability id="74BA" source="Shadowcaster Zeless Gah"
+            sync 147.9 Ability id="7495" source="Shadowcaster Zeless Gah"
+            event middle-21503 150.3 name=--middle-- {
+                sync Ability id="74BE" source="Shadowcaster Zeless Gah"
+            }
+            event banishment-21555 155.5 name=Banishment {
+                sync Ability id="74BC" source="Shadowcaster Zeless Gah"
+            }
+            event infern-ward-21637 163.7 name="Infern Ward" {
+                sync Ability id="7496" source="Shadowcaster Zeless Gah"
+            }
+            sync 164.5 Ability id="7495" source="Shadowcaster Zeless Gah"
+            sync 165.0 Ability id="7497" source="Shadowcaster Zeless Gah"
+            event infern-wave-1-21715 171.5 name="Infern Wave 1" {
+                sync Ability id="74BB" source="Infern Brand"
+            }
+            event infern-wave-2-21795 179.5 name="Infern Wave 2" {
+                sync Ability id="74BB" source="Infern Brand"
+            }
+            event firesteel-fracture-21879 187.9 name="Firesteel Fracture" {
+                sync Ability id="74AD" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-22001 200.1 name="Infern Brand" {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            event cryptic-portal-22072 207.2 name="Cryptic Portal" {
+                sync Ability id="7494" source="Shadowcaster Zeless Gah"
+            }
+            sync 218.3 Ability id="74B0" source="Shadowcaster Zeless Gah"
+            event firesteel-strike-1-22186 218.6 name="Firesteel Strike 1"
+            event blazing-benifice-22197 219.7 name="Blazing Benifice" {
+                sync Ability id="74A6" source="Arcane Font"
+            }
+            event firesteel-strike-2-22201 220.1 name="Firesteel Strike 2"
+            sync 228.1 Ability id="74B3" source="Shadowcaster Zeless Gah"
+            event blessed-beacon-1-22285 228.5 name="Blessed Beacon 1" {
+                sync Ability id="74B4" source="Shadowcaster Zeless Gah"
+            }
+            event blessed-beacon-2-22307 230.7 name="Blessed Beacon 2" {
+                sync Ability id="74B5" source="Shadowcaster Zeless Gah"
+            }
+            event show-of-strength-22408 240.8 name="Show of Strength" {
+                sync Ability id="74AF" source="Shadowcaster Zeless Gah"
+            }
+            event infern-brand-22530 253.0 name="Infern Brand" duration=12.0 {
+                sync Ability id="7491" source="Shadowcaster Zeless Gah"
+            }
+            sync 261.2 Ability id="74BA" source="Shadowcaster Zeless Gah"
+            sync 262.0 Ability id="7495" source="Infern Brand"
+            event cryptic-flames-22737 273.7 name="Cryptic Flames" duration=12.0 {
+                sync Ability id="74B6" source="Shadowcaster Zeless Gah"
+            }
+            event infern-wave-1-22777 277.7 name="Infern Wave 1" {
+                sync Ability id="74BB" source="Infern Brand"
+            }
+            event infern-wave-2-22877 287.7 name="Infern Wave 2" {
+                sync Ability id="74BB" source="Infern Brand"
+            }
+            sync 288.7 Ability id="749F" source="Shadowcaster Zeless Gah"
+            event pure-fire-22924 292.4 name="Pure Fire" {
+                sync Ability id="74A1" source="Shadowcaster Zeless Gah"
+            }
+            event middle-22948 294.8 name=--middle-- {
+                sync Ability id="74BE" source="Shadowcaster Zeless Gah"
+            }
+            event infern-wave-3-22976 297.6 name="Infern Wave 3" {
+                sync Ability id="74BB" source="Infern Brand"
+            }
+            sync 302.0 Ability id="749A" source="Shadowcaster Zeless Gah"
+            event cast-shadow-1-23027 302.7 name="Cast Shadow 1" {
+                sync Ability id="749C" source="Shadowcaster Zeless Gah"
+            }
+            event cast-shadow-2-23047 304.7 name="Cast Shadow 2" {
+                sync Ability id="749E" source="Shadowcaster Zeless Gah"
+            }
+            event infern-wave-4-23076 307.6 name="Infern Wave 4" {
+                sync Ability id="74BB" source="Shadowcaster Zeless Gah"
+            }
+            event firesteel-fracture-23145 314.5 name="Firesteel Fracture" {
+                sync Ability id="74AD" source="Shadowcaster Zeless Gah"
+            }
+            event show-of-strength-23236 323.6 name="Show of Strength" {
+                sync Ability id="74AF" source="Shadowcaster Zeless Gah"
+            }
+            sync 328.6 StartsUsing before=15.0 after=5.0 id="74BF" source="Shadowcaster Zeless Gah"
+            event show-of-strength-enrage-23386 338.6 name="Show of Strength (enrage)" {
+                sync Ability id="74BF" source="Shadowcaster Zeless Gah"
+            }
+            event show-of-strength-enrage-23417 341.7 name="Show of Strength (enrage)" {
+                sync Ability id="73C9" source="Shadowcaster Zeless Gah"
+            }
+        }
+    }
+}

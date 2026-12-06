@@ -1,0 +1,19 @@
+[messages]
+avoidLaserOnPlayer = "Avoid Laser on {{player}}"
+betweenBits = "Stand Between Bits"
+dodgeCleave = "Dodge Cleave"
+healPlayerToFull = "Heal {{player}} to Full"
+tankLaser = "Tank Laser"
+tankLaserOnPlayer = "Tank Laser on {{player}}"
+tankLaserOnYou = "Tank Laser on YOU"
+
+[names]
+"Caustic Grebuloff" = "$&"
+"Golden Wings" = "$&"
+Peacekeeper = "$&"
+"Perpetual War Machine" = "$&"
+Ra-la = "$&"
+"Weeping Miasma" = "$&"
+
+[timeline]
+--jump-- = "Jump"

@@ -1,0 +1,8 @@
+[messages]
+forwardMarch = "Forward March Away"
+backwardMarch = "Backwards March Away"
+leftMarch = "Left March Away"
+rightMarch = "Right March Away"
+
+[names]
+"Yilan" = "$&"

@@ -1,0 +1,23 @@
+[messages]
+avoidDragonBreath = "Avoid Dragon Breath"
+avoidSideDashes = "Avoid side dashes"
+goInFrontOfBoss = "Go front of boss"
+guidedMissileSelf = "Guided Missile on YOU"
+lastDashWall = "Get to wall at last dash"
+mindhackBack = "Mindhack: Back"
+mindhackForward = "Mindhack: Forward"
+mindhackLeft = "Mindhack: Left"
+mindhackRight = "Mindhack: Right"
+sniperCannonSelf = "#{{num}} laser on YOU!"
+stackKnockback = "Stack + Knockback"
+stackKnockbackPlayer = "Stack + knockback on {{target}}"
+stackKnockbackSelf = "Stack + Knockback on YOU!"
+
+[names]
+"Arch-Lambda" = "$&"
+"Hybrid Dragon" = "$&"
+"Mark II Guided Missile" = "$&"
+"Omega Frame" = "$&"
+"Proto-Omega" = "$&"
+"Proto-rocket Punch" = "$&"
+"Stigma-4" = "$&"

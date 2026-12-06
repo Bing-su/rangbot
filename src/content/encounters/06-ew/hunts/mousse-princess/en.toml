@@ -1,0 +1,8 @@
+[messages]
+awayFromRight = "Away from Right Flank"
+awayFromBack = "Away from Back"
+awayFromLeft = "Away from Left Flank"
+awayFromFront = "Away from Front"
+
+[names]
+"Mousse Princess" = "$&"

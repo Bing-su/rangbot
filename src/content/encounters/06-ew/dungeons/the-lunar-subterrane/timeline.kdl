@@ -1,0 +1,359 @@
+// Adapted from cactbot's 06-ew/dungeon/the_lunar_subterrane.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Lunar Subterrane" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1153" "1154" "1155"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase dark-elf {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1153"
+            enter SystemLogMessage id="7DC" param1="1153" from="dark-elf/opening" at=0.1 before=0.0 after=67.2
+            sync 6.0 StartsUsing id="87D9" source="Dark Elf" before=10.0 after=10.0
+            event hexing-staves-10090 9.0 name="Hexing Staves" {
+                sync Ability id="87D9" source="Dark Elf"
+            }
+            event ruinous-confluence-10171 17.1 name="Ruinous Confluence" {
+                sync Ability id="8985" source="Dark Elf"
+            }
+            event shadowy-sigil-10271 27.1 name="Shadowy Sigil" {
+                sync Ability source="Dark Elf" {
+                    field id "87DB" "87DC"
+                }
+            }
+            event explosion-10275 27.5 name=Explosion {
+                sync Ability id="87E3" source="Dark Elf"
+            }
+            event hexing-staves-10342 34.2 name="Hexing Staves" {
+                sync Ability id="87D9" source="Dark Elf"
+            }
+            event sorcerous-shroud-10443 44.3 name="Sorcerous Shroud" {
+                sync Ability id="87DA" source="Dark Elf"
+            }
+            event void-dark-ii-cast-10510 51.0 name="Void Dark II (cast)" {
+                sync Ability id="87DD" source="Dark Elf"
+            }
+            event void-dark-ii-spread-10566 56.6 name="Void Dark II (spread)" {
+                sync Ability id="87E4" source="Dark Elf"
+            }
+            event ruinous-confluence-10603 60.3 name="Ruinous Confluence" {
+                sync Ability id="8985" source="Dark Elf"
+            }
+        }
+        step rotation {
+            enter Ability id="87D9" source="Dark Elf" from="dark-elf/opening" at=67.2
+            after 67.2 from="dark-elf/opening"
+            enter Ability id="87D9" source="Dark Elf" from="dark-elf/rotation" at=73.2 before=36.5 after=36.5
+            after 73.2 from="dark-elf/rotation"
+            event hexing-staves-10672 0.0 name="Hexing Staves"
+            event sorcerous-shroud-10773 10.1 name="Sorcerous Shroud" {
+                sync Ability id="87DA" source="Dark Elf"
+            }
+            event void-dark-ii-cast-10840 16.8 name="Void Dark II (cast)" {
+                sync Ability id="87DD" source="Dark Elf"
+            }
+            event void-dark-ii-spread-10916 24.4 name="Void Dark II (spread)" {
+                sync Ability id="87E4" source="Dark Elf"
+            }
+            event shadowy-sigil-10922 25.0 name="Shadowy Sigil" {
+                sync Ability source="Dark Elf" {
+                    field id "87DB" "87DC"
+                }
+            }
+            event explosion-10928 25.6 name=Explosion {
+                sync Ability id="87E3" source="Dark Elf"
+            }
+            event ruinous-confluence-10994 32.2 name="Ruinous Confluence" {
+                sync Ability id="8985" source="Dark Elf"
+            }
+            event staff-smite-11096 42.4 name="Staff Smite" {
+                sync Ability id="8984" source="Dark Elf"
+            }
+            event abyssal-outburst-11206 53.4 name="Abyssal Outburst" {
+                sync Ability id="87DE" source="Dark Elf"
+            }
+            event abyssal-outburst-11297 62.5 name="Abyssal Outburst" {
+                sync Ability id="87DE" source="Dark Elf"
+            }
+        }
+    }
+    phase antlion {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1154"
+            enter SystemLogMessage id="7DC" param1="1154" from="antlion/opening" at=0.1 before=0.0 after=270.0
+            sync 9.5 StartsUsing id="87FD" source="Damcyan Antlion" before=10.0 after=10.0
+            event sandblast-20145 14.5 name=Sandblast {
+                sync Ability id="87FD" source="Damcyan Antlion"
+            }
+            event landslip-20236 23.6 name=Landslip {
+                sync Ability id="8802" source="Damcyan Antlion"
+            }
+            event north-20288 28.8 name=--north-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event antlion-march-20370 37.0 name="Antlion March" duration=4.1 {
+                sync Ability id="8800" source="Damcyan Antlion"
+            }
+            event landslip-20496 49.6 name=Landslip {
+                sync Ability id="8802" source="Damcyan Antlion"
+            }
+            event towerfall-1-20529 52.9 name="Towerfall 1" {
+                sync Ability id="8804" source="Stone Pillar"
+            }
+            event middle-20567 56.7 name=--middle-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event earthen-geyser-20628 62.8 name="Earthen Geyser" {
+                sync Ability id="8805" source="Damcyan Antlion"
+            }
+            event pound-sand-20739 73.9 name="Pound Sand" {
+                sync Ability id="868B" source="Damcyan Antlion"
+            }
+            event sandblast-20830 83.0 name=Sandblast {
+                sync Ability id="87FD" source="Damcyan Antlion"
+            }
+            event north-20891 89.1 name=--north-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event antlion-march-20973 97.3 name="Antlion March" duration=4.1 {
+                sync Ability id="8800" source="Damcyan Antlion"
+            }
+            event landslip-21099 109.9 name=Landslip {
+                sync Ability id="8802" source="Damcyan Antlion"
+            }
+            event towerfall-2-21132 113.2 name="Towerfall 2" {
+                sync Ability id="8804" source="Stone Pillar"
+            }
+            event middle-21170 117.0 name=--middle-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event earthen-geyser-21231 123.1 name="Earthen Geyser" {
+                sync Ability id="8805" source="Damcyan Antlion"
+            }
+            event pound-sand-21342 134.2 name="Pound Sand" {
+                sync Ability id="868B" source="Damcyan Antlion"
+            }
+            event sandblast-21433 143.3 name=Sandblast {
+                sync Ability id="87FD" source="Damcyan Antlion"
+            }
+            event north-21494 149.4 name=--north-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event antlion-march-21576 157.6 name="Antlion March" duration=4.1 {
+                sync Ability id="8800" source="Damcyan Antlion"
+            }
+            event landslip-21702 170.2 name=Landslip {
+                sync Ability id="8802" source="Damcyan Antlion"
+            }
+            event towerfall-3-21735 173.5 name="Towerfall 3" {
+                sync Ability id="8804" source="Stone Pillar"
+            }
+            event middle-21773 177.3 name=--middle-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event earthen-geyser-21834 183.4 name="Earthen Geyser" {
+                sync Ability id="8805" source="Damcyan Antlion"
+            }
+            event pound-sand-21945 194.5 name="Pound Sand" {
+                sync Ability id="868B" source="Damcyan Antlion"
+            }
+            event sandblast-22036 203.6 name=Sandblast {
+                sync Ability id="87FD" source="Damcyan Antlion"
+            }
+            event north-22097 209.7 name=--north-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event antlion-march-22179 217.9 name="Antlion March" duration=4.1 {
+                sync Ability id="8800" source="Damcyan Antlion"
+            }
+            event landslip-22305 230.5 name=Landslip {
+                sync Ability id="8802" source="Damcyan Antlion"
+            }
+            event towerfall-4-22338 233.8 name="Towerfall 4" {
+                sync Ability id="8804" source="Stone Pillar"
+            }
+            event middle-22376 237.6 name=--middle-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event earthen-geyser-22437 243.7 name="Earthen Geyser" {
+                sync Ability id="8805" source="Damcyan Antlion"
+            }
+            event pound-sand-22548 254.8 name="Pound Sand" {
+                sync Ability id="868B" source="Damcyan Antlion"
+            }
+            event sandblast-22639 263.9 name=Sandblast {
+                sync Ability id="87FD" source="Damcyan Antlion"
+            }
+        }
+        step rotation {
+            enter Ability id="8808" source="Damcyan Antlion" from="antlion/opening" at=270.0
+            after 270.0 from="antlion/opening"
+            enter Ability id="8808" source="Damcyan Antlion" from="antlion/rotation" at=60.3 before=16.2 after=13.9
+            after 60.3 from="antlion/rotation"
+            event north-22700 0.0 name=--north--
+            event antlion-march-22782 8.2 name="Antlion March" duration=4.1 {
+                sync Ability id="8800" source="Damcyan Antlion"
+            }
+            event landslip-22908 20.8 name=Landslip {
+                sync Ability id="8802" source="Damcyan Antlion"
+            }
+            event middle-22979 27.9 name=--middle-- {
+                sync Ability id="8808" source="Damcyan Antlion"
+            }
+            event earthen-geyser-23040 34.0 name="Earthen Geyser" {
+                sync Ability id="8805" source="Damcyan Antlion"
+            }
+            event pound-sand-23151 45.1 name="Pound Sand" {
+                sync Ability id="868B" source="Damcyan Antlion"
+            }
+            event sandblast-23242 54.2 name=Sandblast {
+                sync Ability id="87FD" source="Damcyan Antlion"
+            }
+        }
+    }
+    phase durante {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1155"
+            enter SystemLogMessage id="7DC" param1="1155" from="durante/opening" at=0.1 before=0.0 after=180.6
+            sync 7.3 StartsUsing id="88C3" source=Durante before=10.0 after=10.0
+            event old-magic-30123 12.3 name="Old Magic" {
+                sync Ability id="88C3" source=Durante
+            }
+            event middle-30144 14.4 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event duplicitous-battery-30227 22.7 name="Duplicitous Battery" duration=2.5 {
+                sync Ability id="8CD9" source=Durante
+            }
+            event forsaken-fount-30355 35.5 name="Forsaken Fount" {
+                sync Ability id="88BB" source=Durante
+            }
+            event explosion-30443 44.3 name=Explosion {
+                sync Ability id="88BE" source="Aetheric Charge"
+            }
+            event middle-30486 48.6 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event duplicitous-battery-30580 58.0 name="Duplicitous Battery" duration=2.5 {
+                sync Ability id="8CD9" source=Durante
+            }
+            event fallen-grace-30646 64.6 name="Fallen Grace" {
+                sync Ability id="8C2A" source=Durante
+            }
+            event north-30707 70.7 name=--north-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event forsaken-fount-30761 76.1 name="Forsaken Fount" {
+                sync Ability id="88BB" source=Durante
+            }
+            event contrapasso-30812 81.2 name=Contrapasso {
+                sync Ability id="8C41" source=Durante
+            }
+            event splinter-30821 82.1 name=Splinter {
+                sync Ability id="88BC" source="Aetheric Charge"
+            }
+            event explosion-30941 94.1 name=Explosion {
+                sync Ability id="88BD" source=Durante
+            }
+            event north-30945 94.5 name=--north-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event forsaken-fount-30998 99.8 name="Forsaken Fount" {
+                sync Ability id="88BB" source=Durante
+            }
+            event contrapasso-31049 104.9 name=Contrapasso {
+                sync Ability id="8C41" source=Durante
+            }
+            event splinter-31058 105.8 name=Splinter {
+                sync Ability id="88BC" source="Aetheric Charge"
+            }
+            event explosion-31178 117.8 name=Explosion {
+                sync Ability id="88BD" source=Durante
+            }
+            event old-magic-31232 123.2 name="Old Magic" {
+                sync Ability id="88C3" source=Durante
+            }
+            event middle-31284 128.4 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            sync 130.4 Ability id="38FC" source=Durante
+            event antipodal-assault-31354 135.4 name="Antipodal Assault" {
+                sync Ability id="88BF" source=Durante
+            }
+            event hard-slash-31429 142.9 name="Hard Slash" {
+                sync Ability id="88C1" source=Durante
+            }
+            event middle-31452 145.2 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event twilight-phase-31544 154.4 name="Twilight Phase" {
+                sync Ability id="8CD7" source=Durante
+            }
+            event dark-impact-31656 165.6 name="Dark Impact" {
+                sync Ability id="88BA" source=Durante
+            }
+            event middle-31723 172.3 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+        }
+        step rotation {
+            enter Ability id="88B3" source=Durante from="durante/opening" at=180.6
+            after 180.6 from="durante/opening"
+            enter Ability id="88B3" source=Durante from="durante/rotation" at=123.1 before=61.5 after=61.5
+            after 123.1 from="durante/rotation"
+            event death-s-journey-31806 0.0 name="Death's Journey"
+            event north-31857 5.1 name=--north-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event forsaken-fount-31910 10.4 name="Forsaken Fount" {
+                sync Ability id="88BB" source=Durante
+            }
+            event contrapasso-31961 15.5 name=Contrapasso {
+                sync Ability id="8C41" source=Durante
+            }
+            event splinter-31970 16.4 name=Splinter {
+                sync Ability id="88BC" source="Aetheric Charge"
+            }
+            event explosion-32090 28.4 name=Explosion {
+                sync Ability id="88BD" source=Durante
+            }
+            event old-magic-32123 31.7 name="Old Magic" {
+                sync Ability id="88C3" source=Durante
+            }
+            event middle-32174 36.8 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event duplicitous-battery-32268 46.2 name="Duplicitous Battery" {
+                sync Ability id="8CD9" source=Durante
+            }
+            event fallen-grace-32332 52.6 name="Fallen Grace" {
+                sync Ability id="8C2A" source=Durante
+            }
+            event middle-32413 60.7 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            sync 62.8 Ability id="38FC" source=Durante
+            event antipodal-assault-32484 67.8 name="Antipodal Assault" {
+                sync Ability id="88BF" source=Durante
+            }
+            event hard-slash-32558 75.2 name="Hard Slash" {
+                sync Ability id="88C1" source=Durante
+            }
+            event middle-32579 77.3 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+            event twilight-phase-32671 86.5 name="Twilight Phase" {
+                sync Ability id="8CD7" source=Durante
+            }
+            event dark-impact-32783 97.7 name="Dark Impact" {
+                sync Ability id="88BA" source=Durante
+            }
+            event arcane-edge-32872 106.6 name="Arcane Edge" {
+                sync Ability id="88C2" source=Durante
+            }
+            event middle-32954 114.8 name=--middle-- {
+                sync Ability id="88AF" source=Durante
+            }
+        }
+    }
+}

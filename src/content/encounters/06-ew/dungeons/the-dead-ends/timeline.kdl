@@ -1,0 +1,255 @@
+// Adapted from cactbot's 06-ew/dungeon/the_dead_ends.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Dead Ends" {
+    start SystemLogMessage id="7DC" {
+        field param1 "1008" "1009" "100A"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    // A retry seal can arrive before the previous opening's scheduled transition.
+    phase grebuloff {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1008"
+            enter SystemLogMessage id="7DC" param1="1008" from="grebuloff/opening" at=0.1 before=0.0 after=50.2
+            sync 13.1 StartsUsing id="653C" source="Caustic Grebuloff"
+            event miasmata-10181 18.1 name=Miasmata {
+                sync Ability id="653C" source="Caustic Grebuloff"
+            }
+            event necrotic-fluid-10285 28.5 name="Necrotic Fluid" duration=10.6 {
+                sync Ability id="653F" source="Weeping Miasma"
+            }
+        }
+        step rotation {
+            enter Ability id="653D" source="Caustic Grebuloff" from="grebuloff/opening" at=50.2
+            after 50.2 from="grebuloff/opening"
+            enter Ability id="653D" source="Caustic Grebuloff" from="grebuloff/rotation" at=100.2 before=50.0 after=50.0
+            event cough-up-x3-10502 0.0 name="Cough Up x3"
+            event certain-solitude-10554 5.2 name="Certain Solitude" {
+                sync Ability id="6EBD" source="Caustic Grebuloff"
+            }
+            event wave-of-nausea-10675 17.3 name="Wave of Nausea" {
+                sync Ability id="6EBB" source="Caustic Grebuloff"
+            }
+            event miasmata-10808 30.6 name=Miasmata {
+                sync Ability id="653C" source="Caustic Grebuloff"
+            }
+            event wave-of-nausea-10909 40.7 name="Wave of Nausea" {
+                sync Ability id="6EBB" source="Caustic Grebuloff"
+            }
+            event necrotic-fluid-10911 40.9 name="Necrotic Fluid" duration=10.6 {
+                sync Ability id="653F" source="Weeping Miasma"
+            }
+            event pox-flail-11149 64.7 name="Pox Flail" {
+                sync Ability id="6540" source="Caustic Grebuloff"
+            }
+            event blighted-water-11250 74.8 name="Blighted Water" {
+                sync Ability id="6541" source="Caustic Grebuloff"
+            }
+            event befoulment-11352 85.0 name=Befoulment {
+                sync Ability id="6543" source="Caustic Grebuloff"
+            }
+            event cough-up-x3-11504 100.2 name="Cough Up x3"
+            event certain-solitude-11556 105.4 name="Certain Solitude"
+            event wave-of-nausea-11677 117.5 name="Wave of Nausea"
+            event miasmata-11810 130.8 name=Miasmata
+            event wave-of-nausea-11911 140.9 name="Wave of Nausea"
+        }
+    }
+    phase peacekeeper {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1009"
+            enter SystemLogMessage id="7DC" param1="1009" from="peacekeeper/opening" at=0.1 before=0.0 after=77.3
+            sync 7.0 StartsUsing id="6550" source=Peacekeeper
+            event decimation-20120 12.0 name=Decimation {
+                sync Ability id="6550" source=Peacekeeper
+            }
+            event electromagnetic-repellant-20181 18.1 name="Electromagnetic Repellant" {
+                sync Ability id="6EC8" source=Peacekeeper
+            }
+            sync 21.0 Ability id="6EC4" source=Peacekeeper
+            sync 26.3 Ability id="6EC5" source=Peacekeeper
+            event infantry-deterrent-20286 28.6 name="Infantry Deterrent" {
+                sync Ability id="6EC6" source=Peacekeeper
+            }
+            event small-bore-laser-20367 36.7 name="Small-bore Laser" {
+                sync Ability id="6EC0" source="Perpetual War Machine"
+            }
+            event order-to-fire-20367 36.7 name="Order to Fire" {
+                sync Ability id="6EBF" source=Peacekeeper
+            }
+            event infantry-deterrent-20386 38.6 name="Infantry Deterrent" {
+                sync Ability id="6EC7" source=Peacekeeper
+            }
+            sync 41.0 Ability id="6EC4" source=Peacekeeper
+            sync 46.7 Ability id="6EC5" source=Peacekeeper
+            event no-future-circles-20519 51.9 name="No Future (circles)" duration=12.4 {
+                sync Ability id="6545" source=Peacekeeper
+            }
+            sync 64.9 Ability id="6546" source=Peacekeeper
+            event no-future-spread-20658 65.8 name="No Future (spread)" {
+                sync Ability id="6548" source=Peacekeeper
+            }
+        }
+        step rotation {
+            enter Ability id="654D" source=Peacekeeper from="peacekeeper/opening" at=77.3
+            after 77.3 from="peacekeeper/opening"
+            enter Ability id="654D" source=Peacekeeper from="peacekeeper/rotation" at=126.6 before=50.0 after=50.0
+            event peacefire-20773 0.0 name=Peacefire duration=38.7
+            event electromagnetic-repellant-20834 6.1 name="Electromagnetic Repellant" {
+                sync Ability id="6EC8" source=Peacekeeper
+            }
+            sync 8.3 Ability id="6EC4" source=Peacekeeper
+            sync 13.5 Ability id="6EC5" source=Peacekeeper
+            event small-bore-laser-20980 20.7 name="Small-bore Laser" {
+                sync Ability id="6EC0" source="Perpetual War Machine"
+            }
+            event order-to-fire-20980 20.7 name="Order to Fire" {
+                sync Ability id="6EBF" source=Peacekeeper
+            }
+            sync 24.9 Ability id="6EC4" source=Peacekeeper
+            sync 30.6 Ability id="6EC5" source=Peacekeeper
+            event eclipsing-exhaust-21140 36.7 name="Eclipsing Exhaust" {
+                sync Ability id="654B" source=Peacekeeper
+            }
+            event elimination-21233 46.0 name=Elimination {
+                sync Ability id="654F" source=Peacekeeper
+            }
+            event no-future-circles-21340 56.7 name="No Future (circles)" {
+                sync Ability id="6545" source=Peacekeeper
+            }
+            event no-future-spread-21514 74.1 name="No Future (spread)" {
+                sync Ability id="6548" source=Peacekeeper
+            }
+            sync 75.8 Ability id="6546" source=Peacekeeper
+            event decimation-21713 94.0 name=Decimation {
+                sync Ability id="6550" source=Peacekeeper
+            }
+            event elimination-21825 105.2 name=Elimination {
+                sync Ability id="654F" source=Peacekeeper
+            }
+            event decimation-21946 117.3 name=Decimation {
+                sync Ability id="6550" source=Peacekeeper
+            }
+            event peacefire-22039 126.6 name=Peacefire duration=38.7
+            event electromagnetic-repellant-22100 132.7 name="Electromagnetic Repellant"
+            event small-bore-laser-22246 147.3 name="Small-bore Laser"
+            event order-to-fire-22246 147.3 name="Order to Fire"
+        }
+    }
+    phase ra-la {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="100A"
+            enter SystemLogMessage id="7DC" param1="100A" from="ra-la/opening" at=0.1 before=0.0 after=149.4
+            sync 8.5 StartsUsing id="655E" source=Ra-la
+            event warm-glow-30135 13.5 name="Warm Glow" {
+                sync Ability id="655E" source=Ra-la
+            }
+            event pity-30237 23.7 name=Pity {
+                sync Ability id="655D" source=Ra-la
+            }
+            event prance-1-30359 35.9 name="Prance 1" {
+                sync Ability id="6551" source=Ra-la
+            }
+            event prance-2-30378 37.8 name="Prance 2"
+            event prance-3-30396 39.6 name="Prance 3"
+            event prance-4-30414 41.4 name="Prance 4"
+            event lamellar-light-1-30431 43.1 name="Lamellar Light 1"
+            event lamellar-light-2-30450 45.0 name="Lamellar Light 2"
+            event lamellar-light-3-30468 46.8 name="Lamellar Light 3"
+            event lamellar-light-4-30486 48.6 name="Lamellar Light 4"
+            event warm-glow-30552 55.2 name="Warm Glow" {
+                sync Ability id="655E" source=Ra-la
+            }
+            event jump-30614 61.4 name=--jump-- {
+                sync Ability id="6555" source=Ra-la
+            }
+            event lifesbreath-30678 67.8 name=Lifesbreath {
+                sync Ability id="6554" source=Ra-la
+            }
+            event jump-30719 71.9 name=--jump-- {
+                sync Ability id="6555" source=Ra-la
+            }
+            event lamellar-light-30747 74.7 name="Lamellar Light" {
+                sync Ability id="6556" source="Golden Wings"
+            }
+            event benevolence-30820 82.0 name=Benevolence {
+                sync Ability id="6559" source=Ra-la
+            }
+            event loving-embrace-30952 95.2 name="Loving Embrace" {
+                sync Ability source=Ra-la {
+                    field id "6557" "6558"
+                }
+            }
+            event warm-glow-31033 103.3 name="Warm Glow" {
+                sync Ability id="655E" source=Ra-la
+            }
+            event prance-1-31175 117.5 name="Prance 1" {
+                sync Ability id="6551" source=Ra-la
+            }
+            event prance-2-31194 119.4 name="Prance 2"
+            event prance-3-31212 121.2 name="Prance 3"
+            event prance-4-31230 123.0 name="Prance 4"
+            event lamellar-light-1-31247 124.7 name="Lamellar Light 1"
+            event lamellar-light-2-31266 126.6 name="Lamellar Light 2"
+            event lamellar-light-3-31284 128.4 name="Lamellar Light 3"
+            event lamellar-light-4-31302 130.2 name="Lamellar Light 4"
+            event still-embrace-31358 135.8 name="Still Embrace" {
+                sync Ability id="655B" source=Ra-la
+            }
+            event jump-31430 143.0 name=--jump-- {
+                sync Ability id="6555" source=Ra-la
+            }
+        }
+        step rotation {
+            enter Ability id="6554" source=Ra-la from="ra-la/opening" at=149.4
+            after 149.4 from="ra-la/opening"
+            enter Ability id="6554" source=Ra-la from="ra-la/rotation" at=101.3 before=50.0 after=50.0
+            event lifesbreath-31494 0.0 name=Lifesbreath
+            event lamellar-light-31564 7.0 name="Lamellar Light" {
+                sync Ability id="6556" source="Golden Wings"
+            }
+            event loving-embrace-31606 11.2 name="Loving Embrace" {
+                sync Ability source=Ra-la {
+                    field id "6557" "6558"
+                }
+            }
+            event jump-31638 14.4 name=--jump-- {
+                sync Ability id="6555" source=Ra-la
+            }
+            event benevolence-31709 21.5 name=Benevolence {
+                sync Ability id="6559" source=Ra-la
+            }
+            event warm-glow-31831 33.7 name="Warm Glow" {
+                sync Ability id="655E" source=Ra-la
+            }
+            event warm-glow-31943 44.9 name="Warm Glow" {
+                sync Ability id="655E" source=Ra-la
+            }
+            event pity-32056 56.2 name=Pity {
+                sync Ability id="655D" source=Ra-la
+            }
+            event prance-1-32188 69.4 name="Prance 1" {
+                sync Ability id="6551" source=Ra-la
+            }
+            event prance-2-32207 71.3 name="Prance 2"
+            event prance-3-32225 73.1 name="Prance 3"
+            event prance-4-32243 74.9 name="Prance 4"
+            event lamellar-light-1-32260 76.6 name="Lamellar Light 1"
+            event lamellar-light-2-32279 78.5 name="Lamellar Light 2"
+            event lamellar-light-3-32297 80.3 name="Lamellar Light 3"
+            event lamellar-light-4-32315 82.1 name="Lamellar Light 4"
+            event still-embrace-32371 87.7 name="Still Embrace" {
+                sync Ability id="655B" source=Ra-la
+            }
+            event jump-32443 94.9 name=--jump-- {
+                sync Ability id="6555" source=Ra-la
+            }
+            event lifesbreath-32507 101.3 name=Lifesbreath
+            event lamellar-light-32577 108.3 name="Lamellar Light"
+            event loving-embrace-32619 112.5 name="Loving Embrace"
+            event jump-32651 115.7 name=--jump--
+            event benevolence-32722 122.8 name=Benevolence
+            event warm-glow-32844 135.0 name="Warm Glow"
+            event warm-glow-32956 146.2 name="Warm Glow"
+        }
+    }
+}

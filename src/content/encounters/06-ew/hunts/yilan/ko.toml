@@ -1,0 +1,8 @@
+[messages]
+forwardMarch = "강제이동: 앞"
+backwardMarch = "강제이동: 뒤"
+leftMarch = "강제이동: 왼쪽"
+rightMarch = "강제이동: 오른쪽"
+
+[names]
+"Yilan" = "윌란"

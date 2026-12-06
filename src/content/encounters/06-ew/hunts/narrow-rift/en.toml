@@ -1,0 +1,6 @@
+[messages]
+outThenIn = "Out => In"
+inThenOut = "In => Out"
+
+[names]
+"Narrow-rift" = "$&"

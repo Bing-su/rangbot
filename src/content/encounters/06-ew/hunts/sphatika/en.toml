@@ -1,0 +1,9 @@
+[messages]
+stanceSequence = "$t(direction.{{first}}) => $t(direction.{{second}}) => $t(direction.{{third}}) => $t(direction.{{fourth}})"
+"direction.front" = "Front"
+"direction.back" = "Back"
+"direction.left" = "Left"
+"direction.right" = "Right"
+
+[names]
+"Sphatika" = "$&"

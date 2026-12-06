@@ -1,0 +1,7 @@
+[messages]
+followJump = "Follow Jump => Under"
+followJumpSpeech = "Follow Jump then Under"
+awayFromJump = "Away From Jump"
+
+[names]
+Ophioneus = "$&"

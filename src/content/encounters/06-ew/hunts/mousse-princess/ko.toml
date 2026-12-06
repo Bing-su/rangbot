@@ -1,0 +1,8 @@
+[messages]
+awayFromRight = "보스 오른쪽 피하기"
+awayFromBack = "보스 뒤 피하기"
+awayFromLeft = "보스 왼쪽 피하기"
+awayFromFront = "보스 앞 피하기"
+
+[names]
+"Mousse Princess" = "무스 공주"

@@ -1,0 +1,312 @@
+// Adapted from cactbot's 06-ew/dungeon/alzadaals_legacy.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "Alzadaal's Legacy" {
+    start SystemLogMessage id="7DC" {
+        field param1 "103E" "103F" "1040"
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase ambujam {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="103E"
+            enter SystemLogMessage id="7DC" param1="103E" from="ambujam/opening" at=0.1 before=0.0 after=100000.0
+            // Only the first Tentacle Dig uses this ID.
+            enter Ability id="6F55" source=Ambujam resume-at=20.8
+            event big-wave-110 11.0 name="Big Wave" {
+                sync Ability id="6F60" source=Ambujam before=11.0 after=5.0
+            }
+            event tentacle-dig-208 20.8 name="Tentacle Dig" {
+                sync Ability id="6F55" source=Ambujam before=20.8 after=10.0
+            }
+            sync 33.0 Ability id="6F5B" source="Scarlet Tentacle"
+            event toxin-shower-334 33.4 name="Toxin Shower" {
+                sync Ability id="6F5C" source=Ambujam
+            }
+            sync 39.2 Ability id="6F56" source=Ambujam before=39.2 after=10.0
+        }
+        step rotation {
+            enter Ability id="6F59" source=Ambujam from="ambujam/opening" at=47.6
+            after 47.6 from="ambujam/opening"
+            enter Ability id="6F59" source=Ambujam from="ambujam/rotation" at=66.2 before=30.0 after=30.0
+            event tentacle-dig-476 0.0 name="Tentacle Dig"
+            sync 12.2 Ability id="6F5B" source="Scarlet Tentacle"
+            event corrosive-venom-toxin-shower-602 12.6 name="Corrosive Venom/Toxin Shower" {
+                sync Ability source=Ambujam {
+                    field id "6F5C" "71E6"
+                }
+            }
+            sync 18.4 Ability id="6F5A" source=Ambujam before=18.4 after=20.0
+            event corrosive-fountain-toxic-fountain-1-763 28.7 name="Corrosive Fountain/Toxic Fountain 1" {
+                sync Ability source=Ambujam {
+                    field id "731A" "731B" "7374"
+                }
+            }
+            event corrosive-fountain-toxic-fountain-2-793 31.7 name="Corrosive Fountain/Toxic Fountain 2" {
+                sync Ability source=Ambujam {
+                    field id "731A" "731B" "7374"
+                }
+            }
+            event corrosive-fountain-toxic-fountain-3-806 33.0 name="Corrosive Fountain/Toxic Fountain 3" {
+                sync Ability source=Ambujam {
+                    field id "731A" "731B" "7374"
+                }
+            }
+            event big-wave-1044 56.8 name="Big Wave" {
+                sync Ability id="6F60" source=Ambujam
+            }
+            event tentacle-dig-1138 66.2 name="Tentacle Dig"
+            event corrosive-venom-toxin-shower-1264 78.8 name="Corrosive Venom/Toxin Shower"
+            event corrosive-fountain-toxic-fountain-1-1425 94.9 name="Corrosive Fountain/Toxic Fountain 1"
+            event corrosive-fountain-toxic-fountain-2-1455 97.9 name="Corrosive Fountain/Toxic Fountain 2"
+            event corrosive-fountain-toxic-fountain-3-1468 99.2 name="Corrosive Fountain/Toxic Fountain 3"
+            event big-wave-1706 123.0 name="Big Wave"
+        }
+    }
+    phase chariot {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="103F"
+            enter SystemLogMessage id="7DC" param1="103F" from="chariot/opening" at=0.1 before=0.0 after=100000.0
+            event articulated-bits-10110 11.0 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot" before=11.0 after=0.0
+            }
+            event assail-10132 13.2 name=Assail {
+                sync Ability id="6F29" source="Armored Chariot"
+            }
+            sync 15.3 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-10219 21.9 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            sync 26.4 Ability id="6F22" source="Armored Chariot"
+            event assault-cannon-10300 30.0 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            sync 36.3 Ability source="Armored Chariot" {
+                field id "6F24" "6F25"
+            }
+            event diffusion-ray-10474 47.4 name="Diffusion Ray" {
+                sync Ability id="6F1E" source="Armored Chariot"
+            }
+            event articulated-bits-10566 56.6 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-10588 58.8 name=Assail {
+                sync Ability id="6F28" source="Armored Chariot"
+            }
+            sync 60.9 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-10675 67.5 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            sync 73.9 Ability source="Armored Chariot" {
+                field id "6F24" "6F25"
+            }
+            event articulated-bits-10832 83.2 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-10854 85.4 name=Assail {
+                sync Ability id="6F29" source="Armored Chariot"
+            }
+            sync 87.5 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-10941 94.1 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            sync 98.7 Ability id="6F23" source="Armored Chariot"
+            event assault-cannon-11023 102.3 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            event graviton-cannon-11048 104.8 name="Graviton Cannon" {
+                sync Ability id="7373" source="Armored Chariot"
+            }
+            sync 108.6 Ability source="Armored Chariot" {
+                field id "6F24" "6F25"
+            }
+            event articulated-bits-11178 117.8 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-11200 120.0 name=Assail {
+                sync Ability id="6F28" source="Armored Chariot"
+            }
+            sync 122.1 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-11287 128.7 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+        }
+        step rotation {
+            enter Ability source="Armored Chariot" from="chariot/opening" at=135.0 {
+                field id "6F24" "6F25"
+            }
+            after 135.0 from="chariot/opening"
+            // The upstream jump to 2135 lands in Kapikulu. The matching Chariot block starts at 1135.
+            enter Ability source="Armored Chariot" from="chariot/rotation" at=111.5 before=10.0 after=10.0 {
+                field id "6F24" "6F25"
+            }
+            event diffusion-ray-11451 10.1 name="Diffusion Ray" {
+                sync Ability id="6F1E" source="Armored Chariot"
+            }
+            event rail-cannon-11552 20.2 name="Rail Cannon" {
+                sync Ability id="6F1F" source="Armored Chariot"
+            }
+            event articulated-bits-11684 33.4 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-11706 35.6 name=Assail {
+                sync Ability id="6F28" source="Armored Chariot"
+            }
+            sync 37.7 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-11794 44.4 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            sync 50.7 Ability source="Armored Chariot" {
+                field id "6F24" "6F25"
+            }
+            event articulated-bits-11949 59.9 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-11971 62.1 name=Assail {
+                sync Ability id="6F29" source="Armored Chariot"
+            }
+            sync 64.2 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-12058 70.8 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            sync 75.4 Ability id="6F22" source="Armored Chariot"
+            event assault-cannon-12139 78.9 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            event graviton-cannon-12166 81.6 name="Graviton Cannon" {
+                sync Ability id="7373" source="Armored Chariot"
+            }
+            sync 85.1 Ability source="Armored Chariot" {
+                field id "6F24" "6F25"
+            }
+            event articulated-bits-12293 94.3 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-12315 96.5 name=Assail {
+                sync Ability id="6F28" source="Armored Chariot"
+            }
+            sync 98.6 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+            event assault-cannon-12402 105.2 name="Assault Cannon" duration=5.0 {
+                sync Ability id="6F1B" source="Armored Drudge"
+            }
+            event diffusion-ray-12566 121.6 name="Diffusion Ray" {
+                sync Ability id="6F1E" source="Armored Chariot"
+            }
+            event rail-cannon-12667 131.7 name="Rail Cannon" {
+                sync Ability id="6F1F" source="Armored Chariot"
+            }
+            event articulated-bits-12800 145.0 name="Articulated Bits" {
+                sync Ability id="6F19" source="Armored Chariot"
+            }
+            event assail-12822 147.2 name=Assail {
+                sync Ability id="6F28" source="Armored Chariot"
+            }
+            sync 149.3 Ability source="Armored Chariot" {
+                field id "6F20" "6F21"
+            }
+        }
+    }
+    phase kapikulu {
+        step opening {
+            enter SystemLogMessage id="7DC" param1="1040"
+            enter SystemLogMessage id="7DC" param1="1040" from="kapikulu/opening" at=0.1 before=0.0 after=100000.0
+            event billowing-bolts-20152 15.2 name="Billowing Bolts" {
+                sync Ability id="6F70" source=Kapikulu before=15.2 after=5.0
+            }
+            sync 23.4 Ability id="6F62" source=Kapikulu
+            event spin-out-20278 27.8 name="Spin Out" {
+                sync Ability id="6F63" source=Kapikulu
+            }
+            sync 44.1 Ability id="6F62" source=Kapikulu
+            event crewel-slice-20543 54.3 name="Crewel Slice" {
+                sync Ability id="6F72" source=Kapikulu
+            }
+            event billowing-bolts-20614 61.4 name="Billowing Bolts" {
+                sync Ability id="6F70" source=Kapikulu
+            }
+            sync 69.6 Ability id="6F62" source=Kapikulu
+            event wild-weave-20747 74.7 name="Wild Weave" {
+                sync Ability id="6F69" source=Kapikulu
+            }
+            event power-serge-20845 84.5 name="Power Serge" {
+                sync Ability id="6F6A" source=Kapikulu
+            }
+            event mana-explosion-20888 88.8 name="Mana Explosion" {
+                sync Ability id="6F6B" source=Kapikulu
+            }
+            event magnitude-opus-rotary-gale-20996 99.6 name="Magnitude Opus/Rotary Gale" {
+                sync Ability source=Kapikulu {
+                    field id "6F6C" "6F6E"
+                }
+            }
+            sync 108.8 Ability id="6F62" source=Kapikulu
+            event spin-out-21128 112.8 name="Spin Out" {
+                sync Ability id="6F63" source=Kapikulu
+            }
+            sync 120.5 Ability id="6F62" source=Kapikulu
+            event basting-blade-21279 127.9 name="Basting Blade" {
+                sync Ability id="6F68" source=Kapikulu
+            }
+            sync 131.5 Ability id="6F62" source=Kapikulu
+            event basting-blade-21388 138.8 name="Basting Blade" {
+                sync Ability id="6F68" source=Kapikulu
+            }
+            sync 140.9 Ability id="6F62" source=Kapikulu
+        }
+        step rotation {
+            enter Ability id="6F72" source=Kapikulu from="kapikulu/opening" at=151.1
+            after 151.1 from="kapikulu/opening"
+            enter Ability id="6F72" source=Kapikulu from="kapikulu/rotation" at=48.3
+            event crewel-slice-21511 0.0 name="Crewel Slice"
+            event billowing-bolts-21582 7.1 name="Billowing Bolts" {
+                sync Ability id="6F70" source=Kapikulu
+            }
+            sync 15.3 Ability id="6F62" source=Kapikulu
+            event wild-weave-21715 20.4 name="Wild Weave" {
+                sync Ability id="6F69" source=Kapikulu
+            }
+            event power-serge-21811 30.0 name="Power Serge" {
+                sync Ability id="6F6A" source=Kapikulu
+            }
+            event mana-explosion-21854 34.3 name="Mana Explosion" {
+                sync Ability id="6F6B" source=Kapikulu
+            }
+            event magnitude-opus-rotary-gale-21882 37.1 name="Magnitude Opus/Rotary Gale" {
+                sync Ability source=Kapikulu {
+                    field id "6F6C" "6F6E"
+                }
+            }
+            event crewel-slice-21994 48.3 name="Crewel Slice"
+            event billowing-bolts-22065 55.4 name="Billowing Bolts" {
+                sync Ability id="6F70" source=Kapikulu
+            }
+            sync 65.6 Ability id="6F62" source=Kapikulu
+            event wild-weave-22218 70.7 name="Wild Weave" {
+                sync Ability id="6F69" source=Kapikulu
+            }
+            event power-serge-22317 80.6 name="Power Serge" {
+                sync Ability id="6F6A" source=Kapikulu
+            }
+            event mana-explosion-22360 84.9 name="Mana Explosion" {
+                sync Ability id="6F6B" source=Kapikulu
+            }
+            event magnitude-opus-rotary-gale-22388 87.7 name="Magnitude Opus/Rotary Gale" {
+                sync Ability source=Kapikulu {
+                    field id "6F6C" "6F6E"
+                }
+            }
+        }
+    }
+}

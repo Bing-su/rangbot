@@ -1,0 +1,18 @@
+[messages]
+blueFace = "Get hit by blue smiley"
+checkFaceColor = "Check your face debuff"
+eitherFace = "Get hit by red or blue face"
+oneRowKnockback = "Knockback (one row)"
+redFace = "Get hit by red frowny"
+
+[names]
+"^Bomb$" = "$&"
+"^Excavation Bomb$" = "$&"
+"^Face$" = "$&"
+"^Frameworker$" = "$&"
+"^Printed Worker$" = "$&"
+"^Relatively Small Face$" = "$&"
+"^The Big Cheese$" = "$&"
+
+[timeline]
+"Left Disassembler/Right Disassembler" = "Left/Right Disassembler"

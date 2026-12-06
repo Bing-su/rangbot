@@ -1,0 +1,15 @@
+[messages]
+avoidExplodingLines = "Away From Exploding Lines"
+avoidEyeLasers = "Avoid Eye Lasers"
+killOneEye = "Kill One Eye"
+knockbackIntoWall = "Knockback Into Wall"
+lookAwayFromRings = "Look Away from Rings"
+
+[names]
+Beatrice = "$&"
+"Evil Dreamer" = "$&"
+Scarmiglione = "$&"
+
+[timeline]
+--middle-- = "$t(global.middle)"
+--untargetable-- = "$t(global.untargetable)"

@@ -1,0 +1,242 @@
+// Adapted from cactbot's 06-ew/dungeon/stigma_dreamscape.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Stigma Dreamscape" {
+    start SystemLogMessage id="7DC" {
+        field param1 ECF ED0 ED2
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase proto-omega {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=ECF
+            enter SystemLogMessage id="7DC" param1=ECF from="proto-omega/opening" at=0.1 before=0.0 after=65.6
+            event side-cannons-126 12.6 name="Side Cannons" {
+                sync Ability source=Proto-Omega before=12.6 after=10.0 {
+                    field id "6320" "6321"
+                }
+            }
+            event forward-interceptors-rear-interceptors-242 24.2 name="Forward Interceptors/Rear Interceptors" {
+                sync Ability source=Proto-Omega {
+                    field id "6322" "6324"
+                }
+            }
+            event chemical-missile-293 29.3 name="Chemical Missile" {
+                sync Ability id="6328" source=Proto-Omega
+            }
+            event burn-344 34.4 name=Burn {
+                sync Ability id="6329" source=Proto-Omega
+            }
+            event electric-slide-406 40.6 name="Electric Slide" {
+                sync Ability id="632A" source=Proto-Omega before=30.0 after=30.0
+            }
+            event guided-missile-497 49.7 name="Guided Missile" {
+                sync Ability id="6326" source=Proto-Omega
+            }
+        }
+        step rotation {
+            enter Ability id="6327" source="Mark II Guided Missile" from="proto-omega/opening" at=65.6
+            after 65.6 from="proto-omega/opening"
+            enter Ability id="6327" source="Mark II Guided Missile" from="proto-omega/rotation" at=54.8
+            event iron-kiss-656 0.0 name="Iron Kiss"
+            event electric-slide-730 7.4 name="Electric Slide" {
+                sync Ability id="632A" source=Proto-Omega
+            }
+            event mustard-bomb-842 18.6 name="Mustard Bomb" {
+                sync Ability id="632B" source=Proto-Omega
+            }
+            event side-cannons-964 30.8 name="Side Cannons" {
+                sync Ability source=Proto-Omega before=10.0 after=10.0 {
+                    field id "6320" "6321"
+                }
+            }
+            event guided-missile-1046 39.0 name="Guided Missile" {
+                sync Ability id="6326" source=Proto-Omega
+            }
+            event chemical-missile-1117 46.1 name="Chemical Missile" {
+                sync Ability id="6328" source=Proto-Omega
+            }
+            event burn-1168 51.2 name=Burn {
+                sync Ability id="6329" source=Proto-Omega
+            }
+            event iron-kiss-1204 54.8 name="Iron Kiss"
+            event electric-slide-1278 62.2 name="Electric Slide"
+            event mustard-bomb-1390 73.4 name="Mustard Bomb"
+            event side-cannons-1512 85.6 name="Side Cannons"
+            event guided-missile-1594 93.8 name="Guided Missile"
+            event chemical-missile-1665 100.9 name="Chemical Missile"
+            event burn-1716 106.0 name=Burn
+        }
+    }
+    phase arch-lambda {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=ED0
+            enter SystemLogMessage id="7DC" param1=ED0 from="arch-lambda/opening" at=0.1 before=0.0 after=80.9
+            event wheel-10107 10.7 name=Wheel {
+                sync Ability id="63B5" source=Arch-Lambda before=1010.7 after=10.0
+            }
+            sync 21.0 Ability id="63AA" source=Arch-Lambda
+            event auto-mobile-assault-cannon-10284 28.4 name="Auto-mobile Assault Cannon" {
+                sync Ability id="63AB" source=Arch-Lambda
+            }
+            event tread-x4-10287 28.7 name="Tread x4" duration=4.0
+            sync 32.1 Ability id="63AD" source=Arch-Lambda
+            event wave-cannon-10363 36.3 name="Wave Cannon" {
+                sync Ability id="63AF" source=Arch-Lambda before=30.0 after=30.0
+            }
+            event atomic-flame-10495 49.5 name="Atomic Flame" {
+                sync Ability id="63B4" source=Arch-Lambda
+            }
+            sync 61.8 Ability id="63AA" source=Arch-Lambda
+            event auto-mobile-sniper-cannon-10707 70.7 name="Auto-mobile Sniper Cannon" {
+                sync Ability id="63B0" source=Arch-Lambda
+            }
+            event entrench-10712 71.2 name=Entrench {
+                sync Ability id="63B1" source=Arch-Lambda
+            }
+        }
+        step rotation {
+            enter Ability id="63B5" source=Arch-Lambda from="arch-lambda/opening" at=80.9 before=30.0 after=30.0
+            after 80.9 from="arch-lambda/opening"
+            enter Ability id="63B5" source=Arch-Lambda from="arch-lambda/rotation" at=70.1 before=30.0 after=30.0
+            event wheel-10809 0.0 name=Wheel
+            sync 10.2 Ability id="63AA" source=Arch-Lambda
+            event auto-mobile-assault-cannon-10986 17.7 name="Auto-mobile Assault Cannon" {
+                sync Ability id="63AB" source=Arch-Lambda
+            }
+            event tread-x4-10989 18.0 name="Tread x4" duration=4.0
+            sync 21.3 Ability id="63AD" source=Arch-Lambda
+            event wave-cannon-11064 25.5 name="Wave Cannon" {
+                sync Ability id="63AF" source=Arch-Lambda before=30.0 after=30.0
+            }
+            event atomic-flame-11196 38.7 name="Atomic Flame" {
+                sync Ability id="63B4" source=Arch-Lambda
+            }
+            sync 51.0 Ability id="63AA" source=Arch-Lambda
+            event auto-mobile-sniper-cannon-11408 59.9 name="Auto-mobile Sniper Cannon" {
+                sync Ability id="63B0" source=Arch-Lambda
+            }
+            event entrench-11413 60.4 name=Entrench {
+                sync Ability id="63B1" source=Arch-Lambda
+            }
+            event wheel-11510 70.1 name=Wheel
+            event auto-mobile-assault-cannon-11687 87.8 name="Auto-mobile Assault Cannon"
+            event tread-x4-11690 88.1 name="Tread x4"
+            event wave-cannon-11765 95.6 name="Wave Cannon"
+            event atomic-flame-11897 108.8 name="Atomic Flame"
+            event auto-mobile-sniper-cannon-12109 130.0 name="Auto-mobile Sniper Cannon"
+            event entrench-12114 130.5 name=Entrench
+        }
+    }
+    phase stigma-4 {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=ED2
+            enter SystemLogMessage id="7DC" param1=ED2 from="stigma-4/opening" at=0.1 before=0.0 after=100000.0
+            event ai-takeover-20100 10.0 name="AI Takeover" {
+                sync Ability id="6429" source=Stigma-4
+            }
+            event touchdown-20156 15.6 name=Touchdown? {
+                sync Ability id="68F9" source="Hybrid Dragon"
+            }
+            event proto-wave-cannon-20247 24.7 name="Proto-wave Cannon?" {
+                sync Ability source="Omega Frame" {
+                    field id "642A" "642B"
+                }
+            }
+            event fire-breath-20247 24.7 name="Fire Breath?" {
+                sync Ability id="642E" source="Hybrid Dragon"
+            }
+            event ai-takeover-20313 31.3 name="AI Takeover" {
+                sync Ability id="6429" source=Stigma-4
+            }
+            event touchdown-20371 37.1 name=Touchdown? {
+                sync Ability id="68F9" source="Hybrid Dragon"
+            }
+            event self-destruct-20445 44.5 name=Self-Destruct?
+            event fire-breath-20462 46.2 name="Fire Breath?" {
+                sync Ability id="642E" source="Hybrid Dragon"
+            }
+            event proto-wave-cannon-20462 46.2 name="Proto-wave Cannon?" {
+                sync Ability source="Omega Frame" {
+                    field id "642A" "642B"
+                }
+            }
+            event ai-takeover-20526 52.6 name="AI Takeover" {
+                sync Ability id="6429" source=Stigma-4
+            }
+            event rush-20615 61.5 name=Rush {
+                sync Ability id="642D" source="Proto-rocket Punch" before=30.0 after=30.0
+            }
+            event self-destruct-20660 66.0 name=Self-Destruct?
+            sync 67.0 Ability id="6433" source=Stigma-4
+            event electromagnetic-release-20770 77.0 name="Electromagnetic Release" {
+                sync Ability id="6434" source=Stigma-4
+            }
+            sync 85.1 Ability id="6431" source=Stigma-4
+            event electromagnetic-release-20951 95.1 name="Electromagnetic Release" {
+                sync Ability id="6432" source=Stigma-4
+            }
+            event mindhack-21082 108.2 name=Mindhack {
+                sync Ability id="6430" source=Stigma-4 before=30.0 after=30.0
+            }
+            sync 113.4 Ability source=Stigma-4 {
+                field id "6431" "6433"
+            }
+            event electromagnetic-release-21234 123.4 name="Electromagnetic Release" {
+                sync Ability source=Stigma-4 {
+                    field id "6432" "6434"
+                }
+            }
+            event atomic-ray-21325 132.5 name="Atomic Ray" {
+                sync Ability id="6436" source=Stigma-4
+            }
+            event multi-ai-takeover-21427 142.7 name="Multi-AI Takeover" {
+                sync Ability id="6C4B" source=Stigma-4
+            }
+            event touchdown-21484 148.4 name=Touchdown? {
+                sync Ability id="68F9" source="Hybrid Dragon"
+            }
+            event rush-21516 151.6 name=Rush {
+                sync Ability id="642D" source="Proto-rocket Punch" before=30.0 after=30.0
+            }
+            event fire-breath-21575 157.5 name="Fire Breath?" {
+                sync Ability id="642E" source="Hybrid Dragon"
+            }
+            event proto-wave-cannon-21575 157.5 name="Proto-wave Cannon?" {
+                sync Ability source="Omega Frame" {
+                    field id "642A" "642B"
+                }
+            }
+            event mindhack-21681 168.1 name=Mindhack {
+                sync Ability id="6430" source=Stigma-4 before=30.0 after=30.0
+            }
+            sync 172.2 Ability source=Stigma-4 {
+                field id "6431" "6433"
+            }
+            event self-destruct-21773 177.3 name=Self-Destruct?
+            event electromagnetic-release-21822 182.2 name="Electromagnetic Release" {
+                sync Ability source=Stigma-4 {
+                    field id "6432" "6434"
+                }
+            }
+            event multi-ai-takeover-21923 192.3 name="Multi-AI Takeover" {
+                sync Ability id="6C4B" source=Stigma-4
+            }
+            event touchdown-21980 198.0 name=Touchdown? {
+                sync Ability id="68F9" source="Hybrid Dragon"
+            }
+            event rush-22011 201.1 name=Rush {
+                sync Ability id="642D" source="Proto-rocket Punch" before=30.0 after=30.0
+            }
+            event fire-breath-22071 207.1 name="Fire Breath?" {
+                sync Ability id="642E" source="Hybrid Dragon"
+            }
+            event proto-wave-cannon-22071 207.1 name="Proto-wave Cannon?" {
+                sync Ability source="Omega Frame" {
+                    field id "642A" "642B"
+                }
+            }
+            event atomic-ray-22176 217.6 name="Atomic Ray" {
+                sync Ability id="6436" source=Stigma-4
+            }
+        }
+    }
+}

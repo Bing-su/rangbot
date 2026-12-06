@@ -1,0 +1,350 @@
+// Adapted from cactbot's 06-ew/dungeon/the_aitiascope.txt. See docs/licenses/third-party-attributions.md.
+timeline 2 "The Aitiascope" {
+    start SystemLogMessage id="7DC" {
+        field param1 F98 F99 F9A
+    }
+    wipe SystemLogMessage id="7DE"
+    finish InCombat isGameLeaving="1"
+    phase livia {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=F98
+            event frustration-10120 12.0 name=Frustration {
+                sync Ability id="6448" source="Livia the Undeterred"
+            }
+            event aglaea-bite-10222 22.2 name="Aglaea Bite" {
+                sync Ability id="6449" source="Livia the Undeterred"
+            }
+            event middle-10293 29.3 name=--middle--
+            event aglaea-climb-10373 37.3 name="Aglaea Climb" {
+                sync Ability source="Livia the Undeterred" {
+                    field id "6442" "6443"
+                }
+            }
+            event aglaea-climb-10474 47.4 name="Aglaea Climb" {
+                sync Ability source="Livia the Undeterred" {
+                    field id "6442" "6443"
+                }
+            }
+            event aglaea-shot-1-10578 57.8 name="Aglaea Shot 1" {
+                sync Ability id="6445" source="Livia the Undeterred"
+            }
+            event aglaea-shot-2-10680 68.0 name="Aglaea Shot 2" {
+                sync Ability id="6447" source=Aethershot
+            }
+        }
+        step rotation {
+            enter Ability id="644B" source="Livia the Undeterred" from="livia/opening" at=79.0
+            after 79.0 from="livia/opening"
+            enter Ability id="644B" source="Livia the Undeterred" from="livia/rotation" at=161.0 before=50.0 after=50.0
+            event odi-et-amo-10790 0.0 name="Odi et Amo"
+            event ignis-amoris-10839 4.9 name="Ignis Amoris" {
+                sync Ability id="644C" source="Livia the Undeterred"
+            }
+            event ignis-odi-10891 10.1 name="Ignis Odi" {
+                sync Ability id="644D" source="Livia the Undeterred"
+            }
+            event disparagement-10944 15.4 name=Disparagement {
+                sync Ability id="644A" source="Livia the Undeterred"
+            }
+            event frustration-11056 26.6 name=Frustration {
+                sync Ability id="6448" source="Livia the Undeterred"
+            }
+            event aglaea-shot-1-11170 38.0 name="Aglaea Shot 1" {
+                sync Ability id="6445" source="Livia the Undeterred"
+            }
+            event aglaea-climb-11271 48.1 name="Aglaea Climb" {
+                sync Ability source="Livia the Undeterred" {
+                    field id "6442" "6443"
+                }
+            }
+            event aglaea-shot-2-11282 49.2 name="Aglaea Shot 2" {
+                sync Ability id="6447" source=Aethershot
+            }
+            event frustration-11383 59.3 name=Frustration {
+                sync Ability id="6448" source="Livia the Undeterred"
+            }
+            event odi-et-amo-11506 71.6 name="Odi et Amo" {
+                sync Ability id="644B" source="Livia the Undeterred"
+            }
+            event ignis-amoris-11555 76.5 name="Ignis Amoris" {
+                sync Ability id="644C" source="Livia the Undeterred"
+            }
+            event ignis-odi-11607 81.7 name="Ignis Odi" {
+                sync Ability id="644D" source="Livia the Undeterred"
+            }
+            event aglaea-climb-11677 88.7 name="Aglaea Climb" {
+                sync Ability source="Livia the Undeterred" {
+                    field id "6442" "6443"
+                }
+            }
+            event frustration-11808 101.8 name=Frustration {
+                sync Ability id="6448" source="Livia the Undeterred"
+            }
+            event aglaea-bite-11940 115.0 name="Aglaea Bite" {
+                sync Ability id="6449" source="Livia the Undeterred"
+            }
+            event disparagement-12074 128.4 name=Disparagement {
+                sync Ability id="644A" source="Livia the Undeterred"
+            }
+            event aglaea-shot-1-12188 139.8 name="Aglaea Shot 1" {
+                sync Ability id="6445" source="Livia the Undeterred"
+            }
+            event aglaea-shot-2-12290 150.0 name="Aglaea Shot 2" {
+                sync Ability id="6447" source=Aethershot
+            }
+            event odi-et-amo-12400 161.0 name="Odi et Amo"
+            event ignis-amoris-12449 165.9 name="Ignis Amoris"
+            event ignis-odi-12501 171.1 name="Ignis Odi"
+            event disparagement-12554 176.4 name=Disparagement
+            event frustration-12666 187.6 name=Frustration
+            event aglaea-shot-1-12780 199.0 name="Aglaea Shot 1"
+            event aglaea-climb-12881 209.1 name="Aglaea Climb"
+            event aglaea-shot-2-12892 210.2 name="Aglaea Shot 2"
+        }
+    }
+    phase rhitahtyn {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=F99
+            event tartarean-impact-20120 12.0 name="Tartarean Impact" {
+                sync Ability id="6455" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-spark-20205 20.5 name="Tartarean Spark" {
+                sync Ability id="6457" source="Rhitahtyn the Unshakable"
+            }
+            event north-20277 27.7 name=--north-- {
+                sync Ability id="6458" source="Rhitahtyn the Unshakable"
+            }
+            event vexillatio-20340 34.0 name=Vexillatio {
+                sync Ability id="644E" source="Rhitahtyn the Unshakable"
+            }
+            event impact-20340 34.0 name=Impact {
+                sync Ability id="644F" source="Rhitahtyn the Unshakable"
+            }
+            event shield-skewer-20481 48.1 name="Shield Skewer" {
+                sync Ability id="6450" source="Rhitahtyn the Unshakable"
+            }
+            event middle-20513 51.3 name=--middle-- {
+                sync Ability id="6458" source="Rhitahtyn the Unshakable"
+            }
+            event anvil-of-tartarus-20595 59.5 name="Anvil of Tartarus" {
+                sync Ability id="6456" source="Rhitahtyn the Unshakable"
+            }
+            sync 65.7 Ability id="6458" source="Rhitahtyn the Unshakable"
+            event shrapnel-shell-20710 71.0 name="Shrapnel Shell" {
+                sync Ability id="6452" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-spark-20862 86.2 name="Tartarean Spark" {
+                sync Ability id="6457" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-impact-20984 98.4 name="Tartarean Impact" {
+                sync Ability id="6455" source="Rhitahtyn the Unshakable"
+            }
+        }
+        step rotation {
+            enter Ability id="6458" source="Rhitahtyn the Unshakable" from="rhitahtyn/opening" at=105.6
+            after 105.6 from="rhitahtyn/opening"
+            // The later move to the center shares this ID and follows the repeat cue by 29.7s.
+            enter Ability id="6458" source="Rhitahtyn the Unshakable" from="rhitahtyn/rotation" at=104.5 before=30.0 after=25.0
+            event north-21056 0.0 name=--north--
+            event vexillatio-21119 6.3 name=Vexillatio {
+                sync Ability id="644E" source="Rhitahtyn the Unshakable"
+            }
+            event impact-21119 6.3 name=Impact {
+                sync Ability id="644F" source="Rhitahtyn the Unshakable"
+            }
+            event shrapnel-shell-21180 12.4 name="Shrapnel Shell" {
+                sync Ability id="6452" source="Rhitahtyn the Unshakable"
+            }
+            event shield-skewer-21322 26.6 name="Shield Skewer" {
+                sync Ability id="6450" source="Rhitahtyn the Unshakable"
+            }
+            event middle-21353 29.7 name=--middle-- {
+                sync Ability id="6458" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-impact-21424 36.8 name="Tartarean Impact" {
+                sync Ability id="6455" source="Rhitahtyn the Unshakable"
+            }
+            sync 45.0 Ability id="6458" source="Rhitahtyn the Unshakable"
+            event shrapnel-shell-21558 50.2 name="Shrapnel Shell" {
+                sync Ability id="6452" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-spark-21621 56.5 name="Tartarean Spark" {
+                sync Ability id="6457" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-spark-21684 62.8 name="Tartarean Spark" {
+                sync Ability id="6457" source="Rhitahtyn the Unshakable"
+            }
+            event anvil-of-tartarus-21766 71.0 name="Anvil of Tartarus" {
+                sync Ability id="6456" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-impact-21887 83.1 name="Tartarean Impact" {
+                sync Ability id="6455" source="Rhitahtyn the Unshakable"
+            }
+            event tartarean-impact-22009 95.3 name="Tartarean Impact" {
+                sync Ability id="6455" source="Rhitahtyn the Unshakable"
+            }
+            event north-22101 104.5 name=--north--
+            event vexillatio-22164 110.8 name=Vexillatio
+            event impact-22164 110.8 name=Impact
+            event shrapnel-shell-22225 116.9 name="Shrapnel Shell"
+            event shield-skewer-22367 131.1 name="Shield Skewer"
+            event middle-22398 134.2 name=--middle--
+        }
+    }
+    phase amon {
+        step opening {
+            enter SystemLogMessage id="7DC" param1=F9A
+            event dark-forte-30120 12.0 name="Dark Forte" {
+                sync Ability id="6464" source="Amon the Undying"
+            }
+            event thundaga-forte-proximity-30222 22.2 name="Thundaga Forte (proximity)" {
+                sync Ability id="645A" source="Amon the Undying"
+            }
+            event thundaga-forte-1-30280 28.0 name="Thundaga Forte 1" {
+                sync Ability id="645B" source="Amon the Undying"
+            }
+            event thundaga-forte-2-30340 34.0 name="Thundaga Forte 2" {
+                sync Ability id="645C" source="Amon the Undying"
+            }
+            event strophe-30384 38.4 name=Strophe {
+                sync Ability id="645D" source="Amon the Undying"
+            }
+            event antistrophe-30445 44.5 name=Antistrophe {
+                sync Ability id="645E" source="Amon the Undying"
+            }
+            event epode-30533 53.3 name=Epode {
+                sync Ability id="645F" source="Amon the Undying"
+            }
+            event left-firaga-forte-right-firaga-forte-30617 61.7 name="Left Firaga Forte/Right Firaga Forte" {
+                sync Ability source="Amon the Undying" {
+                    field id "6460" "6461"
+                }
+            }
+            event entr-acte-30718 71.8 name=Entr'acte {
+                sync Ability id="6465" source="Amon the Undying"
+            }
+            event eruption-forte-30860 86.0 name="Eruption Forte" {
+                sync Ability id="6468" source="Amon the Undying"
+            }
+            sync 91.0 Ability id="6467" source="Ysayle's Spirit"
+            event eruption-forte-30930 93.0 name="Eruption Forte" {
+                sync Ability id="6468" source="Amon the Undying"
+            }
+            event dreams-of-ice-31057 105.7 name="Dreams of Ice" {
+                sync Ability id="6C6C" source="Ysayle's Spirit"
+            }
+            event curtain-call-31110 111.0 name="Curtain Call"
+        }
+        step order {
+            enter Ability id="6466" source="Amon the Undying" from="amon/opening" at=111.0
+            after 111.0 from="amon/opening"
+            // The shared section is 61s before the next selector.
+            after 52.8 from="amon/eruption"
+            // Both routes use the other selector about 41s later. A missed first cast stays unresolved.
+            choice pattern at=8.2 {
+                option strophe {
+                    when StartsUsing id="645D" source="Amon the Undying" before=8.2 after=30.0
+                    event strophe-41222 3.0 name=Strophe {
+                        sync Ability id="645D" source="Amon the Undying"
+                    }
+                    event antistrophe-41283 9.1 name=Antistrophe {
+                        sync Ability id="645E" source="Amon the Undying"
+                    }
+                    event epode-41371 17.9 name=Epode {
+                        sync Ability id="645F" source="Amon the Undying"
+                    }
+                    event left-firaga-forte-right-firaga-forte-41464 27.2 name="Left Firaga Forte/Right Firaga Forte" {
+                        sync Ability source="Amon the Undying" {
+                            field id "6460" "6461"
+                        }
+                    }
+                    event dark-forte-41545 35.3 name="Dark Forte" {
+                        sync Ability id="6464" source="Amon the Undying"
+                    }
+                    event thundaga-forte-proximity-41677 48.5 name="Thundaga Forte (proximity)" {
+                        sync Ability id="645A" source="Amon the Undying"
+                    }
+                    event thundaga-forte-1-41735 54.3 name="Thundaga Forte 1" {
+                        sync Ability id="645B" source="Amon the Undying"
+                    }
+                    event thundaga-forte-2-41795 60.3 name="Thundaga Forte 2" {
+                        sync Ability id="645C" source="Amon the Undying"
+                    }
+                    event left-firaga-forte-right-firaga-forte-41869 67.7 name="Left Firaga Forte/Right Firaga Forte" {
+                        sync Ability source="Amon the Undying" {
+                            field id "6460" "6461"
+                        }
+                    }
+                    event entr-acte-41951 75.9 name=Entr'acte {
+                        sync Ability id="6465" source="Amon the Undying"
+                    }
+                }
+                option thundaga {
+                    when StartsUsing id="645A" source="Amon the Undying" before=8.2 after=30.0
+                    event thundaga-forte-51242 5.0 name="Thundaga Forte" {
+                        sync Ability id="645A" source="Amon the Undying"
+                    }
+                    event thundaga-forte-51300 10.8 name="Thundaga Forte" {
+                        sync Ability id="645B" source="Amon the Undying"
+                    }
+                    event thundaga-forte-51360 16.8 name="Thundaga Forte" {
+                        sync Ability id="645C" source="Amon the Undying"
+                    }
+                    event left-firaga-forte-51434 24.2 name="Left Firaga Forte" {
+                        sync Ability id="6461" source="Amon the Undying"
+                    }
+                    event entr-acte-51516 32.4 name=Entr'acte {
+                        sync Ability id="6465" source="Amon the Undying"
+                    }
+                    event strophe-51628 43.6 name=Strophe {
+                        sync Ability id="645D" source="Amon the Undying"
+                    }
+                    event antistrophe-51689 49.7 name=Antistrophe {
+                        sync Ability id="645E" source="Amon the Undying"
+                    }
+                    event epode-51777 58.5 name=Epode {
+                        sync Ability id="645F" source="Amon the Undying"
+                    }
+                    event right-firaga-forte-51870 67.8 name="Right Firaga Forte" {
+                        sync Ability id="6460" source="Amon the Undying"
+                    }
+                    event dark-forte-51952 76.0 name="Dark Forte" {
+                        sync Ability id="6464" source="Amon the Undying"
+                    }
+                }
+            }
+        }
+        step eruption {
+            enter Ability id="6085" source="Amon the Undying" from="amon/order"
+            enter Ability id="6085" source="Amon the Undying" at=87.1 {
+                from "amon/order/pattern/strophe" "amon/order/pattern/thundaga"
+            }
+            enter Ability id="6468" source="Amon the Undying" from="amon/order" resume-at=4.0
+            after 87.1 from="amon/order/pattern/strophe"
+            after 87.1 from="amon/order/pattern/thundaga"
+            event eruption-forte-42063 0.0 name="Eruption Forte"
+            event eruption-forte-42103 4.0 name="Eruption Forte" {
+                sync Ability id="6468" source="Amon the Undying"
+            }
+            event left-firaga-forte-right-firaga-forte-42205 14.2 name="Left Firaga Forte/Right Firaga Forte" {
+                sync Ability source="Amon the Undying" {
+                    field id "6460" "6461"
+                }
+            }
+            event left-firaga-forte-right-firaga-forte-42307 24.4 name="Left Firaga Forte/Right Firaga Forte" {
+                sync Ability source="Amon the Undying" {
+                    field id "6460" "6461"
+                }
+            }
+            event entr-acte-42389 32.6 name=Entr'acte {
+                sync Ability id="6465" source="Amon the Undying"
+            }
+            event dark-forte-42470 40.7 name="Dark Forte" {
+                sync Ability id="6464" source="Amon the Undying"
+            }
+            event entr-acte-42551 48.8 name=Entr'acte {
+                sync Ability id="6465" source="Amon the Undying"
+            }
+        }
+    }
+}

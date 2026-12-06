@@ -1,0 +1,18 @@
+[messages]
+avoidSwipes = "후려치기 피하기 x8"
+backThenFront = "뒤로 => 앞으로"
+backThenFrontSpeech = "뒤로 그리고 앞으로"
+frontThenBack = "앞으로 => 뒤로"
+frontThenBackSpeech = "앞으로 그리고 뒤로"
+stopAttackingTarget = "{{target}} 공격 중지"
+swipeRepeat = "왼쪽 => 앞 x3 => 왼쪽 => 앞 x3"
+swipeRewind = "왼쪽 => 앞 x6 => 왼쪽"
+
+[names]
+"Orthos Big Claw" = "오르토스 왕집게"
+"Orthos Ice Sprite" = "오르토스 얼음 정령"
+"Orthos Rockfin" = "오르토스 바위지느러미"
+"Orthos Stingray" = "오르토스 창가오리"
+"Orthos Ymir" = "오르토스 위미르"
+"Orthos Zaratan" = "오르토스 자라탄"
+"Servomechanical Minotaur 16" = "자동제어 미노타우로스 16"
