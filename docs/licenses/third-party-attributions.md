@@ -4,12 +4,13 @@
 
 Rangbot adapts material from [OverlayPlugin/cactbot at e79ea7f](https://github.com/OverlayPlugin/cactbot/tree/e79ea7f16093be5b80cda0e2d5bc8eb899d6fb4b) under [Apache-2.0](cactbot-apache-2.0.txt).
 
-| Adapted material                                                 | Original paths                                                                                                                      |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Dawntrail encounter timelines, triggers, and English/Korean text | `ui/raidboss/data/07-dt/`, including raid, alliance, ultimate, trial, dungeon, deep dungeon, field exploration and hunt definitions |
-| Shared combat messages                                           | `resources/outputs.ts`                                                                                                              |
-| Log field metadata and selected examples                         | `resources/netlog_defs.ts`, `docs/LogGuide.md`                                                                                      |
-| Job identifiers                                                  | `resources/util.ts`                                                                                                                 |
+| Adapted material                                                 | Original paths                                                                                                                                                                                       |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dawntrail encounter timelines, triggers, and English/Korean text | `ui/raidboss/data/07-dt/`, including raid, alliance, ultimate, trial, dungeon, deep dungeon, field exploration and hunt definitions                                                                  |
+| Endwalker encounter timelines, triggers, and English/Korean text | `ui/raidboss/data/06-ew/` (normal and savage raids, alliance raids, normal, extreme and unreal trials, standard, variant and criterion dungeons, ultimates, hunts, treasure dungeons, Eureka Orthos) |
+| Shared combat messages                                           | `resources/outputs.ts`                                                                                                                                                                               |
+| Log field metadata and selected examples                         | `resources/netlog_defs.ts`, `docs/LogGuide.md`                                                                                                                                                       |
+| Job identifiers                                                  | `resources/util.ts`                                                                                                                                                                                  |
 
 The repository’s `tests/fixtures/cactbot/README.md` lists the original paths and revisions of the upstream files used in tests.
 

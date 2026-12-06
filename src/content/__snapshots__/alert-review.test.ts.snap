@@ -1,5 +1,121 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`reviews rendered alert and speech: Aetherfont Arkas center and out 1`] = `
+"{"language":"en","messageKey":"aoeGetMiddle","speechKey":"aoeGetMiddle","display":"AoE + Get Middle","speech":"AoE + Get Middle"}
+{"language":"ko","messageKey":"aoeGetMiddle","speechKey":"aoeGetMiddle","display":"전체공격 + 중앙으로","speech":"전체공격 + 중앙으로"}
+{"language":"en","messageKey":"global.getOut","speechKey":"global.getOut","display":"Out","speech":"Out"}
+{"language":"ko","messageKey":"global.getOut","speechKey":"global.getOut","display":"밖으로","speech":"밖으로"}"
+`;
+
+exports[`reviews rendered alert and speech: Aglaia Hand of the Destroyer during Bro… 1`] = `
+"{"language":"en","messageKey":"redHalfAway","speechKey":"redHalfAway","display":"Be on red half (away from portal)","speech":"Be on red half (away from portal)"}
+{"language":"ko","messageKey":"redHalfAway","speechKey":"redHalfAway","display":"빨간색 쪽, 포탈에서 멀리 떨어지기","speech":"빨간색 쪽, 포탈에서 멀리 떨어지기"}"
+`;
+
+exports[`reviews rendered alert and speech: Agonon Quadruple Hammer 1`] = `
+"{"language":"en","messageKey":"dodgeRotatingCleaves","speechKey":"dodgeRotatingCleaves","display":"Dodge Rotating Cleaves","speech":"Dodge Rotating Cleaves"}
+{"language":"ko","messageKey":"dodgeRotatingCleaves","speechKey":"dodgeRotatingCleaves","display":"회전하는 부채꼴 공격 피하기","speech":"회전하는 부채꼴 공격 피하기"}"
+`;
+
+exports[`reviews rendered alert and speech: Aitiascope Aglaea Climb 1`] = `
+"{"language":"en","messageKey":"backRightFrontLeft","speechKey":"backRightFrontLeft","display":"Back Right / Front Left","speech":"Back Right / Front Left"}
+{"language":"ko","messageKey":"backRightFrontLeft","speechKey":"backRightFrontLeft","display":"오른쪽 아래 / 왼쪽 위","speech":"오른쪽 아래 / 왼쪽 위"}"
+`;
+
+exports[`reviews rendered alert and speech: Alzadaal Tentacle Dig safe wedge 1`] = `
+"{"language":"en","messageKey":"safeWedge","speechKey":"safeWedge","display":"Go E / SE","speech":"Go E / SE"}
+{"language":"ko","messageKey":"safeWedge","speechKey":"safeWedge","display":"동/남동쪽으로","speech":"동/남동쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: Asura Iconography after rotation entry 1`] = `
+"{"language":"en","messageKey":"jump.sides","speechKey":"jump.sidesSpeech","display":"Avoid Cleave => Sides of Image After Jump","speech":"Avoid Cleave then Sides of Image After Jump"}
+{"language":"ko","messageKey":"jump.sides","speechKey":"jump.sidesSpeech","display":"직선 장판 피하기 => 이동 이후 분신 옆으로","speech":"직선 장판 피하기 그리고 이동 이후 분신 옆으로"}
+{"language":"en","messageKey":"iconSides","speechKey":"iconSidesSpeech","display":"Go N / S (sides of image)","speech":"Go N S (sides of image)"}
+{"language":"ko","messageKey":"iconSides","speechKey":"iconSidesSpeech","display":"북 / 남 (분신 옆)","speech":"북 남 (분신 옆)"}"
+`;
+
+exports[`reviews rendered alert and speech: Babil barnabas polarity and Lugae pad 1`] = `
+"{"language":"en","messageKey":"scraplineClose","speechKey":"scraplineClose","display":"Close to boss","speech":"Close to boss"}
+{"language":"ko","messageKey":"scraplineClose","speechKey":"scraplineClose","display":"보스 가까이 붙기","speech":"보스 가까이 붙기"}
+{"language":"en","messageKey":"frog","speechKey":"frog","display":"Green pad for frog","speech":"Green pad for frog"}
+{"language":"ko","messageKey":"frog","speechKey":"frog","display":"초록색 바닥 밟고 개구리 되기","speech":"초록색 바닥 밟고 개구리 되기"}"
+`;
+
+exports[`reviews rendered alert and speech: DSR Mortal Vow current holder 1`] = `
+"{"language":"en","messageKey":"mortalVow","speechKey":"mortalVow","display":"Vow on Other Player","speech":"Vow on Other Player"}
+{"language":"ko","messageKey":"mortalVow","speechKey":"mortalVow","display":"Other Player 멸살의 맹세","speech":"Other Player 멸살의 맹세"}"
+`;
+
+exports[`reviews rendered alert and speech: Daivadipa Divine Call on you 1`] = `
+"{"language":"en","messageKey":"forwardMarch","speechKey":"forwardMarch","display":"Forward March","speech":"Forward March"}
+{"language":"ko","messageKey":"forwardMarch","speechKey":"forwardMarch","display":"강제이동: 앞","speech":"강제이동: 앞"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Administrator Interception 1`] = `
+"{"language":"en","messageKey":"interceptionSequence","speechKey":"interceptionSequence","display":"cubes => ball => egg","speech":"cubes => ball => egg"}
+{"language":"ko","messageKey":"interceptionSequence","speechKey":"interceptionSequence","display":"큐브 => 공 => 알","speech":"큐브 => 공 => 알"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Aeturna Ferocity 1`] = `
+"{"language":"en","messageKey":"awayFromBoss","speechKey":"awayFromBoss","display":"Run Away From Boss","speech":"Run Away From Boss"}
+{"language":"ko","messageKey":"awayFromBoss","speechKey":"awayFromBoss","display":"보스와 거리 벌리기","speech":"보스와 거리 벌리기"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Chimera Cold Thunder 1`] = `
+"{"language":"en","messageKey":"outThenIn","speechKey":"global.outThenInSpeech","display":"Out => In","speech":"Out then In"}
+{"language":"ko","messageKey":"outThenIn","speechKey":"global.outThenInSpeech","display":"밖으로 => 안으로","speech":"밖으로 그리고 안으로"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Excalibur Forge without t… 1`] = `
+"{"language":"en","messageKey":"checkTemperature","speechKey":"checkTemperature","display":"Check your fire or ice debuff","speech":"Check your fire or ice debuff"}
+{"language":"ko","messageKey":"checkTemperature","speechKey":"checkTemperature","display":"자신의 불·얼음 디버프 확인","speech":"자신의 불·얼음 디버프 확인"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Excalibur Thermal Divide 1`] = `
+"{"language":"en","messageKey":"getHitByIce","speechKey":"getHitByIce","display":"Get hit by Ice","speech":"Get hit by Ice"}
+{"language":"ko","messageKey":"getHitByIce","speechKey":"getHitByIce","display":"얼음 맞기","speech":"얼음 맞기"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Minotaur Octuple Swipe Re… 1`] = `
+"{"language":"en","messageKey":"swipeRewind","speechKey":"swipeRewind","display":"Left => Front x6 => Left","speech":"Left => Front x6 => Left"}
+{"language":"ko","messageKey":"swipeRewind","speechKey":"swipeRewind","display":"왼쪽 => 앞 x6 => 왼쪽","speech":"왼쪽 => 앞 x6 => 왼쪽"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Proto-Kaliya Nerve Ring 1`] = `
+"{"language":"en","messageKey":"pushIntoSafeSpot","speechKey":"pushIntoSafeSpot","display":"Get pushed into safe spot","speech":"Get pushed into safe spot"}
+{"language":"ko","messageKey":"pushIntoSafeSpot","speechKey":"pushIntoSafeSpot","display":"안전지대로 밀려나기","speech":"안전지대로 밀려나기"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Twisting Dive impact 1`] = `
+"{"language":"en","messageKey":"twisters","speechKey":"twisters","display":"Twisters","speech":"Twisters"}
+{"language":"ko","messageKey":"twisters","speechKey":"twisters","display":"회오리","speech":"회오리"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Whei Morn on you 1`] = `
+"{"language":"en","messageKey":"chasingPuddles","speechKey":"chasingPuddles","display":"5x chasing puddles on you!","speech":"5x chasing puddles on you!"}
+{"language":"ko","messageKey":"chasingPuddles","speechKey":"chasingPuddles","display":"따라오는 5연속 장판 피하기!","speech":"따라오는 5연속 장판 피하기!"}"
+`;
+
+exports[`reviews rendered alert and speech: Eureka Orthos Zaratan Sewer Water 1`] = `
+"{"language":"en","messageKey":"backThenFront","speechKey":"backThenFrontSpeech","display":"Back => Front","speech":"Back then Front"}
+{"language":"ko","messageKey":"backThenFront","speechKey":"backThenFrontSpeech","display":"뒤로 => 앞으로","speech":"뒤로 그리고 앞으로"}"
+`;
+
+exports[`reviews rendered alert and speech: Excitatron Lucky Sphinx delayed Frost 1`] = `
+"{"language":"en","messageKey":"moveAround","speechKey":"moveAround","display":"Move!","speech":"Move!"}
+{"language":"ko","messageKey":"moveAround","speechKey":"moveAround","display":"움직이기!","speech":"움직이기!"}"
+`;
+
+exports[`reviews rendered alert and speech: Golbez EX move away from Lingering Spark 1`] = `
+"{"language":"en","messageKey":"global.moveAway","speechKey":"global.moveAway","display":"Move away!","speech":"Move away!"}
+{"language":"ko","messageKey":"global.moveAway","speechKey":"global.moveAway","display":"멀어지기!","speech":"멀어지기!"}"
+`;
+
+exports[`reviews rendered alert and speech: Golbez Gale Sphere directions 1`] = `
+"{"language":"en","messageKey":"galeSphere","speechKey":"galeSphereSpeech","display":"Clones: S->W->E->N","speech":"Clones: S then W then E then N"}
+{"language":"ko","messageKey":"galeSphere","speechKey":"galeSphereSpeech","display":"분신: 남->서->동->북","speech":"분신: 남 그리고 서 그리고 동 그리고 북"}"
+`;
+
 exports[`reviews rendered alert and speech: Jeuno Touchdown direction 1`] = `
 "{"language":"en","messageKey":"fafnir-touchdown.outAtDirection","speechKey":"fafnir-touchdown.outAtDirection","display":"Get out toward East","speech":"Get out toward East"}
 {"language":"ko","messageKey":"fafnir-touchdown.outAtDirection","speechKey":"fafnir-touchdown.outAtDirection","display":"동쪽 바깥으로","speech":"동쪽 바깥으로"}"
@@ -8,6 +124,46 @@ exports[`reviews rendered alert and speech: Jeuno Touchdown direction 1`] = `
 exports[`reviews rendered alert and speech: Jeuno burning combinations 1`] = `
 "{"language":"en","messageKey":"shadow-lord-burning-moat.moatWithKeep","speechKey":"shadow-lord-burning-moat.moatWithKeep","display":"In circles + Away from boss","speech":"In circles + Away from boss"}
 {"language":"ko","messageKey":"shadow-lord-burning-moat.moatWithKeep","speechKey":"shadow-lord-burning-moat.moatWithKeep","display":"원 안으로 + 보스 멀리","speech":"원 안으로 + 보스 멀리"}"
+`;
+
+exports[`reviews rendered alert and speech: Ktisis Cosmic Kiss 1`] = `
+"{"language":"en","messageKey":"unbrokenMeteor","speechKey":"unbrokenMeteor","display":"Hide behind unbroken meteor","speech":"Hide behind unbroken meteor"}
+{"language":"ko","messageKey":"unbrokenMeteor","speechKey":"unbrokenMeteor","display":"금이 안 간 돌 뒤에 숨기","speech":"금이 안 간 돌 뒤에 숨기"}"
+`;
+
+exports[`reviews rendered alert and speech: Lapis Manalis Stampede lane 1`] = `
+"{"language":"en","messageKey":"stampede","speechKey":"stampede","display":"Stampede from West (Middle-North Row)","speech":"Stampede from West (Middle-North Row)"}
+{"language":"ko","messageKey":"stampede","speechKey":"stampede","display":"서쪽에서 돌진 (중앙-북쪽 줄)","speech":"서쪽에서 돌진 (중앙-북쪽 줄)"}"
+`;
+
+exports[`reviews rendered alert and speech: Lunar Subterrane Ruinous Hex without st… 1`] = `
+"{"language":"en","messageKey":"checkStaffLanes","speechKey":"checkStaffLanes","display":"Check staff lanes","speech":"Check staff lanes"}
+{"language":"ko","messageKey":"checkStaffLanes","speechKey":"checkStaffLanes","display":"지팡이 위치 확인","speech":"지팡이 위치 확인"}"
+`;
+
+exports[`reviews rendered alert and speech: P2S Spoken Cataract 1`] = `
+"{"language":"en","messageKey":"backOfHead","speechKey":"backOfHead","display":"Back of head","speech":"Back of head"}
+{"language":"ko","messageKey":"backOfHead","speechKey":"backOfHead","display":"머리 뒤쪽으로","speech":"머리 뒤쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: P3S Darkened Fire 1`] = `
+"{"language":"en","messageKey":"firePositions","speechKey":"firePositions","display":"Fire Positions","speech":"Fire Positions"}
+{"language":"ko","messageKey":"firePositions","speechKey":"firePositions","display":"불꽃 산개","speech":"불꽃 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: P7S Inviolate Bonds stack before spread 1`] = `
+"{"language":"en","messageKey":"global.stackThenSpread","speechKey":"global.stackThenSpread","display":"Stack => Spread","speech":"Stack => Spread"}
+{"language":"ko","messageKey":"global.stackThenSpread","speechKey":"global.stackThenSpread","display":"집합 => 산개","speech":"집합 => 산개"}"
+`;
+
+exports[`reviews rendered alert and speech: P9N Roundhouse behind and out 1`] = `
+"{"language":"en","messageKey":"global.getBehindAndOut","speechKey":"global.getBehindAndOut","display":"Get Behind and Out","speech":"Get Behind and Out"}
+{"language":"ko","messageKey":"global.getBehindAndOut","speechKey":"global.getBehindAndOut","display":"보스 뒤 바깥쪽으로","speech":"보스 뒤 바깥쪽으로"}"
+`;
+
+exports[`reviews rendered alert and speech: P12S Superchain in and protean 1`] = `
+"{"language":"en","messageKey":"chainOneFirst","speechKey":"chainOneFirst","display":"In + Protean (NE)","speech":"In + Protean (NE)"}
+{"language":"ko","messageKey":"chainOneFirst","speechKey":"chainOneFirst","display":"안 + 8방향 산개 (북동)","speech":"안 + 8방향 산개 (북동)"}"
 `;
 
 exports[`reviews rendered alert and speech: R1S stored leap directions 1`] = `
@@ -914,6 +1070,41 @@ exports[`reviews rendered alert and speech: R12S short tether speech em 1`] = `
 {"language":"ko","messageKey":"idyllicGetOrder","speechKey":"idyllicGetTetherSpeech","display":"나중에 쉐어 (북 분신) => 쉐어징 선 받기: 서 그룹 1 (북)","speech":"쉐어징 선 받기, 북"}"
 `;
 
+exports[`reviews rendered alert and speech: Ruminator Chitinous Reversal 1`] = `
+"{"language":"en","messageKey":"sequence","speechKey":null,"display":"In => Out => In => Out","speech":null}
+{"language":"ko","messageKey":"sequence","speechKey":null,"display":"안으로 => 밖으로 => 안으로 => 밖으로","speech":null}
+{"language":"en","messageKey":"global.getIn","speechKey":"global.getIn","display":"In","speech":"In"}
+{"language":"ko","messageKey":"global.getIn","speechKey":"global.getIn","display":"안으로","speech":"안으로"}"
+`;
+
+exports[`reviews rendered alert and speech: Sephirot Unreal Earth Shaker on you 1`] = `
+"{"language":"en","messageKey":"shakerTarget","speechKey":"shakerTarget","display":"Earth Shaker (max melee)","speech":"Earth Shaker (max melee)"}
+{"language":"ko","messageKey":"shakerTarget","speechKey":"shakerTarget","display":"어스징 (칼끝딜 거리)","speech":"어스징 (칼끝딜 거리)"}"
+`;
+
+exports[`reviews rendered alert and speech: Smileton Mixed Feelings color evidence 1`] = `
+"{"language":"en","messageKey":"eitherFace","speechKey":"eitherFace","display":"Get hit by red or blue face","speech":"Get hit by red or blue face"}
+{"language":"ko","messageKey":"eitherFace","speechKey":"eitherFace","display":"아무 색의 레이저 맞기","speech":"아무 색의 레이저 맞기"}
+{"language":"en","messageKey":"redFace","speechKey":"redFace","display":"Get hit by red frowny","speech":"Get hit by red frowny"}
+{"language":"ko","messageKey":"redFace","speechKey":"redFace","display":"빨간 얼굴이 쏘는 레이저 맞기","speech":"빨간 얼굴이 쏘는 레이저 맞기"}
+{"language":"en","messageKey":"blueFace","speechKey":"blueFace","display":"Get hit by blue smiley","speech":"Get hit by blue smiley"}
+{"language":"ko","messageKey":"blueFace","speechKey":"blueFace","display":"파란 얼굴이 쏘는 레이저 맞기","speech":"파란 얼굴이 쏘는 레이저 맞기"}
+{"language":"en","messageKey":"checkFaceColor","speechKey":"checkFaceColor","display":"Check your face debuff","speech":"Check your face debuff"}
+{"language":"ko","messageKey":"checkFaceColor","speechKey":"checkFaceColor","display":"얼굴 약화 효과 확인","speech":"얼굴 약화 효과 확인"}"
+`;
+
+exports[`reviews rendered alert and speech: Sophia Unreal Gnostic Rant 1`] = `
+"{"language":"en","messageKey":"behindLancer","speechKey":"behindLancer","display":"Get behind lancer","speech":"Get behind lancer"}
+{"language":"ko","messageKey":"behindLancer","speechKey":"behindLancer","display":"제3신도 뒤로 가기","speech":"제3신도 뒤로 가기"}"
+`;
+
+exports[`reviews rendered alert and speech: Stigma Dreamscape Electric Slide target 1`] = `
+"{"language":"en","messageKey":"stackKnockbackSelf","speechKey":"stackKnockbackSelf","display":"Stack + Knockback on YOU!","speech":"Stack + Knockback on YOU!"}
+{"language":"ko","messageKey":"stackKnockbackSelf","speechKey":"stackKnockbackSelf","display":"나에게 쉐어 + 넉백!","speech":"나에게 쉐어 + 넉백!"}
+{"language":"en","messageKey":"stackKnockbackPlayer","speechKey":"stackKnockbackPlayer","display":"Stack + knockback on Other Player","speech":"Stack + knockback on Other Player"}
+{"language":"ko","messageKey":"stackKnockbackPlayer","speechKey":"stackKnockbackPlayer","display":"쉐어 + 넉백: Other Player","speech":"쉐어 + 넉백: Other Player"}"
+`;
+
 exports[`reviews rendered alert and speech: Summerford audio only 1`] = `
 "{"language":"en","messageKey":"audioReady","speechKey":"audioReady","display":null,"speech":"Audio check ready"}
 {"language":"ko","messageKey":"audioReady","speechKey":"audioReady","display":null,"speech":"소리 확인을 시작합니다"}"
@@ -926,6 +1117,36 @@ exports[`reviews rendered alert and speech: Summerford overlay 1`] = `
 {"language":"ko","messageKey":"dangerInstruction","speechKey":null,"display":"위험 알림: 표시된 구역에서 벗어나세요","speech":null}
 {"language":"en","messageKey":"gatherAtCenter","speechKey":null,"display":"Gather at the center marker","speech":null}
 {"language":"ko","messageKey":"gatherAtCenter","speechKey":null,"display":"중앙 표식에 모이세요","speech":null}"
+`;
+
+exports[`reviews rendered alert and speech: The Dead Ends laser, Esuna, and full he… 1`] = `
+"{"language":"en","messageKey":"tankLaserOnPlayer","speechKey":"tankLaserOnPlayer","display":"Tank Laser on Other Player","speech":"Tank Laser on Other Player"}
+{"language":"ko","messageKey":"tankLaserOnPlayer","speechKey":"tankLaserOnPlayer","display":"탱커 레이저: Other Player","speech":"탱커 레이저: Other Player"}
+{"language":"en","messageKey":"global.esunaPlayer","speechKey":"global.esunaPlayer","display":"Esuna Other Player","speech":"Esuna Other Player"}
+{"language":"ko","messageKey":"global.esunaPlayer","speechKey":"global.esunaPlayer","display":"Other Player 에스나","speech":"Other Player 에스나"}
+{"language":"en","messageKey":"healPlayerToFull","speechKey":"healPlayerToFull","display":"Heal Other Player to Full","speech":"Heal Other Player to Full"}
+{"language":"ko","messageKey":"healPlayerToFull","speechKey":"healPlayerToFull","display":"완전 회복: Other Player","speech":"완전 회복: Other Player"}
+{"language":"en","messageKey":"dodgeCleave","speechKey":"dodgeCleave","display":"Dodge Cleave","speech":"Dodge Cleave"}
+{"language":"ko","messageKey":"dodgeCleave","speechKey":"dodgeCleave","display":"부채꼴 공격 피하기","speech":"부채꼴 공격 피하기"}
+{"language":"en","messageKey":"tankLaser","speechKey":"tankLaser","display":"Tank Laser","speech":"Tank Laser"}
+{"language":"ko","messageKey":"tankLaser","speechKey":"tankLaser","display":"탱커 레이저","speech":"탱커 레이저"}
+{"language":"en","messageKey":"global.doritoStack","speechKey":"global.doritoStack","display":"Dorito Stack","speech":"Dorito Stack"}
+{"language":"ko","messageKey":"global.doritoStack","speechKey":"global.doritoStack","display":"징끼리 모이기","speech":"징끼리 모이기"}"
+`;
+
+exports[`reviews rendered alert and speech: Troia Vacuum Wave 1`] = `
+"{"language":"en","messageKey":"knockbackIntoWall","speechKey":"knockbackIntoWall","display":"Knockback Into Wall","speech":"Knockback Into Wall"}
+{"language":"ko","messageKey":"knockbackIntoWall","speechKey":"knockbackIntoWall","display":"벽으로 넉백되기","speech":"벽으로 넉백되기"}"
+`;
+
+exports[`reviews rendered alert and speech: Ultima Unreal Homing Aetheroplasm on you 1`] = `
+"{"language":"en","messageKey":"homingOnYou","speechKey":"homingOnYou","display":"Homing Aetheroplasm on YOU","speech":"Homing Aetheroplasm on YOU"}
+{"language":"ko","messageKey":"homingOnYou","speechKey":"homingOnYou","display":"에테르 폭뢰 대상자","speech":"에테르 폭뢰 대상자"}"
+`;
+
+exports[`reviews rendered alert and speech: Vanaspati Aetherial Disruption 1`] = `
+"{"language":"en","messageKey":"oppositeColor","speechKey":"oppositeColor","display":"Go To Opposite Color","speech":"Go To Opposite Color"}
+{"language":"ko","messageKey":"oppositeColor","speechKey":"oppositeColor","display":"화면과 색이 다른 바닥으로","speech":"화면과 색이 다른 바닥으로"}"
 `;
 
 exports[`reviews rendered alert and speech: Windurst Circumscribed Fire 1`] = `
@@ -946,4 +1167,19 @@ exports[`reviews rendered alert and speech: Windurst Explosion 1`] = `
 exports[`reviews rendered alert and speech: Windurst Stone Crusher 1`] = `
 "{"language":"en","messageKey":"stoneCrusher","speechKey":"stoneCrusher","display":"East + Get close","speech":"East + Get close"}
 {"language":"ko","messageKey":"stoneCrusher","speechKey":"stoneCrusher","display":"동쪽 + 가까이 붙기","speech":"동쪽 + 가까이 붙기"}"
+`;
+
+exports[`reviews rendered alert and speech: Zeromus EX stop all actions for Acceler… 1`] = `
+"{"language":"en","messageKey":"global.stopEverything","speechKey":"global.stopEverything","display":"Stop Everything!","speech":"Stop Everything!"}
+{"language":"ko","messageKey":"global.stopEverything","speechKey":"global.stopEverything","display":"행동 멈추기!","speech":"행동 멈추기!"}"
+`;
+
+exports[`reviews rendered alert and speech: Zodiark EX Styx 1`] = `
+"{"language":"en","messageKey":"styx","speechKey":"styx","display":"Stack x6","speech":"Stack x6"}
+{"language":"ko","messageKey":"styx","speechKey":"styx","display":"쉐어 6번","speech":"쉐어 6번"}"
+`;
+
+exports[`reviews rendered alert and speech: Zurvan Unreal Cool Flame on you 1`] = `
+"{"language":"en","messageKey":"demonicSpread","speechKey":"demonicSpread","display":"Spread -- Don't stack!","speech":"Spread -- Don't stack!"}
+{"language":"ko","messageKey":"demonicSpread","speechKey":"demonicSpread","display":"산개 -- 쉐어맞으면 안됨!","speech":"산개 -- 쉐어맞으면 안됨!"}"
 `;

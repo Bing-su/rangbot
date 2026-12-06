@@ -66,8 +66,184 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it.skipIf(source === undefined).each(["en", "ko"] as const)(
+  "compares P1N's personal and untargeted status callouts with the source in %s",
+  async (language) => {
+    const { upstream, run, i18n, observe } = await prepareEncounter(language, [], {
+      id: "ew-raid-p1n",
+      file: "ui/raidboss/data/06-ew/raid/p1n.ts",
+      zoneId: 1002,
+      job: "WHM",
+    });
+    run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
+    for (const [effect, count, id, name] of [
+      ["AB3", "00", "10000002", "Other Player"],
+      ["AB3", "00", "10000001", "Player"],
+      ["AB4", "00", "10000001", "Player"],
+      ["893", "14C", "10000002", "Other Player"],
+      ["893", "14B", "10000002", "Other Player"],
+    ] as const) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- The two runtimes must settle each log at its own time.
+      await vi.advanceTimersByTimeAsync(1000);
+      observe(
+        `26|2026-11-27T00:00:00.0000000+00:00|${effect}|Effect|10.00|40000001|Erichthonios|${id}|${name}|${count}|50000|50000|0123456789abcdef`,
+      );
+    }
+    const expected =
+      language === "en"
+        ? ["Get hit by red", "Get hit by blue", "Stand on light", "Stand on fire"]
+        : ["빨간색 맞기", "파란색 맞기", "흰색 바닥 위에 서기", "빨간색 바닥 위에 서기"];
+    const alerts = run.alerts.map(({ dueMs, messageKey, severity, durationMs }) => ({
+      atMs: dueMs,
+      text: content.translate(i18n, messageKey).text,
+      severity,
+      durationMs,
+    }));
+    expect(upstream.display.map(({ text }) => text)).toEqual(expected);
+    expect(alerts).toEqual(upstream.display);
+    expect(
+      run.alerts.map(({ dueMs, speechKey }) => ({
+        atMs: dueMs,
+        text: content.translate(i18n, speechKey ?? "").text,
+      })),
+    ).toEqual(upstream.speech);
+    upstream.reset();
+  },
+);
+
+it.skipIf(source === undefined).each(["en", "ko"] as const)(
+  "compares Babil's delayed polarity calls with the source in %s",
+  async (language) => {
+    const { upstream, run, i18n, observe } = await prepareEncounter(language, [], {
+      id: "ew-dungeon-the-tower-of-babil",
+      file: "ui/raidboss/data/06-ew/dungeon/the_tower_of_babil.ts",
+      zoneId: 969,
+      job: "WHM",
+    });
+    const time = "2026-11-27T00:00:00.0000000+00:00";
+    const playerMark = `27|${time}|10000001|Player|0000|0000|00A2|0000|0000|0000|0123456789abcdef`;
+    const bossMark = `27|${time}|40000001|Barnabas|0000|0000|0123|0000|0000|0000|0123456789abcdef`;
+    const cast = (id: string) =>
+      `20|${time}|40000001|Barnabas|${id}|Dynamic|E0000000||6.700|100|100|0|0|0123456789abcdef`;
+    run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
+    for (const [atMs, line] of [
+      [33500, playerMark],
+      [33800, cast("6246")],
+      [34000, bossMark],
+      [34300, null],
+      [65300, playerMark],
+      [65500, cast("6245")],
+      [66000, null],
+    ] as const) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Both clocks must process each mark before advancing.
+      await vi.advanceTimersByTimeAsync(atMs - Date.now());
+      run.tick(atMs);
+      if (line !== null) {
+        observe(line);
+      }
+    }
+    expect(upstream.display.map(({ text }) => text)).toEqual(
+      language === "en"
+        ? ["Close to boss", "Go sides away from Scrapline"]
+        : ["보스 가까이 붙기", "장판과 멀리 떨어지기"],
+    );
+    expect(
+      run.alerts.map(({ dueMs, messageKey, severity, durationMs }) => ({
+        atMs: dueMs,
+        text: content.translate(i18n, messageKey).text,
+        severity,
+        durationMs,
+      })),
+    ).toEqual(upstream.display);
+    expect(
+      run.alerts.map(({ dueMs, speechKey }) => ({
+        atMs: dueMs,
+        text: content.translate(i18n, speechKey ?? "").text,
+      })),
+    ).toEqual(upstream.speech);
+    upstream.reset();
+  },
+);
+
 const platformChange =
   "26|2026-11-13T00:00:00.1000000+00:00|A12|Transfiguration|10.00|40000001|Promathia|10000001|Player|00|50000|50000|0123456789abcdef";
+
+it.skipIf(source === undefined).each(["en", "ko"] as const)(
+  "matches Hydaelyn's marked Mantle and stays neutral without a marker in %s",
+  async (language) => {
+    const { upstream, run, i18n, observe } = await prepareEncounter(language, [], {
+      id: "ew-trial-hydaelyn",
+      file: "ui/raidboss/data/06-ew/trial/hydaelyn.ts",
+      zoneId: 995,
+      job: "WHM",
+    });
+    const hydaelyn = { id: "40000001", name: "Hydaelyn" };
+    const mantle =
+      "20|2026-11-27T00:00:00.0000000+00:00|40000001|Hydaelyn|6C0C|Dawn Mantle|40000001|Hydaelyn|4.900|100|100|0|0|0123456789abcdef";
+    const mark =
+      "26|2026-11-27T00:00:00.0000000+00:00|8E1|Marker|10.00|40000001|Hydaelyn|10000001|Player|1B5|50000|50000|0123456789abcdef";
+    for (const [atMs, line] of [
+      [0, combatInput.action("659C", hydaelyn)],
+      [1000, mantle],
+      [4200, mark],
+      [6700, null],
+      [8400, null],
+      [10000, combatInput.action("659E", hydaelyn)],
+      [11000, mantle],
+      [18400, null],
+    ] as const) {
+      // oxlint-disable-next-line eslint/no-await-in-loop -- Each observation runs on both clocks before advancing.
+      await vi.advanceTimersByTimeAsync(atMs - Date.now());
+      run.tick(atMs);
+      if (line !== null) {
+        observe(line);
+      }
+    }
+
+    const expected =
+      language === "en"
+        ? [
+            "Crystallize: Spread",
+            "In => Spread",
+            "Crystallize: Party Stack",
+            "Intercards => Party Stack",
+          ]
+        : [
+            "크리스탈화: 산개",
+            "안으로 => 산개",
+            "크리스탈화: 파티 전체 쉐어",
+            "대각선 쪽으로 => 파티 전체 쉐어",
+          ];
+    expect(upstream.display.map(({ text }) => text)).toEqual(expected);
+    const display = run.alerts.map(({ dueMs, durationMs, messageKey, severity, values }) => ({
+      atMs: dueMs,
+      durationMs,
+      severity,
+      text: content.translate(i18n, messageKey, { values }).text,
+    }));
+    const speech = run.alerts.map(({ dueMs, speechKey, values }) => ({
+      atMs: dueMs,
+      text: content.translate(i18n, speechKey ?? "", { values }).text,
+    }));
+    expect(display.slice(0, 3)).toEqual(upstream.display.slice(0, 3));
+    expect(speech.slice(0, 3)).toEqual(upstream.speech.slice(0, 3));
+    const neutral =
+      language === "en"
+        ? {
+            display: "Check the mantle marker => Party Stack",
+            speech: "Check the mantle marker then Party Stack",
+          }
+        : {
+            display: "망토 표식 확인 => 파티 전체 쉐어",
+            speech: "망토 표식 확인 그리고 파티 전체 쉐어",
+          };
+    expect(display.slice(3)).toEqual([
+      { atMs: 18400, durationMs: 6500, severity: "alert", text: neutral.display },
+    ]);
+    expect(speech.slice(3)).toEqual([{ atMs: 18400, text: neutral.speech }]);
+    upstream.reset();
+  },
+);
 
 function ssEffect(effect: string, duration: number) {
   return `26|2026-11-13T00:00:00.1000000+00:00|${effect}|Effect|${duration.toFixed(2)}|40000001|Arch Aethereater|10000001|Player|00|50000|50000|0123456789abcdef`;

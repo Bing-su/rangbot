@@ -1,4 +1,5 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
+import { octupleCast, octupleRewind, octupleTelegraph } from "$project/tests/helpers/octuple-swipe";
 import { tagTeamInputs } from "$project/tests/helpers/r3s";
 import {
   r4nBoss,
@@ -25,6 +26,7 @@ import * as r9s from "$project/tests/helpers/r9s";
 import * as r10s from "$project/tests/helpers/r10s";
 import * as r11s from "$project/tests/helpers/r11s";
 import { idyllicInputs } from "$project/tests/helpers/r12s-idyllic";
+import { alertPresentation } from "$src/engine/alert-presentation";
 import { content } from "$src/engine/content";
 import { replay } from "$src/engine/replay";
 import { expect, it, vi } from "vite-plus/test";
@@ -72,7 +74,297 @@ function r4sWitchHunt(ability: string, count: string, strategy: string, atMs: nu
 const sunriseOptions = ["none", "snakePrio"].flatMap((strategy) =>
   [false, true].flatMap((uptime) => [23, 24].map((job) => ({ strategy, uptime, job }))),
 );
-const normalRaidCases = [
+const logCases = [
+  [
+    "P2S Spoken Cataract",
+    "ew-raid-p2s",
+    "3ED",
+    [[100, combatInput.cast("6817", { id: boss.id, name: "Hippokampos" })]],
+  ],
+  [
+    "P3S Darkened Fire",
+    "ew-raid-p3s",
+    "3EF",
+    [[100, combatInput.cast("66B9", { id: boss.id, name: "Phoinix" })]],
+  ],
+  [
+    "Zodiark EX Styx",
+    "ew-trial-zodiark-ex",
+    "3E1",
+    [[100, combatInput.cast("67F3", { id: boss.id, name: "Zodiark" })]],
+  ],
+  [
+    "DSR Mortal Vow current holder",
+    "ew-ultimate-dragonsongs-reprise",
+    "3C8",
+    [
+      [100, "260 104:0:0:1:1"],
+      [200, "260 104:1:1:1:1"],
+      [1000, combatInput.action("6667", { id: "40000001", name: "King Thordan" })],
+      [44000, combatInput.action("6D30", { id: "40000002", name: "Nidhogg" })],
+      [
+        44100,
+        combatInput.gain(
+          "B50",
+          { id: "40000002", name: "Nidhogg" },
+          { id: "10000002", name: "Other Player" },
+        ),
+      ],
+      [74300, null],
+    ],
+  ],
+  [
+    "Golbez EX move away from Lingering Spark",
+    "ew-trial-golbez-ex",
+    "475",
+    [[100, combatInput.cast("846A", { id: boss.id, name: "Golbez" })]],
+  ],
+  [
+    "Zeromus EX stop all actions for Acceleration Bomb",
+    "ew-trial-zeromus-ex",
+    "491",
+    [
+      [100, combatInput.gain("A61", { id: boss.id, name: "Zeromus" }, player, "00", 12)],
+      [9100, null],
+    ],
+  ],
+  [
+    "P7S Inviolate Bonds stack before spread",
+    "ew-raid-p7s",
+    "43E",
+    [[100, combatInput.gain("CEC", { id: boss.id, name: "Agdistis" }, player, "00", 12)]],
+  ],
+  [
+    "P12S Superchain in and protean",
+    "ew-raid-p12s",
+    "482",
+    [
+      [100, combatInput.cast("82DA", { id: boss.id, name: "Athena" })],
+      [200, "AddCombatant 03:40000010:Orb:00:5A:0000:00::12377:16178:100:100:0:0:0:0:100:98:0:0"],
+      [201, "AddCombatant 03:40000011:Orb:00:5A:0000:00::12377:16179:100:100:0:0:0:0:102:98:0:0"],
+      [202, "AddCombatant 03:40000012:Orb:00:5A:0000:00::12377:16176:100:100:0:0:0:0:110:90:0:0"],
+    ],
+  ],
+  [
+    "Aglaia Hand of the Destroyer during Broken World",
+    "ew-alliance-aglaia",
+    "41E",
+    [
+      [700, combatInput.cast("70A6", { id: boss.id, name: "Rhalgr" })],
+      [899, combatInput.cast("70A9", { id: boss.id, name: "Rhalgr" })],
+    ],
+  ],
+  [
+    "Ultima Unreal Homing Aetheroplasm on you",
+    "ew-trial-ultima-un",
+    "40B",
+    [
+      [100, combatInput.action("6F07", { id: "40000002", name: "" }, { target: player })],
+      [600, null],
+    ],
+  ],
+  [
+    "Sephirot Unreal Earth Shaker on you",
+    "ew-trial-sephirot-un",
+    "442",
+    [
+      [100, "TargetIcon 1B:10000001:Player:0000:0000:0028:0000:0000:0000"],
+      [600, null],
+    ],
+  ],
+  [
+    "Sophia Unreal Gnostic Rant",
+    "ew-trial-sophia-un",
+    "461",
+    [[100, combatInput.cast("7DB2", { id: "40000003", name: "The Third Demiurge" })]],
+  ],
+  [
+    "Zurvan Unreal Cool Flame on you",
+    "ew-trial-zurvan-un",
+    "485",
+    [[100, "TargetIcon 1B:10000001:Player:0000:0000:0017:0000:0000:0000"]],
+  ],
+  [
+    "Eureka Orthos Whei Morn on you",
+    "ew-deep-dungeon-eureka-orthos-21-30",
+    "44D",
+    [[100, "TargetIcon 1B:10000001:Player:0000:0000:00C5:0000:0000:0000"]],
+  ],
+  [
+    "Eureka Orthos Chimera Cold Thunder",
+    "ew-deep-dungeon-eureka-orthos-41-50",
+    "44F",
+    [
+      [100, combatInput.cast("7C6F", { id: boss.id, name: "Servomechanical Chimera 14X" })],
+      [2100, null],
+    ],
+  ],
+  [
+    "Eureka Orthos Zaratan Sewer Water",
+    "ew-deep-dungeon-eureka-orthos-51-60",
+    "450",
+    [[100, combatInput.cast("7EEB", { id: boss.id, name: "Orthos Zaratan" })]],
+  ],
+  [
+    "Eureka Orthos Aeturna Ferocity",
+    "ew-deep-dungeon-eureka-orthos-61-70",
+    "451",
+    [[100, `Tether 23:${boss.id}:Aeturna:${player.id}:${player.name}:0000:0000:0039:0:0:0`]],
+  ],
+  [
+    "Eureka Orthos Proto-Kaliya Nerve Ring",
+    "ew-deep-dungeon-eureka-orthos-71-80",
+    "452",
+    [
+      [100, combatInput.gain("D5A", { id: boss.id, name: "Proto-Kaliya" }, player)],
+      [
+        200,
+        combatInput.gain(
+          "D58",
+          { id: boss.id, name: "Proto-Kaliya" },
+          { id: "4000000A", name: "Weapons Drone" },
+        ),
+      ],
+      [300, `Tether 23:4000000A:Weapons Drone:${player.id}:${player.name}:0000:0000:0026:0:0:0`],
+      [500, combatInput.cast("7AC2", { id: boss.id, name: "Proto-Kaliya" })],
+    ],
+  ],
+  [
+    "Eureka Orthos Administrator Interception",
+    "ew-deep-dungeon-eureka-orthos-81-90",
+    "453",
+    [
+      [100, combatInput.cast("7ADA", { id: boss.id, name: "Administrator" })],
+      [200, "TargetIcon 1B:40000011:Interceptor α:0000:0000:0188:0000:0000:0000"],
+      [210, "TargetIcon 1B:40000012:Interceptor β:0000:0000:0186:0000:0000:0000"],
+      [220, "TargetIcon 1B:40000013:Interceptor γ:0000:0000:0187:0000:0000:0000"],
+      [500, combatInput.cast("7ADC", { id: "40000012", name: "Interceptor β" })],
+    ],
+  ],
+  [
+    "Eureka Orthos Excalibur Thermal Divide",
+    "ew-deep-dungeon-eureka-orthos-91-100",
+    "454",
+    [
+      [100, combatInput.gain("D52", { id: boss.id, name: "Excalibur" }, player)],
+      [500, combatInput.cast("7A75", { id: boss.id, name: "Excalibur" })],
+    ],
+  ],
+  [
+    "Eureka Orthos Excalibur Forge without temperature",
+    "ew-deep-dungeon-eureka-orthos-91-100",
+    "454",
+    [[100, combatInput.cast("7A61", { id: boss.id, name: "Excalibur" })]],
+  ],
+  [
+    "Excitatron Lucky Sphinx delayed Frost",
+    "ew-map-the-excitatron-6000",
+    "3E8",
+    [
+      [
+        100,
+        combatInput.cast("6D65", { id: boss.id, name: "Lucky Sphinx" }, undefined, {
+          castTimeSeconds: 5,
+        }),
+      ],
+      [3100, null],
+    ],
+  ],
+  [
+    "Agonon Quadruple Hammer",
+    "ew-map-the-shifting-gymnasion-agonon",
+    "463",
+    [[100, combatInput.cast("7E18", { id: boss.id, name: "Gymnasiou Acheloios" })]],
+  ],
+  [
+    "Daivadipa Divine Call on you",
+    "ew-hunt-daivadipa",
+    "3BD",
+    [[100, combatInput.gain("7A6", { id: boss.id, name: "Daivadipa" }, player, "00", 7)]],
+  ],
+  [
+    "Ruminator Chitinous Reversal",
+    "ew-hunt-ruminator",
+    "3BF",
+    [
+      ...(
+        [
+          [100, "68FA"],
+          [200, "68FC"],
+          [300, "68FD"],
+          [400, "68FC"],
+          [500, "68FD"],
+        ] as const
+      ).map(
+        ([at, abilityId]) =>
+          [at, combatInput.cast(abilityId, { id: boss.id, name: "Ruminator" })] as const,
+      ),
+      [550, "260 104:0:1:0:1"],
+      [600, combatInput.cast("6923", { id: boss.id, name: "Ruminator" })],
+    ],
+  ],
+  [
+    "Eureka Orthos Twisting Dive impact",
+    "ew-deep-dungeon-eureka-orthos-31-40",
+    "44E",
+    [
+      [
+        100,
+        combatInput.action(
+          "7AEF",
+          { id: boss.id, name: "Twintania's Clone" },
+          { targetIndex: 1, targetCount: 2 },
+        ),
+      ],
+    ],
+  ],
+  [
+    "P9N Roundhouse behind and out",
+    "ew-raid-p9n",
+    "47B",
+    [[100, combatInput.cast("8147", { id: boss.id, name: "Kokytos" })]],
+  ],
+  [
+    "Alzadaal Tentacle Dig safe wedge",
+    "ew-dungeon-alzadaals-legacy",
+    "41A",
+    [
+      [100, "260 104:0:1:0:1"],
+      [200, "SystemLogMessage 29:80000001:7DC:0:103E:F"],
+      [47400, "257 101:800375A9:00800004:10:00:0000"],
+      [47500, "257 101:800375A9:02000004:11:00:0000"],
+      [
+        47600,
+        combatInput.action(
+          "6F59",
+          { id: boss.id, name: "Ambujam" },
+          { targetIndex: 1, targetCount: 4 },
+        ),
+      ],
+      [49900, null],
+    ],
+  ],
+  [
+    "Troia Vacuum Wave",
+    "ew-dungeon-the-fell-court-of-troia",
+    "42E",
+    [[100, combatInput.cast("761C", { id: boss.id, name: "Scarmiglione" })]],
+  ],
+  [
+    "Lapis Manalis Stampede lane",
+    "ew-dungeon-lapis-manalis",
+    "449",
+    [[100, "257 101:800375A9:00020001:22:F3:0000"]],
+  ],
+  [
+    "Lunar Subterrane Ruinous Hex without staff evidence",
+    "ew-dungeon-the-lunar-subterrane",
+    "48C",
+    [
+      [100, combatInput.cast("8985", { id: boss.id, name: "Dark Elf" })],
+      [600, null],
+    ],
+  ],
   [
     "Windurst Stone Crusher",
     "dt-alliance-windurst-third-walk",
@@ -165,7 +457,25 @@ const normalRaidCases = [
 ] as const;
 
 const cases = [
-  ...normalRaidCases.map(([name, id, zone, inputs]) => ({
+  {
+    name: "Eureka Orthos Minotaur Octuple Swipe Rewind",
+    id: "ew-deep-dungeon-eureka-orthos-51-60",
+    run: () => {
+      const result = replay.run(registration("ew-deep-dungeon-eureka-orthos-51-60").encounter, [
+        combatInput.zone(1, 0, "450"),
+        combatInput.log(2, 1000, octupleCast()),
+        ...octupleRewind.map((heading, index) => {
+          const atMs = 2000 + index * 1000;
+          return combatInput.log(index + 3, atMs, octupleTelegraph(atMs, heading));
+        }),
+      ]);
+      const alerts = result.frames.flatMap(
+        ({ alertChanges }) => alertPresentation.apply([], alertChanges).announce,
+      );
+      return { ...result.current, alerts };
+    },
+  },
+  ...logCases.map(([name, id, zone, inputs]) => ({
     name,
     id,
     run: () =>
@@ -580,6 +890,178 @@ const cases = [
         combatInput.zone(1, 0, "86"),
         combatInput.log(2, 1, "ChatLog 00:0038::rangbot overlay"),
       ]).current,
+  },
+  {
+    name: "Babil barnabas polarity and Lugae pad",
+    id: "ew-dungeon-the-tower-of-babil",
+    run: () => {
+      const barnabas = { id: "40000001", name: "Barnabas" };
+      const lugae = { id: "40000002", name: "Lugae" };
+      const { frames, current } = replay.run(
+        registration("ew-dungeon-the-tower-of-babil").encounter,
+        [
+          combatInput.zone(1, 0, "3C9"),
+          combatInput.log(2, 1, "ChangePrimaryPlayer 02:10000001:Player"),
+          combatInput.log(3, 100, "TargetIcon 1B:10000001:Player:0000:0000:00A2:0000:0000:0000"),
+          combatInput.log(4, 200, "TargetIcon 1B:40000001:Barnabas:0000:0000:0123:0000:0000:0000"),
+          combatInput.log(5, 300, combatInput.cast("6246", barnabas)),
+          combatInput.tick(6, 800),
+          combatInput.log(7, 50000, combatInput.action("62F5", lugae)),
+        ],
+      );
+      return { ...current, alerts: frames.flatMap((frame) => frame.alerts) };
+    },
+  },
+  {
+    name: "Vanaspati Aetherial Disruption",
+    id: "ew-dungeon-vanaspati",
+    run: () =>
+      replay.run(registration("ew-dungeon-vanaspati").encounter, [
+        combatInput.zone(1, 0, "3CA"),
+        combatInput.log(2, 100, combatInput.cast("6248", { id: "40000001", name: "Svarbhanu" })),
+      ]).current,
+  },
+  {
+    name: "Ktisis Cosmic Kiss",
+    id: "ew-dungeon-ktisis-hyperboreia",
+    run: () =>
+      replay.run(registration("ew-dungeon-ktisis-hyperboreia").encounter, [
+        combatInput.zone(1, 0, "3CE"),
+        combatInput.log(2, 100, combatInput.action("6523", { id: "40000001", name: "Meteor" })),
+      ]).current,
+  },
+  {
+    name: "Aitiascope Aglaea Climb",
+    id: "ew-dungeon-the-aitiascope",
+    run: () =>
+      replay.run(registration("ew-dungeon-the-aitiascope").encounter, [
+        combatInput.zone(1, 0, "3D2"),
+        combatInput.log(
+          2,
+          100,
+          combatInput.cast("6442", { id: "40000001", name: "Livia the Undeterred" }),
+        ),
+      ]).current,
+  },
+  {
+    name: "The Dead Ends laser, Esuna, and full healing",
+    id: "ew-dungeon-the-dead-ends",
+    run: () => {
+      const entry = registration("ew-dungeon-the-dead-ends");
+      const peacekeeper = { id: "40000002", name: "Peacekeeper" };
+      const rala = { id: "40000003", name: "Ra-la" };
+      const target = { id: "10000002", name: "Other Player" };
+      const { current, frames } = replay.run(entry.encounter, [
+        combatInput.zone(1, 0, "3CD"),
+        { kind: "playerSnapshot", sequence: 2, elapsedMs: 1, playerId: "10000001", job: 24 },
+        combatInput.log(3, 100, combatInput.cast("654F", peacekeeper, target)),
+        combatInput.log(4, 200, combatInput.gain("B95", peacekeeper, target)),
+        combatInput.log(5, 300, combatInput.gain("6E9", rala, target)),
+        combatInput.log(6, 400, combatInput.cast("6557", rala)),
+        combatInput.log(7, 500, combatInput.cast("654F", peacekeeper)),
+        combatInput.log(
+          8,
+          600,
+          combatInput.action(
+            "6EBD",
+            { id: "40000001", name: "Caustic Grebuloff" },
+            {
+              target: { id: "10000001", name: "Player" },
+            },
+          ),
+        ),
+      ]);
+      return { ...current, alerts: frames.flatMap((frame) => frame.alerts) };
+    },
+  },
+  {
+    name: "Smileton Mixed Feelings color evidence",
+    id: "ew-dungeon-smileton",
+    run: () => {
+      const face = { id: "40000001", name: "Face" };
+      const smallFace = { id: "40000002", name: "Relatively Small Face" };
+      const mixedFeelings = combatInput.cast("6738", face);
+      const { current, frames } = replay.run(registration("ew-dungeon-smileton").encounter, [
+        combatInput.zone(1, 0, "3D0"),
+        combatInput.log(2, 1, "ChangePrimaryPlayer 02:10000001:Player"),
+        combatInput.log(3, 100, "SystemLogMessage 29:80000001:7DC:0:EBE:F"),
+        combatInput.log(4, 16700, mixedFeelings),
+        combatInput.log(5, 18200, combatInput.gain("ACB", smallFace, player, "00", 30)),
+        combatInput.log(6, 30900, mixedFeelings),
+        combatInput.log(7, 32400, combatInput.gain("ACC", smallFace, player, "00", 60)),
+        combatInput.log(8, 72100, combatInput.action("6735", face)),
+        combatInput.log(9, 79700, mixedFeelings),
+        combatInput.log(10, 107300, mixedFeelings),
+      ]);
+      return { ...current, alerts: frames.flatMap((frame) => frame.alerts) };
+    },
+  },
+  {
+    name: "Stigma Dreamscape Electric Slide target",
+    id: "ew-dungeon-the-stigma-dreamscape",
+    run: () => {
+      const { current, frames } = replay.run(
+        registration("ew-dungeon-the-stigma-dreamscape").encounter,
+        [
+          combatInput.zone(1, 0, "3DA"),
+          combatInput.log(2, 1, "ChangePrimaryPlayer 02:10000001:Player"),
+          combatInput.log(3, 100, "TargetIcon 1B:10000001:Player:0000:0000:0121:0000:0000:0000"),
+          combatInput.log(
+            4,
+            200,
+            "TargetIcon 1B:10000002:Other Player:0000:0000:0121:0000:0000:0000",
+          ),
+        ],
+      );
+      return { ...current, alerts: frames.flatMap((frame) => frame.alerts) };
+    },
+  },
+  {
+    name: "Aetherfont Arkas center and out",
+    id: "ew-dungeon-the-aetherfont",
+    run: () => {
+      const arkas = { id: "40000001", name: "Arkas" };
+      const { current, frames } = replay.run(registration("ew-dungeon-the-aetherfont").encounter, [
+        combatInput.zone(1, 0, "466"),
+        combatInput.log(2, 100, combatInput.cast("8254", arkas)),
+        combatInput.log(3, 600, combatInput.action("8256", arkas)),
+      ]);
+      return { ...current, alerts: frames.flatMap((frame) => frame.alerts) };
+    },
+  },
+  {
+    name: "Golbez Gale Sphere directions",
+    id: "ew-trial-golbez",
+    run: () => {
+      const shadow = { id: "40000002", name: "Golbez's Shadow" };
+      return replay.run(registration("ew-trial-golbez").encounter, [
+        combatInput.zone(1, 0, "474"),
+        combatInput.log(2, 206000, combatInput.action("8452", shadow, { actionSequence: "A1" })),
+        combatInput.log(3, 206100, combatInput.action("8451", shadow, { actionSequence: "A2" })),
+        combatInput.log(4, 206200, combatInput.action("8450", shadow, { actionSequence: "A3" })),
+        combatInput.log(5, 206300, combatInput.action("844F", shadow, { actionSequence: "A4" })),
+      ]).current;
+    },
+  },
+  {
+    name: "Asura Iconography after rotation entry",
+    id: "ew-trial-asura",
+    run: () => {
+      const asura = { id: "40000001", name: "Asura" };
+      const image = { id: "40000002", name: "Asura Image" };
+      const { frames, current } = replay.run(registration("ew-trial-asura").encounter, [
+        combatInput.zone(1, 0, "470"),
+        combatInput.log(2, 10, "260 104:0:0:0:0"),
+        combatInput.log(3, 100, "260 104:0:1:0:1"),
+        combatInput.log(4, 238500, combatInput.action("8C7F", asura)),
+        combatInput.log(5, 238600, combatInput.action("8C80", image)),
+        combatInput.log(6, 244000, combatInput.cast("8C85", asura)),
+        combatInput.log(7, 254400, "271 10F:40000002:0:00:00:120:100:0"),
+      ]);
+      const alerts = frames.flatMap((frame) => frame.alerts);
+      expect(alerts.map(({ messageKey }) => messageKey)).toEqual(["jump.sides", "iconSides"]);
+      return { ...current, alerts };
+    },
   },
   {
     name: "R9S shared raidwide",
