@@ -1,6 +1,6 @@
 import { session } from "$src/engine/session/session";
 import { prepare } from "$src/engine/session/session-input";
-import type { SessionContextInput, sessionSchemas } from "$src/engine/session/session-schema";
+import type { SessionContextInput } from "$src/engine/session/session-schema";
 import { z } from "zod";
 
 import { inputProtocol } from "./input-protocol";
@@ -23,7 +23,7 @@ const sequenceStep = 1,
   advance = <Kind extends Outcome>(
     state: State,
     outcome: Kind,
-    input: z.input<typeof sessionSchemas.inputSchema>,
+    input: Parameters<typeof prepare>[0],
   ): Result<Kind> => {
     const prepared = prepare(input);
     return {

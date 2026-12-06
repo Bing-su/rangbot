@@ -169,7 +169,7 @@ export const replicationTriggers = [
     condition: ({ state }) => state.phase === "replication2" && state.replication2.plan === null,
     delayMs: ({ state, event }) =>
       event.id === "0175" && state.replicationCounter === 2 ? 200 : 0,
-    task: { key: () => "tether-window", policy: "once" },
+    task: { key: () => "tether-window", policy: "keepPending" },
     updateState: (context) => {
       const { event, state, world } = context;
       const current = state.replication2;

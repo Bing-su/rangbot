@@ -4,13 +4,17 @@ import { uniqBy } from "es-toolkit/array";
 
 import { chatRulesSchema } from "./chat-rules-schema";
 
-const rulesSchema = chatRulesSchema,
-  fromSessions = (sessions: readonly ReturnType<typeof session.create>[]) => {
+const fromSessions = (sessions: readonly ReturnType<typeof session.create>[]) => {
     const definitions = sessions.flatMap((current) => {
-        const { encounter } = current;
+        const { encounter, structured } = current;
+        const resets = encounter.resetOn.flatMap((reset) =>
+          "combatTransition" in reset ? [] : encounterLogRule.chatSubscriptions(reset),
+        );
+        if (structured !== undefined) {
+          return [...structured.chatRules, ...resets];
+        }
         return [
-          ...(current.structured?.chatRules ?? []),
-          ...encounter.resetOn.flatMap(encounterLogRule.chatSubscriptions),
+          ...resets,
           ...encounter.encounterLogRules.flatMap(({ on, task }) =>
             encounterLogRule
               .chatSubscriptions(on)
@@ -27,10 +31,10 @@ const rulesSchema = chatRulesSchema,
         definitions.map(({ code, mode, text }) => ({ code, mode, text })),
         (rule) => JSON.stringify(rule),
       );
-    return rulesSchema.parse(unique);
+    return chatRulesSchema.parse(unique);
   },
   fromEncounters = (inputs: readonly unknown[]) =>
     fromSessions(inputs.map((input) => session.create(input))),
-  chatRules = { fromEncounters, fromSessions, rulesSchema };
+  chatRules = { fromEncounters, fromSessions, rulesSchema: chatRulesSchema };
 
 export { chatRules };

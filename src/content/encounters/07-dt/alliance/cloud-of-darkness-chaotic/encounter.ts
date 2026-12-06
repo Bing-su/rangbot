@@ -4,7 +4,6 @@ import {
   type RuleContext,
   beforeEffectExpires,
   callout,
-  canCleanse,
   defineEncounter,
   isYou,
   onCast,
@@ -65,7 +64,8 @@ export const encounter = defineEncounter({
       id: "cleanse-doom",
       eventKind: "GainsEffect",
       match: { effectId: "D24" },
-      condition: (context) => canCleanse(context) && isLocalParty(context),
+      condition: (context) =>
+        context.world.player.hasCapability("cleanse") && isLocalParty(context),
       suppressMs: 1000,
       alert: callout("cleanseDoom"),
     },

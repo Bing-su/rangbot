@@ -141,7 +141,7 @@ export const weaponTriggers = [
       }
       const weapon = {
         ...position,
-        id: event.id.toUpperCase(),
+        id: event.id,
         type: weaponType(event.param1),
       };
       const weapons = [...state.weapons.filter((entry) => entry.id !== weapon.id), weapon];

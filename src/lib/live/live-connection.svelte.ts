@@ -17,10 +17,13 @@ type Recorder = ReturnType<typeof createReplayRecorder>;
 type RecordingState = Readonly<{ status: Recorder["status"] | "idle" | "armed"; bytes: number }>;
 
 interface ConnectionOptions {
-  encounters: readonly RouteDefinition[];
+  encounters: () => readonly RouteDefinition[];
   context: () => SessionContextInput;
   contentLanguage: () => string;
-  diagnostic: (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => void;
+  diagnostic: (
+    kind: ReturnType<typeof diagnostics.append>[number]["kind"],
+    detail?: string,
+  ) => void;
   connected: () => void;
   cleared: () => void;
   frame: (next: RoutedFrame, event: RecordInput) => void;
@@ -125,7 +128,8 @@ const createLiveConnection = (): LiveConnection => {
       reconnectPending = false,
       lastReconnectAttempt: number | undefined,
       connectingSince: number | undefined,
-      prepared: ReturnType<typeof router.prepare> | undefined;
+      prepared: ReturnType<typeof router.prepare> | undefined,
+      preparationError: string | undefined;
     const inputTimeoutMs = 3000;
     const clear = () => {
       closeRecording();
@@ -140,8 +144,16 @@ const createLiveConnection = (): LiveConnection => {
       options.cleared();
       failed = true;
     };
+    const reportInputFailure = () => {
+      if (preparationError === undefined) {
+        options.diagnostic("inputError");
+      } else {
+        options.diagnostic("inputPreparationError", preparationError);
+        preparationError = undefined;
+      }
+    };
     const fail = () => {
-      options.diagnostic("inputError");
+      reportInputFailure();
       // Retry on a heartbeat after cooldown even if a bad record already cleared state.
       reconnectPending = true;
       lastReconnectAttempt = performance.now();
@@ -150,12 +162,13 @@ const createLiveConnection = (): LiveConnection => {
     const requestStart = () => {
       try {
         // Content is fixed for this subscription; a new source gets only fresh runtime state and current context.
-        prepared ??= router.prepare(options.encounters);
+        prepared ??= router.prepare(options.encounters());
         router.createPrepared(prepared, "validation", options.context());
         return hostClient.requestStart(
           chatRules.fromSessions(prepared.map(({ initialSession }) => initialSession)),
         );
-      } catch {
+      } catch (error) {
+        preparationError = error instanceof Error ? error.message : String(error);
         return false;
       }
     };
@@ -288,7 +301,7 @@ const createLiveConnection = (): LiveConnection => {
           connectingSince = lastReconnectAttempt;
           options.diagnostic("reconnecting");
         } else {
-          options.diagnostic("inputError");
+          reportInputFailure();
         }
       }
     };

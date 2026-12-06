@@ -63,11 +63,11 @@
           variant="outline"
           class="h-auto min-h-9 max-w-full py-2 text-left whitespace-normal"
           disabled={active}
-          onclick={() => connection.recordNextSession()}
+          onclick={connection.recordNextSession}
         >
           <Radio aria-hidden="true" />{translate("replay.recording.arm")}
         </Button>
-        {#if active}<Button variant="outline" onclick={() => connection.stopRecording()}>
+        {#if active}<Button variant="outline" onclick={connection.stopRecording}>
             {translate("replay.recording.stop")}
           </Button>{/if}
 
@@ -80,7 +80,7 @@
           <Download aria-hidden="true" />{translate("replay.recording.save")}
         </Button>
         {#if active || connection.recording.bytes > 0}
-          <Button variant="ghost" disabled={saving} onclick={() => connection.discardRecording()}>
+          <Button variant="ghost" disabled={saving} onclick={connection.discardRecording}>
             {translate("replay.recording.discard")}
           </Button>
         {/if}

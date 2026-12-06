@@ -92,7 +92,7 @@ const findMeteor = {
   eventKind: "StartsUsing",
   match: { source: tablet, abilityId: ["A2E4", "A2E5"] },
   capture: ({ nowMs }) => ({ startedAt: nowMs }),
-  task: { key: () => "meteor", policy: "replace" },
+  task: { key: () => "meteor", policy: "replacePending" },
   request: ({ nowMs, state }) =>
     meteorSide(state.tablet, nowMs) === null
       ? {
@@ -123,7 +123,7 @@ const findStatues = {
     tablet: { ...state.tablet, statueSummonAt: nowMs, statueCorner: null, towers: null },
   }),
   capture: ({ nowMs }) => ({ startedAt: nowMs }),
-  task: { key: () => "statues", policy: "replace" },
+  task: { key: () => "statues", policy: "replacePending" },
   request: ({ nowMs, state }) =>
     statueLayout(recentSpawns(state.tablet, "statue", nowMs)) === null
       ? {
@@ -151,11 +151,11 @@ export const tabletPositionTriggers = [
     eventKind: "CombatantMemory",
     match: { change: ["Add", "Remove"] },
     condition: ({ event, state }) =>
-      Object.hasOwn(state.tablet.npcs, event.id.toUpperCase()) ||
+      Object.hasOwn(state.tablet.npcs, event.id) ||
       (event.change === "Add" && actorKinds.has(memoryNpcId(event) ?? "")),
     postRun: ({ event, state, nowMs }) => {
       const npcs = state.tablet.npcs;
-      const id = event.id.toUpperCase();
+      const id = event.id;
       const kind = event.change === "Add" ? actorKinds.get(memoryNpcId(event) ?? "") : undefined;
       const position = kind === undefined ? undefined : memoryPosition(event);
       if (kind === undefined || position === undefined) {

@@ -201,7 +201,7 @@ export const encounter = defineEncounter({
       eventKind: "headMarker",
       match: { markerId: "0037" },
       condition: isYou,
-      alert: callout("doritoStack"),
+      alert: callout("global.doritoStack"),
     },
     {
       id: "dynastic-diadem",

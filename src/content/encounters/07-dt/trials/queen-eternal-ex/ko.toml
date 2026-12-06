@@ -59,7 +59,6 @@
 '--untargetable--' = "--타겟 불가--"
 
 [messages]
-"tankSwap" = "탱 교대"
 "groupsMiddleEast" = "중앙/동쪽, $t(global.healerGroups)"
 "groupsWestEast" = "서쪽/동쪽, $t(global.healerGroups)"
 "groupsWestMiddle" = "서쪽/중앙, $t(global.healerGroups)"
@@ -78,9 +77,8 @@
 "cardinal.east" = "$t(global.dirE)"
 "cardinal.south" = "$t(global.dirS)"
 "cardinal.west" = "$t(global.dirW)"
-"flareThenDorito" = "플레어 징 산개 => $t(doritoStack)"
-"stackThenDorito" = "$t(global.stackMarker) => $t(doritoStack)"
-"doritoStack" = "징끼리 모이기"
+"flareThenDorito" = "플레어 징 산개 => $t(global.doritoStack)"
+"stackThenDorito" = "$t(global.stackMarker) => $t(global.doritoStack)"
 "moveAround" = "움직이기!"
 "iceTetherUnknown" = "??? 산개, 선 늘이기"
 "iceTetherWest" = "서쪽 산개, 선 늘이기"

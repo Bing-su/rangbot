@@ -329,6 +329,9 @@
                 `diagnosticLog.event.${item.entry.kind}`,
               )}
             </p>
+            {#if item.entry.detail !== undefined}
+              <p class="wrap-break-word whitespace-pre-wrap">{item.entry.detail}</p>
+            {/if}
           {/if}
         </li>
       {/each}

@@ -2,7 +2,6 @@ import {
   type EncounterDefinition,
   type RelativeDirection,
   callout,
-  canStun,
   defineEncounter,
   headingBearingRadians,
   isYou,
@@ -67,15 +66,7 @@ export const encounter = defineEncounter({
       match: { abilityId: "AED1", source: "Traverse Gnome" },
       alert: callout("global.outOfMelee", info),
     },
-    {
-      id: "crystalline-stingers",
-      eventKind: "StartsUsing",
-      match: { abilityId: "A610", source: grudge },
-      condition: canStun,
-      postRun: ({ event }) => ({
-        alerts: [callout("global.stunTarget", { values: { target: event.source } })],
-      }),
-    },
+    onCast("crystalline-stingers", { abilityId: "A610", source: grudge }, responses.stun()),
     onCast("hailfire", { abilityId: "A613", source: grudge }, responses.getBehind()),
     {
       id: "accelerate",

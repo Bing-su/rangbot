@@ -90,11 +90,7 @@ const create = (options: Options) => {
       : JSON.stringify(["content", alert.contentId, alert.scope ?? "encounter"]));
 
   const speakAlert = (alert: (typeof state.alerts)[number], elapsedMs: number) => {
-    if (
-      !options.preferences.state.speechEnabled ||
-      alert.speechKey === undefined ||
-      elapsedMs - alert.dueMs >= (alert.durationMs ?? alertDurationMs)
-    ) {
+    if (!options.preferences.state.speechEnabled || alert.speechKey === undefined) {
       return;
     }
     const translation = content.translate(options.contentFor(alert.contentId), alert.speechKey, {

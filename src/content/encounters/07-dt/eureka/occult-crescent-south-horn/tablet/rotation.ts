@@ -64,7 +64,7 @@ export const tabletRotation = {
       rotation: state.tablet.rotation === null ? null : state.tablet.rotation + 1,
     },
   }),
-  task: { key: () => "rotation", policy: "replace" },
+  task: { key: () => "rotation", policy: "replacePending" },
   request: (context) => {
     const { capture, event } = context;
     if (capture.rotation === null || capture.rotation % 2 === 0) {

@@ -1,4 +1,5 @@
 import { parseLine } from "$project/tests/helpers/parsed-log";
+import { actionExecutionKey } from "$src/engine/log/action-execution";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { timelineDocument } from "./timeline-document";
@@ -18,6 +19,20 @@ ${body}
     }
     return timelineInput.observation(parsed.event);
   };
+
+it("tracks execution identities for every supported width in an ability regex", () => {
+  const document = read('start Ability { regex id "(?:A123|0000B123)"; }');
+  const { abilityExecutionFilter } = timelineInput.inspect(document);
+  expect(timelineInput.tracksAbilityExecution(abilityExecutionFilter, "40000001", "A123")).toBe(
+    true,
+  );
+  expect(timelineInput.tracksAbilityExecution(abilityExecutionFilter, "40000001", "B123")).toBe(
+    true,
+  );
+  expect(timelineInput.tracksAbilityExecution(abilityExecutionFilter, "40000001", "C123")).toBe(
+    false,
+  );
+});
 
 it("uses the spawn's tether and parent fields in both producer forms", () => {
   const document = read(`phase black-hole {
@@ -45,6 +60,20 @@ it("uses the spawn's tether and parent fields in both producer forms", () => {
     const next = runtime.step(initial, { atMs: 1000, kind: "advance", signals: [signal] });
     expect(next.phaseId).toBe("black-hole/staging");
     expect(next.cues.map(({ eventId }) => eventId)).toEqual(["black-hole/staging/tethered"]);
+  }
+});
+
+it("compares literal marker IDs by value and lets regexes inspect their spelling", () => {
+  const literal = runtime.create(read('start HeadMarker id="a9"')),
+    regex = runtime.create(read('start HeadMarker { regex id "00A9"; }'));
+  for (const [id, regexMatches] of [
+    ["00a9", true],
+    ["a9", false],
+  ] as const) {
+    const signal = map(`27|2026-11-02T00:00:00.000Z|10000001|Player|0|0|${id}|0|0123456789ABCDEF`),
+      input = { atMs: 0, kind: "advance" as const, signals: [signal] };
+    expect(runtime.step(literal, input).running).toBe(true);
+    expect(runtime.step(regex, input).running).toBe(regexMatches);
   }
 });
 
@@ -328,7 +357,7 @@ event "impact" 2 name="Impact"
     });
   });
 
-  it("treats only the first target as a shared execution observation", () => {
+  it("projects either effect family and keeps the later row's target", () => {
     const snapshot = {
       currentHp: "",
       currentMp: "",
@@ -366,16 +395,23 @@ event "impact" 2 name="Impact"
       targetSnapshot: snapshot,
       time: "[00:00:00.000]",
     } as const;
+    const laterRow = {
+      ...event,
+      kind: "NetworkAOEAbility",
+      lineType: "22",
+      messageType: "AOEActionEffect",
+      actionSequence: "00000001",
+      abilityId: "0000A123",
+      sourceId: "000040000001",
+      targetIndex: 1,
+      targetId: "10000002",
+    } as const;
     expect(timelineInput.observation(event)?.kind).toBe("Ability");
-    expect(
-      timelineInput.observation({
-        ...event,
-        kind: "NetworkAOEAbility",
-        lineType: "22",
-        messageType: "AOEActionEffect",
-      })?.kind,
-    ).toBe("Ability");
-    expect(timelineInput.observation({ ...event, targetIndex: 1 })).toBeUndefined();
+    expect(timelineInput.observation(laterRow)).toMatchObject({
+      kind: "Ability",
+      fields: { targetId: "10000002" },
+    });
+    expect(actionExecutionKey(laterRow)).toBe(actionExecutionKey(event));
   });
 
   it("reports every unsupported requirement, including inactive alternatives and exits", () => {

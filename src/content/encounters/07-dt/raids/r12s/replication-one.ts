@@ -114,7 +114,7 @@ export const replicationOneTriggers = [
       (state.replication1.fireActor !== null || fireClone(world, event.sourceId)),
     initialLocalState: () => ({ finished: 0 }),
     delayMs: 1000,
-    task: { key: () => "locations", policy: "once" },
+    task: { key: () => "locations", policy: "keepPending" },
     updateState: ({ event, state, world }) => {
       // Either fire clone determines the pattern; retain the first like the source collector.
       if (state.replication1.fireActor !== null || !fireClone(world, event.sourceId)) {

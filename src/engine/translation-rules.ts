@@ -20,6 +20,9 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
     return new RegExp(`^(?:${pattern.source})(?![\\s\\S])`, "i");
   },
   validateReplacement = (pattern: RegExp, replacement: string): void => {
+    if (!replacement.includes("$")) {
+      return;
+    }
     // The empty alternative exposes capture metadata without needing a matching game input.
     const captures = new RegExp(`(?:${pattern.source})|`, "i").exec(""),
       count = (captures?.length ?? 1) - 1;
@@ -63,16 +66,13 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
         replacement,
       };
     }),
-  apply = (source: string, rule: Rule, replacement = rule.replacement): string =>
-    // replace resets the global pattern's lastIndex, including after an earlier diagnostic test.
-    source.replace(rule.pattern, replacement),
   replace = (source: string, rules: readonly Rule[]) => {
     let text = source,
       matched = false;
     for (const rule of rules) {
       rule.pattern.lastIndex = 0;
       matched ||= rule.pattern.test(text);
-      text = apply(text, rule);
+      text = text.replace(rule.pattern, rule.replacement);
     }
     return { matched, text };
   },
@@ -80,8 +80,10 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
     const conflicts: { firstAlternative: number; secondAlternative: number }[] = [];
     for (const [firstAlternative, firstValue] of first.alternatives.entries()) {
       for (const [secondAlternative, secondValue] of second.alternatives.entries()) {
-        const forward = apply(apply(source, first, firstValue), second, secondValue),
-          reverse = apply(apply(source, second, secondValue), first, firstValue);
+        const forward = source
+            .replace(first.pattern, firstValue)
+            .replace(second.pattern, secondValue),
+          reverse = source.replace(second.pattern, secondValue).replace(first.pattern, firstValue);
         if (forward !== reverse) {
           conflicts.push({ firstAlternative, secondAlternative });
         }
@@ -96,7 +98,7 @@ const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\
       const states = new Set([source]);
       let current = source;
       for (const rule of rules) {
-        current = apply(current, rule);
+        current = current.replace(rule.pattern, rule.replacement);
         states.add(current);
       }
       for (const state of states) {

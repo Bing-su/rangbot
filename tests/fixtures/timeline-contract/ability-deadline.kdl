@@ -1,0 +1,21 @@
+timeline 2 "Unrelated Ability at a step deadline" {
+    start Ability {
+        regex id "A(1)"
+    }
+    phase one {
+        step opening {
+            enter Ability id=A1
+            loop first start=1 every=15 {
+                event first-hit 5 name="First Hit"
+            }
+            loop second start=2 every=15 {
+                event second-hit 5 name="Second Hit"
+            }
+        }
+        step next {
+            after 2 from="one/opening"
+            sync 1 Ability id=A2
+            event next-hit 1 name="Next Hit"
+        }
+    }
+}

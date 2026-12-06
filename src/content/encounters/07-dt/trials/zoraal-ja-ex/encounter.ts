@@ -130,19 +130,6 @@ const forgedTrack = {
   },
 } satisfies EncounterTrigger<State>;
 
-const bitterBuster = responses.tankBuster({ severity: "alert" });
-const bitterWhirlwind = {
-  id: "bitter-whirlwind",
-  eventKind: "StartsUsing",
-  match: { abilityId: "993E", source: boss },
-  postRun: (context) => {
-    if (context.world.player.isRole("tank") && !isYou(context)) {
-      return { alerts: [callout("tankSwap", { severity: "alarm" })] };
-    }
-    return bitterBuster.evaluate(context);
-  },
-} satisfies EncounterTrigger<State>;
-
 const drum = {
   id: "drum-of-vollok",
   eventKind: "StartsUsing",
@@ -283,7 +270,11 @@ export const encounter = defineEncounter({
       },
     },
     forgedTrack,
-    bitterWhirlwind,
+    onCast(
+      "bitter-whirlwind",
+      { abilityId: "993E", source: boss },
+      responses.tankBusterSwap({ swapWithoutTarget: true }),
+    ),
     {
       id: "collect-drum-targets",
       eventKind: "StartsUsing",

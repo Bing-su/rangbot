@@ -48,15 +48,16 @@ const partyHeader = z.object({ type: z.literal("PartyChanged") }),
     }
     return { ...input, message };
   },
-  // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Decode raw session ingress before interpreting its log or OverlayPlugin payload.
-  prepare = (raw: unknown): PreparedInput => {
-    const input = schemas.inputSchema.parse(raw);
+  prepare = (input: Input): PreparedInput => {
     if (input.kind === "log") {
       const result = logInput.read(input.line);
       return { ...input, ...result, messages: overlayInput.fromLog(result) };
     }
     if (input.kind === "overlayEvent") {
       return prepareOverlay(input);
+    }
+    if (input.kind === "zoneSnapshot") {
+      return { ...input, zoneId: input.zoneId.toUpperCase() };
     }
     return input;
   };

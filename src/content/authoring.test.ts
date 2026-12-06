@@ -1,7 +1,8 @@
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import type { EncounterDefinition, SharedState } from "./authoring";
+import { callout, defineEncounter, onCast } from "./api";
+import type { CueAlert, EncounterDefinition, SharedState } from "./authoring";
 import { compileEncounter } from "./compile-encounter";
 
 type Rule = NonNullable<EncounterDefinition<SharedState, { tether: "Tether" }>["triggers"]>[number];
@@ -13,15 +14,12 @@ it("narrows real author callbacks to the selected log family", () => {
     id: "typed-events",
     zoneId: "123",
     triggers: [
-      {
-        id: "cast",
-        scope: "encounter",
-        eventKind: "StartsUsing",
+      onCast("cast", { abilityId: "ABCD" }, callout("cast"), {
         condition: ({ event }) => {
           expectTypeOf(event.castTimeMs).toEqualTypeOf<number>();
           return event.castTimeMs === 1500;
         },
-      },
+      }),
       {
         id: "action",
         scope: "encounter",
@@ -43,8 +41,8 @@ it("narrows real author callbacks to the selected log family", () => {
     ],
   } satisfies EncounterDefinition;
   const compiled = compileEncounter(definition, 'timeline 2 "Type contracts" {}', {
-    en: "[messages]",
-    ko: "[messages]",
+    en: '[messages]\ncast = "Cast!"',
+    ko: '[messages]\ncast = "시전!"',
   });
   expect(sessionSchemas.encounterSchema.parse(compiled.encounter).encounterLogRules).toHaveLength(
     3,
@@ -166,3 +164,41 @@ export const rejectInvalidStateAccess = (): EncounterDefinition<{
     },
   ],
 });
+
+// These declarations exercise the public factory, including callers that omit a satisfies clause.
+export function rejectInvalidCueResolvers(): void {
+  const cue = { id: "cue", on: { kind: "timelineCue", eventId: "fight/main/cue" } } as const;
+  defineEncounter({
+    id: "invalid-cue",
+    zoneId: "123",
+    triggers: [
+      {
+        ...cue,
+        // @ts-expect-error Intent: timeline resolvers must be callable.
+        alert: { messageKey: "warning", resolve: "typo" },
+      },
+    ],
+  });
+  const wrongState = {
+    id: "invalid-cue-state",
+    zoneId: "123",
+    initialState: () => ({ holder: "Player" }),
+    triggers: [
+      {
+        ...cue,
+        alert: {
+          messageKey: "warning",
+          resolve: (
+            _world: Parameters<NonNullable<CueAlert["resolve"]>>[0],
+            state: { absent: string } | undefined,
+          ) => ({
+            messageKey: "warning",
+            values: { player: state?.absent ?? "" },
+          }),
+        },
+      },
+    ],
+  };
+  // @ts-expect-error Intent: the resolver must accept the encounter's actual shared state.
+  defineEncounter(wrongState);
+}

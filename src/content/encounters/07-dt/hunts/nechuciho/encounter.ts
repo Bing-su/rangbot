@@ -1,7 +1,6 @@
 import {
   type EncounterDefinition,
   callout,
-  canInterrupt,
   defineEncounter,
   onCast,
   responses,
@@ -75,13 +74,7 @@ export const encounter = defineEncounter({
       condition: ({ state }) => state.nextWhisper !== null || state.activeWhisper !== null,
       updateState: initialState,
     },
-    {
-      id: "level-five-death",
-      eventKind: "StartsUsing",
-      match: { abilityId: "9A44", source: boss },
-      condition: canInterrupt,
-      response: responses.stunOrInterrupt(),
-    },
+    onCast("level-five-death", { abilityId: "9A44", source: boss }, responses.interrupt()),
     onCast("sentinel-roar", { abilityId: "9A43", source: boss }, responses.aoe()),
   ],
 } satisfies EncounterDefinition<State>);

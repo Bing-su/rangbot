@@ -9,11 +9,6 @@ type Rule = Task["rule"];
 
 const keySchema = sessionSchemas.valuesSchema.keyType;
 
-// The encounter schema accepts only safe integer constants and authored calculators.
-function isFixedDuration(value: number | ((context: never) => number)): value is number {
-  return Number.isSafeInteger(value);
-}
-
 // Calculate deadlines and retries from logical time; the session owns task delivery.
 const prepareSchedule = (
   rule: Rule,
@@ -21,7 +16,8 @@ const prepareSchedule = (
   elapsedMs: number,
 ) => {
   const delay = rule.delayMs ?? 0,
-    delayMs = isFixedDuration(delay) ? delay : delay(continuation),
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- The encounter schema already validates constants and callbacks.
+    delayMs = typeof delay === "function" ? delay(continuation) : delay,
     dueMs = elapsedMs + delayMs,
     taskKey = rule.task?.key?.(continuation);
   if (
@@ -41,7 +37,8 @@ const suppressionDeadline = (
   atMs: number,
 ) => {
   const suppression = rule.suppressMs ?? 0,
-    duration = isFixedDuration(suppression) ? suppression : suppression(context),
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- The encounter schema already validates constants and callbacks.
+    duration = typeof suppression === "function" ? suppression(context) : suppression,
     deadline = atMs + duration;
   return Number.isSafeInteger(duration) && duration >= 0 && Number.isSafeInteger(deadline)
     ? deadline

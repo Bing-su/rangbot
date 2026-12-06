@@ -9,7 +9,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
-import { type Player, tankOrBlueMage } from "$src/content/encounters/07-dt/trials/unreal-roles";
+import { type Player, tankOrBlueMage } from "$src/content/player-roles";
 
 type State = { blazing: boolean; marked: readonly string[]; withForce: boolean };
 type Groups = { "blazing-aramitama": "StartsUsing" | "ActionEffect" };

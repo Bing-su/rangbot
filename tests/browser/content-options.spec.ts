@@ -140,6 +140,11 @@ test("opens the current fight only when requested", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 720 });
   await page.goto("/");
   await page.getByRole("tab", { name: "Combat", exact: true }).click();
+  await page.getByRole("textbox", { name: "Find an encounter" }).fill("South Horn");
+  await page
+    .getByRole("navigation", { name: "Choose encounter" })
+    .getByRole("button", { name: /South Horn/ })
+    .click();
   const heading = page.getByRole("heading", { name: /South Horn/ });
   await expect(heading).toBeVisible();
   const sourceId = "current-fight";

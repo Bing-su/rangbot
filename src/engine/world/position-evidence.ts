@@ -13,6 +13,7 @@ type EvidenceOptions = {
   required?: "position" | "heading";
 };
 type HeadingSample = Sample & { readonly heading: number };
+export type { EvidenceOptions, HeadingSample, Sample };
 type EvidenceResult<Position = Sample> =
   | { kind: "available"; sample: Position }
   | {

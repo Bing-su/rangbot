@@ -32,20 +32,21 @@ it("keeps a narrow first entry and corrects later repeats up to thirty seconds a
   const run = encounterDriver(registration, "strayborough-deadwalk");
   run.next(combatInput.zone(1, 0, "4B4"));
   run.log(1000, "SystemLogMessage 29:80000001:7DC:0:13F2:F");
-  const teamSpirit = combatInput.action("8EAF", {
+  const leonogg = {
     id: "40000001",
     name: "His Royal Headness Leonogg I",
-  });
-  expect(run.log(95000, teamSpirit).structured?.frame.phaseId).toBe("leonogg/opening");
-  expect(run.log(103000, teamSpirit).structured?.frame.phaseId).toBe("leonogg/rotation");
+  };
+  const teamSpirit = () => combatInput.action("8EAF", leonogg);
+  expect(run.log(95000, teamSpirit()).structured?.frame.phaseId).toBe("leonogg/opening");
+  expect(run.log(103000, teamSpirit()).structured?.frame.phaseId).toBe("leonogg/rotation");
   const charge = () =>
     run.upcoming().find(({ id }) => id.endsWith("/spirited-charge-11085"))?.remainingMs;
   expect(charge()).toBe(5100);
-  run.log(172300, teamSpirit);
+  run.log(172300, teamSpirit());
   expect(charge()).toBe(5100);
   run.tick(251600);
   expect(charge()).toBe(5100);
-  run.log(261600, teamSpirit);
+  run.log(261600, teamSpirit());
   expect(charge()).toBe(5100);
 });
 

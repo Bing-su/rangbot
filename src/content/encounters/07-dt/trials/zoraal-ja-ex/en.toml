@@ -15,7 +15,6 @@
 "tornado.stay" = "Stay"
 "tornado.goAcross" = "Go Across"
 "avoidTankTethers" = "Avoid Tank Tethers"
-"tankSwap" = "Tank Swap!"
 "enumOnYou" = "Partner stack (on you)"
 "enumKnockback" = "Partner stack (knockback)"
 "spreadSafe" = "Safe Quadrant + Spread Out"

@@ -12,7 +12,7 @@ const zoneSnapshotId = z
 function orderedInput<
   SourceFields extends { sourceId?: z.ZodString },
   ImportFields extends { imported?: z.ZodBoolean },
->(source: SourceFields, imported: ImportFields, zoneId: z.ZodType<string, string>) {
+>(source: SourceFields, imported: ImportFields) {
   const common = z.strictObject({ elapsedMs: counter, sequence: counter, ...source });
   return z.discriminatedUnion("kind", [
     common.extend({ ...imported, kind: z.literal("log"), line: z.string() }),
@@ -30,19 +30,11 @@ function orderedInput<
     common.extend({ kind: z.literal("positionQueryResult"), ...positionQuery.reply }),
     common.extend({ kind: z.literal("reset") }),
     common.extend({ kind: z.literal("playerSnapshot"), ...playerSnapshotFields }),
-    common.extend({ kind: z.literal("zoneSnapshot"), zoneId }),
+    common.extend({ kind: z.literal("zoneSnapshot"), zoneId: zoneSnapshotId }),
   ]);
 }
 
-const inputProtocol = orderedInput(
-  { sourceId: z.string().nonempty() },
-  { imported: z.boolean() },
-  zoneSnapshotId,
-);
-const sessionInput = orderedInput(
-  {},
-  {},
-  zoneSnapshotId.transform((value) => value.toUpperCase()),
-);
+const inputProtocol = orderedInput({ sourceId: z.string().nonempty() }, { imported: z.boolean() });
+const sessionInput = orderedInput({}, {});
 
 export { inputProtocol, sessionInput };

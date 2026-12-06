@@ -5,14 +5,14 @@ import {
   bearingRadians,
   callout,
   direction8,
-  positionEvidence,
+  positionLookup,
 } from "$src/content/api";
 
 import type { SpecterRow, State } from "./state";
 
 const rows = ["north", "middle", "south"] as const;
 const center = { x: 100, y: 100 };
-const positionAge = { maxAgeMs: 30000 };
+const specterPosition = positionLookup({ maxAgeMs: 30000 });
 
 function specterRow(y: number): SpecterRow {
   if (y < 99) {
@@ -67,7 +67,7 @@ const specterTriggers = [
     match: { id: "0066" },
     delayMs: 300,
     postRun: ({ event, state, world }) => {
-      const position = positionEvidence(world, event.sourceId, positionAge);
+      const position = specterPosition.sample(world, event.sourceId);
       return position === undefined
         ? { diagnostic: "insufficientEvidence" }
         : { state: { ...state, specterRows: [...state.specterRows, specterRow(position.y)] } };
@@ -105,7 +105,7 @@ const specterTriggers = [
     updateState: ({ state }) => ({ ...state, circleCasts: state.circleCasts + 1 }),
     delayMs: 200,
     postRun: ({ event, state, world }) => {
-      const point = positionEvidence(world, event.sourceId, positionAge);
+      const point = specterPosition.sample(world, event.sourceId);
       return point === undefined
         ? { diagnostic: "insufficientEvidence" }
         : circleAdvice(state, point);

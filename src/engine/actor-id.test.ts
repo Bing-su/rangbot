@@ -15,7 +15,7 @@ const actorNumber = oneof(
 describe("actor identity", () => {
   it("preserves identity across case and leading-zero spellings and repeated normalization", () => {
     assert(
-      property(actorNumber, integer({ min: 1, max: 8 }), (value, width) => {
+      property(actorNumber, integer({ min: 1, max: 16 }), (value, width) => {
         const canonical = value.toString(16).toUpperCase().padStart(8, "0"),
           spelling = value.toString(16).padStart(width, "0");
         expect(normalizeActorId(spelling)).toBe(canonical);
@@ -27,7 +27,7 @@ describe("actor identity", () => {
     );
   });
 
-  it.each([undefined, "", "0", "00000000", "e0000000"])(
+  it.each([undefined, "", "0", "00000000", "e0000000", "00e0000000"])(
     "does not identify a missing actor %s",
     (id) => {
       expect(sameActor(id, id)).toBe(false);
@@ -54,8 +54,8 @@ describe("actor identity", () => {
 
   it("rejects oversized IDs and non-hexadecimal characters", () => {
     const malformed = oneof(
-      array(constantFrom("0", "a", "F"), { minLength: 9, maxLength: 20 }).map((parts) =>
-        parts.join(""),
+      array(constantFrom("0", "a", "F"), { minLength: 8, maxLength: 20 }).map(
+        (parts) => `a${parts.join("")}`,
       ),
       tuple(string({ maxLength: 7 }), constantFrom("g", "-", " ", "한")).map(
         ([text, invalid]) => text + invalid,

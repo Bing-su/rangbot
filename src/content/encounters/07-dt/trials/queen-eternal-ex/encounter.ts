@@ -49,19 +49,6 @@ const aethertithe = [
   ["10000100", "groupsWestMiddle"],
 ] as const;
 
-const swapBuster = responses.tankBuster({ severity: "alert" });
-const prosecution = {
-  id: "prosecution-of-war",
-  eventKind: "StartsUsing",
-  match: { abilityId: "A00A", source: boss },
-  postRun: (context) => {
-    if (context.world.player.isRole("tank") && !isYou(context)) {
-      return { alerts: [callout("tankSwap", { severity: "alarm" })] };
-    }
-    return swapBuster.evaluate(context);
-  },
-} satisfies EncounterTrigger<State>;
-
 export const encounter = defineEncounter({
   id: "dt-trial-queen-eternal-ex",
   zoneId: "4DB",
@@ -106,7 +93,11 @@ export const encounter = defineEncounter({
       { abilityId: ["7692", "A01C", "A04E", "A059", "A05A"], source: boss },
       responses.aoe(),
     ),
-    prosecution,
+    onCast(
+      "prosecution-of-war",
+      { abilityId: "A00A", source: boss },
+      responses.tankBusterSwap({ swapWithoutTarget: true }),
+    ),
     onCast(
       "shift-raidwide",
       { abilityId: ["A019", "A01A", "A01B", "A04F"], source: boss },

@@ -32,11 +32,11 @@ export function r4sHit(
   source = r4sBoss,
   multi = false,
 ): string {
-  const fields = combatInput.action(ability, source).split("|");
-  fields[0] = multi ? "22" : "21";
-  fields[6] = target.id;
-  fields[7] = target.name;
-  return fields.join("|");
+  return combatInput.action(
+    ability,
+    source,
+    multi ? { target, targetIndex: 0, targetCount: 1 } : { target },
+  );
 }
 const hit = (id: string) => r4sHit("95C7", { id, name: "Electromine" });
 export function r4sMineEvents(spark = "95EC", star = "2F0"): [number, string | null][] {

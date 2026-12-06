@@ -37,7 +37,7 @@ const vengeanceTriggers = [
     eventKind: "GainsEffect",
     match: { effectId: ["11CF", "11D0"] },
     condition: isYou,
-    task: { key: () => "vengeance", policy: "replace" },
+    task: { key: () => "vengeance", policy: "replacePending" },
     delayMs: beforeEffectExpires(10000),
     alert: callout("refreshVengeance", { severity: "info" }),
   },

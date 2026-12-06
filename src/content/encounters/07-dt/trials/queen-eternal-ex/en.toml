@@ -4,7 +4,6 @@
 "Virtual Boulder" = "Virtual Boulder"
 
 [messages]
-"tankSwap" = "Tank Swap!"
 "groupsMiddleEast" = "Middle/East, $t(global.healerGroups)"
 "groupsWestEast" = "West/East, $t(global.healerGroups)"
 "groupsWestMiddle" = "West/Middle, $t(global.healerGroups)"
@@ -23,9 +22,8 @@
 "cardinal.east" = "$t(global.dirE)"
 "cardinal.south" = "$t(global.dirS)"
 "cardinal.west" = "$t(global.dirW)"
-"flareThenDorito" = "Flare Marker Spread => $t(doritoStack)"
-"stackThenDorito" = "$t(global.stackMarker) => $t(doritoStack)"
-"doritoStack" = "Dorito Stack"
+"flareThenDorito" = "Flare Marker Spread => $t(global.doritoStack)"
+"stackThenDorito" = "$t(global.stackMarker) => $t(global.doritoStack)"
 "moveAround" = "Move!"
 "iceTetherUnknown" = "Spread ???, stretch tethers"
 "iceTetherWest" = "Spread West, stretch tethers"

@@ -1,6 +1,9 @@
 import { type ChatTextMode, chatRuleSchema, chatTextMode } from "$src/engine/chat/chat-rule-schema";
 import type { PositionOutcome } from "$src/engine/input/position-query";
-import { type LogEvent, logEvent } from "$src/engine/log/log-event";
+import type { ActionExecution } from "$src/engine/log/action-execution";
+import { hexLiteralSchema } from "$src/engine/log/hex-field";
+import type { LogEvent } from "$src/engine/log/log-event";
+import { fieldOf, fieldsOf, sameLiteral } from "$src/engine/log/log-field";
 import { translationRules } from "$src/engine/translation-rules";
 import type { world } from "$src/engine/world/world";
 import type { ContentOptions } from "$src/settings/content-options";
@@ -16,13 +19,14 @@ type Fields<Event> = {
       : Field
   ]?: OneOrMany<Extract<Event[Field], Scalar>>;
 };
+type RuleEvent = LogEvent | ActionExecution;
 type LogMatcher = {
-  [Kind in LogEvent["kind"]]: {
+  [Kind in RuleEvent["kind"]]: {
     eventKind: Kind;
-    match?: Fields<Extract<LogEvent, { kind: Kind }>>;
+    match?: Fields<Extract<RuleEvent, { kind: Kind }>>;
     textMode?: Kind extends "gameLog" ? ChatTextMode : never;
   };
-}[LogEvent["kind"]];
+}[RuleEvent["kind"]];
 type RuleState = Readonly<Record<string, string | number>>;
 type SharedValue = Scalar | readonly SharedValue[] | { readonly [key: string]: SharedValue };
 type SharedState = Readonly<Record<string, SharedValue>>;
@@ -31,11 +35,11 @@ type TriggerContext<Options extends ContentOptions> = Readonly<{
   options: Options;
 }>;
 type RuleContext<
-  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Kind extends RuleEvent["kind"] = RuleEvent["kind"],
   Options extends ContentOptions = ContentOptions,
 > = Readonly<{
   context: TriggerContext<Options>;
-  event: Immutable<Extract<LogEvent, { kind: Kind }>>;
+  event: Immutable<Extract<RuleEvent, { kind: Kind }>>;
   localState: RuleState;
   state: SharedState | undefined;
   world: ReturnType<typeof world.queries>;
@@ -43,7 +47,7 @@ type RuleContext<
 }>;
 
 type ContinuationContext<
-  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Kind extends RuleEvent["kind"] = RuleEvent["kind"],
   Options extends ContentOptions = ContentOptions,
 > = RuleContext<Kind, Options> &
   Readonly<{
@@ -51,18 +55,18 @@ type ContinuationContext<
     query?: PositionOutcome;
   }>;
 type PostRunContext<
-  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Kind extends RuleEvent["kind"] = RuleEvent["kind"],
   Options extends ContentOptions = ContentOptions,
 > = ContinuationContext<Kind, Options> &
   Readonly<{ values: RuleState | undefined; outputId: string | undefined }>;
 type WatchExpiryContext<
-  Kind extends LogEvent["kind"] = LogEvent["kind"],
+  Kind extends RuleEvent["kind"] = RuleEvent["kind"],
   Options extends ContentOptions = ContentOptions,
 > = Omit<ContinuationContext<Kind, Options>, "query"> &
   Readonly<{ lastQuery: PositionOutcome | undefined }>;
 type CancelContext = Readonly<{
-  event: Immutable<LogEvent>;
-  original: Immutable<LogEvent>;
+  event: Immutable<RuleEvent>;
+  original: Immutable<RuleEvent>;
   capture: ContinuationContext["capture"];
   key: string | undefined;
 }>;
@@ -70,10 +74,6 @@ type CancelContext = Readonly<{
 const stringValue = z.string(),
   scalar = z.union([stringValue, z.number().finite(), z.boolean(), z.null()]),
   nameFields = new Set(["source", "target", "name", "ability", "effect"]),
-  logFieldsByKind = new Map<string, Readonly<Record<string, z.ZodType>>>(
-    // oxlint-disable-next-line anti-slop/no-shape-in-symbol-names -- Get the field validators from each Zod event schema.
-    logEvent.schema.options.map(({ shape: fields }) => [fields.kind.value, fields]),
-  ),
   patternGroups = z
     .strictObject({ patterns: z.array(z.array(z.string().nonempty()).nonempty()).nonempty() })
     .superRefine(({ patterns }, context) => {
@@ -99,7 +99,8 @@ const stringValue = z.string(),
       // matcherSchema already validated pattern groups; only scalar values need field normalization.
       return { success: true as const, data: value };
     }
-    const schema = Array.isArray(value) ? z.array(field.pipe(scalar)) : field.pipe(scalar);
+    const literal = hexLiteralSchema(field).pipe(scalar);
+    const schema = Array.isArray(value) ? z.array(literal) : literal;
     return schema.safeParse(value);
   },
   matcherSchema = z
@@ -119,7 +120,7 @@ const stringValue = z.string(),
           path: ["textMode"],
         });
       }
-      const fields = logFieldsByKind.get(eventKind);
+      const fields = fieldsOf(eventKind);
       if (fields === undefined) {
         context.addIssue({
           code: "custom",
@@ -175,7 +176,7 @@ const stringValue = z.string(),
     }
     return compiled.every((group) => group.some((pattern) => pattern.test(candidate)));
   },
-  matches = (event: Immutable<LogEvent>, matcher: z.output<typeof matcherSchema>) => {
+  matches = (event: Immutable<RuleEvent>, matcher: z.output<typeof matcherSchema>) => {
     if (event.kind !== matcher.eventKind) {
       return false;
     }
@@ -185,6 +186,7 @@ const stringValue = z.string(),
         const text = stringValue.safeParse(candidate);
         return text.success && matchesPatterns(value, text.data);
       }
+      const field = fieldOf(event.kind, key);
       return alternatives(value).some((item) => {
         const term = event.kind === "gameLog" ? stringValue.safeParse(item).data : undefined;
         if (event.kind === "gameLog" && term !== undefined) {
@@ -198,11 +200,19 @@ const stringValue = z.string(),
             return event.text.endsWith(term);
           }
         }
-        return candidate === item;
+        return sameLiteral(field, candidate, item);
       });
     });
   },
-  encounterLogRule = { chatSubscriptions, matcherSchema, matches };
+  matchingEvent = (
+    log: Readonly<LogEvent> | undefined,
+    execution: Readonly<ActionExecution> | undefined,
+    matcher: z.output<typeof matcherSchema>,
+  ) => {
+    const event = matcher.eventKind === "ActionExecution" ? execution : log;
+    return event !== undefined && matches(event, matcher) ? event : undefined;
+  },
+  encounterLogRule = { chatSubscriptions, matcherSchema, matches, matchingEvent };
 
 type PatternGroups = z.infer<typeof patternGroups>;
 
@@ -218,5 +228,6 @@ export type {
   PostRunContext,
   SharedState,
   RuleContext,
+  RuleEvent,
   RuleState,
 };

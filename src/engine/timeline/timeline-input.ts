@@ -1,10 +1,12 @@
 import { chatRulesSchema, hostChatRuleSchema } from "$src/engine/chat/chat-rules-schema";
+import { hexKey } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
 import type { Immutable } from "immer";
 
 import type { timelineDocument } from "./timeline-document";
 import { timelinePlan } from "./timeline-plan";
+import { compileSignalPattern, fixedHexPatternWidths } from "./timeline-signal";
 
 type Event = LogEvent;
 type Signal = ReturnType<typeof timelinePlan.signals>[number];
@@ -17,6 +19,54 @@ interface Diagnostic {
   readonly kind: string;
   readonly field: string | undefined;
   readonly reason: "unsupported-kind" | "unsupported-field" | "unsupported-chat-filter";
+}
+type AbilityExecutionFilter = Readonly<{
+  abilityIds: ReadonlySet<string>;
+  sourceIds: ReadonlySet<string>;
+  patterns: readonly AbilityPattern[];
+}>;
+type AbilityPattern = Readonly<{
+  source: string;
+  widths: readonly number[];
+  ignoreCase: boolean;
+}>;
+const abilityRegexes = new WeakMap<AbilityPattern, RegExp>();
+
+function tracksAbilityExecution(
+  filter: AbilityExecutionFilter | undefined,
+  sourceId: string,
+  abilityId: string,
+): boolean {
+  if (filter === undefined || filter.abilityIds.has(abilityId) || filter.sourceIds.has(sourceId)) {
+    return true;
+  }
+  return filter.patterns.some((pattern) => {
+    const { source, widths, ignoreCase } = pattern;
+    let regex = abilityRegexes.get(pattern);
+    if (regex === undefined) {
+      regex = compileSignalPattern(source, ignoreCase);
+      abilityRegexes.set(pattern, regex);
+    }
+    // For a fixed width, only one spelling with leading zeroes can match this identity.
+    return widths.some(
+      (width) => abilityId.length <= width && regex.test(abilityId.padStart(width, "0")),
+    );
+  });
+}
+
+function fixedAbilityPatterns(field: Signal["fields"][string] | undefined) {
+  if (field?.kind !== "regex") {
+    return undefined;
+  }
+  const patterns: AbilityPattern[] = [];
+  for (const source of field.values) {
+    const widths = fixedHexPatternWidths(source);
+    if (widths === undefined) {
+      return undefined;
+    }
+    patterns.push({ source, widths, ignoreCase: field.ignoreCase === true });
+  }
+  return patterns;
 }
 
 type Parsed<Kind extends Event["kind"]> = Extract<Event, { kind: Kind }>;
@@ -220,10 +270,7 @@ function observation(event: Event): Observation | undefined {
     };
   }
   if (event.kind === "Ability" || event.kind === "NetworkAOEAbility") {
-    // Cactbot's Ability matcher covers both 21 and 22, using the first target only.
-    return event.targetIndex === 0
-      ? { kind: "Ability", fields: readFields(otherFields.Ability, event) }
-      : undefined;
+    return { kind: "Ability", fields: readFields(otherFields.Ability, event) };
   }
   if (event.kind === "headMarker") {
     return { kind: "HeadMarker", fields: readFields(otherFields.HeadMarker, event) };
@@ -299,12 +346,44 @@ const checkFields = (signal: Signal, diagnostics: Diagnostic[]): void => {
       }
     }
   },
+  // Eligibility must be constant across the whole target batch, including rows with different
+  // target fields or leading zeroes. Regexes can distinguish spellings of the same identity.
+  abilityExecutionFilter = (signals: readonly Signal[]): AbilityExecutionFilter | undefined => {
+    const abilityIds = new Set<string>();
+    const sourceIds = new Set<string>();
+    const patterns = new Map<string, AbilityPattern>();
+    for (const signal of signals) {
+      if (signal.kind !== "Ability") {
+        continue;
+      }
+      const { id, sourceId } = signal.fields;
+      if (id?.kind === "literal") {
+        for (const ability of id.values) {
+          abilityIds.add(hexKey(ability));
+        }
+      } else if (sourceId?.kind === "literal") {
+        for (const source of sourceId.values) {
+          sourceIds.add(hexKey(source));
+        }
+      } else {
+        const fixedPatterns = fixedAbilityPatterns(id);
+        if (fixedPatterns === undefined) {
+          return undefined;
+        }
+        for (const pattern of fixedPatterns) {
+          patterns.set(JSON.stringify([pattern.source, pattern.ignoreCase]), pattern);
+        }
+      }
+    }
+    return { abilityIds, sourceIds, patterns: [...patterns.values()] };
+  },
   // An unsupported alternative blocks the complete subscription bundle.
   inspect = (document: Immutable<ReturnType<typeof timelineDocument.read>>) => {
     const diagnostics: Diagnostic[] = [],
       rules = new Map<string, ChatRule>(),
       signalKinds = new Set<string>();
-    for (const signal of timelinePlan.signals(document)) {
+    const signals = timelinePlan.signals(document);
+    for (const signal of signals) {
       signalKinds.add(signal.kind);
       checkFields(signal, diagnostics);
       collectChatRules(signal, rules, diagnostics);
@@ -315,11 +394,12 @@ const checkFields = (signal: Signal, diagnostics: Diagnostic[]): void => {
       diagnostics.push({ field: undefined, kind: "GameLog", reason: "unsupported-chat-filter" });
     }
     return {
+      abilityExecutionFilter: abilityExecutionFilter(signals),
       chatRules: result.success && diagnostics.length === 0 ? result.data : [],
       diagnostics,
       signalKinds,
     };
   },
-  timelineInput = { inspect, message, observation, withCombatTransition };
+  timelineInput = { inspect, message, observation, tracksAbilityExecution, withCombatTransition };
 
 export { timelineInput };

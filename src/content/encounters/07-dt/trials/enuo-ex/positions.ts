@@ -111,7 +111,7 @@ const positionTriggers = [
     eventKind: "StartsUsingExtra",
     match: { id: ["C339", "C33A", "C33B", "C33C"] },
     delayMs: 500,
-    task: { key: () => "portals", policy: "once" },
+    task: { key: () => "portals", policy: "keepPending" },
     updateState: ({ state, event }) => {
       const portal: Portal = {
         sourceId: event.sourceId,

@@ -52,7 +52,7 @@ export const encounter = defineEncounter({
       guard: ({ event, world, capture }) =>
         world.actor(event.sourceId).matchesReference(capture.actor),
       postRun: ({ event, state }) => {
-        const placement = state.placements[event.sourceId.toUpperCase()];
+        const placement = state.placements[event.sourceId];
         if (placement === undefined) {
           return { diagnostic: "insufficientEvidence" };
         }

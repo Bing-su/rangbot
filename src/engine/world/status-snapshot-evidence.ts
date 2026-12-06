@@ -1,3 +1,4 @@
+import { contentHex } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 
 type Snapshot = Extract<
@@ -19,7 +20,7 @@ const empty: Snapshots = Object.freeze({}),
   record = (snapshots: Snapshots, event: Snapshot, receipt: Receipt): Snapshots =>
     Object.freeze({
       ...snapshots,
-      [`${event.kind}:${targetOf(event).toUpperCase()}`]: Object.freeze({
+      [`${event.kind}:${contentHex(targetOf(event), 8)}`]: Object.freeze({
         coverage: "unknown" as const,
         elapsedMs: receipt.elapsedMs,
         event,
@@ -27,7 +28,7 @@ const empty: Snapshots = Object.freeze({}),
       }),
     }),
   clearTarget = (snapshots: Snapshots, actorId: string): Snapshots => {
-    const suffix = `:${actorId.toUpperCase()}`,
+    const suffix = `:${contentHex(actorId, 8)}`,
       keys = Object.keys(snapshots).filter((key) => key.endsWith(suffix));
     if (keys.length === 0) {
       return snapshots;
@@ -54,7 +55,7 @@ const empty: Snapshots = Object.freeze({}),
     return snapshots;
   },
   lookup = (snapshots: Snapshots, actorId: string, family: Snapshot["kind"]) =>
-    snapshots[`${family}:${actorId.toUpperCase()}`],
+    snapshots[`${family}:${contentHex(actorId, 8)}`],
   statusSnapshotEvidence = { empty, lookup, observe };
 
 export { statusSnapshotEvidence };

@@ -57,7 +57,7 @@ if (branchFixture || alternate) {
 }
 const englishCatalog = content.readCatalog(fixture.catalogs.en),
   koreanCatalog = content.readCatalog(fixture.catalogs.ko),
-  liveI18n = await content.createI18n("en", {
+  getI18n = content.lazyI18n("en", () => ({
     en: {
       ...englishCatalog,
       messages: { ...englishCatalog.messages, branchNotice: "Branch scope active" },
@@ -66,14 +66,14 @@ const englishCatalog = content.readCatalog(fixture.catalogs.en),
       ...koreanCatalog,
       messages: { ...koreanCatalog.messages, branchNotice: "분기 범위 활성" },
     },
-  });
+  }));
 const previewEncounter = alternate ? { zoneId: "124" } : liveEncounter;
 mount(App, {
   props: {
     i18n: await createI18n("en"),
     liveContents: [
-      { id: "primary", encounter: previewEncounter, i18n: liveI18n },
-      ...(alternate ? [{ id: "alternate", encounter: liveEncounter, i18n: liveI18n }] : []),
+      { id: "primary", encounter: previewEncounter, getI18n },
+      ...(alternate ? [{ id: "alternate", encounter: liveEncounter, getI18n }] : []),
     ],
   },
   target,

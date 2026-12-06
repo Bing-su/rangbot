@@ -120,7 +120,9 @@ For Playwright UI mode, install full Chromium with `bunx playwright install chro
 
 ### Compare content compilation modes
 
-Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The development server uses Vite's file discovery to track additions and removals, then compiles the data during encounter registration. Use `--mode runtime-content` to build the registration-time version for comparison. Both paths use the same TypeScript triggers and encounter order.
+Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The development server reads the catalogs on first access and compiles message contracts and timelines when preparing combat content. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same TypeScript triggers and encounter order.
+
+The registry reads encounter metadata up front and binds each encounter's rules and assets on first use. The ACT handshake prepares the rules before subscribing to ordered input. Compilation validates message references in both languages. Live output initializes and caches each encounter's translator on first use, so the first timeline row or alert can render and speak on the same input that produces it.
 
 ```sh
 bun run build --mode runtime-content --outDir .cache/content-comparison/baseline

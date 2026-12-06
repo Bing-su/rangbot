@@ -33,6 +33,8 @@ const callout = (
     staticResponse("global.bigAoe", options, "info"),
   spread = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.spread", options, "info"),
+  moveAway = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.moveAway", options, "info"),
   goLeft = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.goLeft", options),
   goRight = (options: ResponseOptions = {}): ResponseDefinition =>
@@ -41,6 +43,8 @@ const callout = (
     staticResponse("global.getBehind", options),
   stopMoving = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.stopMoving", options, "alarm"),
+  stopEverything = (options: ResponseOptions = {}): ResponseDefinition =>
+    staticResponse("global.stopEverything", options, "alarm"),
   knockback = (options: ResponseOptions = {}): ResponseDefinition =>
     staticResponse("global.knockback", options),
   leftThenRight = (options: ResponseOptions = {}): ResponseDefinition =>
@@ -52,10 +56,12 @@ export {
   aoe,
   bigAoe,
   spread,
+  moveAway,
   goLeft,
   goRight,
   getBehind,
   stopMoving,
+  stopEverything,
   callout,
   knockback,
   leftThenRight,

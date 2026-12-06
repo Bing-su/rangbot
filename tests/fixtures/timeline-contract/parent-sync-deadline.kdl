@@ -1,0 +1,19 @@
+timeline 2 "Parent sync at a step deadline" {
+    start Ability id=A1
+    phase one {
+        step opening {
+            enter Ability id=A1
+            sync 1.8 Ability id=A2 before=0 after=1
+            loop first start=1 every=15 {
+                event pulse 5 name="First Pulse"
+            }
+            loop second start=2 every=15 {
+                event pulse 0 name="Second Pulse"
+            }
+        }
+        step next {
+            after 2 from="one/opening"
+            event next 0 name=Next
+        }
+    }
+}

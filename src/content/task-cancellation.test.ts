@@ -1,8 +1,9 @@
 import { combatInput } from "$project/tests/helpers/combat-input";
 import { encounterDriver } from "$project/tests/helpers/encounter-driver";
-import { expect, it, vi } from "vite-plus/test";
+import { session } from "$src/engine/session/session";
+import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import type { EncounterDefinition } from "./authoring";
+import type { EncounterDefinition, EncounterTrigger } from "./authoring";
 import { compileEncounter } from "./compile-encounter";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -109,6 +110,28 @@ it("rejects unknown cancellation triggers at session creation", () => {
   expect(() => acceptedDriver("missing")).toThrow("Unknown cancellation trigger missing");
 });
 
+it.each([
+  { oncePerRound: true },
+  { oncePerRound: true, key: () => "cue", policy: "keepPending" },
+] as const)("rejects an incompatible round task at authoring and session entry", (task) => {
+  expectTypeOf(task).not.toExtend<NonNullable<EncounterTrigger["task"]>>();
+  expect(() =>
+    session.create({
+      zoneId: "123",
+      mechanicRounds: [{ groupId: "collection", startOn: ["start"] }],
+      encounterLogRules: [
+        { id: "start", on: { eventKind: "StartsUsing", match: { abilityId: "1234" } } },
+        {
+          id: "collect",
+          groupId: "collection",
+          on: { eventKind: "StartsUsing", match: { abilityId: "1235" } },
+          task,
+        },
+      ],
+    }),
+  ).toThrow("Invalid input");
+});
+
 it("uses the authored group ID for expanded ActionEffect handlers", () => {
   const run = acceptedDriver();
   run.request(run.log(100, "ChatLog 00:0038::query"));
@@ -121,36 +144,78 @@ it("uses the authored group ID for expanded ActionEffect handlers", () => {
   expect(run.failures).toEqual([]);
 });
 
+type Cancellation = NonNullable<EncounterTrigger["task"]>["cancelOn"];
+
+const cancellationKey = () => "warning";
+
+function compileCancellation(cancelOn?: Cancellation) {
+  return compileEncounter(
+    {
+      id: "cancellation",
+      zoneId: "123",
+      triggers: [
+        {
+          id: "delayed",
+          eventKind: "StartsUsing",
+          match: { abilityId: "1234" },
+          delayMs: 100,
+          task:
+            cancelOn === undefined ? { key: cancellationKey } : { key: cancellationKey, cancelOn },
+          alert: { messageKey: "warning" },
+        },
+      ],
+    },
+    undefined,
+    {
+      en: '[names]\nBoss="Boss"\n[messages]\nwarning="Warning"',
+      ko: '[names]\nBoss="보스"\n[messages]\nwarning="경고"',
+    },
+  );
+}
+
+it.each([
+  { match: null },
+  { match: false },
+  { match: 42 },
+  { match: [] },
+  { match: { source: ["Boss", 123] } },
+])("rejects a malformed cancellation filter before name translation: $match", ({ match }) => {
+  const on = { eventKind: "StartsUsing" } as const;
+  // Inject raw input without giving the authored type an invalid field.
+  Object.assign(on, { match });
+  expect(() => compileCancellation({ on, matches: () => true })).toThrow(
+    /Invalid (input|log match)/,
+  );
+});
+
+it("distinguishes omitting the cancellation from omitting its event filter", () => {
+  const boss = { id: "40000001", name: "Boss" };
+  const run = encounterDriver(compileCancellation(), "no-cancellation");
+  run.next(combatInput.zone(1, 0, "123"));
+  run.log(10, combatInput.cast("1234", boss));
+  run.log(20, combatInput.cast("5678", boss));
+  expect(run.tick(110).alerts).toMatchObject([{ messageKey: "warning", dueMs: 110 }]);
+
+  const byKind = encounterDriver(
+    compileCancellation({ on: { eventKind: "StartsUsing" }, matches: () => true }),
+    "unfiltered-cancellation",
+  );
+  byKind.next(combatInput.zone(1, 0, "123"));
+  byKind.log(10, combatInput.cast("1234", boss));
+  byKind.log(20, combatInput.action("5678", boss));
+  expect(byKind.session.logRuleTasks).toHaveLength(1);
+  byKind.log(30, combatInput.cast("5678", boss));
+  expect(byKind.session.ruleTrace).toMatchObject([{ stage: "cancel", reason: "event" }]);
+  expect(byKind.tick(110).alerts).toEqual([]);
+});
+
 it.each(["Boss", "보스"])(
   "translates cancellation names and cancels at the deadline: %s",
   (name) => {
-    const registration = compileEncounter(
-      {
-        id: "cancellation",
-        zoneId: "123",
-        triggers: [
-          {
-            id: "delayed",
-            eventKind: "StartsUsing",
-            match: { abilityId: "1234" },
-            delayMs: 100,
-            task: {
-              key: () => "warning",
-              cancelOn: {
-                on: { eventKind: "StartsUsing", match: { abilityId: "5678", source: "Boss" } },
-                matches: () => true,
-              },
-            },
-            alert: { messageKey: "warning" },
-          },
-        ],
-      },
-      undefined,
-      {
-        en: '[names]\nBoss="Boss"\n[messages]\nwarning="Warning"',
-        ko: '[names]\nBoss="보스"\n[messages]\nwarning="경고"',
-      },
-    );
+    const registration = compileCancellation({
+      on: { eventKind: "StartsUsing", match: { abilityId: "5678", source: "Boss" } },
+      matches: () => true,
+    });
     const run = encounterDriver(registration, "cancellation");
     run.next({ kind: "zoneSnapshot", elapsedMs: 0, zoneId: "123" });
     run.log(10, combatInput.cast("1234", { id: "40000001", name }));

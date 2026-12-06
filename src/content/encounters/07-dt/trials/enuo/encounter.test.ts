@@ -196,44 +196,47 @@ it("requires two distinct flare targets and keeps the first cast's deadline", ()
   ]);
 });
 
-it("gets the stack player from data0 and the party roster", () => {
-  const run = driver();
-  run.next({
-    kind: "overlayEvent",
-    elapsedMs: 1,
-    payload: JSON.stringify({
-      type: "PartyChanged",
-      party: [
-        {
-          id: other.id,
-          name: "Party Member",
-          worldId: 0,
-          job: jobIds.WHM,
-          level: 100,
-          flags: 1,
-          inParty: true,
-          contentId: 0,
-          objectId: 0x10000002,
-          territoryType: 1361,
-          partyType: "Party",
+it.each(["", "00"])(
+  "gets the stack player from data0 and the party roster (prefix %j)",
+  (padding) => {
+    const run = driver();
+    run.next({
+      kind: "overlayEvent",
+      elapsedMs: 1,
+      payload: JSON.stringify({
+        type: "PartyChanged",
+        party: [
+          {
+            id: `${padding}${other.id}`,
+            name: "Party Member",
+            worldId: 0,
+            job: jobIds.WHM,
+            level: 100,
+            flags: 1,
+            inParty: true,
+            contentId: 0,
+            objectId: 0x10000002,
+            territoryType: 1361,
+            partyType: "Party",
+          },
+        ],
+        partyInfo: {
+          allianceFlags: 0,
+          currentPartyFlags: 0,
+          memberCount: 1,
+          partyId: 0,
+          partyId_2: 0,
+          partyLeaderIndex: 0,
         },
-      ],
-      partyInfo: {
-        allianceFlags: 0,
-        currentPartyFlags: 0,
-        memberCount: 1,
-        partyId: 0,
-        partyId_2: 0,
-        partyLeaderIndex: 0,
-      },
-    }),
-  });
-  const prefix = "TargetIcon 1B:40000001:Enuo:0000:0000:02CF:";
-  expect(run.log(100, prefix + other.id + ":0000:0000").alerts).toMatchObject([
-    { messageKey: "global.stackOnPlayer", values: { player: "Party Member" }, durationMs: 7700 },
-  ]);
-  expect(run.log(200, prefix + player.id + ":0000:0000").alerts).toMatchObject([
-    { messageKey: "global.stackOnYou" },
-  ]);
-  expect(run.log(300, prefix + "40000001:0000:0000").alerts).toEqual([]);
-});
+      }),
+    });
+    const prefix = "TargetIcon 1B:40000001:Enuo:0000:0000:02CF:";
+    expect(run.log(100, prefix + `${padding}${other.id}:0000:0000`).alerts).toMatchObject([
+      { messageKey: "global.stackOnPlayer", values: { player: "Party Member" }, durationMs: 7700 },
+    ]);
+    expect(run.log(200, prefix + player.id + ":0000:0000").alerts).toMatchObject([
+      { messageKey: "global.stackOnYou" },
+    ]);
+    expect(run.log(300, prefix + "40000001:0000:0000").alerts).toEqual([]);
+  },
+);

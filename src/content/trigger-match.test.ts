@@ -20,9 +20,7 @@ it("normalizes event fields and intersects phase selectors without changing auth
           phase: Object.freeze(leftPhases.map((id) => `phase-${id}`)),
         }),
         specific = Object.freeze({
-          abilityId: Object.freeze(
-            rightIds.map((id) => id.toString(16).toUpperCase().padStart(4, "0")),
-          ),
+          abilityId: Object.freeze(rightIds.map((id) => id.toString(16).toUpperCase())),
           phase: Object.freeze(rightPhases.map((id) => `phase-${id}`)),
         }),
         sharedIds = leftIds.filter((id) => rightIds.includes(id)),
@@ -30,7 +28,7 @@ it("normalizes event fields and intersects phase selectors without changing auth
         combine = () =>
           triggerMatch.combine(common, specific, { eventKind: "StartsUsing", id: "example" });
       expect(combine()).toEqual({
-        abilityId: sharedIds.map((id) => id.toString(16).toUpperCase().padStart(4, "0")),
+        abilityId: sharedIds.map((id) => id.toString(16).toUpperCase()),
         phase: sharedPhases.map((id) => `phase-${id}`),
       });
     }),

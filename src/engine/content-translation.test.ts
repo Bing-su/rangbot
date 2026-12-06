@@ -188,6 +188,25 @@ it("validates unused alternatives and cycles after reusing a completed template"
   expect(() => content.messageContract(catalogs)).toThrow("Circular message reference");
 });
 
+it("rejects a missing Korean reference during compilation even in an unused alternative", () => {
+  const catalogs = {
+    en: content.readCatalog('[messages]\nwarning="Valid"'),
+    ko: content.readCatalog('[messages]\nwarning=["경고", "$t(missing)"]'),
+  };
+  expect(() => content.messageContract(catalogs)).toThrow("Missing message reference: ko/missing");
+});
+
+it.each([
+  { catalog: '[terms]\nunused="$t(terms.missing)"', error: /Missing term reference/ },
+  { catalog: '[timeline]\n"["="unused"', error: /Invalid regular expression/ },
+])("validates unused catalog rules during compilation ($error)", ({ catalog, error }) => {
+  const catalogs = {
+    en: content.readCatalog('[messages]\nwarning="Valid"'),
+    ko: content.readCatalog(catalog),
+  };
+  expect(() => content.messageContract(catalogs)).toThrow(error);
+});
+
 it("rejects dynamic references without any catalog candidate", () => {
   const catalogs = {
     en: content.readCatalog('[messages]\nwarning="$t(misspelled.{{direction}})"'),

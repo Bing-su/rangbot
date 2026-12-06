@@ -7,28 +7,29 @@ import "./lib/shadcn/styles.css";
 // oxlint-disable-next-line import/no-unassigned-import
 import "./settings/act-theme.css";
 import App from "./app.svelte";
-import type { EncounterRegistration } from "./content/registration";
 import { registry } from "./content/registry";
 import { content } from "./engine/content";
 import { createI18n } from "./i18n";
 import { yieldToBrowser } from "./lib/yield-to-browser";
+import { settings } from "./settings/settings";
 
-const localizeEncounter = async ({ catalogs, encounter, id, zoneIds }: EncounterRegistration) => ({
-    encounter,
-    i18n: await content.createI18n("en", catalogs),
-    id,
-    zoneIds,
-  }),
-  target = document.getElementById("app");
+const target = document.getElementById("app");
 
 if (target === null) {
   throw new Error("Application root not found");
 }
 
-const liveContents = await Promise.all(registry.map(localizeEncounter)),
-  i18n = await createI18n("en");
+const liveContents = registry.map((entry) => ({
+  get encounter() {
+    return entry.encounter;
+  },
+  getI18n: content.lazyI18n(settings.defaults.contentLanguage, () => entry.catalogs),
+  id: entry.id,
+  zoneIds: entry.zoneIds,
+}));
+const i18n = await createI18n(settings.defaults.uiLanguage);
 
-// Finish every content catalog first, then allow input/layout work before mounting the settings UI.
+// Allow pending layout/input before mounting the settings UI.
 await yieldToBrowser();
 
 mount(App, {

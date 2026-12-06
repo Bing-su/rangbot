@@ -70,15 +70,11 @@ const directions: readonly Direction[] = ["NW", "N", "NE", "SE", "S", "SW"],
     }
     const octant = (directions8.indexOf(direction8(bearing)) + 2) % 8;
     const direction = directions[octant >= 4 ? octant - 2 : octant - 1];
-    return direction === undefined
-      ? "unavailable"
-      : { direction, number, id: event.id.toUpperCase() };
+    return direction === undefined ? "unavailable" : { direction, number, id: event.id };
   };
 
 function withoutCard(cards: State["cards"], actorId: string): State["cards"] {
-  return Object.fromEntries(
-    Object.entries(cards).filter(([, card]) => card.id !== actorId.toUpperCase()),
-  );
+  return Object.fromEntries(Object.entries(cards).filter(([, card]) => card.id !== actorId));
 }
 
 // Cards are evidence for this FATE, not separate encounters or primary actors.

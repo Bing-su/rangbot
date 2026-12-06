@@ -20,8 +20,20 @@ it("compares canonical identities without requiring a job or position observatio
   expect(actor.matches("000000aB")).toBe(true);
   expect(actor.matches("ac")).toBe(false);
   expect(actor.job().kind).toBe("unobserved");
+  expect(actor.isJob("BLU")).toBe(false);
   expect(actor.reference).toEqual({ id: "000000AB", generation: null });
   expect(actor.matchesReference(actor.reference)).toBe(true);
+});
+
+it("matches a job only while the observation is fresh", () => {
+  const observed = world.observeActor(world.empty, input("Add", ":Job:36"), {
+    elapsedMs: 10,
+    sequence: 1,
+  });
+  const actor = world.queries(observed, 20).actor("400000AB");
+  expect(actor.isJob("BLU", 10)).toBe(true);
+  expect(actor.isJob("BLU", 9)).toBe(false);
+  expect(actor.isJob("PLD")).toBe(false);
 });
 
 it.each([undefined, "", "00000000", "E0000000"])(

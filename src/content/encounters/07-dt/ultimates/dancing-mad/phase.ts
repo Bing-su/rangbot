@@ -1,4 +1,4 @@
-import type { EncounterTriggers, RuleContext } from "$src/content/api";
+import type { EncounterTriggers } from "$src/content/api";
 
 import { type Phase, type State, initialMagic } from "./state";
 
@@ -62,14 +62,6 @@ const directorPhases = new Map<string, Phase>([
 ]);
 const order = { p1: 0, p2: 1, p3: 2, p4: 3, p5: 4 } satisfies Record<Phase, number>;
 
-function abilityPhase({ event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
-  return phases.get(event.abilityId);
-}
-
-function directorPhase({ event }: RuleContext<"ActorControl", State>) {
-  return directorPhases.get(event.data0.toUpperCase());
-}
-
 function advances(current: Phase, next: Phase | undefined): boolean {
   return next !== undefined && order[next] > order[current];
 }
@@ -79,10 +71,10 @@ export const phaseTriggers: EncounterTriggers<State> = [
     id: "kefka-phase-cast",
     eventKind: "StartsUsing",
     match: { source: [kefka, chaos, exdeath, "Black Hole", neoExdeath], abilityId: phaseAbilities },
-    condition: (context) => advances(context.state.phase, abilityPhase(context)),
-    updateState: (context) => ({
-      ...context.state,
-      phase: abilityPhase(context) ?? context.state.phase,
+    condition: ({ state, event }) => advances(state.phase, phases.get(event.abilityId)),
+    updateState: ({ state, event }) => ({
+      ...state,
+      phase: phases.get(event.abilityId) ?? state.phase,
       magic: initialMagic(),
     }),
   },
@@ -90,10 +82,10 @@ export const phaseTriggers: EncounterTriggers<State> = [
     id: "kefka-phase-hit",
     eventKind: "ActionEffect",
     match: { source: [kefka, chaos, exdeath, "Black Hole", neoExdeath], abilityId: phaseAbilities },
-    condition: (context) => advances(context.state.phase, abilityPhase(context)),
-    updateState: (context) => ({
-      ...context.state,
-      phase: abilityPhase(context) ?? context.state.phase,
+    condition: ({ state, event }) => advances(state.phase, phases.get(event.abilityId)),
+    updateState: ({ state, event }) => ({
+      ...state,
+      phase: phases.get(event.abilityId) ?? state.phase,
       magic: initialMagic(),
     }),
   },
@@ -137,10 +129,10 @@ export const phaseTriggers: EncounterTriggers<State> = [
     id: "kefka-phase-director",
     eventKind: "ActorControl",
     match: { command: "80000027", data0: ["05", "06", "0D", "0E", "14", "2E", "22"] },
-    condition: (context) => advances(context.state.phase, directorPhase(context)),
-    updateState: (context) => ({
-      ...context.state,
-      phase: directorPhase(context) ?? context.state.phase,
+    condition: ({ state, event }) => advances(state.phase, directorPhases.get(event.data0)),
+    updateState: ({ state, event }) => ({
+      ...state,
+      phase: directorPhases.get(event.data0) ?? state.phase,
       magic: initialMagic(),
     }),
   },

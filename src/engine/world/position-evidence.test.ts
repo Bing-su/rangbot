@@ -1,3 +1,4 @@
+import { positionLookup } from "$src/content/position-lookup";
 import type { PositionOutcome } from "$src/engine/input/position-query";
 import { logInput } from "$src/engine/log/log-input";
 import { expect, expectTypeOf, it, vi } from "vite-plus/test";
@@ -39,6 +40,27 @@ it("guarantees heading only for successful heading-required evidence", () => {
     throw new Error("Expected observed position");
   }
   expectTypeOf(optional.sample.heading).toEqualTypeOf<number | undefined>();
+});
+
+it("uses the same position criteria with each callback's world and a separate reply budget", () => {
+  const position = positionLookup({ maxAgeMs: 200, required: "heading" }).withQuery({
+    maxAgeMs: 50,
+    timeoutMs: 80,
+  });
+  const actor = view.actor(id).reference;
+  const later = world.queries(observed, 301);
+  expect(position.request(view, actor)).toBeUndefined();
+  expect(position.request(later, actor)).toEqual({
+    actorIds: [id],
+    maxAgeMs: 50,
+    timeoutMs: 80,
+    required: ["heading"],
+  });
+  const sample = position.sample(later, actor, query(300, 1));
+  expectTypeOf<NonNullable<typeof sample>["heading"]>().toEqualTypeOf<number>();
+  expect(sample).toMatchObject({ x: 120, y: 165, sampledAtMs: 300, heading: 1 });
+  expect(position.sample(later, actor, query(300))).toBeUndefined();
+  expect(position.sample(later, { id, generation: 999 }, query(300, 1))).toBeUndefined();
 });
 
 it.each(["", ":Heading:invalid", ":Heading:0:Heading:1"])(

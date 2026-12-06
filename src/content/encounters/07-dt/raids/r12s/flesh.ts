@@ -95,7 +95,7 @@ export const fleshTriggers = [
     match: { effectId: "1290" },
     condition: ({ event, world }) =>
       event.durationMs >= 35000 && world.player.matches(event.targetId),
-    task: { key: () => "1290", policy: "once" },
+    task: { key: () => "1290", policy: "keepPending" },
     delayMs: ({ event }) => (event.durationMs > 37000 ? 31000 : 26000),
     postRun: ({ event, state }) => {
       const index = event.durationMs > 40000 ? 1 : 0;
@@ -116,7 +116,7 @@ export const fleshTriggers = [
     initialLocalState: () => ({ reportUntilMs: 0 }),
     task: {
       key: () => "order",
-      policy: "once",
+      policy: "keepPending",
     },
     delayMs: 500,
     updateState: ({ event, state, world }) =>

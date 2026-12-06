@@ -1,5 +1,6 @@
 import timeline from "$project/tests/fixtures/status-timeline.kdl?raw";
 import { replay } from "$src/engine/replay";
+import type { RuleContext } from "$src/engine/session/encounter-log-rule";
 import { session } from "$src/engine/session/session";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -46,6 +47,33 @@ describe("status observations through the ordered session", () => {
       delivered = replay.runOrdered(encounter, sourceId, [zone, record(2, 0, line), tick]);
     expect(session.upcoming(begun.current.session)).toMatchObject([{ id: "opening" }]);
     expect(delivered.current.session.alerts).toMatchObject([{ messageKey: "openingWarning" }]);
+  });
+
+  it.each([
+    "[12:00:00.000] StatusAdd 1A:0D71:Effect:5.00:40000001:Boss:10000001:Player:02:50000:60000",
+    "26|2026-11-03T12:00:00+09:00|D71|Effect|5.00|40000001|Boss|10000001|Player|2|50000|60000|0123456789abcdef",
+  ])("shares status value comparisons between timeline and trigger hooks", (line) => {
+    const result = replay.runOrdered(
+      {
+        ...encounter,
+        timeline:
+          'timeline 2 "Status" { start GainsEffect effectId="D71" count="2"; event "opening" 2 name="Attack"; }',
+        encounterLogRules: [
+          {
+            id: "status",
+            scope: "encounter",
+            on: { eventKind: "GainsEffect", match: { effectId: "0d71", count: ["02", "3"] } },
+            condition: ({ event }: RuleContext<"GainsEffect">) =>
+              event.count === "2" && event.effectId === "D71",
+            alert: { messageKey: "statusWarning" },
+          },
+        ],
+      },
+      sourceId,
+      [zone, record(2, 0, line), tick],
+    );
+    expect(result.frames[1]?.state.session.alerts).toMatchObject([{ messageKey: "statusWarning" }]);
+    expect(result.current.session.alerts).toMatchObject([{ messageKey: "openingWarning" }]);
   });
 
   it("cancels predictions on removal without inferring the rest of the target's effects", () => {

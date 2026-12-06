@@ -1,6 +1,8 @@
 import { normalizeActorId } from "$src/engine/actor-id";
+import { contentHex } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
+import { produce } from "immer";
 
 import { type JobObservation, actorJobs } from "./actor-jobs";
 import { actorPositions } from "./actor-positions";
@@ -20,10 +22,12 @@ type Observation<Type extends Event["type"]> = ObservationSource &
   Readonly<{
     event: Readonly<Extract<Event, { type: Type }>>;
   }>;
+type CombatTransition = "entered" | "left" | undefined;
 type World = Readonly<{
   actorJobs?: typeof actorJobs.empty;
   actorPositions?: typeof actorPositions.empty;
   combat?: Observation<"InCombat"> & {
+    readonly transition: CombatTransition;
     readonly start?: Readonly<{ elapsedMs: number; sequence: number }>;
   };
   gauge?: Observation<"JobGaugeChanged"> & Readonly<{ decoded: Message["gauge"] }>;
@@ -41,12 +45,17 @@ type World = Readonly<{
   statusSnapshots?: typeof statusSnapshots.empty;
 }>;
 
-const combatTransition = (previous: boolean | undefined, current: boolean) => {
+function detectCombatTransition(previous: boolean | undefined, current: boolean): CombatTransition {
   if (previous === undefined || previous === current) {
     return undefined;
   }
   return current ? "entered" : "left";
-};
+}
+
+function combatTransition(current: World, sequence: number | undefined): CombatTransition {
+  const combat = current.combat;
+  return combat !== undefined && combat.sequence === sequence ? combat.transition : undefined;
+}
 
 const empty: World = Object.freeze({}),
   observe = (previous: World, source: ObservationSource, message: Message | undefined): World => {
@@ -54,9 +63,12 @@ const empty: World = Object.freeze({}),
       event = message?.event;
     // Keep the original receipt time across ticks so consumers can distinguish old evidence.
     if (event?.type === "InCombat") {
-      const transition = combatTransition(previous.combat?.event.inGameCombat, event.inGameCombat);
+      const transition = detectCombatTransition(
+        previous.combat?.event.inGameCombat,
+        event.inGameCombat,
+      );
       const start = transition === "entered" ? { elapsedMs, sequence } : previous.combat?.start;
-      const observation = { elapsedMs, event, kind, sequence };
+      const observation = { elapsedMs, event, kind, sequence, transition };
       return Object.freeze({
         ...previous,
         combat: Object.freeze(
@@ -73,10 +85,15 @@ const empty: World = Object.freeze({}),
       });
     }
     if (event?.type === "PartyChanged") {
+      const roster = produce(event, (draft) => {
+        for (const member of draft.party) {
+          member.id = contentHex(member.id, 8);
+        }
+      });
       return Object.freeze({
         ...previous,
-        actorJobs: actorJobs.observeRoster(previous.actorJobs ?? actorJobs.empty, event, source),
-        party: Object.freeze({ elapsedMs, event, kind, sequence }),
+        actorJobs: actorJobs.observeRoster(previous.actorJobs ?? actorJobs.empty, roster, source),
+        party: Object.freeze({ elapsedMs, event: roster, kind, sequence }),
       });
     }
     if (event?.type === "JobGaugeChanged") {
@@ -100,7 +117,7 @@ const empty: World = Object.freeze({}),
       ...previous,
       partyList: Object.freeze({
         elapsedMs,
-        members: Object.freeze([...members]),
+        members: Object.freeze(members.map((id) => contentHex(id, 8))),
         partyCount,
         sequence,
       }),

@@ -1,8 +1,10 @@
 import { type PositionOutcome, validatePositionResult } from "$src/engine/input/position-query";
+import { contentEvent } from "$src/engine/log/log-field";
 import { world } from "$src/engine/world/world";
 import { freeze } from "immer";
 
 import { encounterLogRule } from "./encounter-log-rule";
+import { mechanicRounds } from "./mechanic-rounds";
 import { ruleOutputs } from "./rule-outputs";
 import { ruleScheduling } from "./rule-scheduling";
 import type { prepare } from "./session-input";
@@ -481,13 +483,17 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     localState: RuleState["localState"],
     sharedState: Session["sharedState"],
   ) => {
-    const tasks = target.logRuleTasks.filter(
-      (other) =>
-        task.taskKey === undefined ||
-        other.stateKey !== task.stateKey ||
-        other.taskKey !== task.taskKey,
-    );
-    if (task.rule.task?.policy === "once" && tasks.length !== target.logRuleTasks.length) {
+    const policy = task.rule.task?.policy;
+    const tasks =
+      policy === undefined && task.taskKey === undefined
+        ? [...target.logRuleTasks]
+        : target.logRuleTasks.filter(
+            (other) =>
+              other.stateKey !== task.stateKey ||
+              other.taskKey !== task.taskKey ||
+              (other.taskKey === undefined && other.rule.task?.policy === undefined),
+          );
+    if (policy === "keepPending" && tasks.length !== target.logRuleTasks.length) {
       return { localState, sharedState };
     }
     if (task.dueMs === target.elapsedMs) {
@@ -518,8 +524,34 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     target.logRuleTasks = [...tasks, task];
     return { localState, sharedState };
   },
-  cancelOnAccepted = (target: Session, rule: Rule) => {
+  commitRoundTask = (
+    target: Session,
+    task: Task,
+    localState: RuleState["localState"],
+    sharedState: Session["sharedState"],
+  ) => {
+    const group = task.roundGroup;
+    if (task.rule.task?.oncePerRound !== true || group === undefined) {
+      return commitTask(target, task, localState, sharedState);
+    }
+    const reservation = mechanicRounds.reserveTask(target.rounds, group, task);
+    if (reservation.kind === "closed") {
+      return undefined;
+    }
+    if (reservation.kind === "alreadyScheduled") {
+      return { localState, sharedState };
+    }
+    const committed = commitTask(target, task, localState, sharedState);
+    if (committed !== undefined) {
+      target.rounds = reservation.rounds;
+    }
+    return committed;
+  },
+  acceptBoundaries = (target: Session, rule: Rule) => {
     const id = rule.groupId ?? rule.id;
+    for (const task of mechanicRounds.accept(target, id)) {
+      trace(target, task, "cancel", "roundClosed");
+    }
     if (!target.cancellationTriggers.has(id)) {
       return;
     }
@@ -533,8 +565,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       ) {
         return true;
       }
-      const ids = cancellation.triggerId;
-      if (Array.isArray(ids) ? ids.includes(id) : ids === id) {
+      if (cancellation.triggerId.includes(id)) {
         trace(target, task, "cancel", "trigger");
         return false;
       }
@@ -546,6 +577,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
     rule: Rule,
     order: number,
     ownerId: string,
+    roundGroup: string | undefined,
     observations: Observations,
   ) => {
     try {
@@ -572,13 +604,14 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
           ...schedule,
           event: observations.event,
           ownerId,
+          roundGroup,
           order: rule.order ?? order,
           invocation: target.invocationOffset + order,
           rule,
           stateKey,
           sequence: target.sequence,
         };
-      const committed = commitTask(target, task, localState, sharedState);
+      const committed = commitRoundTask(target, task, localState, sharedState);
       if (committed === undefined) {
         return;
       }
@@ -587,10 +620,11 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
         target.logRuleState.set(stateKey, {
           suppressUntilMs,
           ownerId,
+          roundGroup,
           localState: committed.localState,
         });
       }
-      cancelOnAccepted(target, rule);
+      acceptBoundaries(target, rule);
     } catch {
       report(target, rule, "exception");
     }
@@ -605,20 +639,24 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       current.sourceChange === "reset" ||
       current.sourceChange === "source-lost" ||
       current.encounterReset === "ended" ||
-      (current.encounterReset !== "replaced" &&
-        rootId === undefined &&
-        current.structured?.frame.cleared === true)
+      (rootId === undefined &&
+        current.structured !== undefined &&
+        (current.encounterReset === "combat-entered" ||
+          (current.encounterReset !== "replaced" && current.structured.frame.cleared)))
     ) {
       return undefined;
     }
-    if (current.encounterReset !== "replaced" && previous.mechanicOwner !== undefined) {
+    if (current.encounterReset === undefined && previous.mechanicOwner !== undefined) {
       return previous.mechanicOwner;
     }
     const event = current.logEvent,
       observed =
         event !== undefined &&
         current.encounter.encounterLogRules.some(
-          (rule) => rule.scope === "encounter" && encounterLogRule.matches(event, rule.on),
+          (rule) =>
+            rule.scope === "encounter" &&
+            encounterLogRule.matchingEvent(event, current.actionObservation?.execution, rule.on) !==
+              undefined,
         );
     return rootId !== undefined || observed
       ? JSON.stringify(["encounter", current.sequence])
@@ -627,30 +665,38 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
   compareDeadlines = (left: Task, right: Task) =>
     left.dueMs - right.dueMs || left.order - right.order || left.sequence - right.sequence,
   receive = (target: Session, rootId: string | undefined, phaseId: string | undefined) => {
-    const { logEvent } = target;
+    const { logEvent, actionObservation } = target;
     if (
       logEvent !== undefined &&
       target.zoneId === target.encounter.zoneId &&
       target.sourceChange !== "player-invalidated"
     ) {
-      const event = freeze({ ...logEvent }, true),
+      const row = freeze(contentEvent(logEvent), true),
+        execution =
+          actionObservation?.execution && freeze(contentEvent(actionObservation.execution), true),
         observations = {
           context: target.triggerContext,
-          event,
           nowMs: target.elapsedMs,
           world: world.queries(target.world, target.elapsedMs, target.positionSequenceFloor),
         };
-      target.logRuleTasks = target.logRuleTasks.filter((task) => !cancel(target, event, task));
+      target.logRuleTasks = target.logRuleTasks.filter(
+        (task) =>
+          !cancel(target, row, task) &&
+          (execution === undefined || !cancel(target, execution, task)),
+      );
       for (const [order, rule] of target.encounter.encounterLogRules.entries()) {
         const owners = { encounter: rootId, phase: phaseId, territory: territoryOwner(target) },
-          owner = owners[rule.scope];
+          owner = owners[rule.scope],
+          roundGroup = mechanicRounds.admit(target.rounds, rule.groupId),
+          event = encounterLogRule.matchingEvent(row, execution, rule.on);
         if (
           owner !== undefined &&
+          event !== undefined &&
+          roundGroup !== null &&
           (rule.phases === undefined ||
-            rule.phases.some((phase) => phase === target.structured?.frame.phaseId)) &&
-          encounterLogRule.matches(event, rule.on)
+            rule.phases.some((phase) => phase === target.structured?.frame.phaseId))
         ) {
-          accept(target, rule, order, owner, observations);
+          accept(target, rule, order, owner, roundGroup, { ...observations, event });
         }
       }
     }
@@ -850,6 +896,7 @@ const { maximumOwnedEntries, outputKey, upsert, retract, retractClosedOutputs, d
       target.sharedState = (earlier ?? current).sharedState;
     } else {
       target.sharedState = owner === undefined ? emptyState : initializeEncounter(target);
+      target.rounds = mechanicRounds.clear(target.rounds);
     }
     if (target.sharedState !== undefined) {
       receive(target, owner, phase?.id);

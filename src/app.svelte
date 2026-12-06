@@ -31,6 +31,7 @@
     TabsTrigger,
   } from "./lib/shadcn/components/ui/tabs";
   import TimelineList from "./lib/timeline/timeline-list.svelte";
+  import { settings } from "./settings/settings";
   import { sound } from "./sound";
   import { speech } from "./speech";
 
@@ -43,8 +44,11 @@
     trainingFrame: OverlayFrame | undefined = $state(),
     liveSurfaces: ReturnType<typeof LiveSurfaces> | undefined = $state();
 
-  const logDiagnostic = (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => {
-    diagnosticEntries = diagnostics.append(diagnosticEntries, kind, Date.now());
+  const logDiagnostic = (
+    kind: ReturnType<typeof diagnostics.append>[number]["kind"],
+    detail?: string,
+  ) => {
+    diagnosticEntries = diagnostics.append(diagnosticEntries, kind, Date.now(), detail);
   };
 
   const { alertDurationMs } = liveOutput,
@@ -56,15 +60,17 @@
       liveContents: readonly {
         id: string;
         encounter: unknown;
-        i18n: I18n;
+        getI18n: () => I18n;
         zoneIds?: readonly string[];
       }[];
     } = $props(),
-    liveI18n = $derived(liveContents[0]?.i18n ?? i18n),
     connection = createLiveConnection(),
     preferences = settingsController.create({
-      diagnostic: (kind) => logDiagnostic(kind),
-      languages: () => ({ uiLanguage: i18n.language, contentLanguage: liveI18n.language }),
+      diagnostic: logDiagnostic,
+      languages: () => ({
+        uiLanguage: i18n.language,
+        contentLanguage: settings.defaults.contentLanguage,
+      }),
       hasHost: () => connection.counts !== undefined,
       hasInput: () => connection.state !== undefined,
       setContext: connection.setContext,
@@ -80,9 +86,13 @@
       liveContents.find((entry) => entry.id === liveState?.selectedId) ?? liveContents[0],
     ),
     contentFor = (id: string | undefined) =>
-      liveContents.find((entry) => entry.id === id)?.i18n ?? activeLiveContent?.i18n ?? i18n,
+      liveContents.find((entry) => entry.id === id)?.getI18n() ??
+      activeLiveContent?.getI18n() ??
+      i18n,
     activeUiLanguage = $derived(preferences.state.uiLanguage ?? i18n.language),
-    activeContentLanguage = $derived(preferences.state.contentLanguage ?? liveI18n.language),
+    activeContentLanguage = $derived(
+      preferences.state.contentLanguage ?? settings.defaults.contentLanguage,
+    ),
     uiTranslate = $derived(i18n.getFixedT(activeUiLanguage)),
     timeNumbers = $derived(new Intl.NumberFormat(activeUiLanguage)),
     output = liveOutput.create({
@@ -322,17 +332,20 @@
       }),
       stopConnection = connection.start({
         contentLanguage: () => activeContentLanguage,
-        encounters: liveContents.map(({ id, encounter, zoneIds }) => ({
-          id,
-          encounter,
-          zoneIds,
-        })),
+        encounters: () =>
+          liveContents.map((entry) => ({
+            id: entry.id,
+            get encounter() {
+              return entry.encounter;
+            },
+            zoneIds: entry.zoneIds,
+          })),
         context: () => ({
           logLanguage: preferences.state.logLanguage,
           options: preferences.state.triggerOptions,
         }),
-        diagnostic: (kind) => logDiagnostic(kind),
-        connected: () => connectLiveOutput(),
+        diagnostic: logDiagnostic,
+        connected: connectLiveOutput,
         cleared: () => {
           output.state.alerts = [];
           output.cancelLiveAudio();

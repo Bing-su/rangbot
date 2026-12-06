@@ -104,8 +104,13 @@ mount(App, {
     liveContents: [
       {
         id: "primary",
-        encounter: liveEncounter,
-        i18n: await content.createI18n("en", liveCatalogs),
+        get encounter() {
+          if (new URLSearchParams(globalThis.location.search).has("invalid-content")) {
+            throw new Error("Encounter trigger IDs must be nonempty and unique");
+          }
+          return liveEncounter;
+        },
+        getI18n: content.lazyI18n("en", () => liveCatalogs),
       },
       ...(new URLSearchParams(globalThis.location.search).has("multiple")
         ? [
@@ -125,8 +130,7 @@ mount(App, {
                   },
                 ],
               },
-              i18n: await content.createI18n(
-                "en",
+              getI18n: content.lazyI18n("en", () =>
                 readCatalogs({
                   en: '[messages]\nsceneDescription="Field watcher: stay clear"',
                   ko: '[messages]\nsceneDescription="필드 관측: 떨어지기"',

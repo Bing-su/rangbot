@@ -36,29 +36,20 @@ const referencePrefix = "@logText:",
     "on",
     "merge-when",
   ]),
-  matchingValues = (dictionaries: readonly LogText[], key: string, label: string) => [
-    ...new Set(
-      dictionaries.flatMap((catalog) => {
-        const value = Object.hasOwn(catalog, key) ? catalog[key] : undefined;
-        if (value === undefined) {
-          throw new Error(`Missing timeline ${label}: ${key}`);
-        }
-        return value;
-      }),
-    ),
-  ],
   expandField = (field: Node, resolveText: ResolveText) => {
-    const [name, argument] = field.getArguments();
-    const parsed = textArgument.safeParse(argument);
-    if (name !== "line" || !parsed.success || !parsed.data.startsWith(referencePrefix)) {
+    const [name, entry, extra] = field.getArgumentEntries();
+    if (name?.getValue() !== "line" || entry === undefined) {
       return;
     }
-    const reference = parsed.data;
-    const entry = field.getArgumentEntry(1);
-    if (entry === undefined || field.getArguments().length !== 2) {
+    const parsed = textArgument.safeParse(entry.getValue());
+    if (!parsed.success || !parsed.data.startsWith(referencePrefix)) {
+      return;
+    }
+    if (extra !== undefined) {
       throw new Error("A timeline log text reference must be the only value in its line field");
     }
     // The KDL node decides whether the catalog values are literal text or patterns.
+    const reference = parsed.data;
     const [first, ...alternatives] = resolveText(reference.slice(referencePrefix.length));
     if (first === undefined) {
       throw new Error(`Timeline log text has no translations: ${reference}`);
@@ -86,10 +77,10 @@ const referencePrefix = "@logText:",
     if (patterns.every((pattern) => pattern === undefined)) {
       return undefined;
     }
-    if (patterns.some((pattern) => pattern === undefined)) {
+    if (!patterns.every((pattern) => pattern !== undefined)) {
       throw new Error(`Missing timeline name: ${key}`);
     }
-    return [...new Set(patterns.filter((pattern): pattern is string => pattern !== undefined))];
+    return [...new Set(patterns)];
   },
   expandNameField = (field: Node, resolveName: ResolveName): void => {
     const parsed = nameArguments.safeParse(field.getArguments());
@@ -157,8 +148,17 @@ const referencePrefix = "@logText:",
   },
   resolveLogText =
     (logTexts: readonly LogText[]): ResolveText =>
-    (key) =>
-      matchingValues(logTexts, key, "log text"),
+    (key) => [
+      ...new Set(
+        logTexts.flatMap((catalog) => {
+          const value = Object.hasOwn(catalog, key) ? catalog[key] : undefined;
+          if (value === undefined) {
+            throw new Error(`Missing timeline log text: ${key}`);
+          }
+          return value;
+        }),
+      ),
+    ],
   resolveTimelineTranslations = (
     source: string,
     catalogs: readonly Catalog[],

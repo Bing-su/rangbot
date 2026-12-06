@@ -93,6 +93,46 @@ function readWithCheckpoint(offset: number, entry: string) {
   );
 }
 
+function paddedReentry(selector: string, checkpointId = "A123") {
+  return `timeline 2 "Recovery" {
+      phase fight {
+        step cycle {
+          enter Ability id="${checkpointId}" resume-at=10
+          enter Ability from="fight/cycle" at=10 before=1 after=1 ${selector}
+          event checkpoint 10 name=Checkpoint
+        }
+      }
+    }`;
+}
+
+it.each([
+  'id="0000A123"',
+  '{ regex id "0000A123"; }',
+  '{ regex id "B123|0000A123"; }',
+  '{ regex id "(?:B123|0000A12[3-5])"; }',
+  '{ regex id "0{4}A[0-9]{3}"; }',
+])("rejects a checkpoint overlapping a padded ability reentry %s", (selector) => {
+  expect(() => timelineDocument.read(paddedReentry(selector))).toThrow(
+    "checkpoint overlaps a matching reentry window",
+  );
+});
+
+it.each([
+  ["a123", "a123"],
+  ["ABCD", "0000aBcD"],
+])("rejects a reentry regex that overlaps a portable spelling of %s", (checkpointId, pattern) => {
+  expect(() =>
+    timelineDocument.read(paddedReentry(`{ regex id "${pattern}"; }`, checkpointId)),
+  ).toThrow("checkpoint overlaps a matching reentry window");
+});
+
+it.each(["(?:B123|0000C123)", "B123|0000C123", "B[0-9]{3}", "^(?:B[0-9]{3}|C123)$"])(
+  "accepts a checkpoint when the reentry pattern %s cannot match its padded ID",
+  (pattern) => {
+    expect(() => timelineDocument.read(paddedReentry(`{ regex id "${pattern}"; }`))).not.toThrow();
+  },
+);
+
 it.each(['from="fight/opening"', ""])(
   "rejects a checkpoint reached with %s when it arms a matching self entry",
   (guard) => {

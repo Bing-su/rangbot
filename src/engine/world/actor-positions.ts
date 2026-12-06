@@ -1,3 +1,4 @@
+import { contentHex } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 import { memoryNumber } from "$src/engine/log/memory-fields";
 import { freeze } from "immer";
@@ -70,7 +71,7 @@ const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
         (event.change === "Remove" || (event.change === "Add" && sample === undefined))) ||
       (event.kind === "AddedCombatant" && sample === undefined)
     ) {
-      return invalidate(positions, event.id.toUpperCase(), {
+      return invalidate(positions, contentHex(event.id, 8), {
         elapsedMs,
         kind: "invalidated",
         reason: event.kind,
@@ -83,7 +84,7 @@ const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
     // Keep only fields measured together in this observation.
     return freeze(
       new Map(positions).set(
-        sample.id.toUpperCase(),
+        contentHex(sample.id, 8),
         Object.freeze({ elapsedMs, event: sample, sequence }),
       ),
     );
@@ -104,7 +105,7 @@ const empty: Positions = freeze(new Map<string, Position | Invalidated>()),
     if (!Number.isSafeInteger(maxAgeMs) || maxAgeMs < 0) {
       throw new RangeError("Position freshness must be a nonnegative integer in milliseconds");
     }
-    const key = actorId.toUpperCase(),
+    const key = contentHex(actorId, 8),
       observation = positions.get(key);
     if (observation === undefined) {
       return Object.freeze({ kind: "unobserved" as const });

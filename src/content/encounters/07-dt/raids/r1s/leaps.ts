@@ -67,7 +67,7 @@ export const leaps = [
     eventKind: "Tether",
     match: { id: "0066" },
     postRun: ({ event, state }) => {
-      const placement = state.placements[event.sourceId.toUpperCase()];
+      const placement = state.placements[event.sourceId];
       if (placement === undefined) {
         return { diagnostic: "insufficientEvidence" };
       }

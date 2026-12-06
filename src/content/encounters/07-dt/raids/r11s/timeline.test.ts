@@ -1,3 +1,4 @@
+import { advance } from "$project/tests/helpers/timeline-replay";
 import { registry } from "$src/content/registry";
 import { session } from "$src/engine/session/session";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
@@ -17,13 +18,7 @@ if (timeline === undefined) {
 }
 const document = timelineDocument.read(timeline);
 const definitions = new Map(timelinePlan.definitions(document).map((event) => [event.id, event]));
-type Frame = ReturnType<typeof timelineRuntime.create>;
-const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<string, string> = {}) =>
-  timelineRuntime.step(frame, {
-    kind: "advance",
-    atMs,
-    signals: kind === undefined ? [] : [{ kind, fields }],
-  });
+
 const started = () =>
   advance(timelineRuntime.create(document), 0, "InCombat", {
     inGameCombat: "1",

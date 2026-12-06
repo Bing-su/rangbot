@@ -55,15 +55,16 @@ export function precompiledContentPlugin(): Plugin {
             source === undefined || timeline === undefined
               ? undefined
               : { sha256: createHash("sha256").update(source).digest("hex"), plan: timeline.plan };
-          return [directory, { catalogs, messageContract, timeline: bundledTimeline }] as const;
+          const assets = JSON.stringify({ catalogs, messageContract, timeline: bundledTimeline });
+          return [directory, assets] as const;
         });
-        const json = JSON.stringify({ globals, encounters: Object.fromEntries(entries) });
         return `
         import { mergeCatalogs } from "$src/compiler/compile-content";
         import { CompiledTimeline } from "$src/engine/timeline/timeline-document";
-        const { globals, encounters } = JSON.parse(${JSON.stringify(json)});
+        const globals = JSON.parse(${JSON.stringify(JSON.stringify(globals))});
+        const encounters = ${JSON.stringify(Object.fromEntries(entries))};
         export function loadEncounterAssets(directory) {
-          const { catalogs, messageContract, timeline } = encounters[directory];
+          const { catalogs, messageContract, timeline } = JSON.parse(encounters[directory]);
           return {
             catalogs: mergeCatalogs(catalogs, globals), messageContract,
             timeline: timeline && new CompiledTimeline({ sha256: timeline.sha256 }, timeline.plan),

@@ -1,4 +1,5 @@
 import { registration } from "$project/tests/helpers/r9s";
+import { advance } from "$project/tests/helpers/timeline-replay";
 import { content } from "$src/engine/content";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
@@ -12,13 +13,7 @@ vi.setConfig({ testTimeout: 5000 });
 const document = timelineDocument.read(authoredTimeline);
 const definitions = timelinePlan.definitions(document);
 const byId = new Map(definitions.map((event) => [event.id, event]));
-type Frame = ReturnType<typeof timelineRuntime.create>;
-const advance = (frame: Frame, atMs: number, kind?: string, fields: Record<string, string> = {}) =>
-  timelineRuntime.step(frame, {
-    kind: "advance",
-    atMs,
-    signals: kind === undefined ? [] : [{ kind, fields }],
-  });
+
 const started = () =>
   advance(timelineRuntime.create(document), 0, "InCombat", {
     inGameCombat: "1",

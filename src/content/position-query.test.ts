@@ -1,10 +1,13 @@
-import { runEncounter } from "$project/tests/helpers/encounter-driver";
+import { combatInput } from "$project/tests/helpers/combat-input";
+import { encounterDriver, runEncounter } from "$project/tests/helpers/encounter-driver";
 import type { WatchExpiryContext } from "$src/engine/session/encounter-log-rule";
 import { assert, integer, property } from "fast-check";
-import { expect, it, vi } from "vite-plus/test";
+import { expect, expectTypeOf, it, vi } from "vite-plus/test";
 
-import type { EncounterDefinition } from "./authoring";
+import type { ActorReference } from "./api";
+import type { EncounterDefinition, EncounterTrigger, SharedState } from "./authoring";
 import { compileEncounter } from "./compile-encounter";
+import { positionLookup } from "./position-lookup";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -85,6 +88,98 @@ it.each([
   expect(frames.flatMap((frame) => frame.alerts.map(({ values }) => values?.outcome))).toEqual(
     outcomes,
   );
+});
+
+it("ignores the old position reply after an actor ID is reused", () => {
+  const bossId = "40000001";
+  const added = `AddCombatant 03:${bossId}:Boss:00:5A:0000:00::0:0:100:100:0:0:0:0:100:80:0:0`;
+  const position = positionLookup({ maxAgeMs: 10 }).withQuery({ maxAgeMs: 100, timeoutMs: 100 });
+  expectTypeOf<Parameters<typeof position.sample>[1]>().toEqualTypeOf<ActorReference | null>();
+  const trigger = {
+    id: "move",
+    eventKind: "gameLog",
+    match: { code: "0038", text: "position" },
+    capture: ({ world }) => ({ boss: world.actor(bossId).reference }),
+    request: ({ capture, world }) => position.request(world, capture.boss),
+    postRun: ({ capture, world, query }) => {
+      const sample = position.sample(world, capture.boss, query);
+      return sample === undefined
+        ? { diagnostic: "insufficientEvidence" }
+        : { alerts: [{ messageKey: "position", values: { outcome: sample.x } }] };
+    },
+  } satisfies EncounterTrigger<SharedState, { boss: ActorReference | null }>;
+  const registration = compileEncounter({ ...definition, triggers: [trigger] }, undefined, {
+    en: catalog,
+    ko: catalog,
+  });
+  const run = encounterDriver(registration, sourceId);
+  run.next(combatInput.zone(1, 0, "123"));
+  run.log(10, added);
+  const oldRequest = run.request(run.log(100, "ChatLog 00:0038::position"));
+  run.log(140, added);
+  const oldReply = run.reply(160, oldRequest, {
+    kind: "positions",
+    positions: [{ actorId: bossId, sampledAtMs: 120, x: 42, y: 42 }],
+  });
+  expect(oldReply.ruleTrace).toMatchObject([
+    { stage: "query", reason: "positions" },
+    { stage: "resolve", reason: "insufficientEvidence" },
+  ]);
+  expect(oldReply.alerts).toEqual([]);
+
+  const newRequest = run.request(run.log(200, "ChatLog 00:0038::position"));
+  const newReply = run.reply(220, newRequest, {
+    kind: "positions",
+    positions: [{ actorId: bossId, sampledAtMs: 210, x: 77, y: 77 }],
+  });
+  expect(newReply.alerts).toMatchObject([
+    { messageKey: "position", dueMs: 220, values: { outcome: 77 } },
+  ]);
+  expect(run.failures).toEqual([]);
+});
+
+it("ignores an open query's reply after the mechanic starts a new round", () => {
+  const { encounter } = compileEncounter(
+    {
+      ...definition,
+      triggers: [
+        { id: "open", eventKind: "gameLog", match: { code: "0038", text: "open" } },
+        {
+          id: "collection",
+          eventGroup: "collection",
+          round: { startOn: "open" },
+          events: {
+            gameLog: {
+              match: { code: "0038", text: "query" },
+              request: () => ({ actorIds: [actorId], maxAgeMs: 10, timeoutMs: 1000 }),
+              alert: { messageKey: "position" },
+              resolve: ({ query }) => ({ outcome: query?.kind ?? "none" }),
+            },
+          },
+        },
+      ],
+    } satisfies EncounterDefinition<SharedState, { collection: "gameLog" }>,
+    undefined,
+    { en: catalog, ko: catalog },
+  );
+  const run = encounterDriver({ encounter }, sourceId);
+  run.log(0, "Territory 01:123:Query");
+  run.log(1, "ChatLog 00:0038::open");
+  const oldRequest = run.request(run.log(2, "ChatLog 00:0038::query"));
+  run.log(3, "ChatLog 00:0038::open");
+  const currentRequest = run.request(run.log(4, "ChatLog 00:0038::query"));
+  run.reply(5, oldRequest, {
+    kind: "positions",
+    positions: [{ actorId, sampledAtMs: 5, x: 1, y: 2 }],
+  });
+  run.reply(6, currentRequest, {
+    kind: "positions",
+    positions: [{ actorId, sampledAtMs: 6, x: 1, y: 2 }],
+  });
+  run.tick(1004);
+
+  expect(run.alerts).toMatchObject([{ dueMs: 6, values: { outcome: "positions" } }]);
+  expect(run.failures).toEqual([]);
 });
 
 it.each(["positions", "unavailable", "timeout"] as const)(
@@ -565,7 +660,7 @@ it("cancels the replaced watch's expiry and gives its replacement a new budget",
     ...expiryWatch,
     triggers: expiryWatch.triggers.map((rule) =>
       Object.assign({}, rule, {
-        task: { key: () => "watch", policy: "replace" as const },
+        task: { key: () => "watch", policy: "replacePending" as const },
       }),
     ),
   };

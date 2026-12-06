@@ -36,7 +36,7 @@ it("keeps every extracted global message bilingual with matching interpolation p
   expect(Object.keys(content.readCatalog(english).messages)).toEqual(
     Object.keys(content.readCatalog(korean).messages),
   );
-  expect(content.inspectParameters(readGlobalCatalogs())).toEqual([]);
+  expect(content.inspectParameters(compileCatalogs(empty))).toEqual([]);
 });
 
 it("automatically includes global messages while preserving encounter-local content", async () => {

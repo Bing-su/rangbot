@@ -1,12 +1,17 @@
 import { z } from "zod";
 
-const schema = z.string().regex(/^[0-9a-f]{1,8}$/i),
+import { hexDigits, hexKey } from "./log/hex-field";
+
+const actorIdSchema = z
+    .string()
+    .regex(hexDigits)
+    .transform(hexKey)
+    .pipe(z.string().max(8))
+    .transform((value) =>
+      value === "0" || value === "E0000000" ? undefined : value.padStart(8, "0"),
+    ),
   normalizeActorId = (value: string): string | undefined => {
-    if (value === "") {
-      return undefined;
-    }
-    const id = schema.parse(value).toUpperCase().padStart(8, "0");
-    return id === "00000000" || id === "E0000000" ? undefined : id;
+    return value === "" ? undefined : actorIdSchema.parse(value);
   },
   sameActor = (left: string | undefined, right: string | undefined): boolean => {
     if (left === undefined || right === undefined) {
@@ -17,4 +22,4 @@ const schema = z.string().regex(/^[0-9a-f]{1,8}$/i),
     return id !== undefined && id === normalizeActorId(right);
   };
 
-export { normalizeActorId, sameActor };
+export { actorIdSchema, normalizeActorId, sameActor };

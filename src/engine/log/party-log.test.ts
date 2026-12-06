@@ -23,7 +23,7 @@ describe("party records", () => {
     const members = Array.from({ length: 24 }, (_, index) =>
         (0x10000001 + index).toString(16).toUpperCase(),
       ),
-      [{ line }] = partyLines(members, 8);
+      [{ line }] = partyLines(["ab", ...members.slice(1)], 8);
     const entered = session.step(session.create({ zoneId: "86" }), {
         elapsedMs: 0,
         kind: "zoneSnapshot",
@@ -38,7 +38,7 @@ describe("party records", () => {
       });
     expect(world.queries(observed.world, 1).partyMembership()).toMatchObject({
       partyCount: 8,
-      members,
+      members: ["000000AB", ...members.slice(1)],
     });
   });
 
@@ -89,6 +89,13 @@ describe("party records", () => {
       { numRuns: 100, examples: [[[0x10ff0001]]] },
     );
   });
+
+  it.each(partyLines(["ab", "000000AB"], 2))(
+    "rejects duplicate actor IDs with different padding",
+    ({ line }) => {
+      expect(parseLine(line)).toEqual({ kind: "invalid" });
+    },
+  );
 
   it("rejects more than 24 alliance members and an invalid network checksum", () => {
     const members = Array.from({ length: 25 }, (_, index) => (0x10000001 + index).toString(16));

@@ -1,4 +1,4 @@
-import { type EncounterTriggers, type RuleContext, callout, canInterrupt } from "$src/content/api";
+import { type EncounterTriggers, type RuleContext, callout } from "$src/content/api";
 import { currentPhantomJob } from "$src/content/encounters/07-dt/eureka/phantom-job";
 import type { PositionOutcome } from "$src/engine/input/position-query";
 
@@ -71,7 +71,7 @@ export const bridgeTriggers = [
     id: "pronged-bhoot-interrupt",
     eventKind: "StartsUsing",
     match: { abilityId: "A903", source: "Tower Bhoot" },
-    condition: canInterrupt,
+    condition: ({ world }) => world.player.hasCapability("silence"),
     request: ({ event, world }) =>
       requestPositions(
         world,

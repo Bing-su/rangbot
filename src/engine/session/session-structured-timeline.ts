@@ -10,53 +10,59 @@ import { sessionState } from "./session-state";
 type Session = ReturnType<typeof sessionState.create>;
 type PreparedInput = ReturnType<typeof prepare>;
 type Frame = ReturnType<typeof timelineRuntime.step>;
-type TimelineWait = NonNullable<Session["structured"]>["waits"][number];
+type StructuredState = NonNullable<Session["structured"]>;
+type TimelineWait = StructuredState["waits"][number];
 type RetainAlert = (alert: Session["pending"][number]) => boolean;
 
 type StructuredUpdate = { session: Session; cues: TimelineCues };
 
-const observations = (current: Session, event: PreparedInput) => {
-    if (current.zoneId !== current.encounter.zoneId || current.structured === undefined) {
-      return [];
+const observation = (current: Session, event: PreparedInput) => {
+    if (current.zoneId !== current.encounter.zoneId) {
+      return undefined;
     }
     // Wrapped LogLine messages already take the numbered log path.
-    let signal: ReturnType<typeof timelineInput.observation>;
     if (event.kind === "overlayEvent") {
-      signal = timelineInput.message(event.message);
-    } else if (event.kind === "log" && event.parsed.kind === "event") {
-      signal = timelineInput.observation(event.parsed.event);
+      return timelineInput.message(event.message);
     }
-    return signal !== undefined && current.structured.signalKinds.has(signal.kind) ? [signal] : [];
+    if (event.kind === "log" && event.parsed.kind === "event") {
+      return timelineInput.observation(event.parsed.event);
+    }
+    return undefined;
   },
   advanceFrame = (
     current: Session,
     event: PreparedInput,
-    previous: { frame: Frame; zoneId: string | undefined; world: Session["world"] },
+    previous: Session,
+    structured: StructuredState,
   ) => {
     const atMs = current.elapsedMs;
     if (
       resetsEncounter(current.sourceChange) ||
       current.zoneId !== previous.zoneId ||
-      current.encounterReset !== undefined
+      current.encounterReset === "ended" ||
+      current.encounterReset === "replaced"
     ) {
-      return timelineRuntime.step(previous.frame, { atMs, kind: "reset" });
+      return timelineRuntime.step(structured.frame, { atMs, kind: "reset" });
     }
-    return timelineRuntime.step(previous.frame, {
-      atMs,
-      sequence: current.sequence,
-      kind: "advance",
-      signals: observations(current, event).map((signal) => {
-        if (signal.kind !== "InCombat") {
-          return signal;
-        }
-        const transition = world.combatTransition(
-          previous.world.combat?.event.inGameCombat,
-          signal.fields.inGameCombat === "1",
-        );
+    const signal = observation(current, event);
+    const signals = [];
+    if (signal !== undefined && structured.signalKinds.has(signal.kind)) {
+      if (signal.kind === "InCombat") {
+        const transition = world.combatTransition(current.world, current.sequence);
         // First snapshots and restored observations do not establish a transition.
-        return timelineInput.withCombatTransition(signal, transition);
-      }),
-    });
+        signals.push(timelineInput.withCombatTransition(signal, transition));
+      } else if (
+        signal.kind !== "Ability" ||
+        current.actionObservation?.skipTimelineAbility !== true
+      ) {
+        signals.push(signal);
+      }
+    }
+    return timelineRuntime.step(
+      structured.frame,
+      { atMs, sequence: current.sequence, kind: "advance", signals },
+      { resetBeforeSignals: current.encounterReset === "combat-entered" },
+    );
   },
   bindCue = (current: Session, cue: Frame["cues"][number]) => {
     if (cue.bindingId === undefined) {
@@ -96,7 +102,10 @@ const observations = (current: Session, event: PreparedInput) => {
     }
     try {
       const result = schemas.resolvedAlertSchema.safeParse(
-        trigger.resolve(world.queries(playerFrame.world, atMs, playerFrame.positionSequenceFloor)),
+        trigger.resolve(
+          world.queries(playerFrame.world, atMs, playerFrame.positionSequenceFloor),
+          playerFrame.sharedState,
+        ),
       );
       if (
         !result.success ||
@@ -281,11 +290,7 @@ const observations = (current: Session, event: PreparedInput) => {
   ): StructuredUpdate => {
     const { structured } = previous;
     if (structured !== undefined) {
-      const frame = advanceFrame(current, event, {
-        frame: structured.frame,
-        zoneId: previous.zoneId,
-        world: previous.world,
-      });
+      const frame = advanceFrame(current, event, previous, structured);
       // The first timeline start retains pre-pull observations; a restart closes the old pull.
       const scoped =
         frame.cleared && (!frame.running || structured.frame.running)

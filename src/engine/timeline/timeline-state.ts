@@ -137,6 +137,17 @@ const scope = (frame: Immutable<Frame>, id: string) => {
   return found;
 };
 
+function latestOptionId(frame: Immutable<Frame>, branchId: string): string | undefined {
+  for (let index = frame.history.length - 1; index >= 0; index -= 1) {
+    const choice = frame.history[index];
+    if (choice?.branchId === branchId) {
+      // An unresolved execution supersedes any earlier selection for this branch.
+      return choice.optionId;
+    }
+  }
+  return undefined;
+}
+
 const dueTime = (frame: Immutable<Frame>, occurrence: Immutable<Occurrence>) => {
   const owner = scope(frame, occurrence.scopeId),
     dueMs = clock(frame, owner.clockId).originMs + owner.offsetMs + occurrence.definition.atMs;
@@ -158,7 +169,7 @@ const scheduledPhase = (document: Immutable<Document>, from: string | undefined)
   return { phase, afterMs: transition.afterMs, entrySyncs: transition.entrySyncs };
 };
 
-const timelineState = { clock, scope, dueTime, scheduledPhase };
+const timelineState = { clock, scope, dueTime, scheduledPhase, latestOptionId };
 export { timelineState };
 export type {
   Branch,

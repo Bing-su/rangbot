@@ -1,4 +1,5 @@
 import { wire } from "$src/engine/log/events/wire";
+import { hexDigits, hexKey } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 import { z } from "zod";
 
@@ -20,10 +21,7 @@ export function readMemoryField(event: MemoryEvent, key: string): MemoryField {
   return found === undefined ? { kind: "missing" } : { kind: "value", value: found };
 }
 
-const npcId = z
-  .string()
-  .regex(/^[0-9a-f]+$/i)
-  .transform((value) => value.toUpperCase());
+const npcId = z.string().regex(hexDigits).transform(hexKey);
 
 export function memoryNpcId(event: MemoryEvent): string | undefined {
   const field = readMemoryField(event, "BNpcID");

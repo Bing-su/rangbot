@@ -1,6 +1,14 @@
+import { normalizeActorId } from "$src/engine/actor-id";
+import {
+  actionExecutionIdentity,
+  firstExecution,
+  isActionEffect,
+} from "$src/engine/log/action-execution";
 import { overlayInput } from "$src/engine/overlay/overlay-input";
+import { timelineInput } from "$src/engine/timeline/timeline-input";
 import { world } from "$src/engine/world/world";
 
+import { mechanicRounds } from "./mechanic-rounds";
 import { delivery } from "./session-delivery";
 import { applyEncounterLogRules } from "./session-encounter-log-rules";
 import { prepare } from "./session-input";
@@ -23,6 +31,7 @@ const { create, createContexts } = sessionState,
     positionRequests: [],
     sharedState: Object.freeze({}),
     mechanicOwner: undefined,
+    rounds: mechanicRounds.clear(session.rounds),
     rootActorId: undefined,
     defeatedActorId: undefined,
     pending: [],
@@ -59,18 +68,12 @@ const { create, createContexts } = sessionState,
   },
   // Both source representations share missing-player detection and cancellation without inventing a log timestamp.
   updatePlayer = (session: Session, id: string, name: string | undefined): Session => {
-    const rawId = id.toUpperCase().padStart(8, "0"),
-      missingPlayer = /^0+$/.test(rawId) || /^0*E0000000$/.test(rawId);
-    let playerId: string | undefined = rawId,
-      playerName = name;
-    if (playerName === "") {
-      playerName = undefined;
-    }
-    if (missingPlayer) {
-      playerId = undefined;
-      playerName = undefined;
-    }
-    if (missingPlayer || (session.playerId !== undefined && session.playerId !== playerId)) {
+    const playerId = normalizeActorId(id),
+      playerName = playerId === undefined || name === "" ? undefined : name;
+    if (
+      playerId === undefined ||
+      (session.playerId !== undefined && session.playerId !== playerId)
+    ) {
       return {
         ...resetEncounter(session),
         job: undefined,
@@ -134,10 +137,9 @@ const { create, createContexts } = sessionState,
       return enterZone(current, message.event.zoneID.toString(16));
     }
     if (message?.event.type === "ChangePrimaryPlayer") {
-      // Numeric callback IDs use the same eight-digit hexadecimal actor identity as numbered logs.
       return updatePlayer(
         current,
-        message.event.charID.toString(16).padStart(8, "0"),
+        message.event.charID.toString(16),
         message.event.charName ?? undefined,
       );
     }
@@ -260,9 +262,32 @@ const { create, createContexts } = sessionState,
       role: playerJob.kind === "available" ? playerJob.definition?.combatRole : undefined,
     };
   },
+  observeExecution = (current: Session): Session => {
+    const { logEvent, structured, executionAbilityIds } = current;
+    // Territory notices can reuse the previous instance's caster and action sequence.
+    const history = current.sourceChange === undefined ? current.actionExecutions : new Map();
+    if (current.zoneId === current.encounter.zoneId && isActionEffect(logEvent)) {
+      const identity = actionExecutionIdentity(logEvent);
+      const [source, ability] = identity;
+      const timelineTracks =
+        structured?.signalKinds.has("Ability") === true &&
+        timelineInput.tracksAbilityExecution(structured.abilityExecutionFilter, source, ability);
+      if (timelineTracks || executionAbilityIds === undefined || executionAbilityIds.has(ability)) {
+        const { history: nextHistory, execution } = firstExecution(history, logEvent, identity);
+        if (execution !== undefined) {
+          return { ...current, actionExecutions: nextHistory, actionObservation: { execution } };
+        }
+        const actionObservation = timelineTracks
+          ? { skipTimelineAbility: true as const }
+          : undefined;
+        return { ...current, actionObservation };
+      }
+    }
+    return { ...current, actionExecutions: history, actionObservation: undefined };
+  },
   // Both input paths keep lifecycle, timeline, rules and delivery in this order.
   finishStep = (current: Session, previous: Session, event: PreparedInput): Session => {
-    const lifecycle = updateLifecycle(current);
+    const lifecycle = updateLifecycle(observeExecution(current));
     const invalidated =
       current.sourceChange !== undefined || lifecycle.encounterReset !== undefined;
     const { session: next, cues } = updateStructured(
@@ -276,7 +301,8 @@ const { create, createContexts } = sessionState,
   stepPrepared = (previous: Session, event: PreparedInput): Session =>
     finishStep(advance(previous, event), previous, event),
   // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Direct ingress goes through the same decoder as the adapter.
-  step = (previous: Session, input: unknown): Session => stepPrepared(previous, prepare(input)),
+  step = (previous: Session, input: unknown): Session =>
+    stepPrepared(previous, prepare(schemas.inputSchema.parse(input))),
   // The router observes each source record once; definitions retain their own effects and old-frame world.
   stepObserved = (previous: Session, observation: Session, event: PreparedInput): Session => {
     const base = resetsEncounter(observation.sourceChange) ? resetEncounter(previous) : previous;

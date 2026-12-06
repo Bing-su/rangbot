@@ -1,3 +1,4 @@
+import { combatInput } from "$project/tests/helpers/combat-input";
 import { replay } from "$src/engine/replay";
 import { session } from "$src/engine/session/session";
 // Test both sides of an asymmetric execution window and a repeated alert.
@@ -8,7 +9,7 @@ vi.setConfig({ testTimeout: 5000 });
 const time = "2026-11-02T12:00:00.000+09:00",
   execution = (id: string, index = 0, actorId = "40000001") =>
     [
-      "21",
+      "22",
       time,
       actorId,
       "Boss",
@@ -69,7 +70,31 @@ describe("execution synchronization", () => {
     expect(origin(updated)).toBe(originMs);
   });
 
-  it("ignores later action targets and other sources, and selects the earliest-ending anchor", () => {
+  it("does not sync when a later target row crosses the opening edge of the window", () => {
+    const boss = { id: "40000001", name: "Boss" };
+    const first = combatInput.action("BBBB", boss, { actionSequence: "A1" });
+    const sibling = combatInput.action("BBBB", boss, {
+      actionSequence: "000000a1",
+      targetIndex: 1,
+      targetCount: 2,
+    });
+    const next = combatInput.action("BBBB", boss, {
+      actionSequence: "A2",
+      targetIndex: 1,
+      targetCount: 2,
+    });
+    const result = replay.run(definition(), [
+      combatInput.zone(1, 0, "123"),
+      combatInput.log(2, 1000, execution("AAAA")),
+      combatInput.log(3, 8999, first),
+      combatInput.log(4, 9000, sibling),
+      combatInput.log(5, 9001, next),
+    ]);
+
+    expect(result.frames.slice(-3).map(origin)).toEqual([0, 0, -999]);
+  });
+
+  it("uses the first received target from the matched source and selects the earliest-ending anchor", () => {
     const laterTarget = session.step(start(), {
         elapsedMs: 9000,
         kind: "log",
@@ -88,7 +113,14 @@ describe("execution synchronization", () => {
 }
 `),
       );
-    expect(origin(laterTarget)).toBe(0);
+    expect(origin(laterTarget)).toBe(-1000);
+    const remainingTarget = session.step(laterTarget, {
+      elapsedMs: 9500,
+      kind: "log",
+      line: execution("BBBB"),
+      sequence: 4,
+    });
+    expect(origin(remainingTarget)).toBe(-1000);
     expect(origin(otherActor)).toBe(0);
     const corrected = session.step(ambiguous, {
       elapsedMs: 9000,

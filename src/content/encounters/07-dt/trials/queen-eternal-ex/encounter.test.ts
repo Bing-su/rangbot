@@ -228,14 +228,27 @@ it("keeps the wind advice at 500 ms and uses a debuff received during that delay
 });
 
 it.each([
-  { target: player, key: "flareThenDorito" },
-  { target: partner, key: "stackThenDorito" },
-])("keeps $key one second after the Authority assignment", ({ target, key }) => {
+  {
+    target: player,
+    key: "flareThenDorito",
+    en: "Flare Marker Spread => Dorito Stack",
+    ko: "플레어 징 산개 => 징끼리 모이기",
+  },
+  {
+    target: partner,
+    key: "stackThenDorito",
+    en: "Stack => Dorito Stack",
+    ko: "쉐어 => 징끼리 모이기",
+  },
+])("keeps $key one second after the Authority assignment", async ({ target, key, en, ko }) => {
   const run = driver();
   run.log(100, combatInput.cast("A041", boss));
   run.log(200, combatInput.gain("105A", boss, target));
   expect(run.tick(1199).alerts).toEqual([]);
   expect(run.tick(1200).alerts).toMatchObject([{ messageKey: key, dueMs: 1200 }]);
+  const locale = await content.createI18n("en", entry.catalogs);
+  expect(content.translate(locale, key, { language: "en" }).text).toBe(en);
+  expect(content.translate(locale, key, { language: "ko" }).text).toBe(ko);
 });
 
 it("preserves the two Radical Shift platform candidates and correctly selects the rotation", () => {

@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r4s.txt?raw";
+import { advance } from "$project/tests/helpers/timeline-replay";
 import { authoredSignal } from "$project/tests/helpers/timeline-source-parity";
 import { registry } from "$src/content/registry";
 import { session } from "$src/engine/session/session";
@@ -15,17 +16,6 @@ const document = timelineDocument.read(authored);
 const parsed = parseTimeline({ path: "r4s.txt", source });
 const rows = parsed.rows.filter((row) => row.kind === "event");
 
-const advance = (
-  frame: ReturnType<typeof runtime.create>,
-  atMs: number,
-  kind?: string,
-  fields: Record<string, string> = {},
-) =>
-  runtime.step(frame, {
-    kind: "advance",
-    atMs,
-    signals: kind === undefined ? [] : [{ kind, fields }],
-  });
 const start = () =>
   advance(runtime.create(document), 0, "InCombat", { inGameCombat: "1", isGameEntering: "1" });
 

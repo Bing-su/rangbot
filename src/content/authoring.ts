@@ -10,6 +10,7 @@ import type {
   LogMatcher,
   OneOrMany,
   PostRunContext,
+  RuleEvent,
   RuleState,
   SharedState,
   WatchExpiryContext,
@@ -27,10 +28,17 @@ type SessionCue = z.input<typeof sessionSchemas.encounterSchema>["timelineTrigge
 type LogAlert = NonNullable<
   NonNullable<z.input<typeof sessionSchemas.encounterSchema>["encounterLogRules"]>[number]["alert"]
 >;
-type CueAlert = Omit<
-  NonNullable<SessionCue>[number],
-  "beforeMs" | "condition" | "entryId" | "order" | "resolveParameters" | "suppression"
->;
+type SessionCueAlert = NonNullable<SessionCue>[number];
+type CueResolver = NonNullable<SessionCueAlert["resolve"]>;
+export type CueAlert<State extends SharedState = SharedState> = Omit<
+  SessionCueAlert,
+  "beforeMs" | "condition" | "entryId" | "order" | "resolve" | "resolveParameters" | "suppression"
+> & {
+  readonly resolve?: (
+    world: Parameters<CueResolver>[0],
+    state: StateSnapshot<State> | undefined,
+  ) => ReturnType<CueResolver>;
+};
 type CueRule<State extends SharedState> = {
   // Cues inherit KDL ownership; declaring absence also preserves default-scope hook inference.
   readonly scope?: never;
@@ -44,7 +52,7 @@ type CueRule<State extends SharedState> = {
     readonly suppressMs?: number;
   };
   readonly condition?: (context: { readonly state: StateSnapshot<State> }) => boolean;
-  readonly alert: CueAlert;
+  readonly alert: CueAlert<State>;
 };
 type GameLog = Extract<LogEvent, { kind: "gameLog" }>;
 type ChatFields = Fields<GameLog>;
@@ -66,7 +74,7 @@ type AuthoredMatcher =
           text: GameLogText;
         };
     };
-type Kind = LogEvent["kind"] | "ActionEffect";
+type Kind = RuleEvent["kind"] | "ActionEffect";
 type ObservedKind<K extends Kind> = K extends "ActionEffect" ? "Ability" | "NetworkAOEAbility" : K;
 type SettingsDefinition = ContentSettingsDefinition | undefined;
 type SettingsOptions<Settings extends SettingsDefinition> =
@@ -116,7 +124,7 @@ type ResponseContext<
   Capture extends SharedState,
   Settings extends SettingsDefinition,
 > = Omit<
-  ContinuationContext<LogEvent["kind"], SettingsOptions<Settings>>,
+  ContinuationContext<RuleEvent["kind"], SettingsOptions<Settings>>,
   "event" | "state" | "capture"
 > & {
   readonly event: Immutable<Event>;
@@ -152,6 +160,23 @@ type PostRunInput<
   readonly state: StateSnapshot<State>;
   readonly capture: CaptureSnapshot<Capture>;
 };
+export type AuthoredTask<Schedule, Cancellation> = (
+  | {
+      readonly key?: (context: Schedule) => string;
+      readonly policy?: z.input<typeof sessionSchemas.taskPolicySchema>;
+      readonly oncePerRound?: never;
+    }
+  | {
+      readonly key: (context: Schedule) => string;
+      readonly oncePerRound: true;
+      readonly policy?: never;
+    }
+) & {
+  readonly cancelOn?:
+    | { readonly triggerId: string | readonly string[] }
+    | { readonly on: LogMatcher; readonly matches: (context: Cancellation) => boolean };
+};
+
 type Hooks<
   State extends SharedState | undefined,
   K extends Kind,
@@ -179,20 +204,10 @@ type Hooks<
   };
   readonly guard?: (context: Continuation<State, K, Capture, Settings>) => boolean;
   readonly instance?: (event: RuleContext<K>["event"]) => string;
-  readonly task?: {
-    readonly key?: (context: Continuation<State, K, Capture, Settings>) => string;
-    readonly policy?: "once" | "replace";
-    readonly cancelOn?:
-      | { readonly triggerId: string | readonly string[] }
-      | {
-          readonly on: LogMatcher;
-          readonly matches: (
-            context: Omit<CancelContext, "capture"> & {
-              readonly capture: CaptureSnapshot<Capture>;
-            },
-          ) => boolean;
-        };
-  };
+  readonly task?: AuthoredTask<
+    Continuation<State, K, Capture, Settings>,
+    Omit<CancelContext, "capture"> & { readonly capture: CaptureSnapshot<Capture> }
+  >;
   readonly initialLocalState?: () => RuleState;
   readonly preRun?: (context: RuleContext<K, State, Settings>) => RuleState;
 } & (State extends SharedState
@@ -203,7 +218,7 @@ type Hooks<
   (
     | {
         readonly response: ResponseDefinition<
-          Extract<LogEvent, { kind: ObservedKind<K> }>,
+          Extract<RuleEvent, { kind: ObservedKind<K> }>,
           State,
           Capture,
           Settings
@@ -279,7 +294,7 @@ type GroupHooks<
   readonly suppressMs?: number | ((context: RuleContext<Kinds, State, Settings>) => number);
   readonly condition?: (context: RuleContext<Kinds, State, Settings>) => boolean;
   readonly events: {
-    readonly [K in Kinds]: EncounterHandler<State, K, never, Settings>;
+    readonly [K in Kinds]: OneOrMany<EncounterHandler<State, K, never, Settings>>;
   };
 };
 type GroupRule<
@@ -292,7 +307,11 @@ type GroupRule<
     GroupHooks<State, Groups[Name], Settings> & {
       readonly eventGroup: Name;
       readonly eventKind?: never;
-      readonly match?: Fields<Extract<LogEvent, { kind: ObservedKind<Groups[Name]> }>> & MatchPhase;
+      readonly round?: Owner extends TerritoryOwnership
+        ? never
+        : { readonly startOn: OneOrMany<string>; readonly endOn?: OneOrMany<string> };
+      readonly match?: Fields<Extract<RuleEvent, { kind: ObservedKind<Groups[Name]> }>> &
+        MatchPhase;
     };
 }[keyof Groups];
 
@@ -305,20 +324,59 @@ export type EncounterTrigger<
   | LogRule<undefined, TerritoryOwnership, Capture, Settings>;
 
 type CastTrigger = Extract<EncounterTrigger, { eventKind: "StartsUsing" }>;
-
-type CastResponseTrigger<Response extends NonNullable<CastTrigger["response"]>> = {
+type CastMatch = NonNullable<CastTrigger["match"]>;
+type CastResponse = NonNullable<CastTrigger["response"]>;
+type EncounterCastResponse = NonNullable<Exclude<CastTrigger, TerritoryOwnership>["response"]>;
+type CastOptions = {
+  readonly condition?: (context: RuleContext<"StartsUsing">) => boolean;
+};
+type CastRule = CastOptions & {
   id: string;
   eventKind: "StartsUsing";
-  match: NonNullable<CastTrigger["match"]>;
-  response: Response;
+  match: CastMatch;
 };
+type SimpleCast<Response extends CastResponse> = CastRule &
+  ({ response: Response } | { alert: LogAlert });
 
-export function onCast<Response extends NonNullable<CastTrigger["response"]>>(
+export function onCast<Response extends CastResponse>(
   id: string,
-  match: NonNullable<CastTrigger["match"]>,
+  match: CastMatch,
   response: Response,
-): CastResponseTrigger<Response> {
-  return { id, eventKind: "StartsUsing", match, response };
+  options?: CastOptions,
+): CastRule & { response: Response };
+export function onCast(
+  id: string,
+  match: CastMatch,
+  alert: LogAlert,
+  options?: CastOptions,
+): CastRule & { alert: LogAlert };
+export function onCast<Response extends CastResponse>(
+  id: string,
+  match: CastMatch,
+  output: Response | LogAlert,
+  options?: CastOptions,
+): SimpleCast<Response>;
+export function onCast(
+  id: string,
+  match: CastMatch,
+  output: CastResponse | LogAlert,
+  options?: CastOptions,
+): SimpleCast<CastResponse> {
+  const base: CastRule = { id, eventKind: "StartsUsing", match };
+  const condition = options?.condition;
+  const rule = condition === undefined ? base : { ...base, condition };
+  return "evaluate" in output ? { ...rule, response: output } : { ...rule, alert: output };
+}
+
+export function castsFrom(
+  source: NonNullable<CastMatch["source"]>,
+  options: CastOptions,
+): (
+  id: string,
+  abilityId: NonNullable<CastMatch["abilityId"]>,
+  output: EncounterCastResponse | LogAlert,
+) => SimpleCast<EncounterCastResponse> {
+  return (id, abilityId, output) => onCast(id, { source, abilityId }, output, options);
 }
 
 export type EncounterHandler<
@@ -348,7 +406,10 @@ export type EncounterDefinition<
   readonly id: string;
   readonly zoneId: string | readonly [string, ...string[]];
   readonly rootActor?: (event: LogEvent) => string | undefined;
-  readonly resetOn?: readonly AuthoredMatcher[];
+  readonly resetOn?: readonly (
+    | AuthoredMatcher
+    | z.input<typeof sessionSchemas.combatResetSchema>
+  )[];
   readonly triggers?: readonly (
     | CueRule<State>
     | EncounterTrigger<State, never, Settings>

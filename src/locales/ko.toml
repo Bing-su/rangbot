@@ -52,6 +52,7 @@ noResults = "일치하는 전투가 없어요."
 
 [combatSettings.groups]
 00-misc = "기타 콘텐츠"
+06-ew = "효월의 종언"
 07-dt = "황금의 유산"
 alliance = "연합 레이드"
 deepdungeons = "딥 던전"
@@ -300,6 +301,7 @@ contentError = "전투 콘텐츠 처리 실패 — 실행 기록을 확인하세
 connected = "입력에 연결했습니다."
 connecting = "입력을 연결하는 중입니다."
 inputError = "입력 처리에 실패했습니다."
+inputPreparationError = "실시간 입력을 준비하지 못했습니다."
 inputLost = "입력 연속성이 끊겨 세션을 초기화했습니다."
 overlayError = "오버레이를 업데이트하지 못했습니다."
 reconnecting = "입력을 다시 연결하는 중입니다."

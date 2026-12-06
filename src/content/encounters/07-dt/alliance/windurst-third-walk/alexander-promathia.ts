@@ -90,7 +90,7 @@ export const alexanderAndPromathiaTriggers: EncounterTriggers<State> = [
     eventKind: "StartsUsingExtra",
     match: { id: "C3DF" },
     updateState: ({ event, state }) => {
-      const sourceId = event.sourceId.toUpperCase();
+      const sourceId = event.sourceId;
       if (state.spears.some((spear) => spear.sourceId === sourceId)) {
         return state;
       }

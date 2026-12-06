@@ -170,7 +170,7 @@ export const rainingSwords = [
       if (sourceId === undefined || targetId === undefined) {
         return {};
       }
-      const tether = { sourceId, targetId, id: event.id.toUpperCase(), time: event.time };
+      const tether = { sourceId, targetId, id: event.id, time: event.time };
       // The same edge can recur later. Only an identical timestamp and edge is a duplicate.
       if (
         swords.tethers.some(

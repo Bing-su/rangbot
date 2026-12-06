@@ -1,12 +1,13 @@
-import { type RecordData, observationHeader } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
+import { hexDigits, hexField } from "../hex-field";
+import { type RecordData, observationHeader } from "../protocol-log";
 import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
 
 const base = { time: wire.time },
-  hex = z.string().regex(/^[0-9a-f]+$/i),
-  word = z.string().regex(/^[0-9a-f]*$/i),
+  hex = hexField(z.string().regex(hexDigits)),
+  word = hexField(z.string().regex(/^[0-9a-f]*$/i), 2),
   actorControl = z.strictObject({
     ...base,
     command: hex,

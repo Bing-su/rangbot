@@ -2,6 +2,7 @@ import type { Immutable } from "immer";
 
 import { timelinePlan } from "./timeline-plan";
 import { timelineRuntime } from "./timeline-runtime";
+import { timelineState } from "./timeline-state";
 import { eventRoute, timelineUpcoming } from "./timeline-upcoming";
 
 type Frame = ReturnType<typeof timelineRuntime.create>;
@@ -59,15 +60,6 @@ const eventRow = (
     active,
     relative,
   }),
-  latestChoice = (frame: Frame, branchId: string) => {
-    for (let index = frame.history.length - 1; index >= 0; index -= 1) {
-      const choice = frame.history[index];
-      if (choice?.branchId === branchId) {
-        return choice.optionId;
-      }
-    }
-    return undefined;
-  },
   origin = (frame: Frame, scopeId: string) => {
     const owner = frame.scopes.find(({ id }) => id === scopeId),
       clock = frame.clocks.find(({ id }) => id === owner?.clockId);
@@ -95,7 +87,9 @@ const eventRow = (
     const options: ChoiceOption[] = [];
     for (const option of branch.definition.options) {
       if (
-        !option.requires.every(([branchId, optionId]) => latestChoice(frame, branchId) === optionId)
+        !option.requires.every(
+          ([branchId, optionId]) => timelineState.latestOptionId(frame, branchId) === optionId,
+        )
       ) {
         continue;
       }

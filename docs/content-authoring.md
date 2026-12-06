@@ -72,7 +72,19 @@ Use stable event IDs when available. String alternatives within one field are OR
 
 GameLog matching defaults to exact. Other modes must be explicit; use catalog patterns for localized text. [Translation](translation-contract.md#matching-game-input) defines name replacement and KDL `@logText` expansion. The compiled filters are shared with host subscription, so unsupported input requirements fail preparation instead of silently executing a subset.
 
-For a simple cast response, use `onCast("actualize", { abilityId: "9398", source: boss }, responses.aoe())`. Use a trigger object when you need timing, state updates or other hooks.
+Use `matchTable("abilityId", [["A001", "left"], ["A002", "right"]])` when a trigger both matches IDs and looks up a value from each ID. The table exposes a nonempty `keys` tuple and `get(id)` for lookup. Tables for `abilityId`, `markerId`, status `count`, and MapEffect `flags` and `location` use the same hexadecimal value comparison as event matchers. Two keys that differ only in case or leading zeroes are an authoring error.
+
+The log schema marks fields that compare as hexadecimal values, including status `count` and `effectId`, ability IDs, head markers, and actor IDs. Write either `"02"` or `"2"` in a `match` or `cancelOn` filter. Trigger callbacks receive uppercase hexadecimal strings in a consistent form. Status `count` and ability IDs use the shortest spelling, such as `"2"`; head markers use at least four digits and actor IDs use at least eight. Use `matchTable` to look up a value regardless of the spelling of its key. Empty values stay distinct from zero. Name and chat text comparisons use their own matching rules, and GameLog codes retain their host-filter spelling.
+
+Use [`criterionActionTable`](../src/content/criterion-action-table.ts) with explicit pairs when a shared Criterion rule matches and looks up different action IDs in each difficulty. Each row contains the normal ID, the Savage ID, and the mechanic value for both. Spells observed with a common ID can use an ordinary match field.
+
+For match-only rules, `criterionActionMap` binds the difficulty to an explicit map of normal and Savage IDs. Its selector accepts only declared pairs. Write a verified common ID directly in the match.
+
+For a simple cast warning, pass a shared response or fixed `callout(...)` to `onCast("actualize", { abilityId: "9398", source: boss }, responses.aoe())`. Pass `{ condition }` as the fourth argument to gate the warning at receipt. Use a trigger object when you need timing, state updates or other hooks.
+
+When several simple casts share a source and receipt condition, bind them once with `const cast = castsFrom(boss, { condition })`. Each `cast(id, abilityId, output)` produces a trigger in declaration order.
+
+Use `ActionEffect` for each affected target and `ActionExecution` for one observation per action. An execution carries the caster and ability fields from the first received 21 or 22 row, including when the first target row is missing. Target fields belong to `ActionEffect`. The same source, ability and packet sequence identify a single action until the next territory entry or source reset. Choosing which executions belong to a mechanic round still belongs to the encounter.
 
 | Scope                                      | State and pending-work lifetime                                                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
@@ -81,7 +93,11 @@ For a simple cast response, use `onCast("actualize", { abilityId: "9398", source
 | `territory`                                | Survives encounter resets, receives no shared encounter state, closes with territory/source lifetime |
 | Timeline cue                               | Inherits its KDL occurrence's ownership                                                              |
 
-An encounter can declare `resetOn` using log matchers. Declare `rootActor(event)` only when a single persistent primary actor defines the encounter lifetime; omit it for multi-boss or intentional replacement actors. Source loss clears pending work. Replays must exercise resets and actor replacement, not just the successful mechanic.
+An encounter can declare `resetOn` using log matchers or an observed game-combat transition. Use `{ combatTransition: "entered" }`, `"left"`, or `"changed"` to reset on one or both edges. Numbered combat logs and Overlay callbacks share the same rule. Initial, repeated and restored snapshots establish no transition.
+
+On a combat-entry reset, the same observation can start a fresh KDL timeline after encounter state and pending work are cleared. A matching explicit log reset takes precedence if both reset rules match the input.
+
+Declare `rootActor(event)` only when a single persistent primary actor defines the encounter lifetime; omit it for multi-boss or intentional replacement actors. It receives the same normalized event fields as trigger callbacks. Source loss clears pending work. Replays must exercise resets and actor replacement, not just the successful mechanic.
 
 ## State and delayed rules
 
@@ -100,9 +116,11 @@ Callbacks are synchronous and receive read-only observations. Return replacement
 
 For shared state, give `EncounterDefinition<State>` a concrete state type and definition-level `initialState`. Later rules see committed replacements in declaration order. For example, `updateState: ({ state }) => ({ ...state, count: state.count + 1 })` increments a shared counter.
 
-Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state, and `task.key` identifies pending work inside that instance.
+Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state. A task policy applies to one pending invocation per rule or event group, owner, and instance. Use `task.key` when several pending invocations within that scope need separate identities.
 
 For instance-wide cleanup, return `{ localState: {}, cancelTasks: true }` from `postRun`. This clears that instance's facts and cancels all its pending work, including unnamed tasks and queries, without touching other instances or groups. Use `cancelTasks: ["key"]` to select named tasks instead. For example, R1N's Mouser group joins teleport, cast and actor-lifetime handlers by actor ID: removal cancels the old actor's casts before a replacement actor can provide new tile evidence. Stateless groups can use `EncounterDefinition<SharedState, Groups>` without adding an empty shared-state initializer.
+
+For an encounter-scoped group with repeating rounds, declare `round: { startOn: "round-opener", endOn: "round-resolution" }`. The names refer to other accepted encounter triggers or groups. `endOn` is optional when the next opener already supplies the boundary. A boundary discards that group's local state and pending tasks or queries. Only a start makes its handlers active. Declare boundary rules before dependent handlers if both can accept the same observation. Each `events` entry can be one handler or an ordered list of handlers of the same event kind. Use named task keys for distinct deadlines in one group. Encounter-wide state and output retractions are controlled separately.
 
 `capture` returns a record of JSON values: strings, finite numbers, booleans, `null`, arrays, and nested records. The engine validates, copies, and deeply freezes it before scheduling; later changes to the returned data cannot change the captured snapshot. Use `null` for absent values rather than sentinel numbers. Functions, actor views, `undefined`, and non-JSON objects are not capture data. Private `localState` and resolved message parameters remain flat string/number records.
 
@@ -146,20 +164,28 @@ The declared, deeply readonly capture reaches `delayMs`, `guard`, `request`, wat
 
 `defineEncounter` checks that the declared options and produced captures satisfy reusable callbacks, including grouped handlers. Use `satisfies` on definitions and extracted trigger lists so TypeScript retains the concrete types for this check. A broad annotation such as `: EncounterDefinition` or `: EncounterTriggers` can erase the types needed to detect a mismatch. Use `EncounterTrigger<State, Capture>` or `EncounterHandler<State, Kind, Capture>` to type an inline callback's capture.
 
-| Task policy         | Repeated receipt with the same key                                                                                                 |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `replace` (default) | Replace the pending invocation and deadline                                                                                        |
-| `once`              | Keep the existing pending invocation; later receipt hooks still run. After completion/cancellation, another task can be scheduled. |
+| Task policy                | Repeated receipt in the same scope and with the same key, if supplied                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `replacePending` (default) | Replace the pending invocation and deadline                                                                                        |
+| `keepPending`              | Keep the existing pending invocation; later receipt hooks still run. After completion/cancellation, another task can be scheduled. |
 
 Use `task: { cancelOn: { triggerId: "phase" } }` to cancel older pending invocations when the named trigger or event group accepts an observation and commits its receipt work. An array of trigger IDs accepts several boundaries. Suppressed, condition-rejected or invalid receipt hooks do not cancel anything. Cancellation occurs at receipt, without waiting for a delayed callback; work admitted by the same input belongs to the new invocation and remains pending. References use the authored trigger/group ID and must exist in the encounter.
 
-For raw observations that do not need another trigger's admission rules, use `cancelOn: { on, matches }`. Its matcher uses the same name translations as trigger matchers. Cancellation alone does not require `task.key`; a key is needed only for replacement/deduplication, and `policy` requires one. Both forms cancel pending queries and watches, but do not erase shared facts, reset suppression/local state, or retract already displayed advice. Positive delays at the exact timestamp remain open to ordered input until a tick closes that instant. Earlier deadlines use the previous observation snapshot; equal deadlines use rule declaration order, then invocation order.
+With neither a policy nor a key, receipts queue independently, including alongside policy-managed invocations in the same event group. A key without a policy defaults to replacement. Selective cancellation by key applies to explicitly keyed tasks.
+
+In a round group, `task: { key: () => "reminder", oncePerRound: true }` admits one successful schedule per instance and key until the group starts a new round. Later accepted observations can still update state and collect facts. Finishing or canceling that task does not reopen its key. Use a pending policy for decisions that should accept another schedule after the previous invocation completes.
+
+For raw observations that do not need another trigger's admission rules, use `cancelOn: { on, matches }`. Its matcher uses the same name translations as trigger matchers. Both forms cancel pending queries and watches, but do not erase shared facts, reset suppression/local state, or retract already displayed advice. Positive delays at the exact timestamp remain open to ordered input until a tick closes that instant. Earlier deadlines use the previous observation snapshot; equal deadlines use rule declaration order, then invocation order.
 
 ## Actor and query evidence
 
-Use `world.player` for local-player evidence and `world.actor(event.targetId)` for a particular recipient. Their `job(maxAgeMs?)` result distinguishes available, stale and unobserved data. `isRole`, `isCategory` and `hasCapability` return true only for available, known metadata. Static capability membership does not establish level, cooldown or target susceptibility.
+Use `world.player` for local-player evidence and `world.actor(event.targetId)` for a particular recipient. Their `job(maxAgeMs?)` result distinguishes available, stale and unobserved data. `isJob("BLU")`, `isRole`, `isCategory` and `hasCapability` return true only for available, known metadata. Static capability membership does not establish level, cooldown or target susceptibility.
 
 Use `world.player.matches(event.targetId)` for self checks and `world.actor(event.sourceId).matches(otherId)` for identity comparisons. The view handles case and padding; `.id` returns the canonical actor ID or `undefined`. Missing identities and sentinel IDs never match each other. A valid ID does not require a job or position observation. These methods compare identity, not actor generation.
+
+`world.partyRoster()` and `world.partyMembership()` use canonical actor IDs so content can use them as keys alongside log event IDs. Position and status snapshot lookups accept equivalent ID spellings.
+
+Use `classifyTarget({ event, world })` when a callout needs both target identity and wording. Its `relation` is `self`, `other`, or `unknown` based on actor IDs. Its optional display name is independent of that relation and excludes empty names and casts targeting their own source.
 
 `world.combatStart()` returns the receipt `{ elapsedMs, sequence }` of an observed out-of-combat to in-combat transition, or `undefined`. Numbered logs and host callbacks use the same transition rule as timeline startup. First/restored in-combat snapshots do not establish a start; repeated snapshots preserve the original receipt. Leaving combat, unavailable combat data, source loss or an encounter invalidation makes that start unavailable to the encounter. This is historical evidence, not a game-measured pull timestamp or proof that every subsequent mechanic was received.
 
@@ -184,6 +210,8 @@ NPC discovery uses a positive integer `bnpcId` (for example, `17327`), not an ac
 The total watch budget starts at its scheduled first request time, after `delayMs`. If the next interval would reach or cross the deadline, the task waits for the deadline without issuing another request. Optional `watch.onExpire` runs once with `nowMs` set to that deadline and `lastQuery` set to the latest validated outcome (including `stale`, `unavailable` or `timeout`), or `undefined` if no request ran. It receives the original event/capture and current owned state, but no `query`, and returns the same validated decision shape as `postRun`. Expiry does not execute the success `alert`, `response`, `resolve` or `postRun`; omitting `onExpire` keeps expiry silent. A false guard or owner/task cancellation cancels expiry too. A successful reply exactly at the deadline wins if processed before a tick closes that instant; failed replies at that instant expire. Late ticks retain the logical expiry time rather than moving it to receipt time.
 
 Use `eventKind: "ActionEffect"` when a reaction should accept both single-target line 21 and multi-target line 22. The compiler shares the rule's suppression, local state and task ownership across both families. Callbacks retain the original `event.kind` (`Ability` or `NetworkAOEAbility`) and snapshots. The physical `Ability` and `NetworkAOEAbility` matchers remain available for rules requiring one family. `StartsUsing` exposes optional `x`, `y`, `z` and `heading` values; blank producer fields stay blank, and an unavailable coordinate must not become zero.
+
+When a mechanic handles one action across multiple target rows, use `actionExecutionKey(event)` to compare packet identities. It normalizes hexadecimal case and leading zeroes in the source ID, ability ID and action sequence. Keep the lifetime of the mechanic's evidence local to its trigger.
 
 ## Alerts and shared responses
 
@@ -214,13 +242,17 @@ Import `responses` from `$src/content/api`. The trigger still owns matching and 
 }
 ```
 
-Shared factories include `aoe`, `bigAoe`, `spread`, `knockback`, `goLeft`, `goRight`, `getBehind`, direction sequences, `stopMoving`, tankbusters and stacks. `sharedTankBuster` distinguishes self, known tank/healer sharing and known DPS avoidance; an unavailable role retains a general information callout. Their [implementation](../src/content/global/responses/index.ts) and tests define branch/default behavior. Omitted options preserve defaults; explicit `speechKey: undefined` disables speech. A `response` cannot be combined with static `alert`, `resolve` or `outputId`; its `postRun` may complete state/cancellation work but cannot emit additional alerts. Local `ResponseDefinition` values provide a pure `evaluate` returning alerts/diagnostics, without state changes.
+Shared factories include `aoe`, `bigAoe`, `spread`, `knockback`, `goLeft`, `goRight`, `getBehind`, direction sequences, `stopMoving`, tankbusters and stacks. `sharedTankBuster` distinguishes self, known tank/healer sharing and known DPS avoidance; an unavailable role retains a general information callout. `awayFrom(fallback)` identifies whether to move away from the group or a named target and uses the supplied alert when the target is unknown. `interruptOrOut()` adds the cast interruption option when the player's job supports it. Their [implementation](../src/content/global/responses/index.ts) and tests define branch/default behavior. Omitted options preserve defaults; explicit `speechKey: undefined` disables speech. A `response` cannot be combined with static `alert`, `resolve` or `outputId`; its `postRun` may complete state/cancellation work but cannot emit additional alerts. Local `ResponseDefinition` values provide a pure `evaluate` returning alerts/diagnostics, without state changes.
 
 For local decisions, `callout("warning", { severity: "info", durationMs: 10000 })` creates an alert with the same display and speech key. Its default is `alert` for 3000 ms; its options accept the decision alert fields, including values and explicit speech suppression.
+
+`responses.tankBusterSwap()` gives tanks a swap alarm when the cast targets another actor. The target and non-tanks get a buster alert. A missing recipient or a cast that targets its own caster gets a general buster alert. Use `swapWithoutTarget: true` to retain an established swap alarm for tanks when the recipient is unavailable.
 
 Reuse `global.getOut`, `global.sides`, `global.healerGroups`, `global.getTowers`, `global.stackWithPartner`, and `global.tankCleaveOnYou` when both the meaning and wording match. Sharing a message does not change target selection, severity or timing. Dynamic local message families can reference these with `$t(global.getOut)` instead of adding branches just to select a shared key. Keep differing translations and mechanic-specific composite instructions local.
 
 `responses.spread()` defaults to `info`, matching the source response. Use an explicit severity when the mechanic needs it, for example `responses.spread({ severity: "alert" })` for R6S Lightning Storm.
+
+Use `responses.stun()` for stun-only mechanics and `responses.interrupt()` for interrupt-only mechanics. Both name the observed cast source and emit a warning only when the local job has the corresponding capability. Use `responses.stunOrInterrupt()` when either action works. It prefers interrupt when the job has both capabilities.
 
 The global catalog also provides `getUnder`, `stacks`, `cardinals`, `intercards`, `clockwise`, `counterclockwise`, `outSpread`, `tankTethers`, `baitPuddles`, `protean`, `move`, `spreadThenStack`, `defamationOnYou`, `rolePositions`, `getIn`, `near`, `far`, and `avoidTankCleaves`. Preserve singular/plural wording and full/abbreviated compass names when choosing a shared key.
 
@@ -260,6 +292,8 @@ Capture `world.actor(id).reference` when a delayed mechanic depends on that acto
 
 In a request hook, `missingPositionRequest(world, references, evidenceOptions, queryTiming)` selects only actors without usable observed evidence and deduplicates normalized IDs. It returns no request when all evidence is available or any reference is invalid/replaced. Use a guard to drop replaced actors. The observation age/window and host reply age/timeout remain separate explicit budgets; this helper describes a request and never performs I/O.
 
+Use `positionLookup({ maxAgeMs: 1000 })` to share observation criteria across callbacks. Its `sample(world, actor)` accepts an actor ID for current observations. Add `.withQuery({ maxAgeMs: 500, timeoutMs: 500 })` to request evidence for one actor. Pass the captured actor reference to `request(world, capture.actor)` and `sample(world, capture.actor, query)` so both methods check the actor's lifetime against their callback's world snapshot.
+
 Use `world.actorPosition(id, { maxAgeMs, scope: "territory" })` explicitly when field content needs observations across encounter lifetimes. Trigger scope does not select position scope automatically. Territory/source loss still clears the shared evidence; actor removal/reuse and freshness checks apply to both scopes. Neither scope assembles partial memory deltas into a new observation.
 
 ## Timeline cues
@@ -277,7 +311,7 @@ KDL owns timing/control flow; TypeScript binds warnings to stable event IDs. `on
 
 Use [the checked bindings](../tests/fixtures/timeline-authoring/trigger-bindings.ts) with their sibling KDL/catalogs for a complete example. Bind canonical v2 event references; cue lead time cannot precede scope activation. Each loop/reaction occurrence is separate. Preview events reject bindings; shared cue leads must follow choice-window closure. A hidden row can still synchronize and fire cues.
 
-Cue `alert.resolve(world)` resolves its declared message and values at delivery. A measured wait requires both `waitMs` and `elapsedValueKey`; replay must supply input at wait start and completion.
+Cue `alert.resolve(world, state)` resolves its declared message and values at the cue deadline, using the same world and committed state as the cue condition. Delay and measured wait defer delivery. Use `satisfies EncounterDefinition<State>` when an inline resolver needs the encounter's state fields. The resolver accepts an absent state and returns the declared message with its values. A measured wait requires both `waitMs` and `elapsedValueKey`. Replay must supply input at wait start and completion.
 
 An optional cue `condition: ({ state }) => boolean` reads committed encounter state at the cue deadline. Use it for variant-specific advice, such as a warning that depends on the observed Quantum offering total. A false condition skips the alert and leaves the row, sync and cooldown available. Cues crossed by a sparse input see rule work from earlier deadlines and observations available before that input. At the input's own timestamp, a cue sees initial state and receipt-time log rule updates. Scheduled tasks at the exact cue deadline run after the cue.
 

@@ -1,4 +1,4 @@
-import { type EncounterDefinition, callout, canInterrupt, defineEncounter } from "$src/content/api";
+import { type EncounterDefinition, callout, defineEncounter } from "$src/content/api";
 
 const info = { severity: "info" } as const;
 
@@ -41,7 +41,7 @@ export const encounter = defineEncounter({
       id: "mimic-malice",
       eventKind: "StartsUsing",
       match: { abilityId: "AF34", source: "Mimic" },
-      condition: canInterrupt,
+      condition: ({ world }) => world.player.hasCapability("silence"),
       alert: callout("interruptMimic"),
     },
     {

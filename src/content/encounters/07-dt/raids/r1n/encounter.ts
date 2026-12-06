@@ -17,7 +17,7 @@ function mouserTile(x: number, y: number) {
 }
 
 const clearMouser = {
-  instance: (event: { id: string }) => event.id.toUpperCase(),
+  instance: (event: { id: string }) => event.id,
   postRun: () => ({ localState: {}, cancelTasks: true as const }),
 };
 
@@ -37,7 +37,7 @@ export const encounter = defineEncounter({
         },
         StartsUsing: {
           match: { abilityId: "996B" },
-          instance: (event) => event.sourceId.toUpperCase(),
+          instance: (event) => event.sourceId,
           delayMs: 200,
           postRun: ({ localState }) => {
             const tile = localState.tile;

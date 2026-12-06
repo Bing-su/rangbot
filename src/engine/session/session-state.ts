@@ -6,6 +6,8 @@ import type {
   PositionRequest,
 } from "$src/engine/input/position-query";
 import type { Instruction } from "$src/engine/instruction";
+import type { ActionExecution, ExecutionHistory } from "$src/engine/log/action-execution";
+import { hexKey } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 import type { logInput } from "$src/engine/log/log-input";
 import type { overlayInput } from "$src/engine/overlay/overlay-input";
@@ -15,7 +17,7 @@ import { timelineRuntime } from "$src/engine/timeline/timeline-runtime";
 import { world } from "$src/engine/world/world";
 import type { CombatRole } from "$src/resources/ffxiv/jobs";
 import { type ContentSettings, resolveContentOptions } from "$src/settings/content-options";
-import type { z } from "zod";
+import { z } from "zod";
 
 import {
   type ContinuationContext,
@@ -23,6 +25,7 @@ import {
   type SharedState,
   encounterLogRule,
 } from "./encounter-log-rule";
+import { mechanicRounds } from "./mechanic-rounds";
 import type { SourceChange } from "./session-lifecycle";
 import { type SessionContextInput, sessionSchemas as schemas } from "./session-schema";
 
@@ -66,6 +69,7 @@ type LogRuleTask = Readonly<{
   event: ContinuationContext["event"];
   capture: SharedState;
   ownerId: string;
+  roundGroup: string | undefined;
   stateKey: string;
   taskKey: string | undefined;
   dueMs: number;
@@ -84,9 +88,14 @@ type ContentFailure = Readonly<{
 }>;
 
 type Encounter = z.output<typeof schemas.encounterSchema>;
+type ActionObservation = Readonly<
+  | { execution: ActionExecution; skipTimelineAbility?: never }
+  | { execution?: never; skipTimelineAbility: true }
+>;
 
 interface StructuredState {
   signalKinds: ReturnType<typeof timelineInput.inspect>["signalKinds"];
+  abilityExecutionFilter: ReturnType<typeof timelineInput.inspect>["abilityExecutionFilter"];
   chatRules: z.output<typeof hostChatRuleSchema>[];
   frame: ReturnType<typeof timelineRuntime.create>;
   waits: TimelineWait[];
@@ -112,19 +121,31 @@ interface SessionState extends ReturnType<typeof createContexts> {
   elapsedMs: number;
   sharedState: SharedState | undefined;
   mechanicOwner: string | undefined;
+  rounds: ReturnType<typeof mechanicRounds.create>;
   cancellationTriggers: ReadonlySet<string>;
   positionRequests: IssuedPositionRequest[];
   logRuleTasks: LogRuleTask[];
-  logRuleState: Map<string, { localState: RuleState; suppressUntilMs: number; ownerId: string }>;
+  logRuleState: Map<
+    string,
+    {
+      localState: RuleState;
+      suppressUntilMs: number;
+      ownerId: string;
+      roundGroup?: string | undefined;
+    }
+  >;
   encounter: Encounter;
   initialZonePending: boolean;
   rootActorId: string | undefined;
   defeatedActorId: string | undefined;
-  encounterReset: "ended" | "replaced" | undefined;
+  encounterReset: "ended" | "replaced" | "combat-entered" | undefined;
   invocationOffset: number;
   inputKind: Input["kind"] | undefined;
   job: number | undefined;
   logEvent: Readonly<LogEvent> | undefined;
+  actionObservation: ActionObservation | undefined;
+  actionExecutions: ExecutionHistory;
+  executionAbilityIds: ReadonlySet<string> | undefined;
   messages: ReturnType<typeof overlayInput.fromLog>;
   pending: PendingAlert[];
   playerId: string | undefined;
@@ -171,11 +192,12 @@ const createStructured = (encounter: Encounter): StructuredState | undefined => 
     }
     return {
       signalKinds: profile.signalKinds,
+      abilityExecutionFilter: profile.abilityExecutionFilter,
       chatRules: [
         ...profile.chatRules,
         ...encounter.encounterLogRules.flatMap(({ on, task }) => [
           ...encounterLogRule.chatSubscriptions(on),
-          ...(task?.cancelOn === undefined || "triggerId" in task.cancelOn
+          ...(task?.cancelOn === undefined || !("on" in task.cancelOn)
             ? []
             : encounterLogRule.chatSubscriptions(task.cancelOn.on)),
         ]),
@@ -213,7 +235,7 @@ const createStructured = (encounter: Encounter): StructuredState | undefined => 
       if (cancellation === undefined || !("triggerId" in cancellation)) {
         continue;
       }
-      for (const id of [cancellation.triggerId].flat()) {
+      for (const id of cancellation.triggerId) {
         if (!ids.has(id)) {
           throw new Error(`Unknown cancellation trigger ${id} in ${rule.id}`);
         }
@@ -221,6 +243,32 @@ const createStructured = (encounter: Encounter): StructuredState | undefined => 
       }
     }
     return triggers;
+  },
+  executionAbilityIds = (encounter: Encounter) => {
+    const matchers = encounter.resetOn.flatMap((reset) =>
+      "combatTransition" in reset ? [] : [reset],
+    );
+    for (const rule of encounter.encounterLogRules) {
+      matchers.push(rule.on);
+      const cancelOn = rule.task?.cancelOn;
+      if (cancelOn !== undefined && "on" in cancelOn) {
+        matchers.push(cancelOn.on);
+      }
+    }
+    const ids = new Set<string>();
+    for (const { eventKind, match } of matchers) {
+      if (eventKind !== "ActionExecution") {
+        continue;
+      }
+      const values = z.array(z.string()).safeParse([match.abilityId].flat());
+      if (!values.success) {
+        return undefined;
+      }
+      for (const id of values.data) {
+        ids.add(hexKey(id));
+      }
+    }
+    return ids;
   },
   create = (
     // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate discovered and directly authored encounter definitions here.
@@ -240,6 +288,7 @@ const createStructured = (encounter: Encounter): StructuredState | undefined => 
       elapsedMs: 0,
       sharedState: Object.freeze({}),
       mechanicOwner: undefined,
+      rounds: mechanicRounds.create(encounter.mechanicRounds),
       cancellationTriggers: cancellationTriggers(encounter),
       positionRequests: [],
       logRuleTasks: [],
@@ -253,6 +302,9 @@ const createStructured = (encounter: Encounter): StructuredState | undefined => 
       inputKind: undefined,
       job: undefined,
       logEvent: undefined,
+      actionObservation: undefined,
+      actionExecutions: new Map(),
+      executionAbilityIds: executionAbilityIds(encounter),
       messages: Object.freeze([]),
       pending: [],
       playerId: undefined,

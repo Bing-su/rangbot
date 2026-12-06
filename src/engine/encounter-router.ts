@@ -27,13 +27,11 @@ interface RoutedSession extends ReturnType<typeof inputAdapter.create> {
   timelineDiagnostics: TimelineDiagnostic[];
 }
 
-const definitions = z.array(
-    z.strictObject({
-      encounter: z.unknown(),
-      id: z.string().nonempty(),
-      zoneIds: z.array(sessionSchemas.zoneIdentifier).nonempty().optional(),
-    }),
-  ),
+const routeDefinition = z.strictObject({
+    encounter: z.unknown(),
+    id: z.string().nonempty(),
+    zoneIds: z.array(sessionSchemas.zoneIdentifier).nonempty().optional(),
+  }),
   emptyEncounter = { zoneId: "0" },
   contentOwner = (id: string, owner: string) => JSON.stringify(["content", id, owner]),
   project = (source: Session, active: readonly ActiveContent[]): Session => ({
@@ -66,19 +64,25 @@ const definitions = z.array(
   }),
   prepare = (input: readonly RouteDefinition[]) => {
     let invocationOffset = 0;
-    const entries = definitions.parse(input).map((entry) => {
-        const initialSession = session.create(entry.encounter),
-          validated = initialSession.encounter,
-          zones = entry.zoneIds ?? [validated.zoneId],
-          result = {
-            encounter: validated,
-            initialSession,
-            id: entry.id,
-            zoneIds: zones,
-            invocationOffset,
-          };
-        invocationOffset += validated.encounterLogRules.length;
-        return result;
+    const entries = input.map((route) => {
+        try {
+          const entry = routeDefinition.parse(route),
+            initialSession = session.create(entry.encounter),
+            validated = initialSession.encounter,
+            zones = entry.zoneIds ?? [validated.zoneId],
+            result = {
+              encounter: validated,
+              initialSession,
+              id: entry.id,
+              zoneIds: zones,
+              invocationOffset,
+            };
+          invocationOffset += validated.encounterLogRules.length;
+          return result;
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          throw new Error(`${route.id}: ${detail}`, { cause: error });
+        }
       }),
       ids = new Set(entries.map((entry) => entry.id));
     if (ids.size !== entries.length || entries.some((entry) => entry.zoneIds.includes("0"))) {
@@ -119,7 +123,9 @@ const definitions = z.array(
               .filter((entry) => entry.zoneIds.includes(zoneId))
               .map((entry) => {
                 const previous =
-                    state.sessions.find((item) => item.id === entry.id)?.session ??
+                    state.sessions.find(
+                      (item) => item.id === entry.id && item.session.zoneId === zoneId,
+                    )?.session ??
                     // Reuse the prepared timeline; territory entry only needs fresh context and the selected zone.
                     session.setContext(
                       { ...entry.initialSession, encounter: { ...entry.encounter, zoneId } },

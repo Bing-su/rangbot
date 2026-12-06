@@ -1,9 +1,10 @@
 import type { EncounterDefinition } from "$src/content/authoring";
 import { replay } from "$src/engine/replay";
 import { world } from "$src/engine/world/world";
+import { jobIds } from "$src/resources/ffxiv/job-ids";
 import { expect, it, vi } from "vite-plus/test";
 
-import { responses } from "./index";
+import { callout, classifyTarget, responses } from "./index";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -17,14 +18,64 @@ const context = {
   nowMs: 0,
 };
 
+it("classifies actor identity separately from the target's display name", () => {
+  const observed = world.observePlayer(world.empty, "10000001", { elapsedMs: 0, sequence: 1 });
+  const queries = world.queries(observed, 0);
+  expect(classifyTarget(context)).toEqual({ relation: "unknown", name: "Other Player" });
+  expect(classifyTarget({ ...context, world: queries })).toEqual({
+    relation: "other",
+    name: "Other Player",
+  });
+  expect(
+    classifyTarget({
+      event: { ...context.event, targetId: "10000001", target: "" },
+      world: queries,
+    }),
+  ).toEqual({ relation: "self", name: undefined });
+  expect(
+    classifyTarget({
+      event: { ...context.event, targetId: "E0000000" },
+      world: queries,
+    }),
+  ).toEqual({ relation: "unknown", name: "Other Player" });
+});
+
+it("uses the away-from response's explicit fallback for an unverified target", () => {
+  const fallback = callout("global.spread", { severity: "info" });
+  const response = responses.awayFrom(fallback);
+  const observed = world.observePlayer(world.empty, "10000001", { elapsedMs: 0, sequence: 1 });
+  const queries = world.queries(observed, 0);
+  expect(response.evaluate(context).alerts).toEqual([fallback]);
+  expect(response.evaluate({ ...context, world: queries }).alerts).toMatchObject([
+    { messageKey: "global.awayFromPlayer", values: { player: "Other Player" }, severity: "alert" },
+  ]);
+  expect(
+    response.evaluate({
+      ...context,
+      world: queries,
+      event: { ...context.event, targetId: "10000001", target: "" },
+    }).alerts,
+  ).toMatchObject([{ messageKey: "global.awayFromGroup", severity: "alert" }]);
+});
+
+it("keeps the get-out warning when the player's interruption capability is unobserved", () => {
+  const event = { source: "Enemy" };
+  const response = responses.interruptOrOut();
+  expect(response.evaluate({ ...context, event }).alerts).toMatchObject([
+    { messageKey: "global.getOut", severity: "alert" },
+  ]);
+});
+
 it.each([
   ["aoe", "global.aoe", "info"],
   ["bigAoe", "global.bigAoe", "info"],
   ["spread", "global.spread", "info"],
+  ["moveAway", "global.moveAway", "info"],
   ["goLeft", "global.goLeft", "alert"],
   ["goRight", "global.goRight", "alert"],
   ["getBehind", "global.getBehind", "alert"],
   ["stopMoving", "global.stopMoving", "alarm"],
+  ["stopEverything", "global.stopEverything", "alarm"],
   ["knockback", "global.knockback", "alert"],
   ["leftThenRight", "global.leftThenRight", "alert"],
   ["rightThenLeft", "global.rightThenLeft", "alert"],
@@ -142,6 +193,90 @@ it.each([
   });
 });
 
+it.each([
+  {
+    label: "tank targeted",
+    job: jobIds.PLD,
+    targetId: "10000001",
+    target: "Local Player",
+    messageKey: "global.tankBusterOnYou",
+    severity: "alert",
+  },
+  {
+    label: "off tank",
+    job: jobIds.PLD,
+    targetId: "10000002",
+    target: "Other Player",
+    messageKey: "global.tankSwap",
+    severity: "alarm",
+  },
+  {
+    label: "healer with known recipient",
+    job: jobIds.WHM,
+    targetId: "10000002",
+    target: "Other Player",
+    messageKey: "global.tankBusterOnPlayer",
+    severity: "alert",
+    values: { player: "Other Player" },
+  },
+  {
+    label: "unknown role",
+    job: undefined,
+    targetId: "10000002",
+    target: "Other Player",
+    messageKey: "global.tankBusterOnPlayer",
+    severity: "alert",
+    values: { player: "Other Player" },
+  },
+  {
+    label: "sentinel with supplied name",
+    job: jobIds.PLD,
+    targetId: "E0000000",
+    target: "Unknown Recipient",
+    messageKey: "global.tankBuster",
+    severity: "alert",
+  },
+  {
+    label: "caster targeting itself",
+    job: jobIds.PLD,
+    targetId: "40000001",
+    target: "Caster under a different name",
+    messageKey: "global.tankBuster",
+    severity: "alert",
+  },
+])(
+  "selects the tank buster swap response for $label",
+  ({ job, targetId, target, messageKey, severity, values }) => {
+    const receipt = { elapsedMs: 0, sequence: 1 };
+    const observed = world.observePlayer(world.empty, "10000001", receipt);
+    const jobs =
+      job === undefined ? observed : world.observeLocalJob(observed, job, receipt, "playerStats");
+    const input = {
+      ...context,
+      world: world.queries(jobs, 0),
+      event: { ...context.event, targetId, target },
+    };
+    const alerts = responses.tankBusterSwap().evaluate(input).alerts;
+    expect(alerts).toMatchObject([
+      {
+        messageKey,
+        speechKey: messageKey,
+        severity,
+        durationMs: 3000,
+      },
+    ]);
+    expect(alerts?.[0]?.values).toEqual(values);
+  },
+);
+
+it("names a confirmed buster recipient when the local identity is unavailable", () => {
+  expect(responses.tankBusterSwap().evaluate(context).alerts?.[0]).toMatchObject({
+    messageKey: "global.tankBusterOnPlayer",
+    severity: "alert",
+    values: { player: "Other Player" },
+  });
+});
+
 it("accepts target-bearing event families without coupling responses to StartsUsing", () => {
   const definition = {
     id: "structural-events",
@@ -184,12 +319,91 @@ it.each([
   },
 );
 
-it("uses a generic shared buster when neither the target nor role is observed", () => {
+it.each([
+  { targetId: "E0000000", target: "" },
+  { targetId: "E0000000", target: "Name without an actor ID" },
+  { targetId: "40000001", target: "Caster targeting itself" },
+])("uses a generic shared buster for an unavailable named target %#", ({ targetId, target }) => {
   expect(
     responses
       .sharedTankBuster()
-      .evaluate({ ...context, event: { targetId: "E0000000", target: "" } }).alerts?.[0],
+      .evaluate({ ...context, event: { ...context.event, targetId, target } }).alerts?.[0],
   ).toMatchObject({ messageKey: "global.sharedTankBuster", severity: "info" });
+});
+
+it("keeps a confirmed named shared buster target without local identity or role", () => {
+  expect(responses.sharedTankBuster().evaluate(context).alerts?.[0]).toMatchObject({
+    messageKey: "global.sharedTankBusterOnPlayer",
+    severity: "info",
+    values: { player: "Other Player" },
+  });
+});
+
+it.each([
+  {
+    name: "Warrior with both capabilities",
+    job: jobIds.WAR,
+    stun: "global.stunTarget",
+    interrupt: "global.interruptTarget",
+    either: "global.interruptTarget",
+  },
+  {
+    name: "Monk with only stun",
+    job: jobIds.MNK,
+    stun: "global.stunTarget",
+    interrupt: undefined,
+    either: "global.stunTarget",
+  },
+  {
+    name: "Bard with only interrupt",
+    job: jobIds.BRD,
+    stun: undefined,
+    interrupt: "global.interruptTarget",
+    either: "global.interruptTarget",
+  },
+  {
+    name: "White Mage with neither capability",
+    job: jobIds.WHM,
+    stun: undefined,
+    interrupt: undefined,
+    either: undefined,
+  },
+  {
+    name: "unknown job",
+    job: undefined,
+    stun: undefined,
+    interrupt: undefined,
+    either: undefined,
+  },
+])("chooses applicable cast-control callouts for $name", ({ job, stun, interrupt, either }) => {
+  const receipt = { elapsedMs: 0, sequence: 1 };
+  const observed = world.observePlayer(world.empty, "10000001", receipt);
+  const jobs =
+    job === undefined ? observed : world.observeLocalJob(observed, job, receipt, "playerStats");
+  const input = {
+    ...context,
+    event: { source: "Enemy" },
+    world: world.queries(jobs, 0),
+  };
+  for (const [response, key] of [
+    [responses.stun(), stun],
+    [responses.interrupt(), interrupt],
+    [responses.stunOrInterrupt(), either],
+  ] as const) {
+    expect(response.evaluate(input).alerts ?? []).toEqual(
+      key === undefined
+        ? []
+        : [
+            {
+              messageKey: key,
+              speechKey: key,
+              severity: "alert",
+              durationMs: 3000,
+              values: { target: "Enemy" },
+            },
+          ],
+    );
+  }
 });
 
 // Prevent targeted responses from being attached to events that cannot supply target evidence.

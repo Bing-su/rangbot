@@ -203,6 +203,19 @@ describe("structured timelines in ordered sessions", () => {
     expect(changed.session.structured?.frame.running).toBe(false);
   });
 
+  it("keeps the timeline running when only the local actor ID spelling changes", () => {
+    const player = advance(
+      start(),
+      log(3, 500, "[12:00:00.000] ChangePrimaryPlayer 02:100000AB:One"),
+    );
+    const same = advance(
+      player,
+      log(4, 600, "[12:00:00.000] ChangePrimaryPlayer 02:00100000ab:One"),
+    );
+    expect(same.session.playerId).toBe("100000AB");
+    expect(same.session.structured?.frame.running).toBe(true);
+  });
+
   it("keeps duplicate territory behavior and the same-source received order explicit", () => {
     const notice = log(3, 500, "[12:00:00.000] Territory 01:123:Fixture"),
       duplicate = advance(start(), notice),

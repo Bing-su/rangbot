@@ -1,9 +1,9 @@
 import {
   type EncounterDefinition,
   callout,
-  canInterrupt,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -60,12 +60,6 @@ export const encounter = defineEncounter({
       delayMs: ({ event }) => Math.max(0, event.durationMs - 4000),
       postRun: ({ event }) => marchWarning("march", event.effectId),
     },
-    {
-      id: "malignant-mucus",
-      eventKind: "StartsUsing",
-      match: { abilityId: "96FD", source: boss },
-      condition: canInterrupt,
-      response: responses.stunOrInterrupt(),
-    },
+    onCast("malignant-mucus", { abilityId: "96FD", source: boss }, responses.interrupt()),
   ],
 } satisfies EncounterDefinition);

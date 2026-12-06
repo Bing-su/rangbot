@@ -54,6 +54,19 @@ const rotatedOrbWave = () => [
   cast(17, 2000, "91C3"),
 ];
 
+it.each(["994D", "0994D", "0000994E"])(
+  "keeps Ttokrrone as the root actor after sphere cast %s",
+  (id) => {
+    const sphere = { id: "40000002", name: "모래 구체" };
+    const { current } = run("dt-hunt-ttokrrone", [
+      cast(2, 100, "91DB"),
+      log(3, 200, combatInput.cast(id, sphere)),
+    ]);
+    expect(current.rootActorId).toBe(boss.id);
+    expect(current.encounterReset).toBeUndefined();
+  },
+);
+
 it.each([
   [topLeft, topRight, "front", "Get Under + Front", "대상 아래로 + 앞"],
   [bottomLeft, bottomRight, "back", "Get Under + Back", "대상 아래로 + 뒤"],

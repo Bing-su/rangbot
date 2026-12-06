@@ -1,4 +1,6 @@
 // Fixed event times and sequences make ordering and resets explicit.
+import { combatInput } from "$project/tests/helpers/combat-input";
+import { encounterDriver } from "$project/tests/helpers/encounter-driver";
 import { diagram } from "$src/content/instructions";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -15,8 +17,47 @@ const castRule = (abilityId: string, messageKey: string) => ({
   }),
   castTimeline = 'timeline 2 "Cast alerts" { start "StartsUsing" id="F63";}';
 
-const parsedAbility = (index: number) =>
-  `[23:52:29.585] ActionEffect 15:10000001:Player:406F:Action:40000001:Dummy:722003:858E0000:1B:406F8000:0:0:0:0:0:0:0:0:0:0:0:0:44:44:0:10000:::253.56:-214.08:105.98:-2.43:206712:206712:10000:10000:::245.39:-238.26:111.49:0.42:002118CF:${index}:2:00::01:406F:406F:0.600:8D5A`;
+const parsedAbility = (index: number, packetSequence = "002118CF") =>
+  `[23:52:29.585] AOEActionEffect 16:10000001:Player:406F:Action:40000001:Dummy:722003:858E0000:1B:406F8000:0:0:0:0:0:0:0:0:0:0:0:0:44:44:0:10000:::253.56:-214.08:105.98:-2.43:206712:206712:10000:10000:::245.39:-238.26:111.49:0.42:${packetSequence}:${index}:2:00::01:406F:406F:0.600:8D5A`;
+
+it("resets a log-only encounter before handling its combat-entry rule", () => {
+  const run = encounterDriver(
+    {
+      encounter: {
+        zoneId: "123",
+        resetOn: [{ combatTransition: "entered" }],
+        initialState: () => ({ prepared: false, opened: false }),
+        encounterLogRules: [
+          {
+            ...castRule("F63", "prepare"),
+            updateState: () => ({ prepared: true, opened: false }),
+          },
+          {
+            id: "opening",
+            scope: "encounter",
+            on: { eventKind: "InCombat", match: { inGameCombat: true, isGameChanged: true } },
+            updateState: ({ state }: { state: Readonly<{ prepared: boolean }> }) => ({
+              ...state,
+              opened: true,
+            }),
+            alert: { messageKey: "opening" },
+          },
+        ],
+      },
+    },
+    "combat-entry",
+  );
+  run.next({ kind: "zoneSnapshot", zoneId: "123", elapsedMs: 0 });
+  run.log(1, "260 104:0:0:0:0");
+  run.log(2, combatInput.cast("F63", { id: "40000001", name: "Boss" }));
+  expect(run.session.sharedState).toEqual({ prepared: true, opened: false });
+  const started = run.log(3, "260 104:0:1:0:1");
+  expect(started).toMatchObject({
+    contentFailures: [],
+    sharedState: { prepared: false, opened: true },
+    alerts: [{ messageKey: "opening" }],
+  });
+});
 
 describe("timeline triggers", () => {
   it("rejects timeline triggers with neither visible nor audible output", () => {
@@ -230,6 +271,199 @@ describe("timeline triggers", () => {
   });
 });
 describe("ability-execution synchronization", () => {
+  const caster = { id: "400000AB", name: "Boss" };
+  const effect = (actionSequence: string, targetIndex?: number) =>
+    combatInput.action(
+      "A001",
+      caster,
+      targetIndex === undefined
+        ? { actionSequence }
+        : { actionSequence, targetIndex, targetCount: 3 },
+    );
+  const startWithSync = (matcher = `id="A001" source="${caster.name}"`) => {
+    const run = encounterDriver(
+      {
+        encounter: {
+          zoneId: "326",
+          timeline: `timeline 2 "Effect rows" {
+          start GameLog code="0038" line="begin"
+          wipe SystemLogMessage id="7DE"
+          sync 5 Ability before=2 after=2 ${matcher}
+          event next 15 name=Next
+        }`,
+        },
+      },
+      "ability-effects",
+    );
+    run.next(combatInput.zone(1, 0, "326"));
+    run.log(1000, "ChatLog 00:0038::begin");
+    return run;
+  };
+  const origin = (run: ReturnType<typeof startWithSync>) =>
+    run.session.structured?.frame.clocks[0]?.originMs;
+
+  it.each([
+    ["21 then 22", effect("A1"), effect("000000a1", 1)],
+    ["22 then 21", effect("A1", 1), effect("000000a1")],
+    ["22 without target zero", effect("A1", 1), effect("000000a1", 2)],
+  ])("uses the first received row for %s", (_label, first, sibling) => {
+    const run = startWithSync();
+    run.log(5500, first);
+    expect(origin(run)).toBe(500);
+    run.log(5600, sibling);
+    expect(origin(run)).toBe(500);
+    run.log(5700, effect("A2"));
+    expect(origin(run)).toBe(700);
+    expect(run.failures).toEqual([]);
+  });
+
+  it("does not reopen a target batch after unrelated actions or another use of the ability", () => {
+    const run = startWithSync();
+    run.log(5500, effect("A1", 2));
+    expect(origin(run)).toBe(500);
+    for (let index = 0; index < 96; index += 1) {
+      run.log(5501 + index, combatInput.action("A002", caster));
+    }
+    expect(run.session.actionExecutions.get(caster.id)?.has("A002")).toBe(false);
+    run.log(5650, effect("A2", 0));
+    expect(origin(run)).toBe(650);
+    run.log(5700, effect("A1", 1));
+    expect(origin(run)).toBe(650);
+    expect(run.failures).toEqual([]);
+  });
+
+  it("retains a target-sensitive execution even when its first target cannot sync", () => {
+    const run = startWithSync('id="A001" targetId="10000002"');
+    const target = { id: "10000002", name: "Other" };
+    run.log(5500, effect("A1"));
+    run.log(
+      5600,
+      combatInput.action("A001", caster, {
+        target,
+        actionSequence: "000000a1",
+        targetIndex: 1,
+        targetCount: 3,
+      }),
+    );
+    expect(origin(run)).toBe(1000);
+
+    run.log(
+      5700,
+      combatInput.action("A001", caster, {
+        target,
+        actionSequence: "A2",
+        targetIndex: 1,
+        targetCount: 3,
+      }),
+    );
+    expect(origin(run)).toBe(700);
+  });
+
+  it("keeps the first spelling of an execution when a later row has leading zeroes", () => {
+    const run = startWithSync('{ regex id "0000A001"; }');
+    run.log(5500, effect("A1"));
+    run.log(
+      5600,
+      combatInput.action("0000A001", caster, {
+        actionSequence: "A1",
+        targetIndex: 1,
+        targetCount: 3,
+      }),
+    );
+    expect(origin(run)).toBe(1000);
+    run.log(5700, combatInput.action("0000A001", caster, { actionSequence: "A2" }));
+    expect(origin(run)).toBe(700);
+  });
+
+  it("syncs on the first row when a literal ability ID differs only in padding", () => {
+    const run = startWithSync('id="0000a001"');
+    run.log(5500, effect("A1"));
+    expect(origin(run)).toBe(500);
+    run.log(5600, combatInput.action("0000A001", caster, { actionSequence: "000a1" }));
+    expect(origin(run)).toBe(500);
+  });
+
+  it("supports regex-only Ability matchers", () => {
+    const run = startWithSync('sourceId="400000AB" { regex id "A00[12]"; }');
+    run.log(5500, effect("A1", 1));
+    expect(origin(run)).toBe(500);
+    run.log(5600, effect("A1"));
+    expect(origin(run)).toBe(500);
+    const unrelated = { id: "400000BC", name: "Other" };
+    run.log(5650, combatInput.action("A002", unrelated));
+    expect(run.session.actionExecutions.has(unrelated.id)).toBe(false);
+    run.log(5700, combatInput.action("A002", caster));
+    expect(origin(run)).toBe(700);
+  });
+
+  it("filters fixed-width Ability patterns without changing which row owns the execution", () => {
+    const run = startWithSync('{ regex id "A00[12]|0000A00[34]"; }');
+    run.log(5300, combatInput.action("A005", caster));
+    expect(run.session.actionExecutions.size).toBe(0);
+
+    run.log(5400, combatInput.action("A003", caster, { actionSequence: "A1" }));
+    run.log(
+      5500,
+      combatInput.action("0000A003", caster, {
+        actionSequence: "000000a1",
+        targetIndex: 1,
+        targetCount: 2,
+      }),
+    );
+    expect(origin(run)).toBe(1000);
+
+    run.log(
+      5600,
+      combatInput.action("0000A003", caster, {
+        actionSequence: "A2",
+        targetIndex: 1,
+        targetCount: 2,
+      }),
+    );
+    expect(origin(run)).toBe(600);
+    run.log(5700, combatInput.action("A003", caster, { actionSequence: "a2" }));
+    expect(origin(run)).toBe(600);
+    run.log(5800, combatInput.action("A002", caster));
+    expect(origin(run)).toBe(800);
+  });
+
+  it("keeps target batches across a wipe and clears them on entry to the same zone ID", () => {
+    const run = startWithSync();
+    run.log(5500, effect("A1", 0));
+    run.log(5600, "SystemLogMessage 29:80000001:7DE:0:0:F");
+    run.log(6000, "ChatLog 00:0038::begin");
+    run.log(10500, effect("A1", 1));
+    expect(origin(run)).toBe(6000);
+
+    run.log(10600, "Territory 01:326:Zone");
+    expect(origin(run)).toBe(6000);
+    run.log(10700, effect("A1", 1));
+    expect(origin(run)).toBe(5700);
+    expect(run.failures).toEqual([]);
+  });
+
+  it("keeps the prior action history when the next territory entry is missing", () => {
+    const run = startWithSync();
+    run.log(5500, effect("A1", 0));
+    expect(origin(run)).toBe(500);
+    run.log(5600, "SystemLogMessage 29:80000001:7DE:0:0:F");
+
+    // The next instance reuses the packet number, and its territory entry is absent.
+    run.log(120_000, "ChatLog 00:0038::begin");
+    const reused = effect("000000a1", 1).split("|");
+    reused[1] = "2021-07-27T12:50:22.4630000-04:00";
+    run.log(124_750, reused.join("|"));
+    expect(run.upcoming()).toEqual([{ id: "next", remainingMs: 10_250 }]);
+
+    run.log(125_500, effect("A2"));
+    expect(run.upcoming()).toEqual([{ id: "next", remainingMs: 10_000 }]);
+    run.log(125_600, "Territory 01:326:Zone");
+    reused[1] = "2021-07-27T12:50:23.7130000-04:00";
+    run.log(126_000, reused.join("|"));
+    expect(run.upcoming()).toEqual([{ id: "next", remainingMs: 10_000 }]);
+    expect(run.failures).toEqual([]);
+  });
+
   it("resynchronizes execution anchors only within their configured window", () => {
     const encounter = {
         timeline: `timeline 2 "Execution sync" {
@@ -257,7 +491,7 @@ describe("ability-execution synchronization", () => {
       early = session.step(started, {
         elapsedMs: 4900,
         kind: "log",
-        line: parsedAbility(0),
+        line: parsedAbility(0, "002118CE"),
         sequence: 3,
       }),
       valid = session.step(early, {
@@ -266,18 +500,31 @@ describe("ability-execution synchronization", () => {
         line: parsedAbility(0),
         sequence: 4,
       }),
-      other = session.step(valid, {
+      interleaved = session.step(valid, {
+        elapsedMs: 5100,
+        kind: "log",
+        line: parsedAbility(0, "002118D0").replace(":406F:Action:", ":4070:Action:"),
+        sequence: 5,
+      }),
+      other = session.step(interleaved, {
         elapsedMs: 5500,
         kind: "log",
-        line: parsedAbility(1),
-        sequence: 5,
+        line: parsedAbility(1, "002118cf"),
+        sequence: 6,
       });
     expect(early.structured?.frame.clocks[0]?.originMs).toBe(1000);
     expect(valid.structured?.frame.clocks[0]?.originMs).toBe(0);
     expect(other.structured?.frame.clocks[0]?.originMs).toBe(0);
   });
-  it("uses the first target of an ability, not its cast or later targets", () => {
+  it.each([0, 1])("starts on the first received effect row at index %s", (firstIndex) => {
     const encounter = {
+        encounterLogRules: [
+          {
+            id: "per-target",
+            on: { eventKind: "NetworkAOEAbility", match: { targetId: "40000002" } },
+            alert: { messageKey: "targetReceived" },
+          },
+        ],
         timeline: `timeline 2 "First target" {
     start "Ability" id="406F"
     event "next" 5 name="Next"
@@ -300,18 +547,28 @@ describe("ability-execution synchronization", () => {
       other = session.step(cast, {
         elapsedMs: 2000,
         kind: "log",
-        line: parsedAbility(1),
+        line: parsedAbility(firstIndex),
         sequence: 3,
       }),
       executed = session.step(other, {
         elapsedMs: 3000,
         kind: "log",
-        line: parsedAbility(0),
+        line: parsedAbility(1 - firstIndex).replace(":40000001:Dummy:", ":40000002:Other:"),
         sequence: 4,
       });
     expect(session.upcoming(cast, 1)).toEqual([]);
-    expect(session.upcoming(other, 1)).toEqual([]);
-    expect(session.upcoming(executed, 1)).toEqual([{ id: "next", remainingMs: 5000 }]);
+    expect(session.upcoming(other, 1)).toEqual([{ id: "next", remainingMs: 5000 }]);
+    expect(session.upcoming(executed, 1)).toEqual([{ id: "next", remainingMs: 4000 }]);
+    expect(executed.alerts).toMatchObject([{ messageKey: "targetReceived" }]);
+
+    const reset = session.step(executed, { elapsedMs: 3500, kind: "reset", sequence: 5 });
+    const restarted = session.step(reset, {
+      elapsedMs: 4000,
+      kind: "log",
+      line: parsedAbility(firstIndex),
+      sequence: 6,
+    });
+    expect(session.upcoming(restarted, 1)).toEqual([{ id: "next", remainingMs: 5000 }]);
   });
 });
 

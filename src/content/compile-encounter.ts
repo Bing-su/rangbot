@@ -6,6 +6,7 @@ import {
 } from "$src/compiler/timeline-translations";
 import { type ChatTextMode, chatText, chatTextMode } from "$src/engine/chat/chat-rule-schema";
 import { type CatalogSources, readCatalogs } from "$src/engine/content-catalog";
+import { hexKey } from "$src/engine/log/hex-field";
 import type { SharedState } from "$src/engine/session/encounter-log-rule";
 import { sessionSchemas } from "$src/engine/session/session-schema";
 import { translationRules } from "$src/engine/translation-rules";
@@ -19,17 +20,22 @@ import {
 } from "$src/settings/content-options";
 import { z } from "zod";
 
-import type { EncounterDefinition } from "./authoring";
+import type { AuthoredTask, CueAlert, EncounterDefinition } from "./authoring";
 import { compileResponse } from "./compile-response";
 import { readGlobalCatalogs } from "./global/messages";
 import type { EncounterRegistration } from "./registration";
 import { triggerMatch } from "./trigger-match";
 import type { Match } from "./trigger-match";
 
-type Cue = Omit<
-  Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>,
-  "condition"
-> & { condition?: unknown };
+type AuthoredCue = Extract<NonNullable<EncounterDefinition["triggers"]>[number], { on: unknown }>;
+type CueResolver = NonNullable<AuthoredCue["alert"]["resolve"]>;
+type Cue = Omit<AuthoredCue, "condition" | "alert"> & {
+  condition?: unknown;
+  alert: Omit<AuthoredCue["alert"], "resolve"> & {
+    // Keep the world and result contract when storing resolvers with different state types.
+    resolve?: (world: Parameters<CueResolver>[0], state: never) => ReturnType<CueResolver>;
+  };
+};
 type Alert = { messageKey: string; speechKey?: string | undefined };
 type Binding = {
   condition?: unknown;
@@ -37,7 +43,7 @@ type Binding = {
   delayMs?: unknown;
   guard?: unknown;
   instance?: unknown;
-  task?: unknown;
+  task?: AuthoredTask<never, never>;
   initialLocalState?: unknown;
   preRun?: unknown;
   outputId?: unknown;
@@ -60,7 +66,8 @@ type LogDefinition =
   | (Rule & Binding & { eventKind: string })
   | (Rule & {
       eventGroup: string;
-      events: Readonly<Record<string, Binding>>;
+      events: Readonly<Record<string, Binding | readonly Binding[]>>;
+      round?: { startOn: string | readonly string[]; endOn?: string | readonly string[] };
       match?: Match | undefined;
       condition?: unknown;
     });
@@ -73,7 +80,10 @@ type Definition = {
   resetOn?: EncounterDefinition["resetOn"];
   triggers?: readonly (Cue | LogDefinition)[];
 };
-type EncounterFactory = (compiled: CompiledContent) => EncounterRegistration;
+type EncounterMetadata = Pick<EncounterRegistration, "id" | "zoneIds" | "settings">;
+type EncounterFactory = ((compiled: CompiledContent) => EncounterRegistration) & {
+  readonly metadata: EncounterMetadata;
+};
 
 type Captured<T> = T extends { capture: (...args: never[]) => infer Capture }
   ? Capture
@@ -120,8 +130,11 @@ type InvalidConsumers<Value, Capture, Options> = Value extends (context: infer C
 type InvalidBinding<Hooks, Options> = Hooks extends object
   ? InvalidConsumers<Hooks, Captured<Hooks>, Options>
   : never;
+type InvalidHandler<Handler, Options> = Handler extends readonly (infer Item)[]
+  ? InvalidBinding<Item, Options>
+  : InvalidBinding<Handler, Options>;
 type InvalidHandlers<Events, Options> = Events extends object
-  ? { [Kind in keyof Events]-?: InvalidBinding<Events[Kind], Options> }[keyof Events]
+  ? { [Kind in keyof Events]-?: InvalidHandler<Events[Kind], Options> }[keyof Events]
   : never;
 type InvalidTrigger<Trigger, Options> = Trigger extends { events: infer Events }
   ? InvalidBinding<Omit<Trigger, "events">, Options> | InvalidHandlers<Events, Options>
@@ -134,18 +147,34 @@ type IncompatibleTrigger<Trigger, Options> = Trigger extends {
     ? never
     : `Trigger "${Id}" requires options or capture values it cannot receive`
   : never;
+type EncounterState<D> = D extends { readonly initialState: () => infer State extends SharedState }
+  ? State
+  : SharedState;
+type IncompatibleCueResolver<Trigger, State extends SharedState> = Trigger extends {
+  readonly id: infer Id extends string;
+  readonly on: { readonly kind: "timelineCue" };
+  readonly alert: { readonly resolve?: infer Resolve };
+}
+  ? [Resolve] extends [CueAlert<State>["resolve"]]
+    ? never
+    : `Timeline cue "${Id}" resolver requires state it cannot receive`
+  : never;
 type IncompatibleTriggers<D> = D extends {
   readonly triggers?: infer Triggers extends readonly unknown[];
 }
-  ? IncompatibleTrigger<Triggers[number], EncounterOptions<D>>
+  ? | IncompatibleTrigger<Triggers[number], EncounterOptions<D>>
+    | IncompatibleCueResolver<Triggers[number], EncounterState<D>>
   : never;
 
 // Collect failures before checking the definition as a whole. Rebuilding a union can let an
-// invalid variant match the shape of a different variant that has no hook.
+// invalid variant match the shape of a different variant that has no hook. The broad Definition
+// used by Parameters<typeof compileEncounter> has already erased the cue's state requirement.
 declare const incompatibleHooks: unique symbol;
-type CheckedDefinition<D> = [IncompatibleTriggers<D>] extends [never]
+type CheckedDefinition<D> = Definition extends D
   ? unknown
-  : { readonly [incompatibleHooks]: IncompatibleTriggers<D> };
+  : [IncompatibleTriggers<D>] extends [never]
+    ? unknown
+    : { readonly [incompatibleHooks]: IncompatibleTriggers<D> };
 
 const textModeSchema = chatTextMode.default("exact"),
   directTextSchema = z.union([chatText, z.array(chatText).nonempty()]),
@@ -160,29 +189,47 @@ const textModeSchema = chatTextMode.default("exact"),
   cueIdsSchema = z.array(sessionSchemas.timelineEntryId),
   observedKinds = (kind: string) =>
     kind === "ActionEffect" ? ["Ability", "NetworkAOEAbility"] : [kind],
-  bindEncounter = (definition: Definition, compiled: CompiledContent): EncounterRegistration => {
+  zoneIdsSchema = z
+    .array(
+      z
+        .string()
+        .regex(/^[0-9a-f]{1,8}$/i)
+        .transform(hexKey),
+    )
+    .nonempty()
+    .refine((regions) => new Set(regions).size === regions.length && !regions.includes("0")),
+  encounterMetadata = (definition: Definition): EncounterMetadata => {
+    const zoneIds = zoneIdsSchema.parse(alternatives(definition.zoneId));
+    const { id } = definition;
+    if (definition.settings === undefined) {
+      return { id, zoneIds };
+    }
+    const settings = contentSettingsSchema.parse(definition.settings);
+    for (const option of settings.options) {
+      optionStorageKey(id, option.id);
+    }
+    return { id, zoneIds, settings };
+  },
+  bindEncounter = (
+    definition: Definition,
+    compiled: CompiledContent,
+    { zoneIds, settings }: EncounterMetadata,
+  ): EncounterRegistration => {
     const triggers = definition.triggers ?? [],
       ids = new Set(triggers.map(({ id }) => id));
     if (ids.size !== triggers.length || triggers.some(({ id }) => id.trim() === "")) {
       throw new Error(`Encounter trigger IDs must be nonempty and unique: ${definition.id}`);
     }
-    const zoneIds = z
-      .array(
-        z
-          .string()
-          .regex(/^[0-9a-f]{1,8}$/i)
-          .transform((id) => id.toUpperCase().replace(/^0+(?=.)/, "")),
-      )
-      .nonempty()
-      .refine((regions) => new Set(regions).size === regions.length && !regions.includes("0"))
-      .parse(alternatives(definition.zoneId));
     const { en: english, ko: korean } = compiled.catalogs,
       text = resolveLogText([english.logText, korean.logText]),
       { messageContract } = compiled,
-      settings =
-        definition.settings === undefined
-          ? undefined
-          : contentSettingsSchema.parse(definition.settings),
+      names = new Map<string, string[] | undefined>(),
+      resolveName = (value: string) => {
+        if (!names.has(value)) {
+          names.set(value, nameValues([english, korean], value));
+        }
+        return names.get(value);
+      },
       translatedMatch = (match: Match): Match =>
         Object.fromEntries(
           Object.entries(match).map(([field, value]) => {
@@ -191,7 +238,7 @@ const textModeSchema = chatTextMode.default("exact"),
             }
             const values = alternatives(value).map((entry) => z.string().safeParse(entry).data),
               translated = values.map((entry) =>
-                entry === undefined ? undefined : nameValues([english, korean], entry),
+                entry === undefined ? undefined : resolveName(entry),
               );
             if (translated.every((patterns) => patterns === undefined)) {
               return [field, value];
@@ -250,21 +297,25 @@ const textModeSchema = chatTextMode.default("exact"),
             translatedMatch(specific),
             { eventKind, id, textMode },
           ),
-          task = sessionSchemas.taskSchema.parse(hooks.task);
+          task = hooks.task,
+          cancellation = sessionSchemas.taskCancellationSchema.parse(task?.cancelOn);
         return {
           ...hooks,
           task:
-            task?.cancelOn === undefined || "triggerId" in task.cancelOn
+            cancellation === undefined
               ? task
               : {
                   ...task,
-                  cancelOn: {
-                    ...task.cancelOn,
-                    on: {
-                      ...task.cancelOn.on,
-                      match: translatedMatch(task.cancelOn.on.match),
-                    },
-                  },
+                  cancelOn:
+                    "on" in cancellation
+                      ? {
+                          ...cancellation,
+                          on: {
+                            ...cancellation.on,
+                            match: translatedMatch(cancellation.on.match),
+                          },
+                        }
+                      : cancellation,
                 },
           order,
           phases: phase === undefined ? undefined : alternatives(phase),
@@ -277,15 +328,15 @@ const textModeSchema = chatTextMode.default("exact"),
         };
       };
     if (settings !== undefined) {
-      for (const option of settings.options) {
-        optionStorageKey(definition.id, option.id);
-      }
       for (const key of optionTextKeys(settings)) {
         if (!Object.hasOwn(english.settings, key) || !Object.hasOwn(korean.settings, key)) {
           throw new Error(`Missing content settings text: ${definition.id}/${key}`);
         }
       }
     }
+    type ResetMatcher =
+      | ReturnType<typeof bind>["on"]
+      | z.input<typeof sessionSchemas.combatResetSchema>;
     const registration: EncounterRegistration = {
       id: definition.id,
       zoneIds,
@@ -297,13 +348,28 @@ const textModeSchema = chatTextMode.default("exact"),
         timeline: compiled.timeline,
         initialState: definition.initialState,
         rootActor: definition.rootActor,
-        resetOn: definition.resetOn?.flatMap((rule) =>
-          observedKinds(rule.eventKind).map(
+        resetOn: definition.resetOn?.flatMap<ResetMatcher>((rule) => {
+          if ("combatTransition" in rule) {
+            return [rule];
+          }
+          return observedKinds(rule.eventKind).map(
             (kind) => bind({ match: rule.match }, kind, 0, `${definition.id}/reset`).on,
-          ),
-        ),
+          );
+        }),
 
         zoneId: zoneIds[0],
+        mechanicRounds: triggers.flatMap((rule) => {
+          if (!("events" in rule) || rule.round === undefined) {
+            return [];
+          }
+          return [
+            {
+              groupId: rule.id,
+              startOn: alternatives(rule.round.startOn),
+              endOn: rule.round.endOn === undefined ? [] : alternatives(rule.round.endOn),
+            },
+          ];
+        }),
         encounterLogRules: triggers.flatMap((rule, order) => {
           if ("on" in rule) {
             return [];
@@ -319,24 +385,25 @@ const textModeSchema = chatTextMode.default("exact"),
             );
           }
           // The group name provides contextual typing. The handler keys determine dispatch.
-          const entries = Object.entries(rule.events);
-          if (entries.length === 0) {
-            throw new Error(`Event group requires at least one handler: ${rule.id}`);
-          }
-          return entries.flatMap(([eventKind, handler]) =>
-            observedKinds(eventKind).map((kind) =>
-              Object.assign(bind(handler, kind, order, rule.id, rule.match), {
-                id:
-                  eventKind === "ActionEffect"
-                    ? JSON.stringify([rule.id, eventKind, kind])
-                    : JSON.stringify([rule.id, kind]),
-                groupId: rule.id,
-                groupCondition: rule.condition,
-                scope: rule.scope,
-                suppressMs: handler.suppressMs ?? rule.suppressMs,
+          const groupRules = Object.entries(rule.events).flatMap(([eventKind, handlers]) =>
+            alternatives(handlers).flatMap((handler, index) =>
+              observedKinds(eventKind).map((kind) => {
+                const id =
+                  eventKind === "ActionEffect" ? [rule.id, eventKind, kind] : [rule.id, kind];
+                return Object.assign(bind(handler, kind, order, rule.id, rule.match), {
+                  id: JSON.stringify(isList(handlers) ? [...id, index] : id),
+                  groupId: rule.id,
+                  groupCondition: rule.condition,
+                  scope: rule.scope,
+                  suppressMs: handler.suppressMs ?? rule.suppressMs,
+                });
               }),
             ),
           );
+          if (groupRules.length === 0) {
+            throw new Error(`Event group requires at least one handler: ${rule.id}`);
+          }
+          return groupRules;
         }),
         timelineTriggers: triggers.flatMap((rule, order) => {
           if (!("on" in rule)) {
@@ -374,7 +441,13 @@ const encounterFactorySchema = z
 const defineEncounter = <const D extends Definition>(
   definition: D & NoInfer<CheckedDefinition<D>>,
 ): EncounterFactory => {
-  const prepare: EncounterFactory = (compiled) => bindEncounter(definition, compiled);
+  const metadata = encounterMetadata(definition);
+  const prepare = Object.assign(
+    (compiled: CompiledContent) => bindEncounter(definition, compiled, metadata),
+    {
+      metadata,
+    },
+  );
   encounterFactories.add(prepare);
   return prepare;
 };
@@ -387,6 +460,7 @@ function compileEncounter<const D extends Definition>(
   return bindEncounter(
     definition,
     compileContent(readCatalogs(sources), readGlobalCatalogs(), timeline),
+    encounterMetadata(definition),
   );
 }
 

@@ -6,6 +6,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
+import { actorIdSchema } from "$src/engine/actor-id";
 
 import { positionTriggers } from "./positions";
 import type { State } from "./state";
@@ -33,7 +34,7 @@ const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: "C32E", source: boss },
       delayMs: 100,
-      task: { key: () => "flares", policy: "once" },
+      task: { key: () => "flares", policy: "keepPending" },
       updateState: ({ state, event }) =>
         state.flareTargets.includes(event.targetId)
           ? state
@@ -65,7 +66,7 @@ const encounter = defineEncounter({
       id: "dimension-zero",
       eventKind: "headMarker",
       match: { markerId: "02CF" },
-      condition: ({ event }) => /^1[0-9A-F]{7}$/i.test(event.data0 ?? ""),
+      condition: ({ event }) => actorIdSchema.safeParse(event.data0).data?.startsWith("1") === true,
       postRun: ({ world, event }) => {
         const target = world.actor(event.data0);
         const name = world.partyRoster()?.event.party.find(({ id }) => target.matches(id))?.name;

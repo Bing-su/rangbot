@@ -1,6 +1,6 @@
 import { josa } from "es-hangul";
 import { escapeRegExp } from "es-toolkit";
-import { createInstance } from "i18next";
+import { createInstance, type i18n } from "i18next";
 import { z } from "zod";
 
 /* oxlint-disable unicorn/no-array-sort -- Sort only newly allocated placeholder arrays; the runtime targets ES2022. */
@@ -226,11 +226,23 @@ const josaPairs = [
       ? []
       : templateParameters(analysis, "en", first, new Set([`en/${key}`]));
   },
+  validateMessages = (analysis: MessageAnalysis): void => {
+    for (const locale of ["en", "ko"] as const) {
+      for (const [key, value] of Object.entries(analysis.catalogs[locale].messages)) {
+        for (const alternative of [value].flat()) {
+          templateParameters(analysis, locale, alternative, new Set([`${locale}/${key}`]));
+        }
+      }
+    }
+  },
   messageParameters = (catalogs: Catalogs, key: string): string[] =>
     parametersForMessage(createMessageAnalysis(catalogs), key),
   messageContract = (catalogs: Catalogs): Record<string, string[]> => {
     // One analysis owns one validation pass; later edits or another catalog cannot reuse stale results.
+    catalogRules(catalogs.en);
+    catalogRules(catalogs.ko);
     const analysis = createMessageAnalysis(catalogs);
+    validateMessages(analysis);
     return Object.fromEntries(
       Object.keys(catalogs.en.messages).map((key) => [key, parametersForMessage(analysis, key)]),
     );
@@ -268,52 +280,52 @@ const josaPairs = [
         expandMessageTerms(catalog, message),
       ]),
     ),
-  validateMessages = (catalogs: Catalogs): void => {
-    const analysis = createMessageAnalysis(catalogs);
-    for (const locale of ["en", "ko"] as const) {
-      for (const [key, value] of Object.entries(catalogs[locale].messages)) {
-        for (const alternative of [value].flat()) {
-          templateParameters(analysis, locale, alternative, new Set([`${locale}/${key}`]));
-        }
-      }
-    }
-  },
   instances = new WeakMap<
     ReturnType<typeof createInstance>,
     { en: Catalog; ko: Catalog; missingReference: boolean }
   >(),
-  createContentI18n = async (language: string, { en: english, ko: korean }: Catalogs) => {
-    const instance = createInstance(),
-      state = { en: english, ko: korean, missingReference: false };
+  createContentI18n = (language: string, { en: english, ko: korean }: Catalogs) => {
+    const state = { en: english, ko: korean, missingReference: false };
     catalogRules(english);
     catalogRules(korean);
-    await instance.init({
-      fallbackLng: "en",
-      interpolation: { escapeValue: false },
-      keySeparator: false,
-      lng: language,
-      nsSeparator: false,
-      parseMissingKeyHandler: (_key, defaultValue) => {
-        if (defaultValue === undefined) {
-          state.missingReference = true;
+    const instance = createInstance(
+      {
+        fallbackLng: "en",
+        initAsync: false,
+        interpolation: { escapeValue: false },
+        keySeparator: false,
+        lng: language,
+        nsSeparator: false,
+        parseMissingKeyHandler: (_key, defaultValue) => {
+          if (defaultValue === undefined) {
+            state.missingReference = true;
+          }
+          return defaultValue ?? "";
+        },
+        resources: {
+          en: {
+            translation: {
+              ...jobLabelCatalogs.en,
+              ...displayMessages(english),
+            },
+          },
+          ko: {
+            translation: {
+              ...jobLabelCatalogs.ko,
+              ...displayMessages(korean),
+            },
+          },
+        },
+      },
+      (cause: unknown) => {
+        if (cause !== undefined && cause !== null) {
+          throw new Error("Could not initialize the content catalog", { cause });
         }
-        return defaultValue ?? "";
       },
-      resources: {
-        en: {
-          translation: {
-            ...jobLabelCatalogs.en,
-            ...displayMessages(english),
-          },
-        },
-        ko: {
-          translation: {
-            ...jobLabelCatalogs.ko,
-            ...displayMessages(korean),
-          },
-        },
-      },
-    });
+    );
+    if (!instance.isInitialized) {
+      throw new Error("Content catalogs must initialize from bundled resources");
+    }
     // Encode the pair in the formatter name so interpolation values cannot override it.
     for (const pair of josaPairs) {
       instance.services.formatter?.add(`josa-${pair}`, (value) => {
@@ -325,7 +337,7 @@ const josaPairs = [
         return number.success ? String(number.data) : "";
       });
     }
-    validateMessages(state);
+    validateMessages(createMessageAnalysis(state));
     instances.set(instance, state);
     return instance;
   },
@@ -367,7 +379,8 @@ const josaPairs = [
         key,
         template === undefined ? translation : { ...translation, defaultValue: template },
       );
-      if (instances.get(instance)?.missingReference === true) {
+      // oxlint-disable-next-line typescript/no-unnecessary-condition -- The i18next missing-key handler updates this state during t().
+      if (state.missingReference) {
         return { kind: "missing" as const, key, language, namespace, reason: "reference" as const };
       }
       // Zero missing values is the only successful interpolation outcome.
@@ -423,7 +436,12 @@ const josaPairs = [
   inspectRules = (catalog: Catalog, section: "timeline" | "names", inputs: readonly string[]) =>
     translationRules.inspect(inputs, catalogRules(catalog)[section]),
   content = {
-    createI18n: createContentI18n,
+    createI18n: async (language: string, catalogs: Catalogs): Promise<i18n> =>
+      createContentI18n(language, catalogs),
+    lazyI18n(language: string, loadCatalogs: () => Catalogs): () => i18n {
+      let instance: i18n | undefined;
+      return () => (instance ??= createContentI18n(language, loadCatalogs()));
+    },
     hasJobLabel,
     inspectParameters,
     namePattern,

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 
+import { timelineDisplay } from "./timeline-display";
 import { timelineDocument } from "./timeline-document";
 import { timelineRuntime as runtime } from "./timeline-runtime";
 
@@ -116,6 +117,7 @@ boss-complete "Ability" id="DONE"
       status: "open",
     });
     expect(latest.diagnostics.map(({ kind }) => kind)).toEqual(["unresolved"]);
+    expect(timelineDisplay(latest).filter((row) => row.kind === "choice")).toEqual([]);
     expect(
       latest.history
         .filter((item) => item.branchId === "one/main/order")

@@ -8,11 +8,13 @@ export type {
   RuleContext,
   SharedState,
 } from "./authoring";
-export { hasJobLabel, onCast } from "./authoring";
+export { castsFrom, hasJobLabel, onCast } from "./authoring";
 export { defineEncounter } from "./compile-encounter";
 export { diagram } from "./instructions";
-export { callout, isYou, responses } from "./global/responses";
-export { canCleanse, canInterrupt, canStun } from "./global/job-capabilities";
+export { matchTable } from "./match-table";
+export { positionLookup } from "./position-lookup";
+export { callout, classifyTarget, isYou, responses, tankCleaveCue } from "./global/responses";
+export { shouldWarnForPhysicalTankBuster } from "./global/job-capabilities";
 export { beforeCastEnds, beforeEffectExpires } from "./global/timing";
 export {
   bearingRadians,
@@ -24,6 +26,7 @@ export {
   direction16,
   directions8,
   directions16,
+  hasCoordinate,
   headingBearingRadians,
   directionMessageKey,
   distance2d,
@@ -33,6 +36,7 @@ export {
 export type { Direction8, Direction16, Point2, RelativeDirection, Side } from "./geometry";
 export { memoryNpcId, memoryNumber, memoryPosition, readMemoryField } from "./memory";
 export { produce } from "immer";
+export { actionExecutionKey } from "$src/engine/log/action-execution";
 export {
   inspectPositionEvidence,
   missingPositionRequest,

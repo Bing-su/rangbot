@@ -53,6 +53,7 @@ describe("ordered input adapter", () => {
     const direct = session.step(session.create(example), snapshot);
     const ordered = adapter.step(adapter.create(example, "act-1"), wire);
     expect(wire).toMatchObject({ zoneId: "0000ab" });
+    expect(ordered.input).toMatchObject({ zoneId: "0000AB" });
     expect(direct.zoneId).toBe("AB");
     expect(ordered.state.session.zoneId).toBe("AB");
   });

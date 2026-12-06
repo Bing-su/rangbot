@@ -1,4 +1,5 @@
-import { sameActor } from "$src/engine/actor-id";
+import { normalizeActorId } from "$src/engine/actor-id";
+import type { JobAbbreviation } from "$src/resources/ffxiv/job-ids";
 import {
   type CombatRole,
   type JobCapability,
@@ -18,6 +19,7 @@ type ActorView = Readonly<{
   matches: (otherId: string | undefined) => boolean;
   matchesReference: (reference: ActorReference | null) => boolean;
   job: (maxAgeMs?: number) => ReturnType<typeof jobResult>;
+  isJob: (job: JobAbbreviation, maxAgeMs?: number) => boolean;
   role: (maxAgeMs?: number) => CombatRole | undefined;
   isRole: (role: CombatRole, maxAgeMs?: number) => boolean;
   isCategory: (category: JobCategory, maxAgeMs?: number) => boolean;
@@ -48,7 +50,7 @@ const jobResult = (
         const result = jobResult(observation, elapsedMs, maxAgeMs);
         return result.kind === "available" ? result.definition : undefined;
       };
-    return Object.freeze({
+    const view: ActorView = {
       id,
       generation: record?.removed ? undefined : record?.generation,
       get reference() {
@@ -56,20 +58,24 @@ const jobResult = (
           ? null
           : Object.freeze({ id, generation: record?.generation ?? null });
       },
-      matches: (otherId) => sameActor(id, otherId),
+      matches: (otherId) =>
+        id !== undefined && otherId !== undefined && id === normalizeActorId(otherId),
       matchesReference: (reference) =>
         reference !== null &&
         !record?.removed &&
-        sameActor(id, reference.id) &&
+        view.matches(reference.id) &&
         (record?.generation ?? null) === reference.generation,
       job: (maxAgeMs?: number) => jobResult(observation, elapsedMs, maxAgeMs),
+      isJob: (job: JobAbbreviation, maxAgeMs?: number) =>
+        definition(maxAgeMs)?.abbreviation === job,
       role: (maxAgeMs?: number) => definition(maxAgeMs)?.combatRole,
       isRole: (role: CombatRole, maxAgeMs?: number) => definition(maxAgeMs)?.combatRole === role,
       isCategory: (category: JobCategory, maxAgeMs?: number) =>
         definition(maxAgeMs)?.category === category,
       hasCapability: (capability: JobCapability, maxAgeMs?: number) =>
         definition(maxAgeMs)?.capabilities.includes(capability) === true,
-    });
+    };
+    return Object.freeze(view);
   };
 
 export { actorView };

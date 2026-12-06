@@ -91,7 +91,7 @@ internal sealed partial class GameInputSession
             {
                 snapshotTask = task;
             }
-            if (await Task.WhenAny(task, Task.Delay(500)) != task)
+            if (!await CompletesWithinReadTimeoutAsync(task))
             {
                 return;
             }
@@ -364,7 +364,7 @@ internal sealed partial class GameInputSession
             {
                 distanceTask = task;
             }
-            if (await Task.WhenAny(task, Task.Delay(500)) != task)
+            if (!await CompletesWithinReadTimeoutAsync(task))
             {
                 return;
             }
@@ -386,6 +386,14 @@ internal sealed partial class GameInputSession
         {
             // Unavailable combatant data must not interrupt the input stream.
         }
+    }
+
+    private static async Task<bool> CompletesWithinReadTimeoutAsync(Task read)
+    {
+        using CancellationTokenSource timeout = new();
+        Task completed = await Task.WhenAny(read, Task.Delay(500, timeout.Token)).ConfigureAwait(false);
+        timeout.Cancel();
+        return completed == read;
     }
 
     private void PublishCombatExports()

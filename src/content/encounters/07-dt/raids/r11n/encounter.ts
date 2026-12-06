@@ -45,7 +45,7 @@ const weaponTriggers = [
   },
   {
     id: "trophy-recovery",
-    eventKind: "ActionEffect",
+    eventKind: "ActionExecution",
     match: { abilityId: ["B7EB", "B7EC"], source: boss },
     condition: ({ state }) => !state.trophyActive,
     updateState: ({ state }) => ({ ...state, trophyActive: true, models: {}, links: {} }),
@@ -57,7 +57,7 @@ const weaponTriggers = [
     condition: ({ state }) => !state.trophyActive,
     updateState: ({ state, event }) => ({
       ...state,
-      models: { ...state.models, [event.id.toUpperCase()]: weapons.get(event.param1) ?? "unknown" },
+      models: { ...state.models, [event.id]: weapons.get(event.param1) ?? "unknown" },
     }),
   },
   {
@@ -70,7 +70,7 @@ const weaponTriggers = [
       /^4[0-9a-f]{7}$/i.test(event.targetId),
     updateState: ({ state, event }) => ({
       ...state,
-      links: { ...state.links, [event.sourceId.toUpperCase()]: event.targetId.toUpperCase() },
+      links: { ...state.links, [event.sourceId]: event.targetId },
     }),
   },
   {
@@ -80,7 +80,7 @@ const weaponTriggers = [
     condition: ({ state }) => !state.trophyActive,
     postRun: ({ state, event }) => {
       const durationMs = 15000;
-      const source = event.sourceId.toUpperCase();
+      const source = event.sourceId;
       const first = state.links[source];
       const second = first === undefined ? undefined : state.links[first];
       const third = second === undefined ? undefined : state.links[second];

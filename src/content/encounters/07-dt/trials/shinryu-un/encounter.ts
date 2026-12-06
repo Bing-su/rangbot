@@ -5,6 +5,7 @@ import {
   callout,
   defineEncounter,
   isYou,
+  onCast,
   responses,
 } from "$src/content/api";
 
@@ -61,19 +62,6 @@ const icicle = {
       return {};
     }
     return { alerts: [callout(lane === -15 ? "leanWest" : "leanEast", { severity: "alarm" })] };
-  },
-} satisfies EncounterTrigger<State>;
-
-const teraBuster = responses.tankBuster({ severity: "alert" });
-const teraSlash = {
-  id: "tera-slash",
-  eventKind: "StartsUsing",
-  match: { abilityId: "C478", source: "Shinryu" },
-  postRun: (context) => {
-    if (context.world.player.isRole("tank") && !isYou(context)) {
-      return { alerts: [callout("tankSwap", { severity: "alarm" })] };
-    }
-    return teraBuster.evaluate(context);
   },
 } satisfies EncounterTrigger<State>;
 
@@ -221,7 +209,11 @@ export const encounter = defineEncounter({
         };
       },
     },
-    teraSlash,
+    onCast(
+      "tera-slash",
+      { abilityId: "C478", source: "Shinryu" },
+      responses.tankBusterSwap({ swapWithoutTarget: true }),
+    ),
     {
       id: "wormwail",
       eventKind: "StartsUsing",

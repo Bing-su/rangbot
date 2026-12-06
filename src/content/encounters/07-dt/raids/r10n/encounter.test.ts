@@ -58,6 +58,7 @@ it.each([
   ["zero", ":0000:0000:0000", false],
   ["another player", ":10000002:0000:0000", false],
   ["local player", ":10000001:0000:0000", true],
+  ["padded local player", ":0010000001:0000:0000", true],
 ] as const)(
   "only calls Cutback Blaze for the local player when data0 is %s",
   (_, suffix, expected) => {

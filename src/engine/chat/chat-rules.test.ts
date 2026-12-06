@@ -28,6 +28,34 @@ const encounter = (
   ]);
 
 describe("active encounter chat rules", () => {
+  it("keeps filter order for timelines, triggers, cancellation and reset signals", () => {
+    const [trigger] = encounter([{ code: "0038", text: "trigger" }]).encounterLogRules;
+    const definition = {
+      zoneId: "86",
+      resetOn: [{ eventKind: "gameLog", match: { code: "0038", text: "reset" } }],
+      encounterLogRules: [
+        {
+          ...trigger,
+          task: {
+            cancelOn: {
+              on: { eventKind: "gameLog", match: { code: "0038", text: "cancel" } },
+              matches: () => true,
+            },
+          },
+        },
+      ],
+    };
+    const timeline = 'timeline 2 "Chat" { start GameLog code="0038" line="start"; }';
+    expect(chatRules.fromEncounters([{ ...definition, timeline }]).map(({ text }) => text)).toEqual(
+      ["start", "trigger", "cancel", "reset"],
+    );
+    expect(chatRules.fromEncounters([definition]).map(({ text }) => text)).toEqual([
+      "reset",
+      "trigger",
+      "cancel",
+    ]);
+  });
+
   it("derives the same bounded subscriptions from already prepared sessions", () => {
     expect(chatRules.fromSessions([session.create(testEncounter)])).toEqual(
       chatRules.fromEncounters([testEncounter]),

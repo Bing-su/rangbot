@@ -1,4 +1,8 @@
-import { type CompiledContent, compileContent } from "$src/compiler/compile-content";
+import {
+  type CompiledContent,
+  compileMergedContent,
+  mergeCatalogs,
+} from "$src/compiler/compile-content";
 import { readCatalogs } from "$src/engine/content-catalog";
 
 import { readGlobalCatalogs } from "./global/messages";
@@ -19,10 +23,19 @@ export function loadEncounterAssets(directory: string): CompiledContent {
     return source;
   };
   const file = `${directory}/timeline.kdl`;
-  const source = files[file];
-  return compileContent(
+  const catalogs = mergeCatalogs(
     readCatalogs({ en: readCatalog("en"), ko: readCatalog("ko") }),
     readGlobalCatalogs(),
-    source,
   );
+  let compiled: CompiledContent | undefined;
+  const compile = () => (compiled ??= compileMergedContent(catalogs, files[file]));
+  return {
+    catalogs,
+    get messageContract() {
+      return compile().messageContract;
+    },
+    get timeline() {
+      return compile().timeline;
+    },
+  };
 }

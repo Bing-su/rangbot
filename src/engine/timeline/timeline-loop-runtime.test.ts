@@ -1,4 +1,5 @@
 import example from "$project/tests/fixtures/timeline-authoring/timeline.kdl?raw";
+import parentSyncTimeline from "$project/tests/fixtures/timeline-contract/parent-sync-deadline.kdl?raw";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { timelineDocument } from "./timeline-document";
@@ -202,6 +203,22 @@ describe("structured timeline loop execution", () => {
     expect(next.loops).toEqual([]);
     expect(next.cues.map((cue) => cue.eventId)).toEqual(["two/main/next"]);
     expect(advance(cancelled, 3000).cues).toEqual([]);
+  });
+
+  it("lets a parent sync move a due phase transition before opening another loop", () => {
+    const document = timelineDocument.read(parentSyncTimeline);
+    const started = advance(runtime.create(document), 0, "A1");
+    const corrected = advance(started, 2000, "A2");
+    expect(corrected.phaseId).toBe("one/opening");
+    expect(corrected.diagnostics).toEqual([]);
+    expect(advance(corrected, 2199).phaseId).toBe("one/opening");
+
+    const next = advance(corrected, 2200);
+    expect(next.phaseId).toBe("one/next");
+    expect(next.cues.map(({ eventId, dueMs }) => ({ eventId, dueMs }))).toEqual([
+      { eventId: "one/next/next", dueMs: 2200 },
+    ]);
+    expect(next.diagnostics).toEqual([]);
   });
 
   it("corrects iteration and future origins without moving the phase or until window", () => {

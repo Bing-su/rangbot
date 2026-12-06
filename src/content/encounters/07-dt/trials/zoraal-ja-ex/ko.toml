@@ -42,7 +42,6 @@
 "tornado.stay" = "그대로"
 "tornado.goAcross" = "건너가기"
 "avoidTankTethers" = "탱커 선 피하기"
-"tankSwap" = "탱 교대"
 "enumOnYou" = "파트너 쉐어 (대상자)"
 "enumKnockback" = "파트너 쉐어 (넉백)"
 "spreadSafe" = "안전한 구역 + 산개"

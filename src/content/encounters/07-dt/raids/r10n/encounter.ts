@@ -12,6 +12,7 @@ import {
   swellAvoid,
   waveDirection,
 } from "$src/content/encounters/07-dt/raids/xtremes-wave";
+import { actorIdSchema } from "$src/engine/actor-id";
 
 type State = {
   wave: Cardinal | "unknown";
@@ -82,8 +83,10 @@ export const encounter = defineEncounter({
       id: "cutback",
       eventKind: "headMarker",
       match: { markerId: "0298" },
-      condition: ({ event, world }) =>
-        /^1[0-9A-F]{7}$/i.test(event.data0 ?? "") && world.player.matches(event.data0),
+      condition: ({ event, world }) => {
+        const targetId = actorIdSchema.safeParse(event.data0).data;
+        return targetId?.startsWith("1") === true && targetId === world.player.id;
+      },
       alert: callout("coneSpread", info),
     },
     onCast("raidwide", { abilityId: ["B582", "B57E"], source: "Red Hot" }, responses.aoe()),

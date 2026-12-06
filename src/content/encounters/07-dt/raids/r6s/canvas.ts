@@ -65,7 +65,7 @@ function clearDrawing({
   state,
   event,
 }: RuleContext<"AddedCombatant" | "RemovedCombatant" | "CombatantMemory", State>) {
-  const id = event.id.toUpperCase();
+  const id = event.id;
   if (!(id in state.drawingPlacements) && !(id in state.tethers)) {
     return state;
   }
@@ -85,7 +85,7 @@ export const canvas = [
       // Double Style uses the last placement, not the actor's current moving position.
       return {
         ...state,
-        drawingPlacements: { ...state.drawingPlacements, [event.id.toUpperCase()]: direction },
+        drawingPlacements: { ...state.drawingPlacements, [event.id]: direction },
       };
     },
   },
@@ -125,7 +125,7 @@ export const canvas = [
         return {};
       }
       const { red, blue, tetherCount } = state.style;
-      const tethers = { ...state.tethers, [event.sourceId.toUpperCase()]: event.id };
+      const tethers = { ...state.tethers, [event.sourceId]: event.id };
       if (Object.keys(tethers).length < tetherCount) {
         return { state: { ...state, tethers } };
       }

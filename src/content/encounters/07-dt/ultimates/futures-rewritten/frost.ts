@@ -3,7 +3,6 @@ import {
   type RuleContext,
   bearingRadians,
   callout,
-  canCleanse,
   direction8,
   directions8,
   isCardinal,
@@ -122,7 +121,9 @@ export const frostTriggers = [
         targetId: event.targetId,
       });
       const cleanse =
-        state.frost.firstSlap === event.targetId && status.kind === "active" && canCleanse(context);
+        state.frost.firstSlap === event.targetId &&
+        status.kind === "active" &&
+        context.world.player.hasCapability("cleanse");
       return {
         alerts: [
           callout(cleanse ? "slapCleanse" : "global.tankBusterOnPlayer", {

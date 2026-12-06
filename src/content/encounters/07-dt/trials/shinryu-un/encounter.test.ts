@@ -128,7 +128,7 @@ it("uses a tail-only wing ability when joining without phase observations", () =
 
 it.each([
   { job: jobIds.PLD, target: player, key: "global.tankBusterOnYou", severity: "alert" },
-  { job: jobIds.PLD, target: other, key: "tankSwap", severity: "alarm" },
+  { job: jobIds.PLD, target: other, key: "global.tankSwap", severity: "alarm" },
   { job: jobIds.WHM, target: other, key: "global.tankBusterOnPlayer", severity: "alert" },
   { job: jobIds.DRG, target: boss, key: "global.tankBuster", severity: "alert" },
 ])(

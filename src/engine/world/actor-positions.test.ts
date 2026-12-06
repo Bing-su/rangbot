@@ -31,6 +31,21 @@ it("keeps the position collection immutable at runtime", () => {
   });
 });
 
+it("finds an actor position through equivalent ID spellings", () => {
+  const positions = actorPositions.observe(
+    actorPositions.empty,
+    { ...first, id: "0000002A" },
+    {
+      elapsedMs: 100,
+      sequence: 1,
+    },
+  );
+  const now = { elapsedMs: 100, maxAgeMs: 0 };
+  expect(actorPositions.lookup(positions, "2a", now)).toMatchObject({ kind: "available" });
+  expect(actorPositions.lookup(positions, "00000002A", now)).toMatchObject({ kind: "available" });
+  expect(actorPositions.lookup(positions, "2b", now)).toEqual({ kind: "unobserved" });
+});
+
 it("accepts spawn coordinates without a heading and replaces the earlier pose", () => {
   const input = logInput.read(
     "[12:00:00.000] AddCombatant 03:10FF0001:Player:24:46:0000:28:World:0:0:30460:30460:10000:10000:0:0:75:110:2:",

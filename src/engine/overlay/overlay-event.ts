@@ -1,4 +1,5 @@
 import { jobGauge } from "$src/engine/job-gauge/job-gauge";
+import { sameHex } from "$src/engine/log/hex-field";
 import { z } from "zod";
 
 const json = z.json(),
@@ -139,7 +140,7 @@ const json = z.json(),
     })
     .catchall(json)
     // The producer formats id from objectId, so the two representations must identify the same actor.
-    .refine((member) => member.id.toUpperCase() === member.objectId.toString(16).toUpperCase(), {
+    .refine((member) => sameHex(member.id, member.objectId.toString(16)), {
       message: "Party member id does not match objectId",
       path: ["id"],
     })

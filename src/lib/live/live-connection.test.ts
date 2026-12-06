@@ -13,7 +13,7 @@ type ConnectionOptions = Parameters<ReturnType<typeof createLiveConnection>["sta
 
 vi.setConfig({ testTimeout: 5000 });
 
-const setup = (encounters: ConnectionOptions["encounters"] = []) => {
+const setup = (encounters: ReturnType<ConnectionOptions["encounters"]> = []) => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
   const target = new EventTarget();
   const post = vi.fn<(message: string) => void>();
@@ -32,7 +32,7 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
   const connection = createLiveConnection();
   const contentLanguage = vi.fn<ConnectionOptions["contentLanguage"]>(() => "en");
   const stop = connection.start({
-    encounters,
+    encounters: () => encounters,
     context,
     contentLanguage,
     diagnostic,
@@ -61,6 +61,26 @@ const setup = (encounters: ConnectionOptions["encounters"] = []) => {
     heartbeat,
   };
 };
+
+it("leaves encounter definitions unloaded without a live input bridge", () => {
+  vi.stubGlobal("chrome", undefined);
+  const encounters = vi.fn<ConnectionOptions["encounters"]>(() => []);
+  const connection = createLiveConnection();
+  const stop = connection.start({
+    encounters,
+    context: () => ({ logLanguage: "unknown" }),
+    contentLanguage: () => "en",
+    diagnostic: () => undefined,
+    connected: () => undefined,
+    cleared: () => undefined,
+    frame: () => undefined,
+  });
+  try {
+    expect(encounters).not.toHaveBeenCalled();
+  } finally {
+    stop();
+  }
+});
 
 describe("live replay recording", () => {
   it("stops before recording inputs under a different content language while live input continues", () => {
@@ -441,6 +461,44 @@ describe("live connection lifecycle", () => {
       line: "[12:00:00.000] 261 105:Change:40000001:PosX:1",
     });
     expect(connection.observed).toMatchObject({ recovered: true, inputSequence: 3 });
+  });
+
+  it("reports the encounter and cause when preparing live input fails", () => {
+    let available = false;
+    const { connection, diagnostic, post, start, heartbeat, stop } = setup([
+      {
+        id: "lazy-content",
+        get encounter() {
+          if (!available) {
+            throw new Error("Encounter trigger IDs must be nonempty and unique");
+          }
+          return { zoneId: "86" };
+        },
+      },
+    ]);
+    expect(connection.failed).toBe(true);
+    expect(diagnostic).toHaveBeenLastCalledWith(
+      "inputPreparationError",
+      expect.stringMatching(/lazy-content.*Encounter trigger IDs must be nonempty and unique/),
+    );
+    expect(diagnostic).not.toHaveBeenCalledWith("inputError");
+    expect(post).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(3000);
+    heartbeat();
+    expect(diagnostic).toHaveBeenLastCalledWith(
+      "inputPreparationError",
+      expect.stringContaining("lazy-content"),
+    );
+    expect(post).not.toHaveBeenCalled();
+
+    available = true;
+    vi.advanceTimersByTime(3000);
+    heartbeat();
+    expect(post).toHaveBeenCalledOnce();
+    start();
+    expect(connection.failed).toBe(false);
+    stop();
   });
 
   it("clears on malformed input and retries on a heartbeat after cooldown", () => {

@@ -8,6 +8,7 @@ type DiagnosticKind =
   | "timeout"
   | "reconnecting"
   | "inputError"
+  | "inputPreparationError"
   | "inputLost"
   | "timelineUnresolved"
   | "timelineSkipped"
@@ -21,6 +22,7 @@ interface DiagnosticEntry {
   readonly kind: DiagnosticKind;
   readonly level: "info" | "warning" | "error";
   readonly time: number;
+  readonly detail?: string;
   readonly execution?: ReturnType<typeof executionRecord>;
   readonly failures?: ReturnType<typeof executionRecord>["failures"];
 }
@@ -50,7 +52,12 @@ const limit = 100,
     });
     return [...retained, entry];
   },
-  append = (entries: readonly DiagnosticEntry[], kind: DiagnosticKind, time: number) => {
+  append = (
+    entries: readonly DiagnosticEntry[],
+    kind: DiagnosticKind,
+    time: number,
+    detail?: string,
+  ) => {
     let level: DiagnosticEntry["level"] = "info";
     if (
       kind === "timeout" ||
@@ -62,6 +69,7 @@ const limit = 100,
     }
     if (
       kind === "inputError" ||
+      kind === "inputPreparationError" ||
       kind === "contentError" ||
       kind === "timelineError" ||
       kind === "overlayError" ||
@@ -71,7 +79,8 @@ const limit = 100,
     ) {
       level = "error";
     }
-    return appendEntry(entries, { kind, level, time });
+    const entry = { kind, level, time };
+    return appendEntry(entries, detail === undefined ? entry : { ...entry, detail });
   },
   appendAlert = (entries: readonly AlertEntry[], entry: AlertEntry) =>
     [...entries, entry].slice(-limit),

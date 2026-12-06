@@ -74,7 +74,7 @@ const positionTriggers = [
     match: { category: "0197", param1: "11D3" },
     postRun: ({ event, state, world }) => {
       const firstId = state.firstHead;
-      const secondId = event.id.toUpperCase();
+      const secondId = event.id;
       if (firstId === null) {
         return { state: { ...state, firstHead: secondId } };
       }

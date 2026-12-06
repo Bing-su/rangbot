@@ -2,10 +2,11 @@
   <Import Project="ActBuild.props" />
   <Import Project="../Rangbot.Host/HostRuntime.props" />
   <PropertyGroup>
+    <!-- Keep smoke test outputs out of the plugin's assembly reference candidates. -->
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);tests/**</DefaultItemExcludesInProjectFolder>
     <RangbotWebRoot Condition="'$(RangbotWebRoot)' == ''">$(MSBuildProjectDirectory)/../../dist</RangbotWebRoot>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="tests/**/*.cs" />
     <!-- ACT enumerates types before the embedded dependency resolver can run. -->
     <Compile Include="../Rangbot.Host/**/*.cs" Exclude="../Rangbot.Host/bin/**/*.cs;../Rangbot.Host/obj/**/*.cs" />
     <PackageReference Include="Microsoft.Web.WebView2" GeneratePathProperty="true" />

@@ -92,7 +92,7 @@ const coronationScan = {
   eventKind: "StartsUsing",
   match: { abilityId: "A013", source: "Queen Eternal" },
   updateState: ({ state }) => ({ ...state, coronation: emptyCoronation(true) }),
-  task: { key: () => "coronation", policy: "replace" },
+  task: { key: () => "coronation", policy: "replacePending" },
   request: () => ({ bnpcId: 18043, maxAgeMs: 1500, timeoutMs: 1200 }),
   postRun: ({ world, state, query }) => {
     const samples: Laser[] = [];

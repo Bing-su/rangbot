@@ -44,12 +44,7 @@ export function mergeCatalogs(local: Catalogs, globals: Catalogs): Catalogs {
   );
 }
 
-export function compileContent(
-  local: Catalogs,
-  globals: Catalogs,
-  timeline?: string,
-): CompiledContent {
-  const catalogs = mergeCatalogs(local, globals);
+export function compileMergedContent(catalogs: Catalogs, timeline?: string): CompiledContent {
   return {
     catalogs,
     messageContract: content.messageContract(catalogs),
@@ -58,4 +53,12 @@ export function compileContent(
         ? undefined
         : resolveTimelineTranslations(timeline, [catalogs.en, catalogs.ko]),
   };
+}
+
+export function compileContent(
+  local: Catalogs,
+  globals: Catalogs,
+  timeline?: string,
+): CompiledContent {
+  return compileMergedContent(mergeCatalogs(local, globals), timeline);
 }

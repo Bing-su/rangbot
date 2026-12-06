@@ -1,6 +1,6 @@
-import { definitions } from "$src/resources/protocol/log-lines";
 import { z } from "zod";
 
+import { definitions } from "../../resources/protocol/log-lines";
 import { wire } from "./events/wire";
 
 type Definition = (typeof definitions)[number];

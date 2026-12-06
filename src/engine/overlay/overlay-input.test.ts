@@ -29,6 +29,21 @@ const sourceId = "overlay-fixture",
     sourceId,
   });
 
+it("reads a party member ID with leading zeros and still validates its numeric objectId", () => {
+  const roster = examples.find((example) => example.type === "PartyChanged");
+  const member = roster?.party?.[0];
+  if (roster === undefined || member === undefined) {
+    throw new Error("Missing party fixture");
+  }
+  const raw = (id: string) => JSON.stringify({ ...roster, party: [{ ...member, id }] });
+  expect(overlayInput.read(raw("0010000001"))?.event).toMatchObject({
+    party: [{ id: "0010000001", objectId: 0x10000001 }],
+  });
+  expect(() => overlayInput.read(raw("0010000002"))).toThrow(
+    "Party member id does not match objectId",
+  );
+});
+
 describe("ordered OverlayPlugin event input", () => {
   it.each(examples)("preserves $type in the same live and replay frame", (payload) => {
     const event = message(payload),

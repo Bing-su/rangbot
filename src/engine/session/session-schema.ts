@@ -2,6 +2,7 @@ import { iconSchema } from "$src/engine/icon";
 import { sessionInput as inputSchema } from "$src/engine/input/input-protocol";
 import type { PositionRequest } from "$src/engine/input/position-query";
 import { instructionSchema } from "$src/engine/instruction";
+import { hexKey } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
 import { CompiledTimeline } from "$src/engine/timeline/timeline-document";
 import type { world } from "$src/engine/world/world";
@@ -37,7 +38,7 @@ const maximumLogLanguageLength = 32,
     .string()
     .regex(/^[0-9a-f]+$/i)
     .transform((value) => value.toUpperCase()),
-  zoneIdentifier = identifier.transform((value) => value.replace(/^0+(?=.)/, "")),
+  zoneIdentifier = identifier.transform(hexKey),
   milliseconds = z.number().int().nonnegative(),
   conditionResult = z.boolean(),
   severitySchema = z.enum(["info", "alert", "alarm"]),
@@ -114,7 +115,10 @@ const maximumLogLanguageLength = 32,
         .strictObject({ group: z.string().nonempty(), durationMs: milliseconds })
         .optional(),
       resolve: authoredCallback<
-        (world: WorldQueries) => {
+        (
+          world: WorldQueries,
+          state: SharedState | undefined,
+        ) => {
           messageKey: string;
           values: Readonly<Record<string, string | number>>;
         }
@@ -128,29 +132,39 @@ const maximumLogLanguageLength = 32,
         message: "A measured wait requires both waitMs and elapsedValueKey",
       },
     ),
+  taskPolicySchema = z.enum(["keepPending", "replacePending"]),
+  taskKey = authoredCallback<(context: ContinuationContext) => string>(),
+  taskCancellationSchema = z
+    .union([
+      z
+        .strictObject({
+          triggerId: z.union([
+            z.string().trim().nonempty(),
+            z.array(z.string().trim().nonempty()).nonempty(),
+          ]),
+        })
+        .transform(({ triggerId }) => ({ triggerId: [triggerId].flat() })),
+      z.strictObject({
+        on: encounterLogRule.matcherSchema,
+        matches: authoredCallback<(context: CancelContext) => boolean>(),
+      }),
+    ])
+    .optional(),
   taskSchema = z
-    .strictObject({
-      key: authoredCallback<(context: ContinuationContext) => string>().optional(),
-      policy: z.enum(["once", "replace"]).optional(),
-      cancelOn: z
-        .union([
-          z.strictObject({
-            triggerId: z.union([
-              z.string().trim().nonempty(),
-              z.array(z.string().trim().nonempty()).nonempty(),
-            ]),
-          }),
-          z.strictObject({
-            on: encounterLogRule.matcherSchema,
-            matches: authoredCallback<(context: CancelContext) => boolean>(),
-          }),
-        ])
-        .optional(),
-    })
-    .refine((task) => task.policy === undefined || task.key !== undefined, {
-      message: "A task replacement policy requires a key",
-      path: ["policy"],
-    })
+    .union([
+      z.strictObject({
+        cancelOn: taskCancellationSchema,
+        key: taskKey.optional(),
+        policy: taskPolicySchema.optional(),
+        oncePerRound: z.undefined().optional(),
+      }),
+      z.strictObject({
+        cancelOn: taskCancellationSchema,
+        key: taskKey,
+        oncePerRound: z.literal(true),
+        policy: z.undefined().optional(),
+      }),
+    ])
     .optional(),
   encounterLogRuleSchema = z
     .strictObject({
@@ -221,27 +235,82 @@ const maximumLogLanguageLength = 32,
       message: "Territory rules cannot update encounter state",
       path: ["scope"],
     }),
-  encounterSchema = z.strictObject({
-    id: z.string().nonempty().default("encounter"),
-    contentSettings: contentSettingsSchema.optional(),
-    encounterLogRules: z
-      .array(encounterLogRuleSchema)
-      .refine((rules) => new Set(rules.map(({ id }) => id)).size === rules.length, {
-        message: "Encounter log rule IDs must be unique",
-      })
-      .default([]),
-    initialState: authoredCallback<() => SharedState>().optional(),
-    rootActor: authoredCallback<(event: LogEvent) => string | undefined>().optional(),
-    resetOn: z.array(encounterLogRule.matcherSchema).default([]),
-
-    timeline: z.union([z.string().nonempty(), z.instanceof(CompiledTimeline)]).optional(),
-    messageContract: z.record(valuesSchema.keyType, z.array(z.string())).default({}),
-    timelineTriggers: z.array(timelineTriggerSchema).default([]),
-    zoneId: zoneIdentifier,
+  combatResetSchema = z.strictObject({
+    combatTransition: z.enum(["entered", "left", "changed"]),
   }),
+  roundGroupSchema = z.strictObject({
+    groupId: z.string().trim().nonempty(),
+    startOn: z.array(z.string().trim().nonempty()).nonempty(),
+    endOn: z.array(z.string().trim().nonempty()).default([]),
+  }),
+  encounterSchema = z
+    .strictObject({
+      id: z.string().nonempty().default("encounter"),
+      contentSettings: contentSettingsSchema.optional(),
+      encounterLogRules: z
+        .array(encounterLogRuleSchema)
+        .refine((rules) => new Set(rules.map(({ id }) => id)).size === rules.length, {
+          message: "Encounter log rule IDs must be unique",
+        })
+        .default([]),
+      mechanicRounds: z.array(roundGroupSchema).default([]),
+      initialState: authoredCallback<() => SharedState>().optional(),
+      rootActor: authoredCallback<(event: LogEvent) => string | undefined>().optional(),
+      resetOn: z.array(z.union([encounterLogRule.matcherSchema, combatResetSchema])).default([]),
+
+      timeline: z.union([z.string().nonempty(), z.instanceof(CompiledTimeline)]).optional(),
+      messageContract: z.record(valuesSchema.keyType, z.array(z.string())).default({}),
+      timelineTriggers: z.array(timelineTriggerSchema).default([]),
+      zoneId: zoneIdentifier,
+    })
+    .superRefine(({ encounterLogRules, mechanicRounds }, context) => {
+      const groups = new Set<string>();
+      const encounterRules = new Set(
+        encounterLogRules
+          .filter(({ scope }) => scope === "encounter")
+          .map(({ id, groupId }) => groupId ?? id),
+      );
+      for (const { groupId, startOn, endOn } of mechanicRounds) {
+        const handlers = encounterLogRules.filter((rule) => rule.groupId === groupId);
+        const boundaries = [...startOn, ...endOn];
+        if (
+          groups.has(groupId) ||
+          handlers.length === 0 ||
+          handlers.some(({ scope }) => scope !== "encounter")
+        ) {
+          context.addIssue({
+            code: "custom",
+            path: ["mechanicRounds"],
+            message: `Invalid encounter round group: ${groupId}`,
+          });
+        }
+        if (
+          new Set(boundaries).size !== boundaries.length ||
+          boundaries.some((id) => id === groupId || !encounterRules.has(id))
+        ) {
+          context.addIssue({
+            code: "custom",
+            path: ["mechanicRounds"],
+            message: `Round boundaries must name distinct encounter triggers outside ${groupId}`,
+          });
+        }
+        groups.add(groupId);
+      }
+      for (const { id, groupId, task } of encounterLogRules) {
+        if (task?.oncePerRound === true && (groupId === undefined || !groups.has(groupId))) {
+          context.addIssue({
+            code: "custom",
+            path: ["encounterLogRules"],
+            message: `Once-per-round task requires a round group: ${id}`,
+          });
+        }
+      }
+    }),
   sessionSchemas = {
+    combatResetSchema,
     conditionResult,
-    taskSchema,
+    taskCancellationSchema,
+    taskPolicySchema,
     timelineEntryId,
     captureSchema,
     contextSchema,

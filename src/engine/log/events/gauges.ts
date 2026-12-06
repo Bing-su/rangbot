@@ -1,11 +1,12 @@
-import { type RecordData, observationHeader } from "$src/engine/log/protocol-log";
 import { z } from "zod";
 
+import { hexField } from "../hex-field";
+import { type RecordData, observationHeader } from "../protocol-log";
 import { normalizeObservation } from "./normalize-observation";
 import { wire } from "./wire";
 
 const base = { time: wire.time },
-  actorId = z.string().regex(/^[0-9a-f]{8}$/i),
+  actorId = hexField(z.string().regex(/^[0-9a-f]{8}$/i), 8),
   hex = z.string().regex(/^[0-9a-f]+$/i),
   count = z.union([z.number().int().nonnegative(), z.literal("")]),
   networkGauge = z.strictObject({

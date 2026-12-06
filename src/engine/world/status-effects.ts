@@ -1,4 +1,6 @@
+import { contentHex, hexKey } from "$src/engine/log/hex-field";
 import type { LogEvent } from "$src/engine/log/log-event";
+import { contentEvent } from "$src/engine/log/log-field";
 
 type EffectEvent = Extract<LogEvent, { kind: "GainsEffect" | "LosesEffect" }>;
 type EffectIdentity = Pick<EffectEvent, "targetId" | "effectId" | "sourceId">;
@@ -8,11 +10,10 @@ type Observation = Receipt &
 type Effects = Readonly<Partial<Record<string, Observation>>>;
 
 const empty: Effects = Object.freeze({}),
-  normalizeId = (id: string) => id.toUpperCase().replace(/^0+(?=[0-9A-F])/, ""),
   keyOf = ({ targetId, effectId, sourceId }: EffectIdentity) =>
-    [targetId, effectId, sourceId].map(normalizeId).join(":"),
+    [targetId, effectId, sourceId].map(hexKey).join(":"),
   clearTarget = (effects: Effects, targetId: string): Effects => {
-    const prefix = `${normalizeId(targetId)}:`,
+    const prefix = `${hexKey(targetId)}:`,
       keys = Object.keys(effects).filter((key) => key.startsWith(prefix));
     if (keys.length === 0) {
       return effects;
@@ -46,7 +47,12 @@ const empty: Effects = Object.freeze({}),
     // A refresh replaces the prior application. The wire has no application ID to pair late removals.
     return Object.freeze({
       ...effects,
-      [key]: Object.freeze({ applicationSequence, elapsedMs, event, sequence }),
+      [key]: Object.freeze({
+        applicationSequence,
+        elapsedMs,
+        event: Object.freeze(contentEvent(event)),
+        sequence,
+      }),
     });
   },
   hasApplication = (
@@ -91,15 +97,15 @@ const empty: Effects = Object.freeze({}),
     return applicationStatus(observation, elapsedMs, applicationSequence);
   },
   latestApplication = (effects: Effects, targetId: string, effectIds: readonly string[]) => {
-    const target = normalizeId(targetId);
-    const requested = new Set(effectIds.map(normalizeId));
+    const target = contentHex(targetId, 8);
+    const requested = new Set(effectIds.map(hexKey));
     let latest: Observation | undefined;
     for (const observation of Object.values(effects)) {
       if (
         observation?.applicationSequence === undefined ||
         observation.applicationSequence <= (latest?.applicationSequence ?? -1) ||
-        normalizeId(observation.event.targetId) !== target ||
-        !requested.has(normalizeId(observation.event.effectId))
+        observation.event.targetId !== target ||
+        !requested.has(observation.event.effectId)
       ) {
         continue;
       }

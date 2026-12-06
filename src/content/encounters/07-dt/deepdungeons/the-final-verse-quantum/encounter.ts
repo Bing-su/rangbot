@@ -2,7 +2,6 @@ import {
   type EncounterDefinition,
   beforeCastEnds,
   callout,
-  canCleanse,
   defineEncounter,
   isYou,
 } from "$src/content/api";
@@ -264,7 +263,7 @@ export const encounter = defineEncounter({
       id: "doom",
       eventKind: "GainsEffect",
       match: { effectId: "11F2" },
-      condition: canCleanse,
+      condition: ({ world }) => world.player.hasCapability("cleanse"),
       postRun: ({ event }) => ({
         alerts: [callout("cleanseDoom", { values: { player: event.target } })],
       }),

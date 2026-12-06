@@ -1,5 +1,6 @@
 import { parseTimeline } from "$project/scripts/cactbot/timeline-parser";
 import source from "$project/tests/fixtures/cactbot/r2n.txt?raw";
+import { advance } from "$project/tests/helpers/timeline-replay";
 import { resolveTimelineTranslations } from "$src/compiler/timeline-translations";
 import { registry } from "$src/content/registry";
 import { timelineDocument } from "$src/engine/timeline/timeline-document";
@@ -18,17 +19,7 @@ if (registration === undefined) {
 const parsed = parseTimeline({ path: "r2n.txt", source });
 const rows = parsed.rows.filter((row) => row.kind === "event");
 const definitions = timelinePlan.definitions(document);
-const advance = (
-  frame: ReturnType<typeof runtime.create>,
-  atMs: number,
-  kind?: string,
-  fields: Record<string, string> = {},
-) =>
-  runtime.step(frame, {
-    kind: "advance",
-    atMs,
-    signals: kind === undefined ? [] : [{ kind, fields }],
-  });
+
 const start = () =>
   advance(runtime.create(document), 0, "InCombat", { inGameCombat: "1", isGameEntering: "1" });
 

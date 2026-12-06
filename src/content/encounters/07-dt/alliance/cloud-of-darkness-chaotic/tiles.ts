@@ -5,7 +5,6 @@ import {
   type RuleContext,
   beforeEffectExpires,
   callout,
-  canInterrupt,
   isYou,
   missingPositionRequest,
   onCast,
@@ -140,7 +139,7 @@ export const tileTriggers = [
     id: "shadow-flood",
     eventKind: "StartsUsing",
     match: { abilityId: "9E37", source: shadow },
-    condition: (context) => sameOuterSide(context) && canInterrupt(context),
+    condition: (context) => sameOuterSide(context) && context.world.player.hasCapability("silence"),
     alert: callout("interruptShadow"),
   },
   {

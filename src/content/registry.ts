@@ -9,10 +9,20 @@ function registerEncounter(path: string, input: unknown): EncounterRegistration 
     throw new Error(`Expected an encounter exported with defineEncounter: ${path}`);
   }
   const directory = path.slice(0, path.lastIndexOf("/"));
-  const registration = factory.data(loadEncounterAssets(directory));
-  return Object.assign({}, registration, {
+  let assets: ReturnType<typeof loadEncounterAssets> | undefined;
+  let registration: EncounterRegistration | undefined;
+  const loadAssets = () => (assets ??= loadEncounterAssets(directory));
+  return {
+    ...factory.data.metadata,
+    get catalogs() {
+      return loadAssets().catalogs;
+    },
+    get encounter() {
+      registration ??= factory.data(loadAssets());
+      return registration.encounter;
+    },
     navigationPath: directory.slice("./encounters/".length).split("/"),
-  });
+  };
 }
 
 // Field encounters use the same discovery path; a sibling KDL timeline is optional.

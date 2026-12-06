@@ -58,6 +58,34 @@ const sourceId = "fixture",
       };
     });
 
+test("shows live input preparation errors with the encounter ID and cause", async ({ page }) => {
+  await installSurfaceHost(page);
+  await page.goto("/tests/browser/live-overlay.html?invalid-content");
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
+  await expect(page.getByText("Could not prepare live input.")).toBeVisible();
+  await expect(
+    page.getByText("primary: Encounter trigger IDs must be nonempty and unique"),
+  ).toBeVisible();
+});
+
+test("opens the app and reports an invalid settings encounter timeline in source mode", async ({
+  page,
+}) => {
+  await installSurfaceHost(page);
+  await page.route(
+    (url) => url.pathname.endsWith("/r12s/timeline.kdl") && url.searchParams.has("raw"),
+    async (route) => {
+      await route.fulfill({ contentType: "text/javascript", body: 'export default "broken-kdl";' });
+    },
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Rangbot", exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
+  await expect(page.getByText("dt-raid-r12s: Expected one timeline root")).toBeVisible();
+});
+
 test("streams independent timeline and instruction surfaces without PNG encoding", async ({
   page,
 }) => {

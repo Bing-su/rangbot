@@ -3,7 +3,7 @@ import type { Draft, Immutable } from "immer";
 import { z } from "zod";
 
 import { timelinePlan } from "./timeline-plan";
-import { compileSignalPattern } from "./timeline-signal";
+import { compileSignalPattern, sameSignalLiteral } from "./timeline-signal";
 import { timelineState } from "./timeline-state";
 import type {
   Branch,
@@ -23,6 +23,7 @@ import { inWindow, windowBounds } from "./timeline-time";
 import { timelineUpcoming } from "./timeline-upcoming";
 
 type Observation = z.infer<typeof observationSchema>;
+type RegexField = Extract<Immutable<Signal>["fields"][string], { kind: "regex" }>;
 
 const { clock, scope, dueTime } = timelineState,
   { upcoming } = timelineUpcoming,
@@ -55,10 +56,7 @@ const { clock, scope, dueTime } = timelineState,
     }
   },
   compiledFields = new WeakMap<object, readonly RegExp[]>(),
-  matchesField = (field: Immutable<Signal>["fields"][string], value: string): boolean => {
-    if (field.kind === "literal") {
-      return field.values.includes(value);
-    }
+  matchesPattern = (field: RegexField, value: string): boolean => {
     let compiled = compiledFields.get(field);
     if (compiled === undefined) {
       compiled = field.values.map((source) =>
@@ -75,7 +73,12 @@ const { clock, scope, dueTime } = timelineState,
         return false;
       }
       const value = observation.fields[key];
-      return value !== undefined && matchesField(field, value);
+      if (value === undefined) {
+        return false;
+      }
+      return field.kind === "literal"
+        ? field.values.some((term) => sameSignalLiteral(signal.kind, key, term, value))
+        : matchesPattern(field, value);
     }),
   localTime = (frame: Immutable<Frame>, owner: Immutable<Scope>) =>
     frame.atMs - clock(frame, owner.clockId).originMs,
@@ -459,13 +462,8 @@ const { clock, scope, dueTime } = timelineState,
                 .map((signal) => signal.resumeAtMs),
             ),
             prerequisites = option.requires.map(([branchId, optionId]) => {
-              for (let index = frame.history.length - 1; index >= 0; index -= 1) {
-                const choice = frame.history[index];
-                if (choice?.branchId === branchId) {
-                  return choice.optionId === undefined ? undefined : choice.optionId === optionId;
-                }
-              }
-              return undefined;
+              const selected = timelineState.latestOptionId(frame, branchId);
+              return selected === undefined ? undefined : selected === optionId;
             });
           if (
             offsets.size > 0 &&
@@ -1044,10 +1042,15 @@ const { clock, scope, dueTime } = timelineState,
     if (!control(frame, signal)) {
       const started = startSequences(frame, signal);
       if (!exitLoop(frame, signal)) {
-        // New scopes wait for this timestamp's parent syncs before starting zero-offset loops.
-        prepareLoops(frame, budget, false);
-        updateBranches(frame);
-        if (!choose(frame, signal) && !synchronize(frame, signal, started)) {
+        const deadline = phaseDeadline(frame);
+        const canOpenIterations = deadline === undefined || deadline.dueMs > frame.atMs;
+        if (canOpenIterations) {
+          // New scopes wait for this timestamp's parent syncs before starting zero-offset loops.
+          prepareLoops(frame, budget, false);
+          updateBranches(frame);
+        }
+        // A sync can keep the current step active. Let settlement decide which loops to open.
+        if (!choose(frame, signal) && !synchronize(frame, signal, started) && canOpenIterations) {
           earlyLoopStart(frame, signal, budget);
         }
       }
@@ -1078,12 +1081,13 @@ const { clock, scope, dueTime } = timelineState,
     previous: Immutable<Frame>,
     // oxlint-disable-next-line anti-slop/no-unknown-parameters -- Validate observations before advancing the runtime clock.
     input: unknown,
-    options: { deferSettlement?: boolean } = {},
+    options: { deferSettlement?: boolean; resetBeforeSignals?: boolean } = {},
   ): Immutable<Frame> => {
     const event = inputSchema.parse(input);
     if (event.atMs < previous.atMs) {
       throw new Error("Timeline clock must not regress");
     }
+    const reset = event.kind !== "advance" || options.resetBeforeSignals === true;
     return produce(previous, (frame) => {
       Object.assign(frame, {
         trace: [],
@@ -1093,14 +1097,18 @@ const { clock, scope, dueTime } = timelineState,
         cancelledScopes: [],
         cleared: false,
       });
-      if (event.kind !== "advance") {
+      if (reset) {
         frame.atMs = event.atMs;
         clear(frame);
+      }
+      if (event.kind !== "advance") {
         return;
       }
       // Earlier deadlines precede this observation; equal-time work waits for control and sync.
       const budget = { remaining: 10_000 };
-      settleBefore(frame, event.atMs, budget);
+      if (!reset) {
+        settleBefore(frame, event.atMs, budget);
+      }
       suspendOnFault(frame);
       for (const signal of event.signals) {
         processSignal(frame, signal, budget);

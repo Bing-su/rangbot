@@ -6,7 +6,7 @@ function clearPlacement({
   state,
   event,
 }: RuleContext<"AddedCombatant" | "RemovedCombatant" | "CombatantMemory", State>) {
-  const id = event.id.toUpperCase();
+  const id = event.id;
   if (!(id in state.placements)) {
     return state;
   }
@@ -22,7 +22,7 @@ export const placements = [
     // These mechanics remember a teleport, not the actor's current moving position.
     updateState: ({ state, event }) => ({
       ...state,
-      placements: { ...state.placements, [event.id.toUpperCase()]: { x: event.x, y: event.y } },
+      placements: { ...state.placements, [event.id]: { x: event.x, y: event.y } },
     }),
   },
   { id: "placement-added", eventKind: "AddedCombatant", updateState: clearPlacement },

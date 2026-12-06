@@ -158,7 +158,7 @@ const doomEarly = {
   condition: ({ world }) => world.player.hasCapability("cleanse"),
   suppressMs: 1000,
   delayMs: 100,
-  task: { key: () => "doom-window", policy: "once" },
+  task: { key: () => "doom-window", policy: "keepPending" },
   capture: ({ nowMs }) => ({ outputId: `doom-cleanse:${nowMs}`, expiresAtMs: nowMs + 3100 }),
   postRun: (context) => {
     const players = Object.values(context.state.meteor.dooms);
@@ -286,7 +286,7 @@ export const meteorTriggers = [
     match: { effectId: "1044" },
     condition: ({ state }) => state.idyllic.vision === 3,
     delayMs: 100,
-    task: { key: () => "light-window", policy: "once" },
+    task: { key: () => "light-window", policy: "keepPending" },
     initialLocalState: () => ({ announced: 0 }),
     postRun: ({ state, world, localState }) => {
       if (state.meteor.lightResistanceDown || localState.announced === 1) {

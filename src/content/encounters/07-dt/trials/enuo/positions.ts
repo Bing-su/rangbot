@@ -37,7 +37,7 @@ const positionTriggers = [
     eventKind: "StartsUsingExtra",
     match: { id: ["C30D", "C30E"] },
     delayMs: 500,
-    task: { key: () => "portals", policy: "once" },
+    task: { key: () => "portals", policy: "keepPending" },
     updateState: ({ state, event }) => {
       const direction = portalDirection(event);
       if (

@@ -44,7 +44,6 @@ const readReplacement = (source: Source): Replacement => {
 };
 
 const seconds = (milliseconds: number): string => (milliseconds / 1000).toFixed(1),
-  quote = (text: string) => JSON.stringify(text),
   hasPattern = (value: string) => /[.*+?^${}()|[\]\\]/.test(value);
 
 const reservedProperties = new Set(["at", "before", "after", "from", "resume-at"]);
@@ -62,14 +61,15 @@ const signalLines = (role: string, signal: Signal, timing = ""): string[] => {
       only !== undefined &&
       !reservedProperties.has(field)
     ) {
-      const key = /^[A-Za-z][A-Za-z0-9_-]*$/.test(field) ? field : quote(field);
-      properties.push(`${key}=${quote(only)}`);
+      const key = /^[A-Za-z][A-Za-z0-9_-]*$/.test(field) ? field : JSON.stringify(field);
+      properties.push(`${key}=${JSON.stringify(only)}`);
     } else {
-      children.push(`${kind} ${quote(field)} ${alternatives.map(quote).join(" ")}`);
+      const values = alternatives.map((value) => JSON.stringify(value)).join(" ");
+      children.push(`${kind} ${JSON.stringify(field)} ${values}`);
     }
   }
   const attributes = properties.length === 0 ? "" : ` ${properties.join(" ")}`,
-    header = `${role} ${quote(signal.kind)}${timing}${attributes}`;
+    header = `${role} ${JSON.stringify(signal.kind)}${timing}${attributes}`;
   return children.length === 0
     ? [header]
     : [`${header} {`, ...children.map((line) => `    ${line}`), "}"];
@@ -79,7 +79,7 @@ const renderEvent = (event: TimelineEvent, originMs: number): string[] => {
   const at = seconds(event.atMs - originMs),
     duration = event.durationMs === 0 ? "" : ` duration=${seconds(event.durationMs)}`,
     visible = event.visible ? "" : " visible=#false",
-    header = `event ${quote(event.id)} ${at} name=${quote(event.name)}${duration}${visible}`;
+    header = `event ${JSON.stringify(event.id)} ${at} name=${JSON.stringify(event.name)}${duration}${visible}`;
   if (event.signal === undefined) {
     return [header];
   }
@@ -101,7 +101,7 @@ const renderDocument = (timeline: LoweredTimeline, options: TimelineOptions): st
   }
   const lines = [
     "// Conversion draft from scripts/import-cactbot.ts; review before adapting for Rangbot.",
-    `timeline 2 ${quote(options.title)} {`,
+    `timeline 2 ${JSON.stringify(options.title)} {`,
   ];
   lines.push(...signalLines("start", start).map((line) => `    ${line}`));
   if (timeline.wipe?.signal !== undefined) {

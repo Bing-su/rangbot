@@ -57,7 +57,7 @@ const encounter = defineEncounter({
       eventKind: "StartsUsing",
       match: { abilityId: "C37C", source: boss },
       delayMs: 100,
-      task: { key: () => "flares", policy: "once" },
+      task: { key: () => "flares", policy: "keepPending" },
       updateState: ({ state, event }) =>
         state.flareTargets.includes(event.targetId)
           ? state

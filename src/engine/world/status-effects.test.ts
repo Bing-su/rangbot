@@ -129,6 +129,12 @@ it("tracks effect applications independently by target, effect and source", () =
   expect(query.statusEffect({ ...identity, sourceId: "40000002" })).toMatchObject({
     kind: "active",
   });
+  expect(
+    world.queries(refreshed.world, 5).latestStatusApplication("0010000001", ["00d71"]),
+  ).toMatchObject({
+    event: { effectId: "D71", sourceId: "40000001", targetId: "10000001" },
+    sequence: 5,
+  });
   expect(world.queries(first.world, 1002).statusEffect(identity)).toMatchObject({
     kind: "estimatedExpired",
   });
@@ -163,7 +169,7 @@ it.each(["Add:10000001:Name:Replacement", "Remove:10000001"])(
       ),
       query = world.queries(snapshot.world, 3),
       departed = stepLog(snapshot, `[12:00:00.000] 261 105:${boundary}`, 4);
-    expect(query.statusSnapshot("10000001", "StatusList3")).toMatchObject({
+    expect(query.statusSnapshot("0010000001", "StatusList3")).toMatchObject({
       coverage: "unknown",
       elapsedMs: 3,
       event: { statusWords: ["0A0168", "41F00000", "E0000000"] },
@@ -174,7 +180,7 @@ it.each(["Add:10000001:Name:Replacement", "Remove:10000001"])(
       query.statusEffect({ effectId: "D71", sourceId: "40000001", targetId: "10000001" }),
     ).toMatchObject({ kind: "active" });
     expect(
-      world.queries(departed.world, 4).statusSnapshot("10000001", "StatusList3"),
+      world.queries(departed.world, 4).statusSnapshot("0010000001", "StatusList3"),
     ).toBeUndefined();
     expect(
       world.queries(departed.world, 4).statusEffect({

@@ -6,7 +6,7 @@ import {
   onCast,
   responses,
 } from "$src/content/api";
-import { tankOrBlueMage } from "$src/content/encounters/07-dt/trials/unreal-roles";
+import { tankOrBlueMage } from "$src/content/player-roles";
 
 type State = { roarCount: number; stakeCount: number; personalFlare: boolean };
 export const encounter = defineEncounter({
