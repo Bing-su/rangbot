@@ -48,7 +48,7 @@ Ending the preview or closing its panel restores live presentation. Use the [Sum
 
 ### Reading combat guidance
 
-Urgent alerts and their action text take priority when the warning window is short. Diagrams mark north with `N` and the 3×3 grid outlines the target cell. An alert count of `… (+N)` indicates additional alerts.
+Urgent alerts and their action text take priority when the warning window is short. A number beside an alert can count down to its action deadline. The alert can remain visible at zero. Diagrams mark north with `N` and the 3×3 grid outlines the target cell. An alert count of `… (+N)` indicates additional alerts.
 
 | Timeline display                | Meaning                                                                                      |
 | ------------------------------- | -------------------------------------------------------------------------------------------- |

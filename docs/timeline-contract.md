@@ -91,7 +91,7 @@ The recovery signal must identify that progress position across all encounter ro
 
 A backward clock correction can make an already displayed row upcoming again. Projection displays that row at its corrected time, while its delivered cue and warning bindings remain consumed. This does not restore rows whose cues were skipped by recovery or forward correction.
 
-R9S uses the Undead Deathmatch ending, R10S uses distinct mechanic IDs throughout its single step, R11S uses the common Charybdistopia-onward step, and R12S uses unique P1 acts and P2 mechanics. R12S `B528`, `B4D7` and Lindschrat spawns are insufficient for cold-start recovery because they recur. Existing P1-to-P2 transitions may use those signals with a known source step. Candidate evidence is from cactbot and collected FFLogs casts, which does not establish live ACT equivalence.
+See the [migration recovery examples](../.agents/skills/migrate-raid-content/references/raid-lessons.md#cold-start-recovery) for choosing a unique checkpoint and testing later input against it.
 
 ```kdl
 choice dodge at=5 {
@@ -142,7 +142,7 @@ Compiled plans retain `choices` (canonical choice ID, owning step, nominal time 
 
 The display projection returns one item per choice execution, with ordered options and their actions nested under it. The encounter router scopes each choice instance to its content ID. Each option carries its projection omission count so the overlay can report it separately from whole candidates hidden by available space.
 
-The overlay preserves common → alternatives → join order. Conditional paths use separate lanes (four on wide surfaces, two at medium widths, stacked on narrow surfaces), without confirmed-event progress fills. `~` marks a scheduled countdown, `+` marks an unknown-origin offset, and lane headers distinguish scheduled from unconfirmed paths. `(+N)` in a lane header counts rows omitted by projection limits or the available height. Canonical IDs stay out of player-facing labels.
+The overlay preserves common → alternatives → join order and keeps canonical IDs out of player-facing labels. See [reading combat guidance](ui-settings.md#reading-combat-guidance) for display symbols.
 
 Control ambiguity or concurrent-loop violation suspends only the timeline: owned pending cues/predictions are canceled, `timelineError` and a display marker appear, ordinary triggers and the host connection continue. Wipe/reset/reload allows a fresh run; the same pull is not silently resumed. Missing choice evidence merely remains unresolved. Corrupt input ordering and internal invariant failures retain their strong failure path.
 

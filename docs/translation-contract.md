@@ -91,9 +91,7 @@ Run `tombi lint src/content tests/fixtures/timeline-authoring tests/fixtures/syn
 
 Run `bun run check:content` after catalog or content changes.
 
-Run `bun run review:translations` to compare original and final Korean timeline labels for Summerford and R9S–R12S. The review lists unchanged labels and remaining English words separately from rule matching; a matched rule does not establish complete translation. The review test records approved abbreviations (currently `DPS`) and checks the reviewed content, without changing runtime fallback or the general `inspectTimeline` contract. Review legitimate untranslated words before adding an explicit exception.
-
-The same command compares English and Korean alert/speech output from representative replay inputs: Summerford overlay and audio-only samples, R9S shared messages and named targets, R10S Pyrotation targets, R11S weapon callouts, and R12S mutations, flesh orders and short tether speech. It requires entries in each reviewed language and records the rendered text and actual speech key in snapshots; hidden display text and absent speech remain `null`. These bounded scenarios do not cover every trigger or strategy. Review snapshot changes against the intended wording instead of updating them automatically.
+Run `bun run review:translations` to check [Korean timeline labels](../src/content/timeline-review.test.ts) and [English and Korean display and speech output](../src/content/alert-review.test.ts) in representative scenarios. The suites define the cases and approved abbreviations. Timeline review distinguishes a matched rule from complete translation. Alert snapshots distinguish visible text from spoken output. Review differences against the intended wording.
 
 Preserve historical wording, punctuation, alternative order and local/shared message choices when organizing catalogs. R12S uses matching mechanic comment groups in both languages, with speech variants adjacent to display messages. Keep regex rule order unchanged. Prefer literal TOML strings only where they remove backslash or embedded-quote escaping, and compare parsed values before and after such edits.
 

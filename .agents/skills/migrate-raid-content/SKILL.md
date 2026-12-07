@@ -17,8 +17,8 @@ Assume normal live input is continuous. Preserve the source encounter's intended
 
 1. Inspect staged, unstaged, and untracked work. Treat the current worktree as the starting point for the migration.
 2. Pin the source revision. Inspect both the timeline and trigger set, including inline timelines, `timelineTriggers`, `timelineReplace`, callbacks, and shared outputs. Follow relevant cactbot behavior in `ui/raidboss/timeline.ts` and `ui/raidboss/popup-text.ts` for clock starts, jumps, combat exit, and timer cancellation.
-3. Cross-check action fields used by both timeline and triggers. Cast warnings and effect syncs can legitimately use different signals. Resolve mismatches with source evidence and document intentional differences or unsupported behavior. Update [attribution](../../../docs/licenses/third-party-attributions.md) and [fixture provenance](../../../tests/fixtures/cactbot/README.md) when adding source material.
-4. Confirm upstream bugs by tracing the pinned source's execution path. Record the source location, actual behavior, and evidence of intent in fixture provenance. Use the corrected behavior as the regression expectation and implement it in Rangbot.
+3. Cross-check action fields used by both timeline and triggers. Cast warnings and effect syncs can legitimately use different signals. Resolve mismatches with source evidence and document intentional differences or unsupported behavior. Check [attribution](../../../docs/licenses/third-party-attributions.md) when adding source material. Follow the [fixture provenance convention](../../../tests/fixtures/cactbot/README.md#find-the-original) when copying source files.
+4. Confirm upstream bugs by tracing the pinned source's execution path. Record the source location, actual behavior, and evidence of intent beside the regression test or in the change that adds it. Use the corrected behavior as the regression expectation and implement it in Rangbot.
 
 ## 2. Assign pre-migration verification
 

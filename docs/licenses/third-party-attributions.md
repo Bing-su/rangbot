@@ -12,7 +12,7 @@ Rangbot adapts material from [OverlayPlugin/cactbot at e79ea7f](https://github.c
 | Log field metadata and selected examples                         | `resources/netlog_defs.ts`, `docs/LogGuide.md`                                                                                                                                                       |
 | Job identifiers                                                  | `resources/util.ts`                                                                                                                                                                                  |
 
-The repository’s `tests/fixtures/cactbot/README.md` lists the original paths and revisions of the upstream files used in tests.
+In the repository, `tests/fixtures/cactbot/README.md` explains how to find the pinned originals and records exceptions.
 
 ## Alert sounds
 
