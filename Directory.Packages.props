@@ -1,12 +1,25 @@
 <Project>
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+
   <ItemGroup>
     <PackageVersion Include="AdvancedCombatTracker" Version="[3.8.4.287]" />
-    <PackageVersion Include="Jint" Version="[4.18.1]" />
+    <PackageVersion Include="Jint" Version="[4.18.2]" />
     <PackageVersion Include="Microsoft.NETFramework.ReferenceAssemblies" Version="[1.0.3]" />
     <PackageVersion Include="Microsoft.Web.WebView2" Version="[1.0.4370.26]" />
     <PackageVersion Include="Tomlyn" Version="[2.11.1]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Jint's JavaScript parser. -->
+    <PackageVersion Include="Acornima" Version="[1.9.3]" />
+  </ItemGroup>
+
+  <!-- Transitive dependencies pinned for the ACT plugin. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageVersion Include="System.Collections.Immutable" Version="[11.0.0]" />
+    <PackageVersion Include="System.Text.Json" Version="[11.0.0]" />
   </ItemGroup>
 </Project>
