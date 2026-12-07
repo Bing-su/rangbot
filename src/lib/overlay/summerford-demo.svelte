@@ -4,7 +4,6 @@
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import { sound } from "$src/sound";
   import { speech } from "$src/speech";
-  import type { SpeechStatus } from "$src/speech";
   import Pause from "@lucide/svelte/icons/pause";
   import Play from "@lucide/svelte/icons/play";
   import RotateCcw from "@lucide/svelte/icons/rotate-ccw";
@@ -32,7 +31,6 @@
     overlayTimeline,
     overlayAlerts,
     onFrame,
-    onSpeechStatus,
   }: {
     uiTranslate: TFunction;
     uiLanguage: string;
@@ -47,7 +45,6 @@
     overlayTimeline: boolean;
     overlayAlerts: boolean;
     onFrame: (frame: OverlayFrame | undefined) => void;
-    onSpeechStatus: (status: SpeechStatus) => void;
   } = $props();
   let scene: (typeof summerfordDemo.scenes)[number] = $state("automatic"),
     running = $state(false),
@@ -129,11 +126,10 @@
       if (!announce) {
         return;
       }
-      for (const alert of result.announcements) {
-        const remaining = (alert.durationMs ?? 4000) - (elapsedMs - alert.dueMs);
-        if (remaining <= 0) {
-          continue;
-        }
+      const announcements = result.announcements.filter(
+        (alert) => elapsedMs - alert.dueMs < (alert.durationMs ?? 4000),
+      );
+      for (const alert of announcements) {
         if (speechEnabled && alert.speechKey !== undefined) {
           const translated = content.translate(catalog, alert.speechKey, {
             language: contentLanguage,
@@ -141,21 +137,23 @@
           });
           if (translated.kind === "missing") {
             failed = true;
-            continue;
+          } else {
+            speech.speak(translated.text, translated.language, {
+              owner: "summerford-demo",
+              expiresAt: performance.now() + (alert.durationMs ?? 4000) - (elapsedMs - alert.dueMs),
+              onError: () => {
+                failed = true;
+              },
+            });
           }
-          speech.speak(translated.text, translated.language, {
-            owner: "summerford-demo",
-            expiresAt: performance.now() + remaining,
-            onStatus: onSpeechStatus,
-            onError: () => {
-              failed = true;
-            },
-          });
         }
-        if (soundEnabled && alert.sound !== undefined) {
+      }
+      if (soundEnabled) {
+        const selected = sound.selectAlert(announcements);
+        if (selected !== undefined) {
           sound
             .play(
-              alert.sound,
+              selected.cue,
               () => {
                 failed = true;
               },

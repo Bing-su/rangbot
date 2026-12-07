@@ -26,10 +26,7 @@ interface SettingsState extends Omit<
   contentLanguage: SavedSettings["contentLanguage"] | undefined;
   settingsTab: string;
   setupStep: SetupStep;
-  settingsPreviewBusy: boolean;
   overlaySample: SampleStatus;
-  speechSample: SampleStatus;
-  soundSample: SampleStatus;
   setupPositionConfirmed: boolean;
   setupStorageFailed: boolean;
   setupWritable: boolean;
@@ -84,10 +81,7 @@ const create = (options: Options) => {
     ...editableSettings(settings.defaults),
     settingsTab: "overlay",
     setupStep: "preview",
-    settingsPreviewBusy: false,
     overlaySample: "idle",
-    speechSample: "idle",
-    soundSample: "idle",
     setupPositionConfirmed: false,
     setupStorageFailed: false,
     setupWritable: false,
@@ -141,6 +135,7 @@ const create = (options: Options) => {
 
   const saveSettings = (candidateOptions = state.triggerOptions) => {
     const value = {
+      alertOutput: state.alertOutput,
       contentLanguage: state.contentLanguage ?? options.languages().contentLanguage,
       logLanguage: state.logLanguage,
       overlayAlerts: state.overlayAlerts,
@@ -409,4 +404,3 @@ const create = (options: Options) => {
 };
 const settingsController = { create };
 export { settingsController };
-export type { SampleStatus };

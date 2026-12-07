@@ -22,7 +22,6 @@
   import { overlayModel } from "./lib/overlay/overlay-model";
   import SettingSelect from "./lib/settings/setting-select.svelte";
   import { settingsController } from "./lib/settings/settings-controller.svelte";
-  import type { SampleStatus } from "./lib/settings/settings-controller.svelte";
   import SettingsPanel from "./lib/settings/settings-panel.svelte";
   import {
     Tabs,
@@ -31,6 +30,7 @@
     TabsTrigger,
   } from "./lib/shadcn/components/ui/tabs";
   import TimelineList from "./lib/timeline/timeline-list.svelte";
+  import { alertOutput } from "./settings/alert-output";
   import { settings } from "./settings/settings";
   import { sound } from "./sound";
   import { speech } from "./speech";
@@ -150,7 +150,10 @@
         ...frame,
         timeline: preferences.state.overlayTimeline ? frame.timeline : [],
         timelineVisible: preferences.state.overlayTimeline,
-        alerts: preferences.state.overlayAlerts ? frame.alerts : [],
+        alerts:
+          preferences.state.overlayAlerts && alertOutput.includesText(preferences.state.alertOutput)
+            ? frame.alerts
+            : [],
       };
     },
     runPreview = async (kind: PreviewKind, report: PreviewReport) => {
@@ -171,11 +174,10 @@
           speech.speak(uiTranslate("overlay.alerts"), activeUiLanguage, {
             onError: () => report("failed", "SPEECH_ERROR"),
             owner: undefined,
-            onStatus: output.recordSpeechStatus,
           });
         } else if (kind === "sound" && sound.canPreview()) {
           report("manual", "SOUND_REQUESTED");
-          await sound.play("powerUp", () => report("failed", "SOUND_ERROR"));
+          await sound.play("info", () => report("failed", "SOUND_ERROR"));
         } else {
           report("unavailable", "AUDIO_PREVIEW_UNAVAILABLE");
         }
@@ -193,34 +195,13 @@
       diagnosticModel.state.tab = "test";
       primaryTab = "diagnostics";
     },
-    previewSetting = async (kind: PreviewKind) => {
-      if (kind === "overlay") {
-        preferences.state.surfacePreviewTarget = preferences.state.selectedSurface;
-        preferences.state.overlaySample = "idle";
-        if (hostClient.previewSurface(preferences.state.selectedSurface)) {
-          preferences.state.surfacePreviewUntil = performance.now() + 4000;
-        } else {
-          preferences.state.overlaySample = "unavailable";
-        }
-        return;
-      }
-      preferences.state.settingsPreviewBusy = true;
-      try {
-        await runPreview(kind, (status) => {
-          let sample: SampleStatus = "failed";
-          if (status === "manual") {
-            sample = "requested";
-          } else if (status === "unavailable") {
-            sample = "unavailable";
-          }
-          if (kind === "speech") {
-            preferences.state.speechSample = sample;
-          } else {
-            preferences.state.soundSample = sample;
-          }
-        });
-      } finally {
-        preferences.state.settingsPreviewBusy = false;
+    previewOverlay = () => {
+      preferences.state.surfacePreviewTarget = preferences.state.selectedSurface;
+      preferences.state.overlaySample = "idle";
+      if (hostClient.previewSurface(preferences.state.selectedSurface)) {
+        preferences.state.surfacePreviewUntil = performance.now() + 4000;
+      } else {
+        preferences.state.overlaySample = "unavailable";
       }
     },
     livePresentation = $derived(
@@ -235,7 +216,9 @@
           contentFor,
         },
         {
-          overlayAlerts: preferences.state.overlayAlerts,
+          overlayAlerts:
+            preferences.state.overlayAlerts &&
+            alertOutput.includesText(preferences.state.alertOutput),
           overlayTimeline: preferences.state.overlayTimeline,
           alertDurationMs,
           scale: preferences.state.overlayScale,
@@ -502,7 +485,7 @@
       {activeUiLanguage}
       {activeContentLanguage}
       {openConnectionDiagnostics}
-      {previewSetting}
+      {previewOverlay}
       {settingsPreviewFrame}
       currentEncounterId={liveState?.selectedId}
       {trainingActive}

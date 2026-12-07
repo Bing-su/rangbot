@@ -1,4 +1,32 @@
+import alarmCue from "./assets/sounds/alarm.webm";
+import alertCue from "./assets/sounds/alert.webm";
+import infoCue from "./assets/sounds/info.webm";
+import { severityOrder } from "./engine/alert-presentation";
 import powerUp from "./lib/power-up.webm";
+
+const cues = { info: infoCue, alert: alertCue, alarm: alarmCue };
+const sources = { ...cues, powerUp };
+
+interface AlertSound {
+  severity?: keyof typeof cues | undefined;
+  sound?: "powerUp" | undefined;
+  display?: boolean | undefined;
+}
+
+const selectAlert = <Alert extends AlertSound>(alerts: readonly Alert[]) => {
+  let selected: { alert: Alert; cue: keyof typeof sources } | undefined;
+  let selectedOrder = Infinity;
+  for (const alert of alerts) {
+    const severity = alert.severity ?? "info";
+    const cue = alert.sound ?? (alert.display === false ? undefined : severity);
+    const order = severityOrder[severity];
+    if (cue !== undefined && order < selectedOrder) {
+      selected = { alert, cue };
+      selectedOrder = order;
+    }
+  }
+  return selected;
+};
 
 let current: HTMLAudioElement | undefined = undefined,
   generation = 0,
@@ -17,12 +45,12 @@ const cancel = () => {
       cancel();
     }
   },
-  play = async (name: "powerUp", onError: () => void, id?: string) => {
+  play = async (name: keyof typeof sources, onError: () => void, id?: string) => {
     cancel();
     const request = generation;
     try {
-      const audio = new Audio({ powerUp }[name]);
-      audio.volume = 0.3;
+      const audio = new Audio(sources[name]);
+      audio.volume = name === "info" ? 0.5 : 0.3;
       current = audio;
       owner = id;
       audio.addEventListener("error", () => {
@@ -38,6 +66,6 @@ const cancel = () => {
     }
   },
   canPreview = () => current === undefined || current.paused || current.ended,
-  sound = { cancel, cancelOwner, canPreview, play };
+  sound = { cancel, cancelOwner, canPreview, selectAlert, play };
 
 export { sound };

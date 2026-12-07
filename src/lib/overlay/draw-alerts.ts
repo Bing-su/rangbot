@@ -1,3 +1,5 @@
+import { severityOrder } from "$src/engine/alert-presentation";
+
 import { alertCountdown } from "./alert-countdown";
 import { type DrawingCanvas, type DrawingContext, canvasContext } from "./canvas-context";
 import { drawInstruction } from "./draw-instruction";
@@ -5,7 +7,7 @@ import type { OverlayFrame } from "./overlay-frame";
 import type { IconLoader } from "./overlay-icons";
 import { presentation } from "./overlay-presentation";
 import { paintContent } from "./paint-content";
-import { severityOrder, visibleAlerts } from "./visible-alerts";
+import { visibleAlerts } from "./visible-alerts";
 import { wrapText } from "./wrap-text";
 
 type Alert = OverlayFrame["alerts"][number];

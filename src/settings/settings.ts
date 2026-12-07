@@ -5,6 +5,7 @@ import { surfaceSize } from "$src/lib/overlay/surface-size";
 import { parse, stringify } from "smol-toml";
 import { z } from "zod";
 
+import { alertOutput } from "./alert-output";
 import { triggerOptions } from "./trigger-options";
 
 const version = 12,
@@ -17,6 +18,7 @@ const version = 12,
     alertsPosition: z.strictObject({ left: z.int32(), top: z.int32() }).optional(),
     speechEnabled: z.boolean(),
     soundEnabled: z.boolean(),
+    alertOutput: alertOutput.schema.default(alertOutput.defaultMode),
     overlayAlerts: z.boolean(),
     overlayTimeline: z.boolean(),
     triggerOptions,
@@ -32,6 +34,7 @@ const version = 12,
     version: z.literal(version),
   }),
   defaults = {
+    alertOutput: alertOutput.defaultMode,
     alertsPosition: undefined,
     contentLanguage: "en",
     logLanguage: "unknown",

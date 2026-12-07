@@ -228,6 +228,8 @@ Use a static `alert` for a fixed message, `postRun` for encounter-specific decis
 
 Replay diagnostics distinguish the first issuance of an owned alert, updates, withdrawals and restoration after withdrawal. Updating or restoring the same output ID is silent while its owner is still active.
 
+With sound effects enabled, newly displayed alerts are eligible for the cue for their severity. An unspecified severity uses `info`. An authored `sound` overrides the cue and can also play on an audio-only alert. When multiple cues are eligible in one batch, the first alert at the highest severity supplies the effect.
+
 The engine handles receipt, waiting and completion separately: receipt hooks collect state and capture a snapshot; delayed/query tasks retain that capture; completion evaluates against the logical deadline's state and world. Static alerts, responses and direct decisions become one output batch internally. All alerts are constructed before applying retractions, cancellation or completion state. A failure does not roll back receipt hooks already committed. Return a nonempty diagnostic identifier such as `"insufficientEvidence"` or `"position.beforeWindow"` when evidence is missing; it records a reason without retrying or emitting an alert. Keep names and captured values out of diagnostic identifiers.
 
 Import `responses` from `$src/content/api`. The trigger still owns matching and timing:

@@ -10,6 +10,7 @@ Settings are versioned TOML stored under `rangbot.settings` in the plugin's WebV
 | ---------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `version`                                      | Persisted schema version, not plugin or game version          | Settings codec                                                                             |
 | `uiLanguage`, `contentLanguage`, `logLanguage` | Independent management, combat-content and game-log languages | Settings codec                                                                             |
+| `alertOutput`                                  | Combat alert channels                                         | [Alert output schema](../src/settings/alert-output.ts)                                     |
 | `speechEnabled`, `soundEnabled`                | Independent audio preferences                                 | Settings codec                                                                             |
 | `overlayTimeline`, `overlayAlerts`             | Independent live surface visibility                           | Settings codec                                                                             |
 | `overlayPosition`, `alertsPosition`            | Signed screen coordinates for each surface                    | Settings codec; negative coordinates support monitors left of or above the primary display |
@@ -28,6 +29,8 @@ top = 45
 ```
 
 Unknown game-log language remains `unknown`; a saved language does not establish parser or regional support. Hiding a game overlay does not stop the ACT tab or combat audio from receiving live output.
+
+The accepted `alertOutput` values are `textAndSound`, `sound`, `text` and `none`. If an existing version 12 profile omits the field, it defaults to `textAndSound` and its saved speech, effect and overlay preferences still apply.
 
 ## Decode and version handling
 

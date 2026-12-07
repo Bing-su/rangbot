@@ -37,6 +37,7 @@ const position = record({
     uiLanguage: constantFrom("en", "ko"),
     contentLanguage: constantFrom("en", "ko"),
     logLanguage: constantFrom("unknown", "en", "ko", "ja", "fr", "de"),
+    alertOutput: constantFrom("textAndSound", "sound", "text", "none"),
     overlayAlerts: boolean(),
     overlayTimeline: boolean(),
     soundEnabled: boolean(),
@@ -134,6 +135,7 @@ describe("settings format", () => {
       kind: "missing",
       value: {
         alertsPosition: undefined,
+        alertOutput: "textAndSound",
         surfaceSizes: surfaceSize.defaults,
         surfaceOpacity: surfaceOpacity.defaults,
         contentLanguage: "en",
@@ -149,6 +151,15 @@ describe("settings format", () => {
         uiLanguage: "en",
         version: 12,
       },
+    });
+  });
+
+  it("loads older version 12 settings with their channel preferences intact", () => {
+    const { alertOutput: _mode, ...legacy } = settings.defaults;
+    const value = { ...legacy, soundEnabled: false, speechEnabled: false, overlayAlerts: false };
+    expect(settings.decode(stringify(value))).toEqual({
+      kind: "loaded",
+      value: { ...value, alertOutput: "textAndSound" },
     });
   });
 

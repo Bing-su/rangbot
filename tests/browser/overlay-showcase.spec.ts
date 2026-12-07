@@ -1,6 +1,45 @@
 import { expect, test } from "@playwright/test";
 
+import { chooseSetting } from "./settings-controls";
 import { installSurfaceHost, sendInput, surfaceFrame } from "./surface-host";
+
+test("plays only the most urgent effect when one input emits several warnings", async ({
+  page,
+}) => {
+  await installSurfaceHost(page);
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = async function () {
+      const file = new URL(this.src).pathname.split("/").at(-1);
+      document.body.dataset.playedCues = [document.body.dataset.playedCues, file]
+        .filter(Boolean)
+        .join(" ");
+    };
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Audio", exact: true }).click();
+  await chooseSetting(page, "Alert output", "Sound only");
+  await page.getByRole("switch", { name: "Speech", exact: true }).click();
+
+  const sourceId = "coincident-effects";
+  await sendInput(page, { kind: "inputStarted", sourceId });
+  await sendInput(page, {
+    kind: "zoneSnapshot",
+    sourceId,
+    sequence: 1,
+    elapsedMs: 0,
+    zoneId: "86",
+  });
+  // The showcase emits info, alarm, then alert from a single log entry.
+  await sendInput(page, {
+    kind: "log",
+    sourceId,
+    sequence: 2,
+    elapsedMs: 10,
+    imported: false,
+    line: "[12:00:00.010] ChatLog 00:0038::rangbot overlay",
+  });
+  await expect(page.locator("body")).toHaveAttribute("data-played-cues", /^alarm-[\w-]+\.webm$/);
+});
 
 test("draws all three training diagram examples in order", async ({ page }) => {
   await page.clock.install();

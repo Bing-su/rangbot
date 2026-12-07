@@ -71,7 +71,9 @@ it("keeps only each owner's final visible write and drops retracted announcement
               .some(
                 (candidate) =>
                   candidate.kind === "upsert" &&
-                  (candidate.alert.speechKey !== undefined || candidate.alert.sound !== undefined),
+                  (candidate.alert.speechKey !== undefined ||
+                    candidate.alert.sound !== undefined ||
+                    (candidate.operation === "emitted" && candidate.alert.display !== false)),
               );
           })
           .map((change) => change.id);

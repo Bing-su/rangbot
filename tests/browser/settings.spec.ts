@@ -195,6 +195,60 @@ test("persists independent language and speech preferences across reloads", asyn
   await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
 });
 
+for (const { mode, text, sound } of [
+  { mode: "Sound + text", text: true, sound: true },
+  { mode: "Sound only", text: false, sound: true },
+  { mode: "Text only", text: true, sound: false },
+  { mode: "None", text: false, sound: false },
+]) {
+  test(`applies ${mode} to live alerts after reloading`, async ({ page }) => {
+    await installSurfaceHost(page);
+    await page.addInitScript(() => {
+      HTMLMediaElement.prototype.play = async function () {
+        document.body.dataset.playedCue = this.src;
+      };
+    });
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Audio" }).click();
+    await chooseSetting(page, "Alert output", mode);
+    await page.reload();
+    await page.getByRole("tab", { name: "Audio" }).click();
+    await expect(page.getByRole("combobox", { name: "Alert output" })).toHaveText(mode);
+
+    const sourceId = "alert-output";
+    await sendInput(page, { kind: "inputStarted", sourceId });
+    await sendInput(page, {
+      kind: "zoneSnapshot",
+      sourceId,
+      sequence: 1,
+      elapsedMs: 0,
+      zoneId: "86",
+    });
+    await sendInput(page, {
+      kind: "log",
+      sourceId,
+      sequence: 2,
+      elapsedMs: 10,
+      imported: false,
+      line: "[12:00:00.010] ChatLog 00:0038::rangbot grid",
+    });
+    await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+    await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
+    await expect(
+      page
+        .getByRole("list", { name: "Recent alerts" })
+        .getByRole("listitem")
+        .filter({ hasText: "gridDiagram" }),
+    ).toBeVisible();
+    await expect.poll(async () => (await surfaceFrame(page, "alerts")).height > 2).toBe(text);
+    if (sound) {
+      await expect(page.locator("body")).toHaveAttribute("data-played-cue", /alert.*\.webm$/);
+    } else {
+      await expect(page.locator("body")).not.toHaveAttribute("data-played-cue", /.+/);
+    }
+  });
+}
+
 for (const version of [1, 99]) {
   test(`preserves unsupported settings version ${version} when a preference changes`, async ({
     page,

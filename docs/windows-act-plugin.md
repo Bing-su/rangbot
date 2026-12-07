@@ -7,8 +7,8 @@ Rangbot runs in an ACT plugin tab and displays separate timeline and alert overl
 1. Extract the complete plugin ZIP into a writable directory.
 2. In **Plugins → Plugin Listing**, add **Rangbot.ActPlugin.dll**. Keep the packaged `web/` and `webview2/` folders alongside it.
 3. Start the game and FFXIV_ACT_Plugin, then open Rangbot's settings to select interface, content and game-log languages.
-4. Use the [overlay controls](ui-settings.md#overlay-controls) to position both surfaces and the [preview](ui-settings.md#preview) to check audio.
-5. Open **Diagnostics → Full Test** to check the current connection and input. Produce the requested game event for checks still waiting on input.
+4. Use the [overlay controls](ui-settings.md#overlay-controls) to position both surfaces.
+5. Open **Diagnostics → Full Test** to check the current connection, input and [audio output](ui-settings.md#language-and-audio). Produce the requested game event for checks still waiting on input.
 
 An unavailable profile or input source is reported explicitly. Sample replay success does not establish live regional compatibility. Imported logs do not execute encounter rules. See [settings and diagnostics](ui-settings.md) for navigation and reporting controls.
 

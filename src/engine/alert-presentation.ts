@@ -4,8 +4,20 @@ type Alert = ReturnType<typeof session.create>["alerts"][number];
 type LiveAlert = Alert & { outputId?: string };
 type AlertChange = ReturnType<typeof session.create>["alertChanges"][number];
 
-const updateAnnouncement = (announce: Map<string, LiveAlert>, id: string, alert: Alert) => {
-    if (alert.speechKey !== undefined || alert.sound !== undefined) {
+const severityOrder = { alarm: 0, alert: 1, info: 2 } satisfies Record<
+  NonNullable<Alert["severity"]>,
+  number
+>;
+
+const updateAnnouncement = (
+    announce: Map<string, LiveAlert>,
+    { id, alert, operation }: Extract<AlertChange, { kind: "upsert" }>,
+  ) => {
+    if (
+      (operation === "emitted" && alert.display !== false) ||
+      alert.speechKey !== undefined ||
+      alert.sound !== undefined
+    ) {
       announce.set(id, { ...alert, outputId: id });
     } else {
       const queued = announce.get(id);
@@ -30,7 +42,7 @@ const updateAnnouncement = (announce: Map<string, LiveAlert>, id: string, alert:
         if (change.alert.display !== false) {
           visible.push({ ...change.alert, outputId: change.id });
         }
-        updateAnnouncement(announce, change.id, change.alert);
+        updateAnnouncement(announce, change);
       } else {
         announce.delete(change.id);
       }
@@ -39,5 +51,5 @@ const updateAnnouncement = (announce: Map<string, LiveAlert>, id: string, alert:
   },
   alertPresentation = { apply };
 
-export { alertPresentation };
+export { alertPresentation, severityOrder };
 export type { AlertChange };

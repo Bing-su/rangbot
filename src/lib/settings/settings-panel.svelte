@@ -17,9 +17,11 @@
     List as TabsList,
     TabsTrigger,
   } from "$src/lib/shadcn/components/ui/tabs";
+  import { alertOutput } from "$src/settings/alert-output";
   import { sound } from "$src/sound";
   import { speech } from "$src/speech";
   import AudioLines from "@lucide/svelte/icons/audio-lines";
+  import BellRing from "@lucide/svelte/icons/bell-ring";
   import CheckIcon from "@lucide/svelte/icons/check";
   import Clock from "@lucide/svelte/icons/clock";
   import Crosshair from "@lucide/svelte/icons/crosshair";
@@ -27,7 +29,9 @@
   import GitFork from "@lucide/svelte/icons/git-fork";
   import Languages from "@lucide/svelte/icons/languages";
   import Monitor from "@lucide/svelte/icons/monitor";
+  import SpeechIcon from "@lucide/svelte/icons/speech";
   import Timer from "@lucide/svelte/icons/timer";
+  import Volume2 from "@lucide/svelte/icons/volume-2";
   import X from "@lucide/svelte/icons/x";
   import type { i18n as I18n } from "i18next";
 
@@ -42,7 +46,7 @@
     activeUiLanguage,
     activeContentLanguage,
     openConnectionDiagnostics,
-    previewSetting,
+    previewOverlay,
     settingsPreviewFrame,
     currentEncounterId,
     onFrame,
@@ -55,13 +59,14 @@
     activeUiLanguage: string;
     activeContentLanguage: string;
     openConnectionDiagnostics: () => void;
-    previewSetting: (kind: "overlay" | "speech" | "sound") => Promise<void>;
+    previewOverlay: () => void;
     settingsPreviewFrame: () => OverlayFrame;
     currentEncounterId?: string | undefined;
     trainingActive: boolean;
     onFrame: (frame: OverlayFrame | undefined) => void;
   } = $props();
   const overlayScales = scaleDefinition.values,
+    audioEnabled = $derived(alertOutput.includesSound(preferences.state.alertOutput)),
     hostCounts = $derived(connection.counts),
     observed = $derived(connection.observed),
     setupConnectionLost = $derived(
@@ -114,7 +119,7 @@
         {uiTranslate}
         hasHost={hostCounts !== undefined}
         {activePositioning}
-        {previewSetting}
+        {previewOverlay}
       />
       <div class="space-y-2 text-sm">
         {#if preferences.state.positionRestoreFailed.timeline || preferences.state.positionRestoreFailed.alerts}<p
@@ -370,102 +375,88 @@
           scale={preferences.state.overlayScale}
           style={preferences.state.overlayStyle}
           density={preferences.state.timelineDensity}
-          speechEnabled={preferences.state.speechEnabled}
-          soundEnabled={preferences.state.soundEnabled}
+          speechEnabled={audioEnabled && preferences.state.speechEnabled}
+          soundEnabled={audioEnabled && preferences.state.soundEnabled}
           overlayTimeline={preferences.state.overlayTimeline}
-          overlayAlerts={preferences.state.overlayAlerts}
+          overlayAlerts={preferences.state.overlayAlerts &&
+            alertOutput.includesText(preferences.state.alertOutput)}
           onFrame={(frame) => {
             onFrame(frame);
           }}
-          onSpeechStatus={output.recordSpeechStatus}
         />
       {/if}
     </TabsContent>
     <TabsContent value="audio" class="grid gap-1 pt-2">
-      <p role="status" class="text-sm text-muted-foreground">
-        {uiTranslate("audio.speechStatus", {
-          status: uiTranslate(`audio.speechState.${output.state.speechStatus}`),
-        })}
-      </p>
-      <p class="text-sm text-muted-foreground">
-        {uiTranslate("audio.speechSummary", output.state.speechCounts)}
-      </p>
+      <SettingSelect
+        id="alertOutput"
+        label={uiTranslate("audio.alertOutput")}
+        icon={BellRing}
+        value={preferences.state.alertOutput}
+        options={alertOutput.schema.options.map((value) => ({
+          value,
+          label: uiTranslate(`audio.outputMode.${value}`),
+        }))}
+        change={(value) => {
+          const mode = alertOutput.schema.safeParse(value);
+          if (!mode.success) return;
+          preferences.state.alertOutput = mode.data;
+          if (!alertOutput.includesSound(mode.data)) {
+            speech.cancel();
+            sound.cancel();
+          }
+          preferences.saveSettings();
+        }}
+      />
       <label
         for="speechEnabled"
         class="flex items-center justify-between gap-2 border-b py-2 text-sm"
       >
+        <span class="flex items-center gap-2">
+          <SpeechIcon class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {uiTranslate("audio.speech")}
+        </span>
         <Switch
           id="speechEnabled"
-          class="order-last"
           checked={preferences.state.speechEnabled}
           onCheckedChange={(checked) => {
             preferences.state.speechEnabled = checked;
             if (!checked) speech.cancel();
-            preferences.state.speechSample = "idle";
             output.state.speechFailed = false;
             preferences.saveSettings();
           }}
         />
-        {uiTranslate("audio.speech")}
       </label>
-      {#if output.state.speechFailed || preferences.state.speechSample === "failed"}<p
-          role="status"
-        >
+      {#if output.state.speechFailed}<p role="status">
           {uiTranslate("audio.speechFailed")}
         </p>{/if}
       <label
         for="soundEnabled"
         class="flex items-center justify-between gap-2 border-b py-2 text-sm"
       >
+        <span class="flex items-center gap-2">
+          <Volume2 class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {uiTranslate("audio.sound")}
+        </span>
         <Switch
           id="soundEnabled"
-          class="order-last"
           checked={preferences.state.soundEnabled}
           onCheckedChange={(checked) => {
             preferences.state.soundEnabled = checked;
             if (!checked) sound.cancel();
-            preferences.state.soundSample = "idle";
             output.state.soundFailed = false;
             preferences.saveSettings();
           }}
         />
-        {uiTranslate("audio.sound")}
       </label>
-      {#if output.state.soundFailed || preferences.state.soundSample === "failed"}<p role="status">
+      {#if output.state.soundFailed}<p role="status">
           {uiTranslate("audio.soundFailed")}
         </p>{/if}
-      <div class="flex flex-wrap gap-2 pt-2">
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!preferences.state.speechEnabled || preferences.state.settingsPreviewBusy}
-          onclick={() => previewSetting("speech")}
-          ><AudioLines aria-hidden="true" />{uiTranslate("audio.playSpeech")}</Button
-        >
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={!preferences.state.soundEnabled || preferences.state.settingsPreviewBusy}
-          onclick={() => previewSetting("sound")}
-          ><AudioLines aria-hidden="true" />{uiTranslate("audio.playSound")}</Button
-        >
-        {#if preferences.state.setupStep === "audio"}
-          <Button
-            size="sm"
-            disabled={preferences.state.settingsPreviewBusy ||
-              (preferences.state.speechEnabled && preferences.state.speechSample !== "requested") ||
-              (preferences.state.soundEnabled && preferences.state.soundSample !== "requested")}
-            onclick={() => preferences.advanceSetup("done")}
-            >{uiTranslate(
-              preferences.state.speechEnabled || preferences.state.soundEnabled
-                ? "setup.heard"
-                : "setup.finish",
-            )}</Button
+      {#if preferences.state.setupStep === "audio"}
+        <div class="pt-2">
+          <Button size="sm" onclick={() => preferences.advanceSetup("done")}
+            >{uiTranslate("setup.finish")}</Button
           >
-        {/if}
-      </div>
-      {#if preferences.state.speechSample === "unavailable" || preferences.state.soundSample === "unavailable"}
-        <p role="status">{uiTranslate("setup.audioUnavailable")}</p>
+        </div>
       {/if}
     </TabsContent>
     <TabsContent value="language" class="pt-2">

@@ -3,9 +3,9 @@ import { alertPresentation } from "$src/engine/alert-presentation";
 import { content } from "$src/engine/content";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
 import type { settingsController } from "$src/lib/settings/settings-controller.svelte";
+import { alertOutput } from "$src/settings/alert-output";
 import { sound } from "$src/sound";
 import { speech } from "$src/speech";
-import type { SpeechStatus } from "$src/speech";
 import type { i18n as I18n } from "i18next";
 
 import type { RoutedFrame } from "./live-connection.svelte";
@@ -20,8 +20,6 @@ interface Options {
 interface OutputState {
   alerts: Parameters<typeof alertPresentation.apply>[0];
   recentAlerts: ReturnType<typeof diagnostics.appendAlert>;
-  speechStatus: SpeechStatus | "idle";
-  speechCounts: Record<SpeechStatus, number>;
   soundFailed: boolean;
   speechFailed: boolean;
 }
@@ -31,15 +29,9 @@ const create = (options: Options) => {
   const state = $state<OutputState>({
     alerts: [],
     recentAlerts: [],
-    speechStatus: "idle",
-    speechCounts: { queued: 0, started: 0, ended: 0, expired: 0, cancelled: 0, failed: 0 },
     soundFailed: false,
     speechFailed: false,
   });
-  const recordSpeechStatus = (status: SpeechStatus) => {
-    state.speechStatus = status;
-    state.speechCounts[status] += 1;
-  };
 
   const failSpeech = () => {
     if (!state.speechFailed) {
@@ -108,7 +100,6 @@ const create = (options: Options) => {
       expiresAt:
         performance.now() +
         Math.max(0, (alert.durationMs ?? alertDurationMs) - (elapsedMs - alert.dueMs)),
-      onStatus: recordSpeechStatus,
     });
   };
 
@@ -121,7 +112,11 @@ const create = (options: Options) => {
   };
   const presentLiveAlerts = (next: RoutedFrame, elapsedMs: number): void => {
     const changes = next.state.session.alertChanges,
-      presented = alertPresentation.apply(state.alerts, changes);
+      presented = alertPresentation.apply(state.alerts, changes),
+      // Demo audio owns the output while its isolated encounter is on screen.
+      allowAudio =
+        options.demoFrame() === undefined &&
+        alertOutput.includesSound(options.preferences.state.alertOutput);
     for (const change of changes) {
       if (change.kind === "retract") {
         speech.cancelOwner(change.id);
@@ -132,35 +127,30 @@ const create = (options: Options) => {
       ...presented.visible,
       ...next.state.session.alerts.filter((alert) => alert.display !== false),
     ].filter((alert) => elapsedMs - alert.dueMs < (alert.durationMs ?? alertDurationMs));
-    const announcements: typeof state.alerts = [
-      ...next.state.session.alerts,
-      ...presented.announce,
-    ];
+    const announcements = [...next.state.session.alerts, ...presented.announce].filter(
+      (alert) => elapsedMs - alert.dueMs < (alert.durationMs ?? alertDurationMs),
+    );
     for (const alert of announcements) {
-      if (elapsedMs - alert.dueMs >= (alert.durationMs ?? alertDurationMs)) {
-        // Expired alerts were never delivered to the user.
-        continue;
-      }
       state.recentAlerts = diagnostics.appendAlert(state.recentAlerts, {
         display: alert.display !== false,
         key: alert.messageKey,
         severity: alert.severity,
         time: Date.now(),
       });
-      // Demo audio owns the output while its isolated encounter is on screen.
-      if (options.demoFrame() !== undefined) {
-        continue;
+      if (allowAudio) {
+        speakAlert(alert, elapsedMs);
       }
-      speakAlert(alert, elapsedMs);
-      if (options.preferences.state.soundEnabled && alert.sound !== undefined) {
+    }
+    if (allowAudio && options.preferences.state.soundEnabled) {
+      const selected = sound.selectAlert(announcements);
+      if (selected !== undefined) {
         state.soundFailed = false;
-        sound.play(alert.sound, failSound, audioOwner(alert)).catch(failSound);
+        sound.play(selected.cue, failSound, audioOwner(selected.alert)).catch(failSound);
       }
     }
   };
   return {
     state,
-    recordSpeechStatus,
     clearContentAlerts,
     cancelLiveAudio,
     presentLiveAlerts,

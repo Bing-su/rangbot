@@ -7,13 +7,13 @@
     uiTranslate,
     hasHost,
     activePositioning,
-    previewSetting,
+    previewOverlay,
   }: {
     preferences: ReturnType<typeof settingsController.create>;
     uiTranslate: I18n["t"];
     hasHost: boolean;
     activePositioning: boolean;
-    previewSetting: (kind: "overlay" | "speech" | "sound") => Promise<void>;
+    previewOverlay: () => void;
   } = $props();
 </script>
 
@@ -25,7 +25,7 @@
           size="sm"
           variant="outline"
           disabled={!hasHost || activePositioning}
-          onclick={() => previewSetting("overlay")}>{uiTranslate("overlay.previewInGame")}</Button
+          onclick={previewOverlay}>{uiTranslate("overlay.previewInGame")}</Button
         >
         {#if preferences.state.overlaySample === "requested"}
           <Button

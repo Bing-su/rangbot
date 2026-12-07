@@ -25,10 +25,8 @@ inputReady = "게임 입력이 연결됐습니다."
 visible = "오버레이가 보여요"
 placeOverlay = "오버레이를 옮긴 뒤 위치 조정을 끝내세요."
 finish = "설정 완료"
-heard = "샘플 소리가 들려요"
 enableOverlay = "타임라인이나 알림을 켜면 미리 볼 수 있습니다."
 previewUnavailable = "오버레이를 사용 중입니다. 잠시 후 다시 시도하세요."
-audioUnavailable = "오디오 샘플을 재생할 수 없습니다."
 
 [language]
 gameLog = "게임 로그 언어"
@@ -153,23 +151,19 @@ paused = "일시정지"
 completed = "재생 완료"
 
 [audio]
-speechStatus = "TTS: {{status}}"
-speechSummary = "요청 {{queued}} · 시작 {{started}} · 완료 {{ended}} · 만료 {{expired}} · 취소 {{cancelled}} · 실패 {{failed}}"
 sound = "효과음"
 speech = "음성"
 soundFailed = "효과음을 재생하지 못했습니다. 오디오 장치를 확인하세요."
 speechFailed = "음성을 출력하지 못했습니다. 음성과 오디오 장치를 확인하세요."
 playSpeech = "음성 재생"
 playSound = "효과음 재생"
+alertOutput = "경보 출력"
 
-[audio.speechState]
-idle = "요청 없음"
-queued = "재생 대기"
-started = "재생 중"
-ended = "재생 완료"
-expired = "재생 전 유효 시간 만료"
-cancelled = "취소됨"
-failed = "재생 실패"
+[audio.outputMode]
+textAndSound = "소리 + 텍스트"
+sound = "소리만"
+text = "텍스트만"
+none = "없음"
 
 [live]
 audioOnly = "오디오 전용"

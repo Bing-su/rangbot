@@ -1,8 +1,8 @@
+import { severityOrder } from "$src/engine/alert-presentation";
+
 import type { OverlayFrame } from "./overlay-frame";
 
 type Alert = OverlayFrame["alerts"][number];
-
-const severityOrder = { alarm: 0, alert: 1, info: 2 };
 
 function sameVisibleAction(prior: Alert, alert: Alert) {
   if (
@@ -49,4 +49,4 @@ function visibleAlerts(frame: OverlayFrame): Alert[] {
   return result;
 }
 
-export { severityOrder, visibleAlerts };
+export { visibleAlerts };

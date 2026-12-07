@@ -25,10 +25,8 @@ inputReady = "Game input ready."
 visible = "I see the overlay"
 placeOverlay = "Move and lock the overlay."
 finish = "Finish setup"
-heard = "I heard the samples"
 enableOverlay = "Enable timeline or alerts to preview."
 previewUnavailable = "Preview unavailable. Try again when the overlay is idle."
-audioUnavailable = "Audio sample unavailable."
 
 [language]
 gameLog = "Game log language"
@@ -153,23 +151,19 @@ paused = "Paused"
 completed = "Completed"
 
 [audio]
-speechStatus = "Speech: {{status}}"
-speechSummary = "Requests {{queued}} · Started {{started}} · Completed {{ended}} · Expired {{expired}} · Cancelled {{cancelled}} · Failed {{failed}}"
 sound = "Sound effects"
 speech = "Speech"
 soundFailed = "Sound effect playback failed. Check the audio device."
 speechFailed = "Speech output failed. Check the voice and audio device."
 playSpeech = "Play speech"
 playSound = "Play sound"
+alertOutput = "Alert output"
 
-[audio.speechState]
-idle = "No requests"
-queued = "Queued"
-started = "Playing"
-ended = "Completed"
-expired = "Expired before playback"
-cancelled = "Cancelled"
-failed = "Playback failed"
+[audio.outputMode]
+textAndSound = "Sound + text"
+sound = "Sound only"
+text = "Text only"
+none = "None"
 
 [live]
 audioOnly = "Audio only"

@@ -14,6 +14,18 @@ Rangbot adapts material from [OverlayPlugin/cactbot at e79ea7f](https://github.c
 
 The repository’s `tests/fixtures/cactbot/README.md` lists the original paths and revisions of the upstream files used in tests.
 
+## Alert sounds
+
+Rangbot uses the following recordings as in-app alert sounds. The recordings are covered by the [Pixabay Content License](https://pixabay.com/service/license-summary/).
+
+| Rangbot asset | Creator          | Source                                                                                                                  |
+| ------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `info.webm`   | Universfield     | [Message Ping](https://pixabay.com/sound-effects/film-special-effects-message-ping-351298/)                             |
+| `alert.webm`  | Universfield     | [Negative Notification](https://pixabay.com/sound-effects/film-special-effects-negative-notification-132470/)           |
+| `alarm.webm`  | SoundShelfStudio | [UI Critical Warning Signal](https://pixabay.com/sound-effects/film-special-effects-ui-critical-warning-signal-535391/) |
+
+The recordings were encoded as mono Opus in WebM at a target bitrate of 64 kbit/s, with the quiet lead-in and tail shortened.
+
 ## Other notices
 
 | Material                                | Source                                                                                                                                      | Notice                                                                                                                  |

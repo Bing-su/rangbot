@@ -651,13 +651,14 @@ test("resumes setup after reload and links input loss to diagnostics", async ({ 
     await page.getByRole("button", { name: "Finish positioning" }).click();
   });
 
-  await test.step("confirms enabled audio and keeps setup completed", async () => {
+  await test.step("finishes setup with enabled audio and keeps setup completed", async () => {
     await expect(page.getByRole("tab", { name: "Audio" })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("switch", { name: "Speech" }).click();
-    const confirm = page.getByRole("button", { name: "I heard the samples" });
-    await expect(confirm).toBeDisabled();
-    await page.getByRole("button", { name: "Play sound" }).click();
-    await confirm.click();
+    const audio = page.getByRole("tabpanel", { name: "Audio" });
+    await expect(audio.getByRole("switch", { name: "Speech" })).toBeChecked();
+    await expect(audio.getByRole("switch", { name: "Sound effects" })).toBeChecked();
+    await expect(audio.getByRole("button", { name: /Play (speech|sound)/ })).toHaveCount(0);
+    await expect(audio.getByText(/^Requests /)).toHaveCount(0);
+    await audio.getByRole("button", { name: "Finish setup" }).click();
     await page.reload();
     await counts();
     await expect(page.getByRole("button", { name: "I see the overlay" })).toHaveCount(0);

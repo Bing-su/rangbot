@@ -16,12 +16,15 @@ Use the ACT tab to configure Rangbot. Labels follow the selected interface langu
 | Interface language | Management controls and diagnostic labels                          |
 | Content language   | Timeline labels, alerts and speech                                 |
 | Game-log language  | Language-dependent game input; use unknown until it is established |
+| Alert output       | Sound + text, Sound only, Text only, or None                       |
 | Speech             | Spoken callouts; disabling it cancels queued speech                |
-| Sound              | Sound effects, controlled independently of speech                  |
+| Sound effects      | Combat cues for information, caution and danger                    |
 
 Changing a display language does not change actor identity or select a regional packet decoder. Catalog matching and fallback are described in the [translation reference](translation-contract.md).
 
-Use explicit speech/sound test actions to check your audio setup. Playback status describes the browser service; confirm audibility on the selected physical output device. Expired or canceled callouts are discarded. A failed start is reported instead of automatically replaying a potentially late warning.
+The alert output mode gates both audio channels and the live alert overlay. **Speech** and **Sound effects** apply independently when the mode includes sound. The **Alerts** overlay switch applies when the mode includes text. Timeline visibility has its own switch. When one input produces several effects at once, Rangbot plays the highest severity effect.
+
+Use **Diagnostics → Full Test** to try speech or sound effects on the selected output device. Expired or canceled callouts are discarded. A failed start is reported instead of automatically replaying a potentially late warning.
 
 ## Overlay controls
 
