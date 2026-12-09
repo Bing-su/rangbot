@@ -167,7 +167,51 @@ it("omits unobserved second rune assignments from the personal dodge warning", (
   expect(run.log(15300, localHit("A250")).alerts).toEqual([]);
 });
 
-it("recovers Holy Lance and announces the right squares with missing or duplicated pulses", () => {
+it.each([
+  [0, false],
+  [1100, true],
+])(
+  "announces the observed Lancelight sequence with an offset of %i ms and Holy IV first: %s",
+  (offset, holyIvFirst) => {
+    const run = enter();
+    run.log(1000, combatInput.action("A255", magitaur));
+    const warnings = new Map([
+      [1, "lanceNortheastOff"],
+      [4, "lanceNortheastOn"],
+      [5, "lanceSouthOff"],
+      [8, "lanceSouthOn"],
+      [9, "lanceNorthwestOff"],
+      [12, "magitaurOut"],
+    ]);
+    for (let number = 1; number <= 12; number += 1) {
+      const at = 15100 + (number - 1) * 2000 + offset;
+      const warning = warnings.get(number);
+      const holyIv = number === 3 || number === 7 || number === 11;
+      if (holyIv && holyIvFirst) {
+        run.log(at, combatInput.action("A257", magitaur));
+      }
+      expect(run.log(at, combatInput.action("A256", lance)).alerts).toMatchObject(
+        warning === undefined ? [] : [{ messageKey: warning, dueMs: at }],
+      );
+      if (holyIv && !holyIvFirst) {
+        run.log(at, combatInput.action("A257", magitaur));
+      }
+    }
+  },
+);
+
+it("counts Lancelight without the Holy Lance impact and clears its count on arena unseal", () => {
+  const run = enter();
+  expect(run.log(15100, combatInput.action("A256", lance)).alerts).toMatchObject([
+    { messageKey: "lanceNortheastOff", dueMs: 15100 },
+  ]);
+  run.log(23000, "SystemLogMessage 29:00:7DE:00:00:00");
+  expect(run.log(40000, combatInput.action("A256", lance)).alerts).toMatchObject([
+    { messageKey: "lanceNortheastOff", dueMs: 40000 },
+  ]);
+});
+
+it("recovers Holy Lance and uses Holy IV to rejoin after missed Lancelight observations", () => {
   const run = enter();
   run.log(1000, combatInput.action("A255", magitaur));
   expect(run.session.structured?.frame.phaseId).toBe("magitaur/staff-end");
@@ -179,12 +223,20 @@ it("recovers Holy Lance and announces the right squares with missing or duplicat
     { messageKey: "lanceNortheastOff", dueMs: 15100 },
   ]);
   expect(run.log(15200, combatInput.action("A256", lance)).alerts).toEqual([]);
+  run.log(19100, combatInput.action("A257", magitaur));
+  run.log(19100, combatInput.action("A256", lance));
   expect(run.log(21100, combatInput.action("A256", lance)).alerts).toMatchObject([
     { messageKey: "lanceNortheastOn", dueMs: 21100 },
   ]);
   expect(run.log(23100, combatInput.action("A256", lance)).alerts).toMatchObject([
     { messageKey: "lanceSouthOff", dueMs: 23100 },
   ]);
+  run.log(27100, combatInput.action("A257", magitaur));
+  run.log(27100, combatInput.action("A256", lance));
+  run.log(29100, combatInput.action("A256", lance));
+  run.log(31100, combatInput.action("A256", lance));
+  run.log(35100, combatInput.action("A257", magitaur));
+  run.log(35100, combatInput.action("A256", lance));
   expect(run.log(37100, combatInput.action("A256", lance)).alerts).toMatchObject([
     { messageKey: "magitaurOut", dueMs: 37100 },
   ]);

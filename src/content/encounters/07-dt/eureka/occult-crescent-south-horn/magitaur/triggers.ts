@@ -1,9 +1,11 @@
 import { callout, isYou, onCast, responses } from "$src/content/api";
 import type { Triggers } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/settings";
+import type { State } from "$src/content/encounters/07-dt/eureka/occult-crescent-south-horn/state";
 
 import { secondHitFromMs } from "./runes";
 
 const magitaur = "Magitaur";
+const luminousLance = "Luminous Lance";
 const canisterCasts = ["A25A", "A25B"] as const;
 
 function daggerPattern(y: number) {
@@ -24,6 +26,10 @@ const lanceLights = new Map<number, string>([
   [9, "lanceNorthwestOff"],
   [12, "magitaurOut"],
 ]);
+
+export function initialLancelight(): State["lancelight"] {
+  return { pulses: 0, holyIvHits: 0 };
+}
 
 export const magitaurTriggers: Triggers = [
   onCast("magitaur-unsealed-aura", { source: magitaur, abilityId: "A264" }, responses.aoe()),
@@ -119,11 +125,17 @@ export const magitaurTriggers: Triggers = [
     alert: callout("magitaurStaffLineStack"),
   },
   {
+    id: "magitaur-room-seal",
+    eventKind: "SystemLogMessage",
+    match: { id: "7DC", param1: "1453" },
+    updateState: ({ state }) => ({ ...state, lancelight: initialLancelight() }),
+  },
+  {
     id: "magitaur-holy-lance",
-    eventKind: "ActionEffect",
+    eventKind: "ActionExecution",
     match: { source: magitaur, abilityId: "A255" },
     suppressMs: 1000,
-    updateState: ({ state, nowMs }) => ({ ...state, holyLanceAtMs: nowMs }),
+    updateState: ({ state }) => ({ ...state, lancelight: initialLancelight() }),
   },
   {
     id: "magitaur-lancepoint-prey",
@@ -143,22 +155,33 @@ export const magitaurTriggers: Triggers = [
     },
   },
   {
-    id: "magitaur-lancelight",
-    eventKind: "ActionEffect",
-    match: { source: "Luminous Lance", abilityId: "A256" },
-    condition: ({ state }) => state.holyLanceAtMs !== null,
+    id: "magitaur-holy-iv",
+    eventKind: "ActionExecution",
+    match: { source: [magitaur, luminousLance], abilityId: "A257" },
     suppressMs: 1000,
-    postRun: ({ state, nowMs }) => {
-      if (state.holyLanceAtMs === null) {
-        return undefined;
-      }
-      // The twelve animations start at +14.1s and occur two seconds apart.
-      // Derive the square from the observed Holy Lance so a missing pulse can't shift the prompts.
-      const pulse = 1 + Math.round((nowMs - state.holyLanceAtMs - 14100) / 2000);
-      const key = lanceLights.get(pulse);
-      return key === undefined
-        ? undefined
-        : { alerts: [callout(key, { severity: pulse === 12 ? "alert" : "info" })] };
+    condition: ({ state }) => state.lancelight.holyIvHits < 3,
+    updateState: ({ state }) => {
+      const holyIvHits = state.lancelight.holyIvHits + 1;
+      // Holy IV coincides with pulses 3, 7 and 11. The paired pulse can still arrive.
+      const confirmedPreviousPulses = holyIvHits * 4 - 2;
+      const pulses = Math.max(state.lancelight.pulses, confirmedPreviousPulses);
+      return { ...state, lancelight: { pulses, holyIvHits } };
+    },
+  },
+  {
+    id: "magitaur-lancelight",
+    eventKind: "ActionExecution",
+    match: { source: luminousLance, abilityId: "A256" },
+    condition: ({ state }) => state.lancelight.pulses < 12,
+    suppressMs: 1000,
+    postRun: ({ state }) => {
+      const pulses = state.lancelight.pulses + 1;
+      const key = lanceLights.get(pulses);
+      return {
+        state: { ...state, lancelight: { ...state.lancelight, pulses } },
+        alerts:
+          key === undefined ? [] : [callout(key, { severity: pulses === 12 ? "alert" : "info" })],
+      };
     },
   },
 ];

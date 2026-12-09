@@ -10,7 +10,7 @@ export type State = {
   tablet: TabletState;
   marble: MarbleState;
   rune: RuneAxe | null;
-  holyLanceAtMs: number | null;
+  lancelight: { pulses: number; holyIvHits: number };
   ooze: OozeState;
   starTargets: StarsTargets;
   starsSnowballs: { source: string; target: string }[];

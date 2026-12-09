@@ -6,7 +6,7 @@ import { directFieldTriggers } from "./field-direct";
 import { fieldMechanicTriggers } from "./field-mechanics";
 import { guardianTriggers } from "./guardians";
 import { runeTriggers } from "./magitaur/runes";
-import { magitaurTriggers } from "./magitaur/triggers";
+import { initialLancelight, magitaurTriggers } from "./magitaur/triggers";
 import { initialMarble } from "./marble/state";
 import { marbleTriggers } from "./marble/triggers";
 import { type Definition, settings } from "./settings";
@@ -27,7 +27,7 @@ export const encounter = defineEncounter({
     ooze: initialOoze(),
     marble: initialMarble(),
     rune: null,
-    holyLanceAtMs: null,
+    lancelight: initialLancelight(),
     starTargets: initialStarsTargets(),
     starsSnowballs: [],
     bridgeIdols: { north: [], south: [] },
@@ -46,7 +46,11 @@ export const encounter = defineEncounter({
       id: "arena-unsealed",
       eventKind: "SystemLogMessage",
       match: { id: "7DE" },
-      updateState: ({ state }) => ({ ...state, sisyphusWedge: "unknown" }),
+      updateState: ({ state }) => ({
+        ...state,
+        sisyphusWedge: "unknown",
+        lancelight: initialLancelight(),
+      }),
     },
     ...directFieldTriggers,
     ...fieldMechanicTriggers,
