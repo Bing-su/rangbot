@@ -26,7 +26,7 @@ function collect(test: ReturnType<typeof driver>, personal: boolean) {
   }
 }
 
-it.each(["B442", "B448"])("rejects a pending fire-breath refinement after %s", (boundary) => {
+it.each(["B442", "B448"])("cancels a pending fire-breath call after %s", (boundary) => {
   const test = driver();
   test.log(100, cast("B43F"));
   test.log(200, mapEffect("16"));
@@ -79,32 +79,25 @@ it.each(portals)(
       ]);
       test.log(1000, cast("B444", 10));
       expect(test.tick(4999).positionRequests).toEqual([]);
-      const early = test.tick(5000);
-      expect(early).toMatchObject({
+      expect(test.tick(5000)).toMatchObject({
         positionRequests: [{ actorIds: ["10FF0001"] }],
-        alertChanges: [
-          {
-            kind: "upsert",
-            alert: {
-              messageKey: "knockbackTowers",
-              speechKey: "knockbackTowers",
-              dueMs: 5000,
-              durationMs: 6000,
-            },
-          },
-        ],
+        alerts: [],
+        alertChanges: [],
       });
       const same = (playerX < 100 ? "west" : "east") === destination;
       const across = destination === "east" ? "eastTowers" : "westTowers";
-      expect(test.reply(5800, playerX).alertChanges).toMatchObject([
+      const messageKey = same ? "sameTowers" : across;
+      const resolved = test.reply(5800, playerX);
+      expect(resolved.alerts).toEqual([]);
+      expect(resolved.alertChanges).toMatchObject([
         {
           kind: "upsert",
-          id: early.alertChanges[0]?.id,
+          operation: "emitted",
           alert: {
-            messageKey: same ? "sameTowers" : across,
-            speechKey: undefined,
+            messageKey,
+            speechKey: `${messageKey}Speech`,
             dueMs: 5800,
-            durationMs: 5200,
+            durationMs: 6000,
           },
         },
       ]);
@@ -128,27 +121,21 @@ it.each([
       test.tick(400);
       test.log(500, mapEffect(location));
       const key = personal ? "tetherPuddles" : "fireBreath";
-      const early = test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001"));
-      expect(early.alertChanges).toMatchObject([
+      const waiting = test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001"));
+      expect(waiting.alertChanges).toEqual([]);
+      expect(waiting.alerts).toEqual([]);
+      const messageKey = `${key}${expectedPosition}`;
+      const resolved = test.reply(1800, playerX);
+      expect(resolved.alerts).toEqual([]);
+      expect(resolved.alertChanges).toMatchObject([
         {
           kind: "upsert",
+          operation: "emitted",
           alert: {
-            messageKey: `${key}Fallback`,
-            speechKey: `${key}Fallback`,
-            dueMs: 1000,
-            durationMs: 6000,
-          },
-        },
-      ]);
-      expect(test.reply(1800, playerX).alertChanges).toMatchObject([
-        {
-          kind: "upsert",
-          id: early.alertChanges[0]?.id,
-          alert: {
-            messageKey: `${key}${expectedPosition}`,
-            speechKey: undefined,
+            messageKey,
+            speechKey: `${messageKey}Speech`,
             dueMs: 1800,
-            durationMs: 5200,
+            durationMs: 6000,
           },
         },
       ]);
@@ -169,7 +156,15 @@ it("calls bait later for the four untethered players, then uses same-platform to
   const towers = test.tick(5000);
   expect(towers.positionRequests).toEqual([]);
   expect(towers.alertChanges).toMatchObject([
-    { kind: "upsert", alert: { messageKey: "baitTowers", dueMs: 5000, durationMs: 6000 } },
+    {
+      kind: "upsert",
+      alert: {
+        messageKey: "baitTowers",
+        speechKey: "baitTowersSpeech",
+        dueMs: 5000,
+        durationMs: 6000,
+      },
+    },
   ]);
   expect(test.tick(6000).alerts).toEqual([]);
 });
@@ -188,7 +183,7 @@ it.each([
     test.log(1000, cast("B444", 10));
     test.tick(5000);
     expect(test.reply(5001, playerX).alertChanges).toMatchObject([
-      { kind: "upsert", alert: { messageKey, durationMs: 5999 } },
+      { kind: "upsert", alert: { messageKey, durationMs: 6000 } },
     ]);
   },
 );
@@ -263,34 +258,47 @@ it("falls back when a personal tower assignment needs an unavailable platform qu
   test.log(1000, cast("B444", 10));
   expect(test.tick(5000)).toMatchObject({
     positionRequests: [{ actorIds: ["10FF0001"] }],
-    alertChanges: [
-      { kind: "upsert", alert: { messageKey: "knockbackTowers", dueMs: 5000, durationMs: 6000 } },
-    ],
+    alertChanges: [],
   });
-  expect(test.reply(5001).alertChanges).toEqual([]);
-});
-
-it.each([false, true])("keeps the puddle deadline after query timeout (tether=%s)", (personal) => {
-  const test = driver();
-  test.log(100, cast("B43F"));
-  test.log(200, position("40000010", 131, 85));
-  collect(test, personal);
-  test.tick(400);
-  test.log(500, mapEffect("16"));
-  expect(
-    test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001")).alertChanges,
-  ).toMatchObject([
+  expect(test.reply(5001).alertChanges).toMatchObject([
     {
       kind: "upsert",
       alert: {
-        messageKey: personal ? "tetherPuddlesFallback" : "fireBreathFallback",
-        dueMs: 1000,
-        durationMs: 6000,
+        messageKey: "knockbackTowers",
+        speechKey: "knockbackTowers",
+        dueMs: 5001,
+        durationMs: 5999,
       },
     },
   ]);
-  expect(test.tick(2000).alertChanges).toEqual([]);
 });
+
+it.each([false, true])(
+  "falls back at query timeout and keeps the puddle expiry (tether=%s)",
+  (personal) => {
+    const test = driver();
+    test.log(100, cast("B43F"));
+    test.log(200, position("40000010", 131, 85));
+    collect(test, personal);
+    test.tick(400);
+    test.log(500, mapEffect("16"));
+    expect(test.log(1000, marker("00F4", personal ? "10FF0005" : "10FF0001")).alertChanges).toEqual(
+      [],
+    );
+    const messageKey = personal ? "tetherPuddlesFallback" : "fireBreathFallback";
+    expect(test.tick(2000).alertChanges).toMatchObject([
+      {
+        kind: "upsert",
+        alert: {
+          messageKey,
+          speechKey: messageKey,
+          dueMs: 2000,
+          durationMs: 5000,
+        },
+      },
+    ]);
+  },
+);
 
 it("resets the first tether set once and accepts the second set", () => {
   const test = driver();
@@ -318,19 +326,17 @@ it("drops queries on source loss and does not reuse them after reset", () => {
   expect(test.tick(2000)).toMatchObject({ alerts: [], alertChanges: [] });
 });
 
-it("retracts early guidance on wipe and ignores the pending directional reply", () => {
+it("cancels pending fire-breath guidance on wipe", () => {
   const test = driver();
   test.log(100, cast("B43F"));
   test.log(150, mapEffect("16"));
-  const early = test.log(200, marker("00F4"));
-  const request = early.positionRequests[0];
+  const waiting = test.log(200, marker("00F4"));
+  expect(waiting.alertChanges).toEqual([]);
+  const request = waiting.positionRequests[0];
   if (request === undefined) {
     throw new Error("Expected a pending platform query");
   }
-  expect(test.log(300, wipe).alertChanges).toContainEqual({
-    kind: "retract",
-    id: early.alertChanges[0]?.id,
-  });
+  expect(test.log(300, wipe).alertChanges).toEqual([]);
   expect(
     test.next({
       kind: "positionQueryResult",

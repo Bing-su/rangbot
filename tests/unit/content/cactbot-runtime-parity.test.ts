@@ -725,8 +725,8 @@ async function fireBreathScenario(language: "en" | "ko", playerX: number) {
   await vi.advanceTimersByTimeAsync(1000);
   const marker =
     "27|2026-11-13T00:00:01.0000000+00:00|10000001|Player|0000|0000|00F4|0000|0000|0000|0123456789abcdef";
-  const early = observe(marker);
-  return { ...prepared, early };
+  const pending = observe(marker);
+  return { ...prepared, pending };
 }
 
 it.skipIf(source === undefined).each([
@@ -737,16 +737,17 @@ it.skipIf(source === undefined).each([
 ])(
   "compares delayed R11S Fire Breath guidance in $language at x=$x",
   async ({ language, x, destination }) => {
-    const { upstream, run, i18n, early } = await fireBreathScenario(language, x);
+    const { upstream, run, i18n, pending } = await fireBreathScenario(language, x);
     const prefix =
       language === "en"
         ? "Fire Breath on YOU + Bait Puddles x3 => "
         : "화염 숨결 대상자 + 장판 유도 x3 => ";
-    const earlyText = prefix + (language === "en" ? "Avoid Lines" : "직선장판 피하기");
     const detailedText = prefix + destination;
+    expect(pending.alertChanges).toEqual([]);
+    expect(pending.alerts).toEqual([]);
     expect(upstream.display.filter(({ atMs }) => atMs >= 1000)).toEqual([]);
     await vi.advanceTimersByTimeAsync(800);
-    run.reply(1800, run.request(early), {
+    run.reply(1800, run.request(pending), {
       kind: "positions",
       positions: [{ actorId: "10000001", sampledAtMs: 1800, x, y: 100 }],
     });
@@ -760,31 +761,19 @@ it.skipIf(source === undefined).each([
       }
       return translated.text;
     };
-    expect(upstream.display.filter(({ atMs }) => atMs >= 1000)).toEqual([
+    const upstreamDisplay = upstream.display.filter(({ atMs }) => atMs >= 1000);
+    expect(upstreamDisplay).toEqual([
       { atMs: 1800, text: detailedText, severity: "alert", durationMs: 6000 },
     ]);
     expect(
       updates.map((alert) => ({
         text: render(alert.messageKey),
-        dueMs: alert.dueMs,
+        atMs: alert.dueMs,
         durationMs: alert.durationMs,
         severity: alert.severity,
       })),
-    ).toEqual([
-      {
-        text: earlyText,
-        dueMs: 1000,
-        durationMs: 6000,
-        severity: "alert",
-      },
-      {
-        text: detailedText,
-        dueMs: 1800,
-        durationMs: 5200,
-        severity: "alert",
-      },
-    ]);
-    expect(upstream.speech.filter(({ atMs }) => atMs >= 1000)).toEqual([
+    ).toEqual(upstreamDisplay);
+    const speech = [
       {
         atMs: 1800,
         text:
@@ -792,12 +781,15 @@ it.skipIf(source === undefined).each([
             ? `Fire Breath on YOU + Bait Puddles x3 then ${destination}`
             : `화염 숨결 대상자 + 장판 유도 x3 그리고 ${destination}`,
       },
-    ]);
+    ];
+    expect(upstream.speech.filter(({ atMs }) => atMs >= 1000)).toEqual(speech);
     expect(
-      updates.flatMap((alert) =>
-        alert.speechKey === undefined ? [] : [{ atMs: alert.dueMs, text: render(alert.speechKey) }],
+      [...updates, ...run.alerts].flatMap((alert) =>
+        alert.dueMs < 1000 || alert.speechKey === undefined
+          ? []
+          : [{ atMs: alert.dueMs, text: render(alert.speechKey) }],
       ),
-    ).toEqual([{ atMs: 1000, text: earlyText }]);
+    ).toEqual(speech);
     expect(run.failures).toEqual([]);
     upstream.reset();
   },
