@@ -66,100 +66,90 @@ function direction({
     query?.kind === "positions" && query.positions.length === 1
       ? query.positions.find((sample) => world.player.matches(sample.actorId))
       : undefined;
-  return avoidEarthDirection(state.meteor.pattern, point?.x);
+  if (state.meteor.pattern === null || point === undefined) {
+    return undefined;
+  }
+  return avoidEarthDirection(state.meteor.pattern, point.x);
 }
 
-type GuidanceCapture = { outputId: string; expiresAtMs: number };
-function refineEarth(context: {
+type GuidanceCapture = { id: string; expiresAtMs: number };
+const doomCollectionDelayMs = 100;
+const doomDisplayDurationMs = 3000;
+
+function earthAvoidance(context: {
   query?: PositionOutcome;
   state: { meteor: { pattern: MeteorPattern | null } };
   world: RuleContext["world"];
   capture: GuidanceCapture;
+  successDurationMs: number;
 }) {
-  if (context.query?.kind !== "positions" || context.state.meteor.pattern === null) {
-    return undefined;
-  }
   const move = direction(context);
+  const timing =
+    move === undefined
+      ? context.capture
+      : { id: context.capture.id, durationMs: context.successDurationMs };
+  const options = { ...timing, severity: "info" } as const;
   return {
     alerts: [
-      callout("meteorAvoidEarth", {
-        id: context.capture.outputId,
-        expiresAtMs: context.capture.expiresAtMs,
-        severity: "info",
-        values: { direction: move },
-      }),
-      callout(`meteorDirection.${move}`, {
-        display: false,
-        severity: "info",
-        expiresAtMs: context.capture.expiresAtMs,
-      }),
+      move === undefined
+        ? callout("meteorAvoidEarthPending", options)
+        : callout("meteorAvoidEarth", { ...options, values: { direction: move } }),
     ],
   };
 }
-const stoneThreeEarly = {
-  id: "stone-three-early",
+
+const stoneThree = {
+  id: "stone-three",
   eventKind: "StartsUsing",
   match: { abilityId: "B4F7", source: "Lindwurm" },
   condition: ({ state, world }) => !state.meteor.pyretic && !world.player.hasCapability("cleanse"),
   suppressMs: 1000,
   capture: ({ nowMs, event }) => ({
-    outputId: `stone-three:${nowMs}`,
+    id: `stone-three:${nowMs}`,
     expiresAtMs: nowMs + event.castTimeMs,
   }),
-  postRun: ({ capture }: { capture: GuidanceCapture }) => ({
-    alerts: [
-      callout("meteorAvoidEarthPending", {
-        id: capture.outputId,
-        expiresAtMs: capture.expiresAtMs,
-        severity: "info",
-      }),
-    ],
-  }),
-} satisfies EncounterTrigger<State, GuidanceCapture>;
-
-const stoneThreeDirection = {
-  ...stoneThreeEarly,
-  id: "stone-three",
-  eventKind: "StartsUsing",
   request: (context) => {
+    if (context.state.meteor.pattern === null) {
+      return undefined;
+    }
     const request = requestSelf(context);
     const remainingMs = context.capture.expiresAtMs - context.nowMs;
     return request === undefined || remainingMs <= 0
       ? undefined
       : { ...request, timeoutMs: Math.min(request.timeoutMs, remainingMs) };
   },
-  postRun: refineEarth,
+  postRun: (context) => earthAvoidance({ ...context, successDurationMs: context.event.castTimeMs }),
 } satisfies EncounterTrigger<State, GuidanceCapture>;
 
-const missingDoomsEarly = {
-  ...stoneThreeEarly,
-  id: "missing-dooms-early",
+const missingDooms = {
+  id: "missing-dooms",
   eventKind: "ActionEffect",
   match: { abilityId: "B4F6" },
   condition: ({ world }) => world.player.hasCapability("cleanse"),
   suppressMs: 9999000,
   delayMs: 500,
   guard: ({ state }) => Object.keys(state.meteor.dooms).length === 0 && !state.meteor.pyretic,
-  capture: ({ nowMs }) => ({ outputId: `missing-dooms:${nowMs}`, expiresAtMs: nowMs + 3500 }),
+  capture: ({ nowMs }) => ({ id: `missing-dooms:${nowMs}`, expiresAtMs: nowMs + 3500 }),
+  request: (context) => (context.state.meteor.pattern === null ? undefined : requestSelf(context)),
+  postRun: (context) => earthAvoidance({ ...context, successDurationMs: doomDisplayDurationMs }),
 } satisfies EncounterTrigger<State, GuidanceCapture>;
 
-const missingDoomsDirection = {
-  ...missingDoomsEarly,
-  id: "missing-dooms",
-  eventKind: "ActionEffect",
-  request: requestSelf,
-  postRun: refineEarth,
-} satisfies EncounterTrigger<State, GuidanceCapture>;
-
-const doomEarly = {
-  id: "doom-cleanse-early",
+const doomCleanse = {
+  id: "doom-cleanse",
   eventKind: "GainsEffect",
   match: { effectId: "D24" },
   condition: ({ world }) => world.player.hasCapability("cleanse"),
   suppressMs: 1000,
-  delayMs: 100,
+  delayMs: doomCollectionDelayMs,
   task: { key: () => "doom-window", policy: "keepPending" },
-  capture: ({ nowMs }) => ({ outputId: `doom-cleanse:${nowMs}`, expiresAtMs: nowMs + 3100 }),
+  capture: ({ nowMs }) => ({
+    id: `doom-cleanse:${nowMs}`,
+    expiresAtMs: nowMs + doomCollectionDelayMs + doomDisplayDurationMs,
+  }),
+  request: (context) =>
+    context.state.meteor.pyretic || context.state.meteor.pattern === null
+      ? undefined
+      : requestSelf(context),
   postRun: (context) => {
     const players = Object.values(context.state.meteor.dooms);
     if (players.length === 0) {
@@ -171,48 +161,27 @@ const doomEarly = {
     } else if (players.length > 2) {
       count = "Many";
     }
-    let avoidance = context.query?.kind === "positions" ? "Avoid" : "AvoidPending";
+    const move = direction(context);
+    let avoidance = move === undefined ? "AvoidPending" : "Avoid";
     if (context.state.meteor.pyretic) {
       avoidance = "";
     }
+    const timing =
+      avoidance === "Avoid"
+        ? { id: context.capture.id, durationMs: doomDisplayDurationMs }
+        : context.capture;
+    const messageKey = `meteorCleanse${count}${avoidance}`;
     return {
       alerts: [
-        callout(`meteorCleanse${count}${avoidance}`, {
-          id: context.capture.outputId,
-          expiresAtMs: context.capture.expiresAtMs,
+        callout(messageKey, {
+          ...timing,
           severity: "info",
+          ...(count === "Two" && { speechKey: `${messageKey}Speech` }),
           values: {
             target1: players[0] ?? "",
             target2: players[1] ?? "",
-            direction: direction(context),
+            ...(move !== undefined && !context.state.meteor.pyretic && { direction: move }),
           },
-        }),
-      ],
-    };
-  },
-} satisfies EncounterTrigger<State, GuidanceCapture>;
-
-const doomDirection = {
-  ...doomEarly,
-  id: "doom-cleanse",
-  eventKind: "GainsEffect",
-  guard: ({ state }) => !state.meteor.pyretic,
-  request: requestSelf,
-  postRun: (context) => {
-    if (context.query?.kind !== "positions" || context.state.meteor.pattern === null) {
-      return undefined;
-    }
-    const decision = doomEarly.postRun(context);
-    if (decision.alerts === undefined) {
-      return decision;
-    }
-    return {
-      alerts: [
-        ...decision.alerts,
-        callout(`meteorDirection.${direction(context)}`, {
-          display: false,
-          severity: "info",
-          expiresAtMs: context.capture.expiresAtMs,
         }),
       ],
     };
@@ -301,12 +270,9 @@ export const meteorTriggers = [
           };
     },
   },
-  stoneThreeEarly,
-  stoneThreeDirection,
-  doomEarly,
-  doomDirection,
-  missingDoomsEarly,
-  missingDoomsDirection,
+  stoneThree,
+  doomCleanse,
+  missingDooms,
   {
     id: "portent-self",
     eventKind: "GainsEffect",

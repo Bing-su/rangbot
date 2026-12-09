@@ -428,6 +428,90 @@ it.skipIf(source === undefined).each(["en", "ko"] as const)(
   },
 );
 
+async function replayDarkTwo(doomTargets: readonly string[], delayMs: number) {
+  const prepared = await prepareEncounter(
+    "en",
+    [{ ID: 0x10000001, Name: "Player", PosX: 110, PosY: 100 }],
+    {
+      id: "dt-raid-r12s",
+      file: "ui/raidboss/data/07-dt/raid/r12s.ts",
+      zoneId: 1327,
+      job: "WHM",
+      combatantDelayMs: 400,
+    },
+  );
+  const { observe, run } = prepared;
+  run.log(0, "ChangePrimaryPlayer 02:10000001:Player");
+  run.log(
+    0,
+    "PlayerStats 0C:24:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:4000174AE14AB6",
+  );
+  observe(
+    "261|2026-11-13T00:00:00.0000000+00:00|Add|40000010|BNpcID|1EBF27|PosX|82|0123456789abcdef",
+  );
+  await vi.advanceTimersByTimeAsync(100);
+  observe(combatInput.action("B4F6", { id: "40000001", name: "Lindwurm" }));
+  for (const [index, target] of doomTargets.entries()) {
+    observe(
+      `26|2026-11-13T00:00:00.1000000+00:00|D24|Doom|10.00|40000001|Lindwurm|1000000${index + 2}|${target}|00|50000|50000|0123456789abcdef`,
+    );
+  }
+  await vi.advanceTimersByTimeAsync(delayMs);
+  const pending = run.tick(Date.now());
+  await vi.advanceTimersByTimeAsync(400);
+  run.reply(Date.now(), run.request(pending), {
+    kind: "positions",
+    positions: [{ actorId: "10000001", sampledAtMs: Date.now(), x: 110, y: 100 }],
+  });
+  await vi.advanceTimersByTimeAsync(3000);
+  run.tick(Date.now());
+  return prepared;
+}
+
+it.skipIf(source === undefined).each([
+  {
+    doomTargets: [],
+    delayMs: 500,
+    atMs: 1000,
+    display: "South + In (Avoid Earth Tower)",
+    speech: "South + In (Avoid Earth Tower)",
+  },
+  {
+    doomTargets: ["Alpha", "Beta"],
+    delayMs: 100,
+    atMs: 600,
+    display: "Cleanse Alpha/Beta + South + In",
+    speech: "Cleanse Alpha Beta + South + In",
+  },
+])(
+  "matches R12S Dark II with Doom targets $doomTargets after a delayed position reply",
+  async ({ doomTargets, delayMs, atMs, display, speech }) => {
+    const { upstream, run, i18n } = await replayDarkTwo(doomTargets, delayMs);
+    expect(upstream.display).toEqual([{ atMs, text: display, severity: "info", durationMs: 3000 }]);
+    expect(upstream.speech).toEqual([{ atMs, text: speech }]);
+    const change = run.changes[0];
+    if (change?.kind !== "upsert" || change.alert.speechKey === undefined) {
+      throw new Error("Expected Dark II display and speech after position reply");
+    }
+    const alert = change.alert;
+    expect(run.changes).toHaveLength(1);
+    expect(run.alerts).toEqual([]);
+    expect(alert).toMatchObject({ dueMs: atMs, severity: "info", durationMs: 3000 });
+    expect(content.translate(i18n, alert.messageKey, { values: alert.values })).toMatchObject({
+      kind: "translated",
+      text: display,
+    });
+    expect(content.translate(i18n, change.alert.speechKey, { values: alert.values })).toMatchObject(
+      {
+        kind: "translated",
+        text: speech,
+      },
+    );
+    expect(run.failures).toEqual([]);
+    upstream.reset();
+  },
+);
+
 async function stoneScenario(language: "en" | "ko", available: boolean) {
   const errors = vi.spyOn(console, "error").mockImplementation(vi.fn());
   const prepared = await prepareEncounter(
@@ -438,6 +522,7 @@ async function stoneScenario(language: "en" | "ko", available: boolean) {
       file: "ui/raidboss/data/07-dt/raid/r12s.ts",
       zoneId: 1327,
       job: "MNK",
+      combatantDelayMs: available ? 400 : 0,
     },
   );
   const { observe, run } = prepared;
@@ -454,11 +539,11 @@ async function stoneScenario(language: "en" | "ko", available: boolean) {
     "20|2026-11-13T00:00:00.1000000+00:00|40000001|Lindwurm|B4F7|Lindwurm's Stone III|E0000000||5.000|100|100|0|0|0123456789abcdef";
   observe(cast);
   const request = run.request();
-  await vi.advanceTimersByTimeAsync(0);
+  await vi.advanceTimersByTimeAsync(available ? 400 : 0);
   if (available) {
-    run.reply(100, request, {
+    run.reply(500, request, {
       kind: "positions",
-      positions: [{ actorId: "10000001", sampledAtMs: 100, x: 110, y: 100 }],
+      positions: [{ actorId: "10000001", sampledAtMs: 500, x: 110, y: 100 }],
     });
   } else {
     run.tick(1100);
@@ -482,9 +567,9 @@ it.skipIf(source === undefined).each([
         ? `${sourceDirection} (Avoid Earth Tower)`
         : `${sourceKorean} (땅 탑 피하기)`;
     expect(upstream.display).toEqual([
-      { atMs: 100, text: sourceText, severity: "info", durationMs: 5000 },
+      { atMs: available ? 500 : 100, text: sourceText, severity: "info", durationMs: 5000 },
     ]);
-    expect(upstream.speech).toEqual([{ atMs: 100, text: sourceText }]);
+    expect(upstream.speech).toEqual([{ atMs: available ? 500 : 100, text: sourceText }]);
     expect(errors).toHaveBeenCalledTimes(available ? 0 : 1);
     const render = (key: string, values?: Record<string, string | number>) => {
       const translated = content.translate(i18n, key, { values });
@@ -496,9 +581,12 @@ it.skipIf(source === undefined).each([
     const updates = run.changes.flatMap((change) =>
       change.kind === "upsert" ? [change.alert] : [],
     );
-    const earlyText = language === "en" ? "Avoid Earth Tower" : "땅 탑 피하기";
-    const refinedText =
+    const fallbackText = language === "en" ? "Avoid Earth Tower" : "땅 탑 피하기";
+    const directionalText =
       language === "en" ? "South + In (Avoid Earth Tower)" : "남쪽 + 안쪽 (땅 탑 피하기)";
+    const text = available ? directionalText : fallbackText;
+    const atMs = available ? 500 : 1100;
+    const durationMs = available ? 5000 : 4000;
     expect(
       updates.map((alert) => ({
         atMs: alert.dueMs,
@@ -506,24 +594,13 @@ it.skipIf(source === undefined).each([
         durationMs: alert.durationMs,
         severity: alert.severity,
       })),
-    ).toEqual(
-      (available ? [earlyText, refinedText] : [earlyText]).map((text) => ({
-        atMs: 100,
-        text,
-        durationMs: 5000,
-        severity: "info",
-      })),
-    );
+    ).toEqual([{ atMs, text, durationMs, severity: "info" }]);
     const spoken = [...updates, ...run.alerts].flatMap((alert) =>
       alert.speechKey === undefined
         ? []
         : [{ atMs: alert.dueMs, text: render(alert.speechKey, alert.values) }],
     );
-    expect(spoken).toEqual(
-      (available ? [earlyText, language === "en" ? "South + In" : "남쪽 + 안쪽"] : [earlyText]).map(
-        (text) => ({ atMs: 100, text }),
-      ),
-    );
+    expect(spoken).toEqual([{ atMs, text }]);
     expect(run.failures).toEqual([]);
     upstream.reset();
   },
