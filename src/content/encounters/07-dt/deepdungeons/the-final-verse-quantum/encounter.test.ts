@@ -33,6 +33,29 @@ function startFight(run: ReturnType<typeof driver>) {
   run.log(200, "260 104:0:1:0:1");
 }
 
+it("shows the original opening predictions until the observed Blade route replaces them", () => {
+  const run = driver();
+  startFight(run);
+  run.log(12600, combatInput.action("AC4F", grief));
+  run.log(19400, combatInput.action("AC53", grief));
+  run.log(20600, combatInput.action("AC51", grief));
+  run.log(27400, combatInput.action("AC53", grief));
+  run.log(33600, combatInput.action("AC59", eater));
+  run.log(40300, combatInput.action("AC5B", eater));
+  run.log(45500, combatInput.action("AC6B", grief));
+  run.tick(56400);
+  const predictionId = "opening/main/blade-prediction-611";
+  expect(run.upcoming()).toContainEqual({ id: predictionId, remainingMs: 4900 });
+
+  run.log(56500, combatInput.cast("AC41", grief));
+  const upcoming = run.upcoming();
+  expect(upcoming.some(({ id }) => id === predictionId)).toBe(false);
+  expect(upcoming).toContainEqual({
+    id: "opening/main/blade/ball-first/ball-of-fire-1071",
+    remainingMs: 7100,
+  });
+});
+
 it.each([
   ["04", [], "towersThenAoe"],
   ["05", [{ messageKey: "towerLight", dueMs: 29500 }], "towersThenBleed"],

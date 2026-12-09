@@ -31,6 +31,11 @@ timeline 2 "The Final Verse (Quantum)" {
                 }
             }
             event abyssal-blaze-scourging-blaze-exaflares-531 53.1 name="Abyssal Blaze/Scourging Blaze exaflares" duration=7.2
+            event blade-prediction-611 61.1 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
+            event blade-prediction-642 64.2 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
+            event burning-chains-searing-chains-793 79.3 name="Burning Chains/Searing Chains"
+            event spinelash-922 92.2 name=Spinelash
+            event add-targetable-984 98.4 name="--add targetable--"
             choice blade at=56.3 {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
@@ -144,6 +149,8 @@ timeline 2 "The Final Verse (Quantum)" {
             event crime-and-punishment-4686 166.4 name="Crime and Punishment" {
                 sync Ability id=AC86 source="Devoured Eater"
             }
+            event blade-prediction-4780 175.8 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
+            event blade-prediction-4811 178.9 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
             choice blade at=170.6 {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
@@ -218,6 +225,10 @@ timeline 2 "The Final Verse (Quantum)" {
                 }
             }
             sync 62 Ability id=AC53 source="Eminent Grief"
+            event drain-aether-7754 73.3 name="Drain Aether 1"
+            event drain-aether-7804 78.3 name="Drain Aether 2"
+            event abyssal-blaze-scourging-blaze-exaflares-7883 86.2 name="Abyssal Blaze/Scourging Blaze exaflares" duration=7.2
+            event unholy-darkness-7961 94 name="Unholy Darkness"
             choice drain at=66.3 {
                 option drain-dark {
                     when StartsUsing id=AC61 source="Eminent Grief" before=10 after=10
@@ -268,7 +279,15 @@ timeline 2 "The Final Verse (Quantum)" {
                 }
             }
             sync 61.7 Ability id=AC53 source="Eminent Grief"
+            event blade-prediction-9793 78.2 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
+            event blade-prediction-9823 81.2 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
             event abyssal-sun-prediction 86 name="Abyssal Dawn/Abyssal Sun"
+            event bounds-of-sin-draw-in-9891 88 name="Bounds of Sin draw-in"
+            event bounds-of-sin-x12-9931 92 name="Bounds of Sin x12" duration=1.7
+            event bounds-of-sin-chariot-dynamo-9970 95.9 name="Bounds of Sin chariot/dynamo"
+            event spinelash-10073 106.2 name=Spinelash
+            event add-targetable-10135 112.4 name="--add targetable--"
+            event abyssal-blaze-scourging-blaze-exaflares-10161 115 name="Abyssal Blaze/Scourging Blaze exaflares" duration=7.2
             choice blade at=70.9 {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10
@@ -345,6 +364,11 @@ timeline 2 "The Final Verse (Quantum)" {
                 sync Ability id=AC81 source="Eminent Grief"
             }
             event eruption-1-13226 70.4 name="Eruption 1"
+            event eruption-2-13246 72.4 name="Eruption 2"
+            event eruption-3-13266 74.4 name="Eruption 3"
+            event drain-aether-13307 78.5 name="Drain Aether 1"
+            event drain-aether-13357 83.5 name="Drain Aether 2"
+            event eruption-1-13487 96.5 name="Eruption 1"
             choice drain at=71.5 {
                 option drain-dark {
                     when StartsUsing id=AC61 source="Eminent Grief" before=10 after=10
@@ -384,6 +408,10 @@ timeline 2 "The Final Verse (Quantum)" {
                 sync Ability id=AC59 source="Devoured Eater" before=150 after=10
             }
             event bounds-of-sin-x12-14743 23.2 name="Bounds of Sin x12" duration=1.7
+            event bounds-of-sin-chariot-dynamo-14780 26.9 name="Bounds of Sin chariot/dynamo"
+            event blade-prediction-14822 31.1 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
+            event blade-prediction-14853 34.2 name="Blade of First Light/Ball of Fire/Chains of Condemnation?"
+            event unholy-darkness-15040 52.9 name="Unholy Darkness"
             choice blade at=26.1 {
                 option ball-first {
                     when StartsUsing id=AC41 source="Eminent Grief" before=10 after=10

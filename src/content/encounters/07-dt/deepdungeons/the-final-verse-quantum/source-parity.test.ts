@@ -48,9 +48,9 @@ it.each(chapters)(
   ({ phase, origin, end, routes, choice }) => {
     expect(parsed.diagnostics).toEqual([]);
     const main = findPhase(phase + "/main");
+    const firstRoute = routes[0][1];
     const mainRows = events.filter(
-      (row) =>
-        (row.atMs > origin && row.atMs < end) || (phase === "drain-one" && row.atMs === 987100),
+      (row) => row.atMs > origin && row.atMs < firstRoute && row.atMs !== end,
     );
     scheduleMatches(
       mainRows,
