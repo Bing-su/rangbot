@@ -1,6 +1,7 @@
 import { runEncounter } from "$project/tests/helpers/encounter-driver";
 import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { alertPresentation } from "$src/engine/alert-presentation";
+import { content } from "$src/engine/content";
 import { session } from "$src/engine/session/session";
 import { assert, constantFrom, integer, property } from "fast-check";
 import { expect, expectTypeOf, it, vi } from "vite-plus/test";
@@ -19,6 +20,7 @@ type ResponseOverrides = Partial<
   delayMs?: unknown;
   outputId?: unknown;
   postRun?: unknown;
+  request?: unknown;
   resolve?: unknown;
   response?: unknown;
   suppressMs?: unknown;
@@ -92,6 +94,39 @@ it("validates required parameters when a shared factory overrides its speech key
   expect(current.contentFailures).toMatchObject([{ reason: "invalidResult" }]);
   expect(current.alerts).toEqual([]);
 });
+
+it.each([
+  { language: "en", display: "Warning", speech: "Move Player" },
+  { language: "ko", display: "경고", speech: "Player 이동" },
+])(
+  "renders independent display and speech keys in $language",
+  async ({ language, display, speech }) => {
+    const encounter = compile({
+      postRun: () => ({
+        alerts: [
+          callout("warning", { id: "move", speechKey: "spoken", values: { player: "Player" } }),
+        ],
+      }),
+    });
+    const run = runEncounter(encounter, [zone, chat(2, 1)]);
+    const presented = alertPresentation.apply([], run.changes);
+    const i18n = await content.createI18n(language, {
+      en: content.readCatalog(catalogs.en),
+      ko: content.readCatalog(catalogs.ko),
+    });
+    expect(
+      presented.visible.map(({ messageKey, values }) =>
+        content.translate(i18n, messageKey, { values }),
+      ),
+    ).toMatchObject([{ kind: "translated", text: display }]);
+    expect(
+      presented.announce.map(({ speechKey, values }) =>
+        content.translate(i18n, speechKey ?? "", { values }),
+      ),
+    ).toMatchObject([{ kind: "translated", text: speech }]);
+    expect(run.failures).toEqual([]);
+  },
+);
 
 it("rejects a response without an evaluate callback", () => {
   expect(() => compile({ response: { evaluate: "callback" } })).toThrow("Invalid input");
@@ -568,6 +603,39 @@ it.each(["postRun", "response"] as const)(
     expect(run.alerts).toMatchObject([
       { messageKey: "warning", dueMs: 11, durationMs: 19, speechKey: "warning", sound: "powerUp" },
     ]);
+    expect(run.failures).toEqual([]);
+  },
+);
+
+it.each([
+  { replyAtMs: 10, absoluteDurationMs: 20 },
+  { replyAtMs: 20, absoluteDurationMs: 10 },
+  { replyAtMs: 30, absoluteDurationMs: null },
+])(
+  "separates reply-relative duration and absolute expiry at $replyAtMs ms",
+  ({ replyAtMs, absoluteDurationMs }) => {
+    const encounter = compile({
+      request: () => ({ actorIds: ["10000001"], maxAgeMs: 10, timeoutMs: 100 }),
+      postRun: () => ({
+        alerts: [
+          callout("warning", { id: "relative", durationMs: 20 }),
+          callout("warning", { id: "absolute", expiresAtMs: 30 }),
+        ],
+      }),
+    });
+    const run = runEncounter(encounter, [zone, chat(2, 10)]);
+    expect(run.changes).toEqual([]);
+    run.reply(replyAtMs, run.request(), {
+      kind: "positions",
+      positions: [{ actorId: "10000001", sampledAtMs: replyAtMs, x: 1, y: 0 }],
+    });
+    const { visible, announce } = alertPresentation.apply([], run.changes);
+    const expected = [{ dueMs: replyAtMs, durationMs: 20 }];
+    if (absoluteDurationMs !== null) {
+      expected.push({ dueMs: replyAtMs, durationMs: absoluteDurationMs });
+    }
+    expect(visible).toMatchObject(expected);
+    expect(announce).toEqual(visible);
     expect(run.failures).toEqual([]);
   },
 );

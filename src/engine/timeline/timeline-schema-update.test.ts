@@ -134,7 +134,7 @@ it.each([
   },
 );
 
-it("uses windowed fallback and resumes after the option checkpoint without moving the phase", () => {
+it("preserves normal cues and uses the fallback checkpoint when the choice log is absent", () => {
   const source = read(
       `phase first {
     step main {
@@ -143,6 +143,7 @@ it("uses windowed fallback and resumes after the option checkpoint without movin
         branch choice open=0 close=3 {
             option normal {
                 when "Ability" id="NORMAL"
+                event ordinary 1.7 name="Ordinary"
             }
             option recovery fallback=#true {
                 when "Ability" id="RECOVER" at=1.1 before=0.1 after=0.1 resume-at=0.8
@@ -156,7 +157,8 @@ it("uses windowed fallback and resumes after the option checkpoint without movin
     ),
     initial = step(runtime.create(source), 0, "START"),
     recovered = step(initial, 1051, "RECOVER"),
-    normal = step(step(initial, 500, "NORMAL"), 1051, "RECOVER");
+    selected = step(initial, 500, "NORMAL"),
+    normal = step(selected, 1051, "RECOVER");
   expect(recovered.cues).toEqual([]);
   expect(recovered.history[0]?.optionId).toBe("recovery");
   expect(step(recovered, 2300).cues.map(({ eventId, dueMs }) => [eventId, dueMs])).toEqual([
@@ -164,6 +166,11 @@ it("uses windowed fallback and resumes after the option checkpoint without movin
     ["first/main/choice/recovery/recovered", 2251],
   ]);
   expect(normal.history[0]?.optionId).toBe("normal");
+  expect(normal.clocks).toEqual(step(selected, 1051).clocks);
+  expect(step(normal, 2300).cues.map(({ eventId, dueMs }) => [eventId, dueMs])).toEqual([
+    ["first/main/phase-event", 2000],
+    ["first/main/choice/normal/ordinary", 2200],
+  ]);
   expect(normal.diagnostics).toEqual([]);
   expect(step(runtime.create(source), 1051, "RECOVER").running).toBe(false);
 });
