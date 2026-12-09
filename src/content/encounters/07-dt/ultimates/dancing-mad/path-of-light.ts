@@ -16,27 +16,8 @@ const pathMarkers = new Map<string, PathMarker>([
   ["02CD", "cone"],
 ]);
 const markerIds = ["02CB", "02CC", "02CD"] as const;
-const towerImpacts = [13200, 23100, 34100, 44100, 55200, 65200, 76100, 86100];
+const towerResolutionIds = ["BABF", "BAC0", "BAC1", "BAC2"] as const;
 const inP2 = ({ state }: { state: State }) => state.phase === "p2";
-
-function roundAt(path: PathOfLight, nowMs: number): number | null {
-  if (path.forsakenAtMs === null) {
-    return null;
-  }
-  // An observed impact takes precedence. The margin avoids advancing during the same packet wave.
-  const elapsed = nowMs - path.forsakenAtMs - 400;
-  const estimated = towerImpacts.filter((impact) => impact <= elapsed).length + 1;
-  return Math.max(path.nextRound, estimated);
-}
-
-function roundAtImpact(path: PathOfLight, nowMs: number): number | undefined {
-  if (path.forsakenAtMs === null) {
-    return undefined;
-  }
-  const elapsed = nowMs - path.forsakenAtMs;
-  const index = towerImpacts.findIndex((time) => Math.abs(time - elapsed) < 2000);
-  return index < 0 ? undefined : index + 1;
-}
 
 type World = RuleContext["world"];
 type Strategy = DancingMadOptions["forsaken"];
@@ -170,41 +151,50 @@ function endingBait(
 
 export const pathTriggers: Triggers = [
   {
-    id: "path-clock",
+    id: "path-opening",
     eventKind: "ActionEffect",
     match: { source: kefka, abilityId: "BABC" },
-    condition: ({ state }) => inP2({ state }) && state.path.forsakenAtMs === null,
-    updateState: ({ state, nowMs }) => ({
+    condition: ({ state }) => inP2({ state }) && state.path.nextRound === null,
+    updateState: ({ state }) => ({
       ...state,
-      path: { ...state.path, forsakenAtMs: nowMs },
+      path: { ...state.path, nextRound: 1 },
     }),
   },
   {
     id: "path-tower-impact",
-    eventKind: "ActionEffect",
+    eventKind: "ActionExecution",
     match: { source: kefka, abilityId: "BABE" },
     condition: inP2,
     suppressMs: 1000,
-    updateState: ({ state, nowMs }) => {
-      const round = roundAtImpact(state.path, nowMs);
-      if (round === undefined || round < state.path.nextRound) {
+    updateState: ({ state }) => {
+      const round = state.path.nextRound;
+      if (round === null || round > 8) {
         return state;
       }
       return { ...state, path: { ...state.path, nextRound: round + 1 } };
     },
   },
   {
+    id: "path-first-tower-resolution",
+    eventKind: "ActionExecution",
+    match: { source: kefka, abilityId: towerResolutionIds },
+    // The full opening set of marks identifies the first tower before any outcomes can resolve.
+    condition: ({ state }) =>
+      inP2({ state }) && state.path.nextRound === 1 && state.path.firstMarks.length === 8,
+    updateState: ({ state }) => ({ ...state, path: { ...state.path, nextRound: 2 } }),
+  },
+  {
     id: "path-marker-observed",
     eventKind: "headMarker",
     match: { markerId: markerIds },
     condition: inP2,
-    updateState: ({ event, state, world, nowMs }) => {
+    updateState: ({ event, state, world }) => {
       const target = world.actor(event.targetId).id;
       const marker = pathMarkers.get(event.markerId);
       if (target === undefined || marker === undefined) {
         return state;
       }
-      const path = rememberGroupMark(state.path, target, roundAt(state.path, nowMs));
+      const path = rememberGroupMark(state.path, target, state.path.nextRound);
       return {
         ...state,
         path: {
@@ -236,7 +226,7 @@ export const pathTriggers: Triggers = [
     eventKind: "headMarker",
     match: { markerId: markerIds },
     condition: (context) => {
-      const round = roundAt(context.state.path, context.nowMs);
+      const round = context.state.path.nextRound;
       if (round === null || round === 1) {
         return inP2(context) && isYou(context);
       }
@@ -245,8 +235,8 @@ export const pathTriggers: Triggers = [
     delayMs: 100,
     suppressMs: 1000,
     task: { cancelOn: endKefkaPhase },
-    postRun: ({ state, world, nowMs, context }) => {
-      const round = roundAt(state.path, nowMs);
+    postRun: ({ state, world, context }) => {
+      const round = state.path.nextRound;
       if (round === null) {
         return {
           alerts: [
@@ -270,8 +260,8 @@ export const pathTriggers: Triggers = [
   {
     id: "path-last-tower-preview",
     eventKind: "ActionEffect",
-    match: { source: kefka, abilityId: ["BABF", "BAC0", "BAC1", "BAC2"] },
-    condition: ({ state, nowMs }) => inP2({ state }) && roundAt(state.path, nowMs) === 8,
+    match: { source: kefka, abilityId: towerResolutionIds },
+    condition: ({ state }) => inP2({ state }) && state.path.nextRound === 8,
     delayMs: 100,
     suppressMs: 10000,
     task: { cancelOn: endKefkaPhase },
@@ -287,12 +277,12 @@ export const pathTriggers: Triggers = [
     delayMs: 1700,
     suppressMs: 1000,
     task: { cancelOn: endKefkaPhase },
-    postRun: ({ state, world, event, nowMs, context }) => ({
+    postRun: ({ state, world, event, context }) => ({
       alerts: [
         endingBait(
           state.path,
           world,
-          roundAt(state.path, nowMs),
+          state.path.nextRound,
           event.abilityId === "BAD2",
           context.options.forsaken,
         ),
@@ -303,10 +293,10 @@ export const pathTriggers: Triggers = [
     id: "path-bowtie-tank-limit-break",
     eventKind: "StartsUsing",
     match: { source: kefka, abilityId: ["BAD2", "BAD3"] },
-    condition: ({ state, world, nowMs, context }) =>
+    condition: ({ state, world, context }) =>
       inP2({ state }) &&
       world.player.isRole("tank") &&
-      roundAt(state.path, nowMs) === 8 &&
+      state.path.nextRound === 8 &&
       context.options.forsaken === "bowtie",
     delayMs: beforeCastEnds(3000),
     suppressMs: 1000,
@@ -319,8 +309,8 @@ export const pathTriggers: Triggers = [
     match: { source: kefka, abilityId: ["BADC", "BADD"] },
     condition: inP2,
     suppressMs: 1000,
-    postRun: ({ event, state, world, nowMs, context }) => {
-      const round = roundAt(state.path, nowMs);
+    postRun: ({ event, state, world, context }) => {
+      const round = state.path.nextRound;
       if (round === 9 && event.abilityId === "BADC") {
         return { alerts: [callout("global.getBehind")] };
       }

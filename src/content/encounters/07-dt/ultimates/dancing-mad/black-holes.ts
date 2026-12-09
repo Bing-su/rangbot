@@ -25,7 +25,6 @@ import type { BlackHoles, HoleDirection, State } from "./state";
 
 const hole = "Black Hole";
 const center = { x: 100, y: 100 };
-const pulseTimes = [29400, 36500, 59900, 65000, 70100, 94200, 99300, 104400, 127800, 134900];
 const tetherCounts = new Map<number, number>([
   [1, 1],
   [2, 2],
@@ -35,14 +34,6 @@ const tetherCounts = new Map<number, number>([
   [10, 1],
 ]);
 type World = RuleContext["world"];
-
-function roundAt(holes: BlackHoles, nowMs: number): number | undefined {
-  if (holes.maxAtMs === null) {
-    return undefined;
-  }
-  const elapsed = nowMs - holes.maxAtMs - 450;
-  return Math.max(holes.nextRound, pulseTimes.filter((time) => time <= elapsed).length + 1);
-}
 
 function recordPosition(state: State, world: World, id: string, point: Point2 | undefined): State {
   const actor = world.actor(id).reference;
@@ -61,13 +52,13 @@ function recordPosition(state: State, world: World, id: string, point: Point2 | 
   };
 }
 
-function recordTether(state: State, world: World, id: string, nowMs: number): State {
+function recordTether(state: State, world: World, id: string): State {
   const holes = state.blackHoles;
-  const round = roundAt(holes, nowMs);
+  const round = holes.nextRound;
   const actor = world.actor(id).id;
   if (
     actor === undefined ||
-    round === undefined ||
+    round === null ||
     tetherCounts.get(round) === undefined ||
     holes.announced === round ||
     holes.tethers[actor] === round
@@ -106,10 +97,10 @@ function genericTethers(
     : callout("blackHoleThree", { severity: "info", values: { round, dir1, dir2, dir3 } });
 }
 
-function tetherPreview(state: State, world: World, nowMs: number, options: BlackHoleOptions) {
+function tetherPreview(state: State, world: World, options: BlackHoleOptions) {
   const holes = state.blackHoles;
-  const round = roundAt(holes, nowMs);
-  if (round === undefined || holes.announced === round || tetherCounts.get(round) === undefined) {
+  const round = holes.nextRound;
+  if (round === null || holes.announced === round || tetherCounts.get(round) === undefined) {
     return undefined;
   }
   const directions = tetherDirections(holes, world, round);
@@ -141,24 +132,53 @@ export const blackHoleTriggers: Triggers = [
     id: "black-hole-max-hit",
     eventKind: "ActionEffect",
     match: { source: kefka, abilityId: "BAE5" },
-    condition: ({ state }) => inP3({ state }) && state.blackHoles.maxAtMs === null,
-    updateState: ({ state, event, world, nowMs }) => ({
+    condition: ({ state }) => inP3({ state }) && state.blackHoles.nextRound === null,
+    updateState: ({ state, event, world }) => ({
       ...state,
       blackHoles: {
         ...state.blackHoles,
-        maxAtMs: nowMs,
+        nextRound: 1,
         kefka: world.actor(event.sourceId).reference,
       },
     }),
   },
   {
-    id: "black-hole-opening-clock-recovery",
+    id: "black-hole-opening",
     eventKind: "ActionEffect",
     match: { source: exdeath, abilityId: "BAFB" },
-    condition: ({ state }) => inP3({ state }) && state.blackHoles.maxAtMs === null,
-    updateState: ({ state, nowMs }) => ({
+    condition: ({ state }) => inP3({ state }) && !state.blackHoles.openingCastSeen,
+    updateState: ({ state }) => ({
       ...state,
-      blackHoles: { ...state.blackHoles, maxAtMs: nowMs - 22200 },
+      blackHoles: {
+        ...state.blackHoles,
+        openingCastSeen: true,
+        nextRound: state.blackHoles.nextRound ?? 1,
+      },
+    }),
+  },
+  {
+    id: "black-hole-first-triple-checkpoint",
+    eventKind: "ActionExecution",
+    match: { source: kefka, abilityId: "BAE9" },
+    // The slap after the opening pair resolves leads into the first triple.
+    condition: ({ state }) =>
+      inP3({ state }) &&
+      state.blackHoles.openingCastSeen &&
+      state.blackHoles.announced === 2 &&
+      state.blackHoles.nextRound === 2,
+    updateState: ({ state }) => ({
+      ...state,
+      blackHoles: { ...state.blackHoles, nextRound: 3 },
+    }),
+  },
+  {
+    id: "black-hole-second-triple-checkpoint",
+    eventKind: "ActionExecution",
+    match: { source: kefka, abilityId: "C4BA" },
+    condition: ({ state }) => inP3({ state }) && (state.blackHoles.nextRound ?? 0) < 6,
+    updateState: ({ state }) => ({
+      ...state,
+      blackHoles: { ...state.blackHoles, nextRound: 6 },
     }),
   },
   {
@@ -187,23 +207,20 @@ export const blackHoleTriggers: Triggers = [
     eventKind: "SpawnNpcExtra",
     match: { tetherId: "0054" },
     condition: inP3,
-    updateState: ({ state, event, world, nowMs }) => recordTether(state, world, event.id, nowMs),
+    updateState: ({ state, event, world }) => recordTether(state, world, event.id),
     delayMs: 100,
     task: { cancelOn: endKefkaPhase },
-    postRun: ({ state, world, nowMs, context }) =>
-      tetherPreview(state, world, nowMs, context.options),
+    postRun: ({ state, world, context }) => tetherPreview(state, world, context.options),
   },
   {
     id: "black-hole-network-tether",
     eventKind: "Tether",
     match: { id: "0054" },
     condition: inP3,
-    updateState: ({ state, event, world, nowMs }) =>
-      recordTether(state, world, event.sourceId, nowMs),
-    delayMs: ({ state, nowMs }) => (roundAt(state.blackHoles, nowMs) === 2 ? 0 : 100),
+    updateState: ({ state, event, world }) => recordTether(state, world, event.sourceId),
+    delayMs: ({ state }) => (state.blackHoles.nextRound === 2 ? 0 : 100),
     task: { cancelOn: endKefkaPhase },
-    postRun: ({ state, world, nowMs, context }) =>
-      tetherPreview(state, world, nowMs, context.options),
+    postRun: ({ state, world, context }) => tetherPreview(state, world, context.options),
   },
   {
     id: "black-hole-nothingness",
@@ -211,17 +228,16 @@ export const blackHoleTriggers: Triggers = [
     match: { source: hole, abilityId: "BAFC" },
     condition: inP3,
     suppressMs: 1000,
-    postRun: ({ state, nowMs, world, context }) => {
+    postRun: ({ state, world, context }) => {
       const holes = state.blackHoles;
-      if (holes.maxAtMs === null) {
+      if (holes.nextRound === null || holes.nextRound > 10) {
         return undefined;
       }
-      const elapsed = nowMs - holes.maxAtMs;
-      const observed = pulseTimes.findIndex((time) => Math.abs(time - elapsed) < 2000) + 1;
-      if (observed < holes.nextRound) {
-        return undefined;
-      }
-      const round = observed + 1;
+      const round = holes.nextRound + 1;
+      const next = {
+        ...state,
+        blackHoles: { ...holes, nextRound: round },
+      };
       if (round === 11) {
         const dir = holes.kefkaSide;
         const options = { severity: "info", durationMs: 8600 } as const;
@@ -229,7 +245,7 @@ export const blackHoleTriggers: Triggers = [
           dir === null
             ? callout("blackHoleBaitPuddles", options)
             : callout("blackHoleBaitPuddlesAt", { ...options, values: { dir } });
-        return { state: { ...state, blackHoles: { ...holes, nextRound: round } }, alerts: [alert] };
+        return { state: next, alerts: [alert] };
       }
       const layout = round < 6 ? 3 : 6;
       const alerts =
@@ -244,7 +260,7 @@ export const blackHoleTriggers: Triggers = [
               ) ?? callout("blackHolePulse", { severity: "info", values: { round } }),
             ]
           : [];
-      return { state: { ...state, blackHoles: { ...holes, nextRound: round } }, alerts };
+      return { state: next, alerts };
     },
   },
   {
@@ -256,12 +272,12 @@ export const blackHoleTriggers: Triggers = [
     capture: ({ state }) => ({ kefka: state.blackHoles.kefka }),
     delayMs: 100,
     task: { cancelOn: endKefkaPhase },
-    postRun: ({ state, capture, world, nowMs }) => {
+    postRun: ({ state, capture, world }) => {
       const holes = state.blackHoles;
       const facing = positionEvidence(world, capture.kefka, { maxAgeMs: 900, required: "heading" });
       const dir =
         facing === undefined ? null : rotate8(direction8(headingBearingRadians(facing.heading)), 4);
-      const atWhiteHole = roundAt(holes, nowMs) === 9;
+      const atWhiteHole = holes.nextRound === 9;
       const whiteHole = atWhiteHole && !holes.whiteHoleAnnounced;
       const next = {
         ...state,
@@ -295,13 +311,22 @@ export const blackHoleTriggers: Triggers = [
   {
     id: "white-hole-cast-fallback",
     eventKind: "StartsUsing",
-    match: { abilityId: "BD66" },
-    condition: ({ state }) => inP3({ state }) && !state.blackHoles.whiteHoleAnnounced,
-    updateState: ({ state }) => ({
-      ...state,
-      blackHoles: { ...state.blackHoles, whiteHoleAnnounced: true },
-    }),
-    alert: callout("whiteHoleHeal"),
+    match: { source: exdeath, abilityId: "BD66" },
+    condition: inP3,
+    postRun: ({ state }) => {
+      const holes = state.blackHoles;
+      return {
+        state: {
+          ...state,
+          blackHoles: {
+            ...holes,
+            whiteHoleAnnounced: true,
+            nextRound: Math.max(holes.nextRound ?? 0, 9),
+          },
+        },
+        alerts: holes.whiteHoleAnnounced ? [] : [callout("whiteHoleHeal")],
+      };
+    },
   },
   {
     id: "look-upon-me-and-despair",

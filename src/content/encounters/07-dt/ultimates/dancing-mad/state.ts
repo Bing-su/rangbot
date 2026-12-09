@@ -23,14 +23,14 @@ export type Accretion = {
   observedTargets: readonly string[];
 };
 export type Blaster = {
-  jumpAtMs: number | null;
-  first: Direction8 | null;
+  jumpSeen: boolean;
+  first: Direction8 | "unresolved" | null;
   rotation: "clockwise" | "counterclockwise" | null;
 };
 export type HoleDirection = "N" | "E" | "S" | "W";
 export type BlackHoles = {
-  maxAtMs: number | null;
-  nextRound: number;
+  nextRound: number | null;
+  openingCastSeen: boolean;
   announced: number;
   positions: Readonly<Record<string, { actor: ActorReference; direction: HoleDirection }>>;
   tethers: Readonly<Record<string, number>>;
@@ -69,8 +69,7 @@ export type GrandCross = {
 };
 export type PathMarker = "stack" | "cone" | "spread";
 export type PathOfLight = {
-  forsakenAtMs: number | null;
-  nextRound: number;
+  nextRound: number | null;
   marks: Readonly<Record<string, { marker: PathMarker; name: string }>>;
   firstMarks: readonly string[];
   secondMarks: readonly string[];

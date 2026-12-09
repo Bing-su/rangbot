@@ -444,6 +444,17 @@ it("does not present later Trines as the first pattern after mid-fight entry", (
   ]);
 });
 
+const pathParty = Array.from({ length: 8 }, (_, index) => ({
+  id: (0x10000001 + index).toString(16).toUpperCase(),
+  name: index === 0 ? player.name : `Party ${index + 1}`,
+}));
+
+function pathImpacts(run: ReturnType<typeof enter>, impacts: readonly number[]) {
+  for (const at of impacts) {
+    run.log(at, combatInput.action("BABE", kefka));
+  }
+}
+
 it("gathers the first party marks before giving the original 100 ms tower warning", async () => {
   const run = enter();
   run.log(1000, combatInput.action("BABC", kefka));
@@ -467,7 +478,11 @@ it("gathers the first party marks before giving the original 100 ms tower warnin
 it("continues the Path of Light sequence across a missed and a duplicated tower impact", () => {
   const run = enter();
   run.log(1000, combatInput.action("BABC", kefka));
-  // First impact was missed. The first new marker still belongs to tower two.
+  for (const [index, target] of pathParty.entries()) {
+    run.log(10000 + index, mark("02CD", target));
+  }
+  // The opening marks and first tower resolution give evidence of the missed impact.
+  run.log(14800, combatInput.action("BAC1", kefka));
   run.log(14900, mark("02CC"));
   expect(run.tick(15000).alerts).toMatchObject([
     { messageKey: "pathEvenMarker", values: { round: 2, marker: "spread" }, dueMs: 15000 },
@@ -489,6 +504,24 @@ it("continues the Path of Light sequence across a missed and a duplicated tower 
   ]);
 });
 
+it.each([12099, 16301])(
+  "counts a first Path of Light impact at %i ms before the next mark",
+  (at) => {
+    const run = enter();
+    run.log(1000, combatInput.action("BABC", kefka));
+    const firstMarkAt = at - 1000;
+    run.log(firstMarkAt, mark("02CD"));
+    expect(run.tick(firstMarkAt + 100).alerts).toMatchObject([
+      { messageKey: "pathOddMarker", values: { round: 1, marker: "cone" } },
+    ]);
+    run.log(at, combatInput.action("BABE", kefka));
+    run.log(at + 500, mark("02CC"));
+    expect(run.tick(at + 600).alerts).toMatchObject([
+      { messageKey: "pathEvenMarker", values: { round: 2, marker: "spread" } },
+    ]);
+  },
+);
+
 it.each([
   { job: 24, key: "pathThirdStackSide" },
   { job: 19, key: "pathOddStacks" },
@@ -497,6 +530,7 @@ it.each([
   ({ job, key }) => {
     const run = enter({}, job);
     run.log(1000, combatInput.action("BABC", kefka));
+    run.log(14200, combatInput.action("BABE", kefka));
     run.log(24210, combatInput.action("BABE", kefka));
     run.log(24500, mark("02CB"));
     run.log(24510, mark("02CB", { id: "10000002", name: "Partner" }));
@@ -509,6 +543,7 @@ it.each([
 it("previews tower eight even without a new mark and distinguishes the final Future followup", () => {
   const run = enter();
   run.log(1000, combatInput.action("BABC", kefka));
+  pathImpacts(run, [14200, 24100, 35100, 45100, 56200, 66200, 77100]);
   run.log(78100, combatInput.action("BAC1", kefka));
   expect(run.tick(78200).alerts).toMatchObject([
     { messageKey: "pathEvenBait", values: { round: 8 }, dueMs: 78200 },
@@ -534,17 +569,13 @@ it("keeps a personal mark and generic bait guidance when joining after the Forsa
   expect(run.log(8500, combatInput.cast("BADD", kefka)).alerts).toEqual([]);
 });
 
-const pathParty = Array.from({ length: 8 }, (_, index) => ({
-  id: (0x10000001 + index).toString(16).toUpperCase(),
-  name: index === 0 ? player.name : `Party ${index + 1}`,
-}));
-
 function openPathStrategy(strategy: string, group: "A" | "B", job = 24) {
   const run = enter({ "dt-ultimate-dancing-mad.forsaken": strategy }, job);
   run.log(1000, combatInput.action("BABC", kefka));
   for (const [index, target] of pathParty.entries()) {
     run.log(10000 + index, mark("02CD", target));
   }
+  pathImpacts(run, [14200]);
   const secondGroup = group === "A" ? pathParty.slice(0, 4) : pathParty.slice(4);
   for (const [index, target] of secondGroup.entries()) {
     run.log(14800 + index, mark(index < 2 ? "02CD" : "02CC", target));
@@ -564,11 +595,15 @@ it.each([
   ({ strategy, group, soak }) => {
     const run = openPathStrategy(strategy, group);
     const alerts = [run.tick(14900).alerts[0]];
-    const oddCasts = [29800, 50900, 71900];
-    const evenMarks = [36200, 57400];
-    for (const [index, at] of oddCasts.entries()) {
-      alerts.push(run.log(at, combatInput.cast("BADC", kefka)).alerts[0]);
-      const evenAt = evenMarks[index];
+    const pairs = [
+      [24100, 29800, 35100, 36200],
+      [45100, 50900, 56200, 57400],
+      [66200, 71900, 77100],
+    ] as const;
+    for (const [evenImpact, followup, oddImpact, evenAt] of pairs) {
+      pathImpacts(run, [evenImpact]);
+      alerts.push(run.log(followup, combatInput.cast("BADC", kefka)).alerts[0]);
+      pathImpacts(run, [oddImpact]);
       if (evenAt !== undefined) {
         run.log(evenAt, mark("02CD"));
         alerts.push(run.tick(evenAt + 100).alerts[0]);
@@ -637,8 +672,11 @@ it.each([
   "limits the cast-end tank LB warning to Bowtie tanks ($strategy, job $job)",
   ({ strategy, job, casts }) => {
     const run = openPathStrategy(strategy, "B", job);
+    pathImpacts(run, [24100, 35100, 45100, 56200]);
     run.log(65200, combatInput.cast("BAD2", kefka));
+    pathImpacts(run, [66200]);
     expect(run.tick(68600).alerts).toEqual([]);
+    pathImpacts(run, [77100]);
     run.log(80300, combatInput.cast("BAD3", kefka).replace(":1.50:", ":6.40:"));
     expect(run.tick(83699).alerts).toEqual([]);
     expect(run.tick(83700).alerts).toMatchObject(
@@ -650,6 +688,7 @@ it.each([
 it("keeps general tower guidance when the chosen strategy's group is unresolved", () => {
   const run = enter({ "dt-ultimate-dancing-mad.forsaken": "abba" });
   run.log(1000, combatInput.action("BABC", kefka));
+  pathImpacts(run, [14200]);
   run.log(14800, mark("02CC"));
   expect(run.tick(14900).alerts).toMatchObject([
     { messageKey: "pathEvenMarker", values: { round: 2, marker: "spread" } },
@@ -658,6 +697,7 @@ it("keeps general tower guidance when the chosen strategy's group is unresolved"
 
 it("asks a confirmed soaker to check their assignment when the new mark is missing", () => {
   const run = openPathStrategy("bowtie", "A");
+  pathImpacts(run, [24100, 35100]);
   run.log(
     36100,
     `StatusRemove 1E:13DB:Spell's Trouble:0.00:${kefka.id}:${kefka.name}:${player.id}:${player.name}:00:50000:50000`,
@@ -898,10 +938,31 @@ it.each([
   },
 );
 
-it("uses only the personal number when the opening blaster packet was missed", () => {
+it("keeps the opening route when both blaster pulses arrive outside their nominal windows", () => {
+  const run = enter();
+  run.log(86000, combatInput.cast("BB00", chaos));
+  run.log(88100, blasterPacket(Math.PI));
+  expect(run.log(90100, blasterPacket((-3 * Math.PI) / 4)).alerts).toMatchObject([
+    { messageKey: "ultimaBlaster.clockwise", values: { first: "N" } },
+  ]);
+  expect(run.log(96900, mark("0151")).alerts).toMatchObject([
+    { messageKey: "ultimaBlasterNumberDirection", values: { number: 2, dir: "ENE" } },
+  ]);
+});
+
+it("uses only the personal number when only one blaster pulse was observed", () => {
   const run = enter();
   run.log(86000, combatInput.cast("BB00", chaos));
   run.log(88900, blasterPacket((-3 * Math.PI) / 4));
+  expect(run.log(96900, mark("01B8")).alerts).toMatchObject([
+    { messageKey: "ultimaBlasterNumber", values: { number: 8 } },
+  ]);
+});
+
+it("keeps the blaster direction unresolved after a skipped heading", () => {
+  const run = enter();
+  run.log(86000, combatInput.cast("BB00", chaos));
+  run.log(86900, blasterPacket(Math.PI));
   run.log(90900, blasterPacket(-Math.PI / 2));
   expect(run.log(96900, mark("01B8")).alerts).toMatchObject([
     { messageKey: "ultimaBlasterNumber", values: { number: 8 } },
@@ -1037,44 +1098,48 @@ function spawnLayout(run: ReturnType<typeof enter>, at: number, count: number) {
   return run.tick(at + 100).alerts;
 }
 
-it("follows all ten Nothingness rounds with one warning per pulse or tether layout", () => {
-  const run = openBlackHoles();
-  const observed = [
-    [1, 23000, 1, 30440],
-    [2, 35300, 2, 37490],
-    [3, 54800, 3, 60960],
-    [4, null, 0, 66000],
-    [5, null, 0, 71100],
-    [6, 88500, 3, 95200],
-    [7, null, 0, 100300],
-    [8, null, 0, 105480],
-    [9, 123500, 2, 129000],
-    [10, 132500, 1, 136000],
-  ] as const;
-  for (const [, at, count, impact] of observed) {
-    if (at !== null) {
-      spawnLayout(run, at, count);
+it.each([60960, 63001])(
+  "follows all ten Nothingness rounds when the third pulse is at %i ms",
+  (thirdPulse) => {
+    const run = openBlackHoles();
+    const observed = [
+      [1, 23000, 1, 30440],
+      [2, 35300, 2, 37490],
+      [3, 54800, 3, thirdPulse],
+      [4, null, 0, 66000],
+      [5, null, 0, 71100],
+      [6, 88500, 3, 95200],
+      [7, null, 0, 100300],
+      [8, null, 0, 105480],
+      [9, 123500, 2, 129000],
+      [10, 132500, 1, 136000],
+    ] as const;
+    for (const [, at, count, impact] of observed) {
+      if (at !== null) {
+        spawnLayout(run, at, count);
+      }
+      run.log(impact, pulse);
+      run.log(impact + 20, pulse);
     }
-    run.log(impact, pulse);
-    run.log(impact + 20, pulse);
-  }
-  expect(run.alerts.map(({ messageKey, values }) => [messageKey, values?.round])).toEqual([
-    ["blackHoleOne", 1],
-    ["blackHoleTwo", 2],
-    ["blackHoleThree", 3],
-    ["blackHolePulse", 4],
-    ["blackHolePulse", 5],
-    ["blackHoleThree", 6],
-    ["blackHolePulse", 7],
-    ["blackHolePulse", 8],
-    ["blackHoleTwo", 9],
-    ["blackHoleOne", 10],
-    ["blackHoleBaitPuddles", undefined],
-  ]);
-});
+    expect(run.alerts.map(({ messageKey, values }) => [messageKey, values?.round])).toEqual([
+      ["blackHoleOne", 1],
+      ["blackHoleTwo", 2],
+      ["blackHoleThree", 3],
+      ["blackHolePulse", 4],
+      ["blackHolePulse", 5],
+      ["blackHoleThree", 6],
+      ["blackHolePulse", 7],
+      ["blackHolePulse", 8],
+      ["blackHoleTwo", 9],
+      ["blackHoleOne", 10],
+      ["blackHoleBaitPuddles", undefined],
+    ]);
+  },
+);
 
 it("combines duplicate spawn and network observations and recovers after a lost Nothingness hit", () => {
   const run = openBlackHoles();
+  run.log(23200, combatInput.action("BAFB", exdeath));
   run.log(30440, pulse);
   run.log(35300, spawnTether(holeActors[0]));
   expect(run.log(35310, holeTether(holeActors[0])).alerts).toEqual([]);
@@ -1082,12 +1147,27 @@ it("combines duplicate spawn and network observations and recovers after a lost 
     { messageKey: "blackHoleTwo", dueMs: 35330, values: { round: 2, dir1: "N", dir2: "E" } },
   ]);
   expect(run.tick(35400).alerts).toEqual([]);
+  run.log(53300, combatInput.action("BAE9", kefka));
   expect(spawnLayout(run, 54800, 3)).toMatchObject([
     {
       messageKey: "blackHoleThree",
       dueMs: 54900,
       values: { round: 3, dir1: "N", dir2: "E", dir3: "S" },
     },
+  ]);
+  expect(run.log(60960, pulse).alerts).toMatchObject([
+    { messageKey: "blackHolePulse", values: { round: 4 } },
+  ]);
+});
+
+it("keeps a late opening tether in round one until Nothingness is observed", () => {
+  const run = openBlackHoles();
+  expect(spawnLayout(run, 32000, 1)).toMatchObject([
+    { messageKey: "blackHoleOne", values: { round: 1 } },
+  ]);
+  run.log(32500, pulse);
+  expect(spawnLayout(run, 35300, 2)).toMatchObject([
+    { messageKey: "blackHoleTwo", values: { round: 2 } },
   ]);
 });
 
@@ -1109,6 +1189,8 @@ it.each([
   run.log(2000, combatInput.gain("BBD", kefka, player));
   run.log(2030, combatInput.gain("644", chaos, otherElementPlayer));
   run.log(2050, combatInput.gain("644", chaos, { id: "10000003", name: "Other" }));
+  run.log(30440, pulse);
+  run.log(37490, pulse);
   expect(spawnLayout(run, 54800, 3)).toMatchObject([
     {
       messageKey: "blackHole.prepareClock",
@@ -1127,6 +1209,9 @@ it.each([
 it("orders the modified double tether clockwise from the observed Kefka side", async () => {
   const run = openBlackHoles("modified", "true");
   run.log(2000, combatInput.gain("BBE", kefka, player));
+  for (const at of [30440, 37490, 60960, 66000, 71100, 95200, 100300, 105480]) {
+    run.log(at, pulse);
+  }
   run.log(116950, `271 10F:${kefka.id}:${Math.PI / 2}:00:00:100:100:0`);
   run.log(117000, `273 111:${kefka.id}:0197:1E44:0:0:0`);
   expect(run.tick(117100).alerts).toMatchObject([
@@ -1146,6 +1231,10 @@ it("orders the modified double tether clockwise from the observed Kefka side", a
 
 it("keeps the White Hole heal timing without using a replacement Kefka's heading", () => {
   const run = openBlackHoles();
+  run.log(80000, combatInput.action("C4BA", kefka));
+  for (const at of [95200, 100300, 105480]) {
+    run.log(at, pulse);
+  }
   run.log(117000, `273 111:${kefka.id}:0197:1E44:0:0:0`);
   run.log(117010, `261 105:Remove:${kefka.id}`);
   run.log(117020, `261 105:Add:${kefka.id}`);
@@ -1154,6 +1243,16 @@ it("keeps the White Hole heal timing without using a replacement Kefka's heading
   expect(run.tick(117099).alerts).toEqual([]);
   expect(run.tick(117100).alerts).toMatchObject([
     { messageKey: "whiteHoleHeal", dueMs: 117100, durationMs: 9100 },
+  ]);
+});
+
+it("recovers the final tether pair at the White Hole cast with no preceding pulses", () => {
+  const run = openBlackHoles();
+  expect(run.log(116000, combatInput.cast("BD66", exdeath)).alerts).toMatchObject([
+    { messageKey: "whiteHoleHeal" },
+  ]);
+  expect(spawnLayout(run, 123500, 2)).toMatchObject([
+    { messageKey: "blackHoleTwo", values: { round: 9 } },
   ]);
 });
 
@@ -1174,6 +1273,7 @@ it("retains the second Accretion player's assignment after the healing debuff cl
   run.log(2000, combatInput.gain("BBD", kefka, player));
   run.log(2050, combatInput.gain("644", chaos, player));
   run.log(2100, removeAccretion(player));
+  run.log(80000, combatInput.action("C4BA", kefka));
   expect(spawnLayout(run, 88500, 3)).toMatchObject([
     { messageKey: "blackHole.takeClock", values: { round: 6, slot: 3 } },
   ]);

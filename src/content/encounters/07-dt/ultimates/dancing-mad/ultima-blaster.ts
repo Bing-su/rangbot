@@ -28,34 +28,35 @@ export const blasterTriggers: EncounterTriggers<State> = [
     id: "umbra-smash-jump-anchor",
     eventKind: "StartsUsing",
     match: { source: chaos, abilityId: "BB00" },
-    condition: ({ state }) => inP3({ state }) && state.blaster.jumpAtMs === null,
-    updateState: ({ state, nowMs }) => ({
+    condition: ({ state }) => inP3({ state }) && !state.blaster.jumpSeen,
+    updateState: ({ state }) => ({
       ...state,
-      blaster: { ...state.blaster, jumpAtMs: nowMs },
+      blaster: { ...state.blaster, jumpSeen: true },
     }),
   },
   {
     id: "ultima-blaster-rotation",
     eventKind: "AbilityExtra",
     match: { id: "BAE3" },
-    condition: ({ state }) => inP3({ state }) && state.blaster.rotation === null,
-    postRun: ({ state, event, nowMs }) => {
-      const { first, jumpAtMs } = state.blaster;
-      if (jumpAtMs === null) {
-        return undefined;
-      }
-      const elapsed = nowMs - jumpAtMs;
+    condition: ({ state }) =>
+      inP3({ state }) &&
+      state.blaster.jumpSeen &&
+      state.blaster.first !== "unresolved" &&
+      state.blaster.rotation === null,
+    suppressMs: 1000,
+    postRun: ({ state, event }) => {
+      const { first } = state.blaster;
       const dir = direction8(headingBearingRadians(event.heading));
-      // The jump windup precedes the first pulse by about 0.9 s and the second by about 2.9 s.
-      if (first === null && elapsed >= 0 && elapsed <= 1600) {
+      // The pulse carries no ordinal. After the opener, two adjacent headings establish the route.
+      if (first === null) {
         return { state: { ...state, blaster: { ...state.blaster, first: dir } } };
       }
-      if (first === null || elapsed < 2000 || elapsed > 3700) {
+      if (first === "unresolved" || first === dir) {
         return undefined;
       }
       const step = (directions8.indexOf(dir) - directions8.indexOf(first) + 8) % 8;
       if (step !== 1 && step !== 7) {
-        return undefined;
+        return { state: { ...state, blaster: { ...state.blaster, first: "unresolved" } } };
       }
       // The source calls the players' route, which rotates opposite the blaster headings.
       const rotation = step === 7 ? "clockwise" : "counterclockwise";
@@ -84,7 +85,7 @@ export const blasterTriggers: EncounterTriggers<State> = [
       const number = index + 1;
       const { first, rotation } = state.blaster;
       const options = { severity: "info", durationMs: 12000 } as const;
-      if (first === null || rotation === null) {
+      if (first === null || first === "unresolved" || rotation === null) {
         return { alerts: [callout("ultimaBlasterNumber", { ...options, values: { number } })] };
       }
       const turn = index * 2 + 1;
