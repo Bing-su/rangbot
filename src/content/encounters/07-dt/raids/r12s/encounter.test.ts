@@ -83,6 +83,29 @@ describe("R12S cut-start recovery", () => {
   });
 });
 
+it("opens the first Replication on its cast during an observed pull", () => {
+  const fight = run([
+    [0, "260 104:0:0:1:1"],
+    [1, "260 104:0:1:0:1"],
+    [450000, "Director 21:80000000:80000027:15:02:330A:00"],
+    [460200, cast("B528")],
+    [465200, action("B528")],
+  ]);
+  const first = fight.log(473500, cast("B4D8"));
+  expect(first.sharedState).toMatchObject({ phase: "replication1", replicationCounter: 1 });
+  const hit = fight.log(477500, action("B4D8"));
+  expect(hit.sharedState).toMatchObject({ phase: "replication1", replicationCounter: 1 });
+  fight.log(490000, action("B4DC"));
+  const staging = fight.log(
+    535000,
+    "AddCombatant 03:400000AB:Understudy:00:64:0000:00::14381:19201:1:1:0:0:0:0:100:100:0:0",
+  );
+  expect(staging.sharedState).toMatchObject({ phase: "replication2", replicationCounter: 1 });
+  const second = fight.log(550000, cast("B4D8"));
+  expect(second.sharedState).toMatchObject({ phase: "replication2", replicationCounter: 2 });
+  expect(fight.failures).toEqual([]);
+});
+
 describe("R12S partial reaction port", () => {
   it("keeps a bare repeated Replication unknown and recovers from Winged Scourge", () => {
     const { session: current, frames } = run([

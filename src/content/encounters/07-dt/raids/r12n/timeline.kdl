@@ -304,8 +304,8 @@ timeline 2 "AAC Heavyweight M4" {
     }
     phase p2 {
         step main {
-            enter ActorControl from-phase=p1 command="80000027"
-            enter ActorControl resume-at=0 command="80000027"
+            enter ActorControl from-phase=p1 command="80000027" data0="10" data1="02" data2="330A"
+            enter ActorControl resume-at=0 command="80000027" data0="10" data1="02" data2="330A"
             event targetable-10202 20.2 name=--targetable--
             loop cycle start=23.7 every=34.7 {
                 event mindless-flesh-x5-10263 2.6 name="Mindless Flesh x5" duration=7.2 {

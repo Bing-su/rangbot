@@ -534,9 +534,9 @@ timeline 2 "AAC Heavyweight M4 (Savage)" {
     }
     phase p2 {
         step start {
-            enter ActorControl command="80000027" resume-at=0
-            enter ActorControl command="80000027" from-phase=p1
-            enter AddedCombatant name=Lindschrat from-phase=p1
+            enter ActorControl command="80000027" data0="15" data1="02" data2="330A" resume-at=0
+            enter ActorControl command="80000027" data0="15" data1="02" data2="330A" from-phase=p1
+            enter AddedCombatant name=Lindschrat npcNameId="14380" job="00" level="64" ownerId="0000" worldId="00" from-phase=p1
             event arcadia-aflame 15.2 name="Arcadia Aflame" {
                 sync Ability id=B528 source=Lindwurm
             }

@@ -111,7 +111,7 @@ export const encounter = defineEncounter({
     {
       id: "phase-two",
       eventKind: "ActorControl",
-      match: { command: "80000027" },
+      match: { command: "80000027", data0: "10", data1: "02", data2: "330A" },
       updateState: () => ({ firstHead: null, blobs: 0 }),
     },
     {

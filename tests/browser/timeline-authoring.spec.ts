@@ -14,7 +14,11 @@ for (const width of [320, 1024]) {
       ...sample.recording,
       observations: [
         // The cast-only projection omits the packet that opens P2.
-        { at_ms: 0, type: "ActorControl", fields: { command: "80000027" } },
+        {
+          at_ms: 0,
+          type: "ActorControl",
+          fields: { command: "80000027", data0: "15", data1: "02", data2: "330A" },
+        },
         ...sample.recording.observations,
       ],
     };

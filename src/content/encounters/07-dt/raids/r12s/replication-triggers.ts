@@ -18,7 +18,7 @@ import {
   solveReplication,
 } from "./replication-two";
 import type { Triggers } from "./settings";
-import type { State } from "./state";
+import { type State, advancePhase } from "./state";
 
 const tetherAbilities = new Map<string, TetherAbility>([
   ["016F", "projection"],
@@ -110,9 +110,13 @@ function observeReenactment({ state }: { state: State }): State {
   return state;
 }
 
-function observeReplication(state: State): State {
+function observeReplication(state: State, observedPull: boolean): State {
   if (state.phase === "replication2") {
     return { ...state, replicationCounter: 2 };
+  }
+  // A cut start can see a later Replication with the same ID.
+  if (observedPull || state.phase === "slaughtershed") {
+    return advancePhase(state, "replication1");
   }
   return state;
 }
@@ -133,9 +137,9 @@ export const replicationTriggers = [
         match: { abilityId: ["B4D8", "B4E1", "B4EC"], source: "Lindwurm" },
         suppressMs: 1000,
         instance: (event) => event.abilityId,
-        updateState: ({ event, state }) => {
+        updateState: ({ event, state, world }) => {
           if (event.abilityId === "B4D8") {
-            return observeReplication(state);
+            return observeReplication(state, world.combatStart() !== undefined);
           }
           if (event.abilityId === "B4E1") {
             return observeStaging(state, event.sourceId);
@@ -145,9 +149,9 @@ export const replicationTriggers = [
       },
       ActionEffect: {
         match: { abilityId: ["B4D8", "B4E1", "B4EC"], source: "Lindwurm" },
-        updateState: ({ event, state }) => {
+        updateState: ({ event, state, world }) => {
           if (event.abilityId === "B4D8") {
-            return observeReplication(state);
+            return observeReplication(state, world.combatStart() !== undefined);
           }
           if (event.abilityId === "B4E1") {
             return observeStaging(state, event.sourceId);

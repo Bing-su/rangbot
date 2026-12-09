@@ -11,7 +11,7 @@ if (entry === undefined) {
 }
 const registration = entry;
 const boss = { id: "40000001", name: "Lindwurm" };
-const transition = "Director 21:80000000:80000027:00:00:0000:00";
+const transition = "Director 21:80000000:80000027:10:02:330A:00";
 
 function driver(language = "en") {
   const run = encounterDriver(registration, "r12n", language);
@@ -109,9 +109,11 @@ it("repeats the normal sequence while B492 has not been seen", () => {
   );
 });
 
-it("recovers into phase two by command regardless of the Director payload", () => {
+it("recovers into phase two only with the matching Director command and payload", () => {
   const run = driver();
   run.log(1000, "Director 21:80000000:80000026:10:02:330A:00");
+  expect(run.session.structured?.frame.running).toBe(false);
+  run.log(1500, "Director 21:80000000:80000027:15:02:330A:00");
   expect(run.session.structured?.frame.running).toBe(false);
   expect(run.log(2000, transition).structured?.frame.phaseId).toBe("p2/main");
   const second = run.log(62800, combatInput.action("BBD9", boss)).structured?.frame;
@@ -164,15 +166,28 @@ it("waits for a different head after a repeated animation", () => {
 
 it("closes phase-one observations and pending warnings when phase two begins", () => {
   const run = driver();
+  run.log(0, "260 104:1:0:1:1");
+  run.log(1, "260 104:1:1:1:1");
   run.log(100, combatInput.action("B11B", boss));
   run.log(110, "271 10F:40000010:0:00:00:80:100:0");
   run.log(120, "271 10F:40000011:0:00:00:120:100:0");
   run.log(130, "273 111:40000010:0197:11D3:0:0:0");
   run.log(200, "273 111:40000010:019D:10:20:0:0");
-  run.log(250, transition);
+  const samePhase = run.log(225, "Director 21:80000000:80000027:15:02:330A:00");
+  expect(samePhase.structured?.frame.phaseId).toBe("p1/opening");
+  expect(samePhase.sharedState).toMatchObject({ blobs: 1, firstHead: "40000010" });
+  const phaseTwo = run.log(250, transition);
+  expect(phaseTwo.structured?.frame.phaseId).toBe("p2/main");
+  expect(phaseTwo.sharedState).toEqual({ blobs: 0, firstHead: null });
   expect(run.log(300, "273 111:40000011:0197:11D3:0:0:0").alerts).toEqual([]);
   expect(run.tick(500).alerts).toEqual([]);
   expect(run.tick(3100).alerts).toEqual([]);
+  expect(run.failures).toEqual([]);
+});
+
+it("preserves a pending phase-two warning across a repeated phase transition packet", () => {
+  const run = driver();
+  run.log(250, transition);
   run.log(3200, "263 107:40000001:BBDF:90:100:0:0");
   run.log(3300, transition);
   expect(run.tick(12199).alerts).toEqual([]);

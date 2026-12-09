@@ -24,6 +24,7 @@ const document = timelineDocument.read(timeline);
 const definitions = new Map(timelinePlan.definitions(document).map((event) => [event.id, event]));
 type Frame = ReturnType<typeof timelineRuntime.create>;
 
+const phaseTwoDirector = { command: "80000027", data0: "15", data1: "02", data2: "330A" };
 const started = () =>
   advance(timelineRuntime.create(document), 0, "InCombat", {
     inGameCombat: "1",
@@ -37,7 +38,7 @@ it("recovers from an omitted observed P2 cast start and ignores duplicate entry 
   const result = replayTimelineRecording(document, {
     ...recorded.recording,
     observations: [
-      { at_ms: 0, type: "ActorControl", fields: { command: "80000027" } },
+      { at_ms: 0, type: "ActorControl", fields: phaseTwoDirector },
       ...observations.flatMap((row) => [row, { ...row }]),
     ],
   });
@@ -202,10 +203,8 @@ it.each(variants)("selects the alternate enrage from the third %s path", (varian
 
 it.each([
   "Director 21:80034E6C:80000027:15:02:330A:00",
-  "Director 21:80034E6C:80000027:01:03:FFFF:00",
   "AddCombatant 03:400000AB:Lindschrat:00:64:0000:00::14380:19200:1:1:0:0:0:0:100:100:0:0",
-  "AddCombatant 03:400000AB:Lindschrat:1A:46:000000CD:28:Jenova:123:19200:1:1:0:0:0:0:100:100:0:0",
-  "03|2026-11-09T00:00:00.000Z|400000AB|Lindschrat|1A|46|000000CD|28|Jenova|123|19200|1|1|0|0|0|0|100|100|0|0|0123456789ABCDEF",
+  "03|2026-11-09T00:00:00.000Z|400000AB|Lindschrat|00|64|00000000|00||14380|19200|1|1|0|0|0|0|100|100|0|0|0123456789ABCDEF",
 ])("enters P2 from an observed P1 pull through production input %s", (line) => {
   const { session: current } = runEncounter(registration.encounter, [
     combatInput.zone(1, 0, "52F"),
@@ -221,9 +220,37 @@ it.each([
 });
 
 it.each([
-  { kind: "ActorControl", fields: { command: "80000027", data0: "FF" } },
-  { kind: "AddedCombatant", fields: { name: "Lindschrat", ownerId: "400000CD" } },
-])("accepts minimal P2 markers from every P1 phase without restarting P2: %j", (marker) => {
+  "Director 21:80034E6C:80000027:10:02:330A:00",
+  "Director 21:80034E6C:80000027:15:03:330A:00",
+  "Director 21:80034E6C:80000027:15:02:FFFF:00",
+  "AddCombatant 03:400000AB:Lindschrat:00:64:0000:00::123:19200:1:1:0:0:0:0:100:100:0:0",
+  "AddCombatant 03:400000AB:Lindschrat:00:64:000000CD:00::14380:19200:1:1:0:0:0:0:100:100:0:0",
+])("ignores a non-transition packet during P1: %s", (line) => {
+  const { session: current } = runEncounter(registration.encounter, [
+    combatInput.zone(1, 0, "52F"),
+    combatInput.log(2, 0, "260 104:0:0:1:1"),
+    combatInput.log(3, 0, "260 104:0:1:0:1"),
+    combatInput.log(4, 100, line),
+  ]);
+  expect(current.structured?.frame.phaseId).toBe("p1/opening");
+  expect(current.structured?.frame.diagnostics).toEqual([]);
+  expect(current.contentFailures).toEqual([]);
+});
+
+it.each([
+  { kind: "ActorControl", fields: phaseTwoDirector },
+  {
+    kind: "AddedCombatant",
+    fields: {
+      name: "Lindschrat",
+      npcNameId: "14380",
+      job: "00",
+      level: "64",
+      ownerId: "0000",
+      worldId: "00",
+    },
+  },
+])("accepts the source P2 markers from every P1 phase without restarting P2: %j", (marker) => {
   const sources = document.phases.filter((phase) => phase.id.startsWith("p1/"));
   expect(sources.length).toBeGreaterThan(0);
   for (const phase of sources) {
@@ -283,9 +310,7 @@ it.each(["StartsUsing", "Ability"])(
 );
 
 it("finishes P2 predictions without a virtual fifty-minute wait and clears them on wipe", () => {
-  const transition = advance(timelineRuntime.create(document), 0, "ActorControl", {
-    command: "80000027",
-  });
+  const transition = advance(timelineRuntime.create(document), 0, "ActorControl", phaseTwoDirector);
   const start = advance(transition, 15200, "Ability", {
     id: "B528",
     source: "Lindwurm",
