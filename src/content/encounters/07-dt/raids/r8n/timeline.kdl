@@ -160,6 +160,7 @@ timeline 2 "AAC Cruiserweight M4" {
         }
         step post-adds {
             after 281.7 from="fight/main"
+            after 206 from="fight/post-adds"
             enter Ability source="Howling Blade" from="fight/main" at=281.7 {
                 field id A90F A910
             }

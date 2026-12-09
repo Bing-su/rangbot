@@ -136,6 +136,7 @@ timeline 2 "AAC Cruiserweight M2" {
         }
         step river {
             after 185.3 from="fight/desert"
+            after 182.4 from="fight/river"
             enter Ability id=A663 source="Sugar Riot" resume-at=0
             enter Ability id=A663 source="Sugar Riot" from="fight/river" at=182.4
             event sugarscape-3081 0.0 name=Sugarscape {

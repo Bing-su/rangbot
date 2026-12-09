@@ -248,7 +248,9 @@ timeline 2 "Worqor Zormor" {
         }
         step arena {
             enter Ability id="8DDB" source=Gurfurlur from="gurfurlur/opening/tiles/fire-first" at=47.9
+            after 47.9 from="gurfurlur/opening/tiles/fire-first"
             enter Ability id="8DDB" source=Gurfurlur from="gurfurlur/opening/tiles/water-first" at=48.8
+            after 48.8 from="gurfurlur/opening/tiles/water-first"
             enter Ability id="8DDB" source=Gurfurlur from="gurfurlur/opening"
             enter Ability id="8DDF" source=Gurfurlur resume-at=16.7
             enter Ability id="8DDF" source=Gurfurlur resume-at=16.7 {

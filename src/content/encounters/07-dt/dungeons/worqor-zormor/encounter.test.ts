@@ -61,7 +61,11 @@ it.each([
         dueMs: 51000,
       },
     ]);
-    const joined = run.log(20800 + duration, combatInput.action("8DDB", gurfurlur));
+    const joinAt = 20800 + duration;
+    expect(
+      run.upcoming().find(({ id }) => id.endsWith("/sledgehammer-x3-35050"))?.remainingMs,
+    ).toBe(joinAt + 5000 - 51000);
+    const joined = run.log(joinAt, combatInput.action("8DDB", gurfurlur));
     expect(joined.structured?.frame.phaseId).toBe("gurfurlur/arena");
     expect(run.log(21000 + duration, mapEffect("1A")).alerts).toMatchObject([
       { messageKey: "fireKnockbackFromWest" },
@@ -98,8 +102,30 @@ it("keeps both original wind tile warning deadlines", () => {
   ]);
 });
 
+it.each([
+  ["1A", 47900],
+  ["1B", 48800],
+])(
+  "joins the %s route on schedule and corrects when the join signal arrives late",
+  (location, duration) => {
+    const run = encounterDriver(registration, "worqor-zormor");
+    run.next(combatInput.zone(1, 0, "4A9"));
+    run.log(1000, "SystemLogMessage 29:80000001:7DC:0:118E:F");
+    run.log(20800, mapEffect(location));
+    const joinAt = 20800 + duration;
+    expect(run.tick(joinAt).structured?.frame.phaseId).toBe("gurfurlur/arena");
+    expect(
+      run.upcoming().find(({ id }) => id.endsWith("/sledgehammer-x3-35050"))?.remainingMs,
+    ).toBe(5000);
+    run.log(joinAt + 1000, combatInput.action("8DDB", gurfurlur));
+    expect(
+      run.upcoming().find(({ id }) => id.endsWith("/sledgehammer-x3-35050"))?.remainingMs,
+    ).toBe(5000);
+  },
+);
+
 it.each(["1A", "1B"])(
-  "recovers on Arcane Stomp after missing the %s route's join signal",
+  "corrects the %s route at Arcane Stomp after missing the join signal",
   (location) => {
     const run = encounterDriver(registration, "worqor-zormor");
     run.next(combatInput.zone(1, 0, "4A9"));

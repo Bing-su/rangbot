@@ -238,7 +238,9 @@ timeline 2 "Yuweyawata Field Station" {
         }
         step crater-carve {
             enter StartsUsing id="9E9C" source=Lunipyati from="lunipyati/opening/order/leaping-earth-first" at=61.9 before=10 after=10
+            after 61.9 from="lunipyati/opening/order/leaping-earth-first"
             enter StartsUsing id="9E9C" source=Lunipyati from="lunipyati/opening/order/boulder-dance-first" at=66.9 before=10 after=10
+            after 66.9 from="lunipyati/opening/order/boulder-dance-first"
             enter StartsUsing id="9E9C" source=Lunipyati from="lunipyati/opening"
             enter StartsUsing id="9E9C" source=Lunipyati resume-at=0
             event crater-carve-35070 7 name="Crater Carve" {

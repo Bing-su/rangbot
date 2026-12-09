@@ -251,10 +251,10 @@ timeline 2 "AAC Cruiserweight M1" {
         step encore {
             enter Ability id=A6C5 source="Dancing Green" from="fight/opening" at=384.3
             after 384.3 from="fight/opening"
-            // Both source branches wait for the next center move before restarting.
-            enter Ability id=A6C5 source="Dancing Green" {
-                from "fight/encore/twist/two-snap" "fight/encore/twist/four-snap"
-            }
+            enter Ability id=A6C5 source="Dancing Green" from="fight/encore/twist/two-snap" at=26.6
+            enter Ability id=A6C5 source="Dancing Green" from="fight/encore/twist/four-snap" at=26.3
+            after 26.6 from="fight/encore/twist/two-snap"
+            after 26.3 from="fight/encore/twist/four-snap"
             event middle-3843 0.0 name=--middle-- {
                 sync Ability id=A6C5 source="Dancing Green"
             }

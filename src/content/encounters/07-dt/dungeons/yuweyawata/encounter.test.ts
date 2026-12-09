@@ -50,8 +50,34 @@ it.each([
     const carve = combatInput.cast("9E9C", boss);
     const tooEarly = run.log(at + joinAfter - 10001, carve);
     expect(tooEarly.structured?.frame.phaseId).toBe(selected.structured?.frame.phaseId);
+    expect(run.upcoming().find(({ id }) => id.endsWith("/crater-carve-35070"))?.remainingMs).toBe(
+      17001,
+    );
     const joined = run.log(at + joinAfter, carve);
     expect(joined.structured?.frame.phaseId).toBe("lunipyati/crater-carve");
+    expect(run.upcoming().find(({ id }) => id.endsWith("/crater-carve-35070"))?.remainingMs).toBe(
+      7000,
+    );
+  },
+);
+
+it.each([
+  ["9E9E", 37700, 61900],
+  ["9E9F", 32700, 66900],
+])(
+  "joins after %s on schedule and corrects when Crater Carve arrives late",
+  (skill, at, duration) => {
+    const run = encounterDriver(registration, "yuweyawata");
+    run.next(combatInput.zone(1, 0, "4DA"));
+    run.log(1000, "SystemLogMessage 29:80000001:7DC:0:140A:F");
+    const boss = { id: "40000001", name: "Lunipyati" };
+    run.log(1000 + at, combatInput.cast(skill, boss));
+    const joinAt = 1000 + at + duration;
+    expect(run.tick(joinAt).structured?.frame.phaseId).toBe("lunipyati/crater-carve");
+    expect(run.upcoming().find(({ id }) => id.endsWith("/crater-carve-35070"))?.remainingMs).toBe(
+      7000,
+    );
+    run.log(joinAt + 1000, combatInput.cast("9E9C", boss));
     expect(run.upcoming().find(({ id }) => id.endsWith("/crater-carve-35070"))?.remainingMs).toBe(
       7000,
     );

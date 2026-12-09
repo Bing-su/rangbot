@@ -73,6 +73,7 @@ timeline 2 "AAC Heavyweight M1" {
         }
         step coffinmaker {
             after 110.7 from="fight/opening"
+            after 11 from="fight/coffinmaker"
             enter StartsUsing id=B338 source=Coffinmaker from="fight/coffinmaker" at=11 before=2 after=2
             event coffinfiller-1152 4.5 name=Coffinfiller
             event half-moon-1152 4.5 name="Half Moon" {
@@ -192,6 +193,7 @@ timeline 2 "AAC Heavyweight M1" {
         }
         step final-cycle {
             after 188.9 from="fight/return"
+            after 186.2 from="fight/final-cycle"
             enter Ability id=B332 source="Vamp Fatale" from="fight/return" at=188.9
             enter Ability id=B332 source="Vamp Fatale" from="fight/final-cycle" at=186.2
             event middle-4830 0.0 name=--middle-- {

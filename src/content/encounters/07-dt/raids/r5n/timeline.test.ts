@@ -16,6 +16,8 @@ const ability = (frame: ReturnType<typeof runtime.create>, atMs: number, id: str
   advance(frame, atMs, "Ability", { id, source: "Dancing Green" });
 const project = (frame: ReturnType<typeof runtime.create>) =>
   runtime.project(frame, { horizonMs: 30000, maxRows: 100 });
+const nextAssembly = (frame: ReturnType<typeof runtime.create>) =>
+  project(frame).rows.find((row) => row.eventId.endsWith("ensemble-assemble-3896"))?.remainingMs;
 
 it("preserves the source rows and durations on each authored route", () => {
   const parsed = parseTimeline({ path: "r5n.txt", source });
@@ -53,27 +55,39 @@ it.each([
 });
 
 it.each([
-  ["A6D0", "two-snap", 1600],
-  ["A6E1", "four-snap", 1000],
-])("selects %s and returns to the encore on the observed center move", (id, route, nextHit) => {
-  const start = advance(runtime.create(document), 0, "InCombat", {
-    inGameCombat: "1",
-    isGameEntering: "1",
-  });
-  const encore = ability(start, 384300, "A6C5");
-  const preview = runtime.step(encore, { kind: "advance", atMs: 568000, signals: [] });
-  expect(project(preview).alternatives).toHaveLength(2);
-  const selected = ability(preview, 569100, id);
-  expect(selected.phaseId).toBe(`fight/encore/twist/${route}`);
-  expect(project(selected).alternatives).toEqual([]);
-  expect(project(selected).rows.some((row) => row.remainingMs === nextHit)).toBe(true);
-  const waiting = runtime.step(selected, { kind: "advance", atMs: 597000, signals: [] });
-  expect(waiting.phaseId).toBe(selected.phaseId);
-  const next = ability(waiting, 598000, "A6C5");
-  expect(next.phaseId).toBe("fight/encore");
-  expect(
-    project(next).rows.find((row) => row.eventId.endsWith("ensemble-assemble-3896"))?.remainingMs,
-  ).toBe(5300);
-  const repeated = ability(next, 782600, id);
-  expect(repeated.phaseId).toBe(selected.phaseId);
-});
+  ["A6D0", "two-snap", 1600, 595700],
+  ["A6E1", "four-snap", 1000, 595400],
+] as const)(
+  "forecasts the encore after %s and corrects on its center move",
+  (id, route, nextHit, deadline) => {
+    const start = advance(runtime.create(document), 0, "InCombat", {
+      inGameCombat: "1",
+      isGameEntering: "1",
+    });
+    const encore = ability(start, 384300, "A6C5");
+    const preview = runtime.step(encore, { kind: "advance", atMs: 568000, signals: [] });
+    expect(project(preview).alternatives).toHaveLength(2);
+    const selected = ability(preview, 569100, id);
+    const selectedSchedule = project(selected);
+    expect({ phaseId: selected.phaseId, alternatives: selectedSchedule.alternatives }).toEqual({
+      phaseId: `fight/encore/twist/${route}`,
+      alternatives: [],
+    });
+    expect(selectedSchedule.rows.some((row) => row.remainingMs === nextHit)).toBe(true);
+    const waiting = advance(selected, deadline - 1000);
+    expect(waiting.phaseId).toBe(selected.phaseId);
+    expect(nextAssembly(waiting)).toBe(6300);
+    const nominal = advance(waiting, deadline);
+    expect({
+      phaseId: nominal.phaseId,
+      nextAssembly: nextAssembly(nominal),
+    }).toEqual({ phaseId: "fight/encore", nextAssembly: 5300 });
+    const next = ability(nominal, deadline + 800, "A6C5");
+    expect({ phaseId: next.phaseId, nextAssembly: nextAssembly(next) }).toEqual({
+      phaseId: "fight/encore",
+      nextAssembly: 5300,
+    });
+    const repeated = ability(next, deadline + 800 + 184600, id);
+    expect(repeated.phaseId).toBe(selected.phaseId);
+  },
+);

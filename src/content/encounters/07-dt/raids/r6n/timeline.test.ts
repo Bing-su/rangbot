@@ -97,10 +97,19 @@ it("restarts the river clock on the observed repeat and clears it on wipe", () =
   expect(forecast(wiped)).toEqual([]);
 });
 
-it("returns to the desert only on its late cast signal", () => {
+it("forecasts the river repeat and lets the late desert cast select its source branch", () => {
   const river = advance(start(), 308100);
   expect(sugarscape(river, 320000, "StartsUsing", "A668").phaseId).toBe("fight/river");
-  expect(advance(river, 491000).phaseId).toBe("fight/river");
+  const approaching = advance(river, 489700);
+  expect(
+    forecast(approaching).find(({ eventId }) => eventId.endsWith("sugarscape-3081")),
+  ).toMatchObject({
+    remainingMs: 800,
+  });
+  const repeated = advance(approaching, 490500);
+  expect(repeated.phaseId).toBe("fight/river");
+  expect(forecast(repeated).find(({ remainingMs }) => remainingMs > 0)?.remainingMs).toBe(22100);
+  expect(sugarscape(repeated, 491000, "StartsUsing", "A668").phaseId).toBe("fight/river");
   const desert = sugarscape(river, 489800, "StartsUsing", "A668");
   expect(desert.phaseId).toBe("fight/desert");
   expect(forecast(desert)[0]).toMatchObject({

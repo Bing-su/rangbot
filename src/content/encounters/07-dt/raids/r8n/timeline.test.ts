@@ -81,12 +81,21 @@ it.each([
   },
 );
 
-it("starts the next post-adds cycle only when Wolves' Reign is observed", () => {
+it("forecasts the post-adds cycle and corrects on Wolves' Reign", () => {
   const initial = advance(start(), 281700);
   const project = (frame: typeof initial) =>
     runtime.project(frame, { horizonMs: 10000, maxRows: 30 }).rows;
-  expect(project(advance(initial, 487700))).toEqual([]);
-  const repeated = advance(initial, 488000, "Ability", {
+  const approaching = advance(initial, 486700);
+  expect(
+    project(approaching).find(({ eventId }) => eventId.endsWith("wolves-reign-circles-2831"))
+      ?.remainingMs,
+  ).toBe(2400);
+  const nominal = advance(approaching, 487700);
+  expect(
+    project(nominal).find(({ eventId }) => eventId.endsWith("wolves-reign-circles-2831"))
+      ?.remainingMs,
+  ).toBe(1400);
+  const repeated = advance(nominal, 488000, "Ability", {
     id: "A910",
     source: "Howling Blade",
   });

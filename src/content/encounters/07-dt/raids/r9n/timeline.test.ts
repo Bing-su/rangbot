@@ -64,10 +64,14 @@ const remaining = (frame: ReturnType<typeof runtime.create>, suffix: string) =>
     .project(frame, { horizonMs: 30000, maxRows: 60 })
     .rows.find(({ eventId }) => eventId.endsWith(suffix))?.remainingMs;
 
-it("loops Coffinmaker on its cast and exits at the observed Screech", () => {
+it("forecasts the Coffinmaker loop and exits at the observed Screech", () => {
   const opening = start();
   expect(signal(opening, 55000, "StartsUsing", "B333").phaseId).toBe("fight/opening");
-  const loop = signal(opening, 121700, "StartsUsing", "B338", "Coffinmaker");
+  const approaching = advance(opening, 120700);
+  expect(remaining(approaching, "coffinfiller-1152")).toBe(5500);
+  const nominal = advance(approaching, 121700);
+  expect(remaining(nominal, "coffinfiller-1152")).toBe(4500);
+  const loop = signal(nominal, 122100, "StartsUsing", "B338", "Coffinmaker");
   expect(loop.phaseId).toBe("fight/coffinmaker");
   expect(remaining(loop, "coffinfiller-1152")).toBe(4500);
   const returned = signal(loop, 127000, "StartsUsing", "B333");
@@ -75,9 +79,13 @@ it("loops Coffinmaker on its cast and exits at the observed Screech", () => {
   expect(remaining(returned, "sadistic-screech-3000")).toBe(5900);
 });
 
-it("re-enters the final cycle on its center move", () => {
+it("forecasts the final cycle repeat and corrects on its center move", () => {
   const returned = signal(start(), 127000, "StartsUsing", "B333");
-  const repeated = signal(returned, 502100, "Ability", "B332");
+  const approaching = advance(returned, 501100);
+  expect(remaining(approaching, "half-moon-4911")).toBe(9100);
+  const nominal = advance(approaching, 502100);
+  expect(remaining(nominal, "half-moon-4911")).toBe(8100);
+  const repeated = signal(nominal, 502400, "Ability", "B332");
   expect(repeated.phaseId).toBe("fight/final-cycle");
   expect(remaining(repeated, "half-moon-4911")).toBe(8100);
 });
