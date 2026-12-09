@@ -311,9 +311,7 @@ timeline 2 "AAC Heavyweight M1 (Savage)" {
         // An observed cast starts its own four-second clock; duplicate cast lines cannot restart it.
         step pulping-cast {
             enter StartsUsing from="fight/second-cell" at=17.3 id=B373 source="Vamp Fatale"
-            enter StartsUsing at=9 id=B373 source="Vamp Fatale" {
-                from "fight/second-cell/ultrasonic-order/spread" "fight/second-cell/ultrasonic-order/amp"
-            }
+            enter StartsUsing from="fight/second-cell/ultrasonic-order/spread" at=9 id=B373 source="Vamp Fatale"
         }
         step ending {
             enter Ability id=B3A0 source="Vamp Fatale" resume-at=9

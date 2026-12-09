@@ -194,7 +194,7 @@ it.each([
   },
 );
 
-it.each([undefined, "B39C", "B39D"])(
+it.each([undefined, "B39C"])(
   "retains observed cast recovery and ignores duplicate cast lines after %s",
   (order) => {
     const selected = advance(started(), 429400, order === undefined ? undefined : "Ability", {
@@ -216,6 +216,27 @@ it.each([undefined, "B39C", "B39D"])(
     expect(ending.diagnostics).toEqual([]);
   },
 );
+
+it("keeps the selected Amp route on its source clock until the Pulping Pulse hit", () => {
+  const selected = advance(started(), 429400, "Ability", {
+    id: "B39D",
+    source: "Vamp Fatale",
+  });
+  const cast = advance(selected, 439400, "StartsUsing", { id: "B373", source: "Vamp Fatale" });
+  expect(cast.phaseId).toBe("fight/second-cell/ultrasonic-order/amp");
+  expect(
+    timelineRuntime
+      .project(cast, { horizonMs: 10000, maxRows: 100 })
+      .rows.find((row) => row.eventId === "fight/ending/pulping-pulse-1")?.remainingMs,
+  ).toBe(3000);
+  const hit = advance(cast, 443400, "Ability", { id: "B373", source: "Vamp Fatale" });
+  expect(hit.phaseId).toBe("fight/ending");
+  expect(
+    timelineRuntime
+      .project(hit, { horizonMs: 10000, maxRows: 100 })
+      .rows.find((row) => row.eventId === "fight/ending/pulping-pulse-2")?.remainingMs,
+  ).toBe(4000);
+});
 
 it.each([418600, 421100, 423599])(
   "accepts the observed first join throughout the source Hell in a Cell window at %s",
