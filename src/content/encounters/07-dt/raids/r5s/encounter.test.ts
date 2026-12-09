@@ -284,22 +284,35 @@ it.each([
   ]);
 });
 
-it.each(["cast", "action", "pull"])(
+it.each(["cast", "action", "pull", "pull and cast"])(
   "resolves all Hustle waves after observing %s",
   (observation) => {
     const run = driver();
-    if (observation === "pull") {
+    if (observation.startsWith("pull")) {
       run.log(0, "260 104:1:0:1:1");
       run.log(1, "260 104:1:1:1:1");
-    } else {
-      run.log(1, observation === "cast" ? cast("A770") : combatInput.action("A770", boss));
+    }
+    run.log(335000, cast("A778"));
+    run.log(335200, combatInput.action("A778", boss));
+    run.log(345100, combatInput.action("A778", boss));
+    if (observation !== "pull") {
+      run.log(428200, observation === "action" ? combatInput.action("A770", boss) : cast("A770"));
     }
     const right = combatInput.cast("A775", frog).slice(0, -1) + Math.PI / 2;
     const left = combatInput.cast("A776", frog).slice(0, -1) + -Math.PI / 2;
-    const waves = [[right, left], [right, left], [cast("A724")], [right, cast("A725"), left]];
-    const alerts = waves.map((wave, index) =>
-      wave.flatMap((line, castIndex) => run.log((index + 1) * 100 + castIndex, line).alerts),
-    );
+    const waves = [
+      { atMs: 450000, casts: [right, left] },
+      { atMs: 454000, casts: [right, left] },
+      { atMs: 458000, casts: [cast("A724")] },
+      { atMs: 500000, casts: [right, cast("A725"), left] },
+    ];
+    const alerts = waves.map(({ atMs, casts }, index) => {
+      if (index === 3) {
+        run.log(479400, combatInput.action("A778", boss));
+        run.log(495200, combatInput.action("A778", boss));
+      }
+      return casts.flatMap((line, castIndex) => run.log(atMs + castIndex, line).alerts);
+    });
     expect(alerts.map((wave) => wave.map(({ values }) => values?.dir))).toEqual([
       ["N"],
       ["N"],
@@ -323,6 +336,7 @@ it.each([
     cast("A725"),
     combatInput.cast("A776", frog).slice(0, -1) + -Math.PI / 2,
   ] as const;
+  run.log(90, combatInput.action("A770", boss));
   run.log(100, combatInput.action("A778", boss));
   expect(run.log(200, casts[first]).alerts).toEqual([]);
   run.log(210, cast("A778"));
@@ -360,7 +374,7 @@ it.each([
   "keeps cut-start Hustle unknown in $language and clears progress on wipe",
   async ({ language, text }) => {
     const run = driver();
-    run.log(50, combatInput.action("A778", frog));
+    run.log(50, combatInput.action("A778", boss));
     const alert = run.log(100, cast("A725")).alerts[0];
     if (alert === undefined) {
       throw new Error("Missing unknown Hustle warning");

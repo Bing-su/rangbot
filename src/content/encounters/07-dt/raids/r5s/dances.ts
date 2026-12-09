@@ -12,6 +12,10 @@ const feverDirections = new Map([
 const isBoss = ({ id }: Cleave) => id === "A724" || id === "A725";
 
 function observeHustle({ state, event }: RuleContext<"StartsUsing" | "ActionEffect", State>) {
+  // Back-up Dance also occurs during the first Frogtourage, before Hustle begins.
+  if (event.abilityId === "A778" && state.hustleWave === null) {
+    return state;
+  }
   const wave = event.abilityId === "A770" ? 0 : 3;
   if (state.hustleWave !== null && state.hustleWave >= wave) {
     return state;
