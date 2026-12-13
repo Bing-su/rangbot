@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Advanced_Combat_Tracker;
 using Microsoft.Web.WebView2.Core;
@@ -8,7 +9,7 @@ using Timer = System.Windows.Forms.Timer;
 namespace Rangbot.ActPlugin;
 
 /// <summary>Connects candidate ACT log records to the local experimental web app.</summary>
-internal sealed partial class Host : IActPluginV1, IDisposable
+internal sealed partial class Host : IDisposable
 {
     private readonly string directory;
     private readonly GameInputSession gameInput;
@@ -26,13 +27,14 @@ internal sealed partial class Host : IActPluginV1, IDisposable
     private InputDelivery? inputDelivery;
     public Host(string directory)
     {
+        ConfigureWebViewLoader(directory, RuntimeInformation.ProcessArchitecture);
         this.directory = directory;
         gameInput = new GameInputSession((level, source, code) => diagnostics!.WriteLog(level, source, code));
         diagnostics = new HostDiagnostics(gameInput);
     }
 
     /// <summary>Hosts the settings UI and registers ACT input in the supplied tab.</summary>
-    public void InitPlugin(TabPage pluginScreenSpace, Label pluginStatusText)
+    public void Start(TabPage pluginScreenSpace, Label pluginStatusText)
     {
         if (act is not null || timer is not null || overlay is not null || webView is not null)
         {
@@ -65,12 +67,6 @@ internal sealed partial class Host : IActPluginV1, IDisposable
             Dispose();
             throw;
         }
-    }
-
-    /// <summary>Releases ACT subscriptions and UI resources.</summary>
-    public void DeInitPlugin()
-    {
-        Dispose();
     }
 
     /// <summary>Releases ACT subscriptions and UI resources.</summary>

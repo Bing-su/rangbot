@@ -4,11 +4,13 @@ Rangbot runs in an ACT plugin tab and displays separate timeline and alert overl
 
 ## Install and connect
 
-1. Extract the complete plugin ZIP into a writable directory.
-2. In **Plugins → Plugin Listing**, add **Rangbot.ActPlugin.dll**. Keep the packaged `web/` and `webview2/` folders alongside it.
+1. Verify the ZIP's source, then right-click it and open **Properties**. If **Unblock** appears, select it and click **Apply** before extracting the entire ZIP into a writable directory.
+2. In **Plugins → Plugin Listing**, add **Rangbot.ActPlugin.dll**. Keep the packaged `web/` and `runtimes/` folders alongside it.
 3. Start the game and FFXIV_ACT_Plugin, then open Rangbot's settings to select interface, content and game-log languages.
 4. Use the [overlay controls](ui-settings.md#overlay-controls) to position both surfaces.
 5. Open **Diagnostics → Full Test** to check the current connection, input and [audio output](ui-settings.md#language-and-audio). Produce the requested game event for checks still waiting on input.
+
+If ACT reports `FileLoadException` with `0x80131515`, close ACT, verify the ZIP's source and check **Properties → Unblock** before extracting it again into a fresh local folder. An error naming `webview2/Microsoft.Web.WebView2.WinForms.dll` points to an older installation. Check which plugin path ACT has registered. Current packages merge the managed WebView2 SDK into `Rangbot.ActPlugin.dll` and keep the native loaders under `runtimes/`.
 
 An unavailable profile or input source is reported explicitly. Sample replay success does not establish live regional compatibility. Imported logs do not execute encounter rules. See [settings and diagnostics](ui-settings.md) for navigation and reporting controls.
 
@@ -19,7 +21,7 @@ The release version in **Diagnostics** identifies the Rangbot package by its rel
 The WebView2 profile is `Rangbot.WebView2/` beside the registered DLL. It contains settings and browser data; the plugin directory must be writable.
 
 1. Close ACT and back up the existing profile outside the installation directory.
-2. Extract the new package into a separate directory.
+2. [Check the ZIP for blocking](#install-and-connect) and extract it into a separate directory.
 3. Copy the old `Rangbot.WebView2/` alongside the new DLL. If a destination profile already exists, back it up and move it aside first. Do not merge profile directories.
 4. Start ACT, remove the old Rangbot plugin entry and add the DLL from the new directory.
 5. Check saved preferences, input, overlays and audio before removing the old installation.

@@ -14,6 +14,37 @@ namespace Rangbot.ActPlugin;
 
 internal sealed partial class Host
 {
+    private static string? loaderFolder;
+
+    // ACT can load the merged plugin from bytes. The SDK accepts a loader path
+    // only before its first use, and ACT can re-enable this plugin in the same process.
+    private static void ConfigureWebViewLoader(string directory, Architecture architecture)
+    {
+        string runtime = architecture switch
+        {
+            Architecture.X64 => "win-x64",
+            Architecture.X86 => "win-x86",
+            Architecture.Arm64 => "win-arm64",
+            _ => throw new PlatformNotSupportedException("Unsupported ACT process architecture."),
+        };
+        string folder = Path.Combine(directory, "runtimes", runtime, "native");
+        if (loaderFolder is not null)
+        {
+            if (!string.Equals(loaderFolder, folder, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("Restart ACT after moving the Rangbot installation.");
+            }
+            return;
+        }
+        string path = Path.Combine(folder, "WebView2Loader.dll");
+        if (!File.Exists(path))
+        {
+            throw new FileNotFoundException("Extract the complete Rangbot package including runtimes.", path);
+        }
+        CoreWebView2Environment.SetLoaderDllFolderPath(folder);
+        loaderFolder = folder;
+    }
+
     private sealed class WebViewBridge(Host host, string directory, Color background) : IDisposable
     {
         private readonly WebView2 view = new() { Dock = DockStyle.Fill, DefaultBackgroundColor = background };

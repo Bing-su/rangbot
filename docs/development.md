@@ -37,6 +37,22 @@ The cactbot importer runs under Node.js and uses TypeScript 7.1's synchronous AP
 
 `check` uses the same `tsrs` version as Vite+ for Svelte type diagnostics. With TypeScript 7.1 installed, `svelte-check-native` 1.18.0 enters content mapper mode and selects `typescript` before it consults `SVN_ENGINE`. The check script sets `TSGO_BIN` explicitly to select tsrs and check generated TypeScript for Svelte components. Component warnings come from the installed Svelte compiler.
 
+## ACT dependency isolation
+
+ACT discovers plugin types before calling `InitPlugin`. Plugins share an AppDomain, where another plugin may resolve a dependency by simple name and supply an incompatible version. The [ACT project](../dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj) restores a pinned ILRepack tool and merges the host, managed dependencies and WebView2 SDK into `Rangbot.ActPlugin.dll` during a normal build. Only the public `Plugin` class implements ACT's plugin interface.
+
+The build reads the merged DLL's PE metadata without loading it into MSBuild, so an x64 SDK can also check an x86 build. It rejects references outside ACT and the approved .NET Framework assemblies before copying the DLL to the output directory. If a package update leaves an external dependency, check the merge inputs. The unmerged compiler output under `obj/` is unsuitable for installation.
+
+ACT can load the merged DLL from bytes, leaving its assembly location empty. The host calls `CoreWebView2Environment.SetLoaderDllFolderPath` before creating the first control, using the ACT process architecture and the registered plugin directory. Keep the native loaders under `runtimes/win-{x86,x64,arm64}/native/` in both build output and ZIPs.
+
+After `bun run check:act`, run the dependency smoke test on Windows against the unpacked ZIP or the local build. It checks ACT discovery, merged types, loader paths and failures, TOML, JSON and input serialization without opening a window. Both the full smoke test and the dependency test run the first bow match before other regex checks. The plugin and web client share [input configuration error cases](../tests/fixtures/input-config-errors.json).
+
+```powershell
+dotnet/Rangbot.ActPlugin/tests/bin/Debug/net48/HostSmoke.exe dotnet/Rangbot.ActPlugin/bin/Debug/net48/Rangbot.ActPlugin.dll --dependencies
+```
+
+Run the same command with `--startup` to check WebView2 initialization on Windows.
+
 ## Windows releases
 
 From a commit that contains the release workflow, push a `vYYYY.MM.DD` tag using the public release date in Korea Standard Time. Append `.1`, `.2`, and so on for later releases that day. Use a new version whenever a published ZIP changes.

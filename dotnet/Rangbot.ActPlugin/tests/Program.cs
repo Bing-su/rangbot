@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Serialization;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
@@ -28,9 +29,9 @@ internal static class Program
 
     private static void Run(string[] args)
     {
-        if (args.Length is < 1 or > 2 || (args.Length == 2 && args[1] != "--startup"))
+        if (args.Length is < 1 or > 2 || (args.Length == 2 && args[1] is not ("--startup" or "--dependencies")))
         {
-            throw new ArgumentException("Pass the full path to the ACT plugin DLL, optionally followed by --startup.");
+            throw new ArgumentException("Pass the full path to the ACT plugin DLL, optionally followed by --startup or --dependencies.");
         }
 
         string pluginPath = Path.GetFullPath(args[0]);
@@ -40,11 +41,17 @@ internal static class Program
         {
             throw new InvalidOperationException("Expected a byte-loaded plugin without an assembly location.");
         }
-        // ACT discovers plugin types before it can initialize the dependency resolver.
-        assembly.GetTypes();
+        // ACT discovers the plugin entry point before calling InitPlugin.
+        Type entry = assembly.GetTypes().Single(type => type.IsPublic && typeof(IActPluginV1).IsAssignableFrom(type));
+        IActPluginV1 plugin = (IActPluginV1)Activator.CreateInstance(entry)!;
         Console.WriteLine($"Plugin discovery: {startup.ElapsedMilliseconds} ms");
+        // Leave the timed WebView startup cold. Both other modes run the same cold input checks.
+        if (args.Length == 1 || args[1] == "--dependencies")
+        {
+            CheckMergedPlugin(assembly, pluginPath);
+            if (args.Length == 2) { return; }
+        }
         FormActMain form = (FormActMain)FormatterServices.GetUninitializedObject(typeof(FormActMain));
-        IActPluginV1 plugin = (IActPluginV1)Activator.CreateInstance(assembly.GetType("Rangbot.ActPlugin.Plugin", true)!)!;
         form.ActPlugins = [new ActPluginData { pluginFile = new FileInfo(pluginPath), pluginObj = plugin }];
         ActGlobals.oFormActMain = form;
         using TabPage tab = new();
@@ -69,16 +76,10 @@ internal static class Program
             {
                 throw new InvalidOperationException("The byte-loaded plugin did not start.");
             }
-            CheckDependencyResolution(plugin, assembly);
             CheckWebViewProfile(tab, pluginPath);
             CheckInputDelivery(assembly);
             CheckDiagnosticPreparation(assembly);
-            CheckPagePreparation(assembly);
-            CheckFirstBow(assembly);
-            CheckEmbeddedOpcodeProfiles(assembly);
-            CheckPacketCapture(assembly);
             CheckDiagnosticsSnapshot(assembly);
-            CheckInputSerialization(assembly);
             CheckInitialZone(assembly);
             // These checks block while the host awaits; a worker thread has no unpumped WinForms context.
             Task.Run(() =>
@@ -90,7 +91,6 @@ internal static class Program
             }).GetAwaiter().GetResult();
             CheckProcessSource(assembly);
             CheckSurfaceDescriptors(assembly);
-            CheckChatFilter(assembly);
             CheckPositioning(assembly);
             CheckSurfacePositionCommands(plugin);
             CheckSurfaceReachability(assembly);
@@ -355,7 +355,7 @@ internal static class Program
 
     private static void CheckPacketCapture(Assembly assembly)
     {
-        // Exercise JSON serialization in the byte-loaded .NET Framework plugin, including its embedded dependencies.
+        // Exercise JSON serialization in the byte-loaded .NET Framework plugin.
         Type type = assembly.GetType("Rangbot.Host.PacketCapture", true)!;
         object capture = Activator.CreateInstance(type, ["KR", "2026.11.25.0000.0000", new Version(3, 0), 100L, false])!;
         byte[] packet = new byte[32 + 1080];
@@ -371,7 +371,8 @@ internal static class Program
             throw new InvalidOperationException("ACT must write the versioned capture JSON contract.");
         }
         using StringReader reader = new(writer.ToString());
-        object evidence = type.GetMethod("Replay", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [reader])!;
+        object evidence = type.GetMethod("Replay", BindingFlags.NonPublic | BindingFlags.Static)!
+            .Invoke(null, [reader, Type.Missing, Type.Missing, Type.Missing, Type.Missing])!;
         if (!Equals(evidence.GetType().GetProperty("Packets")!.GetValue(evidence), 1)
             || !Equals(evidence.GetType().GetProperty("ElapsedMs")!.GetValue(evidence), 2_147_483_648L))
         {
@@ -379,26 +380,64 @@ internal static class Program
         }
     }
 
-    private static void CheckDependencyResolution(IActPluginV1 plugin, Assembly assembly)
+    private static void CheckWebViewLoader(Type host, string directory)
     {
-        MethodInfo resolve = plugin.GetType().GetMethod("ResolveDependency", BindingFlags.NonPublic | BindingFlags.Instance)!;
-        Assembly? Resolve(string name, Assembly? requester) => (Assembly?)resolve.Invoke(plugin, [null, new ResolveEventArgs(name, requester)]);
-        const string token = "cc7b13ffcd2ddd51";
-        string Identity(string version, string key = token, string culture = "neutral") =>
-            $"System.Text.Json, Version={version}, Culture={culture}, PublicKeyToken={key}";
-
-        Assembly? compatible = Resolve(Identity("10.0.0.0"), assembly);
-        if (compatible?.GetName().Version != new Version(10, 0, 0, 2)
-            || Resolve(Identity("10.0.0.2"), assembly) != compatible
-            || Resolve(Identity("10.0.0.3"), assembly) is not null
-            || Resolve(Identity("10.0.0.0", "b03f5f7f11d50a3a"), assembly) is not null
-            || Resolve(Identity("10.0.0.0", culture: "fr"), assembly) is not null
-            || Resolve("Missing.Dependency, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null", assembly) is not null
-            || Resolve(Identity("10.0.0.0"), typeof(Program).Assembly) is not null
-            || Resolve(Identity("10.0.0.0"), null) is not null)
+        MethodInfo configure = host.GetMethod("ConfigureWebViewLoader", BindingFlags.NonPublic | BindingFlags.Static)!;
+        string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        T Reject<T>(Architecture architecture) where T : Exception
         {
-            throw new InvalidOperationException("Only compatible embedded dependencies requested by Rangbot may be resolved.");
+            try
+            {
+                configure.Invoke(null, [missing, architecture]);
+            }
+            catch (TargetInvocationException error) when (error.InnerException is T cause)
+            {
+                return cause;
+            }
+            throw new InvalidOperationException($"Expected {typeof(T).Name} for {architecture}.");
         }
+
+        Reject<PlatformNotSupportedException>(Architecture.Arm);
+        (Architecture, string)[] platforms =
+        [
+            (Architecture.X86, "win-x86"),
+            (Architecture.X64, "win-x64"),
+            (Architecture.Arm64, "win-arm64"),
+        ];
+        foreach ((Architecture architecture, string runtime) in platforms)
+        {
+            FileNotFoundException error = Reject<FileNotFoundException>(architecture);
+            if (error.FileName != Path.Combine(missing, "runtimes", runtime, "native", "WebView2Loader.dll"))
+            {
+                throw new InvalidOperationException($"Wrong loader path for {architecture}: {error.FileName}");
+            }
+        }
+        using IDisposable lifetime = (IDisposable)Activator.CreateInstance(host, [directory])!;
+        configure.Invoke(null, [directory, RuntimeInformation.ProcessArchitecture]);
+        Reject<InvalidOperationException>(RuntimeInformation.ProcessArchitecture);
+    }
+
+    private static void CheckMergedPlugin(Assembly assembly, string pluginPath)
+    {
+        // Run from the same byte-loaded DLL that ACT discovered, without a resolver.
+        string directory = Path.GetDirectoryName(pluginPath)!;
+        Type host = assembly.GetType("Rangbot.ActPlugin.Host", true)!;
+        CheckWebViewLoader(host, directory);
+        foreach (string name in new[] { "Jint.Engine", "Tomlyn.TomlSerializer", "System.Runtime.CompilerServices.Unsafe",
+            "Microsoft.Web.WebView2.Core.CoreWebView2Environment", "Microsoft.Web.WebView2.WinForms.WebView2" })
+        {
+            if (assembly.GetType(name, true)!.Assembly != assembly)
+            {
+                throw new InvalidOperationException($"Expected a merged type: {name}");
+            }
+        }
+        CheckFirstBow(assembly);
+        CheckPagePreparation(assembly);
+        CheckChatFilter(assembly);
+        CheckEmbeddedOpcodeProfiles(assembly);
+        CheckPacketCapture(assembly);
+        CheckInputSerialization(assembly);
+        Console.WriteLine("Merged ACT dependencies passed.");
     }
 
     private interface IRepository
@@ -1156,11 +1195,9 @@ internal static class Program
         if (matches.Invoke(regexFilter, ["001D", "a\u00A0b"]) is not true
             || matches.Invoke(regexFilter, ["001D", "c\u2028d"]) is not false
             || matches.Invoke(regexFilter, ["001D", "c\u0085d"]) is not true
-            || matches.Invoke(regexFilter, ["001D", "WAVE"]) is not true
-            || !AppDomain.CurrentDomain.GetAssemblies().Any(dependency =>
-                dependency.GetName().Name == "Jint" && dependency.Location.Length == 0))
+            || matches.Invoke(regexFilter, ["001D", "WAVE"]) is not true)
         {
-            throw new InvalidOperationException("The framework regex filter did not use embedded Jint.");
+            throw new InvalidOperationException("The framework regex filter did not preserve ECMAScript matching.");
         }
         // A larger preparation budget must never become the ACT callback's matching budget.
         using IDisposable slowFilter = (IDisposable)(parse.Invoke(null, ["""[{"code":"001D","mode":"regex","text":"(a+)+b"}]"""])
@@ -1321,14 +1358,12 @@ internal static class Program
 
     private static void CheckEmbeddedOpcodeProfiles(Assembly assembly)
     {
-        // Reading a real profile forces Tomlyn and its dependencies to load through the ACT bootstrap.
         Type profiles = assembly.GetType("Rangbot.Host.FfxivOpcodeProfiles", throwOnError: true)!;
         MethodInfo forBuild = profiles.GetMethod("ForBuild", BindingFlags.Static | BindingFlags.NonPublic)!;
         object? profile = forBuild.Invoke(null, ["2026.11.25.0000.0000", "Global"]);
-        if (profile is null || !AppDomain.CurrentDomain.GetAssemblies().Any(dependency =>
-            dependency.GetName().Name == "Tomlyn" && dependency.Location.Length == 0))
+        if (profile is null)
         {
-            throw new InvalidOperationException("Expected the plugin to read its opcode profile using embedded Tomlyn.");
+            throw new InvalidOperationException("Expected the plugin to read its embedded opcode profile.");
         }
     }
 

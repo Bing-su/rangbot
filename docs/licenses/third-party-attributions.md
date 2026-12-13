@@ -26,6 +26,13 @@ Rangbot uses the following recordings as in-app alert sounds. The recordings are
 
 The recordings were encoded as mono Opus in WebM at a target bitrate of 64 kbit/s, with the quiet lead-in and tail shortened.
 
+## ACT build tools
+
+The ACT project (`Rangbot.ActPlugin.csproj`) pins both NuGet packages for use during the build. The Windows ZIP excludes both tools.
+
+- [dotnet-ilrepack](https://github.com/gluck/il-repack) merges managed dependencies into the plugin. Copyright Francois Valdy 2011-2015. [Apache-2.0](https://licenses.nuget.org/Apache-2.0).
+- [System.Reflection.Metadata](https://github.com/dotnet/dotnet) reads the merged assembly's references. © Microsoft Corporation. All rights reserved. [MIT](https://licenses.nuget.org/MIT). The NuGet package includes additional notices in `THIRD-PARTY-NOTICES.TXT`.
+
 ## Other notices
 
 | Material                                | Source                                                                                                                                      | Notice                                                                                                                  |

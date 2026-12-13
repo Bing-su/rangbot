@@ -95,20 +95,18 @@ function addDirectory(files: Map<string, Uint8Array>, directory: string, prefix:
 }
 
 function readPayload(build: string, webViewPackage: string) {
-  // ACT's plugin picker needs a single root DLL. WebView2 resolves native loaders beside Core.
+  // The managed SDK is merged into the plugin. Preserve the native SDK layout used by local builds.
   const files = new Map<string, Uint8Array>([
     ["Rangbot.ActPlugin.dll", readFileSync(path.join(build, "Rangbot.ActPlugin.dll"))],
     ["LICENSE.md", readFileSync(path.join(root, "LICENSE.md"))],
   ]);
   const webViewFiles = [
-    "Microsoft.Web.WebView2.Core.dll",
-    "Microsoft.Web.WebView2.WinForms.dll",
     "runtimes/win-x64/native/WebView2Loader.dll",
     "runtimes/win-x86/native/WebView2Loader.dll",
     "runtimes/win-arm64/native/WebView2Loader.dll",
   ];
   for (const file of webViewFiles) {
-    files.set(`webview2/${file}`, readFileSync(path.join(build, file)));
+    files.set(file, readFileSync(path.join(build, file)));
   }
 
   addDirectory(files, path.join(build, "web"), "web");

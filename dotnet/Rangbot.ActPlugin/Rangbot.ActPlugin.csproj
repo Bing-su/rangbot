@@ -2,26 +2,84 @@
   <Import Project="ActBuild.props" />
   <Import Project="../Rangbot.Host/HostRuntime.props" />
   <PropertyGroup>
-    <!-- Keep smoke test outputs out of the plugin's assembly reference candidates. -->
     <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);tests/**</DefaultItemExcludesInProjectFolder>
     <RangbotWebRoot Condition="'$(RangbotWebRoot)' == ''">$(MSBuildProjectDirectory)/../../dist</RangbotWebRoot>
+    <ILRepackVersion>2.0.48</ILRepackVersion>
+    <MetadataVersion>10.0.14</MetadataVersion>
   </PropertyGroup>
   <ItemGroup>
-    <!-- ACT enumerates types before the embedded dependency resolver can run. -->
     <Compile Include="../Rangbot.Host/**/*.cs" Exclude="../Rangbot.Host/bin/**/*.cs;../Rangbot.Host/obj/**/*.cs" />
     <PackageReference Include="Microsoft.Web.WebView2" GeneratePathProperty="true" />
+    <PackageDownload Include="dotnet-ilrepack" Version="[$(ILRepackVersion)]" />
+    <PackageDownload Include="System.Reflection.Metadata" Version="[$(MetadataVersion)]" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Runtime.Serialization" />
     <Content Include="$(RangbotWebRoot)/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <!-- Preserve NuGet assembly identities and keep WebView2's managed/native files together. -->
-  <Target Name="EmbedManagedDependencies" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveReferences">
+  <!-- Other ACT plugins can resolve by simple name before Rangbot starts. Only ACT
+       and .NET Framework references may cross the plugin's assembly boundary. -->
+  <UsingTask TaskName="CheckActReferences" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Plugin ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="$(NuGetPackageRoot)/system.reflection.metadata/$(MetadataVersion)/lib/netstandard2.0/System.Reflection.Metadata.dll" />
+      <Using Namespace="System.Reflection.Metadata" />
+      <Using Namespace="System.Reflection.PortableExecutable" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // Inspect the PE without loading a target-architecture DLL into MSBuild.
+        string[] shared = { "Advanced Combat Tracker", "mscorlib", "netstandard", "System", "System.Core",
+            "System.Drawing", "System.Numerics", "System.Runtime.Serialization", "System.ValueTuple",
+            "System.Windows.Forms", "System.Xml" };
+        using (var stream = File.OpenRead(Plugin))
+        using (var pe = new PEReader(stream, PEStreamOptions.PrefetchMetadata))
+        {
+            var reader = pe.GetMetadataReader();
+            foreach (var handle in reader.AssemblyReferences)
+            {
+                var reference = reader.GetAssemblyReference(handle);
+                var name = reader.GetString(reference.Name);
+                if (!shared.Contains(name))
+                {
+                    Log.LogError("Unmerged ACT dependency: " + name + ", Version=" + reference.Version);
+                    return false;
+                }
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CollectActDependencies" AfterTargets="ResolveReferences" Condition="'$(DesignTimeBuild)' != 'true'">
     <ItemGroup>
-      <EmbeddedResource Include="@(ReferenceCopyLocalPaths)"
-        Condition="'%(ReferenceCopyLocalPaths.Extension)' == '.dll' and !$([System.String]::Copy('%(ReferenceCopyLocalPaths.Filename)').StartsWith('Microsoft.Web.WebView2.'))">
-        <LogicalName>Rangbot.Dependencies.%(ReferenceCopyLocalPaths.Filename).dll</LogicalName>
-        <WithCulture>false</WithCulture>
-      </EmbeddedResource>
+      <Managed Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll'" />
+      <ReferenceCopyLocalPaths Remove="@(Managed)" />
+      <Managed Remove="@(Managed)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+      <FrameworkDirectory Include="$(TargetFrameworkDirectory)" />
+    </ItemGroup>
+    <PropertyGroup>
+      <MergedPlugin>$(IntermediateOutputPath)merged/$(TargetFileName)</MergedPlugin>
+      <RepackTool>$(NuGetPackageRoot)/dotnet-ilrepack/$(ILRepackVersion)/tools/net10.0/any/ILRepackTool.dll</RepackTool>
+    </PropertyGroup>
+  </Target>
+  <Target Name="MergeActPlugin" Inputs="@(IntermediateAssembly);@(Managed);$(MSBuildAllProjects);$(ProjectAssetsFile);$(RepackTool)"
+          Outputs="$(MergedPlugin)">
+    <MakeDir Directories="$(IntermediateOutputPath)merged" />
+    <!-- Merge linker descriptors as well as IL. Keep ACT and framework directories lookup-only. -->
+    <PropertyGroup>
+      <Libraries>/lib:&quot;$(PkgAdvancedCombatTracker)/lib/net45&quot; @(FrameworkDirectory->'/lib:&quot;%(FullPath).&quot;', ' ')</Libraries>
+      <MergeInputs>&quot;@(IntermediateAssembly)&quot; @(Managed->'&quot;%(FullPath)&quot;', ' ')</MergeInputs>
+    </PropertyGroup>
+    <Exec Command="dotnet &quot;$(RepackTool)&quot; /internalize /illink $(Libraries) /out:&quot;$(MergedPlugin)&quot; $(MergeInputs)" />
+  </Target>
+  <Target Name="UseMergedActPlugin" BeforeTargets="CopyFilesToOutputDirectory" DependsOnTargets="MergeActPlugin"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <CheckActReferences Plugin="$(MergedPlugin)" />
+    <ItemGroup>
+      <IntermediateAssembly Remove="@(IntermediateAssembly)" />
+      <IntermediateAssembly Include="$(MergedPlugin)" />
+      <_DebugSymbolsIntermediatePath Remove="@(_DebugSymbolsIntermediatePath)" />
+      <_DebugSymbolsIntermediatePath Include="$(IntermediateOutputPath)merged/$(TargetName).pdb" />
+      <FileWrites Include="@(IntermediateAssembly);@(_DebugSymbolsIntermediatePath)" />
     </ItemGroup>
   </Target>
   <Target Name="RequireWebApp" BeforeTargets="PrepareForBuild" Condition="!Exists('$(RangbotWebRoot)/index.html')">
