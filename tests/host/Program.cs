@@ -20,6 +20,7 @@ internal static class Program
             WriteReplayFixtures();
             return;
         }
+        CheckSimpleChatPatterns();
         CheckInputNotifications();
         CheckOverflowAndRecovery();
         CheckClockFailure();
@@ -1937,6 +1938,26 @@ internal static class Program
         ChatFilter? filter = ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"test command\"}]");
         Require(filter is not null && LogShapeClassifier.SelectCallbackLine(chat, displayChat, filter, out shape) == chat
             && shape == LogShape.Other, "display text must not bypass the original chat filter");
+    }
+
+    private static void CheckSimpleChatPatterns()
+    {
+        const string rules = """
+            [{"code":"001D","mode":"regex","text":".*나무인형에게 공손하게 인사합니다\\.?"},
+             {"code":"0044","mode":"regex","text":"No more games!.*?"}]
+            """;
+        using ChatFilter filter = ChatFilter.Parse(rules) ?? throw new InvalidOperationException("Simple chat patterns must connect.");
+        Require(filter.Matches("001d", "나무인형에게 공손하게 인사합니다")
+            && filter.Matches("001D", "Player가 나무인형에게 공손하게 인사합니다.")
+            && !filter.Matches("001D", "나무인형에게 공손하게 인사합니다..")
+            && filter.Matches("0044", "No more games!")
+            && filter.Matches("0044", "No more games!\u0085extra")
+            && !filter.Matches("0044", "prefix No more games!"), "simple patterns must match the whole field");
+        foreach (char newline in "\r\n\u2028\u2029")
+        {
+            Require(!filter.Matches("001D", $"Player{newline}나무인형에게 공손하게 인사합니다.")
+                && !filter.Matches("0044", $"No more games!{newline}"), "JavaScript dots exclude all four line terminators");
+        }
     }
 
     private static void CheckChatFilters()
