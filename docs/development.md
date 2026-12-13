@@ -39,20 +39,24 @@ The cactbot importer runs under Node.js and uses TypeScript 7.1's synchronous AP
 
 ## Windows releases
 
-Rangbot uses the public release date in Korea Standard Time. Tag the first release of the day as `vYYYY.MM.DD`. Append `.1`, `.2`, and so on for subsequent releases that day. Publish a new version whenever the contents of a published ZIP change.
-
-From a clean checkout of the release commit:
+From a commit that contains the release workflow, push a `vYYYY.MM.DD` tag using the public release date in Korea Standard Time. Append `.1`, `.2`, and so on for later releases that day. Use a new version whenever a published ZIP changes.
 
 ```powershell
 git tag -a v2026.11.26 -m "Rangbot 2026.11.26"
-bun run package:windows --release v2026.11.26
+git push origin v2026.11.26
 ```
 
-The release command requires the specified tag to point to `HEAD`. It builds the web assets and ACT plugin on Windows or Linux. The ZIP and `.sha256` checksum go in `artifacts/windows/<version>/`. The ZIP name, `manifest.json` and plugin diagnostics show the release version. The manifest also records the full commit SHA as `revision`. The Windows DLL file version has four numeric parts, with revision `0` for the first release of the day.
+The **Windows release** workflow checks content, attests the ZIP and attaches the ZIP and its SHA-256 checksum to a draft. Review both files, start the release notes with the game regions, exact builds and checks performed, then publish the draft. After a game patch, follow the [client update checks](client-updates.md).
 
-`bun run package:windows` produces a development ZIP and checksum under `artifacts/windows/<revision>/`, named by the `HEAD` commit SHA. Existing output directories are protected from overwrite, and a failed build can be retried with the same command.
+For a build check, run **Windows release** manually in Actions and download the `rangbot-windows` artifact.
 
-Run `bun run check:content` separately to verify registered content. Begin the release notes with the game regions and exact builds checked, and state the verification performed, such as live ACT checks or capture replay. See the [client update checks](client-updates.md) after a game patch.
+To verify a downloaded release ZIP, use its filename and tag:
+
+```powershell
+gh attestation verify rangbot-2026.11.26.zip --repo Bing-su/rangbot --signer-workflow Bing-su/rangbot/.github/workflows/release.yaml --source-ref refs/tags/v2026.11.26
+```
+
+On Windows or Linux, run `bun run package:windows` to build a development ZIP under `artifacts/windows/<commit>/`. For a local release build, run `bun run package:windows --release v2026.11.26` from a clean checkout of that tag. Its output goes to `artifacts/windows/<version>/`.
 
 ## Verification by change
 
