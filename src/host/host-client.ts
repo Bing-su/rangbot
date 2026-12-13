@@ -275,9 +275,17 @@ const maximumStartPayloadLength = 65_536,
   inputEnvelope = z.object({
     kind: z.enum([startKind, "inputConfigError", ...inputKinds]),
   }),
+  inputConfigError = z.strictObject({
+    kind: z.literal("inputConfigError"),
+    detail: z.string().regex(/^ChatFilter(?:\[\d{1,3}\])?: [A-Za-z0-9_]{1,100}$/),
+  }),
   listenInput = (
     receive: (
-      event: z.output<typeof inputProtocol> | z.output<typeof startSchema> | "invalid",
+      event:
+        | z.output<typeof inputProtocol>
+        | z.output<typeof startSchema>
+        | z.output<typeof inputConfigError>
+        | "invalid",
     ) => void,
     onConnecting: () => void,
     startRequest: () => boolean,
@@ -289,7 +297,7 @@ const maximumStartPayloadLength = 65_536,
           return;
         }
         if (kind === "inputConfigError") {
-          receive("invalid");
+          receive(inputConfigError.safeParse(event.data).data ?? "invalid");
           return;
         }
         const result =

@@ -11,7 +11,7 @@ import { buildRevision } from "virtual:rangbot-build";
 type LiveState = ReturnType<typeof router.create>;
 type RoutedFrame = ReturnType<typeof router.step>;
 type LiveInput = Parameters<Parameters<typeof hostClient.listenInput>[0]>[0];
-type RecordInput = Exclude<LiveInput, "invalid" | { kind: "inputStarted" }>;
+type RecordInput = Exclude<LiveInput, "invalid" | { kind: "inputStarted" | "inputConfigError" }>;
 type Counts = Parameters<Parameters<typeof hostClient.listen>[0]>[0];
 type Recorder = ReturnType<typeof createReplayRecorder>;
 type RecordingState = Readonly<{ status: Recorder["status"] | "idle" | "armed"; bytes: number }>;
@@ -261,7 +261,10 @@ const createLiveConnection = (): LiveConnection => {
       observeInput(next, event);
     };
     const receive = (event: LiveInput) => {
-      if (event === "invalid") {
+      if (event === "invalid" || event.kind === "inputConfigError") {
+        if (event !== "invalid") {
+          preparationError = event.detail;
+        }
         revision += 1;
         connectingSince = undefined;
         fail();

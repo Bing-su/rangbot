@@ -1,0 +1,17 @@
+{
+  "invalidPayload": {
+    "rules": {},
+    "expected": { "kind": "inputConfigError", "detail": "ChatFilter: InvalidPayload" }
+  },
+  "invalidRule": {
+    "rules": [{}],
+    "expected": { "kind": "inputConfigError", "detail": "ChatFilter[0]: InvalidRule" }
+  },
+  "invalidRegex": {
+    "rules": [
+      { "code": "0038", "mode": "exact", "text": "ok" },
+      { "code": "001D", "mode": "regex", "text": "(private" }
+    ],
+    "expected": { "kind": "inputConfigError", "detail": "ChatFilter[1]: JavaScriptException" }
+  }
+}

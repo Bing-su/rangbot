@@ -1,3 +1,4 @@
+import configErrors from "$project/tests/fixtures/input-config-errors.json";
 import { combatInput } from "$project/tests/helpers/combat-input";
 import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
@@ -515,6 +516,26 @@ describe("live connection lifecycle", () => {
     heartbeat();
     expect(post).toHaveBeenCalledTimes(2);
     expect(diagnostic).toHaveBeenLastCalledWith("reconnecting");
+  });
+
+  it("preserves host filter failures across startup retries", () => {
+    const { diagnostic, send, heartbeat, start, connection } = setup();
+    const rejection = configErrors.invalidRegex.expected;
+    send(rejection);
+    vi.advanceTimersByTime(3500);
+    heartbeat();
+    send(rejection);
+    expect(diagnostic.mock.calls).toEqual([
+      ["connecting"],
+      ["inputPreparationError", rejection.detail],
+      ["reconnecting"],
+      ["inputPreparationError", rejection.detail],
+    ]);
+    expect(connection.failed).toBe(true);
+    vi.advanceTimersByTime(3500);
+    heartbeat();
+    start();
+    expect(connection.failed).toBe(false);
   });
 
   it("rejects out-of-order records and retains the rejected sequence", () => {

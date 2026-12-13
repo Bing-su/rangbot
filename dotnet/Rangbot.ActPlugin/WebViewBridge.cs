@@ -409,7 +409,7 @@ internal sealed partial class Host
                     diagnostics.RefreshCapture();
                     host.overlaySequence = 0;
                     host.diagnosticFrameSequence = null;
-                }, () => core.PostWebMessageAsJson("{\"kind\":\"inputConfigError\"}"));
+                }, core.PostWebMessageAsJson);
                 if (started) { gameInput.PollConnection(); }
             }
             catch (Exception)

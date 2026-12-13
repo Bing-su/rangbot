@@ -264,6 +264,12 @@ internal static class Program
         }
     }
 
+    private sealed class ConfigErrorCase
+    {
+        public object Rules { get; set; } = null!;
+        public Dictionary<string, object> Expected { get; set; } = null!;
+    }
+
     private static void CheckPagePreparation(Assembly assembly)
     {
         Type type = assembly.GetType("Rangbot.ActPlugin.GameInputSession", true)!;
@@ -285,7 +291,7 @@ internal static class Program
                 }
                 results.Add("started");
             };
-            Task<bool> Start(string json) => (Task<bool>)start.Invoke(input, [json, started, new Action(() => results.Add("invalid"))])!;
+            Task<bool> Start(string json) => (Task<bool>)start.Invoke(input, [json, started, new Action<string>(results.Add)])!;
 
             // Hold the worker queue to prove ACT can return before compilation, even during a retry.
             TaskCompletionSource<bool> gate = new();
@@ -302,16 +308,29 @@ internal static class Program
             {
                 throw new InvalidOperationException("Only the newest prepared page may start.");
             }
-            Task<bool> invalid = Start("invalid");
-            context.Complete(invalid);
-            if (invalid.Result || !results.SequenceEqual(["started", "invalid"]))
+            JavaScriptSerializer serializer = new();
+            string fixtures = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "input-config-errors.json"));
+            foreach (KeyValuePair<string, ConfigErrorCase> sample in serializer.Deserialize<Dictionary<string, ConfigErrorCase>>(fixtures))
             {
-                throw new InvalidOperationException("Invalid filters must fail closed.");
+                results.Clear();
+                Task<bool> invalid = Start(serializer.Serialize(sample.Value.Rules));
+                context.Complete(invalid);
+                if (invalid.Result || results.Count != 1)
+                {
+                    throw new InvalidOperationException($"Expected one config error for {sample.Key}.");
+                }
+                Dictionary<string, object> expected = sample.Value.Expected;
+                Dictionary<string, object> actual = serializer.Deserialize<Dictionary<string, object>>(results[0]);
+                if (actual.Count != expected.Count || expected.Any(pair => !Equals(actual[pair.Key], pair.Value)))
+                {
+                    throw new InvalidOperationException($"Unexpected {sample.Key} message: {results[0]}");
+                }
             }
+            results.Clear();
             Task<bool> disposed = Start("[]");
             input.Dispose();
             context.Complete(disposed);
-            if (disposed.Result || results.Count != 2)
+            if (disposed.Result || results.Count != 0)
             {
                 throw new InvalidOperationException("Disposal must invalidate in-flight preparation.");
             }

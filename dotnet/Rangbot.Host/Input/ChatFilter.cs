@@ -38,13 +38,17 @@ public sealed class ChatFilter : IDisposable
     public void Dispose() => regexPatterns?.Dispose();
 
     /// <summary>Rejects malformed, unbounded, or empty rules instead of widening the input filter.</summary>
-    public static ChatFilter? Parse(string json)
+    public static ChatFilter? Parse(string json) => Prepare(json, out _);
+
+    internal static ChatFilter? Prepare(string json, out string failure)
     {
+        failure = "ChatFilter: InvalidPayload";
         if (json is null || json.Length > MaximumJsonLength)
         {
             return null;
         }
         RegexPatterns? regexPatterns = null;
+        List<Rule> rules = new();
         try
         {
             using XmlDictionaryReader reader = JsonReaderWriterFactory.CreateJsonReader(Encoding.UTF8.GetBytes(json), XmlDictionaryReaderQuotas.Max);
@@ -53,7 +57,6 @@ public sealed class ChatFilter : IDisposable
             {
                 return null;
             }
-            List<Rule> rules = new();
             reader.ReadStartElement();
             while (reader.MoveToContent() == XmlNodeType.Element)
             {
@@ -64,6 +67,7 @@ public sealed class ChatFilter : IDisposable
                 Rule? rule = ReadRule(reader, ref regexPatterns);
                 if (rule is null)
                 {
+                    failure = $"ChatFilter[{rules.Count}]: InvalidRule";
                     return null;
                 }
                 rules.Add(rule);
@@ -76,11 +80,13 @@ public sealed class ChatFilter : IDisposable
             // A regex timeout must not suppress an independent literal match.
             ChatFilter filter = new(rules.OrderBy(rule => rule.Pattern is not null).ToArray(), regexPatterns);
             regexPatterns = null;
+            failure = string.Empty;
             return filter;
         }
-        catch (Exception)
+        catch (Exception error)
         {
-            // Invalid input must fail closed and must not activate a previous filter.
+            // Exception messages can contain chat text or local paths. Report only the type.
+            failure = $"ChatFilter[{rules.Count}]: {error.GetBaseException().GetType().Name}";
             return null;
         }
         finally

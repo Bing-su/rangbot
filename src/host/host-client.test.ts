@@ -1,3 +1,4 @@
+import configErrors from "$project/tests/fixtures/input-config-errors.json";
 import wire from "$project/tests/fixtures/overlay-input.json";
 import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
@@ -207,12 +208,17 @@ describe("experimental host messages", () => {
     target.dispatchEvent(new MessageEvent("message", { data: { ...started, sourceId: "" } }));
     expect(receive).toHaveBeenLastCalledWith("invalid");
     target.dispatchEvent(new MessageEvent("message", { data: { kind: "inputConfigError" } }));
+    const rejections = Object.values(configErrors).map(({ expected }) => expected);
+    for (const data of rejections) {
+      target.dispatchEvent(new MessageEvent("message", { data }));
+    }
     expect(receive.mock.calls.map(([event]) => event)).toEqual([
       wire[0],
       "invalid",
       started,
       "invalid",
       "invalid",
+      ...rejections,
     ]);
     stop();
   });

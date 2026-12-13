@@ -6,5 +6,6 @@
   <ItemGroup>
     <Reference Update="Advanced Combat Tracker" Private="true" />
     <Reference Include="System.Web.Extensions" />
+    <None Include="../../../tests/fixtures/input-config-errors.json" Link="input-config-errors.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

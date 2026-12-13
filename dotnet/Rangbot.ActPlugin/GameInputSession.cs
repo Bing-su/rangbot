@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Advanced_Combat_Tracker;
 using Rangbot.Host;
@@ -113,9 +114,10 @@ internal sealed partial class GameInputSession : IDisposable
         }
     }
 
-    internal async Task<bool> StartPageAsync(string json, Action<string> onStarted, Action onInvalid)
+    internal async Task<bool> StartPageAsync(string json, Action<string> onStarted, Action<string> postConfigError)
     {
         long generation;
+        string failure = string.Empty;
         Task<ChatFilter?> preparation;
         lock (SyncRoot)
         {
@@ -130,7 +132,7 @@ internal sealed partial class GameInputSession : IDisposable
                 {
                     if (generation != startGeneration) { return null; }
                 }
-                return ChatFilter.Parse(json);
+                return ChatFilter.Prepare(json, out failure);
             });
             pagePreparation = preparation;
         }
@@ -143,7 +145,11 @@ internal sealed partial class GameInputSession : IDisposable
                 filter?.Dispose();
                 return false;
             }
-            if (filter is null) { onInvalid(); return false; }
+            if (filter is null)
+            {
+                postConfigError(JsonSerializer.Serialize(new { kind = "inputConfigError", detail = failure }));
+                return false;
+            }
             StartPage(filter, onStarted);
             return true;
         }

@@ -2029,7 +2029,14 @@ internal static class Program
         }
         Require(ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"suffix\",\"text\":\"\"}]") is null, "empty suffixes must be rejected");
         Require(ChatFilter.Parse("not json") is null, "malformed filters must be rejected");
-        Require(ChatFilter.Parse("[]") is not null, "encounters with no chat rules must connect");
+        Require(ChatFilter.Prepare("[{}]", out string failure) is null && failure == "ChatFilter[0]: InvalidRule",
+            "invalid filter diagnostics must identify the rejected rule");
+        Require(ChatFilter.Prepare("""[{"code":"0038","mode":"exact","text":"ok"},{"code":"001D","mode":"regex","text":"(private"}]""", out failure) is null
+            && failure.StartsWith("ChatFilter[1]: ", StringComparison.Ordinal) && !failure.Contains("private", StringComparison.Ordinal),
+            "regex failures must identify the rule without exposing text");
+        using ChatFilter? emptyFilter = ChatFilter.Prepare("[]", out failure);
+        Require(emptyFilter is not null && failure == string.Empty,
+            "encounters with no chat rules must connect without a preparation error");
         Require(ChatFilter.Parse("[{\"code\":1234,\"mode\":\"exact\",\"text\":\"value\"}]") is null, "non-string rule fields must be rejected");
         Require(ChatFilter.Parse("[{\"code\":\"XYZ\",\"mode\":\"exact\",\"text\":\"value\"}]") is null, "non-hex codes must be rejected");
         Require(ChatFilter.Parse("[{\"code\":\"0038\",\"mode\":\"exact\",\"text\":\"value\",\"extra\":\"ignored\"}]") is null, "unknown fields must be rejected");
