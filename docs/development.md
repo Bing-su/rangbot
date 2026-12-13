@@ -33,6 +33,10 @@ bun run test run --coverage
 
 `vp check` and `vp lint` use the Oxlint and tsrs versions bundled with `vite-plus`. When upgrading Vite+, match the direct `@oxlint/plugins` dependency used by the local lint rules to the bundled version.
 
+The cactbot importer runs under Node.js and uses TypeScript 7.1's synchronous API to inspect source in memory. If Bun redirects `node` to its own runtime, the importer starts Node.js from the remaining entries on `PATH`.
+
+`check` uses the same `tsrs` version as Vite+ for Svelte type diagnostics. With TypeScript 7.1 installed, `svelte-check-native` 1.18.0 enters content mapper mode and selects `typescript` before it consults `SVN_ENGINE`. The check script sets `TSGO_BIN` explicitly to select tsrs and check generated TypeScript for Svelte components. Component warnings come from the installed Svelte compiler.
+
 ## Windows releases
 
 Rangbot uses the public release date in Korea Standard Time. Tag the first release of the day as `vYYYY.MM.DD`. Append `.1`, `.2`, and so on for subsequent releases that day. Publish a new version whenever the contents of a published ZIP change.

@@ -1,13 +1,15 @@
+import { parseSource } from "$project/scripts/cactbot/static-source";
 import { extractTriggerMessages, resourceCatalog } from "$project/scripts/cactbot/trigger-messages";
 import { parse } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
 
-const source = (output: string) => ({
-  path: "encounter.ts",
-  source: `export default { triggers: [{ id: 'Example', outputStrings: { ${output} } }] };`,
-});
+const source = (output: string) =>
+  parseSource({
+    path: "encounter.ts",
+    source: `export default { triggers: [{ id: 'Example', outputStrings: { ${output} } }] };`,
+  });
 
 describe("reaction message drafts", () => {
   it("extracts every literal message with original translations and variable names", () => {
@@ -61,7 +63,9 @@ describe("reaction message drafts", () => {
   );
 
   it("accepts sources with no trigger-local messages", () => {
-    expect(extractTriggerMessages({ path: "empty.ts", source: "export default {};" })).toEqual({
+    expect(
+      extractTriggerMessages(parseSource({ path: "empty.ts", source: "export default {};" })),
+    ).toEqual({
       messages: [],
       diagnostics: [],
     });

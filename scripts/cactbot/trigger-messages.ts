@@ -1,15 +1,14 @@
 import { stringify } from "smol-toml";
-import ts from "typescript";
+import type { SourceFile } from "typescript/ast";
+import * as ast from "typescript/ast/is";
 import { z } from "zod";
 
 import {
   type Property,
-  type Source,
   type SourceLocation,
   inspectValue,
   location,
   objects,
-  parseSource,
   properties,
 } from "./static-source";
 
@@ -69,14 +68,14 @@ const extractMessages = (entries: readonly Property[]): MessageExtraction => {
   return { messages, diagnostics };
 };
 
-const extractTriggerMessages = (source: Source): MessageExtraction => {
+const extractTriggerMessages = (file: SourceFile): MessageExtraction => {
   const messages: MessageDraft[] = [],
     diagnostics: MessageDiagnostic[] = [];
-  for (const node of objects(parseSource(source))) {
+  for (const node of objects(file)) {
     const output = node.properties.find(
       (member) =>
-        ts.isPropertyAssignment(member) &&
-        (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) &&
+        ast.isPropertyAssignment(member) &&
+        (ast.isIdentifier(member.name) || ast.isStringLiteral(member.name)) &&
         member.name.text === "outputStrings",
     );
     if (output === undefined) {
@@ -92,7 +91,7 @@ const extractTriggerMessages = (source: Source): MessageExtraction => {
       if (
         triggerId === undefined ||
         expression === undefined ||
-        !ts.isObjectLiteralExpression(expression)
+        !ast.isObjectLiteralExpression(expression)
       ) {
         throw new Error("Trigger id and outputStrings must be literal");
       }

@@ -7,8 +7,8 @@ import { defaultWindowMs } from "$src/engine/timeline/timeline-time";
 import { stringify } from "smol-toml";
 import { z } from "zod";
 
-import { inspectTriggers } from "./inspect";
-import type { Source } from "./static-source";
+import { type Field, inspectTriggers } from "./inspect";
+import { type Source, parseSource } from "./static-source";
 import { type LoweredTimeline, type TimelineOptions, lowerTimeline } from "./timeline-lowering";
 import { type Signal, type TimelineEvent, parseTimeline } from "./timeline-parser";
 
@@ -23,14 +23,14 @@ const replacementSchema = z.array(
   }),
 );
 
-const readReplacement = (source: Source): Replacement => {
-  const field = inspectTriggers(source).fields.find(({ name }) => name === "timelineReplace");
+const readReplacement = (triggerFields: readonly Field[]): Replacement => {
+  const field = triggerFields.find(({ name }) => name === "timelineReplace");
   if (field === undefined) {
     return { replaceSync: {}, replaceText: {} };
   }
   if (field.kind !== "literal") {
     throw new Error(
-      `${source.path}:${field.line}: timelineReplace requires literal maps. Resolve computed replacements explicitly before lowering.`,
+      `${field.path}:${field.line}: timelineReplace requires literal maps. Resolve computed replacements explicitly before lowering.`,
     );
   }
   const locales = replacementSchema.parse(field.value),
@@ -132,9 +132,9 @@ const renderDocument = (timeline: LoweredTimeline, options: TimelineOptions): st
 const renderTimeline = (
   timeline: LoweredTimeline,
   options: TimelineOptions,
-  triggerSource: Source,
+  triggerFields: readonly Field[],
 ): RenderedTimeline => {
-  const replacements = readReplacement(triggerSource),
+  const replacements = readReplacement(triggerFields),
     kdl = renderDocument(timeline, options),
     catalog = (locale: "en" | "ko") =>
       stringify({
@@ -238,7 +238,8 @@ const convertTimeline = (
         .join("\n"),
     );
   }
-  return renderTimeline(lowered.timeline, options, triggerSource);
+  const triggers = inspectTriggers(parseSource(triggerSource));
+  return renderTimeline(lowered.timeline, options, triggers.fields);
 };
 
 export { convertTimeline };

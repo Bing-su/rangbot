@@ -6,14 +6,17 @@ import { containedPath, writeGenerated } from "$project/scripts/cactbot/files";
 import {
   extractResources,
   inspectTimeline,
-  inspectTriggers,
+  inspectTriggers as inspectTriggerFile,
 } from "$project/scripts/cactbot/inspect";
 import { inspectEncounter, renderReport } from "$project/scripts/cactbot/report";
+import { type Source, parseSource } from "$project/scripts/cactbot/static-source";
 import { resourceCatalog } from "$project/scripts/cactbot/trigger-messages";
 import { parse } from "smol-toml";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 5000 });
+
+const inspectTriggers = (source: Source) => inspectTriggerFile(parseSource(source));
 
 const outputs = {
   path: "resources/outputs.ts",
@@ -131,7 +134,7 @@ describe("cactbot static extraction", () => {
         path: "responses.ts",
         source: `const t = { triggers: [{ id: 'response', response: ${expression} }] };`,
       },
-      result = inspectEncounter(source, { path: "responses.txt", source: "" }),
+      result = inspectEncounter(parseSource(source), { path: "responses.txt", source: "" }),
       report = renderReport({ example: result }, []),
       field = result.triggers[0]?.fields.find(({ name }) => name === "response");
     expect(field).toMatchObject({ name: "response", kind: "code" });
@@ -182,10 +185,10 @@ describe("cactbot static extraction", () => {
     "uses the same inspection path for %s without encounter-specific switches",
     (name) => {
       const result = inspectEncounter(
-          {
+          parseSource({
             path: `${name}.ts`,
             source: `const t = { id: '${name}', triggers: [{ id: 'pending', condition: () => true }] };`,
-          },
+          }),
           { path: `${name}.txt`, source: '1 "Hit"' },
         ),
         report = renderReport({ [name]: result }, []);

@@ -1,4 +1,5 @@
-import ts from "typescript";
+import type * as ts from "typescript/ast";
+import * as ast from "typescript/ast/is";
 
 import {
   type ExtractedValue,
@@ -69,11 +70,11 @@ const responseFactories = new Map([
 const responseGuidance = (value: ts.Expression): string => {
   const expression = unwrap(value);
   if (
-    !ts.isCallExpression(expression) ||
+    !ast.isCallExpression(expression) ||
     expression.questionDotToken !== undefined ||
-    !ts.isPropertyAccessExpression(expression.expression) ||
+    !ast.isPropertyAccessExpression(expression.expression) ||
     expression.expression.questionDotToken !== undefined ||
-    !ts.isIdentifier(expression.expression.expression) ||
+    !ast.isIdentifier(expression.expression.expression) ||
     expression.expression.expression.text !== "Responses"
   ) {
     return "Unsupported response expression. Review its inputs and output branches, then author a local ResponseDefinition or extend src/content/global/responses/. Do not execute upstream callbacks during conversion.";
@@ -98,30 +99,29 @@ const inspectField = ({ name, value }: ReturnType<typeof properties>[number]): F
 });
 
 const inspectTrigger = (node: ts.Node): TriggerInspection => {
-  if (!ts.isObjectLiteralExpression(node)) {
+  if (!ast.isObjectLiteralExpression(node)) {
     return { ...location(node), fields: [], unresolved: node.getText() };
   }
   return { ...location(node), fields: properties(node).map(inspectField), unresolved: "" };
 };
 
-const inspectTriggers = (source: Source): TriggerSetInspection => {
-  const file = parseSource(source),
-    candidates = objects(file).filter((node) =>
-      node.properties.some(
-        (member) =>
-          ts.isPropertyAssignment(member) &&
-          (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) &&
-          member.name.text === "triggers",
-      ),
-    );
+const inspectTriggers = (file: ts.SourceFile): TriggerSetInspection => {
+  const candidates = objects(file).filter((node) =>
+    node.properties.some(
+      (member) =>
+        ast.isPropertyAssignment(member) &&
+        (ast.isIdentifier(member.name) || ast.isStringLiteral(member.name)) &&
+        member.name.text === "triggers",
+    ),
+  );
   if (candidates.length !== 1 || candidates[0] === undefined) {
     throw new Error(
-      `Expected one literal trigger set in ${source.path}; found ${candidates.length}`,
+      `Expected one literal trigger set in ${location(file).path}; found ${candidates.length}`,
     );
   }
   const fields = properties(candidates[0]),
     triggers = fields.find(({ name }) => name === "triggers")?.value;
-  if (triggers === undefined || !ts.isArrayLiteralExpression(triggers)) {
+  if (triggers === undefined || !ast.isArrayLiteralExpression(triggers)) {
     throw new Error(
       "The trigger list must be a literal array; computed lists require a new extractor",
     );
@@ -144,12 +144,12 @@ const inspectTimeline = ({ path, source }: Source): TimelineLine[] =>
 
 const extractResources = (source: Source): MessageExtraction => {
   const file = parseSource(source),
-    exported = file.statements.find((node) => ts.isExportAssignment(node));
-  if (exported === undefined || !ts.isExportAssignment(exported)) {
+    exported = file.statements.find((node) => ast.isExportAssignment(node));
+  if (exported === undefined || !ast.isExportAssignment(exported)) {
     throw new Error("Global outputs must have a default object export");
   }
   const expression = unwrap(exported.expression);
-  if (!ts.isObjectLiteralExpression(expression)) {
+  if (!ast.isObjectLiteralExpression(expression)) {
     throw new Error("Global outputs must have a default object export");
   }
   return extractMessages(properties(expression));

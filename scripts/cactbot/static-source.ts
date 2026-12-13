@@ -1,4 +1,10 @@
-import ts from "typescript";
+import path from "node:path";
+
+import type * as ts from "typescript/ast";
+import { ScriptTarget, SyntaxKind } from "typescript/ast";
+import * as ast from "typescript/ast/is";
+import { createFileSystem } from "typescript/fs";
+import { API, ModuleKind, flattenDiagnosticMessage } from "typescript/sync";
 import { z } from "zod";
 
 type Source = { path: string; source: string };
@@ -8,41 +14,73 @@ type StaticLiteral = string | number | boolean | StaticLiteral[] | { [key: strin
 type ExtractedValue = { kind: "literal"; value: StaticLiteral } | { kind: "code"; reason: string };
 
 const numericLiteral = z.number();
+const sourcePaths = new WeakMap<ts.SourceFile, string>();
 
 const unwrap = (node: ts.Expression): ts.Expression => {
   if (
-    ts.isParenthesizedExpression(node) ||
-    ts.isAsExpression(node) ||
-    ts.isSatisfiesExpression(node)
+    ast.isParenthesizedExpression(node) ||
+    ast.isAsExpression(node) ||
+    ast.isSatisfiesExpression(node)
   ) {
     return unwrap(node.expression);
   }
   return node;
 };
 
-const parseSource = ({ path, source }: Source): ts.SourceFile => {
-  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS),
-    options = {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.ESNext,
-      noLib: true,
-      noResolve: true,
-      noEmit: true,
-    },
-    // Inspect one in-memory source without resolving imports or emitting unused JavaScript.
-    host = { ...ts.createCompilerHost(options), getSourceFile: () => file },
-    program = ts.createProgram([path], options, host),
-    errors = program.getSyntacticDiagnostics(file);
-  if (errors.length > 0) {
-    throw new Error(
-      ts.flattenDiagnosticMessageText(errors[0]?.messageText ?? "Invalid TypeScript", "\n"),
-    );
+const parseSources = (sources: ReadonlyMap<string, string>): Map<string, ts.SourceFile | Error> => {
+  if (sources.size === 0) {
+    return new Map();
+  }
+  const files = [...sources].map(([sourcePath, source], index) => ({
+    sourcePath,
+    source,
+    fileName: path.resolve(`cactbot-source-${index}.ts`),
+  }));
+  using api = new API();
+  // Supply only the requested text. The importer reports syntax errors and never emits or runs it.
+  using snapshot = api.createSnapshot({
+    fileSystem: createFileSystem(files.map(({ fileName, source }) => [fileName, source])),
+    createPrograms: [
+      {
+        rootFiles: files.map(({ fileName }) => fileName),
+        compilerOptions: {
+          target: ScriptTarget.ES2022,
+          module: ModuleKind.ESNext,
+          noLib: true,
+          noResolve: true,
+          noEmit: true,
+          types: [],
+        },
+      },
+    ],
+  });
+  using program = snapshot.operation.createdPrograms[0];
+  return new Map(
+    files.map(({ sourcePath, fileName }): [string, ts.SourceFile | Error] => {
+      const error = program.getSyntacticDiagnostics(fileName)[0];
+      if (error !== undefined) {
+        return [sourcePath, new Error(flattenDiagnosticMessage(error, "\n"))];
+      }
+      const file = program.getSourceFile(fileName);
+      if (file === undefined) {
+        throw new Error(`TypeScript did not return the source for ${sourcePath}`);
+      }
+      sourcePaths.set(file, sourcePath);
+      return [sourcePath, file];
+    }),
+  );
+};
+
+const parseSource = (source: Source): ts.SourceFile => {
+  const file = parseSources(new Map([[source.path, source.source]])).get(source.path);
+  if (file === undefined || file instanceof Error) {
+    throw file ?? new Error(`TypeScript did not parse ${source.path}`);
   }
   return file;
 };
 
 const propertyName = (name: ts.PropertyName): string => {
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+  if (ast.isIdentifier(name) || ast.isStringLiteral(name) || ast.isNumericLiteral(name)) {
     return name.text;
   }
   throw new Error("Computed property names require an explicit implementation");
@@ -50,7 +88,7 @@ const propertyName = (name: ts.PropertyName): string => {
 
 const properties = (node: ts.ObjectLiteralExpression): Property[] => {
   const entries = node.properties.map((property) => {
-    if (!ts.isPropertyAssignment(property)) {
+    if (!ast.isPropertyAssignment(property)) {
       throw new Error(`Object member requires review: ${property.getText()}`);
     }
     return { name: propertyName(property.name), value: property.initializer };
@@ -64,43 +102,43 @@ const properties = (node: ts.ObjectLiteralExpression): Property[] => {
 // Evaluate literals only; imported modules and callbacks must never run during inspection.
 const literal = (node: ts.Node): StaticLiteral => {
   if (
-    ts.isParenthesizedExpression(node) ||
-    ts.isAsExpression(node) ||
-    ts.isSatisfiesExpression(node)
+    ast.isParenthesizedExpression(node) ||
+    ast.isAsExpression(node) ||
+    ast.isSatisfiesExpression(node)
   ) {
     return literal(node.expression);
   }
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
+  if (ast.isStringLiteral(node) || ast.isNoSubstitutionTemplateLiteral(node)) {
     return node.text;
   }
-  if (ts.isNumericLiteral(node)) {
+  if (ast.isNumericLiteral(node)) {
     return Number(node.text);
   }
-  if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) {
-    return node.kind === ts.SyntaxKind.TrueKeyword;
+  if (node.kind === SyntaxKind.TrueKeyword || node.kind === SyntaxKind.FalseKeyword) {
+    return node.kind === SyntaxKind.TrueKeyword;
   }
-  if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.MinusToken) {
+  if (ast.isPrefixUnaryExpression(node) && node.operator === SyntaxKind.MinusToken) {
     const operand = numericLiteral.safeParse(literal(node.operand));
     if (operand.success) {
       return -operand.data;
     }
   }
-  if (ts.isArrayLiteralExpression(node)) {
+  if (ast.isArrayLiteralExpression(node)) {
     return node.elements.map(literal);
   }
-  if (ts.isObjectLiteralExpression(node)) {
+  if (ast.isObjectLiteralExpression(node)) {
     return Object.fromEntries(properties(node).map(({ name, value }) => [name, literal(value)]));
   }
-  throw new Error(`Static extraction cannot evaluate ${ts.SyntaxKind[node.kind]}`);
+  throw new Error(`Static extraction cannot evaluate ${SyntaxKind[node.kind]}`);
 };
 
 const objects = (file: ts.SourceFile): ts.ObjectLiteralExpression[] => {
   const found: ts.ObjectLiteralExpression[] = [];
   const visit = (node: ts.Node) => {
-    if (ts.isObjectLiteralExpression(node)) {
+    if (ast.isObjectLiteralExpression(node)) {
       found.push(node);
     }
-    ts.forEachChild(node, visit);
+    node.forEachChild(visit);
   };
   visit(file);
   return found;
@@ -109,7 +147,7 @@ const objects = (file: ts.SourceFile): ts.ObjectLiteralExpression[] => {
 const location = (node: ts.Node): SourceLocation => {
   const file = node.getSourceFile();
   return {
-    path: file.fileName,
+    path: sourcePaths.get(file) ?? file.fileName,
     line: file.getLineAndCharacterOfPosition(node.getStart()).line + 1,
   };
 };
@@ -125,5 +163,5 @@ const inspectValue = (node: ts.Node): ExtractedValue => {
   }
 };
 
-export { inspectValue, literal, location, objects, parseSource, properties, unwrap };
+export { inspectValue, literal, location, objects, parseSource, parseSources, properties, unwrap };
 export type { ExtractedValue, Property, Source, SourceLocation, StaticLiteral };

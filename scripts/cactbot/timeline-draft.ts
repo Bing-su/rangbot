@@ -1,6 +1,6 @@
 import { stringify } from "smol-toml";
 
-import { inspectTimeline } from "./inspect";
+import { type Field, inspectTimeline } from "./inspect";
 import type { Source } from "./static-source";
 import { lowerTimeline } from "./timeline-lowering";
 import type { TimelineOptions } from "./timeline-lowering";
@@ -12,7 +12,7 @@ type TimelineDraft = { complete: boolean; files: Record<string, string> };
 
 const timelineDraft = (
   source: Source,
-  triggers: Source,
+  triggerFields: readonly Field[],
   options: TimelineOptions,
 ): TimelineDraft => {
   const parsed = parseTimeline(source),
@@ -20,7 +20,7 @@ const timelineDraft = (
   let diagnostics = lowered.diagnostics;
   if (lowered.timeline !== undefined) {
     try {
-      const generated = renderTimeline(lowered.timeline, options, triggers);
+      const generated = renderTimeline(lowered.timeline, options, triggerFields);
       return {
         complete: true,
         files: {

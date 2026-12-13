@@ -1,3 +1,4 @@
+import type { SourceFile } from "typescript/ast";
 import { z } from "zod";
 
 import {
@@ -15,8 +16,11 @@ const cell = (value: string) => value.replaceAll("|", "\\|").replaceAll(/\r?\n/g
 
 type EncounterInspection = TriggerSetInspection & { timeline: TimelineLine[] };
 
-const inspectEncounter = (triggerSource: Source, timelineSource: Source): EncounterInspection => ({
-  ...inspectTriggers(triggerSource),
+const inspectEncounter = (
+  triggerFile: SourceFile,
+  timelineSource: Source,
+): EncounterInspection => ({
+  ...inspectTriggers(triggerFile),
   timeline: inspectTimeline(timelineSource),
 });
 

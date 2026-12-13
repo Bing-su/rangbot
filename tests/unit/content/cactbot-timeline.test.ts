@@ -67,6 +67,7 @@ describe("generic cactbot timeline parsing", () => {
     ['1.01 "Hit"', "tenths"],
     ['1 "Hit" sync /.*legacy.*/', "legacy sync"],
     ['1 "Hit" Ability { id: "A", id: "B" }', "Duplicate object"],
+    ['1 "Hit" Ability { id: }', "Expression expected"],
     ['1 "Hit" duration 1 duration 2', "Duplicate timeline command"],
     ['1 "Hit" window 1,2', "require a sync object"],
     ['1 "Hit" forcejump 0', "require a sync object"],

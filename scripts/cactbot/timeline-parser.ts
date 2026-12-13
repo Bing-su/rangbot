@@ -1,4 +1,5 @@
-import ts from "typescript";
+import type { SourceFile } from "typescript/ast";
+import { isVariableStatement } from "typescript/ast/is";
 import { z } from "zod";
 
 import {
@@ -6,10 +7,11 @@ import {
   type SourceLocation,
   type StaticLiteral,
   literal,
-  parseSource,
+  parseSources,
 } from "./static-source";
 
 type Token = { kind: "quoted" | "object" | "word"; text: string };
+type ParsedLiterals = ReadonlyMap<string, SourceFile | Error>;
 type Signal = { kind: string; fields: Record<string, string[]> };
 type Jump = { kind: "jump" | "forcejump"; target: string | number };
 type TimelineEvent = SourceLocation & {
@@ -89,10 +91,13 @@ const tokenize = (text: string): Token[] => {
   return tokens;
 };
 
-const readLiteral = (text: string): StaticLiteral => {
-  const file = parseSource({ path: "timeline-literal.ts", source: `const value = (${text});` }),
-    statement = file.statements[0];
-  if (statement === undefined || !ts.isVariableStatement(statement)) {
+const readLiteral = (literals: ParsedLiterals, text: string): StaticLiteral => {
+  const file = literals.get(text);
+  if (file instanceof Error) {
+    throw file;
+  }
+  const statement = file?.statements[0];
+  if (statement === undefined || !isVariableStatement(statement)) {
     throw new Error("Expected a static timeline literal");
   }
   const initializer = statement.declarationList.declarations[0]?.initializer;
@@ -102,11 +107,11 @@ const readLiteral = (text: string): StaticLiteral => {
   return literal(initializer);
 };
 
-const textToken = (token: Token | undefined): string => {
+const textToken = (token: Token | undefined, literals: ParsedLiterals): string => {
   if (token?.kind !== "quoted") {
     throw new Error("Expected quoted event or label text");
   }
-  return z.string().min(1).parse(readLiteral(token.text));
+  return z.string().min(1).parse(readLiteral(literals, token.text));
 };
 
 const milliseconds = (text: string | undefined): number => {
@@ -122,11 +127,11 @@ const signalFields = z.record(
   z.union([z.string(), z.array(z.string()).nonempty()]),
 );
 
-const parseSignal = (kind: string, token: Token | undefined): Signal => {
+const parseSignal = (kind: string, token: Token | undefined, literals: ParsedLiterals): Signal => {
   if (token?.kind !== "object" || !/^[A-Za-z][A-Za-z0-9]*$/.test(kind)) {
     throw new Error(`Unsupported timeline command or legacy sync: ${kind}`);
   }
-  const fields = signalFields.parse(readLiteral(token.text));
+  const fields = signalFields.parse(readLiteral(literals, token.text));
   return {
     kind,
     fields: Object.fromEntries(
@@ -150,7 +155,7 @@ const parseWindow = (text: string | undefined) => {
   return { beforeMs: milliseconds(parts[0]), afterMs: milliseconds(parts.at(-1)) };
 };
 
-const eventOptions = (event: TimelineEvent, tokens: Token[]): void => {
+const eventOptions = (event: TimelineEvent, tokens: Token[], literals: ParsedLiterals): void => {
   const seen = new Set<string>();
   for (let index = 0; index < tokens.length; index += 2) {
     const name = tokens[index]?.text ?? "",
@@ -173,14 +178,14 @@ const eventOptions = (event: TimelineEvent, tokens: Token[]): void => {
         }
         event.jump = {
           kind: name,
-          target: value?.kind === "quoted" ? textToken(value) : milliseconds(value?.text),
+          target: value?.kind === "quoted" ? textToken(value, literals) : milliseconds(value?.text),
         };
         break;
       default:
         if (event.signal !== undefined) {
           throw new Error("An event cannot have multiple sync objects");
         }
-        event.signal = parseSignal(name, value);
+        event.signal = parseSignal(name, value, literals);
     }
   }
   if (event.signal === undefined && (seen.has("window") || event.jump !== undefined)) {
@@ -196,19 +201,23 @@ const eventId = (name: string, atMs: number): string => {
   return `${slug === "" ? "event" : slug}-${atMs / 100}`;
 };
 
-const parseRow = (source: SourceLocation, original: string): TimelineRow | undefined => {
-  const tokens = tokenize(original);
+const parseRow = (
+  source: SourceLocation,
+  original: string,
+  tokens: Token[],
+  literals: ParsedLiterals,
+): TimelineRow | undefined => {
   if (tokens.length === 0) {
     return undefined;
   }
   if (tokens[0]?.text === "hideall" && tokens.length === 2) {
-    return { ...source, kind: "hide", name: textToken(tokens[1]), original };
+    return { ...source, kind: "hide", name: textToken(tokens[1], literals), original };
   }
   const atMs = milliseconds(tokens[0]?.text);
   if (tokens[1]?.text === "label" && tokens.length === 3) {
-    return { ...source, kind: "label", name: textToken(tokens[2]), atMs, original };
+    return { ...source, kind: "label", name: textToken(tokens[2], literals), atMs, original };
   }
-  const name = textToken(tokens[1]),
+  const name = textToken(tokens[1], literals),
     event: TimelineEvent = {
       ...source,
       kind: "event",
@@ -223,18 +232,62 @@ const parseRow = (source: SourceLocation, original: string): TimelineRow | undef
       visible: true,
       original,
     };
-  eventOptions(event, tokens.slice(2));
+  eventOptions(event, tokens.slice(2), literals);
   return event;
 };
 
-const parseTimeline = ({ path, source }: Source): ParsedTimeline => {
-  const rows: TimelineRow[] = [],
-    diagnostics: TimelineDiagnostic[] = [],
+const tokenizeRow = (original: string): Token[] | Error => {
+  try {
+    return tokenize(original);
+  } catch (error) {
+    return error instanceof Error ? error : new Error(String(error));
+  }
+};
+
+const parseLiterals = (tokenized: readonly (Token[] | Error)[]): ParsedLiterals => {
+  const sources = new Map<string, string>();
+  for (const tokens of tokenized) {
+    if (tokens instanceof Error) {
+      continue;
+    }
+    for (const { kind, text } of tokens) {
+      if (kind !== "word") {
+        sources.set(text, `const value = (${text});`);
+      }
+    }
+  }
+  // Batch literals into one program, with a separate file for each to isolate syntax errors.
+  return parseSources(sources);
+};
+
+const applyVisibilityAndDisambiguateIds = (rows: TimelineRow[]): void => {
+  const hidden = new Set(rows.filter((row) => row.kind === "hide").map((row) => row.name)),
     ids = new Map<string, number>();
-  for (const [index, original] of source.split(/\r?\n/).entries()) {
+  for (const row of rows) {
+    if (row.kind === "event") {
+      const count = (ids.get(row.id) ?? 0) + 1;
+      ids.set(row.id, count);
+      row.visible = !hidden.has(row.name);
+      row.id = count === 1 ? row.id : `${row.id}-${count}`;
+    }
+  }
+};
+
+const parseTimeline = ({ path, source }: Source): ParsedTimeline => {
+  const lines = source.split(/\r?\n/).map((original) => ({
+    original,
+    tokens: tokenizeRow(original),
+  }));
+  const literals = parseLiterals(lines.map(({ tokens }) => tokens));
+  const rows: TimelineRow[] = [],
+    diagnostics: TimelineDiagnostic[] = [];
+  for (const [index, { original, tokens }] of lines.entries()) {
     const location = { path, line: index + 1 };
     try {
-      const row = parseRow(location, original);
+      if (tokens instanceof Error) {
+        throw tokens;
+      }
+      const row = parseRow(location, original, tokens, literals);
       if (row !== undefined) {
         rows.push(row);
       }
@@ -247,17 +300,9 @@ const parseTimeline = ({ path, source }: Source): ParsedTimeline => {
       });
     }
   }
-  const hidden = new Set(rows.filter((row) => row.kind === "hide").map((row) => row.name));
-  for (const row of rows) {
-    if (row.kind === "event") {
-      const count = (ids.get(row.id) ?? 0) + 1;
-      ids.set(row.id, count);
-      row.visible = !hidden.has(row.name);
-      row.id = count === 1 ? row.id : `${row.id}-${count}`;
-    }
-  }
+  applyVisibilityAndDisambiguateIds(rows);
   return { rows, diagnostics };
 };
 
-export { parseTimeline, readLiteral };
+export { parseTimeline };
 export type { ParsedTimeline, Signal, TimelineDiagnostic, TimelineEvent, TimelineRow };

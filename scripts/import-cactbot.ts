@@ -1,6 +1,9 @@
 /// <reference types="node" />
+import { spawnSync } from "node:child_process";
+import { statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 import { stringify } from "smol-toml";
@@ -10,9 +13,45 @@ import { z } from "zod";
 import { containedPath, readOptional, writeGenerated } from "./cactbot/files";
 import { extractResources, inspectTriggers } from "./cactbot/inspect";
 import { inspectEncounter, renderReport } from "./cactbot/report";
+import { parseSource } from "./cactbot/static-source";
 import { timelineDraft } from "./cactbot/timeline-draft";
 import type { TimelineOptions } from "./cactbot/timeline-lowering";
 import { extractTriggerMessages, resourceCatalog } from "./cactbot/trigger-messages";
+
+declare const Bun: { which: (executable: string, options: { PATH: string }) => string | null };
+
+if (process.versions["bun"] !== undefined) {
+  // Bun's --bun flag puts a link named node on PATH. The compiler's sync transport needs Node.js.
+  const bun = statSync(process.execPath, { bigint: true });
+  const executable = process.platform === "win32" ? "node.exe" : "node";
+  const directories = (process.env["PATH"] ?? "").split(path.delimiter);
+  const searchPath: string[] = [];
+  for (const [index, directory] of directories.entries()) {
+    const node = Bun.which(executable, { PATH: directory || "." });
+    const candidate =
+      node === null ? undefined : statSync(node, { bigint: true, throwIfNoEntry: false });
+    if (candidate?.dev === bun.dev && candidate.ino === bun.ino) {
+      continue;
+    }
+    searchPath.push(directory);
+    if (node === null || candidate === undefined) {
+      continue;
+    }
+
+    const childPath = searchPath.concat(directories.slice(index + 1)).join(path.delimiter);
+    const result = spawnSync(
+      node,
+      ["--import", "vite-plus/register", fileURLToPath(import.meta.url), ...process.argv.slice(2)],
+      { env: { ...process.env, PATH: childPath }, stdio: "inherit" },
+    );
+    if (result.error !== undefined) {
+      throw new Error("Could not run the cactbot importer with Node.js", { cause: result.error });
+    }
+    // oxlint-disable-next-line unicorn/no-process-exit -- Return the child CLI's status before this launcher reaches the importer.
+    process.exit(result.status ?? 1);
+  }
+  throw new Error("The cactbot importer requires a Node.js executable on PATH");
+}
 
 const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -76,17 +115,18 @@ if (command === "resources") {
     extension = path.extname(selected),
     base =
       extension === ".ts" || extension === ".txt" ? selected.slice(0, -extension.length) : selected,
-    triggers = await readSource(`${base}.ts`),
+    triggerSource = await readSource(`${base}.ts`),
     timelinePath = `${base}.txt`,
     timelineText =
       command === "timeline"
         ? (await readSource(timelinePath)).source
         : await readOptional(containedPath(directory, timelinePath)),
     timeline = { path: timelinePath, source: timelineText ?? "" },
-    extracted = extractTriggerMessages(triggers);
+    triggerFile = parseSource(triggerSource),
+    extracted = extractTriggerMessages(triggerFile);
   const artifacts = new Map([["messages.toml", stringify(extracted)]]);
   if (command === "inspect") {
-    const encounter = inspectEncounter(triggers, timeline),
+    const encounter = inspectEncounter(triggerFile, timeline),
       encounters = { [base]: encounter },
       report = await format("report.md", renderReport(encounters, extracted.messages));
     if (report.errors.length > 0) {
@@ -98,7 +138,8 @@ if (command === "resources") {
     );
     artifacts.set("report.md", report.code);
   } else {
-    const identity = inspectTriggers(triggers).fields.find(({ name }) => name === "id"),
+    const { fields } = inspectTriggers(triggerFile),
+      identity = fields.find(({ name }) => name === "id"),
       sourceTitle =
         identity?.kind === "literal" ? z.string().safeParse(identity.value).data : undefined;
     const timelineOptions: TimelineOptions = {
@@ -110,7 +151,7 @@ if (command === "resources") {
     if (options.wipe !== undefined) {
       timelineOptions.wipe = options.wipe;
     }
-    const draft = timelineDraft(timeline, triggers, timelineOptions);
+    const draft = timelineDraft(timeline, fields, timelineOptions);
     for (const [name, source] of Object.entries(draft.files)) {
       artifacts.set(name, source);
     }

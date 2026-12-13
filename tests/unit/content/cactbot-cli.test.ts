@@ -9,7 +9,7 @@ import { expect, it, vi } from "vite-plus/test";
 
 vi.setConfig({ testTimeout: 10_000 });
 
-const script = path.resolve("scripts/import-cactbot.ts"),
+const command = ["run", "import:cactbot"],
   run = promisify(execFile);
 
 // Exported or edited sources need neither Git nor a central selection/recipe file.
@@ -17,7 +17,16 @@ it("extracts all shared messages from an ordinary source directory", async () =>
   const directory = await mkdtemp(path.join(os.tmpdir(), "rangbot-cactbot-cli-")),
     source = path.join(directory, "outputs.ts"),
     output = path.join(directory, "output"),
-    args = [script, "resources", "--source", directory, "--outputs", "outputs.ts", "--out", output];
+    args = [
+      ...command,
+      "resources",
+      "--source",
+      directory,
+      "--outputs",
+      "outputs.ts",
+      "--out",
+      output,
+    ];
   try {
     await writeFile(
       source,
@@ -59,7 +68,7 @@ hideall "--sync--"
 2 "Hit"
 `,
     );
-    await run("bun", [script, "timeline", ...args]);
+    await run("bun", [...command, "timeline", ...args]);
     expect(new Set(await readdir(output))).toEqual(
       new Set(["conversion.toml", "en.toml", "ko.toml", "messages.toml", "timeline.kdl"]),
     );
@@ -69,7 +78,13 @@ hideall "--sync--"
     expect(parse(await readFile(path.join(output, "messages.toml"), "utf8"))).toMatchObject({
       messages: [{ key: "Warning.text", variables: ["dir"] }],
     });
-    await run("bun", [script, "inspect", ...args]);
+    const invalidPathEntry = path.join(directory, "fight.ts");
+    await run("bun", ["--bun", ...command, "inspect", ...args], {
+      env: {
+        ...process.env,
+        PATH: [invalidPathEntry, process.env["PATH"], invalidPathEntry].join(path.delimiter),
+      },
+    });
     expect(await readFile(path.join(output, "report.md"), "utf8")).toContain("## fight");
   } finally {
     await rm(directory, { recursive: true });
@@ -86,7 +101,7 @@ it("saves diagnostics for unsupported flow without generating a playable partial
       path.join(directory, "fight.txt"),
       'hideall "Start"\n0 "Start" Ability { id: "START" } window 0,1\n2 "Hit"\n',
     );
-    await expect(run("bun", [script, "timeline", ...args])).rejects.toThrow("manual authoring");
+    await expect(run("bun", [...command, "timeline", ...args])).rejects.toThrow("manual authoring");
     expect(new Set(await readdir(output))).toEqual(new Set(["conversion.toml", "messages.toml"]));
     const report = await readFile(path.join(output, "conversion.toml"), "utf8");
     expect(report).toContain("--start");
@@ -95,7 +110,7 @@ it("saves diagnostics for unsupported flow without generating a playable partial
       events: [{ id: "start-0" }, { id: "hit-20" }],
     });
     await run("bun", [
-      script,
+      ...command,
       "timeline",
       ...args,
       "--title",
@@ -118,7 +133,7 @@ it("inspects trigger-only content without inventing a sibling timeline", async (
   try {
     await writeFile(path.join(directory, "hunt.ts"), "const t = { triggers: [] };");
     await run("bun", [
-      script,
+      ...command,
       "inspect",
       "--source",
       directory,
@@ -132,7 +147,7 @@ it("inspects trigger-only content without inventing a sibling timeline", async (
     });
     await expect(
       run("bun", [
-        script,
+        ...command,
         "inspect",
         "--source",
         directory,
