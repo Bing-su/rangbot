@@ -2,9 +2,10 @@
   <Import Project="ActBuild.props" />
   <Import Project="../Rangbot.Host/HostRuntime.props" />
   <PropertyGroup>
-    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);tests/**</DefaultItemExcludesInProjectFolder>
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);tests/**;build/**</DefaultItemExcludesInProjectFolder>
     <RangbotWebRoot Condition="'$(RangbotWebRoot)' == ''">$(MSBuildProjectDirectory)/../../dist</RangbotWebRoot>
     <ILRepackVersion>2.0.48</ILRepackVersion>
+    <ILRepackExclusions>$(MSBuildProjectDirectory)/build/ILRepack.exclude</ILRepackExclusions>
     <MetadataVersion>10.0.14</MetadataVersion>
   </PropertyGroup>
   <ItemGroup>
@@ -16,39 +17,14 @@
     <Reference Include="System.Runtime.Serialization" />
     <Content Include="$(RangbotWebRoot)/**/*" Link="web/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-  <!-- Other ACT plugins can resolve by simple name before Rangbot starts. Only ACT
-       and .NET Framework references may cross the plugin's assembly boundary. -->
-  <UsingTask TaskName="CheckActReferences" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
-    <ParameterGroup>
-      <Plugin ParameterType="System.String" Required="true" />
-    </ParameterGroup>
+
+  <UsingTask TaskName="CheckActAssembly" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
     <Task>
       <Reference Include="$(NuGetPackageRoot)/system.reflection.metadata/$(MetadataVersion)/lib/netstandard2.0/System.Reflection.Metadata.dll" />
-      <Using Namespace="System.Reflection.Metadata" />
-      <Using Namespace="System.Reflection.PortableExecutable" />
-      <Code Type="Fragment" Language="cs"><![CDATA[
-        // Inspect the PE without loading a target-architecture DLL into MSBuild.
-        string[] shared = { "Advanced Combat Tracker", "mscorlib", "netstandard", "System", "System.Core",
-            "System.Drawing", "System.Numerics", "System.Runtime.Serialization", "System.ValueTuple",
-            "System.Windows.Forms", "System.Xml" };
-        using (var stream = File.OpenRead(Plugin))
-        using (var pe = new PEReader(stream, PEStreamOptions.PrefetchMetadata))
-        {
-            var reader = pe.GetMetadataReader();
-            foreach (var handle in reader.AssemblyReferences)
-            {
-                var reference = reader.GetAssemblyReference(handle);
-                var name = reader.GetString(reference.Name);
-                if (!shared.Contains(name))
-                {
-                    Log.LogError("Unmerged ACT dependency: " + name + ", Version=" + reference.Version);
-                    return false;
-                }
-            }
-        }
-      ]]></Code>
+      <Code Type="Class" Language="cs" Source="$(MSBuildProjectDirectory)/build/CheckActAssembly.cs" />
     </Task>
   </UsingTask>
+
   <Target Name="CollectActDependencies" AfterTargets="ResolveReferences" Condition="'$(DesignTimeBuild)' != 'true'">
     <ItemGroup>
       <Managed Include="@(ReferenceCopyLocalPaths)" Condition="'%(Extension)' == '.dll'" />
@@ -61,7 +37,7 @@
       <RepackTool>$(NuGetPackageRoot)/dotnet-ilrepack/$(ILRepackVersion)/tools/net10.0/any/ILRepackTool.dll</RepackTool>
     </PropertyGroup>
   </Target>
-  <Target Name="MergeActPlugin" Inputs="@(IntermediateAssembly);@(Managed);$(MSBuildAllProjects);$(ProjectAssetsFile);$(RepackTool)"
+  <Target Name="MergeActPlugin" Inputs="@(IntermediateAssembly);@(Managed);$(MSBuildAllProjects);$(ProjectAssetsFile);$(RepackTool);$(ILRepackExclusions)"
           Outputs="$(MergedPlugin)">
     <MakeDir Directories="$(IntermediateOutputPath)merged" />
     <!-- Merge linker descriptors as well as IL. Keep ACT and framework directories lookup-only. -->
@@ -69,11 +45,12 @@
       <Libraries>/lib:&quot;$(PkgAdvancedCombatTracker)/lib/net45&quot; @(FrameworkDirectory->'/lib:&quot;%(FullPath).&quot;', ' ')</Libraries>
       <MergeInputs>&quot;@(IntermediateAssembly)&quot; @(Managed->'&quot;%(FullPath)&quot;', ' ')</MergeInputs>
     </PropertyGroup>
-    <Exec Command="dotnet &quot;$(RepackTool)&quot; /internalize /illink $(Libraries) /out:&quot;$(MergedPlugin)&quot; $(MergeInputs)" />
+    <!-- Keep WebView2's COM type identities public inside the merged DLL. -->
+    <Exec Command="dotnet &quot;$(RepackTool)&quot; /internalize:&quot;$(ILRepackExclusions)&quot; /illink $(Libraries) /out:&quot;$(MergedPlugin)&quot; $(MergeInputs)" />
   </Target>
   <Target Name="UseMergedActPlugin" BeforeTargets="CopyFilesToOutputDirectory" DependsOnTargets="MergeActPlugin"
           Condition="'$(DesignTimeBuild)' != 'true'">
-    <CheckActReferences Plugin="$(MergedPlugin)" />
+    <CheckActAssembly Plugin="$(MergedPlugin)" />
     <ItemGroup>
       <IntermediateAssembly Remove="@(IntermediateAssembly)" />
       <IntermediateAssembly Include="$(MergedPlugin)" />

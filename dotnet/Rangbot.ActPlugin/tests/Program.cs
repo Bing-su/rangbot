@@ -36,14 +36,8 @@ internal static class Program
 
         string pluginPath = Path.GetFullPath(args[0]);
         Stopwatch startup = Stopwatch.StartNew();
-        Assembly assembly = Assembly.Load(File.ReadAllBytes(pluginPath));
-        if (assembly.Location.Length != 0)
-        {
-            throw new InvalidOperationException("Expected a byte-loaded plugin without an assembly location.");
-        }
-        // ACT discovers the plugin entry point before calling InitPlugin.
-        Type entry = assembly.GetTypes().Single(type => type.IsPublic && typeof(IActPluginV1).IsAssignableFrom(type));
-        IActPluginV1 plugin = (IActPluginV1)Activator.CreateInstance(entry)!;
+        IActPluginV1 plugin = DiscoverPlugin(pluginPath);
+        Assembly assembly = plugin.GetType().Assembly;
         Console.WriteLine($"Plugin discovery: {startup.ElapsedMilliseconds} ms");
         // Leave the timed WebView startup cold. Both other modes run the same cold input checks.
         if (args.Length == 1 || args[1] == "--dependencies")
@@ -103,6 +97,23 @@ internal static class Program
         plugin.InitPlugin(tab, status);
         plugin.DeInitPlugin();
         Console.WriteLine("Byte-loaded plugin started and stopped twice.");
+    }
+
+    private static IActPluginV1 DiscoverPlugin(string pluginPath)
+    {
+        Assembly assembly = Assembly.Load(File.ReadAllBytes(pluginPath));
+        if (assembly.Location.Length != 0)
+        {
+            throw new InvalidOperationException("Expected a byte-loaded plugin without an assembly location.");
+        }
+
+        // ACT checks interfaces on every type, including internal dependencies, before InitPlugin.
+        Type entry = assembly.GetTypes().Single(type => type.GetInterfaces().Contains(typeof(IActPluginV1)));
+        if (!entry.IsPublic)
+        {
+            throw new InvalidOperationException("The ACT plugin entry point must be public.");
+        }
+        return (IActPluginV1)Activator.CreateInstance(entry)!;
     }
 
     private static void CheckWebStartup(IActPluginV1 plugin, TabPage tab, Label status, Stopwatch startup)

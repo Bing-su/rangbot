@@ -41,7 +41,9 @@ The cactbot importer runs under Node.js and uses TypeScript 7.1's synchronous AP
 
 ACT discovers plugin types before calling `InitPlugin`. Plugins share an AppDomain, where another plugin may resolve a dependency by simple name and supply an incompatible version. The [ACT project](../dotnet/Rangbot.ActPlugin/Rangbot.ActPlugin.csproj) restores a pinned ILRepack tool and merges the host, managed dependencies and WebView2 SDK into `Rangbot.ActPlugin.dll` during a normal build. Only the public `Plugin` class implements ACT's plugin interface.
 
-The build reads the merged DLL's PE metadata without loading it into MSBuild, so an x64 SDK can also check an x86 build. It rejects references outside ACT and the approved .NET Framework assemblies before copying the DLL to the output directory. If a package update leaves an external dependency, check the merge inputs. The unmerged compiler output under `obj/` is unsuitable for installation.
+The [assembly check](../dotnet/Rangbot.ActPlugin/build/CheckActAssembly.cs) reads the merged DLL's PE metadata without loading it into MSBuild, so an x64 SDK can also check an x86 build. It rejects references outside ACT and the approved .NET Framework assemblies before copying the DLL to the output directory. If a package update leaves an external dependency, check the merge inputs. The unmerged compiler output under `obj/` is unsuitable for installation.
+
+ACT scans every type and its interfaces before calling `InitPlugin`. .NET Framework requires WebView2's COM types marked with `TypeIdentifierAttribute` to remain public. [ILRepack.exclude](../dotnet/Rangbot.ActPlugin/build/ILRepack.exclude) preserves their visibility during the merge. The build checks this constraint because Mono can accept assemblies that fail discovery on .NET Framework.
 
 ACT can load the merged DLL from bytes, leaving its assembly location empty. The host calls `CoreWebView2Environment.SetLoaderDllFolderPath` before creating the first control, using the ACT process architecture and the registered plugin directory. Keep the native loaders under `runtimes/win-{x86,x64,arm64}/native/` in both build output and ZIPs.
 
