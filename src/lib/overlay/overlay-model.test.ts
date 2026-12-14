@@ -50,7 +50,7 @@ const sourceId = "presentation",
       sequence: state.session.sequence === undefined ? 1 : state.session.sequence + 1,
       elapsedMs,
     }).state,
-  setup = async (secondRaid = false) => {
+  setup = async (secondRaid = false, timeline = encounter.timeline) => {
     const [ui, globalCatalog, raidCatalog] = await Promise.all([
         createI18n("en"),
         content.createI18n(
@@ -71,7 +71,7 @@ const sourceId = "presentation",
       initial = router.create(
         [
           { id: "global", encounter: { zoneId: "86" } },
-          { id: "raid", encounter },
+          { id: "raid", encounter: { ...encounter, timeline } },
           ...(secondRaid ? [{ id: "raid-two", encounter }] : []),
         ],
         sourceId,
@@ -230,6 +230,33 @@ it("projects new languages without mutating the checkpoint or a previous model",
   expect(JSON.stringify(state)).toBe(before);
 });
 
+it("retains the same localized hit through a loop boundary in live ticks and replay", async () => {
+  const { state, locale, options } = await setup(
+    false,
+    encounter.timeline.replace("pulse 1", "pulse 4.9"),
+  );
+  const cycle = router.step(state, {
+    kind: "log",
+    sourceId,
+    sequence: 4,
+    elapsedMs: 11000,
+    imported: false,
+    line: "[12:00:00.000] ChatLog 00:0038::loop",
+  }).state;
+  const hit = tick(cycle, 15900);
+  const id = overlayModel
+    .create(hit, [], locale, options)
+    .frame.timeline.find((row) => row.kind === "event" && row.remainingMs === 0)?.id;
+  expect(id).toBeDefined();
+  const live = overlayModel.create(tick(hit, 16000), [], locale, options);
+  const replay = overlayModel.create(cycle, [], locale, { ...options, timelineAtMs: 16000 });
+  for (const model of [live, replay]) {
+    expect(model.frame.timelineStatus?.completed).toEqual({
+      [String(id)]: { age: 100, label: "전체 공격" },
+    });
+  }
+});
+
 it("shows the loop iteration as a number without exposing internal phase names", async () => {
   const { state, locale, options } = await setup(),
     cycle = router.step(state, {
@@ -242,7 +269,7 @@ it("shows the loop iteration as a number without exposing internal phase names",
     }).state,
     model = overlayModel.create(tick(cycle, 16000), [], locale, options);
   expect(model.frame.timeline).toEqual(
-    expect.arrayContaining([expect.objectContaining({ kind: "loop", label: "×2" })]),
+    expect.arrayContaining([expect.objectContaining({ kind: "loop", label: "Repeat 2 / 3" })]),
   );
   expect(
     model.frame.timeline.some((item) => item.kind !== "choice" && item.label.includes("internal_")),
@@ -287,4 +314,58 @@ it("keeps coinciding choice executions and their translations separate across en
     ["전체 공격", "전체 공격"],
     ["두 번째 전투 공격", "두 번째 전투 공격"],
   ]);
+});
+
+it("links a confirmed branch to its visible lane even when another lane has the same label", async () => {
+  const { state, locale, options } = await setup();
+  const before = overlayModel.create(state, [], locale, options).frame;
+  const lanes = before.timeline.find((item) => item.kind === "choice")?.options;
+  const selected = router.step(tick(state, 11100), {
+    kind: "log",
+    sourceId,
+    sequence: 5,
+    elapsedMs: 11200,
+    imported: false,
+    line: "[12:00:00.000] ChatLog 00:0038::right",
+  }).state;
+  const after = overlayModel.create(selected, [], locale, options).frame;
+  expect(lanes?.map(({ actions }) => actions[0]?.label)).toEqual(["전체 공격", "전체 공격"]);
+  expect(lanes?.[1]?.confirmationKey).toBeDefined();
+  expect(after.timelineStatus?.signals).toContainEqual(
+    expect.objectContaining({
+      label: "Path 2 confirmed",
+      icon: "structure.selected",
+      confirmedOption: lanes?.[1]?.confirmationKey,
+    }),
+  );
+});
+
+it("labels the mechanic audience and emphasizes the row when the observed local role matches", async () => {
+  const authored = encounter.timeline.replace(
+    'icon="mechanic.raidwide"',
+    'icon="mechanic.raidwide" audience=tank',
+  );
+  const { state, locale, options } = await setup(false, authored);
+  const mechanic = (current: typeof state) =>
+    overlayModel
+      .create(current, [], locale, options)
+      .frame.timeline.find((row) => row.kind === "event" && row.label === "전체 공격 · 탱커");
+  expect(mechanic(state)).toMatchObject({ importance: undefined });
+  const player = router.step(state, {
+    kind: "log",
+    sourceId,
+    sequence: 4,
+    elapsedMs: 10550,
+    imported: false,
+    line: "[12:00:00.000] ChangePrimaryPlayer 02:10000001:Player",
+  }).state;
+  const tank = router.step(player, {
+    kind: "log",
+    sourceId,
+    sequence: 5,
+    elapsedMs: 10600,
+    imported: false,
+    line: "[12:00:00.000] PlayerStats 0C:21:5456:326:6259:135:186:340:5456:380:3863:135:186:2628:1530:380:1260:DEADBEEF",
+  }).state;
+  expect(mechanic(tank)).toMatchObject({ importance: "high", remainingMs: 1400 });
 });

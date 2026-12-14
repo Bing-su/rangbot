@@ -1,5 +1,6 @@
 import type { iconSchema } from "$src/engine/icon";
 import {
+  Check,
   CircleDot,
   Clock,
   Expand,
@@ -29,6 +30,7 @@ const sources = {
   "mechanic.raidwide": CircleDot,
   "mechanic.move": Move,
   "structure.choice": GitFork,
+  "structure.selected": Check,
   "structure.merge": GitMerge,
   "structure.loop": Repeat,
 } satisfies Record<Icon, IconNode>;

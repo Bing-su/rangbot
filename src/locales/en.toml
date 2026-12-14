@@ -110,6 +110,29 @@ waiting = "Waiting for timeline synchronization"
 comfortable = "Comfortable"
 compact = "Compact"
 density = "Overlay timeline density"
+now = "Now"
+gap = "· {{time}} s ·"
+namedSelected = "{{name}} confirmed"
+namedOption = "{{name}} · scheduled"
+namedUnresolved = "{{name}} · pending"
+pathSelected = "Path {{count}} confirmed"
+pathUnresolved = "Path unconfirmed"
+loopIteration = "Repeat {{count}}"
+loopOfTotal = "Repeat {{count}} / {{total}}"
+loopLast = "Final repeat {{count}} / {{total}}"
+loopExited = "Repeat ended"
+loopPreview = "{{iteration}} · scheduled"
+syncChange = "Resynchronized {{delta}} s"
+
+[overlay.timeline.audience]
+tank = "Tank"
+healer = "Healer"
+dps = "DPS"
+personal = "Individual"
+
+[overlay.timeline.timer]
+cast = "Cast"
+impact = "Impact"
 
 [overlay.timeline.legend]
 title = "Timeline symbols"

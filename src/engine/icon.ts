@@ -12,6 +12,7 @@ const iconSchema = z.enum([
   "mechanic.raidwide",
   "mechanic.move",
   "structure.choice",
+  "structure.selected",
   "structure.merge",
   "structure.loop",
 ]);

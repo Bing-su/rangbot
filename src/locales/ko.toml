@@ -98,6 +98,19 @@ moveResize = "위치·크기 조정"
 restoreFailed = "저장된 오버레이 위치를 사용할 수 없습니다. 표시 중인 모니터로 옮겨 주세요."
 
 [overlay.timeline]
+now = "현재"
+gap = "· {{time}}초 ·"
+namedSelected = "{{name}} 확정"
+namedOption = "{{name}} · 예정"
+namedUnresolved = "{{name}} · 미확정"
+pathSelected = "경로 {{count}} 확정"
+pathUnresolved = "경로 미확정"
+loopIteration = "반복 {{count}}회차"
+loopOfTotal = "반복 {{count}} / {{total}}"
+loopLast = "마지막 반복 {{count}} / {{total}}"
+loopExited = "반복 종료"
+loopPreview = "{{iteration}} · 예정"
+syncChange = "동기화 {{delta}}초"
 mergePoint = "합류"
 choice = "선택 후 기준"
 # count는 후보 수가 아닌 경로 번호예요. 예정과 미확정은 서로 다른 시각 기준을 사용해요.
@@ -110,6 +123,16 @@ waiting = "타임라인 동기화 대기 중"
 comfortable = "여유 있게"
 compact = "촘촘하게"
 density = "오버레이 타임라인 밀도"
+
+[overlay.timeline.audience]
+tank = "탱커"
+healer = "힐러"
+dps = "딜러"
+personal = "개인 대응"
+
+[overlay.timeline.timer]
+cast = "시전"
+impact = "판정"
 
 [overlay.timeline.legend]
 title = "타임라인 기호"
