@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { createLiveConnection } from "$src/lib/live/live-connection.svelte";
+  import type { OverlayAppearance } from "$src/lib/overlay/overlay-model";
   import * as Accordion from "$src/lib/shadcn/components/ui/accordion";
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import Download from "@lucide/svelte/icons/download";
@@ -15,10 +16,12 @@
     connection,
     translate,
     language,
+    appearance,
   }: {
     connection: ReturnType<typeof createLiveConnection>;
     translate: TFunction;
     language: string;
+    appearance: OverlayAppearance;
   } = $props();
   let failure = $state<"exportFailed">();
   let saving = $state(false);
@@ -55,7 +58,7 @@
   };
 </script>
 
-<ReplayInspectionPanel {translate}>
+<ReplayInspectionPanel {translate} {appearance} uiLanguage={language}>
   {#snippet recorder()}
     <section class="space-y-2 border-b pb-3" aria-label={translate("replay.recording.title")}>
       <div class="flex flex-wrap gap-2">

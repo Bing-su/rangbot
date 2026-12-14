@@ -3,6 +3,7 @@
   import { content } from "$src/engine/content";
   import { replay } from "$src/engine/replay";
   import { replayRecordingSchema } from "$src/engine/replay-recording";
+  import type { OverlayAppearance } from "$src/lib/overlay/overlay-model";
   import * as Accordion from "$src/lib/shadcn/components/ui/accordion";
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import { yieldToBrowser } from "$src/lib/yield-to-browser";
@@ -16,9 +17,21 @@
 
   import { createReplayInspection, emptyInspection } from "./replay-inspection";
   import type { Guidance } from "./replay-inspection";
+  import { type ReplayTimeline, collectReplayTimeline } from "./replay-timeline";
+  import ReplayTimelinePanel from "./replay-timeline-panel.svelte";
 
   type Catalogs = Map<string, Awaited<ReturnType<typeof content.createI18n>>>;
-  let { translate, recorder }: { translate: TFunction; recorder: Snippet } = $props();
+  let {
+    translate,
+    recorder,
+    appearance,
+    uiLanguage,
+  }: {
+    translate: TFunction;
+    recorder: Snippet;
+    appearance: OverlayAppearance;
+    uiLanguage: string;
+  } = $props();
   let fileName = $state("");
   let fileInput = $state<HTMLInputElement | null>(null);
   let expandedRow = $state<number>();
@@ -27,6 +40,7 @@
   let report = $state.raw(emptyInspection());
   let catalogs: Catalogs = $state.raw(new Map());
   let recordedRevision = $state<string>();
+  let playback = $state.raw<{ timeline: ReplayTimeline; contentLanguage: string }>();
   const { processed, failures, gaps, sourceLosses, timelineFaultCount, totalRows, firstProblem } =
     $derived(report);
   let version = 0;
@@ -38,6 +52,7 @@
     version += 1;
     status = "running";
     report = emptyInspection();
+    playback = undefined;
     expandedRow = undefined;
     recordedRevision = undefined;
   };
@@ -69,6 +84,37 @@
 
   const rows = $derived(report.rows.map(translateGuidance));
 
+  async function scanRecording(
+    recording: ReturnType<typeof replayRecordingSchema.parse>,
+    request: number,
+  ): Promise<ReplayTimeline | undefined> {
+    const inspection = createReplayInspection();
+    const timeline = collectReplayTimeline(recording.inputs);
+    try {
+      let index = 0;
+      for (const { input, frame } of replay.recordingFrames(registry, recording)) {
+        // An input gap can also clear the source. Count recorded disconnections separately.
+        inspection.append(frame, input.kind === "sourceLost");
+        timeline.append(frame.state, input.elapsedMs);
+        index += 1;
+        if (index % 100 === 0) {
+          report = inspection.snapshot();
+          // Replay advances in order so the browser can render and handle a cancellation between batches.
+          // oxlint-disable-next-line no-await-in-loop
+          await yieldToBrowser();
+          if (request !== version) {
+            return;
+          }
+        }
+      }
+    } finally {
+      if (request === version) {
+        report = inspection.snapshot();
+      }
+    }
+    return timeline.finish();
+  }
+
   async function inspect(
     recording: ReturnType<typeof replayRecordingSchema.parse>,
     request: number,
@@ -90,27 +136,12 @@
       return;
     }
     catalogs = loadedCatalogs;
-    const inspection = createReplayInspection();
-    try {
-      let index = 0;
-      for (const { input, frame } of replay.recordingFrames(registry, recording)) {
-        // An input gap can also clear the source. Count recorded disconnections separately.
-        inspection.append(frame, input.kind === "sourceLost");
-        index += 1;
-        if (index % 100 === 0) {
-          report = inspection.snapshot();
-          // Replay advances in order so the browser can render and handle a cancellation between batches.
-          // oxlint-disable-next-line no-await-in-loop
-          await yieldToBrowser();
-          if (request !== version) {
-            return;
-          }
-        }
-      }
-    } finally {
-      if (request === version) {
-        report = inspection.snapshot();
-      }
+    const recordedTimeline = await scanRecording(recording, request);
+    if (request !== version) {
+      return;
+    }
+    if (recordedTimeline !== undefined) {
+      playback = { timeline: recordedTimeline, contentLanguage: recording.contentLanguage };
     }
     status = "complete";
   }
@@ -219,6 +250,16 @@
   </div>
   {#if status === "empty"}
     <p class="max-w-prose text-muted-foreground">{translate("replay.inspection.description")}</p>
+  {/if}
+  {#if playback !== undefined}
+    <ReplayTimelinePanel
+      timeline={playback.timeline}
+      contentLanguage={playback.contentLanguage}
+      {appearance}
+      {uiLanguage}
+      {translate}
+      {catalogs}
+    />
   {/if}
   {#if rows.length > 0}
     <p class="text-xs text-muted-foreground">{translate("replay.inspection.retention")}</p>

@@ -3,6 +3,7 @@
   import type { CompiledTimeline } from "$src/engine/timeline/timeline-document";
   import type { createLiveConnection } from "$src/lib/live/live-connection.svelte";
   import type { liveOutput } from "$src/lib/live/live-output.svelte";
+  import type { OverlayAppearance } from "$src/lib/overlay/overlay-model";
   import {
     Tabs,
     TabsContent,
@@ -31,6 +32,7 @@
     openConnectionDiagnostics,
     live,
     timelineSource,
+    overlayAppearance,
   }: {
     diagnosticModel: ReturnType<typeof diagnosticController.create>;
     connection: ReturnType<typeof createLiveConnection>;
@@ -41,6 +43,7 @@
     openConnectionDiagnostics: () => void;
     live: Snippet;
     timelineSource?: string | CompiledTimeline | undefined;
+    overlayAppearance: OverlayAppearance;
   } = $props();
   const hostCounts = $derived(connection.counts);
 </script>
@@ -132,6 +135,7 @@
           {connection}
           translate={uiTranslate}
           language={activeUiLanguage}
+          appearance={overlayAppearance}
         />{/if}
     </TabsContent>
     <TabsContent value="timeline" class="min-w-0 pt-2"

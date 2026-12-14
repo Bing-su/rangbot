@@ -134,13 +134,6 @@ personal = "Individual"
 cast = "Cast"
 impact = "Impact"
 
-[overlay.timeline.legend]
-title = "Timeline symbols"
-elapsed = "Fight elapsed"
-remaining = "Time remaining (s)"
-relative = "After branch or merge (s)"
-scheduled = "Scheduled countdown (s)"
-
 [overlay.timeline.preferences]
 advanced = "Advanced timeline settings"
 fps = "Timeline frame rate (FPS)"
@@ -155,6 +148,13 @@ brief = "Brief"
 smooth = "Smooth"
 always = "Always"
 imminent = "Under 10 seconds"
+
+[overlay.timeline.legend]
+title = "Timeline symbols"
+elapsed = "Fight elapsed"
+remaining = "Time remaining (s)"
+relative = "After branch or merge (s)"
+scheduled = "Scheduled countdown (s)"
 
 [overlay.delivery]
 title = "Timeline delivery"
@@ -434,6 +434,16 @@ Ready = "Capture stopped. Save or discard."
 Recording = "Recording packets…"
 SaveFailed = "Save failed. Try another file."
 Saved = "Capture saved."
+
+[replay.timeline]
+title = "Timeline playback"
+play = "Play timeline"
+pause = "Pause timeline"
+restart = "Restart timeline"
+position = "Timeline position"
+preview = "Recorded timeline"
+noTimeline = "There is no timeline at this point in the recording."
+renderFailed = "Could not draw the recorded timeline."
 
 [replay.inspection]
 openFile = "Open recording file"

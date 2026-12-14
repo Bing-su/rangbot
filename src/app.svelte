@@ -514,6 +514,7 @@
           {openConnectionDiagnostics}
           live={liveStatus}
           timelineSource={liveState?.session.encounter.timeline}
+          {overlayAppearance}
         />
       {:catch}
         <TabsContent value="diagnostics"

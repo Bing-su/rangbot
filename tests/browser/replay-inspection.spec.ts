@@ -57,6 +57,66 @@ for (const [language, text] of [
   });
 }
 
+test("plays and seeks the recorded timeline without losing the selected branch or repeat", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.evaluate(() => {
+    globalThis.timelineLabels = [];
+    // The original Canvas method needs its receiver.
+    // oxlint-disable-next-line typescript/unbound-method
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      globalThis.timelineLabels?.push(text);
+      fillText.call(this, text, x, y, maxWidth);
+    };
+  });
+  const sourceId = "recorded-summerford";
+  const log = (sequence: number, elapsedMs: number, command: string) => ({
+    kind: "log",
+    sourceId,
+    sequence,
+    elapsedMs,
+    imported: false,
+    line: `[12:00:00.000] ChatLog 00:0038::${command}`,
+  });
+  await page.getByLabel("Recording JSON").setInputFiles(
+    file({
+      ...recording(),
+      sourceId,
+      encounterIds: ["summerford"],
+      inputs: [
+        { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "86" },
+        log(2, 0, "rangbot start"),
+        log(3, 4500, "rangbot left"),
+        log(4, 7000, "rangbot merge"),
+        log(5, 10000, "rangbot cycle"),
+        { kind: "tick", sourceId, sequence: 6, elapsedMs: 12300 },
+      ],
+    }),
+  );
+  const playback = page.getByRole("region", { name: "Timeline playback" });
+  await playback.getByRole("button", { name: "Play timeline" }).click();
+  await page.clock.runFor(4600);
+  await playback.getByRole("button", { name: "Pause timeline" }).click();
+  const hasLabel = async (prefix: string) =>
+    page.evaluate(
+      (value) => globalThis.timelineLabels?.some((label) => label.startsWith(value)) ?? false,
+      prefix,
+    );
+  await expect.poll(async () => hasLabel("Left route confirmed")).toBe(true);
+  const position = playback.getByRole("slider", { name: "Timeline position" });
+  await position.press("End");
+  await expect.poll(async () => hasLabel("Repeat 2 / 3")).toBe(true);
+  await expect(position).toHaveAttribute("aria-valuenow", "12300");
+  await page.evaluate(() => {
+    globalThis.timelineLabels = [];
+  });
+  await position.press("Home");
+  await expect.poll(async () => hasLabel("Summerford Farms training")).toBe(true);
+  expect(await hasLabel("Repeat 2 / 3")).toBe(false);
+});
+
 test("compares different builds and rejects malformed files, replacing old results", async ({
   page,
 }) => {
