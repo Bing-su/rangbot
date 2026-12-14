@@ -3,6 +3,19 @@ import { expect, test } from "@playwright/test";
 import { chooseSetting } from "./settings-controls";
 import { installSurfaceHost, sendInput, surfaceFrame } from "./surface-host";
 
+test("measures timeline frames acknowledged by the host during training", async ({ page }) => {
+  await installSurfaceHost(page);
+  await page.clock.install();
+  await page.goto("/");
+  await sendInput(page, { kind: "spikeCounts", live: 0, imported: 0 });
+  const training = page.getByRole("region", { name: "Training replay" });
+  await training.getByRole("button", { name: "Play", exact: true }).click();
+  const meter = page.getByRole("region", { name: "Timeline delivery" });
+  await meter.getByRole("button", { name: "Measure timeline for 5 seconds" }).click();
+  await page.clock.runFor(5250);
+  await expect(meter.getByRole("status")).toContainText(/380 × 440 · [\d,]+ frames · [\d.]+ FPS/);
+});
+
 test("plays only the most urgent effect when one input emits several warnings", async ({
   page,
 }) => {

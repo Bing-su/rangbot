@@ -489,6 +489,7 @@
       {settingsPreviewFrame}
       currentEncounterId={liveState?.selectedId}
       {trainingActive}
+      measureTimeline={async (signal) => liveSurfaces?.measureTimeline(signal)}
       onFrame={(frame) => (trainingFrame = frame)}
     />
     {#if primaryTab === "diagnostics"}

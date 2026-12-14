@@ -152,7 +152,8 @@ const surfaceFrame = async (
   page: Page,
   surface: "timeline" | "alerts",
 ): Promise<z.infer<typeof descriptor>> => {
-  const raw = await page.locator(`#native-${surface}`).getAttribute("data-frame");
+  // Connection creates the canvas before the first asynchronous presentation.
+  const raw = await page.locator(`#native-${surface}[data-frame]`).getAttribute("data-frame");
   return descriptor.parse(JSON.parse(raw ?? "null"));
 };
 

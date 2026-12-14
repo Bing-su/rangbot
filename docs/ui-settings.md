@@ -46,6 +46,8 @@ The sample's positioning border stays visible at zero content or background opac
 
 Ending the preview or closing its panel restores live presentation. Use the [Summerford test](windows-act-plugin.md#summerford-test) to exercise actual game input. Check game visibility, display scaling, click-through and audio on the physical output device separately.
 
+On a connected host, select **Measure timeline for 5 seconds** while a live or training timeline is moving. The sample counts acknowledged timeline redraws. FPS includes idle time at both ends of the measurement. A resize or source change restarts the five-second sample. At least two acknowledged frames are required. The result shows the measured duration, longest gap including the edges, and 95th-percentile frame interval, pixel-copy time and host acknowledgement latency. These readings cover the overlay connection up to the host's reply.
+
 ### Reading combat guidance
 
 Urgent alerts and their action text take priority when the warning window is short. A number beside an alert can count down to its action deadline. The alert can remain visible at zero. Diagrams mark north with `N` and the 3×3 grid outlines the target cell. An alert count of `… (+N)` indicates additional alerts.

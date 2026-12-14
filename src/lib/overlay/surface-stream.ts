@@ -4,6 +4,12 @@ import {
   hostClient,
 } from "$src/host/host-client";
 
+import type {
+  PresentedTimelineFrame,
+  TimelineDeliveryMeter,
+  TimelineFrameRecorder,
+} from "./timeline-delivery";
+
 type Surface = "timeline" | "alerts";
 interface PixelSource {
   width: number;
@@ -21,7 +27,19 @@ type Checkpoint = {
 };
 type SurfaceState = {
   buffer: Uint8Array;
-  pending: { id: number; at: number; diagnostic?: PreviewReply | undefined } | undefined;
+  pending:
+    | {
+        id: number;
+        at: number;
+        diagnostic?: PreviewReply | undefined;
+        sample?:
+          | {
+              record: TimelineFrameRecorder;
+              copy: Omit<PresentedTimelineFrame, "atMs" | "acknowledgementMs">;
+            }
+          | undefined;
+      }
+    | undefined;
   empty: boolean;
   dimensions: { width: number; height: number } | undefined;
   waiting: boolean;
@@ -63,7 +81,11 @@ function copyPixels(
   return true;
 }
 
-const createSurfaceStream = (fail: () => void, wake?: () => void): SurfaceStream => {
+const createSurfaceStream = (
+  fail: () => void,
+  wake?: () => void,
+  measurement?: Pick<TimelineDeliveryMeter, "recorder">,
+): SurfaceStream => {
   const surfaces = new Map<SurfaceChannel, SurfaceState>();
   let serial = 0;
   const disable = (surface: Surface) => {
@@ -109,6 +131,11 @@ const createSurfaceStream = (fail: () => void, wake?: () => void): SurfaceStream
         return;
       }
       const waiting = state.waiting;
+      const { sample, at } = state.pending;
+      if (ok && sample !== undefined) {
+        const atMs = performance.now();
+        sample.record({ ...sample.copy, atMs, acknowledgementMs: atMs - at });
+      }
       state.pending.diagnostic?.(ok ? (diagnostic ?? "failed") : "failed");
       state.pending = undefined;
       state.waiting = false;
@@ -137,13 +164,32 @@ const createSurfaceStream = (fail: () => void, wake?: () => void): SurfaceStream
       diagnostic?.("failed");
       return;
     }
+    const record =
+      surface === "timeline" && pixelsChanged && canvas.height > 2
+        ? measurement?.recorder()
+        : undefined;
+    const timing = record === undefined ? 0 : performance.now();
     if (!copyPixels(state, canvas, pixelsChanged, surface === "diagnostic")) {
       rejectFrame(surface, state, diagnostic);
       return;
     }
     // One unacknowledged frame per surface prevents both torn reads and an IPC backlog.
     serial += 1;
-    state.pending = { id: serial, at: performance.now(), diagnostic };
+    const at = performance.now();
+    const sample =
+      record === undefined
+        ? undefined
+        : {
+            record,
+            copy: {
+              copyMs: at - timing,
+              width: canvas.width,
+              height: canvas.height,
+              preview: checkpoint.preview,
+              sourceId: checkpoint.sourceId,
+            },
+          };
+    state.pending = { id: serial, at, diagnostic, sample };
     const posted = hostClient.postSurface({
       ...checkpoint,
       surface,
@@ -192,3 +238,4 @@ const createSurfaceStream = (fail: () => void, wake?: () => void): SurfaceStream
 };
 
 export { createSurfaceStream };
+export type { Surface, SurfaceStream };

@@ -141,6 +141,14 @@ remaining = "Time remaining (s)"
 relative = "After branch or merge (s)"
 scheduled = "Scheduled countdown (s)"
 
+[overlay.delivery]
+title = "Timeline delivery"
+measure = "Measure timeline for 5 seconds"
+idle = "Measure while the game overlay or training preview is moving."
+running = "Measuring acknowledged frames…"
+empty = "Too few timeline frames were acknowledged during the sample."
+result = "{{width}} × {{height}} · {{frames}} frames · {{fps}} FPS · {{duration}} s measured · Longest gap {{gap}} ms · 95th percentile in ms for frame interval {{interval}}, pixel copy {{copy}}, host acknowledgement {{ack}}"
+
 [training]
 title = "Training replay"
 help = "Preview a training scenario with the combat engine. Both game overlays show the training until you end the preview."

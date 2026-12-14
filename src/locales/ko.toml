@@ -141,6 +141,14 @@ remaining = "남은 시간(초)"
 relative = "분기·합류 이후(초)"
 scheduled = "예정 시각까지(초)"
 
+[overlay.delivery]
+title = "타임라인 전송 성능"
+measure = "타임라인 5초 측정"
+idle = "게임 오버레이나 훈련 미리보기가 움직일 때 측정하세요."
+running = "호스트가 응답한 프레임을 측정하고 있어요."
+empty = "측정 시간 동안 호스트가 응답한 타임라인 프레임이 부족했어요."
+result = "{{width}} × {{height}} · {{frames}}장 · {{fps}} FPS · {{duration}}초 측정 · 최대 공백 {{gap}}ms · 95백분위(ms) 프레임 간격 {{interval}}, 픽셀 복사 {{copy}}, 호스트 응답 {{ack}}"
+
 [training]
 title = "훈련 재생"
 help = "전투 엔진으로 훈련을 재생해요. 미리보기를 종료할 때까지 게임의 두 오버레이에 훈련이 표시돼요."

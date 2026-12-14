@@ -7,6 +7,8 @@
   import OverlayPreview from "$src/lib/overlay/overlay-preview.svelte";
   import { overlayScale as scaleDefinition } from "$src/lib/overlay/overlay-scale";
   import SummerfordDemo from "$src/lib/overlay/summerford-demo.svelte";
+  import type { TimelineDelivery } from "$src/lib/overlay/timeline-delivery";
+  import TimelineDeliveryPanel from "$src/lib/overlay/timeline-delivery-panel.svelte";
   import SetupGuide from "$src/lib/setup/setup-guide.svelte";
   import { Button } from "$src/lib/shadcn/components/ui/button";
   import { Input } from "$src/lib/shadcn/components/ui/input";
@@ -51,6 +53,7 @@
     currentEncounterId,
     onFrame,
     trainingActive,
+    measureTimeline,
   }: {
     preferences: ReturnType<typeof settingsController.create>;
     output: ReturnType<typeof liveOutput.create>;
@@ -63,6 +66,7 @@
     settingsPreviewFrame: () => OverlayFrame;
     currentEncounterId?: string | undefined;
     trainingActive: boolean;
+    measureTimeline: (signal: AbortSignal) => Promise<TimelineDelivery | undefined>;
     onFrame: (frame: OverlayFrame | undefined) => void;
   } = $props();
   const overlayScales = scaleDefinition.values,
@@ -384,6 +388,13 @@
             onFrame(frame);
           }}
         />
+        {#if hostCounts !== undefined}
+          <TimelineDeliveryPanel
+            measure={measureTimeline}
+            translate={uiTranslate}
+            language={activeUiLanguage}
+          />
+        {/if}
       {/if}
     </TabsContent>
     <TabsContent value="audio" class="grid gap-1 pt-2">
