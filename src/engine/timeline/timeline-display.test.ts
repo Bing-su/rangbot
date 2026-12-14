@@ -3,6 +3,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { timelineDisplay } from "./timeline-display";
 import { timelineDocument } from "./timeline-document";
 import { timelineRuntime as runtime } from "./timeline-runtime";
+import { projectStatus } from "./timeline-status";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -48,6 +49,50 @@ const document = timelineDocument.read(
       signals: ids.map((id) => ({ kind: "Ability", fields: { id } })),
     }),
   start = () => advance(runtime.create(document), 0, "START");
+
+it("keeps scheduled repeats distinct from previous runs of the same step", () => {
+  const repeated = timelineDocument.read(`timeline 2 "Repeats" {
+    start Ability id=START
+    phase fight {
+      step cycle {
+        enter Ability id=START
+        after 10 from="fight/cycle"
+        loop cycle start=0 every=3 count=2 { event hit 1 name=Hit; }
+      }
+    }
+  }`);
+  const first = advance(runtime.create(repeated), 0, "START");
+  const last = advance(first, 3500);
+  const markers = timelineDisplay(last).filter((row) => row.kind === "loop");
+  expect(markers[0]).toMatchObject({ iteration: 2, totalIterations: 2, loopPreview: false });
+  expect(markers[1]).toMatchObject({ iteration: 1, totalIterations: 2, loopPreview: true });
+  expect(markers[1]?.id).not.toBe(markers[2]?.id);
+  const next = timelineDisplay(advance(last, 7000));
+  expect(next[0]).toEqual(markers[1]);
+  expect(next[1]).toMatchObject({ kind: "event", remainingMs: 4000 });
+});
+
+it("preserves only finished, delivered mechanics at the phase deadline", () => {
+  const phases = timelineDocument.read(`timeline 2 "Phases" {
+    start Ability id=START
+    phase fight {
+      step first {
+        enter Ability id=START
+        event hit 1 duration=1 name=Hit
+        event interrupted 1 duration=2 name=Interrupted
+        event cancelled 2 name=Cancelled
+      }
+      step second { after 2 from="fight/first"; event next 5 name=Next; }
+    }
+  }`);
+  const first = advance(runtime.create(phases), 0, "START");
+  const closed = advance(first, 2001);
+  expect(projectStatus(closed, true)?.completed).toMatchObject([{ name: "Hit", age: 1 }]);
+  expect(projectStatus(advance(closed, 3999), true)?.completed).toMatchObject([{ age: 1999 }]);
+  expect(projectStatus(advance(closed, 4000), true)?.completed).toEqual([]);
+  const reset = runtime.step(closed, { kind: "reset", atMs: 2050 });
+  expect(projectStatus(advance(reset, 2100, "START"), true)?.completed).toEqual([]);
+});
 
 it("reuses document definitions without sharing labels between documents or freezing frame times", () => {
   const frame = start();

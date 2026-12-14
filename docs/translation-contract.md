@@ -57,6 +57,8 @@ Missing/circular static references fail preparation, including unused terms and 
 
 ## Timeline replacement
 
+Phase and option names use the same translation rules as mechanic names. Role and timing labels and named route confirmations use the combat-content language. Generic structural controls and numbered route labels use the interface language.
+
 Timeline labels use ordered partial replacement rather than message lookup. Keys compile with `gi`, and each rule runs once on the evolving string. Later rules see earlier output; the entire list is not repeated to a fixed point. `Meteor (cast)` can therefore combine independent name and cast-suffix replacements.
 
 JavaScript replacement captures such as `$1`, `$<name>`, `$&` and `$$` are supported; unknown captures are errors. Every array alternative is validated, but only the first displays. Unmatched portions retain source text. Interpolation follows replacement; missing values must be reported.
@@ -95,13 +97,13 @@ Run `bun run review:translations` to check [Korean timeline labels](../src/conte
 
 Preserve historical wording, punctuation, alternative order and local/shared message choices when organizing catalogs. R12S uses matching mechanic comment groups in both languages, with speech variants adjacent to display messages. Keep regex rule order unchanged. Prefer literal TOML strings only where they remove backslash or embedded-quote escaping, and compare parsed values before and after such edits.
 
-| Check                           | Coverage                                                                              |
-| ------------------------------- | ------------------------------------------------------------------------------------- |
-| `verifyContent.inspect`         | Declared alert/speech keys and timeline collision rejection                           |
-| `verifyContent.inspectTimeline` | Visible event labels with no matching rule in each language, including inactive paths |
-| `content.inspectParameters`     | Required parameters across alternatives and static references                         |
-| `content.inspectRules`          | Order conflicts on authored inputs and intermediate replacement results               |
-| Registration/compiler           | Missing catalogs, malformed final patterns, reference and name expansion errors       |
+| Check                           | Coverage                                                                        |
+| ------------------------------- | ------------------------------------------------------------------------------- |
+| `verifyContent.inspect`         | Declared alert/speech keys and timeline collision rejection                     |
+| `verifyContent.inspectTimeline` | Unmatched visible event, phase and option names, including inactive paths       |
+| `content.inspectParameters`     | Required parameters across alternatives and static references                   |
+| `content.inspectRules`          | Order conflicts on authored inputs and intermediate replacement results         |
+| Registration/compiler           | Missing catalogs, malformed final patterns, reference and name expansion errors |
 
 Use compiled registration catalogs because they include shared dependencies. Diagnostics identify catalog/rule/key/index information rather than raw logs or interpolation values. Missing alert keys may fall back at runtime; missing timeline replacements leave source text visible. Treat these as distinct coverage outcomes.
 

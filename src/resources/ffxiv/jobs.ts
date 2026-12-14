@@ -1,6 +1,7 @@
 import { parse } from "smol-toml";
 import { z } from "zod";
 
+import type { CombatRole } from "./combat-role";
 import { type JobAbbreviation, jobIds } from "./job-ids";
 import source from "./jobs.toml?raw";
 
@@ -33,7 +34,6 @@ const categorySchema = z.enum([
 
 type JobCategory = z.infer<typeof categorySchema>;
 type JobCapability = z.infer<typeof capabilitySchema>;
-type CombatRole = "tank" | "healer" | "dps";
 type JobDefinition = Readonly<{
   id: number;
   abbreviation: JobAbbreviation;

@@ -191,10 +191,7 @@ it.each(reviewedIds)("reviews final Korean timeline labels for %s", async (id) =
   }
   const i18n = await content.createI18n("ko", entry.catalogs);
   const labels = new Set(
-    timelinePlan
-      .definitions(current.structured.frame.document)
-      .filter((event) => event.visible)
-      .map((event) => event.name),
+    timelinePlan.displayLabels(current.structured.frame.document).map((event) => event.name),
   );
   const rows = [...labels].map((source) => {
     const result = content.translateTimeline(i18n, source);

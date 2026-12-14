@@ -292,6 +292,14 @@ Use `world.actorPosition(id, { maxAgeMs, scope: "territory" })` explicitly when 
 
 ## Timeline cues
 
+An optional `name` on a KDL phase, as in `phase cycle name="Cycle"`, supplies the overlay's phase label. Translate it in the encounter's `[timeline]` section like a mechanic name. Steps and selected paths inside that phase inherit the label.
+
+An optional `name` on a branch or choice option, such as `option left name="Left route"`, labels both the candidate lane and its confirmation. Use a short name and translate it in `[timeline]`. Unnamed options use their original position in the declaration even if another option is hidden.
+
+Use `displayGroup="name"` on adjacent events in one scope to share a countdown when they have the same deadline and timing label. Each mechanic keeps its own row and cue. Set `importance="high"` or `importance="low"` to adjust emphasis while keeping time order. Use `timing="cast"` or `timing="impact"` when the event deadline represents cast start or resolution, respectively. A separate event can mark a different deadline within the same mechanic.
+
+Use `audience="tank"`, `audience="healer"`, or `audience="dps"` to add a role label and emphasize the row when the local player matches that role. Use `audience="personal"` for a mechanic each player handles individually. Audience labels preserve the order and visibility of the mechanics.
+
 KDL owns timing/control flow; TypeScript binds warnings to stable event IDs. `on.beforeMs` schedules lead time, while `alert.delayMs` defers delivery after the cue. KDL seconds and TypeScript milliseconds are different units.
 
 ```ts

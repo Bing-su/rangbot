@@ -2,6 +2,7 @@ import { castDraft, freeze, produce } from "immer";
 import type { Draft, Immutable } from "immer";
 import { z } from "zod";
 
+import { completion, historyMs } from "./timeline-completions";
 import { timelinePlan } from "./timeline-plan";
 import { compileSignalPattern, sameSignalLiteral } from "./timeline-signal";
 import { timelineState } from "./timeline-state";
@@ -157,8 +158,19 @@ const { clock, scope, dueTime } = timelineState,
     frame.cancelledScopes.push(
       ...[...removed].map((scopeId) => ({ atMs: frame.atMs, id: scopeId })),
     );
+    const retained: Transaction["occurrences"] = [];
+    for (const occurrence of frame.occurrences) {
+      if (!removed.has(occurrence.scopeId)) {
+        retained.push(occurrence);
+        continue;
+      }
+      const item = completion(frame, occurrence);
+      if (item !== undefined) {
+        frame.closedCompletions.push(item);
+      }
+    }
+    frame.occurrences = retained;
     frame.scopes = frame.scopes.filter((owner) => !removed.has(owner.id));
-    frame.occurrences = frame.occurrences.filter((item) => !removed.has(item.scopeId));
     frame.branches = frame.branches.filter((item) => !removed.has(item.scopeId));
     frame.loops = frame.loops.filter((item) => !removed.has(item.scopeId));
     const used = new Set(frame.scopes.map((owner) => owner.clockId));
@@ -172,6 +184,7 @@ const { clock, scope, dueTime } = timelineState,
       ...frame.scopes.map((owner) => ({ atMs: frame.atMs, id: owner.id })),
     );
     frame.cleared = true;
+    frame.closedCompletions = [];
     frame.clocks = [];
     frame.scopes = [];
     frame.occurrences = [];
@@ -231,6 +244,7 @@ const { clock, scope, dueTime } = timelineState,
     frame: Transaction,
     phase: Immutable<Document["phases"][number]>,
     resumeAtMs: number,
+    joinedChoiceId: string | undefined,
     entrySyncs: readonly Immutable<Signal>[] = [],
     originBasis: "observed" | "scheduled" = "observed",
   ) => {
@@ -261,6 +275,9 @@ const { clock, scope, dueTime } = timelineState,
       phase.loops,
       resumeAtMs,
     );
+    if (joinedChoiceId !== undefined) {
+      owner.joinedChoiceId = joinedChoiceId;
+    }
     owner.entrySyncs = castDraft(entrySyncs);
     owner.phaseSyncs = castDraft(phase.syncs);
     if (resumeAtMs > 0) {
@@ -284,7 +301,14 @@ const { clock, scope, dueTime } = timelineState,
       spend(budget);
       // Sparse ticks enter at the logical deadline; forward syncs skip crossed work in the next phase.
       // Retain the late half of the observed jump window, e.g. a cast received after its timer.
-      enter(frame, deadline.phase, frame.atMs - deadline.dueMs, deadline.entrySyncs, "scheduled");
+      enter(
+        frame,
+        deadline.phase,
+        frame.atMs - deadline.dueMs,
+        deadline.joinedChoiceId,
+        deadline.entrySyncs,
+        "scheduled",
+      );
       deadline = phaseDeadline(frame);
     }
   },
@@ -316,25 +340,24 @@ const { clock, scope, dueTime } = timelineState,
           ? undefined
           : clock(frame, previous.clockId).elapsedBeforeCorrectionMs;
     return frame.document.phases.flatMap((phase) => {
-      const choiceOption = activeChoice?.optionIds.includes(phase.id) === true;
-      const offsets = new Set(
-        phase.enter
-          .filter(
-            (signal) =>
-              matches(signal, observation) &&
-              (phase.id !== frame.phaseId ||
-                (signal.from === phase.id && signal.atMs !== undefined)) &&
-              (signal.resumeAtMs === undefined || signal.from !== undefined || resumable) &&
-              (signal.from === undefined || signal.from === frame.phaseId) &&
-              (!choiceOption ||
-                closedThrough === undefined ||
-                closedThrough < windowBounds(signal).endMs) &&
-              (signal.atMs === undefined ||
-                (previous !== undefined && inWindow(signal, localTime(frame, previous)))),
-          )
-          .map((signal) => signal.resumeAtMs ?? 0),
+      const choiceOption = activeChoice?.options.some((option) => option.id === phase.id) === true;
+      const matchesForPhase = phase.enter.filter(
+        (signal) =>
+          matches(signal, observation) &&
+          (phase.id !== frame.phaseId || (signal.from === phase.id && signal.atMs !== undefined)) &&
+          (signal.resumeAtMs === undefined || signal.from !== undefined || resumable) &&
+          (signal.from === undefined || signal.from === frame.phaseId) &&
+          (!choiceOption ||
+            closedThrough === undefined ||
+            closedThrough < windowBounds(signal).endMs) &&
+          (signal.atMs === undefined ||
+            (previous !== undefined && inWindow(signal, localTime(frame, previous)))),
       );
-      return [...offsets].map((resumeAtMs) => ({ phase, resumeAtMs }));
+      const offsets = new Set(matchesForPhase.map((signal) => signal.resumeAtMs ?? 0));
+      const joinedChoiceId = matchesForPhase.find(
+        (signal) => signal.joinedChoiceId !== undefined,
+      )?.joinedChoiceId;
+      return [...offsets].map((resumeAtMs) => ({ phase, resumeAtMs, joinedChoiceId }));
     });
   },
   routePhase = (
@@ -350,7 +373,7 @@ const { clock, scope, dueTime } = timelineState,
     }
     const [candidate] = candidates;
     if (candidate !== undefined) {
-      enter(frame, candidate.phase, candidate.resumeAtMs);
+      enter(frame, candidate.phase, candidate.resumeAtMs, candidate.joinedChoiceId);
       return true;
     }
     if (lifecycle === "boss-complete") {
@@ -1003,6 +1026,10 @@ const { clock, scope, dueTime } = timelineState,
       deliver(frame);
     }
     frame.atMs = targetMs;
+    const cutoff = targetMs - historyMs;
+    if (frame.closedCompletions.some((item) => item.atMs <= cutoff)) {
+      frame.closedCompletions = frame.closedCompletions.filter((item) => item.atMs > cutoff);
+    }
     updateBranches(frame);
   },
   create = (
@@ -1020,6 +1047,7 @@ const { clock, scope, dueTime } = timelineState,
         branches: [],
         cancelledScopes: [],
         cleared: false,
+        closedCompletions: [],
         clocks: [],
         cues: [],
         diagnostics: [],

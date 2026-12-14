@@ -1,9 +1,11 @@
 import directSyncs from "$project/tests/fixtures/timeline-contract/direct-syncs.kdl?raw";
 import { expect, it, vi } from "vite-plus/test";
 
+import { timelineDisplay } from "./timeline-display";
 import { timelineDocument } from "./timeline-document";
 import { timelineInspection } from "./timeline-inspection";
 import { timelineRuntime } from "./timeline-runtime";
+import { projectStatus } from "./timeline-status";
 
 vi.setConfig({ testTimeout: 5000 });
 
@@ -46,6 +48,16 @@ const advance = (
     atMs,
     signals: kinds.map((kind) => ({ kind, fields: {} })),
   });
+
+it("keeps boundary candidates ahead of a simultaneous join", () => {
+  const document = timelineDocument.read(
+    source.replaceAll("attack 4", "attack 6").replace("hit 1", "hit 0"),
+  );
+  const frame = advance(timelineRuntime.create(document), 0, "Pull");
+  expect(timelineDisplay(frame).map((row) => (row.kind === "event" ? row.name : row.kind))).toEqual(
+    ["Common", "choice", "merge", "End"],
+  );
+});
 
 it("shares option and merge anchor corrections with the parent clock", () => {
   let frame = advance(timelineRuntime.create(timelineDocument.read(directSyncs)), 0, "Pull");
@@ -220,4 +232,39 @@ it("traces timed transitions at their logical deadlines under sparse ticks", () 
     inputSequence: 7,
   });
   expect(frame.trace).toHaveLength(1);
+});
+
+it("reports the selected name and actual join without assuming every arrival is a join", () => {
+  const authored = source
+    .replace("option left {", 'option left name="West" {')
+    .replace("step end {", "step end {\n enter Recover");
+  const initial = timelineRuntime.create(timelineDocument.read(authored));
+  const start = advance(initial, 0, "Pull");
+  const chosen = advance(start, 5000, "Left");
+  expect(projectStatus(chosen)?.signals).toMatchObject([
+    { kind: "selected", name: "West", number: 1 },
+  ]);
+  expect(projectStatus(advance(chosen, 11000))?.signals).toEqual([
+    { kind: "merged", id: "fight/opening/dodge" },
+  ]);
+  expect(projectStatus(advance(start, 11000))?.signals).toEqual([
+    { kind: "merged", id: "fight/opening/dodge" },
+  ]);
+  expect(projectStatus(advance(chosen, 10000, "Join"))?.signals).toEqual([
+    { kind: "merged", id: "fight/opening/dodge" },
+  ]);
+  const direct = advance(initial, 0, "Pull", "Recover");
+  expect(direct.phaseId).toBe("fight/end");
+  expect(projectStatus(direct)?.signals).toEqual([]);
+});
+
+it("uses the latest option window even when a bounded forecast omits candidates", () => {
+  const authored = source.replace("when Left", "when Left before=1 after=1");
+  const start = advance(timelineRuntime.create(timelineDocument.read(authored)), 0, "Pull");
+  const open = advance(start, 6500);
+  expect(timelineRuntime.project(open, { horizonMs: 10000, maxRows: 0 }).truncated).toBe(true);
+  expect(projectStatus(open)?.signals).toEqual([]);
+  expect(projectStatus(advance(open, 7500))?.signals).toEqual([
+    { kind: "unresolved", id: "fight/opening/dodge" },
+  ]);
 });

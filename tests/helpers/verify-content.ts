@@ -4,25 +4,23 @@ import { session } from "$src/engine/session/session";
 import { timelinePlan } from "$src/engine/timeline/timeline-plan";
 
 const inspectTimelineState = (current: ReturnType<typeof session.create>, catalogs: Catalogs) => {
-    const events =
+    const labels =
         current.structured === undefined
           ? []
-          : timelinePlan
-              .definitions(current.structured.frame.document)
-              .filter((event) => event.visible),
+          : timelinePlan.displayLabels(current.structured.frame.document),
       inspectLocale = (locale: "en" | "ko") => {
         const catalog = catalogs[locale],
           conflicts = content.inspectRules(catalog, "timeline", [
-            ...new Set(events.map((event) => event.name)),
+            ...new Set(labels.map(({ name }) => name)),
           ]);
         if (conflicts.length > 0) {
           throw new Error(
             `Conflicting timeline translations in ${locale}: ${JSON.stringify(conflicts)}`,
           );
         }
-        return events
-          .filter((event) => !content.timelineText(catalog, event.name).matched)
-          .map((event) => event.id);
+        return labels
+          .filter(({ name }) => !content.timelineText(catalog, name).matched)
+          .map(({ id }) => id);
       };
     return { en: inspectLocale("en"), ko: inspectLocale("ko") };
   },

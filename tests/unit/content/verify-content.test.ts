@@ -11,6 +11,24 @@ import { describe, expect, it, vi } from "vite-plus/test";
 vi.setConfig({ testTimeout: 5000 });
 
 describe("content verification", () => {
+  it("checks replacement collisions in phase names without a matching event", () => {
+    const encounter = {
+      zoneId: "123",
+      timeline: `timeline 2 "Example" {
+      start GameLog code="0038" line="start"
+      phase fight name="Crowd Brûlée" {
+        step main { enter GameLog code="0038" line="start"; event hit 1 name=Hit; }
+      }
+    }`,
+    };
+    const catalogs = readCatalogs({
+      en: "",
+      ko: '[timeline]\n"Brûlée"="First"\n"Crowd Brûlée"="Second"',
+    });
+    expect(() => verifyContent.inspectTimeline(encounter, catalogs)).toThrow(
+      "Conflicting timeline translations in ko",
+    );
+  });
   it("rejects order-dependent timeline replacements while keeping alert keys separate", async () => {
     const encounter = {
         zoneId: "123",

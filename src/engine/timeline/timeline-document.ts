@@ -4,6 +4,7 @@ import { freeze } from "immer";
 import type { Immutable } from "immer";
 import { z } from "zod";
 
+import { combatRoleSchema } from "../../resources/ffxiv/combat-role";
 import { iconSchema } from "../icon";
 import { timelineExpansion } from "./timeline-expansion";
 import { type DocumentScope, timelineScopes } from "./timeline-scopes";
@@ -17,6 +18,7 @@ import {
 } from "./timeline-time";
 
 interface BranchOption {
+  readonly name: string | undefined;
   readonly syncs: readonly ScheduleSync[];
   readonly fallback: boolean;
   readonly id: string;
@@ -52,7 +54,12 @@ interface Loop {
 type Signal = z.infer<typeof signalSchema>;
 type ScheduleSync = { sourceOffset: number; signal: Signal };
 type TimelineEvent = z.infer<typeof eventSchema>;
-type ScheduledPhase = { phaseIndex: number; afterMs: number; entrySyncs: readonly Signal[] };
+type ScheduledPhase = {
+  joinedChoiceId: string | undefined;
+  phaseIndex: number;
+  afterMs: number;
+  entrySyncs: readonly Signal[];
+};
 
 const text = z.string().nonempty(),
   valuesSchema = z.array(z.string()).nonempty(),
@@ -65,6 +72,7 @@ const text = z.string().nonempty(),
     }),
   ]),
   signalSchema = z.strictObject({
+    joinedChoiceId: text.optional(),
     afterMs: milliseconds.optional(),
     atMs: milliseconds.optional(),
     beforeMs: milliseconds,
@@ -74,7 +82,14 @@ const text = z.string().nonempty(),
     kind: text,
     resumeAtMs: milliseconds.optional(),
   }),
+  eventPresentation = {
+    audience: combatRoleSchema.or(z.literal("personal")).optional(),
+    displayGroup: text.optional(),
+    importance: z.enum(["low", "high"]).optional(),
+    timing: z.enum(["cast", "impact"]).optional(),
+  },
   eventSchema = z.strictObject({
+    ...eventPresentation,
     icon: iconSchema.optional(),
     atMs: milliseconds,
     authoredAtMs: milliseconds,
@@ -225,6 +240,7 @@ const text = z.string().nonempty(),
       timing = signalTiming(role, props, sync ? args[0] : props.at);
     return signalSchema.parse({
       ...timing,
+      joinedChoiceId: timelineExpansion.authoring(node)?.joinedChoiceId,
       fields,
       kind: args[sync ? 1 : 0],
     });
@@ -248,6 +264,7 @@ const text = z.string().nonempty(),
       props = z
         .strictObject({
           duration: authoredMilliseconds.default(0),
+          ...eventPresentation,
           icon: iconSchema.optional(),
           name: text,
           visible: z.boolean().default(true),
@@ -259,6 +276,10 @@ const text = z.string().nonempty(),
       atMs,
       authoredAtMs: authored?.relativeMs ?? atMs,
       durationMs: props.duration,
+      audience: props.audience,
+      displayGroup: props.displayGroup,
+      importance: props.importance,
+      timing: props.timing,
       id: eventId,
       name: props.name,
       sourceOffset: sourceOffset(node),
@@ -297,7 +318,11 @@ const text = z.string().nonempty(),
     const {
         args: [id],
         props,
-      } = readNode(node, idArgs, z.strictObject({ fallback: z.boolean().default(false) })),
+      } = readNode(
+        node,
+        idArgs,
+        z.strictObject({ name: text.optional(), fallback: z.boolean().default(false) }),
+      ),
       when = named(node, "when").map((child) => signal(child)),
       loops = named(node, "loop").map(readLoop);
     only(node, ["when", "requires", "event", "sync", "loop"]);
@@ -309,6 +334,7 @@ const text = z.string().nonempty(),
     return {
       events: events(node),
       fallback: props.fallback,
+      name: props.name,
       syncs: scheduleSyncs(node),
       id,
       loops,
@@ -397,12 +423,13 @@ const text = z.string().nonempty(),
       .parse(node.getArguments());
     const { from } = z.strictObject({ from: text }).parse(properties(node));
     only(node, []);
-    return { atMs, from };
+    return { atMs, from, joinedChoiceId: timelineExpansion.authoring(node)?.joinedChoiceId };
   },
   phase = (node: Node) => {
     const {
       args: [id],
-    } = readNode(node, idArgs, empty);
+      props: { name },
+    } = readNode(node, idArgs, z.strictObject({ name: text.optional() }));
     only(node, ["enter", "after", "sync", "event", "branch", "loop", "sequence"]);
     const enter = named(node, "enter").flatMap(enterSignals),
       after = named(node, "after").map(phaseAfter),
@@ -422,6 +449,7 @@ const text = z.string().nonempty(),
       events: events(node),
       id,
       loops: named(node, "loop").map(loop),
+      name,
       sequences,
       syncs: scheduleSyncs(node),
     };
@@ -564,7 +592,12 @@ const text = z.string().nonempty(),
               (entry.resumeAtMs ?? 0) === 0,
           )
           .map((entry) => Object.assign({}, entry, { atMs: 0, beforeMs: 0 }));
-        transitions.set(transition.from, { phaseIndex, afterMs: transition.atMs, entrySyncs });
+        transitions.set(transition.from, {
+          joinedChoiceId: transition.joinedChoiceId,
+          phaseIndex,
+          afterMs: transition.atMs,
+          entrySyncs,
+        });
       }
       const timer = transitions.get(item.id);
       checkPhaseReentry(item, timer?.phaseIndex === phaseIndex ? timer.entrySyncs : []);

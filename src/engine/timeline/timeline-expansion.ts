@@ -16,12 +16,15 @@ interface ChoiceTopology {
   id: string;
   stepId: string;
   atMs: number;
-  optionIds: string[];
+  options: { id: string; name: string | undefined }[];
+
+  closeMs: number;
 }
 const choices = new WeakMap<Node, ChoiceTopology[]>();
 
 const locations = new WeakMap<Node, NonNullable<ReturnType<typeof getLocation>>>();
 interface Authoring {
+  joinedChoiceId?: string;
   relativeMs?: number;
   shared: boolean;
   selected?: boolean;
@@ -144,9 +147,14 @@ function addJoins(node: Node, sources: Source[], joins: Map<string, Node[]>) {
       const deadline = Node.create("after");
       deadline.addArgument(atSeconds);
       deadline.setProperty("from", source.id);
+      const metadata = { shared: false, joinedChoiceId: identifier(node) };
+      authoring.set(deadline, metadata);
       controls.push(deadline);
       if (source !== sources[0] || recoverNominal) {
-        controls.push(...joinRecoveryEntries(join, source.id, atSeconds));
+        for (const entry of joinRecoveryEntries(join, source.id, atSeconds)) {
+          authoring.set(entry, metadata);
+          controls.push(entry);
+        }
       }
     }
     joins.set(target, controls);
@@ -185,7 +193,7 @@ function flowBranch(
   const sources: Source[] = [{ id: from, offsetMs: atMs }];
   const phases = options.map((option) => {
     const optionId = identifier(option);
-    z.strictObject({}).parse(properties(option));
+    z.strictObject({ name: text.optional() }).parse(properties(option));
     const whens = named(option, "when");
     requireCondition(whens.length > 0, "Flow option requires when");
     const enter = whens.map((when) => {
@@ -223,9 +231,17 @@ function flowBranch(
   };
 }
 
+function inheritPhaseName(phases: readonly Node[], name: string | undefined) {
+  if (name !== undefined) {
+    for (const phase of phases) {
+      phase.setProperty("name", name);
+    }
+  }
+}
+
 function flowPhase(node: Node, aliases: Map<string, Source[]>, joins: Map<string, Node[]>): Node[] {
-  const id = identifier(node);
-  z.strictObject({}).parse(properties(node));
+  const id = identifier(node),
+    { name } = z.strictObject({ name: text.optional() }).parse(properties(node));
   requireCondition(
     children(node).every((child) => child.getName() === "sequence"),
     "A flow phase contains only flow sequences",
@@ -253,6 +269,7 @@ function flowPhase(node: Node, aliases: Map<string, Source[]>, joins: Map<string
     id,
     phases.map((phase) => ({ id: identifier(phase), offsetMs: 0 })),
   );
+  inheritPhaseName(phases, name);
   return phases;
 }
 
@@ -453,7 +470,7 @@ function normalizeBody(node: Node, owner: string, allowed: readonly string[]) {
 
 function optionSelectionEndMs(option: Node, nominalAtMs: number): number {
   let optionAtMs: number | undefined;
-  let closeMs = nominalAtMs;
+  let closeMs = 0;
   for (const when of named(option, "when")) {
     const atMs =
       authoredMilliseconds.optional().parse(when.getProperty("at") ?? undefined) ?? nominalAtMs;
@@ -466,7 +483,7 @@ function optionSelectionEndMs(option: Node, nominalAtMs: number): number {
     const bounds = windowBounds(windowOffsets("when", undefined, afterMs), atMs);
     closeMs = Math.max(closeMs, bounds.endMs);
   }
-  return closeMs - nominalAtMs;
+  return closeMs;
 }
 
 function normalizeChoice(node: Node, owner: string) {
@@ -477,7 +494,10 @@ function normalizeChoice(node: Node, owner: string) {
     const optionId = qualify(option, id);
     normalizeBody(option, optionId, ["when", "event", "sync", "section"]);
     markSelected(option);
-    selectionEndMs = Math.max(selectionEndMs, optionSelectionEndMs(option, nominalAtMs));
+    selectionEndMs = Math.max(
+      selectionEndMs,
+      optionSelectionEndMs(option, nominalAtMs) - nominalAtMs,
+    );
   }
   for (const join of named(node, "join")) {
     requireCondition(
@@ -587,11 +607,18 @@ function choiceTopology(root: Node): ChoiceTopology[] {
     for (const step of children(phase)) {
       for (const branch of named(step, "branch")) {
         if (branch.hasProperty("at")) {
+          const atMs = authoredMilliseconds.parse(branch.getProperty("at"));
+          const options = named(branch, "option");
           topology.push({
             id: identifier(branch),
             stepId: identifier(step),
-            atMs: authoredMilliseconds.parse(branch.getProperty("at")),
-            optionIds: named(branch, "option").map(identifier),
+            atMs,
+            options: options.map((option) => ({
+              id: identifier(option),
+              name: text.optional().parse(option.getProperty("name")),
+            })),
+
+            closeMs: Math.max(0, ...options.map((option) => optionSelectionEndMs(option, atMs))),
           });
         }
       }

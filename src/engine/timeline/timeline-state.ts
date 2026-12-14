@@ -23,6 +23,8 @@ interface SyncDestination {
   signalOrder: number;
 }
 interface UpcomingRow {
+  loop?: { id: string; iteration: number; total: number | undefined; scheduled: boolean };
+  previewPhaseScopeId?: string;
   originBasis: "observed" | "scheduled" | "unknown";
   route: "common" | "selected" | "unresolved";
   active: boolean;
@@ -34,6 +36,7 @@ interface UpcomingRow {
   scopeId: string;
 }
 interface Scope {
+  joinedChoiceId?: string;
   id: string;
   clockId: string;
   offsetMs: number;
@@ -103,6 +106,7 @@ interface Frame {
   clocks: Clock[];
   scopes: Scope[];
   occurrences: Occurrence[];
+  closedCompletions: { id: string; eventId: string; atMs: number }[];
   branches: BranchExecution[];
   history: Choice[];
   loops: LoopExecution[];
@@ -166,7 +170,12 @@ const scheduledPhase = (document: Immutable<Document>, from: string | undefined)
   if (transition === undefined || phase === undefined) {
     throw new Error(`Missing scheduled phase for ${from}`);
   }
-  return { phase, afterMs: transition.afterMs, entrySyncs: transition.entrySyncs };
+  return {
+    phase,
+    joinedChoiceId: transition.joinedChoiceId,
+    afterMs: transition.afterMs,
+    entrySyncs: transition.entrySyncs,
+  };
 };
 
 const timelineState = { clock, scope, dueTime, scheduledPhase, latestOptionId };

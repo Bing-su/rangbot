@@ -35,6 +35,24 @@ const text = z.string().nonempty(),
   },
   definitions = (document: Document): readonly Event[] =>
     eventDefinitions(document).map(({ event }) => event),
+  displayLabels = (document: Document) => {
+    const labels = definitions(document)
+      .filter((event) => event.visible)
+      .map(({ id, name }) => ({ id, name }));
+    for (const scope of timelineScopes(document)) {
+      if ((scope.kind === "phase" || scope.kind === "option") && scope.body.name !== undefined) {
+        labels.push({ id: scope.body.id, name: scope.body.name });
+      }
+    }
+    for (const choice of document.choices) {
+      for (const option of choice.options) {
+        if (option.name !== undefined) {
+          labels.push({ id: option.id, name: option.name });
+        }
+      }
+    }
+    return labels;
+  },
   byId = (document: Document): ReadonlyMap<string, Event> => {
     let events = documentEvents.get(document);
     if (events === undefined) {
@@ -105,6 +123,6 @@ const text = z.string().nonempty(),
     }
     return bindings;
   },
-  timelinePlan = { byId, definitions, eventDefinitions, read, signals };
+  timelinePlan = { byId, definitions, displayLabels, eventDefinitions, read, signals };
 
 export { timelinePlan };

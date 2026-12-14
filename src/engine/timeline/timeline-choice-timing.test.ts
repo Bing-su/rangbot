@@ -3,10 +3,11 @@ import { expect, it, vi } from "vite-plus/test";
 import { timelineDisplay } from "./timeline-display";
 import { timelineDocument } from "./timeline-document";
 import { timelineRuntime } from "./timeline-runtime";
+import { projectStatus } from "./timeline-status";
 
 vi.setConfig({ testTimeout: 5000 });
 
-function source(extra = "", late = "when Late at=20;", body = "") {
+function source(extra = "", late = "when Late at=20;", body = "", end = "event tail 1 name=End;") {
   return `timeline 2 "Choice timing" {
     start Pull
     wipe Wipe
@@ -22,7 +23,7 @@ function source(extra = "", late = "when Late at=20;", body = "") {
           ${extra}
         }
       }
-      step end { enter End; event tail 1 name=End; }
+      step end { enter End; ${end} }
     }
   }`;
 }
@@ -59,6 +60,70 @@ it("groups different nominal times in one display choice and uses observed time 
   const chosen = advance(frame, 21000, "Late");
   expect(project(chosen).alternatives).toEqual([]);
   expect(project(chosen).rows[0]?.remainingMs).toBe(5000);
+});
+
+it("keeps the surviving late option before the nominal join after the early action expires", () => {
+  const frame = advance(start(source('join "fight/end" after=13')), 11000);
+  expect(timelineDisplay(frame)).toMatchObject([
+    { kind: "choice", options: [{ actions: [{ name: "Late", remainingMs: 14000 }] }] },
+    { kind: "merge" },
+    { kind: "event", name: "End", remainingMs: 13000 },
+  ]);
+});
+
+it.each(["", "event tail 4 name=End;"])(
+  "keeps consecutive choices in execution order across a join with %s",
+  (tail) => {
+    const text = source(
+      'join "fight/end" after=13',
+      undefined,
+      "",
+      `
+    ${tail}
+    choice again at=0.5 {
+      option a { when A; event aa 0 name=NextA; }
+      option b { when B; event bb 0 name=NextB; }
+    }
+  `,
+    );
+    const rows = timelineDisplay(advance(start(text), 11000));
+    expect(rows.slice(0, 3)).toMatchObject([
+      { kind: "choice", options: [{ actions: [{ name: "Late", remainingMs: 14000 }] }] },
+      { kind: "merge" },
+      {
+        kind: "choice",
+        options: [
+          { actions: [{ name: "NextA", remainingMs: 12500 }] },
+          { actions: [{ name: "NextB", remainingMs: 12500 }] },
+        ],
+      },
+    ]);
+    expect(rows.filter((row) => row.kind === "merge")).toHaveLength(1);
+  },
+);
+
+it("anchors the merge to the first loop event of a scheduled successor", () => {
+  const text = source(
+    'join "fight/end" after=13',
+    undefined,
+    "",
+    "loop hits start=0 every=2 count=3 { event hit 0.5 name=Hit; }",
+  );
+  const rows = timelineDisplay(advance(start(text), 11000));
+  expect(rows.map((row) => row.kind)).toEqual([
+    "choice",
+    "merge",
+    "loop",
+    "event",
+    "event",
+    "event",
+  ]);
+  expect(rows[2]).toMatchObject({ iteration: 1, totalIterations: 3, loopPreview: true });
+  const selected = advance(start(text), 6000, "Early");
+  expect(projectStatus(advance(selected, 19000))?.signals).toMatchObject([
+    { kind: "merged" },
+    { kind: "running", count: 1 },
+  ]);
 });
 
 it("uses half-open option windows and moves predictions with parent sync and recovery", () => {
@@ -100,7 +165,11 @@ it("accepts shared work and the nominal join at the rounded selection close", ()
   expect(select?.events).toEqual(
     expect.arrayContaining([expect.objectContaining({ atMs: 10100, selectionEndMs: 100 })]),
   );
-  expect(end?.after).toContainEqual({ atMs: 10100, from: "fight/select" });
+  expect(end?.after).toContainEqual({
+    atMs: 10100,
+    from: "fight/select",
+    joinedChoiceId: "fight/select/next",
+  });
 });
 
 it.each([
@@ -116,7 +185,11 @@ it.each([
   const select = document.phases.find(({ id }) => id === "fight/select");
   const end = document.phases.find(({ id }) => id === "fight/end");
   expect(select?.events).toEqual(expect.arrayContaining([expect.objectContaining({ atMs })]));
-  expect(end?.after).toContainEqual({ atMs, from: "fight/select" });
+  expect(end?.after).toContainEqual({
+    atMs,
+    from: "fight/select",
+    joinedChoiceId: "fight/select/next",
+  });
   expect(end?.enter).toEqual(
     expect.arrayContaining([expect.objectContaining({ atMs, from: "fight/select", kind: "Join" })]),
   );

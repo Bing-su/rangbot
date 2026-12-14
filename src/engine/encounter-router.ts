@@ -6,6 +6,8 @@ import { delivery } from "./session/session-delivery";
 import { type SessionContextInput, sessionSchemas } from "./session/session-schema";
 import { timelineDisplay } from "./timeline/timeline-display";
 import { timelinePlan } from "./timeline/timeline-plan";
+import { timelineRuntime } from "./timeline/timeline-runtime";
+import { projectStatus } from "./timeline/timeline-status";
 import { timelineUpcoming } from "./timeline/timeline-upcoming";
 
 type Session = ReturnType<typeof session.create>;
@@ -33,7 +35,7 @@ const routeDefinition = z.strictObject({
     zoneIds: z.array(sessionSchemas.zoneIdentifier).nonempty().optional(),
   }),
   emptyEncounter = { zoneId: "0" },
-  contentOwner = (id: string, owner: string) => JSON.stringify(["content", id, owner]),
+  contentOwner = (id: string, owner: string): string => JSON.stringify(["content", id, owner]),
   project = (source: Session, active: readonly ActiveContent[]): Session => ({
     ...(active[0]?.session ?? source),
     world: source.world,
@@ -162,16 +164,36 @@ const routeDefinition = z.strictObject({
       },
     };
   },
-  timeline = (state: ReturnType<typeof create>) => {
+  timeline = (
+    state: ReturnType<typeof create>,
+    options: { atMs?: number | undefined; includeHistory?: boolean } = {},
+  ) => {
     const views = state.sessions.flatMap(({ id, session: current }) => {
-      const frame = current.structured?.frame;
-      if (frame === undefined) {
+      const recorded = current.structured?.frame;
+      if (recorded === undefined) {
         return [];
       }
+      // Replay can fall between inputs. Advance a disposable timeline only.
+      // The next real signal still starts at the original checkpoint.
+      const frame =
+        options.atMs !== undefined && options.atMs > recorded.atMs && recorded.running
+          ? timelineRuntime.step(recorded, { kind: "advance", atMs: options.atMs, signals: [] })
+          : recorded;
       const projection = timelineUpcoming.forDisplay(frame);
       const events = timelinePlan.byId(frame.document);
       return [
         {
+          id,
+          status: projectStatus(frame, options.includeHistory),
+          header: frame.running
+            ? {
+                id,
+                name: frame.document.name,
+                elapsedMs:
+                  frame.atMs -
+                  (frame.clocks.find((clock) => clock.id === "fight")?.originMs ?? frame.atMs),
+              }
+            : undefined,
           upcoming: projection.rows.map((row) => {
             const name = events.get(row.eventId)?.name;
             if (name === undefined) {
@@ -194,7 +216,21 @@ const routeDefinition = z.strictObject({
     });
     const upcoming = views.flatMap((view) => view.upcoming);
     upcoming.sort((left, right) => left.remainingMs - right.remainingMs);
-    return { upcoming, display: views.flatMap((view) => view.display) };
+    const active = views.flatMap(({ id, status }) =>
+      status === undefined ? [] : [{ id, ...status }],
+    );
+    const key = JSON.stringify([
+      state.sourceId,
+      state.session.zoneId,
+      active.map(({ id, generation }) => [id, generation]),
+    ]);
+    return {
+      upcoming,
+      display: views.flatMap((view) => view.display),
+      header: views.find((view) => view.header !== undefined)?.header,
+      active,
+      key,
+    };
   },
   setContext = (state: ReturnType<typeof create>, context: SessionContextInput) => {
     const source = session.setContext(state.sourceSession, context),
@@ -206,5 +242,5 @@ const routeDefinition = z.strictObject({
   },
   router = { prepare, createPrepared, create, step, timeline, setContext };
 
-export { router };
+export { router, contentOwner };
 export type { RouteDefinition };

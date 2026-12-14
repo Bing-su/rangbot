@@ -20,6 +20,9 @@ interface Projection {
 }
 type ProjectionRow = UpcomingRow & { sourceOffset: number };
 interface Alternative {
+  scopeId: string;
+  joinScopeId: string | undefined;
+  current: boolean;
   choiceId: string;
   choiceAtMs: number;
   optionId: string;
@@ -59,7 +62,11 @@ function append(
   originMs: number,
   endMs: number,
   scopeId: string,
-  includeBoundary = false,
+  options: {
+    includeBoundary?: boolean;
+    previewPhaseScopeId?: string | undefined;
+    loop?: UpcomingRow["loop"];
+  } = {},
 ) {
   if (!spend(result)) {
     return;
@@ -70,11 +77,11 @@ function append(
     dueMs < result.frame.atMs ||
     dueMs > result.horizon ||
     dueMs > endMs ||
-    (dueMs === endMs && !includeBoundary)
+    (dueMs === endMs && options.includeBoundary !== true)
   ) {
     return;
   }
-  result.rows.push({
+  const row: ProjectionRow = {
     sourceOffset: event.sourceOffset,
     active: false,
     durationMs: event.durationMs,
@@ -85,7 +92,14 @@ function append(
     scopeId,
     originBasis: "scheduled",
     route: eventRoute(event),
-  });
+  };
+  if (options.previewPhaseScopeId !== undefined) {
+    row.previewPhaseScopeId = options.previewPhaseScopeId;
+  }
+  if (options.loop !== undefined) {
+    row.loop = options.loop;
+  }
+  result.rows.push(row);
 }
 function optionRows(
   result: Projection,
@@ -99,7 +113,9 @@ function optionRows(
   const endMs = next === undefined ? deadline : atMs + next.afterMs;
   for (const event of option.events) {
     if (!event.shared) {
-      append(candidate, event, atMs, endMs, JSON.stringify([option.id, atMs]), next !== undefined);
+      append(candidate, event, atMs, endMs, JSON.stringify([option.id, atMs]), {
+        includeBoundary: next !== undefined,
+      });
     }
   }
   result.budget = candidate.budget;
@@ -110,19 +126,51 @@ function optionRows(
   rows.sort(compareRows);
   return rows;
 }
+function previewScopeId(phaseId: string, originMs: number) {
+  return JSON.stringify(["preview", phaseId, originMs]);
+}
+
+function choiceSuccessor(
+  frame: Projection["frame"],
+  stepId: string,
+  choiceId: string,
+  deadline: number,
+) {
+  // Repeated choices must match this execution even if the final candidate lands after the join.
+  const successor = scheduledPhase(frame.document, stepId);
+  return successor?.joinedChoiceId === choiceId
+    ? previewScopeId(successor.phase.id, deadline)
+    : undefined;
+}
+
+function selectionState(
+  windows: readonly { startMs: number; endMs: number }[],
+  closedThroughMs: number,
+  atMs: number,
+): Alternative["state"] {
+  const remaining = windows.filter((window) => window.endMs > closedThroughMs);
+  if (remaining.length === 0) {
+    return "unresolved";
+  }
+  return remaining.some((window) => window.startMs <= atMs) ? "open" : "waiting";
+}
 function choiceRows(
   result: Projection,
   stepId: string,
   originMs: number,
   deadline: number,
-  elapsedBeforeCorrectionMs = 0,
+  activeClock?: Immutable<Frame["clocks"][number]>,
 ) {
   const choice = result.frame.document.choices.find((item) => item.stepId === stepId);
   if (choice === undefined) {
     return;
   }
-  const closedThroughMs = Math.max(result.frame.atMs, originMs + elapsedBeforeCorrectionMs);
-  for (const optionId of choice.optionIds) {
+  const joinScopeId = choiceSuccessor(result.frame, stepId, choice.id, deadline);
+  const closedThroughMs = Math.max(
+    result.frame.atMs,
+    originMs + (activeClock?.elapsedBeforeCorrectionMs ?? 0),
+  );
+  for (const { id: optionId } of choice.options) {
     if (!spend(result)) {
       return;
     }
@@ -136,18 +184,16 @@ function choiceRows(
     if (atMs > result.horizon || !windows.some(({ startMs }) => startMs < deadline)) {
       continue;
     }
-    const remaining = windows.filter(({ endMs }) => endMs > closedThroughMs);
-    let state: Alternative["state"] = "unresolved";
-    if (remaining.length > 0) {
-      state = remaining.some(({ startMs }) => startMs <= result.frame.atMs) ? "open" : "waiting";
-    }
     result.alternatives.push({
+      scopeId: previewScopeId(stepId, originMs),
+      joinScopeId,
+      current: activeClock !== undefined,
       choiceId: choice.id,
       choiceAtMs: originMs + choice.atMs,
       optionId,
       atMs,
       omitted: 0,
-      state,
+      state: selectionState(windows, closedThroughMs, result.frame.atMs),
       rows: optionRows(result, option, atMs, deadline),
     });
   }
@@ -156,11 +202,11 @@ function loopRows(
   result: Projection,
   definition: Immutable<Loop>,
   originMs: number,
-  iteration: number,
-  id: string,
+  loop: NonNullable<UpcomingRow["loop"]>,
   endMs: number,
+  previewPhaseScopeId?: string,
 ) {
-  let current = iteration,
+  let current = loop.scheduled ? 0 : loop.iteration + 1,
     origin = originMs;
   while (
     origin <= result.horizon &&
@@ -170,9 +216,9 @@ function loopRows(
     if (!spend(result)) {
       return;
     }
-    const scopeId = JSON.stringify([id, current]);
+    const scopeId = JSON.stringify([loop.id, current]);
     for (const event of definition.events) {
-      append(result, event, origin, endMs, scopeId);
+      append(result, event, origin, endMs, scopeId, { previewPhaseScopeId, loop });
     }
     current += 1;
     origin += definition.everyMs;
@@ -220,6 +266,16 @@ function currentRows(result: Projection, deadline: number, closingStepScopeId: s
     });
   }
 }
+function loopMarker(
+  execution: Projection["frame"]["loops"][number],
+): NonNullable<UpcomingRow["loop"]> {
+  return {
+    id: execution.id,
+    iteration: execution.iteration,
+    total: execution.definition.count,
+    scheduled: execution.status !== "running" || execution.bodyId === undefined,
+  };
+}
 function activeLoops(result: Projection, deadline: number) {
   const { frame } = result;
   for (const execution of frame.loops) {
@@ -230,18 +286,12 @@ function activeLoops(result: Projection, deadline: number) {
       continue;
     }
     const parent = scope(frame, execution.scopeId);
-    const running = execution.status === "running" && execution.bodyId !== undefined;
-    const first = running
-      ? clock(frame, execution.bodyId).originMs + execution.definition.everyMs
-      : clock(frame, parent.clockId).originMs + parent.offsetMs + execution.definition.startMs;
-    loopRows(
-      result,
-      execution.definition,
-      first,
-      running ? execution.iteration + 1 : 0,
-      execution.id,
-      deadline,
-    );
+    const marker = loopMarker(execution);
+    const first =
+      !marker.scheduled && execution.bodyId !== undefined
+        ? clock(frame, execution.bodyId).originMs + execution.definition.everyMs
+        : clock(frame, parent.clockId).originMs + parent.offsetMs + execution.definition.startMs;
+    loopRows(result, execution.definition, first, marker, deadline);
   }
 }
 function scheduledRows(
@@ -255,13 +305,25 @@ function scheduledRows(
     const phase = next.phase;
     next = scheduledPhase(result.frame.document, phase.id);
     const endMs = next === undefined ? Number.POSITIVE_INFINITY : origin + next.afterMs;
-    const scopeId = JSON.stringify(["preview", phase.id, origin]);
+    const scopeId = previewScopeId(phase.id, origin);
     choiceRows(result, phase.id, origin, endMs);
     for (const event of phase.events) {
-      append(result, event, origin, endMs, scopeId, true);
+      append(result, event, origin, endMs, scopeId, { includeBoundary: true });
     }
     for (const loop of phase.loops) {
-      loopRows(result, loop, origin + loop.startMs, 0, `${scopeId}/${loop.id}`, endMs);
+      loopRows(
+        result,
+        loop,
+        origin + loop.startMs,
+        {
+          id: `${scopeId}/${loop.id}`,
+          iteration: 0,
+          total: loop.count,
+          scheduled: true,
+        },
+        endMs,
+        scopeId,
+      );
     }
     origin = endMs;
   }
@@ -335,13 +397,7 @@ function project(frame: Immutable<Frame>, input: z.input<typeof optionsSchema>) 
   currentRows(result, deadline, activeOwner?.id);
   if (activeOwner !== undefined && frame.phaseId !== undefined) {
     const current = clock(frame, activeOwner.clockId);
-    choiceRows(
-      result,
-      frame.phaseId,
-      current.originMs,
-      deadline,
-      current.elapsedBeforeCorrectionMs,
-    );
+    choiceRows(result, frame.phaseId, current.originMs, deadline, current);
   }
   activeLoops(result, deadline);
   scheduledRows(result, next, deadline);
@@ -351,5 +407,5 @@ const upcoming = (frame: Immutable<Frame>, maxRows: number) =>
   project(frame, { horizonMs: 3_600_000, maxRows }).rows;
 const forDisplay = (frame: Immutable<Frame>) =>
   project(frame, { horizonMs: 3_600_000, maxRows: 10_000 });
-const timelineUpcoming = { forDisplay, project, upcoming };
+const timelineUpcoming = { forDisplay, project, upcoming, loopMarker };
 export { eventRoute, timelineUpcoming };
