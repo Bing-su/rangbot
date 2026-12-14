@@ -16,6 +16,49 @@ test("measures timeline frames acknowledged by the host during training", async 
   await expect(meter.getByRole("status")).toContainText(/380 × 440 · [\d,]+ frames · [\d.]+ FPS/);
 });
 
+test("interpolates the training bar between ticks and loads tabular digits", async ({ page }) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const barWidths: [number, number][] = [];
+    globalThis.trainingBarWidths = barWidths;
+    // The wrapper calls Canvas with its original receiver.
+    // oxlint-disable-next-line typescript/unbound-method
+    const fill = CanvasRenderingContext2D.prototype.fillRect;
+    CanvasRenderingContext2D.prototype.fillRect = function (x, y, width, height) {
+      if (height === 2 && x === 6 && width > 0) {
+        barWidths.push([y, width]);
+      }
+      fill.call(this, x, y, width, height);
+    };
+  });
+  await page.goto("/");
+  const training = page.getByRole("region", { name: "Training replay" });
+  await training.getByRole("button", { name: "Play", exact: true }).click();
+  await page.clock.runFor(3200);
+  const widths = async () => page.evaluate(() => globalThis.trainingBarWidths ?? []);
+  await expect.poll(async () => (await widths()).length).toBeGreaterThan(0);
+  const count = (await widths()).length;
+  await page.clock.runFor(85);
+  const positions = new Map<number, Set<number>>();
+  for (const [y, width] of (await widths()).slice(count)) {
+    const samples = positions.get(y) ?? new Set<number>();
+    samples.add(width);
+    positions.set(y, samples);
+  }
+  expect(Math.max(0, ...[...positions.values()].map((samples) => samples.size))).toBeGreaterThan(2);
+  const digitWidths = await page.evaluate(async () => {
+    const font = '600 14px "Inter Tabular"';
+    const [face] = await document.fonts.load(font);
+    const context = document.createElement("canvas").getContext("2d");
+    if (face === undefined || context === null) {
+      throw new Error("Countdown font is unavailable");
+    }
+    context.font = font;
+    return ["111", "888"].map((digits) => context.measureText(digits).width);
+  });
+  expect(digitWidths[0]).toBe(digitWidths[1]);
+});
+
 test("plays only the most urgent effect when one input emits several warnings", async ({
   page,
 }) => {
@@ -52,6 +95,42 @@ test("plays only the most urgent effect when one input emits several warnings", 
     line: "[12:00:00.010] ChatLog 00:0038::rangbot overlay",
   });
   await expect(page.locator("body")).toHaveAttribute("data-played-cues", /^alarm-[\w-]+\.webm$/);
+});
+
+test("keeps the completed Summerford dodge above Now during the second iteration", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const labels: string[] = [];
+    globalThis.timelineLabels = labels;
+    // Record one timeline frame at a time, including the history before Now.
+    // oxlint-disable-next-line typescript/unbound-method
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      if (this.canvas.width === 380) {
+        if (text === "Summerford Farms training") {
+          labels.length = 0;
+        }
+        labels.push(text);
+      }
+      fillText.call(this, text, x, y, maxWidth);
+    };
+  });
+  await page.goto("/");
+  const training = page.getByRole("region", { name: "Training replay" });
+  await training.getByRole("button", { name: "Play", exact: true }).click();
+  await page.clock.fastForward(11500);
+  await page.clock.runFor(800);
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const labels = globalThis.timelineLabels ?? [];
+        const now = labels.indexOf("Now");
+        return labels.includes("Repeat 2 / 3") && now > 0 && labels.slice(0, now).includes("Move");
+      }),
+    )
+    .toBe(true);
 });
 
 test("draws all three training diagram examples in order", async ({ page }) => {
@@ -108,6 +187,17 @@ test("renders Summerford candidates, concurrent colored alerts and an observed l
 }) => {
   await installSurfaceHost(page);
   await page.addInitScript(() => {
+    const labels: string[] = [];
+    globalThis.timelineLabels = labels;
+    // Keep Canvas as the receiver of the original method.
+    // oxlint-disable-next-line typescript/unbound-method
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
+      if (this.canvas.width === 380) {
+        labels.push(text);
+      }
+      fillText.call(this, text, x, y, maxWidth);
+    };
     localStorage.setItem(
       "rangbot.settings",
       `version = 12
@@ -177,10 +267,17 @@ timelineDensity = "compact"
   // The two actionable alerts still fit after the diagram is removed.
   await expect.poll(async () => (await alertColors()).slice(1)).toEqual([true, true, false]);
   await test.step("observes the selected route, merge and next loop iteration", async () => {
+    const hasLabel = async (prefix: string) =>
+      page.evaluate(
+        (value) => globalThis.timelineLabels?.some((label) => label.startsWith(value)) ?? false,
+        prefix,
+      );
     await log("여름여울 왼쪽", 4, 4200);
+    await expect.poll(async () => hasLabel("왼쪽 경로 확정")).toBe(true);
     await log("여름여울 합류", 5, 6200);
     await log("여름여울 반복", 6, 9200);
     await sendInput(page, { kind: "tick", sourceId, sequence: 7, elapsedMs: 11300 });
     await expect.poll(async () => (await surfaceFrame(page, "timeline")).sequence).toBe(7);
+    await expect.poll(async () => hasLabel("반복 2 / 3")).toBe(true);
   });
 });

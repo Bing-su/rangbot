@@ -40,6 +40,7 @@
   import ContentOptions from "./content-options.svelte";
   import SettingSelect from "./setting-select.svelte";
   import type { settingsController } from "./settings-controller.svelte";
+  import TimelineSettings from "./timeline-settings.svelte";
   let {
     preferences,
     output,
@@ -196,6 +197,14 @@
                 preferences.saveSettings();
               }
             }}
+          />
+          <TimelineSettings
+            value={preferences.state.timelineOptions}
+            onChange={(value) => {
+              preferences.state.timelineOptions = value;
+              preferences.saveSettings();
+            }}
+            translate={uiTranslate}
           />
           <SettingSelect
             id={"overlay-style"}
@@ -379,6 +388,7 @@
           scale={preferences.state.overlayScale}
           style={preferences.state.overlayStyle}
           density={preferences.state.timelineDensity}
+          timelineOptions={preferences.state.timelineOptions}
           speechEnabled={audioEnabled && preferences.state.speechEnabled}
           soundEnabled={audioEnabled && preferences.state.soundEnabled}
           overlayTimeline={preferences.state.overlayTimeline}

@@ -45,6 +45,14 @@ const position = record({
     overlayScale: constantFrom(75, 100, 125, 150),
     overlayStyle: constantFrom("light", "dark"),
     timelineDensity: constantFrom("comfortable", "compact"),
+    timelineOptions: record({
+      fps: constantFrom(30, 60),
+      motion: constantFrom("none", "reduced", "brief", "smooth"),
+      history: constantFrom(0, 1, 2),
+      progressSeconds: constantFrom(10, 15, 20),
+      structure: boolean(),
+      decimals: constantFrom("always", "imminent"),
+    }),
     surfaceSizes: record({ timeline: dimensions, alerts: dimensions }),
     surfaceOpacity: record({ timeline: opacity, alerts: opacity }),
     triggerOptions: dictionary(
@@ -147,6 +155,14 @@ describe("settings format", () => {
         soundEnabled: true,
         speechEnabled: true,
         timelineDensity: "comfortable",
+        timelineOptions: {
+          fps: 60,
+          motion: "smooth",
+          history: 1,
+          progressSeconds: 15,
+          structure: true,
+          decimals: "imminent",
+        },
         triggerOptions: {},
         uiLanguage: "en",
         version: 12,
@@ -155,11 +171,22 @@ describe("settings format", () => {
   });
 
   it("loads older version 12 settings with their channel preferences intact", () => {
-    const { alertOutput: _mode, ...legacy } = settings.defaults;
+    const { alertOutput: _mode, timelineOptions: _timelineOptions, ...legacy } = settings.defaults;
     const value = { ...legacy, soundEnabled: false, speechEnabled: false, overlayAlerts: false };
     expect(settings.decode(stringify(value))).toEqual({
       kind: "loaded",
-      value: { ...value, alertOutput: "textAndSound" },
+      value: {
+        ...value,
+        alertOutput: "textAndSound",
+        timelineOptions: {
+          fps: 60,
+          motion: "smooth",
+          history: 1,
+          progressSeconds: 15,
+          structure: true,
+          decimals: "imminent",
+        },
+      },
     });
   });
 

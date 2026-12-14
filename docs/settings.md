@@ -20,6 +20,8 @@ Unknown game-log language remains `unknown`; a saved language does not establish
 
 A supported profile without `alertOutput` uses the [alert output default](../src/settings/alert-output.ts) and retains its saved speech, effect and overlay preferences.
 
+Version 12 profiles saved before timeline preferences were added load without migration. Missing timeline preferences use the [timeline defaults](../src/lib/overlay/timeline-options.ts). Invalid values still fail validation.
+
 ## Decode and version handling
 
 | Result        | Meaning                          | Required behavior                                 |

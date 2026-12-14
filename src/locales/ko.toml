@@ -141,6 +141,21 @@ remaining = "남은 시간(초)"
 relative = "분기·합류 이후(초)"
 scheduled = "예정 시각까지(초)"
 
+[overlay.timeline.preferences]
+advanced = "타임라인 고급 설정"
+fps = "타임라인 프레임 속도 (FPS)"
+motion = "타임라인 애니메이션"
+history = "최근 기믹 표시 개수"
+progressSeconds = "진행 바 표시 범위 (초)"
+decimals = "남은 시간 소수점 표시"
+structure = "타임라인 전환 안내"
+none = "끄기"
+reduced = "동작 줄이기"
+brief = "간결하게"
+smooth = "부드럽게"
+always = "항상"
+imminent = "10초 미만"
+
 [overlay.delivery]
 title = "타임라인 전송 성능"
 measure = "타임라인 5초 측정"

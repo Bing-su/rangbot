@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 import { chooseSetting } from "./settings-controls";
 import { installSurfaceHost, sendInput, surfaceFrame, surfaceMessages } from "./surface-host";
@@ -173,7 +173,7 @@ test("runs and pauses Summerford without commands, then restores live presentati
   await expect(demo.getByRole("img")).toHaveCount(0);
 });
 
-test("keeps demo speech independent of live reconnects and resets", async ({ page }) => {
+async function observeDemoSpeech(page: Page) {
   await installSurfaceHost(page);
   await page.addInitScript(() => {
     let cancellations = 0,
@@ -195,7 +195,38 @@ test("keeps demo speech independent of live reconnects and resets", async ({ pag
     });
   });
   await page.goto("/");
-  const demo = page.getByRole("region", { name: "Training replay" });
+  return page.getByRole("region", { name: "Training replay" });
+}
+
+test("delivers a speech cue crossed between the last training tick and pause exactly once", async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  const demo = await observeDemoSpeech(page);
+  const speech = demo.getByRole("button", { name: "Speech and sound" });
+  await expect(speech).toBeEnabled();
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  await speech.dispatchEvent("click");
+  // Simulate a delayed timer. The pause handler is the first input past the 3 s cue.
+  await demo.getByRole("button", { name: "Pause", exact: true }).evaluate((button) => {
+    const read = performance.now.bind(performance);
+    const pauseAt = performance.now() + 520;
+    performance.now = () => pauseAt;
+    try {
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    } finally {
+      performance.now = read;
+    }
+  });
+  await page.clock.runFor(600);
+  expect(await page.evaluate(() => globalThis.speechStarts)).toBe(1);
+  await demo.getByRole("button", { name: "Play", exact: true }).dispatchEvent("click");
+  await page.clock.runFor(200);
+  expect(await page.evaluate(() => globalThis.speechStarts)).toBe(1);
+});
+
+test("keeps demo speech independent of live reconnects and resets", async ({ page }) => {
+  const demo = await observeDemoSpeech(page);
   await demo.getByRole("button", { name: "Speech and sound" }).click();
   await expect
     .poll(async () => page.evaluate(() => Number(globalThis.speechStarts)))
@@ -297,3 +328,27 @@ for (const { leave, paused } of [
     expect((await surfaceFrame(page, "timeline")).preview).toBe(false);
   });
 }
+
+test("persists basic and advanced timeline settings across reloads", async ({ page }) => {
+  await page.goto("/");
+  const advanced = page.getByRole("button", { name: "Advanced timeline settings" });
+  const precision = page.getByRole("combobox", { name: "Countdown decimals" });
+  await expect(precision).toBeHidden();
+  await chooseSetting(page, "Timeline frame rate (FPS)", "30");
+  await chooseSetting(page, "Timeline motion", "Reduced motion");
+  await advanced.click();
+  await chooseSetting(page, "Countdown decimals", "Always");
+  await chooseSetting(page, "Progress bar range (s)", "20");
+  const transitions = page.getByRole("switch", { name: "Show timeline transitions" });
+  await transitions.click();
+  await expect(transitions).not.toBeChecked();
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: "Timeline frame rate (FPS)" })).toHaveText("30");
+  await expect(page.getByRole("combobox", { name: "Timeline motion" })).toHaveText(
+    "Reduced motion",
+  );
+  await advanced.click();
+  await expect(precision).toHaveText("Always");
+  await expect(page.getByRole("combobox", { name: "Progress bar range (s)" })).toHaveText("20");
+  await expect(transitions).not.toBeChecked();
+});

@@ -1,9 +1,31 @@
 import { router } from "$src/engine/encounter-router";
+import { createI18n } from "$src/i18n";
 import { expect, it, vi } from "vite-plus/test";
 
 import { summerfordDemo } from "./summerford-demo";
+import { timelineStatus } from "./timeline-status";
 
 vi.setConfig({ testTimeout: 5000 });
+
+it("reports actual branch and loop transitions independently of the predicted rows", async () => {
+  const ui = await createI18n("en");
+  const demo = summerfordDemo.create("loop");
+  const signals = (at: number) => {
+    const { state } = demo.advance(at);
+    return timelineStatus(
+      router.timeline(state),
+      ui.getFixedT("en"),
+      (_id, name) => name,
+      "en",
+      (item) => item.name,
+    ).timelineStatus?.signals.map(({ label }) => label);
+  };
+  expect(signals(4500)).toContain("Left route confirmed");
+  expect(signals(7000)).toContain("Merge");
+  expect(signals(11_000)).toEqual(expect.arrayContaining(["Repeat 1 / 3"]));
+  expect(signals(12_000)).toContain("Repeat 2 / 3");
+  expect(signals(14_000)).toContain("Repeat ended");
+});
 
 it("expires missed branch previews while retaining the shared fight timeline", () => {
   const demo = summerfordDemo.create("unselected"),

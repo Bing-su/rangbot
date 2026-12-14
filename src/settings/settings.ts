@@ -2,6 +2,7 @@ import { presentation } from "$src/lib/overlay/overlay-presentation";
 import { overlayScale } from "$src/lib/overlay/overlay-scale";
 import { surfaceOpacity } from "$src/lib/overlay/surface-opacity";
 import { surfaceSize } from "$src/lib/overlay/surface-size";
+import { timelineOptions } from "$src/lib/overlay/timeline-options";
 import { parse, stringify } from "smol-toml";
 import { z } from "zod";
 
@@ -24,6 +25,7 @@ const version = 12,
     triggerOptions,
     overlayScale: overlayScale.schema,
     timelineDensity: z.enum(["comfortable", "compact"]),
+    timelineOptions: timelineOptions.schema.default(timelineOptions.defaults),
     overlayStyle: presentation.style,
     surfaceSizes: z
       .strictObject({ timeline: surfaceSize.schema, alerts: surfaceSize.schema })
@@ -43,6 +45,7 @@ const version = 12,
     overlayStyle: "light",
     overlayTimeline: true,
     timelineDensity: "comfortable",
+    timelineOptions: timelineOptions.defaults,
     surfaceSizes: surfaceSize.defaults,
     surfaceOpacity: surfaceOpacity.defaults,
     soundEnabled: true,

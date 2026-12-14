@@ -52,16 +52,25 @@ On a connected host, select **Measure timeline for 5 seconds** while a live or t
 
 Urgent alerts and their action text take priority when the warning window is short. A number beside an alert can count down to its action deadline. The alert can remain visible at zero. Diagrams mark north with `N` and the 3×3 grid outlines the target cell. An alert count of `… (+N)` indicates additional alerts.
 
-| Timeline display                | Meaning                                                                                      |
-| ------------------------------- | -------------------------------------------------------------------------------------------- |
-| Stopwatch / clock               | Fight elapsed time / countdown column.                                                       |
-| Active row                      | An event is within its display duration. Its bar shows time left.                            |
-| Confirmed upcoming row          | The event has a predicted time on the selected path. Imminent events use a ten-second scale. |
-| Alternative lanes               | `~` marks a scheduled countdown and `+` marks an offset whose start time is unknown.         |
-| Loop icon and `×N`              | The current loop iteration.                                                                  |
-| Lane `(+N)` / timeline `… (+N)` | Additional actions in that lane / additional paths.                                          |
+| Timeline display                | Meaning                                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stopwatch / clock               | Fight elapsed time / countdown column.                                                                                                       |
+| Active row                      | An event is within its display duration. Its bar shows time left.                                                                            |
+| Confirmed upcoming row          | The event has a predicted time on the selected path. By default, bars cover the next 15 seconds and countdowns show tenths below 10 seconds. |
+| Alternative lanes               | `~` marks a scheduled countdown and `+` marks an offset whose start time is unknown.                                                         |
+| Repeat in the header            | The active iteration. A total appears when the encounter defines one. The inline loop marker can also accompany forecast rows.               |
+| Now and recent mechanics        | The line and history use spare height. Completed mechanics stay eligible for two seconds across repeat and phase changes.                    |
+| Lane `(+N)` / timeline `… (+N)` | Additional actions in that lane / additional paths.                                                                                          |
 
-Active and imminent mechanics have priority in short windows. Lanes show their first action before later actions when space allows. Hidden rows can still synchronize the timeline and fire cues.
+Amber shading and a left stripe mark active mechanics. When none are active, the next confirmed mechanics at the same time share the highlight. Later progress bars use teal. Violet marks path confirmations, repeats and merges. A check and a brief right stripe identify the selected path. Both light and dark styles use these cues.
+
+Active and imminent mechanics have priority in short windows. When none are imminent, the next confirmed mechanic retains space. Lanes show their first action before later actions when space allows. When space is tight, the overlay compares column widths and shares height across consecutive choices to show as many first actions as possible. Visible paths keep their original order. As the window grows, the Now line and history appear only when the visible lanes still fit. Resizing or temporarily hiding the history leaves the original two-second window intact. Hidden rows can still synchronize the timeline and fire cues.
+
+Narrow headers can shorten route and repeat labels to `#2` and `2/3`. Hiding transition labels keeps the selected lane's movement. Between recorded inputs, replay advances the displayed timeline to the playback position without moving the recorded input cursor.
+
+The header reserves space for omitted paths, then displays the latest transition or current route and repeat status alongside the phase name when space allows. A direct recovery into a join target does not announce a merge. When a visible path is confirmed, its lane gets a check mark and its mechanics move into the main list with their live countdowns. The previous and current repeat labels briefly overlap as their opacity changes. A repeat marked **scheduled** has yet to begin.
+
+In **Overlay**, change the target frame rate, motion and recent history. Expand **Advanced timeline settings** to change the progress range, transition labels or countdown precision. Active casts animate for their full duration regardless of progress range. On short overlays, recent history yields space to imminent mechanics. When rows would overlap during a transition, the list settles into its new positions immediately and the selected lane can still expand horizontally. Pausing training or replay freezes transitions and notices until playback resumes. Reduced motion keeps the new layout in place while changing emphasis.
 
 ### Placement problems
 

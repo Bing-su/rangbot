@@ -64,6 +64,8 @@ showSpread = "여름여울 산개"
 "Striking Dummy" = "$t(terms.dummyTarget)"
 
 [timeline]
+"^Opening practice$" = "시작 구간 훈련"
+"^Repeat practice$" = "반복 구간 훈련"
 "^Summerford Training$" = "여름여울 농장 훈련"
 "^Spread$" = "산개"
 "^Stack$" = "집합"

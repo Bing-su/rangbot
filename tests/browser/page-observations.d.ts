@@ -25,6 +25,7 @@ declare global {
   var surfaceMessages: string[] | undefined;
   var timelineLabels: string[] | undefined;
   var timelinePaints: number | undefined;
+  var trainingBarWidths: [number, number][] | undefined;
 }
 
 // oxlint-disable-next-line unicorn/require-module-specifiers -- Global augmentation requires a module.

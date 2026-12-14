@@ -26,6 +26,7 @@
     scale,
     style,
     density,
+    timelineOptions,
     speechEnabled,
     soundEnabled,
     overlayTimeline,
@@ -40,6 +41,7 @@
     scale: number;
     style: OverlayFrame["style"];
     density: OverlayFrame["timelineDensity"];
+    timelineOptions: NonNullable<OverlayFrame["timelineOptions"]>;
     speechEnabled: boolean;
     soundEnabled: boolean;
     overlayTimeline: boolean;
@@ -55,6 +57,7 @@
     demo = summerfordDemo.create("automatic"),
     catalog: Awaited<ReturnType<typeof content.createI18n>> | undefined = $state(),
     lastAt = 0,
+    runId = 0,
     leaseAt = -Infinity;
 
   const playbackState = $derived.by(() => {
@@ -117,11 +120,19 @@
             scale,
             style,
             timelineDensity: density,
+            timelineOptions,
             surfaceSizes,
             surfaceOpacity: opacity,
           },
         );
-      frame = model.frame;
+      frame = {
+        ...model.frame,
+        timelineKey:
+          model.frame.timelineKey === undefined
+            ? undefined
+            : `training:${runId}:${model.frame.timelineKey}`,
+        playback: { sampledAtMs: lastAt, positionMs: elapsedMs, playing: running },
+      };
       onFrame(frame);
       if (!announce) {
         return;
@@ -167,6 +178,7 @@
     },
     restart = (selected: typeof scene) => {
       scene = selected;
+      runId += 1;
       speech.cancel();
       sound.cancel();
       demo = summerfordDemo.create(scene);
@@ -214,13 +226,15 @@
           hostClient.previewSurface("alerts");
           leaseAt = now;
         }
-        if (running) {
+        const wasRunning = running;
+        if (wasRunning) {
           elapsedMs = Math.min(summerfordDemo.durationMs, elapsedMs + Math.round(now - lastAt));
         }
-        update(running);
+        lastAt = now;
         if (elapsedMs === summerfordDemo.durationMs) {
           running = false;
         }
+        update(wasRunning);
       }
       lastAt = now;
     }, 100);
@@ -273,8 +287,14 @@
         onclick={() => {
           if (!enabled || elapsedMs === summerfordDemo.durationMs) restart(scene);
           else {
+            const now = performance.now();
+            const wasRunning = running;
+            if (wasRunning) {
+              elapsedMs = Math.min(summerfordDemo.durationMs, elapsedMs + Math.round(now - lastAt));
+            }
             running = !running;
-            lastAt = performance.now();
+            lastAt = now;
+            update(wasRunning);
           }
         }}
         >{#if running}<Pause aria-hidden="true" />{:else}<Play aria-hidden="true" />{/if}</Button

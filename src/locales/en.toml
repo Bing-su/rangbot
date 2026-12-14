@@ -141,6 +141,21 @@ remaining = "Time remaining (s)"
 relative = "After branch or merge (s)"
 scheduled = "Scheduled countdown (s)"
 
+[overlay.timeline.preferences]
+advanced = "Advanced timeline settings"
+fps = "Timeline frame rate (FPS)"
+motion = "Timeline motion"
+history = "Recent mechanics"
+progressSeconds = "Progress bar range (s)"
+decimals = "Countdown decimals"
+structure = "Show timeline transitions"
+none = "Off"
+reduced = "Reduced motion"
+brief = "Brief"
+smooth = "Smooth"
+always = "Always"
+imminent = "Under 10 seconds"
+
 [overlay.delivery]
 title = "Timeline delivery"
 measure = "Measure timeline for 5 seconds"

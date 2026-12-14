@@ -64,6 +64,8 @@ showSpread = "rangbot spread"
 "Striking Dummy" = "$t(terms.dummyTarget)"
 
 [timeline]
+"^Opening practice$" = "Opening practice"
+"^Repeat practice$" = "Repeat practice"
 "^Summerford Training$" = "Summerford Farms training"
 "^Spread$" = "Spread"
 "^Stack$" = "Stack"

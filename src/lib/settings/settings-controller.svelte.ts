@@ -145,6 +145,7 @@ const create = (options: Options) => {
       soundEnabled: state.soundEnabled,
       speechEnabled: state.speechEnabled,
       timelineDensity: state.timelineDensity,
+      timelineOptions: state.timelineOptions,
       triggerOptions: candidateOptions,
       uiLanguage: state.uiLanguage ?? options.languages().uiLanguage,
       version: settings.version,

@@ -143,6 +143,7 @@
         return index % 2 === 0 ? { ...row, icon: "mechanic.raidwide" as const } : row;
       }),
       timelineDensity: preferences.state.timelineDensity,
+      timelineOptions: preferences.state.timelineOptions,
     }),
     settingsPreviewFrame = (): OverlayFrame => {
       const frame = diagnosticFrame();
@@ -204,6 +205,14 @@
         preferences.state.overlaySample = "unavailable";
       }
     },
+    overlayAppearance = $derived({
+      scale: preferences.state.overlayScale,
+      style: preferences.state.overlayStyle,
+      timelineDensity: preferences.state.timelineDensity,
+      timelineOptions: preferences.state.timelineOptions,
+      surfaceSizes: preferences.state.surfaceSizes,
+      surfaceOpacity: preferences.state.opacitySettings,
+    }),
     livePresentation = $derived(
       overlayModel.create(
         liveState,
@@ -216,16 +225,12 @@
           contentFor,
         },
         {
+          ...overlayAppearance,
           overlayAlerts:
             preferences.state.overlayAlerts &&
             alertOutput.includesText(preferences.state.alertOutput),
           overlayTimeline: preferences.state.overlayTimeline,
           alertDurationMs,
-          scale: preferences.state.overlayScale,
-          style: preferences.state.overlayStyle,
-          timelineDensity: preferences.state.timelineDensity,
-          surfaceSizes: preferences.state.surfaceSizes,
-          surfaceOpacity: preferences.state.opacitySettings,
         },
       ),
     ),
