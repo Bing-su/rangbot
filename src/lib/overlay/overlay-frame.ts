@@ -14,7 +14,16 @@ type TimelineRow = {
   loopMember?: boolean | undefined;
   importance?: "low" | "high" | undefined;
   countdownLabel?: string | undefined;
-  kind?: "event" | "option" | "merge" | "loop" | "truncated" | "error" | "waiting" | undefined;
+  kind?:
+    | "event"
+    | "option"
+    | "merge"
+    | "loop"
+    | "truncated"
+    | "error"
+    | "waiting"
+    | "gap"
+    | undefined;
   relative?: boolean | undefined;
   group?: string | undefined;
   originBasis?: "observed" | "scheduled" | "unknown" | undefined;

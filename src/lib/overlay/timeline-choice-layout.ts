@@ -8,9 +8,12 @@ interface Row {
   ordinal: number;
   left?: number;
   width?: number;
+  sharesCountdown?: boolean;
+  focused?: boolean;
+  optionKey?: string | undefined;
 }
 type Option = TimelineOption;
-type Band = { options: Option[]; firstHeight: number };
+type Band = { options: Option[]; firstHeight: number; index: number };
 type ShownBand = { options: Option[]; heights: number[] };
 type ChoiceMetrics = {
   width: number;
@@ -18,14 +21,18 @@ type ChoiceMetrics = {
   minimumWidth: (entry: Entry) => number;
   stackedHeight: (entry: Entry) => number;
 };
-type Bands = {
+type Fit = {
   bands: Band[];
+  take: number;
   columns: number;
+  count: number;
+  height: number;
+};
+type Choice = {
+  fits: Fit[];
   optionCount: number;
   firstActionsHeight: number;
 };
-
-type Choice = Bands & { shortOptions?: Bands };
 
 const choiceHeaderHeight = 22;
 const maximumColumns = 4;
@@ -40,13 +47,8 @@ function firstActionWidth({ label, actions }: Option, { minimumWidth }: ChoiceMe
   return first === undefined ? headerWidth : Math.max(headerWidth, minimumWidth(first));
 }
 
-function columnsFor(options: readonly Option[], metrics: ChoiceMetrics) {
-  const widest = Math.max(1, ...options.map((option) => firstActionWidth(option, metrics)));
-  return Math.max(1, Math.min(maximumColumns, options.length, Math.floor(metrics.width / widest)));
-}
-
 function optionRows(
-  { label, actions, omitted }: Option,
+  { id, label, actions, omitted, confirmationKey }: Option,
   { top, left, width }: { top: number; left: number; width: number },
   heights: readonly number[],
 ): Row[] {
@@ -54,12 +56,13 @@ function optionRows(
   const hidden = omitted + actions.length - shown.length;
   const rows: Row[] = [
     {
-      entry: optionHeader(hidden > 0 ? `${label} (+${hidden})` : label),
+      entry: { ...optionHeader(hidden > 0 ? `${label} (+${hidden})` : label), id },
       top,
       left,
       width,
       height: choiceHeaderHeight,
       ordinal: 2,
+      optionKey: confirmationKey,
     },
   ];
   let actionTop = top + choiceHeaderHeight;
@@ -75,6 +78,7 @@ function optionRows(
       width,
       height,
       ordinal: 2,
+      optionKey: confirmationKey,
     });
     actionTop += height;
   }
@@ -92,10 +96,8 @@ function actionHeight(
   return columns === 1 ? Math.max(stride, ...entries.map(stackedHeight)) : stride;
 }
 
-function prepareBands(options: readonly Option[], metrics: ChoiceMetrics): Bands {
-  const columns = columnsFor(options, metrics);
+function prepareBands(options: readonly Option[], columns: number, metrics: ChoiceMetrics): Fit[] {
   const bands: Band[] = [];
-  let firstActionsHeight = 0;
   for (let start = 0; start < options.length; start += columns) {
     const band = options.slice(start, start + columns);
     const firstHeight = actionHeight(
@@ -103,35 +105,40 @@ function prepareBands(options: readonly Option[], metrics: ChoiceMetrics): Bands
       columns,
       metrics,
     );
-    bands.push({ options: band, firstHeight });
-    firstActionsHeight += choiceHeaderHeight + firstHeight;
+    bands.push({ options: band, firstHeight, index: start });
   }
-  return { bands, columns, optionCount: options.length, firstActionsHeight };
+  if (columns === 1) {
+    bands.sort((left, right) => left.firstHeight - right.firstHeight);
+  }
+  let height = 0;
+  let count = 0;
+  return bands.map((band, index) => {
+    height += choiceHeaderHeight + band.firstHeight;
+    count += band.options.length;
+    return { bands, columns, take: index + 1, count, height };
+  });
 }
 
 function prepareTimelineChoice(options: readonly Option[], metrics: ChoiceMetrics): Choice {
-  const bands = prepareBands(options, metrics);
-  if (bands.columns > 1) {
-    return bands;
-  }
-  const short = options.filter((option) => firstActionWidth(option, metrics) <= metrics.width / 2);
-  return short.length < 2 ? bands : { ...bands, shortOptions: prepareBands(short, metrics) };
-}
-
-function fitBands({ bands, optionCount, columns }: Bands, available: number) {
-  const shown: ShownBand[] = [];
-  let remaining = available;
-  let hidden = optionCount;
-  for (const { options, firstHeight } of bands) {
-    const height = choiceHeaderHeight + firstHeight;
-    if (height > remaining) {
+  const widths = options.map((option) => firstActionWidth(option, metrics));
+  const fits: Fit[] = [];
+  let firstActionsHeight = 0;
+  // A wider option joining the two-column set must not displace three shorter paths.
+  for (let columns = Math.min(maximumColumns, options.length); columns >= 1; columns -= 1) {
+    const eligible = options.filter(
+      (_, index) => columns === 1 || (widths[index] ?? Infinity) * columns <= metrics.width,
+    );
+    if (eligible.length < columns) {
       continue;
     }
-    shown.push({ options, heights: [firstHeight] });
-    remaining -= height;
-    hidden -= options.length;
+    const candidates = prepareBands(eligible, columns, metrics);
+    fits.push(...candidates);
+    if (eligible.length === options.length) {
+      firstActionsHeight = candidates.at(-1)?.height ?? 0;
+      break;
+    }
   }
-  return { shown, remaining, hidden, columns };
+  return { fits, optionCount: options.length, firstActionsHeight };
 }
 
 function expandBands(
@@ -166,14 +173,47 @@ function expandBands(
 }
 
 function fitChoice(choice: Choice, available: number) {
-  const full = fitBands(choice, available);
-  if (full.hidden === 0 || choice.shortOptions === undefined) {
-    return full;
+  let best: Fit | undefined;
+  for (const fit of choice.fits) {
+    if (fit.height <= available && (best === undefined || fit.count > best.count)) {
+      best = fit;
+    }
   }
-  const short = fitBands(choice.shortOptions, available);
-  short.hidden += choice.optionCount - choice.shortOptions.optionCount;
-  // An option that cannot share a row must not force the remaining options to stack.
-  return short.hidden < full.hidden ? short : full;
+  return best;
+}
+
+type Allocation = {
+  height: number;
+  last?: { choice: Choice; height: number; previous: Allocation };
+};
+
+// Keep only the cheapest way to show each path count. Whole bands from later
+// choices can fit in the space taken by a single wrapped action.
+function allocateChoices(choices: Iterable<Choice>, available: number): Map<Choice, number> {
+  let plans = new Map<number, Allocation>([[0, { height: 0 }]]);
+  for (const choice of choices) {
+    const next = new Map(plans);
+    for (const fit of choice.fits) {
+      if (fit.height > available) {
+        continue;
+      }
+      for (const [count, previous] of plans) {
+        const total = count + fit.count;
+        const height = previous.height + fit.height;
+        if (height <= available && height < (next.get(total)?.height ?? Infinity)) {
+          next.set(total, { height, last: { choice, height: fit.height, previous } });
+        }
+      }
+    }
+    plans = next;
+  }
+  const result = new Map<Choice, number>();
+  let last = plans.get(Math.max(...plans.keys()))?.last;
+  while (last !== undefined) {
+    result.set(last.choice, last.height);
+    last = last.previous.last;
+  }
+  return result;
 }
 
 type ChoiceLayout = { rows: Row[]; bottom: number; hidden: number };
@@ -184,10 +224,18 @@ function timelineChoiceLayout(
   available: number,
   metrics: ChoiceMetrics,
 ): ChoiceLayout {
-  const { shown, remaining, hidden, columns } = fitChoice(choice, available);
+  const fit = fitChoice(choice, available);
+  if (fit === undefined) {
+    return { rows: [], bottom: top, hidden: choice.optionCount };
+  }
+  const { columns, bands, take } = fit;
+  const hidden = choice.optionCount - fit.count;
+  const selected = bands.slice(0, take);
+  selected.sort((left, right) => left.index - right.index);
+  const shown = selected.map(({ options, firstHeight }) => ({ options, heights: [firstHeight] }));
   const columnWidth = metrics.width / columns;
   if (hidden === 0) {
-    expandBands(shown, remaining, columns, metrics);
+    expandBands(shown, available - fit.height, columns, metrics);
   }
   const rows: Row[] = [];
   let bottom = top;
@@ -206,5 +254,5 @@ function timelineChoiceLayout(
   return { rows, bottom, hidden };
 }
 
-export { choiceHeaderHeight, prepareTimelineChoice, timelineChoiceLayout };
-export type { Row };
+export { allocateChoices, choiceHeaderHeight, prepareTimelineChoice, timelineChoiceLayout };
+export type { Row, Choice, ChoiceMetrics };

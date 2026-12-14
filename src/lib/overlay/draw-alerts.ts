@@ -3,6 +3,7 @@ import { severityOrder } from "$src/engine/alert-presentation";
 import { alertCountdown } from "./alert-countdown";
 import { type DrawingCanvas, type DrawingContext, canvasContext } from "./canvas-context";
 import { drawInstruction } from "./draw-instruction";
+import { overlayFont, overlayNumberFont } from "./overlay-font";
 import type { OverlayFrame } from "./overlay-frame";
 import type { IconLoader } from "./overlay-icons";
 import { presentation } from "./overlay-presentation";
@@ -31,8 +32,8 @@ type Prepared = {
   background: string;
 };
 type Row = Prepared & { top: number; graphicSize: number };
-const standardFont = "600 20px sans-serif",
-  compactFont = "600 16px sans-serif",
+const standardFont = `600 20px ${overlayFont}`,
+  compactFont = `600 16px ${overlayFont}`,
   standardLineHeight = 26,
   compactLineHeight = 20,
   textPadding = 8,
@@ -361,7 +362,7 @@ const standardFont = "600 20px sans-serif",
         context.drawImage(row.clock, x, y - 8, 16, 16);
         context.restore();
       }
-      context.font = "600 18px monospace";
+      context.font = `600 18px ${overlayNumberFont}`;
       context.textAlign = "right";
       context.strokeStyle = "#101318";
       context.fillStyle = row.color;
@@ -414,7 +415,7 @@ const standardFont = "600 20px sans-serif",
       if (layout.showOverflow) {
         foreground.textAlign = "center";
         foreground.fillStyle = "#f1f5f9";
-        foreground.font = "14px sans-serif";
+        foreground.font = `14px ${overlayFont}`;
         const count = new Intl.NumberFormat(frame.language).format(layout.hidden);
         foreground.fillText(`… (+${count})`, width / 2, layout.top + 14);
       }

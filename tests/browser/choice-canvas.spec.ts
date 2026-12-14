@@ -32,18 +32,19 @@ for (const width of [320, 640, 1100]) {
         "Serpentine Scourge Right",
         "Raptor Knuckles Northeast",
         "Raptor Knuckles Northwest",
-        "~15.1",
+        "~16",
       ]),
     );
 
     await page.goto(`/tests/browser/choice-canvas.html?width=${width}&selected`);
     await expect(page.locator("canvas")).toHaveAttribute("data-ready", "true");
     const selected = await labels();
+    expect(selected).toContain("Path 1 confirmed");
     const firstScourge = selected.indexOf("Serpentine Scourge Left");
     expect(firstScourge).toBeGreaterThanOrEqual(0);
-    expect(selected[firstScourge + 1]).toBe("12.5");
+    expect(selected[firstScourge + 1]).toBe("13");
     // Later R12S choices can contain the same names. Only the current choice is resolved.
-    expect(selected).not.toContain("~12.5");
+    expect(selected).not.toContain("~13");
     expect(errors).toEqual([]);
   });
 }

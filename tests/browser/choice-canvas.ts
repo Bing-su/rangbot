@@ -82,5 +82,5 @@ const canvas = document.querySelector("canvas");
 if (canvas === null) {
   throw new Error("Missing canvas");
 }
-await drawOverlay(canvas, frame);
+await drawOverlay(canvas, { ...frame, renderAtMs: 0 });
 canvas.dataset.ready = "true";

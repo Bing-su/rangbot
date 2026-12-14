@@ -47,6 +47,22 @@ const space = {
   minimumWidth: () => 240,
   stackedHeight: () => 28,
 };
+
+it("never trades two visible paths for one wrapped path as the window grows", () => {
+  const options = candidates(3);
+  const visible = (available: number) =>
+    layout(options, {
+      ...space,
+      maximumHeight: space.top + 8 + available,
+      stackedHeight: ({ label }) => (label.startsWith("Path 0") ? 100 : 28),
+    })
+      .rows.filter(({ entry }) => entry.kind === "event")
+      .map(({ entry }) => entry.label);
+  for (const height of [100, 121, 122, 221]) {
+    expect(visible(height)).toEqual(["Path 1 attack 0", "Path 2 attack 0"]);
+  }
+  expect(visible(222)).toEqual(["Path 0 attack 0", "Path 1 attack 0", "Path 2 attack 0"]);
+});
 it.each([
   [320, 1],
   [640, 2],

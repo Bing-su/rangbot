@@ -5,7 +5,10 @@ import { createOverlayRenderer } from "./draw-overlay";
 import type { OverlayFrame, TimelineChoice, TimelineRow } from "./overlay-frame";
 import type { IconLoader } from "./overlay-icons";
 import { surfaceOpacity } from "./surface-opacity";
+import { surfacePlan } from "./surface-plan";
 import { surfaceSize } from "./surface-size";
+import { timelineViewport } from "./timeline-layout";
+import { timelineOptions } from "./timeline-options";
 import { visibleAlerts } from "./visible-alerts";
 
 vi.setConfig({ testTimeout: 5000 });
@@ -94,6 +97,86 @@ const recordingCanvas = (
     timelineDensity: "compact",
   };
 
+it("moves a surviving occurrence without retaining a cancelled prediction as history", async () => {
+  const { canvas, positions } = recordingCanvas();
+  const drawAt = async (input: OverlayFrame) => {
+    positions.length = 0;
+    await drawOverlay(canvas, input);
+  };
+  const yOf = (label: string) => positions.find(({ text }) => text === label)?.y;
+  const old = {
+    kind: "event",
+    id: "old",
+    label: "Completed hit",
+    remaining: "",
+    remainingMs: 100,
+  } as const;
+  const cancelled = { ...old, id: "cancelled", label: "Cancelled prediction", remainingMs: 3000 };
+  const next = { ...old, id: "next", label: "Next hit", remainingMs: 4000 };
+  const encounter = {
+    ...frame,
+    title: "Fight",
+    timelineKey: "encounter",
+    renderAtMs: 0,
+    timeline: [old, cancelled, next],
+    timelineStatus: {
+      nowLabel: "Now",
+      gapLabel: "· {time} s ·",
+      clockKey: "fight",
+      originMs: 0,
+      synchronizationLabel: "Resynchronized {time} s",
+      completed: {},
+      signals: [],
+    },
+  } satisfies OverlayFrame;
+  await drawAt(encounter);
+  const originalY = yOf("Next hit") ?? 0;
+  const after = {
+    ...encounter,
+    timeline: [{ ...next, remainingMs: 3800 }],
+    timelineStatus: {
+      ...encounter.timelineStatus,
+      completed: { old: { age: 100, label: old.label } },
+    },
+  };
+  await drawAt({ ...after, renderAtMs: 200 });
+  expect(yOf("Next hit")).toBe(originalY);
+  expect(yOf("Completed hit")).toBeLessThan(yOf("Now") ?? 0);
+  await drawAt({ ...after, renderAtMs: 300, timeOffsetMs: 100 });
+  const animatedY = yOf("Next hit") ?? 0;
+  expect(animatedY).toBeLessThan(originalY);
+  expect(positions.at(-1)?.text).toBe("3.7");
+  await drawAt({ ...after, renderAtMs: 600, timeOffsetMs: 400 });
+  expect(yOf("Next hit")).toBeLessThan(animatedY);
+  expect(yOf("Cancelled prediction")).toBeUndefined();
+});
+
+it("keeps simultaneous authored mechanics separate while sharing their timer", async () => {
+  const { canvas, labels, rectangles } = recordingCanvas();
+  const timer = {
+    remaining: "",
+    remainingMs: 5500,
+    displayGroup: "overlap",
+    countdownLabel: "Impact",
+  };
+  await drawOverlay(canvas, {
+    ...frame,
+    timeline: [
+      { ...timer, label: "Raidwide" },
+      { ...timer, label: "Spread" },
+      { ...timer, label: "Move", remainingMs: 6000 },
+    ],
+  });
+  expect(labels.map(({ text }) => text).filter((label) => label !== "")).toEqual([
+    "Raidwide",
+    "Impact 5.5",
+    "Spread",
+    "Move",
+    "Impact 6.0",
+  ]);
+  expect(rectangles.filter(({ height }) => height === 2)).toHaveLength(2);
+});
+
 function choice(
   id: string,
   actions: readonly string[],
@@ -168,9 +251,14 @@ it("keeps an active mechanic and counts hidden paths in the header when no row f
   expect(labels.map(({ text }) => text)).toEqual(["Fight", "00:00", "… (+2)", "Active", "2.0"]);
 });
 
-it.each([false, true])(
-  "gives the only row to the imminent action across encounter orders (%s)",
-  async (swap) => {
+it.each([
+  { swap: false, remainingMs: 1000, timer: "1.0" },
+  { swap: true, remainingMs: 1000, timer: "1.0" },
+  { swap: false, remainingMs: 11000, timer: "11" },
+  { swap: true, remainingMs: 11000, timer: "11" },
+])(
+  "gives the only row to the nearest action at $remainingMs ms (swap $swap)",
+  async ({ swap, remainingMs, timer }) => {
     const { canvas, labels } = recordingCanvas();
     const selected = {
       kind: "event",
@@ -179,12 +267,12 @@ it.each([false, true])(
       remaining: "",
       remainingMs: 12500,
     } as const;
-    const imminent = {
+    const nearest = {
       kind: "event",
       label: "Dodge now",
       route: "common",
       remaining: "",
-      remainingMs: 1000,
+      remainingMs,
     } as const;
     await drawOverlay(canvas, {
       ...frame,
@@ -192,9 +280,9 @@ it.each([false, true])(
       scale: 150,
       timelineDensity: "comfortable",
       surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height: 120 } },
-      timeline: swap ? [imminent, selected] : [selected, imminent],
+      timeline: swap ? [nearest, selected] : [selected, nearest],
     });
-    expect(labels.map(({ text }) => text)).toEqual(["Fight", "00:00", "Dodge now", "1.0"]);
+    expect(labels.map(({ text }) => text)).toEqual(["Fight", "00:00", "Dodge now", timer]);
   },
 );
 
@@ -266,6 +354,27 @@ it("reserves space for every imminent action ahead of candidates", async () => {
     "Second attack",
     "8.0",
     "… (+2)",
+  ]);
+});
+
+it("keeps the layout between frames and promotes a mechanic at the imminent boundary", async () => {
+  const { canvas, labels } = recordingCanvas();
+  const snapshot: OverlayFrame = {
+    ...frame,
+    title: "Fight",
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 400, height: 160 } },
+    timeline: [
+      choice("first", ["Left", "Right"]),
+      { label: "Next action", remaining: "", remainingMs: 10200, originBasis: "scheduled" },
+    ],
+  };
+  await drawOverlay(canvas, snapshot);
+  expect(labels[2]?.text).not.toBe("Next action");
+  labels.length = 0;
+  await drawOverlay(canvas, { ...snapshot, timeOffsetMs: 201 });
+  expect(labels.slice(2, 4)).toEqual([
+    { text: "Next action", color: "#f8fafc" },
+    { text: "~10.0", color: "#aecaf3" },
   ]);
 });
 
@@ -386,6 +495,64 @@ it("keeps the first action of three candidates ahead of distant regular rows", a
   ]);
 });
 
+it("keeps three short paths when a wider path starts fitting in two columns", () => {
+  const { canvas } = recordingCanvas();
+  const timeline = [choice("paths", ["Left", "Back", "Move", "A".repeat(17)])];
+  for (const width of [420, 423, 424, 450]) {
+    const { visible } = timelineViewport(canvas, {
+      ...frame,
+      title: "Fight",
+      timelineDensity: "comfortable",
+      surfaceSizes: { ...frame.surfaceSizes, timeline: { width, height: 120 } },
+      timeline,
+    });
+    const hits = visible.entries.filter((item) => item.kind === "event");
+    expect(hits.map((item) => item.label)).toEqual(["Left", "Back", "Move"]);
+  }
+});
+
+const namedStatus = {
+  phase: "Opening",
+  nowLabel: "Now",
+  gapLabel: "Gap",
+  clockKey: "fight",
+  originMs: 0,
+  synchronizationLabel: "Sync",
+  signals: [],
+  completed: {},
+};
+
+it("preserves visible path count across consecutive choices and header changes", () => {
+  const { canvas } = recordingCanvas();
+  const timeline = [
+    choice("first", ["A".repeat(70), "B".repeat(70)]),
+    choice("next", ["Left", "Back"]),
+  ];
+  const count = (width: number, height: number) => {
+    const { visible } = timelineViewport(canvas, {
+      ...frame,
+      title: "Fight",
+      timelineStatus: namedStatus,
+      timelineDensity: "comfortable",
+      surfaceSizes: { ...frame.surfaceSizes, timeline: { width, height } },
+      timeline,
+    });
+    expect(visible.rows.every((row) => row.top + row.height <= height - 8)).toBe(true);
+    return visible.entries.filter((item) => item.kind === "option").length;
+  };
+  expect(count(240, 142)).toBe(2);
+  expect(count(240, 144)).toBe(2);
+  expect(count(300, 128)).toBe(2);
+  expect(count(304, 128)).toBe(2);
+  let previous = 0;
+  for (let height = 120; height <= 400; height += 1) {
+    const paths = count(240, height);
+    expect(paths).toBeGreaterThanOrEqual(previous);
+    previous = paths;
+  }
+  expect(previous).toBe(4);
+});
+
 it("counts omitted candidates across successive choices in one place", async () => {
   const { canvas, labels } = recordingCanvas();
   await drawOverlay(canvas, {
@@ -456,7 +623,7 @@ it("keeps physical bounds as rows disappear and uses distinct full-row timer tra
     rectangles.filter((rect) => rect.height === 2).map(({ width, color }) => ({ width, color })),
   ).toEqual([
     { width: 314, color: "#ffbd76" },
-    { width: 314, color: "#7ddcdf" },
+    { width: 628 * (1 / 3), color: "#7ddcdf" },
   ]);
   expect(labels.map(({ text }) => text)).toContain("+4.2");
   await drawOverlay(canvas, { ...sized, title: "Still running", timeline: [] });
@@ -717,7 +884,8 @@ it("gives all branch candidates equal weight and emphasizes the next known event
       { label: "Known second", remaining: "", remainingMs: 3000 },
     ],
   });
-  expect(fonts.slice(0, 4).every((font) => font.startsWith("600 "))).toBe(true);
+  expect(fonts.slice(0, 2).every((font) => font.startsWith("700 "))).toBe(true);
+  expect(fonts.slice(2, 4).every((font) => font.startsWith("600 "))).toBe(true);
   expect(fonts.slice(4).every((font) => font.startsWith("400 "))).toBe(true);
 });
 
@@ -761,7 +929,10 @@ it("draws separate clock countdowns, clamps at zero and retains the plain spoken
     expect(positions[index * 2 + 1]?.x).toBe(left + width - 9);
   }
   expect(fonts).toEqual(
-    Array.from({ length: 3 }, () => ["600 20px sans-serif", "600 18px monospace"]).flat(),
+    Array.from({ length: 3 }, () => [
+      '600 20px "Inter Variable", "Malgun Gothic", sans-serif',
+      '600 18px "Inter Tabular", "Inter Variable", "Malgun Gothic", sans-serif',
+    ]).flat(),
   );
   expect(timed.alerts[0]?.text).toBe("Move");
 });
@@ -849,3 +1020,355 @@ it("bounds cached text revisions instead of retaining every changing message", a
   await drawOverlay(canvas, original, "alerts");
   expect(measure.mock.calls.length).toBeGreaterThan(measured);
 });
+
+it("shows the merge together with a repeat starting on the same frame", async () => {
+  const { canvas, labels } = recordingCanvas();
+  const scene = { ...frame, title: "Fight", timelineKey: "fight", timelineStatus: namedStatus };
+  await drawOverlay(canvas, { ...scene, renderAtMs: 0 });
+  await drawOverlay(canvas, {
+    ...scene,
+    renderAtMs: 100,
+    timelineStatus: {
+      ...namedStatus,
+      signals: [
+        { id: "joined", icon: "structure.merge", label: "Merge" },
+        {
+          id: "repeat",
+          icon: "structure.loop",
+          label: "Repeat 1 / 3",
+          iteration: 1,
+          persistent: true,
+        },
+      ],
+    },
+  });
+  expect(labels.map(({ text }) => text)).toEqual(expect.arrayContaining(["Merge", "Repeat 1 / 3"]));
+});
+
+it("keeps a distant mechanic visible at maximum scale in the smallest window", async () => {
+  const { canvas, labels } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    title: "Fight",
+    scale: 150,
+    timelineDensity: "comfortable",
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 240, height: 120 } },
+    timeline: [{ label: "Later", remaining: "", remainingMs: 18000 }],
+  });
+  expect(labels.map((item) => item.text)).toContain("Later");
+});
+it("moves a localized countdown below a label when both would overlap", async () => {
+  const { canvas, positions } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 240, height: 120 } },
+    timeline: [
+      {
+        label: "Long action name",
+        remaining: "",
+        countdownLabel: "Impact",
+        originBasis: "scheduled",
+        remainingMs: 9500,
+      },
+    ],
+  });
+  const timer = positions.find((item) => item.text === "Impact ~9.5");
+  expect(timer?.y).toBeGreaterThan(
+    positions.find((item) => item.text === "Long action name")?.y ?? Infinity,
+  );
+});
+it.each([0, 1, 2] as const)(
+  "keeps all visible paths as Now and %i history slots become available",
+  (history) => {
+    const { canvas } = recordingCanvas();
+    const labels = [
+      "Serpentine Scourge Left",
+      "Serpentine Scourge Right",
+      "Raptor Knuckles Northeast",
+    ];
+    const scene: OverlayFrame = {
+      ...frame,
+      title: "Fight",
+      timelineStatus: namedStatus,
+      timelineDensity: "compact",
+      timelineOptions: { ...timelineOptions.defaults, history },
+      timeline: [{ label: "Soon", remaining: "", remainingMs: 2000 }, choice("routes", labels)],
+    };
+    const view = (height: number) =>
+      timelineViewport(canvas, {
+        ...scene,
+        surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height } },
+      }).visible;
+    for (let height = 219; height <= 272; height += 1) {
+      const visible = view(height);
+      expect(
+        visible.entries.filter((entry) => entry.kind === "event").map((entry) => entry.label),
+      ).toEqual(labels);
+      expect(visible.rows.every((row) => row.top + row.height <= height - 8)).toBe(true);
+    }
+    expect(view(235).showNow).toBe(false);
+    expect(view(236).showNow).toBe(true);
+    expect(view(272).pastSlots).toBe(history);
+  },
+);
+
+it.each([219, 220])("keeps five distant events with a %ipx viewport", (height) => {
+  const { canvas } = recordingCanvas();
+  const view = timelineViewport(canvas, {
+    ...frame,
+    title: "Fight",
+    timelineStatus: namedStatus,
+    timelineDensity: "comfortable",
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height } },
+    timeline: Array.from({ length: 5 }, (_, i) => ({
+      label: "Later " + i,
+      remaining: "",
+      remainingMs: 11000 + i * 2000,
+    })),
+  });
+  expect(view.visible.entries).toHaveLength(5);
+});
+it.each([219, 220])(
+  "keeps five imminent rows when crossing the history threshold at %ipx",
+  async (height) => {
+    const { canvas, labels } = recordingCanvas();
+    await drawOverlay(canvas, {
+      ...frame,
+      title: "Fight",
+      timelineKey: "fight",
+      renderAtMs: 0,
+      timelineStatus: namedStatus,
+      timelineDensity: "comfortable",
+      surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height } },
+      timeline: Array.from({ length: 6 }, (_, i) => ({
+        label: "Attack " + i,
+        remainingMs: 3000,
+        remaining: "",
+      })),
+    });
+    expect(labels.filter(({ text }) => text.startsWith("Attack"))).toHaveLength(5);
+  },
+);
+it("reserves the hidden candidate count even with a phase and a repeat label", async () => {
+  const { canvas, labels } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    title: "Fight",
+    timelineKey: "fight",
+    renderAtMs: 0,
+    timelineStatus: {
+      ...namedStatus,
+      signals: [{ id: "loop", icon: "structure.loop", persistent: true, label: "Repeat 1 / 3" }],
+    },
+    timelineDensity: "comfortable",
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height: 120 } },
+    timeline: [
+      { label: "First", remainingMs: 2000, remaining: "" },
+      { label: "Second", remainingMs: 3000, remaining: "" },
+      choice("first", ["Left", "Right"]),
+    ],
+  });
+  expect(labels.map(({ text }) => text)).toEqual(
+    expect.arrayContaining(["… (+2)", "Opening", "Repeat 1 / 3", "First", "Second"]),
+  );
+});
+
+it("shows the nearest countdown and wakes when its ten-second bar starts", () => {
+  const { canvas } = recordingCanvas();
+  const scene = {
+    ...frame,
+    title: "Fight",
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height: 120 } },
+    scale: 150,
+    timelineOptions: { ...timelineOptions.defaults, progressSeconds: 10 as const },
+    timeline: [
+      { label: "Far", remaining: "", remainingMs: 30000 },
+      { label: "Soon", remaining: "", remainingMs: 10500 },
+    ],
+  };
+  const { visible } = timelineViewport(canvas, scene);
+  expect(visible.entries.map((entry) => entry.label)).toEqual(["Soon"]);
+  expect(surfacePlan("timeline", scene, 0, false, false, visible)).toMatchObject({
+    animated: false,
+    nextChangeMs: 500,
+  });
+  const later = timelineViewport(canvas, { ...scene, timeOffsetMs: 500 });
+  expect(later.visible.entries.map((entry) => entry.label)).toEqual(["Soon"]);
+  expect(surfacePlan("timeline", scene, 500, false, false, later.visible).animated).toBe(true);
+});
+
+it("keeps the Now line clear when a spare history slot appears", async () => {
+  const { canvas, positions } = recordingCanvas();
+  const timeline = Array.from({ length: 5 }, (_, i) => ({
+    id: String(i),
+    label: "Hit " + i,
+    kind: "event" as const,
+    remaining: "",
+    remainingMs: 3000,
+  }));
+  const scene = {
+    ...frame,
+    timeline,
+    timelineKey: "fight",
+    timelineStatus: namedStatus,
+    title: "Fight",
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 380, height: 220 } },
+  };
+  await drawOverlay(canvas, { ...scene, renderAtMs: 0 });
+  const checkClearance = async (renderAtMs: number) => {
+    positions.length = 0;
+    await drawOverlay(canvas, { ...scene, timeline: timeline.slice(0, 4), renderAtMs });
+    const now = positions.find(({ text }) => text === "Now");
+    const hit = positions.find(({ text }) => text === "Hit 0");
+    expect((hit?.y ?? 0) - (now?.y ?? Infinity)).toBeGreaterThanOrEqual(20);
+  };
+  await checkClearance(100);
+  await checkClearance(125);
+  await checkClearance(200);
+  await checkClearance(400);
+});
+
+it("keeps the route and repetition numbers when full names cannot fit", async () => {
+  const { canvas, labels } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    title: "Fight",
+    timelineKey: "seek",
+    renderAtMs: 0,
+    scale: 150,
+    surfaceSizes: { ...frame.surfaceSizes, timeline: { width: 240, height: 240 } },
+    timelineStatus: {
+      ...namedStatus,
+      signals: [
+        {
+          id: "choice",
+          icon: "structure.selected",
+          persistent: true,
+          label: "Long name for path two",
+          compactLabel: "#2",
+        },
+        {
+          id: "repeat",
+          icon: "structure.loop",
+          persistent: true,
+          label: "Repeat 2 of 3",
+          iteration: 2,
+          compactLabel: "2/3",
+        },
+      ],
+    },
+  });
+  expect(labels.map((item) => item.text)).toEqual(expect.arrayContaining(["#2", "2/3"]));
+});
+it("restores both an active route and its iteration after a seek", async () => {
+  const { canvas, labels } = recordingCanvas();
+  await drawOverlay(canvas, {
+    ...frame,
+    title: "Fight",
+    timelineKey: "seek",
+    renderAtMs: 0,
+    timelineStatus: {
+      ...namedStatus,
+      signals: [
+        { id: "choice", icon: "structure.selected", persistent: true, label: "Left" },
+        {
+          id: "repeat",
+          icon: "structure.loop",
+          persistent: true,
+          label: "Repeat 2 / 3",
+          iteration: 2,
+        },
+      ],
+    },
+  });
+  expect(labels.map(({ text }) => text)).toEqual(expect.arrayContaining(["Left", "Repeat 2 / 3"]));
+});
+
+it.each([
+  { style: "light", focus: "#a45806", progress: "#227a83", selected: "#7040b8" },
+  { style: "dark", focus: "#ffbd76", progress: "#7ddcdf", selected: "#c4a7ff" },
+] as const)(
+  "highlights simultaneous confirmed actions independently of route selection in $style",
+  async ({ style, focus, progress, selected }) => {
+    const { canvas, rectangles, labels, fonts } = recordingCanvas();
+    const event = { remaining: "", remainingMs: 3500, kind: "event" } as const;
+    await drawOverlay(canvas, {
+      ...frame,
+      style,
+      title: "Fight",
+      timelineKey: "fight",
+      renderAtMs: 0,
+      timelineStatus: {
+        ...namedStatus,
+        signals: [
+          {
+            id: "route",
+            icon: "structure.selected",
+            confirmedOption: "left",
+            persistent: true,
+            label: "Left",
+          },
+        ],
+      },
+      timeline: [
+        { ...event, label: "Possible", route: "unresolved" },
+        { ...event, label: "Spread", displayGroup: "one" },
+        { ...event, label: "Stack", displayGroup: "one" },
+        { ...event, label: "Hit", countdownLabel: "Impact" },
+        { ...event, label: "Later", remainingMs: 4500 },
+        { ...event, label: "Offset", relative: true },
+      ],
+    });
+    expect(labels).toContainEqual({ text: "Left", color: selected });
+    expect(rectangles.filter((rect) => rect.width === 3 && rect.color === focus)).toHaveLength(3);
+    expect(rectangles.filter((rect) => rect.height === 2).map((rect) => rect.color)).toEqual([
+      focus,
+      focus,
+      progress,
+    ]);
+    for (const text of ["Spread", "Stack", "Hit", "Impact 3.5"]) {
+      expect(fonts[labels.findIndex((label) => label.text === text)]).toMatch(/^700 /);
+    }
+  },
+);
+
+it.each([
+  { style: "light", accent: "#7040b8", fill: "#8b5cf624" },
+  { style: "dark", accent: "#c4a7ff", fill: "#ac86ff30" },
+] as const)(
+  "uses the $style transition palette for repeat and merge markers and notices",
+  async ({ style, accent, fill }) => {
+    const { canvas, labels, rectangles } = recordingCanvas();
+    const scene: OverlayFrame = {
+      ...frame,
+      style,
+      title: "Fight",
+      timelineKey: "fight",
+      renderAtMs: 0,
+      timelineStatus: namedStatus,
+      timeline: [
+        { kind: "loop", label: "Iteration", remaining: "" },
+        { kind: "merge", label: "Join", remaining: "" },
+        { kind: "option", label: "Possible", remaining: "" },
+      ],
+    };
+    await drawOverlay(canvas, scene);
+    expect(labels).toContainEqual({ text: "Iteration", color: accent });
+    expect(labels).toContainEqual({ text: "Join", color: accent });
+    expect(labels).not.toContainEqual({ text: "Possible", color: accent });
+    await drawOverlay(canvas, {
+      ...scene,
+      renderAtMs: 100,
+      timelineStatus: {
+        ...namedStatus,
+        signals: [
+          { id: "branch", icon: "structure.merge", label: "Merge" },
+          { id: "repeat", icon: "structure.loop", label: "Repeat 2", persistent: true },
+        ],
+      },
+    });
+    expect(labels).toContainEqual({ text: "Merge", color: accent });
+    expect(labels).toContainEqual({ text: "Repeat 2", color: accent });
+    expect(rectangles.filter((rect) => rect.color === fill)).toHaveLength(2);
+  },
+);
