@@ -1,0 +1,16 @@
+{
+  "kind": "spikeCounts",
+  "live": 5,
+  "imported": 2,
+  "packetProfile": "Active",
+  "shapes": {
+    "networkZone": 1,
+    "networkCast": 2,
+    "parsedZone": 0,
+    "parsedCast": 0
+  },
+  "gameLogLanguage": {
+    "sourceId": "act-1",
+    "locale": null
+  }
+}

@@ -46,6 +46,11 @@ internal sealed partial class GameInputSession : IDisposable
     internal Stopwatch? InputClock => inputClock;
     // The buffer still holds the terminal record, but overlay updates must stop immediately.
     internal string? InputSource => input is { HasLostInput: false } ? inputSource : null;
+    // This observation belongs to the game process and can seed a new page's input connection.
+    internal string? ReadLogLanguage() =>
+        observedGameProcess is not null && Clock.ElapsedMilliseconds - observedMetadataAt <= 3000
+            ? observedLogLanguage : null;
+
     internal long LastSentSequence => lastSentSequence;
     internal Action? InputAvailable { get; set; }
 
@@ -80,6 +85,7 @@ internal sealed partial class GameInputSession : IDisposable
             ResetPacketEvidence();
             gameMemoryReader = null;
             observedGameProcess = null;
+            observedLogLanguage = null;
             packetAttachAttempts = 0;
             packetAttachFailures = 0;
             packetAttachLogId = null;

@@ -139,12 +139,12 @@ public static class FfxivSnapshot
     public static string? TryGetLocale(object? plugin)
         => ReadActiveRepository(plugin, "GetSelectedLanguageID", out _)?.ToString() switch
         {
-            "English" => "en",
-            "French" => "fr",
-            "German" => "de",
-            "Japanese" => "ja",
-            "Chinese" => "cn",
-            "Korean" => "ko",
+            "English" or "1" => "en",
+            "French" or "2" => "fr",
+            "German" or "3" => "de",
+            "Japanese" or "4" => "ja",
+            "Chinese" or "5" => "cn",
+            "Korean" or "6" => "ko",
             "TraditionalChinese" or "7" => "tc",
             _ => null,
         };

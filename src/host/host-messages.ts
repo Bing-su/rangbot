@@ -1,4 +1,5 @@
 import { surfaceSize } from "$src/lib/overlay/surface-size";
+import { languagePreferences } from "$src/settings/language-preferences";
 import { z } from "zod";
 
 // Keep incoming host contracts together; transport code validates against these schemas.
@@ -110,6 +111,12 @@ const captureCountsField = "shapes",
       kind: z.literal("spikeCounts"),
       live: z.number().int().nonnegative(),
       packetProfile: packetProfileSchema.optional(),
+      gameLogLanguage: z
+        .strictObject({
+          sourceId: z.string().nonempty(),
+          locale: languagePreferences.pluginLanguage.nullable(),
+        })
+        .optional(),
       [captureCountsField]: captureCountsSchema.optional(),
     })
     .transform(({ [captureCountsField]: captureCounts, ...counts }) => ({
@@ -119,6 +126,7 @@ const captureCountsField = "shapes",
   startSchema = z.strictObject({
     kind: z.literal("inputStarted"),
     sourceId: z.string().nonempty(),
+    logLanguage: languagePreferences.pluginLanguage.nullish(),
   }),
   overlayStatusSchema = z.strictObject({ kind: z.literal("overlayStatus"), ok: z.boolean() }),
   packetCaptureSchema = z.strictObject({

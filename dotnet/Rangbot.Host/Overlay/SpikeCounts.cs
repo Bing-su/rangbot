@@ -1,4 +1,5 @@
-using System.Globalization;
+using System.Collections.Generic;
+using System.Text.Json;
 
 namespace Rangbot.Host;
 
@@ -19,8 +20,21 @@ public enum PacketProfileStatus
 public static class SpikeCounts
 {
     /// <summary>Produces the diagnostic message accepted by the web preview.</summary>
-    public static string ToJson(long live, long imported, long networkZone, long networkCast, long parsedZone, long parsedCast, PacketProfileStatus packetProfile) =>
-        string.Format(CultureInfo.InvariantCulture,
-            "{{\"kind\":\"spikeCounts\",\"live\":{0},\"imported\":{1},\"shapes\":{{\"networkZone\":{2},\"networkCast\":{3},\"parsedZone\":{4},\"parsedCast\":{5}}},\"packetProfile\":\"{6}\"}}",
-            live, imported, networkZone, networkCast, parsedZone, parsedCast, packetProfile);
+    public static string ToJson(long live, long imported, long networkZone, long networkCast, long parsedZone,
+        long parsedCast, PacketProfileStatus packetProfile, string? sourceId = null, string? logLanguage = null)
+    {
+        Dictionary<string, object> counts = new()
+        {
+            ["kind"] = "spikeCounts",
+            ["live"] = live,
+            ["imported"] = imported,
+            ["shapes"] = new { networkZone, networkCast, parsedZone, parsedCast },
+            ["packetProfile"] = packetProfile.ToString(),
+        };
+        if (sourceId is not null)
+        {
+            counts["gameLogLanguage"] = new { sourceId, locale = logLanguage };
+        }
+        return JsonSerializer.Serialize(counts);
+    }
 }

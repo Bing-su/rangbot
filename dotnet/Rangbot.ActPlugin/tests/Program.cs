@@ -456,6 +456,7 @@ internal static class Program
         public System.Diagnostics.Process? GetCurrentFFXIVProcess();
         public uint GetCurrentTerritoryID();
         public string GetGameVersion();
+        public int GetSelectedLanguageID();
         public uint GetCurrentPlayerID();
         public IReadOnlyList<Combatant> GetCombatantList();
     }
@@ -479,6 +480,7 @@ internal static class Program
         System.Diagnostics.Process? IRepository.GetCurrentFFXIVProcess() => GameAttached ? System.Diagnostics.Process.GetCurrentProcess() : null;
         uint IRepository.GetCurrentTerritoryID() => Territory;
         string IRepository.GetGameVersion() => GameVersion;
+        int IRepository.GetSelectedLanguageID() => 6;
         uint IRepository.GetCurrentPlayerID() => 1;
         IReadOnlyList<Combatant> IRepository.GetCombatantList()
         {
@@ -821,6 +823,11 @@ internal static class Program
             || (bool)field("initialZoneResolved").GetValue(host)!)
         {
             throw new InvalidOperationException("A newer zone record must stop the territory retry while allowing the game version.");
+        }
+        MethodInfo logLanguage = hostType.GetMethod("ReadLogLanguage", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        if (!Equals(logLanguage.Invoke(host, null), "ko"))
+        {
+            throw new InvalidOperationException("The repository locale must remain available without a packet subscription.");
         }
         // The packet source may start before the initial territory is known.
         Type decoderType = assembly.GetType("Rangbot.Host.FfxivPacketLogs", true)!;

@@ -15,6 +15,8 @@ internal sealed partial class GameInputSession
 
     private string? observedGameRegion;
 
+    private string? observedLogLanguage;
+
     private long packetCallbacks;
 
     private long packetInvalidFrames;
@@ -178,6 +180,7 @@ internal sealed partial class GameInputSession
         zoneRevision++;
         gameMemoryReader = null;
         observedGameProcess = null;
+        observedLogLanguage = null;
         nextMemoryScan = 0;
         input?.ClearTerritorySnapshots();
         publishedGameVersion = null;

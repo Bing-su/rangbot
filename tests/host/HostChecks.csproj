@@ -10,6 +10,8 @@
     <None Include="../fixtures/player-snapshot.json" Link="player-snapshot.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/position-query-input.json" Link="position-query-input.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/spike-counts.json" Link="spike-counts.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/spike-counts-undetected.json" Link="spike-counts-undetected.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../fixtures/input-started.json" Link="input-started.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/chat-rules.json" Link="chat-rules.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/summerford-bow.json" Link="summerford-bow.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../fixtures/protocol-log-examples.json" Link="protocol-log-examples.json" CopyToOutputDirectory="PreserveNewest" />

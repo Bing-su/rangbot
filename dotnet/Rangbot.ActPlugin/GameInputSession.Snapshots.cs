@@ -127,6 +127,7 @@ internal sealed partial class GameInputSession
                 // Repository metadata is evidence even when packet callback attachment fails.
                 observedGameBuild = version;
                 observedGameRegion = region;
+                observedLogLanguage = locale;
                 observedMetadataAt = Clock.ElapsedMilliseconds;
                 if (samePacketSource)
                 {

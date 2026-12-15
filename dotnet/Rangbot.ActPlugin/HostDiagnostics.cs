@@ -75,7 +75,7 @@ internal sealed class HostDiagnostics(GameInputSession gameInput)
         if (!captureSerializationReady) { return; }
         PacketProfileStatus profile = gameInput.GetPacketProfileStatus();
         post(SpikeCounts.ToJson(counts.Live, counts.Imported, counts.ZoneNetwork, counts.CastNetwork,
-            counts.ZoneParsed, counts.CastParsed, profile));
+            counts.ZoneParsed, counts.CastParsed, profile, gameInput.InputSource, gameInput.ReadLogLanguage()));
         string capture = JsonSerializer.Serialize(gameInput.ReadCaptureStatus(profile), DiagnosticsJson);
         if (capture != postedCapture)
         {

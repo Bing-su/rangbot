@@ -79,6 +79,7 @@ internal static class Program
         CheckLogShapes();
         CheckCallbackLineSelection();
         CheckChatFilters();
+        CheckInputStarted();
         CheckSpikeCounts();
         CheckSurfaceDescriptors();
         CheckOverlayPositions();
@@ -2520,10 +2521,20 @@ internal static class Program
         Require(LogShapeClassifier.Classify("99|anything") == LogShape.Other && LogShapeClassifier.Classify(null) == LogShape.Other, "unknown inputs remain other");
     }
 
+    private static void CheckInputStarted()
+    {
+        JsonNode? expected = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "input-started.json")));
+        Require(JsonNode.DeepEquals(expected?[0], JsonNode.Parse(InputStarted.ToJson("act-1", "ko"))), "initial language must match the shared fixture");
+        Require(JsonNode.DeepEquals(expected?[1], JsonNode.Parse(InputStarted.ToJson("act-2", null))), "missing language must be explicit");
+    }
+
     private static void CheckSpikeCounts()
     {
         JsonNode? expected = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "spike-counts.json")));
-        Require(JsonNode.DeepEquals(expected, JsonNode.Parse(SpikeCounts.ToJson(5, 2, 1, 2, 0, 0, PacketProfileStatus.Active))), "diagnostic message must match the shared fixture");
+        Require(JsonNode.DeepEquals(expected, JsonNode.Parse(SpikeCounts.ToJson(5, 2, 1, 2, 0, 0, PacketProfileStatus.Active, "act-1", "ko"))), "diagnostic message must match the shared fixture");
+        JsonNode? undetected = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "spike-counts-undetected.json")));
+        Require(JsonNode.DeepEquals(undetected, JsonNode.Parse(SpikeCounts.ToJson(5, 2, 1, 2, 0, 0, PacketProfileStatus.Active, "act-1", null))), "missing locale must clear a previous observation");
+        Require(JsonNode.Parse(SpikeCounts.ToJson(5, 2, 1, 2, 0, 0, PacketProfileStatus.Active))?.AsObject().ContainsKey("gameLogLanguage") is false, "inactive sources must omit the observation");
     }
 
     private static void CheckSurfaceDescriptors()
