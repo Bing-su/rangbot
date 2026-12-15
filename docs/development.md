@@ -181,7 +181,7 @@ Review the draft, then copy or merge what is useful into maintained content. Kee
 
 The [recording schema and recorder](../src/engine/replay-recording.ts) own the versioned envelope, validation and retention limits. See [recording and exporting](ui-settings.md#diagnostics-and-recovery) and [local replay inspection](ui-settings.md#local-replay-inspection) for the user workflow.
 
-- Start at router creation and keep the full prefix of ordered observations, including ticks, gaps and unavailable query replies. Start a fresh recording for changes to source, context or registered content.
+- Start at router creation and keep the full prefix of ordered observations, including ticks, gaps and unavailable query replies. Start a fresh recording for source, manual context, content language or registered content changes. Automatic game-log language observations stay in the recording as ordered `logLanguageChanges`. Both inspection and timeline seeking apply them before the indexed input through `replay.recordedInputs`.
 - Keep `overlayEvent.payload` as a string to preserve large JSON integer tokens, and preserve the original query IDs and sample times. The recorder strips imported log payloads while retaining their ordering metadata for replay.
 - Use [`replay.runRecording(availableEncounters, recording)`](../src/engine/replay.ts) to validate input and restore the full encounter order. Query invocation offsets depend on that order, including encounters inactive in the recorded zone.
 - The [build fingerprint](../scripts/build-revision.ts) identifies web source and content. Replay executes the current code, so a changed fingerprint or changed query scheduling can prevent a comparison from reproducing historical output.

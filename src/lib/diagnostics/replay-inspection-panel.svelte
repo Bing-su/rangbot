@@ -89,7 +89,7 @@
     request: number,
   ): Promise<ReplayTimeline | undefined> {
     const inspection = createReplayInspection();
-    const timeline = collectReplayTimeline(recording.inputs);
+    const timeline = collectReplayTimeline(recording);
     try {
       let index = 0;
       for (const { input, frame } of replay.recordingFrames(registry, recording)) {

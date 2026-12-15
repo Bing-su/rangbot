@@ -346,3 +346,19 @@ it("allows the consumer to stop before a later invalid input is executed", () =>
   }
   expect(playback.next()).toEqual({ done: true, value: undefined });
 });
+
+it("accounts for detection before the first input without leaving a dangling change at the byte limit", () => {
+  const input = { kind: "tick", sequence: 1, elapsedMs: 0, sourceId: metadata.sourceId };
+  const recorder = createReplayRecorder(metadata);
+  recorder.append(input, "ko");
+  const saved = recorder.snapshot();
+  expect(replay.runRecording(encounters, saved).current.session.context.logLanguage).toBe("ko");
+  const bytes = new TextEncoder().encode(JSON.stringify(saved)).length;
+  const limited = createReplayRecorder(metadata, bytes - 1);
+  expect(limited.append(input, "ko")).toBe("limit");
+  expect(limited.snapshot()).toEqual({ ...metadata, inputs: [] });
+  for (const indices of [[1], [0, 0], [-1]]) {
+    const logLanguageChanges = indices.map((inputIndex) => ({ inputIndex, logLanguage: "ja" }));
+    expect(replayRecordingSchema.safeParse({ ...saved, logLanguageChanges }).success).toBe(false);
+  }
+});

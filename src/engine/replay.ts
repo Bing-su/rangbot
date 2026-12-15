@@ -51,6 +51,25 @@ const run = (encounter: unknown, input: unknown, context?: SessionContextInput) 
     }
     return { current, frames };
   },
+  // Inspection and seeking must apply the same observation before stepping an input.
+  recordedInputs = (
+    recording: Pick<z.output<typeof replayRecordingSchema>, "inputs" | "logLanguageChanges">,
+  ) => {
+    const languages = new Map(
+      recording.logLanguageChanges?.map(({ inputIndex, logLanguage }) => [inputIndex, logLanguage]),
+    );
+    return {
+      length: recording.inputs.length,
+      step(state: ReturnType<typeof router.create>, index: number) {
+        const logLanguage = languages.get(index);
+        const current =
+          logLanguage === undefined
+            ? state
+            : router.setContext(state, { ...state.sourceSession.context, logLanguage });
+        return router.step(current, recording.inputs[index]);
+      },
+    };
+  },
   recordingFrames = function* (
     encounters: readonly RouteDefinition[],
     recording: z.output<typeof replayRecordingSchema>,
@@ -67,8 +86,9 @@ const run = (encounter: unknown, input: unknown, context?: SessionContextInput) 
       return { id, encounter: entry.encounter, zoneIds: entry.zoneIds };
     });
     let current = router.create(ordered, recording.sourceId, recording.context);
-    for (const event of recording.inputs) {
-      const frame = router.step(current, event);
+    const inputs = recordedInputs(recording);
+    for (const [index, event] of recording.inputs.entries()) {
+      const frame = inputs.step(current, index);
       current = frame.state;
       yield { input: event, frame };
     }
@@ -85,6 +105,6 @@ const run = (encounter: unknown, input: unknown, context?: SessionContextInput) 
     }
     return { current: next.value, frames };
   },
-  replay = { run, runOrdered, runRouted, runRecording, recordingFrames };
+  replay = { run, runOrdered, runRouted, runRecording, recordingFrames, recordedInputs };
 
 export { replay };

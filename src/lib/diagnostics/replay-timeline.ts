@@ -1,8 +1,7 @@
-import { router } from "$src/engine/encounter-router";
-import type { replayRecordingSchema } from "$src/engine/replay-recording";
-import type { z } from "zod";
+import type { router } from "$src/engine/encounter-router";
+import { replay } from "$src/engine/replay";
 
-type Inputs = z.output<typeof replayRecordingSchema>["inputs"];
+type Inputs = ReturnType<typeof replay.recordedInputs>;
 type State = ReturnType<typeof router.create>;
 type Checkpoint = { index: number; state: State };
 type ReplayTimeline = {
@@ -46,7 +45,7 @@ function createCursor(
     }
     while (current.index < target) {
       const index = current.index + 1;
-      current = { index, state: router.step(current.state, inputs[index]).state };
+      current = { index, state: inputs.step(current.state, index).state };
     }
     return current.state;
   }
@@ -58,7 +57,10 @@ type TimelineCollector = {
   finish: () => ReplayTimeline | undefined;
 };
 
-function collectReplayTimeline(inputs: Inputs): TimelineCollector {
+function collectReplayTimeline(
+  recording: Parameters<typeof replay.recordedInputs>[0],
+): TimelineCollector {
+  const inputs = replay.recordedInputs(recording);
   const times: number[] = [];
   const checkpoints: Checkpoint[] = [];
   // Keep long recordings seekable without retaining a routed state for each input.
