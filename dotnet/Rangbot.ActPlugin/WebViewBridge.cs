@@ -435,7 +435,7 @@ internal sealed partial class Host
             {
                 bool started = await gameInput.StartPageAsync(json, sourceId =>
                 {
-                    core.PostWebMessageAsJson("{\"kind\":\"inputStarted\",\"sourceId\":\"" + sourceId + "\"}");
+                    core.PostWebMessageAsJson(InputStarted.ToJson(sourceId, gameInput.ReadLogLanguage()));
                     diagnostics.RefreshLog();
                     diagnostics.RefreshCapture();
                     host.overlaySequence = 0;
@@ -469,6 +469,8 @@ internal sealed partial class Host
             diagnostics.ClosePreview();
             if (target is null || target.IsDisposed)
             {
+                // Complete the pending edit even when the window disappeared before dispatch.
+                post(JsonSerializer.Serialize(new { kind = "positionStatus", surface, enabled = false }));
                 post("{\"kind\":\"overlayStatus\",\"ok\":false}");
                 return;
             }

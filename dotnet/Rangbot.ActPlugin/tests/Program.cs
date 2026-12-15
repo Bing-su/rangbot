@@ -1270,7 +1270,8 @@ internal static class Program
         MethodInfo dispatch = bridge.GetType().GetMethod("PositionSurface", instance)!;
         foreach (string surface in new[] { "timeline", "alerts" })
         {
-            Form window = (Form)host.GetType().GetField(surface == "timeline" ? "overlay" : "alertsOverlay", instance)!.GetValue(host)!;
+            FieldInfo windowField = host.GetType().GetField(surface == "timeline" ? "overlay" : "alertsOverlay", instance)!;
+            Form window = (Form)windowField.GetValue(host)!;
             System.Drawing.Point original = window.Location;
             List<string> replies = [];
             Dictionary<string, object> command(string action)
@@ -1283,6 +1284,21 @@ internal static class Program
                     throw new InvalidOperationException("Geometry responses must identify the selected surface.");
                 }
                 return response;
+            }
+            try
+            {
+                windowField.SetValue(host, null);
+                dispatch.Invoke(bridge, [surface, "on", (Action<string>)replies.Add]);
+                Dictionary<string, object> unavailable = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(replies[0]);
+                if (replies.Count != 2 || !Equals(unavailable["surface"], surface) || unavailable["enabled"] is not false
+                    || !Equals(unavailable["kind"], "positionStatus") || replies[1] != "{\"kind\":\"overlayStatus\",\"ok\":false}")
+                {
+                    throw new InvalidOperationException("An unavailable surface must end the pending edit and report a failure.");
+                }
+            }
+            finally
+            {
+                windowField.SetValue(host, window);
             }
             Dictionary<string, object> enabled = command("on");
             if ((string)enabled["kind"] != "positionStatus" || enabled["enabled"] is not true
