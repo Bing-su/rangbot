@@ -143,6 +143,8 @@ function createSurfaceRenderer(
     }
     const work = prepare(configuration, now);
     if (work === undefined) {
+      // An expired source cannot keep a previously displayed positioning or training frame.
+      cached = undefined;
       return Infinity;
     }
     const { plan, checkpoint } = work;

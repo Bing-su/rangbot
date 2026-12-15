@@ -176,7 +176,9 @@ function surfacePlan(
     empty,
     animated,
     nextChangeMs: changes.some(Number.isFinite) ? Math.min(...changes) : undefined,
-    refreshMs: empty || paused ? Infinity : 1000,
+    // A paused training window still renews its native lease. Reuse the shared pixels
+    // after a host stall, while one-shot samples and positioning stay idle.
+    refreshMs: empty || (paused && frame.playback === undefined) ? Infinity : 1000,
     rowKey,
     key: JSON.stringify({
       empty,

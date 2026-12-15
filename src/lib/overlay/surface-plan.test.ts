@@ -63,6 +63,15 @@ it("sleeps for empty and positioning surfaces while retaining timeline animation
   expect(surfacePlan("alerts", frame, 0, false).refreshMs).toBe(1000);
 });
 
+it("refreshes paused training without animating or expiring the short sample", () => {
+  const paused = { ...frame, playback: { sampledAtMs: 0, positionMs: 0, playing: false } };
+  expect(surfacePlan("alerts", paused, 0, true)).toMatchObject({
+    animated: false,
+    refreshMs: 1000,
+  });
+  expect(surfacePlan("alerts", frame, 0, true).refreshMs).toBe(Infinity);
+});
+
 it("keeps a title-only timeline alive while a hidden timeline sleeps", () => {
   const titled = { ...frame, title: "Fight", elapsedMs: 30000 };
   expect(surfacePlan("timeline", titled, 0, false)).toMatchObject({

@@ -683,3 +683,25 @@ test("fits long translated values inside the trigger and its menu", async ({ pag
   await page.getByRole("tab", { name: "Content language" }).click();
   await check("Encounter language", "Follow interface language");
 });
+
+test("redraws identical game samples after leaving or expiry without live input", async ({
+  page,
+}) => {
+  await installSurfaceHost(page);
+  await page.clock.install();
+  await page.goto("/");
+  await sendInput(page, { kind: "spikeCounts", live: 0, imported: 0 });
+  const sample = page.getByRole("button", { name: "Show in game" });
+  const readId = async () => (await surfaceFrame(page, "timeline")).frameId;
+  await sample.click();
+  await expect.poll(readId).toBeGreaterThan(0);
+  const first = await readId();
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
+  await page.getByRole("tab", { name: "Encounter", exact: true }).click();
+  await sample.click();
+  await expect.poll(readId).toBeGreaterThan(first);
+  const second = await readId();
+  await page.clock.fastForward(4500);
+  await sample.click();
+  await expect.poll(readId).toBeGreaterThan(second);
+});

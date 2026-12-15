@@ -92,6 +92,11 @@
         settings !== undefined && settings.current === checkpoint
           ? settings.snapshotAt
           : performance.now();
+      // A new preview lease needs pixels even if the host cleared an identical paused sample.
+      if (previewUntil > 0 && settings?.until !== previewUntil) {
+        const renderer = previewSurface === "timeline" ? timeline : alerts;
+        renderer.invalidate();
+      }
       settings = {
         current: checkpoint,
         snapshotAt,

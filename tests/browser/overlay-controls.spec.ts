@@ -406,6 +406,44 @@ for (const command of ["rangbot:surface-preview:alerts", "rangbot:surface-clear:
   });
 }
 
+test("republishes a paused training frame when the host lease has expired", async ({ page }) => {
+  await installSurfaceHost(page);
+  await page.clock.install();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
+  const demo = page.getByRole("region", { name: "Training replay" });
+  await demo.getByRole("button", { name: "Full training", exact: true }).click();
+  await demo.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.clock.runFor(300);
+  const timeline = page.locator("canvas#native-timeline[data-frame]"),
+    paused = await timeline.evaluate((canvas: HTMLCanvasElement) => {
+      const pixels = canvas.toDataURL();
+      canvas.getContext("2d")?.clearRect(0, 0, canvas.width, canvas.height);
+      return {
+        pixels,
+        cleared: canvas.toDataURL(),
+        offset: globalThis.surfaceMessages?.length ?? 0,
+      };
+    });
+  expect(paused.pixels === paused.cleared).toBe(false);
+  await page.clock.fastForward(5000);
+  await page.clock.runFor(300);
+  await expect
+    .poll(async () =>
+      timeline.evaluate(
+        (canvas: HTMLCanvasElement, pixels) => canvas.toDataURL() === pixels,
+        paused.pixels,
+      ),
+    )
+    .toBe(true);
+  const messages = (await surfaceMessages(page)).slice(paused.offset),
+    renewal = messages.indexOf("rangbot:surface-preview:timeline"),
+    frame = await timeline.getAttribute("data-frame");
+  expect(renewal).toBeGreaterThanOrEqual(0);
+  expect(messages.indexOf(`rangbot:surface:${frame}`)).toBeGreaterThan(renewal);
+  await expect(demo.getByRole("button", { name: "Play", exact: true })).toBeEnabled();
+});
+
 test("locks geometry until the host confirms a cancellation requested before the move starts", async ({
   page,
 }) => {
