@@ -22,12 +22,15 @@ type OverlayAppearance = Pick<
   OverlayFrame,
   "scale" | "style" | "timelineDensity" | "timelineOptions" | "surfaceSizes" | "surfaceOpacity"
 >;
-type Options = OverlayAppearance & {
-  timelineAtMs?: number;
+type OverlayVisibility = {
   overlayTimeline: boolean;
   overlayAlerts: boolean;
-  alertDurationMs: number;
 };
+type Options = OverlayAppearance &
+  OverlayVisibility & {
+    timelineAtMs?: number;
+    alertDurationMs: number;
+  };
 type TranslatedAlert = { alert: Alert; translation: ReturnType<typeof content.translate> };
 type DiagnosticRow = {
   label: string;
@@ -293,4 +296,4 @@ const translateAlerts = (alerts: readonly Alert[], locale: Localization): Transl
   overlayModel = { create };
 
 export { overlayModel };
-export type { OverlayAppearance };
+export type { OverlayAppearance, OverlayVisibility };

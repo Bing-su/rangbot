@@ -221,7 +221,7 @@ test("shows the recording control and explanation in Korean at narrow width", as
   await page.addInitScript(() => {
     localStorage.setItem(
       "rangbot.settings",
-      'version = 12\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\n[triggerOptions]',
+      'version = 12\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "followPlugin"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\n[triggerOptions]',
     );
   });
   await page.setViewportSize({ width: 640, height: 720 });
@@ -621,97 +621,35 @@ height = 440`,
   });
 }
 
-test("resumes setup after reload and links input loss to diagnostics", async ({ page }) => {
-  await page.addInitScript(() => {
-    HTMLMediaElement.prototype.play = async () => Promise.resolve();
-  });
+test("keeps preview available and cancels positioning when leaving settings", async ({ page }) => {
   await page.goto("/");
-  const counts = async () =>
-    page.evaluate(() => {
-      globalThis.dispatchEvent(
-        new MessageEvent("message", {
-          data: { kind: "spikeCounts", live: 0, imported: 0 },
-        }),
-      );
-    });
-
-  await test.step("checks a host sample and positions the overlay", async () => {
-    await counts();
-    await expect(page.getByText("Waiting for game input.")).toBeVisible();
-    await page.getByRole("button", { name: "Show in game", exact: true }).click();
-    await page.getByRole("button", { name: "I see the overlay" }).click();
-    await page.reload();
-    await counts();
-    await expect(page.getByText("Move and lock the overlay.")).toBeVisible();
-    await page.getByRole("button", { name: "Move / resize overlay" }).click();
-    await page.getByRole("button", { name: "Cancel", exact: true }).click();
-    await expect(page.getByRole("button", { name: "Move / resize overlay" })).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem("rangbot.settings"))).toBeNull();
-    await page.getByRole("button", { name: "Move / resize overlay" }).click();
-    await page.getByRole("button", { name: "Finish positioning" }).click();
-  });
-
-  await test.step("finishes setup with enabled audio and keeps setup completed", async () => {
-    await expect(page.getByRole("tab", { name: "Audio" })).toHaveAttribute("aria-selected", "true");
-    const audio = page.getByRole("tabpanel", { name: "Audio" });
-    await expect(audio.getByRole("switch", { name: "Speech" })).toBeChecked();
-    await expect(audio.getByRole("switch", { name: "Sound effects" })).toBeChecked();
-    await expect(audio.getByRole("button", { name: /Play (speech|sound)/ })).toHaveCount(0);
-    await expect(audio.getByText(/^Requests /)).toHaveCount(0);
-    await audio.getByRole("button", { name: "Finish setup" }).click();
-    await page.reload();
-    await counts();
-    await expect(page.getByRole("button", { name: "I see the overlay" })).toHaveCount(0);
-    await expect(page.getByRole("switch", { name: "Timeline", exact: true })).toBeEnabled();
-  });
-
-  await test.step("opens diagnostics from audio when input disconnects", async () => {
-    await page.getByRole("tab", { name: "Audio" }).click();
-    await page.evaluate(() => {
-      globalThis.dispatchEvent(
-        new MessageEvent("message", {
-          data: { kind: "inputStarted", sourceId: "setup-source" },
-        }),
-      );
-      globalThis.dispatchEvent(
-        new MessageEvent("message", {
-          data: { kind: "sourceLost", sourceId: "setup-source", sequence: 1, elapsedMs: 0 },
-        }),
-      );
-    });
-    await expect(page.getByText("Connection lost.")).toBeVisible();
-    await page
-      .getByRole("tabpanel", { name: "Encounter" })
-      .getByRole("button", { name: "Diagnostics", exact: true })
-      .click();
-    await expect(page.getByRole("button", { name: "Run all" })).toBeVisible();
-  });
-});
-
-test("keeps positioning incomplete when the settings cannot be saved", async ({ page }) => {
-  const invalid = "version = 99";
-  await page.addInitScript((original) => {
-    localStorage.setItem("rangbot.settings", original);
-    localStorage.setItem("rangbot.act.setup", "position");
-  }, invalid);
-  await page.goto("/");
-  await page.evaluate(() => {
-    globalThis.dispatchEvent(
+  await page.evaluate(() =>
+    dispatchEvent(
       new MessageEvent("message", {
         data: { kind: "spikeCounts", live: 0, imported: 0 },
       }),
-    );
-  });
-  await page.getByRole("button", { name: "Move / resize overlay" }).click();
-  await page.getByRole("button", { name: "Finish positioning" }).click();
-  await expect(page.getByText("Move and lock the overlay.")).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Audio" })).toHaveAttribute("aria-selected", "false");
-  expect(
-    await page.evaluate(() => [
-      localStorage.getItem("rangbot.settings"),
-      localStorage.getItem("rangbot.act.setup"),
-    ]),
-  ).toEqual([invalid, "position"]);
+    ),
+  );
+  const preview = page.getByRole("button", { name: "Show in game", exact: true });
+  const move = page.getByRole("button", { name: "Move / resize overlay" });
+  const finish = page.getByRole("button", { name: "Finish positioning" });
+  await expect(page.getByText("Connecting to input", { exact: true })).toBeVisible();
+  await preview.click();
+  await expect(page.getByRole("button", { name: "I see the overlay" })).toHaveCount(0);
+  await move.click();
+  await expect(finish).toBeVisible();
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
+  await page.getByRole("tab", { name: "Encounter", exact: true }).click();
+  await expect(move).toBeEnabled();
+  expect(await page.evaluate(() => localStorage.getItem("rangbot.settings"))).toBeNull();
+  await move.click();
+  await finish.click();
+  await expect(preview).toBeEnabled();
+  await preview.click();
+  await expect(page.getByRole("tab", { name: "Overlay", exact: true })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
 
 test("exports raw replay inputs only on request and discards retained evidence", async ({
@@ -719,23 +657,30 @@ test("exports raw replay inputs only on request and discards retained evidence",
 }, testInfo) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "Replay recording", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
   const save = page.getByRole("button", { name: "Save raw recording" });
   await expect(save).toBeDisabled();
   await expect(save).toHaveAccessibleDescription(/not anonymized/);
   await page.getByRole("button", { name: "Record next connection" }).click();
-  await test.step("use the language at connection start even after the recording panel is closed", async () => {
+  await test.step("set the language before recording starts while diagnostics is closed", async () => {
     await page.getByRole("tab", { name: "Encounter", exact: true }).click();
-    await page.getByRole("tab", { name: "Language", exact: true }).click();
+    await page.getByRole("tab", { name: "Content language", exact: true }).click();
     await page.getByRole("combobox", { name: "Encounter language", exact: true }).click();
     await page.getByRole("option", { name: "한국어", exact: true }).click();
-    await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
-    await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
   });
   await page.evaluate(() => {
     for (const data of [
       { kind: "inputStarted", sourceId: "replay-browser" },
       { kind: "tick", sourceId: "replay-browser", sequence: 1, elapsedMs: 0 },
+      {
+        kind: "spikeCounts",
+        live: 1,
+        imported: 0,
+        gameLogLanguage: { sourceId: "replay-browser", locale: "ja" },
+      },
       {
         kind: "log",
         sourceId: "replay-browser",
@@ -748,6 +693,7 @@ test("exports raw replay inputs only on request and discards retained evidence",
       globalThis.dispatchEvent(new MessageEvent("message", { data }));
     }
   });
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await expect(page.getByText("Recording inputs.", { exact: false })).toBeVisible();
   await expect(page.getByText(/[0-9,]+ B$/)).toBeVisible();
   await test.step("download contains the observed source and input", async () => {
@@ -761,6 +707,8 @@ test("exports raw replay inputs only on request and discards retained evidence",
         revision: z.string(),
         sourceId: z.string(),
         contentLanguage: z.string(),
+        context: z.object({ logLanguage: z.string() }),
+        logLanguageChanges: z.array(z.object({ inputIndex: z.number(), logLanguage: z.string() })),
         inputs: z.array(
           z.object({ kind: z.string(), sequence: z.number(), line: z.string().optional() }),
         ),
@@ -770,6 +718,8 @@ test("exports raw replay inputs only on request and discards retained evidence",
       revision: expect.stringMatching(/^source-sha256:[0-9a-f]{64}$/),
       sourceId: "replay-browser",
       contentLanguage: "ko",
+      context: { logLanguage: "unknown" },
+      logLanguageChanges: [{ inputIndex: 1, logLanguage: "ja" }],
       inputs: [
         { kind: "tick", sequence: 1 },
         {
@@ -789,6 +739,9 @@ test("exports raw replay inputs only on request and discards retained evidence",
     await page.getByRole("button", { name: "Record next connection" }).click();
     await page.reload();
     await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+    if (!(await page.getByRole("tab", { name: "Replay recording", exact: true }).isVisible())) {
+      await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+    }
     await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
     await expect(page.getByText("Recording is off.", { exact: true })).toBeVisible();
   });
@@ -798,12 +751,15 @@ test("explains raw replay privacy and waiting in Korean at narrow width", async 
   await page.addInitScript(() =>
     localStorage.setItem(
       "rangbot.settings",
-      'version = 12\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\n[triggerOptions]',
+      'version = 12\nuiLanguage = "ko"\ncontentLanguage = "en"\nlogLanguage = "followPlugin"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\n[triggerOptions]',
     ),
   );
   await page.setViewportSize({ width: 640, height: 720 });
   await page.goto("/");
   await page.getByRole("tab", { name: "진단", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "리플레이 녹화", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "개발자 도구", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "리플레이 녹화", exact: true }).click();
   const arm = page.getByRole("button", { name: "다음 연결 녹화" });
   await arm.focus();
@@ -832,6 +788,9 @@ test(`closing the recording panel cancels raw export`, async ({ page }) => {
   });
   await page.goto("/");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "Replay recording", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
   await page.getByRole("button", { name: "Record next connection" }).click();
   await page.evaluate(() => {

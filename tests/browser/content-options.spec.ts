@@ -27,8 +27,7 @@ for (const width of [320, 1024]) {
   test(`persists content strategies offline without overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 });
     await page.goto("/");
-    await page.getByRole("tab", { name: "Encounter", exact: true }).click();
-    await page.getByRole("tab", { name: "Combat", exact: true }).click();
+    await page.getByRole("tab", { name: "Combat strategies", exact: true }).click();
     await selectR12s(page, width);
     const strategy = page.getByRole("combobox", { name: "Replication 2", exact: true });
     await expect(strategy).toHaveText("Basic guidance");
@@ -41,7 +40,7 @@ for (const width of [320, 1024]) {
       .toContain('"dt-raid-r12s.replication2Strategy" = "dn"');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.reload();
-    await page.getByRole("tab", { name: "Combat", exact: true }).click();
+    await page.getByRole("tab", { name: "Combat strategies", exact: true }).click();
     await selectR12s(page, width);
     await expect(strategy).toHaveText("DN");
   });
@@ -117,7 +116,7 @@ test("repairs an invalid saved choice without deleting unrelated data", async ({
   await page.addInitScript(() =>
     localStorage.setItem(
       "rangbot.settings",
-      'version = 12\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "unknown"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\n[triggerOptions]\n"first.strategy" = "invalid"\n"other.keep" = "preserved"',
+      'version = 12\noverlayScale = 100\noverlayStyle = "light"\ntimelineDensity = "comfortable"\nuiLanguage = "en"\ncontentLanguage = "ko"\nlogLanguage = "followPlugin"\nspeechEnabled = true\nsoundEnabled = true\noverlayAlerts = true\noverlayTimeline = true\n[triggerOptions]\n"first.strategy" = "invalid"\n"other.keep" = "preserved"',
     ),
   );
   await page.goto(fixtureUrl);
@@ -139,7 +138,7 @@ test("opens the current fight only when requested", async ({ page }) => {
   await installSurfaceHost(page);
   await page.setViewportSize({ width: 1024, height: 720 });
   await page.goto("/");
-  await page.getByRole("tab", { name: "Combat", exact: true }).click();
+  await page.getByRole("tab", { name: "Combat strategies", exact: true }).click();
   await page.getByRole("textbox", { name: "Find an encounter" }).fill("South Horn");
   await page
     .getByRole("navigation", { name: "Choose encounter" })

@@ -12,7 +12,7 @@
   import { onMount } from "svelte";
 
   import type { OverlayFrame } from "./overlay-frame";
-  import { overlayModel } from "./overlay-model";
+  import { type OverlayAppearance, type OverlayVisibility, overlayModel } from "./overlay-model";
   import OverlayPreview from "./overlay-preview.svelte";
   import { summerfordDemo } from "./summerford-demo";
   import { visibleAlerts } from "./visible-alerts";
@@ -21,32 +21,22 @@
     uiTranslate,
     uiLanguage,
     contentLanguage,
-    surfaceSizes,
-    opacity,
-    scale,
-    style,
-    density,
-    timelineOptions,
+    appearance,
+    visibility,
     speechEnabled,
     soundEnabled,
-    overlayTimeline,
-    overlayAlerts,
     onFrame,
+    onReleaseFailed,
   }: {
     uiTranslate: TFunction;
     uiLanguage: string;
     contentLanguage: string;
-    surfaceSizes: OverlayFrame["surfaceSizes"];
-    opacity: OverlayFrame["surfaceOpacity"];
-    scale: number;
-    style: OverlayFrame["style"];
-    density: OverlayFrame["timelineDensity"];
-    timelineOptions: NonNullable<OverlayFrame["timelineOptions"]>;
+    appearance: OverlayAppearance;
+    visibility: OverlayVisibility;
     speechEnabled: boolean;
     soundEnabled: boolean;
-    overlayTimeline: boolean;
-    overlayAlerts: boolean;
     onFrame: (frame: OverlayFrame | undefined) => void;
+    onReleaseFailed: () => void;
   } = $props();
   let scene: (typeof summerfordDemo.scenes)[number] = $state("automatic"),
     running = $state(false),
@@ -114,15 +104,9 @@
             contentFor: () => currentCatalog,
           },
           {
-            overlayTimeline,
-            overlayAlerts,
+            ...appearance,
+            ...visibility,
             alertDurationMs: 4000,
-            scale,
-            style,
-            timelineDensity: density,
-            timelineOptions,
-            surfaceSizes,
-            surfaceOpacity: opacity,
           },
         );
       frame = {
@@ -176,6 +160,18 @@
         }
       }
     },
+    renewPreview = (now: number) => {
+      // A standalone browser can play the local demo without a host.
+      if (leaseAt === -Infinity && !hostClient.canPost()) {
+        return;
+      }
+      const timeline = hostClient.previewSurface("timeline");
+      const alerts = hostClient.previewSurface("alerts");
+      leaseAt = now;
+      if (!timeline || !alerts) {
+        failed = true;
+      }
+    },
     restart = (selected: typeof scene) => {
       scene = selected;
       runId += 1;
@@ -188,6 +184,8 @@
       failed = false;
       lastAt = performance.now();
       update(false);
+      // Acquire both windows before the first frame can reach the native renderer.
+      renewPreview(lastAt);
     },
     stop = () => {
       if (!enabled) {
@@ -200,13 +198,22 @@
       speech.cancelOwner("summerford-demo");
       sound.cancelOwner("summerford-demo");
       if (leaseAt !== -Infinity) {
-        hostClient.clearOverlays("timeline");
-        hostClient.clearOverlays("alerts");
+        const timeline = hostClient.clearOverlays("timeline");
+        const alerts = hostClient.clearOverlays("alerts");
         leaseAt = -Infinity;
+        if (timeline !== true || alerts !== true) {
+          failed = true;
+          onReleaseFailed();
+        }
       }
     };
   onMount(() => {
     let disposed = false;
+    const stopPreview = hostClient.listenSurfacePreview((_surface, ok) => {
+      if (enabled && !ok) {
+        failed = true;
+      }
+    });
     content
       .createI18n("en", demo.registered.catalogs)
       .then((value) => {
@@ -222,9 +229,7 @@
       const now = performance.now();
       if (enabled) {
         if (now - leaseAt >= 2000) {
-          hostClient.previewSurface("timeline");
-          hostClient.previewSurface("alerts");
-          leaseAt = now;
+          renewPreview(now);
         }
         const wasRunning = running;
         if (wasRunning) {
@@ -241,6 +246,7 @@
     return () => {
       disposed = true;
       clearInterval(timer);
+      stopPreview();
       stop();
     };
   });

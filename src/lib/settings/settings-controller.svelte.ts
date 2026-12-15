@@ -1,43 +1,31 @@
 import type { diagnostics } from "$src/diagnostics";
 import type { SessionContextInput } from "$src/engine/session/session-schema";
-import { hostClient } from "$src/host/host-client";
-import type { PositionStatus } from "$src/host/host-client";
-import { overlayScale as scaleDefinition } from "$src/lib/overlay/overlay-scale";
+import { type PositionStatus, hostClient } from "$src/host/host-client";
 import { surfaceSize } from "$src/lib/overlay/surface-size";
+import type { Surface } from "$src/lib/overlay/surface-stream";
+import { alertOutput } from "$src/settings/alert-output";
 import { type ContentOption, optionStorageKey, optionValue } from "$src/settings/content-options";
+import { type PluginLanguage, languagePreferences } from "$src/settings/language-preferences";
 import { settings } from "$src/settings/settings";
 import type { Settings as SavedSettings } from "$src/settings/settings";
 import { settingsStore } from "$src/settings/settings-store";
-import { z } from "zod";
 
-type SampleStatus = "idle" | "requested" | "unavailable" | "failed";
-const setupStepSchema = z.enum(["preview", "position", "audio", "done"]);
-type SetupStep = z.infer<typeof setupStepSchema>;
+type PositionAction = Parameters<typeof hostClient.setPositioning>[0];
+type SampleStatus = "idle" | "unavailable";
 interface SettingsState extends Omit<
   SavedSettings,
-  | "version"
-  | "overlayPosition"
-  | "alertsPosition"
-  | "surfaceOpacity"
-  | "uiLanguage"
-  | "contentLanguage"
+  "version" | "overlayPosition" | "alertsPosition" | "surfaceOpacity"
 > {
-  uiLanguage: SavedSettings["uiLanguage"] | undefined;
-  contentLanguage: SavedSettings["contentLanguage"] | undefined;
-  settingsTab: string;
-  setupStep: SetupStep;
   overlaySample: SampleStatus;
-  setupPositionConfirmed: boolean;
-  setupStorageFailed: boolean;
-  setupWritable: boolean;
   overlayFailed: boolean;
   overlayScaleFailed: boolean;
-  surfacePositioning: Record<"timeline" | "alerts", boolean>;
+  surfacePositioning: Record<Surface, boolean>;
+  positioningPending: { surface: Surface; action: PositionAction } | undefined;
   surfacePreviewUntil: number;
-  surfacePreviewTarget: "timeline" | "alerts";
-  selectedSurface: "timeline" | "alerts";
-  positionRestoreFailed: Record<"timeline" | "alerts", boolean>;
-  surfacePositions: Record<"timeline" | "alerts", SavedSettings["overlayPosition"]>;
+  surfacePreviewTarget: Surface;
+  selectedSurface: Surface;
+  positionRestoreFailed: Record<Surface, boolean>;
+  surfacePositions: Record<Surface, SavedSettings["overlayPosition"]>;
   opacitySettings: SavedSettings["surfaceOpacity"];
   sizeBeforePositioning: SavedSettings["surfaceSizes"];
   sizeFailed: boolean;
@@ -45,14 +33,13 @@ interface SettingsState extends Omit<
   settingsApplyFailed: boolean;
   settingsWritable: boolean;
 }
-const setupStorageKey = "rangbot.act.setup";
 const defaultPositions = {
   timeline: { left: 30, top: 30 },
   alerts: { left: 430, top: 30 },
 } as const;
 interface Options {
   diagnostic: (kind: ReturnType<typeof diagnostics.append>[number]["kind"]) => void;
-  languages: () => { uiLanguage: string; contentLanguage: string };
+  detectedLogLanguage?: () => PluginLanguage | undefined;
   hasHost: () => boolean;
   hasInput: () => boolean;
   setContext: (context: SessionContextInput) => void;
@@ -75,19 +62,230 @@ function editableSettings(value: SavedSettings) {
   };
 }
 
+function createOverlayControls(
+  state: SettingsState,
+  options: Pick<Options, "hasHost" | "hasInput" | "diagnostic">,
+  saveSettings: () => boolean,
+) {
+  const receiveScale = (ok: boolean) => {
+    state.overlayScaleFailed = !ok;
+    if (!ok) {
+      options.diagnostic("overlayError");
+    }
+  };
+
+  const selectOverlayScale = (scale: SavedSettings["overlayScale"]) => {
+    state.overlayScale = scale;
+    saveSettings();
+    if (options.hasInput() && !hostClient.setScale(scale)) {
+      receiveScale(false);
+    }
+  };
+
+  const failOverlay = () => {
+    if (!state.overlayFailed) {
+      options.diagnostic("overlayError");
+    }
+    state.overlayFailed = true;
+  };
+
+  const stopSurfacePreview = () => {
+    if (
+      state.surfacePreviewUntil > performance.now() &&
+      hostClient.clearOverlays(state.surfacePreviewTarget) !== true
+    ) {
+      failOverlay();
+    }
+    state.surfacePreviewUntil = 0;
+    state.overlaySample = "idle";
+  };
+
+  const receivePositionRestore = (surface: Surface, ok: boolean) => {
+    state.positionRestoreFailed[surface] = !ok;
+    if (!ok) {
+      options.diagnostic("overlayError");
+    }
+  };
+  const restoreSurface = (surface: Surface) => {
+    const position = state.surfacePositions[surface] ?? defaultPositions[surface];
+    if (!hostClient.restorePosition(position, surface, state.surfaceSizes[surface])) {
+      receivePositionRestore(surface, false);
+      return false;
+    }
+    return true;
+  };
+
+  const saveGeometry = (surface: Surface, size: SavedSettings["surfaceSizes"][Surface]) => {
+    state.sizeFailed = false;
+    state.surfaceSizes[surface] = size;
+    saveSettings();
+    if (options.hasHost()) {
+      restoreSurface(surface);
+    }
+  };
+  const resizeSurface = (dimension: "width" | "height", value: number) => {
+    const surface = state.selectedSurface;
+    const result = surfaceSize.schema.safeParse({
+      ...state.surfaceSizes[surface],
+      [dimension]: value,
+    });
+    if (!result.success) {
+      state.sizeFailed = true;
+      return false;
+    }
+    saveGeometry(surface, result.data);
+    return true;
+  };
+
+  const resetSurfaceGeometry = () => {
+    const surface = state.selectedSurface;
+    state.surfacePositions[surface] = { ...defaultPositions[surface] };
+    saveGeometry(surface, { ...surfaceSize.defaults[surface] });
+  };
+
+  const setOpacity = (layer: "background" | "content", value: number) => {
+    const surface = state.selectedSurface;
+    state.opacitySettings[surface] = { ...state.opacitySettings[surface], [layer]: value };
+    saveSettings();
+  };
+
+  const requestPositioning = (surface: Surface, action: PositionAction) => {
+    const previous = state.positioningPending;
+    state.positioningPending = { surface, action };
+    if (!hostClient.setPositioning(action, surface)) {
+      state.positioningPending = previous;
+      failOverlay();
+    }
+  };
+
+  const toggleSurfacePositioning = () => {
+    const surface = state.selectedSurface;
+    if (state.surfacePositioning[surface]) {
+      requestPositioning(surface, "off");
+      return;
+    }
+    stopSurfacePreview();
+    state.sizeFailed = false;
+    if (restoreSurface(surface)) {
+      requestPositioning(surface, "on");
+    }
+  };
+
+  const cancelSurfacePositioning = () => {
+    const surface = state.selectedSurface;
+    const pending = state.positioningPending;
+    if (pending ? pending.action === "on" : state.surfacePositioning[surface]) {
+      requestPositioning(surface, "cancel");
+    }
+  };
+
+  const receivePosition = (surface: Surface, { enabled, position, size }: PositionStatus) => {
+    // An earlier start or resize can arrive while the host is finishing or cancelling the edit.
+    const pending = state.positioningPending;
+    if (pending?.surface === surface && (!enabled || pending.action === "on")) {
+      state.positioningPending = undefined;
+    }
+    if (enabled && !state.surfacePositioning[surface]) {
+      state.sizeBeforePositioning[surface] = { ...state.surfaceSizes[surface] };
+    }
+    if (!enabled && position === undefined && state.surfacePositioning[surface]) {
+      state.surfaceSizes[surface] = { ...state.sizeBeforePositioning[surface] };
+    }
+    if (size !== undefined) {
+      state.surfaceSizes[surface] = size;
+    }
+    state.surfacePositioning[surface] = enabled;
+    if (!enabled && position !== undefined) {
+      state.surfacePositions[surface] = position;
+      state.positionRestoreFailed[surface] = false;
+      saveSettings();
+    }
+  };
+  const restoreOverlays = () => {
+    if (!hostClient.setScale(state.overlayScale)) {
+      receiveScale(false);
+    }
+    for (const surface of ["timeline", "alerts"] as const) {
+      if (state.surfacePositions[surface] !== undefined) {
+        restoreSurface(surface);
+      }
+    }
+  };
+  const receivePreview = (surface: Surface, ok: boolean) => {
+    if (surface !== state.surfacePreviewTarget || state.surfacePreviewUntil <= 0) {
+      return;
+    }
+    state.overlaySample = ok ? "idle" : "unavailable";
+    if (!ok) {
+      state.surfacePreviewUntil = 0;
+    }
+  };
+  const listenOverlays = () => {
+    const unsubscribe = [
+      hostClient.listenOverlay((ok) => {
+        if (ok) {
+          state.overlayFailed = false;
+        } else {
+          failOverlay();
+        }
+      }),
+      hostClient.listenPosition(receivePosition),
+      hostClient.listenPositionRestore(receivePositionRestore),
+      hostClient.listenSurfacePreview(receivePreview),
+      hostClient.listenScale(receiveScale),
+    ];
+    return () => {
+      for (const stop of unsubscribe) {
+        stop();
+      }
+    };
+  };
+
+  return {
+    listenOverlays,
+    setOpacity,
+    restoreOverlays,
+    selectOverlayScale,
+    failOverlay,
+    stopSurfacePreview,
+    previewOverlay: () => {
+      state.surfacePreviewTarget = state.selectedSurface;
+      state.overlaySample = "idle";
+      state.surfacePreviewUntil = performance.now() + 4000;
+      if (!hostClient.previewSurface(state.selectedSurface)) {
+        receivePreview(state.selectedSurface, false);
+      }
+    },
+
+    selectSurface: (surface: Surface) => {
+      if (surface !== state.selectedSurface) {
+        stopSurfacePreview();
+        state.sizeFailed = false;
+        state.selectedSurface = surface;
+      }
+    },
+    leaveOverlay: () => {
+      stopSurfacePreview();
+      cancelSurfacePositioning();
+      state.sizeFailed = false;
+    },
+    resizeSurface,
+    resetSurfaceGeometry,
+    toggleSurfacePositioning,
+    cancelSurfacePositioning,
+    receivePosition,
+  };
+}
+
 // Keep persisted preferences and cancellable geometry together; saving must not commit an unfinished drag.
 const create = (options: Options) => {
   const state = $state<SettingsState>({
     ...editableSettings(settings.defaults),
-    settingsTab: "overlay",
-    setupStep: "preview",
     overlaySample: "idle",
-    setupPositionConfirmed: false,
-    setupStorageFailed: false,
-    setupWritable: false,
     overlayFailed: false,
     overlayScaleFailed: false,
     surfacePositioning: { timeline: false, alerts: false },
+    positioningPending: undefined,
     surfacePreviewUntil: 0,
     surfacePreviewTarget: "timeline",
     selectedSurface: "timeline",
@@ -96,8 +294,6 @@ const create = (options: Options) => {
     sizeFailed: false,
     settingsFailed: false,
     settingsApplyFailed: false,
-    uiLanguage: undefined,
-    contentLanguage: undefined,
     settingsWritable: false,
   });
 
@@ -120,23 +316,10 @@ const create = (options: Options) => {
     state.settingsWritable = true;
   };
 
-  const advanceSetup = (step: SetupStep) => {
-    state.setupStep = step;
-    if (!state.setupWritable) {
-      return;
-    }
-    try {
-      globalThis.localStorage.setItem(setupStorageKey, step);
-      state.setupStorageFailed = false;
-    } catch {
-      state.setupStorageFailed = true;
-    }
-  };
-
   const saveSettings = (candidateOptions = state.triggerOptions) => {
     const value = {
       alertOutput: state.alertOutput,
-      contentLanguage: state.contentLanguage ?? options.languages().contentLanguage,
+      contentLanguage: state.contentLanguage,
       logLanguage: state.logLanguage,
       overlayAlerts: state.overlayAlerts,
       overlayScale: state.overlayScale,
@@ -147,7 +330,7 @@ const create = (options: Options) => {
       timelineDensity: state.timelineDensity,
       timelineOptions: state.timelineOptions,
       triggerOptions: candidateOptions,
-      uiLanguage: state.uiLanguage ?? options.languages().uiLanguage,
+      uiLanguage: state.uiLanguage,
       version: settings.version,
       // Finish commits geometry; changing opacity must not save a drag that can still be cancelled.
       surfaceSizes: {
@@ -170,9 +353,16 @@ const create = (options: Options) => {
     return true;
   };
 
+  const context = (): SessionContextInput => ({
+    logLanguage: languagePreferences.resolveLogLanguage(
+      state.logLanguage,
+      options.detectedLogLanguage?.(),
+    ),
+    options: state.triggerOptions,
+  });
   const applyContext = () => {
     try {
-      options.setContext({ logLanguage: state.logLanguage, options: state.triggerOptions });
+      options.setContext(context());
       state.settingsApplyFailed = false;
       return true;
     } catch {
@@ -210,12 +400,7 @@ const create = (options: Options) => {
     return applyContext();
   };
 
-  const finishSetupPosition = () => {
-    advanceSetup("audio");
-    state.settingsTab = "audio";
-  };
-
-  const selectLogLanguage = (language: "en" | "ko" | "unknown") => {
+  const selectLogLanguage = (language: SavedSettings["logLanguage"]) => {
     if (language === state.logLanguage) {
       return;
     }
@@ -224,184 +409,38 @@ const create = (options: Options) => {
     applyContext();
   };
 
-  const selectOverlayScale = (scale: (typeof scaleDefinition.values)[number]) => {
-    state.overlayScale = scale;
-    saveSettings();
-    if (options.hasInput() && !hostClient.setScale(scale)) {
-      state.overlayScaleFailed = true;
-      options.diagnostic("overlayError");
-    }
-  };
-
-  const failOverlay = () => {
-    if (!state.overlayFailed) {
-      options.diagnostic("overlayError");
-    }
-    state.overlayFailed = true;
-  };
-
-  const resizeSurface = (dimension: "width" | "height", value: number) => {
-    const result = surfaceSize.schema.safeParse({
-      ...state.surfaceSizes[state.selectedSurface],
-      [dimension]: value,
-    });
-    state.sizeFailed = !result.success;
-    if (!result.success) {
-      return;
-    }
-    state.surfaceSizes[state.selectedSurface] = result.data;
-    saveSettings();
-    const position =
-      state.surfacePositions[state.selectedSurface] ?? defaultPositions[state.selectedSurface];
-    if (
-      options.hasHost() &&
-      !hostClient.restorePosition(position, state.selectedSurface, result.data)
-    ) {
-      failOverlay();
-    }
-  };
-
-  const resetSurfaceGeometry = () => {
-    state.surfaceSizes[state.selectedSurface] = { ...surfaceSize.defaults[state.selectedSurface] };
-    const position = { ...defaultPositions[state.selectedSurface] };
-    state.surfacePositions[state.selectedSurface] = position;
-    saveSettings();
-    if (
-      options.hasHost() &&
-      !hostClient.restorePosition(
-        position,
-        state.selectedSurface,
-        state.surfaceSizes[state.selectedSurface],
-      )
-    ) {
-      failOverlay();
-    }
-  };
-
-  const toggleSurfacePositioning = () => {
-    const enabled = state.surfacePositioning[state.selectedSurface];
-    if (!enabled) {
-      const position =
-        state.surfacePositions[state.selectedSurface] ?? defaultPositions[state.selectedSurface];
-      if (
-        !hostClient.restorePosition(
-          position,
-          state.selectedSurface,
-          state.surfaceSizes[state.selectedSurface],
-        )
-      ) {
-        failOverlay();
-        return;
-      }
-    }
-    if (!hostClient.setPositioning(enabled ? "off" : "on", state.selectedSurface)) {
-      failOverlay();
-    }
-  };
-
-  const cancelSurfacePositioning = () => {
-    state.surfaceSizes[state.selectedSurface] = {
-      ...state.sizeBeforePositioning[state.selectedSurface],
-    };
-    if (!hostClient.setPositioning("cancel", state.selectedSurface)) {
-      failOverlay();
-    }
-  };
-
-  const receivePosition = (
-    surface: "timeline" | "alerts",
-    { enabled, position, size }: PositionStatus,
-  ) => {
-    if (enabled && !state.surfacePositioning[surface]) {
-      state.sizeBeforePositioning[surface] = { ...state.surfaceSizes[surface] };
-    }
-    if (size !== undefined) {
-      state.surfaceSizes[surface] = size;
-    }
-    state.surfacePositioning[surface] = enabled;
-    if (!enabled && position !== undefined) {
-      state.surfacePositions[surface] = position;
-      state.positionRestoreFailed[surface] = false;
-      const saved = saveSettings();
-      if (surface === "timeline") {
-        state.setupPositionConfirmed = saved;
-        if (saved && state.setupStep === "position") {
-          finishSetupPosition();
-        }
-      }
-    }
-  };
-  const receivePositionRestore = (surface: "timeline" | "alerts", ok: boolean) => {
-    state.positionRestoreFailed[surface] = !ok;
-    if (surface === "timeline") {
-      state.setupPositionConfirmed =
-        ok &&
-        state.settingsWritable &&
-        !state.settingsFailed &&
-        state.surfacePositions.timeline !== undefined;
-    }
-    if (!ok) {
-      options.diagnostic("overlayError");
-    }
-  };
-  const load = () => {
-    loadSettings();
-    try {
-      const saved = globalThis.localStorage.getItem(setupStorageKey);
-      const parsed = setupStepSchema.safeParse(saved ?? "preview");
-      if (parsed.success) {
-        state.setupWritable = true;
-        state.setupStep =
-          (parsed.data === "audio" || parsed.data === "done") &&
-          state.surfacePositions.timeline === undefined
-            ? "position"
-            : parsed.data;
-        if (state.setupStep === "audio") {
-          state.settingsTab = "audio";
-        }
-      } else {
-        state.setupStorageFailed = true;
-      }
-    } catch {
-      state.setupStorageFailed = true;
-    }
-  };
-  const restoreOverlays = () => {
-    if (!hostClient.setScale(state.overlayScale)) {
-      state.overlayScaleFailed = true;
-      options.diagnostic("overlayError");
-    }
-    for (const [surface, position] of [
-      ["timeline", state.surfacePositions.timeline],
-      ["alerts", state.surfacePositions.alerts],
-    ] as const) {
-      if (
-        position !== undefined &&
-        !hostClient.restorePosition(position, surface, state.surfaceSizes[surface])
-      ) {
-        state.positionRestoreFailed[surface] = true;
-        options.diagnostic("overlayError");
-      }
-    }
-  };
+  const appearance = $derived({
+    scale: state.overlayScale,
+    style: state.overlayStyle,
+    timelineDensity: state.timelineDensity,
+    timelineOptions: state.timelineOptions,
+    surfaceSizes: state.surfaceSizes,
+    surfaceOpacity: state.opacitySettings,
+  });
+  const visibility = $derived({
+    overlayTimeline: state.overlayTimeline,
+    overlayAlerts: state.overlayAlerts && alertOutput.includesText(state.alertOutput),
+  });
   return {
     state,
-    load,
-    restoreOverlays,
-    advanceSetup,
+    get appearance() {
+      return appearance;
+    },
+    get visibility() {
+      return visibility;
+    },
+    get audioEnabled() {
+      return alertOutput.includesSound(state.alertOutput);
+    },
+    load: loadSettings,
     saveSettings,
-    finishSetupPosition,
+    context,
     selectLogLanguage,
     selectContentOption,
-    selectOverlayScale,
-    failOverlay,
-    resizeSurface,
-    resetSurfaceGeometry,
-    toggleSurfacePositioning,
-    cancelSurfacePositioning,
-    receivePosition,
-    receivePositionRestore,
+    ...createOverlayControls(state, options, saveSettings),
   };
 };
+
 const settingsController = { create };
 export { settingsController };
+export type SettingsController = ReturnType<typeof create>;

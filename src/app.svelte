@@ -2,43 +2,35 @@
   import { diagram } from "$src/content/instructions";
   import { world } from "$src/engine/world/world";
   import Activity from "@lucide/svelte/icons/activity";
-  import Info from "@lucide/svelte/icons/info";
   import Settings from "@lucide/svelte/icons/settings";
   import Swords from "@lucide/svelte/icons/swords";
   import type { i18n as I18n } from "i18next";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
 
-  import logo from "./assets/rangbot.svg";
   import { diagnostics } from "./diagnostics";
-  import { hostClient } from "./host/host-client";
   import type { Run } from "./lib/diagnostics/act-diagnostics";
   import { diagnosticController } from "./lib/diagnostics/diagnostic-controller.svelte";
-  import InfoPanel from "./lib/diagnostics/info-panel.svelte";
+  import EncounterPanel from "./lib/encounters/encounter-panel.svelte";
+  import OverlaySettings from "./lib/encounters/overlay-settings.svelte";
   import { createLiveConnection } from "./lib/live/live-connection.svelte";
   import type { RecordInput, RoutedFrame } from "./lib/live/live-connection.svelte";
   import { liveOutput } from "./lib/live/live-output.svelte";
   import LiveSurfaces from "./lib/overlay/live-surfaces.svelte";
   import type { OverlayFrame } from "./lib/overlay/overlay-frame";
   import { overlayModel } from "./lib/overlay/overlay-model";
-  import SettingSelect from "./lib/settings/setting-select.svelte";
+  import AppSettings from "./lib/settings/app-settings.svelte";
   import { settingsController } from "./lib/settings/settings-controller.svelte";
-  import SettingsPanel from "./lib/settings/settings-panel.svelte";
-  import {
-    Tabs,
-    TabsContent,
-    List as TabsList,
-    TabsTrigger,
-  } from "./lib/shadcn/components/ui/tabs";
+  import AppShell from "./lib/shell/app-shell.svelte";
   import TimelineList from "./lib/timeline/timeline-list.svelte";
-  import { alertOutput } from "./settings/alert-output";
-  import { settings } from "./settings/settings";
   import { sound } from "./sound";
   import { speech } from "./speech";
 
   type PreviewKind = "overlay" | "speech" | "sound";
   type PreviewReport = (status: Run["results"][number]["status"], code: string) => void;
 
-  let primaryTab = $state("settings");
+  let diagnosticsStart: HTMLDivElement | undefined = $state();
+  let primaryTab = $state("encounter");
+  let encounterTab = $state("overlay");
 
   let diagnosticEntries: ReturnType<typeof diagnostics.append> = $state([]),
     trainingFrame: OverlayFrame | undefined = $state(),
@@ -67,20 +59,14 @@
     connection = createLiveConnection(),
     preferences = settingsController.create({
       diagnostic: logDiagnostic,
-      languages: () => ({
-        uiLanguage: i18n.language,
-        contentLanguage: settings.defaults.contentLanguage,
-      }),
-      hasHost: () => connection.counts !== undefined,
+      detectedLogLanguage: () => connection.detectedLogLanguage,
+      hasHost: () => connection.canControlOverlays,
       hasInput: () => connection.state !== undefined,
       setContext: connection.setContext,
     }),
-    trainingActive = $derived(
-      primaryTab === "settings" && preferences.state.settingsTab === "overlay",
-    ),
-    demoFrame = $derived(trainingActive ? trainingFrame : undefined),
+    viewingOverlaySettings = $derived(primaryTab === "encounter" && encounterTab === "overlay"),
+    demoFrame = $derived(viewingOverlaySettings ? trainingFrame : undefined),
     liveState = $derived(connection.state),
-    liveFailed = $derived(connection.failed),
     observed = $derived(connection.observed),
     activeLiveContent = $derived(
       liveContents.find((entry) => entry.id === liveState?.selectedId) ?? liveContents[0],
@@ -89,11 +75,16 @@
       liveContents.find((entry) => entry.id === id)?.getI18n() ??
       activeLiveContent?.getI18n() ??
       i18n,
-    activeUiLanguage = $derived(preferences.state.uiLanguage ?? i18n.language),
+    activeUiLanguage = $derived(
+      preferences.state.uiLanguage === "system" ? i18n.language : preferences.state.uiLanguage,
+    ),
     activeContentLanguage = $derived(
-      preferences.state.contentLanguage ?? settings.defaults.contentLanguage,
+      preferences.state.contentLanguage === "followUi"
+        ? activeUiLanguage
+        : preferences.state.contentLanguage,
     ),
     uiTranslate = $derived(i18n.getFixedT(activeUiLanguage)),
+    statusLabel = $derived(uiTranslate(`connection.${connection.status}`)),
     timeNumbers = $derived(new Intl.NumberFormat(activeUiLanguage)),
     output = liveOutput.create({
       preferences,
@@ -102,12 +93,8 @@
       demoFrame: () => demoFrame,
       diagnostic: logDiagnostic,
     }),
-    setupConnectionLost = $derived(
-      liveFailed || (observed.disconnected && observed.lostSource === observed.inputSource),
-    ),
     diagnosticFrame = (): OverlayFrame => ({
-      surfaceOpacity: preferences.state.opacitySettings,
-      surfaceSizes: preferences.state.surfaceSizes,
+      ...preferences.appearance,
       alerts: [
         {
           instruction: undefined,
@@ -128,8 +115,6 @@
           text: uiTranslate("overlay.alerts"),
         },
       ],
-      scale: preferences.state.overlayScale,
-      style: preferences.state.overlayStyle,
       title: uiTranslate("overlay.timelineLabel"),
       language: activeUiLanguage,
       timeline: Array.from({ length: 12 }, (_, index) => {
@@ -142,19 +127,15 @@
         };
         return index % 2 === 0 ? { ...row, icon: "mechanic.raidwide" as const } : row;
       }),
-      timelineDensity: preferences.state.timelineDensity,
-      timelineOptions: preferences.state.timelineOptions,
     }),
     settingsPreviewFrame = (): OverlayFrame => {
       const frame = diagnosticFrame();
+      const { overlayTimeline, overlayAlerts } = preferences.visibility;
       return {
         ...frame,
-        timeline: preferences.state.overlayTimeline ? frame.timeline : [],
-        timelineVisible: preferences.state.overlayTimeline,
-        alerts:
-          preferences.state.overlayAlerts && alertOutput.includesText(preferences.state.alertOutput)
-            ? frame.alerts
-            : [],
+        timeline: overlayTimeline ? frame.timeline : [],
+        timelineVisible: overlayTimeline,
+        alerts: overlayAlerts ? frame.alerts : [],
       };
     },
     runPreview = async (kind: PreviewKind, report: PreviewReport) => {
@@ -192,27 +173,25 @@
       frame: diagnosticFrame,
       preview: runPreview,
     }),
-    openConnectionDiagnostics = () => {
-      diagnosticModel.state.tab = "test";
-      primaryTab = "diagnostics";
-    },
-    previewOverlay = () => {
-      preferences.state.surfacePreviewTarget = preferences.state.selectedSurface;
-      preferences.state.overlaySample = "idle";
-      if (hostClient.previewSurface(preferences.state.selectedSurface)) {
-        preferences.state.surfacePreviewUntil = performance.now() + 4000;
-      } else {
-        preferences.state.overlaySample = "unavailable";
+    selectPage = (page: string) => {
+      if (page !== primaryTab && viewingOverlaySettings) {
+        preferences.leaveOverlay();
       }
+      primaryTab = page;
     },
-    overlayAppearance = $derived({
-      scale: preferences.state.overlayScale,
-      style: preferences.state.overlayStyle,
-      timelineDensity: preferences.state.timelineDensity,
-      timelineOptions: preferences.state.timelineOptions,
-      surfaceSizes: preferences.state.surfaceSizes,
-      surfaceOpacity: preferences.state.opacitySettings,
-    }),
+    openConnectionDiagnostics = async () => {
+      diagnosticModel.state.tab = "test";
+      selectPage("diagnostics");
+      await tick();
+      diagnosticsStart?.focus({ preventScroll: true });
+      diagnosticsStart?.scrollIntoView({ block: "start" });
+    },
+    presentTraining = (frame: OverlayFrame | undefined) => {
+      if (frame && !trainingFrame) {
+        preferences.stopSurfacePreview();
+      }
+      trainingFrame = frame;
+    },
     livePresentation = $derived(
       overlayModel.create(
         liveState,
@@ -225,11 +204,8 @@
           contentFor,
         },
         {
-          ...overlayAppearance,
-          overlayAlerts:
-            preferences.state.overlayAlerts &&
-            alertOutput.includesText(preferences.state.alertOutput),
-          overlayTimeline: preferences.state.overlayTimeline,
+          ...preferences.appearance,
+          ...preferences.visibility,
           alertDurationMs,
         },
       ),
@@ -295,63 +271,34 @@
   onMount(() => {
     preferences.load();
     const stopHostLog = diagnosticModel.start();
-    const stopOverlay = hostClient.listenOverlay((ok) => {
-        if (ok) {
-          preferences.state.overlayFailed = false;
-        } else {
-          preferences.failOverlay();
-        }
-      }),
-      stopPosition = hostClient.listenPosition(preferences.receivePosition),
-      stopPositionRestore = hostClient.listenPositionRestore(preferences.receivePositionRestore),
-      stopPreview = hostClient.listenSurfacePreview((surface, ok) => {
-        if (surface === preferences.state.surfacePreviewTarget) {
-          preferences.state.overlaySample = ok ? "requested" : "unavailable";
-          if (!ok) {
-            preferences.state.surfacePreviewUntil = 0;
-          }
-        }
-      }),
-      stopScale = hostClient.listenScale((ok) => {
-        preferences.state.overlayScaleFailed = !ok;
-        if (!ok) {
-          logDiagnostic("overlayError");
-        }
-      }),
-      stopConnection = connection.start({
-        contentLanguage: () => activeContentLanguage,
-        encounters: () =>
-          liveContents.map((entry) => ({
-            id: entry.id,
-            get encounter() {
-              return entry.encounter;
-            },
-            zoneIds: entry.zoneIds,
-          })),
-        context: () => ({
-          logLanguage: preferences.state.logLanguage,
-          options: preferences.state.triggerOptions,
-        }),
-        diagnostic: logDiagnostic,
-        connected: connectLiveOutput,
-        cleared: () => {
-          output.state.alerts = [];
-          output.cancelLiveAudio();
-        },
-        frame: (next, event) => {
-          observeTransition(next, event);
-          output.presentLiveAlerts(next, event.elapsedMs);
-        },
-      });
+    const stopOverlay = preferences.listenOverlays();
+    const stopConnection = connection.start({
+      contentLanguage: () => activeContentLanguage,
+      encounters: () =>
+        liveContents.map((entry) => ({
+          id: entry.id,
+          get encounter() {
+            return entry.encounter;
+          },
+          zoneIds: entry.zoneIds,
+        })),
+      context: preferences.context,
+      diagnostic: logDiagnostic,
+      connected: connectLiveOutput,
+      cleared: () => {
+        output.state.alerts = [];
+        output.cancelLiveAudio();
+      },
+      frame: (next, event) => {
+        observeTransition(next, event);
+        output.presentLiveAlerts(next, event.elapsedMs);
+      },
+    });
     // Clean up every subscription and output when the tab is destroyed.
     return () => {
       stopConnection();
       stopHostLog();
       stopOverlay();
-      stopPosition();
-      stopPositionRestore();
-      stopPreview();
-      stopScale();
       speech.cancel();
       sound.cancel();
     };
@@ -378,7 +325,7 @@
     {#if livePresentation.timeline.length > 0}
       <TimelineList entries={livePresentation.timeline} label={uiTranslate("live.timeline")} />
     {/if}
-    {#if liveFailed}
+    {#if connection.status === "lost"}
       <p role="status">{uiTranslate("live.failed")}</p>
     {:else if output.state.alerts.length > 0}
       <div role="status">
@@ -400,7 +347,7 @@
     {:else if liveState}
       <p role="status">{uiTranslate("live.ready")}</p>
     {:else}
-      <p role="status">{uiTranslate("connection.waitingForAct")}</p>
+      <p role="status">{statusLabel}</p>
     {/if}
   </section>
 {/snippet}
@@ -419,109 +366,100 @@
     alertsPositioning={preferences.state.surfacePositioning.alerts}
     failed={preferences.failOverlay}
   />
-  {#if preferences.state.settingsFailed || preferences.state.setupStorageFailed}<p role="status">
+  {#if preferences.state.settingsFailed}<p role="status">
       {uiTranslate("settings.failed")}
     </p>{/if}
   {#if preferences.state.overlayFailed}<p role="status">
       {uiTranslate("overlay.updateFailed")}
     </p>{/if}
-  <Tabs
-    bind:value={primaryTab}
-    orientation="vertical"
-    class="min-h-0 flex-1 gap-3 sm:gap-6"
-    onValueChange={diagnosticModel.showPluginInfo}
-  >
-    <aside class="flex w-24 shrink-0 flex-col overflow-y-auto border-r pr-2 sm:w-36 sm:pr-3">
-      <h1 class="mb-6 px-2"><img src={logo} alt="Rangbot" class="size-10" /></h1>
-      <TabsList
-        aria-label={uiTranslate("navigation.label")}
-        class="w-full flex-1 items-stretch justify-start gap-1 bg-transparent p-0 data-vertical:h-auto"
-      >
-        <TabsTrigger value="common" class="nav-item">
-          <Settings aria-hidden="true" />{uiTranslate("navigation.common")}
-        </TabsTrigger>
-        <TabsTrigger value="settings" class="nav-item"
-          ><Swords aria-hidden="true" />{uiTranslate("navigation.encounter")}</TabsTrigger
-        >
-        <TabsTrigger value="diagnostics" class="nav-item mt-auto"
-          ><Activity aria-hidden="true" />{uiTranslate("navigation.diagnostics")}</TabsTrigger
-        >
-        <TabsTrigger value="info" class="nav-item"
-          ><Info aria-hidden="true" />{uiTranslate("navigation.info")}</TabsTrigger
-        >
-      </TabsList>
-      <div class="mt-3 border-t pt-3 text-xs text-muted-foreground">
-        <p role="status">
-          {uiTranslate(
-            setupConnectionLost
-              ? "connection.lost"
-              : liveState
-                ? "connection.ready"
-                : "connection.waiting",
-          )}
-        </p>
-      </div>
-    </aside>
-    <TabsContent value="common" class="min-h-0 min-w-0 flex-1 overflow-y-auto space-y-4">
-      <h2 class="flex items-center gap-2 font-semibold">
-        <Settings class="size-4" aria-hidden="true" />{uiTranslate("navigation.common")}
-      </h2>
-      <SettingSelect
-        id={"ui-language"}
-        label={uiTranslate("language.interface")}
-        value={activeUiLanguage}
-        options={[
-          { value: "en", label: "English", lang: "en" },
-          { value: "ko", label: "한국어", lang: "ko" },
-        ]}
-        change={(value) => {
-          if (value === "en" || value === "ko") {
-            preferences.state.uiLanguage = value;
-            preferences.saveSettings();
-          }
-        }}
-      />
-    </TabsContent>
-    <SettingsPanel
-      {preferences}
-      {output}
-      {connection}
-      {uiTranslate}
-      {activeUiLanguage}
-      {activeContentLanguage}
-      {openConnectionDiagnostics}
-      {previewOverlay}
-      {settingsPreviewFrame}
-      currentEncounterId={liveState?.selectedId}
-      {trainingActive}
-      measureTimeline={async (signal) => liveSurfaces?.measureTimeline(signal)}
-      onFrame={(frame) => (trainingFrame = frame)}
-    />
-    {#if primaryTab === "diagnostics"}
-      <!-- Load diagnostic controls on demand; live input and all encounters are already prepared. -->
-      {#await import("./lib/diagnostics/diagnostics-panel.svelte")}
-        <TabsContent value="diagnostics"
-          ><p role="status">{uiTranslate("diagnostics.result.pending")}</p></TabsContent
-        >
-      {:then { default: DiagnosticsPanel }}
-        <DiagnosticsPanel
-          {diagnosticModel}
-          {connection}
-          {output}
-          {uiTranslate}
-          {activeUiLanguage}
-          {diagnosticEntries}
-          {openConnectionDiagnostics}
-          live={liveStatus}
-          timelineSource={liveState?.session.encounter.timeline}
-          {overlayAppearance}
-        />
-      {:catch}
-        <TabsContent value="diagnostics"
-          ><p role="alert">{uiTranslate("diagnosticLog.error")}</p></TabsContent
-        >
-      {/await}
-    {/if}
-    <InfoPanel {diagnosticModel} {uiTranslate} {openConnectionDiagnostics} />
-  </Tabs>
+  <AppShell
+    selected={primaryTab}
+    select={selectPage}
+    label={uiTranslate("navigation.label")}
+    status={connection.status}
+    {statusLabel}
+    diagnosticsLabel={uiTranslate("navigation.diagnostics")}
+    {openConnectionDiagnostics}
+    features={[
+      {
+        id: "encounter",
+        label: uiTranslate("navigation.encounter"),
+        icon: Swords,
+        content: encounterPage,
+      },
+    ]}
+    management={[
+      {
+        id: "settings",
+        label: uiTranslate("navigation.appSettings"),
+        icon: Settings,
+        content: settingsPage,
+      },
+      {
+        id: "diagnostics",
+        label: uiTranslate("navigation.diagnostics"),
+        icon: Activity,
+        content: diagnosticsPage,
+      },
+    ]}
+  />
 </main>
+
+{#snippet encounterPage()}
+  <EncounterPanel
+    bind:tab={encounterTab}
+    currentEncounterId={liveState?.selectedId}
+    {preferences}
+    {output}
+    {uiTranslate}
+  >
+    {#snippet overlay()}
+      <OverlaySettings
+        {preferences}
+        canControlOverlays={connection.canControlOverlays}
+        {uiTranslate}
+        {activeUiLanguage}
+        {activeContentLanguage}
+        training={demoFrame !== undefined}
+        preview={settingsPreviewFrame()}
+        measureTimeline={async (signal) => liveSurfaces?.measureTimeline(signal)}
+        onFrame={presentTraining}
+      />
+    {/snippet}
+  </EncounterPanel>
+{/snippet}
+
+{#snippet settingsPage()}
+  <AppSettings
+    {preferences}
+    translate={uiTranslate}
+    uiLanguage={activeUiLanguage}
+    detectedLogLanguage={connection.detectedLogLanguage}
+  />
+{/snippet}
+
+{#snippet diagnosticsPage()}
+  <div bind:this={diagnosticsStart} tabindex="-1">
+    <!-- Load diagnostic controls on demand; live input and all encounters are already prepared. -->
+    {#await import("./lib/diagnostics/diagnostics-panel.svelte")}
+      <p role="status">{uiTranslate("diagnostics.result.pending")}</p>
+    {:then { default: DiagnosticsPanel }}
+      <DiagnosticsPanel
+        {diagnosticModel}
+        {connection}
+        {output}
+        {uiTranslate}
+        {activeUiLanguage}
+        {diagnosticEntries}
+        {openConnectionDiagnostics}
+        live={liveStatus}
+        timelineSource={liveState?.session.encounter.timeline}
+        overlayAppearance={preferences.appearance}
+        measureTimeline={(signal) =>
+          liveSurfaces?.measureTimeline(signal) ?? Promise.resolve(undefined)}
+      />
+    {:catch}
+      <p role="alert">{uiTranslate("diagnosticLog.error")}</p>
+    {/await}
+  </div>
+{/snippet}

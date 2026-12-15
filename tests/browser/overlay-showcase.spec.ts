@@ -8,6 +8,7 @@ test("measures timeline frames acknowledged by the host during training", async 
   await page.clock.install();
   await page.goto("/");
   await sendInput(page, { kind: "spikeCounts", live: 0, imported: 0 });
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
   const training = page.getByRole("region", { name: "Training replay" });
   await training.getByRole("button", { name: "Play", exact: true }).click();
   const meter = page.getByRole("region", { name: "Timeline delivery" });
@@ -32,6 +33,7 @@ test("interpolates the training bar between ticks and loads tabular digits", asy
     };
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
   const training = page.getByRole("region", { name: "Training replay" });
   await training.getByRole("button", { name: "Play", exact: true }).click();
   await page.clock.runFor(3200);
@@ -118,8 +120,12 @@ test("keeps the completed Summerford dodge above Now during the second iteration
     };
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
   const training = page.getByRole("region", { name: "Training replay" });
-  await training.getByRole("button", { name: "Play", exact: true }).click();
+  const play = training.getByRole("button", { name: "Play", exact: true });
+  await expect(play).toBeEnabled();
+  await play.press("Enter");
+  await expect(training.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   await page.clock.fastForward(11500);
   await page.clock.runFor(800);
   await expect
@@ -136,6 +142,7 @@ test("keeps the completed Summerford dodge above Now during the second iteration
 test("draws all three training diagram examples in order", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
   const training = page.getByRole("region", { name: "Training replay" });
   await training.getByRole("button", { name: "Diagrams", exact: true }).click();
   const canvas = training.getByRole("img", { name: "Alerts", exact: true }).locator("canvas");

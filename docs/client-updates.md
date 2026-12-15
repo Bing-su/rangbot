@@ -107,7 +107,7 @@ If a released mapping proves incorrect, disable the affected family or withdraw 
 
 ## Capture and replay
 
-1. Open **Rangbot → Diagnostics → Packet Capture** and verify the displayed build and region.
+1. Open **Rangbot → Diagnostics → Developer tools → Packet capture** and verify the displayed build and region.
 2. Select the relevant packet families, start capture, and reproduce one controlled action.
 3. Stop and save a local JSON capture. Canceling the save dialog retains the capture in memory. Source changes stop recording.
 4. Keep captures and replay output local because they may contain player data.

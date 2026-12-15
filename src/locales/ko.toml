@@ -1,4 +1,9 @@
 [navigation]
+appSettings = "앱 설정"
+encounterSettings = "인카운터 설정"
+strategies = "전투별 공략"
+contentLanguage = "콘텐츠 언어"
+developer = "개발자 도구"
 combat = "전투"
 common = "공통"
 label = "플러그인 화면"
@@ -12,25 +17,20 @@ audio = "오디오"
 language = "언어"
 
 [connection]
+unavailable = "입력 연결 사용 불가"
+connecting = "입력 연결 중"
 lost = "입력 연결 끊김"
-ready = "입력 연결됨"
-waiting = "입력 대기 중"
+ready = "게임 입력 수신 중"
+waiting = "게임 입력 대기 중"
 waitingForAct = "ACT 대기 중. 플러그인이 켜져 있는지 확인하세요."
 
-[setup]
-title = "초기 설정"
-disconnected = "연결이 끊겼습니다."
-waitingInput = "게임 입력 대기 중입니다."
-inputReady = "게임 입력이 연결됐습니다."
-visible = "오버레이가 보여요"
-placeOverlay = "오버레이를 옮긴 뒤 위치 조정을 끝내세요."
-finish = "설정 완료"
-enableOverlay = "타임라인이나 알림을 켜면 미리 볼 수 있습니다."
-previewUnavailable = "오버레이를 사용 중입니다. 잠시 후 다시 시도하세요."
-
 [language]
+followPlugin = "FFXIV 플러그인 따르기"
+detected = "{{language}} 감지됨"
 gameLog = "게임 로그 언어"
-unknown = "알 수 없음"
+system = "시스템 언어"
+followInterface = "화면 언어 따르기"
+unspecified = "미지정"
 interface = "화면 언어"
 content = "전투 콘텐츠 언어"
 
@@ -38,6 +38,7 @@ content = "전투 콘텐츠 언어"
 failed = "설정을 불러오거나 저장하지 못했습니다. 변경 사항이 유지되지 않을 수 있습니다."
 
 [combatSettings]
+sharedScope = "모든 인카운터에 적용돼요."
 help = "전투 전에 파티의 공략을 선택하세요. 기본 안내에서도 알림은 계속 표시됩니다."
 invalidChoice = "저장된 선택이 올바르지 않습니다. 지원하는 값으로 다시 선택하세요."
 applyFailed = "설정을 적용하지 못했습니다. 저장된 선택은 유지했습니다. 잘못된 선택을 수정한 뒤 다시 시도하세요."
@@ -64,6 +65,7 @@ ultimates = "절 레이드"
 other = "기타"
 
 [overlay]
+previewUnavailable = "오버레이를 사용 중입니다. 잠시 후 다시 시도하세요."
 previewInGame = "게임 위에서 보기"
 appearanceSample = "모양 예시"
 sample = "타임라인과 알림 예시"
@@ -197,6 +199,7 @@ paused = "일시정지"
 completed = "재생 완료"
 
 [audio]
+disabledByOutput = "현재 경보 출력 모드에서는 소리를 재생하지 않습니다."
 sound = "효과음"
 speech = "음성"
 soundFailed = "효과음을 재생하지 못했습니다. 오디오 장치를 확인하세요."
@@ -362,6 +365,7 @@ PACKET_LENGTH_MISMATCH = "패킷 길이 부족"
 PACKET_PAYLOAD_REJECTED = "패킷 데이터 거부됨"
 
 [packetCapture]
+waitingForStatus = "패킷 캡처 상태 대기 중"
 inventory = "패킷 목록"
 selectAll = "캡처 가능한 패킷 전체 선택"
 clearSelection = "패킷 전체 선택 해제"

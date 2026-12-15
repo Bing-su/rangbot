@@ -51,13 +51,13 @@
     />
   {/each}
 {/snippet}
-{@render controls(basic)}
 <Accordion.Root type="single">
   <Accordion.Item value="advanced">
     <Accordion.Trigger level={4}
       >{translate("overlay.timeline.preferences.advanced")}</Accordion.Trigger
     >
     <Accordion.Content>
+      {@render controls(basic)}
       {@render controls(advanced)}
       <div class="flex items-center justify-between gap-3 border-b py-2">
         <label for="timeline-structure" class="text-sm"

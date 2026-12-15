@@ -1,11 +1,5 @@
 import { type Settings, settings } from "./settings";
 
-// The active i18next instances report strings; encode validates the supported language codes.
-type SettingsCandidate = Omit<Settings, "contentLanguage" | "uiLanguage"> & {
-  contentLanguage: string;
-  uiLanguage: string;
-};
-
 const key = "rangbot.settings",
   load = (getStorage: () => Pick<Storage, "getItem">) => {
     try {
@@ -14,7 +8,7 @@ const key = "rangbot.settings",
       return { kind: "error" as const };
     }
   },
-  save = (getStorage: () => Pick<Storage, "setItem">, value: SettingsCandidate) => {
+  save = (getStorage: () => Pick<Storage, "setItem">, value: Settings) => {
     try {
       const encoded = settings.encode(value);
       getStorage().setItem(key, encoded);

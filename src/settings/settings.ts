@@ -7,14 +7,14 @@ import { parse, stringify } from "smol-toml";
 import { z } from "zod";
 
 import { alertOutput } from "./alert-output";
+import { languagePreferences } from "./language-preferences";
 import { triggerOptions } from "./trigger-options";
 
 const version = 12,
-  maximumLogLanguageLength = 32,
   settingsSchema = z.strictObject({
-    contentLanguage: z.enum(["en", "ko"]),
-    logLanguage: z.string().nonempty().max(maximumLogLanguageLength),
-    uiLanguage: z.enum(["en", "ko"]),
+    contentLanguage: languagePreferences.contentLanguage,
+    logLanguage: languagePreferences.logLanguage,
+    uiLanguage: languagePreferences.interfaceLanguage,
     overlayPosition: z.strictObject({ left: z.int32(), top: z.int32() }).optional(),
     alertsPosition: z.strictObject({ left: z.int32(), top: z.int32() }).optional(),
     speechEnabled: z.boolean(),
@@ -24,7 +24,7 @@ const version = 12,
     overlayTimeline: z.boolean(),
     triggerOptions,
     overlayScale: overlayScale.schema,
-    timelineDensity: z.enum(["comfortable", "compact"]),
+    timelineDensity: presentation.timelineDensity,
     timelineOptions: timelineOptions.schema.default(timelineOptions.defaults),
     overlayStyle: presentation.style,
     surfaceSizes: z
@@ -38,8 +38,8 @@ const version = 12,
   defaults = {
     alertOutput: alertOutput.defaultMode,
     alertsPosition: undefined,
-    contentLanguage: "en",
-    logLanguage: "unknown",
+    contentLanguage: "followUi",
+    logLanguage: "followPlugin",
     overlayAlerts: true,
     overlayScale: overlayScale.defaultValue,
     overlayStyle: "light",
@@ -51,7 +51,7 @@ const version = 12,
     soundEnabled: true,
     speechEnabled: true,
     triggerOptions: {},
-    uiLanguage: "en",
+    uiLanguage: "system",
     version,
   } as const,
   read = (raw: string) => {
@@ -59,6 +59,10 @@ const version = 12,
       header = z.object({ version: z.number().int().nonnegative() }).safeParse(parsed);
     if (header.success && header.data.version !== version) {
       return { kind: "unsupported" as const, raw, version: header.data.version };
+    }
+    // The previous v12 default would otherwise lock the whole profile against writes.
+    if (parsed.logLanguage === "unknown") {
+      parsed.logLanguage = defaults.logLanguage;
     }
     const data = settingsSchema.safeParse(parsed);
     if (data.success) {

@@ -95,7 +95,6 @@ test("uses available settings width and keeps positioning actions still", async 
         },
       },
     });
-    localStorage.setItem("rangbot.act.setup", "position");
   });
   await page.goto("/");
   await page.evaluate(() =>

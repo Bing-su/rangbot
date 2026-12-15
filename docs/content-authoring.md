@@ -329,7 +329,7 @@ Scenes support rectangles, circles, lines, polygons, sectors, embedded images, s
 
 ## Content options
 
-Declare optional `settings` alongside an encounter's triggers. The shared **Encounter → Combat** panel reads registrations; adding another encounter does not require a panel or controller branch. Labels and descriptions belong to the sibling TOML `[settings]` table and follow interface language.
+Declare optional `settings` alongside an encounter's triggers. The shared **Encounter → Combat strategies** panel reads registrations; adding another encounter does not require a panel or controller branch. Labels and descriptions belong to the sibling TOML `[settings]` table and follow interface language.
 
 | Declaration            | Contract                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------- |

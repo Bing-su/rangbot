@@ -56,5 +56,6 @@ const style = z.enum(["light", "dark"]),
       severity: { alarm: "#ff9692", alert: "#ffe08a", info: "#f1f5f9" },
     },
   } as const satisfies Record<z.infer<typeof style>, Palette>,
-  presentation = { palettes, style };
+  timelineDensity = z.enum(["comfortable", "compact"]),
+  presentation = { palettes, style, timelineDensity };
 export { presentation };

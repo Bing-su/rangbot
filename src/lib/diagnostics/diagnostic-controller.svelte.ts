@@ -2,12 +2,12 @@ import { hostClient } from "$src/host/host-client";
 import { actDiagnostics } from "$src/lib/diagnostics/act-diagnostics";
 import type { Check, Observations, Result, Run } from "$src/lib/diagnostics/act-diagnostics";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
-import type { settingsController } from "$src/lib/settings/settings-controller.svelte";
+import type { SettingsController } from "$src/lib/settings/settings-controller.svelte";
 
 type PreviewKind = "overlay" | "speech" | "sound";
 type PreviewReport = (status: Run["results"][number]["status"], code: string) => void;
 interface Options {
-  preferences: ReturnType<typeof settingsController.create>;
+  preferences: SettingsController;
   observations: () => Observations;
   frame: () => OverlayFrame;
   preview: (kind: PreviewKind, report: PreviewReport) => Promise<void>;
@@ -108,10 +108,7 @@ const create = (options: Options) => {
     state.tab = "log";
   };
 
-  const showPluginInfo = async (section: string) => {
-    if (section !== "info") {
-      return;
-    }
+  const showPluginInfo = async () => {
     const reply = await hostClient.probe().catch(() => ({ status: "sendFailed" as const }));
     state.hostInfo = actDiagnostics.environment(
       reply.status === "received" ? reply.evidence : undefined,

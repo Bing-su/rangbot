@@ -2,8 +2,7 @@ import { diagnostics } from "$src/diagnostics";
 import { alertPresentation } from "$src/engine/alert-presentation";
 import { content } from "$src/engine/content";
 import type { OverlayFrame } from "$src/lib/overlay/overlay-frame";
-import type { settingsController } from "$src/lib/settings/settings-controller.svelte";
-import { alertOutput } from "$src/settings/alert-output";
+import type { SettingsController } from "$src/lib/settings/settings-controller.svelte";
 import { sound } from "$src/sound";
 import { speech } from "$src/speech";
 import type { i18n as I18n } from "i18next";
@@ -11,7 +10,7 @@ import type { i18n as I18n } from "i18next";
 import type { RoutedFrame } from "./live-connection.svelte";
 
 interface Options {
-  preferences: ReturnType<typeof settingsController.create>;
+  preferences: SettingsController;
   contentFor: (id: string | undefined) => I18n;
   contentLanguage: () => string;
   demoFrame: () => OverlayFrame | undefined;
@@ -114,9 +113,7 @@ const create = (options: Options) => {
     const changes = next.state.session.alertChanges,
       presented = alertPresentation.apply(state.alerts, changes),
       // Demo audio owns the output while its isolated encounter is on screen.
-      allowAudio =
-        options.demoFrame() === undefined &&
-        alertOutput.includesSound(options.preferences.state.alertOutput);
+      allowAudio = options.demoFrame() === undefined && options.preferences.audioEnabled;
     for (const change of changes) {
       if (change.kind === "retract") {
         speech.cancelOwner(change.id);

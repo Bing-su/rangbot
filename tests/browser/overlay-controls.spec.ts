@@ -158,6 +158,7 @@ test("runs and pauses Summerford without commands, then restores live presentati
 }) => {
   await installSurfaceHost(page);
   await page.goto("/");
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
   const demo = page.getByRole("region", { name: "Training replay" });
   await expect(demo.getByText("00:00 / 00:30", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Alert display" }).click();
@@ -195,6 +196,7 @@ async function observeDemoSpeech(page: Page) {
     });
   });
   await page.goto("/");
+  await page.getByRole("button", { name: "Training replay", exact: true }).click();
   return page.getByRole("region", { name: "Training replay" });
 }
 
@@ -249,12 +251,13 @@ test("completes and restarts training with localized status on a narrow screen",
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
   await page.goto("/");
-  await page.getByRole("tab", { name: "Language", exact: true }).click();
+  await page.getByRole("tab", { name: "Content language", exact: true }).click();
   await chooseSetting(page, "Encounter language", "한국어");
-  await page.getByRole("tab", { name: "Common", exact: true }).click();
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
   await chooseSetting(page, "Interface language", "한국어");
   await page.getByRole("tab", { name: "인카운터", exact: true }).click();
   await page.getByRole("tab", { name: "오버레이", exact: true }).click();
+  await page.getByRole("button", { name: "훈련 재생", exact: true }).click();
   const demo = page.getByRole("region", { name: "훈련 재생" });
   await test.step("complete and restart the training", async () => {
     await demo.getByRole("button", { name: "재생", exact: true }).click();
@@ -278,6 +281,10 @@ test("completes and restarts training with localized status on a narrow screen",
   await expect(demo.getByText("테스트 출력 중", { exact: true })).toHaveCount(0);
 });
 
+const countPreviewRequests = async (page: Page) =>
+  (await surfaceMessages(page)).filter((message) => message.startsWith("rangbot:surface-preview:"))
+    .length;
+
 for (const { leave, paused } of [
   { leave: "Audio", paused: false },
   { leave: "Diagnostics", paused: true },
@@ -288,8 +295,16 @@ for (const { leave, paused } of [
     await installSurfaceHost(page);
     await page.clock.install();
     await page.goto("/");
+    await page.getByRole("button", { name: "Training replay", exact: true }).click();
     const demo = page.getByRole("region", { name: "Training replay" });
-    await demo.getByRole("button", { name: "Full training", exact: true }).click();
+    await test.step("replace the short sample with training", async () => {
+      await sendInput(page, { kind: "spikeCounts", live: 1, imported: 0 });
+      const sample = page.getByRole("button", { name: "Show in game" });
+      await sample.click();
+      await demo.getByRole("button", { name: "Full training", exact: true }).click();
+      await expect(sample).toBeDisabled();
+      await expect(page.getByRole("button", { name: "Move / resize overlay" })).toBeDisabled();
+    });
     await expect(page.locator("#native-timeline")).toHaveAttribute("data-frame", /"preview":true/);
     if (paused) {
       await demo.getByRole("button", { name: "Pause", exact: true }).click();
@@ -318,13 +333,9 @@ for (const { leave, paused } of [
     await expect
       .poll(async () => surfaceFrame(page, "timeline"))
       .toMatchObject({ sourceId, sequence: 2, preview: false });
-    const previewRequests = async () =>
-      (await surfaceMessages(page)).filter((message) =>
-        message.startsWith("rangbot:surface-preview:"),
-      ).length;
-    const requests = await previewRequests();
+    const requests = await countPreviewRequests(page);
     await page.clock.fastForward(2500);
-    expect(await previewRequests()).toBe(requests);
+    expect(await countPreviewRequests(page)).toBe(requests);
     expect((await surfaceFrame(page, "timeline")).preview).toBe(false);
   });
 }
@@ -334,21 +345,106 @@ test("persists basic and advanced timeline settings across reloads", async ({ pa
   const advanced = page.getByRole("button", { name: "Advanced timeline settings" });
   const precision = page.getByRole("combobox", { name: "Countdown decimals" });
   await expect(precision).toBeHidden();
+  await advanced.click();
   await chooseSetting(page, "Timeline frame rate (FPS)", "30");
   await chooseSetting(page, "Timeline motion", "Reduced motion");
-  await advanced.click();
   await chooseSetting(page, "Countdown decimals", "Always");
   await chooseSetting(page, "Progress bar range (s)", "20");
   const transitions = page.getByRole("switch", { name: "Show timeline transitions" });
   await transitions.click();
   await expect(transitions).not.toBeChecked();
   await page.reload();
+  await advanced.click();
   await expect(page.getByRole("combobox", { name: "Timeline frame rate (FPS)" })).toHaveText("30");
   await expect(page.getByRole("combobox", { name: "Timeline motion" })).toHaveText(
     "Reduced motion",
   );
-  await advanced.click();
   await expect(precision).toHaveText("Always");
   await expect(page.getByRole("combobox", { name: "Progress bar range (s)" })).toHaveText("20");
   await expect(transitions).not.toBeChecked();
+});
+
+test("restores the last valid size and clears feedback when changing the target", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const width = page.getByRole("spinbutton", { name: "Window width" });
+  await width.fill("1");
+  await width.press("Tab");
+  await expect(width).toHaveValue("380");
+  await expect(page.getByText(/Enter a width/)).toBeVisible();
+  await page
+    .getByRole("group", { name: "Overlay to position" })
+    .getByRole("button", { name: "Alerts" })
+    .click();
+  await expect(width).toHaveValue("560");
+  await expect(page.getByText(/Enter a width/)).toHaveCount(0);
+});
+
+test("releases the pending move when the window is unavailable", async ({ page }) => {
+  await installSurfaceHost(page);
+  await page.goto("/");
+  await sendInput(page, { kind: "spikeCounts", live: 0, imported: 0 });
+  const move = page.getByRole("button", { name: "Move / resize overlay" });
+  await move.click();
+  await expect(move).toBeDisabled();
+  await sendInput(page, { kind: "positionStatus", surface: "timeline", enabled: false });
+  await sendInput(page, { kind: "overlayStatus", ok: false });
+  await expect(move).toBeEnabled();
+});
+
+for (const command of ["rangbot:surface-preview:alerts", "rangbot:surface-clear:timeline"]) {
+  test(`reports a partial training host failure for ${command}`, async ({ page }) => {
+    await installSurfaceHost(page, command);
+    await page.goto("/");
+    await page.getByRole("button", { name: "Training replay", exact: true }).click();
+    const demo = page.getByRole("region", { name: "Training replay" });
+    await demo.getByRole("button", { name: "Play", exact: true }).click();
+    await demo.getByRole("button", { name: "End preview" }).click();
+    await expect(demo.getByRole("alert")).toBeVisible();
+    expect(await surfaceMessages(page)).toContain("rangbot:surface-clear:alerts");
+  });
+}
+
+test("locks geometry until the host confirms a cancellation requested before the move starts", async ({
+  page,
+}) => {
+  await installSurfaceHost(page);
+  await page.goto("/");
+  await sendInput(page, { kind: "spikeCounts", live: 0, imported: 0 });
+  const width = page.getByRole("spinbutton", { name: "Window width" });
+  await page.getByRole("button", { name: "Move / resize overlay" }).click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  expect(await surfaceMessages(page)).toContain("rangbot:position:cancel");
+  await expect(width).toBeDisabled();
+  await sendInput(page, {
+    kind: "positionStatus",
+    surface: "timeline",
+    enabled: true,
+    size: { width: 700, height: 440 },
+  });
+  await expect(page.getByRole("button", { name: "Finish positioning" })).toBeDisabled();
+  await expect(width).toBeDisabled();
+  await sendInput(page, {
+    kind: "positionStatus",
+    surface: "timeline",
+    enabled: false,
+    size: { width: 380, height: 440 },
+  });
+  await expect(width).toBeEnabled();
+  await expect(width).toHaveValue("380");
+});
+
+test("attributes failed placement commands to the affected window", async ({ page }) => {
+  await installSurfaceHost(page, "rangbot:position:set:30,30,380,440");
+  await page.goto("/");
+  await sendInput(page, { kind: "spikeCounts", live: 0, imported: 0 });
+  await page.getByRole("button", { name: "Move / resize overlay" }).click();
+  const warning = page.getByText(/The saved overlay position is unavailable/);
+  await expect(warning).toContainText("Timeline");
+  expect(await surfaceMessages(page)).not.toContain("rangbot:position:on");
+  await sendInput(page, { kind: "overlayStatus", ok: true });
+  await expect(warning).toBeVisible();
+  await sendInput(page, { kind: "positionRestore", surface: "timeline", ok: true });
+  await expect(warning).toHaveCount(0);
 });

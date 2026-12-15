@@ -129,6 +129,9 @@ test("shows the packet inventory and captures only the selected groups", async (
   // This fixture has no surface transport; settle its expected error before measuring table positions.
   await expect(page.getByText("Could not update the game overlay.")).toBeVisible();
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "Packet capture", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "Packet capture", exact: true }).click();
   await expect(page.getByRole("button", { name: "Replay JSON…" })).toBeEnabled();
 
@@ -268,9 +271,12 @@ test("shows the packet inventory and captures only the selected groups", async (
     await expect(page.getByText("Replay complete")).toBeVisible();
   });
   await test.step("uses the Korean duty name in capture help", async () => {
-    await page.getByRole("tab", { name: "Common", exact: true }).click();
+    await page.getByRole("tab", { name: "App settings", exact: true }).click();
     await chooseSetting(page, "Interface language", "한국어");
     await page.getByRole("tab", { name: "진단", exact: true }).click();
+    if (!(await page.getByRole("tab", { name: "패킷 캡처", exact: true }).isVisible())) {
+      await page.getByRole("tab", { name: "개발자 도구", exact: true }).click();
+    }
     await page.getByRole("tab", { name: "패킷 캡처", exact: true }).click();
     await page.evaluate(() => globalThis.dispatchEvent(new Event("fixture-packet-inventory")));
     const name = "MapEffect (단일) 캡처 도움말";

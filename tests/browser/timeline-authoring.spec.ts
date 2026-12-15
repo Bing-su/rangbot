@@ -28,6 +28,9 @@ for (const width of [320, 1024]) {
     await test.step("Inspect the source declarations", async () => {
       await page.goto("/", { waitUntil: "domcontentloaded" });
       await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+      if (!(await page.getByRole("tab", { name: "Timeline authoring", exact: true }).isVisible())) {
+        await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+      }
       await page.getByRole("tab", { name: "Timeline authoring", exact: true }).click();
       await page.getByRole("button", { name: "Inspect R12S example" }).click();
       await expect(

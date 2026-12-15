@@ -14,7 +14,7 @@ for (const viewport of [
     await page.goto("/");
     const navigation = page.getByRole("tablist", { name: "Plugin sections", exact: true }),
       diagnostics = navigation.getByRole("tab", { name: "Diagnostics", exact: true }),
-      info = navigation.getByRole("tab", { name: "Info", exact: true });
+      encounter = navigation.getByRole("tab", { name: "Encounter", exact: true });
     await expect(navigation).toBeVisible();
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -25,16 +25,21 @@ for (const viewport of [
     await expect(page.getByRole("tab", { name: "Full Test", exact: true })).toBeVisible();
     expect(await navigation.boundingBox()).toEqual(originalBounds);
     expect(await diagnostics.boundingBox()).toEqual(originalDiagnosticsBounds);
-    await expect(info).toBeInViewport();
+    await expect(encounter).toBeInViewport();
     const panel = page.getByRole("tabpanel", { name: "Diagnostics", exact: true });
     await panel.evaluate((element) => {
       element.scrollTop = element.scrollHeight;
     });
     expect(await panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
     expect(await navigation.boundingBox()).toEqual(originalBounds);
-    await expect(info).toBeInViewport();
+    await expect(encounter).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(viewport.height);
-    await info.click();
+    await test.step("open the connection check from a scrolled page", async () => {
+      await page.getByRole("button", { name: /Diagnostics · Waiting for ACT/ }).click();
+      await expect.poll(async () => panel.evaluate((element) => element.scrollTop)).toBe(0);
+      await expect(page.getByRole("tab", { name: "Full Test", exact: true })).toBeInViewport();
+    });
+    await encounter.click();
     expect(await navigation.boundingBox()).toEqual(originalBounds);
   });
 }
@@ -42,12 +47,14 @@ for (const viewport of [
 test("gives navigation hover feedback and preserves keyboard focus", async ({ page }) => {
   await page.goto("/");
   const navigation = page.getByRole("tablist", { name: "Plugin sections", exact: true });
-  const common = navigation.getByRole("tab", { name: "Common", exact: true });
-  const settings = navigation.getByRole("tab", { name: "Encounter", exact: true });
-  const background = await common.evaluate((element) => getComputedStyle(element).backgroundColor);
-  await common.hover();
-  await expect(common).not.toHaveCSS("background-color", background);
-  await expect(common).toHaveCSS("cursor", "pointer");
+  const encounter = navigation.getByRole("tab", { name: "Encounter", exact: true });
+  const settings = navigation.getByRole("tab", { name: "App settings", exact: true });
+  const background = await encounter.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  await encounter.hover();
+  await expect(encounter).not.toHaveCSS("background-color", background);
+  await expect(encounter).toHaveCSS("cursor", "pointer");
   const selectedBackground = await settings.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
   );
@@ -55,8 +62,8 @@ test("gives navigation hover feedback and preserves keyboard focus", async ({ pa
   await expect(settings).not.toHaveCSS("background-color", selectedBackground);
   await settings.focus();
   await page.keyboard.press("ArrowUp");
-  await expect(common).toBeFocused();
-  await expect(common).toHaveCSS("outline-style", "solid");
+  await expect(encounter).toBeFocused();
+  await expect(encounter).toHaveCSS("outline-style", "solid");
 });
 
 test("keeps saved preview bounds and leaves alert margins transparent", async ({ page }) => {
@@ -179,19 +186,18 @@ test("saves text scale independently of window width and reports rejection", asy
 
 test("persists independent language and speech preferences across reloads", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("tab", { name: "Language" }).click();
+  await page.getByRole("tab", { name: "Content language" }).click();
   await chooseSetting(page, "Encounter language", "한국어");
   await page.getByRole("tab", { name: "Audio" }).click();
   await page.getByRole("switch", { name: "Speech" }).click();
-  await page.getByRole("tab", { name: "Language" }).click();
-  await page.getByRole("tab", { name: "Common", exact: true }).click();
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
   await chooseSetting(page, "Interface language", "한국어");
   await page.reload();
   await page.getByRole("tab", { name: "오디오" }).click();
   await expect(page.getByRole("switch", { name: "음성" })).not.toBeChecked();
-  await page.getByRole("tab", { name: "언어" }).click();
+  await page.getByRole("tab", { name: "콘텐츠 언어" }).click();
   await expect(page.getByRole("combobox", { name: "전투 콘텐츠 언어" })).toHaveText("한국어");
-  await page.getByRole("tab", { name: "공통", exact: true }).click();
+  await page.getByRole("tab", { name: "앱 설정", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("한국어");
 });
 
@@ -256,11 +262,11 @@ for (const version of [1, 99]) {
     const raw = `version = ${version}\nuiLanguage = "future"`;
     await page.addInitScript((original) => localStorage.setItem("rangbot.settings", original), raw);
     await page.goto("/");
-    await page.getByRole("tab", { name: "Language" }).click();
+    await page.getByRole("tab", { name: "Content language" }).click();
     await expect(
       page.getByText("Settings could not be loaded or saved. Changes may not persist."),
     ).toBeVisible();
-    await page.getByRole("tab", { name: "Common", exact: true }).click();
+    await page.getByRole("tab", { name: "App settings", exact: true }).click();
     await chooseSetting(page, "Interface language", "한국어");
     await expect
       .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
@@ -272,8 +278,7 @@ test("preserves corrupt settings while keyboard choices remain usable", async ({
   const raw = "[broken";
   await page.addInitScript((original) => localStorage.setItem("rangbot.settings", original), raw);
   await page.goto("/");
-  await page.getByRole("tab", { name: "Language" }).click();
-  await page.getByRole("tab", { name: "Common", exact: true }).click();
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
   await page.getByRole("combobox", { name: "Interface language" }).press("Enter");
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
@@ -422,7 +427,7 @@ for (const failedSurface of ["timeline", "alerts"]) {
       },
       { failed: failedSurface, other: otherSurface },
     );
-    await expect(warning).toBeVisible();
+    await expect(warning).toContainText(failedSurface === "timeline" ? "Timeline" : "Alerts");
     await page.evaluate(
       (surface) =>
         globalThis.dispatchEvent(
@@ -452,7 +457,7 @@ test("fits narrow navigation and keeps language names pronounceable in both lang
   const checkNarrow = async (
     navigation: string,
     diagnostics: string,
-    language: string,
+    appSettings: string,
     label: string,
   ) => {
     const sidebar = page.getByRole("tablist", { name: navigation, exact: true });
@@ -464,7 +469,7 @@ test("fits narrow navigation and keeps language names pronounceable in both lang
         return content.getBoundingClientRect().right <= element.getBoundingClientRect().right;
       }),
     ).toBe(true);
-    await page.getByRole("tab", { name: language }).click();
+    await page.getByRole("tab", { name: appSettings, exact: true }).click();
     const selector = page.getByRole("combobox", { name: label, exact: true });
     await selector.press("Enter");
     const korean = page
@@ -474,11 +479,207 @@ test("fits narrow navigation and keeps language names pronounceable in both lang
     await page.keyboard.press("Escape");
     await expect(selector).toBeFocused();
   };
-  await checkNarrow("Plugin sections", "Diagnostics", "Common", "Interface language");
+  await checkNarrow("Plugin sections", "Diagnostics", "App settings", "Interface language");
   await chooseSetting(page, "Interface language", "한국어");
-  await checkNarrow("플러그인 화면", "진단", "공통", "화면 언어");
+  await checkNarrow("플러그인 화면", "진단", "앱 설정", "화면 언어");
   await expect(
     page.getByRole("combobox", { name: "화면 언어" }).getByText("한국어"),
   ).toHaveAttribute("lang", "ko");
   await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+});
+
+for (const { width, height, dark } of [
+  { width: 800, height: 500, dark: false },
+  { width: 960, height: 600, dark: true },
+  { width: 1200, height: 700, dark: false },
+]) {
+  test(`shows overlay actions and canvas in the initial ${width}×${height} viewport`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const target = page.getByRole("group", { name: "Overlay to position" });
+    const canvas = page.getByRole("img", { name: "Example timeline and alert" }).locator("canvas");
+    await expect(target).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Show in game" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Move / resize overlay" })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(canvas).toHaveAttribute("width", "380");
+    await expect(canvas).toBeInViewport({ ratio: 0.12 });
+    const panel = page.getByRole("tabpanel", { name: "Encounter", exact: true });
+    expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+      true,
+    );
+    if (width >= 960) {
+      // The first 120 canvas pixels include the heading and a complete timeline row.
+      await expect(canvas).toBeInViewport({ ratio: 120 / 440 });
+      await expect
+        .poll(async () =>
+          canvas.evaluate((element: HTMLCanvasElement) => {
+            // Look for dark foreground in the label column below the header on the light canvas.
+            const pixels = element.getContext("2d")?.getImageData(34, 48, 150, 72).data;
+            return pixels?.some(
+              (red, index) => index % 4 === 0 && red < 90 && (pixels[index + 3] ?? 0) > 160,
+            );
+          }),
+        )
+        .toBe(true);
+    }
+    if (width >= 1200) {
+      await expect(page.getByRole("combobox", { name: "Text and icon scale" })).toBeInViewport({
+        ratio: 1,
+      });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (dark) {
+      await chooseSetting(page, "Overlay style", "Dark");
+      await expect(canvas).toBeInViewport({ ratio: 0.12 });
+    }
+  });
+}
+
+test("keeps audio preferences when alert output temporarily excludes sound", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Audio", exact: true }).click();
+  const voice = page.getByRole("switch", { name: "Speech", exact: true });
+  const effects = page.getByRole("switch", { name: "Sound effects", exact: true });
+  await voice.click();
+  await chooseSetting(page, "Alert output", "Text only");
+  await expect(voice).toBeDisabled();
+  await expect(effects).toBeDisabled();
+  await chooseSetting(page, "Alert output", "Sound + text");
+  await expect(voice).toBeEnabled();
+  await expect(voice).not.toBeChecked();
+  await expect(effects).toBeChecked();
+});
+
+test("shows shared encounter controls and app-wide language controls on their own pages", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const encounter = page.getByRole("tabpanel", { name: "Encounter", exact: true });
+  const appSettings = page.getByRole("tabpanel", { name: "App settings", exact: true });
+  await expect(encounter.getByText("Applies to all encounters.")).toBeVisible();
+  await expect(encounter.getByRole("combobox", { name: "Game log language" })).toHaveCount(0);
+  await encounter.getByRole("tab", { name: "Content language", exact: true }).click();
+  await expect(encounter.getByRole("combobox", { name: "Encounter language" })).toBeVisible();
+  await encounter.getByRole("tab", { name: "Combat strategies", exact: true }).click();
+  await expect(encounter.getByText("Applies to all encounters.")).toHaveCount(0);
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
+  await expect(appSettings.getByRole("combobox")).toHaveCount(2);
+  await expect(appSettings.getByRole("combobox", { name: "Interface language" })).toBeVisible();
+  await chooseSetting(page, "Game log language", "English");
+  await expect(appSettings.getByRole("combobox", { name: "Game log language" })).toHaveText(
+    "English",
+  );
+  await expect
+    .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
+    .toContain('logLanguage = "en"');
+});
+
+test.describe("system language preferences", () => {
+  test.use({ locale: "ko-KR" });
+
+  test("defaults to Korean and keeps the automatic choices selectable after reload", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+    await page.getByRole("tab", { name: "콘텐츠 언어", exact: true }).click();
+    await expect(page.getByRole("combobox", { name: "전투 콘텐츠 언어" })).toHaveText(
+      "화면 언어 따르기",
+    );
+    await page.getByRole("tab", { name: "앱 설정", exact: true }).click();
+    await expect(page.getByRole("combobox", { name: "화면 언어" })).toHaveText("시스템 언어");
+    await chooseSetting(page, "화면 언어", "English");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("tab", { name: "App settings", exact: true }).click();
+    await chooseSetting(page, "Interface language", "System language");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ko");
+    await expect
+      .poll(async () => page.evaluate(() => localStorage.getItem("rangbot.settings")))
+      .toContain('uiLanguage = "system"');
+  });
+});
+
+test("uses the current FFXIV language and leaves a manual choice fixed", async ({ page }) => {
+  await installSurfaceHost(page);
+  await page.goto("/");
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
+  const language = page.getByRole("combobox", { name: "Game log language" });
+  await expect(language).toHaveText("Follow FFXIV plugin");
+  await expect(page.getByText("Unspecified", { exact: true })).toBeVisible();
+  await sendInput(page, { kind: "inputStarted", sourceId: "language-first", logLanguage: "ko" });
+  await expect(page.getByText("Detected Korean", { exact: true })).toBeVisible();
+
+  await test.step("manual choice overrides the observed language", async () => {
+    await chooseSetting(page, "Game log language", "English");
+    await sendInput(page, { kind: "inputStarted", sourceId: "language-second", logLanguage: "ko" });
+    await expect(language).toHaveText("English");
+    await expect(page.getByText("Detected Korean", { exact: true })).toHaveCount(0);
+    await chooseSetting(page, "Game log language", "Follow FFXIV plugin");
+    await expect(page.getByText("Detected Korean", { exact: true })).toBeVisible();
+  });
+
+  await sendInput(page, { kind: "inputStarted", sourceId: "language-third", logLanguage: null });
+  await sendInput(page, {
+    kind: "spikeCounts",
+    live: 0,
+    imported: 0,
+    gameLogLanguage: { sourceId: "language-second", locale: "fr" },
+  });
+  await expect(page.getByText("Unspecified", { exact: true })).toBeVisible();
+  await sendInput(page, {
+    kind: "spikeCounts",
+    live: 0,
+    imported: 0,
+    gameLogLanguage: { sourceId: "language-third", locale: "ja" },
+  });
+  await expect(page.getByText("Detected Japanese", { exact: true })).toBeVisible();
+  await sendInput(page, {
+    kind: "sourceLost",
+    sourceId: "language-third",
+    elapsedMs: 1,
+    sequence: 1,
+  });
+  await expect(page.getByText("Unspecified", { exact: true })).toBeVisible();
+});
+
+test("shows keyboard labels and opens the connection check from compact navigation", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 500 });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  const tab = page.getByRole("tab", { name: "Encounter", exact: true });
+  await expect(tab).toBeFocused();
+  await expect(tab.getByText("Encounter")).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Tab");
+  const status = page.getByRole("button", { name: /Diagnostics · Waiting for ACT/ });
+  await expect(status).toBeFocused();
+  await expect(status.getByText(/Waiting for ACT/)).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("tab", { name: "Full Test", selected: true })).toBeVisible();
+});
+
+test("fits long translated values inside the trigger and its menu", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 500 });
+  await page.goto("/");
+  const check = async (label: string, value: string) => {
+    const trigger = page.getByRole("combobox", { name: label, exact: true });
+    await expect(trigger).toHaveText(value);
+    expect(await trigger.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await trigger.click();
+    const option = page.getByRole("option", { name: value, exact: true });
+    await expect(option).toBeVisible();
+    expect(await option.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await page.keyboard.press("Escape");
+  };
+  await page.getByRole("button", { name: "Advanced timeline settings" }).click();
+  await check("Countdown decimals", "Under 10 seconds");
+  await page.getByRole("tab", { name: "Content language" }).click();
+  await check("Encounter language", "Follow interface language");
 });

@@ -49,7 +49,6 @@ for (const entry of registrations) {
 }
 const preferences = settingsController.create({
   diagnostic: () => undefined,
-  languages: () => ({ uiLanguage: "en", contentLanguage: "ko" }),
   hasHost: () => false,
   hasInput: () => false,
   setContext: () => undefined,

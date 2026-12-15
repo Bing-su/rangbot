@@ -91,7 +91,7 @@ interface OverlayFrame {
   scale: number;
   style: z.infer<typeof presentation.style>;
   timeline: readonly (TimelineRow | TimelineChoice)[];
-  timelineDensity: "comfortable" | "compact";
+  timelineDensity: z.infer<typeof presentation.timelineDensity>;
 }
 
 type TimelineSignal = {

@@ -111,11 +111,11 @@ test("opens the application", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Rangbot" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Encounter" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Encounter", exact: true })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await page.getByRole("tab", { name: "Encounter" }).press("ArrowDown");
+  await page.getByRole("tab", { name: "App settings", exact: true }).press("ArrowDown");
   await expect(page.getByText("Encounter data loaded.")).toBeVisible();
 });
 
@@ -143,12 +143,19 @@ test("accepts valid experimental host counts and ignores invalid messages", asyn
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   const overlay = page.getByRole("tabpanel", { name: "Full Test", exact: true });
   await expect(
-    overlay.getByText("Waiting for ACT. Check the plugin is enabled.").first(),
+    page
+      .getByRole("complementary")
+      .getByText("Waiting for ACT. Check the plugin is enabled.", { exact: true })
+      .first(),
   ).toBeVisible();
   await page.evaluate(
     (data) => globalThis.dispatchEvent(new MessageEvent("message", { data })),
     spikeCounts,
   );
+  await expect(overlay.getByText("Input bridge unavailable")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Diagnostics · Input bridge unavailable" }),
+  ).toBeVisible();
   await expect(overlay.getByText("Packet profile active")).toBeVisible();
   await page.evaluate((data) => globalThis.dispatchEvent(new MessageEvent("message", { data })), {
     ...spikeCounts,
@@ -253,14 +260,16 @@ test("fails closed when the host heartbeat stops", async ({ page }) => {
     });
   });
   await page.goto("/");
-  await expect(page.getByText("Waiting for input", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("complementary").getByText("Connecting to input", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
   await page.evaluate(() =>
     globalThis.dispatchEvent(
       new MessageEvent("message", { data: { kind: "inputStarted", sourceId: "act-1" } }),
     ),
   );
-  await expect(page.getByText("Input connected", { exact: true })).toBeVisible();
+  await expect(page.getByText("Waiting for game input", { exact: true })).toBeVisible();
   await expect(page.getByText("Waiting for zone data.")).toBeVisible();
   await page.clock.fastForward(4000);
   await expect(page.getByText("Live input stopped.")).toBeVisible();
@@ -316,11 +325,11 @@ test("reconnects after source loss and ignores records from the lost source", as
     });
     await expect(page.getByText("Waiting for an alert.")).toBeVisible();
     await send({ elapsedMs: 1, kind: "sourceLost", sequence: 2, sourceId: "act-a" });
-    await expect(page.getByText("Waiting for zone data.")).toBeVisible();
+    await expect(page.getByText("Live input stopped.")).toBeVisible();
     // A late log must leave the original heartbeat deadline in place.
     await page.clock.fastForward(2000);
     await send(lateZone);
-    await expect(page.getByText("Waiting for zone data.")).toBeVisible();
+    await expect(page.getByText("Live input stopped.")).toBeVisible();
     await page.clock.fastForward(2000);
     await expect(page.getByText("Live input stopped.")).toBeVisible();
   });
@@ -345,6 +354,10 @@ test("reconnects after source loss and ignores records from the lost source", as
     await page.clock.fastForward(4000);
     await send(spikeCounts);
     await expect.poll(startRequests).toBe(3);
+    await expect(
+      page.getByRole("button", { name: "Diagnostics · Connecting to input" }),
+    ).toBeVisible();
+    await expect(page.getByText("Live input stopped.")).toHaveCount(0);
     await send({ kind: "inputStarted", sourceId: "act-c" });
     await send({
       elapsedMs: 0,

@@ -11,7 +11,7 @@ import { registry } from "./content/registry";
 import { content } from "./engine/content";
 import { createI18n } from "./i18n";
 import { yieldToBrowser } from "./lib/yield-to-browser";
-import { settings } from "./settings/settings";
+import { languagePreferences } from "./settings/language-preferences";
 
 const target = document.getElementById("app");
 
@@ -19,15 +19,16 @@ if (target === null) {
   throw new Error("Application root not found");
 }
 
+const systemLanguage = languagePreferences.fromBrowser(navigator.languages);
 const liveContents = registry.map((entry) => ({
   get encounter() {
     return entry.encounter;
   },
-  getI18n: content.lazyI18n(settings.defaults.contentLanguage, () => entry.catalogs),
+  getI18n: content.lazyI18n(systemLanguage, () => entry.catalogs),
   id: entry.id,
   zoneIds: entry.zoneIds,
 }));
-const i18n = await createI18n(settings.defaults.uiLanguage);
+const i18n = await createI18n(systemLanguage);
 
 // Allow pending layout/input before mounting the settings UI.
 await yieldToBrowser();

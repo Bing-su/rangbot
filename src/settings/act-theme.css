@@ -84,17 +84,37 @@
     transition: none;
   }
 }
-@media (max-width: 400px) {
+@media (width < 720px) {
   .nav-item {
-    flex-direction: column;
     justify-content: center;
-    gap: 0.25rem;
-    padding-inline: 0.25rem;
-    font-size: 0.75rem;
+  }
+  .nav-label {
+    display: none;
+  }
+  :is(.nav-item, .connection-link):is(:focus-visible, :hover) .nav-label {
+    position: fixed;
+    left: 4rem;
+    z-index: 10;
+    display: block;
+    max-width: calc(100vw - 5rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.375rem 0.625rem;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    pointer-events: none;
+  }
+  .connection-link .nav-label {
+    bottom: 1rem;
   }
 }
 
-/* Use one selected state for all settings toggles, including the log language. */
+/* Reserve the switch's extended hit area at the edge of a scrollable panel. */
+label > [data-slot="switch"] {
+  margin-inline-end: 0.75rem;
+}
+
+/* Use one selected state for all settings toggles, including the overlay target. */
 [data-slot="button"][aria-pressed] {
   border-color: var(--input);
 }

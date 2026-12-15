@@ -21,7 +21,6 @@ const setup = (raw?: string) => {
   const setContext = vi.fn<Options["setContext"]>();
   const controller = settingsController.create({
     diagnostic,
-    languages: () => ({ uiLanguage: "ko", contentLanguage: "en" }),
     hasHost: () => false,
     hasInput: () => false,
     setContext,
@@ -33,12 +32,38 @@ const setup = (raw?: string) => {
 describe("settings controller persistence", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("resolves unsaved languages from the current application language", () => {
+  it("applies the output mode without overwriting either overlay switch", () => {
+    const { controller } = setup();
+    controller.state.overlayTimeline = false;
+    controller.state.overlayAlerts = true;
+    controller.state.alertOutput = "sound";
+    expect(controller.visibility).toEqual({ overlayTimeline: false, overlayAlerts: false });
+    expect(controller.audioEnabled).toBe(true);
+    controller.state.alertOutput = "text";
+    expect(controller.visibility).toEqual({ overlayTimeline: false, overlayAlerts: true });
+    expect(controller.audioEnabled).toBe(false);
+    controller.state.overlayAlerts = false;
+    expect(controller.visibility.overlayAlerts).toBe(false);
+  });
+
+  it("keeps opacity changes on the selected window across reloads", () => {
+    const { controller, stored } = setup();
+    controller.setOpacity("background", 17);
+    controller.selectSurface("alerts");
+    controller.setOpacity("content", 42);
+    const restored = setup(stored.get("rangbot.settings")).controller;
+    expect(restored.appearance.surfaceOpacity).toEqual({
+      timeline: { background: 17, content: 100 },
+      alerts: { background: 80, content: 42 },
+    });
+  });
+
+  it("persists language modes without replacing them with resolved languages", () => {
     const { controller, stored } = setup();
     expect(controller.saveSettings()).toBe(true);
     expect(settings.decode(stored.get("rangbot.settings"))).toMatchObject({
       kind: "loaded",
-      value: { uiLanguage: "ko", contentLanguage: "en" },
+      value: { uiLanguage: "system", contentLanguage: "followUi" },
     });
   });
 
@@ -113,7 +138,6 @@ describe("settings controller persistence", () => {
   it("saves committed geometry while dragging, then commits only when positioning ends", () => {
     const { controller, stored } = setup();
     const original = controller.state.surfaceSizes.timeline.width;
-    controller.state.setupStep = "position";
     controller.receivePosition("timeline", { enabled: true, size: { width: 700, height: 600 } });
     controller.saveSettings();
     expect(settings.decode(stored.get("rangbot.settings"))).toMatchObject({
@@ -128,7 +152,6 @@ describe("settings controller persistence", () => {
         overlayPosition: { left: 120, top: 80 },
       },
     });
-    expect(controller.state.setupStep).toBe("audio");
   });
 
   it("retains the active preference and prior stored data when writing fails", () => {

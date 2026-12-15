@@ -35,6 +35,9 @@ const file = (value: InputFixture) => ({
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "Replay recording", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
 });
 
@@ -167,6 +170,9 @@ test("reports the input that suspended a timeline and counts the suspension once
   });
   await page.goto(new URL("/", sourceUrl).href);
   await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "Replay recording", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
   await page.getByLabel("Recording JSON").setInputFiles(
     file({
@@ -295,6 +301,9 @@ test("cancels a long replay and keeps the replacement file's results", async ({ 
   await input.setInputFiles(file({ ...value, inputs }));
   await expect(page.getByRole("button", { name: "Cancel replay", exact: true })).toBeEnabled();
   await page.getByRole("tab", { name: "Plugin Log", exact: true }).click();
+  if (!(await page.getByRole("tab", { name: "Replay recording", exact: true }).isVisible())) {
+    await page.getByRole("tab", { name: "Developer tools", exact: true }).click();
+  }
   await page.getByRole("tab", { name: "Replay recording", exact: true }).click();
   await expect(page.getByText("Choose a recording to inspect.", { exact: true })).toBeVisible();
   await expect(page.getByRole("table")).toHaveCount(0);

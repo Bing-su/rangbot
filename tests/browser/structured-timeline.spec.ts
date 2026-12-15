@@ -106,8 +106,8 @@ for (const { alternate, sparse } of [
       await echo(8, 8000, "cycle-structured");
       await tick(9, 10_000);
       await expect(page.getByText("Pulse soon", { exact: true })).toBeVisible();
-      await page.getByRole("tab", { name: "Encounter" }).click();
-      await page.getByRole("tab", { name: "Language" }).click();
+      await page.getByRole("tab", { name: "Encounter", exact: true }).click();
+      await page.getByRole("tab", { name: "Content language", exact: true }).click();
       await chooseSetting(page, "Encounter language", "한국어");
       await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
       await expect(page.getByText("곧 파동", { exact: true })).toBeVisible();
@@ -203,4 +203,42 @@ test("drives timeline output and cancellation from status-effect host messages",
   await expect(rows.getByText("Opening attack", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Opening soon", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Input processing failed.", { exact: false })).toHaveCount(0);
+});
+
+test("updates live content with the interface language only while following it", async ({
+  page,
+}) => {
+  await page.goto("/tests/browser/structured-timeline.html?branch=1");
+  const sourceId = "language-follow",
+    inputs: InputFixture[] = [
+      { kind: "inputStarted", sourceId },
+      { kind: "zoneSnapshot", sourceId, sequence: 1, elapsedMs: 0, zoneId: "123" },
+      {
+        kind: "log",
+        sourceId,
+        sequence: 2,
+        elapsedMs: 0,
+        imported: false,
+        line: "[12:00:00.000] ChatLog 00:0038::start-structured",
+      },
+    ];
+  await page.evaluate<undefined, unknown[]>((messages) => {
+    for (const data of messages) {
+      dispatchEvent(new MessageEvent("message", { data }));
+    }
+    return undefined;
+  }, inputs);
+  const timeline = page.getByRole("list", { name: /^(Live timeline|실시간 타임라인)$/ });
+  await page.getByRole("tab", { name: "Diagnostics", exact: true }).click();
+  await expect(timeline.getByText("Opening attack", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "App settings", exact: true }).click();
+  await chooseSetting(page, "Interface language", "한국어");
+  await page.getByRole("tab", { name: "진단", exact: true }).click();
+  await expect(timeline.getByText("첫 공격", { exact: true })).toBeVisible();
+
+  await page.getByRole("tab", { name: "인카운터", exact: true }).click();
+  await page.getByRole("tab", { name: "콘텐츠 언어", exact: true }).click();
+  await chooseSetting(page, "전투 콘텐츠 언어", "English");
+  await page.getByRole("tab", { name: "진단", exact: true }).click();
+  await expect(timeline.getByText("Opening attack", { exact: true })).toBeVisible();
 });

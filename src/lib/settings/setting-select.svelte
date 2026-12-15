@@ -13,7 +13,7 @@
     label: string;
     icon?: LucideIcon;
     value: string;
-    options: { value: string; label: string; lang?: string }[];
+    options: readonly { value: string; label: string; lang?: string }[];
     change: (value: string) => void;
   } = $props();
 </script>
@@ -27,14 +27,18 @@
     {label}
   </label>
   <Select.Root type="single" {value} onValueChange={change}>
-    <Select.Trigger {id} size="sm" class="w-32 max-w-full">
+    <Select.Trigger
+      {id}
+      size="sm"
+      class="w-max min-w-[min(8rem,100%)] max-w-full whitespace-normal data-[size=sm]:h-auto data-[size=sm]:min-h-8"
+    >
       {@const selected = options.find((option) => option.value === value)}
       <span lang={selected?.lang}>{selected?.label ?? value}</span>
     </Select.Trigger>
-    <Select.Content class="w-(--bits-select-anchor-width) min-w-0">
+    <Select.Content class="w-max max-w-[calc(100vw-1rem)] min-w-(--bits-select-anchor-width)">
       {#each options as option (option.value)}
         <Select.Item value={option.value} label={option.label}
-          ><span lang={option.lang}>{option.label}</span></Select.Item
+          ><span class="whitespace-normal" lang={option.lang}>{option.label}</span></Select.Item
         >
       {/each}
     </Select.Content>

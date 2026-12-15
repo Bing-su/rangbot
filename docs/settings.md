@@ -16,7 +16,7 @@ left = -1200
 top = 45
 ```
 
-Unknown game-log language remains `unknown`; a saved language does not establish parser or regional support. Hiding a game overlay does not stop the ACT tab or combat audio from receiving live output.
+New settings use `uiLanguage = "system"` and `contentLanguage = "followUi"`. Explicit English and Korean choices stay fixed. Game-log language defaults to `logLanguage = "followPlugin"`. The only manual choices are `ko` and `en`. The previous version 12 default `unknown` is normalized to `followPlugin` on read. The live context uses `unknown` until the active source reports a locale. A saved or detected language does not establish regional packet support. Hiding a game overlay does not stop the ACT tab or combat audio from receiving live output.
 
 A supported profile without `alertOutput` uses the [alert output default](../src/settings/alert-output.ts) and retains its saved speech, effect and overlay preferences.
 

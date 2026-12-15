@@ -454,6 +454,7 @@ const maximumStartPayloadLength = 65_536,
   cancelPositionQuery = (sourceId: string, requestId: string) =>
     sendCommand(`rangbot:cancel-position-query:${sourceId}|${requestId}`),
   hostClient = {
+    canPost: (): boolean => findBridge()?.postMessage !== undefined,
     cancelPositionQuery,
     listenSurfacePreview,
     previewSurface,

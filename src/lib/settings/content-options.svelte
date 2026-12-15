@@ -14,7 +14,7 @@
   import type { i18n as I18n } from "i18next";
   import { tick } from "svelte";
 
-  import type { settingsController } from "./settings-controller.svelte";
+  import type { SettingsController } from "./settings-controller.svelte";
 
   let {
     preferences,
@@ -22,7 +22,7 @@
     registrations = registry,
     currentEncounterId,
   }: {
-    preferences: ReturnType<typeof settingsController.create>;
+    preferences: SettingsController;
     uiTranslate: I18n["t"];
     registrations?: readonly EncounterRegistration[];
     currentEncounterId?: string | undefined;

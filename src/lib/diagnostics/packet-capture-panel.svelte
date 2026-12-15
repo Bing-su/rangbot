@@ -171,7 +171,7 @@
     {/if}
     <p role="status" class="min-h-5 text-sm text-muted-foreground">
       {#if status === undefined}
-        {translate("connection.waitingForAct")}
+        {translate("packetCapture.waitingForStatus")}
       {:else if status !== "Idle"}
         {translate(`packetCapture.status.${status}`)}
       {/if}

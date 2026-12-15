@@ -144,7 +144,7 @@ const live = (
     const save = settingsStore.save(() => ({ setItem: (_key, value) => (stored = value) }), {
       ...baseline.value,
       contentLanguage: "ko",
-      logLanguage: "unknown",
+      logLanguage: "followPlugin",
       uiLanguage: "en",
     });
     const restored = settingsStore.load(() => ({ getItem: () => stored }));
@@ -160,7 +160,7 @@ const live = (
         restored.kind === "loaded" &&
         restored.value.uiLanguage === "en" &&
         restored.value.contentLanguage === "ko" &&
-        restored.value.logLanguage === "unknown",
+        restored.value.logLanguage === "followPlugin",
       save,
     };
   },

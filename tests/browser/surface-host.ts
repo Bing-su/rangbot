@@ -20,8 +20,8 @@ const descriptor = z.object({
 });
 
 // Emulate the native copy/ack boundary, retaining real Canvas pixels for assertions.
-const installSurfaceHost = async (page: Page): Promise<void> => {
-  await page.addInitScript(() => {
+const installSurfaceHost = async (page: Page, rejectedCommand?: string): Promise<void> => {
+  await page.addInitScript((rejected) => {
     const listeners = new Map<string, Set<(event: BrowserHostEvent) => void>>(),
       buffers = new Map<string, ArrayBuffer>(),
       messages: string[] = [],
@@ -87,6 +87,9 @@ const installSurfaceHost = async (page: Page): Promise<void> => {
       },
       postMessage = (message: string) => {
         messages.push(message);
+        if (message === rejected) {
+          throw new Error("Mock host rejected the overlay command");
+        }
         if (message === "rangbot:surfaces:connect") {
           connect();
         }
@@ -138,7 +141,7 @@ const installSurfaceHost = async (page: Page): Promise<void> => {
         releaseBuffer: () => buffers.clear(),
       },
     });
-  });
+  }, rejectedCommand);
 };
 
 const sendInput = async (page: Page, data: InputFixture): Promise<void> => {

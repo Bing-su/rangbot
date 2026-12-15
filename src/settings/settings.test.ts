@@ -34,9 +34,9 @@ const position = record({
   }),
   persistedSettings = record({
     version: constant(12),
-    uiLanguage: constantFrom("en", "ko"),
-    contentLanguage: constantFrom("en", "ko"),
-    logLanguage: constantFrom("unknown", "en", "ko", "ja", "fr", "de"),
+    uiLanguage: constantFrom("en", "ko", "system"),
+    contentLanguage: constantFrom("en", "ko", "followUi"),
+    logLanguage: constantFrom("followPlugin", "en", "ko"),
     alertOutput: constantFrom("textAndSound", "sound", "text", "none"),
     overlayAlerts: boolean(),
     overlayTimeline: boolean(),
@@ -64,6 +64,18 @@ const position = record({
   });
 
 describe("settings format", () => {
+  it("normalizes the previous default only on read and never saves it as a preference", () => {
+    const previous = { ...settings.defaults, logLanguage: "unknown" };
+    expect(settings.decode(stringify(previous))).toMatchObject({
+      kind: "loaded",
+      value: { logLanguage: "followPlugin" },
+    });
+    expect(() => settings.encode(previous)).toThrow("logLanguage");
+  });
+  it.each(["followPlugni", "ja"])("rejects unsupported log preference %s", (logLanguage) => {
+    const raw = stringify({ ...settings.defaults, logLanguage });
+    expect(settings.decode(raw).kind).toBe("invalid");
+  });
   it("rejects invalid opacity percentages and overlay scales", () => {
     const defaults = settings.decode(undefined);
     if (defaults.kind !== "missing") {
@@ -146,8 +158,8 @@ describe("settings format", () => {
         alertOutput: "textAndSound",
         surfaceSizes: surfaceSize.defaults,
         surfaceOpacity: surfaceOpacity.defaults,
-        contentLanguage: "en",
-        logLanguage: "unknown",
+        contentLanguage: "followUi",
+        logLanguage: "followPlugin",
         overlayAlerts: true,
         overlayScale: 100,
         overlayStyle: "light",
@@ -164,7 +176,7 @@ describe("settings format", () => {
           decimals: "imminent",
         },
         triggerOptions: {},
-        uiLanguage: "en",
+        uiLanguage: "system",
         version: 12,
       },
     });
@@ -200,8 +212,6 @@ describe("settings format", () => {
       version: 99,
     });
     expect(settings.decode("version = 12")).toStrictEqual({ kind: "invalid", raw: "version = 12" });
-    expect(() => settings.encode({ version: 1 })).toThrow(
-      /Invalid option: expected one of.*en.*ko/,
-    );
+    expect(() => settings.encode({ ...settings.defaults, version: 1 })).toThrow("version");
   });
 });

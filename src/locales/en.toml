@@ -1,4 +1,9 @@
 [navigation]
+appSettings = "App settings"
+encounterSettings = "Encounter settings"
+strategies = "Combat strategies"
+contentLanguage = "Content language"
+developer = "Developer tools"
 combat = "Combat"
 common = "Common"
 label = "Plugin sections"
@@ -12,25 +17,20 @@ audio = "Audio"
 language = "Language"
 
 [connection]
+unavailable = "Input bridge unavailable"
+connecting = "Connecting to input"
 lost = "Input disconnected"
-ready = "Input connected"
-waiting = "Waiting for input"
+ready = "Receiving game input"
+waiting = "Waiting for game input"
 waitingForAct = "Waiting for ACT. Check the plugin is enabled."
 
-[setup]
-title = "Setup"
-disconnected = "Connection lost."
-waitingInput = "Waiting for game input."
-inputReady = "Game input ready."
-visible = "I see the overlay"
-placeOverlay = "Move and lock the overlay."
-finish = "Finish setup"
-enableOverlay = "Enable timeline or alerts to preview."
-previewUnavailable = "Preview unavailable. Try again when the overlay is idle."
-
 [language]
+followPlugin = "Follow FFXIV plugin"
+detected = "Detected {{language}}"
 gameLog = "Game log language"
-unknown = "Unknown"
+system = "System language"
+followInterface = "Follow interface language"
+unspecified = "Unspecified"
 interface = "Interface language"
 content = "Encounter language"
 
@@ -38,6 +38,7 @@ content = "Encounter language"
 failed = "Settings could not be loaded or saved. Changes may not persist."
 
 [combatSettings]
+sharedScope = "Applies to all encounters."
 help = "Choose your group's strategy before the fight. Basic guidance keeps alerts enabled."
 invalidChoice = "This saved choice is invalid. Select a supported value to replace it."
 applyFailed = "Settings could not be applied. Saved choices were kept. Correct invalid choices and try again."
@@ -64,6 +65,7 @@ ultimates = "Ultimates"
 other = "Other"
 
 [overlay]
+previewUnavailable = "Preview unavailable. Try again when the overlay is idle."
 previewInGame = "Show in game"
 appearanceSample = "Appearance sample"
 sample = "Example timeline and alert"
@@ -197,6 +199,7 @@ paused = "Paused"
 completed = "Completed"
 
 [audio]
+disabledByOutput = "The current alert output mode does not play sound."
 sound = "Sound effects"
 speech = "Speech"
 soundFailed = "Sound effect playback failed. Check the audio device."
@@ -362,6 +365,7 @@ PACKET_LENGTH_MISMATCH = "Packet payload is too short"
 PACKET_PAYLOAD_REJECTED = "Packet data rejected"
 
 [packetCapture]
+waitingForStatus = "Waiting for packet capture status"
 inventory = "Packet inventory"
 selectAll = "Select all capturable packets"
 clearSelection = "Clear packet selection"
