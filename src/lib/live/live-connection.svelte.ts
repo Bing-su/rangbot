@@ -5,6 +5,7 @@ import { createReplayRecorder } from "$src/engine/replay-recording";
 import type { SessionContextInput } from "$src/engine/session/session-schema";
 import { hostClient } from "$src/host/host-client";
 import type { Observations } from "$src/lib/diagnostics/act-diagnostics";
+import type { PluginLanguage } from "$src/settings/language-preferences";
 import { isEqual } from "es-toolkit";
 import { buildRevision } from "virtual:rangbot-build";
 
@@ -29,7 +30,15 @@ interface ConnectionOptions {
   frame: (next: RoutedFrame, event: RecordInput) => void;
 }
 
+export type ConnectionStatus =
+  | "waitingForAct"
+  | "unavailable"
+  | "connecting"
+  | "waiting"
+  | "ready"
+  | "lost";
 interface LiveConnection {
+  readonly status: ConnectionStatus;
   start: (options: ConnectionOptions) => () => void;
   setContext: (context: SessionContextInput) => void;
   recordNextSession: () => void;
@@ -40,6 +49,8 @@ interface LiveConnection {
   readonly state: LiveState | undefined;
   readonly failed: boolean;
   readonly revision: number;
+  readonly detectedLogLanguage: PluginLanguage | undefined;
+  readonly canControlOverlays: boolean;
   readonly counts: Counts | undefined;
   readonly observed: Observations;
 }
@@ -110,7 +121,9 @@ const createLiveConnection = (): LiveConnection => {
     }
   };
   let state: LiveState | undefined = $state(),
+    detectedLogLanguage: PluginLanguage | undefined = $state(),
     failed = $state(false),
+    connectingSince: number | undefined = $state(),
     revision = $state(0),
     counts: Counts | undefined = $state(),
     observed: Observations = $state({
@@ -123,11 +136,19 @@ const createLiveConnection = (): LiveConnection => {
       recovered: false,
       rejectedSequence: undefined,
     });
+  const setContext = (context: SessionContextInput) => {
+    if (state !== undefined) {
+      const next = router.setContext(state, context);
+      if (!isEqual(state.sourceSession.context, next.sourceSession.context)) {
+        closeRecording();
+      }
+      state = next;
+    }
+  };
   const start = (options: ConnectionOptions) => {
     let lastInputAt = 0,
       reconnectPending = false,
       lastReconnectAttempt: number | undefined,
-      connectingSince: number | undefined,
       prepared: ReturnType<typeof router.prepare> | undefined,
       preparationError: string | undefined;
     const inputTimeoutMs = 3000;
@@ -135,6 +156,7 @@ const createLiveConnection = (): LiveConnection => {
       closeRecording();
       cancelPositionQueries(state);
       state = undefined;
+      detectedLogLanguage = undefined;
       observed = {
         ...observed,
         firstProcessed: undefined,
@@ -172,7 +194,8 @@ const createLiveConnection = (): LiveConnection => {
         return false;
       }
     };
-    const connect = (sourceId: string) => {
+    const connect = (sourceId: string, logLanguage: PluginLanguage | undefined) => {
+      detectedLogLanguage = logLanguage;
       connectingSince = undefined;
       options.diagnostic("connected");
       reconnectPending = false;
@@ -249,7 +272,7 @@ const createLiveConnection = (): LiveConnection => {
         closeRecording();
       }
       if (recorder?.status === "recording") {
-        recorder.append(event);
+        recorder.append(event, current.sourceSession.context.logLanguage);
         refreshRecording();
         if (event.kind === "sourceLost") {
           closeRecording();
@@ -259,6 +282,9 @@ const createLiveConnection = (): LiveConnection => {
       state = next.state;
       requestPositions(current, next);
       observeInput(next, event);
+      if (event.kind === "sourceLost") {
+        detectedLogLanguage = undefined;
+      }
     };
     const receive = (event: LiveInput) => {
       if (event === "invalid" || event.kind === "inputConfigError") {
@@ -276,7 +302,7 @@ const createLiveConnection = (): LiveConnection => {
       }
       if (event.kind === "inputStarted") {
         revision += 1;
-        connect(event.sourceId);
+        connect(event.sourceId, event.logLanguage ?? undefined);
         return;
       }
       if (state === undefined || event.sourceId !== state.sourceId) {
@@ -291,8 +317,25 @@ const createLiveConnection = (): LiveConnection => {
         fail();
       }
     };
+    const observeLogLanguage = (update: NonNullable<Counts["gameLogLanguage"]>) => {
+      if (state?.sourceId !== update.sourceId || observed.lostSource === update.sourceId) {
+        return;
+      }
+      const detected = update.locale ?? undefined;
+      if (detected !== detectedLogLanguage) {
+        detectedLogLanguage = detected;
+        const logLanguage = options.context().logLanguage;
+        // Automatic observations are recorded at the next input. User edits still end recording.
+        if (logLanguage !== state.sourceSession.context.logLanguage) {
+          state = router.setContext(state, { ...state.sourceSession.context, logLanguage });
+        }
+      }
+    };
     const heartbeat = (value: Counts) => {
       counts = value;
+      if (value.gameLogLanguage !== undefined) {
+        observeLogLanguage(value.gameLogLanguage);
+      }
       if (
         reconnectPending &&
         connectingSince === undefined &&
@@ -300,10 +343,10 @@ const createLiveConnection = (): LiveConnection => {
           performance.now() - lastReconnectAttempt >= inputTimeoutMs)
       ) {
         lastReconnectAttempt = performance.now();
-        if (requestStart()) {
-          connectingSince = lastReconnectAttempt;
-          options.diagnostic("reconnecting");
-        } else {
+        connectingSince = lastReconnectAttempt;
+        options.diagnostic("reconnecting");
+        if (!requestStart()) {
+          connectingSince = undefined;
           reportInputFailure();
         }
       }
@@ -338,15 +381,6 @@ const createLiveConnection = (): LiveConnection => {
       globalThis.clearInterval(watchdog);
     };
   };
-  const setContext = (context: SessionContextInput) => {
-    if (state !== undefined) {
-      const next = router.setContext(state, context);
-      if (!isEqual(state.sourceSession.context, next.sourceSession.context)) {
-        closeRecording();
-      }
-      state = next;
-    }
-  };
   return {
     start,
     setContext,
@@ -376,6 +410,24 @@ const createLiveConnection = (): LiveConnection => {
     },
     get revision(): number {
       return revision;
+    },
+    get status(): ConnectionStatus {
+      if (connectingSince !== undefined) {
+        return "connecting";
+      }
+      if (failed || (observed.disconnected && observed.lostSource === observed.inputSource)) {
+        return "lost";
+      }
+      if (!state) {
+        return counts ? "unavailable" : "waitingForAct";
+      }
+      return observed.inputSequence === undefined ? "waiting" : "ready";
+    },
+    get detectedLogLanguage() {
+      return detectedLogLanguage;
+    },
+    get canControlOverlays() {
+      return counts !== undefined && this.status !== "unavailable";
     },
     get counts(): Counts | undefined {
       return counts;

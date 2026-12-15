@@ -1,4 +1,7 @@
 import configErrors from "$project/tests/fixtures/input-config-errors.json";
+import started from "$project/tests/fixtures/input-started.json";
+import undetected from "$project/tests/fixtures/spike-counts-undetected.json";
+import detected from "$project/tests/fixtures/spike-counts.json";
 import { combatInput } from "$project/tests/helpers/combat-input";
 import type { InputFixture } from "$project/tests/helpers/input-fixture";
 import { registry } from "$src/content/registry";
@@ -449,8 +452,10 @@ describe("live connection lifecycle", () => {
       lostSource: "live",
       recovered: false,
     });
+    expect(connection.status).toBe("lost");
     start("new");
     tick(1, "new");
+    expect(connection.status).toBe("waiting");
     expect(connection.observed.recovered).toBe(false);
     send({ kind: "zoneSnapshot", sourceId: "new", zoneId: "86", sequence: 2, elapsedMs: 2 });
     send({
@@ -461,6 +466,7 @@ describe("live connection lifecycle", () => {
       imported: false,
       line: "[12:00:00.000] 261 105:Change:40000001:PosX:1",
     });
+    expect(connection.status).toBe("ready");
     expect(connection.observed).toMatchObject({ recovered: true, inputSequence: 3 });
   });
 
@@ -794,5 +800,86 @@ describe("representative live recordings", () => {
     expect(replayed.frames).toHaveLength(original.frames.length);
     expect(JSON.stringify(recording)).toContain("Private Player");
     expect(replayed.current.session.contentFailures).toEqual([]);
+  });
+});
+
+const recordLanguageChanges = () => {
+  const { connection, context, send, tick, frame, start, stop } = setup();
+  const observe = (locale: string | null, sourceId = "live") =>
+    send({ kind: "spikeCounts", live: 0, imported: 0, gameLogLanguage: { sourceId, locale } });
+  context.mockImplementation(() => ({
+    logLanguage: connection.detectedLogLanguage ?? "unknown",
+  }));
+  connection.recordNextSession();
+  start();
+  tick(1);
+  observe("ko");
+  observe("en", "previous");
+  tick(2);
+  observe(null);
+  tick(3);
+  observe("ko");
+  observe("ja");
+  tick(4);
+  tick(5);
+  return { connection, frame, send, observe, stop };
+};
+
+describe("automatic log language", () => {
+  afterEach(() => {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("applies and clears host observations for the current connection", () => {
+    const { connection, context, send, start, stop } = setup();
+    context.mockImplementation(() => ({
+      logLanguage: connection.detectedLogLanguage ?? "unknown",
+    }));
+    start("act-1");
+    send(detected);
+    expect(connection.state?.session.context.logLanguage).toBe("ko");
+    send(undetected);
+    expect(connection.state?.session.context.logLanguage).toBe("unknown");
+    stop();
+  });
+
+  it.each(started)(
+    "applies the host start message for $sourceId before the first input",
+    (message) => {
+      const { connection, context, send, tick, stop } = setup();
+      context.mockImplementation(() => ({
+        logLanguage: connection.detectedLogLanguage ?? "unknown",
+      }));
+      connection.recordNextSession();
+      send(message);
+      tick(1, message.sourceId);
+      expect(connection.recordingSnapshot()?.context.logLanguage).toBe(
+        message.logLanguage ?? "unknown",
+      );
+      stop();
+    },
+  );
+
+  it("replays late detection, loss and redetection at the exact live input boundaries", () => {
+    const { connection, frame, send, observe, stop } = recordLanguageChanges();
+    expect(connection.recording.status).toBe("recording");
+    const saved = JSON.stringify(connection.recordingSnapshot());
+    expect(new TextEncoder().encode(saved).length).toBe(connection.recording.bytes);
+    const playback = replay.runRecording([], JSON.parse(saved));
+    expect(playback.frames.map(({ state }) => state.session.context.logLanguage)).toEqual([
+      "unknown",
+      "ko",
+      "unknown",
+      "ja",
+      "ja",
+    ]);
+    expect(playback.frames).toEqual(frame.mock.calls.map(([result]) => result));
+    send({ kind: "sourceLost", sourceId: "live", elapsedMs: 6, sequence: 6 });
+    observe("ko");
+    expect(connection.detectedLogLanguage).toBeUndefined();
+    expect(connection.recording.status).toBe("stopped");
+    stop();
   });
 });
