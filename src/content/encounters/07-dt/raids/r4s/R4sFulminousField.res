@@ -13,37 +13,44 @@ let warnSpread = ({state, event}: context): decision<state> =>
     {state: {...state, fieldHits}, alerts}
   }
 
-let rememberPacket = ({state, event, world}: context) =>
-  switch (world.actor(Some(event.targetId)).id, world.actor(Some(event.sourceId)).id) {
-  | (Some(id), Some(sourceId)) =>
-    let targets = state.conductionTargets
-    let conductionTargets = targets->Array.includes(id) ? targets : targets->Array.concat([id])
-    let key = sourceId ++ ":" ++ event.actionSequence
-    let packet: Fight.conductionPacket =
-      state.conductionPackets
-      ->Dict.get(key)
-      ->Option.getOr({sourceId, count: event.targetCount, indices: []})
-    let count =
-      packet.count != event.targetCount || event.targetIndex >= event.targetCount ? 0 : packet.count
-    let indices =
-      packet.indices->Array.includes(event.targetIndex)
-        ? packet.indices
-        : packet.indices->Array.concat([event.targetIndex])
-    let conductionPackets = Dict.copy(state.conductionPackets)
-    conductionPackets->Dict.set(key, {...packet, count, indices})
-    {...state, conductionTargets, conductionPackets}
+let conductionHit: castMatch = {abilityId: One("98CE"), source: boss}
+
+// Open a packet once per helper execution. Later victims can only fill that packet.
+let registerPacket = ({state, event, world}: context) =>
+  switch (state.conduction->Null.toOption, world.actor(Some(event.sourceId)).id) {
+  | (Some(packets), Some(sourceId)) =>
+    let packet: Fight.conductionPacket = {
+      sourceId,
+      targets: ActionTargets.start((event :> ActionExecutions.fields)),
+    }
+    {...state, conduction: Null.make([...packets, packet])}
   | _ => state
   }
 
+let rememberVictim = ({state, event}: context) =>
+  switch state.conduction->Null.toOption {
+  | None => state
+  | Some(packets) =>
+    let row = ActionTargets.read((event :> ActionTargets.fields))
+    let packets = packets->Array.map(packet => {
+      ...packet,
+      targets: ActionTargets.observe(packet.targets, row),
+    })
+    {...state, conduction: Null.make(packets)}
+  }
+
 let warnFissures = ({state, world}: context): decision<state> => {
-  let next = {...state, conductionTargets: [], conductionPackets: Dict.make()}
-  let behind = state.conductionTargets->Array.some(id => world.player.matches(Some(id)))
-  let packets = state.conductionPackets->Dict.valuesToArray
+  let next = {...state, conduction: Null.null}
+  let packets = state.conduction->Null.toOption->Option.getOr([])
+  let behind =
+    world.player.id->Option.mapOr(false, id =>
+      packets->Array.some(packet => ActionTargets.includes(packet.targets, id))
+    )
   // Four helpers attack. Collateral hits can make the victim count exceed four.
   let complete =
     packets->Array.length == 4 &&
     packets->Array.map(packet => packet.sourceId)->Set.fromArray->Set.size == 4 &&
-    packets->Array.every(packet => packet.count > 0 && packet.indices->Array.length == packet.count)
+    packets->Array.every(packet => ActionTargets.complete(packet.targets))
   if world.player.id->Option.isNone || (!behind && !complete) {
     {state: next, diagnostic: InsufficientEvidence}
   } else {
@@ -52,30 +59,37 @@ let warnFissures = ({state, world}: context): decision<state> => {
 }
 
 let rules = [
-  onActionEffect(
+  onActionExecution(
     "fulminous-field",
     {abilityId: One("98D3"), source: "Wicked Thunder"},
     callout("fieldDodge", ~options={severity: Info}),
   ),
-  bindAbility({
+  bindExecution({
     id: "field-spread",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["90FE", "98CD"]), source: "Wicked Thunder"},
     suppressMs: Fixed(1000.0),
     postRun: warnSpread,
   }),
-  bindAbility({
-    id: "conduction-collect",
-    eventKind: ActionEffect,
-    match: {abilityId: One("98CE"), source: "Wicked Thunder"},
-    updateState: rememberPacket,
-  }),
-  bindAbility({
+  bindExecution({
     id: "forked-fissures",
-    eventKind: ActionEffect,
-    match: {abilityId: One("98CE"), source: "Wicked Thunder"},
+    eventKind: ActionExecution,
+    match: conductionHit,
+    updateState: ({state}: context) => {...state, conduction: Null.make([])},
     delayMs: Fixed(200.0),
     suppressMs: Fixed(1000.0),
     postRun: warnFissures,
+  }),
+  bindExecution({
+    id: "conduction-attack",
+    eventKind: ActionExecution,
+    match: conductionHit,
+    updateState: registerPacket,
+  }),
+  bindAbility({
+    id: "conduction-collect",
+    eventKind: ActionEffect,
+    match: conductionHit,
+    updateState: rememberVictim,
   }),
 ]

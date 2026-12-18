@@ -386,3 +386,109 @@ check(
     )
   },
 )
+
+let grinnaux: Input.actor = {id: "40000052", name: "Ser Grinnaux"}
+let haurchefant: Input.actor = {id: "40000053", name: "Haurchefant"}
+let darkscale: Input.actor = {id: "40000054", name: "Darkscale"}
+
+let enterRescue = () => {
+  let run = enter()
+  run.log(100.0, Input.cast("6708", nidhogg, None, None))->ignore
+  run.log(1000.0, Input.action("62E1", grinnaux, None))->ignore
+  run
+}
+
+check(
+  "dragonsongs-reprise",
+  "keeps Rescue on a distinct late Nidhogg hit but accepts the failed rescue branch",
+  () => {
+    let run = enterRescue()
+    partial(run.log(2000.0, Input.action("6708", nidhogg, None)).sharedState, {"phase": "rescue"})
+    partial(run.log(2100.0, Input.action("63C8", thordan, None)).sharedState, {"phase": "rescue"})
+    partial(
+      run.log(56900.0, Input.cast("63C8", thordan, None, None)).sharedState,
+      {"phase": "thordan"},
+    )
+  },
+)
+
+check(
+  "dragonsongs-reprise",
+  "enters Thordan Return on the rescue impact before the first cast",
+  () => {
+    let run = enterRescue()
+    partial(
+      run.log(43000.0, Input.action("6317", haurchefant, None)).sharedState,
+      {"phase": "thordan-return"},
+    )
+  },
+)
+
+check("dragonsongs-reprise", "retires Wrath lightning on the transition to the dragons", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("6B86", thordan, None, None))->ignore
+  run.log(1000.0, Input.action("6B8F", darkscale, Some({target: player})))->ignore
+  run.log(1500.0, Input.action("6667", thordan, None))->ignore
+  equal(run.tick(3500.0).alerts, [])
+})
+
+check(
+  "dragonsongs-reprise",
+  "does not return to the dragons on a late hit during Dragon-king",
+  () => {
+    let run = enter()
+    run.log(100.0, Input.action("71E4", nidhogg, None))->ignore
+    partial(
+      run.log(2000.0, Input.action("6667", thordan, None)).sharedState,
+      {"phase": "dragon-king"},
+    )
+  },
+)
+
+["active", "removed", "dragon-king"]->Array.forEach(boundary =>
+  check("dragonsongs-reprise", `checks Boiling before each warning when ${boundary}`, () => {
+    let run = enter()
+    run.log(100.0, Input.action("6667", thordan, None))->ignore
+    run.log(1000.0, Input.gain("B52", nidhogg, player, Some("00"), Some(10.0)))->ignore
+    if boundary == "dragon-king" {
+      run.log(2000.0, Input.action("71E4", nidhogg, None))->ignore
+      equal(run.tick(5000.0).alerts, [])
+    } else {
+      partial(run.tick(5000.0).alerts, [{"messageKey": "wyrmsbreath.hraesvelgr"}])
+    }
+    if boundary == "removed" {
+      run.log(
+        6000.0,
+        "StatusRemove 1E:B52:Effect:0.00:40000020:Nidhogg:10000001:Player One:00:50000:50000",
+      )->ignore
+    }
+    let alerts = run.tick(10000.0).alerts
+    if boundary == "active" {
+      partial(alerts, [{"messageKey": "pyretic.text"}])
+    } else {
+      equal(alerts, [])
+    }
+  })
+)
+
+check(
+  "dragonsongs-reprise",
+  "a repeated Incarnation hit preserves both Wrath thunder targets",
+  () => {
+    let run = enter()
+    run.log(100.0, Input.cast("6B86", thordan, None, None))->ignore
+    run.log(1000.0, Input.action("6B8F", darkscale, Some({target: player})))->ignore
+    run.log(1100.0, Input.action("6B86", thordan, None))->ignore
+    run.log(1200.0, Input.action("6B8F", darkscale, Some({target: other})))->ignore
+    partial(run.tick(3500.0).alerts, [{"messageKey": "thunder.text"}])
+    partial(
+      run.tick(3800.0).alerts,
+      [
+        {
+          "messageKey": "thunderTargets.text",
+          "values": {"name1": "Party Two", "name2": "Player One"},
+        },
+      ],
+    )
+  },
+)

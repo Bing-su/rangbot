@@ -6,7 +6,6 @@ type state = {
   pastOpening: bool,
   mainTankId: Null.t<string>,
   force: Null.t<statusIdentity>,
-  towerActions: array<string>,
   shaker: Null.t<Window.window>,
 }
 type actor = {id: option<string>, matches: string => bool}
@@ -27,7 +26,6 @@ type ability = {abilityId: string}
 type abilityContext = {state: state, event: ability, world: world}
 type effect = {effectId: string, sourceId: string, targetId: string, effect: string}
 type effectContext = {state: state, event: effect, world: world}
-type executionContext = {state: state, event: ActionExecutions.fields, world: world}
 
 let source = "Sephirot"
 let cast = castFrom(source)
@@ -81,7 +79,7 @@ let observeBuster = ({event, state, world}: namedCastContext) =>
   | _ => state
   }
 
-let towerWarning = ({state, event, world}: executionContext): decision<state> => {
+let towerWarning = ({state, world}: worldContext): decision<state> => {
   let force = currentForce(state, world)
   let role = world.player.role()
   let message = if force == Some(forceMight) || (force == None && role == Some("tank")) {
@@ -91,9 +89,8 @@ let towerWarning = ({state, event, world}: executionContext): decision<state> =>
   } else {
     "avoidTower"
   }
-  let actions = state.towerActions->Array.concat([ActionExecutions.actionExecutionKey(event)])
   {
-    state: {...state, pastOpening: true, towerActions: actions},
+    state: {...state, pastOpening: true},
     alerts: [authoredAlert(message)],
   }
 }
@@ -118,7 +115,6 @@ let encounter = define({
     pastOpening: false,
     mainTankId: Null.null,
     force: Null.null,
-    towerActions: [],
     shaker: Null.null,
   },
   triggers: [
@@ -275,12 +271,10 @@ let encounter = define({
       match: {abilityId: Many(["76A5", "76A6"]), source},
       postRun: compareSides,
     }),
-    bindAbility({
+    bindExecution({
       id: "fiendish-wail",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("76A2"), source},
-      condition: ({event, state}: executionContext) =>
-        !(state.towerActions->Array.includes(ActionExecutions.actionExecutionKey(event))),
       postRun: towerWarning,
     }),
     bindTether({

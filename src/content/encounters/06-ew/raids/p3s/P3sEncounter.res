@@ -8,7 +8,6 @@ type state = {
   sunbirds: Null.t<sunbirds>,
   deathsToll: bool,
   deathsTollCalled: bool,
-  plumeActions: array<string>,
 }
 type event = {
   ...ActionExecutions.fields,
@@ -28,8 +27,6 @@ type context = {state: state, event: event, world: world}
 let direction8 = CompassGeometry.direction8
 let rotate8 = CompassGeometry.rotate8
 @val @scope("Number") external parseInt: (string, int) => float = "parseInt"
-let executionKey = (event: event) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
 let source = "Phoinix"
 let firstBrightFire = Int.toFloat(0x4f)
@@ -54,7 +51,6 @@ let initialState = () => {
   sunbirds: Null.make({directions: Dict.make(), parents: Dict.make()}),
   deathsToll: false,
   deathsTollCalled: false,
-  plumeActions: [],
 }
 
 let markerAlert = (state: state, marker) =>
@@ -181,16 +177,11 @@ let closeAdds = ({state}: context) => {
   {...state, sunbirds: Null.null, markerOffset: Null.make(offset)}
 }
 
-let plume = ({state, event}: context): decision<state> => {
-  let execution = executionKey(event)
+let plume = ({event}: context): decision<state> =>
   switch plumeEffects.get(event.abilityId) {
-  | Some(alert) if !(state.plumeActions->Array.includes(execution)) => {
-      state: {...state, plumeActions: state.plumeActions->Array.concat([execution])},
-      alerts: [alert],
-    }
-  | _ => {}
+  | Some(alert) => {alerts: [alert]}
+  | None => {}
   }
-}
 let trackDeathsToll = ({state}: context) => {...state, deathsToll: true}
 let needsDeathsToll = (context: context) => !context.state.deathsTollCalled && personal(context)
 let warnDeathsToll = ({state, event}: context): decision<state> =>
@@ -226,9 +217,9 @@ let rules =
       {abilityId: Many(["66BE", "66C6"]), source},
       callout("outwardPlume", ~options={severity: Info}),
     ),
-    bindAbility({
+    bindExecution({
       id: "plume-effects",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(plumeEffects.keys), source},
       postRun: plume,
     }),
@@ -239,16 +230,10 @@ let rules =
   ]
   ->Array.concat(sunbirdTriggers)
   ->Array.concat([
-    bindAbility({
-      id: "end-add-phase-start",
-      eventKind: StartsUsing,
-      match: {abilityId: One("66E4"), source},
-      updateState: closeAdds,
-    }),
-    bindAbility({
-      id: "end-add-phase-effect",
-      eventKind: ActionEffect,
-      match: {abilityId: One("66E4"), source},
+    observeCastAndExecution({
+      id: "end-add-phase",
+      source,
+      castAbilityId: One("66E4"),
       updateState: closeAdds,
     }),
     onCast("dead-rebirth", {abilityId: One("66E4"), source}, bigAoe()),

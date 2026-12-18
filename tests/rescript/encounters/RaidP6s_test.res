@@ -194,3 +194,70 @@ let replayThroughCachexiaOne = (run: Driver.driver) => {
     },
   )
 )
+
+check("p6s", "discards late Dark Sphere targets during the completed group's cooldown", () => {
+  let run = enter()
+  run.log(1000.0, Input.cast("7880", boss, Some(player), None))->ignore
+  partial(run.tick(1500.0).alerts, [{"messageKey": "global.spread"}])
+  equal(run.log(1700.0, Input.cast("7880", boss, Some(player), None)).alerts, [])
+  run.log(4000.0, Input.cast("7880", boss, Some(other), None))->ignore
+  partial(run.tick(4500.0).alerts, [{"messageKey": "global.stackMarker"}])
+})
+
+check("p6s", "a new Cachexia cancels the previous predation reminder", () => {
+  let run = enter()
+  run.log(100.0, Input.gain("CF9", boss, player, Some("00"), Some(20.0)))->ignore
+  run.log(200.0, Input.cast("7878", boss, None, Some({castTimeSeconds: 8.0})))->ignore
+  run.log(300.0, Input.action("7876", boss, None))->ignore
+  equal(run.tick(4200.0).alerts, [])
+})
+
+check("p6s", "does not pair a pending bait with a side from a new Cachexia", () => {
+  let run = enter()
+  run.log(100.0, Input.gain("CF9", boss, player, Some("00"), Some(12.0)))->ignore
+  run.log(120.0, Input.action("7876", boss, None))->ignore
+  run.log(150.0, Input.gain("CF7", boss, player, Some("00"), Some(30.0)))->ignore
+  equal(run.tick(200.0).alerts, [])
+  run.log(250.0, Input.gain("CF9", boss, player, Some("00"), Some(16.0)))->ignore
+  partial(run.tick(350.0).alerts, [{"messageKey": "baitOrder", "values": {"num": 4.0}}])
+})
+
+check("p6s", "resolves the Dark Sphere player at delivery when identity arrives late", () => {
+  let run = createDriver(registration, "p6s", None, None)
+  run.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "43C", "elapsedMs": 0.0}))->ignore
+  run.log(100.0, Input.cast("7880", boss, Some(player), None))->ignore
+  run.log(200.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+  partial(run.tick(600.0).alerts, [{"messageKey": "global.spread"}])
+})
+
+check("p6s", "keeps only the latest Transmission direction and skips a cleansed cleave", () => {
+  let run = enter()
+  let front = Input.gain("D48", boss, player, Some("00"), Some(10.0))
+  let rear = Input.gain("CF3", boss, player, Some("00"), Some(10.0))
+  partial(run.log(1000.0, front).alerts, [{"messageKey": "laterFront"}])
+  partial(run.log(2000.0, rear).alerts, [{"messageKey": "laterRear"}])
+  equal(run.tick(8000.0).alerts, [])
+  partial(run.tick(9000.0).alerts, [{"messageKey": "rearCleave"}])
+  run.log(15000.0, front)->ignore
+  run.log(
+    16000.0,
+    "StatusRemove 1E:D48:Effect:0.00:40000001:Hegemone:10000001:Player:00:50000:50000",
+  )->ignore
+  equal(run.tick(22000.0).alerts, [])
+})
+
+check("p6s", "an unidentified Dark Sphere target does not imply a stack", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("7880", boss, None, None))->ignore
+  equal(run.tick(600.0).alerts, [])
+  run.log(2000.0, Input.cast("7880", boss, None, None))->ignore
+  run.log(2100.0, Input.cast("7880", boss, Some(player), None))->ignore
+  partial(run.tick(2500.0).alerts, [{"messageKey": "global.spread"}])
+})
+
+check("p6s", "does not call a stack without a local player at the deadline", () => {
+  let run = createDriver(registration, "p6s", None, None)
+  run.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "43C", "elapsedMs": 0.0}))->ignore
+  run.log(100.0, Input.cast("7880", boss, Some(other), None))->ignore
+  equal(run.tick(600.0).alerts, [])
+})

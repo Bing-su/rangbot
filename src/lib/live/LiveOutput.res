@@ -29,7 +29,6 @@ type methods = {
   clearAlerts: unit => unit,
   clearSpeechFailure: unit => unit,
   clearSoundFailure: unit => unit,
-  clearContentAlerts: array<string> => unit,
   cancelLiveAudio: unit => unit,
   presentLiveAlerts: (LiveConnection.frame, float) => unit,
 }
@@ -38,7 +37,6 @@ type snapshot = {get: unit => state, enumerable: bool, configurable: bool}
 
 @val @scope("Object")
 external withSnapshot: (methods, @as("state") _, snapshot) => controller = "defineProperty"
-@val @scope("JSON") external encodeKey: array<string> => string = "stringify"
 @val @scope("Date") external dateNow: unit => float = "now"
 @val @scope("performance") external now: unit => float = "now"
 let alertDurationMs = 4000.0
@@ -47,20 +45,6 @@ let activeAt = elapsedMs =>
     elapsedMs -. Presentation.dueMs(alert) <
       alert.SessionFrame.durationMs->Option.getOr(alertDurationMs)
 let display = Presentation.canDisplay
-let ownerKey = (contentId, scope) => encodeKey(["content", contentId, scope])
-let audioOwner = alert =>
-  switch alert.SessionFrame.outputId {
-  | Some(id) => Some(id)
-  | None =>
-    alert.SessionFrame.contentId->Option.map(contentId =>
-      ownerKey(contentId, alert.SessionFrame.scope->Option.getOr("encounter"))
-    )
-  }
-let cancelOwner = id => {
-  Speech.cancelOwner(id)
-  Sound.cancelOwner(id)
-}
-
 let create = (options: options) => {
   let initial: state = {alerts: [], recentAlerts: [], soundFailed: false, speechFailed: false}
   let store: store = ControllerStore.create(initial)
@@ -75,23 +59,6 @@ let create = (options: options) => {
       options.diagnostic(DiagnosticRecord.SoundError, None)
     }
     store.patch({soundFailed: true})
-  }
-  let clearContentAlerts = ids => {
-    let closed = ids->Set.fromArray
-    let alerts = store.getSnapshot().alerts
-    let isClosed = alert =>
-      alert.SessionFrame.scope != Some("territory") &&
-        alert.SessionFrame.contentId->Option.mapOr(false, id => closed->Set.has(id))
-    alerts->Array.forEach(alert => {
-      if isClosed(alert) {
-        alert.SessionFrame.outputId->Option.forEach(cancelOwner)
-      }
-    })
-    store.patch({alerts: alerts->Array.filter(alert => !isClosed(alert))})
-    closed->Set.forEach(id => {
-      cancelOwner(ownerKey(id, "encounter"))
-      cancelOwner(ownerKey(id, "phase"))
-    })
   }
   let speakAlert = (alert, elapsedMs) => {
     if options.preferences.state.speechEnabled {
@@ -117,7 +84,7 @@ let create = (options: options) => {
             language,
             {
               onError: failSpeech,
-              owner: audioOwner(alert),
+              owner: Presentation.audioOwner(alert),
               expiresAt: now() +. max(0.0, remaining),
             },
           )
@@ -135,14 +102,17 @@ let create = (options: options) => {
   let presentLiveAlerts = (next: LiveConnection.frame, elapsedMs) =>
     store.batch(() => {
       let session = next.state.session
-      let presented = Presentation.presentAlerts(store.getSnapshot().alerts, session.alertChanges)
-      let allowAudio = options.demoFrame()->Option.isNone && options.preferences.audioEnabled
-      session.alertChanges->Array.forEach(change =>
-        switch change {
-        | Presentation.Retract({id}) => cancelOwner(id)
-        | _ => ()
-        }
+      let (retained, owners) = Presentation.closeContent(
+        store.getSnapshot().alerts,
+        next.state.clearedContentIds,
+        session.alertChanges,
       )
+      if owners->Set.size > 0 {
+        Speech.cancelOwners(owners)
+        owners->Set.forEach(Sound.cancelOwner)
+      }
+      let presented = Presentation.presentAlerts(retained, session.alertChanges)
+      let allowAudio = options.demoFrame()->Option.isNone && options.preferences.audioEnabled
       let active = activeAt(elapsedMs)
       let visible =
         presented.visible->Array.concat(session.alerts->Array.filter(display))->Array.filter(active)
@@ -170,7 +140,7 @@ let create = (options: options) => {
       if allowAudio && options.preferences.state.soundEnabled {
         Sound.selectAlert(announcements)->Option.forEach(selected => {
           store.patch({soundFailed: false})
-          Sound.play(selected.cue, failSound, audioOwner(selected.alert))
+          Sound.play(selected.cue, failSound, Presentation.audioOwner(selected.alert))
           ->Promise.catch(
             _ => {
               failSound()
@@ -188,7 +158,6 @@ let create = (options: options) => {
       clearAlerts: () => store.patch({alerts: []}),
       clearSpeechFailure: () => store.patch({speechFailed: false}),
       clearSoundFailure: () => store.patch({soundFailed: false}),
-      clearContentAlerts,
       cancelLiveAudio,
       presentLiveAlerts,
     },

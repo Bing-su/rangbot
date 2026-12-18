@@ -156,32 +156,6 @@ let rules = [
     match: {id: One("29AB")},
     response: bigAoe(~options=Data.alarmFor(10000.0), ()),
   }),
-  bindMarker({
-    id: "shadow-lord-unbridled-rage-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("01D7")},
-    updateState: ({state, event}: Data.targetMarkerContext) => {
-      ...state,
-      rageTargets: state.rageTargets->Array.concat([event.targetId]),
-    },
-  }),
-  bindAbility({
-    id: "shadow-lord-unbridled-rage-call",
-    eventKind: StartsUsing,
-    match: {source: boss, abilityId: One("9F67")},
-    delayMs: Fixed(500.0),
-    postRun: ({state, world}: Data.playerContext) => {
-      state: {...state, rageTargets: []},
-      alerts: [
-        Data.cleaveWarning(
-          world,
-          state.rageTargets,
-          "shadow-lord-unbridled-rage-call.avoidCleave",
-          3000.0,
-        ),
-      ],
-    },
-  }),
   onHeadMarker(
     "shadow-lord-dark-nova",
     One("0137"),
@@ -220,4 +194,17 @@ let rules = [
     One("9F66"),
     callout("common.bleedAoe", ~options=Data.infoFor(14000.0)),
   ),
-]
+]->Array.concat(
+  JeunoCleave.rules(
+    ~id="shadow-lord-unbridled-rage",
+    ~source=boss,
+    ~abilityId="9F67",
+    ~markerId="01D7",
+    ~durationMs=3000.0,
+    ~field={
+      read: state => state.rage,
+      write: (state, rage) => {...state, rage},
+    },
+    (),
+  ),
+)

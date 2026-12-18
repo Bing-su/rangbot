@@ -111,7 +111,7 @@ check("p12s", "uses the anchored wing sides and the first surviving row of each 
   })
 )
 
-check("p12s", "proves a swap from a complete single-target Glaukopis hit", () => {
+let startGlaukopis = () => {
   let run = setup()
   run.next(
     Driver.wire({
@@ -122,8 +122,53 @@ check("p12s", "proves a swap from a complete single-target Glaukopis hit", () =>
     }),
   )->ignore
   run.log(94000.0, Input.cast("82FC", athena, Some(player), None))->ignore
+  run
+}
+
+check("p12s", "proves a swap from a complete single-target Glaukopis hit", () => {
+  let run = startGlaukopis()
   run.log(100000.0, Input.action("82FD", athena, Some({target: buddy})))->ignore
   partial(run.tick(100100.0).alerts, [{"messageKey": "global.tankSwap"}])
+})
+
+let secondCleave = (actionSequence, target, targetIndex, targetCount) =>
+  Input.action("82FD", athena, Some({actionSequence, target, targetIndex, targetCount}))
+
+let otherTank: Input.actor = {id: "10000003", name: "Other"}
+[
+  ("conflicting totals", secondCleave("A1", otherTank, 1.0, 2.0)),
+  ("out-of-range index", secondCleave("A1", otherTank, 1.0, 1.0)),
+  ("conflicting victims for one index", secondCleave("A1", otherTank, 0.0, 1.0)),
+]->Array.forEach(((reason, conflict)) =>
+  check("p12s", "withholds Glaukopis swap on " ++ reason, () => {
+    let run = startGlaukopis()
+    run.log(100000.0, secondCleave("A1", buddy, 0.0, 1.0))->ignore
+    run.log(100020.0, conflict)->ignore
+    equal(run.tick(100100.0).alerts, [])
+    partial(run.session.sharedState, {"glaukopis": Null.null})
+  })
+)
+
+check("p12s", "a delayed Glaukopis target cannot consume the next cast", () => {
+  let run = startGlaukopis()
+  let old = secondCleave("B1", buddy, 0.0, 1.0)
+  run.log(100000.0, old)->ignore
+  partial(run.tick(100100.0).alerts, [{"messageKey": "global.tankSwap"}])
+  run.log(120000.0, Input.cast("82FC", athena, Some(player), None))->ignore
+  run.log(120010.0, old)->ignore
+  equal(run.tick(120110.0).alerts, [])
+  run.log(126000.0, secondCleave("B2", buddy, 1.0, 2.0))->ignore
+  run.log(126050.0, secondCleave("B2", otherTank, 0.0, 2.0))->ignore
+  partial(run.tick(126100.0).alerts, [{"messageKey": "global.tankSwap"}])
+})
+
+check("p12s", "a new cast cancels the old swap without suppressing its own second hit", () => {
+  let run = startGlaukopis()
+  run.log(100000.0, secondCleave("C1", buddy, 0.0, 1.0))->ignore
+  run.log(100030.0, Input.cast("82FC", athena, Some(player), None))->ignore
+  run.log(100050.0, secondCleave("C2", buddy, 0.0, 1.0))->ignore
+  equal(run.tick(100100.0).alerts, [])
+  partial(run.tick(100150.0).alerts, [{"messageKey": "global.tankSwap"}])
 })
 
 check(
@@ -359,3 +404,49 @@ check(
     },
   )
 )
+
+let engrave = actionSequence => Input.action("8305", athena, Some({actionSequence: actionSequence}))
+check("p12s", "skips both spread warnings after early removal in the second Engravement", () => {
+  let run = setup()
+  run.log(100.0, engrave("01"))->ignore
+  run.log(200.0, engrave("02"))->ignore
+  run.log(300.0, Input.gain("DFA", athena, player, Some("00"), Some(15.0)))->ignore
+  run.log(
+    400.0,
+    "StatusRemove 1E:DFA:Effect:0.00:40000001:Athena:10000001:Player:00:50000:50000",
+  )->ignore
+  equal(run.tick(6800.0).alerts, [])
+  equal(run.tick(11300.0).alerts, [])
+})
+
+check("p12s", "refreshes the third mark deadline and keeps the bait after natural expiry", () => {
+  let run = setup()
+  run.log(100.0, engrave("01"))->ignore
+  run.log(200.0, engrave("02"))->ignore
+  run.log(300.0, engrave("03"))->ignore
+  let mark = Input.gain("DFF", athena, player, Some("00"), Some(12.0))
+  partial(run.log(400.0, mark).alerts, [{"messageKey": "crossOnYou"}])
+  run.log(1400.0, mark)->ignore
+  equal(run.tick(8400.0).alerts, [])
+  partial(run.tick(9400.0).alerts, [{"messageKey": "dropCross"}])
+  equal(run.tick(12400.0).alerts, [])
+  partial(run.tick(13400.0).alerts, [{"messageKey": "baitLineCleaves"}])
+})
+
+check("p12s", "cancels both pending spread warnings on the third Engravement", () => {
+  let run = setup()
+  run.log(100.0, engrave("01"))->ignore
+  run.log(200.0, engrave("02"))->ignore
+  run.log(300.0, Input.gain("DFA", athena, player, Some("00"), Some(15.0)))->ignore
+  run.log(400.0, engrave("03"))->ignore
+  equal(run.tick(11300.0).alerts, [])
+})
+
+check("p12s", "keeps both original spread deadlines while the second mark is active", () => {
+  let run = setup()
+  run.log(100.0, engrave("01"))->ignore
+  run.log(200.0, engrave("02"))->ignore
+  run.log(300.0, Input.gain("DFA", athena, player, Some("00"), Some(15.0)))->ignore
+  partial(run.tick(6800.0).alerts, [{"messageKey": "spreadLater"}])
+  partial(run.tick(11300.0).alerts, [{"messageKey": "global.spread"}])
+})

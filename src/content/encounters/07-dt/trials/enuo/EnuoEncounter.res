@@ -6,8 +6,6 @@ type partyMember = {id: string, name: Null.t<string>}
 type rosterEvent = {party: array<partyMember>}
 type roster = {event: rosterEvent}
 type world = {player: player, actor: option<string> => actor, partyRoster: unit => option<roster>}
-type flare = {targetId: string}
-type flareContext = {state: state, event: flare, world: world}
 type marker = {data0?: string}
 type markerContext = {event: marker, world: world}
 type tether = {id: string, targetId: string}
@@ -16,22 +14,6 @@ type tetherContext = {event: tether, world: world}
 let boss = "Enuo"
 let cast = castFrom(boss)
 let info = {severity: Info}
-
-let collectFlare = ({state, event}: flareContext) =>
-  state.flareTargets->Array.includes(event.targetId)
-    ? state
-    : {...state, flareTargets: state.flareTargets->Array.concat([event.targetId])}
-
-let announceFlares = ({state, world}: flareContext): decision<state> => {
-  let next = {...state, flareTargets: []}
-  if state.flareTargets->Array.length < 2 {
-    {state: next, diagnostic: InsufficientEvidence}
-  } else {
-    let personal = state.flareTargets->Array.some(id => world.player.matches(Some(id)))
-    let key = personal ? "tankFlareOnYou" : "awayFromFlares"
-    {state: next, alerts: [authoredAlert(key, ~options={...info, durationMs: 6000.0})]}
-  }
-}
 
 let dimensionZero = ({world, event}: markerContext): decision<state> => {
   let target = world.actor(event.data0)
@@ -59,15 +41,15 @@ let encounter = define({
     cast("meteorain", One("C333"), aoe(~options={durationMs: 4700.0}, ())),
     cast("almagest", One("C308"), aoe(~options={durationMs: 5000.0}, ())),
     cast("lightless-world", One("C327"), bigAoe(~options={durationMs: 8300.0}, ())),
-    bindAbility({
-      id: "deep-freeze",
-      eventKind: StartsUsing,
-      match: {abilityId: One("C32E"), source: boss},
-      delayMs: Fixed(100.0),
-      task: {key: _ => "flares", policy: KeepPending},
-      updateState: collectFlare,
-      postRun: announceFlares,
-    }),
+    EnuoDeepFreeze.rule(
+      ~abilityId="C32E",
+      ~personal="tankFlareOnYou",
+      ~away="awayFromFlares",
+      ~field={
+        read: (state: state) => state.flareTargets,
+        write: (state, flareTargets) => {...state, flareTargets},
+      },
+    ),
     cast("shrouded-holy", One("C32F"), stack(~options={durationMs: 5000.0}, ())),
     bindMarker({
       id: "dimension-zero",

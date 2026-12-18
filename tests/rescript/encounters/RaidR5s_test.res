@@ -483,3 +483,40 @@ check(
     },
   )
 )
+
+let removeDebuff = effect =>
+  `StatusRemove 1E:${effect}:Effect:0.00:40000001:Dancing Green:10FF0001:Player:00:50000:50000`
+
+[(23.5, 18700.0), (31.5, 26700.0), (19.0, 11200.0)]->Array.forEach(((seconds, dueMs)) =>
+  check("r5s", `skips the cleanse after removing a ${Driver.text(seconds)}s burn`, () => {
+    let run = driver()
+    run.log(200.0, Input.gain("116D", boss, player, Some("00"), Some(seconds)))->ignore
+    run.log(8000.0, removeDebuff("116D"))->ignore
+    equal(run.tick(dueMs).alerts, [])
+  })
+)
+
+check("r5s", "still baits the frog after cleansing the short second Disco burn", () => {
+  let run = driver()
+  run.log(200.0, Input.gain("116D", boss, player, Some("00"), Some(9.0)))->ignore
+  run.log(8000.0, removeDebuff("116D"))->ignore
+  partial(run.tick(11200.0).alerts, [{"messageKey": "bait", "dueMs": 11200.0}])
+})
+
+["116E", "116F"]->Array.forEach(effect =>
+  check("r5s", `drops the merge reminder when ${effect} resolves early`, () => {
+    let run = driver()
+    run.log(200.0, Input.gain(effect, boss, player, Some("00"), Some(30.5)))->ignore
+    run.log(24000.0, removeDebuff(effect))->ignore
+    equal(run.tick(25700.0).alerts, [])
+  })
+)
+
+check("r5s", "replaces a pending frog bait when a new burn changes the sequence", () => {
+  let run = driver()
+  run.log(200.0, Input.gain("116D", boss, player, Some("00"), Some(9.0)))->ignore
+  run.log(8000.0, removeDebuff("116D"))->ignore
+  run.log(9000.0, Input.gain("116D", boss, player, Some("00"), Some(23.5)))->ignore
+  equal(run.tick(11200.0).alerts, [])
+  partial(run.tick(27500.0).alerts, [{"messageKey": "cleanse", "countdownMs": 5000.0}])
+})

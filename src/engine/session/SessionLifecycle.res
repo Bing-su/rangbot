@@ -16,11 +16,11 @@ type reset = | @as("ended") Ended | @as("replaced") Replaced | @as("combat-enter
 
 type state = {
   rootActorId: option<string>,
-  defeatedActorId: option<string>,
+  defeatedActorIds: array<string>,
   encounterReset: option<reset>,
 }
 
-type actorChange = Unchanged | Respawned | Defeated | Removed
+type actorChange = Unchanged | Respawned(string) | Defeated(string) | Removed
 
 type combat = WorldState.transition
 
@@ -32,31 +32,31 @@ type evidence = {
 
 // Explicit log endings take precedence over a combat transition on the same input.
 let advance = (current: state, evidence) => {
-  let defeatedActorId = switch evidence.actor {
-  | Defeated => current.rootActorId
-  | Respawned => None
-  | Removed | Unchanged => current.defeatedActorId
+  let defeatedActorIds = switch evidence.actor {
+  | Defeated(id) => current.defeatedActorIds->Array.concat([id])
+  | Respawned(id) => current.defeatedActorIds->Array.filter(other => other != id)
+  | Removed | Unchanged => current.defeatedActorIds
   }
   let encounterReset = switch (evidence.actor, evidence.logReset, evidence.combatReset) {
-  | (Defeated | Removed, _, _) | (_, true, _) | (_, _, Some(WorldState.Left)) => Some(Ended)
+  | (Defeated(_) | Removed, _, _) | (_, true, _) | (_, _, Some(WorldState.Left)) => Some(Ended)
   | (_, _, Some(WorldState.Entered)) => Some(CombatEntered)
   | (_, _, None) => None
   }
   switch (encounterReset, evidence.actor) {
   | (None, Unchanged) => None
-  | (None, _) => Some({...current, defeatedActorId, encounterReset})
-  | (Some(_), _) => Some({rootActorId: None, defeatedActorId, encounterReset})
+  | (None, _) => Some({...current, defeatedActorIds, encounterReset})
+  | (Some(_), _) => Some({rootActorId: None, defeatedActorIds, encounterReset})
   }
 }
 
 // Late casts cannot restart a defeated actor until an add confirms its return.
 let bindRoot = (current: state, actorId) => {
   let root = Some(actorId)
-  if root == current.defeatedActorId {
-    {...current, encounterReset: Some(Ended)}
+  if current.defeatedActorIds->Array.includes(actorId) {
+    None
   } else {
     let replaced = current.rootActorId != None && current.rootActorId != root
-    {...current, rootActorId: root, encounterReset: replaced ? Some(Replaced) : None}
+    Some({...current, rootActorId: root, encounterReset: replaced ? Some(Replaced) : None})
   }
 }
 

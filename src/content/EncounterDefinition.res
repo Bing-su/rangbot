@@ -1,7 +1,11 @@
 // The engine binds these definitions to the same validated catalogs and timeline plans.
 type factory = EncounterCompiler.factory
 type trigger
-type warningOutput
+// A shared action has no target. Static outputs work in either context.
+type warning<'context>
+type withTarget
+type withoutTarget
+type warningOutput = warning<withTarget>
 type authoredAlert
 
 @unboxed
@@ -18,6 +22,7 @@ type rootEvent = {
   npcId: option<string>,
   npcYellId: option<string>,
 }
+type executionMatch = {abilityId: abilities, source?: string, phase?: string}
 type castMatch = {
   abilityId: abilities,
   source?: string,
@@ -85,6 +90,7 @@ let define = definition => EncounterCompiler.create(compilerInput(definition))
 // Static alerts and runtime cues share the engine's authored alert slot.
 external staticAlert: Callouts.alert => authoredAlert = "%identity"
 external resolvedCue: Responses.cueAlert => authoredAlert = "%identity"
+external sharedResponse: Responses.response<unknown> => warning<'context> = "%identity"
 external castResponse: Responses.response<'event> => warningOutput = "%identity"
 
 // Object.assign applies every own property, including undefined. Only forward authored fields.
@@ -107,7 +113,7 @@ let calloutFields = (options: calloutOptions): Callouts.options => {
 let authoredAlert = (key, ~options=?) =>
   staticAlert(Callouts.callout(key, options->Option.map(calloutFields)))
 let tankCleaveCue = () => resolvedCue(Responses.tankCleaveCue())
-external castAlert: authoredAlert => warningOutput = "%identity"
+external castAlert: authoredAlert => warning<'context> = "%identity"
 
 let callout = (key, ~options=?) => castAlert(authoredAlert(key, ~options?))
 
@@ -122,9 +128,9 @@ external assignValues: (dict<unit>, authoredAlert, messageValues) => authoredAle
 let withValues = (alert, values) => assignValues(Dict.make(), alert, {values: values})
 
 let aoe = (~options=?, ()) =>
-  castResponse(Responses.responses.aoe(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.aoe(options->Option.map(calloutFields)))
 let spread = (~options=?, ()) =>
-  castResponse(Responses.responses.spread(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.spread(options->Option.map(calloutFields)))
 let tankBuster = (~options=?, ()) =>
   castResponse(Responses.responses.tankBuster(options->Option.map(calloutFields)))
 
@@ -135,7 +141,7 @@ let stack = (~options=?, ()) =>
 let tankCleave = (~options=?, ()) =>
   castResponse(Responses.responses.tankCleave(options->Option.map(calloutFields)))
 let getBehind = (~options=?, ()) =>
-  castResponse(Responses.responses.getBehind(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.getBehind(options->Option.map(calloutFields)))
 
 let timeline = (~id, ~zoneId) => define({id, zoneId: Zone(zoneId)})
 
@@ -283,6 +289,32 @@ let onLosesEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?)
 let beforeCastEnds = leadMs => Computed(ReactionTiming.beforeCastEnds(leadMs))
 let onCast = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
   bindAbility(warningRule(StartsUsing, id, match, output, ~condition?, ~delayMs?, ~suppressMs?))
+type castChoice = {
+  id: string,
+  abilityId: string,
+  alert: authoredAlert,
+  reminder?: authoredAlert,
+}
+
+// Only the other cast supersedes an outstanding reminder. A duplicate cannot move it.
+let castPairWithReminder = (~source, ~afterMs, first: castChoice, second: castChoice) => {
+  let rulesFor = (choice: castChoice, other: castChoice) => {
+    let match: castMatch = {source, abilityId: One(choice.abilityId)}
+    [
+      bindAbility({id: choice.id, eventKind: StartsUsing, match, alert: choice.alert}),
+      bindAbility({
+        id: choice.id ++ "-reminder",
+        eventKind: StartsUsing,
+        match,
+        delayMs: Fixed(afterMs),
+        task: {policy: KeepPending, cancelOn: {triggerId: One(other.id)}},
+        alert: choice.reminder->Option.getOr(choice.alert),
+      }),
+    ]
+  }
+  rulesFor(first, second)->Array.concat(rulesFor(second, first))
+}
+
 let castFrom = source => (id, abilityId, output) => onCast(id, {source, abilityId}, output)
 let onActionEffect = (id, match, output, ~condition=?, ~delayMs=?, ~suppressMs=?) =>
   bindAbility(
@@ -295,29 +327,54 @@ external bindAbilityDecision: optionalDecisionRule<
   'context,
   'state,
 > => trigger = "%identity"
-type eventGroup<'events> = {id: string, eventGroup: string, events: 'events}
+type eventGroup<'events> = {id: string, events: 'events}
 type matchedEventGroup<'match, 'events> = {...eventGroup<'events>, match: 'match}
 external bindEventGroup: eventGroup<'events> => trigger = "%identity"
 external bindMatchedEventGroup: matchedEventGroup<'match, 'events> => trigger = "%identity"
 
+type castAndExecution<'context, 'state> = {
+  id: string,
+  source: string,
+  phase?: string,
+  castAbilityId: abilities,
+  actionAbilityId?: abilities,
+  suppressMs?: interval<'context>,
+  updateState: 'context => 'state,
+}
+
 module CastActionGroup = {
-  type sharedMatch = {abilityId?: abilities, source?: string, phase?: string}
+  type sharedMatch = {source: string, phase?: string}
   type handler<'context, 'state> = {
-    match?: castMatch,
+    match: castMatch,
     updateState: 'context => 'state,
   }
   type events<'context, 'state> = {
     @as("StartsUsing") cast: handler<'context, 'state>,
-    @as("ActionEffect") effect: handler<'context, 'state>,
+    @as("ActionExecution") execution: handler<'context, 'state>,
   }
   type rule<'context, 'state> = {
     id: string,
-    eventGroup: string,
     match: sharedMatch,
     suppressMs?: interval<'context>,
     events: events<'context, 'state>,
   }
   external bind: rule<'context, 'state> => trigger = "%identity"
+}
+
+let observeCastAndExecution = (rule: castAndExecution<'context, 'state>) => {
+  let handler = (abilityId): CastActionGroup.handler<'context, 'state> => {
+    match: {abilityId: abilityId},
+    updateState: rule.updateState,
+  }
+  CastActionGroup.bind({
+    id: rule.id,
+    match: {source: rule.source, phase: ?rule.phase},
+    suppressMs: ?rule.suppressMs,
+    events: {
+      cast: handler(rule.castAbilityId),
+      execution: handler(rule.actionAbilityId->Option.getOr(rule.castAbilityId)),
+    },
+  })
 }
 
 type sourceCastMatch = {source: string}
@@ -345,6 +402,40 @@ external bindExtraControlDecision: optionalDecisionRule<
 > => trigger = "%identity"
 external bindExecution: decisionRule<executionEvent, castMatch, 'context, 'state> => trigger =
   "%identity"
+type executionCheck<'state, 'world> = {
+  event: ActionExecutions.execution,
+  state: 'state,
+  world: 'world,
+  nowMs: float,
+}
+external bindExecutionWarning: decisionRule<
+  executionEvent,
+  executionMatch,
+  executionCheck<'state, 'world>,
+  unit,
+> => trigger = "%identity"
+external asTargetWarning: warning<withoutTarget> => warningOutput = "%identity"
+let onActionExecution = (
+  id,
+  match: executionMatch,
+  output,
+  ~condition=?,
+  ~delayMs=?,
+  ~suppressMs=?,
+) => {
+  bindExecutionWarning(
+    fixedWarningRule(
+      ActionExecution,
+      id,
+      match,
+      asTargetWarning(output),
+      ~condition?,
+      ~delayMs?,
+      ~suppressMs?,
+    ),
+  )
+}
+
 type abilitySourceMatch = {abilityId: abilities, @as("source") sources: abilities}
 external bindExecutionSources: decisionRule<
   executionEvent,
@@ -495,13 +586,67 @@ type cleanseContext = {event: cleanseEvent, world: cleanseWorld}
 let canCleanse = ({world}: cleanseContext) => world.player.hasCapability("cleanse")
 let cleanseTarget = ({event}: cleanseContext) => dict{"player": event.target}
 
-type targetedEffect = {targetId: string, effectId: string, durationMs: float}
+type targetedEffect = {...StatusEffects.identity, target: string, durationMs: float}
 type targetedEffectContext = {event: targetedEffect, world: targetWorld}
 let isEffectTarget = ({event, world}: targetedEffectContext) =>
   world.player.matches(Some(event.targetId))
 let beforeExpiry = leadMs => Computed(
   ({event}: targetedEffectContext) => ReactionTiming.remaining(event.durationMs, leadMs),
 )
+
+module EffectReminder = {
+  type context<'state> = {...targetedEffectContext, state: 'state}
+
+  let isTarget = ({event, world}: context<'state>) => isEffectTarget({event, world})
+  let beforeExpiry = leadMs => Computed(
+    ({event}: context<'state>) => ReactionTiming.remaining(event.durationMs, leadMs),
+  )
+  let hasActiveEffect = (world: targetWorld, identity) =>
+    switch world.statusEffect(identity, None) {
+    | Active(_) => true
+    | _ => false
+    }
+
+  type recipient = {effect: StatusEffects.identity, name: string, durationMs: float}
+
+  let identity = ({targetId, sourceId, effectId}: targetedEffect): StatusEffects.identity => {
+    targetId,
+    sourceId,
+    effectId,
+  }
+
+  let recipient = (event: targetedEffect): recipient => {
+    effect: identity(event),
+    name: event.target,
+    durationMs: event.durationMs,
+  }
+
+  let isActive = ({event, world}: context<'state>) =>
+    hasActiveEffect(world, (event :> StatusEffects.identity))
+
+  let replaceOnRefresh = (~cancelOn=?, ()): pendingTask<context<'state>> => {
+    policy: ReplacePending,
+    key: ({event}) => StatusEffects.keyOf((event :> StatusEffects.identity)),
+    ?cancelOn,
+  }
+
+  let bindPersonal = (rule: effectRule<context<'state>, 'state>, ~leadMs, ~cancelOn=?) =>
+    bindEffect({
+      ...rule,
+      condition: isTarget,
+      delayMs: beforeExpiry(leadMs),
+      task: replaceOnRefresh(~cancelOn?, ()),
+      guard: isActive,
+    })
+
+  let personal = (id, match, output, ~leadMs, ~updateState=?, ~cancelOn=?) => {
+    let rule = warningRule(GainsEffect, id, match, output)
+    bindPersonal({...rule, ?updateState}, ~leadMs, ~cancelOn?)
+  }
+
+  let personalDecision = (id, match, ~leadMs, ~cancelOn=?, postRun) =>
+    bindPersonal({id, eventKind: GainsEffect, match, postRun}, ~leadMs, ~cancelOn?)
+}
 
 type observedActorEvent = ActorSetPos | AddedCombatant | RemovedCombatant | CombatantMemory
 type actorObservation<'context, 'state> = {
@@ -786,29 +931,29 @@ let matchMarkers = entries => MatchTable.build(MarkerId, entries)
 let matchEffects = MatchTable.buildEffects
 
 let goLeft = (~options=?, ()) =>
-  castResponse(Responses.responses.goLeft(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.goLeft(options->Option.map(calloutFields)))
 let goRight = (~options=?, ()) =>
-  castResponse(Responses.responses.goRight(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.goRight(options->Option.map(calloutFields)))
 let interrupt = () => castResponse(Responses.responses.interrupt())
 let rightThenLeft = (~options=?, ()) =>
-  castResponse(Responses.responses.rightThenLeft(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.rightThenLeft(options->Option.map(calloutFields)))
 let leftThenRight = (~options=?, ()) =>
-  castResponse(Responses.responses.leftThenRight(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.leftThenRight(options->Option.map(calloutFields)))
 let stopMoving = (~options=?, ()) =>
-  castResponse(Responses.responses.stopMoving(options->Option.map(calloutFields)))
-let stopEverything = () => castResponse(Responses.responses.stopEverything(None))
+  sharedResponse(Responses.responses.stopMoving(options->Option.map(calloutFields)))
+let stopEverything = () => sharedResponse(Responses.responses.stopEverything(None))
 let sharedTankBuster = (~options=?, ()) =>
   castResponse(Responses.responses.sharedTankBuster(options->Option.map(calloutFields)))
 let knockback = (~options=?, ()) =>
-  castResponse(Responses.responses.knockback(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.knockback(options->Option.map(calloutFields)))
 let knockbackOn = () => castResponse(Responses.responses.knockbackOn())
 let moveAway = (~options=?, ()) =>
-  castResponse(Responses.responses.moveAway(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.moveAway(options->Option.map(calloutFields)))
 let lookAwayFromSource = () => castResponse(Responses.responses.lookAwayFromSource())
 let interruptOrOut = () => castResponse(Responses.responses.interruptOrOut())
 let breakLineOfSight = () => castResponse(Responses.responses.breakLineOfSight())
 let stun = () => castResponse(Responses.responses.stun())
 let stunOrInterrupt = () => castResponse(Responses.responses.stunOrInterrupt())
 let bigAoe = (~options=?, ()) =>
-  castResponse(Responses.responses.bigAoe(options->Option.map(calloutFields)))
+  sharedResponse(Responses.responses.bigAoe(options->Option.map(calloutFields)))
 let awayFrom = key => castResponse(Responses.responses.awayFrom(Callouts.callout(key, None)))

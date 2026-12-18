@@ -108,7 +108,7 @@ let comboTriggers = (definition, stateAccess: comboState<'state>) => {
         }
       },
     }),
-    onActionEffect(
+    onActionExecution(
       triggerIds.move,
       {abilityId: Many(ballCasts), source: grief},
       callout("global.move"),

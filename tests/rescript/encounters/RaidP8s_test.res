@@ -354,3 +354,64 @@ check(
     )
   },
 )
+
+check("p8s", "a repeated Uplift target stays silent beyond the next wave", () => {
+  let run = enter()
+  let first = waveTarget("7935", "A001", 100.0, player, 1.0)
+  run.log(100.0, first)->ignore
+  run.log(2200.0, waveTarget("7935", "A002", 2200.0, other, 0.0))->ignore
+  equal(run.log(2300.0, first).alerts, [])
+})
+
+check("p8s", "a stale Fire III target cannot suppress a new tower assignment after reset", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("75ED", boss, None, None))->ignore
+  run.log(200.0, waveTarget("75F0", "A001", 200.0, other, 0.0))->ignore
+  run.log(30000.0, Input.cast("75ED", boss, None, None))->ignore
+  run.log(31000.0, waveTarget("75F0", "A002", 31000.0, other, 0.0))->ignore
+  equal(run.log(31001.0, waveTarget("75F0", "A001", 200.0, player, 1.0)).alerts, [])
+  partial(
+    run.log(31002.0, waveTarget("75F0", "A002", 31000.0, player, 1.0)).alerts,
+    [{"messageKey": "number", "durationMs": 7900.0, "values": {"num": 1.0}}],
+  )
+  partial(
+    run.log(38000.0, Input.cast("7A88", boss, None, None)).alerts,
+    [{"messageKey": "soakTower", "values": {"num": 1.0}}],
+  )
+})
+
+check("p8s", "requires complete Flare targets before advising the player to enter Protean", () => {
+  let run = enter()
+  let missed = waveTarget("72CE", "FA1", 100.0, other, 0.0)
+  run.log(100.0, missed)->ignore
+  equal(run.tick(600.0).alerts, [])
+  equal(run.log(1300.0, waveTarget("72CE", "FA1", 100.0, player, 1.0)).alerts, [])
+  equal(run.tick(1800.0).alerts, [])
+  run.log(3000.0, Input.action("72CE", boss, Some({target: other})))->ignore
+  partial(run.tick(3500.0).alerts, [{"messageKey": "flareInProtean"}])
+})
+
+check(
+  "p8s",
+  "a personal Flare is immediate even on a partial packet and belongs to one wave",
+  () => {
+    let run = enter()
+    let hit = waveTarget("72CE", "FB1", 100.0, player, 1.0)
+    partial(run.log(100.0, hit).alerts, [{"messageKey": "flareAvoidProtean"}])
+    equal(run.log(120.0, hit).alerts, [])
+    equal(run.tick(600.0).alerts, [])
+    run.log(3000.0, Input.action("72CE", boss, Some({target: other})))->ignore
+    equal(run.log(3010.0, hit).alerts, [])
+    partial(run.tick(3500.0).alerts, [{"messageKey": "flareInProtean"}])
+  },
+)
+
+check("p8s", "Flare decides once for all executions and resolves late player identity", () => {
+  let run = createDriver(registration, "p8s", None, None)
+  run.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "440", "elapsedMs": 0.0}))->ignore
+  run.log(100.0, Input.action("72CE", boss, Some({target: other})))->ignore
+  run.log(150.0, Input.action("72CE", boss, Some({target: player})))->ignore
+  run.log(200.0, "ChangePrimaryPlayer 02:10000001:Player One")->ignore
+  partial(run.tick(600.0).alerts, [{"messageKey": "flareAvoidProtean"}])
+  equal(run.tick(650.0).alerts, [])
+})

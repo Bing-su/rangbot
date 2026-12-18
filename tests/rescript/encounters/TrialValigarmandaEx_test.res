@@ -286,3 +286,21 @@ check(
     equal(run.tick(44000.0).alerts, [])
   },
 )
+
+["EEA", "EE9"]->Array.forEach(effect =>
+  check(
+    "valigarmanda-ex",
+    `keeps the group warning when the first ${effect} target loses the effect`,
+    () => {
+      let run = driver()
+      run.log(100.0, Input.gain(effect, boss, other, Some("00"), Some(12.0)))->ignore
+      run.log(200.0, Input.gain(effect, boss, player, Some("00"), Some(12.0)))->ignore
+      run.log(
+        300.0,
+        `StatusRemove 1E:${effect}:Effect:0.00:40000001:Valigarmanda:10000002:Other:00:50000:50000`,
+      )->ignore
+      partial(run.tick(6100.0).alerts, [{"messageKey": "global.healerGroups", "dueMs": 6100.0}])
+      equal(run.tick(6200.0).alerts, [])
+    },
+  )
+)

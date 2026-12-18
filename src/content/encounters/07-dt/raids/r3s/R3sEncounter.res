@@ -64,6 +64,23 @@ let warnLariat = ({event}: context): decision<state> => {
   }
 }
 
+let special = castPairWithReminder(
+  ~source="Brute Bomber",
+  ~afterMs=20000.0,
+  {
+    id: "special-spread",
+    abilityId: "9752",
+    alert: authoredAlert("specialSpread", ~options={severity: Info}),
+    reminder: authoredAlert("global.spread", ~options={durationMs: 7000.0}),
+  },
+  {
+    id: "special-partners",
+    abilityId: "940A",
+    alert: authoredAlert("specialPartners", ~options={severity: Info}),
+    reminder: authoredAlert("global.stackWithPartner", ~options={durationMs: 7000.0}),
+  },
+)
+
 let rules = Fight.rules->Array.concat([
   onCast("knuckle-sandwich", {abilityId: One("9423"), source: "Brute Bomber"}, sharedTankBuster()),
   onCast("brutal-impact", {abilityId: One("9425"), source: "Brute Bomber"}, aoe()),
@@ -133,28 +150,6 @@ let rules = Fight.rules->Array.concat([
     condition: Fight.personal,
     postRun: warnFusefield,
   }),
-  onCast(
-    "special-spread",
-    {abilityId: One("9752"), source: "Brute Bomber"},
-    callout("specialSpread", ~options={severity: Info}),
-  ),
-  onCast(
-    "special-partners",
-    {abilityId: One("940A"), source: "Brute Bomber"},
-    callout("specialPartners", ~options={severity: Info}),
-  ),
-  onCast(
-    "special-spread-reminder",
-    {abilityId: One("9752"), source: "Brute Bomber"},
-    callout("global.spread", ~options={durationMs: 7000.0}),
-    ~delayMs=Fixed(20000.0),
-  ),
-  onCast(
-    "special-partners-reminder",
-    {abilityId: One("940A"), source: "Brute Bomber"},
-    callout("global.stackWithPartner", ~options={durationMs: 7000.0}),
-    ~delayMs=Fixed(20000.0),
-  ),
   bindAbility({
     id: "towers-lariat",
     eventKind: StartsUsing,
@@ -168,5 +163,5 @@ let encounter = define({
   zoneId: Zone("4CE"),
   settings,
   initialState,
-  triggers: rules,
+  triggers: rules->Array.concat(special),
 })

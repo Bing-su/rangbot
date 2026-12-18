@@ -8,7 +8,6 @@ type state = {
   trace: Null.t<trace>,
   remainingImpacts: array<impact>,
   uncertainImpact: bool,
-  received: dict<bool>,
 }
 
 type castEvent = {abilityId: string}
@@ -52,15 +51,13 @@ let initialState = () => {
   trace: Null.null,
   remainingImpacts: [],
   uncertainImpact: false,
-  received: Dict.make(),
 }
 
 let inCombat = context => ObservedCombat.observedInCombat(context.world.combatState(None))
 
-let startTrace = ({event, state}: context<castEvent>) => {
+let startTrace = ({event}: context<castEvent>) => {
   let opening = event.abilityId == "68FA" ? Out : In
   {
-    ...state,
     remainingImpacts: [],
     uncertainImpact: false,
     trace: Null.make({opening, directions: Null.make([])}),
@@ -116,7 +113,7 @@ let startSequence = (context: context<castEvent>): decision<state> => {
     | _ => "global.dirUnknown"
     }
     {
-      state: {...state, trace: Null.null, remainingImpacts: [], uncertainImpact: false},
+      state: initialState(),
       alerts: announce ? [authoredAlert(key)] : [],
       diagnostic: InsufficientEvidence,
     }
@@ -141,7 +138,6 @@ let startSequence = (context: context<castEvent>): decision<state> => {
     }
     {
       state: {
-        ...state,
         trace: Null.null,
         remainingImpacts: impactArray(impacts),
         uncertainImpact: false,
@@ -153,35 +149,27 @@ let startSequence = (context: context<castEvent>): decision<state> => {
 
 let advanceSequence = (context: context<actionEvent>): decision<state> => {
   let {event, state} = context
-  let execution = ActionExecutions.actionExecutionKey(event)
-  if state.received->Dict.has(execution) {
-    {}
+  let observed = {...state, trace: Null.null}
+  // A resolution effect can establish the opening impact when its cast was missing.
+  let impacts =
+    resolveImpacts(state.trace, event.abilityId, resolutions.get(event.abilityId))
+    ->Option.map(impactArray)
+    ->Option.getOr(state.remainingImpacts)
+  let matches = (impact: impact) => impact.abilityId == event.abilityId
+  let index = impacts->Array.findIndex(matches)
+  if index < 0 {
+    {state: {...observed, remainingImpacts: [], uncertainImpact: false}}
   } else {
-    // An idle impact can also be replayed during the next Trace.
-    let received = state.received->Dict.copy
-    received->Dict.set(execution, true)
-    let observed = {...state, trace: Null.null, received}
-    // A resolution effect can establish the opening impact when its cast was missing.
-    let impacts =
-      resolveImpacts(state.trace, event.abilityId, resolutions.get(event.abilityId))
-      ->Option.map(impactArray)
-      ->Option.getOr(state.remainingImpacts)
-    let matches = (impact: impact) => impact.abilityId == event.abilityId
-    let index = impacts->Array.findIndex(matches)
-    if index < 0 {
-      {state: {...observed, remainingImpacts: [], uncertainImpact: false}}
-    } else {
-      let remaining = impacts->Array.slice(~start=index + 1)
-      // After a gap, keep the possible later impacts until an observed ID fixes the position.
-      let uncertainImpact = (index > 0 || state.uncertainImpact) && remaining->Array.some(matches)
-      let alerts = switch remaining->Array.get(0) {
-      | Some(next) if !uncertainImpact && inCombat(context) => [
-          authoredAlert(directionKey(next.direction), ~options={severity: Info}),
-        ]
-      | _ => []
-      }
-      {state: {...observed, remainingImpacts: remaining, uncertainImpact}, alerts}
+    let remaining = impacts->Array.slice(~start=index + 1)
+    // After a gap, keep the possible later impacts until an observed ID fixes the position.
+    let uncertainImpact = (index > 0 || state.uncertainImpact) && remaining->Array.some(matches)
+    let alerts = switch remaining->Array.get(0) {
+    | Some(next) if !uncertainImpact && inCombat(context) => [
+        authoredAlert(directionKey(next.direction), ~options={severity: Info}),
+      ]
+    | _ => []
     }
+    {state: {...observed, remainingImpacts: remaining, uncertainImpact}, alerts}
   }
 }
 
@@ -209,9 +197,9 @@ let encounter = HuntCasts.encounter(
       match: {abilityId: Many(resolutions.keys), source},
       postRun: startSequence,
     }),
-    bindAbility({
+    bindExecution({
       id: "chitinous-impact",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {
         abilityId: Many(
           resolutions.keys->Array.concat([advanceOut, advanceIn, reversalOut, reversalIn]),

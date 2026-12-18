@@ -110,16 +110,16 @@ let encounter = define({
       match: {abilityId: One("76DF"), source},
       updateState: ({state}: stateContext) => {...state, stoneCount: state.stoneCount + 1},
     }),
-    bindAbility({
+    bindExecution({
       id: "topaz-stones",
-      eventKind: ActionEffect,
-      match: {abilityId: One("76DE"), source, targetIndex: 0},
+      eventKind: ActionExecution,
+      match: {abilityId: One("76DE"), source},
       postRun: topazStones,
     }),
-    bindAbility({
+    bindExecution({
       id: "clear-topaz-stones",
-      eventKind: ActionEffect,
-      match: {abilityId: One("76DE"), source, targetIndex: 0},
+      eventKind: ActionExecution,
+      match: {abilityId: One("76DE"), source},
       delayMs: Fixed(9000.0),
       postRun: ({state}: stateContext) => {state: {...state, stoneCount: 0}},
     }),

@@ -176,7 +176,7 @@ let create = (input, inputContext): Frame.t => {
     encounter,
     initialZonePending: true,
     rootActorId: None,
-    defeatedActorId: None,
+    defeatedActorIds: [],
     encounterReset: None,
     invocationOffset: 0.0,
     inputKind: None,

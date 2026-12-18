@@ -360,22 +360,32 @@ let through = (timeline, target, time, ~previous=?) =>
 let finishCues = (timeline, target) =>
   timeline->Option.forEach(cues => cues.SessionTimelineCues.finish(target))
 
-let advanceEarlier = (previous: t, current: t, sameEncounter, timeline) => {
-  // Territory work can outlive an encounter. Explicit reset and source loss clear its ledger.
-  let retained = if sameEncounter {
-    previous
+let advanceEarlier = (
+  previous: t,
+  update: SessionStructuredTimeline.structuredUpdate,
+  sameEncounter,
+  sameTerritory,
+) => {
+  let {session: current, cues: timeline, closesAt} = update
+  // A wipe can keep territory work, while a repeated entry can keep the KDL clock.
+  let retained = sameEncounter ? previous : current
+  let tasks = if sameEncounter && sameTerritory {
+    retained.logRuleTasks
   } else {
-    {
-      ...current,
-      logRuleTasks: current.logRuleTasks->Array.filter(task => task.rule.scope == "territory"),
-    }
+    retained.logRuleTasks->Array.filter(task =>
+      task.rule.scope == "territory" ? sameTerritory : sameEncounter
+    )
   }
-  let first = RuleSchedule.nextBefore(retained.logRuleTasks, current.elapsedMs, Task.timing)
+  // A sparse input may cross several scheduled steps. Check retries too.
+  let eligible = (task: Task.t) => task.dueMs < closesAt(task.ownerId)
+  let nextDue = tasks => RuleSchedule.nextBefore(tasks, current.elapsedMs, Task.timing, eligible)
+  let first = nextDue(tasks)
   let cues =
     current.pending->Array.filter(alert =>
       alert.outputId->Option.isSome &&
-      alert.dueMs < current.elapsedMs &&
-      (sameEncounter || alert.scope == Some("territory"))
+      alert.dueMs < current.elapsedMs && (
+        alert.scope == Some("territory") ? sameTerritory : sameEncounter
+      )
     )
   let timelinePending =
     timeline->Option.mapOr(false, cues => cues.SessionTimelineCues.firstAtMs < current.elapsedMs)
@@ -392,7 +402,7 @@ let advanceEarlier = (previous: t, current: t, sameEncounter, timeline) => {
       contentFailures: [],
       ruleTrace: [],
       positionRequests: [],
-      logRuleTasks: retained.logRuleTasks->Array.copy,
+      logRuleTasks: tasks->Array.copy,
       logRuleState: retained.logRuleState->Map.entries->Map.fromIterator,
       outputOwners: retained.outputOwners->Map.entries->Map.fromIterator,
     }
@@ -403,7 +413,7 @@ let advanceEarlier = (previous: t, current: t, sameEncounter, timeline) => {
       through(timeline, logical, task.dueMs)
       Outputs.deliverKeyedCues(logical, active, task.dueMs)
       settleScheduled(logical, task)
-      due := RuleSchedule.nextBefore(logical.logRuleTasks, current.elapsedMs, Task.timing)
+      due := nextDue(logical.logRuleTasks)
     }
     let before = current.elapsedMs -. 1.0
     through(timeline, logical, before)
@@ -452,7 +462,8 @@ let projectOwned = (current: t, earlier: option<t>, active) => {
   }
 }
 
-let apply = (current: t, previous: t, event, timeline) => {
+let apply = (update: SessionStructuredTimeline.structuredUpdate, previous: t, event) => {
+  let {session: current, cues: timeline, _} = update
   let encounter = current.encounter
   if (
     encounter.encounterLogRules->Array.length == 0 &&
@@ -469,18 +480,20 @@ let apply = (current: t, previous: t, event, timeline) => {
     let phase =
       rootId->Option.flatMap(id => scopes->Array.find(scope => scope.parentId == Some(id)))
     let owner = mechanicOwner(current, previous, rootId)
+    let sameTerritory = current.sourceChange->Option.isNone
     let active = ownerId =>
       Some(ownerId) == owner ||
-      Some(ownerId) == territoryOwner(current) ||
+      sameTerritory && Some(ownerId) == territoryOwner(current) ||
       scopes->Array.some(scope => scope.id == ownerId)
     let sameEncounter = owner->Option.isSome && owner == previous.mechanicOwner
-    let earlier = advanceEarlier(previous, current, sameEncounter, timeline)
+    let earlier = advanceEarlier(previous, update, sameEncounter, sameTerritory)
     let target = projectOwned(current, earlier, active)
     target.mechanicOwner = owner
     let prior = earlier->Option.getOr(previous)
     prior.logRuleTasks->Array.forEach(task => {
       if !active(task.ownerId) {
-        Effects.trace(target, task, "cancel", "ownerClosed", target.elapsedMs)
+        let closedAt = min(target.elapsedMs, update.closesAt(task.ownerId))
+        Effects.trace(target, task, "cancel", "ownerClosed", closedAt)
       }
     })
     Outputs.retractClosedOutputs(target, previous)

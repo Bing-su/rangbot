@@ -110,14 +110,13 @@ let encounter = define({
     ralaCast("warm-glow", One("655E"), aoe()),
     ralaCast("pity", One("655D"), tankBuster()),
     ralaCast("benevolence", One("655A"), stack()),
-    CastActionGroup.bind({
+    observeCastAndExecution({
       id: "center-embrace-evidence",
-      eventGroup: "openingBenevolence",
-      match: {source: rala, phase: "ra-la/opening"},
-      events: {
-        cast: {match: {abilityId: One("655A")}, updateState: rememberCenter},
-        effect: {match: {abilityId: One("6559")}, updateState: rememberCenter},
-      },
+      source: rala,
+      castAbilityId: One("655A"),
+      phase: "ra-la/opening",
+      actionAbilityId: One("6559"),
+      updateState: rememberCenter,
     }),
     bindAbility({
       id: "edge-embrace-evidence",
@@ -125,15 +124,13 @@ let encounter = define({
       match: {abilityId: One("6554"), source: rala, phase: "ra-la/rotation"},
       updateState: rememberEdge,
     }),
-    CastActionGroup.bind({
+    observeCastAndExecution({
       // Still Embrace precedes only edge cleaves, even when the timeline is unavailable.
       id: "still-embrace-evidence",
-      eventGroup: "stillEmbrace",
-      match: {source: rala},
-      events: {
-        cast: {match: {abilityId: One("655C")}, updateState: rememberEdge},
-        effect: {match: {abilityId: One("655B")}, updateState: rememberEdge},
-      },
+      source: rala,
+      castAbilityId: One("655C"),
+      actionAbilityId: One("655B"),
+      updateState: rememberEdge,
     }),
     bindAbility({
       id: "loving-embrace",

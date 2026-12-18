@@ -33,21 +33,16 @@ let yukiSwipes_postRun = swipe =>
   }
 let smokeaterCount_postRun = reset =>
   ({state, event}: context): decision<state> => {
-    let action = Input.executionKey(event)
-    if state.smokeaterAction->Null.toOption == Some(action) {
-      {}
-    } else {
-      let smokeaters = event.abilityId == reset ? 1 : min(state.smokeaters + 1, 3)
-      {
-        state: {...state, smokeaters, smokeaterAction: Null.make(action)},
-        alerts: [
-          explicitAlert({
-            messageKey: "number",
-            severity: Info,
-            values: dict{"num": Numeric(Int.toFloat(smokeaters))},
-          }),
-        ],
-      }
+    let smokeaters = event.abilityId == reset ? 1 : min(state.smokeaters + 1, 3)
+    {
+      state: {...state, smokeaters},
+      alerts: [
+        explicitAlert({
+          messageKey: "number",
+          severity: Info,
+          values: dict{"num": Numeric(Int.toFloat(smokeaters))},
+        }),
+      ],
     }
   }
 
@@ -286,9 +281,9 @@ let rules = (idFor: CriterionActions.idFor) => {
       match: {abilityId: Many([idFor("8685"), idFor("8686")]), source: yuki},
       postRun: yukiSwipes_postRun(idFor("8685")),
     }),
-    bindAbility({
+    bindExecution({
       id: "smokeater-count",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many([idFor("83F9"), idFor("83FA")]), source: boss},
       postRun: smokeaterCount_postRun(idFor("83F9")),
     }),

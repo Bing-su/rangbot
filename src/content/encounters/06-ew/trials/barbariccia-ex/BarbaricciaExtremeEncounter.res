@@ -129,11 +129,12 @@ let encounter = define({
       match: {abilityId: Many(["757E", "757C"]), source},
       postRun: hairRaid,
     }),
-    onActionEffect(
+    onActionExecution(
       "hair-raid-move",
       {abilityId: Many(["757F", "757D"]), source},
       callout("spreadOut"),
-      ~condition=({state}: context) => state.hairAssignment == Null.make(Spread),
+      ~condition=({state}: executionCheck<state, 'world>) =>
+        state.hairAssignment == Null.make(Spread),
       ~suppressMs=5000.0,
     ),
     bindAbility({
@@ -151,7 +152,7 @@ let encounter = define({
       postRun: updateAssignment(Stack, Spread, "global.healerGroups", _),
     }),
     cast("void-aero-iii", One("7571"), tankBusterSwap(~options={swapWithoutTarget: true}, ())),
-    onActionEffect(
+    onActionExecution(
       "first-breeze",
       {abilityId: One("7413"), source},
       callout("proteanSpread"),
@@ -167,7 +168,7 @@ let encounter = define({
       },
     }),
     cast("boulder-break", One("7383"), sharedTankBuster()),
-    onActionEffect(
+    onActionExecution(
       "brittle-boulder",
       {abilityId: One("7383"), source},
       callout("baitThenSpread", ~options={durationMs: 8000.0}),

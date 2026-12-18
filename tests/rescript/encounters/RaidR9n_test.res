@@ -240,3 +240,24 @@ check("r9n", "warns immediately for Half Moon and distinguishes max melee versio
     )
   })
 )
+
+check("r9n", "counts each bat once and does not rearm a ring after its warning", () => {
+  let run = driver()
+  let first = "273 111:40000010:0197:11D1:0:0:0"
+  run.log(100.0, "271 10F:40000010:0:00:00:106:100:0")->ignore
+  run.log(100.0, first)->ignore
+  run.log(200.0, first)->ignore
+  run.log(300.0, "271 10F:40000011:3.14159265:00:00:94:100:0")->ignore
+  run.log(300.0, "273 111:40000011:0197:11D1:0:0:0")->ignore
+  partial(
+    run.tick(4200.0).alerts,
+    [{"messageKey": "batInner", "values": {"first": "S", "second": "N"}}],
+  )
+  run.log(4400.0, first)->ignore
+  equal(run.tick(8500.0).alerts, [])
+  partial(run.tick(9800.0).alerts, [{"messageKey": "avoidBats"}])
+  partial(run.tick(13300.0).alerts, [{"messageKey": "middle"}])
+  equal(run.tick(20000.0).alerts, [])
+  run.log(20100.0, "273 111:40000012:0197:11D1:0:0:0")->ignore
+  partial(run.tick(24200.0).alerts, [{"messageKey": "avoidBats"}])
+})

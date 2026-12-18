@@ -219,3 +219,37 @@ Vitest.verify("announces the latest text once when an alert changes before prese
     ],
   )
 })
+
+Vitest.verify(
+  "closes encounter audio and retractions together while preserving other content",
+  () => {
+    let scoped = (contentId, scope) => {...publish(alert(0.0, "old")), contentId, scope}
+    let phase = scoped("fight", "phase")
+    let territory = scoped("fight", "territory")
+    let unrelated = scoped("other", "encounter")
+    let keyed = {...scoped("fight", "encounter"), outputId: "old-key"}
+    let changes = [
+      retract("audio-only"),
+      retract("old-key"),
+      upsert(Emitted, "fresh", alert(1.0, "new")),
+    ]
+    let (retained, owners) = Alert.closeContent(
+      [phase, territory, unrelated, keyed],
+      ["fight"],
+      changes,
+    )
+    equal(retained, [territory, unrelated])
+    equal(owners->Set.size, 4)
+    [
+      "audio-only",
+      "old-key",
+      `["content","fight","encounter"]`,
+      `["content","fight","phase"]`,
+    ]->Array.forEach(id => equal(owners->Set.has(id), true))
+    equal(Alert.audioOwner(phase), Some(`["content","fight","phase"]`))
+    equal(Alert.audioOwner(keyed), Some("old-key"))
+    let presented = Alert.presentAlerts(retained, changes)
+    equal(presented.visible->Array.map(Alert.messageKey), ["old", "old", "new"])
+    equal(presented.announce->Array.map(Alert.messageKey), ["new"])
+  },
+)

@@ -195,7 +195,7 @@ let rules = [
     callout("global.getTowers", ~options=info),
     ~suppressMs=1000.0,
   ),
-  onActionEffect(
+  onActionExecution(
     "promathia-infernal-deliverance-puddles",
     {abilityId: One("C49F"), source: promathia},
     callout("moveAway", ~options=info),

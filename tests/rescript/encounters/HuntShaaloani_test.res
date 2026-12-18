@@ -212,3 +212,36 @@ checkAsync(
     equal(translatedMessage(i18n, "cleave", Some({language: "ko", values})), Some("뒤 => 왼쪽"))
   },
 )
+
+check("shaaloani", "drops only the removed march direction from a sequence", () => {
+  let player: Input.actor = {id: "10000001", name: "Player One"}
+  let {current, frames} = runHunt(
+    "dt-hunt-keheniheyamewi",
+    [
+      Replay.raw({
+        "kind": "playerSnapshot",
+        "sequence": 2.0,
+        "elapsedMs": 0.0,
+        "playerId": player.id,
+        "job": JobIds.jobIds.pld->Int.toFloat,
+      }),
+      Replay.raw(log(3.0, 100.0, Input.gain("871", keheni, player, Some("00"), Some(8.0)))),
+      Replay.raw(log(4.0, 200.0, Input.gain("872", keheni, player, Some("00"), Some(10.0)))),
+      Replay.raw(
+        log(
+          5.0,
+          300.0,
+          "StatusRemove 1E:871:Effect:0.00:40000002:케헤니헤야메위:10000001:Player One:00:50000:50000",
+        ),
+      ),
+      Replay.raw(Driver.wire(Input.tick(6.0, 4100.0))),
+      Replay.raw(Driver.wire(Input.tick(7.0, 6200.0))),
+    ],
+  )
+  partial(
+    at(frames, 2).SessionFrame.alerts,
+    [{"messageKey": "marchLater", "values": {"direction": "forward"}}],
+  )
+  equal(at(frames, 5).SessionFrame.alerts, [])
+  partial(current.alerts, [{"messageKey": "march", "values": {"direction": "backward"}}])
+})

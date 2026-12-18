@@ -6,8 +6,6 @@ let alert = (key): decision => {alerts: [authoredAlert(key)]}
 let infoAlert = (key): decision => {alerts: [authoredAlert(key, ~options=info)]}
 let alerts = (alerts): decision => {alerts: alerts}
 let castTime = ({event}: TopState.context) => event.castTimeMs
-let beforeExpiration = leadMs =>
-  ({event}: TopState.context) => ReactionTiming.remaining(event.durationMs, leadMs)
 let numeric = value => Numeric(Int.toFloat(value))
 
 type diagnostic =

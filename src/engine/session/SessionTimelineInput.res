@@ -8,8 +8,7 @@ let timelineObservation = (current: session, input: input) =>
     // Wrapped LogLine messages already take the numbered log path.
     switch input.kind {
     | "overlayEvent" => TimelineInput.message(input.message)
-    | "log" =>
-      input.parsed->Option.flatMap(LogInput.observation)->Option.flatMap(TimelineInput.observation)
+    | "log" => current.logEvent->Option.flatMap(TimelineInput.observation)
     | _ => None
     }
   }

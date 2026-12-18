@@ -226,9 +226,9 @@ let rules = [
     updateState: intermission,
     alert: authoredAlert("deadlyRebirth"),
   }),
-  bindAbility({
+  bindExecution({
     id: "deadly-rebirth-recovery",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("C4AB"), source: Data.promathia},
     updateState: intermission,
   }),

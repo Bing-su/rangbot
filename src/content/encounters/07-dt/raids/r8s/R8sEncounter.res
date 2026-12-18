@@ -43,14 +43,6 @@ let bossWarnings =
     onCast(id, {abilityId: One(abilityId), source: boss}, callout(key, ~options=info))
   )
 
-let enterTwo = ({state}: context) => {
-  ...state,
-  phase: "two",
-  platforms: Null.make(state.platforms->Null.toOption->Option.getOr(5)),
-  purgeTarget: Null.null,
-}
-let inChampion = ({state}: context) => state.phase == "champion"
-let endCircuit = ({state}: context) => {...state, phase: "two", beams: [], barrage: [], uv: false}
 let inTwo = ({state}: context) => state.phase == "two"
 
 let warnPurge = ({event, state}: context): decision<state> =>
@@ -112,6 +104,7 @@ let warnPlatform = ({capture}: platformContext): decision<state> => {
 
 let rules =
   R8sOpening.rules
+  ->Array.concat(R8sPhases.rules)
   ->Array.concat(R8sWolves.rules)
   ->Array.concat(R8sPlatforms.rules)
   ->Array.concat(advanceWarnings)
@@ -130,19 +123,6 @@ let rules =
   ])
   ->Array.concat(bossWarnings)
   ->Array.concat([
-    bindAbility({
-      id: "phase-two",
-      eventKind: ActionEffect,
-      match: {abilityId: One("A82D"), source: boss},
-      updateState: enterTwo,
-    }),
-    bindAbility({
-      id: "circuit-end",
-      eventKind: ActionEffect,
-      match: {abilityId: One("A45A"), source: boss},
-      condition: inChampion,
-      updateState: endCircuit,
-    }),
     onCast("heavy-raidwide", {abilityId: Many(["A3DA", "A3B2"]), source: boss}, bigAoe()),
     onCast(
       "ravenous-saber",

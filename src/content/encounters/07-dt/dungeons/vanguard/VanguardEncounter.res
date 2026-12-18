@@ -39,12 +39,11 @@ let encounter = define({
     }),
     protectorCast("protector-electrowave", One("9129"), aoe()),
     protectorCast("rapid-thunder", One("912A"), tankBuster()),
-    onGainsEffect(
+    EffectReminder.personal(
       "acceleration-bomb",
       {effectId: One("EDA")},
       stopMoving(~options={countdownMs: 5000.0, durationMs: 5000.0}, ()),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(5000.0),
+      ~leadMs=5000.0,
     ),
     protectorCast("tracking-bolt", One("91E4"), spread()),
     protectorCast("heavy-blast-cannon", One("91E1"), stack()),

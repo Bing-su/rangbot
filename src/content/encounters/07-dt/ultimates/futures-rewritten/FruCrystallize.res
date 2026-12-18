@@ -207,7 +207,7 @@ let crystallizeTidalLight_updateState = ({event, state}: context) =>
   | _ => state
   }
 let localCrystallize = context => crystallizeActive(context) && isYou(context)
-let crystallizeDropRewind_postRun = ({state}: context) => {
+let warnRewind = ({state}: EffectReminder.context<state>) => {
   let appearance = {countdownMs: 8000.0}
   let alert = switch tidalIntersection(state.crystallize.tidal) {
   | None => authoredAlert("ctRewind", ~options=appearance)
@@ -281,10 +281,11 @@ let rules = [
     id: "crystallize-drop-rewind",
     eventKind: GainsEffect,
     match: {effectId: One("1070")},
-    condition: localCrystallize,
-    delayMs: Computed(Rules.beforeExpiration(8000.0)),
-    task: {cancelOn: endOracleMechanic},
-    postRun: crystallizeDropRewind_postRun,
+    condition: FruOraclePhase.personalReminder(Crystallize, _),
+    delayMs: EffectReminder.beforeExpiry(8000.0),
+    task: EffectReminder.replaceOnRefresh(~cancelOn=endOracleMechanic, ()),
+    guard: EffectReminder.isActive,
+    postRun: warnRewind,
   }),
   onGainsEffect(
     "crystallize-spirit-taker",

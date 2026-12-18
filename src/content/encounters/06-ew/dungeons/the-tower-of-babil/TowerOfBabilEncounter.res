@@ -82,24 +82,24 @@ let encounter = define({
     }),
     barnabasCast("rolling-scrapline", One("62EB"), callout("global.outOfMelee", ~options=info)),
     onHeadMarker("shocking-force", One("003E"), stack()),
-    onActionEffect(
+    onActionExecution(
       "magitek-chakram",
       {abilityId: One("62F3"), source: lugae},
       callout("shrink", ~options=info),
       ~suppressMs=10000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "downpour",
       {abilityId: One("62F5"), source: lugae},
       callout("frog", ~options=info),
     ),
     onCast("thermal-suppression", {abilityId: One("62FA"), source: lugae}, aoe()),
-    onActionEffect(
+    onActionExecution(
       "magitek-explosive",
       {abilityId: One("62F8"), source: lugae},
       callout("avoidBombLines", ~options=info),
     ),
-    onActionEffect(
+    onActionExecution(
       "lunar-nail",
       {abilityId: One("62FE"), source: anima},
       callout("safeQuadrant", ~options=info),
@@ -111,7 +111,7 @@ let encounter = define({
       callout("awayFromTether"),
       ~condition=isTarget,
     ),
-    onActionEffect(
+    onActionExecution(
       "boundless-pain",
       {abilityId: One("6303"), source: anima},
       callout("getToCorner"),

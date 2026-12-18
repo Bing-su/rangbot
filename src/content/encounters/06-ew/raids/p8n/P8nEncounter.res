@@ -153,7 +153,7 @@ let encounter = define({
       callout("global.lookAway", ~options={severity: Info}),
       ~suppressMs=1000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "gorgon-add",
       {abilityId: One("78FC"), source: "Gorgon"},
       callout("global.killAdds", ~options={severity: Info}),

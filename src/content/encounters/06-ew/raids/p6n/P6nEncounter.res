@@ -24,12 +24,11 @@ let encounter = define({
         {alerts: [authoredAlert(key, ~options={severity: Info})]}
       },
     }),
-    onGainsEffect(
+    EffectReminder.personal(
       "glossomorph-direction",
       {effectId: One("CF2")},
       callout("faceOutside"),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(6000.0),
+      ~leadMs=6000.0,
     ),
     bindMarker({
       id: "strophe-ixou",
@@ -41,9 +40,9 @@ let encounter = define({
       },
     }),
     onHeadMarker("dark-ashes", One("0065"), spread(), ~condition=isTarget),
-    onActionEffect(
+    onActionExecution(
       "aetherial-exchange",
-      {abilityId: One("784D"), source, targetIndex: 0},
+      {abilityId: One("784D"), source},
       callout("oppositeTetheredSafespot"),
     ),
   ],

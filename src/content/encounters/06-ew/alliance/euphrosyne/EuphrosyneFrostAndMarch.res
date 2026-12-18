@@ -103,8 +103,7 @@ let tetraFollowup = ({state, event}: executionContext): decision<state> => {
       ->Option.mapOr([], move => [
         authoredAlert("tetra." ++ move, ~options={...info, durationMs: 1500.0}),
       ])
-    let action = ActionExecutions.actionExecutionKey(event)
-    {state: {...state, tetra, tetraAction: Null.make(action)}, alerts}
+    {state: {...state, tetra}, alerts}
   }
 }
 
@@ -119,7 +118,6 @@ let haloneMechanics = [
       ...state,
       tetra: [],
       tetraResolved: false,
-      tetraAction: Null.null,
     },
   }),
   bindAbility({
@@ -128,13 +126,11 @@ let haloneMechanics = [
     match: {abilityId: Many(tetraMove.keys), source: halone},
     postRun: tetraPreview,
   }),
-  bindAbility({
+  bindExecution({
     id: "tetrapagos-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(tetraImpact.keys), source: halone},
-    condition: ({state, event}: executionContext) =>
-      state.tetraResolved &&
-      state.tetraAction->Null.toOption != Some(ActionExecutions.actionExecutionKey(event)),
+    condition: ({state}: executionContext) => state.tetraResolved,
     postRun: tetraFollowup,
   }),
   bindAbility({

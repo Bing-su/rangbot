@@ -194,21 +194,16 @@ let hydroBuff_postRun = ({state, event, world, nowMs}: context): decision<state>
   }
 }
 let hydroBuffEffect_postRun = ({state, event, world, nowMs}: context): decision<state> => {
-  let action = Input.executionKey(event)
-  if state.ketuduke.hydroEffect->Null.toOption == Some(action) {
-    {}
+  let confirmed =
+    state.ketuduke.hydroCast
+    ->Null.toOption
+    ->Option.mapOr(false, cast => cast.abilityId == event.abilityId && nowMs <= cast.expiresAtMs)
+  let ketuduke = {...state.ketuduke, hydroCast: Null.null}
+  if confirmed {
+    {state: {...state, ketuduke}}
   } else {
-    let confirmed =
-      state.ketuduke.hydroCast
-      ->Null.toOption
-      ->Option.mapOr(false, cast => cast.abilityId == event.abilityId && nowMs <= cast.expiresAtMs)
-    let ketuduke = {...state.ketuduke, hydroCast: Null.null, hydroEffect: Null.make(action)}
-    if confirmed {
-      {state: {...state, ketuduke}}
-    } else {
-      let result = nextHydroBuff(ketuduke, world, event.abilityId == "8AB8")
-      {state: {...state, ketuduke: result.ketuduke}, alerts: result.alerts}
-    }
+    let result = nextHydroBuff(ketuduke, world, event.abilityId == "8AB8")
+    {state: {...state, ketuduke: result.ketuduke}, alerts: result.alerts}
   }
 }
 let hydroDoubleSecondBuff_updateState = ({state, event}: context) => {
@@ -344,15 +339,15 @@ let rules = (savage, idFor: CriterionActions.idFor) => {
       match: hydroBuff,
       postRun: hydroBuff_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "hydro-buff-effect",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: hydroBuff,
       postRun: hydroBuffEffect_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "hydro-double-second-buff",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["8C6D", "8AB5"]), source},
       updateState: hydroDoubleSecondBuff_updateState,
     }),

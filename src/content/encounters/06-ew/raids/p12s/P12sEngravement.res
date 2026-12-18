@@ -197,12 +197,17 @@ let remindTower = ({event}: context): decision<state> =>
   | None => {}
   }
 
-let fourSecondsBefore = ({event}: context) => ReactionTiming.remaining(event.durationMs, 4000.0)
-let effectDuration = ({event}: context) => event.durationMs
+type reminder = EffectReminder.context<state>
+let personalReminder = (round, context: reminder) =>
+  context.state.engrave.round == round && EffectReminder.isTarget(context)
+let currentMark: pendingTask<reminder> = {
+  policy: ReplacePending,
+  cancelOn: {triggerId: One("engrave-round")},
+}
 let warnMark = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.effectId == "DFF" ? "crossOnYou" : "saltireOnYou")],
 }
-let warnDrop = ({event}: context): decision<state> => {
+let warnDrop = ({event}: reminder): decision<state> => {
   alerts: [authoredAlert(event.effectId == "DFF" ? "dropCross" : "dropSaltire")],
 }
 
@@ -324,18 +329,20 @@ let rules = [
     id: "engrave-two-spread-reminder",
     eventKind: GainsEffect,
     match: {effectId: One("DFA")},
-    condition: personalRound(2),
+    condition: personalReminder(2, _),
+    task: currentMark,
+    guard: EffectReminder.isActive,
     delayMs: Fixed(6500.0),
-    task: {policy: KeepPending, cancelOn: {triggerId: One("engrave-round")}},
     alert: authoredAlert("spreadLater", ~options={severity: Info}),
   }),
   bindEffect({
     id: "engrave-two-spread",
     eventKind: GainsEffect,
     match: {effectId: One("DFA")},
-    condition: personalRound(2),
-    delayMs: Computed(fourSecondsBefore),
-    task: {policy: KeepPending, cancelOn: {triggerId: One("engrave-round")}},
+    condition: personalReminder(2, _),
+    task: currentMark,
+    guard: EffectReminder.isActive,
+    delayMs: EffectReminder.beforeExpiry(4000.0),
     response: spread(~options={severity: Alert}, ()),
   }),
   bindEffect({
@@ -358,17 +365,22 @@ let rules = [
     id: "engrave-three-drop-mark",
     eventKind: GainsEffect,
     match: {effectId: Many(theosEffects)},
-    condition: personalRound(3),
-    delayMs: Computed(fourSecondsBefore),
+    condition: personalReminder(3, _),
+    task: currentMark,
+    guard: EffectReminder.isActive,
+    delayMs: EffectReminder.beforeExpiry(4000.0),
     postRun: warnDrop,
   }),
-  onGainsEffect(
-    "engrave-three-mark-bait",
-    {effectId: Many(theosEffects)},
-    callout("baitLineCleaves"),
-    ~condition=personalRound(3),
-    ~delayMs=Computed(effectDuration),
-  ),
+  // The bait follows the mark expiring, so it must survive status loss.
+  bindEffect({
+    id: "engrave-three-mark-bait",
+    eventKind: GainsEffect,
+    match: {effectId: Many(theosEffects)},
+    condition: personalReminder(3, _),
+    delayMs: Computed(({event}: reminder) => event.durationMs),
+    task: currentMark,
+    alert: authoredAlert("baitLineCleaves"),
+  }),
   bindEffect({
     id: "engrave-three-tower",
     eventKind: GainsEffect,

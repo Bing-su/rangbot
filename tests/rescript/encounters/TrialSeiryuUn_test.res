@@ -215,3 +215,14 @@ check("seiryu-un", "applies Cursekeeper targeting and the non-tank follow-up ind
   equal(healer.log(100.0, Input.cast("ABC9", boss, Some(other), None)).alerts, [])
   partial(healer.tick(3100.0).alerts, [{"messageKey": "awayFromTanks", "dueMs": 3100.0}])
 })
+
+check("seiryu-un", "only player marks count toward the four Serpent Ascending assignments", () => {
+  let run = driver()
+  run.log(200.0, Input.action("ABDB", boss, None))->ignore
+  run.log(300.0, Input.cast("AC02", boss, None, None))->ignore
+  [other.id, "10000003", "10000004", boss.id]->Array.forEach(id =>
+    equal(run.log(400.0, marker(id)).alerts, [])
+  )
+  partial(run.log(500.0, marker("10000005")).alerts, [{"messageKey": "getSupportTower"}])
+  equal(run.log(600.0, marker(player.id)).alerts, [])
+})

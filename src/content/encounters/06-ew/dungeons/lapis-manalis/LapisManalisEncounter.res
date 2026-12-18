@@ -3,10 +3,6 @@ open EncounterDefinition
 type lane = {side: string, row: string}
 type mapEvent = {location: string}
 type mapContext = {event: mapEvent}
-type castEvent = {castTimeMs: float}
-type castContext = {event: castEvent}
-type effect = {durationMs: float}
-type effectContext = {event: effect}
 let albion = "Albion"
 let galatea = "Galatea Magna"
 let cagnazzo = "Cagnazzo"
@@ -25,9 +21,7 @@ let stampedeLanes = matchLocations([
   ("28", {side: "east", row: "south"}),
 ])
 
-let cancelOnSeal = {cancelOn: {triggerId: One("arena-seal")}}
-let beforeEffect = (lead, {event}: effectContext) =>
-  ReactionTiming.remaining(event.durationMs, lead)
+let arenaSeal: taskCancellation = {triggerId: One("arena-seal")}
 
 let encounter = casts(
   ~id="ew-dungeon-lapis-manalis",
@@ -73,12 +67,12 @@ let encounter = casts(
       id: "glassy-eyed",
       eventKind: GainsEffect,
       match: {effectId: One("DB7"), source: galatea},
-      delayMs: Computed(beforeEffect(3000.0, _)),
+      delayMs: beforeExpiry(3000.0),
       suppressMs: Fixed(1000.0),
-      task: cancelOnSeal,
+      task: {cancelOn: arenaSeal},
       alert: authoredAlert("global.lookAway", ~options=info),
     }),
-    onActionEffect(
+    onActionExecution(
       "tenebrism",
       {abilityId: One("7A96"), source: galatea},
       callout("getTowers"),
@@ -90,28 +84,25 @@ let encounter = casts(
       id: "body-slam-knockback",
       eventKind: StartsUsing,
       match: {abilityId: One("7992"), source: cagnazzo},
-      delayMs: Computed(
-        ({event}: castContext) => ReactionTiming.remaining(event.castTimeMs, 5000.0),
-      ),
-      task: cancelOnSeal,
+      delayMs: beforeCastEnds(5000.0),
+      task: {cancelOn: arenaSeal},
       response: knockback(),
     }),
     cagnazzoCast("hydrofall", One("7A90"), stack()),
-    bindEffect({
-      id: "neap-tide",
-      eventKind: GainsEffect,
-      match: {effectId: One("D01")},
-      condition: isEffectTarget,
-      delayMs: beforeExpiry(5000.0),
-      task: cancelOnSeal,
-      response: spread(),
-    }),
+    EffectReminder.personal(
+      "neap-tide",
+      {effectId: One("D01")},
+      spread(),
+      ~leadMs=5000.0,
+      ~cancelOn=arenaSeal,
+    ),
     bindEffect({
       id: "spring-tide",
       eventKind: GainsEffect,
       match: {effectId: One("D00")},
-      delayMs: Computed(beforeEffect(5000.0, _)),
-      task: cancelOnSeal,
+      delayMs: EffectReminder.beforeExpiry(5000.0),
+      task: EffectReminder.replaceOnRefresh(~cancelOn=arenaSeal, ()),
+      guard: EffectReminder.isActive,
       response: stack(),
     }),
     bindTimelineCue({

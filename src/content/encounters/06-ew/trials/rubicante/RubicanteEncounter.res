@@ -124,7 +124,7 @@ let encounter = define({
       callout("flamerake"),
       ~delayMs=Fixed(3000.0),
     ),
-    onActionEffect(
+    onActionExecution(
       "soulscald",
       {abilityId: One("7CE8"), source: "Rubicante Mirage"},
       moveAway(~options={severity: Alert}, ()),

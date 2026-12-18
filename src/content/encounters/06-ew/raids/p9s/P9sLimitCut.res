@@ -9,7 +9,6 @@ type limitCut = {
   orbs: dict<orb>,
   dashIndex: int,
   towerIndex: int,
-  scrambleAction: Null.t<string>,
 }
 type dualspell = | @as("partners") Partners | @as("protean") Protean
 type facing = | @as("front") Front | @as("rear") Rear
@@ -58,7 +57,6 @@ let newLimitCut = chimeric => {
   orbs: Dict.make(),
   dashIndex: 0,
   towerIndex: 0,
-  scrambleAction: Null.null,
 }
 let initialState = () => {
   offset: Null.null,
@@ -204,15 +202,10 @@ let warnTower = ({state}: context): decision<state> => {
   }
 }
 
-let executionKey = (event: event) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
-let shouldWarnFirst = ({state, event}: context) =>
-  !state.limitCut.chimeric &&
-  state.limitCut.dashIndex == 0 &&
-  state.limitCut.scrambleAction->Null.toOption != Some(executionKey(event))
+let shouldWarnFirst = ({state}: context) =>
+  !state.limitCut.chimeric && state.limitCut.dashIndex == 0
 
-let warnFirstDash = ({state, event}: context): decision<state> => {
-  state: {...state, limitCut: {...state.limitCut, scrambleAction: Null.make(executionKey(event))}},
+let warnFirstDash = ({state}: context): decision<state> => {
   alerts: dashAlerts(dashCall(state.limitCut.number, 0)),
 }
 
@@ -270,9 +263,9 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: warnTower,
   }),
-  bindAbility({
+  bindExecution({
     id: "first-dash",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("817D"), source: boss},
     condition: shouldWarnFirst,
     postRun: warnFirstDash,

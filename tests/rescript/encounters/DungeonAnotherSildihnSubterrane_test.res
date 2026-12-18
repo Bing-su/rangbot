@@ -253,3 +253,42 @@ visageDifficulties->Array.forEach(({difficulty, accursed, gold, silver}) =>
     },
   )
 )
+
+difficulties->Array.forEach(difficulty =>
+  check(
+    "another-sildihn-subterrane",
+    `drops removed Lingering Echoes in ${difficulty.zone}`,
+    () => {
+      let run = runTest(difficulty)
+      run.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+      let gladiator: Input.actor = {id: "40000002", name: "Gladiator of Sil'dih"}
+      let echo = Input.gain("CDC", gladiator, player, Some("00"), Some(10.0))
+      run.log(100.0, echo)->ignore
+      run.log(
+        500.0,
+        "StatusRemove 1E:CDC:Effect:0.00:40000002:Gladiator of Sil'dih:10000001:Player:00:50000:50000",
+      )->ignore
+      equal(run.tick(8100.0).alerts, [])
+      run.log(12100.0, echo)->ignore
+      partial(run.tick(20100.0).alerts, [{"messageKey": "curseMoveAway", "dueMs": 20100.0}])
+    },
+  )
+)
+
+difficulties->Array.forEach(difficulty =>
+  check(
+    "another-sildihn-subterrane",
+    `counts Slippery Soap once per stack across delayed targets in ${difficulty.zone}`,
+    () => {
+      let run = runTest(difficulty)
+      run.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+      let soap = (actionSequence, target, targetIndex) =>
+        Input.action("79FB", silkie, Some({actionSequence, target, targetIndex, targetCount: 2.0}))
+      let other: Input.actor = {id: "10000002", name: "Other"}
+      partial(run.log(100.0, soap("AA", player, 0.0)).alerts, [{"messageKey": "behindPuff"}])
+      partial(run.log(10100.0, soap("AB", other, 0.0)).alerts, [{"messageKey": "frontOfStack"}])
+      equal(run.log(10101.0, soap("AA", other, 1.0)).alerts, [])
+      partial(run.log(20100.0, soap("AC", player, 0.0)).alerts, [{"messageKey": "behindPuffs"}])
+    },
+  )
+)

@@ -36,26 +36,28 @@ let risingMarker = bindMarker({
   id: "serpent-ascending-markers",
   eventKind: HeadMarker,
   match: {markerId: One("00A9")},
-  condition: ({state, event}: markerContext) =>
-    state.blazing && !(state.marked->Array.includes(event.targetId)),
+  condition: ({state}: markerContext) => state.blazing && state.marked->Array.length < 4,
   postRun: ({state, event, world}: markerContext) => {
-    let marked = state.marked->Array.concat([event.targetId])
-    let next = {...state, marked}
-    let player = world.player
-    if player.matches(Some(event.targetId)) {
-      let assigned = support(player) ? "spreadDpsTowers" : "spreadSupportTowers"
-      let message = player.role(None)->Option.isNone ? "global.spread" : assigned
-      {state: next, alerts: [authoredAlert(message, ~options=info)]}
-    } else if (
-      marked->Array.length != 4 ||
-      player.id->Option.isNone ||
-      marked->Array.some(id => player.matches(Some(id)))
-    ) {
-      {state: next}
-    } else {
-      let assigned = support(player) ? "getSupportTower" : "getDpsTower"
-      let message = player.role(None)->Option.isNone ? "global.getTowers" : assigned
-      {state: next, alerts: [authoredAlert(message, ~options=alarm)]}
+    switch EncounterActors.addDistinctPlayer(state.marked, event.targetId) {
+    | None => {}
+    | Some(marked) =>
+      let next = {...state, marked}
+      let player = world.player
+      if player.matches(Some(event.targetId)) {
+        let assigned = support(player) ? "spreadDpsTowers" : "spreadSupportTowers"
+        let message = player.role(None)->Option.isNone ? "global.spread" : assigned
+        {state: next, alerts: [authoredAlert(message, ~options=info)]}
+      } else if (
+        marked->Array.length != 4 ||
+        player.id->Option.isNone ||
+        marked->Array.some(id => player.matches(Some(id)))
+      ) {
+        {state: next}
+      } else {
+        let assigned = support(player) ? "getSupportTower" : "getDpsTower"
+        let message = player.role(None)->Option.isNone ? "global.getTowers" : assigned
+        {state: next, alerts: [authoredAlert(message, ~options=alarm)]}
+      }
     }
   },
 })
@@ -117,14 +119,11 @@ let encounter = define({
       beforeMs: 7000.0,
       alert: kanabo,
     }),
-    CastActionGroup.bind({
+    observeCastAndExecution({
       id: "blazing-aramitama",
-      eventGroup: "blazing-aramitama",
-      match: {source: source},
-      events: {
-        cast: {match: {abilityId: One("ABDB")}, updateState: markBlazing},
-        effect: {match: {abilityId: One("ABDB")}, updateState: markBlazing},
-      },
+      source,
+      castAbilityId: One("ABDB"),
+      updateState: markBlazing,
     }),
     cast("fifth-element", One("ABBA"), aoe()),
     bindAbility({
@@ -158,12 +157,12 @@ let encounter = define({
       alert: authoredAlert("global.baitPuddles", ~options=info),
     }),
     risingMarker,
-    onActionEffect(
+    onActionExecution(
       "handprint-east",
       {abilityId: One("ABDC"), source: "Yama-no-shiki"},
       callout("getEast"),
     ),
-    onActionEffect(
+    onActionExecution(
       "handprint-west",
       {abilityId: One("ABDD"), source: "Yama-no-shiki"},
       callout("getWest"),

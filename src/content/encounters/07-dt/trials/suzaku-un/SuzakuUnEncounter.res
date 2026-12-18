@@ -12,7 +12,7 @@ let encounter = define({
       {abilityId: One("A804"), source: "Suzaku"},
       callout("global.tankBuster"),
     ),
-    onActionEffect(
+    onActionExecution(
       "phantom-flurry-behind",
       {abilityId: One("A804"), source: "Suzaku"},
       getBehind(),

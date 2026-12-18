@@ -136,9 +136,9 @@ let encounter = define({
       delayMs: Computed(({event}: context<cast>) => event.castTimeMs),
       alert: authoredAlert("spectacular"),
     }),
-    bindAbility({
+    bindExecution({
       id: "snaking-recovery",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("B5A1"), source: redHot},
       condition: ({state}: stateContext) => !state.snakingStarted,
       updateState: ({state}: stateContext) => {...state, snakingCount: Null.make(-1)},

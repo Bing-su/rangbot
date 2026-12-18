@@ -5,7 +5,7 @@ let player: Input.actor = {id: "10FF0001", name: "Player"}
 let other: Input.actor = {id: "10FF0002", name: "Player"}
 let point = (id, x, y) => `271 10F:${id}:0:00:00:${Driver.text(x)}:${Driver.text(y)}:0`
 let tether = id => `Tether 23:40000001:Howling Blade:${id}:Player:0000:0000:0054:0000:0000:0000`
-let driver = (~language="en", ()) => {
+let driver = (~language="en", ~start=true, ()) => {
   let run = createDriver(registration, "r8s-twofold", Some(language), None)
   let boss: Input.actor = {
     id: "40000001",
@@ -21,7 +21,9 @@ let driver = (~language="en", ()) => {
       "job": 24.0,
     }),
   )->ignore
-  run.log(100.0, Input.cast("A471", boss, None, None))->ignore
+  if start {
+    run.log(100.0, Input.cast("A471", boss, None, None))->ignore
+  }
   (run, boss)
 }
 [
@@ -121,7 +123,7 @@ check(
     run.log(500.0, Input.cast("A471", boss, None, None))->ignore
     partial(
       run.session.sharedState,
-      {"twofoldSide": Null.null, "twofoldWave": 0.0, "twofoldYou": false},
+      {"twofoldSide": Null.null, "twofoldWave": 0.0, "twofoldYou": Null.null},
     )
     run.log(600.0, point(other.id, 75.0, 110.0))->ignore
     partial(
@@ -130,3 +132,67 @@ check(
     )
   },
 )
+
+check(
+  "r8s-twofold",
+  "ignores a tether before Twofold without consuming the opening warning",
+  () => {
+    let (run, boss) = driver(~start=false, ())
+    run.log(50.0, tether(other.id))->ignore
+    run.log(100.0, Input.cast("A471", boss, None, None))->ignore
+    run.log(200.0, point(player.id, 115.0, 85.0))->ignore
+    partial(
+      run.log(300.0, tether(player.id)).alerts,
+      [{"messageKey": "passTether", "values": {"dir": "SE"}}],
+    )
+  },
+)
+
+check(
+  "r8s-twofold",
+  "does not carry a pass direction into a later Twofold without a tether",
+  () => {
+    let (run, boss) = driver()
+    run.log(200.0, point(player.id, 115.0, 85.0))->ignore
+    run.log(300.0, tether(player.id))->ignore
+    run.log(2000.0, Input.cast("A477", boss, None, None))->ignore
+    run.log(60000.0, Input.cast("A471", boss, None, None))->ignore
+    run.log(60100.0, point(player.id, 115.0, 85.0))->ignore
+    let frame = run.log(60200.0, Input.action("A472", boss, None))
+    equal(frame.alerts, [])
+    equal(frame.ruleTrace->Array.some(({reason}) => reason == "insufficientEvidence"), true)
+  },
+)
+
+check(
+  "r8s-twofold",
+  "accepts the first tether again on restart before the old 50-second cooldown",
+  () => {
+    let (run, boss) = driver()
+    run.log(200.0, point(player.id, 115.0, 85.0))->ignore
+    run.log(300.0, tether(player.id))->ignore
+    equal(run.log(400.0, tether(other.id)).alerts, [])
+    run.log(2000.0, Input.cast("A471", boss, None, None))->ignore
+    run.log(2100.0, point(player.id, 75.0, 85.0))->ignore
+    partial(
+      run.log(2200.0, tether(player.id)).alerts,
+      [{"messageKey": "passTether", "values": {"dir": "SW"}}],
+    )
+  },
+)
+
+check("r8s-twofold", "a position reply from an earlier Twofold cannot set the new side", () => {
+  let (run, boss) = driver()
+  run.log(1900.0, tether(player.id))->ignore
+  let request = run.request(None)
+  run.log(2000.0, Input.cast("A471", boss, None, None))->ignore
+  let reply = run.reply(
+    2050.0,
+    request,
+    PositionQuery.Positions({
+      positions: [{actorId: player.id, sampledAtMs: 2040.0, x: 115.0, y: 85.0}],
+    }),
+  )
+  equal(reply.alerts, [])
+  partial(run.session.sharedState, {"twofoldSide": Null.null, "twofoldYou": Null.null})
+})

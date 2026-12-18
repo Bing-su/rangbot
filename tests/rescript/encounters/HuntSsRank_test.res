@@ -184,3 +184,25 @@ check("ss-rank", "cancels pending personal reminders when the observed boss is r
   )
   equal(current.alerts, [])
 })
+
+["102D", "102E"]->Array.forEach(effect =>
+  check("ss-rank", `skips a removed ${effect} even after a duplicate gain`, () => {
+    let {current} = runHunt(
+      "dt-hunt-arch-aethereater",
+      [
+        Replay.raw(log(2.0, 0.0, "ChangePrimaryPlayer 02:10000001:Player")),
+        Replay.raw(gain(3.0, 100.0, effect, "10000001", 8.0)),
+        Replay.raw(gain(4.0, 1100.0, effect, "10000001", 7.0)),
+        Replay.raw(
+          log(
+            5.0,
+            2100.0,
+            `StatusRemove 1E:${effect}:Effect:0.00:40000001:Boss:10000001:Target:00:50000:50000`,
+          ),
+        ),
+        Replay.raw(Driver.wire(Input.tick(6.0, 5100.0))),
+      ],
+    )
+    equal(current.alerts, [])
+  })
+)

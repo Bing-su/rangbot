@@ -231,7 +231,6 @@ test("ignores an open query's reply after the mechanic starts a new round", () =
   let rules = trigger(
     raw({
       "id": "collection",
-      "eventGroup": "collection",
       "round": {"startOn": "open"},
       "events": {
         "gameLog": {
@@ -824,6 +823,34 @@ test("rejects an overflowing watch deadline before calling the request hook", ()
   invalid(run)
 })
 
+[1000.5, infinity, maximum +. 1.0]->Array.forEach(timeout =>
+  test(`rejects invalid request timeout ${text(timeout)} before applying the watch limit`, () => {
+    let rule = configured({"request": () => request(~timeout, ()), "watch": watch})
+    let run = continue(compile([rule], ()), [])
+    equal(run.session.positionRequests, [])
+    invalid(run)
+  })
+)
+
+test("caps the first request before adding a timeout that would overflow", () => {
+  let rule = configured({"request": () => request(~timeout=maximum, ()), "watch": expiry})
+  let run = continue(compile([rule], ~messages=expiryCatalog, ()), [tick(3.0, 1500.0)])
+  partial(frame(run, 2).positionRequests, [{"requestId": "2:0:0", "expiresAtMs": 1002.0}])
+  partial(run.alerts, [expiredAt("timeout", 1002.0)])
+  equal(run.failures, [])
+})
+
+test("keeps the watch deadline when only the retry would overflow", () => {
+  let rule = configured({"request": () => request(~timeout=maximum -. 2.0, ()), "watch": expiry})
+  let run = continue(
+    compile([rule], ~messages=expiryCatalog, ()),
+    [watchReply(3.0, 850.0, 0, 90.0), tick(4.0, 950.0), tick(5.0, 1002.0)],
+  )
+  partial(frame(run, 4).positionRequests, [{"requestId": "2:0:1", "expiresAtMs": 1002.0}])
+  partial(run.alerts, [expiredAt("timeout", 1002.0)])
+  equal(run.failures, [])
+})
+
 test("caps a long retry interval at the original deadline without losing the last reply", () => {
   let behavior = merge(dict{}, expiry, {"intervalMs": maximum})
   let encounter = compile([configured({"watch": behavior})], ~messages=expiryCatalog, ())
@@ -883,3 +910,126 @@ test("caps a long retry interval at the original deadline without losing the las
     },
   )
 )
+
+test("keeps the replacement root's position query through late casts and stale replies", () => {
+  let rule = configured({
+    "scope": "encounter",
+    "eventKind": "StartsUsing",
+    "match": {"abilityId": "ABCD"},
+  })
+  let encounter = Compiler.compileEncounter(
+    {
+      id: "root-query",
+      zoneId: One("123"),
+      rootActor: raw(HuntCasts.identifyCaster),
+      triggers: [rule],
+    },
+    None,
+    {en: catalog, ko: catalog},
+  ).encounter
+  let cast = (sequence, at, actor) =>
+    log(sequence, at, `StartsCasting 14:${actor}:Boss:ABCD:Attack:E0000000::1.5:0:0:0:0`)
+  let replay = run(
+    encounter,
+    [
+      log(1.0, 0.0, "Territory 01:123:Query"),
+      cast(2.0, 100.0, "40000001"),
+      log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+      cast(4.0, 300.0, "40000002"),
+      cast(5.0, 400.0, "40000001"),
+      reply(6.0, 500.0, 500.0),
+      result(7.0, 1300.0, "4:0", positions([sample(1300.0, ())], ())),
+      tick(8.0, 1300.0),
+    ],
+  )
+  equal(frame(replay, 2).logRuleTasks, [])
+  equal(frame(replay, 4).positionRequests, [])
+  equal(frame(replay, 5).alerts, [])
+  equal(outcomes(replay.alerts), [Some("positions")])
+  equal(replay.session.logRuleTasks, [])
+})
+
+[200.0, 1002.0, 1200.0]->Array.forEach(at =>
+  test("closes the previous territory watch on same-zone entry at " ++ text(at), () => {
+    let run = continue(
+      territoryWatch(),
+      [log(3.0, at, "Territory 01:123:New instance"), tick(4.0, 1300.0)],
+    )
+    equal(run.alerts, [])
+    equal(run.session.logRuleTasks, [])
+  })
+)
+
+let scheduled = Some(`timeline 2 "Scheduled" {
+  start GameLog code="0038" line="start"
+  phase fight {
+    step first { enter GameLog code="0038" line="start"; }
+    step second { after 1 from="fight/first"; event hit 1 name=Hit; }
+  }
+}`)
+
+[true, false]->Array.forEach(sparse => {
+  // First starts at 1 ms and closes at 1001 ms. The query row arrives at 2 ms.
+  let inputs = sparse
+    ? [tick(3.0, 1200.0)]
+    : [tick(3.0, 1000.0), tick(4.0, 1001.0), tick(5.0, 1200.0)]
+  test("keeps only phase alarms due before scheduled closure, sparse " ++ text(sparse), () => {
+    let alarm = (id, delayMs, scope) =>
+      trigger(
+        raw({
+          "id": id,
+          "scope": scope,
+          "eventKind": "gameLog",
+          "match": {"code": "0038", "text": "query"},
+          "delayMs": delayMs,
+          "alert": alert,
+          "resolve": () => {"outcome": id},
+        }),
+      )
+    let encounter = compile(
+      [
+        alarm("before", 998, "phase"),
+        alarm("at", 999, "phase"),
+        alarm("after", 1000, "phase"),
+        alarm("survivor", 1001, "encounter"),
+      ],
+      ~source=scheduled,
+      (),
+    )
+    let result = continue(encounter, inputs)
+    let entry: EncounterRouter.route = {id: "scheduled", encounter: raw(encounter)}
+    let routed = Replay.runRouted([entry], sourceId, opening->Array.concat(inputs), None)
+    let routedAlerts = routed.frames->Array.flatMap(frame => frame.state.session.alerts)
+    equal(outcomes(routedAlerts), ["before", "survivor"])
+    equal(outcomes(result.alerts), ["before", "survivor"])
+    equal(result.session.logRuleTasks, [])
+  })
+  test("cancels phase query timeouts at scheduled closure, sparse " ++ text(sparse), () => {
+    let encounter = compile([trigger(raw(queryRule))], ~source=scheduled, ())
+    let result = continue(encounter, inputs)
+    equal(frame(result, 2).positionRequests->Array.length, 1)
+    equal(result.alerts, [])
+    equal(result.session.logRuleTasks, [])
+  })
+  test("drops phase watch retries crossing scheduled closure, sparse " ++ text(sparse), () => {
+    let encounter = compile(
+      [configured({"watch": expiry})],
+      ~source=scheduled,
+      ~messages=expiryCatalog,
+      (),
+    )
+    let result = continue(
+      encounter,
+      [watchReply(3.0, 850.0, 0, 90.0), tick(4.0, 950.0)]->Array.concat(
+        sparse ? [tick(5.0, 1200.0)] : [tick(5.0, 1001.0), tick(6.0, 1200.0)],
+      ),
+    )
+    partial(frame(result, 4).positionRequests, [{"requestId": "2:0:1"}])
+    partial(
+      frame(result, 5).ruleTrace,
+      [{"stage": "cancel", "reason": "ownerClosed", "atMs": 1001}],
+    )
+    equal(result.alerts, [])
+    equal(result.session.logRuleTasks, [])
+  })
+})

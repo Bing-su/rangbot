@@ -146,7 +146,7 @@ let rules = [
     suppressMs: Fixed(1000.0),
     alert: authoredAlert("killAdds", ~options=info),
   }),
-  onActionEffect(
+  onActionExecution(
     "particle-concentration",
     {abilityId: One("9E18"), source: boss},
     callout("global.getTowers", ~options={...info, durationMs: 6000.0}),
@@ -182,12 +182,11 @@ let rules = [
     },
   }),
   onCast("curse-of-darkness", {abilityId: One("9E33"), source: shadow}, aoe()),
-  onGainsEffect(
+  EffectReminder.personal(
     "curse-of-darkness-laser",
     {effectId: One("953")},
     callout("faceLaserOut"),
-    ~condition=isEffectTarget,
-    ~delayMs=beforeExpiry(3000.0),
+    ~leadMs=3000.0,
   ),
   onCast("excruciate", {abilityId: One("9E36"), source: shadow}, tankCleave(), ~condition=(
     context: tileCast,
@@ -272,11 +271,11 @@ let rules = [
     },
     alert: authoredAlert("playerSwaps", ~options=info),
   }),
-  onActionEffect(
+  onActionExecution(
     "looming-chaos-enmity",
     {abilityId: One("A2CB"), source: boss},
     callout("provokeBoss"),
-    ~condition=({world}: tileCast) => world.player.isRole("tank"),
+    ~condition=({world}: executionCheck<state, playerWorld>) => world.player.isRole("tank"),
     ~delayMs=3000.0,
     ~suppressMs=1000.0,
   ),

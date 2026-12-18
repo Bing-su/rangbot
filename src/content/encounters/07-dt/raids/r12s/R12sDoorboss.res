@@ -86,7 +86,6 @@ type slayerEvents = {@as("AddedCombatant") spawn: orbs, @as("ActionEffect") fini
 
 let mortalSlayer_rule = bindEventGroup({
   id: "mortal-slayer",
-  eventGroup: "mortalSlayer",
   events: (
     {
       spawn: {

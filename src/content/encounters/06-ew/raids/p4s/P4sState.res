@@ -10,7 +10,6 @@ type act =
   | @as("curtain") Curtain
 type jump = E | W
 type bloodrake = {execution: string, resolved: bool}
-type impulse = {action: Null.t<string>, ordinal: int, called: bool}
 type state = {
   bloodrakes: int,
   secondBloodrakeEndsAt: Null.t<float>,
@@ -30,7 +29,7 @@ type state = {
   safeSpotAct: Null.t<act>,
   jumpSide: Null.t<jump>,
   actFourCalled: bool,
-  impulse: impulse,
+  impulses: NumberedHits.t,
   curtainGroup: int,
   curtainBreaks: int,
 }
@@ -76,7 +75,7 @@ let initialState = () => {
   safeSpotAct: Null.null,
   jumpSide: Null.null,
   actFourCalled: false,
-  impulse: {action: Null.null, ordinal: 0, called: false},
+  impulses: [],
   curtainGroup: 0,
   curtainBreaks: 0,
 }

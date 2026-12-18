@@ -80,7 +80,7 @@ let rules = [
     ~suppressMs=3000.0,
   ),
   cast("blade", One("86DB"), callout("backThenFront", ~options={durationMs: 4000.0})),
-  onActionEffect(
+  onActionExecution(
     "blade-followup",
     {abilityId: One("86DB"), source: boss},
     callout("front", ~options=info),
@@ -104,7 +104,7 @@ let rules = [
       alerts: [authoredAlert(next(state.shadow), ~options=info)],
     },
   }),
-  onActionEffect(
+  onActionExecution(
     "rising-ring",
     {abilityId: One("86ED"), source: boss},
     callout("spreadOut", ~options=info),

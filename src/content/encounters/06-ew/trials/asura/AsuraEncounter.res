@@ -7,7 +7,7 @@ type khadga = {startedAtMs: float, side: Null.t<string>}
 type state = {
   image: Null.t<Evidence.reference>,
   icon: Null.t<icon>,
-  openingReleases: array<string>,
+  openingReleases: int,
   sawJump: bool,
   khadga: Null.t<khadga>,
 }
@@ -23,8 +23,6 @@ type abilityEvent = {abilityId: string}
 type abilityContext = {event: abilityEvent, state: state}
 type imageEvent = {sourceId: string}
 type imageContext = {event: imageEvent, world: Evidence.world, state: state}
-type releaseEvent = {actionSequence: string}
-type releaseContext = {event: releaseEvent, state: state}
 type stateContext = {state: state}
 type stateTime = {state: state, nowMs: float}
 type position = {id: string, x: float, y: float}
@@ -111,14 +109,14 @@ let encounter = define({
   initialState: () => {
     image: Null.null,
     icon: Null.null,
-    openingReleases: [],
+    openingReleases: 0,
     sawJump: false,
     khadga: Null.null,
   },
   triggers: [
     cast("lower-realm", One("8CA1"), aoe()),
     cast("cutting-jewel", One("8CA0"), tankCleave()),
-    onActionEffect(
+    onActionExecution(
       "ephemerality",
       {abilityId: One("8C96"), source},
       callout("avoidClones"),
@@ -147,40 +145,39 @@ let encounter = define({
           }
         },
     }),
-    bindAbility({
+    bindExecution({
       id: "image",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8C80"), source: "Asura Image"},
       updateState: ({event, world, state}: imageContext) => {
         ...state,
         image: world.actor(Some(event.sourceId)).reference,
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "iconic-execution-release",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8CB1"), source, phase: "fight/opening"},
-      updateState: ({event, state}: releaseContext) => {
-        // The third release ends the opening's fixed placements.
-        if state.sawJump || state.openingReleases->Array.includes(event.actionSequence) {
+      updateState: ({state}: stateContext) => {
+        if state.sawJump {
           state
         } else {
-          let openingReleases = state.openingReleases->Array.concat([event.actionSequence])
-          {...state, openingReleases, sawJump: openingReleases->Array.length == 3}
+          let openingReleases = state.openingReleases + 1
+          {...state, openingReleases, sawJump: openingReleases == 3}
         }
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "iconic-execution-store",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8CB2"), source},
       updateState: markJump,
     }),
-    bindAbility({
+    bindExecution({
       id: "iconic-execution-fixed",
       // The first three images appear north; later sets use a position observation.
       scope: Phase,
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {...iconography, phase: "fight/opening"},
       suppressMs: Fixed(1500.0),
       delayMs: Fixed(2000.0),

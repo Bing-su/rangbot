@@ -5,7 +5,7 @@ type state = {starts: int}
 type signal = {text: string}
 type chatContext = {state: state, event: signal}
 type clock = {state: state}
-type group = {id: string, eventGroup: string, events: unknown}
+type group = {id: string, events: unknown}
 type requestRule = {...Compiler.trigger, request: unit => RuleTask.positionRequest}
 type timedRule = {...Compiler.trigger, delayMs: float}
 external group: group => Compiler.trigger = "%identity"
@@ -67,7 +67,6 @@ let acceptedDriver = (~triggerId=Compiler.One("start"), ()) => {
         }),
         group({
           id: "start",
-          eventGroup: "start",
           events: Replay.raw({
             "ActionEffect": {"match": {"abilityId": "1234"}, "updateState": track},
             "gameLog": {

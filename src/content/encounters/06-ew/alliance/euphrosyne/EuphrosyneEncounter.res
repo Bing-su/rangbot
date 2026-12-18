@@ -114,12 +114,12 @@ let laterHaloneAndMenphina = [
   }),
   haloneCast("wrath-of-halone", One("7D63"), callout("avoidRing")),
   menphinaCast("blue-moon", Many(["7BFA", "7BFB"]), aoe()),
-  onActionEffect(
+  onActionExecution(
     "single-moon",
     {abilityId: Many(["7BB8", "7BC2"]), source: menphina},
     callout("sidesOfMoon"),
   ),
-  onActionEffect(
+  onActionExecution(
     "quadruple-moon",
     {abilityId: Many(["7BB9", "7BC3"]), source: menphina},
     callout("darkMoon", ~options=info),

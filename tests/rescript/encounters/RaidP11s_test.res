@@ -102,3 +102,49 @@ check("p11s", "clears an incomplete cylinder set when Lightstream resolves", () 
   )
   equal(run.failures, [])
 })
+
+check("p11s", "duplicate Messengers cast keeps the pending add ruling and its tether", () => {
+  let run = pull()
+  run.log(100.0, Input.cast("8219", boss, None, None))->ignore
+  run.log(200.0, tether("00F9", darkAdd, player))->ignore
+  run.log(300.0, Input.cast("87D1", darkAdd, None, None))->ignore
+  run.log(400.0, Input.cast("8219", boss, None, None))->ignore
+  partial(run.tick(6000.0).alerts, [{"messageKey": "tankTether"}])
+})
+
+check("p11s", "recovers Letter from impact and ignores late Messengers", () => {
+  let run = pull()
+  run.log(100.0, Input.action("87D2", boss, None))->ignore
+  run.log(200.0, Input.cast("8219", boss, None, None))->ignore
+  partial(run.log(300.0, Input.action("8221", boss, None)).alerts, [{"messageKey": "donut"}])
+  partial(
+    run.log(400.0, Input.action("8225", boss, None)).alerts,
+    [{"messageKey": "global.getTowers"}],
+  )
+})
+
+check("p11s", "Letter impact cancels a pending Dark and Light assignment", () => {
+  let run = pull()
+  run.log(100.0, Input.cast("81FE", boss, None, None))->ignore
+  run.log(200.0, Input.gain("DE3", boss, player, None, None))->ignore
+  run.log(300.0, tether("00F0", buddy, player))->ignore
+  run.log(400.0, Input.action("87D2", boss, None))->ignore
+  equal(run.tick(800.0).alerts, [])
+})
+
+check("p11s", "does not restart Dark and Light from late evidence during Letter", () => {
+  let run = pull()
+  run.log(100.0, Input.cast("87D2", boss, None, None))->ignore
+  run.log(200.0, Input.gain("DE3", boss, player, None, None))->ignore
+  run.log(300.0, tether("00F0", buddy, player))->ignore
+  equal(run.tick(800.0).alerts, [])
+})
+
+check("p11s", "a confirming impact preserves the active Dark and Light collection", () => {
+  let run = pull()
+  run.log(100.0, Input.cast("81FE", boss, None, None))->ignore
+  run.log(200.0, Input.gain("DE3", boss, player, None, None))->ignore
+  run.log(300.0, tether("00F0", buddy, player))->ignore
+  run.log(400.0, Input.action("81FE", boss, None))->ignore
+  partial(run.tick(800.0).alerts, [{"messageKey": "lightNear", "values": {"player": "Buddy"}}])
+})

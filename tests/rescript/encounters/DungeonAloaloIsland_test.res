@@ -69,6 +69,7 @@ check(
       [{"messageKey": "safeChambers", "values": {"safe": "2, 5"}}],
     )
     run.log(5500.0, Input.cast("892A", statice, None, None))->ignore
+    run.log(5510.0, Input.action("8925", statice, Some({actionSequence: "12"})))->ignore
     ["8926", "8925", "8925", "8925", "8925", "8926"]->Array.forEachWithIndex((ability, ordinal) => {
       let index = Int.toFloat(ordinal)
       run.log(5600.0 +. 100.0 *. index, Input.action(ability, statice, None))->ignore

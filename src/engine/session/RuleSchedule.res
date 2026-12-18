@@ -43,24 +43,23 @@ let beforeRequest = (previous, timeoutMs, dueMs, elapsedMs) =>
     }
   }
 
-let requestDeadline = (elapsedMs, timeoutMs, watch) =>
-  switch (deadline(elapsedMs, timeoutMs), watch) {
-  | (None, _) => None
-  | (Some(atMs), Some(limit)) if atMs > limit.expiresMs => Some(limit.expiresMs)
-  | (Some(atMs), _) => Some(atMs)
+// Compare the remaining budget before adding. A valid interval can overflow
+// the safe timestamp range even when the watch expires much sooner.
+let watchDeadline = (watch, elapsedMs, intervalMs) =>
+  if intervalMs >= watch.expiresMs -. elapsedMs {
+    watch.expiresMs
+  } else {
+    elapsedMs +. intervalMs
   }
 
-// After an unsuccessful attempt, never extend the original expiry. Compare
-// remaining time before adding so even a very large interval stays in range.
-let retryAt = (watch, dueMs, elapsedMs, intervalMs) => {
-  if dueMs >= watch.expiresMs {
-    None
-  } else if intervalMs >= watch.expiresMs -. elapsedMs {
-    Some(watch.expiresMs)
-  } else {
-    Some(elapsedMs +. intervalMs)
+let requestDeadline = (elapsedMs, timeoutMs, watch) =>
+  switch watch {
+  | None => deadline(elapsedMs, timeoutMs)
+  | Some(limit) => Some(watchDeadline(limit, elapsedMs, timeoutMs))
   }
-}
+
+let retryAt = (watch, dueMs, elapsedMs, intervalMs) =>
+  dueMs >= watch.expiresMs ? None : Some(watchDeadline(watch, elapsedMs, intervalMs))
 
 type timing = {dueMs: float, order: float, sequence: float}
 
@@ -75,10 +74,10 @@ let compare = (left, right) =>
 
 // Settlement can enqueue a retry inside the same interval. Pick one task at
 // a time, keeping the first insertion when all ordering fields tie.
-let nextBefore = (tasks, elapsedMs, timing) =>
+let nextBefore = (tasks, elapsedMs, timing, eligible) =>
   tasks->Array.reduce(None, (best, task) => {
     let candidate = timing(task)
-    if candidate.dueMs >= elapsedMs {
+    if candidate.dueMs >= elapsedMs || !eligible(task) {
       best
     } else {
       switch best {

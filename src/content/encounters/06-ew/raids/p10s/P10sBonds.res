@@ -5,11 +5,13 @@ module Compass = CompassGeometry
 type move = | @as("spread") Spread | @as("partners") Partners | @as("roleStack") RoleStack
 type stackTarget = {id: string, name: string}
 type order = {first: move, second: move}
+type grouping = {move: move, durationMs: float}
 type bonds = {
   round: int,
   spreadDurationMs: Null.t<float>,
+  grouping: Null.t<grouping>,
   targets: array<stackTarget>,
-  order: Null.t<order>,
+  resolved: bool,
 }
 type wing = | @as("tether") Tethered | @as("stack") Stack | @as("web") Web
 type state = {
@@ -44,7 +46,13 @@ let effectMoves = Map.fromArray([
 let hitMoves = matchAbility([("82A2", Spread), ("82A3", Partners), ("87AE", RoleStack)])
 let leadTimes = [13000.0, 5000.0, 7000.0, 9000.0]
 
-let newBonds = round => {round, spreadDurationMs: Null.null, targets: [], order: Null.null}
+let newBonds = round => {
+  round,
+  grouping: Null.null,
+  spreadDurationMs: Null.null,
+  targets: [],
+  resolved: false,
+}
 let initialState = () => {
   markerOffset: Null.null,
   wingAssignment: Null.null,
@@ -69,13 +77,6 @@ let stackNames = targets =>
   }
 
 let startBonds = ({state}: context) => {...state, bonds: newBonds(state.bonds.round + 1)}
-let unknownSpreadDuration = ({state}: context) =>
-  state.bonds.spreadDurationMs->Null.toOption->Option.isNone
-let rememberSpreadDuration = ({state, event}: context) => {
-  ...state,
-  bonds: {...state.bonds, spreadDurationMs: Null.make(event.durationMs)},
-}
-
 let collectStackTarget = (targets: array<stackTarget>, event: event, world: world) =>
   switch world.actor(Some(event.targetId)).id {
   | Some(id)
@@ -87,35 +88,52 @@ let collectStackTarget = (targets: array<stackTarget>, event: event, world: worl
   | _ => targets
   }
 
-let planBonds = ({state, event, world}: context): decision<state> => {
-  let bonds = state.bonds
-  let move = event.effectId == partnersEffect ? Partners : RoleStack
-  let targets = move == RoleStack ? collectStackTarget(bonds.targets, event, world) : bonds.targets
-  let existing = bonds.order->Null.toOption
-  if existing->Option.isSome && targets->Array.length == bonds.targets->Array.length {
-    {}
-  } else {
-    switch bonds.spreadDurationMs->Null.toOption {
-    | None => {state: {...state, bonds: {...bonds, targets}}, diagnostic: InsufficientEvidence}
-    | Some(spreadDurationMs) =>
-      let candidate: order =
-        event.durationMs > spreadDurationMs
-          ? {first: Spread, second: move}
-          : {first: move, second: Spread}
-      let order = existing->Option.getOr(candidate)
-      let values = stackNames(targets)
-      let alerts = if move == RoleStack && values->Option.isNone {
-        []
-      } else {
-        [
-          authoredAlert(
-            combination(order) ++ "Preview",
-            ~options={severity: Info, durationMs: 7000.0, ?values},
-          ),
-        ]
-      }
-      {state: {...state, bonds: {...bonds, order: Null.make(order), targets}}, alerts}
+// Status rows can arrive in either order. The first receipt for each move
+// owns its deadline, even when several players receive the same effect.
+let observeMove = (bonds: bonds, event: event, world) =>
+  if event.effectId == spreadEffect {
+    if bonds.spreadDurationMs == Null.null {
+      {...bonds, spreadDurationMs: Null.make(event.durationMs)}
+    } else {
+      bonds
     }
+  } else {
+    let move = event.effectId == partnersEffect ? Partners : RoleStack
+    let targets =
+      move == RoleStack ? collectStackTarget(bonds.targets, event, world) : bonds.targets
+    let grouping = bonds.grouping->Null.toOption->Option.getOr({move, durationMs: event.durationMs})
+    {...bonds, grouping: Null.make(grouping), targets}
+  }
+
+let plannedOrder = (bonds: bonds): option<order> =>
+  switch (bonds.spreadDurationMs->Null.toOption, bonds.grouping->Null.toOption) {
+  | (Some(spread), Some({move, durationMs})) if !bonds.resolved =>
+    Some(durationMs > spread ? {first: Spread, second: move} : {first: move, second: Spread})
+  | _ => None
+  }
+
+let needsNames = (order: order) => order.first == RoleStack || order.second == RoleStack
+
+let previewOrder = (bonds: bonds) =>
+  switch plannedOrder(bonds) {
+  | Some(order) if needsNames(order) && bonds.targets->Array.length < 2 => None
+  | order => order
+  }
+
+let activeRound = ({state}: context) => !state.bonds.resolved
+
+let planBonds = ({state, event, world}: context): decision<state> => {
+  let bonds = observeMove(state.bonds, event, world)
+  let next = {...state, bonds}
+  switch (previewOrder(state.bonds), previewOrder(bonds)) {
+  | (None, Some(order)) =>
+    let values = stackNames(bonds.targets)
+    let preview = authoredAlert(
+      combination(order) ++ "Preview",
+      ~options={severity: Info, durationMs: 7000.0, ?values},
+    )
+    {state: next, alerts: [preview]}
+  | _ => {state: next}
   }
 }
 
@@ -125,12 +143,12 @@ let effectKey = ({event}: context) => event.effectId
 
 let warnFirst = ({state, event}: context): decision<state> => {
   let bonds = state.bonds
-  switch bonds.order->Null.toOption {
+  switch plannedOrder(bonds) {
+  | None if !bonds.resolved => {diagnostic: InsufficientEvidence}
   | Some(order) if effectMoves->Map.get(event.effectId) == Some(order.first) =>
-    let needsNames = order.first == RoleStack || order.second == RoleStack
     let values = stackNames(bonds.targets)
     let key = combination(order)
-    let key = needsNames && values->Option.isNone ? key ++ "Generic" : key
+    let key = needsNames(order) && values->Option.isNone ? key ++ "Generic" : key
     let durationMs = Math.max(leadTime(bonds) -. 3000.0, 3000.0)
     {alerts: [authoredAlert(key, ~options={durationMs, ?values})]}
   | _ => {}
@@ -139,8 +157,9 @@ let warnFirst = ({state, event}: context): decision<state> => {
 
 let warnFollowup = ({state, event}: context): decision<state> => {
   let bonds = state.bonds
-  switch bonds.order->Null.toOption {
-  | None => {}
+  let next = {...state, bonds: {...bonds, resolved: true}}
+  switch plannedOrder(bonds) {
+  | None => {state: next}
   | Some(order) =>
     let values = stackNames(bonds.targets)
     let key = switch order.second {
@@ -152,7 +171,7 @@ let warnFollowup = ({state, event}: context): decision<state> => {
       hitMoves.get(event.abilityId) == Some(order.first)
         ? [authoredAlert(key, ~options={severity: Info, ?values})]
         : []
-    {state: {...state, bonds: {...bonds, order: Null.null}}, alerts}
+    {state: next, alerts}
   }
 }
 
@@ -164,22 +183,17 @@ let rules = [
     updateState: startBonds,
   }),
   bindEffect({
-    id: "bonds-spread-timer",
-    eventKind: GainsEffect,
-    match: {effectId: One("DDE")},
-    condition: unknownSpreadDuration,
-    updateState: rememberSpreadDuration,
-  }),
-  bindEffect({
     id: "bonds-plan",
     eventKind: GainsEffect,
-    match: {effectId: Many([partnersEffect, stackEffect])},
+    match: {effectId: Many([spreadEffect, partnersEffect, stackEffect])},
+    condition: activeRound,
     postRun: planBonds,
   }),
   bindEffect({
     id: "bonds-first",
     eventKind: GainsEffect,
     match: {effectId: Many([spreadEffect, partnersEffect, stackEffect])},
+    condition: activeRound,
     delayMs: Computed(firstDelay),
     task: {key: effectKey, policy: KeepPending, cancelOn: {triggerId: One("bonds-start")}},
     postRun: warnFirst,

@@ -91,7 +91,7 @@ type flareMember = {
 }
 type flareEvents = {@as("StartsUsing") startsUsing: array<flareMember>}
 type round = {startOn: abilities}
-type flareGroup = {id: string, eventGroup: string, round: round, events: flareEvents}
+type flareGroup = {id: string, round: round, events: flareEvents}
 external bindFlare: flareGroup => trigger = "%identity"
 
 let collectFlare = (state: flares, caster) =>
@@ -142,7 +142,6 @@ let flareDodge = ({localState, query}: flareContext) => {
 }
 let unlimitedWaveCannonDodges = bindFlare({
   id: "unlimited-wave-cannon-dodges",
-  eventGroup: "waveCannon",
   round: {startOn: One("unlimited-wave-cannon")},
   events: {
     startsUsing: [

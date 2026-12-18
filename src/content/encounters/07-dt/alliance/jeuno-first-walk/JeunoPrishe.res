@@ -38,7 +38,7 @@ let rules = [
     One("023A"),
     sharedTankBuster(~options={durationMs: 3000.0}, ()),
   ),
-  onActionEffect(
+  onActionExecution(
     "prishe-banish-storm",
     {source: boss, abilityId: One("9FF2")},
     callout("prishe-banish-storm.avoidCircles", ~options=Data.alertFor(3000.0)),
@@ -59,7 +59,7 @@ let rules = [
     ]),
   ),
   cast("prishe-banishga-iv", One("9FFA"), aoe(~options={durationMs: 3000.0}, ())),
-  onActionEffect(
+  onActionExecution(
     "prishe-banishga-iv-orbs",
     {source: boss, abilityId: One("9FFA")},
     callout("prishe-banishga-iv-orbs.avoidOrbs", ~options=Data.alertFor(6000.0)),

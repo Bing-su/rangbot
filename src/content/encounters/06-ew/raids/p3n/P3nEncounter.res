@@ -99,10 +99,10 @@ let encounter = define({
         {alerts: [authoredAlert(pullsAdds ? "separateSunbirds" : "global.killAdds")]}
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "fledgling-flight",
-      eventKind: ActionEffect,
-      match: {abilityId: One("66AA"), source, targetIndex: 0},
+      eventKind: ActionExecution,
+      match: {abilityId: One("66AA"), source},
       // The same Ashen Eye cast appears four times. Start counting with the flight.
       updateState: ({nowMs}: flight) => {eye: First({flightAtMs: nowMs})},
     }),

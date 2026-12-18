@@ -44,6 +44,8 @@ modules
       )
       let actual = EncounterAssets.loadEncounterAssets(directory)
       equal(actual.catalogs, expected.catalogs)
+      let first = actual.timeline
+      equal(first === actual.timeline, true)
       equal(actual.messageContract, expected.messageContract)
       equal(
         actual.timeline->Option.map(timeline => timeline.TimelineDocument.plan),
@@ -57,3 +59,30 @@ modules
     5000,
   )
 })
+
+Vitest.verify(
+  "reads settings without compiling the message contract or timeline and caches absent plans",
+  () => {
+    let calls = []
+    let catalogs = GlobalCatalogs.readGlobalCatalogs()
+    let assets = ContentCompiler.lazyContent(
+      catalogs,
+      ~messageContract=() => {
+        calls->Array.push("contract")->ignore
+        dict{}
+      },
+      ~timeline=() => {
+        calls->Array.push("timeline")->ignore
+        None
+      },
+    )
+    equal(assets.catalogs === catalogs, true)
+    equal(calls, [])
+    equal(assets.messageContract, dict{})
+    equal(assets.messageContract, dict{})
+    equal(calls, ["contract"])
+    equal(assets.timeline, None)
+    equal(assets.timeline, None)
+    equal(calls, ["contract", "timeline"])
+  },
+)

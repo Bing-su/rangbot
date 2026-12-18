@@ -110,26 +110,36 @@ let warnSpark = ({state, event}: context): decision<state> => {
   }
 }
 
-let isLong = (event: Fight.event) => event.durationMs > 30000.0
-let rememberCondenser = ({state, event, world}: context) =>
+type condenserContext = EffectReminder.context<state>
+type castContext = {state: state, world: targetWorld}
+
+let isLong = durationMs => durationMs > 30000.0
+let rememberCondenser = ({state, event, world}: condenserContext) =>
   switch world.actor(Some(event.targetId)).id {
   | Some(id) =>
-    let duration = isLong(event) ? "long" : "short"
+    let duration = isLong(event.durationMs) ? "long" : "short"
     let condenser = world.player.matches(Some(id)) ? Null.make(duration) : state.condenser
     let condenserPlayers = Dict.copy(state.condenserPlayers)
-    condenserPlayers->Dict.set(id, {name: event.target, duration})
+    condenserPlayers->Dict.set(id, EffectReminder.recipient(event))
     {...state, condenser, condenserPlayers}
   | None => state
   }
 
-let warnInitial = ({state, event, world}: context): decision<state> => {
-  let long = isLong(event)
-  let duration = long ? "long" : "short"
+let warnInitial = ({state, event, world}: condenserContext): decision<state> => {
+  let long = isLong(event.durationMs)
   let same =
     state.condenserPlayers
     ->Dict.toArray
     ->Array.filterMap(((id, member)) =>
-      !world.player.matches(Some(id)) && member.duration == duration ? Some(member.name) : None
+      if (
+        !world.player.matches(Some(id)) &&
+        isLong(member.durationMs) == long &&
+        EffectReminder.hasActiveEffect(world, member.effect)
+      ) {
+        Some(member.name)
+      } else {
+        None
+      }
     )
     ->Array.join(", ")
   {
@@ -143,18 +153,24 @@ let warnInitial = ({state, event, world}: context): decision<state> => {
 }
 
 let countWitchgleam = ({state}: context) => {...state, witchgleamHits: state.witchgleamHits + 1}
-let longCondenser = ({state}: context) => state.condenser->Null.toOption == Some("long")
-let warnCondenser = ({state}: context): decision<state> => {
+let longCondenser = ({state, world}: castContext) =>
+  switch world.player.id->Option.flatMap(id => state.condenserPlayers->Dict.get(id)) {
+  | Some(member) =>
+    isLong(member.durationMs) && EffectReminder.hasActiveEffect(world, member.effect)
+  | None => false
+  }
+let warnCondenser = ({state}: castContext): decision<state> => {
   alerts: [
     authoredAlert("condenserReminder", ~options={severity: Info})->withValues(
       stackValues(state.witchgleamHits, true),
     ),
   ],
 }
-let expiryDelay = ({event}: context) => ReactionTiming.remaining(event.durationMs, 7000.0)
-let warnExpiry = ({state, event}: context): decision<state> => {
+let warnExpiry = ({state, event}: condenserContext): decision<state> => {
   alerts: [
-    authoredAlert("condenserSpread")->withValues(stackValues(state.witchgleamHits, isLong(event))),
+    authoredAlert("condenserSpread")->withValues(
+      stackValues(state.witchgleamHits, isLong(event.durationMs)),
+    ),
   ],
 }
 
@@ -200,8 +216,10 @@ let rules = [
     id: "condenser-initial",
     eventKind: GainsEffect,
     match: {effectId: One("F9F")},
-    condition: Fight.personal,
+    condition: EffectReminder.isTarget,
     delayMs: Fixed(500.0),
+    task: EffectReminder.replaceOnRefresh(),
+    guard: EffectReminder.isActive,
     postRun: warnInitial,
   }),
   bindAbility({
@@ -217,15 +235,14 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: One("95CE"), source: "Wicked Thunder"},
     condition: longCondenser,
+    guard: longCondenser,
     delayMs: Fixed(3000.0),
     postRun: warnCondenser,
   }),
-  bindEffect({
-    id: "condenser-expiry",
-    eventKind: GainsEffect,
-    match: {effectId: One("F9F")},
-    condition: Fight.personal,
-    delayMs: Computed(expiryDelay),
-    postRun: warnExpiry,
-  }),
+  EffectReminder.personalDecision(
+    "condenser-expiry",
+    {effectId: One("F9F")},
+    ~leadMs=7000.0,
+    warnExpiry,
+  ),
 ]

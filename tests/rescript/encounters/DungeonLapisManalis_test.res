@@ -349,14 +349,16 @@ check("lapis-manalis", "retains the add-phase boundary when the phase signals ar
       if firstPresent {
         run.log(1000.0, Input.action("7A96", galatea, None))->ignore
       }
-      let row = Input.action("7A96", galatea, Some({targetIndex: 2.0, targetCount: 4.0}))
+      let laterHit = () => Input.action("7A96", galatea, Some({targetIndex: 2.0, targetCount: 4.0}))
+      let row = laterHit()
       run.log(1001.0, row)->ignore
       run.log(1002.0, row)->ignore
       partial(
         run.alerts,
         [{"messageKey": "getTowers", "severity": "alert", "dueMs": firstPresent ? 1000.0 : 1001.0}],
       )
-      partial(run.log(77800.0, row).alerts, [{"messageKey": "getTowers"}])
+      equal(run.log(77799.0, row).alerts, [])
+      partial(run.log(77800.0, laterHit()).alerts, [{"messageKey": "getTowers"}])
     },
   )
 )
@@ -478,3 +480,15 @@ check("lapis-manalis", "warns five seconds before the knockback cast completes",
     equal(run.failures, [])
   })
 )
+
+check("lapis-manalis", "reschedules a refreshed spread and skips a removed ally stack", () => {
+  let run = start()
+  let spread = Input.gain("D01", environment, player, Some("00"), Some(15.0))
+  run.log(1000.0, spread)->ignore
+  run.log(2000.0, Input.gain("D00", environment, ally, Some("00"), Some(15.0)))->ignore
+  run.log(3000.0, spread)->ignore
+  run.log(4000.0, "StatusRemove 1E:D00:Effect:0.00:E0000000::10000002:Ally:00:50000:50000")->ignore
+  equal(run.tick(12000.0).alerts, [])
+  partial(run.tick(13000.0).alerts, [{"messageKey": "global.spread", "dueMs": 13000.0}])
+  equal(run.failures, [])
+})

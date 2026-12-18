@@ -423,7 +423,6 @@ test("supports typed event groups and keeps territory response state unavailable
   let group = Replay.raw({
     "id": "group",
     "scope": "territory",
-    "eventGroup": "chat",
     "events": {
       "gameLog": {
         "match": matchWarning,

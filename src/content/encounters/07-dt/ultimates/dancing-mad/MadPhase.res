@@ -7,7 +7,8 @@ let chaos = "Chaos"
 let exdeath = "Exdeath"
 let neoExdeath = "Neo Exdeath"
 let inP1 = ({state}: context) => state.phase == P1
-let inP3 = ({state}: context) => state.phase == P3
+let phaseThree = (state: state) => state.phase == P3
+let inP3 = ({state}: context) => phaseThree(state)
 let inP4 = ({state}: context) => state.phase == P4
 type enemy = Chaos | Neo
 type tell = {enemy: enemy, real: bool}

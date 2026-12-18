@@ -15,7 +15,6 @@ type state = {
   catapults: int,
   barrelsUntilMs: float,
   catapultCastPending: bool,
-  lastCatapultEffect: Null.t<string>,
   seal: int,
 }
 type stateContext = {state: state}
@@ -24,7 +23,6 @@ type sealEvent = {param1: string}
 type sealContext = {state: state, event: sealEvent}
 type ability = {abilityId: string}
 type abilityContext = {state: state, event: ability}
-type executionContext = {state: state, event: ActionExecutions.fields, nowMs: float}
 type capturedBarrel = {seal: int, index: int}
 type barrelContext = {state: state, capture: capturedBarrel, nowMs: float}
 
@@ -43,7 +41,6 @@ let initialState = (): state => {
   catapults: 0,
   barrelsUntilMs: 0.0,
   catapultCastPending: false,
-  lastCatapultEffect: Null.null,
   seal: 0,
 }
 let info = {severity: Info}
@@ -108,9 +105,9 @@ let triggers = [
     match: {abilityId: One("74D8"), source: geryon},
     updateState: markRoute(Leak, _),
   }),
-  bindAbility({
+  bindExecution({
     id: "geryon-route-effect-fallback",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["74D9", "74DA"]), source: geryon},
     condition: ({state}: abilityContext) => state.route == Unconfirmed,
     updateState: ({state, event}: abilityContext) => {
@@ -138,23 +135,17 @@ let triggers = [
       alerts: barrelWarning(state.route, capture.index),
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "catapult-effect",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("74C7"), source: geryon},
-    updateState: ({state, event, nowMs}: executionContext) => {
-      let action = ActionExecutions.actionExecutionKey(event)
-      if state.lastCatapultEffect->Null.toOption == Some(action) {
-        state
-      } else {
-        // If the cast's barrel window is still open, that cast already counted this action.
-        let counted = state.catapultCastPending && nowMs <= state.barrelsUntilMs
-        {
-          ...state,
-          catapults: state.catapults + (counted ? 0 : 1),
-          catapultCastPending: false,
-          lastCatapultEffect: Null.make(action),
-        }
+    updateState: ({state, nowMs}: stateTime) => {
+      // If the cast's barrel window is still open, that cast already counted this action.
+      let counted = state.catapultCastPending && nowMs <= state.barrelsUntilMs
+      {
+        ...state,
+        catapults: state.catapults + (counted ? 0 : 1),
+        catapultCastPending: false,
       }
     },
   }),

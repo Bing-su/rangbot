@@ -73,7 +73,7 @@ let resetWaves = ({state}: context) => {...state, fireExecutions: [], tower: Nul
 let numberValues = value => dict{"num": Numeric(Int.toFloat(value))}
 
 let countFire = ({state, event}: context): decision<state> => {
-  let fireExecutions = state.fireExecutions->Array.concat([executionKey(event)])
+  let fireExecutions = NumberedHits.record(state.fireExecutions, executionKey(event))
   let alert =
     silentAlert("number", {severity: Info, durationMs: 2000.0})->withValues(
       numberValues(fireExecutions->Array.length),
@@ -82,13 +82,12 @@ let countFire = ({state, event}: context): decision<state> => {
 }
 
 let warnFire = ({state, event}: context): decision<state> => {
-  let num = state.fireExecutions->Array.indexOf(executionKey(event)) + 1
-  if num == 0 {
-    {}
-  } else {
+  switch NumberedHits.claimPersonal(state.fireExecutions, executionKey(event)) {
+  | None => {}
+  | Some((fireExecutions, num)) =>
     let alert =
       authoredAlert("number", ~options={durationMs: 7900.0})->withValues(numberValues(num))
-    {state: {...state, tower: Null.make(num)}, alerts: [alert]}
+    {state: {...state, fireExecutions, tower: Null.make(num)}, alerts: [alert]}
   }
 }
 
@@ -125,9 +124,9 @@ let rules =
       condition: beforeFinal,
       updateState: startFinal,
     }),
-    bindAbility({
+    bindExecution({
       id: "final-recovery",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["72C2", "75ED"]), source},
       condition: beforeFinal,
       updateState: startFinal,
@@ -160,7 +159,6 @@ let rules =
       eventKind: ActionEffect,
       match: tyrantsFire,
       condition: personal,
-      suppressMs: Fixed(1000.0),
       postRun: warnFire,
     }),
     bindAbility({

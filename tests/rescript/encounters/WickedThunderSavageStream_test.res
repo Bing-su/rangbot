@@ -206,3 +206,39 @@ verify("keeps Wicked Jolt self, off-tank and non-tank priorities distinct", () =
     ],
   )
 })
+
+verify("counts Field hits by execution even when another victim arrives after suppression", () => {
+  let second = index =>
+    Input.action(
+      "98CD",
+      Raid.boss,
+      Some({actionSequence: "FA", targetIndex: index, targetCount: 2.0}),
+    )
+  let result = run(
+    [
+      line(100.0, hit("90FE")),
+      line(3100.0, second(0.0)),
+      line(4500.0, second(1.0)),
+      line(6100.0, hit("98CD")),
+    ],
+    (),
+  )
+  partial(result.alerts, [{"messageKey": "global.spread", "dueMs": 6100.0}])
+})
+
+verify("announces a single Field dodge from any first observed target", () => {
+  let hit = index =>
+    Input.action(
+      "98D3",
+      Raid.boss,
+      Some({actionSequence: "FA", targetIndex: index, targetCount: 2.0}),
+    )
+  let result = run(
+    [line(100.0, hit(1.0)), line(110.0, hit(0.0)), line(120.0, Raid.hit("98D3", Raid.player, ()))],
+    (),
+  )
+  partial(
+    result.alerts,
+    [{"messageKey": "fieldDodge", "dueMs": 100.0}, {"messageKey": "fieldDodge", "dueMs": 120.0}],
+  )
+})

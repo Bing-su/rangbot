@@ -77,11 +77,16 @@ check("p2n", "calls Predatory Sight three seconds after the cast and never after
   equal(driver.tick(7000.0).alerts, [])
 })
 
-let coherenceStack = targetIndex => {
+let coherenceStack = (actionSequence, targetIndex) => {
   Input.action(
     "6D14",
     boss,
-    Some({target: {id: "10000002", name: "Other Player"}, targetIndex, targetCount: 2.0}),
+    Some({
+      actionSequence,
+      target: {id: "10000002", name: "Other Player"},
+      targetIndex,
+      targetCount: 2.0,
+    }),
   )
 }
 check(
@@ -93,11 +98,28 @@ check(
       driver.log(100.0, "TargetIcon 1B:10000001:Player:0000:0000:0057:0000:0000:0000").alerts,
       [{"messageKey": "flareOnYou"}],
     )
-    equal(driver.log(200.0, coherenceStack(0.0)).alerts, [])
-    equal(driver.log(201.0, coherenceStack(1.0)).alerts, [])
+    equal(driver.log(200.0, coherenceStack("A1", 0.0)).alerts, [])
+    equal(driver.log(201.0, coherenceStack("A1", 1.0)).alerts, [])
     partial(
-      driver.log(300.0, coherenceStack(0.0)).alerts,
+      driver.log(300.0, coherenceStack("A2", 0.0)).alerts,
       [{"messageKey": "lineStackOn", "values": {"player": "Other Player"}}],
     )
   },
 )
+
+check("p2n", "a missing primary row consumes the flare but never names a secondary target", () => {
+  let driver = enter()
+  driver.log(100.0, "TargetIcon 1B:10000001:Player:0000:0000:0057:0000:0000:0000")->ignore
+  equal(driver.log(200.0, coherenceStack("A1", 1.0)).alerts, [])
+  equal(driver.log(300.0, coherenceStack("A2", 1.0)).alerts, [])
+  equal(driver.log(310.0, coherenceStack("A1", 0.0)).alerts, [])
+  partial(driver.log(320.0, coherenceStack("A2", 0.0)).alerts, [{"messageKey": "lineStackOn"}])
+  equal(driver.log(330.0, coherenceStack("A2", 0.0)).alerts, [])
+})
+
+check("p2n", "a lost primary row does not carry the flare to the next stack", () => {
+  let driver = enter()
+  driver.log(100.0, "TargetIcon 1B:10000001:Player:0000:0000:0057:0000:0000:0000")->ignore
+  equal(driver.log(200.0, coherenceStack("A1", 1.0)).alerts, [])
+  partial(driver.log(300.0, coherenceStack("A2", 0.0)).alerts, [{"messageKey": "lineStackOn"}])
+})

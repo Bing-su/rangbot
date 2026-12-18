@@ -314,3 +314,27 @@ check("field-hunts", "uses only song evidence from the current Raintriller", () 
     },
   )
 )
+
+[
+  ("dt-hunt-sally", "청소부 샐리", "9636", "9639", "modelSequence"),
+  ("dt-hunt-rrax", "Rrax Yity'a", "912C", "9132", "sequenceLLL"),
+]->Array.forEach(((id, boss, step, finish, expected)) =>
+  check(
+    "field-hunts",
+    id ++ " bounds an overfull sequence and accepts the next three casts",
+    () => {
+      let inputs = Array.fromInitializer(
+        ~length=12,
+        index => {
+          let n = Int.toFloat(index)
+          let ability = index == 7 || index == 11 ? finish : step
+          Replay.raw(cast(n +. 2.0, n *. 100.0, ability, boss, ()))
+        },
+      )
+      let {frames, current} = runHunt(id, inputs)
+      equal(at(frames, 7).SessionFrame.sharedState, at(frames, 4).SessionFrame.sharedState)
+      partial(at(frames, 8).SessionFrame.ruleTrace, [{"reason": "insufficientEvidence"}])
+      partial(current.alerts, [{"messageKey": expected}])
+    },
+  )
+)

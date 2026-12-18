@@ -342,3 +342,21 @@ check("ttokrrone", "does not use the next orb pattern for an earlier incomplete 
     )
   })
 )
+
+check("ttokrrone", "keeps the new hunt's Sandburst when a defeated boss casts late", () => {
+  let next = {...boss, id: "4000000B"}
+  let sphere: Input.actor = {id: "40000002", name: "모래 구체"}
+  let {current} = runHunt(
+    "dt-hunt-ttokrrone",
+    [
+      Replay.raw(cast(2.0, 100.0, "91DB")),
+      Replay.raw(log(3.0, 200.0, "Death 19:4000000A:토크로네:10FF0001:Player")),
+      Replay.raw(log(4.0, 300.0, Input.cast("91DB", next, None, None))),
+      Replay.raw(log(5.0, 400.0, Input.cast("994D", sphere, None, None))),
+      Replay.raw(cast(6.0, 2400.0, "91DB")),
+      Replay.raw(Driver.wire(Input.tick(7.0, 2400.0))),
+    ],
+  )
+  equal(current.rootActorId, next.id)
+  partial(current.alerts, [{"messageKey": "avoidSpheres", "dueMs": 2400.0}])
+})

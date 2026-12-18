@@ -167,7 +167,7 @@ let encounter = define({
     cast("elenchos-middle", One("6644"), callout("global.sides")),
     cast("elenchos-sides", One("6642"), callout("goMiddle")),
     cast("deaths-embrace", One("6649"), spread()),
-    onActionEffect(
+    onActionExecution(
       "deaths-embrace-feathers",
       {abilityId: One("6649"), source},
       moveAway(),

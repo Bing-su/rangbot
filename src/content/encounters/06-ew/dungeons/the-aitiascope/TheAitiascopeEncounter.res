@@ -23,7 +23,7 @@ let encounter = define({
     rhitahtynCast("anvil-of-tartarus", One("6456"), tankBuster()),
     onCast("lost-opportunity", {abilityId: One("6B1F"), source: "Sinking Regret"}, stun()),
     amonCast("dark-forte", One("6464"), tankBuster()),
-    onActionEffect(
+    onActionExecution(
       "dreams-of-ice",
       {abilityId: One("6C6C"), source: "Ysayle's Spirit"},
       callout("hideBehindIce"),

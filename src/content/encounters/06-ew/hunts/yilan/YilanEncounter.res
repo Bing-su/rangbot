@@ -4,29 +4,35 @@ let source = "Yilan"
 let cast = HuntCasts.from(source)
 let ids = ForcedMarch.effectIds
 
-let march = (id, effectId, message, ~leadMs=?) => {
-  let delayMs = switch leadMs {
-  | Some(leadMs) => beforeExpiry(leadMs)
-  | None => Fixed(0.0)
-  }
-  onGainsEffect(
-    id,
-    {effectId: One(effectId), source},
-    callout(message),
-    ~condition=isEffectTarget,
-    ~delayMs,
-  )
-}
-
 let encounter = HuntCasts.encounter(
   ~id="ew-hunt-yilan",
   ~zones=Zone("3BD"),
   ~rootActor=HuntCasts.identifyCastOrEffectSource,
   [
-    march("forward-march", ids.forward, "forwardMarch", ~leadMs=4000.0),
-    march("about-face", ids.backward, "backwardMarch", ~leadMs=4000.0),
-    march("left-face", ids.left, "leftMarch"),
-    march("right-face", ids.right, "rightMarch"),
+    EffectReminder.personal(
+      "forward-march",
+      {effectId: One(ids.forward), source},
+      callout("forwardMarch"),
+      ~leadMs=4000.0,
+    ),
+    EffectReminder.personal(
+      "about-face",
+      {effectId: One(ids.backward), source},
+      callout("backwardMarch"),
+      ~leadMs=4000.0,
+    ),
+    onGainsEffect(
+      "left-face",
+      {effectId: One(ids.left), source},
+      callout("leftMarch"),
+      ~condition=isEffectTarget,
+    ),
+    onGainsEffect(
+      "right-face",
+      {effectId: One(ids.right), source},
+      callout("rightMarch"),
+      ~condition=isEffectTarget,
+    ),
     cast("brackish-rain", One("6A62"), getBehind()),
     cast("mini-light", One("6A5F"), callout("global.getOut")),
   ],

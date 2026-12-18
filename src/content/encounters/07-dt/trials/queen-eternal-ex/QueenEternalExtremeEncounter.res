@@ -38,14 +38,12 @@ let observePhase = ({state, event}: Data.castContext) =>
   | _ => state
   }
 
-let phaseRule = CastActionGroup.bind({
+let phaseRule = observeCastAndExecution({
   id: "phase",
-  eventGroup: "phase",
-  match: {source: boss},
-  events: {
-    cast: {match: {abilityId: Many(["A019", "A01A", "A01B", "A01C"])}, updateState: observePhase},
-    effect: {match: {abilityId: Many(phases.keys)}, updateState: observePhase},
-  },
+  source: boss,
+  castAbilityId: Many(["A019", "A01A", "A01B", "A01C"]),
+  actionAbilityId: Many(phases.keys),
+  updateState: observePhase,
 })
 
 let aethertithe = [
@@ -170,13 +168,13 @@ let rules =
       postRun: warnWindForce,
     }),
     onCast("divide-and-conquer", {abilityId: One("A017"), source: boss}, spread()),
-    onActionEffect(
+    onActionExecution(
       "earth-up",
       {abilityId: One("A01A")},
       callout("up", ~options={severity: Info}),
       ~suppressMs=1000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "earth-first-towers",
       {abilityId: One("A028")},
       callout("downSoak", ~options={severity: Info}),

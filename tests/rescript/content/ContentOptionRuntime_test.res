@@ -18,7 +18,6 @@ type castHandler = {
 }
 type strategy = {
   id: string,
-  eventGroup: string,
   condition: {"context": options} => bool,
   events: {"StartsUsing": castHandler},
 }
@@ -151,7 +150,6 @@ Vitest.verify(
   () => {
     let trigger = grouped({
       id: "strategy-callout",
-      eventGroup: "strategy",
       condition: context => context["context"].options.enabled,
       events: {
         "StartsUsing": {

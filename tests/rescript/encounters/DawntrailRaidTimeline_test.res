@@ -231,13 +231,34 @@ let recoveryCases = (raid, source, cases) =>
       () => {
         let fields = dict{"id": id, "source": source}
         let options = {TimelineUpcoming.horizonMs: 240000.0, maxRows: 200.0}
-        let full = project(advance(pull(raid), atMs, "Ability", fields), options)
+        let active = pull(raid)
+        let normal = advance(active, atMs, "Ability", fields)
+        normal.serial->Vitest.expect->Vitest.equal(active.serial)
+        normal.timelineError->Vitest.expect->Vitest.equal(None)
+        let full = project(normal, options)
+        wanted(full, suffix)->Vitest.expect->Vitest.equal(delay)
         let recovered = project(advance(initial(raid), atMs, "Ability", fields), options)
         identities(recovered)->Vitest.expect->Vitest.equal(identities(full))
         wanted(recovered, suffix)->Vitest.expect->Vitest.equal(delay)
       },
     )
   )
+recoveryCases(
+  r2s,
+  "Honey B. Lovely",
+  [
+    ("9C25", 247600.0, "honey-b-live-2nd-beat-2539", 6300.0),
+    ("9C26", 406500.0, "honey-b-live-3rd-beat-4128", 6300.0),
+  ],
+)
+recoveryCases(
+  r3s,
+  "Brute Bomber",
+  [
+    ("9407", 109300.0, "middle-1340", 24700.0),
+    ("9427", 370800.0, "octoboom-bombarian-special-quadroboom-bombarian-special-3899", 19100.0),
+  ],
+)
 recoveryCases(
   r5s,
   "Dancing Green",

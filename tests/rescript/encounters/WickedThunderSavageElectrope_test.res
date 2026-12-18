@@ -213,3 +213,44 @@ verify("clears the player phase and cancels expiry warnings on wipe", () => {
   equal(alerts(result, result.frames->Array.length - 4), [])
   partial(result.session.alerts, [{"messageKey": "electropeCardinals"}])
 })
+
+verify(
+  "excludes a cleared teammate from the initial group and cancels removed personal reminders",
+  () => {
+    let result = run([
+      line(100.0, condenser(40.0)),
+      line(200.0, condenser(~target=actor("10000002", "Other"), 40.0)),
+      line(
+        300.0,
+        "StatusRemove 1E:F9F:Effect:0.00:40000001:Wicked Thunder:10000002:Other:00:50000:50000",
+      ),
+      pause(600.0),
+      line(2000.0, cast("95CE")),
+      line(
+        3000.0,
+        "StatusRemove 1E:F9F:Effect:0.00:40000001:Wicked Thunder:10000001:Player:00:50000:50000",
+      ),
+      pause(5000.0),
+      pause(33100.0),
+    ])
+    partial(result.alerts, [{"messageKey": "condenserLong", "values": {"same": ""}}])
+    equal(result.alerts->Array.length, 1)
+  },
+)
+
+verify("replaces both the pending group preview and the spread on a corrected duration", () => {
+  let result = run([
+    line(100.0, condenser(20.0)),
+    line(200.0, condenser(40.0)),
+    pause(700.0),
+    pause(13100.0),
+    pause(33200.0),
+  ])
+  partial(
+    result.alerts,
+    [
+      {"messageKey": "condenserLong", "dueMs": 700.0},
+      {"messageKey": "condenserSpread", "dueMs": 33200.0},
+    ],
+  )
+})

@@ -192,7 +192,7 @@ let encounter = define({
         },
     }),
     cast("splattershed", Many(["B9BD", "B9C0", "BBE0"]), aoe()),
-    onActionEffect(
+    onActionExecution(
       "fission",
       {abilityId: One("B478"), source: boss},
       callout("fission", ~options={...info, durationMs: 6000.0}),

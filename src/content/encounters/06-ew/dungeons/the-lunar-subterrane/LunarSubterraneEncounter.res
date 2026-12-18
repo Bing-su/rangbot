@@ -159,7 +159,7 @@ let encounter = define({
       ~condition=isTarget,
     ),
     onActionEffect("antipodal-assault", {abilityId: One("38FC"), source: durante}, stack()),
-    onActionEffect(
+    onActionExecution(
       "hard-slash",
       {abilityId: One("88C0"), source: durante},
       callout("sidesOnWall"),

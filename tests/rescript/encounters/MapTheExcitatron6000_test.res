@@ -246,3 +246,12 @@ check(
     )
   },
 )
+
+check("the-excitatron-6000", "announces the first rare spawn again on same-zone entry", () => {
+  let run = start()
+  let first = run.log(100.0, spawn("40000001", "Rainbow Golem", 10834.0))
+  partial(first.alerts, [{"messageKey": "rareSpawn"}])
+  run.log(200.0, "Territory 01:3E8:New instance")->ignore
+  let next = run.log(300.0, spawn("40000002", "Rainbow Golem", 10834.0))
+  partial(next.alerts, [{"messageKey": "rareSpawn", "dueMs": 300.0}])
+})

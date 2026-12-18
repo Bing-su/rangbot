@@ -198,7 +198,7 @@ let rules = [
     callout("ekpyrosis"),
     ~delayMs=Computed(ekpyrosisDelay),
   ),
-  onActionEffect(
+  onActionExecution(
     "ekpyrosis-spread",
     {abilityId: One("831F"), source: pallas},
     spread(~options={severity: Alert}, ()),

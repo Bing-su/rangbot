@@ -34,16 +34,15 @@ type swords = {
   routeAtMs: Null.t<float>,
   announced: bool,
 }
-type conductionPacket = {sourceId: string, count: int, indices: array<int>}
+type conductionPacket = {sourceId: string, targets: ActionTargets.t}
 type mine = {direction: string, hits: int, lastHitMs: Null.t<float>}
-type condenserPlayer = {name: string, duration: string}
 type state = {
   sunrise: sunrise,
   swords: swords,
   phase: string,
   sabbathSequence: int,
-  mustardTargets: array<string>,
-  kindlingTargets: array<string>,
+  mustardHits: ActionTargets.group,
+  kindlingHits: ActionTargets.group,
   aetherial: Null.t<string>,
   twilightCleaves: array<cleave>,
   twilightResolved: bool,
@@ -55,13 +54,12 @@ type state = {
   streamSide: Null.t<string>,
   seenConductor: bool,
   fieldHits: int,
-  conductionTargets: array<string>,
-  conductionPackets: dict<conductionPacket>,
+  conduction: Null.t<array<conductionPacket>>,
   electropeUses: int,
   mines: dict<mine>,
   star: Null.t<string>,
   condenser: Null.t<string>,
-  condenserPlayers: dict<condenserPlayer>,
+  condenserPlayers: dict<EncounterDefinition.EffectReminder.recipient>,
   witchgleamHits: int,
   burstSafe: Null.t<string>,
   forkedLightning: bool,
@@ -86,8 +84,8 @@ let initialState = () => {
   },
   phase: "door",
   sabbathSequence: 0,
-  mustardTargets: [],
-  kindlingTargets: [],
+  mustardHits: [],
+  kindlingHits: [],
   aetherial: Null.null,
   twilightCleaves: [],
   twilightResolved: false,
@@ -99,8 +97,7 @@ let initialState = () => {
   streamSide: Null.null,
   seenConductor: false,
   fieldHits: 0,
-  conductionTargets: [],
-  conductionPackets: Dict.make(),
+  conduction: Null.null,
   electropeUses: 0,
   mines: Dict.make(),
   star: Null.null,
@@ -134,16 +131,13 @@ type player = {
 }
 type world = {...Evidence.world, player: player, partyRoster: unit => option<roster>}
 type event = {
-  ...ActionExecutions.fields,
-  targetId: string,
+  ...ActionTargets.fields,
   target: string,
   id: string,
   time: string,
   effectId: string,
   count: string,
   durationMs: float,
-  targetCount: int,
-  targetIndex: int,
   param1: string,
   x?: Compass.logCoordinate,
   y?: Compass.logCoordinate,
@@ -156,7 +150,5 @@ type context = {state: state, event: event, world: world, context: configuration
 type captured<'value> = {...context, capture: 'value, query?: PositionQueryFields.outcome}
 
 let evidenceWorld = (world: world) => (world :> Evidence.world)
-let executionKey = (event: event) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 let personal = ({event, world}: context) => world.player.matches(Some(event.targetId))
 let boss = "Wicked Thunder"

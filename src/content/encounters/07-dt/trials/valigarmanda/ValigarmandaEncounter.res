@@ -59,7 +59,6 @@ let encounter = define({
   triggers: [
     bindSkyruin({
       id: "skyruin-phase",
-      eventGroup: "skyruin",
       match: {source: boss},
       events: {
         start: {match: {abilityId: Many(["95C2", "8D41"])}, updateState: observeSkyruin},

@@ -16,7 +16,7 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
     callout("backThenFront", ~options={severity: Info}),
   ),
-  onActionEffect(
+  onActionExecution(
     "snipper-crab-dribble",
     {abilityId: One(idFor("8BB9")), source: "Aloalo Snipper"},
     callout("global.goFront", ~options={severity: Info}),

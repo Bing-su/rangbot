@@ -143,7 +143,6 @@ type splitEvents = {
 
 let splitVenomousScourge_rule = bindEventGroup({
   id: "split-venomous-scourge",
-  eventGroup: "splitScourge",
   events: (
     {
       heads: {

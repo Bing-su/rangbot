@@ -116,32 +116,16 @@ let rules =
       match: {abilityId: Many(["9446", "9448"]), source: "Copy Cat"},
       postRun: warnPawprint,
     }),
-    bindAbility({
-      id: "quadruple-swipe",
-      eventKind: StartsUsing,
-      match: {abilityId: One("945D"), source: "Black Cat"},
-      alert: partnerStacks,
-    }),
-    bindAbility({
-      id: "quadruple-swipe-clone",
-      eventKind: StartsUsing,
-      match: {abilityId: One("945D"), source: "Black Cat"},
-      delayMs: Fixed(24400.0),
-      alert: partnerStacks,
-    }),
-    bindAbility({
-      id: "double-swipe",
-      eventKind: StartsUsing,
-      match: {abilityId: One("945F"), source: "Black Cat"},
-      alert: healerGroups,
-    }),
-    bindAbility({
-      id: "double-swipe-clone",
-      eventKind: StartsUsing,
-      match: {abilityId: One("945F"), source: "Black Cat"},
-      delayMs: Fixed(24400.0),
-      alert: healerGroups,
-    }),
+  ])
+  ->Array.concat(
+    castPairWithReminder(
+      ~source="Black Cat",
+      ~afterMs=24400.0,
+      {id: "quadruple-swipe", abilityId: "945D", alert: partnerStacks},
+      {id: "double-swipe", abilityId: "945F", alert: healerGroups},
+    ),
+  )
+  ->Array.concat([
     onCast("overshadow", {abilityId: One("9497"), source: "Black Cat"}, stack()),
     onCast(
       "splintering-nails",

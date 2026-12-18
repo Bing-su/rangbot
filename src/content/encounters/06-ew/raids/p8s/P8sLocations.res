@@ -217,7 +217,7 @@ let warnQuadruped = (context: spatial<actorCapture>): decision<state> => {
   {alerts: [alert]}
 }
 
-let beforeFlare = ({state}: spatial<actorCapture>) => state.flareTargets->Array.length == 0
+let beforeFlare = ({state}: spatial<actorCapture>) => !state.seenFlare
 let warnFirstClone = (context: spatial<actorCapture>): decision<state> =>
   switch sampleActor(context, context.capture.receivedAtMs +. 300.0)->Option.flatMap(octant) {
   | Some("N" | "S") => {alerts: [authoredAlert("cloneEastWest")]}

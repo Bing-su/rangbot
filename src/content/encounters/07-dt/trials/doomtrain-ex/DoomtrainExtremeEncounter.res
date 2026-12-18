@@ -74,7 +74,7 @@ let rules = [
       phase: nextCar->Map.get(state.phase)->Option.getOr(state.phase),
     },
   }),
-  onActionEffect("third-rail-move", {abilityId: One("B261")}, callout("global.move")),
+  onActionExecution("third-rail-move", {abilityId: One("B261")}, callout("global.move")),
   onHeadMarker("later-tankbusters", One("0157"), tankBuster(), ~condition=(
     {event, world, state}: player,
   ) => isTarget({event, world}) && (state.phase == Car3 || state.phase == Car4)),

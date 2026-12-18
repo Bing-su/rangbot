@@ -293,3 +293,33 @@ check(
     )
   },
 )
+
+let cross = id => marker("0263", ~target={id, name: "Marked"}, ())
+
+check("necron-ex", "does not mix an incomplete Grand Cross with the next spread", () => {
+  let run = driver()
+  [player.id, other.id, "10000003"]->Array.forEach(id =>
+    equal(run.log(100.0, cross(id)).alerts, [])
+  )
+  run.log(200.0, action("AE1C", ()))->ignore
+  ["10000004", "10000005", "10000006"]->Array.forEach(id =>
+    equal(run.log(1000.0, cross(id)).alerts, [])
+  )
+  partial(run.log(1100.0, cross("10000007")).alerts, [{"messageKey": "global.getTowers"}])
+})
+
+check("necron-ex", "requires four player markers before announcing Grand Cross", () => {
+  let run = driver()
+  [other.id, other.id, "10000003", "10000004", boss.id]->Array.forEach(id =>
+    equal(run.log(100.0, cross(id)).alerts, [])
+  )
+  partial(run.log(110.0, cross(player.id)).alerts, [{"messageKey": "global.spread"}])
+})
+
+check("necron-ex", "does not assign towers when the local player is unknown", () => {
+  let run = createDriver(entry, "necron-ex", None, None)
+  run.next(Driver.wire(Input.zone(1.0, 0.0, "510")))->ignore
+  [player.id, other.id, "10000003", "10000004"]->Array.forEach(id =>
+    equal(run.log(100.0, cross(id)).alerts, [])
+  )
+})

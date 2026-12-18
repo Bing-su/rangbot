@@ -209,8 +209,12 @@ check("doomtrain", "delays Unlimited Express and Shockwave from their own packet
   equal(run.log(100.0, Input.cast("B237", boss, None, None)).alerts, [])
   equal(run.tick(2799.0).alerts, [])
   partial(run.tick(2800.0).alerts, [{"messageKey": "global.aoe", "dueMs": 2800.0}])
-  equal(run.log(3000.0, Input.action("B24E", boss, None)).alerts, [])
+  let shockwave = index =>
+    Input.action("B24E", boss, Some({actionSequence: "AB", targetIndex: index, targetCount: 2.0}))
+  equal(run.log(3000.0, shockwave(1.0)).alerts, [])
+  equal(run.log(3100.0, shockwave(0.0)).alerts, [])
   partial(run.tick(5700.0).alerts, [{"messageKey": "global.aoe", "dueMs": 5700.0}])
+  equal(run.tick(5800.0).alerts, [])
 })
 
 check("doomtrain", "recovers the success route on Shockwave after missing the add exit", () => {
@@ -237,5 +241,17 @@ check("doomtrain", "finds the fourth car from fresh Hail movement after mid-figh
   partial(
     run.log(600.0, move(hail, 110.0, 250.0, ())).alerts,
     [{"messageKey": "hail.E", "dueMs": 600.0, "countdownMs": 10500.0}],
+  )
+})
+
+check("doomtrain", "a late Hail target cannot replace the new movement count", () => {
+  let run = hailSetup()
+  let prior = Input.action("B258", boss, None)
+  run.log(300.0, prior)->ignore
+  run.log(400.0, Input.action("B25A", boss, None))->ignore
+  run.log(500.0, prior)->ignore
+  partial(
+    run.log(600.0, move(hail, 110.0, 250.0, ())).alerts,
+    [{"messageKey": "hail.S", "countdownMs": 13500.0}],
   )
 })

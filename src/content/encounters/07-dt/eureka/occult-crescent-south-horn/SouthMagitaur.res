@@ -129,7 +129,7 @@ let rules = [
     aoe(),
     ~delayMs=Computed(magitaurCanisterRaidwide_delayMs),
   ),
-  onActionEffect(
+  onActionExecution(
     "magitaur-staff-line-stack",
     {source: magitaur, abilityId: One("A25E")},
     callout("magitaurStaffLineStack"),

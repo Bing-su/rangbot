@@ -11,7 +11,7 @@ type state = {
 type context<'event> = {event: 'event, state: state}
 type stateContext = {state: state}
 type ceremony = {param1: string}
-type ability = {abilityId: string, targetIndex: int}
+type ability = {abilityId: string}
 type extra = {id: string, x: float}
 
 let featherRay = "Feather Ray"
@@ -103,8 +103,6 @@ let stonecarver = ({event}: context<extra>): decision<state> => {
   }
 }
 
-let firstTarget = ({event}: context<ability>) => event.targetIndex == 0
-
 let encounter = define({
   id: "dt-dungeon-skydeep-cenote",
   zoneId: Zone("4AA"),
@@ -117,16 +115,15 @@ let encounter = define({
       callout("lookAwayFromParty", ~options=info),
       ~condition=isTarget,
     ),
-    onActionEffect(
+    onActionExecution(
       "blowing-bubbles",
       {abilityId: Many(["8F7C", "9783"]), source: featherRay},
       callout("avoidBubbles", ~options=info),
     ),
-    bindAbility({
+    bindExecution({
       id: "bubble-bomb",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8F7F"), source: featherRay},
-      condition: firstTarget,
       updateState: ({state}: context<ability>) => {
         ...state,
         bubbles: Null.make({west: [], east: []}),
@@ -163,7 +160,7 @@ let encounter = define({
       match: {abilityId: One("8E5B"), source: firearms},
       postRun: announceMirror,
     }),
-    onActionEffect(
+    onActionExecution(
       "artillery",
       {abilityId: One("8E5A"), source: firearms},
       callout("avoidExplodingTiles", ~options=info),
@@ -186,21 +183,19 @@ let encounter = define({
       One("8F43"),
       callout("knockbackThenSpread", ~options={...info, durationMs: 6000.0}),
     ),
-    bindAbility({
+    bindExecution({
       id: "maulwork",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: maulwork, source: maulskull},
-      condition: firstTarget,
       postRun: ({event}: context<ability>) => {
         let key = middleShatter(event.abilityId) ? "dodgeThenSides" : "dodgeThenMiddle"
         {alerts: [authoredAlert(key, ~options={...info, durationMs: 9000.0})]}
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "shatter-followup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: maulwork, source: maulskull},
-      condition: firstTarget,
       delayMs: Fixed(10000.0),
       postRun: ({event, state}: context<ability>) => {
         let key = middleShatter(event.abilityId) ? "global.sides" : "getMiddle"

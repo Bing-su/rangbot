@@ -131,7 +131,6 @@ type lifecycleEvents = {
 let lifecycleMatch: castMatch = {abilityId: Many(["B4D8", "B4E1", "B4EC"]), source: "Lindwurm"}
 let replicationLifecycle_rule = bindEventGroup({
   id: "replication-lifecycle",
-  eventGroup: "replicationLifecycle",
   events: (
     {
       cast: {

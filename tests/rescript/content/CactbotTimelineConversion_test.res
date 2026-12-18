@@ -70,6 +70,8 @@ parser("interprets shorthand windows as total width, not half-width", () => {
   ("1 \"Hit\" window 1,2", "require a sync object"),
   ("1 \"Hit\" forcejump 0", "require a sync object"),
   ("1 \"Hit\" Ability { id: \"A\"", "Unterminated sync object"),
+  (`1 "Hit" Ability { id: "TODO" }`, "Placeholder sync ID"),
+  (`1 "--sync--" StartsUsing { id: ["8AD4", "TODO"] }`, "Placeholder sync ID"),
   ("unknown command", "tenths"),
 ]->Array.forEach(((text, reason)) =>
   parser("documents the unsupported input " ++ text, () => {

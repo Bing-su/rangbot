@@ -42,8 +42,8 @@ let encounter = define({
     onHeadMarker("spread", One("0159"), spread(), ~suppressMs=5000.0),
     onHeadMarker("tankbuster", One("01D7"), tankBuster()),
     onCast("wrath-of-zeus", {abilityId: One("92C7"), source: boss}, aoe()),
-    onActionEffect("left-roll", {abilityId: One("92AC"), source: boss}, callout("west")),
-    onActionEffect("right-roll", {abilityId: One("92AB"), source: boss}, callout("east")),
+    onActionExecution("left-roll", {abilityId: One("92AC"), source: boss}, callout("west")),
+    onActionExecution("right-roll", {abilityId: One("92AB"), source: boss}, callout("east")),
     bindCastExtra({
       id: "witch-hunt",
       eventKind: StartsUsingExtra,

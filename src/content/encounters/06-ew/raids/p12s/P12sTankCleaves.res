@@ -24,35 +24,29 @@ let warnFirstCleaves = ({state, event, world}: context): decision<state> => {
   {state: {...state, glaukopis}, alerts: [alert]}
 }
 
-let inGlaukopis = ({state}: context) => state.glaukopis->Null.toOption->Option.isSome
-let rememberSecond = ({state, event, world}: context) =>
-  switch state.glaukopis->Null.toOption {
-  | None => state
-  | Some(glaukopis) =>
-    let action = Fight.executionKey(event)
-    let second = glaukopis.second->Null.toOption
-    if second->Option.mapOr(false, second => second.action != action) {
-      state
-    } else {
-      let target = world.actor(Some(event.targetId)).id
-      let indices = second->Option.mapOr([], second => second.targetIndices)
-      let newTarget =
-        target->Option.isSome &&
-        event.targetIndex < event.targetCount &&
-        !(indices->Array.includes(event.targetIndex))
-      let followup: Fight.followup = {
-        action,
-        targetCount: Math.Int.max(
-          second->Option.mapOr(0, second => second.targetCount),
-          event.targetCount,
-        ),
-        targetIndices: newTarget ? indices->Array.concat([event.targetIndex]) : indices,
-        hitFirstTank: second->Option.mapOr(false, second => second.hitFirstTank) ||
-          target == Some(glaukopis.id),
-      }
-      {...state, glaukopis: Null.make({...glaukopis, second: Null.make(followup)})}
-    }
-  }
+let secondCleave: castMatch = {abilityId: One("82FD"), source: athena}
+let awaitingSecond = ({state}: context) =>
+  state.glaukopis
+  ->Null.toOption
+  ->Option.mapOr(false, first => first.second->Null.toOption->Option.isNone)
+
+let startSecond = ({state, event}: context) => {
+  ...state,
+  glaukopis: state.glaukopis->Null.map(first => {
+    ...first,
+    second: Null.make(ActionTargets.start((event :> ActionExecutions.fields))),
+  }),
+}
+
+let rememberSecond = ({state, event}: context) => {
+  ...state,
+  glaukopis: state.glaukopis->Null.map(first => {
+    ...first,
+    second: first.second->Null.map(targets =>
+      ActionTargets.observe(targets, ActionTargets.read((event :> ActionTargets.fields)))
+    ),
+  }),
+}
 
 let warnSwap = ({state, world}: context): decision<state> =>
   switch state.glaukopis->Null.toOption {
@@ -63,9 +57,7 @@ let warnSwap = ({state, world}: context): decision<state> =>
       glaukopis.second
       ->Null.toOption
       ->Option.mapOr(false, second =>
-        second.targetCount > 0 &&
-        second.targetIndices->Array.length == second.targetCount &&
-        !second.hitFirstTank
+        ActionTargets.complete(second) && !ActionTargets.includes(second, glaukopis.id)
       )
     let swap = canSwap(world.player) && world.player.matches(Some(glaukopis.id)) && firstTankMissed
     {
@@ -101,22 +93,21 @@ let rules = [
     match: {abilityId: One("82FC"), source: athena},
     postRun: warnFirstCleaves,
   }),
-  bindAbility({
-    id: "glaukopis-second",
-    eventKind: ActionEffect,
-    match: {abilityId: One("82FD"), source: athena},
-    condition: inGlaukopis,
-    updateState: rememberSecond,
-  }),
-  bindAbility({
+  bindExecution({
     id: "glaukopis-swap",
-    eventKind: ActionEffect,
-    match: {abilityId: One("82FD"), source: athena},
-    condition: inGlaukopis,
-    suppressMs: Fixed(1000.0),
+    eventKind: ActionExecution,
+    match: secondCleave,
+    condition: awaitingSecond,
+    updateState: startSecond,
     delayMs: Fixed(100.0),
     task: {policy: KeepPending, cancelOn: {triggerId: One("glaukopis-first")}},
     postRun: warnSwap,
+  }),
+  bindAbility({
+    id: "glaukopis-second",
+    eventKind: ActionEffect,
+    match: secondCleave,
+    updateState: rememberSecond,
   }),
   bindMarkerObserver({
     id: "palladian-grasp-target",

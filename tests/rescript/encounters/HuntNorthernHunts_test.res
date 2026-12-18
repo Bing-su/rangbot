@@ -33,14 +33,17 @@ check(
   () => {
     let {run} = hunt("storsie", "3BC", ~logLanguage="ko", ())
     let storsie: Input.actor = {id: "40000001", name: "스토르시에"}
-    equal(run.log(100.0, Input.action("6ADA", storsie, None)).alerts, [])
+    let beforeCombat = Input.action("6ADA", storsie, None)
+    equal(run.log(100.0, beforeCombat).alerts, [])
     combat(run, 200.0, true)->ignore
+    equal(run.log(250.0, beforeCombat).alerts, [])
     partial(
       run.log(300.0, Input.action("6ADA", storsie, None)).alerts,
       [{"messageKey": "global.getBehind", "dueMs": 300.0}],
     )
     let wind = Input.action("6ADB", storsie, Some({targetIndex: 1.0, targetCount: 3.0}))
     partial(run.log(400.0, wind).alerts, [{"messageKey": "global.getIn"}])
+    equal(run.log(450.0, wind).alerts, [])
     combat(run, 500.0, false)->ignore
     equal(run.log(600.0, Input.action("6ADC", storsie, None)).alerts, [])
     equal(run.failures, [])

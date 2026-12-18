@@ -228,7 +228,10 @@ check(
       }
       run.log(200.0, Input.cast("B9A7", boss, None, None))->ignore
       run.log(210.0, `261 105:Add:${hail}:BNpcID:4A36`)->ignore
+      let prior = Input.action("B258", boss, None)
+      run.log(215.0, prior)->ignore
       run.log(220.0, Input.action("B259", boss, None))->ignore
+      run.log(225.0, prior)->ignore
       partial(
         run.log(600.0, move(hail, 110.0, 250.0, ())).alerts,
         [

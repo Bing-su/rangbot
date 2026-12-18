@@ -87,14 +87,11 @@ let encounter = define({
   zoneId: Zone("55C"),
   initialState: () => {phase: 0, wingCalled: false, firstShaker: Null.null},
   triggers: [
-    CastActionGroup.bind({
+    observeCastAndExecution({
       id: "phase-progress",
-      eventGroup: "phase-progress",
-      match: {abilityId: Many(phases.keys), source},
-      events: {
-        cast: {updateState: observePhase},
-        effect: {updateState: observePhase},
-      },
+      source,
+      castAbilityId: Many(phases.keys),
+      updateState: observePhase,
     }),
     bindAbility({
       id: "akh-morn",

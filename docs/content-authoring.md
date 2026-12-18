@@ -58,7 +58,22 @@ Use stable event IDs when available. String alternatives within one field are OR
 | `eventKind: "gameLog"`                             | Require a channel `code` and bounded `match.text`                                       |
 | `match.text: { logText: "start", mode: "suffix" }` | Read aliases from `[logText]`, allowing a character-name prefix                         |
 | `match.text: { value: "start", mode: "prefix" }`   | Explicit literal with variable trailing text                                            |
-| `eventGroup` with `events`                         | One rule instance handles multiple declared event families                              |
+| `id` with `events`                                 | One rule instance handles multiple declared event families                              |
+
+Use `observeCastAndExecution` when a cast establishes state and the action can recover it if the cast was missed. The cast runs the update immediately. Only the first observed target row of each execution can run it again. Use caster and ability fields shared by both events. Make it safe to repeat so the action preserves assignments collected since the cast. Use separate rules when the action needs a different decision or alert.
+
+```rescript
+observeCastAndExecution({
+  id: "center-embrace-evidence",
+  source: rala,
+  phase: "ra-la/opening",
+  castAbilityId: One("655A"),
+  actionAbilityId: One("6559"),
+  updateState: rememberCenter,
+})
+```
+
+Omit `actionAbilityId` when the ability ID is unchanged. Both IDs refer to abilities, not status effects. The optional `phase` guard applies to both events.
 
 GameLog matching defaults to exact. Other modes must be explicit; use catalog patterns for localized text. [Translation](translation-contract.md#matching-game-input) defines name replacement and KDL `@logText` expansion. The compiled filters are shared with host subscription, so unsupported input requirements fail preparation instead of silently executing a subset.
 
@@ -72,15 +87,16 @@ For match-only rules, use explicit normal and Savage IDs or a verified common ID
 
 Choose the helper by the observation that should trigger the warning.
 
-| Observation                                   | Helper            |
-| --------------------------------------------- | ----------------- |
-| A cast starts                                 | `onCast`          |
-| An action hits (Ability or NetworkAOEAbility) | `onActionEffect`  |
-| A status is applied                           | `onGainsEffect`   |
-| A status is removed                           | `onLosesEffect`   |
-| A head marker appears                         | `onHeadMarker`    |
-| A tether connects two actors                  | `onTether`        |
-| A timeline row approaches                     | `bindTimelineCue` |
+| Observation                                 | Helper              |
+| ------------------------------------------- | ------------------- |
+| A cast starts                               | `onCast`            |
+| An action resolves once, across all targets | `onActionExecution` |
+| An action hits an individual target         | `onActionEffect`    |
+| A status is applied                         | `onGainsEffect`     |
+| A status is removed                         | `onLosesEffect`     |
+| A head marker appears                       | `onHeadMarker`      |
+| A tether connects two actors                | `onTether`          |
+| A timeline row approaches                   | `bindTimelineCue`   |
 
 ```rescript
 onCast("actualize", {abilityId: One("9398"), source: boss}, aoe())
@@ -94,7 +110,11 @@ onActionEffect(
 )
 ```
 
-The cast and action helpers check `~condition` at receipt. In the second example, `isYou` selects hits on the player, `~delayMs` postpones the warning by 2.5 seconds and `~suppressMs` filters repeated hits for one second. Use `bindAbility` when a rule updates state, cancels tasks or makes a decision at delivery.
+`onCast` and `onActionEffect` check `~condition` at receipt. In the second example, `isYou` selects hits on the player, `~delayMs` postpones the warning by 2.5 seconds and `~suppressMs` filters repeated hits for one second. Use `bindAbility` for per-target decisions. Responses such as `stack()` read the target name even without an explicit condition. Keep those on `onActionEffect`.
+
+For a shared warning such as `onActionExecution("shockwave", {abilityId: One("B24E")}, aoe(), ~delayMs=2700.0)`, the first received target starts the delay. The optional `~condition` runs once on that observation, even if the condition fails. Later targets cannot repeat or postpone the warning. Use this helper for conditions on combat state, the caster or the player’s role. Keep conditions on the affected target on `onActionEffect`. Use `~suppressMs` to group distinct executions and `bindExecution` for state updates or decisions.
+
+Use `castPairWithReminder` for two mutually exclusive casts with a shared reminder delay. Each cast gives immediate advice. Repeating the same cast keeps the first pending deadline. Observing the other cast cancels that reminder and schedules its own. Omit `reminder` to repeat the initial alert, as in [Black Cat](../src/content/encounters/07-dt/raids/r1s/R1sEncounter.res). [Sugar Riot](../src/content/encounters/07-dt/raids/r6s/R6sEncounter.res) uses a different message at delivery. Keep independent mechanics in separate rules.
 
 For a cast warning, choose the time relative to the start or the expected end. These examples assume an eight-second cast.
 
@@ -118,17 +138,52 @@ If the cast lasts five seconds or less, this warning fires immediately. Use `Com
 For a status warning, choose the observation first. Losing a status early and reaching its expected expiry are different events.
 
 ```rescript
-onGainsEffect(
+EffectReminder.personal(
   "laser-soon",
   {effectId: One("953")},
   callout("faceLaserOut"),
-  ~condition=isEffectTarget,
-  ~delayMs=beforeExpiry(3000.0),
+  ~leadMs=3000.0,
 )
 onLosesEffect("veil-down", {effectId: One("307"), target: "Ice Veil"}, callout("targetVeil"))
 ```
 
-`isEffectTarget` checks whether the player received the status. On gain, use `~delayMs=Fixed(3000.0)` for three seconds after receipt or `~delayMs=beforeExpiry(3000.0)` for three seconds before the reported duration ends. A shorter duration warns immediately. Early removal does not cancel a scheduled warning automatically. Use `bindEffect` for explicit cancellation or state updates. On loss, a delay such as `~delayMs=750.0` starts at removal.
+`EffectReminder.personal` warns the affected player only while the status is active. A refresh from the same source moves the deadline. Different sources have independent deadlines. A positive duration shorter than the lead time warns immediately.
+
+Pass `~updateState` to `EffectReminder.personal` to record an assignment immediately. [Zeromus Extreme](../src/content/encounters/06-ew/trials/zeromus-ex/ZeromusExtremeEncounter.res) excludes the lightning player from a stack before the spread reminder fires. Cancelling the reminder leaves the recorded assignment intact.
+
+Use `EffectReminder.personalDecision` if the advice depends on information that arrives during the delay. The callback receives the original gain and the current state. It runs only while the effect is active.
+
+```rescript
+EffectReminder.personalDecision(
+  "forward-march",
+  {effectId: One("E83")},
+  ~leadMs=8000.0,
+  guideForwardMarch,
+)
+```
+
+For warnings that should survive early removal, use `onGainsEffect`. `isEffectTarget` checks whether the player received the status. On gain, use `~delayMs=Fixed(3000.0)` for three seconds after receipt or `~delayMs=beforeExpiry(3000.0)` for three seconds before the reported duration ends. A shorter duration warns immediately. Early removal does not cancel a scheduled warning automatically. Use `bindEffect` for explicit cancellation or state updates. On loss, a delay such as `~delayMs=750.0` starts at removal.
+
+Pass `~cancelOn=arenaSeal` to `EffectReminder.personal` when an arena reset should also cancel the warning. For a party member’s status, use `task: EffectReminder.replaceOnRefresh()` with `guard: EffectReminder.isActive`. This keeps separate deadlines for each target, effect and source. See [Lapis Manalis](../src/content/encounters/06-ew/dungeons/lapis-manalis/LapisManalisEncounter.res) for both tide warnings.
+
+For a shared warning, store `EffectReminder.recipient(event)` for each participant and recheck the group at delivery. The recipient keeps the status identity, target name and reported duration. Use `EffectReminder.hasActiveEffect(world, member.effect)` before naming a participant. Guarding only the first gain can silence advice for everyone else. [Queen Eternal](../src/content/encounters/07-dt/trials/queen-eternal/QueenEternalEncounter.res) filters the collected targets with `EffectReminder.hasActiveEffect` and clears the list even when no one remains.
+
+For phase checks or mutually exclusive statuses, use `bindEffect` with the [EffectReminder helpers](../src/content/EncounterDefinition.res). Check the recipient at receipt and recheck the status at delivery. Use `ReplacePending` when a refresh should replace the previous deadline.
+
+```rescript
+bindEffect({
+  id: "pyretic",
+  eventKind: GainsEffect,
+  match: {effectId: One("B52")},
+  condition: EffectReminder.isTarget,
+  delayMs: EffectReminder.beforeExpiry(1000.0),
+  task: {policy: ReplacePending},
+  guard: EffectReminder.isActive,
+  alert: authoredAlert("pyretic.text"),
+})
+```
+
+The guard checks the same source, target and effect ID. Combine it with the encounter's phase condition if the warning expires at a phase boundary, as in [Dragonsong's Reprise](../src/content/encounters/06-ew/ultimates/dragonsongs-reprise/DsrDragons.res).
 
 For head markers and tethers, pass the ID or group of IDs directly. Decide who needs the warning separately from which actors match the log line.
 
@@ -150,6 +205,23 @@ When several simple casts share a source, use `let cast = castFrom(boss)`. Each 
 
 Use `ActionEffect` for each affected target and `ActionExecution` for one observation per action. An execution carries the caster and ability fields from the first received 21 or 22 row, including when the first target row is missing. Target fields belong to `ActionEffect`. The same source, ability and packet sequence identify a single action until the next territory entry or source reset. Choosing which executions belong to a mechanic round still belongs to the encounter.
 
+For a personal number such as [Fleeting Impulse](../src/content/encounters/06-ew/raids/p4s/P4sActs.res), keep a `NumberedHits.t` in encounter state and clear it to `[]` when the sequence resets.
+
+1. Declare the `ActionExecution` rule first. Save the result of `NumberedHits.record(hits, key)` using the execution key.
+2. In the matching `ActionEffect` rule, filter for the player and call `NumberedHits.claimPersonal(hits, key)`. For `Some((updated, number))`, save `updated` and announce `number`. For `None`, leave state unchanged.
+
+If the player's first hit arrives after the second attack, it still gets number 1. Repeated targets and targets from a cleared sequence stay silent. A time-based suppression window can also hide a valid hit from another attack.
+
+For a fixed number of marked players, use `EncounterActors.addDistinctPlayer`. It returns the updated list only for a new player ID. Clear incomplete lists when the mechanic resolves.
+
+For markers or casts that arrive together over a short interval, see [Dark Sphere](../src/content/encounters/06-ew/raids/p6s/P6sEncounter.res). Declare the delayed rule first and open a `TargetWindow` in its `updateState`. The following collector adds each target, including the first. At the deadline, read `TargetWindow.marked` with the current player ID and close the window. Also close it when canceling the call. An unknown player or empty list yields `None`. Use this pattern only when the mechanic allows a decision from the observed recipients at the deadline.
+
+When a call depends on who **missed** an attack, collect the full target list as in [Glaukopis](../src/content/encounters/06-ew/raids/p12s/P12sTankCleaves.res). Start an `ActionTargets` collection on `ActionExecution` before processing the first target. Feed each `ActionEffect` through `ActionTargets.read` and save the result of `ActionTargets.observe`. A direct hit can be checked with `ActionTargets.includes` immediately. Require `ActionTargets.complete` before inferring a miss. The encounter owns the collection deadline and reset.
+
+Several executions can contribute to one decision. In [P8S Flare](../src/content/encounters/06-ew/raids/p8s/P8sDoor.res), `ActionTargets.register` opens a list per execution and `ActionTargets.collect` routes each effect to the matching list. `KeepPending` preserves the first deadline while later executions still register. `completePlayers` checks every registered list. The encounter still has to check any required number of attacks, distinct players or party members, as in [R4S Mustard](../src/content/encounters/07-dt/raids/r4s/R4sWallBoss.res).
+
+For calls naming the primary target, wait for `targetIndex: 0` from the current execution. A secondary target can establish that the attack happened, but cannot identify the primary target.
+
 | Scope                                      | State and pending-work lifetime                                                                      |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | `encounter` (default for log rules/groups) | Starts lazily on matching input; closes on encounter reset                                           |
@@ -159,9 +231,11 @@ Use `ActionEffect` for each affected target and `ActionExecution` for one observ
 
 An encounter can declare `resetOn` using log matchers or an observed game-combat transition. Use `{ combatTransition: "entered" }`, `"left"`, or `"changed"` to reset on one or both edges. Numbered combat logs and Overlay callbacks share the same rule. Initial, repeated and restored snapshots establish no transition.
 
+A new territory log (01) ends territory work even when the zone ID repeats. This clears suppression windows and cancels outstanding queries before the engine processes their deadlines. An unchanged zone snapshot preserves them. Encounters with a `rootActor` also discard their actor state and pending mechanics on entry. Other encounters leave same-zone timeline progression to KDL.
+
 On a combat-entry reset, the same observation can start a fresh KDL timeline after encounter state and pending work are cleared. A matching explicit log reset takes precedence if both reset rules match the input.
 
-Declare `rootActor(event)` only when a single persistent primary actor defines the encounter lifetime; omit it for multi-boss or intentional replacement actors. It receives the same normalized event fields as trigger callbacks. Source loss clears pending work. Replays must exercise resets and actor replacement, not just the successful mechanic.
+Declare `rootActor(event)` only when a single persistent primary actor defines the encounter lifetime; omit it for multi-boss or intentional replacement actors. It receives the same normalized event fields as trigger callbacks. Defeating the root cancels its pending work. Late matching rows from that actor cannot restart it or cancel a replacement actor’s alarms and position queries. The engine tracks each defeated root independently until the next territory entry or source reset. An `AddedCombatant` or `CombatantMemory` Add for the same ID allows it to bind again. A memory Change alone does not. Source loss clears pending work. Replays must exercise resets and actor replacement, not just the successful mechanic.
 
 ## State and delayed rules
 
@@ -179,6 +253,8 @@ Callbacks are synchronous and receive read-only observations. Return replacement
 | `postRun`                     | Return a validated decision: output, next state, retractions or task cancellation |
 
 Set the encounter-wide state type through `initialState`. Later rules see committed replacements in declaration order.
+
+Phase tasks, including position query timeouts and watch retries, must be due strictly before the phase closes. A scheduled KDL step change cancels work due at or after the change even if the next input arrives late. Encounter and territory tasks keep their own lifetimes.
 
 Delayed work sees the original event/capture with state and world at its logical deadline. Receipt hooks run before pending-task policy is applied. `instance(event)` separates private state. A task policy applies to one pending invocation per rule or event group, owner, and instance. Use `task.key` when several pending invocations within that scope need separate identities.
 
@@ -387,9 +463,10 @@ R9S includes all 25 source reaction declarations and English/Korean text. Its tw
 
 1. Add both catalogs, source attribution and a replay fixture for the mechanic.
 2. Run `bun run check:content` using the [development commands](development.md#commands).
-3. Test successful output, missing/stale evidence, wrong sources, repeat occurrences, reset/source loss and delayed boundaries.
-4. Check translated text, concurrent output, diagrams and narrow layouts in the browser when presentation changes.
-5. Verify changed host dependencies with real ACT input before describing them as supported.
+3. Test a complete pull first. Include both cast and resolution. Assert the assigned role, alert count, deadlines and next forecast against the mechanic. A resolution used for recovery must preserve an assignment already established by the cast.
+4. Then omit the cast or join mid-pull. Assert what remains knowable and when specific guidance can resume. Cover stale evidence, wrong sources, repeat occurrences, reset/source loss and delayed boundaries.
+5. Check translated text, concurrent output, diagrams and narrow layouts in the browser when presentation changes.
+6. Verify changed host dependencies with real ACT input before describing them as supported.
 
 Verification operates on compiled registrations and their composed catalogs. `verifyContent.inspect` reports missing alert/speech keys; `inspectTimeline` reports unmatched visible event labels; translation checks include all authored alternatives and inactive paths. [Translation diagnostics](translation-contract.md#validation) describes coverage and its limits. Replay establishes fixture behavior, not complete encounter or regional support.
 

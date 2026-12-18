@@ -374,3 +374,30 @@ check("r7s", "recovers from Korean late-phase actions without rewinding on earli
     [{"messageKey": "wallIn.lariat.right"}],
   )
 })
+
+check("r7s", "a late Impact target cannot discard the next seed assignments", () => {
+  let run = driver()
+  let impact = Input.action("A56E", boss, None)
+  run.log(100.0, impact)->ignore
+  run.log(2000.0, seed("10FF0002"))->ignore
+  run.log(2100.0, impact)->ignore
+  run.log(2200.0, seed("10FF0003"))->ignore
+  run.log(2300.0, seed("10FF0004"))->ignore
+  partial(run.log(2400.0, seed("10FF0005")).alerts, [{"messageKey": "puddles"}])
+})
+
+check("r7s", "counts only distinct players for Sinister Seeds", () => {
+  let run = driver()
+  ["10FF0002", "10FF0003", "10FF0004", "E0000000", boss.id]->Array.forEach(id =>
+    equal(run.log(100.0, seed(id)).alerts, [])
+  )
+  partial(run.log(110.0, seed("10FF0005")).alerts, [{"messageKey": "puddles"}])
+})
+
+check("r7s", "does not assign puddles before player identity is known", () => {
+  let run = createDriver(entry, "r7s", None, None)
+  run.next(Driver.wire(Input.zone(1.0, 0.0, "4ED")))->ignore
+  ["10FF0002", "10FF0003", "10FF0004", "10FF0005"]->Array.forEach(id =>
+    equal(run.log(100.0, seed(id)).alerts, [])
+  )
+})

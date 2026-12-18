@@ -32,19 +32,16 @@ external readFile: (string, @as("utf8") _) => string = "readFileSync"
 @val @scope("JSON") external stringify: 'value => string = "stringify"
 @get external environment: context => environment = "environment"
 @send external watch: (context, string) => unit = "addWatchFile"
-@get external timelinePlan: TimelineTranslations.compiled => TimelineCompiler.plan = "plan"
 
 // Vite passes the file loader's context as its JavaScript receiver.
 let withContext: ((context, string) => option<string>) => string => option<string> = %raw(
   "callback => function(id) { return callback(this, id); }"
 )
 
-type bundleTimeline = {sha256: string, plan: TimelineCompiler.plan}
-type assets = {
-  catalogs: ContentCatalog.catalogs,
-  messageContract: ContentCompiler.contract,
-  timeline: option<bundleTimeline>,
-}
+type bytes
+@module("node:zlib")
+external compress: (string, @as(json`{"level":9}`) _) => bytes = "deflateRawSync"
+@send external base64: (bytes, @as("base64") _) => string = "toString"
 
 // Keep compiled data independent of the loader's runtime imports so UI changes
 // do not invalidate the largest asset in the production build.
@@ -64,14 +61,7 @@ let loaderSource =
   "import { globals, encounters } from " ++
   stringify(dataId) ++
   ";\n" ++
-  "import { mergeCatalogs } from \"#src/compiler/ContentCompiler.res.js\";\n" ++
-  "import { createCompiled } from \"#src/engine/timeline/TimelineDocument.res.js\";\n" ++
-  "export function loadEncounterAssets(directory) {\n" ++
-  "  const { catalogs, messageContract, timeline } = JSON.parse(encounters[directory]);\n" ++
-  "  return {\n" ++
-  "    catalogs: mergeCatalogs(catalogs, globals), messageContract,\n" ++
-  "    timeline: timeline && createCompiled({ sha256: timeline.sha256 }, timeline.plan),\n" ++
-  "  };\n" ++ "}\n"
+  "import { load } from \"#src/compiler/BundledContent.res.js\";\n" ++ "export const loadEncounterAssets = directory => load(globals, encounters, directory);\n"
 
 let loadAll = (context, contentRoot) => {
   let read = file => {
@@ -103,12 +93,19 @@ let loadAll = (context, contentRoot) => {
     let catalogs = sources(folder)
     let source = exists(file) ? Some(read(file)) : None
     let compiled = ContentCompiler.compileContent(catalogs, globals, source)
-    let timeline = switch (source, compiled.timeline) {
+    let timeline: option<BundledContent.timeline> = switch (source, compiled.timeline) {
     | (Some(source), Some(timeline)) =>
-      Some({sha256: sha256()->updateHash(source)->digestHex, plan: timelinePlan(timeline)})
+      Some({
+        sha256: sha256()->updateHash(source)->digestHex,
+        compressedPlan: timeline.TimelineDocument.plan->stringify->compress->base64,
+      })
     | _ => None
     }
-    let assets: assets = {catalogs, messageContract: compiled.messageContract, timeline}
+    let assets: BundledContent.entry = {
+      catalogs,
+      messageContract: compiled.messageContract,
+      timeline,
+    }
     (directory, stringify(assets))
   })
   renderData(globals, fromEntries(entries))

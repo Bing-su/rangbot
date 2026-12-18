@@ -113,7 +113,6 @@ test(
     )
     let grouped = rule({
       "id": "group-counter",
-      "eventGroup": "chat",
       "events": {
         "gameLog": {
           "match": match,
@@ -155,7 +154,6 @@ test(
 test("rejects an event group whose event kinds declare no handlers", () => {
   let empty = rule({
     "id": "empty",
-    "eventGroup": "casts",
     "events": {"StartsUsing": [], "StartsUsingExtra": []},
   })
   Vitest.expect(() => compile("empty-event-group", [empty], ()))->throws(
@@ -167,7 +165,6 @@ test("handles an action once while delivering every target row in input order", 
   let caster: Input.actor = {id: "400000AB", name: "Boss"}
   let execution = rule({
     "id": "execution",
-    "eventGroup": "effects",
     "events": {
       "ActionExecution": {
         "match": {"abilityId": "A001"},
@@ -239,7 +236,6 @@ let resolve = ({localState}: localContext) => count(countLocal(localState))
 let eventGroup = (round, handlers) =>
   rule({
     "id": "collection",
-    "eventGroup": "collection",
     "round": round,
     "events": {"gameLog": handlers},
   })
@@ -464,7 +460,6 @@ test("keeps territory state across pulls without exposing uninitialized fight da
   let territory = rule({
     "id": "observe",
     "scope": "territory",
-    "eventGroup": "chat",
     "condition": ({state}: territoryContext) => {
       equal(state, None)
       true
@@ -661,7 +656,6 @@ test("replaces an unnamed pending task only within its own instance", () => {
     let actor: Input.actor = {id: "40000001", name: "Boss"}
     let mixed = rule({
       "id": "mixed",
-      "eventGroup": "mixed",
       "events": {
         "gameLog": {"match": {"code": "0038", "text": "queue"}, "delayMs": 50, "alert": warn},
         "StartsUsing": {

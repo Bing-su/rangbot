@@ -184,3 +184,52 @@ verify("rejects the same literal discriminator across equally gated options", ()
     }
   }; }`)
   , Message("Conflicting options in first/main/choice: normal/late")))
+
+verify("uses ordinary entry during a pull and only the checkpoint on cold recovery", () => {
+  let document = model(`phase fight {
+    step waiting { enter Ability id=START; }
+    step recovery {
+      enter Ability id=NEXT resume-at=1
+      event late 2 name="Late"
+    }
+    step normal {
+      enter Ability id=NEXT
+      event early 0.5 name="Early"
+    }
+  }`)
+  let normal = begin(document)->hit(1000.0, "NEXT")
+  equal(normal.timelineError, None)
+  equal(normal->tick(1500.0)->due, [("fight/normal/early", 1500.0)])
+  let cold = initial(document)->hit(1000.0, "NEXT")
+  equal(cold.timelineError, None)
+  equal(cold->tick(2000.0)->due, [("fight/recovery/late", 2000.0)])
+})
+
+verify("prefers a guarded checkpoint to an unguarded recovery in a waiting step", () => {
+  let document = model(`phase fight {
+    step waiting { enter Ability id=START; }
+    step normal { enter Ability id=NEXT from="fight/waiting" resume-at=2; }
+    step recovery { enter Ability id=NEXT resume-at=1; }
+  }`)
+  equal((begin(document)->hit(1000.0, "NEXT")).phaseId, Some("fight/normal"))
+  equal((initial(document)->hit(1000.0, "NEXT")).phaseId, Some("fight/recovery"))
+})
+
+verify("uses a broad fallback only when no ordinary option matches", () => {
+  let document = model(`phase fight { step main {
+    enter Ability id=START
+    branch choice open=0 close=3 {
+      option recovery fallback=#true {
+        when Ability { regex "id" "A[0-9]+"; }
+        event late 1 name="Late"
+      }
+      option normal {
+        when Ability id=A1
+        event early 0.5 name="Early"
+      }
+    }
+  }; }`)
+  let running = begin(document)
+  equal(running->hit(500.0, "A1")->tick(1000.0)->due, [("fight/main/choice/normal/early", 1000.0)])
+  equal(running->hit(500.0, "A2")->tick(1500.0)->due, [("fight/main/choice/recovery/late", 1500.0)])
+})

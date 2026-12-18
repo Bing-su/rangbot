@@ -9,13 +9,13 @@ type action = {...ActionExecutions.fields, targetSnapshot: snapshot}
 type observation = {state: state, event: action, world: Evidence.world, nowMs: float}
 type rubyRoute = {stones: array<rubyStone>, notBeforeMs: float}
 type routeContext = {
-  ...observation,
+  state: state,
+  world: Evidence.world,
+  nowMs: float,
   capture: rubyRoute,
   query?: Position.outcome,
 }
 
-let executionKey = (event: action) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 let quadrants = ["NW", "NE", "SE", "SW"]
 let raySpells = ["7703", "7704", "7705", "7706"]
 let expectedSafe = [2, 2, 1, 1]
@@ -74,14 +74,6 @@ let collectStone = ({state, event, world}: observation) => {
     {...state, cluster: otherStones->Array.concat([{actor, wave}])}
   | _ => state
   }
-}
-
-let newCluster = ({state, event}: routeContext) =>
-  state.clusterAction->Null.toOption != Some(executionKey(event))
-
-let markCluster = ({state, event}: routeContext) => {
-  ...state,
-  clusterAction: Null.make(executionKey(event)),
 }
 
 let captureCluster = ({state, nowMs}: routeContext): rubyRoute => {
@@ -170,12 +162,10 @@ let rules = [
     match: {abilityId: Many(raySpells), source},
     updateState: collectStone,
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "topaz-cluster",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7702"), source},
-    condition: newCluster,
-    updateState: markCluster,
     capture: captureCluster,
     request: requestCluster,
     postRun: warnCluster,

@@ -6,7 +6,7 @@ type direction =
   | @as("left") ToLeft
 let directionKey = (value: direction) => (value :> string)
 
-type reload = {actions: array<string>, failed: array<int>}
+type reload = {loaded: int, failed: array<int>}
 type state = {
   armaments: int,
   ketudukeActive: bool,

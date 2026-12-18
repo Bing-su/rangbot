@@ -34,13 +34,14 @@ let wrathLeapAndCauterize_postRun = context =>
     Rules.alerts([authoredAlert("cauterizeMarker.diveOnYou", ~options={severity: Alarm})])
   | _ => {}
   }
-let wrathThunderCollect_updateState = ({state, event}: context) =>
+let beforeDragons = ({state}: context) => DsrPhases.order(state.phase) < DsrPhases.order(Dragons)
+let rememberThunder = ({state, event}: context) =>
   if hasTarget(state.thunder, id => id == event.targetId) {
     state
   } else {
     {...state, thunder: state.thunder->Array.concat([playerTarget(event)])}
   }
-let wrathThunderTargets_postRun = ({state}: context): Rules.decision => {
+let warnThunderTargets = ({state}: context): Rules.decision => {
   let targets =
     state.thunder->Array.toSorted((left, right) => String.compare(left.name, right.name))
   let alerts = switch (targets->Array.get(0), targets->Array.get(1)) {
@@ -165,7 +166,7 @@ let rules = [
     guard: spearTankLb_guard,
     alert: authoredAlert("limitBreak.text", ~options={severity: Alarm}),
   }),
-  onActionEffect(
+  onActionExecution(
     "wrath-twisting-dive",
     {abilityId: One("6B8B"), source: "Vedrfolnir"},
     callout("twistingDive.text"),
@@ -182,23 +183,27 @@ let rules = [
     id: "wrath-thunder-collect",
     eventKind: ActionEffect,
     match: thunder,
-    updateState: wrathThunderCollect_updateState,
+    condition: beforeDragons,
+    updateState: rememberThunder,
   }),
-  onActionEffect(
-    "wrath-thunder-you",
-    thunder,
-    callout("thunder.text"),
-    ~condition=isYou,
-    ~delayMs=2500.0,
-    ~suppressMs=1000.0,
-  ),
+  bindAbility({
+    id: "wrath-thunder-you",
+    eventKind: ActionEffect,
+    match: thunder,
+    condition: isYou,
+    delayMs: Fixed(2500.0),
+    suppressMs: Fixed(1000.0),
+    guard: beforeDragons,
+    alert: authoredAlert("thunder.text"),
+  }),
   bindAbility({
     id: "wrath-thunder-targets",
     eventKind: ActionEffect,
     match: thunder,
     delayMs: Fixed(2800.0),
     suppressMs: Fixed(1000.0),
-    postRun: wrathThunderTargets_postRun,
+    guard: beforeDragons,
+    postRun: warnThunderTargets,
   }),
   bindEffect({
     id: "death-doom",

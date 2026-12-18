@@ -18,8 +18,7 @@ let safeName = safe =>
 
 let collectModel = ({state, event}: context) =>
   switch models.get(event.abilityId) {
-  // A fourth observation invalidates the sequence. More casts cannot repair it.
-  | Some(safe) if state.safe->Array.length < 4 => {safe: state.safe->Array.concat([safe])}
+  | Some(safe) => {safe: HuntCasts.collectTriple(state.safe, safe)}
   | _ => state
   }
 

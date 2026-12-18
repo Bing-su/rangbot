@@ -265,3 +265,38 @@ check(
     )
   },
 )
+
+[true, false]->Array.forEach(accelerated =>
+  check(
+    "euphrosyne",
+    `cancels a removed Spinner at both deadlines (accelerated ${Bool.toString(accelerated)})`,
+    () => {
+      let run = pull()
+      run.log(2000.0, Input.gain("D3B", nymeia, me, Some("00"), Some(20.0)))->ignore
+      if accelerated {
+        run.log(3000.0, "Tether 23:10000001:Player:40000002:Althyk:0000:0000:00DF:0:0:0")->ignore
+      }
+      run.log(
+        4000.0,
+        "StatusRemove 1E:D3B:Effect:0.00:40000003:Nymeia:10000001:Player:00:50000:50000",
+      )->ignore
+      equal(run.tick(14500.0).alerts, [])
+      equal(run.tick(20000.0).alerts, [])
+    },
+  )
+)
+
+check(
+  "euphrosyne",
+  "keeps the normal Spinner deadline when another player loses the effect",
+  () => {
+    let run = pull()
+    run.log(2000.0, Input.gain("D39", nymeia, me, Some("00"), Some(20.0)))->ignore
+    run.log(
+      4000.0,
+      "StatusRemove 1E:D39:Effect:0.00:40000003:Nymeia:10000002:Other:00:50000:50000",
+    )->ignore
+    equal(run.tick(19999.0).alerts, [])
+    partial(run.tick(20000.0).alerts, [{"messageKey": "lookAwayNymeia", "dueMs": 20000.0}])
+  },
+)

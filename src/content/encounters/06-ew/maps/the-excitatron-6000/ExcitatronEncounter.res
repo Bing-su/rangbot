@@ -69,7 +69,6 @@ let rareSpawn = (id, npcNameId) =>
 
 let riddleOfFrost = bindFrost({
   id: "riddle-of-frost",
-  eventGroup: "frost",
   match: {source: sphinx},
   events: {
     cast: {

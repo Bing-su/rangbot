@@ -22,6 +22,9 @@ let order = phase =>
   | Done => 4
   }
 let current = (state: state) => state.oracle->Null.toOption
+let personalReminder = (phase, context: EffectReminder.context<state>) =>
+  current(context.state) == Some(phase) && EffectReminder.isTarget(context)
+
 let advancesOracle = ({event, state}: context) =>
   if event.abilityId == "9D28" && current(state) != Some(Crystallize) {
     false

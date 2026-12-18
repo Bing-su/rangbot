@@ -9,20 +9,10 @@ type shadow = Fight.captured<shadowCapture>
 
 let boss = Fight.boss
 let info = {severity: Info}
-let phases = matchAbility([
-  ("A3C8", "adds"),
-  ("A3CB", "rage"),
-  ("A3C1", "moonlight"),
-  ("A471", "twofold"),
-  ("A477", "champion"),
-  ("A478", "champion"),
-])
-let phaseIds = phases.keys
 let elements = ["1127", "1128"]
 let markers = ["005D", "008B"]
 let shadows = ["A3E0", "A3E1"]
 let dashes = ["A3C2", "A3C3"]
-let cancelPhaseWork: taskCancellation = {triggerId: Many(["phase", "phase-two"])}
 let moonlitShadow = Wolves.moonlitShadow
 
 let nextMoonlightCount = (count, observedPull) =>
@@ -39,29 +29,6 @@ let group = duration =>
   } else {
     3
   }
-
-let changePhase = ({state, event}: context) => {
-  let moonlight = event.abilityId == "A3C1" ? Null.make(0) : Null.null
-  {
-    ...state,
-    phase: phases.get(event.abilityId)->Option.getOr(state.phase),
-    group: 0,
-    element: Null.null,
-    predation: 0,
-    surges: 0,
-    firstTarget: Null.null,
-    markerWave: 0,
-    spread: false,
-    stack: Null.null,
-    shadowCount: moonlight,
-    cleaves: Dict.make(),
-    dash: moonlight,
-    barrage: [],
-    circuitStart: Null.null,
-    circuitPlatform: Null.null,
-    circuitWave: 0,
-  }
-}
 
 let ownTether = ({event, world}: context) => world.player.matches(event.sourceId)
 let warnTether = ({event}: context): decision<state> => {
@@ -218,13 +185,6 @@ let warnSecond = ({state}: context): decision<state> =>
   }
 
 let rules = [
-  bindAbility({
-    id: "phase",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(phaseIds), source: "Howling Blade"},
-    suppressMs: Fixed(1000.0),
-    updateState: changePhase,
-  }),
   bindTether({
     id: "pack-tether",
     eventKind: Tether,
@@ -259,7 +219,7 @@ let rules = [
     match: {effectId: One("B7D")},
     condition: firstPop,
     delayMs: Computed(Fight.receiveDuration),
-    task: {cancelOn: cancelPhaseWork},
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     guard: inAdds,
     suppressMs: Fixed(1000.0),
     postRun: warnPop(Info, _ => true),
@@ -278,7 +238,7 @@ let rules = [
     match: {effectId: One("B7D")},
     condition: secondPop,
     delayMs: Computed(Fight.receiveDuration),
-    task: {cancelOn: cancelPhaseWork},
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     guard: inAdds,
     suppressMs: Fixed(1000.0),
     postRun: warnPop(Alarm, state => [1, 3, 5]->Array.includes(state.surges)),
@@ -295,24 +255,24 @@ let rules = [
     eventKind: HeadMarker,
     match: {markerId: Many(markers)},
     condition: stackingPhase,
-    task: {cancelOn: {triggerId: Many(["phase", "phase-two", "circuit-end"])}},
+    task: {cancelOn: R8sPhases.cancelCircuit},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),
     postRun: warnStackSpread,
   }),
-  bindAbility({
+  bindExecution({
     id: "moonlight-count",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(shadows), source: moonlitShadow},
     updateState: countShadow,
   }),
-  bindPositionCast({
+  bindPositionExecution({
     id: "moonlight-quadrants",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(shadows), source: moonlitShadow},
     condition: shadowReady,
     delayMs: Fixed(100.0),
-    task: {cancelOn: cancelPhaseWork},
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     capture: captureShadow,
     guard: sameShadow,
     request: requestShadow,
@@ -329,7 +289,7 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: Many(dashes), source: moonlitShadow},
     condition: dashIs(2),
-    task: {cancelOn: cancelPhaseWork},
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     delayMs: Computed(Fight.castDuration),
     postRun: warnSecond,
   }),
@@ -338,7 +298,7 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: Many(dashes), source: moonlitShadow},
     condition: dashIs(4),
-    task: {cancelOn: cancelPhaseWork},
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     delayMs: Computed(afterCast),
     alert: authoredAlert("cardinals"),
   }),

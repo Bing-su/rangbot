@@ -23,7 +23,7 @@ type request = {
 type utterance
 type service
 type timer
-type active = {request: request, utterance: utterance, timer: timer}
+type active = {request: request, utterance: utterance, timer: timer, started: bool}
 
 @new external createUtterance: string => utterance = "SpeechSynthesisUtterance"
 @set external setLanguage: (utterance, string) => unit = "lang"
@@ -90,17 +90,21 @@ and start = request => {
     on(utterance, "start", () => {
       currentUtterance(utterance)->Option.forEach(current => {
         // Native voice initialization can finish after the mechanic's deadline.
-        if now() >= request.expiresAt {
+        let remaining = request.expiresAt -. now()
+        if remaining <= 0.0 {
           finish(Expired, true)
-        } else {
+        } else if !current.started {
+          // A native service can omit both terminal events after starting.
           clearTimeout(current.timer)
+          let timer = setTimeout(() => finish(Expired, true), remaining)
+          active := Some({...current, timer, started: true})
           notify(request, Started)
         }
       })
     })
     on(utterance, "end", () => finish(Ended, false))
     on(utterance, "error", () => finish(Failed, false))
-    active := Some({request, utterance, timer})
+    active := Some({request, utterance, timer, started: false})
     speakUtterance(synthesis, utterance)
   } catch {
   | _ =>
@@ -126,21 +130,18 @@ let cancel = () => {
   discarded->Array.forEach(request => notify(request, Cancelled))
   stopActive()
 }
-let cancelOwner = owner => {
-  pending :=
-    pending.contents->Array.filter(request => {
-      if request.owner == Some(owner) {
-        notify(request, Cancelled)
-        false
-      } else {
-        true
-      }
-    })
-  if active.contents->Option.mapOr(false, current => current.request.owner == Some(owner)) {
+let cancelOwners = owners => {
+  let closed = (request: request) => request.owner->Option.mapOr(false, id => owners->Set.has(id))
+  // Drop all cancelled requests before stopActive can hand off to another owner.
+  let (discarded, retained) = pending.contents->Array.partition(closed)
+  pending := retained
+  discarded->Array.forEach(request => notify(request, Cancelled))
+  if active.contents->Option.mapOr(false, current => closed(current.request)) {
     stopActive()
     next()
   }
 }
+let cancelOwner = owner => cancelOwners([owner]->Set.fromArray)
 let speak = (text, language, options: options) => {
   let expiresAt = switch options.expiresAt {
   | Some(time) => time

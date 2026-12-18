@@ -60,7 +60,7 @@ let encounter = define({
     gladiatorCast("ring-of-might-inner", One("763F"), callout("outsideInner")),
     gladiatorCast("ring-of-might-middle", One("7640"), callout("outsideMiddle")),
     gladiatorCast("ring-of-might-outer", One("7641"), callout("outsideOuter")),
-    onActionEffect(
+    onActionExecution(
       "ring-of-might-followup",
       {abilityId: Many(["763F", "7640", "7641"]), source: gladiator},
       callout("global.getIn", ~options=info),
@@ -69,7 +69,7 @@ let encounter = define({
     gladiatorCast("rush-of-might-close", One("763A"), callout("behindClose")),
     gladiatorCast("rush-of-might-middle", One("763B"), callout("behindMiddle")),
     gladiatorCast("rush-of-might-far", One("763C"), callout("behindFar")),
-    onActionEffect(
+    onActionExecution(
       "rush-of-might-followup",
       {abilityId: One("763D"), source: gladiator},
       callout("moveThrough", ~options=info),
@@ -77,14 +77,14 @@ let encounter = define({
     ),
     shadowCast("show-of-strength", One("74AE"), aoe()),
     shadowCast("firesteel-fracture", One("74AC"), tankBuster()),
-    onActionEffect(
+    onActionExecution(
       "infern-gale",
       {abilityId: One("74A2"), source: shadowcaster},
       knockback(),
       ~delayMs=1400.0,
       ~suppressMs=1000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "infern-well",
       {abilityId: One("74A7"), source: shadowcaster},
       callout("drawIn"),

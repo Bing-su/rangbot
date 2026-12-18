@@ -173,11 +173,11 @@ let rules = [
     match: {id: One("002D")},
     updateState: rememberTether,
   }),
-  onActionEffect(
+  onActionExecution(
     "light-dew",
     {abilityId: One("7D9D"), source: Data.sophia},
     callout("avoidHeadLaser", ~options={severity: Info}),
-    ~condition=({state, nowMs}: Data.stateTime) =>
+    ~condition=({state, nowMs}: executionCheck<state, 'world>) =>
       Data.activeClones(state.clones, nowMs)->Option.isSome,
   ),
   bindAbility({

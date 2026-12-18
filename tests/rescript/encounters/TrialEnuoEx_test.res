@@ -271,3 +271,37 @@ check(
     partial(run.alerts, [{"messageKey": "getMiddle", "dueMs": 12360.0}])
   },
 )
+
+check("enuo-ex", "Deep Freeze needs two distinct players at the first deadline", () => {
+  let run = driver()
+  let flare = target => Input.cast("C37C", boss, Some(target), None)
+  let partner: Input.actor = {id: "10000002", name: "Partner"}
+  run.log(100.0, flare(player))->ignore
+  run.log(110.0, flare(boss))->ignore
+  equal(run.tick(200.0).alerts, [])
+  run.log(1000.0, flare(player))->ignore
+  run.log(1010.0, flare(partner))->ignore
+  run.log(1020.0, flare({id: "10000003", name: "Third"}))->ignore
+  partial(run.tick(1100.0).alerts, [{"messageKey": "tankFlareKeepMoving"}])
+  run.log(2000.0, flare(partner))->ignore
+  run.log(2010.0, flare(partner))->ignore
+  run.log(2099.0, flare(player))->ignore
+  partial(run.tick(2100.0).alerts, [{"messageKey": "tankFlareKeepMoving"}])
+})
+
+check(
+  "enuo-ex",
+  "Deep Freeze resolves identity at delivery and forgets an unknown assignment",
+  () => {
+    let run = createDriver(entry, "enuo-ex", None, None)
+    run.next(Driver.wire(Input.zone(1.0, 0.0, "552")))->ignore
+    let flare = id => Input.cast("C37C", boss, Some({id, name: "Target"}), None)
+    run.log(100.0, flare(player.id))->ignore
+    run.log(110.0, flare("10000002"))->ignore
+    equal(run.tick(200.0).alerts, [])
+    run.log(300.0, flare("10000002"))->ignore
+    run.log(310.0, flare("10000003"))->ignore
+    run.log(350.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+    partial(run.tick(400.0).alerts, [{"messageKey": "awayFromFlaresKeepMoving"}])
+  },
+)

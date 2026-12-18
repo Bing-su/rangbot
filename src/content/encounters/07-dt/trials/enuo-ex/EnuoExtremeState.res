@@ -25,7 +25,6 @@ type world = {player: player, actorPosition: ActorPositionEvidence.read}
 type configured = {options: {gazeOrbStrat: string, addPhaseStrat: string}}
 type marker = {targetId: string, markerId: string}
 type markerContext = {state: state, event: marker}
-type partnerContext = {state: state, event: marker, world: world}
 
 @val external strategyNumber: string => float = "Number"
 

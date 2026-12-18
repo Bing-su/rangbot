@@ -1,7 +1,7 @@
 open EncounterDefinition
 module Data = NecronExtremeState
 
-type player = {matches: option<string> => bool, isRole: string => bool}
+type player = {id: option<string>, matches: option<string> => bool, isRole: string => bool}
 type world = {player: player}
 type blueMarker = {data0?: string}
 type blueContext = {event: blueMarker, world: world}
@@ -28,20 +28,19 @@ let mementoMori = ({state, event}: Data.castContext): decision<Data.state> => {
   }
 }
 
-let grandCross = ({state, event, world}: playerContext): decision<Data.state> => {
-  if state.grandCrossTargets->Array.includes(event.targetId) {
-    {}
-  } else {
-    let targets = state.grandCrossTargets->Array.concat([event.targetId])
-    if targets->Array.length < 4 {
-      {state: {...state, grandCrossTargets: targets}}
-    } else {
-      let spread = targets->Array.some(id => world.player.matches(Some(id)))
-      let key = spread ? "global.spread" : "global.getTowers"
-      {state: {...state, grandCrossTargets: []}, alerts: [authoredAlert(key, ~options=info)]}
+let grandCross = ({state, event, world}: playerContext): decision<Data.state> =>
+  switch EncounterActors.addDistinctPlayer(state.grandCrossTargets, event.targetId) {
+  | None => {}
+  | Some(targets) if targets->Array.length < 4 => {state: {...state, grandCrossTargets: targets}}
+  | Some(targets) =>
+    let next = {...state, grandCrossTargets: []}
+    switch world.player.id {
+    | None => {state: next, diagnostic: InsufficientEvidence}
+    | Some(id) =>
+      let key = targets->Array.includes(id) ? "global.spread" : "global.getTowers"
+      {state: next, alerts: [authoredAlert(key, ~options=info)]}
     }
   }
-}
 
 let countTower = ({state}: playerContext) => {...state, macabreTowers: state.macabreTowers + 1}
 let personal = ({event, world}: playerContext) => world.player.matches(Some(event.targetId))
@@ -83,19 +82,25 @@ let rules =
       ~condition=isTarget,
     ),
     onCast("large-raidwide", {abilityId: Many(["AE18", "AE24"])}, bigAoe()),
-    onActionEffect(
+    onActionExecution(
       "grand-cross-bait",
       {abilityId: One("AE18")},
       callout("global.baitPuddles", ~options={severity: Info}),
       ~suppressMs=1000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "grand-cross-bait-end",
       {abilityId: One("AE18")},
       callout("baitThenIntercards", ~options={severity: Info}),
       ~delayMs=26500.0,
       ~suppressMs=1000.0,
     ),
+    bindExecution({
+      id: "grand-cross-reset",
+      eventKind: ActionExecution,
+      match: {abilityId: Many(["AE18", "AE1C"])},
+      updateState: ({state}: Data.context) => {...state, grandCrossTargets: []},
+    }),
     bindMarker({
       id: "grand-cross-assignment",
       eventKind: HeadMarker,

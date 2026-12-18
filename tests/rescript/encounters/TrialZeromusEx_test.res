@@ -111,3 +111,32 @@ check(
     partial(run.tick(9000.0).alerts, [{"messageKey": "global.stopEverything", "severity": "alarm"}])
   },
 )
+
+check("zeromus-ex", "reschedules Forked Lightning and skips an early removal", () => {
+  let run = enter()
+  let player: Input.actor = {id: "10000001", name: "Player"}
+  let lightning = Input.gain("ED7", boss, player, Some("00"), Some(12.0))
+  run.log(100.0, lightning)->ignore
+  run.log(1100.0, lightning)->ignore
+  equal(run.tick(6100.0).alerts, [])
+  partial(run.tick(7100.0).alerts, [{"messageKey": "forkedLightning", "dueMs": 7100.0}])
+  run.log(15000.0, lightning)->ignore
+  run.log(
+    16000.0,
+    "StatusRemove 1E:ED7:Effect:0.00:40000001:Zeromus:10000001:Player:00:50000:50000",
+  )->ignore
+  equal(run.tick(21000.0).alerts, [])
+})
+
+check(
+  "zeromus-ex",
+  "excludes the lightning player from the stack before the spread reminder",
+  () => {
+    let run = enter()
+    let player: Input.actor = {id: "10000001", name: "Player"}
+    run.log(100.0, Input.gain("ED7", boss, player, Some("00"), Some(12.0)))->ignore
+    run.log(200.0, marker("003E", "10000002", "StackTarget"))->ignore
+    equal(run.tick(1200.0).alerts, [])
+    partial(run.tick(6100.0).alerts, [{"messageKey": "forkedLightning", "dueMs": 6100.0}])
+  },
+)

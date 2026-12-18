@@ -71,9 +71,9 @@ let encounter = define({
       {abilityId: Many(["62A9", "62C0"]), source: sanduruva},
       tankBuster(),
     ),
-    onActionEffect(
+    onActionExecution(
       "manusya-berserk",
-      {abilityId: Many(["62A1", "62BC"]), source: sanduruva, targetIndex: 0},
+      {abilityId: Many(["62A1", "62BC"]), source: sanduruva},
       callout("emptySpot", ~options={severity: Info}),
     ),
     onCast(

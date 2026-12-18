@@ -331,6 +331,36 @@ check(
   },
 )
 
+check("patch-trials", "moves the bomb deadline on refresh and skips a removed bomb", () => {
+  let {driver} = enter("zeromus", "490", ())
+  let bomb = Input.gain("A61", boss("Zeromus"), player, Some("00"), Some(10.0))
+  driver.log(1000.0, bomb)->ignore
+  driver.log(4000.0, bomb)->ignore
+  equal(driver.tick(8000.0).alerts, [])
+  partial(driver.tick(11000.0).alerts, [{"messageKey": "global.stopEverything", "dueMs": 11000.0}])
+  driver.log(15000.0, bomb)->ignore
+  driver.log(
+    16000.0,
+    "StatusRemove 1E:A61:Effect:0.00:40000001:Zeromus:10000001:Player:00:50000:50000",
+  )->ignore
+  equal(driver.tick(22000.0).alerts, [])
+})
+
+check("patch-trials", "drops a late fixed Asura reminder when a tick crosses the rotation", () => {
+  let {driver} = enter("asura", "470", ())
+  let source = boss("Asura")
+  driver.log(10.0, "260 104:0:0:0:0")->ignore
+  driver.log(100.0, "260 104:0:1:0:1")->ignore
+  // A late opening effect schedules its reminder exactly at the 238.5 s rotation.
+  let queued = driver.log(236500.0, Input.action("8C81", source, None))
+  equal(queued.logRuleTasks->Array.some(task => task.dueMs == 238500.0), true)
+  equal(driver.tick(239000.0).alerts, [])
+  partial(
+    driver.log(240000.0, Input.cast("8C83", source, None, None)).alerts,
+    [{"messageKey": "jump.in"}],
+  )
+})
+
 ["observed", "timed"]->Array.forEach(entry =>
   check(
     "patch-trials",
@@ -437,3 +467,52 @@ check(
     )
   })
 )
+
+check("patch-trials", "tracks bomb deadlines independently for different sources", () => {
+  let {driver} = enter("zeromus", "490", ())
+  let source = boss("Zeromus")
+  let second: Input.actor = {id: "40000002", name: "Zeromus"}
+  driver.log(1000.0, Input.gain("A61", source, player, Some("00"), Some(10.0)))->ignore
+  driver.log(2000.0, Input.gain("A61", second, player, Some("00"), Some(10.0)))->ignore
+  partial(driver.tick(8000.0).alerts, [{"messageKey": "global.stopEverything", "dueMs": 8000.0}])
+  partial(driver.tick(9000.0).alerts, [{"messageKey": "global.stopEverything", "dueMs": 9000.0}])
+})
+
+check("patch-trials", "keeps Gale Sphere directions through a late target of the setup", () => {
+  let {driver} = enter("golbez", "474", ())
+  let source = boss("Golbez")
+  let shadow: Input.actor = {id: "40000002", name: "Golbez's Shadow"}
+  let setup = index =>
+    Input.action("844D", source, Some({actionSequence: "A0", targetIndex: index, targetCount: 2.0}))
+  driver.log(100.0, setup(0.0))->ignore
+  driver.log(200.0, Input.action("844F", shadow, None))->ignore
+  driver.log(1200.0, setup(1.0))->ignore
+  driver.log(1300.0, Input.action("8450", shadow, None))->ignore
+  driver.log(1400.0, Input.action("8451", shadow, None))->ignore
+  driver.log(1500.0, Input.action("8452", shadow, None))->ignore
+  partial(
+    driver.alerts,
+    [
+      {
+        "messageKey": "galeSphere",
+        "values": {"first": "N", "second": "E", "third": "W", "fourth": "S"},
+      },
+    ],
+  )
+})
+
+check("patch-trials", "schedules one fixed Asura reminder across late target rows", () => {
+  let {driver} = enter("asura", "470", ())
+  driver.log(10.0, "260 104:0:0:0:0")->ignore
+  driver.log(100.0, "260 104:0:1:0:1")->ignore
+  let release = index =>
+    Input.action(
+      "8C81",
+      boss("Asura"),
+      Some({actionSequence: "A1", targetIndex: index, targetCount: 2.0}),
+    )
+  driver.log(97300.0, release(1.0))->ignore
+  driver.log(99000.0, release(0.0))->ignore
+  partial(driver.tick(99300.0).alerts, [{"messageKey": "iconDirection"}])
+  equal(driver.tick(101000.0).alerts, [])
+})

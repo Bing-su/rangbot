@@ -5,13 +5,12 @@ type pendingHydro = {route: hydroRoute, expiresAtMs: float}
 type claw = {side: string, atMs: float}
 type state = {
   march: Null.t<march>,
-  spinner: Null.t<string>,
+  spinner: Null.t<StatusEffects.identity>,
   hydro: array<hydroCast>,
   hydroRepeatKnown: bool,
   pendingHydro: Null.t<pendingHydro>,
   tetra: array<string>,
   tetraResolved: bool,
-  tetraAction: Null.t<string>,
   iceDartUntil: float,
   claw: Null.t<claw>,
   busters: dict<bool>,
@@ -42,7 +41,6 @@ let initialState = (): state => {
   pendingHydro: Null.null,
   tetra: [],
   tetraResolved: false,
-  tetraAction: Null.null,
   iceDartUntil: 0.0,
   claw: Null.null,
   busters: Dict.make(),

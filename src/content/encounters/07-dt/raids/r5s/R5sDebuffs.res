@@ -32,39 +32,47 @@ let betaMerge = duration => {
   }
 }
 
-// Initial durations are 23.5 or 31.5 seconds in Disco 1 and 9 or 19 seconds in Disco 2.
-let firstDiscoDurationMs = 21000.0
-let firstDisco = (context: context) =>
-  context.event.durationMs >= firstDiscoDurationMs && Fight.personal(context)
-let secondDisco = (context: context) =>
-  context.event.durationMs < firstDiscoDurationMs && Fight.personal(context)
-let cleanseDelay = ({event}: context) => ReactionTiming.remaining(event.durationMs, 5000.0)
+type burn = ShortBurn | LongBurn | CleanseThenBait | BaitThenCleanse
+type burnContext = EffectReminder.context<state>
 
-let warnBurn = ({event}: context): decision<state> =>
-  if event.durationMs >= firstDiscoDurationMs {
-    {
-      alerts: [
-        authoredAlert(
-          event.durationMs < 25000.0 ? "shortBurn" : "longBurn",
-          ~options={severity: Info, durationMs: 7000.0},
-        ),
-      ],
-    }
+// Disco 1 lasts 23.5 or 31.5 seconds. Disco 2 lasts 9 or 19 seconds.
+let burnPattern = durationMs =>
+  if durationMs < 14000.0 {
+    CleanseThenBait
+  } else if durationMs < 21000.0 {
+    BaitThenCleanse
+  } else if durationMs < 25000.0 {
+    ShortBurn
   } else {
-    {
-      alerts: [
-        authoredAlert(
-          event.durationMs < 14000.0 ? "cleanse" : "bait",
-          ~options={durationMs: 9000.0},
-        ),
-      ],
-    }
+    LongBurn
   }
 
-let remindBurn = ({event}: context): decision<state> => {
-  alerts: [
-    authoredAlert(event.durationMs < 14000.0 ? "bait" : "cleanse", ~options={durationMs: 8000.0}),
-  ],
+let burnReminderDelay = ({event}: burnContext) =>
+  switch burnPattern(event.durationMs) {
+  | ShortBurn | LongBurn => ReactionTiming.remaining(event.durationMs, 5000.0)
+  | CleanseThenBait | BaitThenCleanse => 11000.0
+  }
+
+let warnBurn = ({event}: burnContext): decision<state> => {
+  let preview = {severity: Info, durationMs: 7000.0}
+  let alert = switch burnPattern(event.durationMs) {
+  | ShortBurn => authoredAlert("shortBurn", ~options=preview)
+  | LongBurn => authoredAlert("longBurn", ~options=preview)
+  | CleanseThenBait => authoredAlert("cleanse", ~options={durationMs: 9000.0})
+  | BaitThenCleanse => authoredAlert("bait", ~options={durationMs: 9000.0})
+  }
+  {alerts: [alert]}
+}
+
+let remindBurn = (context: burnContext): decision<state> => {
+  let alerts = switch burnPattern(context.event.durationMs) {
+  // The frog bait follows the cleanse, even when the burn is already gone.
+  | CleanseThenBait => [authoredAlert("bait", ~options={durationMs: 8000.0})]
+  | _ if !EffectReminder.isActive(context) => []
+  | BaitThenCleanse => [authoredAlert("cleanse", ~options={durationMs: 8000.0})]
+  | ShortBurn | LongBurn => [authoredAlert("cleanse", ~options={countdownMs: 5000.0})]
+  }
+  {alerts: alerts}
 }
 
 let mergeAlert = (order, durationMs) =>
@@ -88,22 +96,16 @@ let rules = [
     id: "burn-first",
     eventKind: GainsEffect,
     match: {effectId: One("116D")},
-    condition: Fight.personal,
+    condition: EffectReminder.isTarget,
     postRun: warnBurn,
   }),
-  onGainsEffect(
-    "burn-cleanse",
-    {effectId: One("116D")},
-    callout("cleanse", ~options={countdownMs: 5000.0}),
-    ~condition=firstDisco,
-    ~delayMs=Computed(cleanseDelay),
-  ),
   bindEffect({
-    id: "burn-second",
+    id: "burn-reminder",
     eventKind: GainsEffect,
     match: {effectId: One("116D")},
-    condition: secondDisco,
-    delayMs: Fixed(11000.0),
+    condition: EffectReminder.isTarget,
+    delayMs: Computed(burnReminderDelay),
+    task: EffectReminder.replaceOnRefresh(),
     postRun: remindBurn,
   }),
   bindEffect({
@@ -119,11 +121,10 @@ let rules = [
     condition: Fight.personal,
     postRun: warnBeta,
   }),
-  onGainsEffect(
+  EffectReminder.personal(
     "wavelength-reminder",
     {effectId: Many(["116E", "116F"])},
     callout("merge"),
-    ~condition=Fight.personal,
-    ~delayMs=Computed(cleanseDelay),
+    ~leadMs=5000.0,
   ),
 ]

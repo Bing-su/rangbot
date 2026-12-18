@@ -380,3 +380,40 @@ check(
     partial(current.alerts, [{"messageKey": "global.getOut"}])
   },
 )
+
+[
+  ("Fafnir The Forgotten", "0156", "9F97", "fafnir-sharp-spike-call.avoidCleave"),
+  ("Ark Angel MR", "01D0", "A076", "angels-cloudsplitter-call.avoidCleave"),
+  ("Shadow Lord", "01D7", "9F67", "shadow-lord-unbridled-rage-call.avoidCleave"),
+]->Array.forEach(((name, marker, ability, avoid)) => {
+  let boss: Input.actor = {id: "40000001", name}
+  let cast = Input.cast(ability, boss, None, None)
+  let mark = `TargetIcon 1B:10000001:Player:0000:0000:${marker}:0000:0000:0000`
+  let start = () => {
+    let run = createDriver(registration, "jeuno-first-walk", None, None)
+    run.next(zone)->ignore
+    run.next(player)->ignore
+    run
+  }
+  check("jeuno-first-walk", `discards orphaned ${name} markers on resolution`, () => {
+    let run = start()
+    run.log(100.0, mark)->ignore
+    let resolution = Input.action(ability, boss, None)
+    run.log(6000.0, resolution)->ignore
+    run.log(20000.0, cast)->ignore
+    partial(run.tick(20500.0).alerts, [{"messageKey": avoid}])
+    run.log(30000.0, mark)->ignore
+    run.log(30010.0, resolution)->ignore
+    run.log(30100.0, cast)->ignore
+    partial(run.tick(30600.0).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+  })
+  check("jeuno-first-walk", `keeps one deadline for overlapping ${name} casts`, () => {
+    let run = start()
+    run.log(100.0, cast)->ignore
+    run.log(120.0, cast)->ignore
+    run.log(200.0, mark)->ignore
+    equal(run.tick(599.0).alerts, [])
+    partial(run.tick(600.0).alerts, [{"messageKey": "global.tankCleaveOnYou"}])
+    equal(run.tick(620.0).alerts, [])
+  })
+})

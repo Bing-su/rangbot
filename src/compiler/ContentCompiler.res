@@ -54,15 +54,48 @@ let mergeCatalogs = (
   deepFreeze(result)
 }
 
-type compileMerged = (ContentCatalog.catalogs, option<string>) => compiled
-let compileMergedContent: compileMerged = (catalogs, source) => {
-  catalogs,
-  messageContract: ContentMessages.messageContract(catalogs),
-  timeline: source->Option.map(source =>
+let compileTimeline = (catalogs: ContentCatalog.catalogs, source) =>
+  source->Option.map(source =>
     TimelineTranslations.resolveTimelineTranslations(source, [catalogs.en, catalogs.ko])
-  ),
+  )
+
+// Build-time compilation validates every encounter, even when the UI never opens it.
+type compile = (ContentCatalog.catalogs, ContentCatalog.catalogs, option<string>) => compiled
+let compileContent: compile = (local, globals, source) => {
+  let catalogs = mergeCatalogs(local, globals)
+  {
+    catalogs,
+    messageContract: ContentMessages.messageContract(catalogs),
+    timeline: compileTimeline(catalogs, source),
+  }
 }
 
-type compile = (ContentCatalog.catalogs, ContentCatalog.catalogs, option<string>) => compiled
-let compileContent: compile = (local, globals, source) =>
-  compileMergedContent(mergeCatalogs(local, globals), source)
+type getter<'value> = {get: unit => 'value, enumerable: bool, configurable: bool}
+type fields = {catalogs: ContentCatalog.catalogs}
+type accessors = {
+  messageContract: getter<contract>,
+  timeline: getter<option<TimelineTranslations.compiled>>,
+}
+@val @scope("Object")
+external lazyFields: (fields, accessors) => compiled = "defineProperties"
+let cachedGetter = load => {
+  let cached = ref(None)
+  let get = () =>
+    switch cached.contents {
+    | Some(value) => value
+    | None =>
+      let value = load()
+      cached := Some(value)
+      value
+    }
+  {get, enumerable: true, configurable: true}
+}
+
+let lazyContent = (catalogs, ~messageContract, ~timeline) =>
+  lazyFields(
+    {catalogs: catalogs},
+    {
+      messageContract: cachedGetter(messageContract),
+      timeline: cachedGetter(timeline),
+    },
+  )

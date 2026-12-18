@@ -97,7 +97,8 @@ check(
     driver.log(10000.0, Input.cast("78EB", boss, None, None))->ignore
     driver.log(10100.0, stone)->ignore
     driver.log(10200.0, stone)->ignore
-    equal(driver.log(10300.0, resolve).alerts, [])
+    let next = Input.action("76DE", boss, Some({targetIndex: 1.0, targetCount: 2.0}))
+    equal(driver.log(10300.0, next).alerts, [])
     partial(
       driver.log(19299.0, Input.cast("76D8", boss, None, None)).alerts,
       [{"messageKey": "goFrontAvoid"}],

@@ -353,7 +353,8 @@ check("the-aetherfont", "can move from a stale Lyngbakr clock on the unique Batt
       if firstPresent {
         run.log(1000.0, Input.action("8256", arkas, None))->ignore
       }
-      let laterTarget = Input.action("8256", arkas, Some({targetIndex: 2.0, targetCount: 4.0}))
+      let laterHit = () => Input.action("8256", arkas, Some({targetIndex: 2.0, targetCount: 4.0}))
+      let laterTarget = laterHit()
       run.log(1001.0, laterTarget)->ignore
       run.log(1002.0, laterTarget)->ignore
       partial(
@@ -366,7 +367,8 @@ check("the-aetherfont", "can move from a stale Lyngbakr clock on the unique Batt
           },
         ],
       )
-      partial(run.log(18000.0, laterTarget).alerts, [{"messageKey": "global.getOut"}])
+      equal(run.log(17999.0, laterTarget).alerts, [])
+      partial(run.log(18000.0, laterHit()).alerts, [{"messageKey": "global.getOut"}])
     },
   )
 )

@@ -975,3 +975,28 @@ check("r12s-meteor", "requires a single NPC and coordinate from the same memory 
   )
   equal(run.failures, [])
 })
+
+check(
+  "r12s-meteor",
+  "replaces corrected personal Portent advice and skips a removed assignment",
+  () => {
+    let run = createDriver(
+      registration,
+      "r12s",
+      None,
+      Some(dict{"dt-raid-r12s.portentStrategy": "dn"}),
+    )
+    run.next(Driver.wire(Input.zone(1.0, 0.0, "52F")))->ignore
+    run.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+    run.log(100.0, Input.gain("129E", boss, player, Some("00"), Some(10.0)))->ignore
+    run.log(200.0, Input.gain("129F", boss, player, Some("00"), Some(10.0)))->ignore
+    equal(run.tick(4800.0).alerts, [])
+    partial(run.tick(4900.0).alerts, [{"messageKey": "portentDarkdn"}])
+    run.log(12000.0, Input.gain("129E", boss, player, Some("00"), Some(10.0)))->ignore
+    run.log(
+      13000.0,
+      "StatusRemove 1E:129E:Effect:0.00:40000001:Lindwurm:10000001:Player:00:50000:50000",
+    )->ignore
+    equal(run.tick(16700.0).alerts, [])
+  },
+)

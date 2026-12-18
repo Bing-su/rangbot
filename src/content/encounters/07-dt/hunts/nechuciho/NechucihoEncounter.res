@@ -9,7 +9,7 @@ let source = "Nechuciho"
 let cast = castFrom(source)
 let initialState = () => {nextWhisper: Null.null, activeWhisper: Null.null}
 let whisperStarts = matchAbility([("9A45", Behind), ("9A46", Right), ("9A47", Front)])
-let whisperCombo = {abilityId: One("9A48"), source}
+let whisperCombo = One("9A48")
 
 let whisperKey = whisper =>
   switch whisper {
@@ -19,7 +19,7 @@ let whisperKey = whisper =>
   | None => "whisper.unknown"
   }
 
-let matchesWhisper = (wanted, {state}: context) =>
+let matchesWhisper = (wanted, {state}: executionCheck<state, 'world>) =>
   state.nextWhisper->Null.toOption->Option.orElse(state.activeWhisper->Null.toOption) ==
     Some(wanted)
 
@@ -42,7 +42,7 @@ let encounter = HuntCasts.encounter(
     bindAbility({
       id: "whisper-combo",
       eventKind: StartsUsing,
-      match: whisperCombo,
+      match: {abilityId: whisperCombo, source},
       postRun: ({state}: context) => {
         state: {nextWhisper: Null.null, activeWhisper: state.nextWhisper},
         alerts: [
@@ -53,26 +53,26 @@ let encounter = HuntCasts.encounter(
         ],
       },
     }),
-    onActionEffect(
+    onActionExecution(
       "whisper-go-front",
-      whisperCombo,
+      {abilityId: whisperCombo, source},
       callout("global.goFront"),
       ~condition=matchesWhisper(Behind, _),
       ~suppressMs=4100.0,
       ~delayMs=4100.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "whisper-left-then-front",
-      whisperCombo,
+      {abilityId: whisperCombo, source},
       callout("whisper.leftThenFront"),
       ~condition=matchesWhisper(Right, _),
       ~suppressMs=4100.0,
       ~delayMs=2100.0,
     ),
-    bindAbility({
+    bindExecution({
       id: "clear-whisper",
-      eventKind: ActionEffect,
-      match: whisperCombo,
+      eventKind: ActionExecution,
+      match: {abilityId: whisperCombo, source},
       condition: ({state}: context) =>
         state.nextWhisper->Null.toOption->Option.isSome ||
           state.activeWhisper->Null.toOption->Option.isSome,

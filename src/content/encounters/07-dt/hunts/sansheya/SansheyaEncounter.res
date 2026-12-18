@@ -17,12 +17,11 @@ let encounter = casts(
     cast("twinscorch-right", One("9AB2"), leftThenRight(~options=twinScorch, ())),
     cast("captive-bolt", One("9980"), stack()),
     cast("culling-blade", One("997F"), aoe()),
-    onGainsEffect(
+    EffectReminder.personal(
       "pyre-of-rebirth",
       {effectId: One("102C"), source},
       stopMoving(~options={durationMs: 6000.0}, ()),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(3000.0),
+      ~leadMs=3000.0,
     ),
     halo("twinscorched-halo-left", "9979", "haloLeft"),
     halo("twinscorched-halo-right", "997B", "haloRight"),

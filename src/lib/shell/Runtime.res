@@ -218,8 +218,6 @@ let create = ({i18n, liveContents}: options): t => {
     }
     if session.cleared {
       clearLiveOutput()
-    } else if next.state.clearedContentIds->Array.length > 0 {
-      output.clearContentAlerts(next.state.clearedContentIds)
     }
     if next.outcome == Discontinuity || event.kind == "sourceLost" {
       logDiagnostic(DiagnosticRecord.InputLost, None)

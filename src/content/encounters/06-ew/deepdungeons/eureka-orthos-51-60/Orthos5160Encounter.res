@@ -5,7 +5,6 @@ type swipeWarning = {id: string, untilMs: float}
 type state = {
   octuple: Null.t<octuple>,
   swipeWarning: Null.t<swipeWarning>,
-  lastResolution: Null.t<string>,
 }
 type cast = {sourceId: string, castTimeMs: float}
 type telegraph = {heading: float}
@@ -27,7 +26,7 @@ let swipePatterns = [
 let swipeCount = 8
 let firstDistinguishableSwipe = 5
 
-let initialState = () => {octuple: Null.null, swipeWarning: Null.null, lastResolution: Null.null}
+let initialState = () => {octuple: Null.null, swipeWarning: Null.null}
 
 let warnSwipes = (state, nowMs, messageKey): decision<state> => {
   let id = "octuple-swipe-warning:" ++ Float.toString(nowMs) ++ ":" ++ messageKey
@@ -92,21 +91,20 @@ let startSwipes = ({event, nowMs, state}: context<cast>): decision<state> => {
   let active = {casterId: event.sourceId, endsMs: nowMs +. event.castTimeMs, bearings: []}
   let retract = state.swipeWarning->Null.toOption->Option.mapOr([], warning => [warning.id])
   {
-    state: {...state, octuple: Null.make(active), swipeWarning: Null.null},
+    state: {octuple: Null.make(active), swipeWarning: Null.null},
     retract,
   }
 }
 
 let finishSwipes = ({event, state, world}: context<action>): decision<state> => {
-  let resolution = ActionExecutions.actionExecutionKey(event)
   let otherActor =
     state.octuple
     ->Null.toOption
     ->Option.mapOr(false, active => !world.actor(active.casterId).matches(Some(event.sourceId)))
-  if state.lastResolution->Null.toOption == Some(resolution) || otherActor {
+  if otherActor {
     {}
   } else {
-    {state: {...state, octuple: Null.null, lastResolution: Null.make(resolution)}}
+    {state: {...state, octuple: Null.null}}
   }
 }
 
@@ -160,9 +158,9 @@ let encounter = OrthosFloor.restarting(
       match: {id: One("7C7B")},
       postRun: collectSwipe,
     }),
-    bindAbility({
+    bindExecution({
       id: "octuple-swipe-cleanup",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: octuple,
       postRun: finishSwipes,
     }),

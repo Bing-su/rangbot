@@ -18,7 +18,7 @@ let collect = (key, direction, abilityId) =>
     id: key,
     eventKind: StartsUsing,
     match: {abilityId, source},
-    updateState: ({state}: context) => {safe: state.safe->Array.concat([direction])},
+    updateState: ({state}: context) => {safe: HuntCasts.collectTriple(state.safe, direction)},
     alert: authoredAlert(key),
   })
 

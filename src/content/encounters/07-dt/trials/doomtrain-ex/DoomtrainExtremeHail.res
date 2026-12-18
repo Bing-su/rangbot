@@ -48,9 +48,9 @@ let rules = [
       hailLanding: N,
     },
   }),
-  bindAbility({
+  bindExecution({
     id: "hail-move-count",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(Geometry.hailAbilityIds)},
     updateState: ({state, event}: Data.castContext) => {
       ...state,

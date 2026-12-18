@@ -49,7 +49,7 @@ let warnMovement = ({state, event}: context): decision<state> => {
 }
 
 let countUplift = ({state, event}: context): decision<state> => {
-  let upliftExecutions = state.upliftExecutions->Array.concat([executionKey(event)])
+  let upliftExecutions = NumberedHits.record(state.upliftExecutions, executionKey(event))
   let alert =
     silentAlert("number", {severity: Info, durationMs: 1700.0})->withValues(
       dict{"num": Numeric(Int.toFloat(upliftExecutions->Array.length))},
@@ -58,11 +58,10 @@ let countUplift = ({state, event}: context): decision<state> => {
 }
 
 let warnUplift = ({state, event}: context): decision<state> => {
-  let num = state.upliftExecutions->Array.indexOf(executionKey(event)) + 1
-  if num == 0 {
-    {}
-  } else {
-    {
+  switch NumberedHits.claimPersonal(state.upliftExecutions, executionKey(event)) {
+  | None => {}
+  | Some((upliftExecutions, num)) => {
+      state: {...state, upliftExecutions},
       alerts: [
         authoredAlert("number", ~options={durationMs: 13300.0})->withValues(
           dict{"num": Numeric(Int.toFloat(num))},
@@ -76,7 +75,7 @@ let seenFlareClone = Instanced.ability({
   id: "seen-flare-clone",
   eventKind: StartsUsing,
   match: {abilityId: Many(["7952", "7953"])},
-  condition: ({state}: context) => state.flareTargets->Array.length > 0,
+  condition: ({state}: context) => state.seenFlare,
   instance: byAbility,
   suppressMs: Fixed(1000.0),
   updateState: ({state, event}: context) => {
@@ -85,17 +84,36 @@ let seenFlareClone = Instanced.ability({
   },
 })
 
-let newFlareHit = ({state, event}: context) => !(state.flareTargets->Array.includes(event.targetId))
-let flareHit = (context: context): decision<state> => {
-  let {state, event} = context
-  let alerts = personal(context) ? [authoredAlert("flareAvoidProtean")] : []
-  {state: {...state, flareTargets: state.flareTargets->Array.concat([event.targetId])}, alerts}
+let registerFlare = ({state, event}: context) => {
+  ...state,
+  seenFlare: true,
+  flareHits: ActionTargets.register(state.flareHits, (event :> ActionExecutions.fields)),
 }
 
-let flareMiss = ({state, world}: context): decision<state> => {
-  let hit = state.flareTargets->Array.some(id => world.player.matches(id))
-  let alerts = hit ? [] : [authoredAlert("flareInProtean", ~options=info)]
-  {alerts: alerts}
+let flareHit = ({state, event, world}: context): decision<state> => {
+  let flareHits = ActionTargets.collect(state.flareHits, (event :> ActionTargets.fields))
+  let personal = world.player.id->Option.mapOr(false, id => ActionTargets.hasHit(flareHits, id))
+  if personal && !state.flareCalled {
+    {state: {...state, flareHits, flareCalled: true}, alerts: [authoredAlert("flareAvoidProtean")]}
+  } else {
+    {state: {...state, flareHits}}
+  }
+}
+
+let finishFlare = ({state, world}: context): decision<state> => {
+  let next = {...state, flareHits: [], flareCalled: false}
+  switch world.player.id {
+  | _ if state.flareCalled => {state: next}
+  | Some(id) if ActionTargets.hasHit(state.flareHits, id) => {
+      state: next,
+      alerts: [authoredAlert("flareAvoidProtean")],
+    }
+  | Some(_) if ActionTargets.completePlayers(state.flareHits)->Option.isSome => {
+      state: next,
+      alerts: [authoredAlert("flareInProtean", ~options=info)],
+    }
+  | _ => {state: next, diagnostic: InsufficientEvidence}
+  }
 }
 
 let markCloneGorgospit = ({state}: context) => {...state, gorgospit: true}
@@ -126,7 +144,7 @@ let rules =
   ->Array.concat(P8sLocations.rules)
   ->Array.concat([
     onCast("ektothermos", {abilityId: One("79EA"), source}, aoe()),
-    onActionEffect(
+    onActionExecution(
       "footprint",
       {abilityId: One("794B"), source},
       knockback(),
@@ -148,27 +166,26 @@ let rules =
       eventKind: ActionEffect,
       match: uplift,
       condition: personal,
-      suppressMs: Fixed(1000.0),
       postRun: warnUplift,
     }),
   ])
   ->Array.concat(P8sFootfalls.rules)
   ->Array.concat([
     seenFlareClone,
+    bindExecution({
+      id: "hemitheos-flare-not-hit",
+      eventKind: ActionExecution,
+      match: flare,
+      updateState: registerFlare,
+      delayMs: Fixed(500.0),
+      task: {policy: KeepPending},
+      postRun: finishFlare,
+    }),
     bindAbility({
       id: "hemitheos-flare-hit",
       eventKind: ActionEffect,
       match: flare,
-      condition: newFlareHit,
       postRun: flareHit,
-    }),
-    bindAbility({
-      id: "hemitheos-flare-not-hit",
-      eventKind: ActionEffect,
-      match: flare,
-      delayMs: Fixed(500.0),
-      suppressMs: Fixed(1000.0),
-      postRun: flareMiss,
     }),
     bindAbility({
       id: "snake-two-clones",

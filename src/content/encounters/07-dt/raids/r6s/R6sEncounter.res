@@ -23,24 +23,28 @@ let warnRiot = ({event, state, world}: context): decision<state> =>
   | _ => {alerts: [authoredAlert("avoidCleave")]}
   }
 
-let colorClash = [
-  ("healers", "global.healerGroups", "A68B", "storedHealers"),
-  ("partners", "global.stackWithPartner", "A68D", "storedPartners"),
-]->Array.flatMap(((id, key, abilityId, stored)) => {
-  let id = "color-clash-" ++ id
-  let match: castMatch = {abilityId: One(abilityId), source: boss}
-  [
-    onCast(id, match, callout(stored, ~options=info)),
-    onCast(id ++ "-followup", match, callout(key), ~delayMs=Fixed(18000.0)),
-  ]
-})
+let colorClash = castPairWithReminder(
+  ~source=boss,
+  ~afterMs=18000.0,
+  {
+    id: "color-clash-healers",
+    abilityId: "A68B",
+    alert: authoredAlert("storedHealers", ~options=info),
+    reminder: authoredAlert("global.healerGroups"),
+  },
+  {
+    id: "color-clash-partners",
+    abilityId: "A68D",
+    alert: authoredAlert("storedPartners", ~options=info),
+    reminder: authoredAlert("global.stackWithPartner"),
+  },
+)
 
 let heatingEarly = (context: context) => {
   let job = context.world.player.job()
   let role = job.definition->Option.flatMap(definition => definition.combatRole)
   Fight.personal(context) && (job.kind != "available" || role != Some("healer"))
 }
-let heatingDelay = ({event}: context) => ReactionTiming.remaining(event.durationMs, 5000.0)
 let ownTether = ({event, world}: context) => world.player.matches(event.sourceId)
 let warnGraf = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.id == "013F" ? "wingedBomb" : "bomb", ~options=info)],
@@ -95,12 +99,11 @@ let rules =
       callout("defamationLater", ~options={severity: Info}),
       ~condition=heatingEarly,
     ),
-    onGainsEffect(
+    EffectReminder.personal(
       "heating-up",
       {effectId: One("1166")},
       callout("defamation", ~options={countdownMs: 5000.0}),
-      ~condition=Fight.personal,
-      ~delayMs=Computed(heatingDelay),
+      ~leadMs=5000.0,
     ),
     bindTether({
       id: "pudding-graf",

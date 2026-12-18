@@ -198,3 +198,16 @@ verify("does not substitute current coordinates for an unobserved or wiped telep
   equal(run.tick(900.0).alerts, [])
   equal(messages(run), Some(Dict.make()))
 })
+
+verify(
+  "keeps the original clone deadline for a repeated swipe and replaces a changed swipe",
+  () => {
+    let run = start("r1s-swipe-correction")
+    move(run, 100.0, "945D", cat)->ignore
+    move(run, 300.0, "945F", cat)->ignore
+    move(run, 500.0, "945F", cat)->ignore
+    equal(run.tick(24500.0).alerts, [])
+    partial(run.tick(24700.0).alerts, [{"messageKey": "global.healerGroups", "dueMs": 24700.0}])
+    equal(run.tick(24900.0).alerts, [])
+  },
+)

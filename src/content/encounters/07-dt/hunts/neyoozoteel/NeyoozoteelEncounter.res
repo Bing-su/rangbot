@@ -3,7 +3,7 @@ open EncounterDefinition
 let source = "Neyoozoteel"
 let cast = castFrom(source)
 let omen = (id, abilityId, key) =>
-  onActionEffect(
+  onActionExecution(
     id,
     {abilityId: One(abilityId), source},
     callout(key, ~options={durationMs: 19000.0}),

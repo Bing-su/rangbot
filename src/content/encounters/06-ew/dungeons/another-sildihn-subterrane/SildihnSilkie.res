@@ -123,13 +123,13 @@ let firstPuff_postRun = cleanRight =>
     alerts: [puffAlert(state.silkie, event.abilityId == cleanRight)],
   }
 let slipperySoapStack_condition = ({state, event}: context) =>
-  state.silkie.lastSoapAction->Null.toOption != Some(Input.executionKey(event))
+  !(state.silkie.soapActions->Array.includes(Input.executionKey(event)))
 
 let slipperySoapStack_postRun = ({state, event, world}: context): decision<state> => {
-  let soapRound = state.silkie.soapRound + 1
+  let soapActions = state.silkie.soapActions->Array.concat([Input.executionKey(event)])
   let next = {
     ...state,
-    silkie: {...state.silkie, soapRound, lastSoapAction: Null.make(Input.executionKey(event))},
+    silkie: {...state.silkie, soapActions},
   }
   let wind = state.silkie.suds->Null.toOption == Some("CE1")
   let alert = if !world.player.matches(event.targetId) {
@@ -139,7 +139,7 @@ let slipperySoapStack_postRun = ({state, event, world}: context): decision<state
     let key = if wind {
       "behindPartyKnockback"
     } else {
-      switch soapRound {
+      switch soapActions->Array.length {
       | 1 => "behindPuff"
       | 3 => "behindPuffs"
       | _ => "behindParty"
@@ -372,7 +372,7 @@ let rules = (idFor: CriterionActions.idFor) => {
       delayMs: Fixed(6500.0),
       postRun: secondPuffSafe_postRun,
     }),
-    onActionEffect(
+    onActionExecution(
       "brim-over",
       {abilityId: One(idFor("776E")), source: ewer},
       callout("avoidEwers"),

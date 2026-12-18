@@ -82,7 +82,7 @@ let encounter = define({
     ),
     cast("headlight", "B244", "down"),
     cast("thunderous-breath", "B242", "up"),
-    onActionEffect("shockwave", {abilityId: One("B24E")}, aoe(), ~delayMs=2700.0),
+    onActionExecution("shockwave", {abilityId: One("B24E")}, aoe(), ~delayMs=2700.0),
     onCast("unlimited-express", {abilityId: One("B237")}, aoe(), ~delayMs=Fixed(2700.0)),
     onCast(
       "battering-arms",

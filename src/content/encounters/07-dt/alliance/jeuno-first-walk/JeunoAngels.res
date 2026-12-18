@@ -45,33 +45,6 @@ let rules = [
     condition: personalTether,
     postRun: decisiveBattle,
   }),
-  bindMarker({
-    id: "angels-cloudsplitter-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("01D0")},
-    updateState: ({state, event}: Data.targetMarkerContext) => {
-      ...state,
-      splitterTargets: state.splitterTargets->Array.concat([event.targetId]),
-    },
-  }),
-  bindAbility({
-    id: "angels-cloudsplitter-call",
-    eventKind: StartsUsing,
-    match: {source: "Ark Angel MR", abilityId: One("A076")},
-    suppressMs: Fixed(1000.0),
-    delayMs: Fixed(500.0),
-    postRun: ({state, world}: Data.playerContext) => {
-      state: {...state, splitterTargets: []},
-      alerts: [
-        Data.cleaveWarning(
-          world,
-          state.splitterTargets,
-          "angels-cloudsplitter-call.avoidCleave",
-          3000.0,
-        ),
-      ],
-    },
-  }),
   bindAbility({
     id: "angels-gekko",
     eventKind: StartsUsing,
@@ -146,4 +119,18 @@ let rules = [
     ~condition=personalTether,
   ),
   interruptCast("angels-critical-reaver", "Ark Angel HM", "A13B"),
-]
+]->Array.concat(
+  JeunoCleave.rules(
+    ~id="angels-cloudsplitter",
+    ~source="Ark Angel MR",
+    ~abilityId="A076",
+    ~markerId="01D0",
+    ~durationMs=3000.0,
+    ~field={
+      read: state => state.splitter,
+      write: (state, splitter) => {...state, splitter},
+    },
+    ~suppressMs=1000.0,
+    (),
+  ),
+)

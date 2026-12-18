@@ -293,3 +293,26 @@ check(
     )
   })
 )
+
+check("zelenia-ex", "keeps the sixth Bloom assignment through its own resolution", () => {
+  let run = driver()
+  observeDps(run)->ignore
+  run.log(100.0, Input.cast("AA18", boss, None, None))->ignore
+  partial(run.log(300.0, marker("0250", ~target=other, ())).alerts, [{"messageKey": "towerLater"}])
+  run.log(5500.0, Input.action("AA18", boss, None))->ignore
+  run.log(11000.0, Input.action("AA17", shade, None))->ignore
+  partial(
+    run.log(11100.0, Input.cast("A8DF", boss, None, None)).alerts,
+    [{"messageKey": "bloom6Tower"}],
+  )
+})
+
+check("zelenia-ex", "ignores a shade cast before recovering the boss's sixth Bloom", () => {
+  let run = driver()
+  run.log(100.0, Input.cast("AA17", shade, None, None))->ignore
+  run.log(200.0, Input.action("AA18", boss, None))->ignore
+  partial(
+    run.log(300.0, Input.cast("A8DF", boss, None, None)).alerts,
+    [{"messageKey": "bloom6Dodge"}],
+  )
+})

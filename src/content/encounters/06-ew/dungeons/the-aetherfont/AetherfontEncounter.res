@@ -20,7 +20,7 @@ let encounter = casts(
     arkasCast("ripper-claw", One("8258"), tankBuster()),
     arkasCast("lightning-claw", One("8798"), stack()),
     // The stack's damage is followed by a centered AoE.
-    onActionEffect(
+    onActionExecution(
       "electrify",
       {abilityId: One("8256"), source: arkas},
       callout("global.getOut"),

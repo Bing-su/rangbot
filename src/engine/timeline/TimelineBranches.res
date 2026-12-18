@@ -43,6 +43,8 @@ let actionsFor = (frame: transaction, observation, unresolved) => {
   frame.branches->Array.forEach(branch => {
     let owner = scope(frame, branch.scopeId)
     let localMs = localTime(frame, owner) -. owner.offsetMs
+    let beforeBranch = actions->Array.length
+    let fallbacks = []
     let selected = branch.status == BranchWindow.Selected
     if BranchWindow.canSelect(branch.status, window(branch.definition), localMs) {
       let selectedId = if selected {
@@ -67,8 +69,9 @@ let actionsFor = (frame: transaction, observation, unresolved) => {
             switch requirements(frame, option) {
             | Missing => unresolved->Set.add(branch.id)
             | Satisfied =>
+              let matches = option.fallback ? fallbacks : actions
               offsets->Set.forEach(
-                resumeAtMs => actions->Array.push({branch, option: Some(option), resumeAtMs}),
+                resumeAtMs => matches->Array.push({branch, option: Some(option), resumeAtMs}),
               )
             | Contradicted => ()
             }
@@ -86,6 +89,9 @@ let actionsFor = (frame: transaction, observation, unresolved) => {
           actions->Array.push({branch, option: None, resumeAtMs: None})
         }
       })
+    }
+    if actions->Array.length == beforeBranch {
+      fallbacks->Array.forEach(action => actions->Array.push(action))
     }
   })
   actions

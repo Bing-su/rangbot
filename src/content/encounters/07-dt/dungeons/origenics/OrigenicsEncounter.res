@@ -85,7 +85,7 @@ let encounter = define({
       delayMs: Fixed(5000.0),
       alert: authoredAlert("avoidZigzag", ~options={...info, durationMs: 8000.0}),
     }),
-    onActionEffect(
+    onActionExecution(
       "electrolance-assimilation",
       {abilityId: One("982A"), source: "Electrolance"},
       callout("global.sides"),

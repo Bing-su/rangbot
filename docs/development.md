@@ -158,7 +158,7 @@ Install the default browser test runtime with `bunx playwright install --only-sh
 
 ### Compare content compilation modes
 
-Vite precompiles encounter TOML and KDL for production builds and the default unit tests. The development server reads the catalogs on first access and compiles message contracts and timelines when preparing combat content. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same registered triggers and encounter order.
+Vite precompiles encounter TOML and KDL for production builds and the default unit tests. Each encounter stores its timeline plan as a separate DEFLATE stream inside the bundled data. Reading settings translations leaves the plan compressed. The first timeline access inflates and caches it synchronously. The development server reads the catalogs on first access and compiles message contracts and timelines on demand. Use `--mode runtime-content` to build the on-demand compiler version for comparison. Both paths use the same registered triggers and encounter order.
 
 The registry reads encounter metadata up front and binds each encounter's rules and assets on first use. The ACT handshake prepares the rules before subscribing to ordered input. Compilation validates message references in both languages. Live output initializes and caches each encounter's translator on first use, so the first timeline row or alert can render and speak on the same input that produces it.
 
@@ -194,7 +194,7 @@ bun run import:cactbot resources --source "path/to/cactbot" --out .cache/cactbot
 | `resources`      | All literal shared messages, English/Korean catalog drafts and unresolved-source diagnostics; defaults to `resources/outputs.ts`, overridable with `--outputs` |
 | `messages.toml`  | Original translations, variable names and source locations; dynamic or incomplete entries remain review items                                                  |
 
-Timeline titles default to the source trigger-set ID or filename; override with `--title`. Lifecycle selection recognizes unique hidden zero-time `InCombat` starts and `ActorControl` resets. Otherwise use `--start`/`--wipe` with source event IDs listed in `conversion.toml`, or author the final KDL manually. Unsupported jumps, conditions or translations produce a report and a nonzero exit without writing new playable KDL; existing KDL is left unchanged.
+Timeline titles default to the source trigger-set ID or filename; override with `--title`. Lifecycle selection recognizes unique hidden zero-time `InCombat` starts and `ActorControl` resets. Otherwise use `--start`/`--wipe` with source event IDs listed in `conversion.toml`, or author the final KDL manually. Placeholder sync IDs (`TODO`) and unsupported jumps, conditions or translations produce a report and a nonzero exit without writing new playable KDL; existing KDL is left unchanged.
 
 Trigger output text is extracted under draft keys such as `R1N Mouser.combo`. Variables remain explicit; the tool does not supply encounter-specific direction/strategy values or convert callbacks. Timeline label catalogs and trigger-message drafts are separate so manual output choices do not become import recipes. Shared catalog drafts convert simple `${player}` placeholders to `{{player}}`; missing translations and complex expressions remain visible in `messages.toml` instead of receiving invented values.
 

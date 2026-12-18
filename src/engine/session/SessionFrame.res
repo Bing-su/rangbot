@@ -125,7 +125,7 @@ type t = {
   zoneId: option<string>,
   encounter: encounter,
   rootActorId: option<string>,
-  defeatedActorId: option<string>,
+  defeatedActorIds: array<string>,
   encounterReset: option<SessionLifecycle.reset>,
   sourceChange: option<SessionLifecycle.sourceChange>,
   mutable rounds: MechanicRounds.t,

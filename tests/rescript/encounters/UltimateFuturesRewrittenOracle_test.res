@@ -305,3 +305,18 @@ check(
     equal(run.tick(15000.0).alerts, [])
   },
 )
+
+check("futures-rewritten-oracle", "moves the gaze on refresh and skips a removed gaze", () => {
+  let run = enter()
+  run.log(100.0, Input.action("9D49", oracle, None))->ignore
+  run.log(200.0, gain("994", player, 10.0))->ignore
+  run.log(1200.0, gain("994", player, 10.0))->ignore
+  equal(run.tick(6200.0).alerts->Array.filter(alert => alert.messageKey == "lookAway"), [])
+  partial(run.tick(7200.0).alerts, [{"messageKey": "lookAway", "dueMs": 7200.0}])
+  run.log(12500.0, gain("994", player, 10.0))->ignore
+  run.log(
+    13000.0,
+    "StatusRemove 1E:994:Effect:0.00:40000001:Oracle of Darkness:10000001:Player:00:50000:50000",
+  )->ignore
+  equal(run.tick(18500.0).alerts->Array.filter(alert => alert.messageKey == "lookAway"), [])
+})

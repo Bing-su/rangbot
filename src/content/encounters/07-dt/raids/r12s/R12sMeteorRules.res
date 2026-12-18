@@ -147,12 +147,15 @@ let missingDooms_capture = ({nowMs}: guidanceContext) =>
   Fight.captureGuidance("missing-dooms", nowMs, 3500.0)
 let missingDooms_postRun = context => earthAvoidance(context, doomDisplayDurationMs)
 
-let portentSelf_delayMs = ({event}: context) => ReactionTiming.remaining(event.durationMs, 5300.0)
-let portentSelf_postRun = ({event, context}: context) =>
+type portentContext = {...EffectReminder.context<state>, context: Fight.configuration}
+let portentDelay = ({event}: portentContext) => ReactionTiming.remaining(event.durationMs, 5300.0)
+let personalPortent = ({event, world}: portentContext) => isEffectTarget({event, world})
+let activePortent = ({event, world}: portentContext) =>
+  EffectReminder.hasActiveEffect(world, EffectReminder.identity(event))
+let warnPortent = ({event, context}: portentContext) =>
   Rules.infoAlert(Meteor.selfPortentKey(event.effectId, context.options.portentStrategy))
-let portentBaits_condition = ({state}: context) => state.meteor.lightResistanceDown
-let portentBaits_delayMs = portentSelf_delayMs
-let portentBaits_postRun = ({state, context}: context) =>
+let needsBait = ({state}: portentContext) => state.meteor.lightResistanceDown
+let warnBait = ({state, context}: portentContext) =>
   Rules.infoAlert(Meteor.baitPortentKey(state.meteor, context.options.portentStrategy))
 
 let rules = [
@@ -204,17 +207,19 @@ let rules = [
     id: "portent-self",
     eventKind: GainsEffect,
     match: {effectId: Many(["129E", "129F"])},
-    condition: Fight.isYou,
-    delayMs: Computed(portentSelf_delayMs),
-    postRun: portentSelf_postRun,
+    condition: personalPortent,
+    delayMs: Computed(portentDelay),
+    task: {policy: ReplacePending},
+    guard: activePortent,
+    postRun: warnPortent,
   }),
   bindEffect({
     id: "portent-baits",
     eventKind: GainsEffect,
     match: {effectId: Many(["129E", "129F"])},
-    condition: portentBaits_condition,
+    condition: needsBait,
     suppressMs: Fixed(1000.0),
-    delayMs: Computed(portentBaits_delayMs),
-    postRun: portentBaits_postRun,
+    delayMs: Computed(portentDelay),
+    postRun: warnBait,
   }),
 ]

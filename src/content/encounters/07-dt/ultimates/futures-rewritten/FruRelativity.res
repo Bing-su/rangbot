@@ -230,9 +230,10 @@ let rules =
       id: "relativity-rewind-gaze",
       eventKind: GainsEffect,
       match: {effectId: One("994")},
-      condition: localRelativity,
-      delayMs: Computed(Rules.beforeExpiration(4000.0)),
-      task: {cancelOn: endOracleMechanic},
+      condition: FruOraclePhase.personalReminder(Relativity, _),
+      delayMs: EffectReminder.beforeExpiry(4000.0),
+      task: EffectReminder.replaceOnRefresh(~cancelOn=endOracleMechanic, ()),
+      guard: EffectReminder.isActive,
       alert: authoredAlert(
         "lookAway",
         ~options={severity: Alarm, durationMs: 4000.0, countdownMs: 4000.0},

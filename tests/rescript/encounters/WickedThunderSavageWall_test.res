@@ -130,7 +130,14 @@ let roster = Driver.wire({
     },
   }),
 })
-let mustard = (self, ~missing=false, ~hasRoster=true, ()) => {
+let mustard = (
+  self,
+  ~missing=false,
+  ~hasRoster=true,
+  ~incompletePacket=false,
+  ~foreign=false,
+  (),
+) => {
   let tanks = self == Tank ? [0, 1] : [1, 2]
   let kindling = self == Kindling ? [0, 3, 4, 5] : [3, 4, 5, 6]
   let hits =
@@ -144,7 +151,13 @@ let mustard = (self, ~missing=false, ~hasRoster=true, ()) => {
   let result = withInputs(Raid.raid, inputs, ())
   hits->Array.forEach(((id, index)) => {
     let member = party->Array.get(index)->Option.getOrThrow(~message="Missing mustard target")
-    result.log(100.0, Raid.hit(id, member, ()))->ignore
+    let target = foreign && index == 6 ? actor("10000009", "Visitor") : member
+    let line = if incompletePacket && index == 6 {
+      Input.action(id, Raid.boss, Some({target, targetIndex: 0.0, targetCount: 2.0}))
+    } else {
+      Raid.hit(id, target, ())
+    }
+    result.log(100.0, line)->ignore
   })
   result.tick(300.0)
 }
@@ -161,4 +174,37 @@ verify("calls the eligible receiver and leaves kindling victims quiet", () => {
 verify("requires complete hits and party evidence before nominating receivers", () => {
   equal(mustard(Receiver, ~missing=true, ()).alerts, [])
   equal(mustard(Tank, ~hasRoster=false, ()).alerts, [])
+})
+
+verify("late Kindling rows cannot supply a missing victim in a later Mustard group", () => {
+  let result = withInputs(Raid.raid, Raid.inputs([])->Array.concat([roster]), ())
+  let member = index => party->Array.get(index)->Option.getOrThrow(~message="Missing victim")
+  let old = Raid.hit("9620", member(6), ())
+  result.log(100.0, Raid.hit("961F", member(1), ()))->ignore
+  result.log(120.0, old)->ignore
+  equal(result.tick(300.0).alerts, [])
+  result.log(3000.0, Raid.hit("961F", member(1), ()))->ignore
+  result.log(3010.0, Raid.hit("961F", member(2), ()))->ignore
+  [3, 4, 5]->Array.forEach(index => result.log(3020.0, Raid.hit("9620", member(index), ()))->ignore)
+  result.log(3050.0, old)->ignore
+  equal(result.tick(3200.0).alerts, [])
+})
+
+verify("six names do not prove Mustard eligibility if a packet is incomplete", () => {
+  equal(mustard(Receiver, ~incompletePacket=true, ()).alerts, [])
+})
+verify("an outsider cannot replace a missing party victim in Mustard", () => {
+  equal(mustard(Receiver, ~foreign=true, ()).alerts, [])
+})
+
+verify("a new Mustard cast cancels the old deadline and opens a fresh collection", () => {
+  let result = withInputs(Raid.raid, Raid.inputs([])->Array.concat([roster]), ())
+  result.log(100.0, Raid.hit("961F", Raid.player, ()))->ignore
+  result.log(150.0, cast("961E"))->ignore
+  [1, 2, 3, 4, 5, 6]->Array.forEach(index => {
+    let member = party->Array.get(index)->Option.getOrThrow(~message="Missing victim")
+    result.log(200.0, Raid.hit(index < 3 ? "961F" : "9620", member, ()))->ignore
+  })
+  equal(result.tick(300.0).alerts, [])
+  partial(result.tick(400.0).alerts, [{"messageKey": "mustardGet"}])
 })

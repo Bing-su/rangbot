@@ -237,7 +237,7 @@ let grandCrossChaosOrder_postRun = ({state, event, nowMs}: context) =>
   | _ => None
   }
 let eventDetail = (event: event) => personalEffect(event.effectId, event.durationMs)
-let grandCrossEarlyPersonal_condition = ({event} as context: context) =>
+let knownPersonalEffect = ({event} as context: context) =>
   localP4(context) && eventDetail(event)->Option.isSome
 let grandCrossEarlyPersonal_instance = event =>
   eventDetail(event)->Option.mapOr("unknown", detail => setKey(detail.set))
@@ -277,7 +277,10 @@ let grandCrossShort_postRun = ({state}: context) =>
     let key = plan.bomb->Option.isNone ? "crossPersonalAction" : "crossPersonalBomb"
     Rules.alerts([authoredAlert(key, ~options={values: planValues(plan)})])
   })
-let grandCrossBombReminder_instance = (event: event) => Float.toString(event.durationMs)
+let bombWave = event =>
+  eventDetail(event)->Option.mapOr("unknown", detail =>
+    setKey(detail.set) ++ ":" ++ durationKey(detail.timing)
+  )
 let grandCrossBombReminder_postRun = ({state, event}: context) =>
   eventDetail(event)
   ->Option.flatMap(detail => state.grandCross.truth->Dict.get(setKey(detail.set)))
@@ -337,7 +340,7 @@ let rules = [
     id: "grand-cross-early-personal",
     eventKind: GainsEffect,
     match: {effectId: Many(["15A7", "15A8", "15A9", "15AA"])},
-    condition: grandCrossEarlyPersonal_condition,
+    condition: knownPersonalEffect,
     instance: grandCrossEarlyPersonal_instance,
     delayMs: Fixed(100.0),
     suppressMs: Fixed(2000.0),
@@ -373,8 +376,8 @@ let rules = [
     id: "grand-cross-bomb-reminder",
     eventKind: GainsEffect,
     match: {effectId: One("15AA")},
-    condition: localP4,
-    instance: grandCrossBombReminder_instance,
+    condition: knownPersonalEffect,
+    instance: bombWave,
     suppressMs: Fixed(1000.0),
     delayMs: Computed(Rules.beforeExpiration(3000.0)),
     task: {cancelOn: endKefkaPhase},

@@ -268,7 +268,7 @@ let secondShadowMark_postRun = ({state, event}: context): decision<state> =>
     }
   }
 
-let shadowBackTether_condition = ({state, event, world}: context) =>
+let shadowBackTether_condition = ({state, event, world}: executionCheck<state, Input.world>) =>
   myTether(state.shadow, world)->Option.mapOr(false, tether => tether.sourceId == event.sourceId)
 let shadowFollowup_condition = ({state, event, world}: context) =>
   switch myTether(state.shadow, world) {
@@ -366,7 +366,7 @@ let rules = (idFor: CriterionActions.idFor) => [
     suppressMs: Fixed(5000.0),
     postRun: secondShadowMark_postRun,
   }),
-  onActionEffect(
+  onActionExecution(
     "shadow-back-tether",
     {abilityId: One("85C9"), source: shadowName},
     callout("relative.back", ~options={durationMs: 2000.0}),

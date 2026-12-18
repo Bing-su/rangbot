@@ -2103,3 +2103,18 @@ check("dancing-mad", "routes Ultima Upsurge around the two phase-four centre mov
     )
   })
 )
+
+check(
+  "dancing-mad",
+  "deduplicates timer drift within a Grand Cross bomb wave and preserves the longer wave",
+  () => {
+    let run = openGrandCross()
+    run.log(5900.0, truthTell(neoExdeath, "461"))->ignore
+    run.log(15000.0, Input.gain("15AA", neoExdeath, player, Some("00"), Some(51.0)))->ignore
+    run.log(15100.0, Input.gain("15AA", neoExdeath, player, Some("00"), Some(50.9)))->ignore
+    run.log(15200.0, Input.gain("15AA", neoExdeath, player, Some("00"), Some(76.0)))->ignore
+    run.tick(62999.0)->ignore
+    partial(run.tick(63000.0).alerts, [{"messageKey": "crossKeepMoving", "dueMs": 63000.0}])
+    partial(run.tick(88200.0).alerts, [{"messageKey": "crossKeepMoving", "dueMs": 88200.0}])
+  },
+)

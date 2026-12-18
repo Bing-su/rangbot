@@ -272,3 +272,16 @@ checkAsync(
     equal(translated(i18n, "underLeft", None), Some("대상 아래로 + 보스 왼쪽"))
   },
 )
+
+check("zoraal-ja", "late Bitter Reaping targets do not join the next pair", () => {
+  let run = driver()
+  let reaping = target => Input.cast("937A", boss, Some(target), None)
+  run.log(100.0, reaping(other))->ignore
+  run.tick(300.0)->ignore
+  run.log(310.0, reaping(player))->ignore
+  run.log(2000.0, reaping(third))->ignore
+  partial(
+    run.tick(2200.0).alerts,
+    [{"messageKey": "global.tankBusterOnPlayer", "values": {"player": "Third"}}],
+  )
+})

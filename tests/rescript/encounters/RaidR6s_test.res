@@ -286,3 +286,28 @@ check("r6s", "waits for eight distinct second-wave tower locations", () => {
   partial(run.log(400.0, effect("00020001", "60")).alerts, [{"messageKey": "towersSouth"}])
   equal(run.log(500.0, effect("00020001", "49")).alerts, [])
 })
+
+check("r6s", "moves the Heating Up deadline on refresh and skips a cleared defamation", () => {
+  let run = driver()
+  let heating = Input.gain("1166", boss, player, Some("00"), Some(20.0))
+  run.log(100.0, heating)->ignore
+  run.log(1100.0, heating)->ignore
+  equal(run.tick(15100.0).alerts, [])
+  run.log(
+    15500.0,
+    "StatusRemove 1E:1166:Effect:0.00:40000001:Sugar Riot:10FF0001:Player:00:50000:50000",
+  )->ignore
+  equal(run.tick(16100.0).alerts, [])
+})
+
+check("r6s", "keeps only the current Color Clash and allows a later repeat", () => {
+  let run = driver()
+  run.log(100.0, cast("A68B"))->ignore
+  run.log(300.0, cast("A68D"))->ignore
+  run.log(500.0, cast("A68D"))->ignore
+  equal(run.tick(18100.0).alerts, [])
+  partial(run.tick(18300.0).alerts, [{"messageKey": "global.stackWithPartner"}])
+  equal(run.tick(18500.0).alerts, [])
+  run.log(25000.0, cast("A68B"))->ignore
+  partial(run.tick(43000.0).alerts, [{"messageKey": "global.healerGroups"}])
+})

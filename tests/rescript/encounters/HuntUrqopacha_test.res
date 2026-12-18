@@ -86,7 +86,7 @@ checkAsync(
         : []
       let later = [
         Replay.raw(log(6.0, 30000.0, Input.cast("9A48", nechuciho, None, None))),
-        Replay.raw(log(7.0, 32000.0, impact)),
+        Replay.raw(log(7.0, 32000.0, Input.action("9A48", nechuciho, None))),
         Replay.raw(Input.tick(8.0, 36100.0)),
       ]
       let {frames} = runHunt("dt-hunt-nechuciho", opening->Array.concat(prior)->Array.concat(later))
@@ -187,3 +187,24 @@ checkAsync(
     )
   })
 )
+
+check("urqopacha", "a late Whisper target cannot consume the next order", () => {
+  let hit = index =>
+    Input.action(
+      "9A48",
+      nechuciho,
+      Some({actionSequence: "AA", targetIndex: index, targetCount: 2.0}),
+    )
+  let {current} = runHunt(
+    "dt-hunt-nechuciho",
+    [
+      Replay.raw(log(2.0, 100.0, Input.cast("9A45", nechuciho, None, None))),
+      Replay.raw(log(3.0, 200.0, Input.cast("9A48", nechuciho, None, None))),
+      Replay.raw(log(4.0, 1700.0, hit(0.0))),
+      Replay.raw(log(5.0, 29000.0, Input.cast("9A46", nechuciho, None, None))),
+      Replay.raw(log(6.0, 29100.0, hit(1.0))),
+      Replay.raw(log(7.0, 30000.0, Input.cast("9A48", nechuciho, None, None))),
+    ],
+  )
+  partial(current.alerts, [{"messageKey": "whisper.right"}])
+})

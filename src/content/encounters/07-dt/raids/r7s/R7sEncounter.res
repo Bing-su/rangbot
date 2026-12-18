@@ -17,7 +17,12 @@ type event = {
 }
 type jobDefinition = {category: option<string>}
 type job = {kind: string, definition: option<jobDefinition>}
-type player = {matches: string => bool, role: unit => option<string>, job: unit => job}
+type player = {
+  id: option<string>,
+  matches: string => bool,
+  role: unit => option<string>,
+  job: unit => job,
+}
 type world = {player: player, combatStart: unit => option<PositionEvidence.combatStart>}
 type context = {state: state, event: event, world: world}
 
@@ -113,23 +118,27 @@ let warnPollen = ({event}: context): decision<state> => {
   ],
 }
 let personal = ({event, world}: context) => world.player.matches(event.targetId)
-let newSeed = ({event, state}: context) => !(state.seeds->Array.includes(event.targetId))
 let warnSeed = (context: context): decision<state> => {
   let {event, state, world} = context
-  let seeds = state.seeds->Array.concat([event.targetId])
-  let complete = seeds->Array.length == 4
-  let next = {...state, seeds: complete ? [] : seeds}
-  if personal(context) {
-    {state: next, alerts: [authoredAlert("seed", ~options=info)]}
-  } else if complete && !(seeds->Array.some(id => world.player.matches(id))) {
-    {state: next, alerts: [authoredAlert("puddles")]}
-  } else {
-    {state: next}
+  switch EncounterActors.addDistinctPlayer(state.seeds, event.targetId) {
+  | None => {}
+  | Some(seeds) =>
+    let complete = seeds->Array.length == 4
+    let next = {...state, seeds: complete ? [] : seeds}
+    if personal(context) {
+      {state: next, alerts: [authoredAlert("seed", ~options=info)]}
+    } else if complete && world.player.id->Option.isNone {
+      {state: next, diagnostic: InsufficientEvidence}
+    } else if complete && !(seeds->Array.some(id => world.player.matches(id))) {
+      {state: next, alerts: [authoredAlert("puddles")]}
+    } else {
+      {state: next}
+    }
   }
 }
 let hasSeeds = ({state}: context) => state.seeds->Array.length > 0
 let clearSeeds = ({state}: context) => {...state, seeds: []}
-let earlyImpact = ({state}: context) =>
+let earlyImpact = ({state}: executionCheck<state, 'world>) =>
   state.hits->Null.toOption->Option.mapOr(false, hits => hits < 8)
 
 let warnExplosion = ({event}: context): decision<state> => {
@@ -193,28 +202,16 @@ let rules = simple->Array.concat([
     match: {abilityId: One("A55B"), source: boss},
     postRun: warnImpact,
   }),
-  bindAbility({
-    id: "first-weapons-cast",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["A57C", "A59E"]), source: boss},
+  observeCastAndExecution({
+    id: "first-weapons",
+    source: boss,
+    castAbilityId: Many(["A57C", "A59E"]),
     updateState: observeFirstWeapons,
   }),
-  bindAbility({
-    id: "brutal-impact-recovery",
-    eventKind: ActionEffect,
-    match: {abilityId: Many(["A57C", "A59E"]), source: boss},
-    updateState: observeFirstWeapons,
-  }),
-  bindAbility({
-    id: "later-weapons-cast",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["A5B0", "A90A"]), source: boss},
-    updateState: observeLaterWeapons,
-  }),
-  bindAbility({
-    id: "later-weapons-action",
-    eventKind: ActionEffect,
-    match: {abilityId: Many(["A5B0", "A90A"]), source: boss},
+  observeCastAndExecution({
+    id: "later-weapons",
+    source: boss,
+    castAbilityId: Many(["A5B0", "A90A"]),
     updateState: observeLaterWeapons,
   }),
   bindAbility({
@@ -239,17 +236,16 @@ let rules = simple->Array.concat([
     id: "sinister-seeds",
     eventKind: StartsUsing,
     match: {abilityId: One("A56E"), source: boss},
-    condition: newSeed,
     postRun: warnSeed,
   }),
-  bindAbility({
+  bindExecution({
     id: "sinister-seeds-resolved",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("A56E"), source: boss},
     condition: hasSeeds,
     updateState: clearSeeds,
   }),
-  onActionEffect(
+  onActionExecution(
     "impact",
     {abilityId: One("A56E"), source: boss},
     callout("global.healerGroups"),

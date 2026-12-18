@@ -46,36 +46,36 @@ let encounter = define({
     ),
     onCast("blade", {abilityId: Many(["8DFB", "8E04"]), source: apollyon}, tankBuster()),
     onCast("high-wind", {abilityId: One("8DF5"), source: apollyon}, aoe()),
-    onActionEffect(
+    onActionExecution(
       "swarming-locust-first",
       {abilityId: One("8DF7"), source: apollyon},
       callout("awayFromThirdJump"),
     ),
-    onActionEffect(
+    onActionExecution(
       "swarming-locust-second",
       {abilityId: One("8DF7"), source: apollyon},
       callout("awayFromThirdJump"),
       ~delayMs=7500.0,
     ),
     onHeadMarker("thunder-iii", One("006C"), spread(), ~condition=isTarget),
-    onActionEffect(
+    onActionExecution(
       "wind-sickle",
       {abilityId: One("8E05"), source: apollyon},
       callout("inThenFollowJump", ~options={severity: Info, durationMs: 8000.0}),
     ),
-    onActionEffect(
+    onActionExecution(
       "windwhistle-first",
       {abilityId: One("8E07"), source: apollyon},
       callout("avoidWhirlwindLines", ~options={severity: Info}),
       ~delayMs=7000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "windwhistle-second",
       {abilityId: One("8E07"), source: apollyon},
       callout("avoidWhirlwindLines", ~options={severity: Info}),
       ~delayMs=15000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "windwhistle-third",
       {abilityId: One("8E07"), source: apollyon},
       callout("avoidWhirlwindLines", ~options={severity: Info}),

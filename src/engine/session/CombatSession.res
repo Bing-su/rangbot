@@ -47,7 +47,7 @@ let resetEncounter = current => {
   mechanicOwner: None,
   rounds: MechanicRounds.clear(current.rounds),
   rootActorId: None,
-  defeatedActorId: None,
+  defeatedActorIds: [],
   pending: [],
 }
 
@@ -313,12 +313,24 @@ let deliver = (current: state) => {
 }
 
 // Direct input and routed observations run lifecycle, timeline, rules and delivery in the same order.
+let advanceEncounter = (current: state, previous, event: Input.t) => {
+  let invalidated = current.sourceChange->Option.isSome || current.encounterReset->Option.isSome
+  let current = invalidated ? {...current, positionSequenceFloor: event.sequence} : current
+  let update = SessionStructuredTimeline.updateStructured(current, previous, event)
+  deliver(SessionRules.apply(update, previous, event))
+}
+
 let finishStep = (current: state, previous, event: Input.t) => {
-  let lifecycle = current->observeExecution(event)->SessionActorLifecycle.update
-  let invalidated = current.sourceChange->Option.isSome || lifecycle.encounterReset->Option.isSome
-  let lifecycle = invalidated ? {...lifecycle, positionSequenceFloor: event.sequence} : lifecycle
-  let {session, cues} = SessionStructuredTimeline.updateStructured(lifecycle, previous, event)
-  deliver(SessionRules.apply(session, previous, event, cues))
+  let observed = observeExecution(current, event)
+  switch SessionActorLifecycle.update(observed) {
+  | Observe(observed) => advanceEncounter(observed, previous, event)
+  | IgnoreDefeated =>
+    // Keep territory-wide execution identity so later target rows cannot replay this action.
+    // The encounter clock still advances without a rule or timeline signal.
+    let clockOnly = {...observed, logEvent: None, actionObservation: None}
+    let result = advanceEncounter(clockOnly, previous, event)
+    {...result, logEvent: observed.logEvent}
+  }
 }
 
 let stepPrepared = (previous: state, event: Input.t) => {

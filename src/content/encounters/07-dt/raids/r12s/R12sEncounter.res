@@ -6,20 +6,20 @@ type context = Fight.context
 let settings = R12sSettings.settings
 let initialState = Fight.initialState
 
-let phases = Map.fromArray([
+let phases = matchAbility([
   ("BEC0", Fight.CurtainCall),
   ("B4C6", Fight.Slaughtershed),
   ("B4DC", Fight.Replication1),
   ("B509", Fight.Idyllic),
 ])
 let observePhase = ({event, state}: context) =>
-  phases->Map.get(event.abilityId)->Option.mapOr(state, phase => Fight.advancePhase(state, phase))
+  phases.get(event.abilityId)->Option.mapOr(state, phase => Fight.advancePhase(state, phase))
 
-let phaseTracker_rule = CastActionGroup.bind({
+let phaseTracker = observeCastAndExecution({
   id: "phase-tracker",
-  eventGroup: "phaseTransition",
-  match: {abilityId: Many(["BEC0", "B4C6", "B4DC", "B509"]), source: "Lindwurm"},
-  events: {cast: {updateState: observePhase}, effect: {updateState: observePhase}},
+  source: "Lindwurm",
+  castAbilityId: Many(phases.keys),
+  updateState: observePhase,
 })
 
 type entranceEffect = {
@@ -41,7 +41,6 @@ type entrance = {
 
 let mitoticPhase_rule = bindEventGroup({
   id: "mitotic-phase",
-  eventGroup: "entrance",
   events: (
     {
       assignment: {
@@ -127,7 +126,7 @@ let rules =
   ->Array.concat(R12sIdyllic.rules)
   ->Array.concat(R12sReplication.rules)
   ->Array.concat([
-    phaseTracker_rule,
+    phaseTracker,
     onCast(
       "the-fixer",
       {abilityId: One("B4D7"), source: "Lindwurm"},
@@ -167,7 +166,7 @@ let rules =
       {abilityId: Many(["B4C6", "B4C3"]), source: "Lindwurm"},
       bigAoe(~options={severity: Alert}, ()),
     ),
-    onActionEffect(
+    onActionExecution(
       "refreshing-overkill",
       {abilityId: One("B539"), source: "Lindwurm"},
       bigAoe(~options={severity: Alert, durationMs: 5000.0}, ()),

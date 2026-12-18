@@ -18,7 +18,7 @@ let observeBeat = ({event, state}: context) => {
   ...state,
   beat: Null.make(beatFromAbility(event.abilityId)),
   oneHeartStart: false,
-  spreadTargets: [],
+  spreadTargets: TargetWindow.closed,
 }
 
 let heartTarget = (context: context) =>
@@ -36,32 +36,25 @@ let warnHeart = ({event, state}: context): decision<state> =>
   | _ => {}
   }
 
-let collectTanks = ({event, state}: context) => {
-  ...state,
-  tankTargets: state.tankTargets->Array.concat([event.targetId]),
-}
 let warnTankLaser = ({state, world}: context): decision<state> => {
-  let onYou = state.tankTargets->Array.some(id => world.player.matches(Some(id)))
-  {
-    state: {...state, tankTargets: []},
-    alerts: [authoredAlert(onYou ? "global.tankCleaveOnYou" : "avoidCleave")],
+  let next = {...state, tankTargets: TargetWindow.closed}
+  switch TargetWindow.marked(state.tankTargets, world.player.id) {
+  | None => {state: next, diagnostic: InsufficientEvidence}
+  | Some(onYou) => {
+      state: next,
+      alerts: [authoredAlert(onYou ? "global.tankCleaveOnYou" : "avoidCleave")],
+    }
   }
 }
 
-let collectSpread = ({event, state}: context) => {
-  ...state,
-  spreadTargets: state.spreadTargets->Array.concat([event.targetId]),
-}
 let warnSpread = ({state, world}: context): decision<state> => {
-  let marked = state.spreadTargets->Array.some(id => world.player.matches(Some(id)))
-  let alerts = if marked {
-    [authoredAlert("avoidTowers")]
-  } else if state.oneHeartStart {
-    [authoredAlert("global.getTowers")]
-  } else {
-    []
+  let next = {...state, spreadTargets: TargetWindow.closed, oneHeartStart: false}
+  switch TargetWindow.marked(state.spreadTargets, world.player.id) {
+  | None => {state: next, diagnostic: InsufficientEvidence}
+  | Some(true) => {state: next, alerts: [authoredAlert("avoidTowers")]}
+  | Some(false) if state.oneHeartStart => {state: next, alerts: [authoredAlert("global.getTowers")]}
+  | Some(false) => {state: next}
   }
-  {state: {...state, spreadTargets: [], oneHeartStart: false}, alerts}
 }
 
 let rules = [
@@ -72,9 +65,9 @@ let rules = [
     condition: advancesBeat,
     updateState: observeBeat,
   }),
-  bindAbility({
+  bindExecution({
     id: "beat-recovery",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["9C24", "9C25", "9C26"])},
     condition: advancesBeat,
     updateState: observeBeat,
@@ -91,33 +84,41 @@ let rules = [
   }),
   onHeadMarker("shared-buster", One("0103"), sharedTankBuster()),
   bindMarker({
-    id: "tank-laser-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("01D7")},
-    updateState: collectTanks,
-  }),
-  bindMarker({
     id: "tank-laser",
     eventKind: HeadMarker,
     match: {markerId: One("01D7")},
+    updateState: ({state}: context) => {...state, tankTargets: TargetWindow.start()},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(5000.0),
     postRun: warnTankLaser,
   }),
   bindMarker({
-    id: "spread-collect",
+    id: "tank-laser-collect",
     eventKind: HeadMarker,
-    match: {markerId: One("0203")},
-    updateState: collectSpread,
+    match: {markerId: One("01D7")},
+    updateState: ({state, event}: context) => {
+      ...state,
+      tankTargets: TargetWindow.collect(state.tankTargets, event.targetId),
+    },
   }),
   bindMarker({
     id: "spread-towers",
     eventKind: HeadMarker,
     match: {markerId: One("0203")},
+    updateState: ({state}: context) => {...state, spreadTargets: TargetWindow.start()},
     delayMs: Fixed(100.0),
     suppressMs: Fixed(1000.0),
     task: {cancelOn: {triggerId: Many(["beat-tracker", "beat-recovery"])}},
     postRun: warnSpread,
+  }),
+  bindMarker({
+    id: "spread-collect",
+    eventKind: HeadMarker,
+    match: {markerId: One("0203")},
+    updateState: ({state, event}: context) => {
+      ...state,
+      spreadTargets: TargetWindow.collect(state.spreadTargets, event.targetId),
+    },
   }),
   onHeadMarker("puddle", One("00EA"), callout("puddle"), ~condition=Fight.personal),
   onHeadMarker(

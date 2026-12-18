@@ -285,3 +285,19 @@ check(
     partial(run.tick(11100.0).alerts, [{"messageKey": "twisterOrder.crosses"}])
   },
 )
+
+check(
+  "occult-crescent-south-horn-marble",
+  "a delayed Deluge hit cannot clear the next six marks",
+  () => {
+    let run = enter()
+    run.log(100.0, Input.cast("77F1", dragon, None, None))->ignore
+    let prior = Input.action("77F0", dragon, None)
+    run.log(200.0, prior)->ignore
+    ["10000001", "10000002", "10000003", "10000004", "10000005"]->Array.forEach(id =>
+      equal(run.log(300.0, mark("00DA", id)).alerts, [])
+    )
+    run.log(400.0, prior)->ignore
+    partial(run.log(500.0, mark("00DA", local.id)).alerts, [{"messageKey": "marbleDelugeSelf"}])
+  },
+)

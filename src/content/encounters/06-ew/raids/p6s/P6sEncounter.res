@@ -9,7 +9,7 @@ type event = {
   durationMs: float,
   markerId: string,
 }
-type player = {matches: string => bool}
+type player = {id: option<string>, matches: string => bool}
 type world = {player: player}
 type context = {state: state, event: event, world: world}
 
@@ -84,17 +84,22 @@ let choros = ({event, state}: context): decision<state> => {
   }
 }
 
-let spheres = ({state, world}: context): decision<state> => {
-  let spread = state.darkSpheres->Array.some(id => world.player.matches(id))
-  let alert = switch state.cachexiaSafeSide->Null.toOption {
-  | None => authoredAlert(spread ? "global.spread" : "global.stackMarker")
-  | Some(side) =>
-    authoredAlert(
-      spread ? "sphereSpread" : "sphereStack",
-      ~options={values: dict{"side": sideLabel(side)}},
-    )
+let sphereCast: castMatch = {abilityId: One("7880"), source}
+let warnSpheres = ({state, world}: context): decision<state> => {
+  let next = {...state, darkSpheres: TargetWindow.closed}
+  switch TargetWindow.marked(state.darkSpheres, world.player.id) {
+  | None => {state: next, diagnostic: InsufficientEvidence}
+  | Some(spread) =>
+    let alert = switch state.cachexiaSafeSide->Null.toOption {
+    | None => authoredAlert(spread ? "global.spread" : "global.stackMarker")
+    | Some(side) =>
+      authoredAlert(
+        spread ? "sphereSpread" : "sphereStack",
+        ~options={values: dict{"side": sideLabel(side)}},
+      )
+    }
+    {state: next, alerts: [alert]}
   }
-  {state: {...state, darkSpheres: []}, alerts: [alert]}
 }
 
 let firstExocleaver = ({state}: context) => !state.exocleaverSeen
@@ -178,15 +183,11 @@ let transmission = ({event}: context): decision<state> => {
   alerts: [authoredAlert(event.effectId == "D48" ? "laterFront" : "laterRear", ~options=info)],
 }
 
-let transmissionLead = ({event}: context) => ReactionTiming.remaining(event.durationMs, 3000.0)
-let transmissionReminder = ({event}: context): decision<state> => {
+let transmissionReminder = ({event}: EffectReminder.context<state>): decision<state> => {
   alerts: [authoredAlert(event.effectId == "D48" ? "frontCleave" : "rearCleave", ~options=info)],
 }
 
-let rememberSphere = ({state, event}: context) => {
-  ...state,
-  darkSpheres: state.darkSpheres->Array.concat([event.targetId]),
-}
+let onCachexia: taskCancellation = {triggerId: One("cachexia-start")}
 
 let rules = [
   onCast("raidwide", {abilityId: One("7860"), source}, aoe()),
@@ -200,7 +201,7 @@ let rules = [
     updateState: rememberExocleaver,
     alert: authoredAlert("global.healerGroups"),
   }),
-  onActionEffect(
+  onActionExecution(
     "exocleaver-move",
     {abilityId: Many(["7869", "786B"]), source},
     moveAway(),
@@ -232,7 +233,7 @@ let rules = [
     postRun: countCells,
   }),
   onCast("dark-dome-bait", {abilityId: One("788B"), source}, callout("baitCircles")),
-  onActionEffect(
+  onActionExecution(
     "dark-dome-move",
     {abilityId: One("788B"), source},
     moveAway(),
@@ -258,16 +259,18 @@ let rules = [
     condition: personal,
     updateState: rememberBait,
     delayMs: Fixed(100.0),
-    task: {policy: ReplacePending},
+    task: {policy: ReplacePending, cancelOn: onCachexia},
     postRun: warnBait,
   }),
-  onCast(
-    "predation-first-in",
-    {abilityId: One("7878"), source},
-    callout("inBait.1", ~options={severity: Info}),
-    ~condition=firstBait,
-    ~delayMs=Computed(castLead),
-  ),
+  bindAbility({
+    id: "predation-first-in",
+    eventKind: StartsUsing,
+    match: {abilityId: One("7878"), source},
+    alert: authoredAlert("inBait.1", ~options={severity: Info}),
+    condition: firstBait,
+    delayMs: Computed(castLead),
+    task: {cancelOn: onCachexia},
+  }),
   bindExecution({
     id: "predation-next-in",
     eventKind: ActionExecution,
@@ -300,24 +303,30 @@ let rules = [
     id: "transmission-reminder",
     eventKind: GainsEffect,
     match: {effectId: Many(["D48", "CF3"])},
-    condition: personal,
-    delayMs: Computed(transmissionLead),
+    condition: EffectReminder.isTarget,
+    delayMs: EffectReminder.beforeExpiry(3000.0),
+    guard: EffectReminder.isActive,
     task: {policy: ReplacePending},
     postRun: transmissionReminder,
   }),
   bindAbility({
-    id: "collect-dark-sphere",
-    eventKind: StartsUsing,
-    match: {abilityId: One("7880"), source},
-    updateState: rememberSphere,
-  }),
-  bindAbility({
     id: "dark-sphere",
     eventKind: StartsUsing,
-    match: {abilityId: One("7880"), source},
+    match: sphereCast,
+    updateState: ({state}: context) => {...state, darkSpheres: TargetWindow.start()},
     delayMs: Fixed(500.0),
     suppressMs: Fixed(1000.0),
-    postRun: spheres,
+    postRun: warnSpheres,
+  }),
+  // The first cast opens the group. Later recipients only count until its warning fires.
+  bindAbility({
+    id: "collect-dark-sphere",
+    eventKind: StartsUsing,
+    match: sphereCast,
+    updateState: ({state, event}: context) => {
+      ...state,
+      darkSpheres: TargetWindow.collect(state.darkSpheres, event.targetId),
+    },
   }),
 ]->Array.concat(P6sTiles.rules)
 

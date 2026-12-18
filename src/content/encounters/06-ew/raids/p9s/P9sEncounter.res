@@ -97,7 +97,7 @@ let rules = [
     postRun: warnDuality,
   }),
   onCast("raidwide", {abilityId: Many(["814C", "8186"]), source: boss}, aoe()),
-  onActionEffect(
+  onActionExecution(
     "soul-surge",
     {abilityId: Many(["8118", "8119", "817B", "811A"]), source: boss},
     aoe(),

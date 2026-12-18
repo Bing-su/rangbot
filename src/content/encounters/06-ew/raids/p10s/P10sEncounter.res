@@ -63,7 +63,8 @@ let warnWing = (context: wingContext): decision<state> => {
   {alerts: [authoredAlert(key, ~options=alarm)]}
 }
 
-let hasTether = ({state}: context) => state.wingAssignment->Null.toOption == Some(Bonds.Tethered)
+let hasTether = ({state}: executionCheck<state, 'world>) =>
+  state.wingAssignment->Null.toOption == Some(Bonds.Tethered)
 let warnWeb = ({state, event}: context): decision<state> => {
   let marker = markerId(state, event.markerId)
   if marker == webStackMarker {
@@ -159,7 +160,7 @@ let rules =
       request: requestActor,
       postRun: warnWing,
     }),
-    onActionEffect(
+    onActionExecution(
       "break-wing-tether",
       {abilityId: One("827F"), source: boss},
       callout("breakTethers"),

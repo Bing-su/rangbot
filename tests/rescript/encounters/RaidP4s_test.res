@@ -175,3 +175,34 @@ check("p4s", "does not reuse a prior act's tether color", () => {
   equal(run.log(210.0, tether(~from=boss, ())).alerts, [])
   equal(run.tick(1500.0).alerts, [])
 })
+
+check("p4s", "numbers Fleeting Impulse by execution even when a personal hit arrives late", () => {
+  let run = enter()
+  let hit = (actionSequence, target, targetIndex) =>
+    Input.action("6A1C", boss, Some({actionSequence, target, targetIndex, targetCount: 2.0}))
+  run.log(100.0, hit("A001", partner, 0.0))->ignore
+  run.log(1500.0, hit("A002", partner, 0.0))->ignore
+  partial(
+    run.log(1501.0, hit("A001", player, 1.0)).alerts,
+    [{"messageKey": "impulse", "values": {"num": 1.0}}],
+  )
+  equal(run.log(3000.0, hit("A001", player, 1.0)).alerts, [])
+  partial(
+    run.log(3100.0, hit("A003", player, 0.0)).alerts,
+    [{"messageKey": "impulse", "values": {"num": 3.0}}],
+  )
+})
+
+check("p4s", "an act change closes the previous Impulse sequence", () => {
+  let run = enter()
+  run.log(100.0, Input.action("6A1C", boss, Some({actionSequence: "B1", target: partner})))->ignore
+  run.log(200.0, Input.cast("6EB7", boss, None, None))->ignore
+  equal(
+    run.log(300.0, Input.action("6A1C", boss, Some({actionSequence: "B1", target: player}))).alerts,
+    [],
+  )
+  partial(
+    run.log(400.0, Input.action("6A1C", boss, Some({actionSequence: "B2", target: player}))).alerts,
+    [{"messageKey": "impulse", "values": {"num": 1.0}}],
+  )
+})

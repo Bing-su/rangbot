@@ -357,3 +357,17 @@ check(
     )
   },
 )
+
+check("futures-rewritten-duo", "drops the rewind instruction when Return is removed", () => {
+  let run = enter()
+  run.log(100.0, Input.action("9D6A", oracle, None))->ignore
+  run.log(
+    200.0,
+    gain("1070", (EncounterScenario.at(members, 0) :> Input.actor), ~seconds=15.0, ()),
+  )->ignore
+  run.log(
+    300.0,
+    "StatusRemove 1E:1070:Effect:0.00:40000001:Oracle of Darkness:10000001:Tower Tank:00:50000:50000",
+  )->ignore
+  equal(run.tick(7200.0).alerts, [])
+})

@@ -159,6 +159,11 @@ let parseSignal = (kind, token, literals): signal =>
         },
       ))
       ->Dict.fromArray
+    if fields->Dict.get("id")->Option.mapOr(false, ids => ids->Array.includes("TODO")) {
+      JsError.throwWithMessage(
+        "Placeholder sync ID TODO: verify the ID or author a forecast without this sync",
+      )
+    }
     {kind, fields}
   | _ => JsError.throwWithMessage("Unsupported timeline command or legacy sync: " ++ kind)
   }

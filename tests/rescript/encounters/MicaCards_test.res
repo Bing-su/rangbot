@@ -43,7 +43,7 @@ Vitest.verify("discards Mica's previous board when Deal starts again", () => {
     ]),
   )
   equal(result.current.alerts, [])
-  matches(result.current.sharedState, {"cards": Dict.make(), "safe": [], "drawn": ["970A"]})
+  matches(result.current.sharedState, {"cards": Dict.make(), "draw": MicaEncounter.Finished})
 })
 
 Vitest.verify("accepts a complete Mica card observation supplied as a Change record", () => {
@@ -112,13 +112,14 @@ asyncTest(
       let cards = board(~reverse=true, ())
       ["21", "22"]->Array.forEach(
         kind => {
-          let trick = Input.action("9716", boss, None)->String.replaceRegExp(/^21\|/, kind ++ "|")
+          let trick = () =>
+            Input.action("9716", boss, None)->String.replaceRegExp(/^21\|/, kind ++ "|")
           let result = run(
             cards->Array.concat([
               cast(8.0, 100.0, ability),
-              log(9.0, 200.0, trick),
-              log(10.0, 300.0, trick),
-              log(11.0, 400.0, trick),
+              log(9.0, 200.0, trick()),
+              log(10.0, 300.0, trick()),
+              log(11.0, 400.0, trick()),
             ]),
           )
           let firstAlerts = frame(result, 7).alerts
@@ -166,3 +167,33 @@ Vitest.verify(
     matches(result.current.ruleTrace, [{"reason": "insufficientEvidence"}])
   },
 )
+
+Vitest.verify("advances Card Trick once per execution even across multiple targets", () => {
+  let hit = index =>
+    Input.action("9716", boss, Some({actionSequence: "A012", targetIndex: index, targetCount: 3.0}))
+  let result = run(
+    board(~reverse=true, ())->Array.concat([
+      cast(8.0, 100.0, "970A"),
+      log(9.0, 200.0, hit(1.0)),
+      log(10.0, 201.0, hit(2.0)),
+      action(11.0, 300.0, "9716"),
+    ]),
+  )
+  matches(frame(result, 8).alerts, [warning("SW", 200, 7000)])
+  equal(frame(result, 9).alerts, [])
+  matches(result.current.alerts, [warning("N", 300, 7000)])
+})
+
+Vitest.verify("ignores an extra second draw after the two-card route is complete", () => {
+  let result = run(
+    board()->Array.concat([
+      cast(8.0, 100.0, "970A"),
+      cast(9.0, 200.0, "9711"),
+      cast(10.0, 201.0, "9712"),
+      action(11.0, 300.0, "9716"),
+      action(12.0, 400.0, "9716"),
+    ]),
+  )
+  matches(frame(result, 10).alerts, [warning("N", 300, 7000)])
+  equal(result.current.alerts, [])
+})

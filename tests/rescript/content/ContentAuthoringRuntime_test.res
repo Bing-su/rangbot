@@ -10,7 +10,7 @@ type castHandler = {
   updateState: counterContext => state,
   postRun: counterContext => counterDecision,
 }
-type group<'events> = {id: string, eventGroup: string, events: 'events}
+type group<'events> = {id: string, events: 'events}
 external group: group<'events> => EncounterCompiler.trigger = "%identity"
 type actionKind = Ability | NetworkAOEAbility
 type action = {kind: actionKind, lineType: string}
@@ -60,7 +60,7 @@ Vitest.verify(
     }
     let registration = compile(
       "api-example",
-      [group({id: "counter", eventGroup: "casts", events: {"StartsUsing": handler}})],
+      [group({id: "counter", events: {"StartsUsing": handler}})],
       ~initialState=Replay.raw(() => initial),
       "[messages]\ncount=\"Count {{count}}\"",
     )
@@ -141,7 +141,6 @@ Vitest.verify(
       [
         group({
           id: "actions",
-          eventGroup: "actions",
           events: {
             "Ability": handler("AAAA"),
             "ActionEffect": handler("BBBB"),

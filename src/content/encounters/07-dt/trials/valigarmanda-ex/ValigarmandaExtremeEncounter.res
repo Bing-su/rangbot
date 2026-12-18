@@ -140,7 +140,7 @@ let fireStacks =
 
 let fireWedges =
   wedges->Array.map(((abilityId, safe)) =>
-    onActionEffect("mountain-fire-" ++ safe, {abilityId, source: boss}, callout(safe))
+    onActionExecution("mountain-fire-" ++ safe, {abilityId, source: boss}, callout(safe))
   )
 
 let tulidisaster =
@@ -155,14 +155,11 @@ let tulidisaster =
 
 let rules =
   [
-    CastActionGroup.bind({
+    observeCastAndExecution({
       id: "skyruin-phase",
-      eventGroup: "skyruin",
-      match: {abilityId: Many(["95C3", "8FD1"]), source: boss},
-      events: {
-        cast: {updateState: observeSkyruin},
-        effect: {updateState: observeSkyruin},
-      },
+      source: boss,
+      castAbilityId: Many(["95C3", "8FD1"]),
+      updateState: observeSkyruin,
     }),
     bindMapEffect({
       id: "spikesicle",
@@ -189,30 +186,28 @@ let rules =
       },
     }),
     shapeThen("shape-then-partners", partnerPositions, "Partners"),
-    onGainsEffect(
+    EffectReminder.personal(
       "calamitys-chill",
       {effectId: One("EEE")},
       callout("moveAround", ~options={durationMs: 6000.0}),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(4000.0),
+      ~leadMs=4000.0,
     ),
-    onGainsEffect(
+    EffectReminder.personal(
       "calamitys-bolt",
       {effectId: One("EEF")},
       spread(~options={durationMs: 6000.0}, ()),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(6000.0),
+      ~leadMs=6000.0,
     ),
   ]
   ->Array.concat(fireStacks)
   ->Array.concat([
-    onActionEffect(
+    onActionExecution(
       "mountain-fire-tank",
       {abilityId: One("900C"), source: boss},
       callout("towerSwap", ~options={...info, durationMs: 30500.0}),
-      ~condition=isTank,
+      ~condition=({world}) => isTank({world: world}),
     ),
-    onActionEffect(
+    onActionExecution(
       "mountain-fire-first-wedge",
       {abilityId: One("900C"), source: boss},
       callout("middleWedge"),
@@ -252,7 +247,7 @@ let rules =
         alerts: [authoredAlert(event.x < 100.0 ? "east" : "west")],
       },
     }),
-    onActionEffect(
+    onActionExecution(
       "feather-of-ruin",
       {abilityId: One("8FDE"), source: "Feather of Ruin"},
       callout("killFeather", ~options={...info, durationMs: 8000.0}),

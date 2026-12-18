@@ -133,9 +133,9 @@ let rules = [
     delayMs: Fixed(1000.0),
     postRun: ({state}: stateContext) => {state: {...state, sparkCount: state.sparkCount + 1}},
   }),
-  bindAbility({
+  bindExecution({
     id: "spark-counter-recovery",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {
       abilityId: Many(["92AD", "92B0", "9B4F", "9B55", "9B56", "9B57", "92AA"]),
       source: boss,

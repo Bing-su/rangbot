@@ -3,10 +3,8 @@ module Data = EuphrosyneState
 module Evidence = PositionEvidence
 
 type state = Data.state
-type player = {matches: string => bool}
-type world = {player: player}
 type tether = {sourceId: string}
-type acceleratedSpinner = {state: state, event: tether, world: world}
+type acceleratedSpinner = {state: state, event: tether, world: targetWorld}
 type hydroEvent = {sourceId: string, abilityId: string}
 type hydroContext = {
   state: state,
@@ -31,10 +29,18 @@ let hydroSides = ["N", "SW", "SE"]
 let hydroConfirmationWindowMs = 15000.0
 let info = {severity: Info}
 
-let useSpinner = (state: state): decision<state> =>
+let useSpinner = (state: state, world): decision<state> =>
   switch state.spinner->Null.toOption {
   | None => {}
-  | Some(message) => {state: {...state, spinner: Null.null}, alerts: [authoredAlert(message)]}
+  | Some(effect) =>
+    let next = {...state, spinner: Null.null}
+    switch spinnerEffects.get(effect.effectId) {
+    | Some(spinner) if EffectReminder.hasActiveEffect(world, effect) => {
+        state: next,
+        alerts: [authoredAlert(spinner.instruction)],
+      }
+    | _ => {state: next}
+    }
   }
 
 let hydroSide = (position: Evidence.sample) => {
@@ -119,26 +125,24 @@ let rules = [
     id: "spinner",
     eventKind: GainsEffect,
     match: {effectId: Many(spinnerEffects.keys)},
-    condition: Data.onEffectTarget,
+    condition: EffectReminder.isTarget,
     suppressMs: Fixed(5000.0),
-    updateState: ({state, event}: Data.effectContext) => {
-      let spinner = spinnerEffects.get(event.effectId)->Option.map(spinner => spinner.instruction)
-      {...state, spinner: spinner->Null.fromOption}
+    updateState: ({state, event}: EffectReminder.context<state>) => {
+      ...state,
+      spinner: Null.make(EffectReminder.identity(event)),
     },
-    delayMs: Computed(
-      ({event}: Data.effectContext) => ReactionTiming.remaining(event.durationMs, 2000.0),
-    ),
+    delayMs: EffectReminder.beforeExpiry(2000.0),
     task: {policy: ReplacePending},
-    postRun: ({state}: Data.effectContext) => useSpinner(state),
+    postRun: ({state, world}) => useSpinner(state, world),
   }),
   bindTether({
     id: "accelerated-spinner",
     eventKind: Tether,
     match: {id: One("00DF"), target: "Althyk"},
-    condition: ({world, event}: acceleratedSpinner) => world.player.matches(event.sourceId),
+    condition: ({world, event}: acceleratedSpinner) => world.player.matches(Some(event.sourceId)),
     delayMs: Fixed(11500.0),
     task: {policy: ReplacePending, cancelOn: {triggerId: One("spinner")}},
-    postRun: ({state}: acceleratedSpinner) => useSpinner(state),
+    postRun: ({state, world}: acceleratedSpinner) => useSpinner(state, world),
   }),
   bindAbility({
     id: "start-hydrostasis",

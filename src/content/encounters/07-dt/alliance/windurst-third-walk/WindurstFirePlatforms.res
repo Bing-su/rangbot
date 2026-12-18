@@ -148,9 +148,9 @@ let rules = [
     match: {id: One("7DC"), param1: One("1594")},
     updateState: ({state}: Data.context) => {...state, fireSequenceLength: Null.make(4)},
   }),
-  bindAbility({
+  bindExecution({
     id: "shockwave-recovery",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("C40B"), source: shantotto},
     updateState: recoverBlizzard,
   }),
@@ -186,9 +186,9 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: announceNextFire,
   }),
-  bindAbility({
+  bindExecution({
     id: "blizzard-recovery",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("C41B"), source: shantotto},
     updateState: recoverBlizzard,
   }),

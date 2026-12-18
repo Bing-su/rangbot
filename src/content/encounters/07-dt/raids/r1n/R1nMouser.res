@@ -62,7 +62,6 @@ let rule = {
   let lifecycle: clearRule = {instance: event => event.id, postRun: clear}
   grouped({
     id: "mouser",
-    eventGroup: "mouser",
     events: {
       move: {
         condition: ({event}) => EncounterActors.isNpc(event.id),

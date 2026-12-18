@@ -41,38 +41,56 @@ let lightsteeped = (world: world) =>
     }
   })
 
-let observeRoutine = ({event, state}: context) => {
-  let mechanic = switch event.abilityId {
-  | "9CFF" => Some(Diamond)
-  | "9CF3" => Some(Mirror)
-  | "9D14" => Some(Rampant)
-  | _ => None
-  }
-  if mechanic == state.frost.mechanic->Null.toOption {
+let routineStarts = [
+  ("9CFF", Diamond),
+  ("9CF3", Mirror),
+  ("9D14", Rampant),
+  ("9D49", Finished),
+  ("9D36", Finished),
+]
+let casts = matchAbility(routineStarts)
+let impacts = matchAbility(routineStarts->Array.concat([("9D21", Finished), ("9D22", Finished)]))
+
+let enterRoutine = (state: state, mechanic) => {
+  // The impact can recover a missed cast or confirm a routine already collecting targets.
+  if state.frost.mechanic->Null.toOption == Some(mechanic) {
     state
   } else {
-    update(state, {...state.frost, mechanic: mechanic->Null.fromOption})
+    update(state, {...initialFrost(), mechanic: Null.make(mechanic)})
   }
 }
+
+let observeRoutine = (table: matchTable<frostMechanic>) =>
+  ({event, state}: context) =>
+    switch table.get(event.abilityId) {
+    | Some(mechanic) => enterRoutine(state, mechanic)
+    | None => state
+    }
+
+let enterDiamond = ({state}: context) => enterRoutine(state, Diamond)
+let diamondDust: castMatch = {source: frost, abilityId: One("9D05")}
+
+let inMechanic = mechanic =>
+  ({state}: context) => state.frost.mechanic->Null.toOption == Some(mechanic)
 
 let frostRoutines = [
   bindAbility({
     id: "frost-routine-cast",
     eventKind: StartsUsing,
-    match: {abilityId: Many(["9CFF", "9CF3", "9D14", "9D49", "9D36"])},
-    updateState: observeRoutine,
+    match: {abilityId: Many(casts.keys)},
+    updateState: observeRoutine(casts),
   }),
   bindAbility({
     id: "frost-routine-impact",
     eventKind: ActionEffect,
-    match: {abilityId: Many(["9CFF", "9CF3", "9D14", "9D21", "9D22", "9D49", "9D36"])},
-    updateState: observeRoutine,
+    match: {abilityId: Many(impacts.keys)},
+    updateState: observeRoutine(impacts),
   }),
 ]
 
-let quadrupleSlapFirst_updateState = ({event, state}: context) =>
+let rememberFirstSlap = ({event, state}: context) =>
   update(state, {...state.frost, firstSlap: Null.make(event.targetId)})
-let quadrupleSlapSecond_postRun = ({event, state, world} as context: context) => {
+let warnSecondSlap = ({event, state, world} as context: context) => {
   let local = isYou(context)
   let severity = local || world.player.isRole("healer") ? Alert : Info
   if local {
@@ -91,14 +109,10 @@ let quadrupleSlapSecond_postRun = ({event, state, world} as context: context) =>
     Rules.alerts([authoredAlert(key, ~options={severity, values: dict{"player": event.target}})])
   }
 }
-let diamondDust_updateState = ({state}: context) =>
-  update(state, {...state.frost, mechanic: Null.make(Diamond)})
-let inMechanic = mechanic =>
-  ({state}: context) => state.frost.mechanic->Null.toOption == Some(mechanic)
-let diamondDustKick_updateState = ({event, state}: context) =>
+let rememberKick = ({event, state}: context) =>
   update(state, {...state.frost, kick: Null.make(event.abilityId == "9D0A" ? GetOut : GetIn)})
-let diamondDustIcicles_condition = ({state}: context) => state.frost.icicles->Array.length < 2
-let diamondDustIcicles_updateState = ({event, state}: context) => {
+let needsIcicle = ({state}: context) => state.frost.icicles->Array.length < 2
+let collectIcicle = ({event, state}: context) => {
   let first = state.frost.icicles->Array.get(0)
   switch directionFromCenter(event.x, event.y) {
   | Some(dir) if first->Option.mapOr(true, first => rotate8(first, 4.0) == dir) =>
@@ -112,7 +126,7 @@ let diamondDustIcicles_updateState = ({event, state}: context) => {
   | _ => state
   }
 }
-let diamondDustFrigidStone_postRun = ({event, state, world}: context): option<Rules.decision> => {
+let assignFrigidStone = ({event, state, world}: context): option<Rules.decision> => {
   let {frigidTargets, icicles, kick} = state.frost
   if frigidTargets->Array.length >= 4 || frigidTargets->Array.includes(event.targetId) {
     None
@@ -137,7 +151,7 @@ let diamondDustFrigidStone_postRun = ({event, state, world}: context): option<Ru
   }
 }
 
-let heavenlyStrike_postRun = ({state}: context) => {
+let warnHeavenlyStrike = ({state}: context) => {
   let options = {durationMs: 3500.0}
   let alert = switch (state.frost.icicles->Array.get(0), state.frost.icicles->Array.get(1)) {
   | (Some(first), Some(second)) =>
@@ -149,12 +163,12 @@ let heavenlyStrike_postRun = ({state}: context) => {
   }
   Rules.alerts([alert])
 }
-let sinboundHolyClone_updateState = ({event, state}: context) =>
+let rememberHolyClone = ({event, state}: context) =>
   update(
     state,
     {...state.frost, holyDirection: directionFromCenter(event.x, event.y)->Null.fromOption},
   )
-let sinboundHolyRotation_postRun = ({event, state, context}: context): option<Rules.decision> =>
+let warnHolyRotation = ({event, state, context}: context): option<Rules.decision> =>
   switch (
     directionFromCenter(event.targetSnapshot.x, event.targetSnapshot.y),
     state.frost.holyDirection->Null.toOption,
@@ -164,7 +178,7 @@ let sinboundHolyRotation_postRun = ({event, state, context}: context): option<Ru
     Some(Rules.alerts([authoredAlert(key, ~options={...Rules.info, durationMs: 5000.0})]))
   | _ => None
   }
-let twinSilenceFirst_postRun = ({context, event}: context) => {
+let warnFirstSilence = ({context, event}: context) => {
   let stillness = event.abilityId == "9D01"
   if !stillness && context.options.sinboundRotate == "aacc" {
     Rules.alerts([authoredAlert("stayFront", ~options={...Rules.info, durationMs: 2800.0})])
@@ -177,12 +191,12 @@ let twinSilenceFirst_postRun = ({context, event}: context) => {
     ])
   }
 }
-let twinSilenceSecond_postRun = ({event}: context) =>
+let warnSecondSilence = ({event}: context) =>
   Rules.alert(event.abilityId == "9D01" ? "global.goFront" : "global.getBehind")
-let mirrorMirrorBanish_postRun = ({event}: context) =>
+let warnMirrorBanish = ({event}: context) =>
   Rules.infoAlert(event.abilityId == "9D1C" ? "global.stackWithPartner" : "global.spread")
 
-let lightRampantPuddles_postRun = ({event, state, world}: context): option<Rules.decision> => {
+let assignRampantPuddles = ({event, state, world}: context): option<Rules.decision> => {
   let puddles = state.frost.puddles
   if puddles->Array.length >= 2 || puddles->Array.some(target => target.id == event.targetId) {
     None
@@ -205,8 +219,13 @@ let lightRampantPuddles_postRun = ({event, state, world}: context): option<Rules
     }
   }
 }
-let lightRampantMiddleTower_condition = ({state}: context) => !state.frost.firstHolyLight
-let lightRampantMiddleTower_postRun = ({state, world}: context): Rules.decision => {
+// Holy Light can be the first observation when joining mid-mechanic.
+let firstMiddleTower = ({state}: context) =>
+  switch state.frost.mechanic->Null.toOption {
+  | None | Some(Rampant) => !state.frost.firstHolyLight
+  | Some(Diamond | Mirror | Finished) => false
+  }
+let warnMiddleTower = ({state, world}: context): Rules.decision => {
   let next = update(state, {...state.frost, firstHolyLight: true})
   let alert = switch lightsteeped(world) {
   | None => authoredAlert("middleTowerCheck")
@@ -215,7 +234,7 @@ let lightRampantMiddleTower_postRun = ({state, world}: context): Rules.decision 
   }
   {state: next, alerts: [alert]}
 }
-let lightRampantBanish_postRun = ({event, world}: context) => {
+let warnRampantBanish = ({event, world}: context) => {
   let movement = event.abilityId == "9D1C" ? "stackWithPartner" : "spread"
   let alert =
     lightsteeped(world) == Some(2.0)
@@ -237,54 +256,60 @@ let rules = frostRoutines->Array.concat([
     eventKind: StartsUsing,
     match: {source: frost, abilityId: One("9CFF")},
     response: tankBuster(),
-    updateState: quadrupleSlapFirst_updateState,
+    updateState: rememberFirstSlap,
   }),
   bindAbility({
     id: "quadruple-slap-second",
     eventKind: StartsUsing,
     match: {source: frost, abilityId: One("9D00")},
-    postRun: quadrupleSlapSecond_postRun,
+    postRun: warnSecondSlap,
   }),
   bindAbility({
     id: "diamond-dust",
     eventKind: StartsUsing,
-    match: {source: frost, abilityId: One("9D05")},
+    match: diamondDust,
     response: bigAoe(),
-    updateState: diamondDust_updateState,
+    updateState: enterDiamond,
+  }),
+  bindAbility({
+    id: "diamond-dust-impact",
+    eventKind: ActionEffect,
+    match: diamondDust,
+    updateState: enterDiamond,
   }),
   bindAbility({
     id: "diamond-dust-kick",
     eventKind: StartsUsing,
     match: {source: "Oracle's Reflection", abilityId: Many(["9D0A", "9D0B"])},
     condition: inMechanic(Diamond),
-    updateState: diamondDustKick_updateState,
+    updateState: rememberKick,
   }),
   bindCastExtra({
     id: "diamond-dust-icicles",
     eventKind: StartsUsingExtra,
     match: {id: One("9D06")},
-    condition: diamondDustIcicles_condition,
-    updateState: diamondDustIcicles_updateState,
+    condition: needsIcicle,
+    updateState: collectIcicle,
   }),
   bindMarkerDecision({
     id: "diamond-dust-frigid-stone",
     eventKind: HeadMarker,
     match: {markerId: One("0159")},
     condition: inMechanic(Diamond),
-    postRun: diamondDustFrigidStone_postRun,
+    postRun: assignFrigidStone,
   }),
   bindAbility({
     id: "heavenly-strike",
     eventKind: ActionEffect,
     match: {abilityId: One("9D07")},
     suppressMs: Fixed(1000.0),
-    postRun: heavenlyStrike_postRun,
+    postRun: warnHeavenlyStrike,
   }),
   bindAbility({
     id: "sinbound-holy-clone",
     eventKind: StartsUsing,
     match: {abilityId: One("9D10")},
-    updateState: sinboundHolyClone_updateState,
+    updateState: rememberHolyClone,
   }),
   bindAbilityDecision({
     id: "sinbound-holy-rotation",
@@ -292,7 +317,7 @@ let rules = frostRoutines->Array.concat([
     match: {abilityId: One("9D0F")},
     condition: isYou,
     delayMs: Fixed(1000.0),
-    postRun: sinboundHolyRotation_postRun,
+    postRun: warnHolyRotation,
   }),
   onGainsEffect(
     "shining-armor",
@@ -305,14 +330,14 @@ let rules = frostRoutines->Array.concat([
     id: "twin-silence-first",
     eventKind: StartsUsing,
     match: {abilityId: Many(["9D01", "9D02"])},
-    postRun: twinSilenceFirst_postRun,
+    postRun: warnFirstSilence,
   }),
   bindAbility({
     id: "twin-silence-second",
     eventKind: StartsUsing,
     match: {abilityId: Many(["9D01", "9D02"])},
     delayMs: Fixed(2900.0),
-    postRun: twinSilenceSecond_postRun,
+    postRun: warnSecondSilence,
   }),
   onCast(
     "mirror-mirror-bait",
@@ -333,29 +358,30 @@ let rules = frostRoutines->Array.concat([
     eventKind: StartsUsing,
     match: {abilityId: Many(["9D1C", "9D1D"])},
     condition: inMechanic(Mirror),
-    postRun: mirrorMirrorBanish_postRun,
+    postRun: warnMirrorBanish,
   }),
   bindMarkerDecision({
     id: "light-rampant-puddles",
     eventKind: HeadMarker,
     match: {markerId: One("0177")},
     condition: inMechanic(Rampant),
-    postRun: lightRampantPuddles_postRun,
+    postRun: assignRampantPuddles,
   }),
   bindAbility({
     id: "light-rampant-middle-tower",
     eventKind: ActionEffect,
     match: {source: "Holy Light", abilityId: One("9D1B")},
-    condition: lightRampantMiddleTower_condition,
-    postRun: lightRampantMiddleTower_postRun,
+    condition: firstMiddleTower,
+    postRun: warnMiddleTower,
   }),
   bindAbility({
     id: "light-rampant-banish",
     eventKind: StartsUsing,
     match: {source: frost, abilityId: Many(["9D1C", "9D1D"])},
     condition: inMechanic(Rampant),
+    guard: inMechanic(Rampant),
     delayMs: Fixed(500.0),
-    postRun: lightRampantBanish_postRun,
+    postRun: warnRampantBanish,
   }),
   onCast("the-house-of-light", {source: frost, abilityId: One("9CFD")}, callout("global.protean")),
   onCast(

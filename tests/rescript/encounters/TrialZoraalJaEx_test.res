@@ -263,3 +263,49 @@ check(
     partial(run.log(800.0, chains).alerts, [{"messageKey": "chainsGoAcross"}])
   },
 )
+
+check("zoraal-ja-ex", "a late personal Drum cast does not change the following assignment", () => {
+  let run = driver()
+  let drum = target => Input.cast("938F", boss, Some(target), None)
+  run.log(100.0, drum(other))->ignore
+  partial(run.tick(400.0).alerts, [{"messageKey": "enumKnockback"}])
+  run.log(450.0, drum(player))->ignore
+  run.log(3000.0, drum(other))->ignore
+  partial(run.tick(3300.0).alerts, [{"messageKey": "enumKnockback"}])
+  run.log(5000.0, drum(other))->ignore
+  run.log(5200.0, drum(player))->ignore
+  partial(run.tick(5300.0).alerts, [{"messageKey": "enumOnYou"}])
+})
+
+check(
+  "zoraal-ja-ex",
+  "a Drum without any known recipient clears the prior platform assignment",
+  () => {
+    let run = driver()
+    run.log(100.0, Input.cast("938F", boss, Some(player), None))->ignore
+    partial(run.tick(400.0).alerts, [{"messageKey": "enumOnYou"}])
+    run.log(3000.0, Input.cast("938F", boss, None, None))->ignore
+    equal(run.tick(3300.0).alerts, [])
+    partial(run.session.sharedState, {"drumFar": Null.null})
+  },
+)
+
+["9397", "939F"]->Array.forEach(ability =>
+  check("zoraal-ja-ex", `late ${ability} targets cannot undo a newer Drum assignment`, () => {
+    let run = driver()
+    let resolution = index =>
+      Input.action(
+        ability,
+        boss,
+        Some({target: other, actionSequence: "DE01", targetCount: 2.0, targetIndex: index}),
+      )
+    run.log(100.0, resolution(1.0))->ignore
+    run.log(200.0, Input.cast("938F", boss, Some(player), None))->ignore
+    partial(run.tick(500.0).alerts, [{"messageKey": "enumOnYou"}])
+    run.log(510.0, resolution(0.0))->ignore
+    partial(
+      run.log(600.0, Input.cast("999A", boss, None, None)).alerts,
+      [{"messageKey": "frontRightKnockaround", "values": {"movement": "stay"}}],
+    )
+  })
+)

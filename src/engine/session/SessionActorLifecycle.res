@@ -1,15 +1,13 @@
 module Lifecycle = SessionLifecycle
 module Frame = SessionFrame
 
-@get external actor: SessionInput.logEvent => option<string> = "id"
 @get external target: SessionInput.logEvent => option<string> = "targetId"
-@get external memoryChange: SessionInput.logEvent => option<string> = "change"
 @val @scope("Object") external freeze: 'value => 'value = "freeze"
 external lifecycleState: Frame.t => Lifecycle.state = "%identity"
 
 let withLifecycle = (current: Frame.t, next: Lifecycle.state): Frame.t => {
   ...current,
-  defeatedActorId: next.defeatedActorId,
+  defeatedActorIds: next.defeatedActorIds,
   rootActorId: next.rootActorId,
   encounterReset: next.encounterReset,
 }
@@ -19,43 +17,54 @@ let rootFailure = (current: Frame.t, reason) => {
     {hook: "rootActor", messageKey: "rootActor", reason},
   ]),
 }
+type admission = Observe(Frame.t) | IgnoreDefeated
+
 let bindRoot = (current, event, binding) =>
   try {
     switch binding(event->LogFields.contentEvent->freeze) {
-    | None => current
+    | None => Observe(current)
     | Some(actor) =>
       switch ZodSchema.safeParse(ActorIdentity.actorIdSchema, actor).data->Option.getOr(None) {
-      | None => rootFailure(current, "invalidResult")
-      | Some(id) => withLifecycle(current, Lifecycle.bindRoot(lifecycleState(current), id))
+      | None => Observe(rootFailure(current, "invalidResult"))
+      | Some(id) =>
+        switch Lifecycle.bindRoot(lifecycleState(current), id) {
+        | Some(next) => Observe(withLifecycle(current, next))
+        | None => IgnoreDefeated
+        }
       }
     }
   } catch {
-  | _ => rootFailure(current, "exception")
+  | _ => Observe(rootFailure(current, "exception"))
   }
 
 let actorChange = (current: Frame.t, event: SessionInput.logEvent) =>
-  switch event.kind {
-  | "AddedCombatant" if ActorIdentity.sameActor(actor(event), current.defeatedActorId) =>
-    Lifecycle.Respawned
-  | "WasDefeated" if ActorIdentity.sameActor(target(event), current.rootActorId) =>
-    Lifecycle.Defeated
-  | "RemovedCombatant" if ActorIdentity.sameActor(actor(event), current.rootActorId) =>
-    Lifecycle.Removed
-  | "CombatantMemory"
-    if memoryChange(event) == Some("Remove") &&
-      ActorIdentity.sameActor(actor(event), current.rootActorId) =>
-    Lifecycle.Removed
+  switch WorldLog.actorChange(event) {
+  | Some(Added(id) | MemoryAdded(id)) if current.defeatedActorIds->Array.length > 0 =>
+    switch ActorIdentity.normalizeActorId(id) {
+    | Some(actor) if current.defeatedActorIds->Array.includes(actor) => Lifecycle.Respawned(actor)
+    | _ => Lifecycle.Unchanged
+    }
+  | Some(Removed(id)) if ActorIdentity.sameActor(Some(id), current.rootActorId) => Lifecycle.Removed
+  | None if event.kind == "WasDefeated" =>
+    switch current.rootActorId {
+    | Some(id) if ActorIdentity.sameActor(target(event), Some(id)) => Lifecycle.Defeated(id)
+    | _ => Lifecycle.Unchanged
+    }
   | _ => Lifecycle.Unchanged
   }
 
 let update = (observed: Frame.t) => {
   let event = observed.logEvent
   let transition = WorldState.combatTransition(observed.world, observed.sequence)
-  if (
+
+  // A fresh territory entry invalidates actor identities even when the zone ID is reused.
+  if observed.sourceChange == Some(TerritoryNotice) && observed.encounter.rootActor->Option.isSome {
+    Observe({...observed, rootActorId: None, defeatedActorIds: [], encounterReset: Some(Ended)})
+  } else if (
     observed.zoneId != Some(observed.encounter.zoneId) ||
       (event->Option.isNone && transition->Option.isNone)
   ) {
-    observed
+    Observe(observed)
   } else {
     let matchers = observed.encounter.resetOn
     let execution =
@@ -93,8 +102,8 @@ let update = (observed: Frame.t) => {
           rule.scope != "territory" &&
             RuleMatcher.matchingEvent(Some(event), execution, rule.on)->Option.isSome
         )
-      relevant ? bindRoot(current, event, binding) : current
-    | _ => current
+      relevant ? bindRoot(current, event, binding) : Observe(current)
+    | _ => Observe(current)
     }
   }
 }

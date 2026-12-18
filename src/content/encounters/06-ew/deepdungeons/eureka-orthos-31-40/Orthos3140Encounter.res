@@ -61,7 +61,7 @@ let encounter = OrthosFloor.restarting(
       ~delayMs=beforeCastEnds(1000.0),
     ),
     cast("twisting-dive", One("7AEF"), callout("divebomb")),
-    onActionEffect(
+    onActionExecution(
       "twisting-dive-twisters",
       {abilityId: One("7AEF"), source: boss},
       callout("twisters"),

@@ -254,6 +254,17 @@ check(
         },
       ],
     )
+    equal(
+      run.log(
+        19001.0,
+        Input.action(
+          "7B08",
+          omega,
+          Some({actionSequence: "104", targetIndex: 2.0, targetCount: 3.0}),
+        ),
+      ).alerts,
+      [],
+    )
   },
 )
 
@@ -330,6 +341,7 @@ check(
     )->ignore
     run.log(468101.0, Input.gain("DC6", omega, other, Some("00"), Some(27.0)))->ignore
     equal(run.log(476400.0, Input.cast("7B6F", omega, None, None)).alerts, [])
+    equal(run.tick(479000.0).alerts, [])
   },
 )
 
@@ -532,3 +544,126 @@ check(
     equal(run.failures, [])
   },
 )
+
+let omegaF: Input.actor = {id: "40000004", name: "Omega-F"}
+
+check("the-omega-protocol", "retires Near and Distant reminders on Alpha Omega", () => {
+  let run = start()
+  run.log(1000.0, Input.cast("8015", omegaM, None, None))->ignore
+  run.log(2000.0, Input.gain("D72", omega, player, Some("00"), Some(32.0)))->ignore
+  run.log(2200.0, Input.gain("D73", omega, player, Some("00"), Some(50.0)))->ignore
+  run.log(17000.0, Input.action("7F72", omegaF, None))->ignore
+  equal(run.tick(22000.0).alerts, [])
+  equal(run.tick(37200.0).alerts, [])
+})
+
+check("the-omega-protocol", "accepts distinct phase impacts and ignores a late earlier hit", () => {
+  let run = start()
+  run.log(100.0, Input.action("7B13", omega, None))->ignore
+  run.log(1000.0, Input.action("7B47", omega, None))->ignore
+  partial(run.session.sharedState, {"phase": "p4"})
+  run.log(22000.0, Input.action("7B13", omega, None))->ignore
+  partial(run.session.sharedState, {"phase": "p4"})
+})
+
+check(
+  "the-omega-protocol",
+  "recovers Omega from impact and keeps reminders across duplicate hits",
+  () => {
+    let run = start()
+    run.log(1000.0, Input.action("8015", omegaM, None))->ignore
+    run.log(2000.0, Input.gain("D72", omega, player, Some("00"), Some(32.0)))->ignore
+    run.log(2100.0, Input.action("8015", omegaM, None))->ignore
+    partial(run.tick(22000.0).alerts, [{"messageKey": "trio.near"}])
+  },
+)
+
+check("the-omega-protocol", "does not query Sigma positions after Omega starts", () => {
+  let run = start()
+  run.log(100.0, Input.cast("8014", omegaM, None, None))->ignore
+  run.log(200.0, Input.action("8014", omegaM, None))->ignore
+  run.log(3000.0, Input.cast("8015", omegaM, None, None))->ignore
+  equal(run.tick(5600.0).positionRequests, [])
+})
+
+check("the-omega-protocol", "requests Sigma positions when only the impact was observed", () => {
+  let run = start()
+  run.log(200.0, Input.action("8014", omegaM, None))->ignore
+  equal(run.tick(5599.0).positionRequests, [])
+  partial(run.tick(5600.0).positionRequests, [{"actorIds": ["40000002"]}])
+})
+
+check("the-omega-protocol", "only warns at the new deadline after picking up another Rot", () => {
+  let run = start()
+  run.log(100.0, Input.action("7B13", omega, None))->ignore
+  run.log(1000.0, Input.gain("DC6", omega, player, Some("00"), Some(27.0)))->ignore
+  run.log(14000.0, Input.gain("D65", omega, player, Some("00"), Some(27.0)))->ignore
+  equal(run.tick(25000.0).alerts, [])
+  partial(run.session.sharedState, {"helloWorld": {"bugRot": {"10000001": "blue"}}})
+  partial(run.tick(38000.0).alerts, [{"messageKey": "global.spread", "dueMs": 38000.0}])
+})
+
+check("the-omega-protocol", "drops Rot spread after Blue Screen starts", () => {
+  let run = start()
+  run.log(100.0, Input.action("7B13", omega, None))->ignore
+  run.log(1000.0, Input.gain("DC6", omega, player, Some("00"), Some(27.0)))->ignore
+  run.log(23000.0, Input.action("7B47", omega, None))->ignore
+  equal(run.tick(25000.0).alerts, [])
+})
+
+[true, false]->Array.forEach(advance =>
+  check(
+    "the-omega-protocol",
+    `checks Optical Unit at delivery with phase advanced = ${Driver.text(advance)}`,
+    () => {
+      let run = start()
+      run.log(100.0, "257 101:800375A9:00020001:01:00:0000")->ignore
+      if advance {
+        run.log(1000.0, Input.action("7B13", omega, None))->ignore
+      }
+      let frame = run.tick(5100.0)
+      if advance {
+        equal(frame.alerts, [])
+      } else {
+        partial(frame.alerts, [{"messageKey": "eyeLocation", "values": {"direction": "N"}}])
+      }
+    },
+  )
+)
+
+check(
+  "the-omega-protocol",
+  "keeps a new local regression when the old remote tether disappears",
+  () => {
+    let run = start()
+    run.log(100.0, Input.gain("DBC", omega, player, Some("00"), Some(20.0)))->ignore
+    run.log(200.0, Input.gain("DCA", omega, player, Some("00"), Some(12.0)))->ignore
+    run.log(300.0, Input.gain("DC9", omega, player, Some("00"), Some(12.0)))->ignore
+    run.log(
+      400.0,
+      "StatusRemove 1E:DCA:Effect:0.00:40000001:Omega:10000001:Player:00:50000:50000",
+    )->ignore
+    equal(run.tick(6200.0).alerts, [])
+    partial(run.tick(6300.0).alerts, [{"messageKey": "breakTether", "dueMs": 6300.0}])
+  },
+)
+
+check("the-omega-protocol", "skips a cleared local regression and a removed Latent Defect", () => {
+  let run = start()
+  let other: Input.actor = {id: "10000002", name: "Other"}
+  run.log(100.0, Input.gain("D6D", omega, other, Some("00"), Some(12.0)))->ignore
+  run.log(110.0, Input.gain("D6E", omega, other, Some("00"), Some(12.0)))->ignore
+  run.log(200.0, Input.gain("D71", omega, player, Some("00"), Some(15.0)))->ignore
+  run.log(300.0, Input.gain("DBC", omega, player, Some("00"), Some(20.0)))->ignore
+  run.log(400.0, Input.gain("DC9", omega, player, Some("00"), Some(12.0)))->ignore
+  run.log(
+    500.0,
+    "StatusRemove 1E:D71:Effect:0.00:40000001:Omega:10000001:Player:00:50000:50000",
+  )->ignore
+  run.log(
+    600.0,
+    "StatusRemove 1E:DC9:Effect:0.00:40000001:Omega:10000001:Player:00:50000:50000",
+  )->ignore
+  partial(run.tick(601.0).alerts, [{"messageKey": "defamation.red"}])
+  equal(run.tick(6450.0).alerts, [])
+})

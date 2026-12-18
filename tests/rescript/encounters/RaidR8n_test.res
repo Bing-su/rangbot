@@ -107,7 +107,16 @@ let boss: Input.actor = {id: "40000001", name: "Howling Blade"}
   check("r8n", `cancels Moonlight acquisition immediately on the next start from ${name}`, () => {
     let run = driver()
     run.log(100.0, Input.cast("A97B", {...boss, name}, None, None))->ignore
-    run.log(200.0, Input.action("A97E", {id: "40000010", name: "Moonlit Shadow"}, None))->ignore
+    let shadow: Input.actor = {id: "40000010", name: "Moonlit Shadow"}
+    let impact = index =>
+      Input.action(
+        "A97E",
+        shadow,
+        Some({actionSequence: "AA", targetIndex: index, targetCount: 2.0}),
+      )
+    run.log(200.0, impact(1.0))->ignore
+    run.log(210.0, impact(0.0))->ignore
+    partial(run.session.sharedState, {"received": 1.0})
     let request = run.request(Some(run.tick(300.0)))
     run.log(350.0, Input.cast("A375", {id: "40000002", name: "Other"}, None, None))->ignore
     equal(run.session.logRuleTasks->Array.length, 1)

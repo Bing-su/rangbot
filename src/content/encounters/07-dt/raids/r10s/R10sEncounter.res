@@ -131,16 +131,11 @@ let xtremeWaveTethers_postRun = ({event}: context): decision<state> => {
 
 let rules =
   [
-    bindAbility({
+    observeCastAndExecution({
       id: "phase-tracker",
-      eventKind: StartsUsing,
-      match: {abilityId: Many(["B381", "B5D4", "B5AE"]), source: "Red Hot"},
-      updateState: observePhase,
-    }),
-    bindAbility({
-      id: "phase-recovery",
-      eventKind: ActionEffect,
-      match: {abilityId: Many(["B381", "B5BF", "B5AE"]), source: "Red Hot"},
+      source: "Red Hot",
+      castAbilityId: Many(["B381", "B5D4", "B5AE"]),
+      actionAbilityId: Many(["B381", "B5BF", "B5AE"]),
       updateState: observePhase,
     }),
     bindAbilitySources({

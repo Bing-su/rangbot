@@ -76,6 +76,7 @@ check(
       ),
     )->ignore
     run.log(42401.0, Input.action("74C7", geryon, Some({actionSequence: "0031"})))->ignore
+    run.log(42402.0, Input.action("74C7", geryon, Some({actionSequence: "30"})))->ignore
     run.log(
       59000.0,
       "257|2021-04-26T14:21:48.0400000-04:00|800375A5|20000004|0A|0|0|0123456789abcdef",

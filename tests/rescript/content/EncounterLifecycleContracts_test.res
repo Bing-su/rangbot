@@ -417,10 +417,11 @@ Vitest.verify("ignores late casts from a defeated root until that actor is added
     tick(8.0, 1700.0),
   ]
   both(compile(rooted, ()), inputs)->Array.forEach(frames => {
-    equal(at(frames, 2).defeatedActorId, Some("40000001"))
-    equal(at(frames, 4).encounterReset, Some(SessionLifecycle.Ended))
+    equal(at(frames, 2).defeatedActorIds, ["40000001"])
+    equal(at(frames, 4).encounterReset, None)
+    equal(at(frames, 4).mechanicOwner, None)
     equal(at(frames, 4).logRuleTasks, [])
-    equal(at(frames, 5).defeatedActorId, None)
+    equal(at(frames, 5).defeatedActorIds, [])
     equal(at(frames, 6).rootActorId, Some("40000001"))
     partial(alerts(frames), [{"messageKey": "warning", "dueMs": 1700.0}])
   })
@@ -476,3 +477,134 @@ Vitest.verify(
     equal(replay.alerts->Array.map(alert => alert.SessionFrame.dueMs), [1.0, 5001.0])
   },
 )
+
+[("before", 400.0), ("at", 1500.0), ("after", 1501.0)]->Array.forEach(((label, lateAt)) =>
+  Vitest.verify(
+    "preserves the new root's work when the defeated actor casts " ++ label ++ " its deadline",
+    () => {
+      let registration = compile(
+        rooted,
+        ~source=`timeline 2 "Root" {
+      start StartsUsing id=ABCD
+      phase first { step main { enter StartsUsing id=ABCD; }; }
+      phase second { step main { enter StartsUsing id=ABCD from="first/main"; }; }
+    }`,
+        (),
+      )
+      let inputs = [
+        zone,
+        cast(2.0, 100.0, "40000001"),
+        log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+        cast(4.0, 300.0, "40000002"),
+        cast(5.0, lateAt, "40000001"),
+        tick(6.0, 1600.0),
+        tick(7.0, 3000.0),
+      ]
+      both(registration, inputs)->Array.forEach(
+        frames => {
+          let active = at(frames, 3)
+          let late = at(frames, 4)
+          equal(late.encounterReset, None)
+          equal(late.rootActorId, Some("40000002"))
+          equal(late.mechanicOwner, active.mechanicOwner)
+          equal(late.sharedState, {"actors": ["40000002"]})
+          equal(structured(late)->Option.flatMap(frame => frame.phaseId), Some("first/main"))
+          partial(alerts(frames), [{"messageKey": "warning", "dueMs": 1500.0}])
+        },
+      )
+    },
+  )
+)
+
+Vitest.verify("only a memory Add restores the defeated actor after a memory Change", () => {
+  let inputs = [
+    zone,
+    cast(2.0, 100.0, "40000001"),
+    log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+    log(4.0, 250.0, "261 105:Change:40000001:PosX:10"),
+    cast(5.0, 300.0, "40000001"),
+    log(6.0, 400.0, "261 105:Add:40000001:PosX:20"),
+    cast(7.0, 500.0, "40000001"),
+    tick(8.0, 1700.0),
+  ]
+  both(compile(rooted, ()), inputs)->Array.forEach(frames => {
+    equal(at(frames, 4).logRuleTasks, [])
+    equal(at(frames, 5).defeatedActorIds, [])
+    equal(at(frames, 6).rootActorId, Some("40000001"))
+    partial(alerts(frames), [{"messageKey": "warning", "dueMs": 1700.0}])
+  })
+})
+
+Vitest.verify("does not replay another target of a late execution after the boss returns", () => {
+  let registration = compile(
+    {
+      ...rooted,
+      rootActor: Replay.raw(HuntCasts.identifyActionSource),
+      triggers: [{...collectActors, eventKind: "ActionExecution"}],
+    },
+    (),
+  )
+  let actor: Input.actor = {id: "40000001", name: "Boss"}
+  let action = (sequence, at, actionSequence, targetIndex) =>
+    log(
+      sequence,
+      at,
+      Input.action("ABCD", actor, Some({actionSequence, targetIndex, targetCount: 2.0})),
+    )
+  let inputs = [
+    zone,
+    action(2.0, 100.0, "ABC0", 0.0),
+    log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+    action(4.0, 300.0, "ABC1", 0.0),
+    added(5.0, 400.0, actor.id),
+    action(6.0, 500.0, "ABC1", 1.0),
+    action(7.0, 600.0, "ABC2", 0.0),
+    tick(8.0, 1800.0),
+  ]
+  both(registration, inputs)->Array.forEach(frames => {
+    equal(at(frames, 5).rootActorId, None)
+    equal(at(frames, 6).sharedState, {"actors": ["40000001"]})
+    partial(alerts(frames), [{"messageKey": "warning", "dueMs": 1800.0}])
+  })
+})
+
+Vitest.verify("retains independent defeats until each root returns", () => {
+  let inputs = [
+    zone,
+    cast(2.0, 100.0, "40000001"),
+    log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+    cast(4.0, 300.0, "40000002"),
+    log(5.0, 400.0, "Death 19:40000002:Boss:10FF0001:Player"),
+    cast(6.0, 500.0, "40000003"),
+    cast(7.0, 600.0, "0040000001"),
+    added(8.0, 700.0, "40000002"),
+    cast(9.0, 800.0, "40000001"),
+    tick(10.0, 1700.0),
+    cast(11.0, 1800.0, "40000002"),
+    tick(12.0, 3000.0),
+  ]
+  both(compile(rooted, ()), inputs)->Array.forEach(frames => {
+    equal(at(frames, 8).sharedState, {"actors": ["40000003"]})
+    equal(at(frames, 10).sharedState, {"actors": ["40000002"]})
+    partial(alerts(frames), [{"dueMs": 1700.0}, {"dueMs": 3000.0}])
+  })
+})
+
+Vitest.verify("drops old actor work and accepts reused IDs on entry to the same territory", () => {
+  let inputs = [
+    zone,
+    cast(2.0, 100.0, "40000001"),
+    log(3.0, 200.0, "Death 19:40000001:Boss:10FF0001:Player"),
+    cast(4.0, 300.0, "40000002"),
+    log(5.0, 400.0, "Territory 01:123:Another instance"),
+    tick(6.0, 1500.0),
+    cast(7.0, 1600.0, "40000001"),
+    tick(8.0, 2800.0),
+  ]
+  both(compile(rooted, ()), inputs)->Array.forEach(frames => {
+    equal(at(frames, 4).rootActorId, None)
+    equal(at(frames, 4).logRuleTasks, [])
+    equal(at(frames, 6).sharedState, {"actors": ["40000001"]})
+    partial(alerts(frames), [{"dueMs": 2800.0}])
+  })
+})

@@ -10,13 +10,13 @@ let encounter = casts(
   ~id="ew-trial-zeromus",
   ~zoneId="490",
   [
-    onActionEffect(
+    onActionExecution(
       "abyssal-nox",
       {abilityId: One("8AF7"), source},
       callout("healToFull"),
       ~suppressMs=5000.0,
     ),
-    onActionEffect(
+    onActionExecution(
       "abyssal-echoes",
       {abilityId: One("8AF9"), source},
       callout("avoidGlowingCircles", ~options={severity: Info}),
@@ -45,19 +45,18 @@ let encounter = casts(
     cast("fractured-eventide-ne", One("8AF3"), callout("northeast")),
     cast("fractured-eventide-nw", One("8AF4"), callout("northwest")),
     cast("flare", One("8B12"), callout("tower")),
-    onActionEffect(
+    onActionExecution(
       "flare-hit",
       {abilityId: One("8B12"), source},
       callout("global.getOut", ~options={severity: Info}),
       ~suppressMs=5000.0,
     ),
     cast("big-bang-and-crunch", Many(["8B03", "8B04"]), aoe()),
-    onGainsEffect(
+    EffectReminder.personal(
       "acceleration-bomb",
       {effectId: One("A61")},
       stopEverything(),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(3000.0),
+      ~leadMs=3000.0,
     ),
     onHeadMarker("the-dark-beckons", One("0064"), stack()),
     cast("nostalgia", One("8B1A"), bigAoe()),

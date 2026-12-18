@@ -99,13 +99,14 @@ let latentDefectTower_postRun = ({state, world}: context): Rules.decision =>
       authoredAlert(key, ~options={...Rules.info, values: dict{"color": colorKey(color)}}),
     ])
   }
-let rotCollector_updateState = ({state, event}: context) => {
+let rotMatch: effectMatch = {effectId: Many(["D65", "DC6"])}
+let rememberRot = ({state, event}: context) => {
   let bugRot = Input.collect(state.helloWorld.bugRot, event.targetId, rotColor(event.effectId))
   update(state, {...state.helloWorld, bugRot})
 }
 let removeRot = (state: state, id) =>
   update(state, {...state.helloWorld, bugRot: Input.remove(state.helloWorld.bugRot, id)})
-let rotLoss_updateState = ({state, event}: context) =>
+let forgetRot = ({state, event}: context) =>
   if state.helloWorld.bugRot->Dict.get(event.targetId) == Some(rotColor(event.effectId)) {
     removeRot(state, event.targetId)
   } else {
@@ -123,7 +124,10 @@ let rotPassOrGet_postRun = ({state, world}: context): Rules.decision => {
     alerts: [alert],
   }
 }
-let latentDefectTether_postRun = ({event, state}: context): Rules.decision =>
+type helloReminder = EffectReminder.context<state>
+let activeInHelloWorld = ({state} as context: helloReminder) =>
+  TopPhases.notPast(state.phase, P3) && EffectReminder.isActive(context)
+let warnTowerTether = ({event, state}: helloReminder): Rules.decision =>
   switch state.helloWorld.defamationColor->Null.toOption {
   | None => {}
   | Some(defamation) =>
@@ -137,28 +141,16 @@ let latentDefectTether_postRun = ({event, state}: context): Rules.decision =>
     }
     Rules.alerts([authoredAlert(key, ~options={values: dict{"color": colorKey(color)}})])
   }
-let regressionCollector_updateState = ({event, state}: context) => {
-  let kind: regression = event.effectId == "DC9" ? Local : Remote
-  let tether = Input.collect(state.helloWorld.tether, event.targetId, kind)
-  update(state, {...state.helloWorld, tether})
-}
-let regressionBreak_postRun = ({state, event}: context): Rules.decision => {
-  let {brokenPatches, tether} = state.helloWorld
-  let tetherType = tether->Dict.get(event.targetId)
-  if (
-    (mod(brokenPatches, 2) == 1 && tetherType == Some(Local)) ||
-      (brokenPatches == 7 && tetherType == Some(Remote))
-  ) {
-    Rules.alert("breakTether")
-  } else {
-    {}
+let warnRegressionBreak = ({state, event}: helloReminder): Rules.decision => {
+  let patches = state.helloWorld.brokenPatches
+  let shouldBreak = switch event.effectId {
+  | "DC9" => mod(patches, 2) == 1
+  | "DCA" => patches == 7
+  | _ => false
   }
+  shouldBreak ? Rules.alert("breakTether") : {}
 }
-let regressionCleanup_updateState = ({state, event}: context) =>
-  update(
-    state,
-    {...state.helloWorld, tether: Input.remove(state.helloWorld.tether, event.targetId)},
-  )
+
 let regressionBreakCounter_updateState = ({state}: context) =>
   update(state, {...state.helloWorld, brokenPatches: state.helloWorld.brokenPatches + 1})
 let regressionBreakCounter_delayMs = ({event}: context) => event.durationMs
@@ -166,7 +158,7 @@ let regressionBreakCounter_postRun = ({state}: context): Rules.decision =>
   state.helloWorld.brokenPatches == 8
     ? {state: update(state, {...state.helloWorld, brokenPatches: 0})}
     : {}
-let rotExpirySpread_postRun = ({event, state}: context): Rules.decision => {
+let warnRotSpread = ({event, state}: helloReminder): Rules.decision => {
   state: removeRot(state, event.targetId),
   alerts: [authoredAlert("global.spread", ~options=Rules.info)],
 }
@@ -232,6 +224,7 @@ let rules = [
     match: {effectId: One("D62")},
     delayMs: Fixed(500.0),
     suppressMs: Fixed(1000.0),
+    guard: TopPhases.through(P3),
     postRun: stackSniperFodder_postRun,
   }),
   bindEffect({
@@ -246,6 +239,7 @@ let rules = [
     match: {effectId: One("D6D")},
     delayMs: Fixed(500.0),
     suppressMs: Fixed(1000.0),
+    guard: TopPhases.through(P3),
     postRun: defamationColor_postRun,
   }),
   bindAbility({
@@ -257,14 +251,14 @@ let rules = [
   bindEffect({
     id: "rot-collector",
     eventKind: GainsEffect,
-    match: {effectId: Many(["D65", "DC6"])},
-    updateState: rotCollector_updateState,
+    match: rotMatch,
+    updateState: rememberRot,
   }),
   bindEffect({
     id: "rot-loss",
     eventKind: LosesEffect,
-    match: {effectId: Many(["D65", "DC6"])},
-    updateState: rotLoss_updateState,
+    match: rotMatch,
+    updateState: forgetRot,
   }),
   bindAbility({
     id: "rot-pass-or-get",
@@ -278,29 +272,21 @@ let rules = [
     id: "latent-defect-tether",
     eventKind: GainsEffect,
     match: {effectId: Many(["D71", "DAF"])},
-    condition: isYou,
-    delayMs: Computed(Rules.beforeExpiration(8750.0)),
-    postRun: latentDefectTether_postRun,
-  }),
-  bindEffect({
-    id: "regression-collector",
-    eventKind: GainsEffect,
-    match: {effectId: Many(["DC9", "DCA"])},
-    updateState: regressionCollector_updateState,
+    condition: EffectReminder.isTarget,
+    delayMs: EffectReminder.beforeExpiry(8750.0),
+    task: EffectReminder.replaceOnRefresh(),
+    guard: activeInHelloWorld,
+    postRun: warnTowerTether,
   }),
   bindEffect({
     id: "regression-break",
     eventKind: GainsEffect,
     match: {effectId: Many(["DC9", "DCA"])},
-    condition: isYou,
-    delayMs: Computed(Rules.beforeExpiration(6000.0)),
-    postRun: regressionBreak_postRun,
-  }),
-  bindEffect({
-    id: "regression-cleanup",
-    eventKind: LosesEffect,
-    match: {effectId: Many(["DC9", "DCA"])},
-    updateState: regressionCleanup_updateState,
+    condition: EffectReminder.isTarget,
+    delayMs: EffectReminder.beforeExpiry(6000.0),
+    task: {policy: ReplacePending},
+    guard: activeInHelloWorld,
+    postRun: warnRegressionBreak,
   }),
   bindEffect({
     id: "regression-break-counter",
@@ -309,15 +295,18 @@ let rules = [
     suppressMs: Fixed(1000.0),
     updateState: regressionBreakCounter_updateState,
     delayMs: Computed(regressionBreakCounter_delayMs),
+    guard: TopPhases.through(P3),
     postRun: regressionBreakCounter_postRun,
   }),
   bindEffect({
     id: "rot-expiry-spread",
     eventKind: GainsEffect,
-    match: {effectId: Many(["D65", "DC6"])},
-    condition: isYou,
-    delayMs: Computed(Rules.beforeExpiration(3000.0)),
-    postRun: rotExpirySpread_postRun,
+    match: rotMatch,
+    condition: EffectReminder.isTarget,
+    delayMs: EffectReminder.beforeExpiry(3000.0),
+    task: {policy: ReplacePending},
+    guard: activeInHelloWorld,
+    postRun: warnRotSpread,
   }),
   onCast("east-monitor", {abilityId: One("7B6B"), source: omega}, callout("eastMonitor")),
   onCast("west-monitor", {abilityId: One("7B6C"), source: omega}, callout("westMonitor")),
@@ -339,6 +328,7 @@ let rules = [
     match: {abilityId: One("5779"), source: omega},
     delayMs: Fixed(300.0),
     suppressMs: Fixed(1000.0),
+    guard: TopPhases.through(P4),
     postRun: waveCannonStacks_postRun,
   }),
 ]

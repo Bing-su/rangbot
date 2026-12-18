@@ -161,8 +161,7 @@ let planarTactics_postRun = ({state, event, world}: context): decision<state> =>
     alerts: planarResolved ? planarWarnings(planar, world) : [],
   }
 }
-let forwardMarch_delayMs = ({event}: context) => ReactionTiming.remaining(event.durationMs, 8000.0)
-let forwardMarch_postRun = ({state}: context): decision<state> => {
+let guideForwardMarch = ({state}: EffectReminder.context<state>): decision<state> => {
   let direction = saferSide("front", state.lala.player, true)
   {
     state: {...state, lala: {...state.lala, player: Fight.emptyTurns}},
@@ -245,14 +244,12 @@ let rules = (idFor: CriterionActions.idFor) => {
       condition: planarTactics_condition,
       postRun: planarTactics_postRun,
     }),
-    bindEffect({
-      id: "forward-march",
-      eventKind: GainsEffect,
-      match: {effectId: One("E83")},
-      condition: Input.isYou,
-      delayMs: Computed(forwardMarch_delayMs),
-      postRun: forwardMarch_postRun,
-    }),
+    EffectReminder.personalDecision(
+      "forward-march",
+      {effectId: One("E83")},
+      ~leadMs=8000.0,
+      guideForwardMarch,
+    ),
     bindEffect({
       id: "spatial-tactics",
       eventKind: GainsEffect,

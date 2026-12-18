@@ -44,7 +44,7 @@ let observePhase = ({state, event}: context) => {
 }
 
 let warnMustard = ({state, world}: context): decision<state> => {
-  let next = {...state, mustardTargets: [], kindlingTargets: []}
+  let next = {...state, mustardHits: [], kindlingHits: []}
   switch world.player.role() {
   | None => {state: next, diagnostic: InsufficientEvidence}
   | Some(role) => {
@@ -54,54 +54,64 @@ let warnMustard = ({state, world}: context): decision<state> => {
   }
 }
 
-let collectMustard = ({state, event, world}: context) =>
-  switch world.actor(Some(event.targetId)).id {
-  | None => state
-  | Some(id) =>
-    if event.abilityId == "961F" {
-      state.mustardTargets->Array.includes(id)
-        ? state
-        : {...state, mustardTargets: state.mustardTargets->Array.concat([id])}
-    } else if state.kindlingTargets->Array.includes(id) {
-      state
-    } else {
-      {...state, kindlingTargets: state.kindlingTargets->Array.concat([id])}
-    }
+let mustardDamage: castMatch = {abilityId: Many(["961F", "9620"]), source: "Wicked Thunder"}
+
+let registerMustard = ({state, event}: context) => {
+  let action = (event :> ActionExecutions.fields)
+  if event.abilityId == "961F" {
+    {...state, mustardHits: ActionTargets.register(state.mustardHits, action)}
+  } else {
+    {...state, kindlingHits: ActionTargets.register(state.kindlingHits, action)}
   }
+}
+
+let collectMustard = ({state, event}: context) => {
+  let hit = (event :> ActionTargets.fields)
+  if event.abilityId == "961F" {
+    {...state, mustardHits: ActionTargets.collect(state.mustardHits, hit)}
+  } else {
+    {...state, kindlingHits: ActionTargets.collect(state.kindlingHits, hit)}
+  }
+}
+
+let mustardReceivers = (party: array<Fight.partyMember>, hits, playerId) => {
+  let members = party->Array.filter(member => member.inParty)
+  let identified =
+    members->Array.filterMap(member =>
+      EncounterActors.playerId(Some(member.id))->Option.map(id => (id, member))
+    )
+  let ids = identified->Array.map(((id, _)) => id)->Set.fromArray
+  if members->Array.length != 8 || ids->Set.size != 8 || !(ids->Set.has(playerId)) {
+    None
+  } else {
+    let receivers =
+      identified->Array.filterMap(((id, member)) => hits->Set.has(id) ? None : Some(member))
+    receivers->Array.length == 2 ? Some(receivers) : None
+  }
+}
 
 let warnMustardFollowup = ({state, world}: context): decision<state> => {
-  let next = {...state, mustardTargets: [], kindlingTargets: []}
-  let hits = state.mustardTargets->Array.concat(state.kindlingTargets)
+  let next = {...state, mustardHits: [], kindlingHits: []}
   let incomplete = {state: next, diagnostic: InsufficientEvidence}
-
-  // Six distinct hits establish the two eligible receivers.
-  if (
-    world.player.id->Option.isNone ||
-    state.mustardTargets->Array.length != 2 ||
-    state.kindlingTargets->Array.length != 4 ||
-    hits->Set.fromArray->Set.size != 6
-  ) {
-    incomplete
-  } else if state.kindlingTargets->Array.some(id => world.player.matches(Some(id))) {
-    {state: next}
-  } else if !(state.mustardTargets->Array.some(id => world.player.matches(Some(id)))) {
-    {state: next, alerts: [authoredAlert("mustardGet", ~options=info)]}
-  } else {
-    let party = world.partyRoster()->Option.mapOr([], roster => roster.event.party)
-    let distinct =
-      party->Array.map(member => world.actor(Some(member.id)).id)->Set.fromArray->Set.size
-    if party->Array.length != 8 || distinct != 8 {
+  let mustard = ActionTargets.completePlayers(state.mustardHits)
+  let kindling = ActionTargets.completePlayers(state.kindlingHits)
+  switch (world.player.id, mustard, kindling) {
+  | (Some(id), Some(tanks), Some(spreads)) if tanks->Set.size == 2 && spreads->Set.size == 4 =>
+    let hits = tanks->Set.toArray->Array.concat(spreads->Set.toArray)->Set.fromArray
+    let roster = world.partyRoster()
+    let receivers = roster->Option.flatMap(roster => mustardReceivers(roster.event.party, hits, id))
+    if hits->Set.size != 6 || (roster->Option.isSome && receivers->Option.isNone) {
       incomplete
+    } else if spreads->Set.has(id) {
+      {state: next}
+    } else if !(tanks->Set.has(id)) {
+      {state: next, alerts: [authoredAlert("mustardGet", ~options=info)]}
     } else {
-      let receivers = party->Array.filter(member => {
-        let actor = world.actor(Some(member.id))
-        !(hits->Array.some(target => actor.matches(target)))
-      })
       let names =
-        receivers->Array.filterMap(member =>
-          member.name->Null.toOption->Option.filter(name => name != "")
-        )
-      if receivers->Array.length != 2 || names->Array.length != 2 {
+        receivers
+        ->Option.getOr([])
+        ->Array.filterMap(member => member.name->Null.toOption->Option.filter(name => name != ""))
+      if names->Array.length != 2 {
         incomplete
       } else {
         {
@@ -115,6 +125,7 @@ let warnMustardFollowup = ({state, world}: context): decision<state> => {
         }
       }
     }
+  | _ => incomplete
   }
 }
 
@@ -175,9 +186,9 @@ let rules = [
     condition: advancesPhase,
     updateState: observePhase,
   }),
-  bindAbility({
+  bindExecution({
     id: "wall-phase-recovery",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["95F2", "9623", "9AB9", "9622"]), source: "Wicked Thunder"},
     condition: advancesPhase,
     updateState: observePhase,
@@ -190,18 +201,24 @@ let rules = [
     match: {abilityId: One("961E"), source: "Wicked Thunder"},
     postRun: warnMustard,
   }),
+  bindExecution({
+    id: "mustard-register",
+    eventKind: ActionExecution,
+    match: mustardDamage,
+    updateState: registerMustard,
+  }),
   bindAbility({
     id: "mustard-collect",
     eventKind: ActionEffect,
-    match: {abilityId: Many(["961F", "9620"]), source: "Wicked Thunder"},
+    match: mustardDamage,
     updateState: collectMustard,
   }),
-  bindAbility({
+  bindExecution({
     id: "mustard-followup",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("961F"), source: "Wicked Thunder"},
     delayMs: Fixed(200.0),
-    suppressMs: Fixed(1000.0),
+    task: {policy: KeepPending, cancelOn: {triggerId: One("mustard-initial")}},
     postRun: warnMustardFollowup,
   }),
   bindAbility({
@@ -248,7 +265,7 @@ let rules = [
     {abilityId: One("9614"), source: "Wicked Thunder"},
     callout("global.sides"),
   ),
-  onActionEffect(
+  onActionExecution(
     "raining-swords-towers",
     {abilityId: One("9614"), source: "Wicked Thunder"},
     callout("swordTowers"),

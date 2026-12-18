@@ -13,8 +13,7 @@ let atChamber = (key, num, ~options: calloutOptions={}, ()) =>
 type outcome = {statice: Fight.statice, alerts: array<authoredAlert>}
 let loadedBullet = (statice: Fight.statice, action, dud): outcome =>
   switch statice.bullets->Null.toOption {
-  | Some(loaded)
-    if loaded->Array.length < 8 && !(loaded->Array.some(bullet => bullet.action == action)) =>
+  | Some(loaded) if loaded->Array.length < 8 =>
     let bullets = loaded->Array.concat([{Fight.action, dud}])
     let next = {...statice, bullets: Null.make(bullets)}
     let id = reloadPreviewId(action)
@@ -117,8 +116,7 @@ let pop_postRun = ({state}: context): decision<state> => {
   }
   {state: {...state, statice: {...state.statice, popChamber: Null.null}}, alerts: [alert]}
 }
-let staticeFace_delayMs = ({event}: context) => ReactionTiming.remaining(event.durationMs, 7000.0)
-let staticeFace_postRun = ({state, event}: context): decision<state> =>
+let guideStaticeMarch = ({state, event}: EffectReminder.context<state>): decision<state> =>
   switch (marchDirection->Dict.get(event.effectId), state.statice.chamber->Null.toOption) {
   | (None, _) => {}
   | (Some(direction), Some(chamber)) => {
@@ -150,15 +148,15 @@ let rules = (idFor: CriterionActions.idFor) => [
     match: {abilityId: One(idFor("894A")), source},
     updateState: trickReloadStart_updateState,
   }),
-  bindAbility({
+  bindExecution({
     id: "trick-reload-bullet",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(["8925", "8926"]), source},
     postRun: trickReloadBullet_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "trick-reload-complete",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One(idFor("894A")), source},
     postRun: trickReloadComplete_postRun,
   }),
@@ -187,12 +185,10 @@ let rules = (idFor: CriterionActions.idFor) => [
     suppressMs: Fixed(20000.0),
     postRun: pop_postRun,
   }),
-  bindEffect({
-    id: "statice-face",
-    eventKind: GainsEffect,
-    match: {effectId: Many(["DD2", "DD3", "DD4", "DD5"])},
-    condition: Input.isYou,
-    delayMs: Computed(staticeFace_delayMs),
-    postRun: staticeFace_postRun,
-  }),
+  EffectReminder.personalDecision(
+    "statice-face",
+    {effectId: Many(["DD2", "DD3", "DD4", "DD5"])},
+    ~leadMs=7000.0,
+    guideStaticeMarch,
+  ),
 ]

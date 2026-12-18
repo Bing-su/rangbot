@@ -17,22 +17,18 @@ let info = {severity: Info}
 let ketudukeActive = ({state}: stateContext) => state.ketudukeActive
 
 let loadBullet = ({state, event}: executionContext) => {
-  let action = ActionExecutions.actionExecutionKey(event)
   switch state.reload->Null.toOption {
-  | Some(reload) if !(reload.actions->Array.includes(action)) =>
-    let actions = reload.actions->Array.concat([action])
-    let failed =
-      event.abilityId == "8926"
-        ? reload.failed->Array.concat([Array.length(actions)])
-        : reload.failed
-    {...state, reload: Null.make({AloaloVariantState.actions, failed})}
-  | _ => state
+  | None => state
+  | Some(reload) =>
+    let loaded = reload.loaded + 1
+    let failed = event.abilityId == "8926" ? [...reload.failed, loaded] : reload.failed
+    {...state, reload: Null.make({AloaloVariantState.loaded, failed})}
   }
 }
 
 let triggerHappy = ({state}: stateContext): decision<state> => {
   let alert = switch state.reload->Null.toOption {
-  | Some(reload) if reload.actions->Array.length == 6 && reload.failed->Array.length == 2 =>
+  | Some(reload) if reload.loaded == 6 && reload.failed->Array.length == 2 =>
     let safe = reload.failed->Array.map(chamber => Int.toString(chamber))->Array.join(", ")
     authoredAlert("safeChambers", ~options={...info, values: dict{"safe": safe}})
   | _ => authoredAlert("watchChambers", ~options=info)
@@ -125,12 +121,12 @@ let encounter = define({
       match: {abilityId: One("892A"), source: statice},
       updateState: ({state}: stateContext) => {
         ...state,
-        reload: Null.make({AloaloVariantState.actions: [], failed: []}),
+        reload: Null.make({AloaloVariantState.loaded: 0, failed: []}),
       },
     }),
-    bindAbility({
+    bindExecution({
       id: "load-bullet",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: Many(["8925", "8926"]), source: statice},
       updateState: loadBullet,
     }),

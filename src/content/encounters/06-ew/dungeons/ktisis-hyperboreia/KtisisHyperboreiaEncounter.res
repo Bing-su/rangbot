@@ -110,7 +110,7 @@ let encounter = define({
     ),
     hermesCast("true-aero", One("652B"), spread()),
     hermesCast("true-bravery", One("6533"), interrupt()),
-    onActionEffect(
+    onActionExecution(
       "cosmic-kiss",
       {abilityId: One("6523"), source: "Meteor"},
       callout("unbrokenMeteor", ~options={severity: Info}),

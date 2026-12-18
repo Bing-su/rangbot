@@ -2,17 +2,19 @@ open EncounterDefinition
 module Compass = CompassGeometry
 module Query = PositionQueryFields
 
-type state = {hasCoherenceFlare: bool}
+type state = {hasCoherenceFlare: bool, pendingStack: Null.t<string>}
 type cataract = {abilityId: string}
 type cataractContext = {nowMs: float, event: cataract, query: option<Query.outcome>}
-type coherenceTarget = {target: string}
+type coherenceTarget = {...ActionExecutions.fields, target: string}
 type coherenceContext = {state: state, event: coherenceTarget}
 type dissociation = {x: option<Compass.logCoordinate>}
 type dissociationContext = {event: dissociation}
 
 let source = "Hippokampos"
 let cast = castFrom(source)
-let initialState = () => {hasCoherenceFlare: false}
+let initialState = () => {hasCoherenceFlare: false, pendingStack: Null.null}
+let coherenceKey = (event: coherenceTarget) =>
+  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
 let cataractKey = (abilityId, heading) => {
   let bearing = Compass.headingBearingRadians(heading)
@@ -69,19 +71,27 @@ let encounter = define({
       eventKind: HeadMarker,
       match: {markerId: One("0057")},
       condition: isTarget,
-      updateState: _ => {hasCoherenceFlare: true},
+      updateState: _ => {hasCoherenceFlare: true, pendingStack: Null.null},
       alert: authoredAlert("flareOnYou"),
+    }),
+    bindExecution({
+      id: "coherence-assignment",
+      eventKind: ActionExecution,
+      match: {abilityId: One("6D14")},
+      updateState: ({state, event}: coherenceContext) => {
+        hasCoherenceFlare: false,
+        pendingStack: state.hasCoherenceFlare ? Null.null : Null.make(coherenceKey(event)),
+      },
     }),
     bindAbility({
       id: "coherence-stack",
       eventKind: ActionEffect,
       match: {abilityId: One("6D14"), targetIndex: 0},
-      postRun: ({state, event}: coherenceContext) => {
-        // A flare belongs to this stack assignment only.
-        let alerts = state.hasCoherenceFlare
-          ? []
-          : [authoredAlert("lineStackOn", ~options={values: dict{"player": event.target}})]
-        {state: initialState(), alerts}
+      condition: ({state, event}: coherenceContext) =>
+        state.pendingStack->Null.toOption == Some(coherenceKey(event)),
+      postRun: ({event}: coherenceContext) => {
+        state: initialState(),
+        alerts: [authoredAlert("lineStackOn", ~options={values: dict{"player": event.target}})],
       },
     }),
     bindAbility({

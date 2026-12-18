@@ -33,9 +33,16 @@ let position = (id, x, y) => `271 10F:${id}:0:00:00:${Float.toString(x)}:${Float
       let boss: Input.actor = {id: "40000001", name}
       let current = Input.cast(id, boss, None, None)
       run.log(1000.0, position("40000002", west, -164.0))->ignore
-      run.log(2000.0, Input.action("8F7F", boss, None))->ignore
+      let bubble = index =>
+        Input.action(
+          "8F7F",
+          boss,
+          Some({actionSequence: "BA", targetIndex: index, targetCount: 2.0}),
+        )
+      run.log(2000.0, bubble(1.0))->ignore
       run.log(2010.0, position("40000003", east, -164.0))->ignore
       run.log(2020.0, position("40000004", west, -156.0))->ignore
+      run.log(2025.0, bubble(0.0))->ignore
       run.log(2030.0, position("40000005", east, -156.0))->ignore
       run.log(2040.0, position("40000005", east, -156.0))->ignore
       run.log(2050.0, position("40000001", -105.0, -160.0))->ignore
@@ -75,7 +82,7 @@ let position = (id, x, y) => `271 10F:${id}:0:00:00:${Float.toString(x)}:${Float
     `keeps the 10-second Shatter reminder and enables the heat warning afterward for ${id}`,
     () => {
       let run = enter(None)
-      let hit = Input.action(id, maulskull, None)->String.replaceRegExp(/^21\|/, "22|")
+      let hit = Input.action(id, maulskull, Some({targetIndex: 1.0, targetCount: 2.0}))
       let heat = Input.cast("8F65", maulskull, None, None)
       partial(
         run.log(1000.0, hit).alerts,

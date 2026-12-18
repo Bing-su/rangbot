@@ -1,6 +1,6 @@
 open SessionTimelineCues
 
-type structuredUpdate = {session: session, cues: option<timelineCues>}
+type structuredUpdate = {session: session, closesAt: closesAt, cues: option<timelineCues>}
 
 let updateStructured = (
   current: session,
@@ -8,7 +8,7 @@ let updateStructured = (
   event: SessionInput.t,
 ): structuredUpdate =>
   switch previous.structured {
-  | None => {session: current, cues: None}
+  | None => {session: current, closesAt: _ => SessionTimelineCues.infinity, cues: None}
   | Some(prior) =>
     let frame = SessionTimelineInput.advance(
       current,
@@ -30,7 +30,7 @@ let updateStructured = (
       waits: frame.timelineError->Option.isNone ? prior.waits : [],
       cueLastAt: cleared ? None : prior.cueLastAt,
     }
-    let {retain, cues} = prepare(next)
+    let {retain, cues, closesAt} = prepare(next)
     {
       session: {
         ...scoped,
@@ -38,6 +38,7 @@ let updateStructured = (
         pending: current.pending->Array.filter(retain),
         structured: Some(next),
       },
+      closesAt,
       cues,
     }
   }

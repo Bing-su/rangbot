@@ -9,13 +9,13 @@ let arenaSplitTriggers = R11sArena.rules
 let info = {severity: Info}
 
 let phaseOrder: array<Fight.phase> = [One, ArenaSplit, Avalanche, Ecliptic]
-let phaseActions: Map.t<string, Fight.phase> = Map.fromArray([
+let phaseActions = matchAbility([
   ("B43F", Fight.ArenaSplit),
   ("B448", Fight.Avalanche),
   ("B452", Fight.Ecliptic),
 ])
 let observePhase = ({event, state}: context) =>
-  switch phaseActions->Map.get(event.abilityId) {
+  switch phaseActions.get(event.abilityId) {
   | Some(phase) if phaseOrder->Array.indexOf(phase) > phaseOrder->Array.indexOf(state.phase) => {
       ...state,
       phase,
@@ -25,11 +25,11 @@ let observePhase = ({event, state}: context) =>
     }
   | _ => state
   }
-let phaseTracker_rule = CastActionGroup.bind({
+let phaseTracker = observeCastAndExecution({
   id: "phase-tracker",
-  eventGroup: "phaseTransition",
-  match: {abilityId: Many(["B43F", "B448", "B452"]), source: "The Tyrant"},
-  events: {cast: {updateState: observePhase}, effect: {updateState: observePhase}},
+  source: "The Tyrant",
+  castAbilityId: Many(phaseActions.keys),
+  updateState: observePhase,
 })
 
 let rememberStardust = (mechanic: Fight.stardust) =>
@@ -194,7 +194,7 @@ let heartbreaker_postRun = ({state}: context): decision<state> => {
 }
 
 let rules =
-  [phaseTracker_rule]
+  [phaseTracker]
   ->Array.concat(weaponTriggers)
   ->Array.concat(arenaSplitTriggers)
   ->Array.concat([

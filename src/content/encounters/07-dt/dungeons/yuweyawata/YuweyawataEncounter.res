@@ -39,7 +39,7 @@ let encounter = casts(
     kanilokkaCast("kanilokka-raidwide", Many(["9EC0", "9EC7"]), aoe()),
     kanilokkaCast("phantom-flood", One("9EC4"), callout("global.getIn")),
     personalSpread("telltale-tears", "9EC9", kanilokka),
-    onActionEffect(
+    onActionExecution(
       "lost-hope",
       {abilityId: One("9EC5"), source: kanilokka},
       callout("global.getOut", ~options={durationMs: 17000.0}),

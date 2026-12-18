@@ -27,7 +27,7 @@ Changing a display language does not change actor identity or select a regional 
 
 The alert output mode gates both audio channels and the live alert overlay. **Speech** and **Sound effects** apply independently when the mode includes sound. The **Alerts** overlay switch applies when the mode includes text. Timeline visibility has its own switch. When one input produces several effects at once, Rangbot plays the highest severity effect.
 
-Use **Diagnostics → Full Test** to try speech or sound effects on the selected output device. Expired or canceled callouts are discarded. A failed start is reported instead of automatically replaying a potentially late warning.
+Use **Diagnostics → Full Test** to try speech or sound effects on the selected output device. Expired or canceled callouts are discarded. Speech stops when the alert expires, even if the voice service never reports that playback ended. A failed start is reported instead of automatically replaying a potentially late warning.
 
 ## Overlay controls
 

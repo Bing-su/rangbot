@@ -229,7 +229,7 @@ let rules = [
     match: {abilityId: Many(["B4B8", "B4B9", "B4BA", "B4BB"]), source: "Lindwurm"},
     updateState: cursedCoilStart_updateState,
   }),
-  onActionEffect(
+  onActionExecution(
     "cursed-coil-draw-in",
     {abilityId: One("B4B6")},
     callout("fleshDrawIn"),

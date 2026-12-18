@@ -2,15 +2,6 @@ open EncounterDefinition
 open! TopState
 module Rules = TopRules
 
-let enterDynamis = (state: state, phase) => {
-  let next = {...initialDynamis(), deltaTethers: state.dynamis.deltaTethers}
-  if state.phase != Sigma || phase != Omega {
-    next
-  } else {
-    // Omega clones may spawn before the phase transition, and later weapon updates omit their identity.
-    {...next, clones: state.dynamis.clones, weapons: state.dynamis.weapons}
-  }
-}
 let update = (state: state, dynamis: dynamis) => {...state, dynamis}
 let pairs = (state: dynamis): clonePairs => {
   // Higher actor IDs attack first. Keep the slot of any clone whose weapon is still missing.
@@ -311,7 +302,9 @@ let rules = [
     id: "sigma-location",
     eventKind: ActionEffect,
     match: {abilityId: One("8014"), source: omegaM},
+    condition: inSigma,
     delayMs: Fixed(5400.0),
+    task: {cancelOn: TopPhases.onChange},
     suppressMs: Fixed(1000.0),
     request: sigmaLocation_request,
     postRun: sigmaLocation_postRun,
@@ -336,6 +329,7 @@ let rules = [
     match: {abilityId: One("7B2E"), source: omegaM},
     condition: inSigma,
     delayMs: Fixed(8000.0),
+    task: {cancelOn: TopPhases.onChange},
     suppressMs: Fixed(1000.0),
     postRun: sigmaSteelBlizzard_postRun,
   }),
@@ -345,6 +339,7 @@ let rules = [
     match: {effectId: Many(["D72", "D73"])},
     condition: omegaDebuffs_condition,
     delayMs: Computed(omegaDebuffs_delayMs),
+    task: {cancelOn: TopPhases.onChange},
     postRun: omegaDebuffs_postRun,
   }),
   bindTether({
@@ -366,7 +361,9 @@ let rules = [
     id: "omega-pre-safe",
     eventKind: ActionEffect,
     match: {abilityId: One("8015"), source: omegaM},
+    condition: inOmega,
     delayMs: Fixed(4000.0),
+    task: {cancelOn: TopPhases.onChange},
     suppressMs: Fixed(1000.0),
     request: omegaPreSafe_request,
     postRun: omegaPreSafe_postRun,
@@ -382,6 +379,7 @@ let rules = [
     eventKind: StartsUsing,
     match: {abilityId: Many(["7B9B", "7B9C"]), source: omega},
     delayMs: Computed(Rules.castTime),
+    task: {cancelOn: TopPhases.onChange},
     postRun: omegaSafeSpotReminder_postRun,
   }),
 ]

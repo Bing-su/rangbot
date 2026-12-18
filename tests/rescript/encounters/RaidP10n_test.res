@@ -131,3 +131,30 @@ check(
     )
   },
 )
+
+check(
+  "p10n",
+  "names the Meltdown primary once and ignores a previous stack's delayed primary",
+  () => {
+    let driver = createDriver(registration, "p10n", None, None)
+    driver.next(Driver.wire({"kind": "zoneSnapshot", "zoneId": "47D", "elapsedMs": 0.0}))->ignore
+    driver.log(1.0, "ChangePrimaryPlayer 02:10000001:Player")->ignore
+    let row = (actionSequence, targetIndex) =>
+      Input.action(
+        "87A2",
+        {id: "40000001", name: "Pandæmonium"},
+        Some({
+          actionSequence,
+          targetIndex,
+          targetCount: 2.0,
+          target: {id: "10000001", name: "Player"},
+        }),
+      )
+    equal(driver.log(100.0, row("A1", 1.0)).alerts, [])
+    equal(driver.log(200.0, row("A2", 1.0)).alerts, [])
+    equal(driver.log(210.0, row("A1", 0.0)).alerts, [])
+    partial(driver.log(220.0, row("A2", 0.0)).alerts, [{"messageKey": "global.stackOnYou"}])
+    equal(driver.log(230.0, row("A2", 0.0)).alerts, [])
+    partial(driver.log(300.0, row("A3", 0.0)).alerts, [{"messageKey": "global.stackOnYou"}])
+  },
+)

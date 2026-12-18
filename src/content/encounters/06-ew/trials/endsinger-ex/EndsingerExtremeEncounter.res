@@ -44,9 +44,9 @@ let rewindEcho = bindEffect({
 })
 
 let rules = [
-  onActionEffect("elegeia", {abilityId: One("6FF6"), source: boss}, aoe(), ~suppressMs=1000.0),
+  onActionExecution("elegeia", {abilityId: One("6FF6"), source: boss}, aoe(), ~suppressMs=1000.0),
   cast("telos", One("702E"), bigAoe()),
-  onActionEffect(
+  onActionExecution(
     "telomania",
     {abilityId: One("72C3"), source: boss},
     callout("global.bleedAoe", ~options=info),

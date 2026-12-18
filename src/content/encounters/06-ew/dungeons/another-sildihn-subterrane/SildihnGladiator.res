@@ -132,12 +132,6 @@ let sculptorPassion_postRun = (context: context): decision<state> => {
     : authoredAlert("chargeOn", ~options={values: dict{"player": Input.targetName(context.event)}})
   {alerts: [alert]}
 }
-let lingeringEchoes_updateState = ({state}: context) => {
-  ...state,
-  gladiator: {...state.gladiator, lingering: true},
-}
-let lingeringEchoes_delayMs = ({event}: context) =>
-  ReactionTiming.remaining(event.durationMs, 2000.0)
 let thunderousEcho_updateState = ({state, event}: context) => {
   let echo: Fight.echo = {id: event.targetId, name: Input.targetName(event)}
   {...state, gladiator: {...state.gladiator, echo: Null.make(echo)}}
@@ -326,15 +320,16 @@ let rules = (idFor: CriterionActions.idFor) => {
       postRun: sculptorPassion_postRun,
     }),
     onCast("mighty-smite", {abilityId: One(idFor("7672")), source: gladiator}, tankBuster()),
-    bindEffect({
-      id: "lingering-echoes",
-      eventKind: GainsEffect,
-      match: {effectId: One("CDC")},
-      condition: Input.isYou,
-      updateState: lingeringEchoes_updateState,
-      delayMs: Computed(lingeringEchoes_delayMs),
-      alert: authoredAlert("curseMoveAway", ~options={severity: Info}),
-    }),
+    EffectReminder.personal(
+      "lingering-echoes",
+      {effectId: One("CDC")},
+      callout("curseMoveAway", ~options=info),
+      ~leadMs=2000.0,
+      ~updateState=({state}: EffectReminder.context<state>) => {
+        ...state,
+        gladiator: {...state.gladiator, lingering: true},
+      },
+    ),
     bindEffect({
       id: "thunderous-echo",
       eventKind: GainsEffect,
@@ -397,7 +392,7 @@ let rules = (idFor: CriterionActions.idFor) => {
       {abilityId: One(idFor("7666")), source: gladiator},
       callout("middleShivaCircles", ~options={severity: Info}),
     ),
-    onActionEffect(
+    onActionExecution(
       "curse-of-monument",
       {abilityId: One(idFor("7666")), source: gladiator},
       callout("breakChains", ~options={severity: Info}),

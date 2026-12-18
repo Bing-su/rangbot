@@ -150,3 +150,29 @@ check(
     partial(run.tick(332500.0).alerts, [{"messageKey": "stack", "severity": "info"}])
   },
 )
+
+[("DDF", "partnersThenSpread"), ("E70", "roleStackThenSpread")]->Array.forEach(((effect, key)) =>
+  check("p10s", `plans ${key} when spread arrives last`, () => {
+    let run = pull()
+    run.log(100.0, Input.cast("82A1", boss, None, None))->ignore
+    run.log(1000.0, Input.gain(effect, boss, other, Some("00"), Some(20.0)))->ignore
+    run.log(1010.0, Input.gain(effect, boss, me, Some("00"), Some(20.0)))->ignore
+    let spread = Input.gain("DDE", boss, me, Some("00"), Some(23.0))
+    partial(run.log(1020.0, spread).alerts, [{"messageKey": key ++ "Preview"}])
+    equal(run.log(1030.0, spread).alerts, [])
+    partial(run.tick(8000.0).alerts, [{"messageKey": key, "dueMs": 8000.0}])
+    equal(run.tick(11000.0).alerts, [])
+  })
+)
+
+check("p10s", "ignores duplicate Bonds rows after impact until a new round starts", () => {
+  let run = pull()
+  run.log(100.0, Input.cast("82A1", boss, None, None))->ignore
+  let spread = Input.gain("DDE", boss, me, Some("00"), Some(20.0))
+  run.log(1000.0, spread)->ignore
+  run.log(1010.0, Input.gain("DDF", boss, other, Some("00"), Some(23.0)))->ignore
+  run.tick(8000.0)->ignore
+  run.log(21000.0, Input.action("82A2", boss, None))->ignore
+  equal(run.log(21010.0, spread).alerts, [])
+  equal(run.tick(28010.0).alerts, [])
+})

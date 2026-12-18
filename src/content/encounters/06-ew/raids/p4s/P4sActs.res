@@ -130,6 +130,7 @@ let newAct = ({state, event, world}: Data.context) => {
   {
     ...state,
     act: Null.fromOption(act),
+    impulses: [],
     markers: Dict.make(),
     safeSpotAct: Null.null,
     actFourCalled: false,
@@ -196,20 +197,22 @@ let warnActTwo = ({state, event, world}: Data.context): decision<state> => {
   }
 }
 
-let warnImpulse = ({state, event, world}: Data.context): decision<state> => {
-  let action = Data.executionKey(event)
-  let impulse = if Null.make(action) == state.impulse.action {
-    state.impulse
-  } else {
-    {Data.action: Null.make(action), ordinal: state.impulse.ordinal + 1, called: false}
-  }
-  let hit = world.player.matches(event.targetId) && !impulse.called
-  let cue = authoredAlert("impulse", ~options={durationMs: 22000.0})
-  {
-    state: {...state, impulse: {...impulse, called: impulse.called || hit}},
-    alerts: hit ? [cue->withValues(dict{"num": Numeric(Int.toFloat(impulse.ordinal))})] : [],
-  }
+let impulse: castMatch = {abilityId: One("6A1C"), source}
+let countImpulse = ({state, event}: Data.context) => {
+  ...state,
+  impulses: NumberedHits.record(state.impulses, Data.executionKey(event)),
 }
+
+let warnImpulse = ({state, event}: Data.context): decision<state> =>
+  switch NumberedHits.claimPersonal(state.impulses, Data.executionKey(event)) {
+  | None => {}
+  | Some((impulses, num)) =>
+    let cue = authoredAlert("impulse", ~options={durationMs: 22000.0})
+    {
+      state: {...state, impulses},
+      alerts: [cue->withValues(dict{"num": Numeric(Int.toFloat(num))})],
+    }
+  }
 
 let curtainDebuff = ({state, event, world}: Data.context) =>
   state.act == Null.make(Data.Curtain) && world.player.matches(event.targetId)
@@ -310,10 +313,17 @@ let rules = [
     {abilityId: One("6A34"), source},
     callout("thornSpread", ~options={severity: Info}),
   ),
+  bindExecution({
+    id: "fleeting-impulse-count",
+    eventKind: ActionExecution,
+    match: impulse,
+    updateState: countImpulse,
+  }),
   bindAbility({
     id: "fleeting-impulse",
     eventKind: ActionEffect,
-    match: {abilityId: One("6A1C"), source},
+    match: impulse,
+    condition: Data.personal,
     postRun: warnImpulse,
   }),
   bindEffect({

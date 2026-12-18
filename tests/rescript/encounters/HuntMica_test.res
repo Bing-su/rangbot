@@ -82,8 +82,9 @@ check("mica", "suppresses repeated puddle casts for exactly one second", () => {
         "dt-fate-mica",
         [
           Replay.raw(log(2.0, 100.0, multiple)),
-          Replay.raw(log(3.0, 1099.0, single)),
+          Replay.raw(log(3.0, 1099.0, Input.action(ability, boss, None))),
           Replay.raw(log(4.0, 1100.0, single)),
+          Replay.raw(log(5.0, 1100.0, Input.action(ability, boss, None))),
         ],
       )
       partial(
@@ -99,6 +100,7 @@ check("mica", "suppresses repeated puddle casts for exactly one second", () => {
         ],
       )
       equal(at(frames, 2).SessionFrame.alerts, [])
+      equal(at(frames, 3).SessionFrame.alerts, [])
       partial(current.alerts, [{"messageKey": key, "dueMs": 1100.0}])
     },
   )

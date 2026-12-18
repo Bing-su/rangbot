@@ -18,13 +18,14 @@ let driver = (~job=24.0, ()) => {
 }
 let boss: Input.actor = {id: "40000001", name: "Howling Blade"}
 let position = (id, x, y) => `271 10F:${id}:0:00:00:${Driver.text(x)}:${Driver.text(y)}:0`
-let moonlightPair = (run: Driver.driver, atMs) => {
+let moonlightPair = (run: Driver.driver, atMs, ~duplicate=false, ()) => {
   run.log(atMs, position("40000010", 100.0, 85.0))->ignore
   run.log(atMs, position("40000011", 115.0, 100.0))->ignore
-  run.log(
-    atMs +. 10.0,
-    Input.action("A3E0", {id: "40000010", name: "Moonlit Shadow"}, None),
-  )->ignore
+  let first = Input.action("A3E0", {id: "40000010", name: "Moonlit Shadow"}, None)
+  run.log(atMs +. 10.0, first)->ignore
+  if duplicate {
+    run.log(atMs +. 11.0, first)->ignore
+  }
   run.log(
     atMs +. 20.0,
     Input.action("A3E0", {id: "40000011", name: "Moonlit Shadow"}, None),
@@ -45,7 +46,7 @@ let moonlightPair = (run: Driver.driver, atMs) => {
     }
     let known = start == "pull" || start == "cast"
     partial(
-      moonlightPair(run, 100.0).alerts,
+      moonlightPair(run, 100.0, ()).alerts,
       known
         ? [
             {
@@ -67,7 +68,7 @@ let moonlightPair = (run: Driver.driver, atMs) => {
     )
     partial(run.tick(3800.0).alerts, known ? [{"messageKey": "cardinals", "dueMs": 3800.0}] : [])
     run.log(4000.0, "Director 21:80034E6C:4000000F:4EF:00:00:00")->ignore
-    equal(moonlightPair(run, 4100.0).alerts, [])
+    equal(moonlightPair(run, 4100.0, ()).alerts, [])
     equal(run.frames->Array.flatMap(frame => frame.positionRequests), [])
   })
 )
@@ -79,7 +80,7 @@ check("r8s", "starts a fresh Moonlight sequence after unknown clone observations
   equal(run.tick(300.0).positionRequests, [])
   run.log(1000.0, Input.cast("A3C1", boss, None, None))->ignore
   partial(
-    moonlightPair(run, 1100.0).alerts,
+    moonlightPair(run, 1100.0, ~duplicate=true, ()).alerts,
     [{"messageKey": "direction", "dueMs": 1220.0, "values": {"dir": "SE"}}],
   )
 })

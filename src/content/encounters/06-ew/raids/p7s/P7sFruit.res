@@ -263,7 +263,6 @@ type harvestEvents = {@as("Tether") tether: array<tetherMember>}
 type roundStarts = {startOn: abilities}
 type harvestGroup = {
   id: string,
-  eventGroup: string,
   round: roundStarts,
   condition: tetherContext => bool,
   events: harvestEvents,
@@ -272,7 +271,6 @@ external harvestGroup: harvestGroup => trigger = "%identity"
 
 let harvestTethers = harvestGroup({
   id: "harvest-tethers",
-  eventGroup: "harvestTethers",
   round: {startOn: Many(["forbidden-fruit", "harvest-start"])},
   condition: collecting,
   events: {

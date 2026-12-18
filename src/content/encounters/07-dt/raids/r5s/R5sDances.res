@@ -135,16 +135,10 @@ let rules = [
     match: {abilityId: Many(["A76A", "A390"]), source: boss},
     postRun: warnDance,
   }),
-  bindAbility({
-    id: "hustle-phase-cast",
-    eventKind: StartsUsing,
-    match: {abilityId: Many(["A770", "A778"]), source: boss},
-    updateState: observeHustle,
-  }),
-  bindAbility({
-    id: "hustle-phase-action",
-    eventKind: ActionEffect,
-    match: {abilityId: Many(["A770", "A778"]), source: boss},
+  observeCastAndExecution({
+    id: "hustle-phase",
+    source: boss,
+    castAbilityId: Many(["A770", "A778"]),
     updateState: observeHustle,
   }),
   onCast(

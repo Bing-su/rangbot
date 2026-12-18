@@ -7,7 +7,6 @@ type actor = {id: option<string>}
 type world = {player: player, actor: option<string> => actor}
 type namedTarget = {target: string, targetId: string}
 type personalContext = {...targetContext, state: state}
-type expiryContext = {...targetedEffectContext, state: state}
 type targetContext = {event: namedTarget, state: state, world: world}
 type playerContext = {state: state, world: world}
 type flowEvent = {location: string}
@@ -183,17 +182,13 @@ let encounter = define({
       {abilityId: Many(["8B4C", "8B4D"]), source: boss},
       callout("global.bleedAoe", ~options=info),
     ),
-    bindEffect({
-      id: "forked-lightning",
-      eventKind: GainsEffect,
-      match: {effectId: One("ED7")},
-      condition: ({event, world}: expiryContext) => isEffectTarget({event, world}),
-      updateState: ({state}: expiryContext) => {...state, forkedOnYou: true},
-      delayMs: Computed(
-        ({event}: expiryContext) => ReactionTiming.remaining(event.durationMs, 6000.0),
-      ),
-      alert: authoredAlert("forkedLightning", ~options={severity: Alarm, durationMs: 5000.0}),
-    }),
+    EffectReminder.personal(
+      "forked-lightning",
+      {effectId: One("ED7")},
+      callout("forkedLightning", ~options={severity: Alarm, durationMs: 5000.0}),
+      ~leadMs=6000.0,
+      ~updateState=({state}: EffectReminder.context<state>) => {...state, forkedOnYou: true},
+    ),
     bindMarker({
       id: "dark-beckons-target",
       eventKind: HeadMarker,
@@ -217,12 +212,11 @@ let encounter = define({
       suppressMs: Fixed(10000.0),
       postRun: darkStack,
     }),
-    onGainsEffect(
+    EffectReminder.personal(
       "acceleration-bomb",
       {effectId: One("A61")},
       stopEverything(),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(3000.0),
+      ~leadMs=3000.0,
     ),
     onHeadMarker("bait-tethers", One("0146"), callout("groupMiddle"), ~suppressMs=5000.0),
     bindTether({
@@ -290,13 +284,13 @@ let encounter = define({
       updateState: rift,
       response: aoe(),
     }),
-    bindAbility({
+    bindExecution({
       id: "rend-the-rift-fallback",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("8C0D"), source: boss},
       updateState: rift,
     }),
-    onActionEffect(
+    onActionExecution(
       "nostalgia",
       {abilityId: One("8B6B"), source: boss},
       bigAoe(),
@@ -322,7 +316,7 @@ let encounter = define({
       condition: ({event, world}: personalContext) => isTarget({event, world}),
       postRun: ({state}: personalContext) => consumeFlow(state, "global.spread", "Spread"),
     }),
-    onActionEffect(
+    onActionExecution(
       "akh-rhai-followup",
       {abilityId: One("8B74"), source: boss},
       moveAway(),

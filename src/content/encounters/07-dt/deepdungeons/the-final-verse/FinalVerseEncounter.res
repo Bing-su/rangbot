@@ -203,7 +203,7 @@ let encounter = define({
   triggers: Mechanics.vengeanceTriggers
   ->Array.concat(bladeAndFollowup)
   ->Array.concat([
-    onActionEffect(
+    onActionExecution(
       "bounds-of-sin-move",
       {abilityId: One("AC32"), source: Mechanics.eater},
       callout("global.move"),

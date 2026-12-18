@@ -240,3 +240,20 @@ verify("does not resolve new clones with a mist queued before Tag Team reset", (
     ],
   )
 })
+
+verify("replaces the Special reminder even on its open deadline", () => {
+  let result = run([
+    cast("940A"),
+    F.cast(4.0, 20100.0, "9752", boss, None, None),
+    tick(5.0, 20100.0),
+    tick(6.0, 40100.0),
+  ])
+  partial(
+    result.alerts,
+    [
+      {"messageKey": "specialPartners"},
+      {"messageKey": "specialSpread"},
+      {"messageKey": "global.spread"},
+    ],
+  )
+})

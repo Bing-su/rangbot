@@ -66,15 +66,15 @@ let rules = [
       hailMoveCount: Four,
     },
   }),
-  onActionEffect(
+  onActionExecution(
     "hail-south",
     {abilityId: One("B258")},
     callout("hailSouth", ~options={severity: Info, durationMs: 8000.0, countdownMs: 8000.0}),
     ~suppressMs=9999000.0,
   ),
-  bindAbility({
+  bindExecution({
     id: "hail-move-count",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: Many(Geometry.hailAbilityIds)},
     updateState: ({state, event}: abilityContext) => {
       ...state,

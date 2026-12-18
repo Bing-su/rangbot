@@ -141,3 +141,22 @@ check("rrax", "does not combine observations from different bosses", () => {
     equal(current.sharedState, {"safe": []})
   })
 )
+
+check("rrax", "starts a new sequence on same-territory entry even with a reused actor ID", () => {
+  let {frames, current} = runHunt(
+    "dt-hunt-rrax",
+    [
+      Replay.raw(cast(2.0, 100.0, "912C", ())),
+      Replay.raw(cast(3.0, 200.0, "912D", ())),
+      Replay.raw(log(4.0, 300.0, "Territory 01:4A5:New instance")),
+      Replay.raw(cast(5.0, 400.0, "912E", ())),
+      Replay.raw(cast(6.0, 500.0, "9132", ())),
+      Replay.raw(cast(7.0, 600.0, "912D", ())),
+      Replay.raw(cast(8.0, 700.0, "912E", ())),
+      Replay.raw(cast(9.0, 800.0, "912F", ())),
+      Replay.raw(cast(10.0, 900.0, "9132", ())),
+    ],
+  )
+  partial(at(frames, 5).SessionFrame.alerts, [{"messageKey": "unknown"}])
+  partial(current.alerts, [{"messageKey": "sequenceRLR"}])
+})

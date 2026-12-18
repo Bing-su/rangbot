@@ -4,7 +4,7 @@ module Board = ZoraalJaBoard
 module Track = ZoraalJaExtremeTrack
 module Knockaround = ZoraalJaExtremeKnockaround
 
-type world = {player: {matches: string => bool, isRole: string => bool}}
+type world = {player: {id: option<string>, isRole: string => bool}}
 type playerContext = {state: Data.state, world: world}
 type personalContext = {...targetContext, state: Data.state}
 type durationContext = {...targetedEffectContext, state: Data.state}
@@ -31,11 +31,11 @@ let observePhase = ({state, event}: Data.castContext) =>
   | _ => state
   }
 
-let phaseRule = CastActionGroup.bind({
+let phaseRule = observeCastAndExecution({
   id: "phase",
-  eventGroup: "phase",
-  match: {abilityId: Many(phases.keys), source: boss},
-  events: {cast: {updateState: observePhase}, effect: {updateState: observePhase}},
+  source: boss,
+  castAbilityId: Many(phases.keys),
+  updateState: observePhase,
 })
 
 let forwardBackward = [
@@ -176,16 +176,14 @@ let warnTrack = ({state}: Data.castContext): decision<Data.state> => {
   {state: {...state, trackLayout: Track.emptyLayout(), trackSwords: []}, alerts: [cue]}
 }
 
-let recordDrum = ({event, state}: Data.castContext) => {
-  ...state,
-  drumTargets: state.drumTargets->Array.concat([event.targetId]),
-}
-
 let drum = ({state, world}: playerContext): decision<Data.state> => {
-  let far = !(state.drumTargets->Array.some(world.player.matches))
-  {
-    state: {...state, drumFar: Null.make(far), drumTargets: []},
-    alerts: [authoredAlert(far ? "enumKnockback" : "enumOnYou")],
+  let next = {...state, drumTargets: TargetWindow.closed, drumFar: Null.null}
+  switch TargetWindow.marked(state.drumTargets, world.player.id) {
+  | None => {state: next, diagnostic: InsufficientEvidence}
+  | Some(onYou) => {
+      state: {...next, drumFar: Null.make(!onYou)},
+      alerts: [authoredAlert(onYou ? "enumOnYou" : "enumKnockback")],
+    }
   }
 }
 
@@ -313,18 +311,26 @@ let rules =
       tankBusterSwap(~options={swapWithoutTarget: true}, ()),
     ),
     bindAbility({
-      id: "collect-drum-targets",
-      eventKind: StartsUsing,
-      match: {abilityId: One("938F"), source: boss},
-      updateState: recordDrum,
-    }),
-    bindAbility({
       id: "drum-of-vollok",
       eventKind: StartsUsing,
       match: {abilityId: One("938F"), source: boss},
+      updateState: ({state}: playerContext) => {
+        ...state,
+        drumTargets: TargetWindow.start(),
+        drumFar: Null.null,
+      },
       delayMs: Fixed(300.0),
       suppressMs: Fixed(1000.0),
       postRun: drum,
+    }),
+    bindAbility({
+      id: "collect-drum-targets",
+      eventKind: StartsUsing,
+      match: {abilityId: One("938F"), source: boss},
+      updateState: ({state, event}: Data.castContext) => {
+        ...state,
+        drumTargets: TargetWindow.collect(state.drumTargets, event.targetId),
+      },
     }),
     bindAbility({
       id: "collect-knockaround-swords",
@@ -388,9 +394,9 @@ let rules =
       condition: inLinePhase,
       postRun: warnMight,
     }),
-    bindAbility({
+    bindExecution({
       id: "half-circuit-recovery",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("939F"), source: boss},
       updateState: recoverCircuit,
     }),

@@ -273,3 +273,123 @@ verify("cancels delayed calls and clears stored mechanics on a wipe", () => {
   equal(alerts(result, 6), [])
   equal(keys(result), ["resolve.middle.none"])
 })
+
+let lose = (effect, target: Input.actor) =>
+  `StatusRemove 1E:${effect}:Effect:0.00:40000001:Honey B. Lovely:${target.id}:${target.name}:00:50000:50000`
+
+[("F5C", "F5D"), ("F5D", "F5C")]->Array.forEach(((mine, theirs)) => {
+  verify(`does not name a removed ${theirs} partner`, () => {
+    let result = run([
+      line(100.0, gain(mine, ~seconds=12.0, ())),
+      line(200.0, gain(theirs, ~seconds=12.0, ~target=partner, ())),
+      line(300.0, lose(theirs, partner)),
+      pause(2200.0),
+    ])
+    partial(result.alerts, [{"messageKey": "mergePlayer", "values": {"player": "???"}}])
+  })
+  verify(`does not announce a resolved personal ${mine} pair as a spectator`, () => {
+    equal(
+      only([
+        line(100.0, gain(mine, ~seconds=12.0, ())),
+        line(200.0, gain(theirs, ~seconds=12.0, ~target=partner, ())),
+        line(300.0, lose(mine, player)),
+        pause(2200.0),
+      ]),
+      [],
+    )
+  })
+})
+
+verify("moves a refreshed venom to its new deadline without retaining the old partner", () => {
+  let result = run([
+    line(100.0, gain("F5C", ~seconds=12.0, ())),
+    line(200.0, gain("F5D", ~seconds=12.0, ~target=partner, ())),
+    line(300.0, gain("F5C", ~seconds=28.0, ())),
+    pause(2100.0),
+    pause(18300.0),
+  ])
+  partial(
+    result.alerts,
+    [{"messageKey": "mergePlayer", "dueMs": 18300.0, "values": {"player": "???"}}],
+  )
+  equal(result.alerts->Array.length, 1)
+})
+
+verify("keeps the tower after the short poison has resolved", () => {
+  let result = run([
+    line(100.0, gain("F5E", ~seconds=26.0, ())),
+    line(26100.0, lose("F5E", player)),
+    pause(40100.0),
+    pause(46100.0),
+  ])
+  partial(result.session.alerts, [{"messageKey": "global.getTowers", "dueMs": 46100.0}])
+})
+
+verify("keeps an unrecognized duration personal without inferring a partner", () => {
+  let result = run([
+    line(100.0, gain("F5C", ~seconds=15.0, ())),
+    line(200.0, gain("F5D", ~seconds=15.0, ~target=partner, ())),
+    pause(5100.0),
+  ])
+  partial(result.alerts, [{"messageKey": "mergePlayer", "values": {"player": "???"}}])
+})
+
+verify("does not keep a moved beta in the old spectator pair", () => {
+  let result = run([
+    line(100.0, gain("F5C", ~seconds=12.0, ~target=partner, ())),
+    line(200.0, gain("F5D", ~seconds=12.0, ~target=actor("10000003", "Beta"), ())),
+    line(300.0, gain("F5D", ~seconds=28.0, ~target=actor("10000003", "Beta"), ())),
+    pause(2100.0),
+  ])
+  partial(
+    result.alerts,
+    [{"messageKey": "mergeOthers", "values": {"alpha": "Partner", "beta": "???"}}],
+  )
+})
+
+verify("replaces the previous alpha for a slot without a duplicate spectator warning", () => {
+  let result = run([
+    line(100.0, gain("F5C", ~seconds=12.0, ~target=partner, ())),
+    line(200.0, gain("F5C", ~seconds=12.0, ~target=actor("10000003", "New"), ())),
+    pause(2200.0),
+  ])
+  partial(
+    result.alerts,
+    [{"messageKey": "mergeOthers", "dueMs": 2200.0, "values": {"alpha": "New", "beta": "???"}}],
+  )
+})
+
+verify("keeps party poison deadlines and only the corrected personal tower", () => {
+  let result = run([
+    line(100.0, gain("F5E", ~seconds=26.0, ~target=partner, ())),
+    line(200.0, gain("F5E", ~seconds=26.0, ())),
+    line(1300.0, gain("F5E", ~seconds=46.0, ())),
+    line(1500.0, gain("F5E", ~seconds=46.0, ())),
+    pause(47000.0),
+  ])
+  partial(
+    result.alerts,
+    [
+      {"messageKey": "avoidDefamations", "dueMs": 20100.0},
+      {"messageKey": "global.getTowers", "dueMs": 27300.0},
+      {"messageKey": "defamationOnYou", "dueMs": 40100.0},
+    ],
+  )
+})
+
+verify("late personal markers cannot enter the next tank or spread group", () => {
+  let result = run([
+    line(100.0, marker("01D7", ~target=partner, ())),
+    pause(200.0),
+    line(250.0, marker("01D7", ())),
+    line(6000.0, marker("01D7", ~target=partner, ())),
+    pause(6100.0),
+    line(7000.0, marker("0203", ~target=partner, ())),
+    pause(7100.0),
+    line(7150.0, marker("0203", ())),
+    line(8500.0, marker("0203", ~target=partner, ())),
+    pause(8600.0),
+  ])
+  partial(alerts(result, 6), [{"messageKey": "avoidCleave"}])
+  equal(keys(result), [])
+})

@@ -61,17 +61,12 @@ let blasterFirst_postRun = ({state, world}: context): Rules.decision =>
   | None => {}
   | Some(order) => Rules.alerts([blasterAlert(1, Some(order))])
   }
-let blasterNext_postRun = ({event, state, world}: context): Rules.decision => {
-  let key = Null.make(executionKey(event))
-  if state.beetle.blasterAction == key {
-    {}
-  } else {
-    let blaster = state.beetle.blaster + 1
-    let round = blaster + 1
-    {
-      state: {...state, beetle: {...state.beetle, blaster, blasterAction: key}},
-      alerts: round < 5 ? [blasterAlert(round, assignedOrder(state, world.player))] : [],
-    }
+let blasterNext_postRun = ({state, world}: context): Rules.decision => {
+  let blaster = state.beetle.blaster + 1
+  let round = blaster + 1
+  {
+    state: {...state, beetle: {...state.beetle, blaster}},
+    alerts: round < 5 ? [blasterAlert(round, assignedOrder(state, world.player))] : [],
   }
 }
 let missileFirst_postRun = ({state, world}: context) =>
@@ -120,6 +115,7 @@ let rules = [
     match: {effectId: Many(orders.keys)},
     condition: inLinePartner_condition,
     delayMs: Fixed(500.0),
+    task: {cancelOn: TopPhases.onChange},
     suppressMs: Fixed(1000.0),
     postRun: inLinePartner_postRun,
   }),
@@ -129,9 +125,9 @@ let rules = [
     match: {abilityId: One("7B07"), source: omega},
     postRun: blasterFirst_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "blaster-next",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7B08"), source: omega},
     postRun: blasterNext_postRun,
   }),
@@ -142,9 +138,9 @@ let rules = [
     suppressMs: Fixed(1000.0),
     postRun: missileFirst_postRun,
   }),
-  bindAbility({
+  bindExecution({
     id: "missile-next",
-    eventKind: ActionEffect,
+    eventKind: ActionExecution,
     match: {abilityId: One("7B0E"), source: omega},
     suppressMs: Fixed(1000.0),
     postRun: missileNext_postRun,

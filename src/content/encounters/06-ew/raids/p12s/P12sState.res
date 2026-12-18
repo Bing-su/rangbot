@@ -123,8 +123,7 @@ type tower = {name: string, color: string}
 type engrave = {round: int, crystals: dict<string>, towers: dict<tower>, tetherSide: Null.t<string>}
 let newEngrave = round => {round, crystals: Dict.make(), towers: Dict.make(), tetherSide: Null.null}
 
-type followup = {action: string, targetCount: int, targetIndices: array<int>, hitFirstTank: bool}
-type glaukopis = {id: string, second: Null.t<followup>}
+type glaukopis = {id: string, second: Null.t<ActionTargets.t>}
 type state = {
   phase: Null.t<string>,
   expectedMarker: Null.t<float>,
@@ -165,10 +164,9 @@ let markerId = (state: state, raw) =>
 
 type snapshot = {x?: Compass.logCoordinate, y?: Compass.logCoordinate}
 type event = {
-  ...ActionExecutions.fields,
+  ...ActionTargets.fields,
   id: string,
   source: string,
-  targetId: string,
   target: string,
   markerId: string,
   effectId: string,
@@ -176,8 +174,6 @@ type event = {
   npcNameId: string,
   npcBaseId: string,
   durationMs: float,
-  targetCount: int,
-  targetIndex: int,
   x?: Compass.logCoordinate,
   y?: Compass.logCoordinate,
   targetSnapshot: snapshot,
@@ -191,8 +187,6 @@ type player = {
 
 type world = {...Evidence.world, player: player}
 let evidenceWorld = (value: world) => (value :> Evidence.world)
-let executionKey = (event: event) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 
 type options = {
   engravement1DropTower: string,

@@ -396,19 +396,20 @@ check(
       let driver = start()
       let rightCleave = Input.cast("6557", rala, None, None)
       let benevolence = Input.action("6559", rala, None)
-      let lifesbreath = Input.action("6554", rala, None)
       driver.log(100.0, seal("100A"))->ignore
       driver.log(82100.0, benevolence)->ignore
       partial(driver.log(90300.0, rightCleave).alerts, [{"messageKey": "global.goLeft"}])
       if previousStep == "rotation" {
-        driver.log(149500.0, lifesbreath)->ignore
+        driver.log(149500.0, Input.action("6554", rala, None))->ignore
       }
       driver.log(nextSealMs -. 5000.0, "260 104:0:1:0:1")->ignore
       let sealed = driver.log(nextSealMs, seal("100A"))
       equal(observedPhase(sealed), Some("ra-la/opening"))
-      let earlyBreath = driver.log(nextSealMs +. 67800.0, lifesbreath)
+      let earlyBreath = driver.log(nextSealMs +. 67800.0, Input.action("6554", rala, None))
       equal(observedPhase(earlyBreath), Some("ra-la/opening"))
-      driver.log(nextSealMs +. 82000.0, benevolence)->ignore
+      driver.log(nextSealMs +. 81000.0, benevolence)->ignore
+      partial(driver.session.sharedState, {"embrace": Null.null})
+      driver.log(nextSealMs +. 82000.0, Input.action("6559", rala, None))->ignore
       partial(
         driver.log(nextSealMs +. 90200.0, rightCleave).alerts,
         [{"messageKey": "global.goLeft", "dueMs": nextSealMs +. 90200.0}],

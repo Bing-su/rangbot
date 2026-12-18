@@ -1,7 +1,9 @@
 open EncounterDefinition
 
-type state = {silkspitOnSelf: bool}
+type state = {silkspitOnSelf: bool, pendingMeltdown: Null.t<string>}
+type meltdownContext = {state: state, event: ActionExecutions.fields}
 type stateContext = {state: state}
+type markerContext = {...targetContext, state: state}
 type ray = {abilityId: string}
 type rayContext = {event: ray}
 type player = {role: unit => option<string>}
@@ -10,7 +12,7 @@ type roleContext = {world: world}
 
 let source = "Pandæmonium"
 let cast = castFrom(source)
-let initialState = () => {silkspitOnSelf: false}
+let initialState = () => {silkspitOnSelf: false, pendingMeltdown: Null.null}
 let info = {severity: Info}
 
 let announceStep = ({world: {player}}: roleContext): decision<state> => {
@@ -31,8 +33,8 @@ let encounter = define({
       id: "silkspit-collect",
       eventKind: HeadMarker,
       match: {markerId: One("01CE")},
-      condition: isTarget,
-      updateState: _ => {silkspitOnSelf: true},
+      condition: (context: markerContext) => isTarget((context :> targetContext)),
+      updateState: ({state}: markerContext) => {...state, silkspitOnSelf: true},
     }),
     bindMarker({
       id: "silkspit",
@@ -44,7 +46,7 @@ let encounter = define({
         let alert = state.silkspitOnSelf
           ? authoredAlert("silkspitSpread")
           : authoredAlert("avoidMarkedPlayers", ~options=info)
-        {state: initialState(), alerts: [alert]}
+        {state: {...state, silkspitOnSelf: false}, alerts: [alert]}
       },
     }),
     cast(
@@ -65,11 +67,24 @@ let encounter = define({
       ~suppressMs=1000.0,
     ),
     cast("ultima", One("827B"), callout("global.bleedAoe", ~options=info)),
-    onActionEffect(
-      "pandaemoniac-meltdown",
-      {abilityId: One("87A2"), source, targetIndex: 0},
-      stack(),
-    ),
+    bindExecution({
+      id: "meltdown-assignment",
+      eventKind: ActionExecution,
+      match: {abilityId: One("87A2"), source},
+      updateState: ({state, event}: meltdownContext) => {
+        ...state,
+        pendingMeltdown: Null.make(ActionExecutions.actionExecutionKey(event)),
+      },
+    }),
+    bindAbility({
+      id: "pandaemoniac-meltdown",
+      eventKind: ActionEffect,
+      match: {abilityId: One("87A2"), source, targetIndex: 0},
+      condition: ({state, event}: meltdownContext) =>
+        state.pendingMeltdown->Null.toOption == Some(ActionExecutions.actionExecutionKey(event)),
+      updateState: ({state}: meltdownContext) => {...state, pendingMeltdown: Null.null},
+      response: stack(),
+    }),
     cast("soul-grasp", One("8278"), sharedTankBuster()),
     bindAbility({
       id: "pandaemoniac-ray",

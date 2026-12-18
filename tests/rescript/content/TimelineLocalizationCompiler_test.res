@@ -216,7 +216,6 @@ Boss = "${korean}"`,
 
 type group = {
   id: string,
-  eventGroup: string,
   match: TriggerMatch.t,
   events: dict<EncounterCompiler.handlers>,
 }
@@ -232,7 +231,6 @@ external groupedHandler: 'fixture => EncounterCompiler.handlers = "%identity"
         triggers: [
           grouped({
             id: "cast",
-            eventGroup: "cast",
             match: dict{"source": Replay.raw("Boss")},
             events: dict{
               "StartsUsing": groupedHandler({

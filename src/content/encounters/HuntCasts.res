@@ -2,6 +2,9 @@ let from = source =>
   (id, abilityId, output) =>
     EncounterDefinition.onCast(id, {source, abilityId}, output, ~condition=ObservedCombat.inCombat)
 
+// Retain a fourth cast as evidence of overflow. Only the finisher or a reset can start a new triple.
+let collectTriple = (steps, step) => steps->Array.length >= 4 ? steps : steps->Array.concat([step])
+
 let identifyCaster = (event: EncounterDefinition.rootEvent) =>
   if event.kind == "StartsUsing" {
     event.sourceId
@@ -28,10 +31,10 @@ let encounter = (~id, ~zones, ~rootActor=identifyCaster, ~resetOn=?, ~initialSta
   EncounterDefinition.define({id, zoneId: zones, rootActor, ?resetOn, ?initialState, triggers})
 
 let actionFrom = (source, id, abilityId, output, ~suppressMs=?) =>
-  EncounterDefinition.onActionEffect(
+  EncounterDefinition.onActionExecution(
     id,
     {source, abilityId: One(abilityId)},
     output,
-    ~condition=ObservedCombat.inCombat,
+    ~condition=({world}) => ObservedCombat.inCombat({world: world}),
     ~suppressMs?,
   )

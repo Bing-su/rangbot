@@ -250,8 +250,10 @@ let canResume = (frame: transaction) =>
 
 type candidate = {phase: Definition.phase, resumeAtMs: float, joinedChoiceId: option<string>}
 
-let phaseCandidates = (frame: transaction, observation, previous) => {
-  let resumable = canResume(frame)
+let isRecovery = (signal: Definition.signal) =>
+  Option.isSome(signal.resumeAtMs) && Option.isNone(signal.from)
+
+let phaseCandidates = (frame: transaction, observation, previous, ~recovery) => {
   let activeChoice =
     frame.document->TimelinePlan.choices->Array.find(choice => Some(choice.stepId) == frame.phaseId)
   let closedThrough =
@@ -263,9 +265,9 @@ let phaseCandidates = (frame: transaction, observation, previous) => {
       )
     let matched = phase.enter->Array.filter(signal => {
       let selfEntry = signal.from == Some(phase.id) && Option.isSome(signal.atMs)
+      isRecovery(signal) == recovery &&
       TimelineSignal.matches(signal, observation) &&
       (Some(phase.id) != frame.phaseId || selfEntry) &&
-      (Option.isNone(signal.resumeAtMs) || Option.isSome(signal.from) || resumable) &&
       (Option.isNone(signal.from) || signal.from == frame.phaseId) &&
       (!choiceOption ||
       closedThrough->Option.mapOr(
@@ -299,9 +301,17 @@ type role =
 external roleKey: role => string = "%identity"
 let roles = [ZoneExit, Wipe, Finish, BossComplete, Start]
 
-let routePhase = (frame: transaction, observation, role) => {
+let routePhase = (frame: transaction, observation, role, ~coldRecovery) => {
   let previous = phaseOwner(frame)
-  switch phaseCandidates(frame, observation, previous) {
+  let candidates = if coldRecovery {
+    phaseCandidates(frame, observation, previous, ~recovery=true)
+  } else {
+    switch phaseCandidates(frame, observation, previous, ~recovery=false) {
+    | [] if canResume(frame) => phaseCandidates(frame, observation, previous, ~recovery=true)
+    | ordinary => ordinary
+    }
+  }
+  switch candidates {
   | [candidate] =>
     enter(
       frame,
@@ -360,9 +370,7 @@ let control = (frame: transaction, observation: TimelineSignal.observation) => {
       !frame.running &&
       frame.document.TimelinePlan.phases->Array.some(phase =>
         phase.enter->Array.some(signal =>
-          Option.isSome(signal.resumeAtMs) &&
-          Option.isNone(signal.from) &&
-          TimelineSignal.matches(signal, observation)
+          isRecovery(signal) && TimelineSignal.matches(signal, observation)
         )
       )
     if !frame.running && (role == Some(Start) || resumes) {
@@ -370,7 +378,7 @@ let control = (frame: transaction, observation: TimelineSignal.observation) => {
     }
     if frame.running {
       let effective = role == Some(Start) && alreadyRunning ? None : role
-      routePhase(frame, observation, effective)
+      routePhase(frame, observation, effective, ~coldRecovery=resumes)
     } else {
       Option.isSome(role)
     }

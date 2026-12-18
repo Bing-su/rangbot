@@ -33,6 +33,20 @@ let atPosition = (frame, index, expected) =>
 let expected = (id, remainingMs) => {"eventId": id, "remainingMs": remainingMs}
 
 module Aloalo = {
+  [
+    ("1146", "ketuduke/opening/tidal-roar-enrage-13418", 341800.0),
+    ("1147", "lala/opening/inferno-theorem-enrage-23299", 329900.0),
+    ("1148", "statice/opening/aero-iv-enrage-33488", 348800.0),
+  ]->Array.forEach(((arena, id, delay)) =>
+    Vitest.verify("forecasts Savage enrage without an unverified sync for " ++ arena, () => {
+      let frame = seal(unstarted(savageAloalo), 1000.0, arena)
+      forecastRows(frame, 360000.0, 200.0)
+      ->Array.last
+      ->Vitest.expect
+      ->Vitest.matches(expected(id, delay))
+    })
+  )
+
   type route = {id: string, name: string, first: string, deadline: float}
   let routes: array<route> = [
     {id: "8B8C", name: "sunny", first: "arcane-armaments-12576", deadline: 235300.0},

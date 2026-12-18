@@ -1,12 +1,11 @@
 open EncounterDefinition
 
-type gazeTarget = {id: string, name: string}
+type gazeTarget = EffectReminder.recipient
 type state = {gazeTargets: array<gazeTarget>, seenFirstCastellation: bool, floating: bool}
 type stateContext = {state: state}
 type player = {matches: option<string> => bool}
 type world = {player: player}
-type gaze = {targetId: string, target: string, durationMs: float}
-type gazeContext = {state: state, event: gaze, world: world}
+type gazeContext = EffectReminder.context<state>
 type mark = {data0?: string}
 type markContext = {event: mark, world: world}
 type levitationContext = {state: state, event: targetEvent, world: targetWorld}
@@ -50,11 +49,14 @@ let gravity = (id, floating, message) =>
     },
   })
 
-let collectGaze = ({state, event, world}: gazeContext): decision<state> =>
-  if state.gazeTargets->Array.some(target => target.id == event.targetId) {
-    {}
+let collectGaze = ({state, event, world}: gazeContext): decision<state> => {
+  let target = EffectReminder.recipient(event)
+  let samePlayer = (previous: gazeTarget) => previous.effect.targetId == event.targetId
+  if state.gazeTargets->Array.some(samePlayer) {
+    let gazeTargets =
+      state.gazeTargets->Array.map(previous => samePlayer(previous) ? target : previous)
+    {state: {...state, gazeTargets}}
   } else {
-    let target = {id: event.targetId, name: event.target}
     let next = {...state, gazeTargets: state.gazeTargets->Array.concat([target])}
     {
       state: next,
@@ -63,23 +65,32 @@ let collectGaze = ({state, event, world}: gazeContext): decision<state> =>
         : [],
     }
   }
+}
 
-let announceGaze = ({state, world}: gazeContext): decision<state> => {
-  let isLocal = ({id}: gazeTarget) => world.player.matches(Some(id))
-  let personal = state.gazeTargets->Array.some(isLocal)
+let gazeAlert = (targets: array<gazeTarget>, world: targetWorld) => {
+  let isLocal = ({effect}: gazeTarget) => world.player.matches(Some(effect.targetId))
+  let personal = targets->Array.some(isLocal)
   let others =
-    state.gazeTargets
+    targets
     ->Array.filter(target => target.name != "" && !isLocal(target))
     ->Array.map(target => target.name)
   let alarm = {severity: Alarm}
-  let alert = switch others->Array.get(0) {
+  switch others->Array.get(0) {
   | None => authoredAlert("lookAway", ~options=alarm)
   | Some(first) =>
     let target = personal ? first : others->Array.join(", ")
     let key = personal ? "gazeOnYou" : "gazeFromOthers"
     authoredAlert(key, ~options={...alarm, values: dict{"target": target}})
   }
-  {state: {...state, gazeTargets: []}, alerts: [alert]}
+}
+
+let announceGaze = ({state, world}: EffectReminder.context<state>): decision<state> => {
+  let active =
+    state.gazeTargets->Array.filter(target => EffectReminder.hasActiveEffect(world, target.effect))
+  {
+    state: {...state, gazeTargets: []},
+    alerts: active->Array.length == 0 ? [] : [gazeAlert(active, world)],
+  }
 }
 
 let encounter = define({
@@ -137,9 +148,7 @@ let encounter = define({
       id: "authority-gaze-look-away",
       eventKind: GainsEffect,
       match: {effectId: One("EE7")},
-      delayMs: Computed(
-        ({event}: gazeContext) => ReactionTiming.remaining(event.durationMs, 5000.0),
-      ),
+      delayMs: EffectReminder.beforeExpiry(5000.0),
       suppressMs: Fixed(5000.0),
       postRun: announceGaze,
     }),
@@ -149,12 +158,11 @@ let encounter = define({
       callout("bombSoon", ~options=info),
       ~condition=isTarget,
     ),
-    onGainsEffect(
+    EffectReminder.personal(
       "authority-hold-stop",
       {effectId: One("1022")},
       callout("stopEverything", ~options={severity: Alarm}),
-      ~condition=isEffectTarget,
-      ~delayMs=beforeExpiry(4000.0),
+      ~leadMs=4000.0,
     ),
     onHeadMarker("authority-flare", One("0147"), callout("flareOnYou"), ~condition=isTarget),
     onHeadMarker(

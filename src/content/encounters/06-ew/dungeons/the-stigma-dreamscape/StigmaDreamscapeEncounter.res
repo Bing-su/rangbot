@@ -55,7 +55,6 @@ let exitsEncounter = (state, world, id) =>
 
 let stigmaExit = bindExit({
   id: "stigma-exit",
-  eventGroup: "stigma-exit",
   events: {
     defeated: {
       match: {target: stigma},

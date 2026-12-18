@@ -12,7 +12,7 @@ let encounter = HuntCasts.encounter(
     cast("stirring-samba", One("9BB8"), getBehind()),
     cast("gliding-swoop", One("9B4D"), callout("followJump", ~options={severity: Info})),
     cast("marching-samba", One("9B75"), callout("outBehind", ~options={durationMs: 6000.0})),
-    onActionEffect(
+    onActionExecution(
       "march-followup",
       {abilityId: One("9B75"), source},
       getBehind(),

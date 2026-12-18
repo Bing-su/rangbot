@@ -68,8 +68,8 @@ let knockDownBlizzard_postRun = ({state, world, event}: context): Rules.decision
         ]
   {state: {...state, knockDown: {...state.knockDown, blizzardStarted: true}}, alerts}
 }
-let knockDownStackMove_condition = ({state, world} as context: context) =>
-  inP3(context) &&
+let knockDownStackMove_condition = ({state, world}: executionCheck<state, Input.world>) =>
+  phaseThree(state) &&
   state.knockDown.blizzardStarted &&
   stackRole(world, state.knockDown.target) == Some(true)
 
@@ -104,7 +104,7 @@ let rules = [
     condition: inP3,
     postRun: knockDownBlizzard_postRun,
   }),
-  onActionEffect(
+  onActionExecution(
     "knock-down-stack-move",
     {source: chaos, abilityId: One("BB03")},
     callout("knockDownKeepMoving", ~options={severity: Info, durationMs: 3200.0}),

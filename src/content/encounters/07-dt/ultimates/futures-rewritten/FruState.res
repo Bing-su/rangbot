@@ -54,7 +54,11 @@ let initialApocalypse = (): apocalypse => {
   start: Null.null,
   rotation: Null.null,
 }
-type frostMechanic = | @as("diamond") Diamond | @as("mirror") Mirror | @as("rampant") Rampant
+type frostMechanic =
+  | @as("diamond") Diamond
+  | @as("mirror") Mirror
+  | @as("rampant") Rampant
+  | @as("finished") Finished
 type kick = | @as("getIn") GetIn | @as("getOut") GetOut
 let kickKey = (value: kick) => (value :> string)
 type frostState = {

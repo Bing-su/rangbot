@@ -1,11 +1,13 @@
 open VampFataleSavageFixture
-open R9sBats
+open BlastBeat
 [
   (100.0, 94.0, CompassGeometry.pi /. 2.0, "inner", "E"),
   (100.0, 92.0, CompassGeometry.pi /. 2.0, "middle", "E"),
   (106.0, 100.0, 0.0, "inner", "S"),
   (100.0, 106.0, -.CompassGeometry.pi /. 2.0, "inner", "W"),
   (94.0, 100.0, CompassGeometry.pi, "inner", "N"),
+  // The clockwise tangent is -pi here. Compare across the heading wrap.
+  (94.0, 100.0, 2.0, "inner", "N"),
   (100.0, 94.0, -.CompassGeometry.pi /. 2.0, "inner", "W"),
   (106.0, 100.0, CompassGeometry.pi, "inner", "N"),
   (100.0, 106.0, CompassGeometry.pi /. 2.0, "inner", "E"),

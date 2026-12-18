@@ -12,7 +12,7 @@ type decision = {state: state}
 type alert = {messageKey: string}
 type cue = {alerts: array<alert>}
 type response<'value> = {evaluate: captured<'value> => cue}
-type group = {id: string, eventGroup: string, events: unknown}
+type group = {id: string, events: unknown}
 type reused = {
   id: string,
   eventKind: string,
@@ -54,7 +54,6 @@ Vitest.verify(
     }
     let dispatch = group({
       id: "grouped",
-      eventGroup: "observations",
       events: Replay.raw({
         "gameLog": {
           "match": {"code": "0038", "text": "observe"},
@@ -107,7 +106,6 @@ Vitest.verify("compiles and executes reusable responses with matching captures",
       reused({id: "single", eventKind: "StartsUsing", capture, response}),
       group({
         id: "group",
-        eventGroup: "casts",
         events: Replay.raw({"StartsUsing": {"capture": capture, "response": response}}),
       }),
     ],

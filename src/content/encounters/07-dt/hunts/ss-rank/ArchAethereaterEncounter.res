@@ -4,18 +4,29 @@ let cast = castFrom("Arch Aethereater")
 let iceOrFire = (id, abilityId, key) =>
   cast(id, One(abilityId), callout(key, ~options={durationMs: 7500.0}))
 
-// Reapplied effects retain the first accepted duration's suppression deadline.
-let temperature = (id, effectId, ~alert=?, ~response=?, ()) =>
-  bindEffect({
+// Duplicate gains may report less time. The first duration sets the deadline,
+// so only an observed loss or a cleared target invalidates the reminder.
+let stillApplied = ({world, event}: EffectReminder.context<unit>) =>
+  switch world.statusEffect((event :> StatusEffects.identity), None) {
+  | Active(_) | EstimatedExpired(_) => true
+  | _ => false
+  }
+
+let temperature = (id, effectId, output) => {
+  let rule = warningRule(
+    GainsEffect,
     id,
-    eventKind: GainsEffect,
-    match: {effectId: One(effectId)},
-    condition: isEffectTarget,
-    delayMs: beforeExpiry(3000.0),
-    suppressMs: Computed(({event}: targetedEffectContext) => event.durationMs),
-    ?alert,
-    ?response,
+    {effectId: One(effectId)},
+    output,
+    ~condition=EffectReminder.isTarget,
+    ~delayMs=EffectReminder.beforeExpiry(3000.0),
+  )
+  bindEffect({
+    ...rule,
+    guard: stillApplied,
+    suppressMs: Computed(({event}) => event.durationMs),
   })
+}
 
 let encounter = HuntCasts.encounter(
   ~id="dt-hunt-arch-aethereater",
@@ -24,8 +35,8 @@ let encounter = HuntCasts.encounter(
     cast("raidwide", Many(["9A57", "9A58", "9B9F", "9BA0"]), aoe()),
     cast("obliterate", One("9A5B"), stack()),
     cast("meltdown", One("9A5C"), callout("awayFromFront")),
-    temperature("heat", "102D", ~response=stopMoving(), ()),
-    temperature("cold", "102E", ~alert=authoredAlert("frozen", ~options={severity: Info}), ()),
+    temperature("heat", "102D", stopMoving()),
+    temperature("cold", "102E", callout("frozen", ~options={severity: Info})),
     cast("blizzard", One("9B96"), callout("global.getUnder")),
     cast("fire", One("9B9D"), callout("global.getOut")),
     iceOrFire("ice-left", "9A53", "rightUnder"),

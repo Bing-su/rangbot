@@ -280,6 +280,7 @@ check(
   () => {
     let run = driver()
     run.log(100.0, Input.gain("EE7", boss, other, Some("00"), Some(6.0)))->ignore
+    run.log(150.0, Input.gain("EE7", boss, other, Some("00"), Some(5.95)))->ignore
     run.log(200.0, Input.gain("EE7", boss, third, Some("00"), Some(6.0)))->ignore
     partial(
       run.tick(1100.0).alerts,
@@ -310,3 +311,20 @@ check(
     equal(run.tick(18500.0).alerts, [])
   },
 )
+
+check("queen-eternal", "announces only remaining gaze targets and clears a cancelled group", () => {
+  let run = driver()
+  let personal = Input.gain("EE7", boss, player, Some("00"), Some(12.0))
+  let removePersonal = "StatusRemove 1E:EE7:Effect:0.00:40000001:Queen Eternal:10000001:Player:00:50000:50000"
+  run.log(100.0, personal)->ignore
+  run.log(200.0, Input.gain("EE7", boss, other, Some("00"), Some(12.0)))->ignore
+  run.log(300.0, removePersonal)->ignore
+  partial(
+    run.tick(7100.0).alerts,
+    [{"messageKey": "gazeFromOthers", "values": {"target": "Other"}}],
+  )
+  run.log(15000.0, personal)->ignore
+  run.log(16000.0, removePersonal)->ignore
+  equal(run.tick(22000.0).alerts, [])
+  partial(run.log(30000.0, personal).alerts, [{"messageKey": "gazeLater"}])
+})

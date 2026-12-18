@@ -55,7 +55,6 @@ let remove = ({event, state, world}: context) =>
 
 let manaSpheres_rule = bindEventGroup({
   id: "mana-spheres",
-  eventGroup: "manaSpheres",
   events: (
     {
       added: {match: {name: "Mana Sphere"}, updateState: spawn},

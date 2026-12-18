@@ -70,32 +70,6 @@ let rules = [
     One("9BF2"),
     callout("common.stackMarker", ~options=Data.alertFor(7000.0)),
   ),
-  bindMarker({
-    id: "fafnir-sharp-spike-collect",
-    eventKind: HeadMarker,
-    match: {markerId: One("0156")},
-    updateState: ({state, event}: Data.targetMarkerContext) => {
-      ...state,
-      spikeTargets: state.spikeTargets->Array.concat([event.targetId]),
-    },
-  }),
-  bindAbility({
-    id: "fafnir-sharp-spike-call",
-    eventKind: StartsUsing,
-    match: {source: boss, abilityId: One("9F97")},
-    delayMs: Fixed(500.0),
-    postRun: ({state, world}: Data.playerContext) => {
-      state: {...state, spikeTargets: [], dragonBreathDirection: Null.null},
-      alerts: [
-        Data.cleaveWarning(
-          world,
-          state.spikeTargets,
-          "fafnir-sharp-spike-call.avoidCleave",
-          6500.0,
-        ),
-      ],
-    },
-  }),
   onHeadMarker(
     "fafnir-horrid-roar-spread",
     One("01F3"),
@@ -149,4 +123,18 @@ let rules = [
     alert: authoredAlert("common.interruptTarget", ~options=Data.alertFor(3000.0)),
     resolve: Data.sourceName,
   }),
-]
+]->Array.concat(
+  JeunoCleave.rules(
+    ~id="fafnir-sharp-spike",
+    ~source=boss,
+    ~abilityId="9F97",
+    ~markerId="0156",
+    ~durationMs=6500.0,
+    ~field={
+      read: state => state.spike,
+      write: (state, spike) => {...state, spike},
+    },
+    ~afterCall=state => {...state, dragonBreathDirection: Null.null},
+    (),
+  ),
+)

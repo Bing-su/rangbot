@@ -1,15 +1,9 @@
 open EncounterDefinition
 
 type card = {id: string, number: int}
-type pattern = | @as("two") Two | @as("three") Three | @as("unknown") Unknown
-type state = {
-  cards: dict<card>,
-  conflicting: bool,
-  drawn: array<string>,
-  safe: array<string>,
-  pattern: pattern,
-  index: int,
-}
+type draw =
+  AwaitingFirst | AwaitingSecond(string) | Following({next: string, last?: string}) | Finished
+type state = {cards: dict<card>, conflicting: bool, draw: draw}
 
 type memoryEvent = {id: string, change: string, entries: array<(string, string)>}
 type ability = {abilityId: string}
@@ -57,10 +51,7 @@ let threeCard = Map.fromArray([
 let initialState = () => {
   cards: Dict.make(),
   conflicting: false,
-  drawn: [],
-  safe: [],
-  pattern: Unknown,
-  index: 0,
+  draw: AwaitingFirst,
 }
 
 let cardSlot = (position: CompassGeometry.point) =>
@@ -115,66 +106,72 @@ let numberAt = (cards, direction) => cards->Dict.get(direction)->Option.map(card
 let directionAt = (cards, number) =>
   directions->Array.find(candidate => numberAt(cards, candidate) == number)
 
-let choosePattern = cards =>
-  if (
-    numberAt(cards, "NW") == Some(1) &&
-    numberAt(cards, "N") == Some(2) &&
-    numberAt(cards, "NE") == Some(3)
-  ) {
-    Two
-  } else {
-    Three
-  }
+let twoCardBoard = cards =>
+  numberAt(cards, "NW") == Some(1) &&
+  numberAt(cards, "N") == Some(2) &&
+  numberAt(cards, "NE") == Some(3)
 
-let firstDrawAlerts = (safe, pattern, id) =>
-  switch safe->Array.get(0) {
-  | None => []
-  | Some(start) =>
-    let opening = authoredAlert("start_" ++ start, ~options={durationMs: 21000.0})
-    switch pattern {
-    | Three => [opening, silentAlert("three" ++ id, {severity: Info, durationMs: 21000.0})]
-    | Two | Unknown => [opening]
-    }
-  }
+let insufficient = (state: state): decision<state> => {
+  state: {...state, draw: Finished},
+  diagnostic: InsufficientEvidence,
+}
 
 let revealFirst = ({state, event}: context<ability>): decision<state> => {
   let complete =
     !state.conflicting &&
     directions->Array.every(direction => state.cards->Dict.get(direction)->Option.isSome) &&
     state.cards->Dict.valuesToArray->Array.map(card => card.number)->Set.fromArray->Set.size == 6
-  let drawn = [event.abilityId]
+  let opening = start => authoredAlert("start_" ++ start, ~options={durationMs: 21000.0})
   if !complete {
-    {state: {...state, drawn}, diagnostic: InsufficientEvidence}
-  } else {
-    let pattern = choosePattern(state.cards)
-    let safe = switch pattern {
-    | Two =>
-      switch directionAt(state.cards, firstDraw.get(event.abilityId)) {
-      | None => []
-      | Some(direction) => [direction]
-      }
-    | Three => threeCard->Map.get(event.abilityId)->Option.mapOr([], Array.copy)
-    | Unknown => []
+    insufficient(state)
+  } else if twoCardBoard(state.cards) {
+    switch directionAt(state.cards, firstDraw.get(event.abilityId)) {
+    | Some(first) => {state: {...state, draw: AwaitingSecond(first)}, alerts: [opening(first)]}
+    | None => insufficient(state)
     }
-    {
-      state: {...state, pattern, drawn, safe},
-      alerts: firstDrawAlerts(safe, pattern, event.abilityId),
+  } else {
+    switch threeCard->Map.get(event.abilityId) {
+    | Some([first, second, third]) => {
+        state: {...state, draw: Following({next: second, last: third})},
+        alerts: [
+          opening(first),
+          silentAlert("three" ++ event.abilityId, {severity: Info, durationMs: 21000.0}),
+        ],
+      }
+    | _ => insufficient(state)
     }
   }
 }
 
-let revealLater = ({state, event}: context<ability>): decision<state> => {
-  let safe = switch (state.pattern, directionAt(state.cards, laterDraw.get(event.abilityId))) {
-  | (Two, Some(direction)) => state.safe->Array.concat([direction])
-  | _ => state.safe
+let revealLater = ({state, event}: context<ability>): decision<state> =>
+  switch state.draw {
+  | AwaitingSecond(first) =>
+    switch directionAt(state.cards, laterDraw.get(event.abilityId)) {
+    | Some(second) if !state.conflicting => {
+        state: {...state, draw: Following({next: second})},
+        alerts: [
+          authoredAlert(
+            "two_" ++ first ++ "_" ++ second,
+            ~options={severity: Info, durationMs: 12000.0},
+          ),
+        ],
+      }
+    | _ => insufficient(state)
+    }
+  | _ => {}
   }
-  let alerts = if state.pattern == Two && safe->Array.length == 2 {
-    [authoredAlert("two_" ++ safe->Array.join("_"), ~options={severity: Info, durationMs: 12000.0})]
-  } else {
-    []
+
+let advanceTrick = ({state}: context<ability>): decision<state> =>
+  switch state.draw {
+  | Following({next, ?last}) =>
+    let draw = switch last {
+    | Some(direction) => Following({next: direction})
+    | None => Finished
+    }
+    {state: {...state, draw}, alerts: [authoredAlert(next, ~options={durationMs: 7000.0})]}
+  | AwaitingFirst | AwaitingSecond(_) => insufficient(state)
+  | Finished => {}
   }
-  {state: {...state, drawn: state.drawn->Array.concat([event.abilityId]), safe}, alerts}
-}
 
 let suppressed = (id, abilityId, ~alert=?, ~response=?, ()) =>
   bindAbility({
@@ -187,7 +184,7 @@ let suppressed = (id, abilityId, ~alert=?, ~response=?, ()) =>
   })
 
 let afterAction = (id, abilityId, key) =>
-  onActionEffect(id, {abilityId: One(abilityId), source}, callout(key), ~suppressMs=1000.0)
+  onActionExecution(id, {abilityId: One(abilityId), source}, callout(key), ~suppressMs=1000.0)
 
 let reactions = [
   cast("spark-of-imagination", One("9732"), aoe()),
@@ -224,28 +221,20 @@ let encounter = HuntCasts.encounter(
       id: "first-draw",
       eventKind: StartsUsing,
       match: {abilityId: Many(firstDraw.keys), source},
-      condition: ({state}: context<ability>) => state.drawn->Array.length == 0,
+      condition: ({state}: context<ability>) => state.draw == AwaitingFirst,
       postRun: revealFirst,
     }),
     bindAbility({
       id: "later-draw",
       eventKind: StartsUsing,
       match: {abilityId: Many(laterDraw.keys), source},
-      condition: ({state}: context<ability>) => state.drawn->Array.length > 0,
       postRun: revealLater,
     }),
-    bindAbility({
+    bindExecution({
       id: "card-trick",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {abilityId: One("9716"), source},
-      postRun: ({state}: context<ability>) => {
-        let index = state.index + 1
-        let alerts = switch state.safe->Array.get(index) {
-        | None => []
-        | Some(direction) => [authoredAlert(direction, ~options={durationMs: 7000.0})]
-        }
-        {state: {...state, index}, alerts}
-      },
+      postRun: advanceTrick,
     }),
   ]),
 )

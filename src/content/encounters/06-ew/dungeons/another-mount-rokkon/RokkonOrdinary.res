@@ -24,7 +24,7 @@ let rules = (idFor: CriterionActions.idFor) => [
   ),
   onCast("shishio-enkyo", {abilityId: One(idFor("841A")), source: "Shishio"}, aoe()),
   onCast("shishio-splitting-cry", {abilityId: One(idFor("841B")), source: "Shishio"}, tankBuster()),
-  onActionEffect(
+  onActionExecution(
     "shishio-splitter",
     {abilityId: One(idFor("841B")), source: "Shishio"},
     callout("goFrontOrSides", ~options={severity: Info}),
@@ -117,7 +117,7 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One("852B"), source: "Gorai the Uncaged"},
     knockback(~options={severity: Info}, ()),
   ),
-  onActionEffect(
+  onActionExecution(
     "gorai-fire-spread",
     {abilityId: One(idFor("8511")), source: "Gorai the Uncaged"},
     moveAway(),
@@ -139,7 +139,7 @@ let rules = (idFor: CriterionActions.idFor) => [
     {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
     callout("mokoAzureAuspice"),
   ),
-  onActionEffect(
+  onActionExecution(
     "moko-azure-auspice-followup",
     {abilityId: One(idFor("85D4")), source: "Moko the Restless"},
     callout("mokoAzureAuspiceFollowup", ~options={severity: Info}),

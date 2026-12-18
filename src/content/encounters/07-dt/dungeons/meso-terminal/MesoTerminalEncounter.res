@@ -18,8 +18,10 @@ let cast = castFrom(chirurgeon)
 let info = {severity: Info}
 let center: Compass.point = {x: 270.0, y: 12.0}
 
+let isAssignedExecutioner = (state: state, world: world, sourceId) =>
+  world.actor(sourceId).matches(state.executionerId->Null.toOption)
 let assignedExecutioner = ({event, state, world}: combatContext<executioner>) =>
-  world.actor(event.sourceId).matches(state.executionerId->Null.toOption)
+  isAssignedExecutioner(state, world, event.sourceId)
 
 let collectSphere = ({event, state}: positionContext) => {
   let point: Compass.point = {x: Compass.round(event.x), y: Compass.round(event.y)}
@@ -120,11 +122,11 @@ let encounter = define({
       callout("global.getIn"),
       ~condition=assignedExecutioner,
     ),
-    onActionEffect(
+    onActionExecution(
       "flaying-flail",
       {abilityId: One("AA47")},
       callout("avoidFlails", ~options=info),
-      ~condition=assignedExecutioner,
+      ~condition=({state, world, event}) => isAssignedExecutioner(state, world, event.sourceId),
       ~delayMs=1000.0,
     ),
     bindCombatant({

@@ -240,7 +240,14 @@ let issuedPreviews = (changes: array<SessionFrame.alertChange>) =>
     `consumes a reload chamber once through Balloon and Pop in difficulty ${Bool.toString(hard)}`,
     () => {
       let run = createRun(hard)
+      run.log(100.0, Input.cast(reload, statice, None, None))->ignore
+      let earlier = Input.action("8925", statice, None)
+      let complete = Input.action(reload, statice, None)
+      run.log(200.0, earlier)->ignore
+      run.log(300.0, complete)->ignore
       run.log(1000.0, Input.cast(reload, statice, None, None))->ignore
+      equal(run.log(1010.0, earlier).alertChanges, [])
+      equal(run.log(1020.0, complete).alertChanges, [])
       partial(
         issuedPreviews(
           run.log(
@@ -576,3 +583,38 @@ check(
     },
   )
 )
+
+[false, true]->Array.forEach(hard => {
+  check(
+    "another-aloalo-island",
+    `uses Lala's turns only at the refreshed march deadline (savage ${Bool.toString(hard)})`,
+    () => {
+      let run = createRun(hard)
+      let march = Input.gain("E83", lala, self, Some("00"), Some(12.0))
+      run.log(100.0, Input.gain("E89", lala, self, None, None))->ignore
+      run.log(200.0, marker(self, "01EE"))->ignore
+      run.log(300.0, march)->ignore
+      run.log(1300.0, march)->ignore
+      equal(run.tick(4300.0).alerts, [])
+      partial(run.tick(5300.0).alerts, [{"messageKey": "march.right", "dueMs": 5300.0}])
+    },
+  )
+  check(
+    "another-aloalo-island",
+    `skips a removed Statice march and keeps the next direction (savage ${Bool.toString(hard)})`,
+    () => {
+      let run = createRun(hard)
+      run.log(100.0, Input.gain("DD4", statice, self, Some("00"), Some(12.0)))->ignore
+      run.log(
+        500.0,
+        "StatusRemove 1E:DD4:Effect:0.00:40000003:Statice:10000001:Player:00:50000:50000",
+      )->ignore
+      run.log(1100.0, Input.gain("DD5", statice, self, Some("00"), Some(12.0)))->ignore
+      equal(run.tick(5100.0).alerts, [])
+      partial(
+        run.tick(6100.0).alerts,
+        [{"messageKey": "faceToGrouping", "values": {"direction": "right"}}],
+      )
+    },
+  )
+})

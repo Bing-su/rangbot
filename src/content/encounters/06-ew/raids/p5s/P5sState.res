@@ -6,7 +6,6 @@ type state = {
   rubyOneStones: array<CompassGeometry.point>,
   rubyOneDone: bool,
   cluster: array<rubyStone>,
-  clusterAction: Null.t<string>,
   clawHitCount: int,
 }
 
@@ -17,6 +16,5 @@ let initialState = () => {
   rubyOneStones: [],
   rubyOneDone: false,
   cluster: [],
-  clusterAction: Null.null,
   clawHitCount: 0,
 }

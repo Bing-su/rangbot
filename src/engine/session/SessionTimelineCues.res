@@ -8,12 +8,12 @@ let boundOwner = (alert: alert) =>
   alert.timelineOwner->Option.getOrThrow(~message="Timeline cue has no owner")
 @val @scope("Number") external infinity: float = "POSITIVE_INFINITY"
 
-let retainAlerts = (frame, active, closed, alert) =>
+let retainAlerts = (frame, active, closesAt, alert) =>
   switch alert.SessionFrame.timelineOwner {
   | None => true
   | Some(_) if frame.TimelineState.timelineError->Option.isSome => false
   | Some(owner) if frame.cleared => active->Set.has(owner.scopeId)
-  | Some(owner) => alert.dueMs < closed->Map.get(owner.scopeId)->Option.getOr(infinity)
+  | Some(owner) => alert.dueMs < closesAt(owner.scopeId)
   }
 
 let advanceWaits = (waits, active, target) => {
@@ -57,7 +57,8 @@ type timelineCues = {
   finish: session => unit,
 }
 
-type delivery = {retain: alert => bool, cues: option<timelineCues>}
+type closesAt = string => float
+type delivery = {closesAt: closesAt, retain: alert => bool, cues: option<timelineCues>}
 
 let prepareCues = (timeline: SessionFrame.structured, active, retain) => {
   let {frame: {cues: queue}, waits: initialWaits, cueLastAt: initialHistory} = timeline
@@ -129,6 +130,7 @@ let prepare = (timeline: SessionFrame.structured): delivery => {
   let frame = timeline.frame
   let active = frame.scopes->Array.map(scope => scope.id)->Set.fromArray
   let closed = frame.cancelledScopes->Array.map(scope => (scope.id, scope.atMs))->Map.fromArray
-  let retain = retainAlerts(frame, active, closed, _)
-  {retain, cues: prepareCues(timeline, active, retain)}
+  let closesAt = id => closed->Map.get(id)->Option.getOr(infinity)
+  let retain = retainAlerts(frame, active, closesAt, _)
+  {closesAt, retain, cues: prepareCues(timeline, active, retain)}
 }

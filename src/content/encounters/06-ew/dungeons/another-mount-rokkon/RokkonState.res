@@ -46,7 +46,6 @@ type shadow = {
 type state = {
   yukiAttacked: bool,
   smokeaters: int,
-  smokeaterAction: Null.t<string>,
   rairin: array<placedActor>,
   wailing: wailing,
   thralls: array<Null.t<Evidence.reference>>,
@@ -78,7 +77,6 @@ let emptyWailing = (round): wailing => {
 let initialState = (): state => {
   yukiAttacked: false,
   smokeaters: 0,
-  smokeaterAction: Null.null,
   rairin: [],
   wailing: emptyWailing(0),
   thralls: [],

@@ -7,16 +7,22 @@ let verify = (title, run) => check(Raid.raid, title, run)
 let ordinary: array<hit> = [(1, 2, 0, 1), (2, 3, 0, 1), (3, 4, 0, 1), (4, 5, 0, 1)]
 let collateral: array<hit> = [(1, 2, 0, 1), (2, 3, 0, 1), (3, 4, 0, 2), (3, 6, 1, 2), (4, 5, 0, 1)]
 let incomplete = collateral->Array.filterWithIndex((_, index) => index != 3)
-let conduction = ((helper, target, index, count): hit) => {
+let packet = (actionSequence, (helper, target, index, count): hit) => {
   let helperId = "4000001" ++ Int.toString(helper)
-  let fields = Input.action("98CE", actor(helperId, "Wicked Thunder"), None)->String.split("|")
-  fields->Array.setUnsafe(6, "1000000" ++ Int.toString(target))
-  fields->Array.setUnsafe(7, target == 1 ? "Player" : "Other " ++ Int.toString(target))
-  fields->Array.setUnsafe(44, "00000001")
-  fields->Array.setUnsafe(45, Int.toString(index))
-  fields->Array.setUnsafe(46, Int.toString(count))
-  fields->Array.join("|")
+  let targetId = "1000000" ++ Int.toString(target)
+  let name = target == 1 ? "Player" : "Other " ++ Int.toString(target)
+  Input.action(
+    "98CE",
+    actor(helperId, "Wicked Thunder"),
+    Some({
+      target: actor(targetId, name),
+      actionSequence,
+      targetIndex: Int.toFloat(index),
+      targetCount: Int.toFloat(count),
+    }),
+  )
 }
+let conduction = packet("00000001", _)
 let deliver = hits => Raid.report(hits->Array.map(hit => line(100.0, conduction(hit))), ())
 [
   ("four complete attacks", ordinary, Some("fieldFront")),
@@ -26,6 +32,13 @@ let deliver = hits => Raid.report(hits->Array.map(hit => line(100.0, conduction(
     "duplicate target index cannot complete a packet",
     incomplete->Array.concat([(3, 4, 0, 2)]),
     None,
+  ),
+  ("repeated identical victim", ordinary->Array.concat([(1, 2, 0, 1)]), Some("fieldFront")),
+  ("conflicting victims at one index", ordinary->Array.concat([(1, 6, 0, 1)]), None),
+  (
+    "personal hit despite missing indices",
+    incomplete->Array.concat([(3, 1, 0, 2)]),
+    Some("fieldBehind"),
   ),
   ("missing helper", ordinary->Array.slice(~start=0, ~end=3), None),
   ("personal hit in an incomplete set", [(1, 1, 0, 2)], Some("fieldBehind")),
@@ -42,11 +55,7 @@ let deliver = hits => Raid.report(hits->Array.map(hit => line(100.0, conduction(
         key => [{"messageKey": key, "dueMs": 300, "durationMs": 3000, "severity": "alert"}],
       )
     partial(resolved.alerts, alert)
-    partial(run.session.sharedState, {"conductionTargets": []})
-    equal(
-      run.session.sharedState->Option.flatMap(state => state->Dict.get("conductionPackets")),
-      Some(Dict.make()),
-    )
+    partial(run.session.sharedState, {"conduction": Null.null})
     equal(run.failures, [])
   })
 )
@@ -55,4 +64,16 @@ verify("does not combine packets across a wipe", () => {
   run.log(150.0, "Director 21:80034E6C:4000000F:4D0:00:00:00")->ignore
   run.log(200.0, conduction((4, 5, 0, 1)))->ignore
   equal(run.tick(400.0).alerts, [])
+})
+
+verify("ignores late conduction victims between waves and inside the following wave", () => {
+  let run = deliver(incomplete)
+  equal(run.tick(300.0).alerts, [])
+  let late = conduction((3, 1, 1, 2))
+  run.log(400.0, late)->ignore
+  ordinary->Array.forEach(hit => run.log(2000.0, packet("00000002", hit))->ignore)
+  run.log(2050.0, late)->ignore
+  partial(run.tick(2200.0).alerts, [{"messageKey": "fieldFront"}])
+  run.log(4000.0, late)->ignore
+  equal(run.tick(4200.0).alerts, [])
 })

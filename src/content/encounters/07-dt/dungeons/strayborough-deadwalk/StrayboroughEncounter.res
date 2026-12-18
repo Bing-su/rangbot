@@ -33,7 +33,7 @@ let encounter = define({
   initialState,
   triggers: [
     leonoggCast("leonogg-malicious-mist", One("8EB1"), aoe()),
-    onActionEffect(
+    onActionExecution(
       "falling-nightmare",
       {abilityId: One("8EAE"), source: leonogg},
       callout("avoidNightmares", ~options=info),

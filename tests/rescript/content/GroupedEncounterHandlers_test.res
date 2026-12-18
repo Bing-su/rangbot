@@ -7,7 +7,6 @@ type effectContext = {event: effect, world: CombatContext.world, state: state}
 type group<'events> = {
   id: string,
   scope: string,
-  eventGroup: string,
   match?: TriggerMatch.t,
   condition?: effectContext => bool,
   events: 'events,
@@ -28,7 +27,6 @@ let initialState = (): state => {rotDurationMs: Null.null, count: 0}
 let track = group({
   id: "track-rot",
   scope: "encounter",
-  eventGroup: "rot",
   match: dict{
     "phase": Replay.raw(["opening/main", "finale/main"]),
     "effectId": Replay.raw(["D65", "DC6"]),
@@ -115,7 +113,6 @@ let values = alerts => alerts->Array.map(alert => alert.SessionFrame.values)
       let rot = group({
         id: "rot",
         scope: "encounter",
-        eventGroup: "effects",
         match: dict{"effectId": Replay.raw([effectId, "dc6"])},
         events: {
           "GainsEffect": {"match": {"effectId": "D65"}, "alert": {"messageKey": "gained"}},
@@ -229,7 +226,6 @@ Vitest.verify("contains a failed fight initializer and retries on a new fight", 
       let ready = group({
         id: "ready",
         scope: "encounter",
-        eventGroup: "chat",
         match: dict{"text": Replay.raw("ready")},
         events: {
           "gameLog": {"match": {"code": "0038", "text": filter}, "alert": {"messageKey": "ready"}},

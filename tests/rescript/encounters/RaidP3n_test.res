@@ -43,7 +43,7 @@ checkAsync(
     )
     equal(driver.log(14100.0, ash("0")).alerts, [])
     equal(driver.log(16100.0, ash("-1.5708")).alerts, [])
-    driver.log(60000.0, flight)->ignore
+    driver.log(60000.0, Input.action("66AA", boss, None))->ignore
     driver.log(68900.0, ash("0"))->ignore
     partial(
       driver.log(70800.0, ash("-1.5708")).alerts,
@@ -79,9 +79,22 @@ check(
     let missing = driver.log(12100.0, ash("0"))
     equal(missing.alerts, [])
     contains(missing.ruleTrace, someObject({"reason": "insufficientEvidence"}))
-    driver.log(20000.0, flight)->ignore
+    driver.log(20000.0, Input.action("66AA", boss, None))->ignore
     driver.log(29200.0, ash("0"))->ignore
     driver.log(30000.0, "Director 21:80000000:4000000F:00:00:00:00")->ignore
     equal(driver.log(31100.0, ash("0")).alerts, [])
   },
 )
+
+check("p3n", "a late first flight target cannot restart Ashen Eye collection", () => {
+  let driver = enter()
+  let hit = index =>
+    Input.action("66AA", boss, Some({actionSequence: "AB", targetIndex: index, targetCount: 2.0}))
+  driver.log(1000.0, hit(1.0))->ignore
+  driver.log(10200.0, ash("3.14159"))->ignore
+  driver.log(11000.0, hit(0.0))->ignore
+  partial(
+    driver.log(12100.0, ash("1.5708")).alerts,
+    [{"messageKey": "ashenEye", "values": {"first": "W", "second": "N"}}],
+  )
+})

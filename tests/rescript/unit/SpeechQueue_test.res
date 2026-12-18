@@ -135,3 +135,38 @@ Vitest.verify("cancels the requested owner and continues other queued alerts", (
   Speech.cancelOwner("right")
   equal(state.cancelled.contents, 2)
 })
+
+Vitest.verify("releases a stalled voice at expiry and ignores its late terminal events", () => {
+  fakeTimers()
+  let clock = spy(performance, "now")->value(0.0)
+  let state = setup()
+  speak(state, "Old phase", "old", ~expiresAt=4000.0, ~track=true, ())
+  speak(state, "Next phase", "next", ~expiresAt=7000.0, ~track=true, ())
+  first(state, "start")
+  clock->value(3000.0)->ignore
+  advance(3000)
+  equal(state.spoken->Array.length, 1)
+  clock->value(4000.0)->ignore
+  advance(1000)
+  equal(state.cancelled.contents, 1)
+  equal(state.spoken->Array.length, 2)
+  first(state, "error")
+  first(state, "end")
+  equal(last(state), Some(Speech.Expired))
+  equal(state.errors.contents, 0)
+  EncounterScenario.at(state.spoken, 1)->dispatch(event("end"))->ignore
+  equal(last(state), Some(Speech.Ended))
+  equal(Speech.canPreview(), true)
+})
+
+Vitest.verify("removes every closed owner before starting the next surviving voice", () => {
+  let state = setup()
+  speak(state, "Active", "encounter", ~track=true, ())
+  speak(state, "Queued", "phase", ~track=true, ())
+  speak(state, "Retracted", "keyed", ~track=true, ())
+  speak(state, "Retained", "territory", ())
+  Speech.cancelOwners(["encounter", "phase", "keyed"]->Set.fromArray)
+  equal(state.spoken->Array.length, 2)
+  equal(state.cancelled.contents, 1)
+  equal(state.states->Array.filter(status => status == Speech.Cancelled)->Array.length, 3)
+})

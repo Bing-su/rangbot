@@ -64,3 +64,44 @@ let presentAlerts = (active, changes) => {
   })
   {announce: announcements->Map.values->Array.fromIterator, visible}
 }
+
+@val @scope("JSON") external encodeKey: array<string> => string = "stringify"
+let ownerKey = (contentId, scope) => encodeKey(["content", contentId, scope])
+let audioOwner = alert =>
+  switch alert.SessionFrame.outputId {
+  | Some(id) => Some(id)
+  | None =>
+    alert.SessionFrame.contentId->Option.map(contentId =>
+      ownerKey(contentId, alert.SessionFrame.scope->Option.getOr("encounter"))
+    )
+  }
+
+// Retractions include audio-only outputs that never entered the visible list.
+let closeContent = (visible: array<alert>, contentIds, changes: array<change>) => {
+  let owners = Set.make()
+  changes->Array.forEach(change =>
+    switch change {
+    | Retract({id}) => owners->Set.add(id)
+    | Upsert(_) => ()
+    }
+  )
+  let retained = if contentIds->Array.length == 0 {
+    visible
+  } else {
+    let closed = contentIds->Set.fromArray
+    closed->Set.forEach(id => {
+      owners->Set.add(ownerKey(id, "encounter"))
+      owners->Set.add(ownerKey(id, "phase"))
+    })
+    visible->Array.filter(alert => {
+      let removed =
+        alert.scope != Some("territory") &&
+          alert.contentId->Option.mapOr(false, id => closed->Set.has(id))
+      if removed {
+        alert.outputId->Option.forEach(id => owners->Set.add(id))
+      }
+      !removed
+    })
+  }
+  (retained, owners)
+}

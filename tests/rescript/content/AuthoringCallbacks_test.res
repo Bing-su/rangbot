@@ -112,6 +112,14 @@ Vitest.verify("cast and both action effect lines keep their own timing and condi
         ~delayMs=Fixed(250.0),
         ~suppressMs=1000.0,
       ),
+      Author.onActionExecution(
+        "resolve",
+        {abilityId: One("ABCD")},
+        Author.aoe(),
+        ~condition=({event}) => event.sourceId == "40000001",
+        ~delayMs=300.0,
+        ~suppressMs=1500.0,
+      ),
       Author.onActionEffect(
         "hit",
         match,
@@ -137,6 +145,7 @@ Vitest.verify("cast and both action effect lines keep their own timing and condi
     )),
     [
       ("StartsUsing", Some(RuleTask.Constant(250.0)), Some(RuleTask.Constant(1000.0)), true),
+      ("ActionExecution", Some(RuleTask.Constant(300.0)), Some(RuleTask.Constant(1500.0)), true),
       ("Ability", Some(RuleTask.Constant(500.0)), Some(RuleTask.Constant(2000.0)), true),
       ("NetworkAOEAbility", Some(RuleTask.Constant(500.0)), Some(RuleTask.Constant(2000.0)), true),
     ],
@@ -150,7 +159,13 @@ Vitest.verify("status lead time uses the reported duration and never schedules i
   }
   let remaining = durationMs =>
     delay({
-      event: {targetId: "10000001", effectId: "953", durationMs},
+      event: {
+        sourceId: "40000001",
+        targetId: "10000001",
+        effectId: "953",
+        target: "Player",
+        durationMs,
+      },
       world: WorldState.queries(WorldState.empty, 0.0, None),
     })
   LogTest.equal(remaining(8500.0), 5500.0)

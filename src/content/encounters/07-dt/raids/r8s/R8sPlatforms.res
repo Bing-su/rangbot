@@ -10,7 +10,7 @@ type context = Fight.context
 type positioned = Fight.positioned
 type heroCapture = {actor: Null.t<Evidence.reference>, earliest: float, heading?: float}
 type hero = Fight.captured<heroCapture>
-type tetherCapture = {you: int}
+type tetherCapture = {you: bool}
 type tether = Fight.captured<tetherCapture>
 type region = {minX: float, maxX: float, minY: float, maxY: float, middleX: float, rightAbove: bool}
 type headingSample = {heading: float, atMs: float}
@@ -22,7 +22,6 @@ let info = {severity: Info}
 let boss = Fight.boss
 let fang = "Gleaming Fang"
 let beamSignal: extraControlMatch = {category: One("0197"), param1: One("11D3")}
-let cancelCircuit: taskCancellation = {triggerId: Many(["phase", "phase-two", "circuit-end"])}
 let fangPlatforms = [
   {
     minX: 95.0,
@@ -220,12 +219,20 @@ let warnHero = (input: hero): decision<state> => {
   }
 }
 
-let rememberTarget = (context: context) => {...context.state, twofoldYou: Fight.personal(context)}
-let captureStart = ({event, world}: tether): tetherCapture => {
-  you: world.player.matches(event.targetId) ? 1 : 0,
+let trackingTethers = ({state}: context) => state.phase == "twofold"
+let rememberTarget = (context: context) => {
+  ...context.state,
+  twofoldYou: Null.make(Fight.personal(context)),
 }
-let capturePass = ({state}: tether): tetherCapture => {you: state.twofoldYou ? 1 : 0}
+let captureStart = ({event, world}: tether): tetherCapture => {
+  you: world.player.matches(event.targetId),
+}
+let capturePass = ({state}: tether): tetherCapture => {
+  you: state.twofoldYou->Null.toOption == Some(true),
+}
 let inTwofold = ({state}: tether) => state.phase == "twofold"
+let firstTether = (context: tether) =>
+  inTwofold(context) && context.state.twofoldYou->Null.toOption->Option.isNone
 let twofoldActive = (context: tether) => inTwofold(context) && context.state.twofoldWave < 3
 let requestTarget = ({event, world}: tether) => requestPoints(world, [Some(event.targetId)])
 let requestPlayer = ({world}: tether) => requestPoints(world, [world.player.id])
@@ -235,7 +242,7 @@ let warnTwofold = (context: tether): decision<state> => {
   switch readPoint(world, Some(event.targetId), context.query) {
   | Some(target) =>
     let dir = target.x > 100.0 ? "SE" : "SW"
-    let you = capture.you == 1
+    let you = capture.you
     let warning =
       you && target.y >= 94.0
         ? authoredAlert("tetherYou", ~options=info)
@@ -257,7 +264,7 @@ let warnPass = (context: tether): decision<state> => {
   switch dir {
   | Some(dir) => {
       state: next,
-      alerts: [twofoldCall(capture.you == 1, dir, baitDirection(world, context.query))],
+      alerts: [twofoldCall(capture.you, dir, baitDirection(world, context.query))],
     }
   | None => {state: next, diagnostic: InsufficientEvidence}
   }
@@ -382,21 +389,24 @@ let rules = [
     request: requestHero,
     postRun: warnHero,
   }),
-  bindTether({
-    id: "twofold-target",
-    eventKind: Tether,
-    match: {id: One("0054")},
-    updateState: rememberTarget,
-  }),
+  // Check for the first tether before twofold-target records its owner.
   bindPositionTether({
     id: "twofold-start",
     eventKind: Tether,
     match: {id: One("0054")},
-    suppressMs: Fixed(50000.0),
+    condition: firstTether,
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     capture: captureStart,
     guard: inTwofold,
     request: requestTarget,
     postRun: warnTwofold,
+  }),
+  bindTether({
+    id: "twofold-target",
+    eventKind: Tether,
+    match: {id: One("0054")},
+    condition: trackingTethers,
+    updateState: rememberTarget,
   }),
   bindPositionCast({
     id: "twofold-pass",
@@ -405,6 +415,7 @@ let rules = [
     condition: twofoldActive,
     suppressMs: Fixed(1000.0),
     capture: capturePass,
+    task: {cancelOn: R8sPhases.cancelPhaseWork},
     guard: inTwofold,
     request: requestPlayer,
     postRun: warnPass,
@@ -420,7 +431,7 @@ let rules = [
     eventKind: StartsUsingExtra,
     match: {id: One("A47A")},
     delayMs: Fixed(100.0),
-    task: {cancelOn: cancelCircuit},
+    task: {cancelOn: R8sPhases.cancelCircuit},
     guard: championOrder,
     request: requestOrder,
     postRun: warnCircuit,
@@ -438,7 +449,7 @@ let rules = [
     match: {abilityId: One("A476"), source: fang},
     condition: barrageReady,
     suppressMs: Fixed(1000.0),
-    task: {cancelOn: cancelCircuit},
+    task: {cancelOn: R8sPhases.cancelCircuit},
     guard: inChampion,
     request: requestBarrage,
     postRun: warnBarrage,

@@ -147,20 +147,23 @@ let marbleDraconiformMotion_postRun = ({state}: context): decision<state> => {
     draconiformDirection(state.marble)->Option.mapOr("global.sides", dir => "marbleSide." ++ dir)
   {state: {...state, marble: {...state.marble, side: Null.null}}, alerts: [authoredAlert(key)]}
 }
-let marbleDreadDelugeTargets_condition = ({event, state}: context) =>
-  state.marble.tankbusterActive &&
-  state.marble.delugeTargets->Array.length < 6 &&
-  !(state.marble.delugeTargets->Array.includes(event.targetId))
+let marbleDreadDelugeTargets_condition = ({state}: context) =>
+  state.marble.tankbusterActive && state.marble.delugeTargets->Array.length < 6
 let marbleDreadDelugeTargets_postRun = ({event, state, world}: context): decision<state> => {
-  let delugeTargets = state.marble.delugeTargets->Array.concat([event.targetId])
-  let next = {...state, marble: {...state.marble, delugeTargets}}
-  if delugeTargets->Array.length < 6 {
-    {state: next}
-  } else if delugeTargets->Array.some(world.player.matches) {
-    {state: next, alerts: [authoredAlert("marbleDelugeSelf")]}
-  } else {
-    let severity = world.player.isRole("tank") || world.player.isRole("healer") ? Alert : Info
-    {state: next, alerts: [authoredAlert("marbleDeluge", ~options={severity: severity})]}
+  switch EncounterActors.addDistinctPlayer(state.marble.delugeTargets, event.targetId) {
+  | None => {}
+  | Some(delugeTargets) =>
+    let next = {...state, marble: {...state.marble, delugeTargets}}
+    if delugeTargets->Array.length < 6 {
+      {state: next}
+    } else if world.player.id->Option.isNone {
+      {state: next, diagnostic: InsufficientEvidence}
+    } else if delugeTargets->Array.some(world.player.matches) {
+      {state: next, alerts: [authoredAlert("marbleDelugeSelf")]}
+    } else {
+      let severity = world.player.isRole("tank") || world.player.isRole("healer") ? Alert : Info
+      {state: next, alerts: [authoredAlert("marbleDeluge", ~options={severity: severity})]}
+    }
   }
 }
 let marbleDreadDelugeClear_updateState = ({state}: context) => {
@@ -253,9 +256,9 @@ let rules =
       condition: marbleDreadDelugeTargets_condition,
       postRun: marbleDreadDelugeTargets_postRun,
     }),
-    bindAbility({
+    bindExecution({
       id: "marble-dread-deluge-clear",
-      eventKind: ActionEffect,
+      eventKind: ActionExecution,
       match: {source: marbleDragon, abilityId: One("77F0")},
       updateState: marbleDreadDelugeClear_updateState,
     }),

@@ -15,14 +15,12 @@ type orderedTarget = {...target, order: int}
 type beetle = {
   inLine: dict<orderedTarget>,
   blaster: int,
-  blasterAction: Null.t<string>,
   missile: int,
   solarRay: array<string>,
 }
 let initialBeetle = (): beetle => {
   inLine: dict{},
   blaster: 0,
-  blasterAction: Null.null,
   missile: 0,
   solarRay: [],
 }
@@ -48,14 +46,12 @@ let initialPartySynergy = (): partySynergy => {
 
 type rotColor = | @as("red") Red | @as("blue") Blue
 type cannon = | @as("spread") Spread | @as("stack") Stack
-type regression = | @as("local") Local | @as("remote") Remote
 type helloWorld = {
   cannonFodder: dict<cannon>,
   defamationTargets: array<string>,
   smellRot: dict<rotColor>,
   defamationColor: Null.t<rotColor>,
   bugRot: dict<rotColor>,
-  tether: dict<regression>,
   latentDefect: int,
   brokenPatches: int,
   monitors: array<target>,
@@ -67,7 +63,6 @@ let initialHelloWorld = (): helloWorld => {
   smellRot: dict{},
   defamationColor: Null.null,
   bugRot: dict{},
-  tether: dict{},
   latentDefect: 0,
   brokenPatches: 0,
   monitors: [],
@@ -169,8 +164,6 @@ let addUnique = (entries, entry) =>
   entries->Array.includes(entry) ? entries : entries->Array.concat([entry])
 
 let asMemory = (event: event) => (event :> MemoryFields.event)
-let executionKey = (event: event) =>
-  ActionExecutions.actionExecutionKey((event :> ActionExecutions.fields))
 let cloneKind = npc =>
   switch npc {
   | Some("3D69") => Some(Male)

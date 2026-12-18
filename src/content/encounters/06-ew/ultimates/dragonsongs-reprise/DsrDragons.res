@@ -75,10 +75,12 @@ let hallowedWings_postRun = ({event, world, capture, query}: captured<wingCaptur
   }
   Rules.alerts([authoredAlert(key, ~options={durationMs: 6000.0, values})])
 }
-let boilingFreezing_delayMs = Rules.beforeExpiration(6000.0)
-let boilingFreezing_postRun = ({event}: context) =>
+type breathReminder = EffectReminder.context<state>
+let breathStillActive = ({state} as context: breathReminder) =>
+  state.phase != DragonKing && EffectReminder.isActive(context)
+let warnBreath = ({event}: breathReminder) =>
   Rules.infoAlert(event.effectId == "B52" ? "wyrmsbreath.hraesvelgr" : "wyrmsbreath.nidhogg")
-let pyretic_delayMs = Rules.beforeExpiration(1000.0)
+
 let flameAssignments_condition = ({state}: context) => !state.flameCalled
 let flameAssignments_postRun = ({state, event, world}: context): Rules.decision => {
   let collect = (effectId, targets) =>
@@ -162,17 +164,22 @@ let rules = [
     id: "boiling-freezing",
     eventKind: GainsEffect,
     match: {effectId: Many(["B52", "B53"])},
-    condition: isYou,
-    delayMs: Computed(boilingFreezing_delayMs),
-    postRun: boilingFreezing_postRun,
+    condition: EffectReminder.isTarget,
+    delayMs: EffectReminder.beforeExpiry(6000.0),
+    task: {policy: ReplacePending},
+    guard: breathStillActive,
+    postRun: warnBreath,
   }),
-  onGainsEffect(
-    "pyretic",
-    {effectId: One("B52")},
-    callout("pyretic.text", ~options={severity: Info, durationMs: 4000.0}),
-    ~condition=isYou,
-    ~delayMs=Computed(pyretic_delayMs),
-  ),
+  bindEffect({
+    id: "pyretic",
+    eventKind: GainsEffect,
+    match: {effectId: One("B52")},
+    condition: EffectReminder.isTarget,
+    delayMs: EffectReminder.beforeExpiry(1000.0),
+    task: {policy: ReplacePending},
+    guard: breathStillActive,
+    alert: authoredAlert("pyretic.text", ~options={severity: Info, durationMs: 4000.0}),
+  }),
   bindEffect({
     id: "flame-assignments",
     eventKind: GainsEffect,

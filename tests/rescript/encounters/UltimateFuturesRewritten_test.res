@@ -360,3 +360,50 @@ check(
     )
   },
 )
+
+check("futures-rewritten", "recovers Diamond Dust from impact when its cast was missed", () => {
+  let run = enter()
+  run.log(100.0, Input.action("9D05", shiva, None))->ignore
+  run.log(200.0, Input.cast("9D0A", image, None, None))->ignore
+  run.log(300.0, marker("0159", local.id, local.name))->ignore
+  run.log(310.0, marker("0159", tank.id, tank.name))->ignore
+  run.log(320.0, marker("0159", "10000003", "Third"))->ignore
+  partial(
+    run.log(330.0, marker("0159", "10000004", "Fourth")).alerts,
+    [{"messageKey": "frigidStone", "values": {"kick": "getOut", "assignment": "dropPuddle"}}],
+  )
+})
+
+check(
+  "futures-rewritten",
+  "keeps Light Rampant targets across impact and clears them on exit",
+  () => {
+    let run = enter()
+    run.log(100.0, Input.cast("9D14", shiva, None, None))->ignore
+    run.log(200.0, marker("0177", local.id, local.name))->ignore
+    run.log(300.0, Input.action("9D14", shiva, None))->ignore
+    partial(
+      run.log(400.0, marker("0177", tank.id, tank.name)).alerts,
+      [{"messageKey": "rampantPuddle"}],
+    )
+    run.log(500.0, Input.action("9D21", shiva, None))->ignore
+    equal(run.log(600.0, Input.action("9D1B", light, None)).alerts, [])
+  },
+)
+
+check("futures-rewritten", "accepts one Holy Light when joining mid-routine", () => {
+  let run = enter()
+  partial(
+    run.log(100.0, Input.action("9D1B", light, None)).alerts,
+    [{"messageKey": "middleTowerCheck"}],
+  )
+  equal(run.log(200.0, Input.action("9D1B", light, None)).alerts, [])
+})
+
+check("futures-rewritten", "drops pending Light Rampant Banish after intermission starts", () => {
+  let run = enter()
+  run.log(100.0, Input.cast("9D14", shiva, None, None))->ignore
+  run.log(200.0, Input.cast("9D1C", shiva, None, None))->ignore
+  run.log(300.0, Input.action("9D21", shiva, None))->ignore
+  equal(run.tick(700.0).alerts, [])
+})

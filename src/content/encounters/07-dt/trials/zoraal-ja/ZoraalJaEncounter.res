@@ -5,7 +5,7 @@ module Board = ZoraalJaBoard
 type target = {id: string, name: string}
 type side = | @as("left") Left | @as("right") Right
 type state = {
-  reapingTargets: array<target>,
+  reapingTargets: Null.t<array<target>>,
   seenSync: bool,
   vollokUnsafe: array<Swords.corner>,
   trackUnsafe: array<Board.tile>,
@@ -28,7 +28,7 @@ let fang = "Fang"
 let cast = castFrom(boss)
 let info = {severity: Info}
 let initialState = () => {
-  reapingTargets: [],
+  reapingTargets: Null.null,
   seenSync: false,
   vollokUnsafe: [],
   trackUnsafe: [],
@@ -36,17 +36,17 @@ let initialState = () => {
 }
 
 let collectReaping = ({event, state}: reapingContext) =>
-  if state.reapingTargets->Array.some(target => target.id == event.targetId) {
-    state
-  } else {
-    let target = {id: event.targetId, name: event.target}
-    {...state, reapingTargets: state.reapingTargets->Array.concat([target])}
+  switch (state.reapingTargets->Null.toOption, EncounterActors.playerId(Some(event.targetId))) {
+  | (Some(targets), Some(id)) if !(targets->Array.some(target => target.id == id)) =>
+    let target = {id, name: event.target}
+    {...state, reapingTargets: Null.make([...targets, target])}
+  | _ => state
   }
 
 let bitterReaping = ({state, world}: busterContext): decision<state> => {
-  let personal = state.reapingTargets->Array.some(target => world.player.matches(target.id))
-  let names =
-    state.reapingTargets->Array.filterMap(target => target.name != "" ? Some(target.name) : None)
+  let targets = state.reapingTargets->Null.toOption->Option.getOr([])
+  let personal = targets->Array.some(target => world.player.matches(target.id))
+  let names = targets->Array.filterMap(target => target.name != "" ? Some(target.name) : None)
   let alert = if personal {
     authoredAlert("global.tankBusterOnYou", ~options=info)
   } else if names->Array.length == 0 {
@@ -55,7 +55,7 @@ let bitterReaping = ({state, world}: busterContext): decision<state> => {
     let player = names->Array.join(" + ")
     authoredAlert("global.tankBusterOnPlayer", ~options={...info, values: dict{"player": player}})
   }
-  {state: {...state, reapingTargets: []}, alerts: [alert]}
+  {state: {...state, reapingTargets: Null.null}, alerts: [alert]}
 }
 
 let collectVollok = ({event, state}: swordContext) =>
@@ -140,18 +140,19 @@ let encounter = define({
     cast("smiting-circuit-under", One("9366"), callout("global.getUnder")),
     cast("smiting-circuit-out", One("9367"), callout("global.getOut")),
     bindAbility({
+      id: "bitter-reaping",
+      eventKind: StartsUsing,
+      match: {abilityId: One("937A"), source: boss},
+      updateState: ({state}: busterContext) => {...state, reapingTargets: Null.make([])},
+      delayMs: Fixed(200.0),
+      suppressMs: Fixed(1000.0),
+      postRun: bitterReaping,
+    }),
+    bindAbility({
       id: "collect-bitter-reaping",
       eventKind: StartsUsing,
       match: {abilityId: One("937A"), source: boss},
       updateState: collectReaping,
-    }),
-    bindAbility({
-      id: "bitter-reaping",
-      eventKind: StartsUsing,
-      match: {abilityId: One("937A"), source: boss},
-      delayMs: Fixed(200.0),
-      suppressMs: Fixed(1000.0),
-      postRun: bitterReaping,
     }),
     bindAbility({
       id: "observe-sync",

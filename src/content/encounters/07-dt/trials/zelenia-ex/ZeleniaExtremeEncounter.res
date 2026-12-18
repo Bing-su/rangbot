@@ -42,12 +42,12 @@ let trackPhase = ({state, event}: Data.castContext) =>
   | _ => state
   }
 
-let phaseRule = CastActionGroup.bind({
+let phaseRule = observeCastAndExecution({
   id: "phase",
-  eventGroup: "phase",
-  match: {abilityId: Many(phaseByAbility.keys)},
+  source: boss,
+  castAbilityId: Many(phaseByAbility.keys),
   suppressMs: Fixed(5000.0),
-  events: {cast: {updateState: trackPhase}, effect: {updateState: trackPhase}},
+  updateState: trackPhase,
 })
 
 let firstBait = (bait, strategy, role) =>

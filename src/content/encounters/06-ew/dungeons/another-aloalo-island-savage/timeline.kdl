@@ -1,4 +1,5 @@
 // Adapted from cactbot's 06-ew/dungeon/another_aloalo_island-savage.txt.
+// The source lacks verified cast and hit IDs for all three enrages. Keep their forecasts only.
 timeline 2 "Another Aloalo Island (Savage)" {
     start SystemLogMessage id="7DC" {
         field param1 "1146" "1147" "1148"
@@ -224,10 +225,7 @@ timeline 2 "Another Aloalo Island (Savage)" {
             event tidal-roar-13250 325.0 name="Tidal Roar" {
                 sync Ability id="8AD4" source=Ketuduke
             }
-            sync 331.8 StartsUsing id=TODO source=Ketuduke
-            event tidal-roar-enrage-13418 341.8 name="Tidal Roar Enrage" {
-                sync Ability id=TODO source=Ketuduke
-            }
+            event tidal-roar-enrage-13418 341.8 name="Tidal Roar Enrage"
         }
     }
     phase lala {
@@ -416,10 +414,7 @@ timeline 2 "Another Aloalo Island (Savage)" {
             event inferno-theorem-23168 316.8 name="Inferno Theorem" {
                 sync Ability id="8C05" source=Lala
             }
-            sync 319.9 StartsUsing before=20.0 after=20.0 id=TODO source=Lala
-            event inferno-theorem-enrage-23299 329.9 name="Inferno Theorem Enrage" {
-                sync Ability id=TODO source=Lala
-            }
+            event inferno-theorem-enrage-23299 329.9 name="Inferno Theorem Enrage"
         }
     }
     phase statice {
@@ -579,10 +574,7 @@ timeline 2 "Another Aloalo Island (Savage)" {
             event aero-iv-33357 335.7 name="Aero IV" {
                 sync Ability id="8966" source=Statice
             }
-            sync 338.8 StartsUsing id=TODO source=Statice
-            event aero-iv-enrage-33488 348.8 name="Aero IV Enrage" {
-                sync Ability id=TODO source=Statice
-            }
+            event aero-iv-enrage-33488 348.8 name="Aero IV Enrage"
         }
     }
 }
